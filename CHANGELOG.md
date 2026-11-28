@@ -183,6 +183,15 @@ before 0.15.0, so older entries use that name.
   TuxTalk took it for no desktop at all: voice commands like "new tab" and
   spoken web searches said they couldn't tell which window had the focus,
   and Report a Problem's form left the display blank.
+- On Xfce, a web search said from another app goes into the browser picked
+  in Xfce's Default Applications. Xfce makes its own "Web Browser" entry
+  the default for web links, which only starts the browser picked, and
+  TuxTalk took that entry for the browser: it found no window of it, so
+  it started a second browser window, waited 20 seconds for one that was
+  never going to have that name, and said "The browser didn't come
+  forward". "open browser", "open email" and "open files" bring the app
+  picked there forward when it's open, rather than another window of it.
+  Thanks to Andy (#52).
 - Help and the Voice Commands window, opened again after changing Voice
   commands in, show the commands in the new language. They kept the old
   one until they were closed.

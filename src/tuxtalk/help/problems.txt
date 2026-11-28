@@ -24,7 +24,8 @@ once it's back; when it can't, the message says to quit TuxTalk and start it aga
   • With dotool installed, its rule (<tt>/usr/lib/udev/rules.d/80-dotool.rules</tt>)
     lets /dev/uinput be written but not read, and TuxTalk needs both. If you don't use
     dotool, uninstall it (or delete that file) and restart the computer. If you do, copy
-    the file to <tt>/etc/udev/rules.d/</tt>, change its 0620 to 0660 and restart.
+    the file to <tt>/etc/udev/rules.d/</tt> as root (sudo), change its 0620 to 0660 there
+    and restart.
 
 ### Words typed beside the selected text, not over it
 On GNOME, until the TuxTalk extension is on (log out and back in once after it's

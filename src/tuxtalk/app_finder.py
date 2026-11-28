@@ -2,7 +2,8 @@
 
 `find` is pure: it takes the menu's apps as AppEntry values and the user's
 default apps, so tests drive it with lists. `installed_apps` and `default_apps`
-are the thin readers of the desktop (GLib's app list, KDE's terminal setting).
+are the thin readers of the desktop (GLib's app list, KDE's terminal setting,
+Xfce's Default Applications).
 
 A weak match (the start of a name's word, a sound-alike, a close spelling)
 counts only for a bare name, one said with no article and none of the small
@@ -17,6 +18,7 @@ import os
 import shlex
 from dataclasses import dataclass
 
+from . import xfce_helpers
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
@@ -389,8 +391,21 @@ def default_apps():
         "files": Gio.AppInfo.get_default_for_type("inode/directory", False),
         "text editor": Gio.AppInfo.get_default_for_type("text/plain", False),
     }
-    found = {kind: app.get_id() for kind, app in lookups.items() if app}
-    terminal = _terminal_id(_desktop_apps(), _kde_terminal())
+    apps = _desktop_apps()
+    found = {kind: _past_xfce_launcher(app.get_id(), apps)
+             for kind, app in lookups.items() if app}
+    terminal = _terminal_id(apps, _kde_terminal())
     if terminal:
         found["terminal"] = terminal
     return found
+
+
+def _past_xfce_launcher(app_id, apps):
+    """The id of the app among *apps* that Xfce's stand-in entry *app_id*
+    ("Web Browser") starts (xfce_helpers), so its windows can be found; else
+    *app_id*, which may still be one that starts it."""
+    program = program_name(xfce_helpers.chosen_command(app_id))
+    if not program:
+        return app_id
+    return next((a.get_id() for a in apps if a.get_id() not in xfce_helpers.LAUNCHERS
+                 and program_name(a.get_commandline()) == program), app_id)
