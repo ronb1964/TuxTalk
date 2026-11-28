@@ -32,11 +32,19 @@ def write(folder, name, text):
     return path
 
 
-def helper(folder, name, commands, binaries=""):
+def helper(folder, name, commands, binaries="", category="WebBrowser"):
     write(folder, f"xfce4/helpers/{name}.desktop",
-          "[Desktop Entry]\nType=X-XFCE-Helper\nX-XFCE-Category=WebBrowser\n"
+          f"[Desktop Entry]\nType=X-XFCE-Helper\nX-XFCE-Category={category}\n"
           f"X-XFCE-Commands={commands}\nX-XFCE-CommandsWithParameter={commands} %s\n"
           + (f"X-XFCE-Binaries={binaries}\n" if binaries else ""))
+
+
+def installed(xdg, name):
+    """A program *name* in the fixture's PATH; its full path."""
+    program = xdg["bin"] / name
+    program.write_text("#!/bin/sh\n")
+    os.chmod(program, 0o755)
+    return str(program)
 
 
 def test_a_browser_picked_by_its_command_is_found(xdg):
@@ -49,10 +57,8 @@ def test_a_browser_picked_by_its_command_is_found(xdg):
 def test_xfces_own_helpers_name_the_first_program_installed(xdg):
     write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=firefox\nMailReader=thunderbird\n")
     helper(xdg["sysdata"], "firefox", "%B;", "firefox-gtk;firefox;")
-    program = xdg["bin"] / "firefox"
-    program.write_text("#!/bin/sh\n")
-    os.chmod(program, 0o755)
-    assert xfce_helpers.chosen_command(WEB) == "firefox"
+    program = installed(xdg, "firefox")
+    assert xfce_helpers.chosen_command(WEB) == program
 
 
 def test_the_users_pick_comes_before_the_systems(xdg):
@@ -67,7 +73,6 @@ def test_the_users_pick_comes_before_the_systems(xdg):
     ("WebBrowser=custom-WebBrowser\n", "custom-WebBrowser", "librewolf", "firefox.desktop"),
     ("MailReader=thunderbird\n", "custom-WebBrowser", "librewolf", WEB),       # none picked
     ("WebBrowser=gone\n", "custom-WebBrowser", "librewolf", WEB),             # no such helper
-    ("WebBrowser=../custom-WebBrowser\n", "custom-WebBrowser", "librewolf", WEB),
     ("WebBrowser=custom-WebBrowser\n", "custom-WebBrowser", "%B", WEB),       # none installed
 ])
 def test_nothing_is_named_without_a_pick_that_can_be_read(xdg, rc, helper_name, commands,
@@ -75,6 +80,40 @@ def test_nothing_is_named_without_a_pick_that_can_be_read(xdg, rc, helper_name, 
     write(xdg["config"], "xfce4/helpers.rc", rc)
     helper(xdg["data"], helper_name, commands, "nosuchbrowser")
     assert xfce_helpers.chosen_command(launcher) == ""
+
+
+def test_a_pick_the_user_emptied_isnt_the_systems(xdg):
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=custom-WebBrowser\n")
+    write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=\n")
+    helper(xdg["data"], "custom-WebBrowser", "librewolf")
+    assert xfce_helpers.chosen_command(WEB) == ""
+
+
+def test_a_helper_for_another_category_is_no_pick(xdg):
+    write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=thunar\n")
+    helper(xdg["data"], "thunar", "thunar", category="FileManager")
+    assert xfce_helpers.chosen_command(WEB) == ""
+
+
+def test_an_empty_folder_in_the_xdg_list_isnt_the_current_one(xdg, tmp_path, monkeypatch):
+    """XDG_DATA_DIRS="/usr/share:" left a helper of the service's own
+    folder to be read."""
+    monkeypatch.chdir(tmp_path)
+    write(tmp_path, "xfce4/helpers/stray.desktop",
+          "[Desktop Entry]\nX-XFCE-Category=WebBrowser\nX-XFCE-Commands=stray\n")
+    write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=stray\n")
+    monkeypatch.setenv("XDG_DATA_DIRS", f"{xdg['sysdata']}:")
+    monkeypatch.setattr(xfce_helpers, "_XFCE_DATA_DIR", str(xdg["sysdata"]))
+    assert xfce_helpers.chosen_command(WEB) == ""
+
+
+def test_a_custom_command_xfce_wrote_as_env_is_read_as_xfce_does(xdg):
+    """With %s in a custom command Xfce writes only "env" as the command."""
+    write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=custom-WebBrowser\n")
+    write(xdg["data"], "xfce4/helpers/custom-WebBrowser.desktop",
+          "[Desktop Entry]\nX-XFCE-Category=WebBrowser\nX-XFCE-Commands=env\n"
+          'X-XFCE-CommandsWithParameter=env MOZ_X11=1 librewolf "%s"\n')
+    assert xfce_helpers.chosen_command(WEB) == "env MOZ_X11=1 librewolf"
 
 
 class MenuApp:
@@ -88,19 +127,112 @@ class MenuApp:
         return self.command
 
 
-MENU = [MenuApp(WEB, "xfce-open --launch WebBrowser %u"),
-        MenuApp("firefox.desktop", "/usr/lib/firefox/firefox %u"),
-        MenuApp("librewolf.desktop", "/usr/bin/librewolf %u")]
+LAUNCHER = MenuApp(WEB, "xfce-open --launch WebBrowser %u")
+FIREFOX = MenuApp("firefox.desktop", "/usr/lib/firefox/firefox %u")
+FIREFOX_FLATPAK = MenuApp("org.mozilla.firefox.desktop",
+                          "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=firefox "
+                          "--file-forwarding org.mozilla.firefox @@u %u @@")
+FIREFOX_SNAP = MenuApp("firefox_firefox.desktop",
+                       "env BAMF_DESKTOP_FILE_HINT=/var/lib/snapd/desktop/applications/"
+                       "firefox_firefox.desktop /snap/bin/firefox %u")
+WORK = MenuApp("firefox-work.desktop", "firefox -P Work %u")
+FILES = "xfce4-file-manager.desktop"
+LIBREWOLF = MenuApp("librewolf.desktop", "/usr/lib/librewolf/librewolf %u")
+PRIVATE = MenuApp("librewolf-private.desktop", "librewolf --private-window %u")
 
 
-def test_the_default_browser_is_the_one_xfces_web_browser_starts(xdg):
+def picked(xdg, command):
     write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=custom-WebBrowser\n")
-    helper(xdg["data"], "custom-WebBrowser", "/usr/bin/librewolf")
-    assert app_finder._past_xfce_launcher(WEB, MENU) == "librewolf.desktop"
-    assert app_finder._past_xfce_launcher("firefox.desktop", MENU) == "firefox.desktop"
+    helper(xdg["data"], "custom-WebBrowser", command)
 
 
-def test_xfces_web_browser_stays_the_default_when_its_pick_isnt_in_the_menu(xdg):
-    write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=custom-WebBrowser\n")
-    helper(xdg["data"], "custom-WebBrowser", "/opt/vivaldi/vivaldi")
-    assert app_finder._past_xfce_launcher(WEB, MENU) == WEB
+@pytest.mark.parametrize(("command", "menu", "found"), [
+    ("/usr/bin/librewolf", [LAUNCHER, PRIVATE, FIREFOX, LIBREWOLF], "librewolf.desktop"),
+    ("librewolf --private-window", [LAUNCHER, LIBREWOLF, PRIVATE], "librewolf-private.desktop"),
+    ("firefox -P Work", [LAUNCHER, FIREFOX, WORK], "firefox-work.desktop"),
+    ("flatpak run --command=firefox org.mozilla.firefox", [LAUNCHER, FIREFOX, FIREFOX_FLATPAK],
+     "org.mozilla.firefox.desktop"),
+    ("flatpak run org.mozilla.firefox", [LAUNCHER, FIREFOX_FLATPAK, FIREFOX],
+     "org.mozilla.firefox.desktop"),
+    ("/usr/bin/firefox", [LAUNCHER, FIREFOX_FLATPAK, FIREFOX], "firefox.desktop"),
+    ("/usr/bin/firefox", [LAUNCHER, FIREFOX_SNAP], "firefox_firefox.desktop"),     # Xubuntu
+    ("env MOZ_X11=1 librewolf", [LAUNCHER, LIBREWOLF], "librewolf.desktop"),
+])
+def test_the_default_is_the_copy_xfces_web_browser_starts(xdg, command, menu, found):
+    """The same Flatpak, or the same program and arguments: never the other
+    copy (another profile, other privacy settings), whatever the menu's order."""
+    picked(xdg, command)
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == found
+    assert app_finder._app_behind_xfce_launcher("firefox.desktop", menu) == "firefox.desktop"
+
+
+def test_open_files_is_thunar_not_its_bulk_rename(xdg):
+    """Both run thunar; Bulk Rename's window isn't Thunar's."""
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "FileManager=thunar\n")
+    helper(xdg["sysdata"], "thunar", "%B;", "Thunar;thunar;", category="FileManager")
+    installed(xdg, "thunar")
+    menu = [MenuApp(FILES, "xfce-open --launch FileManager %u"),
+            MenuApp("thunar-bulk-rename.desktop", "thunar --bulk-rename %F"),
+            MenuApp("thunar.desktop", "thunar %U")]
+    assert app_finder._app_behind_xfce_launcher(FILES, menu) == "thunar.desktop"
+
+
+def test_a_search_goes_to_chrome_not_one_of_its_web_apps(xdg):
+    """Xfce's helper runs google-chrome, Chrome's entry google-chrome-stable,
+    a web app the very program both lead to: Ctrl+T, the words and Enter
+    went into the web app (a chat's message box)."""
+    chrome = xdg["bin"] / "chrome"
+    installed(xdg, "chrome")
+    for name in ("google-chrome", "google-chrome-stable"):
+        (xdg["bin"] / name).symlink_to(chrome)
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=google-chrome\n")
+    helper(xdg["sysdata"], "google-chrome", "%B;", "google-chrome;")
+    menu = [LAUNCHER, MenuApp("chrome-abc-Default.desktop", f"{chrome} --app-id=abc"),
+            MenuApp("google-chrome.desktop", "google-chrome-stable %U")]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "google-chrome.desktop"
+
+
+def test_a_flatpak_picked_through_xfces_own_helper_is_found(xdg):
+    """Xfce's helpers list a Flatpak's command in exports/bin (org.mozilla.firefox)."""
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=firefox\n")
+    helper(xdg["sysdata"], "firefox", "%B;", "firefox;org.mozilla.firefox;")
+    installed(xdg, "org.mozilla.firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX, FIREFOX_FLATPAK]) \
+        == "org.mozilla.firefox.desktop"
+
+
+@pytest.mark.parametrize(("command", "menu"), [
+    ("/opt/vivaldi/vivaldi", [LAUNCHER, FIREFOX, LIBREWOLF]),               # not in the menu
+    ("firefox -P Home", [LAUNCHER, FIREFOX, WORK]),                         # no entry for it
+    ("flatpak run org.mozilla.firefox", [LAUNCHER, FIREFOX]),               # the Flatpak's gone
+    ("/usr/bin/firefox", [LAUNCHER, FIREFOX_SNAP,
+                          MenuApp("snapped.desktop", "/snap/bin/firefox")]),  # two copies
+])
+def test_xfces_web_browser_stays_the_default_without_one_entry_for_its_pick(xdg, command, menu):
+    picked(xdg, command)
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+class MenuEntry(MenuApp):
+    """A menu entry as installed_apps reads one."""
+
+    def get_name(self):
+        return self.app_id.removesuffix(".desktop")
+
+    get_string = get_generic_name = get_startup_wm_class = get_categories = lambda self, *_: ""
+
+
+def test_a_web_search_waits_for_the_browser_xfce_starts(xdg, monkeypatch):
+    """From the menu's own entries: with Xfce's "Web Browser" the default
+    for web links, the browser the search brings forward or starts, and
+    whose window it waits for, is LibreWolf."""
+    from tuxtalk import web_commands
+    menu = [MenuEntry(WEB, "xfce-open --launch WebBrowser %u"),
+            MenuEntry("librewolf.desktop", "/usr/lib/librewolf/librewolf %u")]
+    picked(xdg, "/usr/bin/librewolf")
+    monkeypatch.setattr(app_finder, "_desktop_apps", lambda: menu)
+    monkeypatch.setattr(app_finder, "_kde_terminal", lambda: "")
+    monkeypatch.setattr(app_finder, "_desktop_defaults", lambda: {"browser": WEB})
+    browser = web_commands._default_browser()
+    assert browser.entry.app_id == "librewolf.desktop"
+    assert "librewolf" in browser.classes

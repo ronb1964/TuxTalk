@@ -15,14 +15,20 @@ import configparser
 import difflib
 import logging
 import os
+import re
 import shlex
+import shutil
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from . import xfce_helpers
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
 log = logging.getLogger(__name__)
+
+# An Exec line's %u, %F and the like, which the desktop fills in.
+_FIELD_CODE = re.compile(r"%[a-zA-Z]")
 
 # Chosen with tests/test_app_finder.py's respellings ("console" for Konsole and
 # "fierfox" for Firefox both score 0.86) against a wrong one that must not open
@@ -384,6 +390,17 @@ def _kde_terminal():
 
 def default_apps():
     """App ids for "browser", "email", "files", "text editor" and "terminal"."""
+    apps = _desktop_apps()
+    found = {kind: _app_behind_xfce_launcher(app_id, apps)
+             for kind, app_id in _desktop_defaults().items()}
+    terminal = _terminal_id(apps, _kde_terminal())
+    if terminal:
+        found["terminal"] = terminal
+    return found
+
+
+def _desktop_defaults():
+    """The desktop's own default apps' ids, as GLib reads them (mimeapps.list)."""
     from gi.repository import Gio
     lookups = {
         "browser": Gio.AppInfo.get_default_for_uri_scheme("https"),
@@ -391,21 +408,58 @@ def default_apps():
         "files": Gio.AppInfo.get_default_for_type("inode/directory", False),
         "text editor": Gio.AppInfo.get_default_for_type("text/plain", False),
     }
-    apps = _desktop_apps()
-    found = {kind: _past_xfce_launcher(app.get_id(), apps)
-             for kind, app in lookups.items() if app}
-    terminal = _terminal_id(apps, _kde_terminal())
-    if terminal:
-        found["terminal"] = terminal
-    return found
+    return {kind: app.get_id() for kind, app in lookups.items() if app}
 
 
-def _past_xfce_launcher(app_id, apps):
-    """The id of the app among *apps* that Xfce's stand-in entry *app_id*
-    ("Web Browser") starts (xfce_helpers), so its windows can be found; else
-    *app_id*, which may still be one that starts it."""
-    program = program_name(xfce_helpers.chosen_command(app_id))
-    if not program:
+def _app_behind_xfce_launcher(app_id, apps):
+    """The id of the menu entry among *apps* that starts what Xfce's
+    stand-in entry *app_id* ("Web Browser") does (xfce_helpers), so its
+    windows can be found; else *app_id*, which still starts it. The same
+    program with the same arguments, never another ("-P Work", a private
+    window, a web app's --app-id, Thunar's --bulk-rename): installed the
+    same way, else the one copy there is (Xubuntu's helper runs
+    /usr/bin/firefox, its entry the Snap's /snap/bin/firefox)."""
+    wanted = _launch(xfce_helpers.chosen_command(app_id))
+    if wanted is None:
         return app_id
-    return next((a.get_id() for a in apps if a.get_id() not in xfce_helpers.LAUNCHERS
-                 and program_name(a.get_commandline()) == program), app_id)
+    found = [(a.get_id(), launch) for a in apps
+             if a.get_id() not in xfce_helpers.LAUNCHER_CATEGORIES
+             and (launch := _launch(a.get_commandline()))
+             and launch.names & wanted.names and launch.args == wanted.args]
+    alike = [found_id for found_id, launch in found if launch.install == wanted.install]
+    if alike:
+        return alike[0]     # two alike start the same program the same way
+    return found[0][0] if len(found) == 1 else app_id
+
+
+class _Launch(NamedTuple):
+    """What a command line starts, to tell menu entries apart."""
+    install: str            # install_kind's
+    # The program's names: as written and the file it leads to
+    # ("google-chrome-stable" is "google-chrome"); a Flatpak's app id,
+    # which is also its command in Flatpak's exports/bin.
+    names: frozenset
+    args: tuple             # without the desktop's %u and the like; none for a Flatpak
+
+
+def _launch(commandline):
+    """*commandline*'s _Launch, or None when it starts nothing."""
+    try:
+        words = shlex.split(commandline or "")
+    except ValueError:
+        return None
+    install = install_kind(commandline)
+    if install == "flatpak":
+        after_run = words[words.index("run") + 1:] if "run" in words else []
+        app = next((w for w in after_run if not w.startswith("-")), "")
+        return _Launch(install, frozenset({app}), ()) if app else None
+    while words and (words[0] == "env" or "=" in words[0]):
+        words = words[1:]
+    if not words:
+        return None
+    found = shutil.which(words[0])
+    names = {os.path.basename(words[0])}
+    if found:
+        names.add(os.path.basename(os.path.realpath(found)))
+    return _Launch(install, frozenset(names),
+                   tuple(w for w in words[1:] if not _FIELD_CODE.fullmatch(w)))
