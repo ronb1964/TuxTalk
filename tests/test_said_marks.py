@@ -46,7 +46,7 @@ def test_a_comma_said_last_after_words_is_still_a_full_stop(monkeypatch):
 
 @pytest.mark.parametrize(("before", "taken"), [
     ("Is it ready. ", ". "), ("Is it ready ", " "), ("Is it ready", ""),
-    ("Is it ready? ", " "), ("I'll be there at 5. ", ". "), ("In the U.S. ", " "),
+    ("Is it ready? ", "? "), ("I'll be there at 5. ", ". "), ("In the U.S. ", " "),
     ("and so on etc. ", " "), ("Ask Dr. ", " "), ("John F. ", " "), ("Wait... ", " "),
     ("Neither do I. ", ". "), ('He said "Go". ', ". "),
     ("Hello.\n", ""), ("Hello.\n  ", ""), ("", ""),
@@ -68,3 +68,20 @@ def test_comma_separated_values_stay_words(monkeypatch):
 def test_a_german_comma_said_first_is_kept(monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
     assert typed("Komma und dann ging er", "de") == ", und dann ging er."
+
+
+@pytest.mark.parametrize(("before", "mark", "taken"), [
+    ("Is it ready? ", ".", "? "), ("Wow! ", "?", "! "), ("Is it ready? ", ",", " "),
+])
+def test_a_sentence_end_said_replaces_the_one_before(before, mark, taken):
+    """"Is it ready?" then "full stop" was "Is it ready?.": a said sentence
+    end takes the place of a question or exclamation mark too; a comma
+    doesn't end the sentence, so it leaves the mark."""
+    assert taken_by_mark(before, mark) == taken
+
+
+def test_a_full_stop_said_on_its_own_goes_in_before_more_text():
+    """The closing full stop is left off where the sentence goes on after
+    the cursor; one said on its own was left off too, so nothing was typed."""
+    from tuxtalk.sentence_fit import fit
+    assert fit(". ", "the end", " more", True) == "."

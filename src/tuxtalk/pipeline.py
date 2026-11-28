@@ -322,7 +322,7 @@ def _join_said_mark(text: str, job: _Job) -> None:
     around = focused_window.text_around_cursor(lambda: job.message.cancelled)
     if around is None or job.message.cancelled:
         return
-    tail = sentence_fit.taken_by_mark(around[0])
+    tail = sentence_fit.taken_by_mark(around[0], text[0])
     if tail:
         type_at_pause.erase_typed(tail, "Fitting the mark", read_in=where)
 

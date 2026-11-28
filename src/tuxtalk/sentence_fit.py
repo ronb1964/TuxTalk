@@ -42,16 +42,20 @@ _BLANKS_AT_END = re.compile(r"[ \t]*\Z")
 _WORD_BEFORE_STOP = re.compile(r"[\w.]*(?=\.\Z)")
 
 
-def taken_by_mark(before: str) -> str:
+def taken_by_mark(before: str, mark: str = ".") -> str:
     """The end of *before*, the text before the cursor, that a dictation
-    starting with a mark said on its own goes in place of: the blanks after
-    the last word, with the full stop after it ("Is it ready. " then
+    starting with *mark*, said on its own, goes in place of: the blanks
+    after the last word, with the full stop after it ("Is it ready. " then
     "question mark" is "Is it ready?"), not an ellipsis's nor an
-    abbreviation's (is_abbreviation_stop). Nothing past a line break."""
+    abbreviation's (is_abbreviation_stop), and for a sentence end said, a
+    question or exclamation mark too ("Is it ready? " then "full stop").
+    Nothing past a line break."""
     blanks = _BLANKS_AT_END.search(before).group()
     text = before[:len(before) - len(blanks)]
     if not text or text[-1] in _LINE_BREAKS:
         return ""       # the mark starts the line: nothing before it on it
+    if text[-1] in "?!" and mark in _SENTENCE_ENDS and not text.endswith(("?!", "!?")):
+        return text[-1] + blanks
     if not text.endswith(".") or text.endswith(".."):
         return blanks
     word = _WORD_BEFORE_STOP.search(text).group()
@@ -65,6 +69,10 @@ def fit(text: str, before: str, after: str, lowercase_ok: bool, words=()) -> str
     capitalise nouns. *words*: Your Words, which keep their capitals."""
     if not text:
         return text
+    if text.rstrip(_BLANKS) == ".":
+        # A full stop said on its own: the user put it there, text after it
+        # or not (_fit_end leaves the closing one off before more words).
+        return "." if after[:1] in tuple(_BLANKS) else text
     own_sentence = _starts_sentence(before) or _breaks_inside(text.rstrip())
     return _fit_end(_fit_start(text, before, lowercase_ok, words), after, own_sentence)
 

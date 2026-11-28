@@ -270,3 +270,9 @@ def test_with_period_at_the_end_never_a_dictation_ends_without_one(desktop, monk
                                    smart_quotes=False, notify_on=False, auto_period=False,
                                    message=rs.state.current.message)
     assert desktop["typed"] == [typed]
+
+
+def test_full_stop_said_after_a_question_takes_its_place(desktop, monkeypatch):
+    desktop["around"] = ("Is it ready? ", "")
+    dictate(monkeypatch, "Full stop.")
+    assert desktop["typed"] == [("backspace", 2), ". "]
