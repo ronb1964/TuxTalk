@@ -47,6 +47,14 @@ def installed(xdg, name):
     return str(program)
 
 
+def installed_at(path):
+    """A program at *path*; its path."""
+    path.parent.mkdir(parents=True)
+    path.write_text("#!/bin/sh\n")
+    os.chmod(path, 0o755)
+    return str(path)
+
+
 def test_a_browser_picked_by_its_command_is_found(xdg):
     """Xfce has no helper for LibreWolf: picking it writes a custom one."""
     write(xdg["config"], "xfce4/helpers.rc", "WebBrowser=custom-WebBrowser\n")
@@ -156,7 +164,9 @@ def picked(xdg, command):
      "org.mozilla.firefox.desktop"),
     ("/usr/bin/firefox", [LAUNCHER, FIREFOX_FLATPAK, FIREFOX], "firefox.desktop"),
     ("/usr/bin/firefox", [LAUNCHER, FIREFOX_SNAP], "firefox_firefox.desktop"),     # Xubuntu
-    ("env MOZ_X11=1 librewolf", [LAUNCHER, LIBREWOLF], "librewolf.desktop"),
+    ("env MOZ_X11=1 librewolf", [LAUNCHER, LIBREWOLF,
+                                 MenuApp("librewolf-x11.desktop", "env MOZ_X11=1 librewolf %u")],
+     "librewolf-x11.desktop"),
 ])
 def test_the_default_is_the_copy_xfces_web_browser_starts(xdg, command, menu, found):
     """The same Flatpak, or the same program and arguments: never the other
@@ -164,6 +174,26 @@ def test_the_default_is_the_copy_xfces_web_browser_starts(xdg, command, menu, fo
     picked(xdg, command)
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == found
     assert app_finder._app_behind_xfce_launcher("firefox.desktop", menu) == "firefox.desktop"
+
+
+def test_a_flatpak_isnt_its_private_window(xdg):
+    picked(xdg, "flatpak run org.mozilla.firefox")
+    private = MenuApp("org.mozilla.firefox-private.desktop",
+                      "flatpak run --command=firefox org.mozilla.firefox --private-window @@u %u @@")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, private, FIREFOX_FLATPAK]) \
+        == "org.mozilla.firefox.desktop"
+
+
+def test_of_two_programs_of_one_name_the_one_at_the_helpers_path(xdg, tmp_path):
+    """/opt/work/firefox and /opt/personal/firefox are two browsers."""
+    work, personal = (installed_at(tmp_path / f"opt/{name}/firefox")
+                      for name in ("work", "personal"))
+    menu = [LAUNCHER, MenuApp("personal.desktop", f"{personal} %u"),
+            MenuApp("work.desktop", f"{work} %u")]
+    picked(xdg, work)
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "work.desktop"
+    picked(xdg, str(tmp_path / "opt/gone/firefox"))
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
 
 
 def test_open_files_is_thunar_not_its_bulk_rename(xdg):
@@ -192,6 +222,28 @@ def test_a_search_goes_to_chrome_not_one_of_its_web_apps(xdg):
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == "google-chrome.desktop"
 
 
+def test_snaps_arent_alike_for_all_leading_to_snap(xdg, tmp_path, monkeypatch):
+    """Every command in /snap/bin is a link to snap itself: Xubuntu's Snap
+    Chromium, found there by Xfce's own helper, was any Snap's twin, and
+    the search went into Thunderbird."""
+    snap = tmp_path / "usr/bin/snap"
+    snap.parent.mkdir(parents=True)
+    snap.write_text("#!/bin/sh\n")
+    os.chmod(snap, 0o755)
+    snap_bin = tmp_path / "snap/bin"
+    snap_bin.mkdir(parents=True)
+    for name in ("thunderbird", "snap-store", "chromium"):
+        (snap_bin / name).symlink_to(snap)
+    monkeypatch.setenv("PATH", f"{xdg['bin']}:{snap_bin}")
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=chromium\n")
+    helper(xdg["sysdata"], "chromium", "%B;", "chromium;chromium-browser;")
+    hint = "env BAMF_DESKTOP_FILE_HINT=/var/lib/snapd/desktop/applications/"
+    menu = [LAUNCHER] + [MenuApp(f"{name}_{name}.desktop",
+                                 f"{hint}{name}_{name}.desktop {snap_bin}/{name} %U")
+                         for name in ("thunderbird", "snap-store", "chromium")]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "chromium_chromium.desktop"
+
+
 def test_a_flatpak_picked_through_xfces_own_helper_is_found(xdg):
     """Xfce's helpers list a Flatpak's command in exports/bin (org.mozilla.firefox)."""
     write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=firefox\n")
@@ -207,6 +259,10 @@ def test_a_flatpak_picked_through_xfces_own_helper_is_found(xdg):
     ("flatpak run org.mozilla.firefox", [LAUNCHER, FIREFOX]),               # the Flatpak's gone
     ("/usr/bin/firefox", [LAUNCHER, FIREFOX_SNAP,
                           MenuApp("snapped.desktop", "/snap/bin/firefox")]),  # two copies
+    ("flatpak run org.mozilla.firefox -P Work", [LAUNCHER, FIREFOX_FLATPAK]),   # its profile
+    ("flatpak run --command=firefox org.mozilla.firefox",
+     [LAUNCHER, MenuApp("shell.desktop", "flatpak run --command=sh org.mozilla.firefox")]),
+    ("env HOME=/home/me/work firefox", [LAUNCHER, FIREFOX]),                  # its own settings
 ])
 def test_xfces_web_browser_stays_the_default_without_one_entry_for_its_pick(xdg, command, menu):
     picked(xdg, command)
