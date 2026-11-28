@@ -53,6 +53,8 @@ before 0.15.0, so older entries use that name.
 - Where /dev/uinput can be written to but not read (mode 0620), TuxTalk
   can't type, and now says so with the way to fix it, as it does where it
   can't be written to: its "couldn't type" notice only asked about writing.
+  dotool's udev rule sets it up that way, and Help's "Nothing gets typed"
+  says so. Thanks to Andy (#52) for finding it.
 
 - Type at pause gets each phrase in sooner: the space or mark between two
   phrases is typed now, not pasted, which took a third of a second on its

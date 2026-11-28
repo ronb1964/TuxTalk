@@ -21,6 +21,9 @@ once it's back; when it can't, the message says to quit TuxTalk and start it aga
   • <b>Preferences → Advanced → System check</b> opens by itself when typing needs
     fixing; its button fixes it.
   • {typing_para}
+  • With dotool installed, its rule (<tt>/usr/lib/udev/rules.d/80-dotool.rules</tt>)
+    lets /dev/uinput be written but not read, and TuxTalk needs both. If you don't use
+    dotool, uninstall it and restart the computer.
 
 ### Words typed beside the selected text, not over it
 On GNOME, until the TuxTalk extension is on (log out and back in once after it's
