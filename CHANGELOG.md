@@ -12,9 +12,11 @@ before 0.15.0, so older entries use that name.
   before the cursor, it goes on the end of what's already there, in place
   of the full stop and space after it: "Is it ready." and then "question
   mark" is "Is it ready?"; an abbreviation's or an initial's dot stays.
-  A sentence end said replaces a question or exclamation mark too ("Is it
-  ready?" then "full stop" is "Is it ready."), and "period" said on its
-  own goes in mid-sentence as well. Thanks to Andy (#52).
+  A full stop said replaces the question and exclamation marks there too
+  ("Is it ready?" or "Is it ready?!" then "full stop" is "Is it ready."),
+  while a said "!" goes after a "?" (how "?!" is made), and "period" said
+  on its own goes in mid-sentence as well,
+  spaced from the next word as any dictation is. Thanks to Andy (#52).
 
 - Period at the end, a new choice in Preferences → Advanced → Fine-tuning
   where "Ensure period at end of sentences" was: Always (a period added

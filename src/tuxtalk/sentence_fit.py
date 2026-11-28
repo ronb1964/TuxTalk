@@ -42,20 +42,22 @@ _BLANKS_AT_END = re.compile(r"[ \t]*\Z")
 _WORD_BEFORE_STOP = re.compile(r"[\w.]*(?=\.\Z)")
 
 
-def taken_by_mark(before: str, mark: str = ".") -> str:
+def taken_by_mark(before: str, mark: str) -> str:
     """The end of *before*, the text before the cursor, that a dictation
     starting with *mark*, said on its own, goes in place of: the blanks
     after the last word, with the full stop after it ("Is it ready. " then
     "question mark" is "Is it ready?"), not an ellipsis's nor an
-    abbreviation's (is_abbreviation_stop), and for a sentence end said, a
-    question or exclamation mark too ("Is it ready? " then "full stop").
-    Nothing past a line break."""
+    abbreviation's (is_abbreviation_stop), and for a full stop said, the
+    question and exclamation marks too ("Is it ready? " then "full stop").
+    A question or exclamation mark said goes after them: saying the second
+    mark is how "?!" is made. Nothing past a line break."""
     blanks = _BLANKS_AT_END.search(before).group()
     text = before[:len(before) - len(blanks)]
     if not text or text[-1] in _LINE_BREAKS:
         return ""       # the mark starts the line: nothing before it on it
-    if text[-1] in "?!" and mark in _SENTENCE_ENDS and not text.endswith(("?!", "!?")):
-        return text[-1] + blanks
+    if text[-1] in "?!":
+        # All of them: "ready?!" then "full stop" is "ready.", not "ready?.".
+        return text[len(text.rstrip("?!")):] + blanks if mark == "." else blanks
     if not text.endswith(".") or text.endswith(".."):
         return blanks
     word = _WORD_BEFORE_STOP.search(text).group()
@@ -69,12 +71,11 @@ def fit(text: str, before: str, after: str, lowercase_ok: bool, words=()) -> str
     capitalise nouns. *words*: Your Words, which keep their capitals."""
     if not text:
         return text
-    if text.rstrip(_BLANKS) == ".":
-        # A full stop said on its own: the user put it there, text after it
-        # or not (_fit_end leaves the closing one off before more words).
-        return "." if after[:1] in tuple(_BLANKS) else text
     own_sentence = _starts_sentence(before) or _breaks_inside(text.rstrip())
-    return _fit_end(_fit_start(text, before, lowercase_ok, words), after, own_sentence)
+    # A full stop said on its own was put there by the user, text after it or not.
+    said_stop = text.rstrip(_BLANKS) == "."
+    return _fit_end(_fit_start(text, before, lowercase_ok, words), after, own_sentence,
+                    keep_stop=said_stop)
 
 
 def fit_end(text: str, after: str) -> str:
@@ -146,14 +147,15 @@ def _opens(before):
     return last in _STRAIGHT_QUOTES and (len(before) == 1 or before[-2] in _BLANKS + _OPENERS)
 
 
-def _fit_end(text, after, own_sentence):
+def _fit_end(text, after, own_sentence, keep_stop=False):
     """The end of *text* before *after*: no space of its own to double, and
     no closing period when the sentence goes on after it on the same line.
     A sentence of its own (*own_sentence*: it starts one, or holds a break
     before its last) put before a capital keeps it: whether "I" or a name
     there starts a sentence can't be told, and a period too many is easier
-    to see than two sentences run together. A dictation ending in a line
-    break ends as it is."""
+    to see than two sentences run together. *keep_stop*: the period is the
+    whole dictation, said on its own, and stays. A dictation ending in a
+    line break ends as it is."""
     if text.rstrip(_BLANKS)[-1:] in tuple(_LINE_BREAKS):
         return text.rstrip(_BLANKS)
     if after and after[0] in _BLANKS:
@@ -162,7 +164,7 @@ def _fit_end(text, after, own_sentence):
     if not following or following[0] in _LINE_BREAKS:
         return text
     text = text.rstrip(_BLANKS)
-    if text.endswith(".") and not text.endswith("..") \
+    if text.endswith(".") and not text.endswith("..") and not keep_stop \
             and not (own_sentence and following[0].isupper()):
         text = text[:-1]
     if after[0] not in _BLANKS and following[0].isalnum():

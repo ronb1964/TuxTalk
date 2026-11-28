@@ -7,7 +7,7 @@ import pytest
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
-from tuxtalk.sentence_fit import taken_by_mark
+from tuxtalk.sentence_fit import fit, taken_by_mark
 
 
 def typed(heard, lang="en"):
@@ -55,7 +55,7 @@ def test_what_a_said_mark_goes_in_place_of(before, taken):
     """The space after the last word, and its full stop: not an
     abbreviation's, an initial's or an ellipsis's, and nothing at the start
     of a line."""
-    assert taken_by_mark(before) == taken
+    assert taken_by_mark(before, ".") == taken
 
 
 def test_comma_separated_values_stay_words(monkeypatch):
@@ -71,17 +71,26 @@ def test_a_german_comma_said_first_is_kept(monkeypatch):
 
 
 @pytest.mark.parametrize(("before", "mark", "taken"), [
-    ("Is it ready? ", ".", "? "), ("Wow! ", "?", "! "), ("Is it ready? ", ",", " "),
+    ("Is it ready? ", ".", "? "), ("Is it ready?! ", ".", "?! "), ("Wow!! ", ".", "!! "),
+    ("Is it ready? ", "!", " "), ("Wow! ", "?", " "), ("Is it ready? ", ",", " "),
 ])
-def test_a_sentence_end_said_replaces_the_one_before(before, mark, taken):
-    """"Is it ready?" then "full stop" was "Is it ready?.": a said sentence
-    end takes the place of a question or exclamation mark too; a comma
-    doesn't end the sentence, so it leaves the mark."""
+def test_a_full_stop_said_replaces_a_question_mark(before, mark, taken):
+    """"Is it ready?" then "full stop" was "Is it ready?.": a said full stop
+    takes the place of the question and exclamation marks, all of them
+    ("?!" left "Is it ready?!."). A said "!" goes after a "?", which is how
+    "?!" is made, and a comma doesn't end the sentence."""
     assert taken_by_mark(before, mark) == taken
 
 
-def test_a_full_stop_said_on_its_own_goes_in_before_more_text():
+@pytest.mark.parametrize(("said", "after", "typed"), [
+    (". ", " more", "."), (".", " more", "."),          # a space after the cursor already
+    (". ", "more", ". "), (".", "more", ". "),          # a word right after it
+    (". ", ")", "."), (".", ")", "."),                  # a closing bracket
+    (". ", "", ". "), (".", "", "."),                   # the end of the field
+])
+def test_a_full_stop_said_on_its_own_goes_in_before_more_text(said, after, typed):
     """The closing full stop is left off where the sentence goes on after
-    the cursor; one said on its own was left off too, so nothing was typed."""
-    from tuxtalk.sentence_fit import fit
-    assert fit(". ", "the end", " more", True) == "."
+    the cursor; one said on its own was left off too, so nothing was typed.
+    It's spaced as any dictation is, with Add trailing space on (". ") or
+    off ("."): never "end.more", nor "end. )"."""
+    assert fit(said, "the end", after, True) == typed

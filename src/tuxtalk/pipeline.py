@@ -307,7 +307,8 @@ def _final_period_as_set(words: _Words, job: _Job) -> str:
 def _join_said_mark(text: str, job: _Job) -> None:
     """A whole dictation that starts with a mark said on its own ("question
     mark", "comma and then he left") goes in place of the space and full
-    stop that end the text before it: "Is it ready?", not "Is it ready. ?".
+    stop that end the text before it: "Is it ready?", not "Is it ready. ?";
+    a full stop said, of a question or exclamation mark there too.
     Only that text as the app reports it now, read again right before the
     keys, so what was typed or clicked since counts; where the app doesn't
     say (a terminal, an app without accessibility), nothing is taken back.
