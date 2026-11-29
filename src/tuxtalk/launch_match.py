@@ -81,7 +81,7 @@ class Launch(NamedTuple):
     pinned: bool = False    # a path outside _SYSTEM_BIN_DIRS: only that file is it
     command: str = ""       # a Flatpak's: --command, else its app's own
     selectors: frozenset = frozenset()  # a Flatpak's --branch and the like
-    options: frozenset = frozenset()    # its other options (--clear-env): these must agree
+    options: tuple = ()     # its other options (--clear-env), in order: these must agree
 
 
 def entry_starting(command, apps):
@@ -105,17 +105,28 @@ def entry_starting(command, apps):
 
 
 def same_start(entry: Launch, wanted: Launch) -> bool:
-    """Whether a menu *entry*'s Launch starts what *wanted* does. Of a
-    Flatpak's --branch, --arch and installation, only those both name are
-    compared: one neither names is Flatpak's default, which may be either."""
+    """Whether a menu *entry*'s Launch starts what *wanted* does. A Flatpak
+    whose command can't be known is no one's: nothing is sure to be it."""
     if wanted.pinned and not (wanted.path and entry.path == wanted.path):
         return False
-    shared = {key for key, _ in entry.selectors} & {key for key, _ in wanted.selectors}
+    if wanted.install == "flatpak" and not wanted.command:
+        return False
     return bool(entry.names & wanted.names) and entry.args == wanted.args \
         and entry.env == wanted.env and entry.command == wanted.command \
-        and entry.options == wanted.options \
-        and {s for s in entry.selectors if s[0] in shared} == \
-        {s for s in wanted.selectors if s[0] in shared}
+        and entry.options == wanted.options and _same_copy(entry, wanted)
+
+
+def _same_copy(entry: Launch, wanted: Launch) -> bool:
+    """Whether a Flatpak *entry* runs the copy *wanted* picks: a --branch or
+    --arch *wanted* names, the entry names too (Flatpak's default may be
+    another); an installation counts where both name one, since the entries
+    Flatpak makes never do."""
+    picks, entry_picks = dict(wanted.selectors), dict(entry.selectors)
+    if any(entry_picks.get(key) != value for key, value in picks.items()
+           if key != "--installation"):
+        return False
+    return "--installation" not in picks or "--installation" not in entry_picks \
+        or picks["--installation"] == entry_picks["--installation"]
 
 
 def what_starts(commandline):
@@ -159,15 +170,11 @@ def _program_start(words, install, env):
 
 def _exported_flatpak(found, args, env):
     """The Launch of *found*, a command in a Flatpak installation's
-    exports/bin: that installation's Flatpak of its app id."""
+    exports/bin: the Flatpak of its app id. Flatpak's script there names
+    no installation, so which copy runs is Flatpak's usual pick."""
     app = os.path.basename(found)
-    user_root = os.path.join(data_home(), "flatpak")
-    installation = ("user" if found.startswith(user_root + os.sep) else
-                    "system" if found.startswith(_SYSTEM_FLATPAK + os.sep) else "?")
-    selectors = {("--installation", installation)}
     return Launch("flatpak", frozenset({app}), _args(args), frozenset(env.items()),
-                  command=_flatpak_default_command(app, dict(selectors)),
-                  selectors=frozenset(selectors))
+                  command=_in_app(_flatpak_default_command(app, {})))
 
 
 def _flatpak_start(words, env):
@@ -179,13 +186,21 @@ def _flatpak_start(words, env):
     named = dict(options)
     env.update(v.split("=", 1) for n, v in options if n == "--env" and "=" in v)
     selectors = {(n, v) for n, v in options if n in _SELECTORS}
-    others = {(n, v) for n, v in options
-              if n not in _VALUE_OPTIONS and n != "--file-forwarding"}
+    # In order: "--share=network --unshare=network" ends with no network.
+    others = tuple((n, v) for n, v in options
+                   if n not in _VALUE_OPTIONS and n != "--file-forwarding")
     return Launch("flatpak", frozenset({after_run[at]}), _args(after_run[at + 1:]),
                   frozenset(env.items()),
-                  command=named.get("--command") or _flatpak_default_command(
-                      after_run[at], dict(selectors)),
-                  selectors=frozenset(selectors), options=frozenset(others))
+                  command=_in_app(named.get("--command") or _flatpak_default_command(
+                      after_run[at], dict(selectors))),
+                  selectors=frozenset(selectors), options=others)
+
+
+def _in_app(command: str) -> str:
+    """A Flatpak's *command* as the file it runs: one named without a folder
+    ("chrome") is the app's own (/app/bin/chrome, first in the sandbox's
+    PATH), which is what Flathub's Chrome entry names in full."""
+    return command if not command or command.startswith("/") else "/app/bin/" + command
 
 
 def _flatpak_options(after_run):

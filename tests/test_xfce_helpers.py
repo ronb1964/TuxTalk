@@ -262,6 +262,22 @@ def test_a_flatpaks_own_command_comes_from_the_installation_it_runs_from(xdg):
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == "ff.desktop"
 
 
+def test_flathubs_chrome_is_found_through_xfces_own_helper(xdg, monkeypatch):
+    """Its entry runs --command=/app/bin/chrome, its metadata says chrome."""
+    write(xdg["flatpak"], "app/com.google.Chrome/current/active/metadata",
+          "[Application]\ncommand=chrome\n")
+    exports = xdg["flatpak"] / "exports/bin"
+    installed_at(exports / "com.google.Chrome")
+    monkeypatch.setenv("PATH", f"{xdg['bin']}:{exports}")
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=google-chrome\n")
+    helper(xdg["sysdata"], "google-chrome", "%B;", "google-chrome;com.google.Chrome;")
+    chrome = MenuApp("com.google.Chrome.desktop",
+                     "/usr/bin/flatpak run --branch=stable --arch=x86_64 "
+                     "--command=/app/bin/chrome --file-forwarding com.google.Chrome @@u %U @@")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, chrome]) \
+        == "com.google.Chrome.desktop"
+
+
 def test_open_files_is_thunar_not_its_bulk_rename(xdg):
     """Both run thunar; Bulk Rename's window isn't Thunar's."""
     write(xdg["sysconfig"], "xfce4/helpers.rc", "FileManager=thunar\n")
@@ -344,6 +360,13 @@ def test_a_flatpak_picked_through_xfces_own_helper_is_found(xdg, monkeypatch):
      [LAUNCHER, MenuApp("sys.desktop",
                         "flatpak run --system --command=firefox org.mozilla.firefox")]),
     ("env BAMF_DESKTOP_FILE_HINT=x firefox", [LAUNCHER, FIREFOX]),        # only a Snap's is skipped
+    ("flatpak run --share=network --unshare=network --command=firefox org.mozilla.firefox",
+     [LAUNCHER, MenuApp("net.desktop", "flatpak run --unshare=network --share=network "
+                                       "--command=firefox org.mozilla.firefox")]),   # in order
+    ("flatpak run --branch=beta --command=firefox org.mozilla.firefox",          # its branch
+     [LAUNCHER, MenuApp("default.desktop", "flatpak run --command=firefox org.mozilla.firefox")]),
+    ("flatpak run org.example.Browser",                    # what either runs isn't known
+     [LAUNCHER, MenuApp("browser.desktop", "flatpak run org.example.Browser")]),
 ])
 def test_xfces_web_browser_stays_the_default_without_one_entry_for_its_pick(xdg, command, menu):
     picked(xdg, command)
