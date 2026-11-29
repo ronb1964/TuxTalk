@@ -484,13 +484,13 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 | "comma" | , |
 | "period" / "full stop" | . |
 | "question mark" | ? |
-| "exclamation point" | ! |
+| "exclamation point" / "exclamation mark" | ! |
 | "colon" | : |
 | "semicolon" | ; |
 | "open quote" / "close quote" | " " (smart quotes) |
 | "dot dot dot" / "ellipsis" | … |
 
-Said on its own, a mark goes on the end of what's already there: "Is it ready." then "question mark" gives "Is it ready?" and "period" turns it back, while "exclamation mark" after the question mark gives "Is it ready?!", in apps that tell TuxTalk the text before the cursor. For no period at the end of a dictation, as for names, short entries and commands, set Preferences → Advanced → Fine-tuning → Period at the end to Never; a period you say is still typed.
+Said on its own, a mark goes on the end of what's already there: "Is it ready." then "question mark" gives "Is it ready?" and "period" turns it back (a "period" said on its own goes in mid-sentence too), while "exclamation mark" after the question mark gives "Is it ready?!", in apps that tell TuxTalk the text before the cursor. For no period at the end of a dictation, as for names, short entries and commands, set Preferences → Advanced → Fine-tuning → Period at the end to Never; a period you say is still typed.
 
 ### Formatting
 | Say This | Result |
@@ -616,6 +616,10 @@ command_language = "en"   # Voice commands in: "en", or "de" for German too
   (No Clipboard)** in Preferences → Advanced → Fine-tuning → Text Injection.
   A character your keyboard layout can't type (an emoji) then stops that line,
   and the whole dictation is still in **Recent Dictations** in the tray menu.
+- With dotool installed, its udev rule (`/usr/lib/udev/rules.d/80-dotool.rules`)
+  lets /dev/uinput be written but not read, and TuxTalk needs both. Uninstall
+  dotool if you don't use it, or copy that file to `/etc/udev/rules.d/` with sudo,
+  change its 0620 to 0660 there, and restart the computer.
 - Look in `~/.config/tuxtalk/tuxtalk.log` for "Made TuxTalk's virtual keyboard".
   If it says "Can't make TuxTalk's virtual keyboard" instead, open Preferences →
   Advanced → Show system check and click Fix Typing Permissions

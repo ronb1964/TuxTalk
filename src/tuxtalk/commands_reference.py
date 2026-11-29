@@ -86,7 +86,10 @@ def _literal(word, result, *said, german="", german_not=""):
 SECTIONS = (
     Section("Punctuation", DICTATION, commands=(
         _inline("comma", result=",", german=("Komma", "Beistrich")),
-        _inline("period", "full stop", result=".", german=("Punkt",)),
+        _inline("period", "full stop", result=".", german=("Punkt",),
+                note='Said on its own it goes on the end of what\'s there: "Is it ready?" '
+                     'then "period" (<b>Punkt</b>) makes "Is it ready."; "exclamation mark" '
+                     '(<b>Ausrufezeichen</b>) after a question mark makes "?!"'),
         _inline("question mark", result="?", german=("Fragezeichen",)),
         _inline("exclamation point", "exclamation mark", result="!",
                 german=("Ausrufezeichen",)),
