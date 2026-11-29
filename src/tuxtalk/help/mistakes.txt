@@ -15,9 +15,9 @@ In <b>Preferences → Words</b>.
   • Parakeet leans toward them while it listens, on the processor and the
     graphics card: a name it would write as "Tuck's talk" comes out TuxTalk.
   • Every model fixes them when they come out split up or with the wrong
-    capitals: "tux talk" → TuxTalk. A name you add keeps its capital where
-    TuxTalk would otherwise make it small, after a comma or in the middle of a
-    sentence (a name that's also a word, like Ash or Honey).
+    capitals: "tux talk" → TuxTalk. Add a name that's also a word, like Ash or
+    Honey, and it keeps its capital where TuxTalk would otherwise make it
+    small, after a comma or in the middle of a sentence.
   • Beside each word, list what TuxTalk hears instead ("clawed claw" for
     ClaudeClaw) and it fixes that too, whatever the model.
   • Fix a Word adds to this list: the word, and what it heard.

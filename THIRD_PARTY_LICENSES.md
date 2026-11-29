@@ -80,8 +80,9 @@ it.
   hunspell-en-US 0.20260225) and SCOWL's own database: common English words
   that are never a name, every form of each, as
   `tuxtalk/words/en-lowercase.txt.gz` (`packaging/build-word-cases.py`). A
-  capital the speech engine gave a word only because it ended a sentence
-  there goes when the word is on it. First names were left off with the US
+  capital the speech engine gave a word only for a sentence start (after a
+  said comma, or where a dictation carries a sentence on) goes when the
+  word is on it. First names were left off with the US
   Social Security Administration's baby names (public domain), which aren't
   shipped. The license is next to it, `tuxtalk/words/LICENSE`.
 

@@ -127,9 +127,9 @@ class _Capitals(NamedTuple):
     capitals any word but I, an acronym and Your Words, nouns too, as before
     0.26, since most words after "und" aren't nouns (a German list would
     tell them apart: CODE_HEALTH row 148)."""
-    after_comma: Callable[[str], str] | None
-    fitting: Callable[[str], str] | None
-    carrying_on: Callable[[str], str] | None
+    after_comma: Callable[..., str] | None
+    fitting: Callable[..., str] | None
+    carrying_on: Callable[..., str] | None
 
 
 def _capitals(language: str | None) -> _Capitals:
