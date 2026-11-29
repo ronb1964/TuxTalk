@@ -2,7 +2,7 @@
 the app an Xfce helper runs (xfce_helpers), for app_finder's default apps.
 
 The same program, by its name or the file it leads to (google-chrome-stable
-is google-chrome), with the same arguments and the same settings: never
+is google-chrome), with the same arguments, settings and options: never
 another profile ("-P Work"), a private window, a web app (--app-id),
 Thunar's Bulk Rename, another Flatpak branch, or a shell in the app's
 sandbox. A Flatpak is known by its app id, also when it's run through
@@ -17,6 +17,8 @@ import shlex
 import shutil
 from typing import NamedTuple
 
+from .desktop_detect import data_home
+
 log = logging.getLogger(__name__)
 
 # A word of an Exec line the desktop fills in (%u), or Flatpak's markers
@@ -26,7 +28,33 @@ _FILLED_IN = re.compile(r"%[a-zA-Z]|@@u?")
 _SNAP_HINT = "BAMF_DESKTOP_FILE_HINT"
 _SYSTEM_FLATPAK = "/var/lib/flatpak"
 # flatpak run's options that pick which installed copy runs.
-_SELECTORS = ("--branch=", "--arch=", "--installation=")
+_SELECTORS = ("--branch", "--arch", "--installation")
+# Its options that take a value, as --branch=stable or --branch stable.
+_VALUE_OPTIONS = {*_SELECTORS, "--command", "--env"}
+# Where a distro's own programs are: a command there may be a wrapper of the
+# file an entry runs (Arch's /usr/bin/firefox runs /usr/lib/firefox/firefox),
+# so its name is enough. A path anywhere else ("/opt/work/firefox") is a
+# pick of its own, and only that very file is the same program.
+_SYSTEM_BIN_DIRS = frozenset({"/usr/bin", "/bin", "/usr/local/bin"})
+
+
+def program_name(commandline):
+    """The program a menu entry's Exec line starts: "firefox" for "/usr/bin/firefox %u".
+
+    Skips "env" and its VAR=value words (Snap's entries), and reads Flatpak's
+    --command= since the line itself starts "flatpak run".
+    """
+    try:
+        words = shlex.split(commandline or "")
+    except ValueError:
+        return ""
+    for word in words:
+        if word.startswith("--command="):
+            return word.split("=", 1)[1]
+    for word in words:
+        if word != "env" and "=" not in word:
+            return os.path.basename(word)
+    return ""
 
 
 def install_kind(commandline):
@@ -50,11 +78,10 @@ class Launch(NamedTuple):
     args: tuple             # without what the desktop fills in
     env: frozenset          # (name, value) of its own settings, the last given of each
     path: str = ""          # the file it runs, installed the usual way and found
-    # Its path is its own pick, not what PATH finds by that name
-    # ("/opt/work/firefox"): only that very file is the same program.
-    pinned: bool = False
+    pinned: bool = False    # a path outside _SYSTEM_BIN_DIRS: only that file is it
     command: str = ""       # a Flatpak's: --command, else its app's own
     selectors: frozenset = frozenset()  # a Flatpak's --branch and the like
+    options: frozenset = frozenset()    # its other options (--clear-env): these must agree
 
 
 def entry_starting(command, apps):
@@ -78,12 +105,15 @@ def entry_starting(command, apps):
 
 
 def same_start(entry: Launch, wanted: Launch) -> bool:
-    """Whether a menu *entry*'s Launch starts what *wanted* does."""
+    """Whether a menu *entry*'s Launch starts what *wanted* does. Of a
+    Flatpak's --branch, --arch and installation, only those both name are
+    compared: one neither names is Flatpak's default, which may be either."""
     if wanted.pinned and not (wanted.path and entry.path == wanted.path):
         return False
     shared = {key for key, _ in entry.selectors} & {key for key, _ in wanted.selectors}
     return bool(entry.names & wanted.names) and entry.args == wanted.args \
         and entry.env == wanted.env and entry.command == wanted.command \
+        and entry.options == wanted.options \
         and {s for s in entry.selectors if s[0] in shared} == \
         {s for s in wanted.selectors if s[0] in shared}
 
@@ -115,44 +145,85 @@ def _program_start(words, install, env):
     Flatpak's exports/bin is the Flatpak of that app id."""
     found = shutil.which(words[0])
     if found and f"{os.sep}exports{os.sep}bin{os.sep}" in found:
-        app = os.path.basename(found)
-        return Launch("flatpak", frozenset({app}), _args(words[1:]), frozenset(env.items()),
-                      command=_flatpak_default_command(app))
+        return _exported_flatpak(found, words[1:], env)
     names, path, pinned = {os.path.basename(words[0])}, "", False
     if not install:
         path = os.path.realpath(found) if found else ""
         if path:
             names.add(os.path.basename(path))
-        on_path = shutil.which(os.path.basename(words[0]))
         pinned = os.sep in words[0] and (
-            not path or not on_path or os.path.realpath(on_path) != path)
+            not path or os.path.dirname(os.path.abspath(words[0])) not in _SYSTEM_BIN_DIRS)
     return Launch(install, frozenset(names), _args(words[1:]), frozenset(env.items()),
                   path, pinned)
+
+
+def _exported_flatpak(found, args, env):
+    """The Launch of *found*, a command in a Flatpak installation's
+    exports/bin: that installation's Flatpak of its app id."""
+    app = os.path.basename(found)
+    user_root = os.path.join(data_home(), "flatpak")
+    installation = ("user" if found.startswith(user_root + os.sep) else
+                    "system" if found.startswith(_SYSTEM_FLATPAK + os.sep) else "?")
+    selectors = {("--installation", installation)}
+    return Launch("flatpak", frozenset({app}), _args(args), frozenset(env.items()),
+                  command=_flatpak_default_command(app, dict(selectors)),
+                  selectors=frozenset(selectors))
 
 
 def _flatpak_start(words, env):
     """The Launch of a "flatpak run" command's *words*, or None."""
     after_run = words[words.index("run") + 1:] if "run" in words else []
-    at = next((i for i, w in enumerate(after_run) if not w.startswith("-")), None)
-    if at is None:
+    options, at = _flatpak_options(after_run)
+    if at >= len(after_run):
         return None
-    app, options = after_run[at], after_run[:at]
-    command = next((o.split("=", 1)[1] for o in options if o.startswith("--command=")), "")
-    selectors = {("--installation", o[2:]) for o in options if o in ("--user", "--system")}
-    selectors |= {tuple(o.split("=", 1)) for o in options if o.startswith(_SELECTORS)}
-    env.update(o.split("=", 2)[1:] for o in options
-               if o.startswith("--env=") and o.count("=") >= 2)
-    return Launch("flatpak", frozenset({app}), _args(after_run[at + 1:]),
-                  frozenset(env.items()), command=command or _flatpak_default_command(app),
-                  selectors=frozenset(selectors))
+    named = dict(options)
+    env.update(v.split("=", 1) for n, v in options if n == "--env" and "=" in v)
+    selectors = {(n, v) for n, v in options if n in _SELECTORS}
+    others = {(n, v) for n, v in options
+              if n not in _VALUE_OPTIONS and n != "--file-forwarding"}
+    return Launch("flatpak", frozenset({after_run[at]}), _args(after_run[at + 1:]),
+                  frozenset(env.items()),
+                  command=named.get("--command") or _flatpak_default_command(
+                      after_run[at], dict(selectors)),
+                  selectors=frozenset(selectors), options=frozenset(others))
 
 
-def _flatpak_default_command(app: str) -> str:
-    """The command Flatpak runs for *app* when none is named: its
-    metadata's, the user's copy first as Flatpak looks; "" unknown."""
-    home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    for root in (os.path.join(home, "flatpak"), _SYSTEM_FLATPAK):
-        path = os.path.join(root, "app", app, "current", "active", "metadata")
+def _flatpak_options(after_run):
+    """The options before the app id in *after_run*, as (name, value) pairs
+    (--user is ("--installation", "user"), --system and the default
+    installation "system"), and where the app id is."""
+    options, at = [], 0
+    while at < len(after_run) and after_run[at].startswith("-"):
+        name, eq, value = after_run[at].partition("=")
+        if not eq and name in _VALUE_OPTIONS and at + 1 < len(after_run):
+            at += 1
+            value = after_run[at]
+        if name in ("--user", "--system"):
+            name, value = "--installation", name[2:]
+        if name == "--installation" and value == "default":
+            value = "system"
+        options.append((name, value))
+        at += 1
+    return options, at
+
+
+def _flatpak_default_command(app: str, selectors: dict) -> str:
+    """The command Flatpak runs for *app* when none is named, from the
+    metadata of the copy *selectors* pick (--installation, --branch,
+    --arch); with none, the user's copy first, as Flatpak looks. "" when
+    it can't be known: another installation, an --arch with no --branch,
+    or a file that can't be read."""
+    installation = selectors.get("--installation")
+    roots = {"user": [os.path.join(data_home(), "flatpak")], "system": [_SYSTEM_FLATPAK],
+             None: [os.path.join(data_home(), "flatpak"), _SYSTEM_FLATPAK]}.get(installation, [])
+    if "--branch" in selectors:
+        deployment = [selectors.get("--arch") or os.uname().machine, selectors["--branch"]]
+    elif "--arch" in selectors:
+        return ""
+    else:
+        deployment = ["current"]
+    for root in roots:
+        path = os.path.join(root, "app", app, *deployment, "active", "metadata")
         parser = configparser.ConfigParser(interpolation=None, strict=False)
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
@@ -161,7 +232,7 @@ def _flatpak_default_command(app: str) -> str:
             continue
         except (OSError, configparser.Error) as exc:
             log.info("Couldn't read %s: %s", path, exc)
-            continue
+            return ""
         return parser.get("Application", "command", fallback="")
     return ""
 

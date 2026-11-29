@@ -241,9 +241,8 @@ def forget_our_components(bus=None) -> bool:
 def _desktop_file_exists(name) -> bool:
     """Whether an app's .desktop file (*name*, "org.kde.foo.desktop") is
     installed, so its launch shortcut still works."""
-    dirs = [os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")]
-    dirs += (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
-    return any(os.path.isfile(os.path.join(d, "applications", name)) for d in dirs if d)
+    return any(os.path.isfile(os.path.join(d, "applications", name))
+               for d in desktop_detect.data_dirs())
 
 
 def _app_shortcut_clashes(bus, shortcuts) -> dict:

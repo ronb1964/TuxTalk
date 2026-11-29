@@ -13,15 +13,17 @@ WEB = "xfce4-web-browser.desktop"
 
 @pytest.fixture
 def xdg(tmp_path, monkeypatch):
-    """A user's and a system's config and data folders, an empty PATH, and
-    Firefox's Flatpak, whose own command is firefox."""
+    """A user's and a system's config and data folders, an empty PATH that
+    stands for /usr/bin, and Firefox's Flatpak, whose own command is firefox."""
     dirs = {name: tmp_path / name
             for name in ("config", "sysconfig", "data", "sysdata", "bin", "flatpak")}
     for folder in dirs.values():
         folder.mkdir()
-    write(dirs["flatpak"], "app/org.mozilla.firefox/current/active/metadata",
-          "[Application]\nname=org.mozilla.firefox\ncommand=firefox\n")
+    for deployment in ("current", f"{os.uname().machine}/stable"):
+        write(dirs["flatpak"], f"app/org.mozilla.firefox/{deployment}/active/metadata",
+              "[Application]\nname=org.mozilla.firefox\ncommand=firefox\n")
     monkeypatch.setattr(launch_match, "_SYSTEM_FLATPAK", str(dirs["flatpak"]))
+    monkeypatch.setattr(launch_match, "_SYSTEM_BIN_DIRS", frozenset({str(dirs["bin"])}))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(dirs["config"]))
     monkeypatch.setenv("XDG_CONFIG_DIRS", str(dirs["sysconfig"]))
     monkeypatch.setenv("XDG_DATA_HOME", str(dirs["data"]))
@@ -173,6 +175,10 @@ def picked(xdg, command):
      "org.mozilla.firefox.desktop"),
     ("{bin}/firefox", [LAUNCHER, FIREFOX_FLATPAK, FIREFOX], "firefox.desktop"),
     ("{bin}/firefox", [LAUNCHER, FIREFOX_SNAP], "firefox_firefox.desktop"),       # Xubuntu
+    ("flatpak run --branch stable --system org.mozilla.firefox",
+     [LAUNCHER, MenuApp("sys.desktop", "flatpak run --installation=default --branch=stable "
+                                       "--command=firefox org.mozilla.firefox @@u %u @@")],
+     "sys.desktop"),
     ("env MOZ_X11=1 librewolf", [LAUNCHER, LIBREWOLF,
                                  MenuApp("librewolf-x11.desktop", "env MOZ_X11=1 librewolf %u")],
      "librewolf-x11.desktop"),
@@ -205,6 +211,55 @@ def test_of_two_programs_of_one_name_the_one_at_the_helpers_path(xdg, tmp_path):
     assert app_finder._app_behind_xfce_launcher(WEB, menu[:2]) == WEB     # only the other
     picked(xdg, str(tmp_path / "opt/gone/firefox"))
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+def test_arch_s_librewolf_is_found_by_the_file_its_command_leads_to(xdg, tmp_path):
+    """Arch's /usr/bin/librewolf is a link to the file LibreWolf's entry
+    runs, /usr/lib/librewolf/librewolf; a private window runs it too."""
+    program = installed_at(tmp_path / "usr/lib/librewolf/librewolf")
+    (xdg["bin"] / "librewolf").symlink_to(program)
+    menu = [LAUNCHER, MenuApp("private.desktop", f"{program} --private-window %u"),
+            MenuApp("librewolf.desktop", f"{program} %u")]
+    picked(xdg, str(xdg["bin"] / "librewolf"))
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "librewolf.desktop"
+
+
+def test_a_helper_whose_program_is_gone_leaves_xfces_entry(xdg):
+    """Xfce couldn't run it either: its entry says why, no other app opens."""
+    picked(xdg, str(xdg["bin"] / "librewolf"))
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, LIBREWOLF]) == WEB
+
+
+def test_another_librewolf_earlier_in_path_doesnt_hide_the_distros(xdg, tmp_path,
+                                                                    monkeypatch):
+    """/usr/local/bin/librewolf before /usr/bin: the helper's /usr/bin one is
+    still the distro's wrapper of the file LibreWolf's entry runs."""
+    local = tmp_path / "local"
+    installed_at(local / "librewolf")
+    monkeypatch.setenv("PATH", f"{local}:{xdg['bin']}")
+    picked(xdg, "{bin}/librewolf")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, LIBREWOLF]) \
+        == "librewolf.desktop"
+
+
+def test_a_path_of_its_own_is_only_that_file_even_in_path(xdg, tmp_path, monkeypatch):
+    work, personal = (installed_at(tmp_path / f"opt/{name}/firefox")
+                      for name in ("work", "personal"))
+    monkeypatch.setenv("PATH", f"{tmp_path / 'opt/work'}:{xdg['bin']}")
+    picked(xdg, work)
+    menu = [LAUNCHER, MenuApp("personal.desktop", f"{personal} %u")]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+def test_a_flatpaks_own_command_comes_from_the_installation_it_runs_from(xdg):
+    """A user copy saying sh doesn't make --system run sh."""
+    write(xdg["data"], "flatpak/app/org.mozilla.firefox/current/active/metadata",
+          "[Application]\ncommand=sh\n")
+    picked(xdg, "flatpak run --system org.mozilla.firefox")
+    menu = [LAUNCHER,
+            MenuApp("sh.desktop", "flatpak run --system --command=sh org.mozilla.firefox"),
+            MenuApp("ff.desktop", "flatpak run --system --command=firefox org.mozilla.firefox")]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "ff.desktop"
 
 
 def test_open_files_is_thunar_not_its_bulk_rename(xdg):
@@ -283,6 +338,12 @@ def test_a_flatpak_picked_through_xfces_own_helper_is_found(xdg, monkeypatch):
     ("flatpak run --branch=beta org.mozilla.firefox", [LAUNCHER, FIREFOX_FLATPAK]),
     ("env HOME=/work HOME=/home firefox",                  # the last of each counts
      [LAUNCHER, MenuApp("home.desktop", "env HOME=/home HOME=/work firefox %u")]),
+    ("flatpak run --clear-env org.mozilla.firefox", [LAUNCHER, FIREFOX_FLATPAK]),
+    ("flatpak run --arch=aarch64 --branch=stable org.mozilla.firefox", [LAUNCHER, FIREFOX_FLATPAK]),
+    ("flatpak run --user org.mozilla.firefox",
+     [LAUNCHER, MenuApp("sys.desktop",
+                        "flatpak run --system --command=firefox org.mozilla.firefox")]),
+    ("env BAMF_DESKTOP_FILE_HINT=x firefox", [LAUNCHER, FIREFOX]),        # only a Snap's is skipped
 ])
 def test_xfces_web_browser_stays_the_default_without_one_entry_for_its_pick(xdg, command, menu):
     picked(xdg, command)

@@ -16,6 +16,19 @@ def config_home() -> str:
     return os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 
 
+def data_home() -> str:
+    """The user's data folder, where their menu entries and Flatpak's user
+    apps are. Not TuxTalk's own (config.py), which differs inside a Flatpak."""
+    return os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+
+
+def data_dirs() -> list:
+    """XDG's data folders, the user's first. An empty part of XDG_DATA_DIRS
+    ("/usr/share:") is no folder, not the one TuxTalk runs in."""
+    others = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    return [data_home(), *(d for d in others if d)]
+
+
 def get_desktop_environment() -> str:
     """
     Detect the current desktop environment

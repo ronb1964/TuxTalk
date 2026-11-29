@@ -15,11 +15,10 @@ import configparser
 import difflib
 import logging
 import os
-import shlex
 from dataclasses import dataclass
 
 from . import launch_match, xfce_helpers
-from .launch_match import install_kind
+from .launch_match import install_kind, program_name
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
@@ -300,25 +299,6 @@ def find(request, entries, defaults, strict=False):
         return _NONE
     apps = _one_of_each_app(hits, entries, request.install)
     return Found("one" if len(apps) == 1 else "tie", apps, partial)
-
-
-def program_name(commandline):
-    """The program a menu entry's Exec line starts: "firefox" for "/usr/bin/firefox %u".
-
-    Skips "env" and its VAR=value words (Snap's entries), and reads Flatpak's
-    --command= since the line itself starts "flatpak run".
-    """
-    try:
-        words = shlex.split(commandline or "")
-    except ValueError:
-        return ""
-    for word in words:
-        if word.startswith("--command="):
-            return word.split("=", 1)[1]
-    for word in words:
-        if word != "env" and "=" not in word:
-            return os.path.basename(word)
-    return ""
 
 
 def _desktop_apps():

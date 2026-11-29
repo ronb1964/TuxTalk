@@ -18,7 +18,7 @@ import logging
 import os
 import shutil
 
-from .desktop_detect import config_home
+from .desktop_detect import config_home, data_dirs
 
 log = logging.getLogger(__name__)
 
@@ -104,17 +104,11 @@ def _first_file(folders, name):
 
 
 def _config_dirs() -> list:
-    """XDG's config folders, the user's first."""
-    return [config_home(), *_folders("XDG_CONFIG_DIRS", "/etc/xdg")]
+    """XDG's config folders, the user's first; an empty part is no folder."""
+    others = (os.environ.get("XDG_CONFIG_DIRS") or "/etc/xdg").split(":")
+    return [config_home(), *(d for d in others if d)]
 
 
 def _data_dirs() -> list:
     """XDG's data folders, the user's first, then Xfce's own."""
-    home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    return [home, *_folders("XDG_DATA_DIRS", "/usr/local/share:/usr/share"), _XFCE_DATA_DIR]
-
-
-def _folders(variable: str, default: str) -> list:
-    """The folders the ":"-separated *variable* lists, else *default*'s; an
-    empty part is no folder (not the one TuxTalk runs in)."""
-    return [d for d in (os.environ.get(variable) or default).split(":") if d]
+    return [*data_dirs(), _XFCE_DATA_DIR]
