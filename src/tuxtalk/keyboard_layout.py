@@ -36,7 +36,8 @@ Finding the active layout and its options depends on the desktop:
              with libxkbregistry. It reports no options: libxkbcommon's
              defaults are used, as Sway does when its config sets none
   X11        setxkbmap -query for the list and options, XkbGetState for which
-             layout is on
+             layout is on; asked first on any X11 desktop, KDE and GNOME too,
+             since the X server is what turns the keys into letters
   otherwise  the system default (xorg.conf.d / /etc/default/keyboard)
 Options None means "the desktop passes none": libxkbcommon then takes
 XKB_DEFAULT_OPTIONS. "" means no options. Options that can't be read are
@@ -638,6 +639,20 @@ def _x11_layout():
     return _first(fields["layout"], group), variant, fields.get("options", "")
 
 
+def _x11_server_layout():
+    """_x11_layout, or None when the X server can't be asked (no setxkbmap):
+    the desktop's own answer comes next."""
+    try:
+        found = _x11_layout()
+    except (OSError, subprocess.SubprocessError) as e:
+        if _failures.failed("x11 layout", e):
+            logger.info(f"Could not ask the X server for the keyboard layout: {e}")
+        return None
+    if _failures.worked("x11 layout"):
+        logger.info("The X server's keyboard layout can be read again")
+    return found
+
+
 def _system_layout():
     """The system-wide default (layout, variant, options), as set at install
     time or by localectl."""
@@ -667,6 +682,12 @@ def _system_layout():
 def _desktop_layout():
     """(layout, variant, XKB options) as the desktop in use reports them, or
     None where it doesn't say."""
+    # On X11 the X server turns TuxTalk's keys into letters, so its layout is
+    # the one to type for, whatever the desktop's own service says: KDE's
+    # answered "us" on a German X server set up at install (issue #57), and
+    # every y came out as z.
+    if desktop_detect.is_x11_session(os.environ) and (found := _x11_server_layout()):
+        return found
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         return _hyprland_layout()
     if os.environ.get("SWAYSOCK") or os.environ.get("I3SOCK"):
@@ -680,8 +701,6 @@ def _desktop_layout():
         return _gnome_layout()
     if desktop == "cosmic":
         return _cosmic_layout()
-    if desktop_detect.is_x11_session(os.environ):
-        return _x11_layout()
     return None
 
 
@@ -696,7 +715,22 @@ def active_layout():
         return _system_layout()
     if _failures.worked("layout"):
         logger.info("The desktop's keyboard layout can be read again")
-    return found if found and found[0] else _system_layout()
+    found = found if found and found[0] else _system_layout()
+    _note_layout(found)
+    return found
+
+
+_noted_layout = None
+
+
+def _note_layout(found) -> None:
+    """Log the layout typing goes by when it's new or changed, so a report of
+    swapped letters shows which one TuxTalk took."""
+    global _noted_layout
+    if found != _noted_layout:
+        _noted_layout = found
+        name = "unknown (US keys)" if not found else "-".join(filter(None, found[:2]))
+        logger.info(f"Typing for keyboard layout: {name}")
 
 
 US = ("us", "", None)

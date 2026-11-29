@@ -182,6 +182,11 @@ before 0.15.0, so older entries use that name.
   for a word with a letter your keyboard can't type ("café"): the paste
   also put the text on the primary selection (for terminals), and GTK apps
   drop their own selection when another program takes it.
+- On X11, TuxTalk types for the keyboard layout the X server uses, which is
+  what turns its keys into letters. On KDE it asked KDE's own keyboard
+  service, which can answer "us" when German was set up when the system
+  was installed, and then every y came out as z and z as y. TuxTalk's log
+  now names the layout it types for. Thanks to Andy (#57).
 - Xfce, i3 or another X11 desktop started with startx after a text login
   is X11 to TuxTalk now. Such a session keeps the login's "tty" type, and
   TuxTalk took it for no desktop at all: voice commands like "new tab" and

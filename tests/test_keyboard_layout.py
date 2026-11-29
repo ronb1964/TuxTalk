@@ -279,6 +279,14 @@ def test_untypable_text_raises_with_the_layout_and_character(monkeypatch):
 
 # --- finding the active layout ---------------------------------------------------
 
+@pytest.fixture(autouse=True)
+def _a_wayland_session_unless_said(monkeypatch):
+    """The tests run with an X display (xvfb): a test of a Wayland desktop
+    would otherwise ask that X server first, as an X11 session does."""
+    monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+    kl._noted_layout = None
+
+
 def _kde(monkeypatch, kxkbrc=None, session="wayland"):
     """A KDE session with Swiss French switched on. *kxkbrc* is what KDE's
     configuration says ({key: value}) when kreadconfig is asked."""
@@ -341,8 +349,40 @@ def test_kde_on_x11_asks_the_x_server(monkeypatch):
     """It holds what KDE applied, whichever way kxkbrc is set."""
     _kde(monkeypatch, {"Options": "compose:ralt", "ResetOldOptions": "true"}, session="x11")
     monkeypatch.setattr(kl, "_setxkbmap_query", lambda: (
-        "rules:      evdev\nlayout:     us,ch\noptions:    lv3:ralt_alt\n"))
+        "rules:      evdev\nlayout:     us,ch\nvariant:    ,fr\noptions:    lv3:ralt_alt\n"))
+    monkeypatch.setattr(kl, "_x11_active_group", lambda: 1)
     assert kl.active_layout() == ("ch", "fr", "lv3:ralt_alt")
+
+
+def test_kde_on_x11_types_for_the_x_servers_layout_not_kdes(monkeypatch):
+    """Issue #57: German set up at install, KDE's own service saying "us":
+    TuxTalk typed for US keys and every y came out as z. The X server turns
+    the keys into letters, so its layout is the one."""
+    _kde(monkeypatch, session="x11")
+    monkeypatch.setattr(kl, "_kde_layouts", lambda: ([("us", "")], 0))
+    monkeypatch.setattr(kl, "_setxkbmap_query", lambda: "rules:      evdev\nlayout:     de\n")
+    monkeypatch.setattr(kl, "_x11_active_group", lambda: 0)
+    assert kl.active_layout()[:2] == ("de", "")
+
+
+def test_kde_on_x11_without_setxkbmap_takes_kdes_layout(monkeypatch):
+    """No setxkbmap to ask the X server (Arch doesn't install it): KDE's answer."""
+    _kde(monkeypatch, session="x11")
+
+    def missing():
+        raise FileNotFoundError("setxkbmap")
+    monkeypatch.setattr(kl, "_setxkbmap_query", missing)
+    assert kl.active_layout()[:2] == ("ch", "fr")
+
+
+def test_the_layout_typed_for_is_logged_when_it_changes(monkeypatch, caplog):
+    """A report of swapped letters then shows which layout TuxTalk took."""
+    import logging
+    _x11(monkeypatch, "de", "", 0)
+    with caplog.at_level(logging.INFO, logger=kl.logger.name):
+        kl.active_layout()
+        kl.active_layout()
+    assert [r.getMessage() for r in caplog.records].count("Typing for keyboard layout: de") == 1
 
 
 def test_options_that_cant_be_read_keep_the_desktops_layout(monkeypatch):
