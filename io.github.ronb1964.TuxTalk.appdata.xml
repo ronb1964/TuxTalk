@@ -103,10 +103,11 @@
           <li>Self-corrections, voice editing and the tone word use a better AI, Qwen3.5-4B, which changes the meaning far less often. It's a 2.7 GB download; if you had the AI on, TuxTalk asks once whether to get it</li>
           <li>Keystroke Typing (No Clipboard), a new Text Injection choice, types your words without ever putting them on the clipboard. Thanks to Christian Reiß</li>
           <li>Nearly every command in the Voice Commands list can be said in German, and the list says which stay English</li>
-          <li>Voice editing works on X11 desktops like Xfce and Cinnamon too, and an X11 desktop started with startx is recognized as one</li>
+          <li>Voice editing works on X11 desktops like Xfce and Cinnamon too, an X11 desktop started with startx is recognized as one, and on X11 TuxTalk types for the X server's keyboard layout (a German keyboard on KDE typed z for y). Thanks to Andy</li>
           <li>Help shows what to say and what you get, each example checked against what TuxTalk really types, and its search finds everything Help shows</li>
-          <li>A spoken comma before a pause isn't lost, and a greeting keeps its comma before a new line</li>
-          <li>A punctuation mark said on its own goes on the end of what's there: "Is it ready?" then "period" makes "Is it ready.". Period at the end can be set to Never. Thanks to Andy</li>
+          <li>A spoken comma before a pause isn't lost, and the next word loses the stray capital the pause gave it; a greeting keeps its comma before a new line</li>
+          <li>Carrying on a sentence, mid-sentence or after the last dictation, no longer makes a name small: "Thanks, John will call"</li>
+          <li>A punctuation mark said on its own goes on the end of what's there: "Is it ready?" then "period" makes "Is it ready.", and "question mark" after the speech model's own makes no "??". Period at the end can be set to Never. Thanks to Andy</li>
           <li>On Xfce, web searches and "open browser" use the browser picked in Default Applications</li>
           <li>A second recording orb, the Crisp orb, sharp on a scaled screen, and both orbs follow a quiet microphone. Thanks to Bernát Gábor</li>
           <li>On GNOME, pasting no longer flashes a window, except while a clipboard history that skips marked text is running (GPaste, CopyQ, a clipboard extension), which keeps your dictations out of it, or with Put back what I'd copied on. Thanks to Bernát Gábor</li>

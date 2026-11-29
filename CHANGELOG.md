@@ -110,16 +110,28 @@ before 0.15.0, so older entries use that name.
   engine often writes a period for the pause ("Dear Anna comma. New line"),
   and TuxTalk kept that period and dropped your comma ("Dear Anna."). Now
   the mark you said wins, for "semicolon" and "colon" too, and in German
-  ("Komma", "Semikolon", "Doppelpunkt"). In English the capital the engine
-  gave the next word goes too ("See you tomorrow, bring snacks."), but
-  only for a common word that's never a name: a word the dictionaries also
-  write with a capital, a first name given to 100 or more US babies, a
-  family word, an app's name, one of Your Words and any word TuxTalk's
-  list doesn't hold keep theirs ("John", "Sage", "Mom", "Fedora"). In a
-  language that capitalises its nouns, such as German, none goes. And a
+  ("Komma", "Semikolon", "Doppelpunkt"). After a said comma or semicolon
+  the capital the engine gave the next word goes too ("See you tomorrow,
+  bring snacks."), but only for a common word that's never a name (see
+  the next entry). In a language that capitalises its nouns, such as
+  German, none goes. And a
   greeting keeps its comma before a spoken new line ("Dear Anna, new line"
   types "Dear Anna,"), also when the speech model writes your spoken
   "comma" as a comma itself, which TuxTalk used to drop as a pause.
+- A name keeps its capital where a dictation carries a sentence on: in the
+  middle of a sentence (fits the sentence you're in), after a dictation
+  that ended on "and" or was undone, and across a pause with Type at pause.
+  "Thanks, " and then "John will call" typed "Thanks, john will call".
+  In English only a common word that's never a name loses its capital, by
+  a list that comes with TuxTalk: it leaves out the places and people the
+  dictionaries write with a capital ("China", "More"), a first name given
+  to US babies, a family word, a letter and an app's name ("John", "Sage",
+  "Mom", "B", "Telegram"); for the commonest words only a name 5,000 or
+  more babies had counts, so "any", "said" and "beautiful" carry on small.
+  One of Your Words keeps its capitals too. In another language the first
+  word carries on small as before, except I, an acronym and Your Words, and
+  in German, where nouns have capitals, every capital stays (carrying on
+  after the last dictation made German nouns small before).
 - Keystroke Typing (No Clipboard), a new choice in Preferences → Advanced →
   Fine-tuning → Text Injection: TuxTalk types your words and never puts them
   on the clipboard, not even for a character your keyboard layout can't
@@ -188,8 +200,9 @@ before 0.15.0, so older entries use that name.
 - On X11, TuxTalk types for the keyboard layout the X server uses, which is
   what turns its keys into letters. On KDE it asked KDE's own keyboard
   service, which can answer "us" when German was set up when the system
-  was installed, and then every y came out as z and z as y. TuxTalk's log
-  now names the layout it types for. Thanks to Andy (#57).
+  was installed, and then every y came out as z and z as y. It asks with
+  setxkbmap, which most X11 desktops have (on Arch: xorg-setxkbmap).
+  TuxTalk's log now names the layout it types for. Thanks to Andy (#57).
 - Xfce, i3 or another X11 desktop started with startx after a text login
   is X11 to TuxTalk now. Such a session keeps the login's "tty" type, and
   TuxTalk took it for no desktop at all: voice commands like "new tab" and

@@ -1198,14 +1198,6 @@ def test_a_quoted_address_keeps_the_period_outside():
     assert normalize_text("he said open quote hello close quote") == "He said \u201chello.\u201d"
 
 
-@pytest.mark.parametrize("first", ["I\u2019m", "I\u2019ll", "I\u2019d"])
-def test_a_curly_i_contraction_keeps_its_capital(first):
-    """After a mid-sentence fit, "I’m" with the curly apostrophe some engines
-    write became "i’m"."""
-    from tuxtalk.normalize import safe_to_lowercase_first_word
-    assert not safe_to_lowercase_first_word(f"{first} here.")
-
-
 # --- the engine's own period after a spoken mark (CODE_HEALTH 138) ----------------------
 
 @pytest.mark.parametrize("said, typed", [
@@ -1263,10 +1255,10 @@ def test_a_closing_french_quote_isnt_taken_for_more_to_come():
     ("Hallo Bob Strichpunkt, neue Zeile, bis bald", "de", f"Hallo Bob;{LINE_BREAK}Bis bald."),
 ])
 def test_a_greeting_ending_in_any_spoken_mark_gets_no_comma_after_it(said, lang, written):
-    """Every mark word, not a few of them (release re-check, Claude)."""
+    """Every mark word, not a few of them."""
     assert normalize_text(said, lang=lang) == written
 
 
 def test_a_greeting_with_its_mark_said_gets_no_second_one():
-    """"Hi Bob semicolon, new line" typed "Hi Bob;," (release review, Claude)."""
+    """"Hi Bob semicolon, new line" typed "Hi Bob;,"."""
     assert normalize_text("Hi Bob semicolon, new line, see you") == f"Hi Bob;{LINE_BREAK}See you."

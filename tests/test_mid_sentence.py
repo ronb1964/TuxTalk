@@ -6,21 +6,28 @@ are capitalized for reasons that have nothing to do with sentence position,
 and lowercasing those corrupts them: the pronoun "I" would become "i", and the
 acronym "NASA" "nASA".
 
-Proper nouns ("Paris") are genuinely ambiguous, since Whisper capitalizes them
-both as sentence starts and as names: only Your Words and forms like I and
-NASA are protected, so an unlisted name is lowercased too.
+Names ("John", "Paris") are capitalized both as sentence starts and as
+names, so in English only a common word that's never a name loses its
+capital (word_cases), and in German, which capitalizes its nouns, none does.
 """
 
 import pytest
 
-from tuxtalk import dictation_text, keyboard_output, pipeline
+from tuxtalk import dictation_text, keyboard_output, pipeline, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
 
 def _prep(text, continues=True):
     return dictation_text.prepare_text(text, False, True, False, settings=live,
-                                       continues=lambda: continues)
+                                       continues=lambda: continues,
+                                       uncapitalise=word_cases.lowercased)
+
+
+def _job(language=None):
+    return pipeline._Job(beeps_on=False, smart_quotes=False, notify_on=False,
+                         language=language, auto_space=False, auto_period=True,
+                         injection_mode="type", chunk_role=None, message=rs.Message())
 
 
 def test_the_pronoun_i_is_not_lowercased():
@@ -38,6 +45,24 @@ def test_an_acronym_is_not_mangled():
 def test_an_ordinary_word_is_still_lowercased():
     """The actual purpose of the feature must still work."""
     assert _prep("The cat sat") == "the cat sat."
+
+
+def test_a_name_keeps_its_capital():
+    assert _prep("John called back") == "John called back."
+
+
+@pytest.mark.parametrize("language, said, typed", [
+    ("en", "The cat sat", "the cat sat."),
+    ("en", "John called back", "John called back."),
+    ("de", "Hand aufs Herz", "Hand aufs Herz."),
+])
+def test_the_dictation_s_language_decides_what_carries_on_small(monkeypatch, language, said,
+                                                                 typed):
+    """Through the pipeline: German gives every noun a capital, so none goes."""
+    monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
+    monkeypatch.setattr(pipeline, "_continues_sentence", lambda: True)
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert pipeline._prepared(said, _job(language), True, "", ai=False) == typed
 
 
 def test_normal_dictation_is_untouched():
@@ -60,10 +85,7 @@ def test_prepared_text_ends_the_sentence_left_unfinished(monkeypatch, said, stil
     """Carried on once: the dictation after it starts its own sentence.
     Nothing at all leaves it open for the next."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
-    job = pipeline._Job(beeps_on=False, smart_quotes=False, notify_on=False, language=None,
-                        auto_space=False, auto_period=True, injection_mode="type",
-                        chunk_role=None, message=rs.Message())
-    pipeline._prepared(said, job, True, "", ai=False)
+    pipeline._prepared(said, _job(), True, "", ai=False)
     assert rs.state.continue_mid_sentence is still_open
 
 
@@ -85,8 +107,5 @@ def test_a_snippet_of_only_spaces_still_ends_the_sentence(monkeypatch):
     """Text of spaces was typed, so the next dictation starts afresh."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(dictation_text, "prepare_text", lambda *a, **k: "   ")
-    job = pipeline._Job(beeps_on=False, smart_quotes=False, notify_on=False, language=None,
-                        auto_space=False, auto_period=True, injection_mode="type",
-                        chunk_role=None, message=rs.Message())
-    pipeline._prepared("space space", job, True, "", ai=False)
+    pipeline._prepared("space space", _job(), True, "", ai=False)
     assert rs.state.continue_mid_sentence is False

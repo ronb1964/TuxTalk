@@ -16,6 +16,7 @@ depends=('fuse2' 'wl-clipboard' 'libayatana-appindicator')
 optdepends=(
     'pipewire-pulse: PipeWire audio support'
     'pulseaudio: PulseAudio support'
+    'xorg-setxkbmap: type for the right keyboard layout on X11'
 )
 # Called TalkType (talktype-appimage) until 0.15.0. replaces= lets pacman and
 # AUR helpers swap the old package for this one; the AUR merge request moves

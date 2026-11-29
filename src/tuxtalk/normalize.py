@@ -6,6 +6,7 @@ import re
 
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
+from .word_cases import WORD
 
 # A line break in a dictation ("new line"). Typed, it's a Shift+Enter: a plain
 # Enter would send a chat message or run a terminal's half-typed command.
@@ -251,7 +252,7 @@ _ENGINE_MARK_AFTER = r"(?:" + _ENGINE_MARK + r")?"
 # The same, where the engine's period stands before a word: the engine gave
 # that word a capital for the sentence it began ("See you tomorrow comma.
 # Bring snacks"). The said mark is followed by _RESTORED to find it again
-# (_soften_after_restored); the word itself isn't taken, so a mark said
+# (_uncapitalise_after_restored); the word itself isn't taken, so a mark said
 # next ("comma. Comma and then") is still read.
 _ENGINE_MARK_THEN_WORD = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|" + _ENGINE_MARK + r")?"
 _RESTORED = "\ue000"       # a private-use character: never in dictated text
@@ -446,10 +447,10 @@ _GERMAN_MARKS = [
     (re.compile(r"\beckige\s+klammer\s+zu\b", re.IGNORECASE), "]"),
     (re.compile(r"\bklammer\s+auf\b", re.IGNORECASE), "("),
     (re.compile(r"\bklammer\s+zu\b", re.IGNORECASE), ")"),
-    (re.compile(r"\b(?:komma|beistrich)\b" + _ENGINE_MARK_AFTER.format(own=","),
-                re.IGNORECASE), ","),
-    (re.compile(r"\b(?:semikolon|strichpunkt)\b" + _ENGINE_MARK_AFTER.format(own=";"),
-                re.IGNORECASE), ";"),
+    (re.compile(r"\b(?:komma|beistrich)\b" + _ENGINE_MARK_THEN_WORD.format(own=","),
+                re.IGNORECASE), _said_mark(",")),
+    (re.compile(r"\b(?:semikolon|strichpunkt)\b" + _ENGINE_MARK_THEN_WORD.format(own=";"),
+                re.IGNORECASE), _said_mark(";")),
     # "Doppel Punkt" ending a dictation is "doubles" and a full stop.
     (re.compile(r"\bdoppel(?:punkt|\s+punkt(?!\W*$))\b" + _ENGINE_MARK_AFTER.format(own=":"),
                 re.IGNORECASE), ":"),
@@ -971,31 +972,31 @@ def _greeting_comma(lang: str):
 _GREETING_COMMA = {lang: _greeting_comma(lang) for lang in _GREETINGS}
 
 
-def _spoken_marks_to_symbols(text: str, lang: str, soften=None) -> str:
+def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None) -> str:
     """Spoken punctuation and breaks as symbols: "comma" is ",", "new line"
     LINE_BREAK, and with *lang* "de" "Komma" too. Quotes first, each a mark
     or the word (spoken_quotes), then the phrases before single words
     ("question mark" before "mark"). A greeting's comma before a line break
-    is said as a word first, so it stays (_GREETINGS). *soften*: see
-    _soften_after_restored."""
+    is said as a word first, so it stays (_GREETINGS). *uncapitalise*: see
+    _uncapitalise_after_restored."""
     text = _GREETING_COMMA["de" if lang == "de" else "en"].sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text)
     german = _GERMAN_MARKS if lang == "de" else ()
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
-    return _soften_after_restored(text, soften)
+    return _uncapitalise_after_restored(text, uncapitalise)
 
 
-_RE_RESTORED_WORD = re.compile(_RESTORED + r"(\s+)([^\W\d_][\w'\u2019]*)")
+_RE_RESTORED_WORD = re.compile(_RESTORED + rf"(\s+)({WORD})")
 
 
-def _soften_after_restored(text: str, soften) -> str:
+def _uncapitalise_after_restored(text: str, uncapitalise) -> str:
     """*text* with the word after each said comma or semicolon that took the
-    engine's period given *soften*'s answer (word_cases.lowercased, from the
-    caller, who knows whether the dictation's language capitalises nouns
-    and the user's Your Words), or left as it is without one."""
-    if soften:
-        text = _RE_RESTORED_WORD.sub(lambda m: m[1] + soften(m[2]), text)
+    engine's period given *uncapitalise*'s answer (word_cases.lowercased, from
+    the caller, who knows the dictation's language and the user's Your
+    Words), or left as it is without one."""
+    if uncapitalise:
+        text = _RE_RESTORED_WORD.sub(lambda m: m[1] + uncapitalise(m[2]), text)
     return text.replace(_RESTORED, "")
 
 
@@ -1092,16 +1093,16 @@ def _finish_addresses(text: str) -> str:
 
 
 def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
-                   soften=None) -> str:
+                   uncapitalise=None) -> str:
     """Spoken punctuation -> symbols; tidy punctuation; auto-capitalize; keep newlines/tabs.
 
-    auto_period mirrors Period at the end's Always (As heard: off);
-    *lang* is the command language, "de" adding the German mark words.
-    *soften*, given the word after a said comma that took the engine's
-    period, answers what it becomes (_soften_after_restored).
-    It is honoured *here* as well as in append_auto_punct: this pass ends every
+    auto_period mirrors Period at the end's Always (As heard: off). It is
+    honoured *here* as well as in append_auto_punct: this pass ends every
     line with a full stop and runs first, so otherwise unchecking the
     preference would do nothing.
+    *lang* is the command language, "de" adding the German mark words.
+    *uncapitalise*, given the word after a said comma that took the engine's
+    period, answers what it becomes (_uncapitalise_after_restored).
 
     The steps run in this order, each relying on the one before.
     """
@@ -1111,7 +1112,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     # Everything inside "open quote ... close quote" is kept as said.
     text, quoted_sections = _hold_quoted(text)
     text = _protect_command_words(text, lang)
-    text = _spoken_marks_to_symbols(text, lang, soften)
+    text = _spoken_marks_to_symbols(text, lang, uncapitalise)
     text = _RE_GERMAN_PAIR.sub("\u201e\\1" + _GERMAN_CLOSE, text)
     text = _tidy_punctuation(text)
     # Times before the spacing and capitals, which would otherwise read the
@@ -1180,36 +1181,3 @@ def swiss_spelling(text: str) -> str:
     if "ß" not in text and "ẞ" not in text:
         return text
     return _RE_SHARP_S_WORD.sub(_swiss_word, text)
-
-
-def safe_to_lowercase_first_word(text: str, your_words=()) -> bool:
-    """True when the leading capital is Whisper's sentence-start capital and
-    nothing more, so undoing it is safe.
-
-    Some words are capitalized for reasons that have nothing to do with
-    where the sentence begins, and lowercasing them corrupts real text:
-
-      * the pronoun "I" (and I'm / I'll / I've / I'd), which would become "i"
-      * acronyms, where only the first letter would change: "NASA" -> "nASA"
-      * one of *your_words* (Your Words), already spelled the user's way
-        ("TuxTalk", "New York", "TuxTalk's")
-
-    A name like "Anna" can't be told from a sentence start (Whisper
-    capitalizes both), so unless it's one of *your_words* this returns True
-    for it and the name may be lowercased: a known limitation, not a guess.
-    """
-    first = text.split(maxsplit=1)[0] if text.split() else ""
-    if not first:
-        return False
-    # The pronoun "I", bare or contracted.
-    stripped = first.rstrip(".,;:!?")
-    if stripped == "I" or stripped.startswith(("I'", "I\u2019")):     # I'm, I’ll
-        return False
-    # Acronyms: more than one capital and no lowercase letters ("NASA", "USA").
-    letters = [c for c in stripped if c.isalpha()]
-    if len(letters) > 1 and all(c.isupper() for c in letters):
-        return False
-    if your_words:
-        from .word_spelling import starts_with_word
-        return not starts_with_word(text, your_words)
-    return True

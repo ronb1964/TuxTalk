@@ -23,10 +23,12 @@ options, which can turn Right Alt into AltGr on a US layout
 Alt that types none, and the hotkey dropdown would misjudge Right Alt.
 
 Finding the active layout and its options depends on the desktop:
+  X11        the X server's own layout and options (setxkbmap), whatever
+             the desktop: it's what turns the keys into letters. The rows
+             below answer on Wayland, and on X11 without setxkbmap
   KDE        org.kde.keyboard over D-Bus (the active one of the configured
-             list); options from the X server on X11, and on Wayland from
-             kxkbrc through kreadconfig, as KWin applies them: only with
-             ResetOldOptions on
+             list); options from kxkbrc through kreadconfig, as KWin
+             applies them: only with ResetOldOptions on
   GNOME      gsettings org.gnome.desktop.input-sources (mru-sources first,
              options in xkb-options)
   COSMIC     the layout and options COSMIC Settings saves for cosmic-comp
@@ -366,12 +368,11 @@ def _kde_layouts():
 
 def _kde_options():
     """The XKB options KDE uses; its keyboard daemon's D-Bus interface
-    doesn't list them. On X11 the X server holds whatever KDE applied. On
-    Wayland they are kxkbrc's, read as KWin reads them (src/xkb.cpp):
-    Options only when ResetOldOptions is on, and None (libxkbcommon's
-    defaults) when it isn't, since KWin then passes none."""
-    if desktop_detect.is_x11_session(os.environ):
-        return _setxkbmap_fields().get("options", "")
+    doesn't list them. They are kxkbrc's, read as KWin reads them
+    (src/xkb.cpp): Options only when ResetOldOptions is on, and None
+    (libxkbcommon's defaults) when it isn't, since KWin then passes none.
+    On X11 the X server's own are asked first (_x11_server_layout); this
+    answers only where setxkbmap isn't installed."""
     # kreadconfig answers a bool by its exit code, 0 for true and 1 for false.
     reset = _kreadconfig("--key", "ResetOldOptions", "--type", "bool")
     if reset.returncode not in (0, 1):

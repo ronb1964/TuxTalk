@@ -12,11 +12,21 @@ so a name must never be on it. A word goes on when all of these hold:
   * the spell-check dictionary has it, and only in lowercase: hunspell's
     en_US, expanded as hunspell expands it, gives the forms. A word any
     dictionary or SCOWL entry writes with a capital at any size is out
-    ("will" for Will, "mark" for Mark, "hope" for Hope)
-  * no 100 or more US births were given it as a first name, in the Social
-    Security Administration's names since 1880 ("sage", "river", "brook")
+    ("will" for Will, "mark" for Mark, "hope" for Hope); for one of the
+    commonest words (SCOWL size 35) only SCOWL's sure capitals count, and
+    not a surname alone: "china" and "more" are out, "can", "best" and
+    "small" in
+  * it isn't a first name, by the Social Security Administration's US births
+    since 1880: 100 or more gave a name, unless the word is one of the
+    commonest (SCOWL size 35), where only 5,000 or more do ("sage", "river"
+    and "storm" are names; "any", "said" and "beautiful", each a few hundred
+    or thousand babies' name, are the word). Among those, a rarer name
+    that's also an everyday word ("Ash", "Honey") loses its capital
   * it isn't a family word or an app's name, which the lists below hold
-    ("mom", "fedora", "zoom"): neither source knows them as names
+    ("mom", "fedora", "telegram"): neither source knows them as names. An
+    app named with an everyday word ("code", "wine", "threads") stays on:
+    said after a comma it's far more often the word
+  * it's longer than one letter, or it's "a": "B is next" names the letter
 
 The list errs towards keeping a capital: a word left off only keeps the
 capital it had before. Run it again for newer sources, after downloading
@@ -38,14 +48,16 @@ import pathlib
 import re
 import sys
 import zipfile
-from collections import Counter
+from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "tuxtalk" / "words" / "en-lowercase.txt.gz"
 LICENSE = OUT.with_name("LICENSE")
 
 COMMON_SIZE = 50                # SCOWL's sizes: 35 the most common, 60 the dictionary
-NAME_BIRTHS = 100               # a first name given this often in total is a name
+COMMONEST_SIZE = 35
+NAME_BIRTHS = 100               # a first name given this often in total is a name...
+COMMONEST_NAME_BIRTHS = 5000    # ...or this often, for one of the commonest words
 # Said to or about a person, and written then with a capital ("Hi, Mom").
 FAMILY_WORDS = frozenset({
     "mom", "moms", "mommy", "mum", "mums", "mummy", "mama", "momma", "ma", "dad",
@@ -59,7 +71,10 @@ APP_NAMES = frozenset({
     "fedora", "gnome", "plasma", "slack", "zoom", "teams", "signal", "discord", "steam",
     "chrome", "edge", "safari", "outlook", "excel", "word", "office", "windows",
     "apple", "amazon", "dolphin", "spectacle", "konsole", "kate", "discover", "files",
-    "photos", "music", "mail", "maps", "notes", "calendar", "weather"
+    "photos", "music", "mail", "maps", "notes", "calendar", "weather",
+    "telegram", "notion", "proton", "mastodon", "twitch", "yelp", "copilot",
+    "perplexity", "opera", "chromium", "vim", "blender", "audacity", "totem",
+    "mint", "cosmic", "budgie", "tumbleweed", "android"
 })
 
 
@@ -123,13 +138,14 @@ def forms(stem: str, flags: str, rules: dict) -> set:
 
 
 def read_scowl(path: pathlib.Path):
-    """(common, capitalised): the words SCOWL sizes COMMON_SIZE or less, in
-    lowercase, with the forms an entry lists ("can" gives "could"); and the
-    words it surely writes with a capital at any size ("Hope"), folded. Not
+    """(common, commonest, capitalised): the words SCOWL sizes COMMON_SIZE
+    (and COMMONEST_SIZE) or less, in lowercase, with the forms an entry
+    lists ("can" gives "could"); and {word, folded: its tags} for the words
+    it surely writes with a capital at any size ("Hope": {"n/person"}). Not
     an all-capitals one (SO, WHO, an acronym, never the capitalised word),
     a two-letter one (an element, "He"), nor one it marks as only maybe
     capitalised ("Here <n/upper?>")."""
-    common, capitalised = set(), set()
+    common, commonest, capitalised = set(), set(), defaultdict(set)
     # "do <v>: (did | @: didst), done, doing, -" and "- <v> {be able}: could".
     entry = re.compile(r"([^\s:][^:<]*?) <([^>]*)>(?:\s*\{[^}]*\})?(?::\s*(.*))?")
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -139,16 +155,18 @@ def read_scowl(path: pathlib.Path):
         word, tag, listed = found.group(1).strip(), found.group(2), found.group(3) or ""
         if word[:1].isupper():
             if len(word) > 2 and word[1:] == word[1:].lower() and "?" not in tag:
-                capitalised.add(word.casefold())
-        elif int(re.match(r"\d+", line).group()) <= COMMON_SIZE:
-            common.add(word)
-            common |= set(re.findall(r"[a-z']+", listed))
-    return common, capitalised
+                capitalised[word.casefold()].add(tag)
+        elif (size := int(re.match(r"\d+", line).group())) <= COMMON_SIZE:
+            made = {word, *re.findall(r"[a-z']+", listed)}
+            common |= made
+            if size <= COMMONEST_SIZE:
+                commonest |= made
+    return common, commonest, capitalised
 
 
-def read_names(path: pathlib.Path) -> set:
-    """The first names, folded, given NAME_BIRTHS times or more in all the
-    years of the SSA's names.zip."""
+def read_births(path: pathlib.Path) -> Counter:
+    """{first name, folded: babies given it} in all the years of the SSA's
+    names.zip."""
     births = Counter()
     with zipfile.ZipFile(path) as archive:
         for member in archive.namelist():
@@ -156,7 +174,15 @@ def read_names(path: pathlib.Path) -> set:
                 for row in archive.read(member).decode("ascii").splitlines():
                     name, _sex, count = row.split(",")
                     births[name.casefold()] += int(count)
-    return {name for name, count in births.items() if count >= NAME_BIRTHS}
+    return births
+
+
+def is_name(form: str, births: Counter, commonest: set) -> bool:
+    """Whether *form*, or the word it's the possessive of ("sage's"), is a
+    first name (*births*), NAME_BIRTHS times given, or COMMONEST_NAME_BIRTHS
+    for one of the *commonest* words."""
+    word = form[:-2] if form.endswith("'s") else form
+    return births[word] >= (COMMONEST_NAME_BIRTHS if word in commonest else NAME_BIRTHS)
 
 
 def read_dictionary(dic: pathlib.Path):
@@ -206,13 +232,27 @@ def main() -> None:
                         default=pathlib.Path("/usr/share/doc/hunspell-en-US/README_en_US.txt"))
     args = parser.parse_args()
     licence = licence_text(args.dic, args.dic_readme, args.scowl_copyright)
-    common, scowl_capitals = read_scowl(args.scowl)
+    common, commonest, scowl_capitals = read_scowl(args.scowl)
     lower, capital = read_dictionary(args.dic)
+    births = read_births(args.names)
     # "I" is never small, and too short for the capitals the sources block.
-    never = (capital | scowl_capitals | read_names(args.names) | FAMILY_WORDS | APP_NAMES
-             | {"i"})
-    words = sorted({form for stem, made in lower.items() if stem in common
-                    for form in made} - never)
+    never = FAMILY_WORDS | APP_NAMES | {"i"}
+
+    def capitalised(word: str) -> bool:
+        if word in commonest:
+            return bool(scowl_capitals.get(word, set()) - {"n/surname"})
+        return word in capital or word in scowl_capitals
+
+    def kept(form: str) -> bool:
+        word = form[:-2] if form.endswith("'s") else form     # "mom's" is Mom's
+        return (not {form, word} & never and not capitalised(form) and not capitalised(word)
+                and not is_name(form, births, commonest) and (len(form) > 1 or form == "a"))
+
+    # A form is common when it is ("depend", made from "pend" with "de-") or
+    # its stem is ("brings").
+    words = sorted(form for form in {form for stem, made in lower.items()
+                                     for form in made if stem in common or form in common}
+                   if kept(form))
     OUT.parent.mkdir(exist_ok=True)
     # mtime=0: the same words make the same file, so a rebuild changes nothing in git.
     OUT.write_bytes(gzip.compress(("\n".join(words) + "\n").encode(), mtime=0))

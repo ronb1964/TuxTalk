@@ -2,11 +2,12 @@
 promises: each one is run through the same text path a dictation takes, with
 the setting it names, and has to come out as Help shows it. A change to how
 TuxTalk types can't leave Help saying something it no longer does."""
+import functools
 import os
 
 import pytest
 
-from tuxtalk import help_text
+from tuxtalk import help_text, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
@@ -23,8 +24,13 @@ def _typed(example):
     lang = example.get("lang", "en")
     live.apply(Settings(command_language=lang, **example.get("settings", {})))
     words, key = split_key_command(example["say"], lang)
+    # A German example is dictated in German, whose nouns keep their capitals;
+    # the others get the English rule a dictation gets (pipeline._uncapitalise).
+    rule = None if lang == "de" else functools.partial(word_cases.lowercased,
+                                                       your_words=live.words)
     text = prepare_text(words, live.settings.smart_quotes, True, False,
-                        app_kind=example.get("app", ""), ai=False, settings=live)
+                        app_kind=example.get("app", ""), ai=False, settings=live,
+                        uncapitalise=rule)
     # A line break is Shift+Enter; the space before one is never seen.
     lines = text.replace(LINE_BREAK, "\n").split("\n")
     return "\n".join(line.rstrip() for line in lines), key

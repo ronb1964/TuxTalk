@@ -9,7 +9,6 @@ command_language, remove_fillers, ai_corrections, ai_engine, swiss_spelling,
 no_final_period, loggable), and
 live_settings itself in the service. Whether the dictation carries on the
 last sentence is the caller's to say, since that depends on the window."""
-import functools
 import re
 from collections.abc import Callable
 
@@ -22,7 +21,6 @@ from .normalize import (
     leading_line_breaks,
     normalize_text,
     plain_for_app,
-    safe_to_lowercase_first_word,
     swiss_spelling,
 )
 from .sentence_fit import MARKS, is_abbreviation_stop
@@ -71,12 +69,14 @@ def _mark_alone(text: str, lang: str) -> str | None:
     return mark if probed.startswith(_PROBE) and len(mark) == 1 and mark in MARKS else None
 
 
-def _normalized(text: str, auto_period: bool, lang: str, whole: bool, soften=None) -> str:
+def _normalized(text: str, auto_period: bool, lang: str, whole: bool,
+                uncapitalise=None) -> str:
     """normalize_text of *text*, keeping a mark said at its start ("question
     mark", "comma and then he left"), which normalize_text alone drops with
     the engine's stray ones. Only a whole dictation's: a Type at pause
     phrase's marks are type_at_pause's to decide."""
-    text_alone = normalize_text(text, auto_period=auto_period, lang=lang, soften=soften)
+    text_alone = normalize_text(text, auto_period=auto_period, lang=lang,
+                                uncapitalise=uncapitalise)
     if not whole or not text.lstrip()[:1].isalpha():
         return text_alone       # an engine's stray mark comes as the mark itself
     # Asked with no auto-period: that would end the made-up word's line with
@@ -85,7 +85,7 @@ def _normalized(text: str, auto_period: bool, lang: str, whole: bool, soften=Non
     # A tuple, so an empty rest isn't "in" it as "" is in a string.
     if probed.startswith(_PROBE) and probed[len(_PROBE):][:1] in tuple(MARKS):
         return normalize_text(f"{_PROBE} {text}", auto_period=auto_period, lang=lang,
-                              soften=soften)[len(_PROBE):]
+                              uncapitalise=uncapitalise)[len(_PROBE):]
     return text_alone
 
 
@@ -142,17 +142,17 @@ def clean_up(text, ai, settings):
     return text
 
 
-def _carry_on_sentence(text, words, continues):
+def _carry_on_sentence(text, uncapitalise, continues):
     """*text* carrying on the sentence the last dictation left unfinished,
     when *continues* (asked only now, see prepare_text) says it does: its
-    first letter small, unless that would spoil a word (I, NASA, Your
-    Words)."""
+    first word's capital gone where *uncapitalise* allows (a name, I, NASA
+    and Your Words keep theirs)."""
     if not text or continues is None or not continues():
         return text
-    if text[0].isupper() and safe_to_lowercase_first_word(text, words):
-        text = text[0].lower() + text[1:]
+    carried = word_cases.first_lowercased(text, uncapitalise)
+    if carried != text:
         logger.info("Lowercased first letter for mid-sentence continuation")
-    return text
+    return carried
 
 
 def _address_on_its_own(processed: str, protected: dict[str, str], settings) -> str | None:
@@ -192,7 +192,7 @@ def _said_alone(processed: str, protected: dict[str, str], settings) -> str | No
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
-                 lowercase_ok: bool = False) -> str:
+                 uncapitalise=None) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -206,9 +206,10 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     the AI, which can take seconds: the window may change meanwhile),
     whether it carries on the sentence the last dictation left unfinished
     in the same window, so its first letter is small (_carry_on_sentence).
-    *lowercase_ok*: the dictation's language doesn't give every noun a
-    capital, so the one the engine gave the word after a said comma may go
-    (word_cases.lowercased; never one of Your Words).
+    *uncapitalise* (word_cases.lowercased, set up for the dictation's
+    language and Your Words; None where nouns have capitals) answers whether
+    the capital the engine gave a word only for a sentence start may go:
+    after a said comma, and carrying on the last dictation's sentence.
 
     Returns the final text string ready for injection.
     """
@@ -230,11 +231,9 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # Normalize text (capitalization, punctuation, etc.). auto_period is passed
     # through because this pass otherwise ends every line with a full stop of
     # its own, and append_auto_punct below would never get to decide.
-    soften = (functools.partial(word_cases.lowercased, your_words=settings.words)
-              if lowercase_ok else None)
     text = _normalized(
         processed if smart_quotes else processed.replace("\u201c","\"").replace("\u201d","\""),
-        auto_period, settings.command_language, whole, soften)
+        auto_period, settings.command_language, whole, uncapitalise)
     # A lone "open quote" or "close quote" becomes a curly quote inside
     # normalize_text, so the preference is applied to its output as well.
     if not smart_quotes:
@@ -267,7 +266,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     if settings.swiss_spelling:
         text = swiss_spelling(text)
 
-    text = _carry_on_sentence(text, settings.words, continues)
+    text = _carry_on_sentence(text, uncapitalise, continues)
 
     # Auto-period and auto-space. When the utterance ends with a line-break
     # command, the period lands BEFORE the break and no trailing space is

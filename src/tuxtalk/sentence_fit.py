@@ -9,7 +9,7 @@ import re
 
 from . import chunk_text
 from .language_codes import locale_language
-from .normalize import safe_to_lowercase_first_word
+from .word_cases import first_lowercased
 
 # How many characters on each side of the cursor are asked for: enough to
 # look past a few spaces to the nearest visible one.
@@ -68,17 +68,18 @@ def taken_by_mark(before: str, mark: str) -> str:
     return blanks if is_abbreviation_stop(word) else "." + blanks
 
 
-def fit(text: str, before: str, after: str, lowercase_ok: bool, words=()) -> str:
+def fit(text: str, before: str, after: str, uncapitalise=None) -> str:
     """*text*, a dictation shaped for typing, fitted between *before* and
     *after*, the text on either side of the cursor ("" at the start or end
-    of the field). *lowercase_ok*: the dictation's language doesn't
-    capitalise nouns. *words*: Your Words, which keep their capitals."""
+    of the field). *uncapitalise* (word_cases.lowercased, set up for the
+    dictation's language and Your Words; None where nouns have capitals)
+    answers whether its first word's capital may go mid-sentence."""
     if not text:
         return text
     own_sentence = _starts_sentence(before) or _breaks_inside(text.rstrip())
     # A full stop said on its own was put there by the user, text after it or not.
     said_stop = text.rstrip(_BLANKS) == "."
-    return _fit_end(_fit_start(text, before, lowercase_ok, words), after, own_sentence,
+    return _fit_end(_fit_start(text, before, uncapitalise), after, own_sentence,
                     keep_stop=said_stop)
 
 
@@ -101,7 +102,7 @@ def _starts_sentence(before):
         or visible.rstrip(_CLOSERS).endswith(tuple(_SENTENCE_ENDS))
 
 
-def _fit_start(text, before, lowercase_ok, words):
+def _fit_start(text, before, uncapitalise):
     """The start of *text* after *before*: carried on in lowercase in the
     middle of a sentence, with a space in front where one is missing.
     Punctuation said on its own and a line break go in as they are."""
@@ -109,9 +110,8 @@ def _fit_start(text, before, lowercase_ok, words):
     if text[0] in MARKS + _LINE_BREAKS + _BLANKS or not visible \
             or visible[-1] in _LINE_BREAKS:
         return text     # joins as it is, or a new line: a new sentence, as always
-    if not _starts_sentence(before) and lowercase_ok \
-            and text[0].isupper() and safe_to_lowercase_first_word(text, words):
-        text = text[0].lower() + text[1:]
+    if not _starts_sentence(before):
+        text = first_lowercased(text, uncapitalise)
     if before[-1] in _BLANKS or _opens(before):
         return text
     return " " + text
@@ -176,13 +176,19 @@ def _fit_end(text, after, own_sentence, keep_stop=False):
     return text
 
 
-def capitalised_nouns(language, auto_languages, usual_language: str) -> bool:
-    """Whether a dictation may be in a language that capitalises its nouns:
-    *language*, the dictation's own when set; else any of *auto_languages*
-    (those auto-detect picks from); else *usual_language*, the one first run
-    picked or the desktop's (recommend.effective_language)."""
+def dictation_languages(language, auto_languages, usual_language: str) -> set[str]:
+    """The languages a dictation may be in, as "en" or "de": *language*, the
+    dictation's own when set; else *auto_languages* (those auto-detect picks
+    from); else *usual_language*, the one first run picked or the desktop's
+    (recommend.effective_language)."""
     if language:
-        return locale_language(language) in _NOUN_CAPITALS
+        return {locale_language(language)}
     if auto_languages:
-        return any(locale_language(code) in _NOUN_CAPITALS for code in auto_languages)
-    return locale_language(usual_language) in _NOUN_CAPITALS
+        return {locale_language(code) for code in auto_languages}
+    return {locale_language(usual_language)}
+
+
+def capitalised_nouns(languages: set[str]) -> bool:
+    """Whether any of *languages* (dictation_languages) capitalises its nouns,
+    so no capital may be taken from a word in a dictation that may be in it."""
+    return bool(languages & _NOUN_CAPITALS)

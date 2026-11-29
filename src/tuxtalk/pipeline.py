@@ -3,6 +3,7 @@ window. Transcribe, drop what isn't speech, run what was said as a command
 ("undo that", "press enter", "edit that") or shape it into text, type it,
 then press the key said after it or send it automatically. Type at pause
 runs each phrase through here too (type_at_pause.py)."""
+import functools
 import re
 import time
 from typing import NamedTuple
@@ -30,6 +31,7 @@ from . import (
     voice_commands,
     voice_edit,
     voice_edit_rules,
+    word_cases,
 )
 from . import live_settings as live
 from . import notify as notify_module
@@ -288,8 +290,7 @@ def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> 
         return words
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
-    return words._replace(text=sentence_fit.fit(words.text, *around, _lowercase_ok(job),
-                                                live.words))
+    return words._replace(text=sentence_fit.fit(words.text, *around, _uncapitalise(job)))
 
 
 def _final_period_as_set(words: _Words, job: _Job) -> str:
@@ -328,13 +329,19 @@ def _join_said_mark(text: str, job: _Job) -> None:
         type_at_pause.erase_typed(tail, "Fitting the mark", read_in=where)
 
 
-def _lowercase_ok(job: _Job) -> bool:
-    """Whether a capital at the start of this dictation may be made small:
-    not in a language that gives every noun one (sentence_fit)."""
+def _uncapitalise(job: _Job):
+    """The rule for whether a capital the engine gave a word of this dictation
+    only for a sentence start may go (word_cases.lowercased): none in a
+    language that gives every noun one; the English list's, so a name keeps
+    its capital, wherever the dictation may be English."""
     from . import recommend
     from .config import load_config
-    return not sentence_fit.capitalised_nouns(
+    languages = sentence_fit.dictation_languages(
         job.language, live.auto_languages, recommend.effective_language(load_config()))
+    if sentence_fit.capitalised_nouns(languages):
+        return None
+    return functools.partial(word_cases.lowercased, your_words=live.words,
+                             english="en" in languages)
 
 
 def _still_wanted(words, job: _Job) -> bool:
@@ -533,7 +540,7 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=_continues_sentence,
-                                       lowercase_ok=_lowercase_ok(job))
+                                       uncapitalise=_uncapitalise(job))
     if text:
         rs.state.continue_mid_sentence = False
     return text
@@ -630,7 +637,7 @@ def _correction_or_held_cue(text: str, job: _Job):
         job.message.held_cue = text.strip()
         logger.info("Chunk is only a correction cue; waiting for the next phrase")
         return None
-    return type_at_pause.correct_across_pause(text, job.message, _lowercase_ok(job))
+    return type_at_pause.correct_across_pause(text, job.message, _uncapitalise(job))
 
 
 def _deliver(words: _Words, audio_f32, job: _Job) -> None:

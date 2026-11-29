@@ -26,6 +26,7 @@ from . import (
     send_countdown,
     sentence_fit,
     virtual_keyboard,
+    word_cases,
 )
 from . import live_settings as live
 from . import notify as notify_module
@@ -34,7 +35,6 @@ from .beeps import READY_BEEP
 from .chunk_text import boundary_mark, engine_period, word_count, words_in_context
 from .key_commands import log_held_back, split_key_command
 from .logger import error_without_words, setup_logger
-from .normalize import safe_to_lowercase_first_word
 from .window_classes import app_kind, why_no_automatic_enter
 
 logger = setup_logger(__name__)
@@ -199,7 +199,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     return bool(deleted)
 
 
-def correct_across_pause(text: str, message, lowercase_ok: bool = True):
+def correct_across_pause(text: str, message, uncapitalise=None):
     """(text to type, text taken back) for a phrase of *message*'s recording
     that corrects the one before the pause.
 
@@ -207,16 +207,15 @@ def correct_across_pause(text: str, message, lowercase_ok: bool = True):
     it fixes the correction, the earlier phrase is backspaced and the fixed
     whole is typed in its place ("Meet at four."); otherwise the phrase is
     typed as said, a cue held back from the phrase before included, and
-    nothing is taken back. *lowercase_ok*: the dictation's language doesn't
-    give every noun a capital (_started_like)."""
+    nothing is taken back. *uncapitalise*: whether a sentence start's capital
+    may go (word_cases.lowercased; None where nouns have capitals)."""
     from . import ai_cleanup
     prev = rs.state.last_inserted_text
     cue, message.held_cue = message.held_cue, ""
     if cue and cue[-1] not in ".?!,;:":
         cue += ","
-    if (lowercase_ok and cue.endswith(",") and text[:1].isupper()
-            and safe_to_lowercase_first_word(text, live.words)):
-        text = text[0].lower() + text[1:]      # "No wait, four", not "Four"
+    if cue.endswith(","):
+        text = word_cases.first_lowercased(text, uncapitalise)  # "No wait, four", not "Four"
     said = f"{cue} {text}" if cue else text
     joined = prev + ("" if prev[-1:].isspace() else " ") + said
     fixed = ai_cleanup.fix_self_corrections(joined, live.ai_engine)
@@ -229,17 +228,16 @@ def correct_across_pause(text: str, message, lowercase_ok: bool = True):
     if not erase_typed(prev):
         return said, ""
     logger.info("AI cleanup fixed a self-correction across a pause")
-    return _started_like(prev, fixed, lowercase_ok), prev
+    return _started_like(prev, fixed, uncapitalise), prev
 
 
-def _started_like(prev: str, fixed: str, lowercase_ok: bool) -> str:
+def _started_like(prev: str, fixed: str, uncapitalise) -> str:
     """*fixed*, typed in place of *prev*, starting the way *prev* did: its
     leading space (one fitted in front, sentence_fit) and its small first
-    letter where it carried a sentence on, *lowercase_ok*."""
+    letter where it carried a sentence on and *uncapitalise* allows."""
     body = fixed.lstrip()
-    if lowercase_ok and prev.lstrip()[:1].islower() and body[:1].isupper() \
-            and safe_to_lowercase_first_word(body, live.words):
-        body = body[0].lower() + body[1:]
+    if prev.lstrip()[:1].islower():
+        body = word_cases.first_lowercased(body, uncapitalise)
     return prev[:len(prev) - len(prev.lstrip())] + body
 
 

@@ -10,6 +10,7 @@ from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, ke
                      pipeline, screen_message)
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
+from tuxtalk import word_cases
 from tuxtalk.sentence_fit import WINDOW
 
 
@@ -130,7 +131,8 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine: "Meet at four.")
     monkeypatch.setattr(type_at_pause, "erase_typed", lambda text, what="": True)
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, taken_back = type_at_pause.correct_across_pause("no wait, four.", message)
+    fixed, taken_back = type_at_pause.correct_across_pause("no wait, four.", message,
+                                                           word_cases.lowercased)
     assert (fixed, taken_back) == (" meet at four.", " meet at three. ")
 
 
@@ -140,7 +142,7 @@ def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine: "Hunde")
     monkeypatch.setattr(type_at_pause, "erase_typed", lambda text, what="": True)
     message = types.SimpleNamespace(held_cue="", cancelled=False)
-    fixed, _ = type_at_pause.correct_across_pause("nein, Hunde", message, lowercase_ok=False)
+    fixed, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
     assert fixed == " Hunde"
 
 
@@ -158,7 +160,7 @@ def test_a_held_german_cue_doesnt_make_the_noun_after_it_small(monkeypatch):
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine: text)
     message = types.SimpleNamespace(held_cue="nein", cancelled=False)
-    said, taken_back = type_at_pause.correct_across_pause("Hunde", message, lowercase_ok=False)
+    said, taken_back = type_at_pause.correct_across_pause("Hunde", message, None)
     assert (said, taken_back) == ("nein, Hunde", "")
 
 

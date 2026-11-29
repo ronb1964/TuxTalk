@@ -48,6 +48,9 @@ Clipboard)</b> in Preferences → Advanced → Fine-tuning → Text Injection.
     see it, so turn it off before dictating.
   • On COSMIC with more than one keyboard layout, TuxTalk types for the first one
     in COSMIC's settings; with another switched on, letters come out wrong.
+  • On X11, two letters swapped (y and z on a German keyboard, a and q on a French
+    one): TuxTalk asks the X server for the layout with setxkbmap. Install it (on
+    Arch it's xorg-setxkbmap) and dictate again.
   • With the key remapper kanata, TuxTalk's typing goes through kanata's rules too
     (home-row keys can turn letters into Ctrl or Shift). Add
     <tt>linux-dev-names-exclude ("TuxTalk virtual keyboard")</tt> to the defcfg

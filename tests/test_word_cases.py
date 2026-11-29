@@ -1,12 +1,14 @@
 """A spoken comma put back over the speech engine's period at a pause
 ("See you tomorrow comma. Bring snacks"): the capital the engine gave the
 next word goes, but never a name's (word_cases, normalize, dictation_text)."""
+import functools
 import gzip
 
 import pytest
 
 from tuxtalk import live_settings as live
-from tuxtalk import word_cases
+from tuxtalk import pipeline, word_cases
+from tuxtalk import recording_state as rs
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
 
@@ -17,12 +19,12 @@ def _no_ai_and_no_words(monkeypatch):
     monkeypatch.setattr(live, "words", [])
 
 
-def typed(heard, lowercase_ok=True, lang="en"):
-    """*heard* as typed, the dictation's language one that doesn't capitalise
-    nouns unless *lowercase_ok* is False."""
+def typed(heard, lang="en"):
+    """*heard* dictated in English as typed, with *lang* the command language."""
     live.apply(Settings(command_language=lang))
+    rule = functools.partial(word_cases.lowercased, your_words=live.words)
     return prepare_text(heard, True, True, False, ai=False, settings=live,
-                        lowercase_ok=lowercase_ok).replace("§SHIFT_ENTER§", "\n")
+                        uncapitalise=rule).replace("§SHIFT_ENTER§", "\n")
 
 
 @pytest.mark.parametrize(("heard", "expected"), [
@@ -31,6 +33,7 @@ def typed(heard, lowercase_ok=True, lang="en"):
     ("Okay comma. So we go.", "Okay, so we go."),
     ("Okay comma. Don’t worry.", "Okay, don’t worry."),
     ("Wait comma. Comma and then carry on.", "Wait, and then carry on."),
+    ("Thanks comma. Well-known faces.", "Thanks, well-known faces."),
 ])
 def test_the_engines_capital_after_a_said_comma_goes(heard, expected):
     """Before, "See you tomorrow, Bring snacks.": the engine had ended a
@@ -46,6 +49,9 @@ def test_the_engines_capital_after_a_said_comma_goes(heard, expected):
     ("Hi comma. Mom says hi.", "Hi, Mom says hi."),
     ("Thanks comma. Fedora works.", "Thanks, Fedora works."),
     ("Thanks comma. Zoom is open.", "Thanks, Zoom is open."),
+    ("Thanks comma. Telegram works.", "Thanks, Telegram works."),
+    ("Thanks comma. Mint is installed.", "Thanks, Mint is installed."),
+    ("Okay comma. B is next.", "Okay, B is next."),             # a letter
     ("Call me comma. Monday works.", "Call me, Monday works."),
     ("Okay comma. I think so.", "Okay, I think so."),
     ("See you comma. NASA called.", "See you, NASA called."),
@@ -58,20 +64,51 @@ def test_a_name_never_loses_its_capital(heard, expected):
     assert typed(heard) == expected
 
 
-def test_one_of_your_words_keeps_its_capital(monkeypatch):
+@pytest.mark.parametrize("word", ["Bring", "Check-in"])
+def test_one_of_your_words_keeps_its_capital(monkeypatch, word):
     """A name that's also an everyday word, as one of Your Words, stays as
-    the user wrote it ("Bring" stands for any word the list holds)."""
-    monkeypatch.setattr(live, "words", ["Bring"])
-    assert typed("Thanks comma. Bring will call.") == "Thanks, Bring will call."
+    the user wrote it ("Bring" stands for any word the list holds), a
+    hyphenated one whole."""
+    monkeypatch.setattr(live, "words", [word])
+    assert typed(f"Thanks comma. {word} will call.") == f"Thanks, {word} will call."
 
 
-def test_nouns_keep_their_capital_in_german_dictation():
-    """German dictated with the English "comma" (the default commands):
-    German gives every noun a capital, so none goes."""
-    assert typed("Bis morgen comma. Hand aufs Herz.", lowercase_ok=False) == \
-        "Bis morgen, Hand aufs Herz."
-    assert typed("Bis morgen Komma. Bring Kuchen mit.", lowercase_ok=False, lang="de") == \
-        "Bis morgen, Bring Kuchen mit."
+def test_the_german_komma_takes_the_capital_from_english_dictation():
+    """German commands with English dictation: "Komma" is "comma"."""
+    assert typed("See you tomorrow Komma. Bring snacks.", lang="de") == \
+        "See you tomorrow, bring snacks."
+
+
+@pytest.mark.parametrize("language, lang", [("de", "en"), ("de", "de")])
+def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lang):
+    """German dictated with "comma" or "Komma", through the pipeline: German
+    gives every noun a capital, so none goes."""
+    live.apply(Settings(command_language=lang))
+    monkeypatch.setattr(live, "ai_engine", None)
+    job = pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language=language,
+                        auto_space=False, auto_period=True, injection_mode="type",
+                        chunk_role=None, message=rs.Message())
+    mark = "Komma" if lang == "de" else "comma"
+    assert pipeline._prepared(f"Bis morgen {mark}. Hand aufs Herz.", job, True, "", ai=False) \
+        == "Bis morgen, Hand aufs Herz."
+
+
+def test_an_english_dictation_through_the_pipeline_drops_the_capital(monkeypatch):
+    live.apply(Settings())
+    monkeypatch.setattr(live, "ai_engine", None)
+    job = pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language="en",
+                        auto_space=False, auto_period=True, injection_mode="type",
+                        chunk_role=None, message=rs.Message())
+    assert pipeline._prepared("See you tomorrow comma. Bring snacks.", job, True, "", ai=False) \
+        == "See you tomorrow, bring snacks."
+
+
+@pytest.mark.parametrize("english", [True, False])
+@pytest.mark.parametrize("first", ["I\u2019m", "I'll", "I\u2019d", "I", "NASA"])
+def test_i_and_an_acronym_keep_their_capital(first, english):
+    """After a mid-sentence fit, "I’m" with the curly apostrophe some engines
+    write became "i’m"; in any language."""
+    assert word_cases.lowercased(first, english=english) == first
 
 
 def test_a_damaged_list_keeps_every_capital(tmp_path, monkeypatch):
@@ -93,4 +130,4 @@ def test_the_list_ships_with_everyday_words_and_no_names():
     assert len(words) > 50_000
     assert {"bring", "snacks", "so", "now", "could", "it", "let's"} <= words
     assert not {"i", "john", "will", "sage", "river", "hope", "mom", "fedora",
-                "zoom", "monday"} & words
+                "zoom", "monday", "telegram", "mint", "b", "x"} & words

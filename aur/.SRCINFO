@@ -10,6 +10,7 @@ pkgbase = tuxtalk-appimage
 	depends = libayatana-appindicator
 	optdepends = pipewire-pulse: PipeWire audio support
 	optdepends = pulseaudio: PulseAudio support
+	optdepends = xorg-setxkbmap: type for the right keyboard layout on X11
 	provides = tuxtalk
 	provides = talktype
 	conflicts = talktype

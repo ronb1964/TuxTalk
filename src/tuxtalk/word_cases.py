@@ -1,16 +1,27 @@
-"""Common English words that are never a name, to undo a capital the speech
-engine gave one only because its own period came before it.
+"""Whether the capital the speech engine gave a word, only because it took
+the word for a sentence's start, may be made small again: after a said
+comma that took the engine's period, and where a dictation carries on a
+sentence already there (sentence_fit, type_at_pause, a continued dictation).
 
-The list (words/en-lowercase.txt.gz, packaging/build-word-cases.py) holds
-common words written only in lowercase, every form of each, and leaves out
-any word a dictionary writes with a capital, any first name the US gave 100
-or more babies since 1880, family words and app names ("John", "Will",
-"Sage", "Mom", "Fedora"). A word it doesn't hold keeps its capital, so it
-errs towards a capital too many, never a name made small. Read the first
-time it's needed, then kept: about 71,000 words.
+In English the answer comes from a list (words/en-lowercase.txt.gz, built by
+packaging/build-word-cases.py) of common words written only in lowercase,
+every form of each. It leaves out a word a dictionary writes with a capital
+(a place, a person, "More"), a first name given to US babies since 1880, a
+family word, a single letter and an app's name ("China", "John", "Sage",
+"Mom", "B", "Telegram"); the commonest words lose out only to a sure
+capital or a name 5,000 babies had ("any", "can" and "small" are on it).
+A word it doesn't hold keeps its capital, so it errs towards a capital too
+many rather than a name made small. Read the first time it's needed, then
+kept: about 72,000 words.
+
+The list is English only. In a language that may not be English and doesn't
+capitalise its nouns, a capital goes unless the word plainly isn't a
+sentence start (lowercased's english=False); in one that capitalises its
+nouns, as German does, the caller passes no rule at all.
 """
 import functools
 import gzip
+import re
 import zlib
 from pathlib import Path
 
@@ -21,6 +32,10 @@ logger = setup_logger(__name__)
 
 _LIST = Path(__file__).parent / "words" / "en-lowercase.txt.gz"
 _CURLY_APOSTROPHE = "’"
+# A word as dictated: letters first, then letters, digits, apostrophes and
+# hyphens, so "Check-in" is one word for Your Words and "Don't" one word.
+WORD = r"[^\W\d_][\w'’-]*"
+_FIRST_WORD = re.compile(WORD)
 
 
 @functools.cache
@@ -32,14 +47,28 @@ def _lowercase_words() -> frozenset:
         return frozenset()
 
 
-def lowercased(word: str, your_words=()) -> str:
-    """*word* without its first capital when it's on the list ("Bring" is
-    "bring", "Don’t" is "don’t"); else as it is: a name, "I", "NASA", a word
-    the list doesn't have, or one of *your_words* (Your Words) spelled with
-    capitals ("Willow")."""
-    if not word[:1].isupper() or word[1:] != word[1:].lower() or word == "I":
+def lowercased(word: str, your_words=(), english: bool = True) -> str:
+    """*word* without its first capital when that capital can only be a
+    sentence start's ("Bring" is "bring", "Don’t" is "don’t", "Well-known" is
+    "well-known"); else as it is: "I" and "I'm", "NASA", one of *your_words*
+    (Your Words) spelled with capitals ("Willow", "Check-in") and, with
+    *english*, any word the list doesn't hold, so a name.
+    Without *english* (a dictation that may be in another language, where
+    the list can't tell) every other word loses its capital."""
+    if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
-    if key not in _lowercase_words() or starts_with_word(word, your_words):
+    if key == "i" or key.startswith("i'") or starts_with_word(word, your_words):
+        return word
+    if english and key.split("-", 1)[0] not in _lowercase_words():
         return word
     return word[0].lower() + word[1:]
+
+
+def first_lowercased(text: str, uncapitalise) -> str:
+    """*text* with its first word given to *uncapitalise* (lowercased, set up
+    by the caller), carrying on a sentence; as it is without a rule."""
+    if not uncapitalise:
+        return text
+    m = _FIRST_WORD.match(text)
+    return uncapitalise(m[0]) + text[m.end():] if m else text

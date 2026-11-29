@@ -74,9 +74,11 @@ it.
 
 ## Word lists
 
-- **SCOWL** (its own permissive license), through the English spell-check
-  dictionary distros ship (hunspell's `en_US`) and SCOWL's own database:
-  common English words that are never a name, every form of each, as
+- **SCOWL** (its own permissive license), from
+  https://github.com/en-wl/wordlist (release rel-2026.02.25), through the
+  English spell-check dictionary distros ship (hunspell's `en_US`, Fedora's
+  hunspell-en-US 0.20260225) and SCOWL's own database: common English words
+  that are never a name, every form of each, as
   `tuxtalk/words/en-lowercase.txt.gz` (`packaging/build-word-cases.py`). A
   capital the speech engine gave a word only because it ended a sentence
   there goes when the word is on it. First names were left off with the US

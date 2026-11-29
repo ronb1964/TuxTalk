@@ -25,6 +25,7 @@ optdepends=(
     'pipewire-pulse: turn other sound down and set the mic volume, on PipeWire (pactl, paplay)'
     'pulseaudio: turn other sound down and set the mic volume, on PulseAudio (pactl, paplay)'
     'vulkan-icd-loader: run speech models on the graphics card (Vulkan)'
+    'xorg-setxkbmap: type for the right keyboard layout on X11'
 )
 # The AppImage package and the older TalkType ones install the same command.
 conflicts=('tuxtalk-appimage' 'talktype-appimage' 'talktype')

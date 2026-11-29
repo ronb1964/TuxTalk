@@ -33,6 +33,7 @@ pkgbase = tuxtalk
 	optdepends = pipewire-pulse: turn other sound down and set the mic volume, on PipeWire (pactl, paplay)
 	optdepends = pulseaudio: turn other sound down and set the mic volume, on PulseAudio (pactl, paplay)
 	optdepends = vulkan-icd-loader: run speech models on the graphics card (Vulkan)
+	optdepends = xorg-setxkbmap: type for the right keyboard layout on X11
 	conflicts = tuxtalk-appimage
 	conflicts = talktype-appimage
 	conflicts = talktype

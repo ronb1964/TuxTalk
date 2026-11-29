@@ -365,6 +365,17 @@ def test_kde_on_x11_types_for_the_x_servers_layout_not_kdes(monkeypatch):
     assert kl.active_layout()[:2] == ("de", "")
 
 
+def test_gnome_on_x11_types_for_the_x_servers_layout(monkeypatch):
+    """On X11 GNOME's input sources aren't asked: the X server turns the keys
+    into letters, whatever the desktop says."""
+    monkeypatch.setattr(kl, "_desktop", lambda: "gnome")
+    monkeypatch.setattr(kl, "_gsettings", lambda key: "[('xkb', 'us')]")
+    monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+    monkeypatch.setattr(kl, "_setxkbmap_query", lambda: "rules:      evdev\nlayout:     fr\n")
+    monkeypatch.setattr(kl, "_x11_active_group", lambda: 0)
+    assert kl.active_layout()[:2] == ("fr", "")
+
+
 def test_kde_on_x11_without_setxkbmap_takes_kdes_layout(monkeypatch):
     """No setxkbmap to ask the X server (Arch doesn't install it): KDE's answer."""
     _kde(monkeypatch, session="x11")
