@@ -192,7 +192,7 @@ def _said_alone(processed: str, protected: dict[str, str], settings) -> str | No
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
-                 uncapitalise=None, carry_on=None) -> str:
+                 after_comma=None, carry_on=None) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -206,10 +206,10 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     the AI, which can take seconds: the window may change meanwhile),
     whether it carries on the sentence the last dictation left unfinished
     in the same window, so its first letter is small (_carry_on_sentence).
-    *uncapitalise* and *carry_on* (word_cases.lowercased, set up for the
+    *after_comma* and *carry_on* (word_cases.lowercased, set up for the
     dictation's language and Your Words; None to keep every capital) answer
     whether the capital the engine gave a word only for a sentence start may
-    go: after a said comma, and carrying on the last dictation's sentence.
+    go: after a said comma, and carrying on an unfinished sentence.
 
     Returns the final text string ready for injection.
     """
@@ -233,7 +233,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # its own, and append_auto_punct below would never get to decide.
     text = _normalized(
         processed if smart_quotes else processed.replace("\u201c","\"").replace("\u201d","\""),
-        auto_period, settings.command_language, whole, uncapitalise)
+        auto_period, settings.command_language, whole, after_comma)
     # A lone "open quote" or "close quote" becomes a curly quote inside
     # normalize_text, so the preference is applied to its output as well.
     if not smart_quotes:

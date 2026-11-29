@@ -129,7 +129,8 @@ before 0.15.0, so older entries use that name.
   person's name ("John", "Sage", "Mom", "B", "Telegram", "Target"); for the
   commonest words only a name 5,000 or more babies had counts, so "any",
   "said" and "beautiful" carry on small. One of Your Words keeps its
-  capitals too, all of a name of more than one word ("New York"). In
+  capitals too, all of a name of more than one word ("New York"), also
+  right before a said "new line". In
   another language the first word carries on small as before, except I, an
   acronym and Your Words, and in German as before too.
 - Keystroke Typing (No Clipboard), a new choice in Preferences → Advanced →

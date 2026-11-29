@@ -25,7 +25,7 @@ so a name must never be on it. A word goes on when all of these hold:
   * it isn't a family word, an app's name or a brand's or famous person's,
     which the lists below hold ("mom", "fedora", "telegram", "target"):
     neither source surely knows them as names. An
-    app named with an everyday word ("code", "wine", "threads") stays on:
+    app named with an everyday word ("code", "wine", "shell") stays on:
     said after a comma it's far more often the word
   * it's longer than one letter, or it's "a": "B is next" names the letter
 
@@ -76,7 +76,7 @@ APP_NAMES = frozenset({
     "telegram", "notion", "proton", "mastodon", "twitch", "yelp", "copilot",
     "perplexity", "opera", "chromium", "vim", "blender", "audacity", "totem",
     "mint", "cosmic", "budgie", "tumbleweed", "android", "arch", "brave", "oracle",
-    "python", "twitter", "kindle"
+    "python", "twitter", "kindle", "adobe", "unity", "rust"
 })
 
 # Brands and famous people named with an everyday word, which SCOWL marks

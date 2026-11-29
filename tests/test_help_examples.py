@@ -25,12 +25,12 @@ def _typed(example):
     live.apply(Settings(command_language=lang, **example.get("settings", {})))
     words, key = split_key_command(example["say"], lang)
     # A German example is dictated in German, whose nouns keep their capitals;
-    # the others get the English rule a dictation gets (pipeline._uncapitalise).
+    # the others get the English rule a dictation gets (pipeline._capitals).
     rule = None if lang == "de" else functools.partial(word_cases.lowercased,
                                                        your_words=live.words)
     text = prepare_text(words, live.settings.smart_quotes, True, False,
                         app_kind=example.get("app", ""), ai=False, settings=live,
-                        uncapitalise=rule)
+                        after_comma=rule)
     # A line break is Shift+Enter; the space before one is never seen.
     lines = text.replace(LINE_BREAK, "\n").split("\n")
     return "\n".join(line.rstrip() for line in lines), key

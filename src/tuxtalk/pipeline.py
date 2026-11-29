@@ -6,6 +6,7 @@ runs each phrase through here too (type_at_pause.py)."""
 import functools
 import re
 import time
+from collections.abc import Callable
 from typing import NamedTuple
 
 from . import (
@@ -110,9 +111,48 @@ def _after_the_words(outcome: str, said: str, press: str, space: str, chunk_role
             type_at_pause.start_afresh(message)
 
 
+class _Capitals(NamedTuple):
+    """The rules for a capital the engine gave a word of this dictation only
+    for a sentence start (word_cases.lowercased set up for it, or None to
+    keep every capital), by where the word is.
+
+    after_comma: the word after a said comma; the English list answers in
+    any language that doesn't give nouns capitals, so a name keeps its own.
+    fitting: the first word fitted into the sentence at the cursor, or
+    carried on across a pause (Type at pause): the list where the dictation
+    may be English, else any word but I, an acronym and Your Words, and
+    none where nouns have capitals.
+    carrying_on: the first word after an unfinished sentence, the last
+    dictation's or a Type at pause phrase's: as fitting, but where nouns have
+    capitals any word but I, an acronym and Your Words, nouns too, as before
+    0.26, since most words after "und" aren't nouns (a German list would
+    tell them apart: CODE_HEALTH row 148)."""
+    after_comma: Callable[[str], str] | None
+    fitting: Callable[[str], str] | None
+    carrying_on: Callable[[str], str] | None
+
+
+def _capitals(language: str | None) -> _Capitals:
+    """_Capitals for a dictation in *language* (None: auto-detect's), from
+    the languages it may be in and Your Words as they are now: taken once,
+    when its work starts, so a setting changed while the AI works can't
+    give its steps different rules."""
+    from . import recommend
+    from .config import load_config
+    languages = sentence_fit.dictation_languages(
+        language, live.auto_languages, recommend.effective_language(load_config()))
+    nouns = sentence_fit.capitalised_nouns(languages)
+    rule = functools.partial(word_cases.lowercased, your_words=tuple(live.words))
+    english = functools.partial(rule, english="en" in languages)
+    other = functools.partial(rule, english=False)
+    if nouns:
+        return _Capitals(after_comma=None, fitting=None, carrying_on=other)
+    return _Capitals(after_comma=rule, fitting=english, carrying_on=english)
+
+
 class _Job(NamedTuple):
     """One dictation's (or Type at pause phrase's) settings, as they were
-    when its work was queued."""
+    when its work was queued or, for *capitals*, started."""
     beeps_on: bool
     smart_quotes: bool
     notify_on: bool
@@ -122,6 +162,7 @@ class _Job(NamedTuple):
     injection_mode: str
     chunk_role: str | None
     message: rs.Message
+    capitals: _Capitals
 
 
 class _Words(NamedTuple):
@@ -154,7 +195,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     work was queued, so a recording started meanwhile can't change where
     this one's Enter may go."""
     job = _Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
-               injection_mode, chunk_role, message)
+               injection_mode, chunk_role, message, _capitals(language))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
     try:
@@ -290,7 +331,7 @@ def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> 
         return words
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
-    return words._replace(text=sentence_fit.fit(words.text, *around, _capitals(job).fitting))
+    return words._replace(text=sentence_fit.fit(words.text, *around, job.capitals.fitting))
 
 
 def _final_period_as_set(words: _Words, job: _Job) -> str:
@@ -327,40 +368,6 @@ def _join_said_mark(text: str, job: _Job) -> None:
     tail = sentence_fit.taken_by_mark(around[0], text[0])
     if tail:
         type_at_pause.erase_typed(tail, "Fitting the mark", read_in=where)
-
-
-class _Capitals(NamedTuple):
-    """The rules for a capital the engine gave a word of this dictation only
-    for a sentence start (word_cases.lowercased set up for it, or None to
-    keep every capital), by where the word is.
-
-    after_comma: the word after a said comma; the English list answers in
-    any language that doesn't give nouns capitals, so a name keeps its own.
-    fitting: the first word fitted into the sentence at the cursor, or
-    carried on across a pause (Type at pause): the list where the dictation
-    may be English, else any word but I, an acronym and Your Words, and
-    none where nouns have capitals.
-    carrying_on: the first word after the last dictation's unfinished
-    sentence: as fitting, and in German too as before, where most such
-    words aren't nouns (a German list would tell: CODE_HEALTH)."""
-    after_comma: object
-    fitting: object
-    carrying_on: object
-
-
-def _capitals(job: _Job) -> _Capitals:
-    """_Capitals for *job*, from the languages it may be in and Your Words."""
-    from . import recommend
-    from .config import load_config
-    languages = sentence_fit.dictation_languages(
-        job.language, live.auto_languages, recommend.effective_language(load_config()))
-    nouns = sentence_fit.capitalised_nouns(languages)
-    rule = functools.partial(word_cases.lowercased, your_words=live.words)
-    english = functools.partial(rule, english="en" in languages)
-    other = functools.partial(rule, english=False)
-    if nouns:
-        return _Capitals(after_comma=None, fitting=None, carrying_on=other)
-    return _Capitals(after_comma=rule, fitting=english, carrying_on=english)
 
 
 def _still_wanted(words, job: _Job) -> bool:
@@ -556,12 +563,11 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
     whether it carries on the last sentence. Text prepared ends that
     sentence, whether or not it's typed then (Esc, a failed delivery), as
     before; only no text at all leaves it open."""
-    capitals = _capitals(job)
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=_continues_sentence,
-                                       uncapitalise=capitals.after_comma,
-                                       carry_on=capitals.carrying_on)
+                                       after_comma=job.capitals.after_comma,
+                                       carry_on=job.capitals.carrying_on)
     if text:
         rs.state.continue_mid_sentence = False
     return text
@@ -658,7 +664,7 @@ def _correction_or_held_cue(text: str, job: _Job):
         job.message.held_cue = text.strip()
         logger.info("Chunk is only a correction cue; waiting for the next phrase")
         return None
-    return type_at_pause.correct_across_pause(text, job.message, _capitals(job).fitting)
+    return type_at_pause.correct_across_pause(text, job.message, job.capitals.fitting)
 
 
 def _deliver(words: _Words, audio_f32, job: _Job) -> None:

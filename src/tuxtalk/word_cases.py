@@ -14,10 +14,10 @@ A word it doesn't hold keeps its capital, so it errs towards a capital too
 many rather than a name made small. Read the first time it's needed, then
 kept: about 72,000 words.
 
-The list is English only. In a language that may not be English and doesn't
-capitalise its nouns, a capital goes unless the word plainly isn't a
-sentence start (lowercased's english=False); in one that capitalises its
-nouns, as German does, the caller passes no rule at all.
+The list is English only. Where it can't tell (english=False), a capital
+goes unless the word plainly isn't a sentence start: I, an acronym, one of
+Your Words. Which rule a word gets, and none in a language that gives its
+nouns capitals, is the caller's to say (pipeline._capitals).
 """
 import functools
 import gzip
@@ -36,6 +36,10 @@ _CURLY_APOSTROPHE = "’"
 # hyphens, so "Check-in" is one word for Your Words and "Don't" one word.
 WORD = r"[^\W\d_][\w'’-]*"
 _FIRST_WORD = re.compile(WORD)
+# Where a name of Your Words can't run on: a line break as it's held before
+# typing (normalize.LINE_BREAK, "§SHIFT_ENTER§", whose letters would join
+# the name's), a newline or a tab.
+_NAME_ENDS = re.compile("[\n\t\xa7]")
 
 
 @functools.cache
@@ -59,7 +63,8 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "") -
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
-    if key == "i" or key.startswith("i'") or starts_with_word(text or word, your_words):
+    context = _NAME_ENDS.split(text or word, 1)[0]
+    if key == "i" or key.startswith("i'") or starts_with_word(context, your_words):
         return word
     if english and key not in _lowercase_words() \
             and key.split("-", 1)[0] not in _lowercase_words():

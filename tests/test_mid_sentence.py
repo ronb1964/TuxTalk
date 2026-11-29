@@ -8,7 +8,8 @@ acronym "NASA" "nASA".
 
 Names ("John", "Paris") are capitalized both as sentence starts and as
 names, so in English only a common word that's never a name loses its
-capital (word_cases), and in German, which capitalizes its nouns, none does.
+capital (word_cases). Elsewhere, German included, the first word carries on
+small but for I, an acronym and Your Words, as it always did.
 """
 
 import pytest
@@ -27,7 +28,8 @@ def _prep(text, continues=True):
 def _job(language=None):
     return pipeline._Job(beeps_on=False, smart_quotes=False, notify_on=False,
                          language=language, auto_space=False, auto_period=True,
-                         injection_mode="type", chunk_role=None, message=rs.Message())
+                         injection_mode="type", chunk_role=None, message=rs.Message(),
+                         capitals=pipeline._capitals(language))
 
 
 def test_the_pronoun_i_is_not_lowercased():
@@ -110,3 +112,12 @@ def test_a_snippet_of_only_spaces_still_ends_the_sentence(monkeypatch):
     monkeypatch.setattr(dictation_text, "prepare_text", lambda *a, **k: "   ")
     pipeline._prepared("space space", _job(), True, "", ai=False)
     assert rs.state.continue_mid_sentence is False
+
+
+def test_with_german_among_auto_detect_s_languages_it_carries_on_as_before(monkeypatch):
+    """The dictation may be German, whose nouns keep their capitals when
+    fitted into a sentence; carried on, the first word goes small as it did."""
+    monkeypatch.setattr(live, "auto_languages", ("en", "de"))
+    capitals = pipeline._capitals(None)
+    assert capitals.fitting is None and capitals.after_comma is None
+    assert capitals.carrying_on("Dann") == "dann"

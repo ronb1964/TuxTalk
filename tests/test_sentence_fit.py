@@ -7,7 +7,7 @@ import functools
 from tuxtalk.sentence_fit import capitalised_nouns, dictation_languages, fit, fit_end
 from tuxtalk.word_cases import lowercased
 
-# The rule an English dictation gets (pipeline._uncapitalise).
+# The rule an English dictation gets (pipeline._capitals).
 ENGLISH = lowercased
 
 

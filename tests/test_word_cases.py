@@ -24,7 +24,7 @@ def typed(heard, lang="en"):
     live.apply(Settings(command_language=lang))
     rule = functools.partial(word_cases.lowercased, your_words=live.words)
     return prepare_text(heard, True, True, False, ai=False, settings=live,
-                        uncapitalise=rule).replace("§SHIFT_ENTER§", "\n")
+                        after_comma=rule).replace("§SHIFT_ENTER§", "\n")
 
 
 @pytest.mark.parametrize(("heard", "expected"), [
@@ -73,6 +73,15 @@ def test_one_of_your_words_keeps_its_capital(monkeypatch, word):
     assert typed(f"Thanks comma. {word} will call.") == f"Thanks, {word} will call."
 
 
+def test_a_name_of_your_words_before_a_said_new_line_keeps_its_capital(monkeypatch):
+    """The held line break's letters mustn't join the name ("New York" was
+    "new York" before a new line)."""
+    from tuxtalk.normalize import LINE_BREAK
+    assert LINE_BREAK.startswith("\xa7")       # where word_cases ends a name
+    monkeypatch.setattr(live, "words", ["New York"])
+    assert typed("Thanks comma. New York new line next.") == "Thanks, New York.\nNext."
+
+
 @pytest.mark.parametrize("word, small", [("Well-known", "well-known"),
                                          ("Jean-Luc", "Jean-Luc")])
 def test_a_hyphenated_word_is_looked_up_whole_then_by_its_first_part(word, small):
@@ -89,7 +98,8 @@ def _job(language):
     """A whole dictation's job in *language*, as the pipeline queues one."""
     return pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language=language,
                          auto_space=False, auto_period=True, injection_mode="type",
-                         chunk_role=None, message=rs.Message())
+                         chunk_role=None, message=rs.Message(),
+                         capitals=pipeline._capitals(language))
 
 
 @pytest.mark.parametrize("language, lang", [("de", "en"), ("de", "de")])
