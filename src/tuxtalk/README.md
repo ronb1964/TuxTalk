@@ -38,6 +38,7 @@ is for.
   `problem_report_window.py` (Report a Problem).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
+  `word_cases.py` for words written only in lowercase,
   `custom_commands.py` for snippets), the AI correction check
   (`correction_safety.py`), voice editing's exact rules (`voice_edit_rules.py`),
   Parakeet's lean toward Your Words (`parakeet_bias.py`), the AI's requests

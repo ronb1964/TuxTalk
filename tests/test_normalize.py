@@ -1211,8 +1211,10 @@ def test_a_curly_i_contraction_keeps_its_capital(first):
 @pytest.mark.parametrize("said, typed", [
     # A pause after "comma" is written as a period: the said comma wins.
     ("Dear Anna comma. New line. How are you", f"Dear Anna,{LINE_BREAK}How are you."),
-    ("Dear Anna comma. How are you", "Dear Anna, How are you."),
-    ("Bring these semicolon. Snacks and drinks", "Bring these; Snacks and drinks."),
+    # The engine's capital for the sentence it began goes too, never a
+    # name's (word_cases): row 141.
+    ("Dear Anna comma. How are you", "Dear Anna, how are you."),
+    ("Bring these semicolon. Snacks and drinks", "Bring these; snacks and drinks."),
     ("Note colon. Bring snacks", "Note: Bring snacks."),
     # Nothing after it: the period the engine ended on stays.
     ("Dear Anna comma.", "Dear Anna."),

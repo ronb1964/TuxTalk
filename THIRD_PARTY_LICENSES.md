@@ -72,6 +72,16 @@ it.
   (`packaging/build-emoji-font.py`), so they show on computers without an
   emoji font. The license is next to it, `tuxtalk/fonts/LICENSE`.
 
+## Word lists
+
+- **SCOWL** (its own permissive license), through the English spell-check
+  dictionary distros ship (hunspell's `en_US`): the English words written
+  only in lowercase, every form of each, as
+  `tuxtalk/words/en-lowercase.txt.gz` (`packaging/build-word-cases.py`). A
+  capital the speech engine gave a word only because it ended a sentence
+  there goes when the word is on it, never a name's. The license is next to
+  it, `tuxtalk/words/LICENSE`.
+
 ## Models
 
 - **Silero VAD** v6.2.3 (MIT), from https://github.com/snakers4/silero-vad

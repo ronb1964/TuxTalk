@@ -110,7 +110,10 @@ before 0.15.0, so older entries use that name.
   engine often writes a period for the pause ("Dear Anna comma. New line"),
   and TuxTalk kept that period and dropped your comma ("Dear Anna."). Now
   the mark you said wins, for "semicolon" and "colon" too, and in German
-  ("Komma", "Semikolon", "Doppelpunkt"). And a greeting keeps its comma
+  ("Komma", "Semikolon", "Doppelpunkt"). In English the capital the engine
+  gave the next word goes too ("See you tomorrow, bring snacks."), but never
+  a name's: a word the spell-check dictionary also knows with a capital
+  ("John", "Monday", "Will"), or doesn't know at all, keeps it. And a greeting keeps its comma
   before a spoken new line ("Dear Anna, new line" types "Dear Anna,"), also
   when the speech model writes your spoken "comma" as a comma itself, which
   TuxTalk used to drop as a pause.

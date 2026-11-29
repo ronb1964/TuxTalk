@@ -4,6 +4,7 @@ line-break marker, and the result gets tidy punctuation, spacing and capitals.
 """
 import re
 
+from . import word_cases
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
 
@@ -248,11 +249,27 @@ _MULTI_WORD_REPLACEMENTS = [
 _OPENER = r"[\w\"\u201c\u201e'\u2018\u201a\u00ab\u2039(\[{{]"
 _ENGINE_MARK_AFTER = (r"(?:{own}|\.(?=\s+" + _OPENER + r"|\s*"
                       + re.escape(LINE_BREAK) + r"))?")
+# The same, and when the engine's period is taken before a word, that word
+# too: the engine gave it a capital for the sentence it began ("See you
+# tomorrow comma. Bring snacks"), which goes after a comma or semicolon
+# unless it's a name's (word_cases.lowercased). English only: German writes
+# its nouns with a capital.
+_ENGINE_MARK_THEN_WORD = (r"(?:\.(?P<gap>\s+)(?P<word>[^\W\d_][\w'\u2019]*)|"
+                          + _ENGINE_MARK_AFTER.removeprefix("(?:"))
+
+
+def _said_mark(mark: str):
+    """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD."""
+    def replace(m):
+        return mark + (m["gap"] + word_cases.lowercased(m["word"]) if m["word"] else "")
+    return replace
 
 # --- _spoken_marks_to_symbols: single words ---
 _SINGLE_WORD_REPLACEMENTS = [
-    (re.compile(r"\bcomma\b" + _ENGINE_MARK_AFTER.format(own=","), re.IGNORECASE), ","),
-    (re.compile(r"\bsemicolon\b" + _ENGINE_MARK_AFTER.format(own=";"), re.IGNORECASE), ";"),
+    (re.compile(r"\bcomma\b" + _ENGINE_MARK_THEN_WORD.format(own=","), re.IGNORECASE),
+     _said_mark(",")),
+    (re.compile(r"\bsemicolon\b" + _ENGINE_MARK_THEN_WORD.format(own=";"), re.IGNORECASE),
+     _said_mark(";")),
     (re.compile(r"\bcolon\b" + _ENGINE_MARK_AFTER.format(own=":"), re.IGNORECASE), ":"),
     (re.compile(r"\bperiod\b\.?", re.IGNORECASE), "."),
     (re.compile(r"\bapostrophe\b", re.IGNORECASE), "'"),
