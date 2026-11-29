@@ -709,7 +709,11 @@ def _output_restored(run):
     if start is None:
         yield False
         return
-    _set_output(run, 50, False)
+    # Set again until it's read back: right after TuxTalk's service restarts
+    # for a setting, a set could miss, and "volume down" from Debian's 40%
+    # then gave 35%, a fail that was the check's, not TuxTalk's.
+    if not _until(10, lambda: _set_output(run, 50, False) or _close_to(run, 50, False)):
+        raise RuntimeError(f"the output stayed at {_output(run)}, not the 50% the check needs")
     try:
         yield True
     finally:
