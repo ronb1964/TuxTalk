@@ -75,7 +75,7 @@ def test_a_german_comma_said_first_is_kept(monkeypatch):
     ("Is it ready? ", "!", " "), ("Wow! ", "?", " "), ("Is it ready? ", ",", " "),
     ("Is it ready? ", "?", "? "), ("Wow! ", "!", "! "), ("Is it ready?! ", "!", "! "),
 ])
-def test_a_full_stop_said_replaces_a_question_mark(before, mark, taken):
+def test_a_said_sentence_end_replaces_or_adds_to_the_one_there(before, mark, taken):
     """"Is it ready?" then "full stop" was "Is it ready?.": a said full stop
     takes the place of the question and exclamation marks, all of them
     ("?!" left "Is it ready?!."). A said "!" goes after a "?", which is how

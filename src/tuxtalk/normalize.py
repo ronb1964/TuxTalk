@@ -4,7 +4,6 @@ line-break marker, and the result gets tidy punctuation, spacing and capitals.
 """
 import re
 
-from . import word_cases
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
 
@@ -247,22 +246,23 @@ _MULTI_WORD_REPLACEMENTS = [
 # » or ›: after a space they close a French quotation more often than
 # they open a German one.
 _OPENER = r"[\w\"\u201c\u201e'\u2018\u201a\u00ab\u2039(\[{{]"
-_ENGINE_MARK_AFTER = (r"(?:{own}|\.(?=\s+" + _OPENER + r"|\s*"
-                      + re.escape(LINE_BREAK) + r"))?")
-# The same, and when the engine's period is taken before a word, that word
-# too: the engine gave it a capital for the sentence it began ("See you
-# tomorrow comma. Bring snacks"), which goes after a comma or semicolon
-# unless it's a name's (word_cases.lowercased). English only: German writes
-# its nouns with a capital.
-_ENGINE_MARK_THEN_WORD = (r"(?:\.(?P<gap>\s+)(?P<word>[^\W\d_][\w'\u2019]*)|"
-                          + _ENGINE_MARK_AFTER.removeprefix("(?:"))
+_ENGINE_MARK = r"{own}|\.(?=\s+" + _OPENER + r"|\s*" + re.escape(LINE_BREAK) + r")"
+_ENGINE_MARK_AFTER = r"(?:" + _ENGINE_MARK + r")?"
+# The same, where the engine's period stands before a word: the engine gave
+# that word a capital for the sentence it began ("See you tomorrow comma.
+# Bring snacks"). The said mark is followed by _RESTORED to find it again
+# (_soften_after_restored); the word itself isn't taken, so a mark said
+# next ("comma. Comma and then") is still read.
+_ENGINE_MARK_THEN_WORD = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|" + _ENGINE_MARK + r")?"
+_RESTORED = "\ue000"       # a private-use character: never in dictated text
 
 
 def _said_mark(mark: str):
     """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD."""
     def replace(m):
-        return mark + (m["gap"] + word_cases.lowercased(m["word"]) if m["word"] else "")
+        return mark + (_RESTORED if m["stop"] else "")
     return replace
+
 
 # --- _spoken_marks_to_symbols: single words ---
 _SINGLE_WORD_REPLACEMENTS = [
@@ -971,18 +971,32 @@ def _greeting_comma(lang: str):
 _GREETING_COMMA = {lang: _greeting_comma(lang) for lang in _GREETINGS}
 
 
-def _spoken_marks_to_symbols(text: str, lang: str) -> str:
+def _spoken_marks_to_symbols(text: str, lang: str, soften=None) -> str:
     """Spoken punctuation and breaks as symbols: "comma" is ",", "new line"
     LINE_BREAK, and with *lang* "de" "Komma" too. Quotes first, each a mark
     or the word (spoken_quotes), then the phrases before single words
     ("question mark" before "mark"). A greeting's comma before a line break
-    is said as a word first, so it stays (_GREETINGS)."""
+    is said as a word first, so it stays (_GREETINGS). *soften*: see
+    _soften_after_restored."""
     text = _GREETING_COMMA["de" if lang == "de" else "en"].sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text)
     german = _GERMAN_MARKS if lang == "de" else ()
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
-    return text
+    return _soften_after_restored(text, soften)
+
+
+_RE_RESTORED_WORD = re.compile(_RESTORED + r"(\s+)([^\W\d_][\w'\u2019]*)")
+
+
+def _soften_after_restored(text: str, soften) -> str:
+    """*text* with the word after each said comma or semicolon that took the
+    engine's period given *soften*'s answer (word_cases.lowercased, from the
+    caller, who knows whether the dictation's language capitalises nouns
+    and the user's Your Words), or left as it is without one."""
+    if soften:
+        text = _RE_RESTORED_WORD.sub(lambda m: m[1] + soften(m[2]), text)
+    return text.replace(_RESTORED, "")
 
 
 def _tidy_punctuation(text: str) -> str:
@@ -1077,11 +1091,14 @@ def _finish_addresses(text: str) -> str:
     return _fix_email_spacing(text)
 
 
-def normalize_text(text: str, auto_period: bool = True, lang: str = "en") -> str:
+def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
+                   soften=None) -> str:
     """Spoken punctuation -> symbols; tidy punctuation; auto-capitalize; keep newlines/tabs.
 
     auto_period mirrors Period at the end's Always (As heard: off);
     *lang* is the command language, "de" adding the German mark words.
+    *soften*, given the word after a said comma that took the engine's
+    period, answers what it becomes (_soften_after_restored).
     It is honoured *here* as well as in append_auto_punct: this pass ends every
     line with a full stop and runs first, so otherwise unchecking the
     preference would do nothing.
@@ -1094,7 +1111,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en") -> str
     # Everything inside "open quote ... close quote" is kept as said.
     text, quoted_sections = _hold_quoted(text)
     text = _protect_command_words(text, lang)
-    text = _spoken_marks_to_symbols(text, lang)
+    text = _spoken_marks_to_symbols(text, lang, soften)
     text = _RE_GERMAN_PAIR.sub("\u201e\\1" + _GERMAN_CLOSE, text)
     text = _tidy_punctuation(text)
     # Times before the spacing and capitals, which would otherwise read the

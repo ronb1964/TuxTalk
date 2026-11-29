@@ -75,12 +75,13 @@ it.
 ## Word lists
 
 - **SCOWL** (its own permissive license), through the English spell-check
-  dictionary distros ship (hunspell's `en_US`): the English words written
-  only in lowercase, every form of each, as
+  dictionary distros ship (hunspell's `en_US`) and SCOWL's own database:
+  common English words that are never a name, every form of each, as
   `tuxtalk/words/en-lowercase.txt.gz` (`packaging/build-word-cases.py`). A
   capital the speech engine gave a word only because it ended a sentence
-  there goes when the word is on it, never a name's. The license is next to
-  it, `tuxtalk/words/LICENSE`.
+  there goes when the word is on it. First names were left off with the US
+  Social Security Administration's baby names (public domain), which aren't
+  shipped. The license is next to it, `tuxtalk/words/LICENSE`.
 
 ## Models
 

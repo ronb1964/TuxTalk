@@ -14,8 +14,8 @@ before 0.15.0, so older entries use that name.
   mark" is "Is it ready?"; an abbreviation's or an initial's dot stays.
   A full stop said replaces the question and exclamation marks there too
   ("Is it ready?" or "Is it ready?!" then "full stop" is "Is it ready."),
-  while a said "!" goes after a "?" (how "?!" is made) and a said "?"
-  takes the place of the engine's own (never "??"), and "period" said on
+  while a said "!" goes after a "?" (how "?!" is made) and a said "?" or
+  "!" takes the place of the same mark (never "??"), and "period" said on
   its own goes in mid-sentence as well, spaced from the next word as any
   dictation is. Thanks to Andy (#52).
 
@@ -111,12 +111,15 @@ before 0.15.0, so older entries use that name.
   and TuxTalk kept that period and dropped your comma ("Dear Anna."). Now
   the mark you said wins, for "semicolon" and "colon" too, and in German
   ("Komma", "Semikolon", "Doppelpunkt"). In English the capital the engine
-  gave the next word goes too ("See you tomorrow, bring snacks."), but never
-  a name's: a word the spell-check dictionary also knows with a capital
-  ("John", "Monday", "Will"), or doesn't know at all, keeps it. And a greeting keeps its comma
-  before a spoken new line ("Dear Anna, new line" types "Dear Anna,"), also
-  when the speech model writes your spoken "comma" as a comma itself, which
-  TuxTalk used to drop as a pause.
+  gave the next word goes too ("See you tomorrow, bring snacks."), but
+  only for a common word that's never a name: a word the dictionaries also
+  write with a capital, a first name given to 100 or more US babies, a
+  family word, an app's name, one of Your Words and any word TuxTalk's
+  list doesn't hold keep theirs ("John", "Sage", "Mom", "Fedora"). In a
+  language that capitalises its nouns, such as German, none goes. And a
+  greeting keeps its comma before a spoken new line ("Dear Anna, new line"
+  types "Dear Anna,"), also when the speech model writes your spoken
+  "comma" as a comma itself, which TuxTalk used to drop as a pause.
 - Keystroke Typing (No Clipboard), a new choice in Preferences → Advanced →
   Fine-tuning → Text Injection: TuxTalk types your words and never puts them
   on the clipboard, not even for a character your keyboard layout can't

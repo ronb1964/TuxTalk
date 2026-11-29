@@ -1211,10 +1211,10 @@ def test_a_curly_i_contraction_keeps_its_capital(first):
 @pytest.mark.parametrize("said, typed", [
     # A pause after "comma" is written as a period: the said comma wins.
     ("Dear Anna comma. New line. How are you", f"Dear Anna,{LINE_BREAK}How are you."),
-    # The engine's capital for the sentence it began goes too, never a
-    # name's (word_cases): row 141.
-    ("Dear Anna comma. How are you", "Dear Anna, how are you."),
-    ("Bring these semicolon. Snacks and drinks", "Bring these; snacks and drinks."),
+    # The engine's capital for the sentence it began stays here: only the
+    # caller knows whether it may go (test_word_cases).
+    ("Dear Anna comma. How are you", "Dear Anna, How are you."),
+    ("Bring these semicolon. Snacks and drinks", "Bring these; Snacks and drinks."),
     ("Note colon. Bring snacks", "Note: Bring snacks."),
     # Nothing after it: the period the engine ended on stays.
     ("Dear Anna comma.", "Dear Anna."),
@@ -1226,7 +1226,7 @@ def test_a_spoken_mark_isnt_lost_to_the_engine_s_period_after_it(said, typed):
 
 
 @pytest.mark.parametrize("said, typed", [
-    # Ron's two tries (2026-11-25): Parakeet wrote his spoken "comma" as ",".
+    # Parakeet writing a spoken "comma" as "," itself.
     ("Dear Anna, new line, thanks for the quote.", f"Dear Anna,{LINE_BREAK}Thanks for the quote."),
     ("New paragraph Dear Anna, New line. Thanks for the quote.",
      f"{LINE_BREAK}{LINE_BREAK}Dear Anna,{LINE_BREAK}Thanks for the quote."),
@@ -1249,12 +1249,12 @@ def test_a_greeting_keeps_its_comma_before_a_new_line(said, typed):
     ("Note colon. «Bring snacks»", "Note: «Bring snacks»"),
 ])
 def test_a_spoken_mark_before_a_quote_or_bracket_isnt_lost(said, kept):
-    """More follows a quote or bracket too (release review, Codex)."""
+    """More follows a quote or bracket too."""
     assert normalize_text(said).startswith(kept)
 
 
 def test_a_closing_french_quote_isnt_taken_for_more_to_come():
-    """» after a space closes a French quotation (release re-check, Codex)."""
+    """» after a space closes a French quotation, it doesn't open one."""
     assert ": \u00bb" not in normalize_text("He said \u00abNote colon. \u00bb Then left.")
 
 

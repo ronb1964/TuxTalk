@@ -712,15 +712,17 @@ def active_layout():
     except Exception as e:      # an odd desktop answer: the system default is next
         if _failures.failed("layout", e):
             logger.info(f"Could not read the keyboard layout from the desktop: {e}")
-        return _system_layout()
-    if _failures.worked("layout"):
-        logger.info("The desktop's keyboard layout can be read again")
+        found = None
+    else:
+        if _failures.worked("layout"):
+            logger.info("The desktop's keyboard layout can be read again")
     found = found if found and found[0] else _system_layout()
     _note_layout(found)
     return found
 
 
-_noted_layout = None
+_NOT_YET = object()             # before the first layout is noted: None is "unknown"
+_noted_layout = _NOT_YET
 
 
 def _note_layout(found) -> None:

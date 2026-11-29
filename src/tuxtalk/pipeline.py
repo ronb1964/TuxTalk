@@ -532,7 +532,8 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
     before; only no text at all leaves it open."""
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
-                                       settings=live, continues=_continues_sentence)
+                                       settings=live, continues=_continues_sentence,
+                                       lowercase_ok=_lowercase_ok(job))
     if text:
         rs.state.continue_mid_sentence = False
     return text

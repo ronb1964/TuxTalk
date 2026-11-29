@@ -9,10 +9,11 @@ command_language, remove_fillers, ai_corrections, ai_engine, swiss_spelling,
 no_final_period, loggable), and
 live_settings itself in the service. Whether the dictation carries on the
 last sentence is the caller's to say, since that depends on the window."""
+import functools
 import re
 from collections.abc import Callable
 
-from . import custom_commands
+from . import custom_commands, word_cases
 from .logger import setup_logger
 from .normalize import (
     LINE_BREAK,
@@ -70,12 +71,12 @@ def _mark_alone(text: str, lang: str) -> str | None:
     return mark if probed.startswith(_PROBE) and len(mark) == 1 and mark in MARKS else None
 
 
-def _normalized(text: str, auto_period: bool, lang: str, whole: bool) -> str:
+def _normalized(text: str, auto_period: bool, lang: str, whole: bool, soften=None) -> str:
     """normalize_text of *text*, keeping a mark said at its start ("question
     mark", "comma and then he left"), which normalize_text alone drops with
     the engine's stray ones. Only a whole dictation's: a Type at pause
     phrase's marks are type_at_pause's to decide."""
-    text_alone = normalize_text(text, auto_period=auto_period, lang=lang)
+    text_alone = normalize_text(text, auto_period=auto_period, lang=lang, soften=soften)
     if not whole or not text.lstrip()[:1].isalpha():
         return text_alone       # an engine's stray mark comes as the mark itself
     # Asked with no auto-period: that would end the made-up word's line with
@@ -83,7 +84,8 @@ def _normalized(text: str, auto_period: bool, lang: str, whole: bool) -> str:
     probed = normalize_text(f"{_PROBE} {text}", auto_period=False, lang=lang)
     # A tuple, so an empty rest isn't "in" it as "" is in a string.
     if probed.startswith(_PROBE) and probed[len(_PROBE):][:1] in tuple(MARKS):
-        return normalize_text(f"{_PROBE} {text}", auto_period=auto_period, lang=lang)[len(_PROBE):]
+        return normalize_text(f"{_PROBE} {text}", auto_period=auto_period, lang=lang,
+                              soften=soften)[len(_PROBE):]
     return text_alone
 
 
@@ -189,7 +191,8 @@ def _said_alone(processed: str, protected: dict[str, str], settings) -> str | No
 
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
-                 settings, continues: Callable[[], bool] | None = None) -> str:
+                 settings, continues: Callable[[], bool] | None = None,
+                 lowercase_ok: bool = False) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -203,6 +206,9 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     the AI, which can take seconds: the window may change meanwhile),
     whether it carries on the sentence the last dictation left unfinished
     in the same window, so its first letter is small (_carry_on_sentence).
+    *lowercase_ok*: the dictation's language doesn't give every noun a
+    capital, so the one the engine gave the word after a said comma may go
+    (word_cases.lowercased; never one of Your Words).
 
     Returns the final text string ready for injection.
     """
@@ -224,9 +230,11 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # Normalize text (capitalization, punctuation, etc.). auto_period is passed
     # through because this pass otherwise ends every line with a full stop of
     # its own, and append_auto_punct below would never get to decide.
+    soften = (functools.partial(word_cases.lowercased, your_words=settings.words)
+              if lowercase_ok else None)
     text = _normalized(
         processed if smart_quotes else processed.replace("\u201c","\"").replace("\u201d","\""),
-        auto_period, settings.command_language, whole)
+        auto_period, settings.command_language, whole, soften)
     # A lone "open quote" or "close quote" becomes a curly quote inside
     # normalize_text, so the preference is applied to its output as well.
     if not smart_quotes:

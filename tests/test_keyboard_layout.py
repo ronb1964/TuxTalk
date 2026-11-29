@@ -284,7 +284,7 @@ def _a_wayland_session_unless_said(monkeypatch):
     """The tests run with an X display (xvfb): a test of a Wayland desktop
     would otherwise ask that X server first, as an X11 session does."""
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
-    kl._noted_layout = None
+    monkeypatch.setattr(kl, "_noted_layout", kl._NOT_YET)
 
 
 def _kde(monkeypatch, kxkbrc=None, session="wayland"):
@@ -376,13 +376,34 @@ def test_kde_on_x11_without_setxkbmap_takes_kdes_layout(monkeypatch):
 
 
 def test_the_layout_typed_for_is_logged_when_it_changes(monkeypatch, caplog):
-    """A report of swapped letters then shows which layout TuxTalk took."""
+    """A report of swapped letters then shows which layout TuxTalk took:
+    once a layout, again when it changes, and an unknown one too."""
     import logging
-    _x11(monkeypatch, "de", "", 0)
     with caplog.at_level(logging.INFO, logger=kl.logger.name):
+        _x11(monkeypatch, "de,fr", ",", 0)
         kl.active_layout()
         kl.active_layout()
-    assert [r.getMessage() for r in caplog.records].count("Typing for keyboard layout: de") == 1
+        monkeypatch.setattr(kl, "_x11_active_group", lambda: 1)
+        kl.active_layout()
+        monkeypatch.setattr(kl, "_desktop_layout", lambda: None)
+        monkeypatch.setattr(kl, "_system_layout", lambda: None)
+        kl.active_layout()
+    lines = [r.getMessage() for r in caplog.records if "Typing for" in r.getMessage()]
+    assert lines == ["Typing for keyboard layout: de", "Typing for keyboard layout: fr",
+                     "Typing for keyboard layout: unknown (US keys)"]
+
+
+def test_the_layout_is_logged_when_the_desktops_cant_be_read(monkeypatch, caplog):
+    """The case a report most needs it: the system's default taken instead."""
+    import logging
+
+    def broken():
+        raise RuntimeError("no answer")
+    monkeypatch.setattr(kl, "_desktop_layout", broken)
+    monkeypatch.setattr(kl, "_system_layout", lambda: ("de", "", ""))
+    with caplog.at_level(logging.INFO, logger=kl.logger.name):
+        assert kl.active_layout() == ("de", "", "")
+    assert "Typing for keyboard layout: de" in [r.getMessage() for r in caplog.records]
 
 
 def test_options_that_cant_be_read_keep_the_desktops_layout(monkeypatch):
