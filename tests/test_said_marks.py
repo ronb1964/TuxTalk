@@ -73,12 +73,15 @@ def test_a_german_comma_said_first_is_kept(monkeypatch):
 @pytest.mark.parametrize(("before", "mark", "taken"), [
     ("Is it ready? ", ".", "? "), ("Is it ready?! ", ".", "?! "), ("Wow!! ", ".", "!! "),
     ("Is it ready? ", "!", " "), ("Wow! ", "?", " "), ("Is it ready? ", ",", " "),
+    ("Is it ready? ", "?", "? "), ("Wow! ", "!", "! "), ("Is it ready?! ", "!", "! "),
 ])
 def test_a_full_stop_said_replaces_a_question_mark(before, mark, taken):
     """"Is it ready?" then "full stop" was "Is it ready?.": a said full stop
     takes the place of the question and exclamation marks, all of them
     ("?!" left "Is it ready?!."). A said "!" goes after a "?", which is how
-    "?!" is made, and a comma doesn't end the sentence."""
+    "?!" is made, but in place of a "!": the engine's own "Is it ready?"
+    then "question mark" made "Is it ready??". A comma doesn't end the
+    sentence."""
     assert taken_by_mark(before, mark) == taken
 
 

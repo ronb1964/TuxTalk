@@ -49,15 +49,19 @@ def taken_by_mark(before: str, mark: str) -> str:
     "question mark" is "Is it ready?"), not an ellipsis's nor an
     abbreviation's (is_abbreviation_stop), and for a full stop said, the
     question and exclamation marks too ("Is it ready? " then "full stop").
-    A question or exclamation mark said goes after them: saying the second
-    mark is how "?!" is made. Nothing past a line break."""
+    A question or exclamation mark said goes after a different one, which
+    is how "?!" is made, and in place of the same one: the engine often
+    writes "Is it ready?" itself, and "question mark" then made "??".
+    Nothing past a line break."""
     blanks = _BLANKS_AT_END.search(before).group()
     text = before[:len(before) - len(blanks)]
     if not text or text[-1] in _LINE_BREAKS:
         return ""       # the mark starts the line: nothing before it on it
     if text[-1] in "?!":
         # All of them: "ready?!" then "full stop" is "ready.", not "ready?.".
-        return text[len(text.rstrip("?!")):] + blanks if mark == "." else blanks
+        if mark == ".":
+            return text[len(text.rstrip("?!")):] + blanks
+        return mark + blanks if text[-1] == mark else blanks
     if not text.endswith(".") or text.endswith(".."):
         return blanks
     word = _WORD_BEFORE_STOP.search(text).group()
