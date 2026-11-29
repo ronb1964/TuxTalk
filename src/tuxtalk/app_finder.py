@@ -15,18 +15,15 @@ import configparser
 import difflib
 import logging
 import os
-import re
 import shlex
-import shutil
 from dataclasses import dataclass
-from typing import NamedTuple
 
-from . import xfce_helpers
+from . import launch_match, xfce_helpers
+from .launch_match import install_kind
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
 log = logging.getLogger(__name__)
-
 
 # Chosen with tests/test_app_finder.py's respellings ("console" for Konsole and
 # "fierfox" for Firefox both score 0.86) against a wrong one that must not open
@@ -324,18 +321,6 @@ def program_name(commandline):
     return ""
 
 
-def install_kind(commandline):
-    """"flatpak", "snap" or "appimage" for how a menu entry's app is installed, else ""."""
-    low = (commandline or "").lower()
-    if "flatpak run" in low:
-        return "flatpak"
-    if "/snap/bin/" in low or "snap run" in low:
-        return "snap"
-    if ".appimage" in low:
-        return "appimage"
-    return ""
-
-
 def _desktop_apps():
     """The menu's own list: shown entries only (not hidden, other desktops', or
     with a missing TryExec), as Gio.DesktopAppInfo."""
@@ -412,92 +397,7 @@ def _desktop_defaults():
 def _app_behind_xfce_launcher(app_id, apps):
     """The id of the menu entry among *apps* that starts what Xfce's
     stand-in entry *app_id* ("Web Browser") does (xfce_helpers), so its
-    windows can be found; else *app_id*, which still starts it. Only one
-    that starts the same program with the same arguments and settings
-    (never another profile, a private window, a web app's --app-id or
-    Thunar's --bulk-rename): the one at the very file the helper runs, else
-    the one copy installed the same way, else the one copy there is
-    (Xubuntu's helper runs /usr/bin/firefox, its entry the Snap's
-    /snap/bin/firefox). Of two that can't be told apart, neither."""
-    wanted = _what_starts(xfce_helpers.chosen_command(app_id))
-    if wanted is None:
-        return app_id
-    found = [(a.get_id(), launch) for a in apps
-             if a.get_id() not in xfce_helpers.LAUNCHER_CATEGORIES
-             and (launch := _what_starts(a.get_commandline())) and _same_start(launch, wanted)]
-    same_file = [found_id for found_id, launch in found
-                 if launch.path and launch.path == wanted.path]
-    if same_file:
-        return same_file[0]     # the very program, run the same way: any of them
-    alike = [found_id for found_id, launch in found if launch.install == wanted.install]
-    pool = alike or [found_id for found_id, _ in found]
-    return pool[0] if len(pool) == 1 else app_id
-
-
-def _same_start(a, b) -> bool:
-    """Whether _Launch *a* and *b* start the same program the same way. A
-    Flatpak's --command counts only where both name one: "flatpak run
-    org.mozilla.firefox" runs the one its entry names."""
-    return bool(a.names & b.names) and a.args == b.args and a.env == b.env \
-        and (a.command == b.command or not (a.command and b.command))
-
-
-class _Launch(NamedTuple):
-    """What a command line starts, to tell menu entries apart."""
-    install: str            # install_kind's
-    # The program's names: as written and, installed the usual way, the
-    # file it leads to ("google-chrome-stable" is "google-chrome"; every
-    # Snap's leads to snap itself); a Flatpak's app id, which is also its
-    # command in Flatpak's exports/bin.
-    names: frozenset
-    args: tuple             # without the desktop's %u and the like
-    env: frozenset = frozenset()    # its own settings ("HOME=..."), for env
-    path: str = ""          # the file it runs, installed the usual way and found
-    command: str = ""       # a Flatpak's --command
-
-
-# A word of an Exec line the desktop fills in (%u), or Flatpak's markers
-# around the files it forwards (@@u %u @@).
-_FILLED_IN = re.compile(r"%[a-zA-Z]|@@u?")
-# Set in a Snap's entry for Ubuntu's old window matching: it runs the same.
-_SNAP_HINT = "BAMF_DESKTOP_FILE_HINT"
-
-
-def _what_starts(commandline):
-    """*commandline*'s _Launch, or None when it starts nothing."""
-    try:
-        words = shlex.split(commandline or "")
-    except ValueError:
-        return None
-    install = install_kind(commandline)
-    if install == "flatpak":
-        return _flatpak_start(words)
-    env = set()
-    while words and (words[0] == "env" or "=" in words[0]):
-        if "=" in words[0] and not words[0].startswith(_SNAP_HINT + "="):
-            env.add(words[0])
-        words = words[1:]
-    if not words:
-        return None
-    names, path = {os.path.basename(words[0])}, ""
-    if not install and (found := shutil.which(words[0])):
-        path = os.path.realpath(found)
-        names.add(os.path.basename(path))
-    return _Launch(install, frozenset(names), _args(words[1:]), frozenset(env), path)
-
-
-def _flatpak_start(words):
-    """The _Launch of a "flatpak run" command's *words*, or None."""
-    after_run = words[words.index("run") + 1:] if "run" in words else []
-    app = next((i for i, w in enumerate(after_run) if not w.startswith("-")), None)
-    if app is None:
-        return None
-    command = next((w.split("=", 1)[1] for w in after_run[:app] if w.startswith("--command=")),
-                   "")
-    return _Launch("flatpak", frozenset({after_run[app]}), _args(after_run[app + 1:]),
-                   command=command)
-
-
-def _args(words) -> tuple:
-    """A command's arguments, without what the desktop fills in."""
-    return tuple(w for w in words if not _FILLED_IN.fullmatch(w))
+    windows can be found; else *app_id*, which still starts it."""
+    command = xfce_helpers.chosen_command(app_id)
+    others = [a for a in apps if a.get_id() not in xfce_helpers.LAUNCHER_CATEGORIES]
+    return (command and launch_match.entry_starting(command, others)) or app_id
