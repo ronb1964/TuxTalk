@@ -125,13 +125,13 @@ before 0.15.0, so older entries use that name.
   In English only a common word that's never a name loses its capital, by
   a list that comes with TuxTalk: it leaves out the places and people the
   dictionaries write with a capital ("China", "More"), a first name given
-  to US babies, a family word, a letter and an app's name ("John", "Sage",
-  "Mom", "B", "Telegram"); for the commonest words only a name 5,000 or
-  more babies had counts, so "any", "said" and "beautiful" carry on small.
-  One of Your Words keeps its capitals too. In another language the first
-  word carries on small as before, except I, an acronym and Your Words, and
-  in German, where nouns have capitals, every capital stays (carrying on
-  after the last dictation made German nouns small before).
+  to US babies, a family word, a letter and an app's, brand's or famous
+  person's name ("John", "Sage", "Mom", "B", "Telegram", "Target"); for the
+  commonest words only a name 5,000 or more babies had counts, so "any",
+  "said" and "beautiful" carry on small. One of Your Words keeps its
+  capitals too, all of a name of more than one word ("New York"). In
+  another language the first word carries on small as before, except I, an
+  acronym and Your Words, and in German as before too.
 - Keystroke Typing (No Clipboard), a new choice in Preferences → Advanced →
   Fine-tuning → Text Injection: TuxTalk types your words and never puts them
   on the clipboard, not even for a character your keyboard layout can't

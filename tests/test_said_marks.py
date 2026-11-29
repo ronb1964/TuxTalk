@@ -96,4 +96,4 @@ def test_a_full_stop_said_on_its_own_goes_in_before_more_text(said, after, typed
     the cursor; one said on its own was left off too, so nothing was typed.
     It's spaced as any dictation is, with Add trailing space on (". ") or
     off ("."): never "end.more", nor "end. )"."""
-    assert fit(said, "the end", after, True) == typed
+    assert fit(said, "the end", after, None) == typed

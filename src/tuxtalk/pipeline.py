@@ -290,7 +290,7 @@ def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> 
         return words
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
-    return words._replace(text=sentence_fit.fit(words.text, *around, _uncapitalise(job)))
+    return words._replace(text=sentence_fit.fit(words.text, *around, _capitals(job).fitting))
 
 
 def _final_period_as_set(words: _Words, job: _Job) -> str:
@@ -329,19 +329,38 @@ def _join_said_mark(text: str, job: _Job) -> None:
         type_at_pause.erase_typed(tail, "Fitting the mark", read_in=where)
 
 
-def _uncapitalise(job: _Job):
-    """The rule for whether a capital the engine gave a word of this dictation
-    only for a sentence start may go (word_cases.lowercased): none in a
-    language that gives every noun one; the English list's, so a name keeps
-    its capital, wherever the dictation may be English."""
+class _Capitals(NamedTuple):
+    """The rules for a capital the engine gave a word of this dictation only
+    for a sentence start (word_cases.lowercased set up for it, or None to
+    keep every capital), by where the word is.
+
+    after_comma: the word after a said comma; the English list answers in
+    any language that doesn't give nouns capitals, so a name keeps its own.
+    fitting: the first word fitted into the sentence at the cursor, or
+    carried on across a pause (Type at pause): the list where the dictation
+    may be English, else any word but I, an acronym and Your Words, and
+    none where nouns have capitals.
+    carrying_on: the first word after the last dictation's unfinished
+    sentence: as fitting, and in German too as before, where most such
+    words aren't nouns (a German list would tell: CODE_HEALTH)."""
+    after_comma: object
+    fitting: object
+    carrying_on: object
+
+
+def _capitals(job: _Job) -> _Capitals:
+    """_Capitals for *job*, from the languages it may be in and Your Words."""
     from . import recommend
     from .config import load_config
     languages = sentence_fit.dictation_languages(
         job.language, live.auto_languages, recommend.effective_language(load_config()))
-    if sentence_fit.capitalised_nouns(languages):
-        return None
-    return functools.partial(word_cases.lowercased, your_words=live.words,
-                             english="en" in languages)
+    nouns = sentence_fit.capitalised_nouns(languages)
+    rule = functools.partial(word_cases.lowercased, your_words=live.words)
+    english = functools.partial(rule, english="en" in languages)
+    other = functools.partial(rule, english=False)
+    if nouns:
+        return _Capitals(after_comma=None, fitting=None, carrying_on=other)
+    return _Capitals(after_comma=rule, fitting=english, carrying_on=english)
 
 
 def _still_wanted(words, job: _Job) -> bool:
@@ -537,10 +556,12 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
     whether it carries on the last sentence. Text prepared ends that
     sentence, whether or not it's typed then (Esc, a failed delivery), as
     before; only no text at all leaves it open."""
+    capitals = _capitals(job)
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
                                        settings=live, continues=_continues_sentence,
-                                       uncapitalise=_uncapitalise(job))
+                                       uncapitalise=capitals.after_comma,
+                                       carry_on=capitals.carrying_on)
     if text:
         rs.state.continue_mid_sentence = False
     return text
@@ -637,7 +658,7 @@ def _correction_or_held_cue(text: str, job: _Job):
         job.message.held_cue = text.strip()
         logger.info("Chunk is only a correction cue; waiting for the next phrase")
         return None
-    return type_at_pause.correct_across_pause(text, job.message, _uncapitalise(job))
+    return type_at_pause.correct_across_pause(text, job.message, _capitals(job).fitting)
 
 
 def _deliver(words: _Words, audio_f32, job: _Job) -> None:

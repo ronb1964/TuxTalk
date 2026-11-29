@@ -145,8 +145,8 @@ def clean_up(text, ai, settings):
 def _carry_on_sentence(text, uncapitalise, continues):
     """*text* carrying on the sentence the last dictation left unfinished,
     when *continues* (asked only now, see prepare_text) says it does: its
-    first word's capital gone where *uncapitalise* allows (a name, I, NASA
-    and Your Words keep theirs)."""
+    first word's capital gone where *uncapitalise* allows (I, NASA, Your
+    Words and, in English, a name keep theirs)."""
     if not text or continues is None or not continues():
         return text
     carried = word_cases.first_lowercased(text, uncapitalise)
@@ -192,7 +192,7 @@ def _said_alone(processed: str, protected: dict[str, str], settings) -> str | No
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
-                 uncapitalise=None) -> str:
+                 uncapitalise=None, carry_on=None) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -206,10 +206,10 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     the AI, which can take seconds: the window may change meanwhile),
     whether it carries on the sentence the last dictation left unfinished
     in the same window, so its first letter is small (_carry_on_sentence).
-    *uncapitalise* (word_cases.lowercased, set up for the dictation's
-    language and Your Words; None where nouns have capitals) answers whether
-    the capital the engine gave a word only for a sentence start may go:
-    after a said comma, and carrying on the last dictation's sentence.
+    *uncapitalise* and *carry_on* (word_cases.lowercased, set up for the
+    dictation's language and Your Words; None to keep every capital) answer
+    whether the capital the engine gave a word only for a sentence start may
+    go: after a said comma, and carrying on the last dictation's sentence.
 
     Returns the final text string ready for injection.
     """
@@ -266,7 +266,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     if settings.swiss_spelling:
         text = swiss_spelling(text)
 
-    text = _carry_on_sentence(text, uncapitalise, continues)
+    text = _carry_on_sentence(text, carry_on, continues)
 
     # Auto-period and auto-space. When the utterance ends with a line-break
     # command, the period lands BEFORE the break and no trailing space is

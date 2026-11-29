@@ -47,20 +47,22 @@ def _lowercase_words() -> frozenset:
         return frozenset()
 
 
-def lowercased(word: str, your_words=(), english: bool = True) -> str:
+def lowercased(word: str, your_words=(), english: bool = True, text: str = "") -> str:
     """*word* without its first capital when that capital can only be a
     sentence start's ("Bring" is "bring", "Don’t" is "don’t", "Well-known" is
-    "well-known"); else as it is: "I" and "I'm", "NASA", one of *your_words*
-    (Your Words) spelled with capitals ("Willow", "Check-in") and, with
-    *english*, any word the list doesn't hold, so a name.
+    "well-known"); else as it is: "I" and "I'm", "NASA", the start of one of
+    *your_words* (Your Words) spelled with capitals ("Willow", "Check-in",
+    "New York" when *text*, the words from *word* on, says "New York ...")
+    and, with *english*, any word the list doesn't hold, so a name.
     Without *english* (a dictation that may be in another language, where
     the list can't tell) every other word loses its capital."""
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
-    if key == "i" or key.startswith("i'") or starts_with_word(word, your_words):
+    if key == "i" or key.startswith("i'") or starts_with_word(text or word, your_words):
         return word
-    if english and key.split("-", 1)[0] not in _lowercase_words():
+    if english and key not in _lowercase_words() \
+            and key.split("-", 1)[0] not in _lowercase_words():
         return word
     return word[0].lower() + word[1:]
 
@@ -71,4 +73,4 @@ def first_lowercased(text: str, uncapitalise) -> str:
     if not uncapitalise:
         return text
     m = _FIRST_WORD.match(text)
-    return uncapitalise(m[0]) + text[m.end():] if m else text
+    return uncapitalise(m[0], text=text) + text[m.end():] if m else text

@@ -996,7 +996,8 @@ def _uncapitalise_after_restored(text: str, uncapitalise) -> str:
     the caller, who knows the dictation's language and the user's Your
     Words), or left as it is without one."""
     if uncapitalise:
-        text = _RE_RESTORED_WORD.sub(lambda m: m[1] + uncapitalise(m[2]), text)
+        text = _RE_RESTORED_WORD.sub(
+            lambda m: m[1] + uncapitalise(m[2], text=m.string[m.start(2):]), text)
     return text.replace(_RESTORED, "")
 
 

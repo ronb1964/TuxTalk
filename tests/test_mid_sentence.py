@@ -21,7 +21,7 @@ from tuxtalk import recording_state as rs
 def _prep(text, continues=True):
     return dictation_text.prepare_text(text, False, True, False, settings=live,
                                        continues=lambda: continues,
-                                       uncapitalise=word_cases.lowercased)
+                                       carry_on=word_cases.lowercased)
 
 
 def _job(language=None):
@@ -54,11 +54,12 @@ def test_a_name_keeps_its_capital():
 @pytest.mark.parametrize("language, said, typed", [
     ("en", "The cat sat", "the cat sat."),
     ("en", "John called back", "John called back."),
-    ("de", "Hand aufs Herz", "Hand aufs Herz."),
+    ("de", "Dann essen wir", "dann essen wir."),
 ])
 def test_the_dictation_s_language_decides_what_carries_on_small(monkeypatch, language, said,
                                                                  typed):
-    """Through the pipeline: German gives every noun a capital, so none goes."""
+    """Through the pipeline. German carries on small as before: most words
+    after "und" aren't nouns (a noun still loses its capital there)."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(pipeline, "_continues_sentence", lambda: True)
     monkeypatch.setattr(live, "ai_engine", None)

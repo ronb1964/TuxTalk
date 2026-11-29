@@ -64,13 +64,19 @@ def test_a_name_never_loses_its_capital(heard, expected):
     assert typed(heard) == expected
 
 
-@pytest.mark.parametrize("word", ["Bring", "Check-in"])
+@pytest.mark.parametrize("word", ["Bring", "Check-in", "New York"])
 def test_one_of_your_words_keeps_its_capital(monkeypatch, word):
     """A name that's also an everyday word, as one of Your Words, stays as
     the user wrote it ("Bring" stands for any word the list holds), a
-    hyphenated one whole."""
+    hyphenated one and one of two words whole."""
     monkeypatch.setattr(live, "words", [word])
     assert typed(f"Thanks comma. {word} will call.") == f"Thanks, {word} will call."
+
+
+@pytest.mark.parametrize("word, small", [("Well-known", "well-known"),
+                                         ("Jean-Luc", "Jean-Luc")])
+def test_a_hyphenated_word_is_looked_up_whole_then_by_its_first_part(word, small):
+    assert word_cases.lowercased(word) == small
 
 
 def test_the_german_komma_takes_the_capital_from_english_dictation():
@@ -79,15 +85,20 @@ def test_the_german_komma_takes_the_capital_from_english_dictation():
         "See you tomorrow, bring snacks."
 
 
+def _job(language):
+    """A whole dictation's job in *language*, as the pipeline queues one."""
+    return pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language=language,
+                         auto_space=False, auto_period=True, injection_mode="type",
+                         chunk_role=None, message=rs.Message())
+
+
 @pytest.mark.parametrize("language, lang", [("de", "en"), ("de", "de")])
 def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lang):
     """German dictated with "comma" or "Komma", through the pipeline: German
     gives every noun a capital, so none goes."""
     live.apply(Settings(command_language=lang))
     monkeypatch.setattr(live, "ai_engine", None)
-    job = pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language=language,
-                        auto_space=False, auto_period=True, injection_mode="type",
-                        chunk_role=None, message=rs.Message())
+    job = _job(language)
     mark = "Komma" if lang == "de" else "comma"
     assert pipeline._prepared(f"Bis morgen {mark}. Hand aufs Herz.", job, True, "", ai=False) \
         == "Bis morgen, Hand aufs Herz."
@@ -96,10 +107,8 @@ def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lan
 def test_an_english_dictation_through_the_pipeline_drops_the_capital(monkeypatch):
     live.apply(Settings())
     monkeypatch.setattr(live, "ai_engine", None)
-    job = pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language="en",
-                        auto_space=False, auto_period=True, injection_mode="type",
-                        chunk_role=None, message=rs.Message())
-    assert pipeline._prepared("See you tomorrow comma. Bring snacks.", job, True, "", ai=False) \
+    assert pipeline._prepared("See you tomorrow comma. Bring snacks.", _job("en"), True, "",
+                              ai=False) \
         == "See you tomorrow, bring snacks."
 
 
@@ -131,3 +140,12 @@ def test_the_list_ships_with_everyday_words_and_no_names():
     assert {"bring", "snacks", "so", "now", "could", "it", "let's"} <= words
     assert not {"i", "john", "will", "sage", "river", "hope", "mom", "fedora",
                 "zoom", "monday", "telegram", "mint", "b", "x"} & words
+
+
+def test_a_name_keeps_its_capital_after_a_said_comma_in_another_language(monkeypatch):
+    """The English list answers after a comma in any language: a name it
+    doesn't hold keeps its capital."""
+    live.apply(Settings())
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert pipeline._prepared("Merci comma. Pierre viendra.", _job("fr"), True, "", ai=False) \
+        == "Merci, Pierre viendra."

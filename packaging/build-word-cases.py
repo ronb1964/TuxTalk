@@ -22,8 +22,9 @@ so a name must never be on it. A word goes on when all of these hold:
     and "storm" are names; "any", "said" and "beautiful", each a few hundred
     or thousand babies' name, are the word). Among those, a rarer name
     that's also an everyday word ("Ash", "Honey") loses its capital
-  * it isn't a family word or an app's name, which the lists below hold
-    ("mom", "fedora", "telegram"): neither source knows them as names. An
+  * it isn't a family word, an app's name or a brand's or famous person's,
+    which the lists below hold ("mom", "fedora", "telegram", "target"):
+    neither source surely knows them as names. An
     app named with an everyday word ("code", "wine", "threads") stays on:
     said after a comma it's far more often the word
   * it's longer than one letter, or it's "a": "B is next" names the letter
@@ -74,7 +75,17 @@ APP_NAMES = frozenset({
     "photos", "music", "mail", "maps", "notes", "calendar", "weather",
     "telegram", "notion", "proton", "mastodon", "twitch", "yelp", "copilot",
     "perplexity", "opera", "chromium", "vim", "blender", "audacity", "totem",
-    "mint", "cosmic", "budgie", "tumbleweed", "android"
+    "mint", "cosmic", "budgie", "tumbleweed", "android", "arch", "brave", "oracle",
+    "python", "twitter", "kindle"
+})
+
+# Brands and famous people named with an everyday word, which SCOWL marks
+# only as maybe a name ("Target <n/name?>"), as it does "born" and "peace".
+BRANDS_AND_PEOPLE = frozenset({
+    "trump", "musk", "jobs", "galaxy", "matrix", "target", "visa", "sears", "hallmark",
+    "snickers", "nestle", "whirlpool", "paramount", "dodge", "jaguar", "ram", "bronco",
+    "wrangler", "challenger", "voyager", "enterprise", "mars", "democrats", "republicans",
+    "vogue", "blockbuster"
 })
 
 
@@ -236,7 +247,7 @@ def main() -> None:
     lower, capital = read_dictionary(args.dic)
     births = read_births(args.names)
     # "I" is never small, and too short for the capitals the sources block.
-    never = FAMILY_WORDS | APP_NAMES | {"i"}
+    never = FAMILY_WORDS | APP_NAMES | BRANDS_AND_PEOPLE | {"i"}
 
     def capitalised(word: str) -> bool:
         if word in commonest:

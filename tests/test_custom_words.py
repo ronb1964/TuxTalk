@@ -217,9 +217,18 @@ def test_a_snippet_still_beats_a_word(with_words, monkeypatch):
     assert "https://example.com" in out
 
 
+def _english_rule():
+    """The rule an English dictation carries a sentence on with
+    (pipeline._capitals), Your Words as they are now."""
+    import functools
+
+    from tuxtalk import word_cases
+    return functools.partial(word_cases.lowercased, your_words=live.words)
+
+
 def test_continuing_mid_sentence_keeps_a_words_capitals(with_words, monkeypatch):
     out = dictation_text.prepare_text("tux talk is running", True, False, False, settings=live,
-                                      continues=lambda: True)
+                                      continues=lambda: True, carry_on=_english_rule())
     assert out.startswith("TuxTalk")
 
 
@@ -288,14 +297,24 @@ def test_a_snippet_spoken_as_the_joined_word_still_fires(with_words, monkeypatch
 
 @pytest.mark.parametrize("raw, first", [
     ("New York is big", "New York"),
+    ("Visual Studio Code is open", "Visual Studio Code"),
     ("TuxTalk's menu", "TuxTalk's"),
     ("TuxTalk's, menu", "TuxTalk's,"),
 ])
 def test_continuing_mid_sentence_keeps_multi_word_and_possessive_names(raw, first, monkeypatch):
-    monkeypatch.setattr(live, "words", ["New York", "TuxTalk"])
+    """"New" and "Visual" are words the list holds: only the whole entry
+    says they start a name."""
+    monkeypatch.setattr(live, "words", ["New York", "Visual Studio Code", "TuxTalk"])
     monkeypatch.setattr(live, "commands", {})
     assert dictation_text.prepare_text(raw, True, False, False, settings=live,
-                                       continues=lambda: True).startswith(first)
+                                       continues=lambda: True,
+                                       carry_on=_english_rule()).startswith(first)
+
+
+def test_a_multi_word_name_keeps_its_capital_fitted_into_a_sentence(monkeypatch):
+    from tuxtalk.sentence_fit import fit
+    monkeypatch.setattr(live, "words", ["New York"])
+    assert fit("New York is big. ", "I think ", "", _english_rule()) == "New York is big. "
 
 
 # --- whitespace, hyphens and short entries ----------------------------------------
