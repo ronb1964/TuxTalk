@@ -278,6 +278,21 @@ def test_flathubs_chrome_is_found_through_xfces_own_helper(xdg, monkeypatch):
         == "com.google.Chrome.desktop"
 
 
+def test_debians_firefox_script_leads_to_firefox_esr(xdg, tmp_path):
+    """Xfce's own Firefox helper runs /usr/bin/firefox, on Debian a script
+    ending "exec firefox-esr"; Firefox's entry runs
+    /usr/lib/firefox-esr/firefox-esr, which /usr/bin/firefox-esr links to."""
+    esr = installed_at(tmp_path / "usr/lib/firefox-esr/firefox-esr")
+    (xdg["bin"] / "firefox-esr").symlink_to(esr)
+    write(xdg["bin"], "firefox", '#!/bin/sh\n\nFIREFOX="$(command -v firefox)"\n'
+          '[ -x "$FIREFOX.real" ] && exec "$FIREFOX.real" "$@"\n\nexec firefox-esr "$@"\n')
+    os.chmod(xdg["bin"] / "firefox", 0o755)
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=firefox\n")
+    helper(xdg["sysdata"], "firefox", "%B;", "firefox;firefox-gtk2;org.mozilla.firefox;")
+    menu = [LAUNCHER, MenuApp("firefox-esr.desktop", f"{esr} %u"), LIBREWOLF]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "firefox-esr.desktop"
+
+
 def test_open_files_is_thunar_not_its_bulk_rename(xdg):
     """Both run thunar; Bulk Rename's window isn't Thunar's."""
     write(xdg["sysconfig"], "xfce4/helpers.rc", "FileManager=thunar\n")

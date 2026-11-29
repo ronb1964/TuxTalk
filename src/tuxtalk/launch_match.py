@@ -36,6 +36,9 @@ _VALUE_OPTIONS = {*_SELECTORS, "--command", "--env"}
 # so its name is enough. A path anywhere else ("/opt/work/firefox") is a
 # pick of its own, and only that very file is the same program.
 _SYSTEM_BIN_DIRS = frozenset({"/usr/bin", "/bin", "/usr/local/bin"})
+# A launcher script's hand-over to the real program, and how long one can be.
+_EXEC_LINE = re.compile(r'exec\s+"?([\w./+-]+)"?\s+"\$@"')
+_WRAPPER_MAX_BYTES = 4096
 
 
 def program_name(commandline):
@@ -160,12 +163,36 @@ def _program_start(words, install, env):
     names, path, pinned = {os.path.basename(words[0])}, "", False
     if not install:
         path = os.path.realpath(found) if found else ""
+        if path and os.path.dirname(path) in _SYSTEM_BIN_DIRS:
+            path = _wrapper_target(path) or path
         if path:
             names.add(os.path.basename(path))
         pinned = os.sep in words[0] and (
             not path or os.path.dirname(os.path.abspath(words[0])) not in _SYSTEM_BIN_DIRS)
     return Launch(install, frozenset(names), _args(words[1:]), frozenset(env.items()),
                   path, pinned)
+
+
+def _wrapper_target(path):
+    """The file a distro's launcher script at *path* hands over to, read,
+    never run: its last line "exec <program> "$@"" (Debian's /usr/bin/firefox
+    ends "exec firefox-esr "$@"", Arch's "exec /usr/lib/firefox/firefox
+    "$@""). None for anything else, and for a Snap's, whose file is snap
+    itself, as every Snap's is."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(_WRAPPER_MAX_BYTES)
+    except OSError as exc:
+        log.info("Couldn't read %s: %s", path, exc)
+        return None
+    if not head.startswith(b"#!") or len(head) >= _WRAPPER_MAX_BYTES:
+        return None
+    lines = head.decode("utf-8", "replace").splitlines()
+    targets = [m.group(1) for line in lines if (m := _EXEC_LINE.fullmatch(line.strip()))]
+    found = shutil.which(targets[-1]) if targets else None
+    if not found or install_kind(found) == "snap":
+        return None
+    return os.path.realpath(found)
 
 
 def _exported_flatpak(found, args, env):

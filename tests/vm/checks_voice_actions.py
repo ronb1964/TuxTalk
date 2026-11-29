@@ -686,6 +686,33 @@ def _browser_shows(run, window, part, stale):
     return part in (bar.get("text", "") + " " + ("" if title in stale else title)).lower()
 
 
+# Picking Firefox in Xfce's Default Applications writes these: helpers.rc
+# names the pick, and Xfce's own "Web Browser" entry, which only starts it,
+# becomes the default for web links. TuxTalk took that entry for the browser
+# (#52), and the VM, left with Firefox's own entry, never showed it.
+_XFCE_PICK_FILES = "~/.config/xfce4/helpers.rc ~/.config/mimeapps.list"
+_XFCE_PICK = ("mkdir -p ~/.config/xfce4"
+              " && printf 'WebBrowser=firefox\\n' > ~/.config/xfce4/helpers.rc"
+              " && xdg-mime default xfce4-web-browser.desktop"
+              " x-scheme-handler/http x-scheme-handler/https")
+
+
+@contextlib.contextmanager
+def _xfce_browser_picked(run):
+    """On Xfce, Firefox picked in Default Applications while the check runs,
+    as a user who picked one has it; the VM's own files back afterwards."""
+    if "xfce" not in run.vm.spec.tags:
+        yield
+        return
+    run.vm.ssh(f'for f in {_XFCE_PICK_FILES}; do [ -e "$f" ] && cp "$f" "$f.tt-saved"; done; '
+               + _XFCE_PICK)
+    try:
+        yield
+    finally:
+        run.vm.ssh(f'for f in {_XFCE_PICK_FILES}; do if [ -e "$f.tt-saved" ]; '
+                   'then mv "$f.tt-saved" "$f"; else rm -f "$f"; fi; done', check=False)
+
+
 def _no_default_browser(run):
     """A skip Outcome when the VM names no default browser, else None."""
     out = run.vm.session("xdg-settings", "get", "default-web-browser", check=False).stdout
@@ -742,7 +769,7 @@ def web_search(run):
         return Outcome("skip", why)
     if skip := _no_default_browser(run):
         return skip
-    with _open_apps_on_unlogged(run):
+    with _open_apps_on_unlogged(run), _xfce_browser_picked(run):
         return _closing_new_browsers(run, lambda: _said_to_browser(
             run, "web_search_tires", "Voice command: web search", "tires", 45))
 
