@@ -97,7 +97,13 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     # A decimal after a word that puts a number after it, or starting a phrase;
     # after any other word "point" stays, as it may be the noun.
     ("Rates rose point two five.", "Rates rose .25."),
-    ("The rate was low. Point two five was enough.", "The rate was low. .25 was enough."),
+    ("It rose point two five percent.", "It rose .25 percent."),
+    # The number has to end the phrase: before a count "point" is a noun or a
+    # verb, and is kept.
+    ("The rate was low. Point two five was enough.", "The rate was low. Point 2 5 was enough."),
+    ("We got to point two three people.", "We got to point 2 3 people."),
+    ("Please just point two three year olds toward the exit.",
+     "Please just point 2 3 year olds toward the exit."),
     ("At a point two six year olds came.", "At a point 2 6 year olds came."),
     ("At that point two five percent of people left.",
      "At that point 2 5 percent of people left."),

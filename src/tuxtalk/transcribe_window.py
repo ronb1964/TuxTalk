@@ -140,7 +140,7 @@ class TranscribeWindow:
         self.engine = None            # loaded on the first file, kept for the next
         self.engine_key = None        # the settings it was loaded with (engine_settings)
         self.pieces = []
-        self.languages = frozenset()  # the languages the pieces were transcribed in, for cleanup
+        self.languages = frozenset()  # the pieces' possible languages (settings), for cleanup
         self.path = None
         self.busy = False
         # The text was saved to a file, so closing or a new file loses

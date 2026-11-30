@@ -61,8 +61,7 @@ _RE_A_HUNDRED = re.compile(
 # six" is .26, "point zero six", which text2num gives as "point 06", .06).
 # Two to four digits: one after "point" is a count as often ("at that point
 # five people left"), and more is a phone number or a code. _point_digits
-# makes it a decimal only where one is said: at a phrase's start or after
-# _BEFORE_A_DECIMAL.
+# makes it a decimal only where nothing else can be meant: see there.
 _RE_POINT_DIGITS = re.compile(
     r"(?<![\w.,:])point (\d(?: \d){1,3}|0\d(?: \d){0,2})\b(?![-.,:]?\d|-| \d\b)",
     re.IGNORECASE)
@@ -128,10 +127,17 @@ _UNITS = frozenset({
 
 
 def _point_digits(m: re.Match) -> str:
-    """A _RE_POINT_DIGITS match as a decimal (".26") at a phrase's start or
-    after a word that puts a number after it, else as it was."""
+    """A _RE_POINT_DIGITS match as a decimal (".26"), else as it was. Only
+    after a word that puts a number after it, or at a phrase's start, and
+    only where the number ends the phrase or "percent" follows: "point" said
+    before a count is a noun or a verb ("we got to point two three people",
+    "point two six year olds to the exit"), and a decimal missed is typed as
+    it always was, where one made wrongly would lose the word."""
     before = re.search(r"([\w'\u2019]+)[ \t]*\Z", m.string[:m.start()])
     if before and before.group(1).lower().replace("\u2019", "'") not in _BEFORE_A_DECIMAL:
+        return m.group()
+    after = m.string[m.end():]
+    if not re.match(r"\s*(?:$|[.,;:!?)\]\u201d\"]|%|percent\b)", after, re.IGNORECASE):
         return m.group()
     return "." + m.group(1).replace(" ", "")
 

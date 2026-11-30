@@ -19,11 +19,12 @@ before 0.15.0, so older entries use that name.
 
 - With Numbers set to digits, a decimal said from "point" is one number:
   "point two six" typed "point 2 6", and now types .26 ("point two five
-  six" is .256, "point zero six" .06), at the start of a sentence or after
-  a word that puts a number after it ("for", "to", "up", "at", "is",
-  "rose"). After any other word "point" stays, since it may be the noun
-  ("at that point two six year olds came"), and so does "point five" alone
-  and a phone number after it.
+  six" is .256, "point zero six" .06), after a word that puts a number
+  after it ("for", "to", "up", "at", "is", "rose") or starting a phrase,
+  when the number ends the phrase or "percent" follows. Anywhere else
+  "point" stays, since it may be the noun or the verb ("at that point two
+  six year olds came", "we got to point two three people"), and so does
+  "point five" alone and a phone number after it.
 
 - A punctuation mark said on its own is typed: "question mark" alone
   typed nothing, nor did "comma" said first ("comma and then he left"),
