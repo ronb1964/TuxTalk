@@ -756,3 +756,14 @@ def test_with_no_x_display_the_user_is_told_once(talking, monkeypatch, floated, 
     live_text.tick(now=101.0)
     assert heard == []
     assert floated == notified == [live_text.NO_X_DISPLAY]
+
+
+def test_the_box_keeps_a_german_um_with_remove_um_on(monkeypatch):
+    """The words shown are cleaned as the typed text will be (#58)."""
+    window = Window()
+    monkeypatch.setattr(live_text, "window", window)
+    monkeypatch.setattr(live, "remove_fillers", True)
+    monkeypatch.setattr(live, "ai_engine", None)
+    monkeypatch.setattr(live, "settings", SimpleNamespace(language="de", auto_languages=""))
+    live_text._show(rs.Recording(), "wir treffen uns um 14 Uhr")
+    assert window.shown == ["wir treffen uns um 14 Uhr"]

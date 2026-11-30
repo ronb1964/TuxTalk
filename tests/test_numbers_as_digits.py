@@ -86,9 +86,14 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     # A decimal said from "point", digit by digit (issue: "point 2 6").
     ("Fix it for point two six, please.", "Fix it for .26, please."),
     ("It went up point two five six.", "It went up .256."),
-    # One digit after "point" can be a count: those stay as they were.
+    ("It's point zero six.", "It's .06."),
+    # One digit after "point" can be a count, "point" after "that" is a noun,
+    # and a phone number is no decimal: those keep "point".
     ("At that point five people left.", "At that point 5 people left."),
     ("At that point two six-year-olds came.", "At that point 2 six-year-olds came."),
+    ("At that point two six year olds came.", "At that point 2 6 year olds came."),
+    ("The point two three people made was good.", "The point 2 3 people made was good."),
+    ("Call me at point five five five one two one two.", "Call me at point 5551212."),
     ("Give me forty two percent.", "Give me 42 percent."),
     ("the twenty first time", "the 21st time"),
     # Numbers are left alone where they aren't counting anything.

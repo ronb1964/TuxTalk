@@ -64,8 +64,9 @@ you said).
 fifteenth" becomes october 15th. "One" and "two" become digits where they
 number or count something ("test 1", "number 2", "2 cats") and stay words
 elsewhere ("this one", "one of them"), as fractions do. A decimal can start
-with "point": "point two six" becomes .26 (not "point five" alone: "at that point five
-people left").
+with "point": "point two six" becomes .26 and "point zero six" .06. "point five" alone
+stays point 5, and so does "point" after "that" or "the": "at that point five people
+left" counts people.
 {examples_numbers}
 
 ### Email and web addresses
@@ -113,8 +114,11 @@ One box at a time, each box a dictation of its own:
 
 ### Optional: cleaner text (Preferences → Advanced)
   • <b>Remove "um", "uh" and accidentally repeated words.</b> Instant, nothing
-    to download. When you dictate in German a plain "um" stays, since it's a
-    word there ("um 14 Uhr"); "äh" and "ähm" still go.
+    to download. Where "um" is a word, in German ("um 14 Uhr"), Portuguese
+    ("um carro") and Icelandic, a plain "um" stays and "äh" and "ähm" still go.
+    That's when one of those is your dictation language, on your list of
+    languages, or your desktop's. Set up for English and German, an English "um"
+    stays too: TuxTalk can't tell which one you spoke.
   • <b>Fix self-corrections with AI.</b> "meet at 3, no wait, 4" types "meet at 4".
     The AI runs on your computer (a one-time {AI_SIZE_TEXT} download) and only sees
     sentences with a correction phrase. If its answer changes anything besides the

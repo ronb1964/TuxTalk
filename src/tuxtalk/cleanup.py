@@ -59,10 +59,12 @@ _COMMA_WORDS = {"okay", "ok", "yes", "yeah", "no", "well", "so", "alright", "rig
 # A filler with the commas and spaces around it:  ", um,"  "Um, "  " uh "
 # One joined to a hyphen or apostrophe is part of a real word ("uh-huh",
 # "uh-oh"), so it stays.
-_RE_FILLER = re.compile(rf"(?i)(, *)?(?<![-'’])\b{_FILLER}\b(?![-'’])[,.]? *")
-# The same where the dictation may be German, in which a plain "um" is a word
-# ("um 14 Uhr", "um zu"): only a drawn-out "umm" is a hesitation there.
-_RE_FILLER_GERMAN = re.compile(rf"(?i)(, *)?(?<![-'’])\b(?!um\b){_FILLER}\b(?![-'’])[,.]? *")
+_FILLER_AROUND = r"(?i)(, *)?(?<![-'’])\b{word}\b(?![-'’])[,.]? *"
+_RE_FILLER = re.compile(_FILLER_AROUND.format(word=_FILLER))
+# Where a plain "um" is a word ("um 14 Uhr" in German, "um carro" in
+# Portuguese, "um þig" in Icelandic), only a drawn-out "umm" is a hesitation.
+UM_IS_A_WORD = frozenset({"de", "pt", "is"})
+_RE_FILLER_KEEPING_UM = re.compile(_FILLER_AROUND.format(word=rf"(?!um\b){_FILLER}"))
 
 # One to three words repeated immediately with only spaces between them:
 # "the the", "will will", "I think I think". A comma between the copies
@@ -71,9 +73,9 @@ _RE_FILLER_GERMAN = re.compile(rf"(?i)(, *)?(?<![-'’])\b(?!um\b){_FILLER}\b(?!
 _RE_REPEAT = re.compile(r"(?i)\b((?:[\w']+ +){0,2}[\w']+)(?: +\1\b)+")
 
 
-def _remove_fillers(text: str, german: bool) -> str:
+def _remove_fillers(text: str, keep_um: bool) -> str:
     """Delete hesitation sounds, with the commas that were only there for them;
-    with *german*, not a plain "um", a German word."""
+    with *keep_um*, not a plain "um", a word in the dictation's language."""
     def repl(m):
         """What one filler match becomes: nothing, a space or the comma that
         was the sentence's own, plus a mark that capitalizes the next word
@@ -95,7 +97,7 @@ def _remove_fillers(text: str, german: bool) -> str:
             not trailing_comma or (prev and prev.group(1).lower() in _COMMA_WORDS))
         sep = ", " if keep_comma else ("" if at_line_start else " ")
         return sep + ("\x00" if capitalize else "")
-    out = (_RE_FILLER_GERMAN if german else _RE_FILLER).sub(repl, text)
+    out = (_RE_FILLER_KEEPING_UM if keep_um else _RE_FILLER).sub(repl, text)
     # \x00 marks "capitalize the next letter"; resolve it now.
     out = re.sub(r"\x00(\s*)(\w)", lambda m: m.group(1) + m.group(2).upper(), out)
     return out.replace("\x00", "")
@@ -137,12 +139,13 @@ def _tidy(text: str, original: str) -> str:
     return text
 
 
-def clean_fillers_and_repeats(text: str, german: bool = False) -> str:
+def clean_fillers_and_repeats(text: str, languages=frozenset()) -> str:
     """Remove "um"/"uh" and accidental repeated words from dictated text.
-    *german*: the dictation may be German, where a plain "um" is a word."""
+    *languages*: those the dictation may be in (language_limit.possible_languages);
+    where "um" is a word in one of them (UM_IS_A_WORD), a plain "um" stays."""
     if not text:
         return text
-    cleaned = _collapse_repeats(_remove_fillers(text, german))
+    cleaned = _collapse_repeats(_remove_fillers(text, bool(languages & UM_IS_A_WORD)))
     # A filler between two copies of a word ("the um the") becomes a repeat
     # only after the filler is gone, so collapse once more.
     cleaned = _collapse_repeats(cleaned)

@@ -26,7 +26,6 @@ def _prep(text, continues=True):
                                        carry_on=word_cases.lowercased)
 
 
-
 def test_the_pronoun_i_is_not_lowercased():
     assert _prep("I think so") == "I think so."
 

@@ -79,6 +79,22 @@ def _brought_forward(wait_s):
         return False
 
 
+_CLEAN_TIP = (
+    "Takes out um, uh and words said twice, like \u201cthe the\u201d.\n"
+    "Set up for German, Portuguese or Icelandic, a plain \u201cum\u201d stays: "
+    "it\u2019s a word there.\n"
+    "Untick it to see it exactly as it was heard. Copy and the saves use what's shown.")
+
+
+def _languages_now():
+    """The languages a transcript may be in, by the settings now
+    (language_limit.possible_languages): some keep "um" as a word."""
+    from .config import load_config
+    from .language_limit import possible_languages
+    cfg = load_config()
+    return possible_languages(cfg, cfg.language)
+
+
 def _saved_file_mode(path):
     """The permissions a saved transcript gets: those of the file it
     replaces, or the user's usual ones for a new file (their umask)."""
@@ -124,6 +140,7 @@ class TranscribeWindow:
         self.engine = None            # loaded on the first file, kept for the next
         self.engine_key = None        # the settings it was loaded with (engine_settings)
         self.pieces = []
+        self.languages = frozenset()  # the pieces' languages, for their cleanup (_languages_now)
         self.path = None
         self.busy = False
         # The text was saved to a file, so closing or a new file loses
@@ -188,9 +205,7 @@ class TranscribeWindow:
         self.times_check.connect("toggled", lambda _c: self._show_text())
         bottom.pack_start(self.times_check, False, False, 0)
         self.clean_check = Gtk.CheckButton(label="Remove ums and repeats")
-        self.clean_check.set_tooltip_text(
-            "Takes out um, uh and words said twice, like \u201cthe the\u201d.\n"
-            "Untick it to see it exactly as it was heard. Copy and the saves use what's shown.")
+        self.clean_check.set_tooltip_text(_CLEAN_TIP)
         self.clean_check.connect("toggled", lambda _c: self._show_text())
         bottom.pack_start(self.clean_check, False, False, 0)
         self.srt_btn = Gtk.Button(label="Save as Subtitles…")
@@ -271,14 +286,12 @@ class TranscribeWindow:
         self.drop_hint.set_visible(not self.pieces and not busy)
 
     def _shown(self):
-        """The pieces as they're shown: cleaned up when that's ticked, by the
-        language settings as they are now (German keeps its "um")."""
+        """The pieces as they're shown: cleaned up when that's ticked, for the
+        languages taken when they came in (German's "um" stays), so the
+        screen, Copy and the saves all agree."""
         if not self.clean_check.get_active():
             return self.pieces
-        from .config import load_config
-        from .language_limit import possible_languages
-        cfg = load_config()
-        return ft.cleaned(self.pieces, german="de" in possible_languages(cfg, cfg.language))
+        return ft.cleaned(self.pieces, self.languages)
 
     def _show_text(self):
         times = self.times_check.get_active()
@@ -416,7 +429,7 @@ class TranscribeWindow:
     def _on_done(self, pieces, total, seconds, stopped):
         """Show the finished (or stopped) transcript and say how it went,
         keeping it under Earlier Transcripts. On GTK's thread."""
-        self.pieces = pieces
+        self.pieces, self.languages = pieces, _languages_now()
         self.kept = self.copied = False
         # A re-run stopped early doesn't replace the copy kept of a run that
         # got further: a whole transcript isn't lost to a second try.
@@ -454,7 +467,7 @@ class TranscribeWindow:
         """Show a kept transcript as it was, ready to save another way."""
         if self.busy:
             return
-        self.path, self.pieces = entry.path, entry.pieces
+        self.path, self.pieces, self.languages = entry.path, entry.pieces, _languages_now()
         self.kept = self.copied = False
         self.remembered = True
         self.file_label.set_markup(f"<b>{GLib.markup_escape_text(entry.name)}</b>")

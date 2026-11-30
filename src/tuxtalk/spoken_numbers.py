@@ -57,13 +57,22 @@ _RE_A_HUNDRED = re.compile(
     re.IGNORECASE,
 )
 
+# A decimal said without the number before it, digit by digit ("point two
+# six" is .26, "point zero six", which text2num gives as "point 06", .06).
+# Two to four digits: one after "point" is a count as often ("at that point
+# five people left"), and more is a phone number or a code. _point_digits
+# leaves "point" a word after "that", "the" and the like.
+_RE_POINT_DIGITS = re.compile(
+    r"(?<![\w.,:])point ((?:0\d|\d)(?: \d){1,3}|0\d(?: \d){0,2})\b(?![-.,:]?\d|-| \d\b)",
+    re.IGNORECASE)
+# Before "point", these make it a noun ("at that point two six year olds came").
+_POINT_IS_A_NOUN_AFTER = frozenset({
+    "that", "this", "the", "a", "which", "what", "each", "every", "any", "some", "no",
+    "one", "match", "set", "my", "your", "his", "her", "our", "their", "its", "good", "first",
+    "second", "last", "next", "main", "key", "starting", "turning", "boiling", "high", "low",
+})
 # Three or more digits read out one at a time: a zip code, a PIN, a phone
 # number. text2num gives "08 6 2 0" for "zero eight six two zero".
-# A decimal said without the number before it, digit by digit ("point two
-# six" is .26). Two digits at least: "at that point five people left" has a
-# count after "point", never a decimal said one digit at a time.
-_RE_POINT_DIGITS = re.compile(r"(?<![\w.,:])point ((?:\d )+\d)\b(?![-.,:]?\d|-)",
-                              re.IGNORECASE)
 _RE_DIGIT_RUN = re.compile(r"(?<![\d.,:])\b(?:0\d|\d)(?: \d\b){2,}(?![.,:]?\d)")
 # "at 7 30", "by 11 45": an hour of 1-12 and its minutes after a time word.
 _RE_TIME_AFTER_WORD = re.compile(
@@ -111,6 +120,15 @@ _UNITS = frozenset({
     "am", "pm", "kg", "km", "cm", "mm", "m", "g", "mg", "lb", "lbs", "oz", "ft", "mph",
     "kph", "gb", "mb", "kb", "tb", "ms", "hz", "khz", "ghz", "v", "w", "x", "k", "percent",
 })
+
+
+def _point_digits(m: re.Match) -> str:
+    """A _RE_POINT_DIGITS match as a decimal (".26"), or as it was where the
+    word before makes "point" a noun."""
+    before = re.search(r"([\w']+)\W*$", m.string[:m.start()])
+    if before and before.group(1).lower() in _POINT_IS_A_NOUN_AFTER:
+        return m.group()
+    return "." + m.group(1).replace(" ", "")
 
 
 def _small_digits_as_words(text: str) -> str:
@@ -351,7 +369,7 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         text = _RE_YEAR_OH.sub(lambda m: f"{m.group(1)}0{m.group(2)}", text)
     text = _RE_YEAR.sub(lambda m: m.group(1) + m.group(2), text)
     if english:
-        text = _RE_POINT_DIGITS.sub(lambda m: "." + m.group(1).replace(" ", ""), text)
+        text = _RE_POINT_DIGITS.sub(_point_digits, text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)

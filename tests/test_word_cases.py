@@ -94,7 +94,6 @@ def test_the_german_komma_takes_the_capital_from_english_dictation():
         "See you tomorrow, bring snacks."
 
 
-
 @pytest.mark.parametrize("language, lang", [("de", "en"), ("de", "de")])
 def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lang):
     """German dictated with "comma" or "Komma", through the pipeline: German

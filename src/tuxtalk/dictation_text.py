@@ -130,13 +130,13 @@ def without_final_period(text: str, heard: str, lang: str) -> str:
     return text[:found.start()] + text[found.end():]
 
 
-def clean_up(text, ai, settings, german=False):
+def clean_up(text, ai, settings, languages=frozenset()):
     """The cleanup options: the rules first ("um", "the the"), then the AI
-    for sentences with a self-correction (unless *ai* is False). *german*:
-    the dictation may be German, where a plain "um" is a word."""
+    for sentences with a self-correction (unless *ai* is False). *languages*:
+    those the dictation may be in, some of which have "um" as a word."""
     if settings.remove_fillers:
         from .cleanup import clean_fillers_and_repeats
-        text = clean_fillers_and_repeats(text, german)
+        text = clean_fillers_and_repeats(text, languages)
     if ai and settings.ai_corrections and settings.ai_engine is not None:
         from . import ai_cleanup
         text = ai_cleanup.fix_self_corrections(text, settings.ai_engine)
@@ -193,7 +193,7 @@ def _said_alone(processed: str, protected: dict[str, str], settings) -> str | No
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
-                 after_comma=None, carry_on=None, german=False) -> str:
+                 after_comma=None, carry_on=None, languages=frozenset()) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -211,8 +211,8 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     dictation's language and Your Words; None to keep every capital) answer
     whether the capital the engine gave a word only for a sentence start may
     go: after a said comma, and carrying on an unfinished sentence.
-    *german*: the dictation may be German, so Remove "um" keeps a plain "um",
-    a word there ("um 14 Uhr").
+    *languages*: those the dictation may be in (language_limit.possible_languages),
+    so Remove "um" keeps a plain "um" where it's a word ("um 14 Uhr").
 
     Returns the final text string ready for injection.
     """
@@ -245,7 +245,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # Optional cleanup, while quoted custom-command replacements are still
     # placeholders, so a literal replacement is never "cleaned". Rules first
     # ("um", "the the"), then the AI for sentences with a self-correction.
-    text = clean_up(text, ai, settings, german)
+    text = clean_up(text, ai, settings, languages)
 
     # Your Words, second pass: "tux talk" -> "TuxTalk" and iPhone's capitals
     # back after a sentence start made it IPhone. After snippets, so a snippet

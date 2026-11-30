@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from tuxtalk import help_text, word_cases
+from tuxtalk import help_text, recommend, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
@@ -29,11 +29,14 @@ def _typed(example):
     # the others get the English rule a dictation gets (pipeline._capitals).
     rule = None if lang == "de" else functools.partial(word_cases.lowercased,
                                                        your_words=live.words)
-    # Dictated in German ("language" in its settings): a plain "um" is a word.
-    german = "de" in possible_languages(live.settings, live.settings.language)
+    # The languages it may be in, as a dictation's ("language" in its settings;
+    # a German-command example is German), for the "um" that's a word in some.
+    languages = possible_languages(live.settings, live.settings.language)
+    if lang == "de":
+        languages |= {"de"}
     text = prepare_text(words, live.settings.smart_quotes, True, False,
                         app_kind=example.get("app", ""), ai=False, settings=live,
-                        after_comma=rule, german=german)
+                        after_comma=rule, languages=languages)
     # A line break is Shift+Enter; the space before one is never seen.
     lines = text.replace(LINE_BREAK, "\n").split("\n")
     return "\n".join(line.rstrip() for line in lines), key
@@ -42,6 +45,9 @@ def _typed(example):
 @pytest.mark.parametrize("example", EXACT, ids=[e["say"] for e in EXACT])
 def test_every_example_types_what_help_says(example, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
+    # Help's examples are English unless they say otherwise, whatever the
+    # desktop's language (it's the usual dictation language when none is set).
+    monkeypatch.setattr(recommend, "system_language", lambda env=None: "en")
     typed, key = _typed(example)
     assert typed == example["get"]
     assert key == example.get("press", "").upper()

@@ -592,3 +592,14 @@ def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
     win._work("/second.mp3")
     assert [(e.card, e.closed) for e in loaded] == [("", True), ("NVIDIA GeForce RTX 5090", False)]
     assert win.engine is loaded[1]
+
+
+def test_the_shown_save_and_copy_keep_the_languages_the_text_came_in(win, monkeypatch):
+    """Remove ums and repeats keeps a German "um", and still does after the
+    language is changed in Preferences: what's saved is what's shown (#58)."""
+    from tuxtalk import transcribe_window as tw
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
+    done(win, "Wir treffen uns, äh, um 14 Uhr.")
+    win.clean_check.set_active(True)
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
+    assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]

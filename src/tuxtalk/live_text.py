@@ -402,8 +402,8 @@ def _show(rec, words):
     # The cleanup rules, as the typed text gets them; the AI only runs then.
     if words:
         from .language_limit import possible_languages
-        german = "de" in possible_languages(live.settings, getattr(live.settings, "language", None))
-        words = dictation_text.clean_up(words, ai=False, settings=live, german=german)
+        languages = possible_languages(live.settings, getattr(live.settings, "language", None))
+        words = dictation_text.clean_up(words, ai=False, settings=live, languages=languages)
     if not words:
         _close()
         return

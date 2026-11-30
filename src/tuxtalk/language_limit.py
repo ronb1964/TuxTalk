@@ -18,7 +18,11 @@ so next to the list.
 
 The setting is stored as text, "en,es", like every other setting in
 config.toml; "" means any language.
+
+possible_languages says which languages a dictation may be in, from the
+same settings, for the text rules that depend on it (capitals, "um").
 """
+from . import recommend
 from .logger import setup_logger
 from .recommend import LANGUAGES
 
@@ -42,12 +46,12 @@ def parse(setting):
 def possible_languages(cfg, language) -> frozenset[str]:
     """The languages ("en", "de") a dictation by *cfg* may be in: *language*,
     its own (None or "": auto-detect's), else *cfg*'s auto-detect list, else
-    the usual one (recommend.effective_language). Text rules that hold in
-    one language and not another ask this (capitals, the "um" filler)."""
-    from .recommend import effective_language
+    the usual one (recommend.effective_language). The engine may still hear
+    another language when nothing limits it (Parakeet, Whisper with no
+    list); the usual one is the best guess there, as for the capitals."""
     from .sentence_fit import dictation_languages
     return frozenset(dictation_languages(language, parse(getattr(cfg, "auto_languages", "")),
-                                         effective_language(cfg)))
+                                         recommend.effective_language(cfg)))
 
 
 def to_setting(codes):

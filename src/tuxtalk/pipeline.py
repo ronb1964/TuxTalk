@@ -134,10 +134,10 @@ class _Capitals(NamedTuple):
 
 def _languages(language: str | None) -> frozenset[str]:
     """The languages a dictation in *language* (None: auto-detect's) may be
-    in, by the settings as they are now (language_limit.possible_languages)."""
-    from .config import load_config
+    in, by the settings the service runs on, the ones its engine was given
+    (language_limit.possible_languages)."""
     from .language_limit import possible_languages
-    return possible_languages(load_config(), language)
+    return possible_languages(live.settings, language)
 
 
 def _capitals(languages: frozenset[str]) -> _Capitals:
@@ -573,7 +573,7 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
                                        settings=live, continues=_continues_sentence,
                                        after_comma=job.capitals.after_comma,
                                        carry_on=job.capitals.carrying_on,
-                                       german="de" in job.languages)
+                                       languages=job.languages)
     if text:
         rs.state.continue_mid_sentence = False
     return text

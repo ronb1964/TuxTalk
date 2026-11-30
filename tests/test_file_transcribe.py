@@ -410,7 +410,7 @@ def test_cleaned_takes_out_ums_and_repeats_and_keeps_the_rest():
 def test_a_german_file_keeps_its_um():
     from tuxtalk.file_transcribe import Piece, cleaned
     pieces = [Piece(0, 5, "Wir treffen uns, äh, um 14 Uhr.")]
-    assert cleaned(pieces, german=True)[0].text == "Wir treffen uns um 14 Uhr."
+    assert cleaned(pieces, frozenset({"de"}))[0].text == "Wir treffen uns um 14 Uhr."
     assert cleaned(pieces)[0].text == "Wir treffen uns 14 Uhr."
 
 

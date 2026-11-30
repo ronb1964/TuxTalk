@@ -116,15 +116,25 @@ def test_text_with_nothing_to_remove_is_returned_untouched():
 ])
 def test_german_keeps_its_um_and_drops_its_fillers(text, want):
     """Issue #58: "um 14 Uhr" lost its "um", a word in German."""
-    assert clean(text, german=True) == want
+    assert clean(text, frozenset({"de"})) == want
 
 
-def test_without_german_um_is_still_a_filler():
-    assert clean("So, um, we should go.") == "So, we should go."
+@pytest.mark.parametrize("language, text", [
+    ("pt", "Eu tenho um carro e um livro."),
+    ("is", "Ég hugsa um þig."),
+])
+def test_um_stays_where_it_is_a_word(language, text):
+    """Portuguese's "um" (a) and Icelandic's (about) were lost the same way."""
+    assert clean(text, frozenset({language})) == text
+
+
+def test_without_such_a_language_um_is_still_a_filler():
+    assert clean("So, um, we should go.", frozenset({"en", "fr"})) == "So, we should go."
 
 
 @pytest.mark.parametrize("language, typed", [
     ("de", "Wir treffen uns um 14 Uhr."),
+    ("pt", "Wir treffen uns um 14 Uhr."),
     ("en", "Wir treffen uns 14 Uhr."),
 ])
 def test_the_dictation_s_language_decides_whether_um_is_a_word(monkeypatch, language, typed):
