@@ -94,10 +94,15 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     ("At that point two six year olds came.", "At that point 2 6 year olds came."),
     ("The point two three people made was good.", "The point 2 3 people made was good."),
     ("Call me at point five five five one two one two.", "Call me at point 5551212."),
-    # "a" and a percent are no bar, and a sentence before is another phrase.
-    ("We need a point two five drill bit.", "We need a .25 drill bit."),
-    ("That's the point two five percent rate.", "That's the .25 percent rate."),
+    # A decimal after a word that puts a number after it, or starting a phrase;
+    # after any other word "point" stays, as it may be the noun.
+    ("Rates rose point two five.", "Rates rose .25."),
     ("The rate was low. Point two five was enough.", "The rate was low. .25 was enough."),
+    ("At a point two six year olds came.", "At a point 2 6 year olds came."),
+    ("At that point two five percent of people left.",
+     "At that point 2 5 percent of people left."),
+    ("We reached a point two three people had raised.",
+     "We reached a point 2 3 people had raised."),
     ("It's point zero two six seven eight.", "It's point 02678."),
     ("Give me forty two percent.", "Give me 42 percent."),
     ("the twenty first time", "the 21st time"),

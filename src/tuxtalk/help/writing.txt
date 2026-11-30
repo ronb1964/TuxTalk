@@ -64,9 +64,9 @@ you said).
 fifteenth" becomes october 15th. "One" and "two" become digits where they
 number or count something ("test 1", "number 2", "2 cats") and stay words
 elsewhere ("this one", "one of them"), as fractions do. A decimal can start
-with "point": "point two six" becomes .26 and "point zero six" .06. "point five" alone
-stays point 5, and so does "point" after "that" or "the": "at that point five people
-left" counts people.
+with "point" ("fix it for point two six" becomes .26, "it's point zero six" .06) at the
+start of a sentence or after words like for, to, up, at or is. Elsewhere "point" stays a
+word, as in "at that point five people left", and so does "point five" alone.
 {examples_numbers}
 
 ### Email and web addresses

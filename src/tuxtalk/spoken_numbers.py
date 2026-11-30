@@ -61,17 +61,20 @@ _RE_A_HUNDRED = re.compile(
 # six" is .26, "point zero six", which text2num gives as "point 06", .06).
 # Two to four digits: one after "point" is a count as often ("at that point
 # five people left"), and more is a phone number or a code. _point_digits
-# leaves "point" a word after "that", "the" and the like.
+# makes it a decimal only where one is said: at a phrase's start or after
+# _BEFORE_A_DECIMAL.
 _RE_POINT_DIGITS = re.compile(
     r"(?<![\w.,:])point (\d(?: \d){1,3}|0\d(?: \d){0,2})\b(?![-.,:]?\d|-| \d\b)",
     re.IGNORECASE)
-# Before "point" in the same phrase, these make it a noun ("at that point two
-# six year olds came"); not "a", which comes before a decimal as often ("a point
-# two five percent increase"). Percent after the digits makes it a decimal anyway.
-_POINT_IS_A_NOUN_AFTER = frozenset({
-    "that", "this", "the", "which", "what", "each", "every", "any", "some", "no",
-    "one", "match", "set", "my", "your", "his", "her", "our", "their", "its", "good", "first",
-    "second", "last", "next", "main", "key", "starting", "turning", "boiling", "high", "low",
+# Words that put a number after them ("fix it for point two six", "rose
+# point two five"). After any other word "point" is as often a noun ("at that
+# point two six year olds came", "a point two three people made"), so it stays
+# a word there: a decimal missed is typed as before, one made wrongly loses it.
+_BEFORE_A_DECIMAL = frozenset({
+    "for", "to", "by", "at", "of", "from", "than", "about", "around", "roughly", "nearly",
+    "almost", "only", "just", "is", "was", "are", "were", "be", "been", "it's",
+    "that's", "up", "down", "rose", "fell", "dropped", "grew", "gained", "lost", "increased",
+    "decreased", "version", "plus", "minus", "times", "and", "or", "between", "over", "under",
 })
 # Three or more digits read out one at a time: a zip code, a PIN, a phone
 # number. text2num gives "08 6 2 0" for "zero eight six two zero".
@@ -125,11 +128,10 @@ _UNITS = frozenset({
 
 
 def _point_digits(m: re.Match) -> str:
-    """A _RE_POINT_DIGITS match as a decimal (".26"), or as it was where the
-    word before makes "point" a noun."""
-    before = re.search(r"([\w']+)[ \t]*$", m.string[:m.start()])
-    percent = re.match(r"\s*(?:%|percent\b)", m.string[m.end():], re.IGNORECASE)
-    if before and before.group(1).lower() in _POINT_IS_A_NOUN_AFTER and not percent:
+    """A _RE_POINT_DIGITS match as a decimal (".26") at a phrase's start or
+    after a word that puts a number after it, else as it was."""
+    before = re.search(r"([\w'\u2019]+)[ \t]*\Z", m.string[:m.start()])
+    if before and before.group(1).lower().replace("\u2019", "'") not in _BEFORE_A_DECIMAL:
         return m.group()
     return "." + m.group(1).replace(" ", "")
 
