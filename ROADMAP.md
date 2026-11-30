@@ -78,6 +78,21 @@ big ways. Roughly in order:
 ## First run
 
 - [ ] A typing test at the end of setup that checks text really lands in another window. There's a hotkey test, not a typing one.
+- [ ] A short summary of the computer at setup: graphics card, processor, memory, free space, and what's recommended for it. TuxTalk shares the computer with a browser and everything else, so a recommendation always leaves room to spare.
+- [ ] Check free space and memory before the big downloads, and say plainly what won't fit and why. The AI and the graphics card engine don't check free space yet.
+- [ ] A "What this computer can do" place in Preferences: each optional feature shows it fits, or why not, with a hint like "with 8 GB of memory you could use the AI".
+- [ ] A plain warning, once, when the computer's memory is nearly full while you dictate.
+- [ ] Published system requirements, measured on a small computer: one for plain dictation and one for the AI features.
+
+## Hands-free use
+
+For people who can't use their hands or would rather not. Someone helps set it up once, and after that nothing should need a click. Planned as its own release after learning from corrections, and nothing here is promised yet.
+
+- [ ] One choice of how you'll use your computer (keyboard and mouse, mostly voice, voice only) that turns the right things on together, instead of a dozen settings.
+- [ ] Click by saying what's on the button ("click Save"), and "show numbers" to put a number on every button and link when a name isn't enough. The mouse grid stays for things that aren't buttons.
+- [ ] Scrolling that keeps going until you say stop, in the window you're working in. Maximize, minimize and restore by voice.
+- [ ] Answer every TuxTalk question by voice ("yes", "not now"), with the buttons still there, no time limit, and nothing done if nobody answers.
+- [ ] TuxTalk saying its messages and questions out loud, and "read that back" for your last dictation or the selected text, in a natural voice that runs well on older computers too. Not a screen reader: Orca does that.
 
 ## Packaging
 
