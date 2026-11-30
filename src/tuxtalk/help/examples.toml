@@ -84,6 +84,13 @@ settings = { remove_fillers = true }
 
 [[example]]
 group = "cleaner"
+say = "wir treffen uns um 14 Uhr"
+get = "Wir treffen uns um 14 Uhr."
+when = "Remove \"um\" on, dictating in German"
+settings = { remove_fillers = true, language = "de" }
+
+[[example]]
+group = "cleaner"
 say = "meet at three, no wait, four"
 get = "Meet at four."
 when = "Fix self-corrections with AI on"

@@ -14,6 +14,7 @@ small but for I, an acronym and Your Words, as it always did.
 
 import pytest
 
+from dictation_jobs import job
 from tuxtalk import dictation_text, keyboard_output, pipeline, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
@@ -24,12 +25,6 @@ def _prep(text, continues=True):
                                        continues=lambda: continues,
                                        carry_on=word_cases.lowercased)
 
-
-def _job(language=None):
-    return pipeline._Job(beeps_on=False, smart_quotes=False, notify_on=False,
-                         language=language, auto_space=False, auto_period=True,
-                         injection_mode="type", chunk_role=None, message=rs.Message(),
-                         capitals=pipeline._capitals(language))
 
 
 def test_the_pronoun_i_is_not_lowercased():
@@ -65,7 +60,7 @@ def test_the_dictation_s_language_decides_what_carries_on_small(monkeypatch, lan
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(pipeline, "_continues_sentence", lambda: True)
     monkeypatch.setattr(live, "ai_engine", None)
-    assert pipeline._prepared(said, _job(language), True, "", ai=False) == typed
+    assert pipeline._prepared(said, job(language), True, "", ai=False) == typed
 
 
 def test_normal_dictation_is_untouched():
@@ -88,7 +83,7 @@ def test_prepared_text_ends_the_sentence_left_unfinished(monkeypatch, said, stil
     """Carried on once: the dictation after it starts its own sentence.
     Nothing at all leaves it open for the next."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
-    pipeline._prepared(said, _job(), True, "", ai=False)
+    pipeline._prepared(said, job(), True, "", ai=False)
     assert rs.state.continue_mid_sentence is still_open
 
 
@@ -110,14 +105,14 @@ def test_a_snippet_of_only_spaces_still_ends_the_sentence(monkeypatch):
     """Text of spaces was typed, so the next dictation starts afresh."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(dictation_text, "prepare_text", lambda *a, **k: "   ")
-    pipeline._prepared("space space", _job(), True, "", ai=False)
+    pipeline._prepared("space space", job(), True, "", ai=False)
     assert rs.state.continue_mid_sentence is False
 
 
-def test_with_german_among_auto_detect_s_languages_it_carries_on_as_before(monkeypatch):
-    """The dictation may be German, whose nouns keep their capitals when
-    fitted into a sentence; carried on, the first word goes small as it did."""
-    monkeypatch.setattr(live, "auto_languages", ("en", "de"))
-    capitals = pipeline._capitals(None)
+def test_with_german_among_its_languages_it_carries_on_as_before():
+    """The dictation may be German (English and German both possible), whose
+    nouns keep their capitals when fitted into a sentence; carried on, the
+    first word goes small as it did."""
+    capitals = pipeline._capitals(frozenset({"en", "de"}))
     assert capitals.fitting is None and capitals.after_comma is None
     assert capitals.carrying_on("Dann") == "dann"

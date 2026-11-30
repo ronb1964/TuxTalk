@@ -12,6 +12,7 @@ from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
 from tuxtalk.key_commands import split_key_command
+from tuxtalk.language_limit import possible_languages
 from tuxtalk.normalize import LINE_BREAK
 
 EXAMPLES = load_toml_file(os.path.join(help_text._PAGES, "examples.toml"))["example"]
@@ -28,9 +29,11 @@ def _typed(example):
     # the others get the English rule a dictation gets (pipeline._capitals).
     rule = None if lang == "de" else functools.partial(word_cases.lowercased,
                                                        your_words=live.words)
+    # Dictated in German ("language" in its settings): a plain "um" is a word.
+    german = "de" in possible_languages(live.settings, live.settings.language)
     text = prepare_text(words, live.settings.smart_quotes, True, False,
                         app_kind=example.get("app", ""), ai=False, settings=live,
-                        after_comma=rule)
+                        after_comma=rule, german=german)
     # A line break is Shift+Enter; the space before one is never seen.
     lines = text.replace(LINE_BREAK, "\n").split("\n")
     return "\n".join(line.rstrip() for line in lines), key

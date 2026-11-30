@@ -217,3 +217,18 @@ def test_parakeet_says_it_does_not_use_the_list():
     # Manual mode names one language, so the list doesn't apply at all.
     assert "Whisper models" not in model_setting_warning(
         "parakeet-v3", "vulkan", "manual", "en", auto_languages=("en", "es"))
+
+
+@pytest.mark.parametrize("language, auto, desktop, possible", [
+    ("de", "en,fr", "en_US.UTF-8", {"de"}),         # the dictation's own language
+    (None, "en,de", "en_US.UTF-8", {"en", "de"}),   # else auto-detect's list
+    (None, "", "de_DE.UTF-8", {"de"}),              # else the usual one
+])
+def test_the_languages_a_dictation_may_be_in(monkeypatch, language, auto, desktop, possible):
+    """Which text rules apply (German's "um", noun capitals) follows from these."""
+    monkeypatch.setenv("LANG", desktop)
+    monkeypatch.delenv("LC_ALL", raising=False)
+    monkeypatch.delenv("LC_MESSAGES", raising=False)
+    monkeypatch.delenv("LANGUAGE", raising=False)
+    cfg = config.Settings(auto_languages=auto)
+    assert language_limit.possible_languages(cfg, language) == possible

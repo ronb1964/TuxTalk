@@ -105,3 +105,33 @@ def test_spoken_tabs_survive_cleanup(said, want):
 def test_text_with_nothing_to_remove_is_returned_untouched():
     text = "Spacing  left \t as it was ,"
     assert clean(text) == text
+
+
+@pytest.mark.parametrize("text, want", [
+    ("Wir treffen uns um 14 Uhr.", "Wir treffen uns um 14 Uhr."),
+    ("Um 14 Uhr geht es los.", "Um 14 Uhr geht es los."),
+    ("Ich gehe, umm, nach Hause.", "Ich gehe nach Hause."),
+    ("Das ist, äh, gut.", "Das ist gut."),
+    ("Ähm, wir fangen an.", "Wir fangen an."),
+])
+def test_german_keeps_its_um_and_drops_its_fillers(text, want):
+    """Issue #58: "um 14 Uhr" lost its "um", a word in German."""
+    assert clean(text, german=True) == want
+
+
+def test_without_german_um_is_still_a_filler():
+    assert clean("So, um, we should go.") == "So, we should go."
+
+
+@pytest.mark.parametrize("language, typed", [
+    ("de", "Wir treffen uns um 14 Uhr."),
+    ("en", "Wir treffen uns 14 Uhr."),
+])
+def test_the_dictation_s_language_decides_whether_um_is_a_word(monkeypatch, language, typed):
+    """Through the pipeline, with Remove "um" on."""
+    from dictation_jobs import job
+    from tuxtalk import pipeline
+    monkeypatch.setattr(live, "ai_engine", None)
+    monkeypatch.setattr(live, "remove_fillers", True)
+    assert pipeline._prepared("Wir treffen uns um 14 Uhr.", job(language), True, "",
+                              ai=False) == typed

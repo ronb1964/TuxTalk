@@ -6,9 +6,9 @@ import gzip
 
 import pytest
 
+from dictation_jobs import job
 from tuxtalk import live_settings as live
 from tuxtalk import pipeline, word_cases
-from tuxtalk import recording_state as rs
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
 
@@ -94,13 +94,6 @@ def test_the_german_komma_takes_the_capital_from_english_dictation():
         "See you tomorrow, bring snacks."
 
 
-def _job(language):
-    """A whole dictation's job in *language*, as the pipeline queues one."""
-    return pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language=language,
-                         auto_space=False, auto_period=True, injection_mode="type",
-                         chunk_role=None, message=rs.Message(),
-                         capitals=pipeline._capitals(language))
-
 
 @pytest.mark.parametrize("language, lang", [("de", "en"), ("de", "de")])
 def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lang):
@@ -108,16 +101,16 @@ def test_nouns_keep_their_capital_in_german_dictation(monkeypatch, language, lan
     gives every noun a capital, so none goes."""
     live.apply(Settings(command_language=lang))
     monkeypatch.setattr(live, "ai_engine", None)
-    job = _job(language)
     mark = "Komma" if lang == "de" else "comma"
-    assert pipeline._prepared(f"Bis morgen {mark}. Hand aufs Herz.", job, True, "", ai=False) \
+    assert pipeline._prepared(f"Bis morgen {mark}. Hand aufs Herz.", job(language), True, "",
+                              ai=False) \
         == "Bis morgen, Hand aufs Herz."
 
 
 def test_an_english_dictation_through_the_pipeline_drops_the_capital(monkeypatch):
     live.apply(Settings())
     monkeypatch.setattr(live, "ai_engine", None)
-    assert pipeline._prepared("See you tomorrow comma. Bring snacks.", _job("en"), True, "",
+    assert pipeline._prepared("See you tomorrow comma. Bring snacks.", job("en"), True, "",
                               ai=False) \
         == "See you tomorrow, bring snacks."
 
@@ -157,5 +150,5 @@ def test_a_name_keeps_its_capital_after_a_said_comma_in_another_language(monkeyp
     doesn't hold keeps its capital."""
     live.apply(Settings())
     monkeypatch.setattr(live, "ai_engine", None)
-    assert pipeline._prepared("Merci comma. Pierre viendra.", _job("fr"), True, "", ai=False) \
+    assert pipeline._prepared("Merci comma. Pierre viendra.", job("fr"), True, "", ai=False) \
         == "Merci, Pierre viendra."

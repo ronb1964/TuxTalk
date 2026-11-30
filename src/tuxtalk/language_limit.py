@@ -39,6 +39,17 @@ def parse(setting):
     return tuple(codes)
 
 
+def possible_languages(cfg, language) -> frozenset[str]:
+    """The languages ("en", "de") a dictation by *cfg* may be in: *language*,
+    its own (None or "": auto-detect's), else *cfg*'s auto-detect list, else
+    the usual one (recommend.effective_language). Text rules that hold in
+    one language and not another ask this (capitals, the "um" filler)."""
+    from .recommend import effective_language
+    from .sentence_fit import dictation_languages
+    return frozenset(dictation_languages(language, parse(getattr(cfg, "auto_languages", "")),
+                                         effective_language(cfg)))
+
+
 def to_setting(codes):
     """The config text for *codes*: "en,es", in the pickers' order."""
     chosen = set(codes)

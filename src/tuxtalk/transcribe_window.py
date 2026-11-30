@@ -271,8 +271,14 @@ class TranscribeWindow:
         self.drop_hint.set_visible(not self.pieces and not busy)
 
     def _shown(self):
-        """The pieces as they're shown: cleaned up when that's ticked."""
-        return ft.cleaned(self.pieces) if self.clean_check.get_active() else self.pieces
+        """The pieces as they're shown: cleaned up when that's ticked, by the
+        language settings as they are now (German keeps its "um")."""
+        if not self.clean_check.get_active():
+            return self.pieces
+        from .config import load_config
+        from .language_limit import possible_languages
+        cfg = load_config()
+        return ft.cleaned(self.pieces, german="de" in possible_languages(cfg, cfg.language))
 
     def _show_text(self):
         times = self.times_check.get_active()

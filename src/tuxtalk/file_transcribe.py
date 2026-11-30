@@ -308,10 +308,11 @@ def clock(seconds, srt=False):
 _SENTENCE_END = re.compile(r"[.!?…。！？]['\")\]]*$")
 
 
-def cleaned(pieces):
+def cleaned(pieces, german=False):
     """The pieces with um, uh and repeated words taken out (cleanup.py's
-    rules, no AI), for "Remove ums and repeats". The pieces themselves stay
-    as heard. A piece that's left empty is dropped.
+    rules, no AI), for "Remove ums and repeats"; with *german* (the speech
+    may be German) a plain "um" stays, a word there. The pieces themselves
+    stay as heard. A piece that's left empty is dropped.
 
     The cleanup capitalizes what it leaves at the start ("uh, the" ->
     "The"); in a piece that carries on a sentence from the one before, the
@@ -319,7 +320,7 @@ def cleaned(pieces):
     from .cleanup import clean_fillers_and_repeats
     out, carries = [], False
     for piece in pieces:
-        text = clean_fillers_and_repeats(piece.text)
+        text = clean_fillers_and_repeats(piece.text, german)
         if text and carries:
             first = re.match(r"\w+", text)
             heard = first and re.search(rf"\b{re.escape(first.group())}\b", piece.text, re.I)

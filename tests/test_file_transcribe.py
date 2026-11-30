@@ -407,6 +407,13 @@ def test_cleaned_takes_out_ums_and_repeats_and_keeps_the_rest():
     assert pieces[1].text.startswith("12 times faster than uh")          # originals untouched
 
 
+def test_a_german_file_keeps_its_um():
+    from tuxtalk.file_transcribe import Piece, cleaned
+    pieces = [Piece(0, 5, "Wir treffen uns, äh, um 14 Uhr.")]
+    assert cleaned(pieces, german=True)[0].text == "Wir treffen uns um 14 Uhr."
+    assert cleaned(pieces)[0].text == "Wir treffen uns 14 Uhr."
+
+
 def test_a_piece_that_was_only_an_um_is_dropped():
     from tuxtalk.file_transcribe import Piece, cleaned
     assert [p.text for p in cleaned([Piece(0, 2, "Um."), Piece(2, 9, "The blade.")])] == ["The blade."]
