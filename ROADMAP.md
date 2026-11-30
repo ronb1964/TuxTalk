@@ -90,7 +90,7 @@ For people who can't use their hands or would rather not. Someone helps set it u
 
 - [ ] One choice of how you'll use your computer (keyboard and mouse, mostly voice, voice only) that turns the right things on together, instead of a dozen settings.
 - [ ] Click by saying what's on the button ("click Save"), and "show numbers" to put a number on every button and link when a name isn't enough. The mouse grid stays for things that aren't buttons.
-- [ ] Scrolling that keeps going until you say stop, in the window you're working in. Maximize, minimize and restore by voice.
+- [ ] Scrolling that keeps going until you say stop, in the window you're working in.
 - [ ] Answer every TuxTalk question by voice ("yes", "not now"), with the buttons still there, no time limit, and nothing done if nobody answers.
 - [ ] TuxTalk saying its messages and questions out loud, and "read that back" for your last dictation or the selected text, in a natural voice that runs well on older computers too. Not a screen reader: Orca does that.
 
