@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [0.26.0] - 2026-11-30
 
+- With Numbers set to digits, a decimal said from "point" is one number:
+  "point two six" typed "point 2 6", and now types .26 ("point two five
+  six" is .256). "point five" alone isn't made a decimal, since "at that
+  point five people left" counts people.
+
 - A punctuation mark said on its own is typed: "question mark" alone
   typed nothing, nor did "comma" said first ("comma and then he left"),
   since a mark at the start of a dictation was dropped with the stray ones

@@ -83,6 +83,12 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     ("It costs one hundred and fifty dollars.", "It costs 150 dollars."),
     ("Ninety-nine bottles", "99 bottles"),
     ("Version two point five is out.", "Version 2.5 is out."),
+    # A decimal said from "point", digit by digit (issue: "point 2 6").
+    ("Fix it for point two six, please.", "Fix it for .26, please."),
+    ("It went up point two five six.", "It went up .256."),
+    # One digit after "point" can be a count: those stay as they were.
+    ("At that point five people left.", "At that point 5 people left."),
+    ("At that point two six-year-olds came.", "At that point 2 six-year-olds came."),
     ("Give me forty two percent.", "Give me 42 percent."),
     ("the twenty first time", "the 21st time"),
     # Numbers are left alone where they aren't counting anything.

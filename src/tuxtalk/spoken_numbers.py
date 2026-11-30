@@ -59,6 +59,11 @@ _RE_A_HUNDRED = re.compile(
 
 # Three or more digits read out one at a time: a zip code, a PIN, a phone
 # number. text2num gives "08 6 2 0" for "zero eight six two zero".
+# A decimal said without the number before it, digit by digit ("point two
+# six" is .26). Two digits at least: "at that point five people left" has a
+# count after "point", never a decimal said one digit at a time.
+_RE_POINT_DIGITS = re.compile(r"(?<![\w.,:])point ((?:\d )+\d)\b(?![-.,:]?\d|-)",
+                              re.IGNORECASE)
 _RE_DIGIT_RUN = re.compile(r"(?<![\d.,:])\b(?:0\d|\d)(?: \d\b){2,}(?![.,:]?\d)")
 # "at 7 30", "by 11 45": an hour of 1-12 and its minutes after a time word.
 _RE_TIME_AFTER_WORD = re.compile(
@@ -345,6 +350,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         text = format_times(text)
         text = _RE_YEAR_OH.sub(lambda m: f"{m.group(1)}0{m.group(2)}", text)
     text = _RE_YEAR.sub(lambda m: m.group(1) + m.group(2), text)
+    if english:
+        text = _RE_POINT_DIGITS.sub(lambda m: "." + m.group(1).replace(" ", ""), text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)

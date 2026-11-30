@@ -59,6 +59,13 @@ when = "Numbers set to digits"
 settings = { numbers_as_digits = true }
 
 [[example]]
+group = "numbers"
+say = "the rate went up point two five"
+get = "The rate went up .25."
+when = "Numbers set to digits"
+settings = { numbers_as_digits = true }
+
+[[example]]
 group = "addresses"
 say = "john at gmail dot com"
 get = "john@gmail.com"
