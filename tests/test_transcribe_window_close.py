@@ -594,12 +594,13 @@ def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
     assert win.engine is loaded[1]
 
 
-def test_the_shown_save_and_copy_keep_the_languages_the_text_came_in(win, monkeypatch):
+def test_the_cleaned_text_keeps_the_languages_it_was_transcribed_with(win, monkeypatch):
     """Remove ums and repeats keeps a German "um", and still does after the
-    language is changed in Preferences: what's saved is what's shown (#58)."""
+    language is changed in Preferences (#58): the shown text, which the saves
+    use, follows the settings the file was transcribed with."""
     from tuxtalk import transcribe_window as tw
-    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
-    done(win, "Wir treffen uns, äh, um 14 Uhr.")
+    win._on_done([ft.Piece(0.0, 5.0, "Wir treffen uns, äh, um 14 Uhr.")], 5.0, 1.0, False,
+                 frozenset({"de"}))
     win.clean_check.set_active(True)
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]

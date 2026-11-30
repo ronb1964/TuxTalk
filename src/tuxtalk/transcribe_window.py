@@ -31,6 +31,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from . import file_transcribe as ft  # noqa: E402
 from . import transcript_history as history  # noqa: E402
+from .language_limit import possible_languages  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -90,7 +91,6 @@ def _languages_now():
     """The languages a transcript may be in, by the settings now
     (language_limit.possible_languages): some keep "um" as a word."""
     from .config import load_config
-    from .language_limit import possible_languages
     cfg = load_config()
     return possible_languages(cfg, cfg.language)
 
@@ -410,7 +410,7 @@ class TranscribeWindow:
 
             pieces = ft.transcribe(audio, self.engine, progress, self._cancel.is_set)
             GLib.idle_add(self._on_done, pieces, total, time.time() - started,
-                          self._cancel.is_set())
+                          self._cancel.is_set(), possible_languages(cfg, cfg.language))
         except (ft.NotDownloaded, ft.NoSound) as e:
             GLib.idle_add(self._on_failed, str(e) + (
                 " Choose a model in Preferences → General, or dictate once, and it downloads."
@@ -426,10 +426,12 @@ class TranscribeWindow:
                              f"{_duration(whole)}")
         return False
 
-    def _on_done(self, pieces, total, seconds, stopped):
+    def _on_done(self, pieces, total, seconds, stopped, languages=None):
         """Show the finished (or stopped) transcript and say how it went,
-        keeping it under Earlier Transcripts. On GTK's thread."""
-        self.pieces, self.languages = pieces, _languages_now()
+        keeping it under Earlier Transcripts. On GTK's thread. *languages*:
+        those of the settings it was transcribed with, for its cleanup."""
+        self.pieces = pieces
+        self.languages = _languages_now() if languages is None else languages
         self.kept = self.copied = False
         # A re-run stopped early doesn't replace the copy kept of a run that
         # got further: a whole transcript isn't lost to a second try.

@@ -94,6 +94,11 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     ("At that point two six year olds came.", "At that point 2 6 year olds came."),
     ("The point two three people made was good.", "The point 2 3 people made was good."),
     ("Call me at point five five five one two one two.", "Call me at point 5551212."),
+    # "a" and a percent are no bar, and a sentence before is another phrase.
+    ("We need a point two five drill bit.", "We need a .25 drill bit."),
+    ("That's the point two five percent rate.", "That's the .25 percent rate."),
+    ("The rate was low. Point two five was enough.", "The rate was low. .25 was enough."),
+    ("It's point zero two six seven eight.", "It's point 02678."),
     ("Give me forty two percent.", "Give me 42 percent."),
     ("the twenty first time", "the 21st time"),
     # Numbers are left alone where they aren't counting anything.

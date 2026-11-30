@@ -49,7 +49,6 @@ def desktop(monkeypatch):
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(live, "words", [], raising=False)
-    monkeypatch.setattr(live, "auto_languages", (), raising=False)
     monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "en")
     return seen
 

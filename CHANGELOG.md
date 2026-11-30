@@ -9,8 +9,9 @@ before 0.15.0, so older entries use that name.
   treffen uns um 14 Uhr" lost its "um", as if it were the English
   hesitation sound, and so did Portuguese "Eu tenho um carro" and
   Icelandic "Ég hugsa um þig". When German, Portuguese or Icelandic is your
-  dictation language, on your list of languages, or your desktop's
-  language, a plain "um" stays; "äh", "ähm" and a drawn-out "umm" still
+  dictation language, on your list of languages, or, with neither set, your
+  usual language (the one picked at setup, else the desktop's), a plain
+  "um" stays; "äh", "ähm" and a drawn-out "umm" still
   go. In dictation, live text and Transcribe a File's Remove ums and
   repeats. Someone set up for English and German keeps an English "um"
   too, since TuxTalk can't tell which of the two a dictation was in.
@@ -20,8 +21,8 @@ before 0.15.0, so older entries use that name.
   "point two six" typed "point 2 6", and now types .26 ("point two five
   six" is .256, "point zero six" .06). "point five" alone isn't made a
   decimal, since "at that point five people left" counts people, nor is
-  "point" after "that", "the" or "my", nor five or more digits after it
-  (a phone number).
+  "point" after "that", "the" or "my" (unless "percent" follows), nor five
+  or more digits after it (a phone number).
 
 - A punctuation mark said on its own is typed: "question mark" alone
   typed nothing, nor did "comma" said first ("comma and then he left"),

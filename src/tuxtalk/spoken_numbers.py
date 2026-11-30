@@ -63,11 +63,13 @@ _RE_A_HUNDRED = re.compile(
 # five people left"), and more is a phone number or a code. _point_digits
 # leaves "point" a word after "that", "the" and the like.
 _RE_POINT_DIGITS = re.compile(
-    r"(?<![\w.,:])point ((?:0\d|\d)(?: \d){1,3}|0\d(?: \d){0,2})\b(?![-.,:]?\d|-| \d\b)",
+    r"(?<![\w.,:])point (\d(?: \d){1,3}|0\d(?: \d){0,2})\b(?![-.,:]?\d|-| \d\b)",
     re.IGNORECASE)
-# Before "point", these make it a noun ("at that point two six year olds came").
+# Before "point" in the same phrase, these make it a noun ("at that point two
+# six year olds came"); not "a", which comes before a decimal as often ("a point
+# two five percent increase"). Percent after the digits makes it a decimal anyway.
 _POINT_IS_A_NOUN_AFTER = frozenset({
-    "that", "this", "the", "a", "which", "what", "each", "every", "any", "some", "no",
+    "that", "this", "the", "which", "what", "each", "every", "any", "some", "no",
     "one", "match", "set", "my", "your", "his", "her", "our", "their", "its", "good", "first",
     "second", "last", "next", "main", "key", "starting", "turning", "boiling", "high", "low",
 })
@@ -125,8 +127,9 @@ _UNITS = frozenset({
 def _point_digits(m: re.Match) -> str:
     """A _RE_POINT_DIGITS match as a decimal (".26"), or as it was where the
     word before makes "point" a noun."""
-    before = re.search(r"([\w']+)\W*$", m.string[:m.start()])
-    if before and before.group(1).lower() in _POINT_IS_A_NOUN_AFTER:
+    before = re.search(r"([\w']+)[ \t]*$", m.string[:m.start()])
+    percent = re.match(r"\s*(?:%|percent\b)", m.string[m.end():], re.IGNORECASE)
+    if before and before.group(1).lower() in _POINT_IS_A_NOUN_AFTER and not percent:
         return m.group()
     return "." + m.group(1).replace(" ", "")
 
