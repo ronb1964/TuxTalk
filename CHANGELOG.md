@@ -24,7 +24,8 @@ before 0.15.0, so older entries use that name.
   when the number ends the phrase or "percent" follows. Anywhere else
   "point" stays, since it may be the noun or the verb ("at that point two
   six year olds came", "we got to point two three people"), and so does
-  "point five" alone and a phone number after it.
+  "point five" alone and a phone number after it. It's a guess from the
+  words around it, leaning towards keeping "point" as a word.
 
 - A punctuation mark said on its own is typed: "question mark" alone
   typed nothing, nor did "comma" said first ("comma and then he left"),

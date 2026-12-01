@@ -61,7 +61,7 @@ _RE_A_HUNDRED = re.compile(
 # six" is .26, "point zero six", which text2num gives as "point 06", .06).
 # Two to four digits: one after "point" is a count as often ("at that point
 # five people left"), and more is a phone number or a code. _point_digits
-# makes it a decimal only where nothing else can be meant: see there.
+# guesses from the words around it, leaning towards leaving "point" a word.
 _RE_POINT_DIGITS = re.compile(
     r"(?<![\w.,:])point (\d(?: \d){1,3}|0\d(?: \d){0,2})\b(?![-.,:]?\d|-| \d\b)",
     re.IGNORECASE)
