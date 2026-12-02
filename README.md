@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://tuxtalk.app/"><b>Website</b></a> &nbsp;&bull;&nbsp;
   <a href="#installation">Install</a> &nbsp;&bull;&nbsp;
-  <a href="#new-in-025">New in 0.25</a> &nbsp;&bull;&nbsp;
+  <a href="#new-in-026">New in 0.26</a> &nbsp;&bull;&nbsp;
   <a href="#what-it-does">What it does</a> &nbsp;&bull;&nbsp;
   <a href="#all-the-features">All the features</a> &nbsp;&bull;&nbsp;
   <a href="#how-its-made">How it's made</a> &nbsp;&bull;&nbsp;
@@ -44,17 +44,19 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ---
 
-## New in 0.25
+## New in 0.26
 
-**Voice commands in German.** In Preferences, General, "Change model, device or language", set "Voice commands in" to Deutsch. Then "Komma", "Punkt", "neue Zeile", "Enter drücken" and "das letzte Wort löschen" work, with the verb at the end the way most people say it, or at the front. English commands keep working right beside them, and the command language is its own setting, so it doesn't matter what language you dictate in. A new install that's set up for German turns them on by itself. hmsgde and jskvbinmv gave me the words ([#49](https://github.com/ronb1964/TuxTalk/discussions/49)). I grew up hearing German at home, so I tested it with what I've got left, and that's how we found out Parakeet sometimes writes "Fragezeichen" as two words. That works now too. "Nein warte" for changing your mind isn't in German yet.
+**The tone word.** End a dictation with "make that formal", or professional, friendlier, casual or polite, and it gets typed already rewritten in that tone. Say only "make that friendlier" right after a dictation and it rewrites what you just said. It's in TuxTalk Labs with voice editing on, it never sends a rewrite by itself, and if the rewrite changes a number or drops a "not", your words are typed as you said them instead.
 
-**Your own dictation key.** The Hold and Toggle lists end in "Other key or combination…", where you just press the keys you want, like Alt+D or Ctrl+Shift+K, or F13 to F24 if your keyboard has them. TuxTalk won't take a key that types a letter on its own, and it tells you when your desktop already uses the one you picked. A combination needs the hotkey helper 1.17, and TuxTalk offers the update and asks for your password once.
+**A better AI.** Self-corrections, voice editing and the tone word now use Qwen3.5-4B, which changes what you meant a lot less often than the old one. It's a 2.7 GB download, and if you already had the AI on, TuxTalk asks once whether you want it.
 
-**"No space" in an email name works however the speech model writes it.** "john no space doe at gmail dot com" types johndoe@gmail.com, even when Parakeet writes "Nospace". And if you say "new line" first, the address still goes in with no period after it. Jim Orcheson found that one ([#48](https://github.com/ronb1964/TuxTalk/issues/48)).
+**Typing without the clipboard.** Christian Reiß asked for a way to keep dictations off the clipboard completely, so there's a new Text Injection choice, Keystroke Typing (No Clipboard), in Preferences, Advanced, Fine-tuning ([#50](https://github.com/ronb1964/TuxTalk/pull/50)).
 
-**In a terminal, "new line" types a space.** A real line break there could run a command you'd only said half of.
+**Names keep their capitals.** When TuxTalk fits a dictation into the middle of a sentence, "Thanks, John will call" stays John, and a spoken comma before a pause no longer leaves a stray capital on the next word. Your Words keep theirs too, "New York" and all.
 
-Plus "one" and "two" turn into digits when numbers are set to digits and they're counting something ("page 1 of 2"), "full stop" and "a new line of products" stay words, and the AI's self-correction fix is only used if it keeps every symbol you said. The [changelog](CHANGELOG.md) has the rest.
+**Help shows what you get.** Each card has "you say, you get" examples, every one checked against what TuxTalk really types, and the search box finds anything Help shows.
+
+Plus nearly every voice command works in German now, a punctuation mark said on its own goes on the end of what's there (Andy, [#52](https://github.com/ronb1964/TuxTalk/discussions/52)), Period at the end can be set to Never, a German keyboard on KDE with X11 no longer types z for y ([#57](https://github.com/ronb1964/TuxTalk/issues/57)), Remove "um" leaves the German and Portuguese "um" alone (Thomas, [#58](https://github.com/ronb1964/TuxTalk/issues/58)), and Bernát Gábor sent a sharper recording orb, a GNOME paste that no longer flashes, and Type at pause that gets each phrase in sooner ([#53](https://github.com/ronb1964/TuxTalk/pull/53), [#54](https://github.com/ronb1964/TuxTalk/pull/54), [#55](https://github.com/ronb1964/TuxTalk/pull/55)). Jacob Thompson fixed dictations that start with "From" going missing ([#56](https://github.com/ronb1964/TuxTalk/pull/56)). The [changelog](CHANGELOG.md) has the rest.
 
 ---
 
