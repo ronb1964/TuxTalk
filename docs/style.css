@@ -136,7 +136,11 @@ code, kbd, pre { font-family: var(--f-mono); }
 /* ---------- Top bar ---------- */
 .top {
   position: sticky;
-  top: env(safe-area-inset-top, 0px);
+  /* The bar reaches up behind a phone's status bar instead of sitting below
+     it: a sticky top of the inset pushed it down over the hero's first line
+     in browsers that report one (Facebook's on Android). */
+  top: 0;
+  padding-top: env(safe-area-inset-top, 0px);
   z-index: 10;
   background: color-mix(in srgb, var(--sky) 92%, transparent);
   backdrop-filter: saturate(1.4) blur(10px);
