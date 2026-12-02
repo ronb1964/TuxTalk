@@ -8,14 +8,14 @@ Things I'd like to add or fix, roughly grouped. Nothing here has a date on it. W
 
 From 0.25 on, each release gets one bigger feature, plus fixes and a few small things. This is the order I'm planning, and it can still change:
 
-1. Voice commands in German, then other languages (see Dictation below).
-2. AI styles: say "make it friendlier" or "turn that into an email", and a style that fits the app you're in. All on the local AI, and off unless you turn it on.
-3. Learning from your corrections: when you fix a word, TuxTalk offers to remember it, and asks first.
-4. A history you can search, kept on disk, only if you turn it on.
-5. Live text out of TuxTalk Labs.
-6. Wake words (see Dictation).
+German voice commands came in 0.25 and the AI styles (the tone word) in 0.26. Next:
 
-Small ones that can ride along with any release: translating what you say into English, help for quiet or whispered speech, and choosing your own dictation keys.
+1. For 0.27, learning from your corrections. When you fix a word, TuxTalk offers to remember it, and asks first. Voice commands in Spanish ride along with it (see Dictation below).
+2. A history you can search, kept on disk, only if you turn it on.
+3. Live text out of TuxTalk Labs.
+4. Wake words (see Dictation).
+
+Small ones that can ride along with any release: translating what you say into English, and help for quiet or whispered speech.
 
 ## Road to 1.0
 
@@ -45,7 +45,7 @@ big ways. Roughly in order:
 - [ ] "Make this bold" and the other formatting commands in plain text boxes too, as Markdown (`**word**` in a GitHub comment or a text editor). Today they press the app's own Ctrl+B, which only word processors have ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)).
 - [ ] Keep both AI models on disk and switch between them, so trying the bigger one doesn't mean deleting the smaller one first ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)), and delete either one, or both, from Preferences to free the space, with each one's size shown. Today turning the AI off leaves it on disk, and only Uninstall removes it.
 
-- [ ] Voice commands in other languages, German first ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). Today every command is English whatever language you dictate in. The command language gets its own setting, so you can give commands in German while dictating in Spanish. Volunteers have offered German, Spanish and French.
+- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish is next, for 0.27, with the words checked by a Spanish speaker who offered on #46. French was offered too and comes after.
 - [ ] Start and stop dictation with spoken words ("wake up", "go to sleep"), for people who can't press a key ([#45](https://github.com/ronb1964/TuxTalk/discussions/45)). The microphone would stay on, all on your own computer, so it has to never wake up from a TV or other voices and never miss you in noise. Off unless you turn it on, in TuxTalk Labs first.
 
 ## Audio
