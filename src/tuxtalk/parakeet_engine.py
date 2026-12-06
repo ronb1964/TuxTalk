@@ -71,6 +71,18 @@ def steer(model, words):
             logger.warning(f"Couldn't hand Parakeet your words: {e}")
 
 
+def keep_to(model, languages):
+    """Hold *model* (Parakeet on the processor or the graphics chip) to the
+    alphabets of *languages* if it takes them (parakeet_alphabets.py); never
+    in the way of a dictation."""
+    set_languages = getattr(model, "set_languages", None)
+    if set_languages is not None:
+        try:
+            set_languages(languages)
+        except Exception as e:
+            logger.warning(f"Couldn't hold Parakeet to your languages' alphabets: {e}")
+
+
 def is_parakeet(model_name) -> bool:
     """True if *model_name* selects the Parakeet engine rather than Whisper."""
     return model_name == PARAKEET_MODEL
@@ -132,7 +144,59 @@ class ParakeetModel:
 
     def recognize(self, audio_f32) -> str:
         """Transcribe 16 kHz mono float32 audio and return the text."""
+        text = self._recognize(audio_f32)
+        held = getattr(self, "_held_decoder", None)
+        if held is None or not held.changed:
+            return text
+        held.changed = False
+        if text:
+            logger.info("Parakeet started writing in an alphabet your languages don't use; "
+                        "kept to theirs")
+            return text
+        # Nothing at all in the user's alphabets: that is speech in another
+        # language (Russian from someone set up for English), and its own
+        # letters beat an empty dictation.
+        logger.info("Parakeet heard a language whose alphabet isn't your languages'; "
+                    "kept its own letters")
+        asr = self._model.asr
+        asr._decode = held.plain
+        try:
+            return self._recognize(audio_f32)
+        finally:
+            asr._decode = held
+
+    def _recognize(self, audio_f32) -> str:
         return (self._model.recognize(audio_f32, sample_rate=16000) or "").strip()
+
+    def set_languages(self, languages) -> None:
+        """Hold Parakeet to the alphabets of *languages* (parakeet_alphabets.py).
+        Cheap to call before every dictation: nothing happens unless the
+        alphabets held back changed. Anything unexpected inside onnx-asr
+        leaves the plain decoder in place. The word steering (set_words)
+        calls the same one-step decoder, so the two work together."""
+        from . import parakeet_alphabets
+        held = parakeet_alphabets.held_back(languages)
+        if held == getattr(self, "_held", frozenset()):
+            return
+        self._held = held
+        asr = getattr(self._model, "asr", None)
+        if asr is None:
+            return
+        plain = getattr(self, "_plain_decode", None)
+        if plain is None:
+            plain = self._plain_decode = asr._decode
+        asr._decode, self._held_decoder = plain, None
+        if not held:
+            logger.info("Parakeet may write in any of its alphabets")
+            return
+        try:
+            blocked = parakeet_alphabets.blocked_pieces(asr._vocab, held)
+            asr._decode = self._held_decoder = parakeet_alphabets.HeldDecoder(plain, blocked)
+            logger.info(f"Parakeet held from {' and '.join(sorted(held)).lower()} letters "
+                        f"({len(blocked)} pieces)")
+        except Exception as e:
+            asr._decode, self._held_decoder = plain, None
+            logger.warning(f"Parakeet can't be held to your languages' alphabets: {e}")
 
     def set_words(self, words) -> None:
         """Lean toward Your Words (parakeet_bias.py). Cheap to call before

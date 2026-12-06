@@ -5,6 +5,18 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Parakeet no longer types an English word or address said on its own in
+  Russian letters: "www.youtube.com" alone came out as "Дабдаблюдаблюдот
+  ютюб дотком." Parakeet picks the language by itself and can't be told
+  which, so TuxTalk now keeps it to the alphabets of the languages you
+  dictate in: those chosen under Language (one, or Several languages),
+  else the one picked at setup. With only English, German or other Latin
+  alphabet languages, no Cyrillic or Greek letters; Russian, Ukrainian,
+  Bulgarian and Greek speakers keep theirs. Speech with nothing in your
+  languages' letters (Russian from someone set up for English) keeps its
+  own, so it isn't lost. For now on the processor, in dictation and
+  Transcribe a File. Thanks to Petros and sxe (#61).
+
 - When Parakeet stops working on the graphics card and can't move to the
   processor (a Vulkan setup downloads only the graphics card's copy), the
   notice says to choose Restart Service in the TuxTalk menu, which brings

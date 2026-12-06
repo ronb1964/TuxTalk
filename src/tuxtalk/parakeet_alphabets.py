@@ -1,0 +1,70 @@
+"""Keep Parakeet to the alphabets of the languages the user dictates in.
+
+Parakeet picks the language itself, among its 25, and nothing can tell it
+which: a short dictation with no ordinary words around it can come out in
+the wrong one. "www.youtube.com" said alone was typed as "Дабдаблюдаблюдот
+ютюб дотком." (issue #61): the English words, sounded out in Cyrillic.
+
+Its decoder writes one word piece at a time, so the pieces of an alphabet
+none of the user's languages use can be taken out of its choices: it then
+writes its best guess among the rest, which for English speech is the
+English words. Speech in the user's own alphabet is never touched, since
+only pieces it would not have picked are removed.
+
+Three of Parakeet's languages are written in Cyrillic and one in Greek; the
+rest in Latin letters, which always stay. When a language outside Parakeet's
+25 is among the user's, its alphabet isn't known here and nothing is held.
+"""
+import unicodedata
+
+import numpy as np
+
+from .logger import setup_logger
+from .parakeet_engine import PARAKEET_LANGUAGES
+
+logger = setup_logger(__name__)
+
+# The alphabets that can be held back, and Parakeet's languages written in them.
+ALPHABETS = {"CYRILLIC": frozenset({"bg", "ru", "uk"}), "GREEK": frozenset({"el"})}
+
+
+def held_back(languages) -> frozenset[str]:
+    """The alphabets ("CYRILLIC", "GREEK") none of *languages* is written in:
+    nothing for no languages, or when one isn't Parakeet's."""
+    languages = frozenset(languages or ())
+    if not languages or not languages <= PARAKEET_LANGUAGES:
+        return frozenset()
+    return frozenset(name for name, speakers in ALPHABETS.items()
+                     if not languages & speakers)
+
+
+def _alphabet(char):
+    """The held-back alphabet *char* is a letter of, or None."""
+    name = unicodedata.name(char, "")
+    return next((alphabet for alphabet in ALPHABETS if name.startswith(alphabet)), None)
+
+
+def blocked_pieces(vocab, alphabets) -> np.ndarray:
+    """The ids of the pieces in *vocab* (id -> piece) holding a letter of one
+    of *alphabets*."""
+    return np.array(sorted(pid for pid, piece in vocab.items()
+                           if any(_alphabet(c) in alphabets for c in piece)), dtype=np.int64)
+
+
+class HeldDecoder:
+    """onnx-asr's one-step decoder (asr._decode) with *blocked* pieces never
+    chosen. Records whether it changed a choice, for the log."""
+
+    def __init__(self, decode, blocked):
+        self.plain = decode
+        self.blocked = blocked
+        self._blocked_ids = frozenset(int(pid) for pid in blocked)
+        self.changed = False
+
+    def __call__(self, *args, **kwargs):
+        logits, step, state = self.plain(*args, **kwargs)
+        if int(np.argmax(logits)) in self._blocked_ids:
+            self.changed = True
+        logits = np.array(logits, copy=True)
+        logits[self.blocked] = -np.inf
+        return logits, step, state

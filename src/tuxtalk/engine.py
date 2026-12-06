@@ -55,12 +55,13 @@ def transcribe(audio_f32, language: str | None) -> str | None:
     from .parakeet_gpu import ParakeetGpuModel
     from .whisper_vulkan import VulkanWhisperModel
     words_prompt = word_spelling.prompt(live.words)
-    # Parakeet has no language setting, so the list changes nothing there.
+    # Parakeet has no language setting; the list only holds its alphabets.
     language, limit_to = language_limit.language_and_limit(language, live.auto_languages)
     if isinstance(engine, VulkanWhisperModel):
         return _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, started)
     if isinstance(engine, (ParakeetModel, ParakeetGpuModel)):
-        return _transcribe_parakeet(engine, audio_f32, started)
+        return _transcribe_parakeet(engine, audio_f32, started,
+                                    language_limit.possible_languages(live.settings, language))
     return _transcribe_whisper(engine, audio_f32, language, limit_to, words_prompt, started)
 
 
@@ -82,18 +83,21 @@ def _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, star
     return _strip_hallucinations(raw, no_speech_prob=no_speech) or None
 
 
-def _transcribe_parakeet(engine, audio_f32, started):
+def _transcribe_parakeet(engine, audio_f32, started, languages):
     """transcribe() on Parakeet, on the processor or the graphics chip.
 
     Parakeet detects the language itself and has no Whisper-style decoding
     options. It has no no-speech score either, yet it does invent a word in
     silence: an F9 tap with nothing said typed "Mm-hmm." So, as for the
     Vulkan engine, a recording with nobody talking counts as no speech, and
-    a filler alone is dropped. Your Words steer its decoder (parakeet_bias.py).
+    a filler alone is dropped. Your Words steer its decoder (parakeet_bias.py),
+    and *languages*, those the dictation may be in, hold it to their
+    alphabets (parakeet_alphabets.py).
     """
-    from .parakeet_engine import steer
+    from .parakeet_engine import keep_to, steer
     from .parakeet_gpu import ParakeetGpuModel
     steer(engine, live.words)
+    keep_to(engine, languages)
     raw = engine.recognize(audio_f32)
     where = " on GPU" if isinstance(engine, ParakeetGpuModel) else ""
     logger.info(f"TIMING: Transcription completed in {time.time() - started:.2f}s "

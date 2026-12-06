@@ -29,7 +29,7 @@ import numpy as np
 
 from . import engine_process
 from .logger import setup_logger
-from .parakeet_engine import PARAKEET_MODEL, load_parakeet_model, steer
+from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
 from .parakeet_gpu_worker import encode_request, encode_words
 
 logger = setup_logger(__name__)
@@ -62,6 +62,7 @@ class ParakeetGpuModel:
         self._unread = b""          # the helper's output past the last full line
         self._cpu = None
         self._words = ()
+        self._languages = ()
         self._sent_words = ()       # the list the running helper has (a new one has none)
         self._lock = threading.Lock()
         self._launcher = engine_process.Launcher("parakeet-gpu")
@@ -228,6 +229,7 @@ class ParakeetGpuModel:
                 fell_back = True
                 logger.warning("Parakeet moved to the processor for the rest of this session")
                 steer(self._cpu, self._words)
+                keep_to(self._cpu, self._languages)
                 return self._cpu.recognize(audio)
         finally:
             # Outside the lock, once this dictation's text is in hand, so the
@@ -243,6 +245,13 @@ class ParakeetGpuModel:
         self._words = tuple(words or ())
         if self._cpu is not None:
             steer(self._cpu, self._words)
+
+    def set_languages(self, languages) -> None:
+        """The languages being dictated in, handed to the processor engine if
+        this has fallen back to it, which holds Parakeet to their alphabets."""
+        self._languages = tuple(languages or ())
+        if self._cpu is not None:
+            keep_to(self._cpu, self._languages)
 
     def close(self):
         """Stop the helper for good."""

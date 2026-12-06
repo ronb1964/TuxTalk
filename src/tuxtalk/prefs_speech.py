@@ -43,7 +43,7 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     Parakeet can't run on CUDA: with that device it quietly uses the processor
     while Preferences says "CUDA (GPU)". And it knows 25 languages, detects the
     one spoken and ignores the language setting, so choosing Japanese with it
-    gets nothing useful.
+    gets nothing useful; a list of languages only keeps it to their alphabets.
     """
     if model != "parakeet-v3":
         return ""
@@ -57,8 +57,10 @@ def model_setting_warning(model, device, language_mode, language, language_name=
         notes.append(f"Parakeet doesn't understand {lang}. It knows English and 24 European "
                      f"languages. For {lang}, choose one of the Whisper models.")
     if language_mode == "auto" and auto_languages:
-        notes.append("“Several languages” does nothing with Parakeet, which always "
-                     "picks the language by itself. It only works with the Whisper models.")
+        notes.append("Parakeet always picks the language by itself. With it, “Several "
+                     "languages” only keeps it to these languages' alphabets (on the "
+                     "processor): no Russian or Greek letters unless one is ticked. The "
+                     "Whisper models keep to the languages themselves.")
     return "\n".join(notes)
 
 

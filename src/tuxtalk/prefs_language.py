@@ -234,11 +234,12 @@ class LanguageRow(Tab):
             box.pack_start(label, False, False, 0)
 
         # First thing in the window, in the warning amber: with Parakeet the
-        # ticks change nothing, and a note at the bottom was easy to miss.
+        # ticks do much less, and a note at the bottom was easy to miss.
         if self._selected_model() == recommend.PARAKEET:
             wrapped(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ You’re using '
-                    "Parakeet, which always picks the language by itself. These ticks do "
-                    "nothing with Parakeet. They only work with the Whisper models.</span>")
+                    "Parakeet, which always picks the language by itself. With Parakeet "
+                    "these ticks only keep it to their alphabets (on the processor): no "
+                    "Russian or Greek letters unless one is ticked.</span>")
         wrapped("Tick the languages you dictate in. Auto-detect then picks only from these.\n"
                 "To let it pick any language, leave them all unticked (<b>Untick all</b>).")
 

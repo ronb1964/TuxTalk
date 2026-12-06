@@ -13,14 +13,15 @@ when its first choice is off the list is it run again, told to use the most
 likely language that is on it.
 
 Parakeet has no language setting at all (it decides internally, among its 25
-languages), so the list applies to the Whisper models only. Preferences says
-so next to the list.
+languages), so for it the list only holds it to their alphabets
+(parakeet_alphabets.py). Preferences says so next to the list.
 
 The setting is stored as text, "en,es", like every other setting in
 config.toml; "" means any language.
 
 possible_languages says which languages a dictation may be in, from the
-same settings, for the text rules that depend on it (capitals, "um").
+same settings, for the text rules that depend on it (capitals, "um") and
+Parakeet's alphabets.
 """
 from . import recommend
 from .logger import setup_logger

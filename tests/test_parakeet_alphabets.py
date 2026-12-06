@@ -1,0 +1,200 @@
+"""Parakeet held to the alphabets of the user's languages (parakeet_alphabets.py).
+
+Issue #61: "www.youtube.com" said alone came out as "Дабдаблюдаблюдот ютюб
+дотком.", English sounded out in Cyrillic, for someone who dictates in
+English. Checked on Parakeet Ultra (int8, processor) with 92 synthetic clips
+of addresses and short words in eight accents, Dec 2026: holding Cyrillic and
+Greek back changed none of their text. The real voice that triggered it
+wasn't available, so these tests pin the rules with a scripted decoder.
+"""
+import types
+
+import numpy as np
+import pytest
+
+from tuxtalk import engine, parakeet_alphabets as pa, parakeet_engine
+from tuxtalk import live_settings as live
+
+# onnx-asr's form: a word start is a plain space.
+VOCAB = {0: " w", 1: "ww", 2: " Даб", 3: "даб", 4: " γει", 5: " café", 6: "µs",
+         7: "<unk>", 8: "<blk>"}
+BLANK = 8
+
+
+class FakeAsr:
+    """onnx-asr's recognizer, cut down: greedy decoding through self._decode
+    (looked up at each step, as onnx-asr does), one piece a frame, scores
+    from *script* (frame -> {piece: score}), blank 0, everything else -20."""
+    _vocab = VOCAB
+    _blank_idx = BLANK
+
+    def __init__(self, script):
+        self.script = script
+
+    def _decode(self, tokens, state, frame):
+        logits = np.full(len(VOCAB), -20.0, dtype=np.float32)
+        logits[BLANK] = 0.0
+        for pid, score in self.script.get(frame, {}).items():
+            logits[pid] = score
+        return logits, 1, state
+
+    def recognize(self, audio, sample_rate=16000):
+        tokens = []
+        for frame in range(len(self.script)):
+            logits, _step, _state = self._decode(tokens, None, frame)
+            best = int(logits.argmax())
+            if best != BLANK:
+                tokens.append(best)
+        return "".join(VOCAB[t] for t in tokens)
+
+
+# Speech Parakeet hears as Cyrillic first, with the English pieces close behind.
+HEARD_AS_RUSSIAN = {0: {2: 6.0, 0: 5.0}, 1: {3: 6.0, 1: 5.0}}
+
+
+def _model(script=HEARD_AS_RUSSIAN):
+    model = parakeet_engine.ParakeetModel.__new__(parakeet_engine.ParakeetModel)
+    asr = FakeAsr(script)
+    model._model = types.SimpleNamespace(asr=asr, recognize=asr.recognize)
+    return model
+
+
+@pytest.mark.parametrize("languages, held", [
+    ({"en"}, {"CYRILLIC", "GREEK"}),
+    ({"en", "de"}, {"CYRILLIC", "GREEK"}),
+    ({"en", "ru"}, {"GREEK"}),
+    ({"uk"}, {"GREEK"}),
+    ({"el"}, {"CYRILLIC"}),
+    ({"bg", "el"}, set()),
+])
+def test_only_alphabets_none_of_the_languages_use_are_held_back(languages, held):
+    assert pa.held_back(languages) == held
+
+
+@pytest.mark.parametrize("languages", [set(), {"en", "ja"}, {"sr"}])
+def test_nothing_is_held_without_languages_or_with_one_parakeet_doesnt_know(languages):
+    """Serbian is written in Cyrillic and Latin: holding either back there
+    would be a guess."""
+    assert pa.held_back(languages) == frozenset()
+
+
+def test_held_pieces_are_those_with_a_letter_of_the_alphabet():
+    """Accented Latin letters and the micro sign (not the Greek mu) stay."""
+    assert list(pa.blocked_pieces(VOCAB, {"CYRILLIC"})) == [2, 3]
+    assert list(pa.blocked_pieces(VOCAB, {"CYRILLIC", "GREEK"})) == [2, 3, 4]
+
+
+def test_english_speech_heard_as_russian_comes_out_in_latin_letters():
+    model = _model()
+    assert model.recognize(None) == "Дабдаб"
+    model.set_languages({"en"})
+    assert model.recognize(None) == "www"
+
+
+def test_someone_who_dictates_russian_too_keeps_cyrillic():
+    model = _model()
+    model.set_languages({"en"})
+    model.set_languages({"en", "ru"})
+    assert model.recognize(None) == "Дабдаб"
+
+
+def test_speech_already_in_latin_letters_is_unchanged():
+    model = _model({0: {0: 6.0, 2: 1.0}, 1: {1: 6.0}})
+    model.set_languages({"en"})
+    assert model.recognize(None) == "www"
+
+
+def test_speech_with_nothing_in_the_users_alphabets_keeps_its_own_letters():
+    """Russian from someone set up for English: held back, Parakeet writes
+    nothing at all (as the real model does), and its own letters beat an
+    empty dictation."""
+    model = _model({0: {2: 6.0}, 1: {3: 6.0}})
+    model.set_languages({"en"})
+    assert model.recognize(None) == "Дабдаб"
+    model._model.asr.script = HEARD_AS_RUSSIAN      # and the next one is held again
+    assert model.recognize(None) == "www"
+
+
+def test_the_log_says_when_an_alphabet_was_held_back_without_the_words(caplog):
+    model = _model()
+    model.set_languages({"en"})
+    with caplog.at_level("INFO", logger="tuxtalk.parakeet_engine"):
+        model.recognize(None)
+        model.recognize(None)
+    said = [r.getMessage() for r in caplog.records if "alphabet your languages" in r.getMessage()]
+    assert len(said) == 2
+    assert not any("www" in r.getMessage() or "Даб" in r.getMessage() for r in caplog.records)
+
+
+def test_your_words_are_steered_inside_the_held_alphabets():
+    """Both work on the one-step decoder: a word tried on a branch can't
+    bring a held-back piece back in."""
+    from tuxtalk import parakeet_bias as pb
+    asr = FakeAsr(HEARD_AS_RUSSIAN)
+    asr.use_low_precision = False
+    asr._max_tokens_per_step = 10
+    asr._create_state = lambda: ()
+    plain = asr._decode
+    asr._decode = pa.HeldDecoder(plain, pa.blocked_pieces(VOCAB, {"CYRILLIC", "GREEK"}))
+
+    def decode(tokens, state, enc):
+        return asr._decode(tokens, state, int(enc[0]))
+    boosted_asr = types.SimpleNamespace(**{k: getattr(asr, k) for k in (
+        "use_low_precision", "_max_tokens_per_step", "_create_state", "_blank_idx")},
+        _decode=decode)
+    booster = pb.WordBooster(VOCAB, ["Дабдаб"], BLANK)
+    decoding = pb.boosted_tdt_decoding(boosted_asr, booster)
+    enc = np.arange(2, dtype=np.float32).reshape(1, 2, 1)
+    tokens, _ts, _lp = next(decoding(enc, np.array([2])))
+    assert "".join(VOCAB[t] for t in tokens) == " www"
+
+
+def test_a_broken_onnx_asr_keeps_the_plain_decoder():
+    """A future onnx-asr without a vocabulary must not break dictation."""
+    model = parakeet_engine.ParakeetModel.__new__(parakeet_engine.ParakeetModel)
+    asr = types.SimpleNamespace(_decode=object())
+    plain = asr._decode
+    model._model = types.SimpleNamespace(asr=asr)
+    model.set_languages({"en"})
+    assert asr._decode is plain
+
+
+def test_dictation_hands_parakeet_its_languages(monkeypatch):
+    seen = []
+
+    class Model(parakeet_engine.ParakeetModel):
+        def __init__(self):
+            pass
+
+        def set_words(self, words):
+            pass
+
+        def set_languages(self, languages):
+            seen.append(set(languages))
+
+        def recognize(self, audio):
+            return "Hallo."
+    monkeypatch.setattr(engine, "model", Model(), raising=False)   # set by main() normally
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(
+        language_mode="auto", language="", auto_languages="en,de", dictation_language="en"))
+    monkeypatch.setattr(live, "auto_languages", ("en", "de"))
+    engine.transcribe(np.zeros(16000, dtype=np.float32), None)
+    assert seen == [{"en", "de"}]
+
+
+def test_the_graphics_cards_fallback_is_held_to_the_languages_too():
+    from tuxtalk import parakeet_gpu
+    got = []
+    gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
+    gpu._cpu = None
+    gpu.set_languages({"en"})
+    gpu._cpu = types.SimpleNamespace(set_languages=lambda langs: got.append(tuple(langs)))
+    gpu.set_languages(("en", "ru"))
+    assert got == [("en", "ru")]
+
+
+def test_a_file_is_held_to_the_languages_as_dictation_is():
+    from tuxtalk.file_transcribe import FileEngine
+    model = _model()
+    model.set_words = lambda words: None
+    assert FileEngine(model, "parakeet", "Parakeet", languages=("en",)).text(None) == "www"

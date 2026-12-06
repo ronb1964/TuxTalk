@@ -41,4 +41,8 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
     or TuxTalk menu → Performance → Recommended for this computer.
   • Speak more than one language and it picks the wrong one? Preferences → General
     → Change model, device or language → Language: pick yours, or "Several
-    languages" to tick the ones you speak (Whisper models).
+    languages" to tick the ones you speak. Whisper then picks only from those.
+  • An address or a short word typed in Russian or Greek letters? Parakeet picks
+    the language by itself, but on the processor it keeps to the letters of your
+    languages: the ones chosen there, else the one picked at setup. Speech with
+    nothing in those letters keeps its own.

@@ -141,17 +141,20 @@ class FileEngine:
 
     *describe* is what the window shows, like "Parakeet on the graphics card"."""
 
-    def __init__(self, model, kind, describe, language=None, limit_to=(), words=()):
+    def __init__(self, model, kind, describe, language=None, limit_to=(), words=(),
+                 languages=()):
         self.model, self.kind, self.describe = model, kind, describe
         self.language, self.limit_to, self.words = language, tuple(limit_to), list(words)
+        self.languages = tuple(languages)      # those the file may be in (Parakeet's alphabets)
 
     def text(self, audio):
         """The text of one piece of the file, from whichever engine is loaded,
         with the user's words steered and spelled as dictation does."""
         from . import language_limit, word_spelling
         if self.kind == "parakeet":
-            from .parakeet_engine import steer
+            from .parakeet_engine import keep_to, steer
             steer(self.model, self.words)       # as dictation does (engine._transcribe_parakeet)
+            keep_to(self.model, self.languages)
             text = self.model.recognize(audio)
         elif self.kind == "vulkan":
             text = self.model.transcribe(audio, self.language, timeout=600,
@@ -205,7 +208,8 @@ def load_engine(cfg):
     language, limit_to = language_limit.language_and_limit(
         cfg.language, language_limit.parse(getattr(cfg, "auto_languages", "")))
     words = custom_words.load()
-    common = dict(language=language, limit_to=limit_to, words=words)
+    common = dict(language=language, limit_to=limit_to, words=words,
+                  languages=language_limit.possible_languages(cfg, cfg.language))
 
     gpu_failed = False
     if device == "vulkan" and whisper_vulkan.is_installed(name):
