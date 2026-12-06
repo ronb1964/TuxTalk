@@ -13,8 +13,9 @@ the service.
 If the helper fails twice in a row, transcription moves to the processor
 engine for the rest of the session, when Parakeet's processor copy is
 downloaded too. A Vulkan setup downloads only the graphics card's, so
-without it that dictation fails and the next one tries the graphics chip
-again.
+without it that dictation fails, its notice names Restart Service (which
+brings the helper back with a new service), and the next dictation tries
+the graphics chip again.
 """
 import json
 import os
@@ -106,8 +107,13 @@ class ParakeetGpuModel:
             self._stop()
             raise
         if not reply.get("ready"):
+            # The reply says only that loading failed; the engine's last lines
+            # say why (out of graphics memory, a lost device), and nothing
+            # dictated has reached this helper yet.
+            why = reply.get("error") or "the helper did not start"
+            said = self._engine_messages()
             self._stop()
-            raise RuntimeError(reply.get("error") or "the helper did not start")
+            raise RuntimeError(f"{why} ({said})" if said else why)
         self._sent_words = ()
         self._output = None
         logger.info("Parakeet graphics helper ready")
@@ -213,8 +219,12 @@ class ParakeetGpuModel:
                 try:
                     self._cpu = load_parakeet_model()
                 except Exception as e:
-                    raise RuntimeError("Parakeet failed on the graphics chip, and its processor "
-                                       f"version isn't available ({e})") from e
+                    logger.warning(f"No processor copy of Parakeet to fall back to ({e}); "
+                                   "the next dictation tries the graphics card again")
+                    # The notice is all the user sees, so it says what brings
+                    # dictation back: a new service starts the helper afresh.
+                    raise RuntimeError("Parakeet stopped working on the graphics card. Choose "
+                                       "Restart Service in the TuxTalk menu.") from e
                 fell_back = True
                 logger.warning("Parakeet moved to the processor for the rest of this session")
                 steer(self._cpu, self._words)

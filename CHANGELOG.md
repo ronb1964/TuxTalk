@@ -3,6 +3,16 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
+## [Unreleased]
+
+- When Parakeet stops working on the graphics card and can't move to the
+  processor (a Vulkan setup downloads only the graphics card's copy), the
+  notice says to choose Restart Service in the TuxTalk menu, which brings
+  it back, instead of only that the processor's copy is missing. The log
+  now has the graphics engine's own reason when it can't load the model
+  again (out of graphics memory, a lost device), so the cause can be
+  found. Thanks to sxe (#62).
+
 ## [0.26.0] - 2026-11-30
 
 - Remove "um" no longer takes out the word "um" where it's a word: "Wir

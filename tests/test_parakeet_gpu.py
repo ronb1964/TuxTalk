@@ -19,6 +19,7 @@ from tuxtalk import parakeet_gpu_worker as worker
 # A stand-in helper. Behaviour is picked by its first argument:
 #   ok      answers "<n> samples" for each request
 #   refuse  reports an error instead of becoming ready
+#   refuse_loud  prints the engine's reason to stderr, then reports an error
 #   crash   exits with an engine error before becoming ready
 #   die     becomes ready, then exits on the first request
 #   chatty  becomes ready, writes to stderr, then exits on the first request
@@ -37,6 +38,9 @@ FAKE_WORKER = textwrap.dedent("""
         import time; time.sleep(60)
     if mode == "refuse":
         reply({"error": "no graphics chip"}); sys.exit(1)
+    if mode == "refuse_loud":
+        print("ggml_vulkan: ErrorOutOfDeviceMemory", file=sys.stderr); sys.stderr.flush()
+        reply({"error": "the engine could not load model.bin"}); sys.exit(1)
     if mode == "crash":
         sys.exit("ggml_vulkan: no device found")
     reply({"ready": True})
@@ -99,6 +103,13 @@ def test_very_short_audio_is_padded_to_a_second(fake):
 def test_a_helper_that_cannot_start_says_why(fake):
     with pytest.raises(RuntimeError, match="no graphics chip"):
         parakeet_gpu.ParakeetGpuModel(0, command=fake("refuse"))
+
+
+def test_a_helper_that_cannot_load_the_model_says_the_engines_reason(fake):
+    """"Could not load" alone doesn't say whether the graphics card ran out
+    of memory or lost its device; the engine's own last words do."""
+    with pytest.raises(RuntimeError, match="could not load model.bin.*ErrorOutOfDeviceMemory"):
+        parakeet_gpu.ParakeetGpuModel(0, command=fake("refuse_loud"))
 
 
 def test_a_helper_that_dies_while_starting_says_what_it_printed(fake):
@@ -240,15 +251,19 @@ def test_the_menus_and_live_text_follow_parakeet_to_the_processor(monkeypatch):
     assert told == [(PARAKEET_MODEL, "cpu")]
 
 
-def test_no_processor_model_to_fall_back_to_is_an_error(fake, monkeypatch):
+def test_no_processor_model_to_fall_back_to_says_how_to_get_dictation_back(
+        fake, monkeypatch):
+    """The notice is all the user sees: it names the menu item that brings
+    Parakeet back, instead of only saying what's missing."""
     def missing():
         raise FileNotFoundError("Parakeet model has not been downloaded")
 
     monkeypatch.setattr(parakeet_gpu, "load_parakeet_model", missing)
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("die"))
     try:
-        with pytest.raises(RuntimeError, match="graphics"):
+        with pytest.raises(RuntimeError, match="graphics card.*Restart Service") as raised:
             model.recognize(_audio())
+        assert len(str(raised.value)) <= 120          # the notice's limit (pipeline._shortened)
     finally:
         model.close()
 
