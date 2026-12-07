@@ -14,8 +14,9 @@ before 0.15.0, so older entries use that name.
   alphabet languages, no Cyrillic or Greek letters; Russian, Ukrainian,
   Bulgarian and Greek speakers keep theirs. Speech with nothing in your
   languages' letters (Russian from someone set up for English) keeps its
-  own, so it isn't lost. For now on the processor, in dictation and
-  Transcribe a File. Thanks to Petros and sxe (#61).
+  own, so it isn't lost. On the processor and the graphics card (the
+  graphics engine updates itself in the background to build 3), in
+  dictation and Transcribe a File. Thanks to Petros and sxe (#61).
 
 - A "www" address comes out whole: Parakeet often writes "www dot
   youtube.com", half joined, sometimes with the "dot" glued on ("www

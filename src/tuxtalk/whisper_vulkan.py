@@ -63,14 +63,14 @@ ENGINE_VERSION = "1.9.5"                           # whisper.cpp release it is b
 # folder is named after the whisper.cpp version alone; it unpacks into a
 # folder per build (_build_folder). A new build takes over from the one in
 # use, which stays until the build after it arrives.
-ENGINE_BUILD = 2
+ENGINE_BUILD = 3
 ENGINE_NAME = f"talktype-whisper-vulkan-{ENGINE_VERSION}"
 ENGINE_ASSET = f"{ENGINE_NAME}-b{ENGINE_BUILD}-x64.tar.gz"
 ENGINE_TAG = f"whisper-vulkan-{ENGINE_VERSION}-b{ENGINE_BUILD}"     # TuxTalk GitHub pre-release
 ENGINE_URL = f"https://github.com/ronb1964/TuxTalk/releases/download/{ENGINE_TAG}/{ENGINE_ASSET}"
 # From build-vulkan-engine.sh's .sha256; the download is refused if it doesn't
 # match, so a tampered or truncated engine is never run.
-ENGINE_SHA256 = "eb4afebecb3119d84ca66022b76e099ec59cf5e34fe3d31bdd2d7a42f7f8a72a"
+ENGINE_SHA256 = "986cd69217a3dd225822be527b67b6f682a954b31271645a146235e239f61eed"
 ENGINE_SIZE_TEXT = "22 MB"
 
 # --- Models, in whisper.cpp's format -------------------------------------------
