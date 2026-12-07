@@ -51,6 +51,14 @@ def _lowercase_words() -> frozenset:
         return frozenset()
 
 
+def is_everyday(word: str) -> bool:
+    """Whether *word* is a common English word written in lowercase, or a
+    number: what a speech engine seldom gets wrong, unlike a name or a term
+    (correction_watch)."""
+    word = word.lower()
+    return word.isdigit() or word in _lowercase_words()
+
+
 def lowercased(word: str, your_words=(), english: bool = True, text: str = "") -> str:
     """*word* without its first capital when that capital can only be a
     sentence start's ("Bring" is "bring", "Don’t" is "don’t", "Well-known" is

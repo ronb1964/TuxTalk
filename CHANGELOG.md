@@ -5,6 +5,18 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- TuxTalk learns from the fixes you make by hand. Retype a name it got
+  wrong ("cooper netties" to "Kubernetes") and start your next dictation:
+  a small note floats over the window, Remember "Kubernetes" when you say
+  "cooper netties"?, and Remember saves it the way Fix a Word does. No,
+  or leaving it for 10 seconds, and that pair isn't offered again; the
+  note never takes the keyboard. It looks only once, in the window the
+  dictation went to, in apps that let TuxTalk read the text around the
+  cursor, and only when one to three words were replaced with a name or a
+  term, not with everyday words, so ordinary editing doesn't ask. English
+  only for now. Nothing is kept of what you dictated: the pairs you
+  declined are stored as hashes. Turn it off in Preferences, Words.
+
 - The AI can run on the smaller model again, for computers with little
   memory: Qwen3.5-4B's 3 GB pushed an 8 GB laptop into swap until dictation
   stalled, and the only way out was turning the AI off. TuxTalk now picks

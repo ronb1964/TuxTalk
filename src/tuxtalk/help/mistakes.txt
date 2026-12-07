@@ -8,6 +8,13 @@
     click Always fix this. From then on it's fixed in every dictation, with any
     speech model. Handy for names, brands and technical terms, like
     "bamboo studio" → BambuStudio.
+  • Or just fix it by hand: retype the wrong word in the app, then hold
+    <b>{hold}</b> for your next dictation. A small note asks <i>Remember
+    “Kubernetes” when you say “cooper netties”?</i>, and Remember saves it as
+    Fix a Word would. No, or leaving it, and it won't ask about that word
+    again. It works in apps that let TuxTalk read the text around the cursor,
+    when you dictate in English, and only for a name or a term, not an
+    everyday word. Turn it off in Preferences → Words.
 
 ### Your Words: names and terms spelled your way
 In <b>Preferences → Words</b>.

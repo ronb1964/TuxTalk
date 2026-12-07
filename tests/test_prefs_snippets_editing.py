@@ -32,7 +32,7 @@ def shown(monkeypatch):
 
 def _window(rows):
     """A Words tab with stand-in lists instead of the built page."""
-    d = W.WordsTab(SimpleNamespace(window=None))
+    d = W.WordsTab(SimpleNamespace(window=None, config={}))
     d.commands_store = FakeStore([list(r) for r in rows])
     d.words_store = FakeStore()
     d._commands_loaded = {}
@@ -153,7 +153,7 @@ def test_the_tab_says_when_the_snippets_file_cant_be_read(broken_file):
 
 def test_the_words_tab_opens_with_the_warning(broken_file):
     """What the user sees first: the tab built as Preferences builds it."""
-    d = W.WordsTab(SimpleNamespace(window=None))
+    d = W.WordsTab(SimpleNamespace(window=None, config={}))
     page = d.build()     # kept: a page let go of takes its label with it
     assert d.read_problem.get_visible() and d.read_problem.get_parent() is page
     assert "can't be read" in d.read_problem.get_text()

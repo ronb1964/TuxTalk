@@ -90,7 +90,7 @@ Want something else? One button shows every choice, with what it costs you in do
 
 ### Teach it your words
 
-Names, brands, the part numbers you use every day. Put them in **Your Words**, in the Words tab, and they come out spelled your way, with Parakeet or Whisper, even when the model hears them split up, like "tux talk". If one still comes out wrong, say "fix that word" or pick it out of a recent dictation with **Fix a Word**, type it the right way, and it's fixed from then on. Each fix is kept under its word.
+Names, brands, the part numbers you use every day. Put them in **Your Words**, in the Words tab, and they come out spelled your way, with Parakeet or Whisper, even when the model hears them split up, like "tux talk". If one still comes out wrong, say "fix that word" or pick it out of a recent dictation with **Fix a Word**, type it the right way, and it's fixed from then on. Or just retype it in the app: when you start your next dictation, TuxTalk asks whether to remember it. Each fix is kept under its word.
 
 Snippets are your own shortcuts, like "my email" for your address.
 
@@ -416,6 +416,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Snippets.** Make a phrase type anything you want, like "my email" for your address.
 - **Your Words.** The names and terms you use, spelled your way.
 - **Fix a Word.** Teach it a name or term it keeps getting wrong. Or just say "fix that word" right after a dictation.
+- **Learns from your fixes.** Retype a name it got wrong and start your next dictation: a small note asks whether to remember it, and nothing is saved unless you click Remember. In apps that let TuxTalk read the text around the cursor, in English for now.
 - **Help you can search.** Type in Help, or press Ctrl+F, and every card and voice command that matches shows up with the tab it's on; click one to go there.
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
 - **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10.

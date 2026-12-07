@@ -17,6 +17,7 @@ import sounddevice as sd
 from . import (
     beeps,
     chunking,
+    correction_watch,
     dictation_worker,
     engine,
     focused_window,
@@ -483,6 +484,8 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
 
     type_at_pause.arm_chunker(rec)
     focused_window.wake_text_reading()
+    threading.Thread(target=correction_watch.check_last_dictation, daemon=True,
+                     name="tt-corrections").start()
     pause_media_players()
     rec.start_beep = beeps.beep(beeps_on, *START_BEEP)
     if notify_on:

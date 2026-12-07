@@ -137,6 +137,23 @@ class WordsTab(Tab):
                  ("Remove", "Remove the selected word", self._on_remove_word, False),
                  ("Fix a Word...", "Teach TuxTalk a word from one of your recent dictations",
                   self._on_fix_word, True))
+        vbox.pack_start(self._offer_to_remember_check(), False, False, 0)
+
+    def _offer_to_remember_check(self):
+        """The box that turns off the offer to remember a word fixed by hand
+        (correction_watch), on by default."""
+        check = Gtk.CheckButton(label="Offer to remember a word I fix by hand after dictating")
+        check.set_active(bool(self.config.get("offer_to_remember", True)))
+        check.connect("toggled", lambda c: self.update_config("offer_to_remember",
+                                                              c.get_active()))
+        check.set_tooltip_text(
+            "Retype a name TuxTalk got wrong (\u201ccooper netties\u201d to "
+            "\u201cKubernetes\u201d) and start\n"
+            "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
+            "would. Nothing is saved unless you click Remember.\n\n"
+            "It reads the text around the cursor, in apps that allow it, as fitting the\n"
+            "sentence does. English only for now.")
+        return check
 
     def _build_snippets(self, vbox):
         """The snippets: edited in place, saved with Apply or OK."""

@@ -41,8 +41,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import (a11y_switch, ai_download, config, cosmic_hotkeys, custom_words,  # noqa: E402
-               desktop_detect, extension_helper, gnome_extensions, gnome_keybindings,
+from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys,  # noqa: E402
+               custom_words, desktop_detect, extension_helper, gnome_extensions, gnome_keybindings,
                installation, kwin_hotkeys, menu_cache, model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, transcript_history, uinput_helper,
@@ -74,7 +74,8 @@ CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "
                 "config.toml.lock",
                 "kde-hotkeys.json", "explained.json", ".launchers-renamed",
                 rename_migration.NOTICE_FILE, LOG_FILE_NAME, "talktype.log",
-                a11y_switch.FILE_NAME, *ai_download.OFFERED_FILES.values())
+                a11y_switch.FILE_NAME, *ai_download.OFFERED_FILES.values(),
+                correction_watch.DECLINED_FILE)
 # Of those names, the ones TuxTalk makes as folders; it writes the rest as
 # files. A folder of the user's named config.toml isn't TuxTalk's. Each of
 # its own folders goes whole, downloads and all; one that is a link (an

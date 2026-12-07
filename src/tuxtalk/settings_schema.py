@@ -185,6 +185,8 @@ class Settings:
     voice_editing: bool = False
     # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai_download.py)
     ai_model: str = "auto"
+    # offer to remember a word corrected by hand in the last dictation (correction_watch.py)
+    offer_to_remember: bool = True
     # toggle recordings stop by themselves when you stop talking (silence.py)
     auto_stop_silence: bool = False
     auto_stop_seconds: float = 2.0       # seconds of silence before an auto-stop (0.5-10)
@@ -579,6 +581,8 @@ LIVE_APPLIED_KEYS = {
     "voice_editing",
     # The AI engine starts again on the model it picks (live_settings._apply_ai).
     "ai_model",
+    # Read off live.settings when each recording starts (correction_watch).
+    "offer_to_remember",
     # Hands-free auto-stop; read when each toggle recording starts.
     "auto_stop_silence",
     "auto_stop_seconds",

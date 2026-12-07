@@ -1,0 +1,167 @@
+"""Learning from corrections: a word the user retyped by hand in their last
+dictation is noticed when the next recording starts, and remember_note
+offers to remember it, as Fix a Word would (vocabulary.save_fix).
+
+The last dictation as typed (last_dictation.on_screen) is looked for in the
+text around the cursor, read over the accessibility bus. A correction is
+one run of one to three words replaced by one to three others, with most of
+the dictation still there as it was, and a name or a term among the new
+words: changing "big" to "large" is editing, not a mishearing. Apps that
+don't answer are skipped, as fitting the sentence skips them.
+
+Nothing the user wrote is logged or kept: the pairs declined are stored as
+hashes only (declined-fixes.txt), so the file holds no dictated words.
+"""
+import difflib
+import hashlib
+import os
+import re
+from dataclasses import dataclass
+
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
+
+DECLINED_FILE = "declined-fixes.txt"
+MAX_WORDS = 3            # a fix replaces at most this many words, with at most this many
+# Of the dictation's words, at least this share, and at least two, must be
+# there unchanged: less, and it was rewritten, not fixed.
+KEPT_SHARE = 0.6
+# Around the cursor, the dictation's length twice over plus this, at most
+# MAX_READ: enough to find it again after a fix that made it longer.
+READ_MARGIN, MAX_READ = 200, 2000
+
+_WORD = re.compile(r"\S+")
+_EDGES = re.compile(r"^\W*(.*?)\W*$", re.DOTALL)
+_checked = None          # the last dictation's Message, once it has been looked at
+
+
+@dataclass(frozen=True)
+class Correction:
+    """*heard*, the words as dictated (lowercased, as a fix's phrase is), and
+    *meant*, what the user typed over them, as they wrote it."""
+    heard: str
+    meant: str
+
+
+def _words(text):
+    """[(the word lowercased without the punctuation at its ends, its core
+    as written)] for each word of *text*."""
+    found = []
+    for m in _WORD.finditer(text):
+        core = _EDGES.match(m.group()).group(1)
+        if core:
+            found.append((core.lower(), core))
+    return found
+
+
+def _one_replaced_run(typed, around):
+    """The (typed slice, around slice) of the one run of words replaced in
+    *around*'s copy of *typed* (both _words lists), or None when there's no
+    such single run inside it: none, several, or a change at an end, which
+    can't be told from the text around it."""
+    matcher = difflib.SequenceMatcher(None, [w for w, _ in typed], [w for w, _ in around],
+                                      autojunk=False)
+    ops = matcher.get_opcodes()
+    equal = [i for i, op in enumerate(ops) if op[0] == "equal"]
+    if not equal:
+        return None
+    inner = ops[equal[0]:equal[-1] + 1]
+    if ops[equal[0]][1] != 0 or ops[equal[-1]][2] != len(typed):
+        return None
+    changed = [op for op in inner if op[0] != "equal"]
+    if len(changed) != 1 or changed[0][0] != "replace":
+        return None
+    _tag, i1, i2, j1, j2 = changed[0]
+    return (i1, i2), (j1, j2)
+
+
+def find_correction(typed, before, after) -> Correction | None:
+    """The correction the user made to the dictation *typed*, from the text
+    *before* and *after* the cursor now, or None when there's none to offer."""
+    from .word_cases import is_everyday
+    around = before + after
+    if " ".join(typed.split()) in " ".join(around.split()):
+        return None
+    typed_words, around_words = _words(typed), _words(around)
+    run = _one_replaced_run(typed_words, around_words)
+    if run is None:
+        return None
+    (i1, i2), (j1, j2) = run
+    kept = len(typed_words) - (i2 - i1)
+    if kept < max(2, KEPT_SHARE * len(typed_words)) or i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS:
+        return None
+    heard = [w for w, _ in typed_words[i1:i2]]
+    meant = [core for _, core in around_words[j1:j2]]
+    # A single everyday word as the fix's phrase would rewrite it everywhere;
+    # only everyday words typed in is an edit, not a misheard name.
+    if (len(heard) == 1 and is_everyday(heard[0])) or all(is_everyday(w) for w in meant):
+        return None
+    return Correction(" ".join(heard), " ".join(meant))
+
+
+# --- the pairs declined -----------------------------------------------------------------------
+
+def _declined_path():
+    from . import config
+    return os.path.join(os.path.dirname(config.CONFIG_PATH), DECLINED_FILE)
+
+
+def _key(correction):
+    return hashlib.sha256(f"{correction.heard}\n{correction.meant}".encode()).hexdigest()
+
+
+def was_declined(correction) -> bool:
+    """Whether the user said No to *correction* before (or let it go)."""
+    try:
+        with open(_declined_path(), encoding="utf-8") as f:
+            return _key(correction) in f.read().split()
+    except FileNotFoundError:
+        return False
+
+
+def decline(correction) -> None:
+    """Never offer *correction* again."""
+    try:
+        with open(_declined_path(), "a", encoding="utf-8") as f:
+            f.write(_key(correction) + "\n")
+    except OSError as e:
+        logger.warning(f"Couldn't keep a declined fix ({e}); it may be offered again")
+
+
+# --- when a recording starts --------------------------------------------------------------------
+
+def _worth_offering(correction) -> bool:
+    from . import vocabulary
+    return (not was_declined(correction)
+            and vocabulary.existing_fix(correction.heard) != correction.meant)
+
+
+def check_last_dictation() -> None:
+    """Look once at the last dictation, if the focus is still on the window it
+    went to, and offer to remember a word the user corrected in it. Run on a
+    thread of its own as a recording starts: it reads over D-Bus."""
+    global _checked
+    from . import atspi_helper, focused_window, last_dictation, language_limit
+    from . import live_settings as live
+    from . import recording_state as rs
+    message = rs.state.last_message
+    if message is _checked or not getattr(live.settings, "offer_to_remember", False):
+        return
+    _checked = message
+    if "en" not in language_limit.possible_languages(live.settings, live.settings.language):
+        return          # the list of everyday words is English
+    typed = last_dictation.on_screen()
+    where = (rs.state.last_inserted_window, rs.state.last_inserted_where[1])
+    if not typed.strip() or focused_window.same_window(where, focused_window.look()) is not True:
+        return
+    chars = min(MAX_READ, 2 * len(typed) + READ_MARGIN)
+    text = atspi_helper.text_around_cursor(chars, focused_app=focused_window.focused_app)
+    if text is None:
+        return
+    correction = find_correction(typed, *text)
+    if correction is None or not _worth_offering(correction):
+        return
+    logger.info("The last dictation was corrected by hand; offering to remember the fix")
+    from . import remember_note
+    remember_note.offer(correction)
