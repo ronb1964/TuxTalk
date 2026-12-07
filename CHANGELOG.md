@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- The AI's engine and the graphics card's engine check for free disk space
+  before they download, as the speech models already did: a full disk now
+  says how much room is needed instead of failing partway through.
+
 - A tone rewrite must keep an amount of time as well as the numbers: "the
   cabinets are a week late" made friendlier came back "running a bit
   late", and "a week" has no number for the check to see. Now a rewrite

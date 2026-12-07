@@ -22,6 +22,7 @@ LLAMA_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG
 # it does not match, so a tampered or truncated engine is never run.
 LLAMA_SHA256 = "376b003154a33bf1139302f66865fcd3dd0ce19a9b5b956dcc8b52b0962515ea"
 LLAMA_SIZE_MB = 30
+LLAMA_UNPACKED_MB = 90          # measured: 86 MB once unpacked
 
 
 def _size_text(mb):
@@ -161,12 +162,17 @@ def make_engine_download_func():
         first is fine."""
         from .download_utils import (download_area, download_file, install_turn,
                                      recover_cut_off_swaps, replace_folder,
-                                     restore_cut_off_swap, unpack_tar)
+                                     restore_cut_off_swap, space_problem, unpack_tar)
         engine_dir = _engine_dir()
         recover_cut_off_swaps(engine_dir, (_SERVER_FOLDER,), "ai-engine", "the AI engine")
         if os.access(server_binary(), os.X_OK):
             progress_callback("Already downloaded", 100)
             return True
+        problem = space_problem(engine_dir, LLAMA_SIZE_MB + LLAMA_UNPACKED_MB, "the AI engine")
+        if problem:
+            logger.error(problem)
+            progress_callback(problem, 0)
+            return False
 
         def hook(done, total):
             if total:

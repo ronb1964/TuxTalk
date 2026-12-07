@@ -476,6 +476,19 @@ def check_owed(repo: str, filename: str) -> bool:
     return os.path.exists(_check_mark(repo, filename))
 
 
+def space_problem(path: str, needed_mb: int, what: str) -> str | None:
+    """Why *what* (an engine: archive and unpacked copy together, *needed_mb*
+    with a margin) won't fit on the disk holding *path*, or None when it
+    fits or the free space can't be told. Checked before a download starts,
+    so a full disk gets a plain answer instead of failing partway."""
+    free = free_space_bytes(path)
+    needed = needed_mb * 1.1 * 1024 ** 2
+    if not free or free >= needed:
+        return None
+    return (f"Not enough disk space: {what} needs about {needed_mb * 1.1:.0f} MB free, "
+            f"only {free / 1024 ** 2:.0f} MB available")
+
+
 def free_space_bytes(path: str) -> int:
     """Free disk space (bytes) on the filesystem holding *path*.
 

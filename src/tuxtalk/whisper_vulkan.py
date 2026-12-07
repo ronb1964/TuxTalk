@@ -72,6 +72,7 @@ ENGINE_URL = f"https://github.com/ronb1964/TuxTalk/releases/download/{ENGINE_TAG
 # match, so a tampered or truncated engine is never run.
 ENGINE_SHA256 = "986cd69217a3dd225822be527b67b6f682a954b31271645a146235e239f61eed"
 ENGINE_SIZE_TEXT = "22 MB"
+ENGINE_NEEDS_MB = 22 + 65       # the archive and, measured, 64 MB unpacked
 
 # --- Models, in whisper.cpp's format -------------------------------------------
 # Quantized: about half the download, and less graphics memory, which matters
@@ -243,13 +244,18 @@ def make_engine_download_func(model_name=None):
         fine."""
         from .download_utils import (download_area, download_file, install_turn,
                                      recover_cut_off_swaps, replace_folder,
-                                     restore_cut_off_swap, unpack_tar)
+                                     restore_cut_off_swap, space_problem, unpack_tar)
         parent = os.path.dirname(_engine_dir())
         recover_cut_off_swaps(parent, (ENGINE_NAME,), "vulkan-engine",
                               "the graphics engine")
         if _can_run(_engine_dir(), model_name):
             progress_callback("Already downloaded", 100)
             return True
+        problem = space_problem(parent, ENGINE_NEEDS_MB, "the graphics engine")
+        if problem:
+            logger.error(problem)
+            progress_callback(problem, 0)
+            return False
 
         def hook(done, total):
             if total:
