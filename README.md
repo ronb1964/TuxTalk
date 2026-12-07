@@ -46,7 +46,7 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ## New in 0.26
 
-**The tone word.** End a dictation with "make that formal", or professional, friendlier, casual or polite, and it gets typed already rewritten in that tone. Say only "make that friendlier" right after a dictation and it rewrites what you just said. It's in TuxTalk Labs with voice editing on, it never sends a rewrite by itself, and if the rewrite changes a number or drops a "not", your words are typed as you said them instead.
+**The tone word.** End a dictation with "make that formal", or professional, friendlier, casual or polite, and it gets typed already rewritten in that tone. Say only "make that friendlier" right after a dictation and it rewrites what you just said. It's in TuxTalk Labs with voice editing on, it never sends a rewrite by itself, and if the rewrite changes a number or an amount of time, or drops a "not", your words are typed as you said them instead.
 
 **A better AI.** Self-corrections, voice editing and the tone word now use Qwen3.5-4B, which changes what you meant a lot less often than the old one. It's a 2.7 GB download, and if you already had the AI on, TuxTalk asks once whether you want it.
 

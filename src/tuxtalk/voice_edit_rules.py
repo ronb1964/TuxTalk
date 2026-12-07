@@ -142,13 +142,32 @@ def _numbers(text: str) -> collections.Counter:
     return collections.Counter(_NUMBER.findall(plain))
 
 
+# An amount of time: "a week", "an hour", "two days" ("2 days" once the
+# number words are digits). "A week" has no number to catch, and "a week
+# late" made friendlier came back "a bit late".
+_DURATION = re.compile(r"\b(an?|one|\d+(?:[.,]\d+)?)\s+"
+                       r"(second|minute|hour|day|week|fortnight|month|year)s?\b", re.IGNORECASE)
+
+
+def _durations(text: str) -> collections.Counter:
+    """The amounts of time in *text*, counted as (how many, unit): "a week"
+    and "one week" are both ("1", "week")."""
+    from .spoken_numbers import to_digits
+    return collections.Counter(
+        ("1" if amount.lower() in ("a", "an", "one") else amount, unit.lower())
+        for amount, unit in _DURATION.findall(to_digits(text, "en")))
+
+
 def restyle_keeps_facts(before: str, after: str) -> bool:
     """Whether *after*, the AI's rewrite of *before* in another tone, can be
-    typed in its place: every number kept, as many times and as written (a
-    date, a price or a phone number changed is the harm that matters), a
-    "not" kept where there was one (dropped, the meaning flips), not empty,
-    and not padded out to several times the length (made-up details)."""
+    typed in its place: every number and amount of time kept, as many times
+    and as written (a date, a price, a phone number or a delay changed is
+    the harm that matters), a "not" kept where there was one (dropped, the
+    meaning flips), not empty, and not padded out to several times the
+    length (made-up details)."""
     if not after.strip() or _numbers(before) - _numbers(after):
+        return False
+    if _durations(before) - _durations(after):
         return False
     if _NEGATION.search(before) and not _NEGATION.search(after):
         return False

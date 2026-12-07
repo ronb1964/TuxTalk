@@ -180,8 +180,8 @@ With Type at pause, what you said before the last pause is on screen already, so
 tone rewrites the whole message there, as "edit that" does; say <b>press enter</b> as a
 dictation of its own once it reads right.
 If the AI can't do it, or its rewrite changes a number you said (a date, a price, a phone
-number), drops a "not" or pads it out far beyond what you said, your words are
-typed as you said them.
+number) or an amount of time ("a week late"), drops a "not" or pads it out far beyond
+what you said, your words are typed as you said them.
 Your words as you said them are always in <b>Recent Dictations</b> too, rewrite or not.
 "Meet at three, make that four" is still a correction, and so is a tone after
 <b>no wait</b>, "actually" or "sorry", or in a message with "no wait" or "I mean" in it:

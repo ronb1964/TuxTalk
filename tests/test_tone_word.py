@@ -60,6 +60,29 @@ def test_a_rewrite_that_loses_a_number_or_says_nothing_is_not(after):
     assert not restyle_keeps_facts("can you do thursday the 20th at 3:30, it's $1,500", after)
 
 
+LATE = "Please inform him that the cabinets are a week late."
+
+
+@pytest.mark.parametrize("after", [
+    "Could you let him know the cabinets are running a bit late?",   # Ron's test, 0.26
+    "Could you let him know the cabinets are a day late?",
+    "Could you let him know the cabinets are two weeks late?",
+])
+def test_a_rewrite_that_changes_an_amount_of_time_is_not_used(after):
+    """"a week" has no digit and no number word, so it slipped past the
+    number check (CODE_HEALTH 147)."""
+    assert not restyle_keeps_facts(LATE, after)
+
+
+@pytest.mark.parametrize("after", [
+    "Could you let him know the cabinets are running a week late?",
+    "Could you let him know the cabinets are one week late?",
+    "Could you let him know the cabinets will be a week later than planned?",
+])
+def test_a_rewrite_that_keeps_the_amount_of_time_is_used(after):
+    assert restyle_keeps_facts(LATE, after)
+
+
 def test_a_rewrite_padded_with_made_up_details_is_not_used():
     before = "running late, there in ten"
     padded = ("Dear team, I hope this message finds you well. I wanted to let you know that I "

@@ -5,6 +5,12 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A tone rewrite must keep an amount of time as well as the numbers: "the
+  cabinets are a week late" made friendlier came back "running a bit
+  late", and "a week" has no number for the check to see. Now a rewrite
+  that changes or drops "a week", "an hour" or "two days" is refused, and
+  your words are typed as you said them.
+
 - A dictation that starts with "new paragraph" (or "new line") and ends
   with a tone ("..., make that formal") keeps its line breaks: the AI's
   rewrite came back without them, so the sentence was typed on the line
