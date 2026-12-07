@@ -1285,3 +1285,31 @@ def test_a_greeting_ending_in_any_spoken_mark_gets_no_comma_after_it(said, lang,
 def test_a_greeting_with_its_mark_said_gets_no_second_one():
     """"Hi Bob semicolon, new line" typed "Hi Bob;,"."""
     assert normalize_text("Hi Bob semicolon, new line, see you") == f"Hi Bob;{LINE_BREAK}See you."
+
+
+@pytest.mark.parametrize("said", ["Hello, em dash, world.", "Hello em dash, world.",
+                                  "Hello, em dash world."])
+def test_a_spoken_em_dash_loses_the_engines_pause_commas(said):
+    """"Hello, — , world." kept the commas the engine wrote for the pauses
+    around it (CODE_HEALTH 140 c)."""
+    assert normalize_text(said) == "Hello — world."
+
+
+def test_a_range_with_an_en_dash_keeps_its_numbers_together():
+    assert normalize_text("pages 3–5, then the index") == "Pages 3–5, then the index."
+
+
+@pytest.mark.parametrize("said, typed", [
+    ('He said "How are you?"', 'He said "How are you?"'),
+    ('He said, "Hi."', 'He said, "Hi."'),
+    ("He said 'Wait!'", "He said 'Wait!'"),
+])
+def test_a_straight_quote_after_a_question_closes_it(said, typed):
+    """'He said "How are you? ".' had a space before the closing quote and a
+    full stop after it (CODE_HEALTH 143 g)."""
+    assert normalize_text(said) == typed
+
+
+def test_a_quotation_that_ends_a_question_gets_no_full_stop_too():
+    assert normalize_text("He said, open quote, How are you? Close quote.") == (
+        "He said, “How are you?”")

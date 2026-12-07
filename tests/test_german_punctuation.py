@@ -360,3 +360,16 @@ def test_woertlich_mid_sentence_is_the_everyday_word(said, typed):
 ])
 def test_woertlich_starting_or_after_a_pause_types_the_word(said, typed):
     assert normalize_text(said, lang="de") == typed
+
+
+def test_a_mark_said_with_line_breaks_after_it_is_typed():
+    """Three marks with the engine's pauses are the rhyme's words ("Punkt,
+    Punkt, Komma, Strich"), but a line break isn't in any rhyme: "Komma, neue
+    Zeile, neuer Absatz" types all three, as English does (CODE_HEALTH 140 e)."""
+    from tuxtalk.normalize import LINE_BREAK
+    assert normalize_text("Liebe Anna, Komma, neue Zeile, neuer Absatz.", lang="de") == (
+        "Liebe Anna," + LINE_BREAK * 3)
+
+
+def test_a_spoken_dash_loses_the_engines_pause_commas_in_german():
+    assert normalize_text("Hallo, Gedankenstrich, Welt.", lang="de") == "Hallo – Welt."

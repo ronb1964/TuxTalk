@@ -379,10 +379,15 @@ def _give_back_german(m: re.Match) -> str:
 # ("Punkt, Punkt, Komma, Strich" in the children's rhyme) are words; two
 # can be commands said with a pause ("Komma, neue Zeile"). So are the
 # rhyme's two before "Strich", "Punkt für Punkt" and "null Komma nichts".
+# A line break isn't in any rhyme: "Komma, neue Zeile, neuer Absatz" types all three.
+_GERMAN_RUN_WORDS = (rf"komma|beistrich|punkt|{_DE_QUESTION}|{_DE_EXCLAIM}|"
+                     rf"{_DE_COLON}|semikolon|strichpunkt|apostroph|hochkomma|"
+                     rf"hochstrich|{_DE_HYPHEN}|gedankenstrich|{_DE_EM_DASH}|"
+                     rf"{_DE_QUOTES}|{_DE_ELLIPSIS}")
 _RE_GERMAN_MARK_RUN = re.compile(
-    rf"\b(?:{_GERMAN_PUNCTUATION_WORDS})(?:,\s+(?:{_GERMAN_PUNCTUATION_WORDS})\b){{2,}}"
+    rf"\b(?:{_GERMAN_RUN_WORDS})(?:,\s+(?:{_GERMAN_RUN_WORDS})\b){{2,}}"
     r"|\bpunkt\s+für\s+punkt\b|\bnull\s+komma\s+nichts\b"
-    rf"|\b(?:{_GERMAN_PUNCTUATION_WORDS})(?:,\s+(?:{_GERMAN_PUNCTUATION_WORDS})\b)+"
+    rf"|\b(?:{_GERMAN_RUN_WORDS})(?:,\s+(?:{_GERMAN_RUN_WORDS})\b)+"
     r",\s+strich\b",
     re.IGNORECASE)
 _RE_GERMAN_MARK_WORD = re.compile(rf"()({_GERMAN_MARK_WORDS})", re.IGNORECASE)
@@ -497,8 +502,13 @@ _PUNCTUATION_TIDY = [
 ]
 
 # --- _space_sentences ---
-_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}])")
+# A straight quote right after an ender closes the quotation ('"How are
+# you?"'), like the curly one: a space there made it look unfinished.
+_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}\"'])")
 _RE_EM_DASH_SPACE = re.compile(r"\s*—\s*")
+# The engine's pause commas around a spoken dash ("Hello, — , world."): a
+# dash with a space or a comma after it (so not a range, "3–5").
+_RE_DASH_PAUSES = re.compile(r"\s*,?\s*([—–])(?:\s*,\s*|\s+)")
 
 # --- _tidy_line_spaces ---
 _RE_SPACE_BEFORE_NEWLINE = re.compile(r"[ \t]+\n")
@@ -540,6 +550,10 @@ def _mark_inside_quote(m: re.Match) -> str:
     if last and ("@" in last.group(1) or "://" in last.group(1)
                  or _RE_JOINED_TLD.search(last.group(1))):
         return m.group()
+    # A quotation that ends a question or an exclamation needs no full stop
+    # as well ("How are you?.").
+    if m.group(2) in ".?!" and m.string[m.start() - 1:m.start()] in ("?", "!", ".", "…"):
+        return "\u201d"
     return m.group(2) + "\u201d"
 
 # --- _join_spoken_addresses and _finish_addresses ---
@@ -1025,8 +1039,10 @@ def _tidy_punctuation(text: str) -> str:
 
 def _space_sentences(text: str) -> str:
     """One space after a sentence ender (not inside "3.5", "U.S." or
-    "report.pdf"), and one each side of an em dash."""
+    "report.pdf"), and one each side of an em dash, or a spaced en dash,
+    without the engine's pause commas."""
     text = _RE_SPACE_AFTER_ENDER.sub(_space_after_ender_repl, text)
+    text = _RE_DASH_PAUSES.sub(r" \1 ", text)
     return _RE_EM_DASH_SPACE.sub(" — ", text)
 
 

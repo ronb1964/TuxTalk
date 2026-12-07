@@ -5,6 +5,16 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A spoken em dash loses the commas the engine writes for the pauses
+  around it: "Hello, em dash, world" typed "Hello, — , world." and now
+  types "Hello — world." The same for German's Gedankenstrich.
+- A question in straight quotes ends right: 'He said "How are you?"' was
+  typed 'He said "How are you? ".', and "open quote, How are you? close
+  quote" no longer adds a full stop after the question mark.
+- In German, "Komma, neue Zeile, neuer Absatz" said with pauses types all
+  three, as English does; three marks in a row stay words only for the
+  rhyme ("Punkt, Punkt, Komma, Strich").
+
 - Transcribe a File says when part of a file's sound was damaged and is
   missing from the transcript, instead of a plain "Done". Closing the
   window in the middle of a file waits for the piece under way before the
