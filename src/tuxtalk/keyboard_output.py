@@ -73,9 +73,29 @@ WL_COPY_FOCUS_BACK_S = 0.1
 SHORTCUT_DELAY_MS = 12
 
 
+# LibreOffice handles typed keys in the order it gets round to them, and a
+# key that arrives while it's still busy with the one before can jump ahead:
+# "Text mit einem Libre-Office Dokument aus" came out "Tein mxt einem
+# LibOrefficeD-okumenta us" on a ThinkPad T440s at 2 ms (issue #57,
+# LibreOffice bug tdf#139807, open since 6.1). 6 ms cured it there, and the
+# bug's reporter found 3 ms and up clean. The Mint VM (LibreOffice 24.2)
+# couldn't make it happen at any delay from 1 to 8 ms, even held to one busy
+# processor, so 6 ms costs nothing there. Kept even once LibreOffice is
+# fixed: older versions stay in distros for years.
+LIBREOFFICE_KEY_DELAY_MS = 6
+
+
 def key_delay() -> int:
     """The wait after each key of typed text, backspaces and moves."""
     return max(1, min(50, key_delay_ms))
+
+
+def key_delay_for(wm_class: str | None) -> int:
+    """key_delay(), at least LIBREOFFICE_KEY_DELAY_MS when typing into LibreOffice."""
+    from .window_classes import is_libreoffice
+    if is_libreoffice(wm_class):
+        return max(key_delay(), LIBREOFFICE_KEY_DELAY_MS)
+    return key_delay()
 
 
 def send_keys(events, what: str = "keystroke", delay_ms: float = SHORTCUT_DELAY_MS,
@@ -221,8 +241,9 @@ class _ThisThread(threading.local):
     clipboard (_keeping); a last check its keys must pass right
     before the first goes down, else None (a held send's space on its own
     may not go out with Alt or a dictation key down:
-    send_countdown.give_back_space); and whether it replaces a selection
-    (over_selection)."""
+    send_countdown.give_back_space); whether it replaces a selection
+    (over_selection); and the wait after each typed key for the app it goes
+    into (key_delay_for), else None for the setting's."""
     sends = 0
     into = None
     no_password_field = False
@@ -230,6 +251,7 @@ class _ThisThread(threading.local):
     keep_clipboard = False
     last_check = None
     over_selection = False
+    key_delay = None
 
 
 this_thread = _ThisThread()
@@ -449,7 +471,8 @@ def type_text(text: str) -> bool:
     # the user's clipboard is kept from the first and comes back after the
     # last, whatever the "Restore clipboard" setting. That's off so a pasted
     # dictation can be pasted again, and these pastes are only parts of one.
-    with _on_this_thread(keep_clipboard=in_kde_editor and len(lines) > 1):
+    with _on_this_thread(keep_clipboard=in_kde_editor and len(lines) > 1,
+                         key_delay=key_delay_for(acting)):
         delivered = deliver_lines(lines, type_text_raw, 0.05, 0.05,
                                   send_break=_paste_newline if in_kde_editor else None)
     if delivered.stopped and delivered.went_in(lines):
@@ -478,7 +501,8 @@ def type_text_raw(text: str) -> bool:
     Raises virtual_keyboard.StoppedPartway when the keyboard failed partway:
     some of the text is in the app, and nothing may type it again; and
     virtual_keyboard.GaveUp when typing stopped for a dictation key held
-    down (send_keys)."""
+    down (send_keys). The wait after each key event is type_text's for the
+    app (key_delay_for), else key_delay()."""
     from . import keyboard_layout
     events = None
     try:
@@ -500,7 +524,7 @@ def type_text_raw(text: str) -> bool:
         logger.error(f"Couldn't load libxkbcommon to work out the keys: {e}")
     if events is not None:
         started = time.time()
-        delay = key_delay()
+        delay = this_thread.key_delay or key_delay()
         if send_keys(events, what=f"{len(text)} chars", delay_ms=delay, raise_if_partial=True):
             logger.info(f"Typed {len(text)} chars in {time.time() - started:.2f}s "
                         f"({delay} ms a key event)")

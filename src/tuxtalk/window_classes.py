@@ -59,14 +59,23 @@ _CODE_EDITOR_CLASSES_LOWER = frozenset({
 })
 
 
-# Word processors, where Ctrl+B, Ctrl+I and Ctrl+U are bold, italics and
-# underline (voice editing's formatting). Window classes and Wayland app ids.
-_WORD_PROCESSOR_CLASSES_LOWER = frozenset({
+_LIBREOFFICE_CLASSES_LOWER = frozenset({
     "libreoffice", "libreoffice-writer", "libreoffice-calc", "libreoffice-impress",
     "libreoffice-draw", "soffice", "org.libreoffice.libreoffice",
+})
+
+# Word processors, where Ctrl+B, Ctrl+I and Ctrl+U are bold, italics and
+# underline (voice editing's formatting). Window classes and Wayland app ids.
+_WORD_PROCESSOR_CLASSES_LOWER = _LIBREOFFICE_CLASSES_LOWER | frozenset({
     "onlyoffice-desktopeditors", "desktopeditors", "org.onlyoffice.desktopeditors",
     "abiword", "com.abisource.abiword", "calligrawords", "org.kde.calligrawords",
 })
+
+
+def is_libreoffice(wm_class: str | None) -> bool:
+    """Whether the focused app is LibreOffice, which reorders typed keys that
+    arrive faster than it handles them (keyboard_output.LIBREOFFICE_KEY_DELAY_MS)."""
+    return bool(wm_class) and wm_class.lower() in _LIBREOFFICE_CLASSES_LOWER
 
 
 def is_word_processor(wm_class: str | None) -> bool:

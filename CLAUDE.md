@@ -381,7 +381,9 @@ helper's udev rule (`secure_input.py`) or the older input-group rule.
 Timing (`settings_schema.KEY_DELAY_MS`, setting `key_delay`, default 2 ms after each key
 event) was measured in the VMs: 1 ms is clean in every app class tested, 0 ms
 overflows the kernel's buffer, and the delay also sets how long a frozen
-desktop survives (about 64 key events' worth). Never lower it without the
+desktop survives (about 64 key events' worth). LibreOffice gets at least
+6 ms (`keyboard_output.LIBREOFFICE_KEY_DELAY_MS`, issue #57): it reorders
+keys that arrive faster than it handles them on a slow computer. Never lower it without the
 same VM measurements (`kbbench`, notes in Obsidian "TalkType/2026-10-20 - own
 virtual keyboard"). Tests get a recording keyboard from `tests/conftest.py`;
 never make a real one in a test, it types into Ron's focused window.

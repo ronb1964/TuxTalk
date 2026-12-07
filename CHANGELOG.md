@@ -5,6 +5,12 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Typing into LibreOffice waits a little longer between keys (6 ms
+  instead of 2): on a slower computer LibreOffice puts keys that arrive
+  too fast in the wrong order, and "Text mit einem LibreOffice Dokument"
+  came out scrambled. Other apps keep their speed, and a slower Key delay
+  you set yourself is kept. Thanks to duckenfeld (#57).
+
 - The AI's engine and the graphics card's engine check for free disk space
   before they download, as the speech models already did: a full disk now
   says how much room is needed instead of failing partway through.
