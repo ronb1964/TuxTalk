@@ -16,7 +16,8 @@ _LOOK_IN_CACHE = huggingface_hub.hf_hub_download
 
 def test_every_repository_tuxtalk_downloads_from_is_held_to_a_commit():
     """A repository left at "main" takes whatever its owner put there last."""
-    repos = {*M.MODEL_REPOS.values(), whisper_vulkan.MODEL_REPO, ai_download.MODEL_REPO}
+    repos = {*M.MODEL_REPOS.values(), whisper_vulkan.MODEL_REPO,
+             *(model.repo for model in ai_download.MODELS.values())}
     for repo in repos:
         commit = hub_pins.revision(repo)
         assert commit and len(commit) == 40 and int(commit, 16) >= 0, repo
@@ -27,7 +28,7 @@ def test_every_model_file_tuxtalk_downloads_has_a_checksum():
     weights |= {(whisper_vulkan.model_repo(m), name)
                 for m, (name, _size) in whisper_vulkan.MODEL_FILES.items()
                 if whisper_vulkan.model_repo(m) == whisper_vulkan.MODEL_REPO}
-    weights.add((ai_download.MODEL_REPO, ai_download.MODEL_FILE))
+    weights |= {(model.repo, model.file) for model in ai_download.MODELS.values()}
     assert weights <= set(hub_pins.SHA256)
     assert all(len(sha) == 64 for sha in hub_pins.SHA256.values())
 

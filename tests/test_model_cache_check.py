@@ -129,7 +129,7 @@ def test_a_damaged_download_record_counts_as_not_downloaded_and_is_logged(
     import huggingface_hub.constants
     from tuxtalk import ai_download, parakeet_engine, parakeet_ultra, whisper_vulkan
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path))
-    repos = {ai_download.MODEL_REPO, whisper_vulkan.model_repo("small"),
+    repos = {ai_download.MODELS["large"].repo, whisper_vulkan.model_repo("small"),
              parakeet_engine.V3_REPO, M.MODEL_REPOS["small"]}
     for repo in repos:
         folder = tmp_path / ("models--" + repo.replace("/", "--"))

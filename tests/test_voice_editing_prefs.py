@@ -8,9 +8,11 @@ from tuxtalk import ai_download
 def _prefs_stub(saved):
     import types
     from tuxtalk.prefs_advanced import AdvancedTab
-    stub = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)), window=None)
+    stub = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)), window=None,
+                                 config={"ai_model": "large"})
     stub._untick_ai_feature = lambda check, key, handler: AdvancedTab._untick_ai_feature(
         stub, check, key, handler)
+    stub._ai_model = lambda: AdvancedTab._ai_model(stub)
     return stub, AdvancedTab
 
 
@@ -33,6 +35,7 @@ class Box:
 
 def test_switching_on_with_the_ai_present_just_saves_it(monkeypatch):
     monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "chosen_model_waiting", lambda setting: False)
     saved = []
     stub, P = _prefs_stub(saved)
     P._toggle_ai_feature(stub, Box(True), "voice_editing", None, "?")

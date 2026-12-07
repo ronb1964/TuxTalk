@@ -1,12 +1,14 @@
 """The local AI's files: llama.cpp's prebuilt llama-server (the Vulkan build,
 which also carries every CPU variant: it uses the graphics card when there
-is one and the processor otherwise) and the Qwen3.5-4B model (Apache 2.0,
-Q4_K_M, Unsloth's build: Qwen publishes no GGUF of its own). What they are,
-where they live, and their downloads, made only when the user turns on a
-feature that needs them, so TuxTalk's package does not grow. ai_server runs
-them.
+is one and the processor otherwise) and one of two models (Apache 2.0,
+Q4_K_M): Qwen3.5-4B, Unsloth's build (Qwen publishes no GGUF of its own),
+or the smaller Qwen2.5-1.5B for a computer with little memory. What they
+are, where they live, and their downloads, made only when the user turns on
+a feature that needs them, so TuxTalk's package does not grow. ai_server
+runs them.
 """
 import os
+from dataclasses import dataclass
 
 from . import engine_process
 from .logger import setup_logger
@@ -21,35 +23,79 @@ LLAMA_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG
 LLAMA_SHA256 = "376b003154a33bf1139302f66865fcd3dd0ce19a9b5b956dcc8b52b0962515ea"
 LLAMA_SIZE_MB = 30
 
-MODEL_REPO = "unsloth/Qwen3.5-4B-GGUF"
-MODEL_FILE = "Qwen3.5-4B-Q4_K_M.gguf"
-MODEL_SIZE_MB = 2741
-# The model before 0.26. Asked to change a sentence's tone, it changed what
-# about 8 in 100 meant ("I was under a van" became "under the influence");
-# the 4B model kept nearly all of them. Still used where it's downloaded and
-# the new one isn't yet, so an update never turns the AI off, until the new
-# one arrives and this is deleted (remove_old_model).
-OLD_MODEL_REPO = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
-OLD_MODEL_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
-# In the config folder once the start-up question offering the current model
-# to someone on the old one was asked (startup_notices): it's asked once.
-OFFERED_FILE = "better-ai-model-offered"
-
 
 def _size_text(mb):
     """*mb* megabytes as people read a download's size: "30 MB", "1.1 GB"."""
     return f"{mb / 1000:.1f} GB" if mb >= 1000 else f"{mb} MB"
 
 
+@dataclass(frozen=True)
+class AiModel:
+    """One model the AI can run: where it's downloaded from, its size, and
+    the memory llama-server holds with it (4096-token context, on the
+    processor; with a graphics card most of it moves there)."""
+    repo: str
+    file: str
+    size_mb: int
+    memory_text: str
+    name: str
+
+    @property
+    def size_text(self):
+        return _size_text(self.size_mb)
+
+    @property
+    def download_size_text(self):
+        """What turning the AI on downloads with this model, its engine included."""
+        return _size_text(self.size_mb + LLAMA_SIZE_MB)
+
+
+LARGE, SMALL = "large", "small"
+# Asked to change a sentence's tone, the small model changed what about 8 in
+# 100 meant ("I was under a van" became "under the influence"); the large one
+# kept nearly all of them. But the large one's 3 GB pushed an 8 GB laptop into
+# swap until dictation stalled (#63), and the small one holds 1.4 GB.
+MODELS = {
+    LARGE: AiModel("unsloth/Qwen3.5-4B-GGUF", "Qwen3.5-4B-Q4_K_M.gguf", 2741, "3 GB",
+                   "Qwen3.5-4B"),
+    SMALL: AiModel("Qwen/Qwen2.5-1.5B-Instruct-GGUF", "qwen2.5-1.5b-instruct-q4_k_m.gguf", 1117,
+                   "1.5 GB", "Qwen2.5-1.5B"),
+}
+# Below this much memory (what the kernel reports: an "8 GB" laptop has about
+# 7.6), "Automatic" picks the small model.
+SMALL_BELOW_GB = 12
+# In the config folder once the start-up question offering the chosen model
+# to someone with only the other one was asked (startup_notices): asked once
+# for each.
+OFFERED_FILES = {LARGE: "better-ai-model-offered", SMALL: "smaller-ai-model-offered"}
 LLAMA_SIZE_TEXT = _size_text(LLAMA_SIZE_MB)
-MODEL_SIZE_TEXT = _size_text(MODEL_SIZE_MB)
-# What the server holds while the AI is on, measured with a 4096-token
-# context: 3.1 GB of memory on the processor, or 2.9 GB of the graphics
-# card's and 0.8 GB of memory with one.
-MEMORY_TEXT = "3 GB"
-# What turning the AI on downloads, its engine included: the size every
-# window and Help give.
-DOWNLOAD_SIZE_TEXT = _size_text(MODEL_SIZE_MB + LLAMA_SIZE_MB)
+
+
+def total_memory_gb() -> float:
+    """This computer's memory in GB, as the kernel counts it."""
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 ** 3
+
+
+def chosen(setting=None) -> str:
+    """The model to run, LARGE or SMALL, for the ai_model setting *setting*
+    (None: the saved one). "auto" picks by this computer's memory."""
+    if setting is None:
+        from .config import load_config
+        setting = load_config().ai_model
+    if setting in MODELS:
+        return setting
+    return SMALL if total_memory_gb() < SMALL_BELOW_GB else LARGE
+
+
+def other(choice):
+    """The model that isn't *choice*."""
+    return SMALL if choice == LARGE else LARGE
+
+
+def _cached(choice):
+    from .download_utils import cached_hub_file
+    model = MODELS[choice]
+    return cached_hub_file(model.repo, model.file)
 
 
 # The folder llama.cpp's archive unpacks to, in _engine_dir().
@@ -66,40 +112,45 @@ def server_binary():
     return os.path.join(_engine_dir(), _SERVER_FOLDER, "llama-server")
 
 
-def model_path():
-    """Local path of the model to run: the current one, else the one before
-    it while that is all there is (OLD_MODEL_REPO); None when neither is."""
-    from .download_utils import cached_hub_file
-    return (cached_hub_file(MODEL_REPO, MODEL_FILE)
-            or cached_hub_file(OLD_MODEL_REPO, OLD_MODEL_FILE))
+def model_path(setting=None):
+    """Local path of the model to run: the chosen one (*setting*, see
+    chosen()), else the other while that is all there is, so a change of
+    model or an update never turns the AI off; None when neither is."""
+    choice = chosen(setting)
+    return _cached(choice) or _cached(other(choice))
 
 
-def better_model_waiting() -> bool:
-    """Whether the AI runs on the model before 0.26 because the current one
-    hasn't been downloaded: Preferences and the start-up question offer it."""
-    from .download_utils import cached_hub_file
-    return (cached_hub_file(MODEL_REPO, MODEL_FILE) is None
-            and cached_hub_file(OLD_MODEL_REPO, OLD_MODEL_FILE) is not None)
+def chosen_model_waiting(setting=None) -> bool:
+    """Whether the AI runs on the other model because the chosen one hasn't
+    been downloaded: Preferences and the start-up question offer it."""
+    choice = chosen(setting)
+    return _cached(choice) is None and _cached(other(choice)) is not None
 
 
-def remove_old_model() -> None:
-    """Delete the model before 0.26 once the current one is downloaded, so
-    its 1.1 GB doesn't stay on the disk. The download cache is shared: when
-    its folder holds anything else (another app's file of the same
+def remove_unchosen_model(setting=None) -> None:
+    """Delete the model not chosen once the chosen one is downloaded, so its
+    1.1 or 2.7 GB doesn't stay on the disk. The download cache is shared:
+    when its folder holds anything else (another app's file of the same
     repository, or another revision of TuxTalk's), it's all left alone."""
-    from .download_utils import cached_hub_file, cached_repo_files, remove_cached_repo
-    if (cached_hub_file(MODEL_REPO, MODEL_FILE) is None
-            or cached_hub_file(OLD_MODEL_REPO, OLD_MODEL_FILE) is None):
+    from .download_utils import cached_repo_files, remove_cached_repo
+    choice = chosen(setting)
+    if _cached(choice) is None or _cached(other(choice)) is None:
         return
-    if cached_repo_files(OLD_MODEL_REPO) != [OLD_MODEL_FILE]:
-        logger.info("Kept the AI model before 0.26: its download folder holds other files too")
-    elif remove_cached_repo(OLD_MODEL_REPO):
-        logger.info("Removed the AI model before 0.26; the new one is downloaded")
+    spare = MODELS[other(choice)]
+    if cached_repo_files(spare.repo) != [spare.file]:
+        logger.info(f"Kept {spare.name}: its download folder holds other files too")
+    elif remove_cached_repo(spare.repo):
+        logger.info(f"Removed {spare.name}; {MODELS[choice].name} is downloaded")
+
+
+def engine_installed() -> bool:
+    """llama-server is downloaded. Cheap: a file check."""
+    return os.access(server_binary(), os.X_OK)
 
 
 def is_installed() -> bool:
-    """Engine and model are both downloaded. Cheap: file checks only."""
-    return os.access(server_binary(), os.X_OK) and model_path() is not None
+    """Engine and a model are both downloaded. Cheap: file checks only."""
+    return engine_installed() and model_path() is not None
 
 
 def make_engine_download_func():
@@ -152,16 +203,17 @@ def make_engine_download_func():
     return download
 
 
-def make_model_download_func():
-    """DownloadTask function: fetch the AI model into the Hugging Face cache,
-    then delete the model before it."""
+def make_model_download_func(setting=None):
+    """DownloadTask function: fetch the chosen AI model (*setting*, see
+    chosen()) into the Hugging Face cache, then delete the other one."""
     from .model_helper import make_model_download_func as _hf_download
-    fetch = _hf_download("ai-cleanup", repo_id=MODEL_REPO, only_files=(MODEL_FILE,))
+    model = MODELS[chosen(setting)]
+    fetch = _hf_download("ai-cleanup", repo_id=model.repo, only_files=(model.file,))
 
     def download(progress_callback, cancel_event):
-        """Fetch the model; once it's here, the one before it goes."""
+        """Fetch the model; once it's here, the other one goes."""
         done = fetch(progress_callback, cancel_event)
         if done:
-            remove_old_model()
+            remove_unchosen_model(setting)
         return done
     return download

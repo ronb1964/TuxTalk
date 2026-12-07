@@ -119,7 +119,7 @@ def _labs(on):
 def apply(cfg):
     """Bring every live option in line with *cfg*, at startup and on each
     settings reload; start or stop the AI engine."""
-    global remove_fillers, ai_engine, auto_stop_seconds, ai_corrections, voice_editing
+    global remove_fillers, auto_stop_seconds, ai_corrections, voice_editing
     global swiss_spelling, numbers_mode, numbers_language, command_language
     global voice_navigation, adapt_to_app, no_final_period
     global open_apps, live_text
@@ -166,22 +166,36 @@ def apply(cfg):
     command_language = cfg.command_language
     ai_corrections = bool(cfg.ai_corrections)
     voice_editing = bool(cfg.voice_editing)
-    want_ai = ai_corrections or voice_editing
-    if want_ai and ai_engine is None:
-        from . import ai_cleanup, ai_download
-        from .ai_server import AIServer
-        if ai_download.is_installed():
-            ai_engine = ai_cleanup.CorrectionEngine(
-                AIServer(warm_up=ai_cleanup.warm_up_messages()))
-            ai_engine.start()
-        else:
-            logger.warning("The AI is on but not downloaded; "
-                           "turn the option off and on in Preferences")
-    elif not want_ai and ai_engine is not None:
+    _apply_ai(cfg.ai_model, ai_corrections or voice_editing)
+
+
+# The model file the running AI engine was started with (ai_download.model_path).
+_ai_model_file = None
+
+
+def _apply_ai(model_setting, want_ai):
+    """Start, stop or restart the AI engine: on when *want_ai*, on the model
+    *model_setting* picks (ai_download.chosen), started again when that is
+    another file than the one it runs."""
+    global ai_engine, _ai_model_file
+    from . import ai_download
+    model_file = ai_download.model_path(model_setting)
+    if ai_engine is not None and (not want_ai or model_file != _ai_model_file):
         stopping, ai_engine = ai_engine, None
         # stop() can wait up to 5 s for the server to exit. This runs on the
         # input thread, which must keep reading the hotkeys meanwhile.
         threading.Thread(target=stopping.stop, daemon=True, name="tt-ai-stop").start()
+    if not want_ai or ai_engine is not None:
+        return
+    if not ai_download.is_installed():
+        logger.warning("The AI is on but not downloaded; turn the option off and on in "
+                       "Preferences")
+        return
+    from . import ai_cleanup
+    from .ai_server import AIServer
+    ai_engine = ai_cleanup.CorrectionEngine(AIServer(warm_up=ai_cleanup.warm_up_messages()))
+    _ai_model_file = model_file
+    ai_engine.start()
 
 
 # Global custom commands (loaded from config in main)

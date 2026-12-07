@@ -64,6 +64,7 @@ VALID_MODES = {"hold", "toggle"}
 # "type_only" types like "type" and never falls back to the clipboard
 # (live_settings.no_clipboard), for people who don't want dictated words on it.
 VALID_INJECTION_MODES = {"type", "type_only", "paste", "auto"}
+VALID_AI_MODELS = {"auto", "large", "small"}
 
 # The languages voice commands can be said in, as the setting saves them and
 # Preferences shows them. English is understood in every one of them.
@@ -182,6 +183,8 @@ class Settings:
     ai_corrections: bool = False
     # Shift + dictation key rewrites the selected text with the same AI model
     voice_editing: bool = False
+    # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai_download.py)
+    ai_model: str = "auto"
     # toggle recordings stop by themselves when you stop talking (silence.py)
     auto_stop_silence: bool = False
     auto_stop_seconds: float = 2.0       # seconds of silence before an auto-stop (0.5-10)
@@ -239,6 +242,7 @@ _CHOICES = {
     "device": VALID_DEVICES,
     "mode": VALID_MODES,
     "injection_mode": VALID_INJECTION_MODES,
+    "ai_model": VALID_AI_MODELS,
     "indicator_position": VALID_INDICATOR_POSITIONS,
     "indicator_size": VALID_INDICATOR_SIZES,
     "indicator_style": VALID_INDICATOR_STYLES,
@@ -573,6 +577,8 @@ LIVE_APPLIED_KEYS = {
     "press_enter_delay",
     "ai_corrections",
     "voice_editing",
+    # The AI engine starts again on the model it picks (live_settings._apply_ai).
+    "ai_model",
     # Hands-free auto-stop; read when each toggle recording starts.
     "auto_stop_silence",
     "auto_stop_seconds",

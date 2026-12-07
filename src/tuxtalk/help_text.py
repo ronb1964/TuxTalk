@@ -24,8 +24,7 @@ import os
 
 from gi.repository import GLib
 
-from .ai_download import DOWNLOAD_SIZE_TEXT as AI_SIZE_TEXT
-from .ai_download import MEMORY_TEXT as AI_MEMORY_TEXT
+from . import ai_download
 from .dictation_keys import CTRL_SPACE
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .whisper_vulkan import ENGINE_SIZE_TEXT
@@ -280,9 +279,15 @@ def _values():
             "log_path": f["log_path"],
             "cfg_dir": f["cfg_dir"], "cache_dir": f["cache_dir"],
             "FEEDBACK_URL": FEEDBACK_URL, "ISSUES_URL": ISSUES_URL, "REPORT_LINK": REPORT_LINK,
-            "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT, "AI_SIZE_TEXT": AI_SIZE_TEXT,
-            "AI_MEMORY_TEXT": AI_MEMORY_TEXT,
+            "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT, "AI_SIZE_TEXT": ai_model().download_size_text,
+            "AI_MEMORY_TEXT": ai_model().memory_text,
             "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **examples()}
+
+
+def ai_model():
+    """The AI model this computer's settings pick (ai_download.AiModel), whose
+    download and memory Help gives."""
+    return ai_download.MODELS[ai_download.chosen()]
 
 
 # The pages (see the module's docstring); a brace meant as one is doubled.

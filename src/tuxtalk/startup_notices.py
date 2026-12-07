@@ -73,7 +73,7 @@ def show_after_start(restart_service):
     except Exception as e:
         logger.warning(f"Could not show the rename notice: {e}")
     try:
-        _offer_better_ai_model_once(restart_service)
+        _offer_chosen_ai_model_once(restart_service)
     except Exception as e:
         logger.warning(f"Could not offer the better AI model: {e}")
     try:
@@ -140,38 +140,54 @@ def _show_update_complete_once():
 
 
 
-BETTER_AI_TITLE = "A better AI for TuxTalk"
-BETTER_AI_BODY = (
-    "TuxTalk's AI now uses a bigger model that keeps your meaning far better when it "
-    "fixes a self-correction or rewrites your text. It's a one-time download of {size}, "
-    "and the old model is deleted afterwards. It needs about {memory} of memory while "
-    "it's on.\n\n"
-    "Until then the one you have keeps working. Later, it's in Preferences, Advanced.")
+# The start-up question for someone with the AI on whose chosen model isn't
+# downloaded but the other one is: the larger one after an update from before
+# 0.26, or the smaller one on a computer with little memory (#63).
+MODEL_OFFERS = {
+    "large": ("A better AI for TuxTalk",
+              "TuxTalk's AI now uses a bigger model that keeps your meaning far better when it "
+              "fixes a self-correction or rewrites your text. It's a one-time download of "
+              "{size}, and the old model is deleted afterwards. It needs about {memory} of "
+              "memory while it's on.\n\n"
+              "Until then the one you have keeps working. Later, it's in Preferences, Advanced."),
+    "small": ("A lighter AI for this computer",
+              "TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this "
+              "computer, and it can slow dictation down. A smaller model needs about {memory}, "
+              "though it makes more mistakes when it rewrites text. It's a one-time download "
+              "of {size}, and the larger model is deleted afterwards.\n\n"
+              "Until then the one you have keeps working. Later, it's in Preferences, "
+              "Advanced, Fine-tuning, AI model."),
+}
 
 
-def _offer_better_ai_model_once(restart_service):
-    """Ask once, for someone with the AI on and only the model before 0.26
-    downloaded, whether to fetch the current one now; then restart the
+def _offer_chosen_ai_model_once(restart_service):
+    """Ask once, for someone with the AI on and only the model not chosen
+    downloaded, whether to fetch the chosen one now; then restart the
     service onto it. Asked or not, Preferences offers it until it's there.
     Not Now is the default: the question can come up mid-dictation."""
     from . import ai_download, config
-    marker = os.path.join(os.path.dirname(config.CONFIG_PATH), ai_download.OFFERED_FILE)
     cfg = config.load_config()
+    choice = ai_download.chosen(cfg.ai_model)
+    marker = os.path.join(os.path.dirname(config.CONFIG_PATH), ai_download.OFFERED_FILES[choice])
     if (os.path.exists(marker) or not (cfg.ai_corrections or cfg.voice_editing)
-            or not ai_download.better_model_waiting()):
+            or not ai_download.chosen_model_waiting(cfg.ai_model)):
         return
-    answer = show_message(None, Gtk.MessageType.QUESTION, BETTER_AI_TITLE,
-                          BETTER_AI_BODY.format(size=ai_download.MODEL_SIZE_TEXT,
-                                                memory=ai_download.MEMORY_TEXT),
+    model = ai_download.MODELS[choice]
+    other = ai_download.MODELS[ai_download.other(choice)]
+    title, body = MODEL_OFFERS[choice]
+    answer = show_message(None, Gtk.MessageType.QUESTION, title,
+                          body.format(size=model.size_text, memory=model.memory_text,
+                                      other_memory=other.memory_text),
                           [("Not Now", Gtk.ResponseType.CANCEL),
                            ("Download", Gtk.ResponseType.OK)],
                           keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     with open(marker, "w"):
         pass
-    from .download_progress_dialog import download_better_ai_model
-    if answer == Gtk.ResponseType.OK and download_better_ai_model():
-        logger.info("Downloaded the better AI model; restarting the service onto it")
+    from .download_progress_dialog import download_chosen_ai_model
+    if answer == Gtk.ResponseType.OK and download_chosen_ai_model():
+        logger.info(f"Downloaded {model.name}; restarting the service onto it")
         restart_service()
+
 
 def _show_rename_notice_once():
     """'TalkType is now TuxTalk', once, after this start converted an old

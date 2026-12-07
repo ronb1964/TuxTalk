@@ -5,6 +5,17 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- The AI can run on the smaller model again, for computers with little
+  memory: Qwen3.5-4B's 3 GB pushed an 8 GB laptop into swap until dictation
+  stalled, and the only way out was turning the AI off. TuxTalk now picks
+  Qwen2.5-1.5B (about 1.5 GB of memory, a 1.1 GB download) on a computer
+  with less than 12 GB of memory, and Preferences, Advanced, Fine-tuning,
+  AI model picks either by hand. The smaller one makes more mistakes when
+  it rewrites, so the larger stays the choice with memory to spare. With
+  the AI on and only the other model downloaded, TuxTalk asks once whether
+  to get yours, keeps using the one you have until then, and deletes the
+  other after. Thanks to Thomas (#63).
+
 - Parakeet no longer types an English word or address said on its own in
   Russian letters: "www.youtube.com" alone came out as "Дабдаблюдаблюдот
   ютюб дотком." Parakeet picks the language by itself and can't be told

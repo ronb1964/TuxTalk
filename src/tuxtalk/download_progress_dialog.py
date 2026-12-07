@@ -459,19 +459,19 @@ def run_downloads(parent, title, description, tasks, arrived=lambda: True):
 
 
 
-def download_better_ai_model(parent=None) -> bool:
-    """Download the AI model of 0.26 for a user still on the one before it
-    (ai_download.better_model_waiting), in the download window over
-    *parent*; the old one is deleted once it's here. True when it arrived.
-    The caller restarts the service, which keeps the old model until then."""
+def download_chosen_ai_model(parent=None) -> bool:
+    """Download the chosen AI model for a user running on the other one
+    (ai_download.chosen_model_waiting), in the download window over
+    *parent*; the other one is deleted once it's here. True when it arrived.
+    The caller restarts the service, which keeps the other model until then."""
     from . import ai_download
+    model = ai_download.MODELS[ai_download.chosen()]
     return run_downloads(
-        parent, "Downloading the better AI",
-        "One-time download. Everything runs on this computer, and the old model is "
+        parent, f"Downloading {model.name}",
+        "One-time download. Everything runs on this computer, and the other model is "
         "deleted afterwards.",
-        [DownloadTask("AI model", ai_download.MODEL_SIZE_TEXT,
-                      ai_download.make_model_download_func())],
-        arrived=lambda: not ai_download.better_model_waiting()) is True
+        [DownloadTask("AI model", model.size_text, ai_download.make_model_download_func())],
+        arrived=lambda: not ai_download.chosen_model_waiting()) is True
 
 def show_cuda_download_dialog(parent=None, on_success_callback=None):
     """Download TuxTalk's CUDA libraries in the download window (Preferences'

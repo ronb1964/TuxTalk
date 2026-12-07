@@ -151,45 +151,59 @@ class AdvancedTab(Tab):
             "Only sentences with a correction phrase are sent to it, and its answer is\n"
             "checked: if it changed anything besides the correction, your words are\n"
             "typed exactly as spoken instead.\n\n"
-            f"Needs a one-time download of about {ai_download.DOWNLOAD_SIZE_TEXT} and roughly "
-            f"{ai_download.MEMORY_TEXT} of memory while on.")
+            f"Needs a one-time download of about {self._ai_model().download_size_text} and "
+            f"roughly {self._ai_model().memory_text} of memory while on.")
         self.ai_corrections_check.connect("toggled", self._on_ai_corrections_toggled)
         grid.attach(self.ai_corrections_check, 0, row, 2, 1)
         row += 1
 
         ai_note = Gtk.Label(xalign=0)
         ai_note.set_markup('<span>    Runs on your computer, nothing is sent online. '
-                           f'One-time download of about {ai_download.DOWNLOAD_SIZE_TEXT}.</span>')
+                           f'One-time download of about '
+                           f'{self._ai_model().download_size_text}.</span>')
         ai_note.set_opacity(0.7)
         grid.attach(ai_note, 0, row, 2, 1)
         row += 1
-        # Only for someone using the AI: turned off, it'd be 2.7 GB for nothing.
+        # Only for someone using the AI: turned off, it'd be a download for nothing.
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
-        if ai_on and ai_download.better_model_waiting():
-            row = self._build_better_model_offer(grid, row)
+        if ai_on and ai_download.chosen_model_waiting(self.config.get("ai_model", "auto")):
+            row = self._build_chosen_model_offer(grid, row)
         return row
 
-    def _build_better_model_offer(self, grid, row):
-        """The line offering the AI model of 0.26 to someone still on the one
-        before it (shown only then); returns the next row."""
+    def _ai_model(self):
+        """The AI model the ai_model setting picks (ai_download.AiModel)."""
         from tuxtalk import ai_download
+        return ai_download.MODELS[ai_download.chosen(self.config.get("ai_model", "auto"))]
+
+    def _build_chosen_model_offer(self, grid, row):
+        """The line offering the chosen AI model to someone running on the
+        other one (shown only then); returns the next row."""
+        from tuxtalk import ai_download
+        model = self._ai_model()
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         label = Gtk.Label(xalign=0, wrap=True)
-        label.set_text("A better AI model is ready: it keeps your meaning far better when it "
-                       f"rewrites. One-time download of {ai_download.MODEL_SIZE_TEXT}; "
-                       "the old one is deleted after. It needs about "
-                       f"{ai_download.MEMORY_TEXT} of memory while on.")
-        button = Gtk.Button(label="Download the better AI")
-        button.connect("clicked", self._on_better_model_clicked, box)
+        if model is ai_download.MODELS[ai_download.LARGE]:
+            label.set_text("A better AI model is ready: it keeps your meaning far better when "
+                           f"it rewrites. One-time download of {model.size_text}; the old one "
+                           f"is deleted after. It needs about {model.memory_text} of memory "
+                           "while on.")
+        else:
+            label.set_text(f"A lighter AI model for this computer: about {model.memory_text} "
+                           "of memory while on, though it makes more mistakes when it "
+                           f"rewrites. One-time download of {model.size_text}; the larger one "
+                           "is deleted after.")
+        button = Gtk.Button(label=f"Download {model.name}")
+        button.connect("clicked", self._on_chosen_model_clicked, box)
         box.pack_start(label, True, True, 0)
         box.pack_start(button, False, False, 0)
         grid.attach(box, 0, row, 2, 1)
+        self._chosen_model_offer = box
         return row + 1
 
-    def _on_better_model_clicked(self, _button, box):
-        """Download the better model, then restart the service onto it."""
-        from tuxtalk.download_progress_dialog import download_better_ai_model
-        if download_better_ai_model(self.win.window):
+    def _on_chosen_model_clicked(self, _button, box):
+        """Download the chosen model, then restart the service onto it."""
+        from tuxtalk.download_progress_dialog import download_chosen_ai_model
+        if download_chosen_ai_model(self.win.window):
             box.hide()
             self.win.restart_service()
 
@@ -199,13 +213,14 @@ class AdvancedTab(Tab):
         # Each of these already does the sensible thing; they're here for the
         # day something looks off.
         fine_fold = fold(grid, row, "Show fine-tuning", "Hide fine-tuning")
-        fine_fold.set_summary("formatting, inserting text, accessibility, privacy")
+        fine_fold.set_summary("formatting, inserting text, accessibility, privacy, AI")
         fine = fine_fold.content
         row += 1
         frow = self._fine_formatting(fine, 0)
         frow = self._fine_inserting(fine, frow)
         frow = self._fine_accessibility(fine, frow)
-        self._fine_privacy(fine, frow)
+        frow = self._fine_privacy(fine, frow)
+        self._fine_ai_model(fine, frow)
         return row
 
     def _fine_formatting(self, fine, frow):
@@ -393,8 +408,60 @@ class AdvancedTab(Tab):
         check.set_sensitive(False)
         self._a11y_note.show()
 
+    def _fine_ai_model(self, fine, frow):
+        """The AI's model: Automatic, or one of the two by hand."""
+        from tuxtalk import ai_download
+        fine.attach(subheading("AI"), 0, frow, 2, 1)
+        frow += 1
+        large, small = ai_download.MODELS[ai_download.LARGE], ai_download.MODELS[ai_download.SMALL]
+        label = tip_label(
+            "AI model",
+            "The model behind self-corrections and voice editing.\n"
+            f"• {large.name}: keeps your meaning far better when it rewrites. About "
+            f"{large.memory_text} of memory\n"
+            "  while the AI is on (most of it on a graphics card if you have one).\n"
+            f"• {small.name}: about {small.memory_text} of memory, for a computer with little "
+            "of it,\n"
+            "  but it makes more mistakes when it rewrites.\n"
+            f"Automatic picks {small.name} with less than {ai_download.SMALL_BELOW_GB} GB of "
+            f"memory, else {large.name}.\n\n"
+            "With the AI on, a model you pick is downloaded once, and the other one is\n"
+            "deleted after. Until then the one you have keeps working.")
+        combo = dropdown(Gtk.ComboBoxText())
+        label.set_mnemonic_widget(combo)
+        automatic = ai_download.MODELS[ai_download.chosen("auto")].name
+        combo.append("auto", f"Automatic ({automatic} for this computer)")
+        combo.append(ai_download.LARGE, f"{large.name}, better")
+        combo.append(ai_download.SMALL, f"{small.name}, lighter")
+        combo.set_active_id(self.config.get("ai_model", "auto"))
+        combo.connect("changed", self._on_ai_model_changed)
+        line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        line.pack_start(label, False, False, 0)
+        line.pack_start(combo, False, False, 0)
+        fine.attach(line, 0, frow, 2, 1)
+        return frow + 1
+
+    def _on_ai_model_changed(self, combo):
+        """Save the choice; with the AI on and the model not downloaded yet,
+        offer it now. The service reloads onto whichever is there."""
+        from tuxtalk import ai_download
+        self.update_config("ai_model", combo.get_active_id())
+        ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
+        if not ai_on or not ai_download.chosen_model_waiting(self.config["ai_model"]):
+            return
+        model = self._ai_model()
+        answer = show_message(
+            self.window, Gtk.MessageType.QUESTION, f"Download {model.name}?",
+            f"It's a one-time download of {model.size_text}, and the other model is deleted "
+            "after. Until it's here, the AI keeps using the one you have.",
+            [("Not Now", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
+            default=Gtk.ResponseType.OK)
+        from tuxtalk.download_progress_dialog import download_chosen_ai_model
+        if answer == Gtk.ResponseType.OK and download_chosen_ai_model(self.window):
+            self.win.restart_service()
+
     def _fine_privacy(self, fine, frow):
-        """Logging what's dictated, and clearing the log."""
+        """Logging what's dictated, and clearing the log; returns the next row."""
         fine.attach(subheading("Privacy"), 0, frow, 2, 1)
         frow += 1
         # Transcript logging is OFF by default so nothing you dictate is written
@@ -425,6 +492,7 @@ class AdvancedTab(Tab):
         clear_log_box.pack_start(clear_log_btn, False, False, 0)
         fine.attach(clear_log_box, 0, frow, 2, 1)
         frow += 1
+        return frow
 
     def _build_labs(self, grid, row):
         """TuxTalk Labs, at *row* of *grid*."""
@@ -491,7 +559,7 @@ class AdvancedTab(Tab):
             "Or end a dictation with a tone, “..., make that formal”, and it's typed\n"
             "already rewritten (also professional, friendlier, casual, polite).\n\n"
             "Uses the same AI as self-corrections (one shared "
-            f"{ai_download.DOWNLOAD_SIZE_TEXT} download),\n"
+            f"{self._ai_model().download_size_text} download),\n"
             "on this computer. Simple, clear changes work best.")
         self.voice_editing_check.connect("toggled", self._on_voice_editing_toggled)
         self.voice_editing_check.set_margin_start(LABS_INDENT)
@@ -770,16 +838,21 @@ class AdvancedTab(Tab):
             return
 
         from tuxtalk import ai_download
-        if ai_download.is_installed():
+        setting = self.config.get("ai_model", "auto")
+        # With only the model not chosen here (the larger one, on a computer
+        # that's now short of memory for it), the chosen one comes first.
+        if ai_download.is_installed() and not ai_download.chosen_model_waiting(setting):
             self.update_config(key, True)
             return
 
+        model = self._ai_model()
+        engine = ("" if ai_download.engine_installed() else
+                  f" and the llama.cpp engine that runs it ({ai_download.LLAMA_SIZE_TEXT})")
         response = show_message(
             self.window, Gtk.MessageType.QUESTION, question,
-            f"This downloads an AI model ({ai_download.MODEL_SIZE_TEXT}) and the "
-            f"llama.cpp engine that runs it ({ai_download.LLAMA_SIZE_TEXT}). It is a "
-            f"one-time download, and the AI needs about {ai_download.MEMORY_TEXT} of "
-            "memory while it's on.\n\n"
+            f"This downloads an AI model ({model.name}, {model.size_text}){engine}. It is a "
+            f"one-time download, and the AI needs about {model.memory_text} of memory while "
+            "it's on.\n\n"
             "Everything runs on this computer. Your dictation is never sent anywhere.",
             [("Cancel", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
@@ -793,9 +866,10 @@ class AdvancedTab(Tab):
             "One-time download. Everything runs on this computer.",
             [DownloadTask("AI engine", ai_download.LLAMA_SIZE_TEXT,
                           ai_download.make_engine_download_func()),
-             DownloadTask("AI model", ai_download.MODEL_SIZE_TEXT,
-                          ai_download.make_model_download_func())],
-            arrived=ai_download.is_installed)
+             DownloadTask("AI model", model.size_text,
+                          ai_download.make_model_download_func(setting))],
+            arrived=lambda: (ai_download.is_installed()
+                             and not ai_download.chosen_model_waiting(setting)))
 
         if result:
             self.update_config(key, True)

@@ -8,11 +8,17 @@ from tuxtalk import ai_download, cuda_download, help_text, prefs_speech
 AI_SIZE, CUDA_SIZE = "7.7 GB", "9.9 GB"      # sizes no text would have typed out
 
 
+def _model(size):
+    """A stand-in AI model whose download is *size*."""
+    from types import SimpleNamespace
+    return SimpleNamespace(download_size_text=size, memory_text="9 GB", name="Test", size_text=size)
+
+
 def test_help_gives_the_ai_and_cuda_sizes_from_their_modules(monkeypatch):
     """Changed in one place, every line of Help follows; a size typed out
     by hand would still read the old one."""
     real_cuda = cuda_download.DOWNLOAD_SIZE_TEXT
-    monkeypatch.setattr(help_text, "AI_SIZE_TEXT", AI_SIZE)
+    monkeypatch.setattr(help_text, "ai_model", lambda: _model(AI_SIZE))
     monkeypatch.setattr(help_text, "CUDA_SIZE_TEXT", CUDA_SIZE)
     text = "".join(markup for _title, markup in help_text.tabs())
     assert f"one-time {AI_SIZE} download" in text
@@ -23,7 +29,8 @@ def test_help_gives_the_ai_and_cuda_sizes_from_their_modules(monkeypatch):
 def test_voice_commands_give_the_ai_size(monkeypatch):
     from gtk_text import tree_text
     from tuxtalk import voice_commands_dialog
-    monkeypatch.setattr(ai_download, "DOWNLOAD_SIZE_TEXT", AI_SIZE)
+    monkeypatch.setattr(ai_download, "MODELS", {"large": _model(AI_SIZE),
+                                                "small": _model(AI_SIZE)})
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
         shown = tree_text(dialog)
