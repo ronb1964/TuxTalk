@@ -133,6 +133,16 @@ def test_the_message_is_typed_already_rewritten_in_the_tone(dictate):
     assert events == [("typed", "Please let him know the cabinets will arrive a week late. ")]
 
 
+def test_line_breaks_said_before_a_tone_stay_where_they_were(dictate):
+    """Row 154: "new paragraph ..., make that formal" came back from the AI
+    without its break, so the sentence went on the line before."""
+    from tuxtalk.normalize import LINE_BREAK
+    ai = _FakeAI("Please let me know if you wish to visit.")
+    events = dictate(LINE_BREAK * 2 + "let me know if you want to come, make that formal", ai)
+    assert ai.asked == [("let me know if you want to come", "make this more formal")]
+    assert events == [("typed", LINE_BREAK * 2 + "Please let me know if you wish to visit. ")]
+
+
 def test_a_rewrite_is_never_sent_automatically(dictate, monkeypatch):
     """The AI can change what a sentence means ("under a van" made formal
     came out "under the influence"): the user reads it before it goes."""

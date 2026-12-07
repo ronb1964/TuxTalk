@@ -533,7 +533,9 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     typed; as spoken when the AI can't (voice_edit.restyle tells the user).
     The spaces _shape_text put around the words stay where they were, and
     the words as said are kept in Recent Dictations."""
-    core = words.text.strip(" ")
+    # Line breaks said at either end ("new paragraph ..., make that formal")
+    # stay outside what the AI rewrites: its answer came back without them.
+    core = _RE_END_BREAKS.fullmatch(words.text).group(2)
     if not core:
         return words
     result = voice_edit.restyle(core, instruction, job.beeps_on)
@@ -545,6 +547,10 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     history.add_entry(core.replace(LINE_BREAK, "\n"))
     start = words.text.index(core)
     return words._replace(text=words.text[:start] + result + words.text[start + len(core):])
+
+
+_BREAK_OR_SPACE = f"(?:{re.escape(LINE_BREAK)}| )*"
+_RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.DOTALL)
 
 
 def _key_to_press(raw: str, said: str, job: _Job):

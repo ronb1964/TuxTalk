@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A dictation that starts with "new paragraph" (or "new line") and ends
+  with a tone ("..., make that formal") keeps its line breaks: the AI's
+  rewrite came back without them, so the sentence was typed on the line
+  before.
+
 - TuxTalk learns from the fixes you make by hand. Retype a name it got
   wrong ("cooper netties" to "Kubernetes") and start your next dictation:
   a small note floats over the window, Remember "Kubernetes" when you say
