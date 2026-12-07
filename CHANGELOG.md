@@ -17,6 +17,13 @@ before 0.15.0, so older entries use that name.
   own, so it isn't lost. For now on the processor, in dictation and
   Transcribe a File. Thanks to Petros and sxe (#61).
 
+- A "www" address comes out whole: Parakeet often writes "www dot
+  youtube.com", half joined, sometimes with the "dot" glued on ("www
+  dotyoutube.com") or a fourth w, and it was typed as "Www dot
+  youtube.com." Now it's www.youtube.com, with no full stop when it's said
+  on its own. Of eight addresses recorded in a real voice, two came out
+  right before and seven now (#61).
+
 - When Parakeet stops working on the graphics card and can't move to the
   processor (a Vulkan setup downloads only the graphics card's copy), the
   notice says to choose Restart Service in the TuxTalk menu, which brings

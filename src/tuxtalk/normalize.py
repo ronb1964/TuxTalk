@@ -604,11 +604,24 @@ _RE_SPOKEN_DOT_DOMAIN = re.compile(
     r"\s+dot\s+(" + _EMAIL_TLDS_SAFE + r")\b",
     re.IGNORECASE
 )
+# A "www" Parakeet left half-joined: "www dot youtube.com", with the "dot"
+# glued on ("www dotyoutube.com") or a fourth w ("wwww dot youtube.com"), the
+# rest already written as an address. Only before one, so "www" alone stays.
+_RE_WWW_HALF_JOINED = re.compile(
+    r"(?<![\w'’])[wW]{3,4}(?![wW])\s*(?:(?i:dot)\s*|\.\s+)"
+    r"((?i:[a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:" + _EMAIL_TLDS_ALL + r"))\b")
 _NOT_DOMAIN_WORDS = frozenset("the a an this that my your our its his her their and or of".split())
 _RE_AFTER_AT = re.compile(r"(?i)\bat\s+$")
 _RE_CLAUSE_GOES_ON = re.compile(
     r"(?i)\s*($|[.,!?;:)\]\"'”’§]|(for|to|and|or|if|when|so|but|please|today|"
     r"tomorrow|now|instead|too|as|with|from)\b)")
+
+
+def _join_spoken_web(text: str) -> str:
+    """Spoken dots in *text*'s addresses written as dots ("gmail dot com"),
+    then a half-joined "www" joined to the address after it."""
+    text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
+    return _RE_WWW_HALF_JOINED.sub(lambda m: "www." + m.group(1).lower(), text)
 
 
 def _join_spoken_dots(m):
@@ -708,7 +721,7 @@ def address_alone(text: str) -> str | None:
     it says ("Doe at gmail dot com." -> "doe@gmail.com", "github dot com."
     -> "github.com"), or None when it says anything else. A web address
     keeps its case: a path may need it."""
-    said = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text.strip())
+    said = _join_spoken_web(text.strip())
     said = _RE_SPACED_ENDING.sub(r".\1", said).rstrip(".").rstrip()
     web = said
     said = said.rstrip("!?")     # an email's; a web address's may be its path's
@@ -925,7 +938,7 @@ def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:
 def _join_spoken_addresses(text: str) -> str:
     """A spoken address joined ("gmail dot com", "ron at example.de"), before
     the space-after-period pass can split it. Spoken dots go first."""
-    text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
+    text = _join_spoken_web(text)
     return _RE_EMAIL_JOINED.sub(_join_email, text)
 
 

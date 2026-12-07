@@ -834,6 +834,28 @@ def test_an_address_said_alone_is_the_address_and_nothing_else(said, expected):
     assert _whole(said) == expected + " "
 
 
+# Parakeet half-joins a spoken "www" address (issue #61, recorded in Ron's
+# voice, Dec 2026): the name and ending written as one ("youtube.com"), the
+# "dot" after "www" a word, sometimes glued on, and "www" now and then with a
+# fourth w.
+@pytest.mark.parametrize("said", ["www dot youtube.com", "Www dot youtube.com.",
+                                  "www dotyoutube.com", "wwww dot youtube.com",
+                                  "www dot youtube dot com"])
+def test_a_half_written_www_address_alone_is_the_address(said):
+    assert _whole(said) == "www.youtube.com "
+
+
+def test_a_half_written_www_address_joins_inside_a_sentence():
+    assert (normalize_text("go to www dot youtube.com for the video")
+            == "Go to www.youtube.com for the video.")
+    assert normalize_text("wwwwdotgoogle dot com.") == "www.google.com."
+
+
+@pytest.mark.parametrize("said", ["the dot youtube.com sent", "put a dot github.com"])
+def test_a_dot_before_an_address_after_an_ordinary_word_stays_a_word(said):
+    assert "dot" in normalize_text(said)
+
+
 @pytest.mark.parametrize("said", ["John Nospace doe at gmail dot com.",
                                   "john nospace doe at gmail dot com",
                                   "John no-space doe at gmail dot com.",
