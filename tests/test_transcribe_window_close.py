@@ -585,7 +585,8 @@ def test_a_new_card_pick_reloads_the_open_windows_model(win, monkeypatch):
     cards = iter(["", "NVIDIA GeForce RTX 5090"])
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(
         model="small", device="cuda", graphics_card=next(cards)))
-    monkeypatch.setattr(ft, "decode", lambda path: np.zeros(ft.SAMPLE_RATE, dtype=np.float32))
+    monkeypatch.setattr(ft, "decode",
+                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
     monkeypatch.setattr(ft, "load_engine", Engine)
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: None)
     win._work("/first.mp3")
@@ -604,3 +605,30 @@ def test_the_cleaned_text_keeps_the_languages_it_was_transcribed_with(win, monke
     win.clean_check.set_active(True)
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
+
+
+def test_damaged_sound_is_said_when_its_done(win):
+    """A file with bits that won't decode was transcribed without them, and
+    the window still said only "Done" (CODE_HEALTH 149 c)."""
+    win._on_done([ft.Piece(0.0, 5.0, "Hello there.")], 5.0, 1.0, False, frozenset({"en"}),
+                 damaged=2)
+    assert "damaged and is missing" in win.status.get_text()
+    win._on_done([ft.Piece(0.0, 5.0, "Hello there.")], 5.0, 1.0, False, frozenset({"en"}))
+    assert "damaged" not in win.status.get_text()
+
+
+def test_closing_waits_for_the_piece_under_way_before_closing_the_engine(win):
+    """Closed mid-file, the worker could still be using the engine (or
+    loading the next) while the window closed it (CODE_HEALTH 149 f)."""
+    import threading
+    order, release = [], threading.Event()
+
+    def busy():
+        release.wait(5)
+        order.append("piece done")
+    win._worker = threading.Thread(target=busy)
+    win._worker.start()
+    win.engine = type("Engine", (), {"close": lambda self: order.append("closed")})()
+    threading.Timer(0.2, release.set).start()
+    win.close_engine()
+    assert order == ["piece done", "closed"]

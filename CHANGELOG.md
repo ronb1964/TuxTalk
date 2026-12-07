@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Transcribe a File says when part of a file's sound was damaged and is
+  missing from the transcript, instead of a plain "Done". Closing the
+  window in the middle of a file waits for the piece under way before the
+  speech model is closed, so the two no longer close it at once.
+
 - Typing into LibreOffice waits a little longer between keys (6 ms
   instead of 2): on a slower computer LibreOffice puts keys that arrive
   too fast in the wrong order, and "Text mit einem LibreOffice Dokument"

@@ -131,7 +131,7 @@ def test_a_wav_file_is_read_as_16khz_mono(tmp_path):
         w.setsampwidth(2)
         w.setframerate(44100)
         w.writeframes((np.ones((44100, 2)) * 8000).astype("<i2").tobytes())
-    audio = ft.decode(str(path))
+    audio = ft.decode(str(path)).audio
     assert audio.dtype == np.float32
     assert len(audio) == pytest.approx(SR, abs=SR // 50)
 
@@ -171,7 +171,9 @@ def test_a_damaged_spot_skips_only_that_bit(monkeypatch):
             damaged()
             yield second()
     monkeypatch.setattr(av, "open", lambda path, mode: Container())
-    assert len(ft.decode("talk.mp3")) == pytest.approx(2 * SR, abs=SR // 50)
+    sound = ft.decode("talk.mp3")
+    assert len(sound.audio) == pytest.approx(2 * SR, abs=SR // 50)
+    assert sound.damaged == 1       # the window says some sound is missing
 
 
 def test_a_file_without_sound_says_so(tmp_path):

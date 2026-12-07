@@ -64,26 +64,37 @@ class Piece:
 
 # --- reading and cutting ---------------------------------------------------------------
 
-def decode(path):
-    """The file's sound as 16 kHz mono float32. Raises NoSound for a file
-    PyAV can't open or one with no sound in it."""
+@dataclass
+class Sound:
+    """A file's sound as 16 kHz mono float32 (*audio*), and how many damaged
+    bits of it were skipped (*damaged*): the transcript then says so."""
+    audio: np.ndarray
+    damaged: int = 0
+
+
+def decode(path) -> Sound:
+    """The file's sound. Raises NoSound for a file PyAV can't open or one
+    with no sound in it."""
     try:
-        audio = _decode_with_av(path)
+        audio, damaged = _decode_with_av(path)
     except Exception as e:
         raise NoSound(f"TuxTalk couldn't read the sound in this file ({e})") from e
     if audio is None or len(audio) == 0:
         raise NoSound("This file has no sound in it.")
-    return np.asarray(audio, dtype=np.float32)
+    if damaged:
+        logger.warning(f"Skipped {damaged} damaged bits of the file's sound")
+    return Sound(np.asarray(audio, dtype=np.float32), damaged)
 
 
 def _decode_with_av(path):
-    """The first sound track of *path* as 16 kHz mono float32, read with
-    PyAV. Not faster-whisper's decode_audio: it passes av.open() an option
-    PyAV 19 removed (metadata_errors), so with a current PyAV it can't read
-    any file. A frame that won't decode is skipped, as there."""
+    """(the first sound track of *path* as 16 kHz mono float32, read with
+    PyAV; how many packets were skipped). Not faster-whisper's decode_audio:
+    it passes av.open() an option PyAV 19 removed (metadata_errors), so with
+    a current PyAV it can't read any file. A packet that won't decode is
+    skipped and counted."""
     import av
     resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
-    chunks = []
+    chunks, damaged = [], 0
 
     def add(frames):
         for frame in frames:
@@ -91,20 +102,21 @@ def _decode_with_av(path):
 
     with av.open(path, mode="r") as container:
         if not container.streams.audio:
-            return np.zeros(0, dtype=np.float32)
+            return np.zeros(0, dtype=np.float32), 0
         # Packet by packet: container.decode() is a generator, and the first
         # frame that won't decode ends it, with the rest of the file unread.
         for packet in container.demux(container.streams.audio[0]):
             try:
                 frames = packet.decode()
             except av.error.InvalidDataError:
+                damaged += 1
                 continue
             for frame in frames:
                 add(resampler.resample(frame))
         add(resampler.resample(None))       # what the resampler still holds
     if not chunks:
-        return np.zeros(0, dtype=np.float32)
-    return np.concatenate(chunks).astype(np.float32) / 32768.0
+        return np.zeros(0, dtype=np.float32), damaged
+    return np.concatenate(chunks).astype(np.float32) / 32768.0, damaged
 
 
 def cut_points(audio, sample_rate=SAMPLE_RATE, min_s=MIN_PIECE_S, max_s=MAX_PIECE_S):

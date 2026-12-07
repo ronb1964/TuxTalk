@@ -36,6 +36,10 @@ from .logger import error_without_words, setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
 
+# How long closing the window waits for the piece being transcribed: a 30 s
+# piece on a slow processor, with room to spare.
+CLOSE_WAIT_S = 60
+
 TITLE = "Transcribe a File"
 FRONT = signal.SIGUSR1
 WINDOW_LOCK = "transcribe-window.lock"     # one window (single_instance.claim_window)
@@ -374,7 +378,8 @@ class TranscribeWindow:
         self._set_busy(True)
         self.status.set_text("Reading the file…")
         self.progress.set_fraction(0.0)
-        threading.Thread(target=self._work, args=(path,), daemon=True).start()
+        self._worker = threading.Thread(target=self._work, args=(path,), daemon=True)
+        self._worker.start()
 
     def _work(self, path):
         """Decode and transcribe *path* on the worker thread, loading the
@@ -382,7 +387,8 @@ class TranscribeWindow:
         progress, the result or the failure back on GTK's thread."""
         started = time.time()
         try:
-            audio = ft.decode(path)
+            sound = ft.decode(path)
+            audio = sound.audio
             total = len(audio) / ft.SAMPLE_RATE
             if self._cancel.is_set():
                 GLib.idle_add(self._on_done, [], total, time.time() - started, True)
@@ -410,7 +416,8 @@ class TranscribeWindow:
 
             pieces = ft.transcribe(audio, self.engine, progress, self._cancel.is_set)
             GLib.idle_add(self._on_done, pieces, total, time.time() - started,
-                          self._cancel.is_set(), possible_languages(cfg, cfg.language))
+                          self._cancel.is_set(), possible_languages(cfg, cfg.language),
+                          sound.damaged)
         except (ft.NotDownloaded, ft.NoSound) as e:
             GLib.idle_add(self._on_failed, str(e) + (
                 " Choose a model in Preferences → General, or dictate once, and it downloads."
@@ -426,10 +433,11 @@ class TranscribeWindow:
                              f"{_duration(whole)}")
         return False
 
-    def _on_done(self, pieces, total, seconds, stopped, languages=None):
+    def _on_done(self, pieces, total, seconds, stopped, languages=None, damaged=0):
         """Show the finished (or stopped) transcript and say how it went,
         keeping it under Earlier Transcripts. On GTK's thread. *languages*:
-        those of the settings it was transcribed with, for its cleanup."""
+        those of the settings it was transcribed with, for its cleanup;
+        *damaged*: how many bits of the file's sound couldn't be read."""
         self.pieces = pieces
         self.languages = _languages_now() if languages is None else languages
         self.kept = self.copied = False
@@ -454,6 +462,8 @@ class TranscribeWindow:
             self.status.set_text("Nobody seems to talk in this file.")
         else:
             self.status.set_text(f"Done: {_duration(total)} of sound in {_duration(seconds)}."
+                                 + (" Some of the file's sound was damaged and is missing "
+                                    "from the transcript." if damaged else "")
                                  + (" It's kept under Earlier Transcripts." if self.remembered
                                     else ""))
         return False
@@ -624,6 +634,14 @@ class TranscribeWindow:
         return False
 
     def close_engine(self):
+        """Close the engine once the worker is done with it: closed mid-file,
+        it finishes the piece under way (at most CLOSE_WAIT_S) and stops."""
+        worker = getattr(self, "_worker", None)
+        if worker is not None:
+            worker.join(CLOSE_WAIT_S)
+            if worker.is_alive():
+                logger.info("The transcription is still busy; its engine goes with TuxTalk")
+                return
         if self.engine is not None:
             self.engine.close()
 
