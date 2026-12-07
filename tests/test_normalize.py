@@ -840,6 +840,7 @@ def test_an_address_said_alone_is_the_address_and_nothing_else(said, expected):
 # fourth w.
 @pytest.mark.parametrize("said", ["www dot youtube.com", "Www dot youtube.com.",
                                   "www dotyoutube.com", "wwww dot youtube.com",
+                                  "wwwwdyoutube.com",
                                   "www dot youtube dot com"])
 def test_a_half_written_www_address_alone_is_the_address(said):
     assert _whole(said) == "www.youtube.com "

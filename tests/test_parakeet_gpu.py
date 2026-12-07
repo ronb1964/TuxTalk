@@ -59,6 +59,11 @@ FAKE_WORKER = textwrap.dedent("""
             words = json.loads(inp.read(size))
             reply({"words": None if mode == "old" else len(words)})
             continue
+        if n == 0xFFFFFFFE:                       # alphabets to hold back (HOLD_REQUEST)
+            size = struct.unpack("<I", inp.read(4))[0]
+            alphabets = json.loads(inp.read(size))
+            reply({"held": None if mode == "old" else 100 * len(alphabets)})
+            continue
         inp.read(n * 4)
         if mode == "half":
             out.write(b'{"text": "par'); out.flush()
@@ -377,9 +382,65 @@ def test_an_engine_without_the_patch_still_transcribes(fake, caplog):
 def test_worker_reads_a_word_list_between_recordings():
     stream = io.BytesIO(worker.encode_words(["TuxTalk", "Ärger"])
                         + worker.encode_request(np.zeros(3, dtype=np.float32)))
-    assert worker.read_request(stream) == ["TuxTalk", "Ärger"]
+    assert worker.read_request(stream) == ("words", ["TuxTalk", "Ärger"])
     assert len(worker.read_request(stream)) == 12
     assert worker.read_request(stream) is None
+
+
+def test_worker_reads_the_alphabets_to_hold_back():
+    stream = io.BytesIO(worker.encode_hold({"GREEK", "CYRILLIC"}))
+    assert worker.read_request(stream) == ("held", ["CYRILLIC", "GREEK"])
+
+
+def test_the_helper_is_told_the_alphabets_once_per_change(fake, caplog):
+    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("ok"))
+    try:
+        model.set_languages({"en"})
+        with caplog.at_level("INFO", logger="tuxtalk.parakeet_gpu"):
+            model.recognize(_audio())
+            model.recognize(_audio())
+            model.set_languages({"en", "ru"})
+            model.recognize(_audio())
+        held = [r.getMessage() for r in caplog.records if "held from" in r.getMessage()]
+        assert held == ["Parakeet on the graphics chip held from cyrillic and greek letters "
+                        "(200 pieces)",
+                        "Parakeet on the graphics chip held from greek letters (100 pieces)"]
+    finally:
+        model.close()
+
+
+def test_an_engine_before_build_3_still_transcribes_without_the_hold(fake, caplog):
+    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("old"))
+    try:
+        model.set_languages({"en"})
+        with caplog.at_level("INFO", logger="tuxtalk.parakeet_gpu"):
+            assert model.recognize(_audio()) == "16000 samples"
+        assert any("can't hold Parakeet" in r.getMessage() for r in caplog.records)
+    finally:
+        model.close()
+
+
+def test_speech_with_nothing_in_the_held_alphabets_is_run_again_without():
+    """Russian from someone set up for English: held back, the engine writes
+    nothing, so it runs again with nothing held, then holds them again."""
+    calls = []
+
+    def run(raw):
+        calls.append(("run", tuple(state)))
+        return "" if state else "Привет"
+    state = [7, 8]
+
+    def hold(pieces):
+        calls.append(("hold", tuple(pieces)))
+        state[:] = pieces
+    assert worker.transcribe_held(run, hold, [7, 8], b"") == "Привет"
+    assert calls == [("run", (7, 8)), ("hold", ()), ("run", ()), ("hold", (7, 8))]
+
+
+def test_silence_with_nothing_held_is_run_once():
+    calls = []
+    assert worker.transcribe_held(lambda raw: calls.append(raw) or "", None, [], b"") == ""
+    assert len(calls) == 1
 
 
 def test_the_real_helper_starts_through_the_engine_launcher(monkeypatch):

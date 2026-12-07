@@ -20,6 +20,10 @@ Protocol, over stdin and stdout:
                      list of Your Words (parakeet_bias.py)
   helper -> service: {"words": number of spellings}, or {"words": null} when
                      the engine predates TuxTalk's word-boost patch
+  service -> helper: HOLD_REQUEST as the count, a 4-byte length and a JSON
+                     list of alphabets to hold back (parakeet_alphabets.py)
+  helper -> service: {"held": number of pieces held}, or {"held": null} when
+                     the engine predates parakeet_set_held_pieces
 Once the model is loaded and warmed up the helper sends {"ready": true}, or
 {"error": ...} if it couldn't load.
 """
@@ -31,6 +35,7 @@ import sys
 
 SAMPLE_RATE = 16000
 WORDS_REQUEST = 0xFFFFFFFF        # in the count's place: a word list follows
+HOLD_REQUEST = 0xFFFFFFFE         # in the count's place: the alphabets to hold back
 WARM_UP_SECONDS = (1, 30, 90)     # silence, covering short, long and very long dictations
 
 
@@ -41,10 +46,19 @@ def encode_request(samples) -> bytes:
     return struct.pack("<I", len(samples)) + samples.astype("<f4").tobytes()
 
 
+def _encode_list(kind, items) -> bytes:
+    data = json.dumps(list(items)).encode()
+    return struct.pack("<II", kind, len(data)) + data
+
+
 def encode_words(words) -> bytes:
     """A request that sets Your Words."""
-    data = json.dumps(list(words)).encode()
-    return struct.pack("<II", WORDS_REQUEST, len(data)) + data
+    return _encode_list(WORDS_REQUEST, words)
+
+
+def encode_hold(alphabets) -> bytes:
+    """A request that holds Parakeet back from *alphabets* ("CYRILLIC")."""
+    return _encode_list(HOLD_REQUEST, sorted(alphabets))
 
 
 def _read_exact(stream, n):
@@ -58,19 +72,25 @@ def _read_exact(stream, n):
     return data
 
 
+_SETTINGS = {WORDS_REQUEST: "words", HOLD_REQUEST: "held"}
+
+
 def read_request(stream):
-    """The raw float32 bytes of the next request, a list for a word list,
-    or None when the service has closed the pipe."""
+    """The raw float32 bytes of the next request; ("words", list) or
+    ("held", list) for a setting, named as its reply is; None when the
+    service has closed the pipe."""
     head = _read_exact(stream, 4)
     if head is None:
         return None
     (count,) = struct.unpack("<I", head)
-    if count == WORDS_REQUEST:
+    if count in _SETTINGS:
         size = _read_exact(stream, 4)
         if size is None:
             return None
         data = _read_exact(stream, struct.unpack("<I", size)[0])
-        return None if data is None else json.loads(data.decode())
+        if data is None:
+            return None
+        return _SETTINGS[count], json.loads(data.decode())
     return _read_exact(stream, count * 4) if count else b""
 
 
@@ -112,25 +132,46 @@ class _FullParams(C.Structure):
                [(f"callback_{i}", C.c_void_p) for i in range(12)]   # 6 callbacks + user data
 
 
-class Engine:
-    """The loaded model: transcribe(raw float32 bytes) -> text, and
-    set_words(words) -> number of spellings, or None without the patch."""
+def transcribe_held(run, hold, held, raw):
+    """*run*(*raw*)'s text with the pieces *held* held back (set by *hold*).
+    Holding back can leave nothing for speech in another alphabet (Russian
+    from someone set up for English): then it is run again without, as
+    parakeet_engine.ParakeetModel does, and *held* put back afterwards."""
+    text = run(raw)
+    if text or not held:
+        return text
+    hold([])
+    try:
+        return run(raw)
+    finally:
+        hold(held)
 
-    def __init__(self, transcribe, set_words):
+
+class Engine:
+    """The loaded model: transcribe(raw float32 bytes) -> text,
+    set_words(words) -> number of spellings and set_hold(alphabets) ->
+    number of pieces held, each None from an engine without the patch."""
+
+    def __init__(self, transcribe, set_words, set_hold):
         self.transcribe = transcribe
         self.set_words = set_words
+        self.set_hold = set_hold
+
+
+def _vocabulary(lib, ctx):
+    """The engine's pieces, {id: text}; the blank comes right after them."""
+    lib.parakeet_n_vocab.argtypes = [C.c_void_p]
+    lib.parakeet_token_to_str.restype = C.c_char_p
+    lib.parakeet_token_to_str.argtypes = [C.c_void_p, C.c_int]
+    return {i: (lib.parakeet_token_to_str(ctx, i) or b"").decode("utf-8", "replace")
+            for i in range(lib.parakeet_n_vocab(ctx))}
 
 
 def _word_booster(lib, ctx, words):
     """parakeet_bias's spellings of *words* in this engine's vocabulary."""
     from .parakeet_bias import WordBooster
-    lib.parakeet_n_vocab.argtypes = [C.c_void_p]
-    lib.parakeet_token_to_str.restype = C.c_char_p
-    lib.parakeet_token_to_str.argtypes = [C.c_void_p, C.c_int]
-    n_vocab = lib.parakeet_n_vocab(ctx)
-    vocab = {i: (lib.parakeet_token_to_str(ctx, i) or b"").decode("utf-8", "replace")
-             for i in range(n_vocab)}
-    return WordBooster(vocab, words, n_vocab)    # the blank comes right after the pieces
+    vocab = _vocabulary(lib, ctx)
+    return WordBooster(vocab, words, len(vocab))
 
 
 def load_engine(engine_dir, model, device, threads):
@@ -162,7 +203,9 @@ def load_engine(engine_dir, model, device, threads):
     params = lib.parakeet_full_default_params(0)        # PARAKEET_SAMPLING_GREEDY
     params.n_threads = threads
 
-    def transcribe(raw):
+    held = []           # the pieces held back now (set_hold)
+
+    def run(raw):
         count = len(raw) // 4
         samples = (C.c_float * count).from_buffer_copy(raw)
         result = lib.parakeet_full(ctx, params, samples, count)
@@ -171,6 +214,31 @@ def load_engine(engine_dir, model, device, threads):
         return join_segments(
             (lib.parakeet_full_get_segment_text(ctx, i) or b"").decode("utf-8", "replace")
             for i in range(lib.parakeet_full_n_segments(ctx)))
+
+    def hold(pieces):
+        """Hand the engine *pieces* to never pick; False without the patch."""
+        try:
+            setter = lib.parakeet_set_held_pieces
+        except AttributeError:
+            return False
+        setter.restype = C.c_int
+        setter.argtypes = [C.c_void_p, C.POINTER(C.c_int), C.c_int]
+        if setter(ctx, (C.c_int * max(1, len(pieces)))(*pieces), len(pieces)) < 0:
+            raise EngineFailed("the engine refused the pieces to hold back")
+        return True
+
+    def transcribe(raw):
+        return transcribe_held(run, hold, held, raw)
+
+    def set_hold(alphabets):
+        """Hold back the pieces of *alphabets*; how many, or None for an
+        engine built without parakeet_set_held_pieces."""
+        from .parakeet_alphabets import blocked_pieces
+        pieces = [int(p) for p in blocked_pieces(_vocabulary(lib, ctx), set(alphabets))]
+        if not hold(pieces):
+            return None
+        held[:] = pieces
+        return len(pieces)
 
     def set_words(words):
         """Hand the engine the user's words as boost tables; the number it
@@ -195,7 +263,7 @@ def load_engine(engine_dir, model, device, threads):
             raise EngineFailed("the engine refused the word tables")
         return n
 
-    return Engine(transcribe, set_words)
+    return Engine(transcribe, set_words, set_hold)
 
 
 def main(argv):
@@ -222,8 +290,10 @@ def main(argv):
     write_reply(out, {"ready": True})
     while (raw := read_request(inp)) is not None:
         try:
-            if isinstance(raw, list):
-                write_reply(out, {"words": engine.set_words(raw)})
+            if isinstance(raw, tuple):
+                kind, items = raw
+                setter = engine.set_words if kind == "words" else engine.set_hold
+                write_reply(out, {kind: setter(items)})
             else:
                 write_reply(out, {"text": transcribe(raw)})
         except Exception as e:

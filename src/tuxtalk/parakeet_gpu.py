@@ -30,7 +30,7 @@ import numpy as np
 from . import engine_process
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
-from .parakeet_gpu_worker import encode_request, encode_words
+from .parakeet_gpu_worker import encode_hold, encode_request, encode_words
 
 logger = setup_logger(__name__)
 
@@ -63,7 +63,9 @@ class ParakeetGpuModel:
         self._cpu = None
         self._words = ()
         self._languages = ()
+        self._held = frozenset()    # the alphabets to hold back (parakeet_alphabets)
         self._sent_words = ()       # the list the running helper has (a new one has none)
+        self._sent_held = frozenset()
         self._lock = threading.Lock()
         self._launcher = engine_process.Launcher("parakeet-gpu")
         self._start()
@@ -116,6 +118,7 @@ class ParakeetGpuModel:
             self._stop()
             raise RuntimeError(f"{why} ({said})" if said else why)
         self._sent_words = ()
+        self._sent_held = frozenset()
         self._output = None
         logger.info("Parakeet graphics helper ready")
 
@@ -168,12 +171,7 @@ class ParakeetGpuModel:
         take the recording either, so that counts as a failed try."""
         if self._sent_words == self._words:
             return
-        try:
-            self._write(encode_words(self._words), 30)
-            reply = self._read_reply(30)
-        except Exception as e:
-            logger.warning(f"Couldn't give Parakeet on the graphics chip your words: {e}")
-            raise
+        reply = self._ask(encode_words(self._words), "your words")
         self._sent_words = self._words
         if "error" in reply:
             logger.warning(f"Parakeet on the graphics chip can't take your words: {reply['error']}")
@@ -184,12 +182,42 @@ class ParakeetGpuModel:
             logger.info(f"Your Words for Parakeet on the graphics chip: {reply['words']} spellings "
                         f"of {len(self._words)} words")
 
+    def _send_held(self):
+        """Tell the helper which alphabets to hold back when that changed since
+        it last heard; failing the same way as _send_words. An engine from
+        before build 3 can't, and the dictation goes ahead without."""
+        if self._sent_held == self._held:
+            return
+        reply = self._ask(encode_hold(self._held), "the alphabets to hold back")
+        self._sent_held = self._held
+        if "error" in reply:
+            logger.warning(f"Parakeet on the graphics chip can't hold alphabets back: "
+                           f"{reply['error']}")
+        elif reply.get("held") is None:
+            logger.info("This Vulkan engine can't hold Parakeet to your languages' alphabets; "
+                        "the next engine update can")
+        elif self._held:
+            logger.info(f"Parakeet on the graphics chip held from "
+                        f"{' and '.join(sorted(self._held)).lower()} letters "
+                        f"({reply['held']} pieces)")
+
+    def _ask(self, request, what):
+        """Send the helper a setting and return its reply; a helper that
+        doesn't answer is logged and raised."""
+        try:
+            self._write(request, 30)
+            return self._read_reply(30)
+        except Exception as e:
+            logger.warning(f"Couldn't give Parakeet on the graphics chip {what}: {e}")
+            raise
+
     def _recognize_on_gpu(self, audio):
         """Send one recording to the helper (restarting it if it died) and return its text."""
         if self._proc is None or self._proc.poll() is not None:
             logger.warning("Parakeet graphics helper had stopped; starting it again")
             self._start()
         self._send_words()
+        self._send_held()
         timeout = REPLY_TIMEOUT + REPLY_PER_AUDIO_S * len(audio) / SAMPLE_RATE
         self._write(encode_request(audio), timeout)
         reply = self._read_reply(timeout)
@@ -247,9 +275,12 @@ class ParakeetGpuModel:
             steer(self._cpu, self._words)
 
     def set_languages(self, languages) -> None:
-        """The languages being dictated in, handed to the processor engine if
-        this has fallen back to it, which holds Parakeet to their alphabets."""
+        """Hold Parakeet to the alphabets of *languages*: sent to the helper
+        before the next recording, and handed to the processor engine if this
+        has fallen back to it."""
+        from .parakeet_alphabets import held_back
         self._languages = tuple(languages or ())
+        self._held = held_back(self._languages)
         if self._cpu is not None:
             keep_to(self._cpu, self._languages)
 

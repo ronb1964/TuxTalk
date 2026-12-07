@@ -1,8 +1,8 @@
 diff --git a/include/parakeet.h b/include/parakeet.h
-index c10442d..0fbf79e 100644
+index c10442d..2596b1a 100644
 --- a/include/parakeet.h
 +++ b/include/parakeet.h
-@@ -160,6 +160,23 @@ extern "C" {
+@@ -160,6 +160,32 @@ extern "C" {
      // Equivalent to: -parakeet_tokenize(ctx, text, NULL, 0)
      int parakeet_token_count(struct parakeet_context * ctx, const char * text);
  
@@ -23,11 +23,20 @@ index c10442d..0fbf79e 100644
 +                      const float * settings,
 +                              int   n_settings);
 +
++    // TuxTalk: pieces the greedy decoder may never pick (the alphabets of
++    // languages the user doesn't speak), applied to every step's scores, the
++    // word boost's included. n_pieces = 0 holds none. Returns the number
++    // held, or -1 for a piece outside the vocabulary.
++    PARAKEET_API int parakeet_set_held_pieces(
++            struct parakeet_context * ctx,
++                        const int * pieces,
++                              int   n_pieces);
++
      PARAKEET_API int parakeet_n_len           (struct parakeet_context * ctx); // mel length
      PARAKEET_API int parakeet_n_len_from_state(struct parakeet_state * state); // mel length
      PARAKEET_API int parakeet_n_vocab         (struct parakeet_context * ctx);
 diff --git a/src/parakeet.cpp b/src/parakeet.cpp
-index ed66382..5f77bff 100644
+index ed66382..94fc596 100644
 --- a/src/parakeet.cpp
 +++ b/src/parakeet.cpp
 @@ -506,6 +506,28 @@ struct parakeet_mel_cache {
@@ -59,16 +68,32 @@ index ed66382..5f77bff 100644
  struct parakeet_context {
      int64_t t_load_us  = 0;
      int64_t t_start_us = 0;
-@@ -523,6 +545,8 @@ struct parakeet_context {
+@@ -523,6 +545,11 @@ struct parakeet_context {
      parakeet_mel_cache mel_cache;
  
      std::string path_model;
 +
 +    parakeet_word_boost word_boost;
++
++    // TuxTalk: pieces never picked (see parakeet_set_held_pieces).
++    std::vector<int> held_pieces;
  };
  
  struct parakeet_global {
-@@ -2499,6 +2523,45 @@ static parakeet_token_data create_token_data(
+@@ -2401,6 +2428,12 @@ static bool parakeet_joint(
+             continue;
+         }
+         ggml_backend_tensor_get(logits, logits_out.data() + (n_logits*i), sizeof(float)*(n_logits*i), sizeof(float)*n_logits);
++        // TuxTalk: a held piece scores far below any other, so neither the
++        // greedy choice nor a word tried on a branch can pick it. Not -inf,
++        // which would turn the log-probabilities into NaN.
++        for (const int id : pctx.held_pieces) {
++            logits_out[n_logits*i + id] = -1e30f;
++        }
+     }
+ 
+     if (batch.n_tokens == 1) {
+@@ -2499,6 +2532,45 @@ static parakeet_token_data create_token_data(
      return token_data;
  }
  
@@ -114,7 +139,7 @@ index ed66382..5f77bff 100644
  static bool parakeet_decode(
                parakeet_context & pctx,
                  parakeet_state & pstate,
-@@ -2583,6 +2646,166 @@ static bool parakeet_decode(
+@@ -2583,6 +2655,166 @@ static bool parakeet_decode(
          // get the actual duration value.
          int duration = tdt_durations[best_duration_idx];
  
@@ -281,7 +306,7 @@ index ed66382..5f77bff 100644
          if (best_token == blank_id) {
              if (duration == 0) {
                  duration = 1;
-@@ -3388,6 +3611,52 @@ int parakeet_n_len(struct parakeet_context * ctx) {
+@@ -3388,6 +3620,74 @@ int parakeet_n_len(struct parakeet_context * ctx) {
      return ctx->state->mel.n_len_org;
  }
  
@@ -329,6 +354,28 @@ index ed66382..5f77bff 100644
 +        wb.max_tries    = (int) settings[5];
 +    }
 +    return n_targets;
++}
++
++int parakeet_set_held_pieces(
++        struct parakeet_context * ctx,
++                    const int * pieces,
++                          int   n_pieces) {
++    ctx->held_pieces.clear();
++    if (n_pieces <= 0) {
++        return 0;
++    }
++    if (!pieces) {
++        return -1;
++    }
++    const int n_vocab = ctx->model.hparams.n_vocab;
++    for (int k = 0; k < n_pieces; ++k) {
++        if (pieces[k] < 0 || pieces[k] >= n_vocab) {
++            ctx->held_pieces.clear();
++            return -1;
++        }
++    }
++    ctx->held_pieces.assign(pieces, pieces + n_pieces);
++    return n_pieces;
 +}
 +
  int parakeet_n_vocab(struct parakeet_context * ctx) {

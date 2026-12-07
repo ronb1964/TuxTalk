@@ -605,10 +605,11 @@ _RE_SPOKEN_DOT_DOMAIN = re.compile(
     re.IGNORECASE
 )
 # A "www" Parakeet left half-joined: "www dot youtube.com", with the "dot"
-# glued on ("www dotyoutube.com") or a fourth w ("wwww dot youtube.com"), the
-# rest already written as an address. Only before one, so "www" alone stays.
+# glued on ("www dotyoutube.com"), cut to its "d" ("wwwwdgoogle.com") or a
+# fourth w ("wwww dot youtube.com"), the rest already written as an address.
+# Only before one, so "www" alone stays.
 _RE_WWW_HALF_JOINED = re.compile(
-    r"(?<![\w'’])[wW]{3,4}(?![wW])\s*(?:(?i:dot)\s*|\.\s+)"
+    r"(?<![\w'’])[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+|d)"
     r"((?i:[a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:" + _EMAIL_TLDS_ALL + r"))\b")
 _NOT_DOMAIN_WORDS = frozenset("the a an this that my your our its his her their and or of".split())
 _RE_AFTER_AT = re.compile(r"(?i)\bat\s+$")

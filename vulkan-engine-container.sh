@@ -34,7 +34,8 @@ if [ "$(git rev-parse HEAD)" != "$WHISPER_CPP_COMMIT" ]; then
     exit 1
 fi
 # TuxTalk's own changes (vulkan-engine-patches/): Your Words for Parakeet's
-# greedy decoder (parakeet_set_word_boost); whisper-server answering only
+# greedy decoder (parakeet_set_word_boost) and the pieces it may never pick
+# (parakeet_set_held_pieces); whisper-server answering only
 # requests with the key in WHISPER_API_KEY, and without the /load route any
 # local program could load a model file through. A patch that doesn't apply
 # stops the build rather than ship an engine without it.
@@ -64,6 +65,7 @@ cp samples/jfk.wav "$OUT/speed-check.wav"
 test -f "$OUT/libggml-vulkan.so" || { echo "❌ no Vulkan backend in the build"; exit 1; }
 test -f "$OUT/libparakeet.so" || { echo "❌ no Parakeet library in the build"; exit 1; }
 nm -D "$OUT/libparakeet.so" | grep -q parakeet_set_word_boost || { echo "❌ the Parakeet library has no word boost"; exit 1; }
+nm -D "$OUT/libparakeet.so" | grep -q parakeet_set_held_pieces || { echo "❌ the Parakeet library can't hold pieces back"; exit 1; }
 echo "Checking whisper-server keeps out requests without its key:"
 bash /build/vulkan-engine-check.sh "$OUT" "$WORK/whisper.cpp/models/for-tests-ggml-tiny.bin" ||
     { echo "❌ whisper-server doesn't do what its patches promise"; exit 1; }
