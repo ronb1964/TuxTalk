@@ -107,13 +107,14 @@ def tone_at_end(raw: str):
     ("Tell him Thursday, make that formal." gives "Tell him Thursday" and
     "make this more formal"); None when it doesn't end in one. A sentence end
     before the phrase stays with the message, a comma or dash doesn't. Nor
-    after a self-correction: "the dress code is casual, no wait, make that
-    formal" corrects "casual", and a formal rewrite would say the opposite.
-    The pause goes with the message for that check ("casual. Actually, make
-    that formal"), and a bare "No," or "wait," before the phrase counts too."""
-    from .ai_cleanup import has_correction
+    right after a self-correction: "the dress code is casual, no wait, make
+    that formal" corrects "casual", and a formal rewrite would say the
+    opposite. The pause goes with the message for that check ("casual.
+    Actually, make that formal"), and a bare "No," or "wait," before the
+    phrase counts too; one earlier ("no wait times this week") doesn't."""
+    from .ai_cleanup import ends_with_correction
     m = _TONE_AT_END.match(raw or "")
-    if (m is None or has_correction(m.group("message") + m.group("pause"))
+    if (m is None or ends_with_correction(m.group("message") + m.group("pause"))
             or _BARE_CUE.search(m.group("message"))):
         return None
     message = m.group("message").rstrip()
@@ -127,9 +128,11 @@ _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 # or date parts. Thousands' commas are gone by then (_THOUSANDS). "3,40" and
 # "3, 40" differ: one amount or two, so a rewrite that respaces it is refused.
 _NUMBER = re.compile(r"[-\u2212]?\d+(?:[.,:/]\d+)*")
-# A "not" in any spelling the engine writes, "don't" and "dont" alike.
+# A "not" in any spelling the engine writes, "don't" and "dont" alike, and
+# the words a formal rewrite puts in its place ("We can't" is "We are unable to").
 _NEGATION = re.compile(
-    r"\b(?:not|never|no|none|nothing|nobody|cannot)\b|\b\w+n['\u2019]t\b"
+    r"\b(?:not|never|no|none|nothing|nobody|cannot|neither|nor"
+    r"|unable|unavailable|unwilling)\b|\b\w+n['\u2019]t\b"
     r"|\b(?:do|does|did|is|are|was|were|wo|ca|could|would|should|has|have|had|ai|must)nt\b",
     re.IGNORECASE)
 

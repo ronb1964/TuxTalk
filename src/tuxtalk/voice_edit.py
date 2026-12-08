@@ -755,22 +755,24 @@ def handle_spoken_edit(raw: str, chunk_role, beeps_on: bool, injection_mode: str
 
 
 def edit_last_dictation(instruction: str, beeps_on: bool, injection_mode: str,
-                        message) -> None:
+                        message) -> bool:
     """A tone said at the end of a Type at pause recording ("..., make that
     formal"): every phrase of it on screen is changed as "edit that, make it
-    more formal" would change it, once its last phrase is typed."""
+    more formal" would change it, once its last phrase is typed. True when
+    it was."""
     target = voice_commands.spoken_edit_target()
     if not target:
         if not voice_commands.refused_as_sent(beeps_on):
             logger.info("Tone not changed: nothing of the recording on screen to change")
-        return
-    _edit_target(instruction, target, "last", beeps_on, injection_mode, message)
+        return False
+    return _edit_target(instruction, target, "last", beeps_on, injection_mode, message)
 
 
 def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, message):
     """Select *target*, the text TuxTalk just typed, and change it as
     *instruction* says ("edit that, ..."); a notice when it can't be. Not
-    changed as asked, the message is marked so no automatic Enter sends it."""
+    changed as asked, the message is marked so no automatic Enter sends it.
+    True when it was changed."""
     from . import voice_navigation as nav
     logger.info(f"Voice command: edit that ({len(target)} characters)")
     # Taken before selecting: the select keys, Delete or the rewrite go only
@@ -780,7 +782,7 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
     where = focused_window.look()
     if keyboard_output.not_where_typed(where[0], where):
         notices.edit_problem("focus_moved", beeps_on)
-        return
+        return False
     focused_class = where[0]
     if _refused_window(focused_class, beeps_on):
         return False
@@ -792,7 +794,7 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
         else:
             notices.edit_problem("edit_that_what", beeps_on)
             message.add("failed", None)     # asked to change it: not sent as it is
-        return
+        return False
     plan = nav.plan(nav.parse("select that"), target, "")
     try:
         selected = plan is not None and keyboard_output.output_backend().press_keys(
@@ -809,6 +811,7 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
         notices.edit_problem("shortcut_failed", beeps_on)
     elif edit_selection(lambda: instruction, beeps_on, injection_mode, focused_class,
                         time.time(), message, expected=target, window=where[1]):
-        return
+        return True
     # Not changed as asked: no automatic Enter sends it as it was.
     message.add("failed", None)
+    return False

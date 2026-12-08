@@ -41,7 +41,7 @@ from .beeps import CANCEL_BEEP, READY_BEEP
 from .chunk_text import carry_question, engine_period, hold_back_boundary
 from .key_commands import auto_send, ends_unfinished, split_key_command
 from .logger import error_without_words, setup_logger
-from .normalize import LINE_BREAK
+from .normalize import LINE_BREAK, plain_for_app
 from .window_classes import app_kind, tab_may_send, why_no_automatic_enter
 
 logger = setup_logger(__name__)
@@ -246,13 +246,13 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> N
     the key said after them. A tone said at their end ("..., make that
     formal") rewrites a whole dictation before it's typed; in Type at pause,
     whose earlier phrases are on screen already, it changes the recording
-    there once this last phrase is in, as "edit that" does, and nothing
-    sends it then."""
+    there once this last phrase is in, as "edit that" does, and only a key
+    said after the tone sends it then, once it's changed."""
     raw, said = split_key_command(as_words, live.command_language)
     raw, tone = _tone_said(raw, job)
     on_screen = bool(tone) and job.chunk_role is not None
-    if on_screen:
-        said = ""
+    # On screen, a key said after the tone waits for the change to be made.
+    said_after_edit, said = (said, "") if on_screen else ("", said)
     # The AI can change what a sentence means ("under a van" made formal
     # came out "under the influence"), so a rewrite is never sent before the
     # user has read it: no automatic Enter. A key said with the tone is theirs.
@@ -275,8 +275,18 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> N
     _tell_done(words.text, job)
     if words.text:
         _deliver(words, audio_f32, job)
-    if on_screen and not job.message.cancelled:
-        voice_edit.edit_last_dictation(tone, job.beeps_on, job.injection_mode, job.message)
+    if on_screen:
+        _tone_on_screen(tone, said_after_edit, job)
+
+
+def _tone_on_screen(tone: str, said: str, job: _Job) -> None:
+    """A Type at pause recording on screen changed in *tone* (edit that),
+    then the key *said* after it pressed, once it's changed; nothing after Esc."""
+    if (not job.message.cancelled
+            and voice_edit.edit_last_dictation(tone, job.beeps_on, job.injection_mode,
+                                               job.message)
+            and said and not job.message.cancelled):
+        press_said(said, job.chunk_role, after_words=True, message=job.message)
 
 
 def _nothing_to_type(raw: str, said: str, in_password: bool, job: _Job) -> bool:
@@ -531,8 +541,9 @@ def _tone_said(raw: str, job: _Job) -> tuple[str, str]:
 def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     """A whole dictation that ended in a tone, rewritten in it before it's
     typed; as spoken when the AI can't (voice_edit.restyle tells the user).
-    The spaces _shape_text put around the words stay where they were, and
-    the words as said are kept in Recent Dictations."""
+    The spaces _shape_text put around the words stay where they were, the
+    rewrite is shaped for the app as they were (plain text in a terminal),
+    and the words as said are kept in Recent Dictations."""
     # Line breaks said at either end ("new paragraph ..., make that formal")
     # stay outside what the AI rewrites: its answer came back without them.
     core = _RE_END_BREAKS.fullmatch(words.text).group(2)
@@ -541,12 +552,22 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     result = voice_edit.restyle(core, instruction, job.beeps_on)
     if result is None:
         return words
+    # Shaped as the words were: "Git status." in a terminal fails as a command.
+    result = plain_for_app(result, _plain_kind())
     # The words as said go in Recent Dictations too, before the rewrite:
     # never typed, they'd be nowhere if the AI changed what they meant.
     from . import history
     history.add_entry(core.replace(LINE_BREAK, "\n"))
     start = words.text.index(core)
     return words._replace(text=words.text[:start] + result + words.text[start + len(core):])
+
+
+def _plain_kind() -> str:
+    """The focused app's kind (window_classes.app_kind) where "Plain text in
+    terminals and code editors" is on, else "": the text is shaped for it."""
+    if not live.adapt_to_app:
+        return ""
+    return app_kind(focused_window.acts_as(focused_window.window_class()))
 
 
 _BREAK_OR_SPACE = f"(?:{re.escape(LINE_BREAK)}| )*"
@@ -599,9 +620,8 @@ def _shape_text(raw: str, said: str, key, job: _Job):
     correction cue, held for the next one. *key* is _key_to_press's answer."""
     press, cut_off, held_back = key
     # Normalize text (voice commands, punctuation, spacing), plainer for a
-    # terminal or code editor ("Plain text in terminals and code editors").
-    kind = (app_kind(focused_window.acts_as(focused_window.window_class()))
-            if live.adapt_to_app else "")
+    # terminal or code editor.
+    kind = _plain_kind()
     # A pause is not a sentence end, so a middle chunk gets no auto-period
     # of its own; the last chunk (or type_at_pause.flush_boundary) ends the sentence.
     # "press enter" at the end of one does end it: the message is sent.

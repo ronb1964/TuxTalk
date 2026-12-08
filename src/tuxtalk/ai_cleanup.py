@@ -150,6 +150,14 @@ def has_correction(sentence: str) -> bool:
     return any(_restates_with_actually(a, b) for a, b in zip(parts, parts[1:]))
 
 
+def ends_with_correction(text: str) -> bool:
+    """True if *text* ends on a correction phrase ("casual, no wait,"), so
+    what's said after it corrects what's before; one with words after it
+    ("no wait times this week") has been answered already."""
+    ends = [m.end() for m in _RE_CORRECTION.finditer(text)]
+    return bool(ends) and not re.search(r"\w", text[ends[-1]:])
+
+
 def is_bare_cue(sentence: str) -> bool:
     """True if *sentence* is only a correction phrase ("No wait."), so the
     corrected value is still to come."""

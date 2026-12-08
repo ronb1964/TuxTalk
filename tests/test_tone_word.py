@@ -182,6 +182,18 @@ def test_a_key_said_after_the_tone_is_pressed_after_the_rewrite(dictate):
     assert events == [("typed", "Looking forward to seeing you Thursday!"), ("pressed", "ENTER")]
 
 
+def test_in_a_terminal_the_rewrite_is_plain_text_like_the_words(dictate, monkeypatch):
+    """"Plain text in terminals": "Run the backup." isn't a command there."""
+    from tuxtalk import focused_window
+    from tuxtalk import live_settings as live
+    monkeypatch.setattr(live, "adapt_to_app", True)
+    monkeypatch.setattr(focused_window, "window_class", lambda: "org.kde.konsole")
+    monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.konsole", None))
+    events = dictate("run the backup tonight, make that formal",
+                     _FakeAI("Please run the backup tonight."))
+    assert events == [("typed", "please run the backup tonight ")]
+
+
 @pytest.mark.parametrize("ai", [
     None,                                               # the AI is off
     _FakeAI("Anything.", ready=False),                  # still starting
@@ -221,6 +233,21 @@ def test_type_at_pause_changes_the_recording_on_screen_and_doesnt_send_it(dictat
                       ("edit on screen", "make this more formal")]
 
 
+@pytest.mark.parametrize("changed, pressed", [(True, [("pressed", "ENTER")]), (False, [])])
+def test_type_at_pause_presses_a_key_said_after_the_tone_once_it_is_changed(
+        dictate, monkeypatch, changed, pressed):
+    """"..., make that formal, press enter": the Enter was dropped without a
+    word. It's the user's own, so it goes once the recording is changed."""
+    from tuxtalk import voice_edit
+    edits = []
+    monkeypatch.setattr(voice_edit, "edit_last_dictation",
+                        lambda instruction, *a: edits.append(instruction) or changed)
+    events = dictate("and the paint is ready, make that formal, press enter", _FakeAI("x"),
+                     chunk_role="last")
+    assert edits == ["make this more formal"]
+    assert events == [("typed", "and the paint is ready ")] + pressed
+
+
 def test_mid_recording_the_phrase_is_words(dictate):
     events = dictate("we can do it then, make that formal", _FakeAI("x"), chunk_role="middle")
     assert [(what, text.strip()) for what, text in events] == [
@@ -246,6 +273,8 @@ def test_a_rewrite_that_changes_a_number_or_the_meaning_is_not_used(before, afte
     ("We cant do it for less than 2400 dollars.", "We cannot do it for less than $2,400."),
     ("I dont think we should use it.", "I do not think we should use it."),
     ("Meet at 3:30.", "Could we meet at 3:30 PM?"),
+    ("We can't make it Friday.", "Unfortunately, we are unable to attend on Friday."),
+    ("The part isn't available.", "Unfortunately, the part is unavailable."),
 ])
 def test_a_fair_rewrite_is_still_used(before, after):
     assert restyle_keeps_facts(before, after)
@@ -265,6 +294,18 @@ def test_a_correction_or_a_value_is_not_read_as_a_tone(raw):
     """"casual, no wait, make that formal" corrects "casual"; rewritten
     formally it would say the opposite. "warmer" and "relaxed" are values."""
     assert tone_at_end(raw) is None
+
+
+@pytest.mark.parametrize("raw, message", [
+    ("No wait times this week, make that friendlier.", "No wait times this week"),
+    ("I mean it, thanks for everything, make that friendlier.",
+     "I mean it, thanks for everything"),
+    ("Scratch that idea, we'll paint it Friday, make that formal.",
+     "Scratch that idea, we'll paint it Friday"),
+])
+def test_a_correction_phrase_earlier_in_the_message_doesnt_stop_a_tone(raw, message):
+    """Only one right before the tone corrects with it; these are words."""
+    assert tone_at_end(raw)[0] == message
 
 
 def test_the_ai_sees_real_line_breaks_and_a_marker_in_its_answer_is_refused(dictate):

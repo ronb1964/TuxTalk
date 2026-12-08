@@ -16,6 +16,14 @@ before 0.15.0, so older entries use that name.
   English commands keep working. Only these for now, and written without
   a Spanish speaker, so it's never picked for you at setup; Discussion #60
   asks Spanish speakers to say what sounds wrong.
+- A tone word works in a message that has "no wait" or "I mean" earlier
+  in it ("no wait times this week, make that friendlier"): only one right
+  before the tone makes it a correction. In a terminal the rewrite is plain
+  text, as the words would have been ("please run the backup", not "Please
+  run the backup."). With Type at pause, "..., make that formal, press
+  enter" presses Enter once the message is changed, where the Enter was
+  dropped. And "We can't" made formal as "We are unable to" is used: it
+  was refused as if the "not" had gone.
 - In German, Portuguese and Icelandic, where "um" is a word, Fix
   self-corrections can't take it out any more: "Wir treffen uns um 15 Uhr,
   sorry, um 16 Uhr" could come out as "Wir treffen uns 16 Uhr", since the
