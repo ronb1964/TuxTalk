@@ -11,7 +11,8 @@ so a build is never asked for with something still left to do.
 
 What it reads: git, CODE_HEALTH.md (the rows, the monthly sweep's next date,
 and the "Release X.Y checked through" line Step 1b and 1c fill in) and
-CHANGELOG.md's [Unreleased] section.
+CHANGELOG.md's section for the release: [Unreleased], or [X.Y.Z] once the
+version bump has named it (a rebuild after the bump is gated too).
 """
 import datetime
 import os
@@ -119,12 +120,16 @@ def checked_through(version, step):
     return True, f"{step} checked through {commit}, nothing they cover changed since"
 
 
-def changelog_has_the_release():
-    """CHANGELOG.md's [Unreleased] says what this release changes."""
+def changelog_has_the_release(version):
+    """CHANGELOG.md's section for *version* says what this release changes:
+    [Unreleased], or the one the version bump named ([0.27.0] for "0.27")."""
     text = _read("CHANGELOG.md")
-    m = re.search(r"## \[Unreleased\]\n(.*?)\n## ", text, re.DOTALL)
-    entries = m.group(1).count("\n- ") if m else 0
-    return entries > 0, f"[Unreleased] has {entries} entries"
+    named = re.escape(version) + (r"(?:\.\d+)?" if version.count(".") == 1 else "")
+    m = re.search(rf"## \[(Unreleased|{named})\][^\n]*\n(.*?)\n## ", text, re.DOTALL)
+    if not m:
+        return False, f"CHANGELOG.md has no [Unreleased] or [{version}] section"
+    entries = m.group(2).count("\n- ")
+    return entries > 0, f"[{m.group(1)}] has {entries} entries"
 
 
 def tests_pass():
@@ -164,7 +169,7 @@ def main(argv):
               _checked(something_paid_down, version), _checked(sweep_not_due),
               _checked(checked_through, version, "reviews"),
               _checked(checked_through, version, "texts"),
-              _checked(changelog_has_the_release)]
+              _checked(changelog_has_the_release, version)]
     if not quick:
         checks.append(_checked(tests_pass))
     for ok, said in checks:
