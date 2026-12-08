@@ -228,7 +228,9 @@ _MULTI_WORD_REPLACEMENTS = [
     # space, so "U.S." and an ellipsis keep theirs.
     (re.compile(_ENGINE_PERIOD + r"\bexclamation\s+(?:point|mark)\b", re.IGNORECASE), "!"),
     (re.compile(_ENGINE_PERIOD + r"\bquestion\s+mark\b", re.IGNORECASE), "?"),
-    (re.compile(r"\bfull\s*stop\b", re.IGNORECASE), "."),
+    # With the engine's own mark after it taken too: "done full stop, it is"
+    # typed "done. , it is".
+    (re.compile(r"\bfull\s*stop\b[.,]?", re.IGNORECASE), "."),
     (re.compile(r"\bdot\s+dot\s+dot\b|\bellipsis\b", re.IGNORECASE), "…"),
     (re.compile(r"\bopen\s+parenthesis\b", re.IGNORECASE), "("),
     (re.compile(r"\bclose\s+parenthesis\b", re.IGNORECASE), ")"),
@@ -272,7 +274,7 @@ _SINGLE_WORD_REPLACEMENTS = [
     (re.compile(r"\bsemicolon\b" + _ENGINE_MARK_THEN_WORD.format(own=";"), re.IGNORECASE),
      _said_mark(";")),
     (re.compile(r"\bcolon\b" + _ENGINE_MARK_AFTER.format(own=":"), re.IGNORECASE), ":"),
-    (re.compile(r"\bperiod\b\.?", re.IGNORECASE), "."),
+    (re.compile(r"\bperiod\b[.,]?", re.IGNORECASE), "."),
     (re.compile(r"\bapostrophe\b", re.IGNORECASE), "'"),
     # "em dash" MUST run before the bare hyphen/dash rule — otherwise
     # "em dash" is rewritten to "em -" first and this pattern never matches.
@@ -735,11 +737,12 @@ _RE_SPOKEN_DOT_DOMAIN = re.compile(
     re.IGNORECASE
 )
 # A "www" Parakeet left half-joined: "www dot youtube.com", with the "dot"
-# glued on ("www dotyoutube.com"), cut to its "d" ("wwwwdgoogle.com") or a
-# fourth w ("wwww dot youtube.com"), the rest already written as an address.
+# glued on ("www dotyoutube.com"), cut to its "d" after a fourth w
+# ("wwwwdgoogle.com"; after three, "wwwdropbox.com" is the address's own d)
+# or a fourth w ("wwww dot youtube.com"), the rest already written as an address.
 # Only before one, so "www" alone stays.
 _RE_WWW_HALF_JOINED = re.compile(
-    r"(?<![\w'’])[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+|d)"
+    r"(?<![\w'’])(?:[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+)|[wW]{4}d)"
     r"((?i:[a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:" + _EMAIL_TLDS_ALL + r"))\b")
 _NOT_DOMAIN_WORDS = frozenset("the a an this that my your our its his her their and or of".split())
 _RE_AFTER_AT = re.compile(r"(?i)\bat\s+$")

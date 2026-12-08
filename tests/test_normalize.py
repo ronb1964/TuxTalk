@@ -834,10 +834,9 @@ def test_an_address_said_alone_is_the_address_and_nothing_else(said, expected):
     assert _whole(said) == expected + " "
 
 
-# Parakeet half-joins a spoken "www" address (issue #61, recorded in Ron's
-# voice, Dec 2026): the name and ending written as one ("youtube.com"), the
-# "dot" after "www" a word, sometimes glued on, and "www" now and then with a
-# fourth w.
+# Parakeet half-joins a spoken "www" address (issue #61): the name and
+# ending written as one ("youtube.com"), the "dot" after "www" a word,
+# sometimes glued on, and "www" now and then with a fourth w.
 @pytest.mark.parametrize("said", ["www dot youtube.com", "Www dot youtube.com.",
                                   "www dotyoutube.com", "wwww dot youtube.com",
                                   "wwwwdyoutube.com",
@@ -850,6 +849,19 @@ def test_a_half_written_www_address_joins_inside_a_sentence():
     assert (normalize_text("go to www dot youtube.com for the video")
             == "Go to www.youtube.com for the video.")
     assert normalize_text("wwwwdotgoogle dot com.") == "www.google.com."
+
+
+@pytest.mark.parametrize("said", ["wwwdropbox.com", "wwwdocs.python.org"])
+def test_an_address_glued_to_three_ws_keeps_its_own_d(said):
+    """A bare "d" is a cut "dot" only after a fourth w: "www.ropbox.com"."""
+    assert normalize_text(said).rstrip(".").lower() == said
+
+
+@pytest.mark.parametrize("said", ["I am done period, it is time to go",
+                                  "I am done full stop, it is time to go"])
+def test_the_engines_comma_after_a_spoken_period_goes(said):
+    """It typed "I am done. , it is time to go."."""
+    assert normalize_text(said) == "I am done. It is time to go."
 
 
 @pytest.mark.parametrize("said", ["the dot youtube.com sent", "put a dot github.com"])
