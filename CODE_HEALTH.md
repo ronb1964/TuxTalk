@@ -11,6 +11,8 @@ duplicate check over all of src/tuxtalk, then Claude and Codex each on the 30 la
 the dictation path and setup/system; every medium and above checked by hand: rows 115 to 125). Ron
 started it 2026-11-19; Bernát Gábor had answered on #39 that he writes with Claude too. Next: 2026-12-19.
 The one before: 2026-10-23 (Claude and Codex on every file, then a verifier
+
+Release 0.27 checked through: reviews fc0298d9, texts fc0298d9 (Step 1b: Claude and Codex on every file since v0.26.0, then on each later commit, fix checks to the last; Step 1c: every user text read against the code, and each later text change by both reviewers).
 per area: about 860 confirmed findings, 12 high, 117 medium, 731 low).
 
 ## 0.18 (done)
