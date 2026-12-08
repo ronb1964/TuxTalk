@@ -257,6 +257,9 @@ def _type_boundary(message, pending: dict, tail: str, injection_mode: str) -> No
     # turn a "." into "。": pasted, it goes past one.
     typed = injection_mode.lower() == "auto" and not keyboard_layout.input_method_in_use()
     mode = "type" if typed else injection_mode
+    if typed:
+        # Else delivery's configured='type' reads as Keystroke Typing chosen.
+        logger.info("Chunk boundary: typed with keys, as Auto types a mark or space")
     try:
         outcome = delivery.inject_text(tail, mode, into=pending["where"], message=message)
     except Exception as e:      # a bug in delivery: the next phrase goes on
