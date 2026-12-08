@@ -399,16 +399,16 @@ chmod -R a+rX AppDir/usr/src/tuxtalk
 # Prove the OpenSSL 3 fallback with the system's copy out of the way, as on
 # Fedora 45. The container is thrown away after the build, so moving its
 # libraries is safe.
-_SYS_SSL=/usr/lib/x86_64-linux-gnu
+_SYS_LIBS=/usr/lib/x86_64-linux-gnu
 mkdir -p /tmp/hidden-openssl
-mv "$_SYS_SSL"/libssl.so.3 "$_SYS_SSL"/libcrypto.so.3 /tmp/hidden-openssl/
+mv "$_SYS_LIBS"/libssl.so.3 "$_SYS_LIBS"/libcrypto.so.3 /tmp/hidden-openssl/
 _SSL_STATUS=0
 _SSL_CHECK=$(PYTHONHOME=AppDir/usr LD_LIBRARY_PATH=AppDir/usr/lib \
     PYTHONPATH="AppDir/usr/src:AppDir/usr/lib/python${PYTHON_VERSION}/site-packages" \
     AppDir/usr/bin/python3 -c "import tuxtalk, ssl
 trusted = ssl.create_default_context().cert_store_stats()['x509_ca']
 print(tuxtalk.USING_BUNDLED_OPENSSL, trusted > 0, ssl.OPENSSL_VERSION)" 2>&1) || _SSL_STATUS=$?
-mv /tmp/hidden-openssl/* "$_SYS_SSL"/
+mv /tmp/hidden-openssl/* "$_SYS_LIBS"/
 case "$_SSL_STATUS:$_SSL_CHECK" in
     "0:True True OpenSSL 3."*) echo "   ✅ OpenSSL 3 fallback bundled ($_SSL_CHECK)" ;;
     *) echo "❌ ERROR: Python can't use the bundled OpenSSL 3: $_SSL_CHECK"; exit 1 ;;
@@ -418,7 +418,7 @@ esac
 # way, AppRun's trial start must fail, and python3 (which binds every function
 # as it loads) must start on the bundled copy and parse XML with it.
 mkdir -p /tmp/hidden-expat
-mv "$_SYS_SSL"/libexpat.so.1* /tmp/hidden-expat/
+mv "$_SYS_LIBS"/libexpat.so.1* /tmp/hidden-expat/
 _EXPAT_STATUS=0
 if LD_BIND_NOW=1 LD_LIBRARY_PATH=AppDir/usr/lib AppDir/usr/bin/python3 -I -S -c "" \
         >/dev/null 2>&1; then
@@ -428,7 +428,7 @@ else
         AppDir/usr/bin/python3 -I -c "import xml.parsers.expat as x
 x.ParserCreate().Parse('<a/>', True); print(x.EXPAT_VERSION)" 2>&1) || _EXPAT_STATUS=$?
 fi
-mv /tmp/hidden-expat/* "$_SYS_SSL"/
+mv /tmp/hidden-expat/* "$_SYS_LIBS"/
 case "$_EXPAT_STATUS:$_EXPAT_CHECK" in
     "0:expat_"*) echo "   ✅ libexpat fallback bundled ($_EXPAT_CHECK)" ;;
     *) echo "❌ ERROR: Python can't use the bundled libexpat: $_EXPAT_CHECK"; exit 1 ;;

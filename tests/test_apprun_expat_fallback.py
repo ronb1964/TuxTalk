@@ -7,7 +7,8 @@ Ubuntu's security updates make the bundled python3 call a libexpat function
 bundled Python first, every symbol bound up front, and puts the bundled
 libexpat in front only when that fails: it is older than most systems' and
 would serve every library loaded after it. These run the real AppRun, taken
-from container-build.sh, and the build's check of the bundled copy.
+from container-build.sh, and check the build still proves the fallback
+with its own libexpat hidden.
 """
 import os
 import pathlib
@@ -17,8 +18,9 @@ import subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = (ROOT / "container-build.sh").read_text()
 
-# Behaves like the real python3 on a system libexpat that is OLD_SYSTEM_EXPAT
-# or current: with an old one and the bundled folder not first, a start that
+# Behaves like a python3 linked without full binding (today's binds every
+# function as it loads) on a system libexpat that is OLD_SYSTEM_EXPAT or
+# current: with an old one and the bundled folder not first, a start that
 # binds every symbol up front (LD_BIND_NOW) fails at once, and one that binds
 # lazily gets going and fails later, when the function is first called. A
 # start that runs TuxTalk prints the library path it got.
@@ -73,7 +75,7 @@ def test_the_build_proves_the_fallback_with_the_system_libexpat_hidden():
     """The build hides its own libexpat, then wants AppRun's trial start to
     fail and the real python3 to parse XML on the bundled copy."""
     assert 'cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"' in BUILD
-    assert 'mv "$_SYS_SSL"/libexpat.so.1* /tmp/hidden-expat/' in BUILD
+    assert 'mv "$_SYS_LIBS"/libexpat.so.1* /tmp/hidden-expat/' in BUILD
     trial = re.search(r'if ! (LD_BIND_NOW=1 "\$\{HERE\}/usr/bin/python3" -I -S -c "")', BUILD)
     assert trial, "AppRun's trial start has changed: change the build's proof to match"
     assert 'LD_BIND_NOW=1 LD_LIBRARY_PATH=AppDir/usr/lib AppDir/usr/bin/python3 -I -S -c ""' in BUILD
