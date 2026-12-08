@@ -129,7 +129,7 @@ def changelog_has_the_release(version):
     named = re.escape(version) + (r"\.0" if version.count(".") == 1 else "")
     sections = re.finditer(rf"^## \[(Unreleased|{named})\][^\n]*\n(.*?)(?=^## |\Z)", text,
                            re.DOTALL | re.MULTILINE)
-    counted = [(name, len(re.findall(r"^- ", body, re.MULTILINE))) for name, body in
+    counted = [(name, len(re.findall(r"^- +\S", body, re.MULTILINE))) for name, body in
                (m.groups() for m in sections)]
     if not counted:
         return False, f"CHANGELOG.md has no [Unreleased] or [{version}] section"

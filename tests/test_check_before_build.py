@@ -65,3 +65,13 @@ def test_other_sections_never_count_for_0_27(gate, header):
 def test_the_last_section_in_the_file_and_an_entry_right_under_its_header(gate):
     ok, said = gate("# Changelog\n\n" + OLDER + "## [0.27.0] - 2026-12-08\n- One.\n- Two.", "0.27")
     assert ok and said == "[0.27.0] has 2 entries"
+
+
+@pytest.mark.parametrize("changelog", [
+    "## [0.27.0]\n- \n\n" + OLDER,                                   # an empty bullet
+    '[ref]: https://example.org "## [0.27.0]"\n\n- Unrelated.\n\n' + OLDER,
+    "Notes ## [0.27.0] inline\n\n- Unrelated.\n\n" + OLDER,
+])
+def test_no_real_entry_never_passes(gate, changelog):
+    ok, _ = gate("# Changelog\n\n" + changelog, "0.27")
+    assert not ok
