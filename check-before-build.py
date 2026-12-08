@@ -122,14 +122,19 @@ def checked_through(version, step):
 
 def changelog_has_the_release(version):
     """CHANGELOG.md's section for *version* says what this release changes:
-    [Unreleased], or the one the version bump named ([0.27.0] for "0.27")."""
+    [Unreleased], or the one the version bump named ([0.27.0] for "0.27").
+    Passes when either has an entry, so an empty [Unreleased] opened above
+    the bumped section doesn't stop a rebuild."""
     text = _read("CHANGELOG.md")
-    named = re.escape(version) + (r"(?:\.\d+)?" if version.count(".") == 1 else "")
-    m = re.search(rf"## \[(Unreleased|{named})\][^\n]*\n(.*?)\n## ", text, re.DOTALL)
-    if not m:
+    named = re.escape(version) + (r"\.0" if version.count(".") == 1 else "")
+    sections = re.finditer(rf"^## \[(Unreleased|{named})\][^\n]*\n(.*?)(?=^## |\Z)", text,
+                           re.DOTALL | re.MULTILINE)
+    counted = [(name, len(re.findall(r"^- ", body, re.MULTILINE))) for name, body in
+               (m.groups() for m in sections)]
+    if not counted:
         return False, f"CHANGELOG.md has no [Unreleased] or [{version}] section"
-    entries = m.group(2).count("\n- ")
-    return entries > 0, f"[{m.group(1)}] has {entries} entries"
+    name, entries = max(counted, key=lambda pair: pair[1])
+    return entries > 0, f"[{name}] has {entries} entries"
 
 
 def tests_pass():
