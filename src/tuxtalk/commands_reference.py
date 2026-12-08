@@ -95,8 +95,8 @@ SECTIONS = (
         _inline("period", "full stop", result=".", german=("Punkt",),
                 spanish=("punto", "punto y seguido", "punto final"),
                 note='Said on its own it goes on the end of what\'s there: "Is it ready?" '
-                     'then "period" makes "Is it ready."; "exclamation mark" after a '
-                     'question mark makes "?!"'),
+                     'then a period said alone makes "Is it ready."; an exclamation '
+                     'mark after a question mark makes "?!"'),
         _inline("question mark", result="?", german=("Fragezeichen",),
                 spanish=("signo de interrogación", "cierra interrogación")),
         _inline(result="¿", spanish=("abre interrogación",)),

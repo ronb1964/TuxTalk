@@ -21,7 +21,7 @@
       <li>OpenAI's Whisper for 99 languages, from Tiny up to Large-v3</li>
       <li>Any graphics card through Vulkan (NVIDIA, AMD or Intel), or CUDA on NVIDIA</li>
       <li>First run picks a setup for your computer and language</li>
-      <li>Voice commands for punctuation, new lines and undo, plus your own phrases, in English or German, and Spanish as a first try</li>
+      <li>Voice commands for punctuation, new lines and undo, plus your own phrases, in English or German; Spanish has punctuation, line breaks, Enter and Tab as a first try</li>
       <li>Optional AI corrections, also on your computer: "three o'clock, no wait, four" types "four o'clock"</li>
       <li>Fix a Word teaches it names and terms it keeps getting wrong</li>
       <li>Hands-free mode that stops by itself when you go quiet</li>
