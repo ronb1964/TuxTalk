@@ -387,14 +387,8 @@ echo "   Bundling libexpat fallback..."
 EXPAT_DIR=AppDir/usr/lib/expat
 mkdir -p "$EXPAT_DIR"
 cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
-_EXPAT_MISSING=$(comm -23 \
-    <(nm -D --undefined-only AppDir/usr/bin/python3 "AppDir/usr/lib/libpython${PYTHON_VERSION}.so.1.0" \
-        | awk '$2 ~ /^XML_/ {print $2}' | sort -u) \
-    <(nm -D --defined-only "$EXPAT_DIR/libexpat.so.1" | awk '{print $3}' | sort -u))
-if [ -n "$_EXPAT_MISSING" ]; then
-    echo "❌ ERROR: the bundled libexpat lacks what the bundled Python calls: $_EXPAT_MISSING"
-    exit 1
-fi
+bash packaging/check-bundled-expat.sh "$EXPAT_DIR/libexpat.so.1" \
+    AppDir/usr/bin/python3 "AppDir/usr/lib/libpython${PYTHON_VERSION}.so.1.0"
 
 # Copy TuxTalk source
 echo "   Copying TuxTalk source..."
