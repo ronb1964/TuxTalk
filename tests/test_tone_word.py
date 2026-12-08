@@ -264,6 +264,8 @@ def test_mid_recording_the_phrase_is_words(dictate):
     ("Pay 1,50 euros.", "Please pay 50,1 euros."),        # a decimal comma's parts swapped
     ("Pay 3, 40 euros each.", "Please pay 3,40 euros."),  # two amounts made one
     ("I dont think we should use it.", "We should use it."),   # the "not" dropped
+    ("Pay $50.", "Please pay $50 plus $500."),            # an amount added
+    ("See you next week.", "See you next week, in two days."),  # a time added
 ])
 def test_a_rewrite_that_changes_a_number_or_the_meaning_is_not_used(before, after):
     assert not restyle_keeps_facts(before, after)

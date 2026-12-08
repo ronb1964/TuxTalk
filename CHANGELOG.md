@@ -23,7 +23,9 @@ before 0.15.0, so older entries use that name.
   run the backup."). With Type at pause, "..., make that formal, press
   enter" presses Enter once the message is changed, where the Enter was
   dropped. And "We can't" made formal as "We are unable to" is used: it
-  was refused as if the "not" had gone.
+  was refused as if the "not" had gone. A rewrite that adds an amount
+  ("Pay $50" made "Please pay $50 plus $500") is refused; only one that
+  drops or changes one was.
 - Type at pause pastes the mark between two phrases where IBus is
   switched to an input method on KDE and other desktops too, as it did on
   GNOME: typed, a "." could come out "。".

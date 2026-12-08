@@ -164,11 +164,18 @@ def _durations(text: str) -> collections.Counter:
 def restyle_keeps_facts(before: str, after: str) -> bool:
     """Whether *after*, the AI's rewrite of *before* in another tone, can be
     typed in its place: every number and amount of time kept, as many times
-    and as written (a date, a price, a phone number or a delay changed is
-    the harm that matters), a "not" kept where there was one (dropped, the
-    meaning flips), not empty, and not padded out to several times the
-    length (made-up details)."""
+    and as written, and none added but one spelling out an amount of time
+    said (a date, a price, a phone number or a delay changed, or "$50" made
+    "$50 plus $500", is the harm that matters), a "not" kept where there
+    was one (dropped, the meaning flips), not empty, and not padded out to
+    several times the length (made-up details)."""
     if not after.strip() or _numbers(before) - _numbers(after):
+        return False
+    # Every number added only spells out an amount of time said ("a week",
+    # "one week"); dropped or changed, an amount of time is refused below.
+    said_amounts = {amount for amount, _unit in _durations(before)}
+    added = _numbers(after) - _numbers(before)
+    if any(number not in said_amounts for number in added):
         return False
     if _durations(before) - _durations(after):
         return False
