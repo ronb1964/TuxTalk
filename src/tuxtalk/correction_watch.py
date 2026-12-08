@@ -63,14 +63,22 @@ class _Word(NamedTuple):
         """Whether a mark follows it ("MB." or "on,"): no phrase runs across."""
         return not self.raw.endswith(self.core)
 
+    @property
+    def mark_before(self) -> bool:
+        """Whether a mark comes before it ('"MB"'), as mark_after."""
+        return not self.raw.startswith(self.core)
+
 
 def _words(text):
     """The _Words of *text*."""
     found = []
     for m in _WORD.finditer(text):
         core = _EDGES.match(m.group()).group(1)
-        if core:
+        if re.search(r"\w", core):
             found.append(_Word(core.lower(), core, m.group()))
+        elif found:
+            # A dash on its own is no word, but a mark after the one before.
+            found[-1] = found[-1]._replace(raw=found[-1].raw + m.group())
     return found
 
 
@@ -117,7 +125,7 @@ def _capital_only_run(typed, around):
         return None
     (i1, i2), (j1, j2) = run
     pairs = list(zip(typed[i1:i2], around[j1:j2], strict=False))
-    starts_sentence = re.search(r"[.!?\u2026:]$", around[j1 - 1].raw)
+    starts_sentence = re.search(r"[.!?\u2026:][\"'\u201d\u2019)\]]*$", around[j1 - 1].raw)
     if (i2 - i1 != j2 - j1 or starts_sentence
             or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs)):
         return None
@@ -126,13 +134,16 @@ def _capital_only_run(typed, around):
 
 def _with_a_neighbour(typed, around, run):
     """*run* with the unchanged word after it, else the one before, where no
-    mark comes between ("on box", not "MB. Then"), so a fix of a word that
-    means anything on its own ("on" to "Onn") changes only that phrase;
-    None when neither is joined to it."""
+    mark comes between ("on box", not "MB. Then" nor 'said "MB"'), so a fix
+    of a word that means anything on its own ("on" to "Onn") changes only
+    that phrase; None when neither is joined to it."""
     (i1, i2), (j1, j2) = run
-    if not typed[i2 - 1].mark_after and not around[j2 - 1].mark_after:
+
+    def joined(words, left, right):
+        return not words[left].mark_after and not words[right].mark_before
+    if joined(typed, i2 - 1, i2) and joined(around, j2 - 1, j2):
         return (i1, i2 + 1), (j1, j2 + 1)
-    if not typed[i1 - 1].mark_after and not around[j1 - 1].mark_after:
+    if joined(typed, i1 - 1, i1) and joined(around, j1 - 1, j1):
         return (i1 - 1, i2), (j1 - 1, j2)
     return None
 

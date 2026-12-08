@@ -64,6 +64,9 @@ def test_an_everyday_word_given_a_capital_is_no_fix():
      "We use docker. And jellyfin for the media here."),
     # A capital taken away offered the same word twice.
     ("We run Kubernetes on the server here.", "We run kubernetes on the server here."),
+    # A sentence that ends in a quote.
+    ("We use docker jellyfin for the media here.",
+     'We use docker.\u201d Jellyfin for the media here.'),
     # An everyday word edited beside a name: "big" to "large" isn't a fix.
     ("I installed the big Jellyfin server today.",
      "I installed the large Jellyfin server today."),
@@ -76,6 +79,11 @@ def test_ordinary_edits_near_a_name_or_a_capital_offer_nothing(typed, now):
     # The word after is across a full stop: the one before is taken.
     ("We set up MB. Then it worked fine for us.", "We set up Emby. Then it worked fine for us.",
      ("up mb", "up Emby")),
+    # A quote between counts as a mark too: "said mb" never matches 'said "MB"'.
+    ('He said "MB" was the one to use.', 'He said "Emby" was the one to use.', None),
+    # And a dash: "on box" never matches "on \u2014 box", so "the on" is taken.
+    ("I like the on \u2014 box model a lot.", "I like the Onn \u2014 box model a lot.",
+     ("the on", "the Onn")),
     # Every word heard means anything: "on the" alone would rewrite every "on the".
     ("I like the on the box model a lot.", "I like the Onn box model a lot.",
      ("on the box", "Onn box")),
