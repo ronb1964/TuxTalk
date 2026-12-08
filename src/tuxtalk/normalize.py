@@ -469,6 +469,89 @@ _GERMAN_MARKS = [
 ]
 
 
+# --- Spanish, when voice commands are said in Spanish (lang "es"), a first try ---
+# Built without a Spanish speaker yet (Discussion #60 asks for one): the
+# marks and line breaks only. Each Spanish phrase is turned into the English
+# words for it, so the English rules do the rest (the engine's pause marks,
+# spacing, quotes); ¿ and ¡, which English hasn't, go in as they are. First
+# the cases where the word is just a word are held as said: "una coma",
+# "que coma" (the verb), "en coma", "a las tres en punto", "punto de vista",
+# "ganamos por dos puntos", "el guion de la película".
+_ES_MARK = (r"coma|punto(?:\s+y\s+(?:coma|aparte|seguido)|\s+final)?|dos\s+puntos|gui[oó]n|"
+            r"nuev[oa]\s+(?:l[ií]nea|p[aá]rrafo)|salto\s+de\s+l[ií]nea|puntos\s+suspensivos")
+_ES_DETERMINER = (r"un|una|el|la|los|las|este|esta|ese|esa|aquel|aquella|cada|otro|otra|"
+                  r"ning[uú]n|ninguna|alg[uú]n|alguna|sin|con|mi|tu|su|nuestro|nuestra|al|del|"
+                  r"cierto|cierta|buen|gran|primer|[uú]ltimo|[uú]ltima|mismo|misma")
+_SPANISH_HOLD = [re.compile(pattern, re.IGNORECASE) for pattern in (
+    # "la palabra coma" and "literal coma" type the word, without the command.
+    rf"\b(?:la\s+palabra|literal)\s+()({_ES_MARK})\b",
+    rf"(\b(?:{_ES_DETERMINER})\s+)({_ES_MARK})\b",
+    # "coma" the verb ("que coma", "no se lo coma") and the medical word.
+    r"(\b(?:que|no|se|lo|le|les|me|te|nos|en|de)\s+)(coma)\b",
+    r"(\b(?:en|a|hasta)\s+)(punto)\b",
+    r"()(punto(?:\s+final)?)(?=\s+(?:de|por|a)\b)",
+    r"(\b(?:por|de|los|unos|sus|mis|tus|con|sin|a|en|hay|y|o)\s+)(dos\s+puntos)\b",
+    r"()(dos\s+puntos)(?=\s+(?:de|m[aá]s|menos|por)\b)",
+    r"()(gui[oó]n|nuev[oa]\s+(?:l[ií]nea|p[aá]rrafo))(?=\s+(?:de|del)\b)",
+)]
+_RE_SPANISH_HELD = re.compile(r"__LITES_(\w+?)__")
+# "juan arroba gmail punto com": an address, not a full stop.
+_RE_SPANISH_ADDRESS = re.compile(
+    r"\b(\w[\w.]*)\s+arroba\s+(\w+)\s+punto\s+(com|es|org|net|mx|ar|co|cl|pe|io|dev|edu|info)\b",
+    re.IGNORECASE)
+_RE_SPANISH_DOT_DOMAIN = re.compile(
+    r"\b(\w+)\s+punto\s+(com|es|org|net|mx|ar|co|cl|pe|io|dev|edu|info)\b", re.IGNORECASE)
+# Spanish phrase -> what the English rules read; longest first.
+_SPANISH_TO_ENGLISH = [(re.compile(rf"\b{said}\b", re.IGNORECASE), english) for said, english in (
+    (r"abre\s+comillas", "open quote"), (r"cierra\s+comillas", "close quote"),
+    (r"punto\s+y\s+aparte", "period new paragraph"), (r"punto\s+y\s+seguido", "period"),
+    (r"punto\s+y\s+coma", "semicolon"), (r"punto\s+final", "period"),
+    (r"puntos\s+suspensivos", "ellipsis"), (r"dos\s+puntos", "colon"),
+    (r"(?:signo\s+de|cierra)\s+interrogaci[oó]n", "question mark"),
+    (r"(?:signo\s+de|cierra)\s+exclamaci[oó]n", "exclamation point"),
+    (r"abre\s+interrogaci[oó]n", "¿"), (r"abre\s+exclamaci[oó]n", "¡"),
+    (r"abre\s+par[eé]ntesis", "open parenthesis"), (r"cierra\s+par[eé]ntesis", "close parenthesis"),
+    (r"nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea", "new line"),
+    (r"nuevo\s+p[aá]rrafo", "new paragraph"),
+    (r"gui[oó]n", "hyphen"), (r"coma", "comma"), (r"punto", "period"),
+)]
+# An opening ¿ or ¡ takes the word after it, which starts its sentence.
+_RE_SPANISH_OPENER = re.compile(r"([¿¡])[\s,]*([^\W\d_]?)")
+
+
+def _hold_spanish(m: re.Match) -> str:
+    """The word or words *m* matched held as said (_RE_SPANISH_HELD gives them back)."""
+    return m.group(1) + "__LITES_" + "_".join(m.group(2).split()) + "__"
+
+
+def join_spanish_addresses(text: str) -> str:
+    """*text* with its spoken Spanish addresses written: "juan arroba gmail
+    punto com" is juan@gmail.com, "google punto com" google.com."""
+    text = _RE_SPANISH_ADDRESS.sub(r"\1@\2.\3", text)
+    return _RE_SPANISH_DOT_DOMAIN.sub(r"\1.\2", text)
+
+
+def _from_spanish(text: str) -> str:
+    """*text* with its Spanish marks and breaks said as English command words,
+    the ones that are only words held first; an address joined."""
+    text = join_spanish_addresses(text)
+    for pattern in _SPANISH_HOLD:
+        text = pattern.sub(_hold_spanish, text)
+    for pattern, english in _SPANISH_TO_ENGLISH:
+        text = pattern.sub(english, text)
+    return text
+
+
+def _spanish_openers(text: str) -> str:
+    """¿ and ¡ joined to the word after them, a capital on it where it starts
+    a sentence."""
+    def join(m):
+        before = m.string[:m.start()].rstrip(" ")
+        starts = not before or before.endswith((".", "!", "?", "…", "\n", LINE_BREAK))
+        return m.group(1) + (m.group(2).upper() if starts else m.group(2))
+    return _RE_SPANISH_OPENER.sub(join, text)
+
+
 # --- _tidy_punctuation: spaces inside brackets and quotes, before marks,
 #     and runs of marks, in this order ---
 def _colon_after_dash(m: re.Match) -> str:
@@ -504,7 +587,9 @@ _PUNCTUATION_TIDY = [
 # --- _space_sentences ---
 # A straight quote right after an ender closes the quotation ('"How are
 # you?"'), like the curly one: a space there made it look unfinished.
-_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}\"'])")
+# Nor before a line break said after it ("done period new paragraph").
+_RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}\"']|"
+                                   + re.escape(LINE_BREAK) + ")")
 _RE_EM_DASH_SPACE = re.compile(r"\s*—\s*")
 # The engine's pause commas around a spoken dash ("Hello, — , world."): a
 # dash with a space or a comma after it (so not a range, "3–5").
@@ -983,12 +1068,15 @@ _GREETINGS = {
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
     "de": (r"liebe[rs]?|hallo|hi|hey|sehr\s+geehrte[rs]?|guten\s+(?:tag|morgen|abend)",
            rf"{_DE_NEW_LINE}|{_DE_NEW_PARAGRAPH}|{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    # Spanish breaks are English words by then (_from_spanish).
+    "es": (r"hola|querid[oa]s?|estimad[oa]s?|buen(?:os|as)\s+(?:d[ií]as|tardes|noches)",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
 }
 
 
 def _greeting_comma(lang: str):
     """The pattern for *lang*'s greeting, its comma and the line break after it."""
-    greeting, breaks = _GREETINGS["de" if lang == "de" else "en"]
+    greeting, breaks = _GREETINGS.get(lang, _GREETINGS["en"])
     # The name's words are any but a spoken mark: "Hi Bob semicolon, new
     # line" has its mark already, and a comma after it would make two.
     name_word = rf"(?!(?:{_EN_MARK_WORDS}|{_GERMAN_PUNCTUATION_WORDS})\b)"
@@ -1007,7 +1095,7 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None) -> str:
     ("question mark" before "mark"). A greeting's comma before a line break
     is said as a word first, so it stays (_GREETINGS). *uncapitalise*: see
     _uncapitalise_after_restored."""
-    text = _GREETING_COMMA["de" if lang == "de" else "en"].sub(r"\1\2 comma ", text)
+    text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text)
     german = _GERMAN_MARKS if lang == "de" else ()
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
@@ -1113,6 +1201,7 @@ def _restore_protected_words(text: str) -> str:
     """The words _protect_command_words held, and a soft break's three spaces."""
     for placeholder, word in (*LITERAL_RESTORE.items(), (_SOFT_BREAK, "   ")):
         text = text.replace(placeholder, word)
+    text = _RE_SPANISH_HELD.sub(lambda m: m.group(1).replace("_", " "), text)
     return _RE_GERMAN_HELD.sub(_give_back_german, text)
 
 
@@ -1131,7 +1220,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     honoured *here* as well as in append_auto_punct: this pass ends every
     line with a full stop and runs first, so otherwise unchecking the
     preference would do nothing.
-    *lang* is the command language, "de" adding the German mark words.
+    *lang* is the command language, "de" adding the German mark words and
+    "es" the Spanish ones (_from_spanish).
     *uncapitalise*, given the word after a said comma that took the engine's
     period, answers what it becomes (_uncapitalise_after_restored).
 
@@ -1139,6 +1229,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     """
     if not text:
         return text
+    if lang == "es":
+        text = _from_spanish(text)
     text = _join_spoken_addresses(text)
     # Everything inside "open quote ... close quote" is kept as said.
     text, quoted_sections = _hold_quoted(text)
@@ -1160,6 +1252,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     # capital), so a line that starts with one ("return to sender") gets
     # its capital now.
     text = LINE_BREAK.join(_cap_first(line) for line in _lines(text))
+    if lang == "es":
+        text = _spanish_openers(text)
     # Addresses whole first: the mark after a closing quote stays outside
     # one ("ron at example. com" is only an address now).
     return _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, _finish_addresses(text))

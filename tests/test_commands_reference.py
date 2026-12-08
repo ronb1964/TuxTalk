@@ -76,6 +76,8 @@ def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
 
 GERMAN = [(c.kind, phrase, c.german_result or c.result) for s in commands_reference.SECTIONS
           for c in s.commands for phrase in c.german]
+SPANISH = [(c.kind, phrase, c.spanish_result or c.result) for s in commands_reference.SECTIONS
+           for c in s.commands for phrase in c.spanish]
 
 
 @pytest.mark.parametrize("kind,phrase,result", GERMAN)
@@ -543,9 +545,9 @@ def test_with_german_commands_the_cards_show_the_german_words_first(monkeypatch)
     from gi.repository import Gtk
     section = next(s for s in commands_reference.SECTIONS if s.title == "Punctuation")
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
-    assert commands_cards.spoken(section, commands_cards.german_commands()).startswith(
+    assert commands_cards.spoken(section, commands_cards.command_language()).startswith(
         "Komma, Beistrich, comma: ,")
-    card = commands_cards.section_card(section, Gtk.SizeGroup(), german=True)
+    card = commands_cards.section_card(section, Gtk.SizeGroup(), lang="de")
     assert "Anführungszeichen unten" in card.get_accessible().get_description()
 
 
@@ -565,5 +567,50 @@ def test_with_german_commands_the_window_says_english_keeps_working(monkeypatch)
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
         assert voice_commands_dialog.INTRO_GERMAN in _labels(dialog)
+    finally:
+        dialog.destroy()
+
+
+
+@pytest.mark.parametrize("kind,phrase,result", SPANISH)
+def test_each_spanish_phrase_listed_works_with_spanish_commands_on(kind, phrase, result):
+    """Spanish's first try lists only what it does: each phrase types what its
+    row shows, mid-sentence and twice, or presses its key at the end."""
+    if kind == "inline":
+        typed = normalize.normalize_text(f"manzana {phrase} pera {phrase} cereza", lang="es")
+        left = [word for word in phrase.lower().split() if word in typed.lower()]
+        assert not left, typed
+        symbol = result.split(" ")[0].rstrip(",")
+        if result.startswith("period, then"):
+            assert typed.count(".") == 3 and typed.count(normalize.LINE_BREAK) == 4
+        elif len(symbol) == 1:
+            assert typed.count(symbol) == 2 + (symbol == "."), typed
+        elif "line break" in result:
+            breaks = 2 if result.startswith("double") else 1
+            assert typed.count(normalize.LINE_BREAK) == 2 * breaks
+    elif kind == "key":
+        key = "TAB" if "tab" in phrase.lower() else "ENTER"
+        assert key_commands.split_key_command(f"Hasta mañana, {phrase}", "es")[1] == key
+    else:
+        assert kind == "literal"
+        word = phrase.removeprefix("la palabra ")
+        assert normalize.normalize_text(f"Escribe {phrase} aquí", lang="es") == (
+            f"Escribe {word} aquí.")
+
+
+def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_its_a_first_try(
+        monkeypatch):
+    from gi.repository import Gtk
+    from tuxtalk import config, voice_commands_dialog
+    section = next(s for s in commands_reference.SECTIONS if s.title == "Punctuation")
+    assert commands_cards.spoken(section, "es").startswith("coma, comma: ,")
+    assert "abre interrogación: ¿" in commands_cards.spoken(section, "es")
+    assert "¿" not in commands_cards.spoken(section, "en")
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="es"))
+    monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
+    monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
+    dialog = voice_commands_dialog.show_voice_commands_dialog()
+    try:
+        assert voice_commands_dialog.INTRO_SPANISH in _labels(dialog)
     finally:
         dialog.destroy()

@@ -151,3 +151,17 @@ say = "Das meine ich wörtlich Ausrufezeichen"
 get = "Das meine ich wörtlich!"
 when = "Voice commands in set to Deutsch"
 lang = "de"
+
+[[example]]
+group = "spanish"
+say = "Querida Ana coma nueva línea abre interrogación cómo estás cierra interrogación"
+get = "Querida Ana,\n¿Cómo estás?"
+when = "Voice commands in set to Español"
+lang = "es"
+
+[[example]]
+group = "spanish"
+say = "Llegamos a las tres en punto punto y aparte nos vemos"
+get = "Llegamos a las tres en punto.\n\nNos vemos."
+when = "Voice commands in set to Español"
+lang = "es"

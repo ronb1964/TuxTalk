@@ -77,11 +77,19 @@ _GERMAN_TRAILING = (
     re.compile(_GERMAN_LEAD + r"drück(?:e|en)?,?\s+(?:die\s+)?" + _GERMAN_KEY
                + r"[\s.!?,]*$", re.IGNORECASE),
 )
+# Spanish: "pulsa intro", "presiona enter", "pulsa la tecla tabulador".
+_SPANISH_LITERAL = r"(?:literal|the\s+words?|la\s+palabra|las\s+palabras)"
+_SPANISH_TRAILING = re.compile(
+    rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_SPANISH_LITERAL}\s+)?"
+    r"(?:pulsa|presiona|pulsar|presionar|dale\s+a),?\s+(?:la\s+tecla\s+)?"
+    r"(?P<key>intro|enter|tabulador|tab)[\s.!?,]*$",
+    re.IGNORECASE)
 # Each language's patterns, its own first; English is understood in every one.
 _TRAILING = _english_trailing(_LITERAL)
 _TRAILING_BY_LANGUAGE = {"en": (_TRAILING,),
-                         "de": (*_GERMAN_TRAILING, _english_trailing(_GERMAN_LITERAL))}
-_TAB_NAMES = frozenset({"tab", "tabulator"})
+                         "de": (*_GERMAN_TRAILING, _english_trailing(_GERMAN_LITERAL)),
+                         "es": (_SPANISH_TRAILING, _english_trailing(_SPANISH_LITERAL))}
+_TAB_NAMES = frozenset({"tab", "tabulator", "tabulador"})
 _WOERTLICH_BEFORE = re.compile(r"\bwörtlich\s*$", re.IGNORECASE)
 
 
@@ -129,16 +137,21 @@ _UNFINISHED = frozenset({
 # ein."), nor an article that can be a pronoun ("Ich weiß das.").
 _GERMAN_UNFINISHED = _UNFINISHED | {"und", "weil", "dass", "wenn", "eine", "einen", "des",
                                      "mein", "dein", "unser", "äh", "ähm"}
+# Spanish's. Not "o", which ends a question ("¿Vienes o no?" can be cut to
+# "¿Vienes o?") as rarely as "or" does, so it waits for a speaker's word.
+_SPANISH_UNFINISHED = _UNFINISHED | {"y", "pero", "porque", "que", "el", "la", "los", "las",
+                                     "un", "una", "de", "mi", "tu", "nuestro", "eh", "em"}
+_UNFINISHED_BY_LANGUAGE = {"de": _GERMAN_UNFINISHED, "es": _SPANISH_UNFINISHED}
 
 
 def ends_unfinished(text: str, lang: str = "en") -> str:
     """The word a cut-off dictation ends on ("and"), or "" when it looks
-    whole; with *lang* "de" German's words count too ("und")."""
+    whole; with *lang* "de" or "es" that language's words count too ("und", "y")."""
     words = text.split()
     if not words:
         return ""
     last = words[-1].strip(".,;:!?\"'“”„‘’").lower()
-    return last if last in (_GERMAN_UNFINISHED if lang == "de" else _UNFINISHED) else ""
+    return last if last in _UNFINISHED_BY_LANGUAGE.get(lang, _UNFINISHED) else ""
 
 
 def auto_send(words: str, why_not: str, lang: str = "en") -> tuple[bool, str]:

@@ -7,9 +7,11 @@ def _row(window):
     return window.general_tab.speech.command_language
 
 
-def test_the_dropdown_offers_english_and_german_and_shows_the_saved_one(prefs_window):
+def test_the_dropdown_offers_each_language_and_shows_the_saved_one(prefs_window):
+    """Spanish says it's a first try, so nobody takes it for a checked one."""
     row = _row(prefs_window(command_language="de"))
-    assert [entry[0] for entry in row.combo.get_model()] == ["English", "Deutsch"]
+    assert [entry[0] for entry in row.combo.get_model()] == ["English", "Deutsch",
+                                                            "Español (first try)"]
     assert row.combo.get_active_id() == "de"
 
 

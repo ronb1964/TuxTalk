@@ -17,22 +17,31 @@ from .ui_style import close_on_escape
 logger = setup_logger(__name__)
 
 # One window at a time: a second click brings the open one forward. Its
-# tabs, and whether they show the German words: built again when Voice
+# tabs, and the command language they show: built again when Voice
 # commands in has changed since.
 _active_dialog = None
 _active_tabs = None
-_active_german = None
+_active_lang = None
 
 WIDTH, HEIGHT = 900, 640
 
 INTRO = ("Hold your dictation key, say the command, let go. The commands are English "
-         "words, whatever language you dictate in, or German as well with Voice commands "
-         "in set to Deutsch in Preferences → General → Change model, device or language.")
+         "words, whatever language you dictate in, or German or Spanish as well with Voice "
+         "commands in set to Deutsch or Español in Preferences → General → Change model, "
+         "device or language.")
 # With German on, each row shows its German words first and then the English
 # ones, which still work: say so, or the English looks left over.
 INTRO_GERMAN = ("Hold your dictation key, say the command, let go. Voice commands are in "
                 "German and English: each row shows the German words first, and the English "
                 "ones after them work just the same. A few rows are English only, and say so.")
+# Spanish is a first try with some commands only: say which, and where to help.
+INTRO_SPANISH = ("Hold your dictation key, say the command, let go. Voice commands are in "
+                 "Spanish and English: rows with Spanish words show them first, and the "
+                 "English ones work just the same. Spanish is a first try, written without a "
+                 "Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the "
+                 "rest are English only for now. If a word sounds wrong, say so in "
+                 "Discussion #60 on TuxTalk's GitHub.")
+INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH}
 SNIPPETS = ("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
             "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
             "exactly as written.")
@@ -85,16 +94,16 @@ def _show_body(dialog):
     """Put the intro, a tab per group and the tip in *dialog*, the commands
     in the language set now, unless it already shows them so; a body built
     again stays on the tab shown. Returns the tabs."""
-    global _active_tabs, _active_german
-    german = commands_cards.german_commands()
+    global _active_tabs, _active_lang
+    lang = commands_cards.command_language()
     shown = 0
     if _active_tabs is not None:
-        if german == _active_german:
+        if lang == _active_lang:
             return _active_tabs
         shown = _active_tabs.get_current_page()
         _active_tabs.get_parent().destroy()
     body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    body.pack_start(cards.paragraph(INTRO_GERMAN if german else INTRO), False, False, 0)
+    body.pack_start(cards.paragraph(INTROS.get(lang, INTRO)), False, False, 0)
     tabs = _group_tabs()
     body.pack_start(tabs, True, True, 0)
     hint = Gtk.Label()
@@ -106,7 +115,7 @@ def _show_body(dialog):
     dialog.get_content_area().pack_start(body, True, True, 0)
     body.show_all()
     tabs.set_current_page(shown)
-    _active_tabs, _active_german = tabs, german
+    _active_tabs, _active_lang = tabs, lang
     return tabs
 
 

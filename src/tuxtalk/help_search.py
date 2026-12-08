@@ -96,12 +96,12 @@ def _command_entries(markup):
     first = ref.GROUPS[0]
     page = help_outline.parse(markup)
     yield Entry(COMMANDS_TITLE, first, page.title, "", False, _plain(page.parts[0].intro))
-    german = commands_cards.german_commands()
+    lang = commands_cards.command_language()
     for group in ref.GROUPS:
         sections = [s for s in ref.SECTIONS if s.group == group]
         labs = commands_cards.labs_line(sections)
         for number, section in enumerate(sections):
-            text = commands_cards.spoken(section, german)
+            text = commands_cards.spoken(section, lang)
             if labs and not number:
                 text += "\n" + _plain(labs)
             yield Entry(COMMANDS_TITLE, group, section.title, "", bool(section.labs), text)

@@ -403,6 +403,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Advanced, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
 - **Voice commands.** "comma", "period", "new paragraph", "undo last word", "delete last three sentences" and more. See the full list below.
 - **Voice commands in German.** Set Voice commands in to Deutsch (Preferences → General → Change model, device or language) and say "Komma", "neue Zeile", "Enter drücken" or "das letzte Wort löschen", the verb last or first. English commands keep working beside them, and the command language is its own setting, apart from the language you dictate. A new install set up for German starts with them on.
+- **Voice commands in Spanish, a first try.** Set Voice commands in to Español (first try) and say "coma", "punto", "dos puntos", "abre interrogación" … "cierra interrogación", "nueva línea", "punto y aparte" or "pulsa intro". It covers punctuation, line breaks, Enter and Tab only, and it was written without a Spanish speaker yet, so if a word sounds wrong, say so in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60).
 - **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
 - **Numbers as digits, if you want them.** 25 instead of twenty-five, and 7:30 and 15th too. Works in English and seven other languages.
 - **Fits the sentence at the cursor.** Dictating into the middle of a sentence carries it on, with no capital (except a name's) and the right spaces, where the app says what's around the cursor: GTK apps (on GNOME with the TuxTalk extension), KDE apps, Firefox, Chrome and apps built on Chrome once you let TuxTalk turn on the desktop's accessibility.
@@ -545,6 +546,9 @@ With **Voice commands in** set to Deutsch, most commands above can be said in Ge
 
 The same words in an ordinary sentence stay words: "auf den Punkt", "Punkt 12 Uhr", "drei Komma fünf". So does "wörtlich" in the middle of a sentence: "Das meine ich wörtlich Ausrufezeichen" types "Das meine ich wörtlich!". Before "Enter drücken" or "Tab drücken", "wörtlich" anywhere keeps the key from being pressed: the words are typed. The Labs commands work in German too ("den letzten Satz markieren", "Firefox öffnen", "Fenster schließen", "Mausraster"), with their Labs setting on. The Voice Commands window shows the German words first once Deutsch is on. Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay English.
 
+### In Spanish (a first try)
+With **Voice commands in** set to Español (first try): "coma", "punto" (or "punto y seguido", "punto final"), "punto y coma", "dos puntos", "signo de interrogación" or "cierra interrogación" for ?, "abre interrogación" for ¿ (and the same with "exclamación"), "abre comillas" / "cierra comillas", "abre paréntesis" / "cierra paréntesis", "guion", "puntos suspensivos", "nueva línea" or "salto de línea", "nuevo párrafo", "punto y aparte" (a full stop and a new paragraph), and "pulsa intro" or "pulsa tabulador" at the end. "juan arroba gmail punto com" types juan@gmail.com. The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma"), and "la palabra coma" types the word. Everything else is English for now. It was written without a Spanish speaker, so tell us in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60) what sounds wrong.
+
 </details>
 
 <details>
@@ -606,7 +610,7 @@ smart_quotes = true       # Use curly quotes " "
 auto_space = true         # Auto-space between utterances
 auto_period = true        # Add period at end of sentences
 no_final_period = false   # Period at the end: Never (leave the last one off)
-command_language = "en"   # Voice commands in: "en", or "de" for German too
+command_language = "en"   # Voice commands in: "en", "de" for German too, "es" Spanish (first try)
 ```
 
 </details>

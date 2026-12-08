@@ -40,13 +40,16 @@ class Command(NamedTuple):
     that differs (German's quotes are „…“). One with no English ways is
     German's alone. One with no German ways says why it's English only in
     its *german_result* or its section's note (tests/test_commands_reference.py
-    checks)."""
+    checks). *spanish* and *spanish_result* are the same for Spanish's first
+    try, which has only some of the commands: the rest show in English."""
     said: tuple
     result: str
     kind: str
     note: str = ""
     german: tuple = ()
     german_result: str = ""
+    spanish: tuple = ()
+    spanish_result: str = ""
 
 
 class Section(NamedTuple):
@@ -66,35 +69,44 @@ APPS, KEYS, SOUND = "Apps and Windows", "Keys and Web", "Sound and System"
 GROUPS = (DICTATION, FIXING, EDITING, APPS, KEYS, SOUND)
 
 
-def _inline(*said, result, note="", german=(), german_result=""):
-    return Command(said, result, "inline", note, german, german_result)
+def _inline(*said, result, note="", german=(), german_result="", spanish=(), spanish_result=""):
+    return Command(said, result, "inline", note, german, german_result, spanish, spanish_result)
 
 
-def _literal(word, result, *said, german="", german_not=""):
+def _literal(word, result, *said, german="", german_not="", spanish=""):
     """The command that types *word* itself; *said* adds other ways to say
     it, and *german* names the German word that "wörtlich" types, instead
     of *german_not* where the German command does something else than
-    *result*. With German on the row shows both: the English ways still
-    type *word*."""
+    *result*; *spanish* the one "la palabra" types. With German or Spanish
+    on the row shows both: the English ways still type *word*."""
     instead = german_not or result
     return Command((f"literal {word}", *said), f'"{word}" (not {result})', "literal",
                    german=(f"wörtlich {german}", f"das Wort {german}") if german else (),
                    german_result=(f'"{german}" (not {instead}); the English ways type "{word}"'
-                                  if german else ""))
+                                  if german else ""),
+                   spanish=(f"la palabra {spanish}",) if spanish else (),
+                   spanish_result=(f'"{spanish}" (not {result}); the English ways type '
+                                   f'"{word}"' if spanish else ""))
 
 
 SECTIONS = (
     Section("Punctuation", DICTATION, commands=(
-        _inline("comma", result=",", german=("Komma", "Beistrich")),
+        _inline("comma", result=",", german=("Komma", "Beistrich"), spanish=("coma",)),
         _inline("period", "full stop", result=".", german=("Punkt",),
+                spanish=("punto", "punto y seguido", "punto final"),
                 note='Said on its own it goes on the end of what\'s there: "Is it ready?" '
                      'then "period" (<b>Punkt</b>) makes "Is it ready."; "exclamation mark" '
                      '(<b>Ausrufezeichen</b>) after a question mark makes "?!"'),
-        _inline("question mark", result="?", german=("Fragezeichen",)),
+        _inline("question mark", result="?", german=("Fragezeichen",),
+                spanish=("signo de interrogación", "cierra interrogación")),
+        _inline(result="¿", spanish=("abre interrogación",)),
         _inline("exclamation point", "exclamation mark", result="!",
-                german=("Ausrufezeichen",)),
-        _inline("semicolon", result=";", german=("Semikolon", "Strichpunkt")),
-        _inline("colon", result=":", german=("Doppelpunkt",)),
+                german=("Ausrufezeichen",),
+                spanish=("signo de exclamación", "cierra exclamación")),
+        _inline(result="¡", spanish=("abre exclamación",)),
+        _inline("semicolon", result=";", german=("Semikolon", "Strichpunkt"),
+                spanish=("punto y coma",)),
+        _inline("colon", result=":", german=("Doppelpunkt",), spanish=("dos puntos",)),
         _inline("apostrophe", result="'", german=("Apostroph", "Hochkomma")),
         _inline("quote", result="quotes around what's between: quote hi quote → “hi”",
                 note='Said as a word ("a quote for the job", "to quote him") it stays '
@@ -103,26 +115,30 @@ SECTIONS = (
                               "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"),
         _inline("open quote", "begin quote", result="“",
                 german=("Anführungszeichen unten", "Anführungszeichen auf"),
-                german_result="„ (“ when said in English)"),
+                german_result="„ (“ when said in English)", spanish=("abre comillas",)),
         _inline("close quote", "end quote", "unquote", result="”",
                 note='"unquote" and "end quote" with no quote open stay the words '
                      '("the end quote")',
                 german=("Anführungszeichen oben", "Anführungszeichen zu"),
-                german_result="“ (German's closing quote; ” when said in English)"),
+                german_result="“ (German's closing quote; ” when said in English)",
+                spanish=("cierra comillas",)),
         _inline("quote unquote", result="“next word”",
                 note="a quote unquote expert → a “expert”",
                 german_result="“next word”, in English only: German says „in "
                               "Anführungszeichen“ in everyday speech, so say "
                               "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"),
-        _inline("hyphen", "dash", result="-", german=("Bindestrich",)),
+        _inline("hyphen", "dash", result="-", german=("Bindestrich",), spanish=("guion",)),
         _inline("em dash", result="—", german=("Geviertstrich",)),
         _inline(result="– (a space each side)", german=("Gedankenstrich",)),
         _inline("dot dot dot", "ellipsis", result="…",
-                german=("Punkt Punkt Punkt", "Auslassungspunkte")),
+                german=("Punkt Punkt Punkt", "Auslassungspunkte"),
+                spanish=("puntos suspensivos",)),
     )),
     Section("Brackets", DICTATION, commands=(
-        _inline("open parenthesis", result="(", german=("Klammer auf",)),
-        _inline("close parenthesis", result=")", german=("Klammer zu",)),
+        _inline("open parenthesis", result="(", german=("Klammer auf",),
+                spanish=("abre paréntesis",)),
+        _inline("close parenthesis", result=")", german=("Klammer zu",),
+                spanish=("cierra paréntesis",)),
         _inline("open bracket", result="[", german=("eckige Klammer auf",)),
         _inline("close bracket", result="]", german=("eckige Klammer zu",)),
         _inline("open brace", result="{", german=("geschweifte Klammer auf",)),
@@ -131,9 +147,12 @@ SECTIONS = (
     Section("Formatting", DICTATION, commands=(
         _inline("new line", "newline", "return", "line break", result="line break",
                 note="a space in a terminal, where a line break would run the line",
-                german=("neue Zeile", "Zeilenumbruch", "weicher Zeilenumbruch")),
+                german=("neue Zeile", "Zeilenumbruch", "weicher Zeilenumbruch"),
+                spanish=("nueva línea", "salto de línea")),
         _inline("new paragraph", "paragraph break", result="double line break",
-                note="a space in a terminal", german=("neuer Absatz",)),
+                note="a space in a terminal", german=("neuer Absatz",),
+                spanish=("nuevo párrafo",)),
+        _inline(result="period, then a double line break", spanish=("punto y aparte",)),
         _inline("press tab", result="tab character (just <b>tab</b> is the word)",
                 german_result="tab character, in English only: mid-sentence „Tab drücken“ "
                               "is everyday German („du könntest Tab drücken, um ...“)"),
@@ -141,13 +160,15 @@ SECTIONS = (
                 "at the end: presses the Tab key, to the next box in a form (in Claude "
                 "Desktop, four spaces)", "key",
                 "Help → Writing → Filling in a form has the steps",
-                ("Tab drücken", "Tab-Taste drücken")),
+                ("Tab drücken", "Tab-Taste drücken"),
+                spanish=("pulsa tabulador", "presiona tabulador")),
         _inline("soft break", "soft line", result="three spaces",
                 german_result="three spaces, in English only: German's „weicher "
                               "Zeilenumbruch“ is a line break here, as in a word processor"),
         Command(("press enter", "hit enter"), "at the end: types it, then presses Enter",
                 "key", "It sends a chat message or runs a command. <b>literal press enter</b> "
-                       "types the words", ("Enter drücken", "Eingabe drücken")),
+                       "types the words", ("Enter drücken", "Eingabe drücken"),
+                spanish=("pulsa intro", "presiona intro", "pulsa enter")),
     )),
     Section("Literal Words", DICTATION,
             note="Say <b>literal</b> or <b>the word</b> before a punctuation or line-break "
@@ -160,10 +181,10 @@ SECTIONS = (
                  "sentence it's the everyday word, so <b>Das meine ich wörtlich "
                  "Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before "
                  "<b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, "
-                 "wherever it's said",
+                 "wherever it's said. In Spanish, <b>la palabra</b> (<b>la palabra coma</b>)",
             commands=(
-                _literal("period", ".", "the word period", german="Punkt"),
-                _literal("comma", ",", "the word comma", german="Komma"),
+                _literal("period", ".", "the word period", german="Punkt", spanish="punto"),
+                _literal("comma", ",", "the word comma", german="Komma", spanish="coma"),
                 _literal("press tab", "a tab character", german="Tab drücken",
                          german_not="the Tab key"),
                 _literal("new line", "a line break", "the word new line", german="neue Zeile"),

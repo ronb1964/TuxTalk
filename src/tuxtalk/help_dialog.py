@@ -251,9 +251,9 @@ _open_help = None     # the _Help while Help is open
 
 
 def _written(sections):
-    """What Help shows from *sections*: their text and whether its voice
-    commands are German (Voice commands in), which the text doesn't say."""
-    return sections, commands_cards.german_commands()
+    """What Help shows from *sections*: their text and the language its
+    voice commands are in (Voice commands in), which the text doesn't say."""
+    return sections, commands_cards.command_language()
 
 
 def _bring_forward(tab):

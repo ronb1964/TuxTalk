@@ -5,7 +5,7 @@ what it does.
 
 Each card takes the keyboard focus, so Tab goes card by card, and a screen
 reader hears its heading and its commands. With voice commands in German
-each command shows its German words first.
+or Spanish each command shows that language's words first.
 """
 import gi
 gi.require_version("Gtk", "3.0")
@@ -38,27 +38,30 @@ def labs_line(sections):
             "<b>Preferences → Advanced → TuxTalk Labs</b>.")
 
 
-def german_commands() -> bool:
-    """Whether voice commands are said in German (Voice commands in)."""
+def command_language() -> str:
+    """The language voice commands are said in (Voice commands in): "en",
+    "de" or "es"."""
     from .config import load_config
-    return load_config().command_language == "de"
+    return load_config().command_language
 
 
-def _phrases(command, german: bool) -> tuple:
-    """The ways to say *command* shown: with *german*, its German ones
-    first; a German-only command shows only then."""
-    return (*command.german, *command.said) if german else command.said
+def _phrases(command, lang: str) -> tuple:
+    """The ways to say *command* shown: in German or Spanish (*lang*), that
+    language's first; a German- or Spanish-only command shows only then."""
+    own = {"de": command.german, "es": command.spanish}.get(lang, ())
+    return (*own, *command.said)
 
 
-def _result(command, german: bool) -> str:
-    """What *command* does, as said in German with *german*."""
-    return (command.german_result if german else "") or command.result
+def _result(command, lang: str) -> str:
+    """What *command* does, as said in *lang*."""
+    own = {"de": command.german_result, "es": command.spanish_result}.get(lang, "")
+    return own or command.result
 
 
-def _row(command, say_width, german):
+def _row(command, say_width, lang):
     """One command: the ways to say it, bold, beside what it does (and its
-    note under that); None for a German-only command with English shown."""
-    phrases = _phrases(command, german)
+    note under that); None for a command with no ways to say it in *lang*."""
+    phrases = _phrases(command, lang)
     if not phrases:
         return None
     said = ", ".join(f"<b>{cards.escape(p)}</b>" for p in phrases)
@@ -68,7 +71,7 @@ def _row(command, say_width, german):
     say.set_valign(Gtk.Align.START)
     say_width.add_widget(say)
     does = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-    does.pack_start(cards.label(_result(command, german), "tt-does"), False, False, 0)
+    does.pack_start(cards.label(_result(command, lang), "tt-does"), False, False, 0)
     if command.note:
         does.pack_start(cards.label(command.note, "tt-note"), False, False, 0)
     row = Gtk.Box(spacing=16)
@@ -78,18 +81,18 @@ def _row(command, say_width, german):
     return row
 
 
-def spoken(section, german=False):
+def spoken(section, lang="en"):
     """What a screen reader says on *section*'s card: each command, what it
     does, and the notes, the text the card shows."""
-    lines = [f"{', '.join(_phrases(c, german))}: {cards.plain(_result(c, german))}"
+    lines = [f"{', '.join(_phrases(c, lang))}: {cards.plain(_result(c, lang))}"
              + (f". {cards.plain(c.note)}" if c.note else "") for c in section.commands
-             if _phrases(c, german)]
+             if _phrases(c, lang)]
     if section.note:
         lines.append(cards.plain(ref.section_note(section)))
     return ".\n".join(lines)
 
 
-def section_card(section, say_width, german=False):
+def section_card(section, say_width, lang="en"):
     """The card of *section*: its heading band, then a row per command, and
     its note; *say_width* lines the "what to say" column up across cards.
     The card takes the keyboard focus, named for a screen reader by its
@@ -100,7 +103,7 @@ def section_card(section, say_width, german=False):
     head, _labels = cards.card_head(section.title, look, icon, labs=labs)
     rows = cards.card_box(head)
     for command in section.commands:
-        if row := _row(command, say_width, german):
+        if row := _row(command, say_width, lang):
             rows.pack_start(row, False, False, 0)
     if section.note:
         note = cards.label(ref.section_note(section), "tt-note")
@@ -113,7 +116,7 @@ def section_card(section, say_width, german=False):
     card.add(rows)
     name = section.title + (f", needs Labs: {section.labs}" if section.labs else "")
     card.get_accessible().set_name(name)
-    card.get_accessible().set_description(spoken(section, german))
+    card.get_accessible().set_description(spoken(section, lang))
     return card
 
 
@@ -121,8 +124,8 @@ def _group_children(group, say_width, found=None):
     """*group*'s cards, under the line naming the Labs tickboxes they need.
     *found*, a dict, gets each card (focusable, outlined) by (group, title)."""
     sections = [s for s in ref.SECTIONS if s.group == group]
-    german = german_commands()
-    children = [section_card(s, say_width, german) for s in sections]
+    lang = command_language()
+    children = [section_card(s, say_width, lang) for s in sections]
     if found is not None:
         for section, card in zip(sections, children, strict=True):
             found[(group, section.title)] = (card, card.get_child())

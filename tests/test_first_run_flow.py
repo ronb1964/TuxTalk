@@ -381,10 +381,11 @@ def test_setup_complete_promises_a_start_at_login_only_when_it_is_on(setup_compl
 
 
 @pytest.mark.parametrize("language, commands", [("de", "de"), ("en", "en"), ("ja", "en"),
-                                                ("", "en")])
+                                                ("", "en"), ("es", "en")])
 def test_a_german_first_run_gets_german_voice_commands(env, language, commands):
     """Someone dictating German says "Komma"; English is understood with
-    German commands too, and every other language keeps English ones."""
+    German commands too, and every other language keeps English ones.
+    Spanish too: its commands are a first try, chosen in Preferences."""
     cfg, _calls = env
     fr._apply_first_run_setup({"model": "parakeet-v3", "device": "cpu",
                                "dictation_language": language})

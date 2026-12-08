@@ -12,7 +12,8 @@ said in German too: Preferences → General → Change model, device or language
 <b>Voice commands in</b> to Deutsch, and say <b>Komma</b>, <b>neue Zeile</b>,
 <b>Enter drücken</b>, <b>das letzte Wort löschen</b> or <b>Wort korrigieren</b>,
 and with voice editing, <b>alles in Großbuchstaben</b>. English commands keep working
-(Writing → Voice commands in German).
+(Writing → Voice commands in German). Punctuation, line breaks, Enter and Tab can be
+said in Spanish as a first try: set it to Español (Writing → Voice commands in Spanish).
 Changing your mind mid-sentence ("no wait") and the tone word ("make that formal")
 stay English.
 

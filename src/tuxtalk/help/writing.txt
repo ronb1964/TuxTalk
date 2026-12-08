@@ -38,6 +38,20 @@ sentence <b>wörtlich</b> is the everyday word, and the mark after it is a mark:
 Before <b>Enter drücken</b> or <b>Tab drücken</b>, <b>wörtlich</b> anywhere keeps the key
 from being pressed, so a message is never sent by mistake: the words are typed.
 
+### Voice commands in Spanish (a first try)
+Punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,
+written without a Spanish speaker yet, so some words may not be the ones you'd say:
+  1. Open <b>Preferences → General → Change model, device or language</b>.
+  2. Set <b>Voice commands in</b> to <b>Español (first try)</b>.
+  3. Hold <b>{hold}</b>, say your words with <b>coma</b>, <b>punto</b>, <b>dos puntos</b>,
+     <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva línea</b>,
+     <b>punto y aparte</b> or <b>pulsa intro</b> in them, let go.
+{examples_spanish}
+
+The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma"),
+and <b>la palabra</b> before one types it (<b>la palabra coma</b>). Every other command is
+English for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
+
 ### Into the middle of a sentence
 Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at
 the text on either side of the cursor and fits them in: no capital in the middle of a

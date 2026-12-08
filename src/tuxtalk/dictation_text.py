@@ -18,6 +18,7 @@ from .normalize import (
     LINE_BREAK,
     address_alone,
     append_auto_punct,
+    join_spanish_addresses,
     leading_line_breaks,
     normalize_text,
     plain_for_app,
@@ -161,6 +162,8 @@ def _address_on_its_own(processed: str, protected: dict[str, str], settings) -> 
     but line breaks before it ("New line, John at gmail dot com"); None
     otherwise. After the snippets, so "my email" said alone is an address on
     its own too; a quoted one is typed exactly as written."""
+    if settings.command_language == "es":
+        processed = join_spanish_addresses(processed)
     breaks, said = "", processed
     if not address_alone(custom_commands.restore_protected(processed, protected)):
         breaks, said = leading_line_breaks(processed, settings.command_language)

@@ -278,7 +278,8 @@ class CommandLanguageRow(Tab):
             "Voice commands in",
             "The language you say voice commands in, like \"press enter\" or\n"
             "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
-            "English commands always work too.")
+            "English commands always work too. Spanish is a first try, with\n"
+            "punctuation, line breaks, Enter and Tab only (\"coma\", \"pulsa intro\").")
         grid.attach(label, 0, row, 1, 1)
         self.combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(self.combo)

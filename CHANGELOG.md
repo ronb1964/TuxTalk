@@ -5,6 +5,20 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Voice commands in Spanish, a first try: set Voice commands in to Español
+  (first try) and say "coma", "punto", "dos puntos", "abre
+  interrogación" … "cierra interrogación" (¿…?), "abre exclamación" (¡),
+  "abre comillas", "abre paréntesis", "guion", "puntos suspensivos",
+  "nueva línea", "nuevo párrafo", "punto y aparte" and, at the end, "pulsa
+  intro" or "pulsa tabulador"; "juan arroba gmail punto com" types the
+  address. The words stay words in an ordinary sentence ("en punto",
+  "punto de vista", "que coma"), "la palabra coma" types the word, and
+  English commands keep working. Only these for now, and written without
+  a Spanish speaker, so it's never picked for you at setup; Discussion #60
+  asks Spanish speakers to say what sounds wrong.
+- No space before a line break said after a full stop ("done period new
+  paragraph" typed "done. " and then the break).
+
 - A spoken em dash loses the commas the engine writes for the pauses
   around it: "Hello, em dash, world" typed "Hello, — , world." and now
   types "Hello — world." The same for German's Gedankenstrich.
