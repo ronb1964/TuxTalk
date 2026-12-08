@@ -510,6 +510,18 @@ def test_an_input_method_in_use_is_noticed(monkeypatch, desktop, mru, fcitx5, ex
     assert kl.input_method_in_use() is expected
 
 
+@pytest.mark.parametrize(("engine", "expected"), [
+    ("anthy", True), ("xkb:us::eng", False), (None, True)],
+    ids=["IBus on Japanese", "IBus on a keyboard layout", "IBus can't say"])
+def test_ibus_on_kde_switched_to_an_input_method_is_noticed(monkeypatch, engine, expected):
+    """Outside GNOME only IBus itself can say it's on an input method, where a
+    typed "." could come out "。"."""
+    monkeypatch.setattr(kl, "_desktop", lambda: "kde")
+    monkeypatch.setattr(kl.running_programs, "is_running", lambda name: name == "ibus-daemon")
+    monkeypatch.setattr(kl, "_ibus_engine", lambda: engine)
+    assert kl.input_method_in_use() is expected
+
+
 def _cosmic(monkeypatch, tmp_path, xkb_config=None):
     """A COSMIC session; *xkb_config* is what COSMIC Settings saved, if anything."""
     monkeypatch.setattr(kl, "_desktop", lambda: "cosmic")

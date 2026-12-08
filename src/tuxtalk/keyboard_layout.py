@@ -447,7 +447,8 @@ def _gnome_layout():
 def input_method_in_use() -> bool:
     """Whether keys typed now may go through an input method, which can turn
     a typed "." into "。" or take a space for its own use: GNOME's current
-    input source is one (IBus), or fcitx5 runs. True when that can't be told."""
+    input source is one (IBus), IBus elsewhere is switched to one, or fcitx5
+    runs. True when that can't be told."""
     if _desktop() == "gnome":
         try:
             source = _gnome_source()
@@ -456,7 +457,22 @@ def input_method_in_use() -> bool:
             return True
         if source and source[0] != "xkb":
             return True
+    elif running_programs.is_running("ibus-daemon"):
+        engine = _ibus_engine()
+        if engine is None or not engine.startswith("xkb:"):
+            return True
     return running_programs.is_running("fcitx5") is not False   # unknown: assume one
+
+
+def _ibus_engine():
+    """IBus's current engine: "xkb:us::eng" for a keyboard layout, "anthy"
+    for Japanese; None when it can't be told. GNOME says it in its settings."""
+    try:
+        return subprocess.run(["ibus", "engine"], capture_output=True, text=True,
+                              errors="replace", timeout=2, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError) as e:
+        logger.info(f"Could not ask IBus for its input method: {e}")
+        return None
 
 
 def _cosmic_xkb_config():

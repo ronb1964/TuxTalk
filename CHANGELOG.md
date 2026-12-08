@@ -24,6 +24,9 @@ before 0.15.0, so older entries use that name.
   enter" presses Enter once the message is changed, where the Enter was
   dropped. And "We can't" made formal as "We are unable to" is used: it
   was refused as if the "not" had gone.
+- Type at pause pastes the mark between two phrases where IBus is
+  switched to an input method on KDE and other desktops too, as it did on
+  GNOME: typed, a "." could come out "。".
 - With voice commands in German, "wörtlich" types the mark's word after
   "neue Zeile", "neuer Absatz", a dash or a pause's double space too:
   "Gut neue Zeile wörtlich Punkt reicht" typed "Wörtlich. Reicht." on the
