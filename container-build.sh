@@ -377,6 +377,25 @@ SSL_DIR=AppDir/usr/lib/openssl3
 mkdir -p "$SSL_DIR"
 cp -L /usr/lib/x86_64-linux-gnu/libcrypto.so.3 /usr/lib/x86_64-linux-gnu/libssl.so.3 "$SSL_DIR/"
 
+# Bundle libexpat as a fallback. The bundled python3 takes libexpat.so.1 from
+# the system, and Ubuntu's security updates make it call functions an older
+# libexpat lacks (XML_SetHashSalt16Bytes): on Pop!_OS 24.04 it then stopped
+# with "symbol lookup error" before TuxTalk started. AppRun puts this folder
+# first only when the system's own won't do, because whichever libexpat loads
+# first serves every library, and this one is older than most systems'.
+echo "   Bundling libexpat fallback..."
+EXPAT_DIR=AppDir/usr/lib/expat
+mkdir -p "$EXPAT_DIR"
+cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
+_EXPAT_MISSING=$(comm -23 \
+    <(nm -D --undefined-only AppDir/usr/bin/python3 "AppDir/usr/lib/libpython${PYTHON_VERSION}.so.1.0" \
+        | awk '$2 ~ /^XML_/ {print $2}' | sort -u) \
+    <(nm -D --defined-only "$EXPAT_DIR/libexpat.so.1" | awk '{print $3}' | sort -u))
+if [ -n "$_EXPAT_MISSING" ]; then
+    echo "❌ ERROR: the bundled libexpat lacks what the bundled Python calls: $_EXPAT_MISSING"
+    exit 1
+fi
+
 # Copy TuxTalk source
 echo "   Copying TuxTalk source..."
 cp -r src/tuxtalk AppDir/usr/src/
@@ -434,6 +453,11 @@ export LD_LIBRARY_PATH="${HERE}/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONPATH="${HERE}/usr/src:${HERE}/usr/lib/python3.10/site-packages"
 export GI_TYPELIB_PATH="${HERE}/usr/lib/girepository-1.0"
 export PYTHONHOME="${HERE}/usr"
+# The bundled libexpat only when the system's lacks a function the bundled
+# Python calls: a test start that binds every symbol up front fails then.
+if ! LD_BIND_NOW=1 "${HERE}/usr/bin/python3" -I -S -c "" >/dev/null 2>&1; then
+    export LD_LIBRARY_PATH="${HERE}/usr/lib/expat:${LD_LIBRARY_PATH}"
+fi
 # GDK_BACKEND is deliberately NOT exported here. The recording indicator needs
 # XWayland to position itself, but the tray sets that for the dictation service
 # alone (tray.py _launch_service). Setting it for the whole app breaks every GTK3
