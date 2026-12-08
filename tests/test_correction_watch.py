@@ -28,7 +28,6 @@ def test_an_unchanged_dictation_offers_nothing():
 
 @pytest.mark.parametrize("now", [
     "I deployed it with big netties yesterday.",           # an everyday word put in
-    "I deployed it with Cooper Netties yesterday.",        # case only
     "I deployed it with cooper netties, yesterday.",       # punctuation only
     "I set it up last week.",                              # rewritten
     "Something else entirely.",                            # gone
@@ -41,6 +40,20 @@ def test_two_separate_changes_offer_nothing():
     """One run of changed words is a fix; two is editing."""
     assert _found("We use cooper netties and hyper land daily.",
                   "We use Kubernetes and Hyprland daily.") is None
+
+
+def test_a_name_given_its_capital_is_noticed():
+    """Parakeet wrote "jellyfin": the capital alone is the fix to remember."""
+    assert _found("I set up jellyfin on the server today.",
+                  "I set up Jellyfin on the server today.") == ("jellyfin", "Jellyfin")
+    assert _found(TYPED, TYPED.replace("cooper netties", "Cooper Netties")) == (
+        "cooper netties", "Cooper Netties")
+
+
+def test_an_everyday_word_given_a_capital_is_no_fix():
+    """An app's own sentence capitals, or a capital put in by hand."""
+    assert _found("Then it said the build went on.",
+                  "Then it said The build went on.") is None
 
 
 def test_an_abbreviation_is_offered_with_the_word_after_it():

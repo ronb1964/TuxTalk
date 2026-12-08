@@ -113,7 +113,8 @@ before 0.15.0, so older entries use that name.
   fix it. It never takes the keyboard. It
   looks only once, in the window the dictation went to, in apps that let
   TuxTalk read the text around the cursor, and only when one to three words were replaced with a name or a
-  term, not with everyday words, so ordinary editing doesn't ask. A misheard
+  term, not with everyday words, so ordinary editing doesn't ask. A name given
+  its capital by hand ("jellyfin" to "Jellyfin") counts too. A misheard
   everyday word ("on" for the brand Onn) or abbreviation ("MB" for Emby)
   is offered with the word after it ("on box" to "Onn box"), so not every
   "on" or "MB" changes. English

@@ -64,9 +64,10 @@ def _one_replaced_run(typed, around):
     """The (typed slice, around slice) of the one run of words replaced in
     *around*'s copy of *typed* (both _words lists), or None when there's no
     such single run inside it: none, several, or a change at an end, which
-    can't be told from the text around it."""
-    matcher = difflib.SequenceMatcher(None, [w for w, _ in typed], [w for w, _ in around],
-                                      autojunk=False)
+    can't be told from the text around it. Compared as written, so a name
+    given its capital ("jellyfin" to "Jellyfin") is a change too."""
+    matcher = difflib.SequenceMatcher(None, [core for _, core in typed],
+                                      [core for _, core in around], autojunk=False)
     ops = matcher.get_opcodes()
     equal = [i for i, op in enumerate(ops) if op[0] == "equal"]
     if not equal:
