@@ -61,9 +61,15 @@ before 0.15.0, so older entries use that name.
   rhyme ("Punkt, Punkt, Komma, Strich").
 
 - Transcribe a File says when part of a file's sound was damaged and is
-  missing from the transcript, instead of a plain "Done". Closing the
-  window in the middle of a file waits for the piece under way before the
-  speech model is closed, so the two no longer close it at once.
+  missing from the transcript, instead of a plain "Done", and keeps the
+  damaged bit's time as silence: the subtitles after it came that much too
+  early. Closing the window in the middle of a file waits for the piece
+  under way before the speech model is closed, so the two no longer close
+  it at once.
+- When the speech engine fails partway through a file (the graphics
+  card's helper stopping, say), Transcribe a File keeps what it had done:
+  it's shown, with what went wrong, and kept under Earlier Transcripts.
+  An hour's transcript was lost to one failed piece near the end.
 
 - Typing into LibreOffice waits a little longer between keys (6 ms
   instead of 2): on a slower computer LibreOffice puts keys that arrive

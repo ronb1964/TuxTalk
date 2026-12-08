@@ -91,10 +91,12 @@ def _decode_with_av(path):
     PyAV; how many packets were skipped). Not faster-whisper's decode_audio:
     it passes av.open() an option PyAV 19 removed (metadata_errors), so with
     a current PyAV it can't read any file. A packet that won't decode is
-    skipped and counted."""
+    skipped and counted, and its time kept as silence: dropped, every
+    subtitle after it came that much too early."""
     import av
     resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
     chunks, damaged = [], 0
+    last_end, skipped = None, False     # where the last good frame ended, in seconds
 
     def add(frames):
         for frame in frames:
@@ -109,14 +111,28 @@ def _decode_with_av(path):
             try:
                 frames = packet.decode()
             except av.error.InvalidDataError:
-                damaged += 1
+                damaged, skipped = damaged + 1, True
                 continue
             for frame in frames:
+                if skipped:
+                    chunks.append(_silence_since(last_end, frame))
+                    skipped = False
+                if frame.time is not None:
+                    last_end = frame.time + frame.samples / frame.sample_rate
                 add(resampler.resample(frame))
         add(resampler.resample(None))       # what the resampler still holds
     if not chunks:
         return np.zeros(0, dtype=np.float32), damaged
     return np.concatenate(chunks).astype(np.float32) / 32768.0, damaged
+
+
+def _silence_since(last_end, frame):
+    """The silence that stands in for the damaged sound between *last_end*
+    (seconds) and *frame*'s start, as 16 kHz samples; none where the file
+    gives no times."""
+    if last_end is None or frame.time is None or frame.time <= last_end:
+        return np.zeros(0, dtype=np.int16)
+    return np.zeros(int(round((frame.time - last_end) * SAMPLE_RATE)), dtype=np.int16)
 
 
 def cut_points(audio, sample_rate=SAMPLE_RATE, min_s=MIN_PIECE_S, max_s=MAX_PIECE_S):
@@ -288,11 +304,21 @@ def is_silent(chunk, sample_rate=SAMPLE_RATE):
     return float(rms.max()) < SILENT_RMS
 
 
+class StoppedPartway(Exception):
+    """The engine failed on a piece of the file: *pieces*, those done before
+    it, are kept for the user, an hour's work perhaps."""
+
+    def __init__(self, error, pieces):
+        super().__init__(str(error))
+        self.pieces = pieces
+
+
 def transcribe(audio, engine, progress=None, cancelled=None):
     """The pieces of *audio* with what was said in each; pieces nobody
     talked in are left out. *progress(done_seconds, total_seconds)* is called
     after each piece; *cancelled()* returning True stops early, with the
-    pieces done so far."""
+    pieces done so far. An engine that fails after some pieces raises
+    StoppedPartway with them; before any, its own error."""
     total = len(audio) / SAMPLE_RATE
     pieces = []
     for start, end in cut_points(audio):
@@ -300,7 +326,12 @@ def transcribe(audio, engine, progress=None, cancelled=None):
             break
         chunk = audio[start:end]
         if not is_silent(chunk):
-            text = engine.text(chunk)
+            try:
+                text = engine.text(chunk)
+            except Exception as e:
+                if not pieces:
+                    raise
+                raise StoppedPartway(e, pieces) from e
             if text:
                 pieces.append(Piece(start / SAMPLE_RATE, end / SAMPLE_RATE, text))
         if progress:

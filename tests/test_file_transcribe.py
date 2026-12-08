@@ -78,6 +78,31 @@ def test_stop_keeps_what_is_done():
     assert len(pieces) == 2
 
 
+class FailingEngine(FakeEngine):
+    """The graphics card's helper dying on the third piece."""
+
+    def text(self, audio):
+        if self.calls == 2:
+            raise RuntimeError("Parakeet on the graphics card stopped")
+        return super().text(audio)
+
+
+def test_an_engine_failing_partway_keeps_the_pieces_done():
+    """An hour of file was lost to one failed piece near the end."""
+    audio = np.concatenate([_speech(25, i) for i in range(4)])
+    with pytest.raises(ft.StoppedPartway) as stopped:
+        ft.transcribe(audio, FailingEngine())
+    assert [p.text for p in stopped.value.pieces] == ["Piece 1.", "Piece 2."]
+    assert "graphics card stopped" in str(stopped.value)
+
+
+def test_an_engine_failing_on_the_first_piece_says_its_own_error():
+    engine = FailingEngine()
+    engine.calls = 2
+    with pytest.raises(RuntimeError):
+        ft.transcribe(_speech(25), engine)
+
+
 # --- writing it out ------------------------------------------------------------------------
 
 @pytest.mark.parametrize("seconds, short, srt", [
@@ -136,15 +161,22 @@ def test_a_wav_file_is_read_as_16khz_mono(tmp_path):
     assert len(audio) == pytest.approx(SR, abs=SR // 50)
 
 
-def test_a_damaged_spot_skips_only_that_bit(monkeypatch):
+def test_a_damaged_spot_skips_only_that_bit_and_keeps_its_time(monkeypatch):
     """One frame of a recording that won't decode ended the decoding there,
-    and the window said Done with the rest of the file missing."""
+    and the window said Done with the rest of the file missing. Skipped, its
+    second must still be there as silence, or every subtitle after it comes
+    a second early."""
+    import fractions
+
     import av
+    starts = iter([0, 2])
 
     def second():
         frame = av.AudioFrame.from_ndarray((np.ones((1, SR)) * 1000).astype("int16"),
                                            format="s16", layout="mono")
         frame.sample_rate = SR
+        frame.time_base = fractions.Fraction(1, SR)
+        frame.pts = next(starts) * SR
         return frame
 
     def damaged():
@@ -165,14 +197,11 @@ def test_a_damaged_spot_skips_only_that_bit(monkeypatch):
 
         def demux(self, stream):
             return iter([Packet(lambda: [second()]), Packet(damaged), Packet(lambda: [second()])])
-
-        def decode(self, audio):         # how PyAV decodes the whole stream in one go
-            yield second()
-            damaged()
-            yield second()
     monkeypatch.setattr(av, "open", lambda path, mode: Container())
     sound = ft.decode("talk.mp3")
-    assert len(sound.audio) == pytest.approx(2 * SR, abs=SR // 50)
+    assert len(sound.audio) == pytest.approx(3 * SR, abs=SR // 50)
+    assert not sound.audio[int(1.2 * SR):int(1.8 * SR)].any()      # the damaged second
+    assert sound.audio[int(2.2 * SR):int(2.8 * SR)].all()          # the last one, in its place
     assert sound.damaged == 1       # the window says some sound is missing
 
 

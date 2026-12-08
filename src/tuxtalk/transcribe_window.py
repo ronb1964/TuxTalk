@@ -414,10 +414,17 @@ class TranscribeWindow:
             def progress(done, whole):
                 GLib.idle_add(self._on_progress, done, whole, describe)
 
-            pieces = ft.transcribe(audio, self.engine, progress, self._cancel.is_set)
+            problem = None
+            try:
+                pieces = ft.transcribe(audio, self.engine, progress, self._cancel.is_set)
+            except ft.StoppedPartway as e:
+                # The error can quote what was heard: only on screen, never in the log.
+                logger.error("File transcription failed partway: "
+                             f"{error_without_words(e.__cause__ or e)}")
+                pieces, problem = e.pieces, f"Something went wrong: {e}"
             GLib.idle_add(self._on_done, pieces, total, time.time() - started,
-                          self._cancel.is_set(), possible_languages(cfg, cfg.language),
-                          sound.damaged)
+                          self._cancel.is_set() or problem is not None,
+                          possible_languages(cfg, cfg.language), sound.damaged, problem)
         except (ft.NotDownloaded, ft.NoSound) as e:
             GLib.idle_add(self._on_failed, str(e) + (
                 " Choose a model in Preferences → General, or dictate once, and it downloads."
@@ -433,11 +440,13 @@ class TranscribeWindow:
                              f"{_duration(whole)}")
         return False
 
-    def _on_done(self, pieces, total, seconds, stopped, languages=None, damaged=0):
+    def _on_done(self, pieces, total, seconds, stopped, languages=None, damaged=0,
+                 problem=None):
         """Show the finished (or stopped) transcript and say how it went,
         keeping it under Earlier Transcripts. On GTK's thread. *languages*:
         those of the settings it was transcribed with, for its cleanup;
-        *damaged*: how many bits of the file's sound couldn't be read."""
+        *damaged*: how many bits of the file's sound couldn't be read;
+        *problem*: what stopped the engine partway, said with what it did."""
         self.pieces = pieces
         self.languages = _languages_now() if languages is None else languages
         self.kept = self.copied = False
@@ -455,7 +464,8 @@ class TranscribeWindow:
         if stopped and not pieces:
             self.status.set_text("Stopped.")
         elif stopped:
-            self.status.set_text(f"Stopped at about {_duration(pieces[-1].end)}. "
+            self.status.set_text((f"{problem}. " if problem else "")
+                                 + f"Stopped at about {_duration(pieces[-1].end)}. "
                                  "What was done so far is below."
                                  + (" The longer transcript from before is still under "
                                     "Earlier Transcripts." if longer else ""))

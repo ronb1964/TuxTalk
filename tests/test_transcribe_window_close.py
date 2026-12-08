@@ -647,6 +647,37 @@ def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_w
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
 
 
+def test_the_window_shows_and_keeps_what_was_done_before_the_engine_failed(win, monkeypatch):
+    """It said only "Something went wrong", with the pieces done thrown away."""
+    import numpy as np
+    from gi.repository import GLib
+    from tuxtalk import config
+
+    class Engine:
+        describe = "Parakeet on the graphics card"
+
+        def __init__(self, cfg):
+            pass
+
+        def reload_words(self):
+            pass
+
+    def transcribe(audio, engine, progress, stopped):
+        raise ft.StoppedPartway(RuntimeError("the helper stopped"),
+                                [ft.Piece(0.0, 25.0, "The first half.")])
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(model="parakeet-v3"))
+    monkeypatch.setattr(ft, "decode",
+                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
+    monkeypatch.setattr(ft, "load_engine", Engine)
+    monkeypatch.setattr(ft, "transcribe", transcribe)
+    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+    win._work("/lecture.mp3")
+    assert [p.text for p in win._shown()] == ["The first half."]
+    assert "the helper stopped" in win.status.get_text()
+    assert "Stopped at about" in win.status.get_text()
+    assert history.recent()[0].pieces[0].text == "The first half."
+
+
 def test_a_kept_transcript_reopened_keeps_the_languages_it_was_made_in(win, monkeypatch):
     """Earlier Transcripts cleaned a reopened German transcript by today's
     settings: switched to English since, its "um 14 Uhr" lost the "um"."""
