@@ -58,5 +58,5 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
     languages" to tick the ones you speak. Whisper then picks only from those.
   • An address or a short word typed in Russian or Greek letters? Parakeet picks
     the language by itself, but it keeps to the letters of your languages: the
-    ones chosen there, else the one picked at setup. Speech with nothing in those
-    letters keeps its own.
+    ones chosen there, else the one picked at setup. If you also dictate in Russian
+    or Greek, tick it there with your other languages, or its letters can be lost.

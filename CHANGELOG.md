@@ -140,10 +140,10 @@ before 0.15.0, so older entries use that name.
   dictate in: those chosen under Language (one, or Several languages),
   else the one picked at setup. With only English, German or other Latin
   alphabet languages, no Cyrillic or Greek letters; Russian, Ukrainian,
-  Bulgarian and Greek speakers keep theirs. Speech with nothing in your
-  languages' letters (Russian from someone set up for English) keeps its
-  own, so it isn't lost; someone who speaks English and Russian ticks
-  both under Several languages, now offered with Parakeet too. On the
+  Bulgarian and Greek speakers keep theirs. Someone who speaks English
+  and Russian ticks both under Several languages, now offered with
+  Parakeet too: set up for English alone, Russian speech can come out as
+  a few Latin letters instead of its own. On the
   processor and the graphics card (the
   graphics engine updates itself in the background to build 3), in
   dictation and Transcribe a File. Thanks to Petros and sxe (#61).
