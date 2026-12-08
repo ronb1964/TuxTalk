@@ -53,7 +53,8 @@ def run(*cmd, env=None):
     except OSError as e:
         raise Failed(f"{cmd[0]} couldn't run: {e}") from e
     if done.returncode:
-        said = (done.stdout.strip() + "\n" + done.stderr.strip()).strip().splitlines()
+        # Its own last word (pytest's "3 failed, ..."), else what it said on stderr.
+        said = done.stdout.strip().splitlines() or done.stderr.strip().splitlines()
         raise Failed(f"{cmd[0]} exited with {done.returncode}: "
                      + (said[-1] if said else "no output"))
     return done.stdout
@@ -80,7 +81,7 @@ def nothing_left_open(version):
 def something_paid_down(version):
     """Every release closes at least one CODE_HEALTH task (Step 1b, 5)."""
     text = _read("CODE_HEALTH.md")
-    done = re.search(rf"done {re.escape(version)}\b|fixed {re.escape(version)}\b", text)
+    done = re.search(rf"(?:done|fixed) {re.escape(version)}(?![.\d])", text)
     return bool(done), ("a CODE_HEALTH task closed in " + version if done
                         else f"no CODE_HEALTH task says done {version}")
 
@@ -91,7 +92,10 @@ def sweep_not_due():
     m = re.search(r"Next: (\d{4}-\d\d-\d\d)", text)
     if not m:
         return False, "CODE_HEALTH.md gives no next sweep date"
-    due = datetime.date.fromisoformat(m.group(1))
+    try:
+        due = datetime.date.fromisoformat(m.group(1))
+    except ValueError:
+        return False, f"CODE_HEALTH.md's next sweep date {m.group(1)} isn't a date"
     ok = datetime.date.today() < due
     return ok, f"monthly sweep due {due}" + ("" if ok else ": run it first")
 
