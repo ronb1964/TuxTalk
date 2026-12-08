@@ -17,11 +17,11 @@ from .ui_style import close_on_escape
 logger = setup_logger(__name__)
 
 # One window at a time: a second click brings the open one forward. Its
-# tabs, and the command language they show: built again when Voice
-# commands in has changed since.
+# tabs, and the command language and AI model they show (a note gives the
+# AI's download size): built again when either has changed since.
 _active_dialog = None
 _active_tabs = None
-_active_lang = None
+_active_shows = None
 
 WIDTH, HEIGHT = 900, 640
 
@@ -53,7 +53,8 @@ def show_voice_commands_dialog():
     one was already open)."""
     global _active_dialog
     if _active_dialog is not None:
-        _show_body(_active_dialog)
+        # A body built again took the focus with it: on the tabs again.
+        _show_body(_active_dialog).grab_focus()
         from .raise_window import raise_window
         raise_window(_active_dialog)
         return None
@@ -94,11 +95,13 @@ def _show_body(dialog):
     """Put the intro, a tab per group and the tip in *dialog*, the commands
     in the language set now, unless it already shows them so; a body built
     again stays on the tab shown. Returns the tabs."""
-    global _active_tabs, _active_lang
+    global _active_tabs, _active_shows
+    from . import ai_download
     lang = commands_cards.command_language()
+    shows = (lang, ai_download.chosen())
     shown = 0
     if _active_tabs is not None:
-        if lang == _active_lang:
+        if shows == _active_shows:
             return _active_tabs
         shown = _active_tabs.get_current_page()
         _active_tabs.get_parent().destroy()
@@ -115,7 +118,7 @@ def _show_body(dialog):
     dialog.get_content_area().pack_start(body, True, True, 0)
     body.show_all()
     tabs.set_current_page(shown)
-    _active_tabs, _active_lang = tabs, lang
+    _active_tabs, _active_shows = tabs, shows
     return tabs
 
 

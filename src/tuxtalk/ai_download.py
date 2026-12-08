@@ -88,6 +88,11 @@ def chosen(setting=None) -> str:
     return SMALL if total_memory_gb() < SMALL_BELOW_GB else LARGE
 
 
+def chosen_model(setting=None):
+    """The AiModel chosen() picks: its name, download size and memory."""
+    return MODELS[chosen(setting)]
+
+
 def other(choice):
     """The model that isn't *choice*."""
     return SMALL if choice == LARGE else LARGE
@@ -214,7 +219,7 @@ def make_model_download_func(setting=None):
     """DownloadTask function: fetch the chosen AI model (*setting*, see
     chosen()) into the Hugging Face cache, then delete the other one."""
     from .model_helper import make_model_download_func as _hf_download
-    model = MODELS[chosen(setting)]
+    model = chosen_model(setting)
     fetch = _hf_download("ai-cleanup", repo_id=model.repo, only_files=(model.file,))
 
     def download(progress_callback, cancel_event):

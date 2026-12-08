@@ -195,3 +195,25 @@ def test_opened_again_it_shows_the_commands_in_the_language_set_now(monkeypatch)
         assert tabs.get_current_page() == 2
     finally:
         dialog.destroy()
+
+
+def test_an_open_window_shows_the_ai_model_picked_since(monkeypatch):
+    """Its "Changing your mind" note gives the AI's download size: with the
+    window open, picking the other model left the old size in it."""
+    from gi.repository import Gtk
+    from gtk_text import widgets
+    from tuxtalk import ai_download
+    from tuxtalk import voice_commands_dialog as vcd
+    monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
+    monkeypatch.setattr(ai_download, "chosen", lambda setting=None: "large")
+    dialog = _open_window(monkeypatch)
+    try:
+        def text():
+            return " ".join(w.get_text() for w in widgets(dialog) if isinstance(w, Gtk.Label))
+        assert ai_download.MODELS["large"].download_size_text in text()
+        monkeypatch.setattr(ai_download, "chosen", lambda setting=None: "small")
+        assert vcd.show_voice_commands_dialog() is None        # brought forward
+        assert ai_download.MODELS["small"].download_size_text in text()
+        assert isinstance(dialog.get_focus(), Gtk.Notebook)    # the new tabs have the keys
+    finally:
+        dialog.destroy()

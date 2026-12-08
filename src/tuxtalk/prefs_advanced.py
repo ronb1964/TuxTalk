@@ -173,7 +173,7 @@ class AdvancedTab(Tab):
     def _ai_model(self):
         """The AI model the ai_model setting picks (ai_download.AiModel)."""
         from tuxtalk import ai_download
-        return ai_download.MODELS[ai_download.chosen(self.config.get("ai_model", "auto"))]
+        return ai_download.chosen_model(self.config.get("ai_model", "auto"))
 
     def _build_chosen_model_offer(self, grid, row):
         """The line offering the chosen AI model to someone running on the

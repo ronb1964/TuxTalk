@@ -279,15 +279,20 @@ def _values():
             "log_path": f["log_path"],
             "cfg_dir": f["cfg_dir"], "cache_dir": f["cache_dir"],
             "FEEDBACK_URL": FEEDBACK_URL, "ISSUES_URL": ISSUES_URL, "REPORT_LINK": REPORT_LINK,
-            "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT, "AI_SIZE_TEXT": ai_model().download_size_text,
-            "AI_MEMORY_TEXT": ai_model().memory_text,
-            "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **examples()}
+            "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT,
+            "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **_ai_values(), **examples()}
 
 
-def ai_model():
-    """The AI model this computer's settings pick (ai_download.AiModel), whose
-    download and memory Help gives."""
-    return ai_download.MODELS[ai_download.chosen()]
+def _ai_values():
+    """The AI's facts Help gives, from ai_download, so a new model or memory
+    line can't leave Help saying the old one: this computer's download and
+    memory, and both models' names and memory."""
+    chosen = ai_download.chosen_model()
+    large, small = ai_download.MODELS[ai_download.LARGE], ai_download.MODELS[ai_download.SMALL]
+    return {"AI_SIZE_TEXT": chosen.download_size_text, "AI_MEMORY_TEXT": chosen.memory_text,
+            "AI_LARGE": large.name, "AI_LARGE_MEMORY": large.memory_text,
+            "AI_SMALL": small.name, "AI_SMALL_MEMORY": small.memory_text,
+            "AI_SMALL_BELOW_GB": ai_download.SMALL_BELOW_GB}
 
 
 # The pages (see the module's docstring); a brace meant as one is doubled.

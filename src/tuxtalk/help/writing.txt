@@ -31,8 +31,9 @@ the Commands tab lists the German words for each command, and says which have no
 new install set up for German starts with German commands on.
 
 To type a mark's word instead of the mark, say <b>wörtlich</b> before it at the start,
-after a pause, a line break or a dash, or <b>das Wort</b> anywhere (<b>das Wort Punkt</b>). In the middle of a
-sentence <b>wörtlich</b> is the everyday word, and the mark after it is a mark:
+after a pause, a line break or a dash, or <b>das Wort</b> anywhere (<b>das Wort
+Punkt</b>). In the middle of a sentence <b>wörtlich</b> is the everyday word, and the
+mark after it is a mark:
 {examples_literal_german}
 
 Before <b>Enter drücken</b> or <b>Tab drücken</b>, <b>wörtlich</b> anywhere keeps the key
@@ -270,10 +271,10 @@ can't be changed by voice, nor can text be centered or struck through.
   • It uses the same AI as <b>Fix self-corrections with AI</b>: one download of
     about {AI_SIZE_TEXT}, shared, and about {AI_MEMORY_TEXT} of memory while it's on.
     Everything runs on this computer; nothing is sent online.
-  • Two models can run the AI. Qwen3.5-4B keeps your meaning far better when it
-    rewrites, and needs about 3 GB of memory while it's on; Qwen2.5-1.5B needs
-    about 1.5 GB, but makes more mistakes. TuxTalk picks the smaller one on a
-    computer with less than 12 GB of memory. To pick yourself: Preferences →
+  • Two models can run the AI. {AI_LARGE} keeps your meaning far better when it
+    rewrites, and needs about {AI_LARGE_MEMORY} of memory while it's on; {AI_SMALL} needs
+    about {AI_SMALL_MEMORY}, but makes more mistakes. TuxTalk picks the smaller one on a
+    computer with less than {AI_SMALL_BELOW_GB} GB of memory. To pick yourself: Preferences →
     Advanced → Fine-tuning → <b>AI model</b>.
   • With only the other model downloaded (from an older TuxTalk, or after picking
     one), it keeps working until you get yours: TuxTalk asks once, and after that

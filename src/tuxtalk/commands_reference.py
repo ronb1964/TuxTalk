@@ -424,5 +424,4 @@ SECTIONS = (
 def section_note(section):
     """*section*'s note, with the size of this computer's AI download filled in."""
     from . import ai_download
-    model = ai_download.MODELS[ai_download.chosen()]
-    return section.note.format(ai_size=model.download_size_text)
+    return section.note.format(ai_size=ai_download.chosen_model().download_size_text)

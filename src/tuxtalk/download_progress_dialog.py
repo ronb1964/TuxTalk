@@ -467,7 +467,7 @@ def download_chosen_ai_model(parent=None, setting=None) -> bool:
     here. True when it arrived. The AI keeps the other model until it's
     started again."""
     from . import ai_download
-    model = ai_download.MODELS[ai_download.chosen(setting)]
+    model = ai_download.chosen_model(setting)
     return run_downloads(
         parent, f"Downloading {model.name}",
         "One-time download. Everything runs on this computer, and the other model is "

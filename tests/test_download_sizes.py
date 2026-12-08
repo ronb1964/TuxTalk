@@ -18,7 +18,7 @@ def test_help_gives_the_ai_and_cuda_sizes_from_their_modules(monkeypatch):
     """Changed in one place, every line of Help follows; a size typed out
     by hand would still read the old one."""
     real_cuda = cuda_download.DOWNLOAD_SIZE_TEXT
-    monkeypatch.setattr(help_text, "ai_model", lambda: _model(AI_SIZE))
+    monkeypatch.setattr(ai_download, "chosen_model", lambda setting=None: _model(AI_SIZE))
     monkeypatch.setattr(help_text, "CUDA_SIZE_TEXT", CUDA_SIZE)
     text = "".join(markup for _title, markup in help_text.tabs())
     assert f"one-time {AI_SIZE} download" in text
@@ -73,3 +73,17 @@ def test_the_website_gives_the_cuda_size_the_app_shows():
     import pathlib
     site = (pathlib.Path(__file__).resolve().parent.parent / "docs/index.html").read_text()
     assert f"CUDA, a {cuda_download.DOWNLOAD_SIZE_TEXT} download" in site
+
+
+def test_help_gives_both_ai_models_and_the_memory_line_from_ai_download(monkeypatch):
+    """Help typed out "Qwen3.5-4B", "about 3 GB" and "less than 12 GB": a new
+    model or memory line would have left it saying the old ones."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(ai_download, "MODELS", {
+        "large": SimpleNamespace(name="Big Test", memory_text="9 GB", download_size_text="1 GB"),
+        "small": SimpleNamespace(name="Small Test", memory_text="4 GB",
+                                 download_size_text="1 GB")})
+    monkeypatch.setattr(ai_download, "SMALL_BELOW_GB", 20)
+    text = "".join(markup for _title, markup in help_text.tabs())
+    assert "Big Test keeps your meaning" in text and "Small Test needs" in text
+    assert "about 9 GB of memory" in text and "less than 20 GB of memory" in text
