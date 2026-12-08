@@ -230,6 +230,32 @@ def focused_is_terminal(budget: float = CONTEXT_BUDGET_S,
                              _role(bus, widget, deadline) == _ROLE_TERMINAL)
 
 
+def lone_active_is_terminal(budget: float = CONTEXT_BUDGET_S) -> bool | None:
+    """Whether the focused text widget is a terminal, where the desktop
+    can't name the app with the focus (GNOME on Wayland without TuxTalk's
+    extension): asked of the one window on the bus that says it's active.
+    None when there isn't exactly one, it has no focused text, or there's
+    no answer in *budget* seconds. A terminal off the bus (kitty, Alacritty)
+    leaves no window active, or two with one that wrongly says so (issue
+    #40), so it's None, not False."""
+    deadline = time.monotonic() + budget
+    try:
+        bus = _a11y_bus(deadline)
+        if bus is None:
+            return None
+        windows = [window for app, window in _active_windows(bus, deadline)
+                   if app not in _SHELLS]
+        widget = _focused_with_text(bus, windows[0], deadline) if len(windows) == 1 else None
+        return None if widget is None else _role(bus, widget, deadline) == _ROLE_TERMINAL
+    except (_OutOfTime, GLib.Error) as e:
+        logger.debug(f"Terminal, app unknown: no answer ({type(e).__name__})")
+        return None
+    except Exception as e:
+        # An answer in a shape nobody expected: as if there were no answer.
+        logger.info(f"Terminal, app unknown: couldn't be read ({type(e).__name__})")
+        return None
+
+
 def _selected(bus, widget, deadline) -> bool:
     """Whether *widget* has a selection that holds any text."""
     if not _call(bus, widget, _TEXT, "GetNSelections", None, deadline)[0]:

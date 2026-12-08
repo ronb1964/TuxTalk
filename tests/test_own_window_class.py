@@ -128,6 +128,16 @@ def test_without_a_primary_selection_an_unknown_window_gets_ctrl_v(monkeypatch, 
     assert paste_env["keys"] == [CTRL_V]
 
 
+def test_an_unknown_window_known_not_to_be_a_terminal_gets_ctrl_v_alone(monkeypatch, paste_env):
+    """GNOME without TuxTalk's extension: a GTK app drops its selection when
+    the primary selection is taken, so the dictation went in beside it."""
+    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.focused_window.unknown_is_terminal", lambda: False)
+    assert keyboard_output.paste_text("hello") is True
+    assert not any("--primary" in c for c in paste_env["copies"])
+    assert paste_env["keys"] == [CTRL_V]
+
+
 @pytest.mark.parametrize("wm_class,keys", [
     ("org.gnome.Ptyxis", CTRL_SHIFT_V),
     ("org.gnome.TextEditor", CTRL_V),

@@ -457,6 +457,27 @@ def test_a_terminal_panel_inside_kate_is_told_from_its_editor(bus, role, is_term
     assert atspi_helper.focused_is_terminal(focused_app=lambda: focus) is is_terminal
 
 
+@pytest.mark.parametrize("role, is_terminal", [(TERMINAL, True), (TEXT, False)])
+def test_with_the_app_unknown_the_one_active_window_tells_a_terminal(bus, role, is_terminal):
+    """GNOME without TuxTalk's extension can't say which app has the focus,
+    and a voice edit's Ctrl+C in a terminal stops the program running there."""
+    bus.app("gnome-terminal-server", "ron@pc:~$ make", role=role)
+    assert atspi_helper.lone_active_is_terminal() is is_terminal
+
+
+def test_with_the_app_unknown_two_active_windows_say_nothing(bus):
+    """An app in the background can still say its window is active (issue #40)."""
+    bus.app("gnome-text-editor", "notes")
+    bus.app("ptyxis", "ron@pc:~$ make", role=TERMINAL)
+    assert atspi_helper.lone_active_is_terminal() is None
+
+
+def test_with_the_app_unknown_no_active_window_says_nothing(bus):
+    """A terminal that isn't on the bus (kitty, Alacritty) leaves none active."""
+    bus.app("gnome-text-editor", "notes", active=False)
+    assert atspi_helper.lone_active_is_terminal() is None
+
+
 def test_kates_editor_is_read_past_its_focused_tabs(bus):
     """The sentence fitting and the selection check read Kate's editor, not
     the side panel's tab ahead of it that says it's focused too."""

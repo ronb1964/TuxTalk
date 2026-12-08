@@ -77,8 +77,7 @@ def transcribe_and_edit(frames, rec_sr, beeps_on, language, injection_mode, mess
         notices.edit_problem("focus_moved", beeps_on)
         return
     focused_class = focused_window.window_class()
-    if is_terminal_class(focused_window.acts_as(focused_class)):
-        notices.edit_problem("terminal", beeps_on)
+    if _refused_window(focused_class, beeps_on):
         return
     heard = []
 
@@ -88,6 +87,20 @@ def transcribe_and_edit(frames, rec_sr, beeps_on, language, injection_mode, mess
         return heard[0]
     edit_selection(instruction, beeps_on, injection_mode, focused_class, t0, message,
                    window=where[1] if where is not None else None)
+
+
+def _refused_window(focused_class, beeps_on) -> bool:
+    """Whether a voice edit is refused, with the user told, for being in a
+    terminal: it has no selection to replace, and the Ctrl+C that copies one
+    would stop the running program there. Where the desktop can't say which
+    window has the focus, the accessibility bus is asked; an edit it can't
+    tell about either goes ahead, or voice editing would be off wherever
+    the window is never known."""
+    terminal = (is_terminal_class(focused_window.acts_as(focused_class))
+                or focused_class is None and focused_window.unknown_is_terminal() is True)
+    if terminal:
+        notices.edit_problem("terminal", beeps_on)
+    return terminal
 
 
 def _only_into(focused_class, window):
@@ -769,9 +782,8 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
         notices.edit_problem("focus_moved", beeps_on)
         return
     focused_class = where[0]
-    if is_terminal_class(focused_window.acts_as(focused_class)):
-        notices.edit_problem("terminal", beeps_on)
-        return
+    if _refused_window(focused_class, beeps_on):
+        return False
     if not instruction.strip():
         if chunk_role == "middle":
             # "edit that", then a pause: the next phrase says what to change.

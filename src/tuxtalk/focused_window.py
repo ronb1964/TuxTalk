@@ -264,6 +264,14 @@ def has_selection() -> bool | None:
     return atspi_helper.has_selection(focused_app=focused_app)
 
 
+def unknown_is_terminal() -> bool | None:
+    """Where the desktop can't say which window has the focus (window_class
+    is None), whether it's a terminal (atspi_helper.lone_active_is_terminal);
+    None when that can't be told either."""
+    from . import atspi_helper
+    return atspi_helper.lone_active_is_terminal()
+
+
 def _password_prompt_has_focus() -> bool:
     """The desktop's own password prompt has the focus. KDE's and LXQt's are
     polkit apps of their own, which only tell the accessibility bus with

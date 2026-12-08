@@ -348,6 +348,8 @@ def _no_real_password_check(monkeypatch, request):
     from tuxtalk import atspi_helper, focused_window
     monkeypatch.setattr(focused_window, "_polkit_prompt_waiting", lambda: False)
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: None)
+    # Where the window is unknown, whether it's a terminal can't be told either.
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: None)
     if request.module.__name__.rpartition(".")[2] != "test_password_fields":
         monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
         # It asks which window has the focus, which tests script answer by answer.

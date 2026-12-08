@@ -810,6 +810,22 @@ def test_no_edit_in_a_terminal(edit_env, monkeypatch):
     assert edit_env["typed"] == [] and "terminal" in edit_env["notices"][0]
 
 
+def test_an_unknown_window_that_is_a_terminal_gets_no_ctrl_c(edit_env, monkeypatch):
+    """GNOME without TuxTalk's extension: Ctrl+C in GNOME Terminal or Ptyxis
+    would stop the program running there."""
+    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.focused_window.unknown_is_terminal", lambda: True)
+    run_edit()
+    assert edit_env["typed"] == [] and "terminal" in edit_env["notices"][0]
+
+
+def test_an_unknown_window_that_isnt_a_terminal_is_edited(edit_env, monkeypatch):
+    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
+    monkeypatch.setattr("tuxtalk.focused_window.unknown_is_terminal", lambda: False)
+    run_edit()
+    assert edit_env["typed"] == ["We completed the electrical work today."]
+
+
 def test_a_window_change_while_the_ai_works_keeps_the_rewrite_safe(edit_env, monkeypatch):
     classes = iter(["org.kde.kwrite", "org.mozilla.firefox"])
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: next(classes))

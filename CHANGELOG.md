@@ -16,6 +16,12 @@ before 0.15.0, so older entries use that name.
   English commands keep working. Only these for now, and written without
   a Spanish speaker, so it's never picked for you at setup; Discussion #60
   asks Spanish speakers to say what sounds wrong.
+- On GNOME without the TuxTalk extension, a dictation over selected text
+  in one of GNOME's own apps replaces it instead of going in beside it,
+  and voice editing in GNOME Terminal or Ptyxis says it doesn't work in a
+  terminal instead of pressing Ctrl+C, which stopped the program running
+  there. TuxTalk can't tell which app has the focus there, so it asks the
+  accessibility system whether it's a terminal.
 - No space before a line break said after a full stop ("done period new
   paragraph" typed "done. " and then the break).
 

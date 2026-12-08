@@ -29,9 +29,9 @@ once it's back; when it can't, the message says to quit TuxTalk and start it aga
 
 ### Words typed beside the selected text, not over it
 On GNOME, until the TuxTalk extension is on (log out and back in once after it's
-installed), TuxTalk can't tell which app you're in, and a dictation over selected
-text can go in beside it. Delete the selection first; voice editing replaces it as it
-should.
+installed), TuxTalk can't always tell which app you're in. GNOME's own apps tell it
+through the accessibility system, but in others a dictation over selected text can
+go in beside it. Delete the selection first; voice editing replaces it as it should.
 
 ### A window flashes at each paste (GNOME)
 On GNOME, TuxTalk's extension puts each dictation on the clipboard without a window.
