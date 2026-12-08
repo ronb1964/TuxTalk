@@ -310,6 +310,14 @@ def test_german_changes_said_together_are_made_one_after_the_other(said, steps):
     assert split_steps(said, "de") == steps
 
 
+def test_english_changes_said_together_are_still_split_with_german_commands_on():
+    """English is understood in every command language: with German on, an
+    English instruction went to the AI whole, the commas with it."""
+    from tuxtalk.voice_edit_rules import split_steps
+    assert split_steps("make it formal and remove the commas", "de") == [
+        "make it formal", "remove the commas"]
+
+
 def test_at_most_three_steps():
     from tuxtalk.voice_edit_rules import split_steps
     said = "make it formal and remove the commas and add a title and make it all caps"

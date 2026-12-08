@@ -366,6 +366,16 @@ def test_woertlich_starting_or_after_a_pause_types_the_word(said, typed):
     assert normalize_text(said, lang="de") == typed
 
 
+@pytest.mark.parametrize("said, typed", [
+    ("Name press tab Gedankenstrich Wert", "Name\t– Wert."),
+    ("Erste neue Zeile Gedankenstrich zweite", "Erste." + LINE_BREAK + "– zweite."),
+])
+def test_a_dash_after_a_tab_or_line_break_keeps_it(said, typed):
+    """The rule that takes the pause commas from around a dash took a tab or
+    line break with them, joining two fields or two lines."""
+    assert normalize_text(said, lang="de") == typed
+
+
 @pytest.mark.parametrize("said, line", [("neue Zeile", 1), ("neuer Absatz", 2)])
 def test_woertlich_after_a_spoken_line_break_types_the_word(said, line):
     """A new line starts as a new dictation does: "wörtlich" there is the

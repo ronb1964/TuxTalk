@@ -598,8 +598,9 @@ _RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}\"']|"
                                    + re.escape(LINE_BREAK) + ")")
 _RE_EM_DASH_SPACE = re.compile(r"\s*—\s*")
 # The engine's pause commas around a spoken dash ("Hello, — , world."): a
-# dash with a space or a comma after it (so not a range, "3–5").
-_RE_DASH_PAUSES = re.compile(r"\s*,?\s*([—–])(?:\s*,\s*|\s+)")
+# dash with a space or a comma after it (so not a range, "3–5"). Spaces
+# only: a tab or line break said beside the dash stays, and gets no space.
+_RE_DASH_PAUSES = re.compile(r"(^|[\t\n\xa7])? *,? *([—–])(?: *, *| +)")
 
 # --- _tidy_line_spaces ---
 _RE_SPACE_BEFORE_NEWLINE = re.compile(r"[ \t]+\n")
@@ -1136,7 +1137,9 @@ def _space_sentences(text: str) -> str:
     "report.pdf"), and one each side of an em dash, or a spaced en dash,
     without the engine's pause commas."""
     text = _RE_SPACE_AFTER_ENDER.sub(_space_after_ender_repl, text)
-    text = _RE_DASH_PAUSES.sub(r" \1 ", text)
+    text = _RE_DASH_PAUSES.sub(
+        lambda m: f"{m.group(1)}{m.group(2)} " if m.group(1) is not None else f" {m.group(2)} ",
+        text)
     return _RE_EM_DASH_SPACE.sub(" — ", text)
 
 

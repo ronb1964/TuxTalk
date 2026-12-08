@@ -508,18 +508,26 @@ def split_steps(instruction: str, lang: str = "en") -> list:
     pieces, the whole instruction is one step, as before. Bold, italics and
     Delete press keys in the app, which can't follow a rewrite that's typed
     in afterwards, so an instruction holding one of those stays whole too."""
-    german = lang == "de"
     text = instruction.strip().rstrip(".!?")
-    pieces = [p.strip() for p in (_GERMAN_STEP_BREAK if german else _STEP_BREAK).split(text)
-              if p.strip()]
+    # English is understood with German commands on, so its split is tried too.
+    if lang == "de" and len(steps := _split(text, _GERMAN_STEP_BREAK, lang)) > 1:
+        return steps
+    return _split(text, _STEP_BREAK, lang) or [instruction.strip()]
+
+
+def _split(text, step_break, lang):
+    """*text* split at *step_break* where every piece is said as a change in
+    that language's way (split_steps); [] where it isn't."""
+    german = step_break is _GERMAN_STEP_BREAK
+    pieces = [p.strip() for p in step_break.split(text) if p.strip()]
     if not 1 < len(pieces) <= MAX_STEPS:
-        return [instruction.strip()]
+        return []
     for piece in pieces:
         said = _norm(piece)
         first = said.split()[0] if said else ""
         change = german_edits.is_change(said) if german else first in _COMMANDS
         if not change or is_delete(piece, lang) or formatting(piece, lang):
-            return [instruction.strip()]
+            return []
     return pieces
 
 
