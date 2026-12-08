@@ -32,9 +32,11 @@
   <img src="screenshots/demo.gif" alt="Dictating a letter: you hold the key and talk, the waveform shows TuxTalk listening, and the words appear. It fixes a 'no wait' correction and turns 'john at gmail dot com' into an email address." width="600">
 </p>
 
-**Want to hear it too?** Here's the one-minute version, with sound (GitHub starts it muted, so click the speaker icon):
+**Want to hear it too?** There's a one-minute video on YouTube, with sound. It fits words into the middle of a sentence, fixes "three, no wait, four", turns a line formal and opens Firefox by voice. The voice is an AI voice, but everything on screen is real.
 
-https://github.com/user-attachments/assets/ddedf92d-bbd2-4fc2-94e1-05461e633784
+<p align="center">
+  <a href="https://youtu.be/0x7wH3AIciY"><img src="screenshots/demo-video.webp" alt="Watch the one-minute TuxTalk video on YouTube: talk, it types" width="600"></a>
+</p>
 
 That works on GNOME, KDE, COSMIC, Sway, Hyprland and X11 with no setup, because TuxTalk's little hotkey helper reads the key straight from the keyboard instead of asking the desktop for it, so there's no shortcut to set up in your desktop's settings. It's the only part that reads the keyboard, so other programs you run can't read your typing (one exception, on some keyboard setups, is under [Why is there a hotkey helper service?](#why-is-there-a-hotkey-helper-service)).
 
