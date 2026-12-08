@@ -21,7 +21,7 @@ fi
 defined=$(nm -D --defined-only "$expat" | awk '{sub(/@.*/, "", $3); print $3}' | sort -u)
 missing=$(comm -23 <(printf '%s\n' "$needed") <(printf '%s\n' "$defined"))
 if [ -n "$missing" ]; then
-    echo "❌ the bundled libexpat lacks what the bundled Python calls:" $missing
+    printf '❌ the bundled libexpat lacks what the bundled Python calls:\n%s\n' "$missing"
     exit 1
 fi
 echo "   ✅ the bundled libexpat has all $(printf '%s\n' "$needed" | wc -l) functions Python calls"
