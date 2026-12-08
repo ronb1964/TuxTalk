@@ -1,10 +1,11 @@
 """The note offering to remember a word the user corrected by hand
 (correction_watch): Remember "Kubernetes" when you say "cooper netties"?,
 with No and Remember. Remember saves it as Fix a Word does
-(vocabulary.save_fix); No, and that pair is never offered again. No answer
-within SHOWN_S seconds, or a newer note, and it goes, to be offered again
-the next time it's corrected: someone who can't reach the buttons declines
-nothing.
+(vocabulary.save_fix); No, and that pair is never offered again. It shows
+as the next dictation starts and stays while that one is said, however
+long; no answer SHOWN_S seconds after it ends, or a newer note, and it goes,
+to be offered again the next time it's corrected: someone who can't reach
+the buttons declines nothing.
 
 It floats low over the active window like screen_message's labels, drawn by
 the dictation service on X11 (XWayland) as a popup: it never takes the
@@ -88,7 +89,22 @@ def _show_now(correction, report):
     _current = finish
     _place(win, _center(report))
     win.show_all()
-    GLib.timeout_add_seconds(SHOWN_S, lambda: finish(None) or False)
+    GLib.timeout_add_seconds(1, _count_down, finish, [SHOWN_S])
+    return False
+
+
+def _count_down(finish, left):
+    """Once a second on GTK's thread: one second less of *left* (a one-item
+    list) while nothing is being recorded, then the note goes unanswered.
+    Stops once *finish* is no longer the note on screen (answered, replaced)."""
+    from . import recording_state as rs
+    if _current is not finish:
+        return False
+    if not rs.state.is_recording:
+        left[0] -= 1
+    if left[0] > 0:
+        return True
+    finish(None)
     return False
 
 

@@ -43,6 +43,12 @@ def test_two_separate_changes_offer_nothing():
                   "We use Kubernetes and Hyprland daily.") is None
 
 
+def test_an_abbreviation_is_offered_with_the_word_after_it():
+    """"MB" fixed to "Emby" alone would turn every "500 MB" into "500 Emby"."""
+    assert _found("I set up MB on the server today.",
+                  "I set up Emby on the server today.") == ("mb on", "Emby on")
+
+
 def test_a_single_everyday_word_is_offered_with_the_word_beside_it():
     """As a fix, "on" -> "Onn" would rewrite every "on", so nothing was
     offered for the brand: "on box" -> "Onn box" changes only that."""
@@ -240,3 +246,22 @@ def test_the_note_shows_its_question(note):
     label = next(w for w in widgets(win) if isinstance(w, Gtk.Label) and w.get_text()
                  and "Remember “" in w.get_text())
     assert "cooper netties" in label.get_text()
+
+
+def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeypatch):
+    """It shows as the next dictation starts: on a timer from then, a long
+    paragraph outlasted it, and it went while still being read."""
+    from gi.repository import Gtk
+    from tuxtalk import recording_state as rs
+    win, finish = note.module._build(cw.Correction("cooper netties", "Kubernetes"), Gtk)
+    monkeypatch.setattr(note.module, "_current", finish)
+    left = [note.module.SHOWN_S]
+    monkeypatch.setattr(rs.state, "is_recording", True)
+    for _second in range(60):                               # a minute of talking
+        assert note.module._count_down(finish, left) is True
+    monkeypatch.setattr(rs.state, "is_recording", False)
+    ticks = 1
+    while note.module._count_down(finish, left):
+        ticks += 1
+    assert ticks == note.module.SHOWN_S
+    assert note.saved == [] and not cw.was_declined(cw.Correction("cooper netties", "Kubernetes"))
