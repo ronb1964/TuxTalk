@@ -222,8 +222,8 @@ def prefs_languages(run):
         languages = [i for i in items if i != "Detect automatically"]
         if len(languages) != 35 or "Japanese (日本語)" not in languages:
             problems.append(f"Language lists {len(languages)} languages")
-        if "Several languages…" in items:
-            problems.append("“Several languages…” is offered on Parakeet")
+        if "Several languages…" not in items:
+            problems.append("“Several languages…” isn't offered on Parakeet")
         if any(FLAGS.search(i) for i in items):
             problems.append("flags in the language list")
     texts = run.vm.ui("texts", PREFS) or []
@@ -232,7 +232,7 @@ def prefs_languages(run):
     if not any("recommended setup" in t for t in texts):
         problems.append("no “You're on the recommended setup” line")
     run.vm.ui("click", "button", "Cancel", PREFS)
-    return verdict(problems, "Detect automatically and 35 native-name languages, no “Several "
+    return verdict(problems, "Detect automatically, 35 native-name languages and “Several "
                              "languages…” on Parakeet; the setup line and the recommended setup")
 
 
@@ -258,10 +258,10 @@ def prefs_model_switch(run):
         # The Model dropdown is named by the id of its model (its first
         # column), its entries by what they show. Small is picked again at
         # the end, so Cancel has a change to throw away.
-        small = ("small", "~small — good balance", True)
-        back = ("small", "parakeet-v3", "~Parakeet — recommended", False)
+        small = ("small", "~small — good balance")
+        back = ("small", "parakeet-v3", "~Parakeet — recommended")
         steps = [("parakeet-v3",) + small, back, ("parakeet-v3",) + small]
-        for current, model, entry, whisper in steps:
+        for current, model, entry in steps:
             if run.vm.ui("pick", "combo box", current, entry, PREFS, timeout=5) is None:
                 problems.append(f"couldn't pick {model} in the Model dropdown")
                 break
@@ -277,8 +277,8 @@ def prefs_model_switch(run):
                                                       PREFS, timeout=5) or []]
             if not languages:
                 problems.append(f"no Language dropdown after picking {model}")
-            elif ("Several languages…" in languages) != whisper:
-                problems.append(f"the Language list wasn't refilled for {model}")
+            elif "Several languages…" not in languages:
+                problems.append(f"no “Several languages…” after picking {model}")
         shot = run.shot("prefs-model-switch")
     finally:
         cancelled = not closed and run.vm.ui("click", "button", "Cancel", PREFS, timeout=5)

@@ -614,13 +614,25 @@ def russian_kept(run):
     """Parakeet is held to the alphabets of the user's languages, so English
     words said alone aren't written in Cyrillic (#61). Russian said by
     someone set up for English must still come out in Russian letters, not
-    sounded out in Latin ones."""
-    run.sink_ready()
-    mark = run.log_mark()
-    outcome = pieces_outcome(run, "russian", ["Сегодня", "погода", "парк"])
-    if "alphabet isn't your languages'" in run.log_since(mark):
-        outcome.detail = "Log: run again without the hold; " + outcome.detail
-    return outcome
+    sounded out in Latin ones. That case is TuxTalk's fail, never a
+    "misheard": the computer voice can't make Parakeet drop to Latin."""
+    with run.settings_put_back("language", "language_mode", "auto_languages"):
+        mark = run.log_mark()
+        run.set_config(language="en", language_mode="manual", auto_languages="")
+        run.sink_ready()
+        typed, heard, _log = run.say("russian")
+        log = run.log_since(mark)
+    if "held from cyrillic" not in log:
+        return Outcome("skip", "Parakeet wasn't held to English's letters here (another model?)",
+                       typed=typed, heard=heard)
+    problems, typed = contains_all(typed, ["Сегодня", "погода", "парк"])
+    rerun = "Log: run again without the hold; " if "alphabet isn't your languages'" in log else ""
+    if not problems:
+        return Outcome("pass", rerun + "All there", typed=typed, heard=heard)
+    if not re.search("[А-Яа-яЁё]", typed):
+        return Outcome("fail", "no Russian letters: the hold kept Parakeet to Latin ones",
+                       typed=typed, heard=heard)
+    return Outcome("misheard", rerun + "; ".join(problems), typed=typed, heard=heard)
 
 
 @check("Words and numbers", "german_commands", "Voice commands in German (Komma, neue Zeile)")
