@@ -109,14 +109,15 @@ before 0.15.0, so older entries use that name.
   a small note floats over the window, Remember "Kubernetes" when you say
   "cooper netties"?, and Remember saves it the way Fix a Word does. No,
   and that pair isn't offered again. It stays while you dictate; left
-  alone, it goes 10 seconds after you let go and asks the next time you
-  fix it. It never takes the keyboard. It
-  looks only once, in the window the dictation went to, in apps that let
-  TuxTalk read the text around the cursor, and only when one to three words were replaced with a name or a
-  term, not with everyday words, so ordinary editing doesn't ask. A name given
-  its capital by hand ("jellyfin" to "Jellyfin") counts too. A misheard
+  alone, it goes 10 seconds after your dictation ends and asks the next
+  time you fix it. It never takes the keyboard. It looks only once, in
+  the window the dictation went to, in apps that let TuxTalk read the text
+  around the cursor, and only when one to three words were replaced with a
+  name or a term, not with everyday words, so ordinary editing doesn't ask.
+  A name given its capital by hand ("jellyfin" to "Jellyfin") counts too,
+  but not a capital that starts a sentence you split by hand. A misheard
   everyday word ("on" for the brand Onn) or abbreviation ("MB" for Emby)
-  is offered with the word after it ("on box" to "Onn box"), so not every
+  is offered with the word beside it ("on box" to "Onn box"), so not every
   "on" or "MB" changes. English
   only for now. Nothing is kept of what you dictated: the pairs you
   declined are stored as hashes. Turn it off in Preferences, Words.

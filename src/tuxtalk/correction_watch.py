@@ -6,7 +6,8 @@ The last dictation as typed (last_dictation.on_screen) is looked for in the
 text around the cursor, read over the accessibility bus. A correction is
 one run of one to three words replaced by one to three others, with most of
 the dictation still there as it was, and a name or a term among the new
-words: changing "big" to "large" is editing, not a mishearing. Apps that
+words: changing "big" to "large" is editing, not a mishearing. A run whose
+words would mean anything on their own takes a word beside it into the fix. Apps that
 don't answer are skipped, as fitting the sentence skips them.
 
 Nothing the user wrote is logged or kept: the pairs declined are stored as
@@ -18,6 +19,7 @@ import os
 import re
 import threading
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from .logger import setup_logger
 
@@ -49,25 +51,39 @@ class Correction:
     meant: str
 
 
+class _Word(NamedTuple):
+    """A word of the text: *low*, its core lowercased; *core*, as written
+    without the quotes and marks around it; *raw*, with them."""
+    low: str
+    core: str
+    raw: str
+
+    @property
+    def mark_after(self) -> bool:
+        """Whether a mark follows it ("MB." or "on,"): no phrase runs across."""
+        return not self.raw.endswith(self.core)
+
+
 def _words(text):
-    """[(the word lowercased without the punctuation at its ends, its core
-    as written)] for each word of *text*."""
+    """The _Words of *text*."""
     found = []
     for m in _WORD.finditer(text):
         core = _EDGES.match(m.group()).group(1)
         if core:
-            found.append((core.lower(), core))
+            found.append(_Word(core.lower(), core, m.group()))
     return found
 
 
-def _one_replaced_run(typed, around):
+def _one_replaced_run(typed, around, case=False):
     """The (typed slice, around slice) of the one run of words replaced in
     *around*'s copy of *typed* (both _words lists), or None when there's no
     such single run inside it: none, several, or a change at an end, which
-    can't be told from the text around it. Compared as written, so a name
-    given its capital ("jellyfin" to "Jellyfin") is a change too."""
-    matcher = difflib.SequenceMatcher(None, [core for _, core in typed],
-                                      [core for _, core in around], autojunk=False)
+    can't be told from the text around it. With *case*, words differing
+    only in capitals differ."""
+    def key(word):
+        return word.core if case else word.low
+    matcher = difflib.SequenceMatcher(None, [key(w) for w in typed], [key(w) for w in around],
+                                      autojunk=False)
     ops = matcher.get_opcodes()
     equal = [i for i, op in enumerate(ops) if op[0] == "equal"]
     if not equal:
@@ -82,36 +98,83 @@ def _one_replaced_run(typed, around):
     return (i1, i2), (j1, j2)
 
 
+def _any_word(word) -> bool:
+    """Whether *word* (a _Word) as a fix's whole phrase would be rewritten
+    everywhere: an everyday word, one Fix a Word calls risky, or an
+    abbreviation the engine wrote in capitals ("MB": every megabyte)."""
+    from .vocabulary import is_risky
+    from .word_cases import is_everyday
+    return is_everyday(word.low) or is_risky(word.low) or word.core.isupper()
+
+
+def _capital_only_run(typed, around):
+    """The run (as _one_replaced_run) of a name given its capital by hand
+    ("jellyfin" to "Jellyfin"); None for anything else: a capital starting
+    a sentence split by hand ("report. Will you"), an everyday word's, or
+    one taken away."""
+    run = _one_replaced_run(typed, around, case=True)
+    if run is None:
+        return None
+    (i1, i2), (j1, j2) = run
+    pairs = list(zip(typed[i1:i2], around[j1:j2], strict=False))
+    starts_sentence = re.search(r"[.!?\u2026:]$", around[j1 - 1].raw)
+    if (i2 - i1 != j2 - j1 or starts_sentence
+            or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs)):
+        return None
+    return run
+
+
+def _with_a_neighbour(typed, around, run):
+    """*run* with the unchanged word after it, else the one before, where no
+    mark comes between ("on box", not "MB. Then"), so a fix of a word that
+    means anything on its own ("on" to "Onn") changes only that phrase;
+    None when neither is joined to it."""
+    (i1, i2), (j1, j2) = run
+    if not typed[i2 - 1].mark_after and not around[j2 - 1].mark_after:
+        return (i1, i2 + 1), (j1, j2 + 1)
+    if not typed[i1 - 1].mark_after and not around[j1 - 1].mark_after:
+        return (i1 - 1, i2), (j1 - 1, j2)
+    return None
+
+
 def find_correction(typed, before, after) -> Correction | None:
     """The correction the user made to the dictation *typed*, from the text
-    *before* and *after* the cursor now, or None when there's none to offer."""
+    *before* and *after* the cursor now, or None when there's none to offer.
+    Words are compared without their capitals first, so an app's own
+    capitals elsewhere don't hide a fix; only when nothing else changed is
+    a capital alone one (_capital_only_run)."""
+    from .vocabulary import is_risky
     from .word_cases import is_everyday
     around = before + after
     if " ".join(typed.split()) in " ".join(around.split()):
         return None
     typed_words, around_words = _words(typed), _words(around)
-    run = _one_replaced_run(typed_words, around_words)
+    run = (_one_replaced_run(typed_words, around_words)
+           or _capital_only_run(typed_words, around_words))
     if run is None:
         return None
     (i1, i2), (j1, j2) = run
     kept = len(typed_words) - (i2 - i1)
     if kept < max(2, KEPT_SHARE * len(typed_words)) or i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS:
         return None
-    # A single everyday word as the fix's phrase would rewrite it everywhere
-    # ("on" made "Onn"), and so would an abbreviation the engine wrote in
-    # capitals ("MB" made "Emby" turns every megabyte into it): the unchanged
-    # word after it goes into the phrase too, "on box" to "Onn box". There is
-    # one: a change at an end isn't a run.
-    word, as_written = typed_words[i1]
-    if i2 - i1 == 1 and (is_everyday(word) or as_written.isupper()):
-        i2, j2 = i2 + 1, j2 + 1
-    heard = [w for w, _ in typed_words[i1:i2]]
-    meant = [core for _, core in around_words[j1:j2]]
-    # Only everyday words typed in is an edit, not a misheard name.
-    if all(is_everyday(w) for w in meant):
+    # Only everyday words typed in is an edit, not a misheard name: asked of
+    # what was typed, before a word beside it ("big" to "large" before a
+    # name) can make it look like one.
+    if all(is_everyday(w.low) for w in around_words[j1:j2]):
         return None
-    return Correction(" ".join(heard), " ".join(meant))
-
+    # One word that means anything on its own, or a run of only the most
+    # common words ("on the"), takes a word beside it; "see sharp" is a
+    # phrase already. The run is inside the dictation (_one_replaced_run),
+    # so it has a word on each side.
+    heard = typed_words[i1:i2]
+    if (_any_word(heard[0]) if len(heard) == 1
+            else all(is_risky(w.low) for w in heard)):
+        run = _with_a_neighbour(typed_words, around_words, run)
+        if run is None:
+            return None
+        (i1, i2), (j1, j2) = run
+    return Correction(" ".join(w.low for w in typed_words[i1:i2]),
+                      " ".join(w.core for w in around_words[j1:j2]))
 
 
 # --- the pairs declined -----------------------------------------------------------------------

@@ -56,6 +56,35 @@ def test_an_everyday_word_given_a_capital_is_no_fix():
                   "Then it said The build went on.") is None
 
 
+@pytest.mark.parametrize("typed, now", [
+    # A sentence split by hand: "Will" would be typed for every "will".
+    ("I finished the report will you check it before lunch.",
+     "I finished the report. Will you check it before lunch."),
+    ("We use docker and jellyfin for the media here.",
+     "We use docker. And jellyfin for the media here."),
+    # A capital taken away offered the same word twice.
+    ("We run Kubernetes on the server here.", "We run kubernetes on the server here."),
+    # An everyday word edited beside a name: "big" to "large" isn't a fix.
+    ("I installed the big Jellyfin server today.",
+     "I installed the large Jellyfin server today."),
+])
+def test_ordinary_edits_near_a_name_or_a_capital_offer_nothing(typed, now):
+    assert _found(typed, now) is None
+
+
+@pytest.mark.parametrize("typed, now, fix", [
+    # The word after is across a full stop: the one before is taken.
+    ("We set up MB. Then it worked fine for us.", "We set up Emby. Then it worked fine for us.",
+     ("up mb", "up Emby")),
+    # Every word heard means anything: "on the" alone would rewrite every "on the".
+    ("I like the on the box model a lot.", "I like the Onn box model a lot.",
+     ("on the box", "Onn box")),
+])
+def test_the_word_taken_into_a_fix_is_joined_to_it(typed, now, fix):
+    """A word across a mark ("MB. Then") made a phrase that never matches."""
+    assert _found(typed, now) == fix
+
+
 def test_an_abbreviation_is_offered_with_the_word_after_it():
     """"MB" fixed to "Emby" alone would turn every "500 MB" into "500 Emby"."""
     assert _found("I set up MB on the server today.",
@@ -263,7 +292,8 @@ def test_the_note_shows_its_question(note):
 
 def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeypatch):
     """It shows as the next dictation starts: on a timer from then, a long
-    paragraph outlasted it, and it went while still being read."""
+    paragraph outlasted it, and it went while still being read. Each
+    dictation ends with its full ten seconds."""
     from gi.repository import Gtk
     from tuxtalk import recording_state as rs
     win, finish = note.module._build(cw.Correction("cooper netties", "Kubernetes"), Gtk)
@@ -272,6 +302,11 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
     monkeypatch.setattr(rs.state, "is_recording", True)
     for _second in range(60):                               # a minute of talking
         assert note.module._count_down(finish, left) is True
+    monkeypatch.setattr(rs.state, "is_recording", False)
+    for _second in range(9):                                # nearly gone, then talk again
+        note.module._count_down(finish, left)
+    monkeypatch.setattr(rs.state, "is_recording", True)
+    note.module._count_down(finish, left)
     monkeypatch.setattr(rs.state, "is_recording", False)
     ticks = 1
     while note.module._count_down(finish, left):

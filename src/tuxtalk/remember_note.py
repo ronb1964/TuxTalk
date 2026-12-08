@@ -3,7 +3,8 @@
 with No and Remember. Remember saves it as Fix a Word does
 (vocabulary.save_fix); No, and that pair is never offered again. It shows
 as the next dictation starts and stays while that one is said, however
-long; no answer SHOWN_S seconds after it ends, or a newer note, and it goes,
+long; no answer SHOWN_S seconds after the last dictation ends, or a newer
+note, and it goes,
 to be offered again the next time it's corrected: someone who can't reach
 the buttons declines nothing.
 
@@ -95,13 +96,13 @@ def _show_now(correction, report):
 
 def _count_down(finish, left):
     """Once a second on GTK's thread: one second less of *left* (a one-item
-    list) while nothing is being recorded, then the note goes unanswered.
-    Stops once *finish* is no longer the note on screen (answered, replaced)."""
+    list), back to SHOWN_S whenever a recording is on, so the note goes
+    SHOWN_S seconds after the last dictation ends, unanswered. Stops once
+    *finish* is no longer the note on screen (answered, replaced)."""
     from . import recording_state as rs
     if _current is not finish:
         return False
-    if not rs.state.is_recording:
-        left[0] -= 1
+    left[0] = SHOWN_S if rs.state.is_recording else left[0] - 1
     if left[0] > 0:
         return True
     finish(None)

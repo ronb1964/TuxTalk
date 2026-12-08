@@ -12,15 +12,16 @@
     <b>{hold}</b> for your next dictation. A small note asks <i>Remember
     “Kubernetes” when you say “cooper netties”?</i>, and Remember saves it as
     Fix a Word would. No, and it won't ask about that fix again. It stays while
-    you dictate; left alone, it goes 10 seconds after you let go and asks the
-    next time you fix it. It
+    you dictate; left alone, it goes 10 seconds after your dictation ends and
+    asks the next time you fix it. It
     works in apps that let TuxTalk read the text around the cursor, when you
     dictate in English, and only for a name or a term, not an everyday word.
     Giving a name its capital counts too ("jellyfin" to "Jellyfin").
     When what it misheard is an everyday word ("on" for the brand Onn) or an
-    abbreviation ("MB" for Emby), it offers the word after it too ("on box"
-    to "Onn box"), so not every "on" or "MB" changes. On Wayland the note needs XWayland, which nearly every desktop has. Turn it
-    off in Preferences → Words.
+    abbreviation ("MB" for Emby), it offers the word beside it too ("on box"
+    to "Onn box"), so not every "on" or "MB" changes. On Wayland the note
+    needs XWayland, which nearly every desktop has. Turn it off in
+    Preferences → Words.
 
 ### Your Words: names and terms spelled your way
 In <b>Preferences → Words</b>.
