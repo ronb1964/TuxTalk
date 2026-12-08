@@ -98,6 +98,9 @@ in a report while three releases went out. This procedure closes each gap.
    acting on it. Fix what's real in the same round, with a test that fails
    without the fix where it's behaviour. Run the gate and the suite again,
    and have the reviewer who found a high or medium finding check its fix.
+   Then record the commit the reviews cover in CODE_HEALTH.md's "Release
+   X.Y checked through: reviews <hash>, texts <hash>" line, which the
+   pre-build gate (Step 2) reads; a change made after it is reviewed too.
 4. **What can't be fixed now goes in `CODE_HEALTH.md`** (the open list in the
    repository: finding, severity, the release it lands in, status, and the
    commit that closed it), and Ron hears about it. Never only a line in a
@@ -142,11 +145,31 @@ Code reviews read code, not prose; this is its own step, BEFORE the build.
    0.25 shipped 20 rows with no German and no reason).
 2. Every finding is fixed before the build, or Ron says why not. A text
    inside src/tuxtalk found after the build means a rebuild: that is the
-   cost this step exists to avoid.
+   cost this step exists to avoid. Then the "texts" commit in
+   CODE_HEALTH.md's "Release X.Y checked through" line is this one.
 3. A known issue that ships (Ron's call) goes in the release notes and, if
    Help teaches the broken path, Help says the workaround.
 
-### Step 2: Ask Before Building
+### Step 2: The Pre-Build Gate, Then Ask Before Building
+Ron, 2026-12-07: "before you suggest building the AppImage, all these checks
+need to be checked ... I gotta rely on you to not miss anything because I may
+just agree it's time to build when it's not." So "Ready to build?" is never
+asked, suggested or offered as a button until the gate says READY:
+```bash
+cd /home/ron/Projects/TuxTalk
+./check-before-build.py X.Y        # e.g. 0.27; runs the full suite too (~10 min)
+```
+It checks: everything committed; no CODE_HEALTH row still "open, X.Y"; at
+least one task "done X.Y"; the monthly sweep not overdue; the "Release X.Y
+checked through: reviews <hash>, texts <hash>" line in CODE_HEALTH.md covering
+HEAD (Step 1b and 1c filled it in, and nothing they read changed since: any
+later change to code, tests or user text needs those steps again for it);
+CHANGELOG's [Unreleased]; the suite, ruff and shellcheck. It prints the
+checks it can't make; the message that asks to build says each was done:
+Ron tried the new features in dev, TuxTalk mail and GitHub read for new
+reports, the owed list raised, every fix-check finding fixed or recorded.
+A leftover moved to the next release is Ron's call, asked, never assumed.
+If Ron asks to build before the gate is READY, say what's missing first.
 - **NEVER run `./build-release.sh` without asking Ron first**
 - Say: "Ready to build the AppImage?" and WAIT for confirmation
 - There may be other fixes needed. Don't assume the work is done.
