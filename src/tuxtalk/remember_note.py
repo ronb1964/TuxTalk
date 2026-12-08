@@ -35,9 +35,13 @@ def question(correction) -> str:
     return f"Remember “{correction.meant}” when you say “{correction.heard}”?"
 
 
-def answer(correction, remember: bool) -> None:
-    """Act on the user's answer: save the fix, or never offer it again."""
+def answer(correction, remember: bool | None) -> None:
+    """Act on the user's answer: save the fix, or never offer it again; None,
+    no answer (the note timed out, or a newer one took its place): nothing,
+    so it's offered again the next time it's corrected."""
     from . import correction_watch
+    if remember is None:
+        return
     if not remember:
         correction_watch.decline(correction)
         return
@@ -77,19 +81,19 @@ def _show_now(correction, report):
                     "the keyboard")
         return False
     if _current is not None:
-        _current(False)
+        _current(None)
     win, finish = _build(correction, Gtk)
     _current = finish
     _place(win, _center(report))
     win.show_all()
-    GLib.timeout_add_seconds(SHOWN_S, lambda: finish(False) or False)
+    GLib.timeout_add_seconds(SHOWN_S, lambda: finish(None) or False)
     return False
 
 
 def _build(correction, Gtk):
     """(the note's window, finish): finish(remember) answers once and takes
-    the note down, whichever of its buttons, the timeout or a newer note
-    calls it first."""
+    the note down, whichever of its buttons (True, False), the timeout or a
+    newer note (None, no answer) calls it first."""
     from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, rounded_box
     win = Gtk.Window(type=Gtk.WindowType.POPUP)
     win.set_app_paintable(True)

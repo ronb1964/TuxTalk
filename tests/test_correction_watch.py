@@ -167,16 +167,52 @@ def test_remember_saves_it_as_fix_a_word_does(note):
     assert not cw.was_declined(correction)
 
 
-@pytest.mark.parametrize("how", ["No", "timeout"])
-def test_no_or_no_answer_means_never_again(note, how):
+def test_no_means_never_again(note):
     from gi.repository import Gtk
     correction = cw.Correction("cooper netties", "Kubernetes")
-    win, finish = note.module._build(correction, Gtk)
-    if how == "No":
-        [b for b in _buttons(win) if b.get_label() == "No"][0].clicked()
-    else:
-        finish(False)
+    win, _finish = note.module._build(correction, Gtk)
+    [b for b in _buttons(win) if b.get_label() == "No"][0].clicked()
     assert note.saved == [] and cw.was_declined(correction)
+
+
+def test_no_answer_asks_again_next_time(note):
+    """Ten seconds unseen, or a screen reader user who can't reach the
+    buttons, declined the word for good."""
+    from gi.repository import Gtk
+    correction = cw.Correction("cooper netties", "Kubernetes")
+    _win, finish = note.module._build(correction, Gtk)
+    finish(None)
+    assert note.saved == [] and not cw.was_declined(correction)
+
+
+def test_a_name_keeps_its_own_marks():
+    """"C#" was offered as "C": every mark at a word's ends was taken off."""
+    assert _found("I wrote the app in see sharp last year.",
+                  "I wrote the app in C# last year.") == ("see sharp", "C#")
+
+
+def test_the_declined_list_is_this_users_alone(watch, tmp_path):
+    cw.decline(cw.Correction("cooper netties", "Kubernetes"))
+    assert (tmp_path / cw.DECLINED_FILE).stat().st_mode & 0o077 == 0
+
+
+def test_an_unreadable_declined_list_offers_nothing_and_says_why(watch, tmp_path, caplog):
+    (tmp_path / cw.DECLINED_FILE).write_bytes(b"\xff\xfe not text")
+    cw.check_last_dictation()
+    assert watch.offered == [] and "declined fixes" in caplog.text
+
+
+def test_a_dictation_typed_while_reading_isnt_taken_for_a_fix(watch, monkeypatch):
+    """The text read was the new dictation's, the dictation compared the old."""
+    from tuxtalk import atspi_helper
+    from tuxtalk import recording_state as rs
+
+    def read_meanwhile(chars, focused_app=None):
+        monkeypatch.setattr(rs.state, "last_message", object())
+        return watch.text["now"], ""
+    monkeypatch.setattr(atspi_helper, "text_around_cursor", read_meanwhile)
+    cw.check_last_dictation()
+    assert watch.offered == []
 
 
 def test_the_note_never_takes_the_keyboard(note):

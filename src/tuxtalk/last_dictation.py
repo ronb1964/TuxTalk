@@ -43,10 +43,10 @@ def remember_shown(piece: str, chunked: bool, ok: bool, message) -> None:
     *message*'s recording. The copy is only trusted while every piece
     landed, in one window, one after the other."""
     if not chunked or message.shown_window is None:
-        message.shown, message.shown_window = "", _where_typed()
+        message.shown, message.shown_window = "", where_typed()
     if message.shown is None:
         return
-    if ok and focused_window.same_window(message.shown_window, _where_typed()) is not False:
+    if ok and focused_window.same_window(message.shown_window, where_typed()) is not False:
         message.shown += piece
     else:
         message.shown = None
@@ -62,7 +62,7 @@ def on_screen() -> str:
     return shown if typed and shown and shown.endswith(typed) else typed
 
 
-def _where_typed():
+def where_typed():
     """(class, which window) the last piece went to, as focused_window looks."""
     return rs.state.last_inserted_window, rs.state.last_inserted_where[1]
 

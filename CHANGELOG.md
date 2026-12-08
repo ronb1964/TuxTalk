@@ -100,8 +100,8 @@ before 0.15.0, so older entries use that name.
   wrong ("cooper netties" to "Kubernetes") and start your next dictation:
   a small note floats over the window, Remember "Kubernetes" when you say
   "cooper netties"?, and Remember saves it the way Fix a Word does. No,
-  or leaving it for 10 seconds, and that pair isn't offered again; the
-  note never takes the keyboard. It looks only once, in the window the
+  and that pair isn't offered again; left alone for 10 seconds, the note
+  goes and asks the next time you fix it. It never takes the keyboard. It looks only once, in the window the
   dictation went to, in apps that let TuxTalk read the text around the
   cursor, and only when one to three words were replaced with a name or a
   term, not with everyday words, so ordinary editing doesn't ask. English

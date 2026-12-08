@@ -16,6 +16,7 @@ import difflib
 import hashlib
 import os
 import re
+import threading
 from dataclasses import dataclass
 
 from .logger import setup_logger
@@ -32,8 +33,12 @@ KEPT_SHARE = 0.6
 READ_MARGIN, MAX_READ = 200, 2000
 
 _WORD = re.compile(r"\S+")
-_EDGES = re.compile(r"^\W*(.*?)\W*$", re.DOTALL)
+# A word without the quotes, brackets and sentence marks around it, so a
+# name's own marks stay: "C#", "C++".
+_EDGES = re.compile(r"^[\"'\u201c\u201d\u2018\u2019(\[{\u00bf\u00a1]*(.*?)"
+                    r"[\"'\u201c\u201d\u2018\u2019)\]}.,;:!?\u2026]*$", re.DOTALL)
 _checked = None          # the last dictation's Message, once it has been looked at
+_checked_lock = threading.Lock()   # two recordings started quickly check on two threads
 
 
 @dataclass(frozen=True)
@@ -112,18 +117,24 @@ def _key(correction):
 
 
 def was_declined(correction) -> bool:
-    """Whether the user said No to *correction* before (or let it go)."""
+    """Whether the user said No to *correction* before; True too when the
+    list can't be read, so a No isn't asked again."""
     try:
         with open(_declined_path(), encoding="utf-8") as f:
             return _key(correction) in f.read().split()
     except FileNotFoundError:
         return False
+    except (OSError, UnicodeDecodeError) as e:
+        logger.warning(f"Couldn't read the declined fixes ({type(e).__name__}); not offering")
+        return True
 
 
 def decline(correction) -> None:
-    """Never offer *correction* again."""
+    """Never offer *correction* again. The list is this user's alone: its
+    hashes can confirm a guessed pair of words."""
     try:
-        with open(_declined_path(), "a", encoding="utf-8") as f:
+        fd = os.open(_declined_path(), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as f:
             f.write(_key(correction) + "\n")
     except OSError as e:
         logger.warning(f"Couldn't keep a declined fix ({e}); it may be offered again")
@@ -140,24 +151,42 @@ def _worth_offering(correction) -> bool:
 def check_last_dictation() -> None:
     """Look once at the last dictation, if the focus is still on the window it
     went to, and offer to remember a word the user corrected in it. Run on a
-    thread of its own as a recording starts: it reads over D-Bus."""
+    thread of its own as a recording starts: it reads over D-Bus. A problem
+    is logged, never raised: nothing would catch it on that thread."""
+    try:
+        _check_last_dictation()
+    except Exception as e:
+        logger.warning(f"Couldn't look for a corrected word ({type(e).__name__})")
+
+
+def _first_look(message) -> bool:
+    """Whether *message* is to be looked at: not yet, with the setting on."""
     global _checked
+    from . import live_settings as live
+    with _checked_lock:
+        if message is _checked or not getattr(live.settings, "offer_to_remember", False):
+            return False
+        _checked = message
+    return True
+
+
+def _check_last_dictation():
+    """check_last_dictation's work."""
     from . import atspi_helper, focused_window, last_dictation, language_limit
     from . import live_settings as live
     from . import recording_state as rs
     message = rs.state.last_message
-    if message is _checked or not getattr(live.settings, "offer_to_remember", False):
+    if not _first_look(message):
         return
-    _checked = message
     if "en" not in language_limit.possible_languages(live.settings, live.settings.language):
         return          # the list of everyday words is English
-    typed = last_dictation.on_screen()
-    where = (rs.state.last_inserted_window, rs.state.last_inserted_where[1])
+    typed, where = last_dictation.on_screen(), last_dictation.where_typed()
     if not typed.strip() or focused_window.same_window(where, focused_window.look()) is not True:
         return
     chars = min(MAX_READ, 2 * len(typed) + READ_MARGIN)
     text = atspi_helper.text_around_cursor(chars, focused_app=focused_window.focused_app)
-    if text is None:
+    # A dictation typed meanwhile makes *typed* another one's text: no fix to find.
+    if text is None or rs.state.last_message is not message:
         return
     correction = find_correction(typed, *text)
     if correction is None or not _worth_offering(correction):
