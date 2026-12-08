@@ -145,8 +145,9 @@ before 0.15.0, so older entries use that name.
   background to build 3), in dictation and Transcribe a File. Someone who
   speaks English and Russian ticks both under Several languages, now
   offered with Parakeet too: set up for English alone, Russian speech can
-  come out as a few Latin letters instead of its own. Thanks to Petros
-  and sxe (#61).
+  come out as a few Latin letters instead of its own; the Several
+  languages window says which letters each tick lets through. Thanks to
+  Petros and sxe (#61).
 
 - A "www" address comes out whole: Parakeet often writes "www dot
   youtube.com", half joined, sometimes with the "dot" glued on ("www

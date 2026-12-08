@@ -59,7 +59,8 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     if language_mode == "auto" and auto_languages:
         notes.append("Parakeet always picks the language by itself. With it, “Several "
                      "languages” only keeps it to these languages' alphabets: it holds back "
-                     "Russian, Ukrainian, Bulgarian and Greek letters unless one is ticked. "
+                     "Russian, Ukrainian and Bulgarian letters unless one of those is ticked, "
+                     "and Greek unless Greek is. "
                      "The Whisper models keep to the languages themselves.")
     return "\n".join(notes)
 

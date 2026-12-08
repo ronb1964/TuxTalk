@@ -231,7 +231,8 @@ class LanguageRow(Tab):
             wrapped(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ You’re using '
                     "Parakeet, which always picks the language by itself. With Parakeet "
                     "these ticks only keep it to their alphabets: it holds back Russian, "
-                    "Ukrainian, Bulgarian and Greek letters unless one is ticked.</span>")
+                    "Ukrainian and Bulgarian letters unless one of those is ticked, and Greek "
+                    "unless Greek is.</span>")
         wrapped("Tick the languages you dictate in. Auto-detect then picks only from these.\n"
                 "To let it pick any language, leave them all unticked (<b>Untick all</b>); "
                 "Parakeet then keeps to the alphabet of the language you set TuxTalk up in.")

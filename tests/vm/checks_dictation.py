@@ -627,11 +627,10 @@ def russian_kept(run):
         log = run.log_since(mark)
     wanted = ["Сегодня", "погода", "парк"]
     expected = " … ".join(wanted)
-    if "can't be held to your languages' alphabets" in log:
-        return Outcome("fail", "Parakeet couldn't be held to the ticked languages' letters",
-                       expected=expected, typed=typed, heard=heard)
+    if run.config().get("model", "").strip('"') != "parakeet-v3":
+        return Outcome("skip", "not on Parakeet here", typed=typed, heard=heard)
     if "held from greek" not in log:
-        return Outcome("skip", "Parakeet wasn't held to the ticked languages: another speech model",
+        return Outcome("fail", "Parakeet wasn't held to the ticked languages' letters (see the log)",
                        expected=expected, typed=typed, heard=heard)
     problems, typed = contains_all(typed, wanted)
     if not problems:
