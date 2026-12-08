@@ -622,17 +622,25 @@ def russian_kept(run):
         run.sink_ready()
         typed, heard, _log = run.say("russian")
         log = run.log_since(mark)
+    wanted = ["Сегодня", "погода", "парк"]
+    expected = " … ".join(wanted)
+    if "can't be held to your languages' alphabets" in log:
+        return Outcome("fail", "Parakeet couldn't be held to English's letters (see the log)",
+                       expected=expected, typed=typed, heard=heard)
     if "held from cyrillic" not in log:
-        return Outcome("skip", "Parakeet wasn't held to English's letters here (another model?)",
-                       typed=typed, heard=heard)
-    problems, typed = contains_all(typed, ["Сегодня", "погода", "парк"])
+        return Outcome("skip", "Parakeet wasn't held to English's letters: another speech model",
+                       expected=expected, typed=typed, heard=heard)
+    problems, typed = contains_all(typed, wanted)
     rerun = "Log: run again without the hold; " if "alphabet isn't your languages'" in log else ""
     if not problems:
-        return Outcome("pass", rerun + "All there", typed=typed, heard=heard)
+        return Outcome("pass", rerun + "All there", expected=expected, typed=typed, heard=heard)
     if not re.search("[А-Яа-яЁё]", typed):
-        return Outcome("fail", "no Russian letters: the hold kept Parakeet to Latin ones",
-                       typed=typed, heard=heard)
-    return Outcome("misheard", rerun + "; ".join(problems), typed=typed, heard=heard)
+        status, detail = "fail", "no Russian letters: the hold kept Parakeet to Latin ones"
+    elif heard is not None and all(w in heard for w in wanted):
+        status, detail = "fail", "Parakeet heard them all, but they weren't all typed"
+    else:
+        status, detail = "misheard", rerun + "; ".join(problems)
+    return Outcome(status, detail, expected=expected, typed=typed, heard=heard)
 
 
 @check("Words and numbers", "german_commands", "Voice commands in German (Komma, neue Zeile)")

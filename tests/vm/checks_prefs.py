@@ -219,7 +219,7 @@ def prefs_languages(run):
     if not items:
         problems.append("the Language dropdown doesn't read “Detect automatically”")
     else:
-        languages = [i for i in items if i != "Detect automatically"]
+        languages = [i for i in items if i not in ("Detect automatically", "Several languages…")]
         if len(languages) != 35 or "Japanese (日本語)" not in languages:
             problems.append(f"Language lists {len(languages)} languages")
         if "Several languages…" not in items:
@@ -239,8 +239,9 @@ def prefs_languages(run):
 @check("Preferences", "prefs_model_switch",
        "Model: Parakeet to small and back, Preferences stays open; Cancel keeps Parakeet")
 def prefs_model_switch(run):
-    """0.17 test, 2026-10-20: Parakeet to small crashed Preferences, the
-    Language dropdown's refill calling itself (5cec98a)."""
+    """Switching the model and back must keep Preferences open (a model
+    change once crashed it) and keep "Several languages…" in the Language
+    list, which every model offers."""
     # Preferences is its own process: an uncaught error in a GTK handler goes
     # to the tray's output, not always into the log.
     out_mark, mark = run.log_mark(OUT), run.log_mark()
@@ -297,7 +298,7 @@ def prefs_model_switch(run):
     if errors:
         problems.append(f"in the log: “{errors[0].strip()[:120]}”")
     outcome = verdict(problems, "Parakeet to small and back: Preferences stayed open and the "
-                                "Language list followed the model; small again, then Cancel kept "
-                                "Parakeet")
+                                "Language list kept “Several languages…”; small again, then "
+                                "Cancel kept Parakeet")
     outcome.screenshot = shot
     return outcome

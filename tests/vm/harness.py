@@ -114,7 +114,13 @@ class Run:
         return int(out or 0)
 
     def log_since(self, mark, file=LOG):
-        return self.vm.ssh(f"tail -c +{mark + 1} {file} 2>/dev/null", check=False).stdout
+        """What *file* gained after *mark* (log_mark's size). A service start
+        moves a log over 5 MiB to <file>.old (logger.py): when the log is now
+        shorter than the mark, the rest of the old one comes first."""
+        return self.vm.ssh(
+            f"if [ \"$(stat -c %s {file} 2>/dev/null || echo 0)\" -lt {mark} ]; then "
+            f"tail -c +{mark + 1} {file}.old 2>/dev/null; cat {file} 2>/dev/null; "
+            f"else tail -c +{mark + 1} {file} 2>/dev/null; fi", check=False).stdout
 
     def wait_log(self, mark, *needles, timeout=30):
         """The log since *mark* once it holds any of *needles*, else None."""
