@@ -112,7 +112,9 @@ before 0.15.0, so older entries use that name.
   goes and asks the next time you fix it. It never takes the keyboard. It
   looks only once, in the window the dictation went to, in apps that let
   TuxTalk read the text around the cursor, and only when one to three words were replaced with a name or a
-  term, not with everyday words, so ordinary editing doesn't ask. English
+  term, not with everyday words, so ordinary editing doesn't ask. A misheard
+  everyday word ("on" for the brand Onn) is offered with the word after it
+  ("on box" to "Onn box"), so not every "on" changes. English
   only for now. Nothing is kept of what you dictated: the pairs you
   declined are stored as hashes. Turn it off in Preferences, Words.
 

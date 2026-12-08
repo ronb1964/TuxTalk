@@ -15,7 +15,9 @@
     alone, it goes after 10 seconds and asks the next time you fix it. It
     works in apps that let TuxTalk read the text around the cursor, when you
     dictate in English, and only for a name or a term, not an everyday word.
-    On Wayland the note needs XWayland, which nearly every desktop has. Turn it
+    When what it misheard is an everyday word ("on" for the brand Onn), it
+    offers the word after it too ("on box" to "Onn box"), so not every "on"
+    changes. On Wayland the note needs XWayland, which nearly every desktop has. Turn it
     off in Preferences → Words.
 
 ### Your Words: names and terms spelled your way

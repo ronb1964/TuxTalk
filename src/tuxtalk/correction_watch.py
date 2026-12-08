@@ -96,13 +96,18 @@ def find_correction(typed, before, after) -> Correction | None:
     kept = len(typed_words) - (i2 - i1)
     if kept < max(2, KEPT_SHARE * len(typed_words)) or i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS:
         return None
+    # A single everyday word as the fix's phrase would rewrite it everywhere
+    # ("on" made "Onn"), so the unchanged word after it goes into the phrase
+    # too: "on box" to "Onn box". There is one: a change at an end isn't a run.
+    if i2 - i1 == 1 and is_everyday(typed_words[i1][0]):
+        i2, j2 = i2 + 1, j2 + 1
     heard = [w for w, _ in typed_words[i1:i2]]
     meant = [core for _, core in around_words[j1:j2]]
-    # A single everyday word as the fix's phrase would rewrite it everywhere;
-    # only everyday words typed in is an edit, not a misheard name.
-    if (len(heard) == 1 and is_everyday(heard[0])) or all(is_everyday(w) for w in meant):
+    # Only everyday words typed in is an edit, not a misheard name.
+    if all(is_everyday(w) for w in meant):
         return None
     return Correction(" ".join(heard), " ".join(meant))
+
 
 
 # --- the pairs declined -----------------------------------------------------------------------

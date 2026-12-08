@@ -43,10 +43,14 @@ def test_two_separate_changes_offer_nothing():
                   "We use Kubernetes and Hyprland daily.") is None
 
 
-def test_a_single_everyday_word_isnt_offered_as_what_was_heard():
-    """As a fix, "copper" -> "Kubernetes" would rewrite every copper."""
+def test_a_single_everyday_word_is_offered_with_the_word_beside_it():
+    """As a fix, "on" -> "Onn" would rewrite every "on", so nothing was
+    offered for the brand: "on box" -> "Onn box" changes only that."""
+    assert _found("I tried the on box as an assistant.",
+                  "I tried the Onn box as an assistant.") == ("on box", "Onn box")
     assert _found("I deployed it with copper yesterday.",
-                  "I deployed it with Kubernetes yesterday.") is None
+                  "I deployed it with Kubernetes yesterday.") == (
+        "copper yesterday", "Kubernetes yesterday")
 
 
 def test_one_word_heard_for_a_name_is_noticed():
