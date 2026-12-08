@@ -136,7 +136,8 @@ class Settings:
     notify: bool = False        # desktop notifications
     language: str = ""          # optional language code (e.g., "en"); empty = auto-detect
     # a space after each dictation, so the next one doesn't run into it (none
-    # after a line break); TuxTalk can't see what's typed by hand before one
+    # after a line break); in apps that don't report their text, TuxTalk
+    # can't see what's typed by hand before one
     auto_space: bool = True
     auto_period: bool = True   # append a period when an utterance ends without terminal punctuation
     # Period at the end: Never. The full stop a dictation ends with is left

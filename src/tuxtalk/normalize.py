@@ -467,7 +467,7 @@ _GERMAN_MARKS = [
     # "Doppel Punkt" ending a dictation is "doubles" and a full stop.
     (re.compile(r"\bdoppel(?:punkt|\s+punkt(?!\W*$))\b" + _ENGINE_MARK_AFTER.format(own=":"),
                 re.IGNORECASE), ":"),
-    (re.compile(r"\bpunkt\b\.?", re.IGNORECASE), "."),
+    (re.compile(r"\bpunkt\b[.,]?", re.IGNORECASE), "."),
     (re.compile(r"\b(?:apostroph|hochkomma|hochstrich)\b", re.IGNORECASE), "'"),
     # German's dash between words is the en dash, with a space each side;
     # the em dash, rare in German, is the Geviertstrich.

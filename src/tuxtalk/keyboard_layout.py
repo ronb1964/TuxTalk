@@ -468,8 +468,9 @@ def _ibus_engine():
     """IBus's current engine: "xkb:us::eng" for a keyboard layout, "anthy"
     for Japanese; None when it can't be told. GNOME says it in its settings."""
     try:
+        # Asked before each mark between two phrases: a hung IBus mustn't hold one up.
         return subprocess.run(["ibus", "engine"], capture_output=True, text=True,
-                              errors="replace", timeout=2, check=True).stdout.strip()
+                              errors="replace", timeout=0.5, check=True).stdout.strip()
     except (OSError, subprocess.SubprocessError) as e:
         logger.info(f"Could not ask IBus for its input method: {e}")
         return None

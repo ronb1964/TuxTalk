@@ -396,3 +396,9 @@ def test_a_mark_said_with_line_breaks_after_it_is_typed():
 
 def test_a_spoken_dash_loses_the_engines_pause_commas_in_german():
     assert normalize_text("Hallo, Gedankenstrich, Welt.", lang="de") == "Hallo – Welt."
+
+
+def test_the_engines_comma_after_a_spoken_punkt_goes():
+    """It typed "Ich bin fertig. , es ist Zeit.", as English did."""
+    assert normalize_text("Ich bin fertig Punkt, es ist Zeit", lang="de") == (
+        "Ich bin fertig. Es ist Zeit.")

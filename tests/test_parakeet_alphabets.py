@@ -3,8 +3,8 @@
 Issue #61: "www.youtube.com" said alone came out as "Дабдаблюдаблюдот ютюб
 дотком.", English sounded out in Cyrillic, for someone who dictates in
 English. Checked on Parakeet Ultra (int8, processor) with 92 synthetic clips
-of addresses and short words in eight accents, Dec 2026: holding Cyrillic and
-Greek back changed none of their text. The real voice that triggered it
+of addresses and short words in eight accents: holding Cyrillic and Greek
+back changed none of their text. The real voice that triggered it
 wasn't available, so these tests pin the rules with a scripted decoder.
 """
 import types

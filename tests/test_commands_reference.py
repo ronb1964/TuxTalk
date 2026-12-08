@@ -89,7 +89,8 @@ def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, r
         typed = normalize.normalize_text(f"Apfel {phrase} Birne {phrase} Kirsche", lang="de")
         # Every word of it used up: "weicher" left of "weicher Zeilenumbruch"
         # would be a word typed that wasn't meant.
-        left = [word for word in phrase.lower().split() if word in typed.lower()]
+        left = [word for word in phrase.lower().split()
+                if re.search(rf"\b{re.escape(word)}\b", typed.lower())]
         assert not left, typed
         # What the list shows for it, once for each time it was said (the
         # closing full stop is the dictation's own).
@@ -551,7 +552,7 @@ def test_with_german_commands_the_cards_show_the_german_words_first(monkeypatch)
     assert "Anführungszeichen unten" in card.get_accessible().get_description()
 
 
-def test_with_english_commands_the_cards_show_no_german(monkeypatch):
+def test_with_english_commands_the_cards_show_no_german():
     section = next(s for s in commands_reference.SECTIONS if s.title == "Punctuation")
     text = commands_cards.spoken(section)
     assert "Komma" not in text and "Anführungszeichen" not in text
@@ -571,16 +572,16 @@ def test_with_german_commands_the_window_says_english_keeps_working(monkeypatch)
         dialog.destroy()
 
 
-
 @pytest.mark.parametrize("kind,phrase,result", SPANISH)
 def test_each_spanish_phrase_listed_works_with_spanish_commands_on(kind, phrase, result):
     """Spanish's first try lists only what it does: each phrase types what its
     row shows, mid-sentence and twice, or presses its key at the end."""
     if kind == "inline":
         typed = normalize.normalize_text(f"manzana {phrase} pera {phrase} cereza", lang="es")
-        left = [word for word in phrase.lower().split() if word in typed.lower()]
+        left = [word for word in phrase.lower().split()
+                if re.search(rf"\b{re.escape(word)}\b", typed.lower())]
         assert not left, typed
-        symbol = result.split(" ")[0].rstrip(",")
+        symbol = result.split(" ")[0]
         if result.startswith("period, then"):
             assert typed.count(".") == 3 and typed.count(normalize.LINE_BREAK) == 4
         elif len(symbol) == 1:

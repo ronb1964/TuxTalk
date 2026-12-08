@@ -89,7 +89,7 @@ def _help_entries(tab, markup):
 
 def _command_entries(markup):
     """The Commands tab: its intro, one entry per card under its group's
-    name, with the German words when the cards show them, and the examples
+    name, with the command language's words when the cards show them, and the examples
     under the cards. The intro and examples are found under the first
     group, whose page they're on (commands_cards.all_groups_page); the line
     over a group naming the Labs tickboxes it needs, with its first card."""

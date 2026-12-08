@@ -38,7 +38,7 @@ class Command(NamedTuple):
     under that (both Pango markup: <b>tab</b>); *german*, the ways to say it
     with voice commands in German, and *german_result* what it does then, if
     that differs (German's quotes are „…“). One with no English ways is
-    German's alone. One with no German ways says why it's English only in
+    only for the languages it has ways in. One with no German ways says why it's English only in
     its *german_result* or its section's note (tests/test_commands_reference.py
     checks). *spanish* and *spanish_result* are the same for Spanish's first
     try, which has only some of the commands: the rest show in English."""
@@ -182,7 +182,8 @@ SECTIONS = (
                  "sentence it's the everyday word, so <b>Das meine ich wörtlich "
                  "Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before "
                  "<b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, "
-                 "wherever it's said. In Spanish, <b>la palabra</b> (<b>la palabra coma</b>)",
+                 "wherever it's said. In Spanish, <b>la palabra</b> does the same "
+                 "(<b>la palabra coma</b>).",
             commands=(
                 _literal("period", ".", "the word period", german="Punkt", spanish="punto"),
                 _literal("comma", ",", "the word comma", german="Komma", spanish="coma"),

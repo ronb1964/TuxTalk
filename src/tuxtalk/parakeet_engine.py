@@ -62,25 +62,25 @@ PARAKEET_ATTRIBUTION = (
 
 def steer(model, words):
     """Hand *model* Your Words if it takes them (Parakeet on the processor or
-    the graphics chip); never in the way of a dictation."""
-    set_words = getattr(model, "set_words", None)
-    if set_words is not None:
-        try:
-            set_words(words)
-        except Exception as e:
-            logger.warning(f"Couldn't hand Parakeet your words: {e}")
+    the graphics chip)."""
+    _hand(model, "set_words", words, "hand Parakeet your words")
 
 
 def keep_to(model, languages):
     """Hold *model* (Parakeet on the processor or the graphics chip) to the
-    alphabets of *languages* if it takes them (parakeet_alphabets.py); never
-    in the way of a dictation."""
-    set_languages = getattr(model, "set_languages", None)
-    if set_languages is not None:
+    alphabets of *languages* if it takes them (parakeet_alphabets.py)."""
+    _hand(model, "set_languages", languages, "hold Parakeet to your languages' alphabets")
+
+
+def _hand(model, setter, value, what):
+    """*model*.*setter*(*value*), where the model has it; a failure is
+    logged as "Couldn't *what*", never in the way of a dictation."""
+    method = getattr(model, setter, None)
+    if method is not None:
         try:
-            set_languages(languages)
+            method(value)
         except Exception as e:
-            logger.warning(f"Couldn't hold Parakeet to your languages' alphabets: {e}")
+            logger.warning(f"Couldn't {what}: {e}")
 
 
 def is_parakeet(model_name) -> bool:

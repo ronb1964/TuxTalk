@@ -254,7 +254,7 @@ def test_mid_recording_the_phrase_is_words(dictate):
         ("typed", "we can do it then, make that formal")]
 
 
-# --- the release reviews' cases (2026-11-25) -------------------------------------------
+# --- rewrites that change what was said ------------------------------------------------
 
 @pytest.mark.parametrize("before, after", [
     ("Pay $1.50.", "Please pay $50.1."),                  # a price's decimals moved

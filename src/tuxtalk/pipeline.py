@@ -546,7 +546,8 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     and the words as said are kept in Recent Dictations."""
     # Line breaks said at either end ("new paragraph ..., make that formal")
     # stay outside what the AI rewrites: its answer came back without them.
-    core = _RE_END_BREAKS.fullmatch(words.text).group(2)
+    ends = _RE_END_BREAKS.fullmatch(words.text)
+    core = ends.group(2)
     if not core:
         return words
     result = voice_edit.restyle(core, instruction, job.beeps_on)
@@ -558,8 +559,7 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     # never typed, they'd be nowhere if the AI changed what they meant.
     from . import history
     history.add_entry(core.replace(LINE_BREAK, "\n"))
-    start = words.text.index(core)
-    return words._replace(text=words.text[:start] + result + words.text[start + len(core):])
+    return words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):])
 
 
 def _plain_kind() -> str:

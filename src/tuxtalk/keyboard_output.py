@@ -73,15 +73,13 @@ WL_COPY_FOCUS_BACK_S = 0.1
 SHORTCUT_DELAY_MS = 12
 
 
-# LibreOffice handles typed keys in the order it gets round to them, and a
-# key that arrives while it's still busy with the one before can jump ahead:
-# "Text mit einem Libre-Office Dokument aus" came out "Tein mxt einem
-# LibOrefficeD-okumenta us" on a ThinkPad T440s at 2 ms (issue #57,
-# LibreOffice bug tdf#139807, open since 6.1). 6 ms cured it there, and the
-# bug's reporter found 3 ms and up clean. The Mint VM (LibreOffice 24.2)
-# couldn't make it happen at any delay from 1 to 8 ms, even held to one busy
-# processor, so 6 ms costs nothing there. Kept even once LibreOffice is
-# fixed: older versions stay in distros for years.
+# LibreOffice handles typed keys in the order it gets round to them, and on
+# a slow computer a key that arrives while it's still busy with the one
+# before can jump ahead ("Dokument" typed "D-okumenta", issue #57,
+# LibreOffice bug tdf#139807, open since 6.1). 6 ms a key cured it on such a
+# computer, with 3 ms and up clean in the bug report; where it doesn't
+# happen it costs next to nothing. Kept even once LibreOffice is fixed:
+# older versions stay in distros for years.
 LIBREOFFICE_KEY_DELAY_MS = 6
 
 

@@ -60,7 +60,7 @@ def handle_old_talktype_flatpak(stop=None, notify=None):
 
 def show_after_start(restart_service):
     """"Update Complete!" if this start follows an update, then the rename
-    notice, never on top of it, then the better AI model offered, then the
+    notice, never on top of it, then the chosen AI model offered, then the
     accessibility switch kept on or asked about (offer_a11y_switch_at_start).
     *restart_service* puts the service on a model just downloaded. False,
     for its GLib timer."""
@@ -75,7 +75,7 @@ def show_after_start(restart_service):
     try:
         _offer_chosen_ai_model_once(restart_service)
     except Exception as e:
-        logger.warning(f"Could not offer the better AI model: {e}")
+        logger.warning(f"Could not offer the chosen AI model: {e}")
     try:
         offer_a11y_switch_at_start()
     except Exception as e:

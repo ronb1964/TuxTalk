@@ -47,7 +47,7 @@ def test_ellipsis_and_caps():
 
 def test_newlines_tabs():
     s = "first line newline press tab indented second line period"
-    # \u00a7SHIFT_ENTER\u00a7 markers are converted to keypresses by app.py
+    # \u00a7SHIFT_ENTER\u00a7 markers become key presses when typed (delivery.py)
     # Auto-period adds periods at line ends
     assert normalize_text(s) == "First line.\u00a7SHIFT_ENTER\u00a7\tIndented second line."
 

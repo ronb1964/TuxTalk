@@ -197,8 +197,8 @@ def _after_failed_download(model):
 
 def _emergency_tiny():
     """After an unexpected error, make sure SOME model works: Tiny on the
-    processor (whisper.cpp has no copy of Tiny, so the device goes too).
-    True when it is there."""
+    processor, the device with it: the processor copy is the one fetched
+    and loaded here, the least that can go wrong. True when it is there."""
     from tuxtalk.model_helper import is_model_cached_fast
     try:
         if not is_model_cached_fast("tiny"):

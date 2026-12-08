@@ -19,8 +19,8 @@
 # 1.9.5 build 1: Your Words for Parakeet, parakeet_set_word_boost; from build
 # 2: whisper-server without its /load route, and answering only requests that
 # carry the key in WHISPER_API_KEY; from build 3: Parakeet held to the
-# alphabets of the user's languages, parakeet_set_held_pieces). Check they still apply when moving to a
-# new whisper.cpp version.
+# alphabets of the user's languages, parakeet_set_held_pieces). Check they
+# still apply when moving to a new whisper.cpp version.
 #
 # Usage: ./build-vulkan-engine.sh <whisper.cpp version> <build number>
 # The build number tells apart builds of the SAME whisper.cpp version with

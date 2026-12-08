@@ -292,8 +292,8 @@ def main(argv):
         try:
             if isinstance(raw, tuple):
                 kind, items = raw
-                setter = engine.set_words if kind == "words" else engine.set_hold
-                write_reply(out, {kind: setter(items)})
+                setters = {"words": engine.set_words, "held": engine.set_hold}
+                write_reply(out, {kind: setters[kind](items)})
             else:
                 write_reply(out, {"text": transcribe(raw)})
         except Exception as e:

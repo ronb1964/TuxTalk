@@ -81,14 +81,13 @@ def make_download_func(device):
     def download(progress_callback, cancel_event):
         """Fetch each missing file, retrying a dropped connection, after
         checking there's room for them all; True once every one is in."""
-        from .download_utils import DownloadError, fetch_file, free_space_bytes, with_retries
+        from .download_utils import DownloadError, fetch_file, space_problem, with_retries
         todo = missing(device)
         total = sum(FILES[name][0] for name in todo)
-        free = free_space_bytes(folder())
-        if free and free < total * 1.1:
-            logger.error(f"Not enough disk space for Parakeet: {free} bytes free, {total} needed")
-            progress_callback(f"Not enough disk space: about {total * 1.1 / 1e9:.1f} GB "
-                              "needs to be free", 0)
+        problem = space_problem(folder(), -(-total // 1024 ** 2), "Parakeet")
+        if problem:
+            logger.error(problem)
+            progress_callback(problem, 0)
             return False
         done = 0
         for name in todo:

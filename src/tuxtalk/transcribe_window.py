@@ -653,7 +653,8 @@ class TranscribeWindow:
         if worker is not None:
             worker.join(CLOSE_WAIT_S)
             if worker.is_alive():
-                logger.info("The transcription is still busy; its engine goes with TuxTalk")
+                logger.info("The transcription is still busy; its engine goes when "
+                            "this window's process ends")
                 return
         if self.engine is not None:
             self.engine.close()
