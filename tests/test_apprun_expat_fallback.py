@@ -16,7 +16,6 @@ import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = (ROOT / "container-build.sh").read_text()
-CHECK = ROOT / "packaging" / "check-bundled-expat.sh"
 
 # Behaves like the real python3 on a system libexpat that is OLD_SYSTEM_EXPAT
 # or current: with an old one and the bundled folder not first, a start that
@@ -70,42 +69,12 @@ def test_a_current_system_libexpat_is_left_to_serve_everything(tmp_path):
     assert path == [os.path.join(root, "usr/lib")]
 
 
-# --- The build's check of the bundled copy, with nm stood in for -----------
-
-def _check(tmp_path, needed, defined, nm_fails=False):
-    """packaging/check-bundled-expat.sh with an nm that reports *needed* as
-    the binaries' undefined symbols and *defined* as libexpat's own."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir(parents=True)
-    nm = bin_dir / "nm"
-    undefined = "".join(f"                 U {name}\\n" for name in needed)
-    own = "".join(f"0000000000001000 T {name}\\n" for name in defined)
-    nm.write_text("#!/bin/sh\n" + ("exit 1\n" if nm_fails else "")
-                  + f'case "$2" in --undefined-only) printf "{undefined}" ;; '
-                  f'*) printf "{own}" ;; esac\n')
-    nm.chmod(0o755)
-    env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
-    return subprocess.run(["bash", str(CHECK), "libexpat.so.1", "python3"], env=env,
-                          capture_output=True, text=True)
-
-
-def test_the_build_check_passes_a_libexpat_with_every_function(tmp_path):
-    result = _check(tmp_path, ["XML_ParserCreate", "XML_SetHashSalt16Bytes"],
-                    ["XML_ParserCreate@@EXPAT_2", "XML_SetHashSalt16Bytes", "XML_Other"])
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
-def test_the_build_check_stops_on_a_missing_function(tmp_path):
-    result = _check(tmp_path, ["XML_ParserCreate", "XML_SetHashSalt16Bytes"],
-                    ["XML_ParserCreate"])
-    assert result.returncode != 0 and "XML_SetHashSalt16Bytes" in result.stdout
-
-
-def test_the_build_check_stops_when_nm_fails_or_finds_nothing(tmp_path):
-    assert _check(tmp_path / "a", ["XML_ParserCreate"], ["XML_ParserCreate"],
-                  nm_fails=True).returncode != 0
-    assert _check(tmp_path / "b", [], ["XML_ParserCreate"]).returncode != 0
-
-
-def test_the_build_runs_the_check_on_the_bundled_copy():
-    assert 'bash packaging/check-bundled-expat.sh "$EXPAT_DIR/libexpat.so.1"' in BUILD
+def test_the_build_proves_the_fallback_with_the_system_libexpat_hidden():
+    """The build hides its own libexpat, then wants AppRun's trial start to
+    fail and the real python3 to parse XML on the bundled copy."""
+    assert 'cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"' in BUILD
+    assert 'mv "$_SYS_SSL"/libexpat.so.1* /tmp/hidden-expat/' in BUILD
+    trial = re.search(r'if ! (LD_BIND_NOW=1 "\$\{HERE\}/usr/bin/python3" -I -S -c "")', BUILD)
+    assert trial, "AppRun's trial start has changed: change the build's proof to match"
+    assert 'LD_BIND_NOW=1 LD_LIBRARY_PATH=AppDir/usr/lib AppDir/usr/bin/python3 -I -S -c ""' in BUILD
+    assert "Python can't use the bundled libexpat" in BUILD

@@ -387,8 +387,6 @@ echo "   Bundling libexpat fallback..."
 EXPAT_DIR=AppDir/usr/lib/expat
 mkdir -p "$EXPAT_DIR"
 cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
-bash packaging/check-bundled-expat.sh "$EXPAT_DIR/libexpat.so.1" \
-    AppDir/usr/bin/python3 "AppDir/usr/lib/libpython${PYTHON_VERSION}.so.1.0"
 
 # Copy TuxTalk source
 echo "   Copying TuxTalk source..."
@@ -414,6 +412,26 @@ mv /tmp/hidden-openssl/* "$_SYS_SSL"/
 case "$_SSL_STATUS:$_SSL_CHECK" in
     "0:True True OpenSSL 3."*) echo "   ✅ OpenSSL 3 fallback bundled ($_SSL_CHECK)" ;;
     *) echo "❌ ERROR: Python can't use the bundled OpenSSL 3: $_SSL_CHECK"; exit 1 ;;
+esac
+
+# Prove the libexpat fallback the same way: with the system's copy out of the
+# way, AppRun's trial start must fail, and python3 (which binds every function
+# as it loads) must start on the bundled copy and parse XML with it.
+mkdir -p /tmp/hidden-expat
+mv "$_SYS_SSL"/libexpat.so.1* /tmp/hidden-expat/
+_EXPAT_STATUS=0
+if LD_BIND_NOW=1 LD_LIBRARY_PATH=AppDir/usr/lib AppDir/usr/bin/python3 -I -S -c "" \
+        >/dev/null 2>&1; then
+    _EXPAT_STATUS=1 _EXPAT_CHECK="AppRun's trial start passed with no libexpat to load"
+else
+    _EXPAT_CHECK=$(LD_BIND_NOW=1 LD_LIBRARY_PATH=AppDir/usr/lib/expat:AppDir/usr/lib \
+        AppDir/usr/bin/python3 -I -c "import xml.parsers.expat as x
+x.ParserCreate().Parse('<a/>', True); print(x.EXPAT_VERSION)" 2>&1) || _EXPAT_STATUS=$?
+fi
+mv /tmp/hidden-expat/* "$_SYS_SSL"/
+case "$_EXPAT_STATUS:$_EXPAT_CHECK" in
+    "0:expat_"*) echo "   ✅ libexpat fallback bundled ($_EXPAT_CHECK)" ;;
+    *) echo "❌ ERROR: Python can't use the bundled libexpat: $_EXPAT_CHECK"; exit 1 ;;
 esac
 
 # NOTE: GNOME extension is NOT bundled - it's downloaded from GitHub releases during onboarding
@@ -448,7 +466,9 @@ export PYTHONPATH="${HERE}/usr/src:${HERE}/usr/lib/python3.10/site-packages"
 export GI_TYPELIB_PATH="${HERE}/usr/lib/girepository-1.0"
 export PYTHONHOME="${HERE}/usr"
 # The bundled libexpat only when the system's lacks a function the bundled
-# Python calls: a test start that binds every symbol up front fails then.
+# Python calls (a trial start fails then): it is older than most systems' and
+# would serve every library loaded after it. LD_BIND_NOW is a backstop, as
+# today's python3 binds every function as it loads anyway.
 if ! LD_BIND_NOW=1 "${HERE}/usr/bin/python3" -I -S -c "" >/dev/null 2>&1; then
     export LD_LIBRARY_PATH="${HERE}/usr/lib/expat:${LD_LIBRARY_PATH}"
 fi
