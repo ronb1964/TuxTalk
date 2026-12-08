@@ -91,6 +91,7 @@ def test_an_address_said_alone_in_spanish_is_the_address():
 @pytest.mark.parametrize("said, typed", [
     ("juan arroba gmail punto info", "juan@gmail.info"),
     ("ana arroba correo punto ar", "ana@correo.ar"),
+    ("juan arroba gmail punto dev", "juan@gmail.dev"),
     # After a spoken line break, still the address on its own, no full stop.
     ("Nueva línea juan arroba gmail punto com", LINE_BREAK + "juan@gmail.com"),
 ])

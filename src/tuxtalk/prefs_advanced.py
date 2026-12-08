@@ -429,7 +429,7 @@ class AdvancedTab(Tab):
             "deleted after. Until then the one you have keeps working.")
         combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(combo)
-        automatic = ai_download.MODELS[ai_download.chosen("auto")].name
+        automatic = ai_download.chosen_model("auto").name
         combo.append("auto", f"Automatic ({automatic} for this computer)")
         combo.append(ai_download.LARGE, f"{large.name}, better")
         combo.append(ai_download.SMALL, f"{small.name}, lighter")
@@ -443,8 +443,10 @@ class AdvancedTab(Tab):
 
     def _on_ai_model_changed(self, combo):
         """Take the choice, saved with Apply or OK; with the AI on and the
-        model not downloaded yet, offer it now. Saving it starts the AI again
-        on it (live_settings._apply_ai)."""
+        model not downloaded yet, offer it now. Once that's downloaded the
+        choice is saved at once: the download deleted the other model, which
+        Cancel would have left the setting pointing at. Saving it starts the
+        AI again on it (live_settings._apply_ai)."""
         from tuxtalk import ai_download
         self.update_config("ai_model", combo.get_active_id())
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
@@ -458,8 +460,9 @@ class AdvancedTab(Tab):
             [("Not Now", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
         from tuxtalk.download_progress_dialog import download_chosen_ai_model
-        if answer == Gtk.ResponseType.OK:
-            download_chosen_ai_model(self.window, self.config["ai_model"])
+        if (answer == Gtk.ResponseType.OK
+                and download_chosen_ai_model(self.window, self.config["ai_model"])):
+            self.win.save_now({"ai_model": self.config["ai_model"]})
 
     def _fine_privacy(self, fine, frow):
         """Logging what's dictated, and clearing the log; returns the next row."""

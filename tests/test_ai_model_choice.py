@@ -271,6 +271,25 @@ def test_picking_a_model_with_the_ai_on_offers_its_download(prefs_window, monkey
     assert asked == ["Download Qwen2.5-1.5B?"] and fetched == ["small"]
 
 
+@pytest.mark.parametrize("arrived", [True, False])
+def test_a_model_downloaded_from_the_dropdown_is_saved_at_once(prefs_window, monkeypatch,
+                                                               cache, arrived):
+    """The download deletes the other model: Cancel then left the saved
+    setting on a model no longer there, a 2.7 GB download again."""
+    from tuxtalk import download_progress_dialog
+    from tuxtalk.prefs_advanced import Gtk
+    cache.add(LARGE)
+    monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
+                        lambda *a, **k: Gtk.ResponseType.OK)
+    monkeypatch.setattr(download_progress_dialog, "download_chosen_ai_model",
+                        lambda parent=None, setting=None: arrived)
+    window = prefs_window(ai_corrections=True)
+    saved = []
+    monkeypatch.setattr(window, "save_now", saved.append)
+    _ai_model_dropdown(window).set_active_id("small")
+    assert saved == ([{"ai_model": "small"}] if arrived else [])
+
+
 def test_the_download_fetches_the_model_picked_not_the_one_saved(monkeypatch, cache, memory):
     """Picked in Preferences but not saved yet, the small model was offered,
     and the download window then fetched the saved large one instead."""

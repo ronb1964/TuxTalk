@@ -510,7 +510,7 @@ _RE_SPANISH_HELD = re.compile(r"__LITES_(\w+?)__")
 # "juan arroba gmail punto com": an address, not a full stop. Each ending is
 # one the English rules know as one (_EMAIL_TLDS_ALL), or the address is
 # taken apart again after ("Juan@gmail. Info.").
-_ES_ENDINGS = r"com|es|org|net|mx|ar|co|cl|pe|io|edu|info"
+_ES_ENDINGS = r"com|es|org|net|mx|ar|co|cl|pe|io|edu|info|dev"
 _RE_SPANISH_ADDRESS = re.compile(
     rf"\b(\w[\w.]*)\s+arroba\s+(\w+)\s+punto\s+({_ES_ENDINGS})\b", re.IGNORECASE)
 # Without "arroba", "es" ends an address only at the end of what's said:
@@ -598,8 +598,8 @@ _PUNCTUATION_TIDY = [
     (re.compile(r"\u201c\s*,+"), "\u201c"),
     (re.compile(r",+\s*\u201d"), "\u201d"),
     # No space before a mark, but before a word that starts with a dot
-    # (".NET", ".env", ".5").
-    (re.compile(r"\s+([,;:?!…—]|\.(?!\w))"), r"\1"),
+    # (".NET", ".env", ".5"). The em dash's spaces are _RE_EM_DASH_SPACE's.
+    (re.compile(r"\s+([,;:?!…]|\.(?!\w))"), r"\1"),
     # One mark where the engine and the speaker each wrote one.
     (re.compile(r"[,;:]\s*([.?!…])"), r"\1"),
     (re.compile(r"([!?])\s*\."), r"\1"),
@@ -621,7 +621,8 @@ _PUNCTUATION_TIDY = [
 # Nor before a line break said after it ("done period new paragraph").
 _RE_SPACE_AFTER_ENDER = re.compile(r"([.?!…])(?!\s|$|[\u201d\x02\)\]\}\"']|"
                                    + re.escape(LINE_BREAK) + ")")
-_RE_EM_DASH_SPACE = re.compile(r"\s*—\s*")
+# One space each side of an em dash, but a tab or line break beside it stays.
+_RE_EM_DASH_SPACE = re.compile(r"(^|[\t\n\xa7])? *(—) *")
 # The engine's pause commas around a spoken dash ("Hello, — , world."): a
 # dash with a space or a comma after it (so not a range, "3–5"). Spaces
 # only: a tab or line break said beside the dash stays, and gets no space.
@@ -681,7 +682,7 @@ def _mark_inside_quote(m: re.Match) -> str:
 _EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
 _EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
                    "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
-                   "ar|cl|pe|info")
+                   "ar|cl|pe|info|dev")
 # A name may be said with its marks between two of its words: "john dot doe",
 # "jane underscore smith", "john no space doe" (as in Dragon). The speech
 # model writes "no space" as one word as often ("Nospace", "no-space"), so
@@ -713,7 +714,7 @@ _RE_ENDS_IN_TLD = re.compile(r"\.(?:" + _EMAIL_TLDS_ALL + r")$")
 _RE_IN_MAILBOX = re.compile(r"\.[\w.+-]*@")
 # A dot written joined to a lowercase web ending is part of an address, and
 # so is one followed by more lowercase parts that end in one ("www.example.org").
-_RE_JOINED_TLD = re.compile(r"\.(?:[a-z0-9-]+\.)*(?:" + _EMAIL_TLDS_ALL + r"|dev)\b")
+_RE_JOINED_TLD = re.compile(r"\.(?:[a-z0-9-]+\.)*(?:" + _EMAIL_TLDS_ALL + r")\b")
 
 # Words that come before "at" in ordinary speech ("look at github.com", "we
 # arrived at example.com") and are never the mailbox name of a spoken address.
@@ -1170,10 +1171,15 @@ def _space_sentences(text: str) -> str:
     "report.pdf"), and one each side of an em dash, or a spaced en dash,
     without the engine's pause commas."""
     text = _RE_SPACE_AFTER_ENDER.sub(_space_after_ender_repl, text)
-    text = _RE_DASH_PAUSES.sub(
-        lambda m: f"{m.group(1)}{m.group(2)} " if m.group(1) is not None else f" {m.group(2)} ",
-        text)
-    return _RE_EM_DASH_SPACE.sub(" — ", text)
+    text = _RE_DASH_PAUSES.sub(_dash_spaced, text)
+    return _RE_EM_DASH_SPACE.sub(_dash_spaced, text)
+
+
+def _dash_spaced(m: re.Match) -> str:
+    """The dash of *m* (_RE_DASH_PAUSES or _RE_EM_DASH_SPACE) with a space
+    each side, or only after it where a tab or line break, or the start,
+    comes before it."""
+    return f"{m.group(1)}{m.group(2)} " if m.group(1) is not None else f" {m.group(2)} "
 
 
 def _tidy_line(line: str) -> str:

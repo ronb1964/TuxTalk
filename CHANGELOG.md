@@ -55,8 +55,10 @@ before 0.15.0, so older entries use that name.
 - The Voice Commands window, left open, shows the AI's download size for
   the model picked since, and keeps the keyboard on its tabs when it's
   built again for another command language.
-- An email address ending in .info, .ar, .cl or .pe ("john at
+- An email address ending in .info, .dev, .ar, .cl or .pe ("john at
   example.info") is written whole, as one ending in .com is.
+- A tab or line break said right before an em dash stays: "Name press
+  tab em dash Smith" joined the two fields.
 - No space before a line break said after a full stop ("done period new
   paragraph" typed "done. " and then the break).
 

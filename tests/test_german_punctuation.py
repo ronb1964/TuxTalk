@@ -368,11 +368,12 @@ def test_woertlich_starting_or_after_a_pause_types_the_word(said, typed):
 
 @pytest.mark.parametrize("said, typed", [
     ("Name press tab Gedankenstrich Wert", "Name\t– Wert."),
+    ("Name press tab Geviertstrich Wert", "Name\t— Wert."),
     ("Erste neue Zeile Gedankenstrich zweite", "Erste." + LINE_BREAK + "– zweite."),
 ])
 def test_a_dash_after_a_tab_or_line_break_keeps_it(said, typed):
-    """The rule that takes the pause commas from around a dash took a tab or
-    line break with them, joining two fields or two lines."""
+    """The rules that space a dash took a tab or line break beside it,
+    joining two fields or two lines."""
     assert normalize_text(said, lang="de") == typed
 
 

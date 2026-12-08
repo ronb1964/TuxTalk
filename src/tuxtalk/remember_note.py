@@ -1,8 +1,10 @@
 """The note offering to remember a word the user corrected by hand
 (correction_watch): Remember "Kubernetes" when you say "cooper netties"?,
 with No and Remember. Remember saves it as Fix a Word does
-(vocabulary.save_fix); No, or no answer within SHOWN_S seconds, and that
-pair is never offered again.
+(vocabulary.save_fix); No, and that pair is never offered again. No answer
+within SHOWN_S seconds, or a newer note, and it goes, to be offered again
+the next time it's corrected: someone who can't reach the buttons declines
+nothing.
 
 It floats low over the active window like screen_message's labels, drawn by
 the dictation service on X11 (XWayland) as a popup: it never takes the
@@ -16,7 +18,7 @@ logger = setup_logger(__name__)
 
 SHOWN_S = 10
 _PAD = 14
-_current = None          # finish() of the note on screen; a new one answers it No
+_current = None          # finish() of the note on screen; a new one closes it unanswered
 
 
 def offer(correction) -> None:

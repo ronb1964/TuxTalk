@@ -171,11 +171,12 @@ def restyle_keeps_facts(before: str, after: str) -> bool:
     several times the length (made-up details)."""
     if not after.strip() or _numbers(before) - _numbers(after):
         return False
-    # Every number added only spells out an amount of time said ("a week",
-    # "one week"); dropped or changed, an amount of time is refused below.
-    said_amounts = {amount for amount, _unit in _durations(before)}
-    added = _numbers(after) - _numbers(before)
-    if any(number not in said_amounts for number in added):
+    # A number added only spells out an amount of time said ("a week" as "one
+    # week"), as often as that amount is in the rewrite: "one week and pay $1"
+    # adds a second 1. Dropped or changed, an amount of time is refused below.
+    spelled = collections.Counter(amount for amount, unit in _durations(after).elements()
+                                  if (amount, unit) in _durations(before))
+    if (_numbers(after) - _numbers(before)) - spelled:
         return False
     if _durations(before) - _durations(after):
         return False
