@@ -1177,9 +1177,10 @@ def _space_sentences(text: str) -> str:
 
 def _dash_spaced(m: re.Match) -> str:
     """The dash of *m* (_RE_DASH_PAUSES or _RE_EM_DASH_SPACE) with a space
-    each side, or only after it where a tab or line break, or the start,
-    comes before it."""
-    return f"{m.group(1)}{m.group(2)} " if m.group(1) is not None else f" {m.group(2)} "
+    each side, but none on a side with a tab or line break, or the start."""
+    before = m.group(1) if m.group(1) is not None else " "
+    after = "" if m.string[m.end():m.end() + 1] in ("\t", "\n", "\xa7") else " "
+    return f"{before}{m.group(2)}{after}"
 
 
 def _tidy_line(line: str) -> str:

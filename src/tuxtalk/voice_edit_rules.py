@@ -152,13 +152,15 @@ _DURATION = re.compile(r"\b(an?|one|\d+(?:[.,]\d+)?)\s+"
                        r"(second|minute|hour|day|week|fortnight|month|year)s?\b", re.IGNORECASE)
 
 
-def _durations(text: str) -> collections.Counter:
+def _durations(text: str, written_only: bool = False) -> collections.Counter:
     """The amounts of time in *text*, counted as (how many, unit): "a week"
-    and "one week" are both ("1", "week")."""
+    and "one week" are both ("1", "week"). *written_only*: only those whose
+    amount is a number, which _numbers counts too ("one week", not "a week")."""
     from .spoken_numbers import to_digits
     return collections.Counter(
         ("1" if amount.lower() in ("a", "an", "one") else amount, unit.lower())
-        for amount, unit in _DURATION.findall(to_digits(text, "en")))
+        for amount, unit in _DURATION.findall(to_digits(text, "en"))
+        if not (written_only and amount.lower() in ("a", "an")))
 
 
 def restyle_keeps_facts(before: str, after: str) -> bool:
@@ -172,10 +174,13 @@ def restyle_keeps_facts(before: str, after: str) -> bool:
     if not after.strip() or _numbers(before) - _numbers(after):
         return False
     # A number added only spells out an amount of time said ("a week" as "one
-    # week"), as often as that amount is in the rewrite: "one week and pay $1"
-    # adds a second 1. Dropped or changed, an amount of time is refused below.
-    spelled = collections.Counter(amount for amount, unit in _durations(after).elements()
-                                  if (amount, unit) in _durations(before))
+    # week"): written as a number in the rewrite, and no more often than it
+    # was said, so "a week and pay $1" or "one week and one week" adds one.
+    # Dropped or changed, an amount of time is refused below.
+    said = _durations(before)
+    spelled = collections.Counter()
+    for (amount, unit), times in _durations(after, written_only=True).items():
+        spelled[amount] += min(times, said[(amount, unit)])
     if (_numbers(after) - _numbers(before)) - spelled:
         return False
     if _durations(before) - _durations(after):
