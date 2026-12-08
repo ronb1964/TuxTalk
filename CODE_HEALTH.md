@@ -12,7 +12,7 @@ the dictation path and setup/system; every medium and above checked by hand: row
 started it 2026-11-19; Bernát Gábor had answered on #39 that he writes with Claude too. Next: 2026-12-19.
 The one before: 2026-10-23 (Claude and Codex on every file, then a verifier
 
-Release 0.27 checked through: reviews 197ec7d1, texts 197ec7d1 (Step 1b: Claude and Codex on every file since v0.26.0, then on each later commit, the 0.27.0 bump and the VM-check commits included, fix checks to the last; Step 1c: every user text read against the code, and each later text change by both reviewers, the AppStream 0.27.0 notes included).
+Release 0.27 checked through: reviews 75c86ebf, texts 75c86ebf (Step 1b: Claude and Codex on every file since v0.26.0, then on each later commit, the 0.27.0 bump, the VM-check commits and the AppImage's libexpat fallback included, fix checks to the last; Step 1c: every user text read against the code, and each later text change by both reviewers, the AppStream 0.27.0 notes included).
 per area: about 860 confirmed findings, 12 high, 117 medium, 731 low).
 
 ## 0.18 (done)
