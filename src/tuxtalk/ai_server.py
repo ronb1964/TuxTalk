@@ -207,15 +207,21 @@ class AIServer:
             f"http://127.0.0.1:{self._port}/v1/chat/completions",
             data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self._key}"})
+        # Each request's time in the log: on a slow processor one can miss
+        # its *timeout*, and the words are then typed as said.
+        started = time.monotonic()
         try:
             with engine_process.open_local(request, timeout=timeout) as response:
                 choice = json.load(response)["choices"][0]
+            took = time.monotonic() - started
             if choice.get("finish_reason") == "length":
                 # Cut off at max_tokens: half a rewrite must never replace the
                 # whole selection, nor half a sentence the spoken one.
-                logger.warning(f"{what}: the answer was cut off; not using it")
+                logger.warning(f"{what}: the answer was cut off after {took:.2f} s; not using it")
                 return None
+            logger.info(f"{what}: answered in {took:.2f} s")
             return choice["message"]["content"].strip()
         except Exception as e:
-            logger.warning(f"{what} request failed: {e}")
+            logger.warning(f"{what} request failed after {time.monotonic() - started:.2f} s "
+                           f"(the limit is {timeout} s): {e}")
             return None

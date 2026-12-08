@@ -795,6 +795,21 @@ def test_put_back_after_a_pasted_rewrite_restores(monkeypatch):
     assert board.data == b"what I copied"
 
 
+def test_each_ai_request_logs_how_long_it_took(engine, monkeypatch, caplog):
+    """On a slow processor an answer can come after its time limit, and the
+    words are typed as said: the log shows how close each one came."""
+    import logging
+    caplog.set_level(logging.INFO)
+    engine.edit("some text", "make this more formal")
+
+    def too_slow(request, timeout):
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(engine_process, "open_local", too_slow)
+    engine.correct("Meet at 3, no wait, 4.")
+    assert "answered in" in caplog.text
+    assert "failed after" in caplog.text and "the limit is 6.0 s" in caplog.text
+
+
 def test_a_cut_off_answer_is_not_used(engine, monkeypatch):
     def urlopen(request, timeout):
         body = json.dumps({"choices": [{"message": {"content": "half a rewr"},
