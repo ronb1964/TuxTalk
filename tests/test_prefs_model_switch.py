@@ -57,7 +57,16 @@ def test_switching_between_parakeet_and_whisper_settles(monkeypatch, start, to, 
     monkeypatch.setattr(prefs_speech.SpeechSection, "update_hint", counted)
     _pick_model(w, to)
     assert len(hints) < 10
-    assert _speech(w).language.filled_for == to
+    w.window.destroy()
+
+
+@pytest.mark.parametrize("model", ["parakeet-v3", "small"])
+def test_several_languages_is_offered_with_every_model(monkeypatch, model):
+    """With Parakeet it keeps to the ticked languages' alphabets: someone who
+    speaks English and Russian ticks both. It was left out with Parakeet."""
+    w = _build(monkeypatch, model, "vulkan")
+    combo = _speech(w).language.combo
+    assert "several" in [row[1] for row in combo.get_model()]
     w.window.destroy()
 
 

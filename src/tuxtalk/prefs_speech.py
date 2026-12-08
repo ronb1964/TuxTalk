@@ -184,7 +184,7 @@ class SpeechSection(Tab):
         self.graphics_card = GraphicsCardRow(self.win)
         self.graphics_card.build(setup, 3, self._card_device())
         self.language = LanguageRow(self.win, self.selected_model, self.update_hint)
-        self.language.build(setup, 4, self.config.get("model", Settings.model))
+        self.language.build(setup, 4)
         self.command_language = CommandLanguageRow(self.win)
         self.command_language.build(setup, 5)
         for combo in (self.model_combo, self.device_combo, self.language.combo):
@@ -338,14 +338,14 @@ class SpeechSection(Tab):
         dropdowns show now."""
         # Rebuilding the Language entries fires its "changed", which lands
         # here again before the rebuild is done: the call that started it
-        # finishes the job. Without this, switching between Parakeet and
-        # Whisper looped until Preferences crashed.
+        # finishes the job. Without this, a rebuild looped until Preferences
+        # crashed.
         if self.language.filling:
             return
         model = self.selected_model()
         self._relabel_cuda_option(model)
         self.graphics_card.follow_device(self._card_device())
-        self.language.follow_model(model)
+        self.language.show_list_button()
         self._update_recommended_row(model)
         from . import language_limit
         from .recommend import language_name

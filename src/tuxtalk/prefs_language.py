@@ -4,7 +4,8 @@ commands are said in.
 The Language dropdown stands for three settings (language_mode, language,
 auto_languages), which keep their meaning, so older configs and backups read
 the same. Its last entry, Several languages, holds auto-detect to a list
-ticked in a window of its own, for the Whisper models.
+ticked in a window of its own: the Whisper models pick only from it, and
+Parakeet keeps to its languages' alphabets.
 """
 import gi
 gi.require_version("Gtk", "3.0")
@@ -70,25 +71,23 @@ class LanguageRow(Tab):
         self._selected_model = selected_model
         self._on_picked = on_picked
         self.choice = language_choice(self.config)
-        # The model the entries were made for: with Parakeet, Several
-        # languages is left out.
-        self.filled_for = None
         # Set while the entries are rebuilt or relabelled: the "changed" that
         # fires then is no pick.
         self.filling = False
 
-    def build(self, grid, row, model):
-        """The label and the dropdown at *row* of *grid*, filled for *model*."""
+    def build(self, grid, row):
+        """The label and the dropdown at *row* of *grid*."""
         label = tip_label(
             "Language",
             "The language you speak.\n"
             "Detect automatically works for most people. Picking your language\n"
             "makes it a little faster, and it never takes you for another one.\n"
-            "Several languages: it picks only from the ones you tick (Whisper models).")
+            "Several languages: Whisper picks only from the ones you tick,\n"
+            "Parakeet keeps to their alphabets.")
         grid.attach(label, 0, row, 1, 1)
         self.combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(self.combo)
-        self.fill(model)
+        self.fill()
         self.combo.connect("changed", self._on_changed)
         # Picking the entry already selected does nothing, so the list of
         # several languages gets its own button, shown only with that entry.
@@ -100,20 +99,15 @@ class LanguageRow(Tab):
         box.pack_start(self.several_button, False, False, 0)
         grid.attach(box, 1, row, 1, 1)
 
-    def follow_model(self, model):
-        """Rebuild the entries when *model* changes between Parakeet and
-        Whisper, and show Change list… with Several languages."""
-        from .recommend import PARAKEET
-        if (model == PARAKEET) != (self.filled_for == PARAKEET):
-            self.fill(model)
+    def show_list_button(self):
+        """Show Change list… with Several languages."""
         self.several_button.set_visible(self.choice == SEVERAL_LANGUAGES)
 
-    def fill(self, model):
-        """(Re)build the entries for *model* and select the current choice.
-
-        Several languages is for the Whisper models: Parakeet always picks the
-        language itself, so with Parakeet the entry is left out, unless it is
-        the current choice (its warning then says it does nothing)."""
+    def fill(self):
+        """(Re)build the entries and select the current choice.
+        Several languages is there with Parakeet too: it picks the language
+        itself, but keeps to the ticked languages' alphabets, so someone who
+        speaks English and Russian ticks both to keep Russian letters."""
         from . import recommend
         self.filling = True
         try:
@@ -121,15 +115,13 @@ class LanguageRow(Tab):
             self.combo.append("auto", "Detect automatically")
             for code, _name in recommend.LANGUAGES:
                 self.combo.append(code, recommend.language_label(code))
-            if model != recommend.PARAKEET or self.choice == SEVERAL_LANGUAGES:
-                self.combo.append(SEVERAL_LANGUAGES,
-                                  several_languages_label(self.config.get("auto_languages", "")))
+            self.combo.append(SEVERAL_LANGUAGES,
+                              several_languages_label(self.config.get("auto_languages", "")))
             if not self.combo.set_active_id(self.choice):
                 # A hand-edited code the list doesn't have: show it rather than
                 # pretend it's another language.
                 self.combo.append(self.choice, recommend.language_label(self.choice))
                 self.combo.set_active_id(self.choice)
-            self.filled_for = model
         finally:
             self.filling = False
 
@@ -139,7 +131,7 @@ class LanguageRow(Tab):
         choice = language_choice(self.config)
         if choice != self.choice:
             self.choice = choice
-            self.fill(self._selected_model())
+            self.fill()
 
     def _select(self, choice):
         """Show *choice* in the dropdown without acting on it."""
@@ -241,7 +233,8 @@ class LanguageRow(Tab):
                     "these ticks only keep it to their alphabets: no Russian or Greek "
                     "letters unless one is ticked.</span>")
         wrapped("Tick the languages you dictate in. Auto-detect then picks only from these.\n"
-                "To let it pick any language, leave them all unticked (<b>Untick all</b>).")
+                "To let it pick any language, leave them all unticked (<b>Untick all</b>); "
+                "Parakeet then keeps to the alphabet of the language you set TuxTalk up in.")
 
         # Three columns, in the pickers' order, each with its own name for itself.
         checks = {}
@@ -259,7 +252,7 @@ class LanguageRow(Tab):
         clear.connect("clicked", lambda _b: [c.set_active(False) for c in checks.values()])
         box.pack_start(clear, False, False, 0)
 
-        wrapped("<small>This is for the Whisper models. When Whisper thinks it hears a "
+        wrapped("<small>With the Whisper models: when Whisper thinks it hears a "
                 "language that isn’t ticked, it listens again in the likeliest one that "
                 "is. Tick just one and it’s the same as choosing that language by hand."
                 "</small>")
