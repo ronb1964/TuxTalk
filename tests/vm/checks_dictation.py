@@ -609,37 +609,39 @@ def swiss_german(run):
     return pieces_outcome(run, "german", ["Strasse", "gross"], absent=["ß"])
 
 
-@check("Words and numbers", "russian_kept", "Russian speech keeps its letters on an English setup")
+@check("Words and numbers", "russian_kept", "Russian ticked with English keeps its letters")
 def russian_kept(run):
     """Parakeet is held to the alphabets of the user's languages, so English
-    words said alone aren't written in Cyrillic (#61). Russian said by
-    someone set up for English must still come out in Russian letters, not
-    sounded out in Latin ones. That case is TuxTalk's fail, never a
-    "misheard": the computer voice can't make Parakeet drop to Latin."""
+    words said alone aren't written in Cyrillic (#61). Help tells someone
+    who also speaks Russian to tick it with English under Several
+    languages: then Russian must come out in Russian letters, Greek alone
+    held. Russian from English alone can come out in Latin letters
+    (CODE_HEALTH 156a), which is why Help says to tick it. Latin letters
+    here are TuxTalk's fail, never a "misheard": the computer voice can't
+    make Parakeet drop to Latin."""
     with run.settings_put_back("language", "language_mode", "auto_languages"):
         mark = run.log_mark()
-        run.set_config(language="en", language_mode="manual", auto_languages="")
+        run.set_config(language="", language_mode="auto", auto_languages="en,ru")
         run.sink_ready()
         typed, heard, _log = run.say("russian")
         log = run.log_since(mark)
     wanted = ["Сегодня", "погода", "парк"]
     expected = " … ".join(wanted)
     if "can't be held to your languages' alphabets" in log:
-        return Outcome("fail", "Parakeet couldn't be held to English's letters (see the log)",
+        return Outcome("fail", "Parakeet couldn't be held to the ticked languages' letters",
                        expected=expected, typed=typed, heard=heard)
-    if "held from cyrillic" not in log:
-        return Outcome("skip", "Parakeet wasn't held to English's letters: another speech model",
+    if "held from greek" not in log:
+        return Outcome("skip", "Parakeet wasn't held to the ticked languages: another speech model",
                        expected=expected, typed=typed, heard=heard)
     problems, typed = contains_all(typed, wanted)
-    rerun = "Log: run again without the hold; " if "alphabet isn't your languages'" in log else ""
     if not problems:
-        return Outcome("pass", rerun + "All there", expected=expected, typed=typed, heard=heard)
+        return Outcome("pass", "All there", expected=expected, typed=typed, heard=heard)
     if not re.search("[А-Яа-яЁё]", typed):
-        status, detail = "fail", "no Russian letters: the hold kept Parakeet to Latin ones"
+        status, detail = "fail", "no Russian letters with Russian ticked"
     elif heard is not None and all(w in heard for w in wanted):
         status, detail = "fail", "Parakeet heard them all, but they weren't all typed"
     else:
-        status, detail = "misheard", rerun + "; ".join(problems)
+        status, detail = "misheard", "; ".join(problems)
     return Outcome(status, detail, expected=expected, typed=typed, heard=heard)
 
 
