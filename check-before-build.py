@@ -81,7 +81,7 @@ def nothing_left_open(version):
 def something_paid_down(version):
     """Every release closes at least one CODE_HEALTH task (Step 1b, 5)."""
     text = _read("CODE_HEALTH.md")
-    done = re.search(rf"(?:done|fixed) {re.escape(version)}(?![.\d])", text)
+    done = re.search(rf"(?:done|fixed) {re.escape(version)}(?!\w|\.\d)", text)
     return bool(done), ("a CODE_HEALTH task closed in " + version if done
                         else f"no CODE_HEALTH task says done {version}")
 

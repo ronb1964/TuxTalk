@@ -125,7 +125,7 @@ def _capital_only_run(typed, around):
         return None
     (i1, i2), (j1, j2) = run
     pairs = list(zip(typed[i1:i2], around[j1:j2], strict=False))
-    starts_sentence = re.search(r"[.!?\u2026:][\"'\u201d\u2019)\]]*$", around[j1 - 1].raw)
+    starts_sentence = re.search(r"[.!?\u2026:][\"'\u201d\u2019)\]}]*$", around[j1 - 1].raw)
     if (i2 - i1 != j2 - j1 or starts_sentence
             or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs)):
         return None
