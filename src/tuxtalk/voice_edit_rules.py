@@ -492,25 +492,33 @@ _COMMANDS = frozenset("""
 # ", then" / "and then" / "and also" / ", and" / "and" / a bare comma, longest first.
 _STEP_BREAK = re.compile(r"\s*(?:,\s*(?:and\s+)?then|\s+and\s+(?:then|also)|,?\s+and|,)\s+",
                          re.IGNORECASE)
+# The same in German: ", dann", "und dann", "und auch", "und", a bare comma.
+_GERMAN_STEP_BREAK = re.compile(
+    r"\s*(?:,\s*(?:und\s+)?dann|\s+und\s+(?:dann|auch)|,?\s+und|,)\s+", re.IGNORECASE)
 MAX_STEPS = 3
 
 
-def split_steps(instruction: str) -> list:
+def split_steps(instruction: str, lang: str = "en") -> list:
     """*instruction* as the changes it asks for, in order: "make it formal and
-    remove the commas" -> ["make it formal", "remove the commas"].
+    remove the commas" -> ["make it formal", "remove the commas"]; with
+    *lang* "de", "die Kommas entfernen und mach es kürzer" too.
 
-    Split only where every piece starts with a command word; otherwise, and
-    for more than MAX_STEPS pieces, the whole instruction is one step, as
-    before. Bold, italics and Delete press keys in the app, which can't follow
-    a rewrite that's typed in afterwards, so an instruction holding one of
-    those stays whole too."""
+    Split only where every piece is said as a change (a command word first,
+    or German's verb first or last); otherwise, and for more than MAX_STEPS
+    pieces, the whole instruction is one step, as before. Bold, italics and
+    Delete press keys in the app, which can't follow a rewrite that's typed
+    in afterwards, so an instruction holding one of those stays whole too."""
+    german = lang == "de"
     text = instruction.strip().rstrip(".!?")
-    pieces = [p.strip() for p in _STEP_BREAK.split(text) if p.strip()]
+    pieces = [p.strip() for p in (_GERMAN_STEP_BREAK if german else _STEP_BREAK).split(text)
+              if p.strip()]
     if not 1 < len(pieces) <= MAX_STEPS:
         return [instruction.strip()]
     for piece in pieces:
-        first = _norm(piece).split()[0] if _norm(piece) else ""
-        if first not in _COMMANDS or is_delete(piece) or formatting(piece):
+        said = _norm(piece)
+        first = said.split()[0] if said else ""
+        change = german_edits.is_change(said) if german else first in _COMMANDS
+        if not change or is_delete(piece, lang) or formatting(piece, lang):
             return [instruction.strip()]
     return pieces
 

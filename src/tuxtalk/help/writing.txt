@@ -233,11 +233,12 @@ Any other German instruction goes to the AI, as any instruction in your own word
 Join changes with "and" or "then": <b>make this formal and remove the commas</b>, or
 <b>translate this to Spanish, then make it shorter</b>. They're done one after the other,
 up to three. Each one has to start like a command (make, remove, add, change...), so
-"make it shorter and simpler" is still one change.
+"make it shorter and simpler" is still one change. In German, join them with "und" or
+"dann": <b>die Kommas entfernen und mach es kürzer</b>. Each one has its verb first or
+last, so "mach es kürzer und freundlicher" is still one change.
 
 Bold, italics, underline and delete press keys in the app, so they can't be combined with
-other changes: do those as an edit of their own. In German, two changes said together go
-to the AI as one: say each exact change (Großbuchstaben, Kommas) as an edit of its own.
+other changes: do those as an edit of their own.
 
 ### Bold, italics and underline
 Say <b>make this bold</b>, <b>italicize this</b> or <b>underline this</b> in LibreOffice and

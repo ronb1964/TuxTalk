@@ -135,6 +135,31 @@ def word_to_remove(said: str) -> str | None:
     return (m["first"] or m["last"]) if m else None
 
 
+# The verbs a German change is said with, besides _VERBS_FIRST's, which
+# split_steps needs to tell two changes from one ("kürzer und freundlicher").
+_MORE_VERBS_FIRST = {
+    "kürz", "kürze", "verkürz", "verkürze", "übersetz", "übersetze", "korrigier",
+    "korrigiere", "vereinfach", "vereinfache", "verbessere", "verbesser", "ersetz", "ersetze",
+    "sortier", "sortiere", "formulier", "formuliere", "teil", "teile", "verbind", "verbinde",
+    "füg", "füge", "fass", "fasse", "rück", "rücke",
+}
+_VERBS_LAST = {
+    *_VERBS_FIRST.values(), "kürzen", "verkürzen", "übersetzen", "korrigieren",
+    "vereinfachen", "verbessern", "ersetzen", "sortieren", "formulieren", "umformulieren",
+    "teilen", "aufteilen", "verbinden", "hinzufügen", "einfügen", "zusammenfassen",
+    "einrücken", "ausrücken", "großschreiben", "kleinschreiben",
+}
+
+
+def is_change(said: str) -> bool:
+    """Whether *said* (as to_english takes it) is said as a change of its
+    own: with an edit's verb first ("mach es kürzer") or last ("die Kommas
+    entfernen"); "freundlicher" alone is part of the change before it."""
+    words = [w for w in said.split() if w != "bitte"]
+    return bool(words) and (words[0] in _VERBS_FIRST or words[0] in _MORE_VERBS_FIRST
+                            or words[-1] in _VERBS_LAST)
+
+
 def to_english(said: str) -> str | None:
     """The English instruction the German one *said* (lower case, single
     spaces: voice_edit_rules._norm) is, or None when it is none of the

@@ -24,6 +24,9 @@ before 0.15.0, so older entries use that name.
   enter" presses Enter once the message is changed, where the Enter was
   dropped. And "We can't" made formal as "We are unable to" is used: it
   was refused as if the "not" had gone.
+- Two voice edits said together in German, "die Kommas entfernen und mach
+  es kürzer", are made one after the other, as in English: the commas go
+  exactly, in code. They went to the AI as one.
 - A transcript reopened from Earlier Transcripts keeps the languages it
   was made in: a German one opened after switching to English kept its
   "um 14 Uhr" with Remove ums and repeats, where it lost the "um".

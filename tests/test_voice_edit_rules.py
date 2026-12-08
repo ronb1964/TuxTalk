@@ -290,6 +290,26 @@ def test_split_steps(said, steps):
     assert split_steps(said) == steps
 
 
+@pytest.mark.parametrize("said, steps", [
+    ("die Kommas entfernen und mach es kürzer", ["die Kommas entfernen", "mach es kürzer"]),
+    ("Übersetze es ins Englische, dann mach es förmlicher.",
+     ["Übersetze es ins Englische", "mach es förmlicher"]),
+    ("mach es förmlicher und dann alles in Großbuchstaben schreiben",
+     ["mach es förmlicher", "alles in Großbuchstaben schreiben"]),
+    # One change, "und" and all: the second part has no verb of its own.
+    ("mach es kürzer und freundlicher", ["mach es kürzer und freundlicher"]),
+    ("entferne die Kommas und Punkte", ["entferne die Kommas und Punkte"]),
+    # Keys pressed in the app (bold, Delete) can't follow a rewrite: one step.
+    ("die Kommas entfernen und das fett machen", ["die Kommas entfernen und das fett machen"]),
+    ("mach es kürzer und lösche das", ["mach es kürzer und lösche das"]),
+])
+def test_german_changes_said_together_are_made_one_after_the_other(said, steps):
+    """They went to the AI whole, whose German isn't measured, and an exact
+    change ("die Kommas entfernen") then wasn't made in code."""
+    from tuxtalk.voice_edit_rules import split_steps
+    assert split_steps(said, "de") == steps
+
+
 def test_at_most_three_steps():
     from tuxtalk.voice_edit_rules import split_steps
     said = "make it formal and remove the commas and add a title and make it all caps"

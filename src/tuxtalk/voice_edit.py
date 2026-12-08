@@ -319,7 +319,7 @@ def _rewritten(selected, instruction, beeps_on):
         return None
     # "make it formal and remove the commas" is two changes, made one after
     # the other, each in code or by the AI (split_steps).
-    steps = voice_edit_rules.split_steps(instruction)
+    steps = voice_edit_rules.split_steps(instruction, live.command_language)
     if len(steps) > 1:
         logger.info(f"Voice edit: {len(steps)} changes, one at a time")
     text = _apply_steps(selected, steps, beeps_on)
