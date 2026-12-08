@@ -42,12 +42,11 @@ before 0.15.0, so older entries use that name.
   sorry, um 16 Uhr" could come out as "Wir treffen uns 16 Uhr", since the
   AI is told "um" is a filler. Now its answer must keep the "um", or the
   words are typed as said.
-- On GNOME without the TuxTalk extension, a dictation over selected text
-  in one of GNOME's own apps replaces it instead of going in beside it,
-  and voice editing in GNOME Terminal or Ptyxis says it doesn't work in a
-  terminal instead of pressing Ctrl+C, which stopped the program running
-  there. TuxTalk can't tell which app has the focus there, so it asks the
-  accessibility system whether it's a terminal.
+- On GNOME without the TuxTalk extension, voice editing in GNOME Terminal
+  or Ptyxis says it doesn't work in a terminal instead of pressing Ctrl+C,
+  which stopped the program running there. TuxTalk can't tell which app
+  has the focus there, so it asks the accessibility system whether it's a
+  terminal.
 - No space before a line break said after a full stop ("done period new
   paragraph" typed "done. " and then the break).
 

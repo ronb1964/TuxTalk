@@ -235,9 +235,10 @@ def lone_active_is_terminal(budget: float = CONTEXT_BUDGET_S) -> bool | None:
     can't name the app with the focus (GNOME on Wayland without TuxTalk's
     extension): asked of the one window on the bus that says it's active.
     None when there isn't exactly one, it has no focused text, or there's
-    no answer in *budget* seconds. A terminal off the bus (kitty, Alacritty)
-    leaves no window active, or two with one that wrongly says so (issue
-    #40), so it's None, not False."""
+    no answer in *budget* seconds. Only True can be acted on: with a
+    terminal off the bus (kitty, Alacritty) in front, an app in the
+    background that still says its window is active (issue #40) answers
+    False for a window that isn't the one in front."""
     deadline = time.monotonic() + budget
     try:
         bus = _a11y_bus(deadline)

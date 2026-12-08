@@ -266,8 +266,9 @@ def has_selection() -> bool | None:
 
 def unknown_is_terminal() -> bool | None:
     """Where the desktop can't say which window has the focus (window_class
-    is None), whether it's a terminal (atspi_helper.lone_active_is_terminal);
-    None when that can't be told either."""
+    is None), whether it's a terminal (atspi_helper.lone_active_is_terminal):
+    True is sure, False may be another app's stale answer; None when that
+    can't be told either."""
     from . import atspi_helper
     return atspi_helper.lone_active_is_terminal()
 

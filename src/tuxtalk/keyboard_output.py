@@ -713,8 +713,7 @@ def _hand_to_wl_copy(proc, text, errors):
 def _send_paste(text, keeping, through_shell):
     """With the clipboard set, the paste key. Where the window is unknown the
     primary selection gets the text too, so the key works in a terminal as
-    well, unless the paste replaces a selection (over_selection) or the
-    accessibility bus tells the window isn't a terminal.
+    well, unless the paste replaces a selection (over_selection).
     *keeping*: the user's clipboard is being kept to put back.
     *through_shell*: GNOME Shell set the clipboard (clipboard.copy_in_shell)
     and may set the primary selection too, so no wl-copy window has the
@@ -723,13 +722,7 @@ def _send_paste(text, keeping, through_shell):
     focused_class = focused_window.acts_as(focused_window.window_class())
     primary_holds_text = False
     focus_away = not through_shell
-    unknown = focused_class is None and not this_thread.over_selection
-    if unknown and focused_window.unknown_is_terminal() is False:
-        # An app, not a terminal: Ctrl+V alone, so the paste replaces its
-        # selection, which a GTK app drops when the primary selection is taken.
-        logger.info("Paste: the window is unknown but not a terminal")
-        unknown = False
-    if unknown:
+    if focused_class is None and not this_thread.over_selection:
         if keeping:
             _clipboard_keeper.before_primary()
         primary_holds_text = through_shell and clipboard.copy_in_shell(
