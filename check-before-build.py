@@ -6,8 +6,8 @@
 
 Prints each check as PASS or FAIL and ends with READY or NOT READY (exit 1).
 "Ready to build?" is asked only after a READY from the full run, with the
-checks it can't make (listed at the end) done and said in the same message:
-Ron relies on the gate, not on remembering to stop and look.
+checks it can't make (listed at the end) done and said in the same message,
+so a build is never asked for with something still left to do.
 
 What it reads: git, CODE_HEALTH.md (the rows, the monthly sweep's next date,
 and the "Release X.Y checked through" line Step 1b and 1c fill in) and
@@ -20,11 +20,10 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-# The files a review (Step 1b) or the text check (Step 1c) has to have seen:
-# any change to them after the recorded commit needs that step again.
-CHECKED_PATHS = ["src", "tests", "docs", "packaging", "gnome-extension", "aur",
-                 "README.md", "CHANGELOG.md", "io.github.ronb1964.TuxTalk.appdata.xml",
-                 "pyproject.toml", "poetry.lock", "vulkan-engine-patches", "*.sh"]
+# What a review (Step 1b) or the text check (Step 1c) needn't have seen:
+# the bookkeeping that records them. Any other file changed after the
+# recorded commit needs that step again.
+BOOKKEEPING = {"CODE_HEALTH.md", "CLAUDE.md"}
 NOT_CHECKABLE = [
     "Ron has tried this release's new features in his dev copy (CLAUDE.md, "
     "feedback: try in dev first), and said how they went.",
@@ -42,22 +41,38 @@ def _read(name):
         return f.read()
 
 
-def run(*cmd, check=False):
-    """*cmd*'s output (stdout), run in the repository."""
-    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=check).stdout
+class Failed(Exception):
+    """A command the gate needs didn't work; its message says why."""
+
+
+def run(*cmd, env=None):
+    """*cmd*'s output (stdout), run in the repository; Failed, with what it
+    said, when it can't start or exits with an error."""
+    try:
+        done = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
+    except OSError as e:
+        raise Failed(f"{cmd[0]} couldn't run: {e}") from e
+    if done.returncode:
+        said = (done.stdout.strip() + "\n" + done.stderr.strip()).strip().splitlines()
+        raise Failed(f"{cmd[0]} exited with {done.returncode}: "
+                     + (said[-1] if said else "no output"))
+    return done.stdout
 
 
 def tree_is_clean():
     """Everything committed: the build is made from what was reviewed."""
-    dirty = run("git", "status", "--porcelain").strip()
+    dirty = run("git", "status", "--porcelain").rstrip()
     return not dirty, "everything committed" if not dirty else f"uncommitted:\n{dirty}"
 
 
 def nothing_left_open(version):
-    """No CODE_HEALTH row still says it lands in this release."""
+    """No CODE_HEALTH row's status (its last column) still says it lands in
+    this release, open or in progress."""
     text = _read("CODE_HEALTH.md")
     rows = [line.split("|")[1].strip() for line in text.splitlines()
-            if line.startswith("| ") and re.search(rf"open,? {re.escape(version)}\b", line)]
+            if line.startswith("| ") and line.count("|") > 3
+            and re.search(rf"(?:open|in progress),? \(?{re.escape(version)}\b",
+                          line.rstrip(" |").rsplit("|", 1)[-1])]
     return not rows, ("no row open for " + version if not rows
                       else f"rows still open for {version}: {', '.join(rows)}")
 
@@ -91,7 +106,9 @@ def checked_through(version, step):
     if not m:
         return False, f"no 'Release {version} checked through' line in CODE_HEALTH.md"
     commit = m.group(1 if step == "reviews" else 2)
-    changed = run("git", "diff", "--name-only", commit, "HEAD", "--", *CHECKED_PATHS).split()
+    run("git", "cat-file", "-e", f"{commit}^{{commit}}")      # Failed for a wrong hash
+    changed = [name for name in run("git", "diff", "--name-only", commit, "HEAD").split()
+               if name not in BOOKKEEPING]
     if changed:
         return False, (f"{step} checked through {commit}, but these changed since: "
                        + ", ".join(changed[:12]) + (" ..." if len(changed) > 12 else ""))
@@ -107,40 +124,45 @@ def changelog_has_the_release():
 
 
 def tests_pass():
-    """The full suite, ruff and shellcheck, as CI runs them (DEV_SETUP.md)."""
+    """The full suite, ruff (on the gate too) and shellcheck, as CI runs them
+    (DEV_SETUP.md)."""
     py = f"{sys.version_info.major}.{sys.version_info.minor}"
     env = dict(os.environ, PYTHONPATH=f"{ROOT}/src:/usr/lib64/python{py}/site-packages:"
                                        f"/usr/lib/python{py}/site-packages")
-    suite = subprocess.run(
-        ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=12G", "timeout", "1800",
-         "xvfb-run", "-a", "dbus-run-session", "--config-file=tests/dbus-session.conf", "--",
-         ".venv/bin/python", "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
-        cwd=ROOT, env=env, capture_output=True, text=True)
-    last = (suite.stdout.strip().splitlines() or ["(no output)"])[-1]
-    if suite.returncode:
-        return False, f"test suite: {last}"
-    ruff = subprocess.run([".venv/bin/ruff", "check", "src/tuxtalk", "tests"], cwd=ROOT,
-                          capture_output=True, text=True)
-    if ruff.returncode:
-        return False, "ruff: " + ruff.stdout.strip().splitlines()[-1]
-    scripts = run("git", "ls-files", "*.sh").split()
-    shell = subprocess.run(["uvx", "--from", "shellcheck-py==0.11.0.1", "shellcheck",
-                            "-S", "warning", *scripts], cwd=ROOT, capture_output=True, text=True)
-    if shell.returncode:
-        return False, "shellcheck: " + (shell.stdout.strip().splitlines() or ["failed"])[0]
+    suite = run("systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=12G",
+                "timeout", "1800", "xvfb-run", "-a", "dbus-run-session",
+                "--config-file=tests/dbus-session.conf", "--", ".venv/bin/python", "-m",
+                "pytest", "tests", "-q", "-p", "no:cacheprovider", env=env)
+    run(".venv/bin/ruff", "check", "src/tuxtalk", "tests", os.path.basename(__file__))
+    run("uvx", "--from", "shellcheck-py==0.11.0.1", "shellcheck", "-S", "warning",
+        *run("git", "ls-files", "*.sh").split())
+    last = (suite.strip().splitlines() or ["(no output)"])[-1]
     return True, f"test suite ({last}), ruff and shellcheck pass"
 
 
+def _checked(check, *args):
+    """(ok, what it found) of *check*(*args*), a FAIL with the reason when a
+    command it needs fails."""
+    try:
+        return check(*args)
+    except Failed as e:
+        return False, f"{check.__name__}: {e}"
+
+
 def main(argv):
-    if not argv or not re.fullmatch(r"\d+\.\d+", argv[0]):
+    """Run every check for the release named in *argv* ("0.27", "0.27.1"),
+    the test run left out with --quick; 0 only for READY."""
+    if not argv or not re.fullmatch(r"\d+\.\d+(?:\.\d+)?", argv[0]):
         print(__doc__)
         return 2
     version, quick = argv[0], "--quick" in argv
-    checks = [tree_is_clean(), nothing_left_open(version), something_paid_down(version),
-              sweep_not_due(), checked_through(version, "reviews"),
-              checked_through(version, "texts"), changelog_has_the_release()]
+    checks = [_checked(tree_is_clean), _checked(nothing_left_open, version),
+              _checked(something_paid_down, version), _checked(sweep_not_due),
+              _checked(checked_through, version, "reviews"),
+              _checked(checked_through, version, "texts"),
+              _checked(changelog_has_the_release)]
     if not quick:
-        checks.append(tests_pass())
+        checks.append(_checked(tests_pass))
     for ok, said in checks:
         print(("PASS  " if ok else "FAIL  ") + said)
     print("\nNot checked here, say each in the message that asks to build:")
