@@ -19,7 +19,7 @@ GENERATED_DIR = PHRASE_DIR / "generated"
 PIPER = TOOLS / "tts/bin/piper"
 PIPER_VOICES = {"en": TOOLS / "tts/voices/en_US-lessac-medium.onnx",
                 "de": TOOLS / "tts/voices/de_DE-thorsten-medium.onnx"}
-ESPEAK_VOICES = {"en": "en-us", "de": "de"}
+ESPEAK_VOICES = {"en": "en-us", "de": "de", "ru": "ru"}
 
 
 def load_phrases():

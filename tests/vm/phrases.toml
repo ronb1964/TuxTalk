@@ -60,6 +60,10 @@ say = "Is that right question mark"
 say = "Die Straße ist groß."
 lang = "de"
 
+[russian]
+say = "Сегодня хорошая погода, и мы пойдём гулять в парк."
+lang = "ru"
+
 [german_commands]
 say = "Liebe Anna Komma neue Zeile wie geht es dir Fragezeichen"
 lang = "de"

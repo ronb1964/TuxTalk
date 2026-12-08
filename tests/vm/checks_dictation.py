@@ -609,6 +609,20 @@ def swiss_german(run):
     return pieces_outcome(run, "german", ["Strasse", "gross"], absent=["ß"])
 
 
+@check("Words and numbers", "russian_kept", "Russian speech keeps its letters on an English setup")
+def russian_kept(run):
+    """Parakeet is held to the alphabets of the user's languages, so English
+    words said alone aren't written in Cyrillic (#61). Russian said by
+    someone set up for English must still come out in Russian letters, not
+    sounded out in Latin ones."""
+    run.sink_ready()
+    mark = run.log_mark()
+    outcome = pieces_outcome(run, "russian", ["Сегодня", "погода", "парк"])
+    if "alphabet isn't your languages'" in run.log_since(mark):
+        outcome.detail = "Log: run again without the hold; " + outcome.detail
+    return outcome
+
+
 @check("Words and numbers", "german_commands", "Voice commands in German (Komma, neue Zeile)")
 def german_commands(run):
     """The release's German commands, end to end: with "Voice commands in"
