@@ -488,9 +488,13 @@ _ES_MARK = (r"coma|punto(?:\s+y\s+(?:coma|aparte|seguido)|\s+final)?|dos\s+punto
 _ES_DETERMINER = (r"un|una|el|la|los|las|este|esta|ese|esa|aquel|aquella|cada|otro|otra|"
                   r"ning[uú]n|ninguna|alg[uú]n|alguna|sin|con|mi|tu|su|nuestro|nuestra|al|del|"
                   r"cierto|cierta|buen|gran|primer|[uú]ltimo|[uú]ltima|mismo|misma")
+# Every mark phrase "la palabra" can type as words, the opening and closing ones too.
+_ES_LITERAL_MARK = (_ES_MARK + r"|(?:abre|cierra)\s+(?:interrogaci[oó]n|exclamaci[oó]n|comillas|"
+                    r"par[eé]ntesis)|signo\s+de\s+(?:interrogaci[oó]n|exclamaci[oó]n)")
+# "la palabra coma" and "literal coma" type the word, without the command.
+_RE_SPANISH_LITERAL = re.compile(rf"\b(?:la\s+palabra|literal)\s+()({_ES_LITERAL_MARK})\b",
+                                 re.IGNORECASE)
 _SPANISH_HOLD = [re.compile(pattern, re.IGNORECASE) for pattern in (
-    # "la palabra coma" and "literal coma" type the word, without the command.
-    rf"\b(?:la\s+palabra|literal)\s+()({_ES_MARK})\b",
     rf"(\b(?:{_ES_DETERMINER})\s+)({_ES_MARK})\b",
     # "coma" the verb ("que coma", "no se lo coma") and the medical word.
     r"(\b(?:que|no|se|lo|le|les|me|te|nos|en|de)\s+)(coma)\b",
@@ -501,15 +505,21 @@ _SPANISH_HOLD = [re.compile(pattern, re.IGNORECASE) for pattern in (
     r"()(gui[oó]n|nuev[oa]\s+(?:l[ií]nea|p[aá]rrafo))(?=\s+(?:de|del)\b)",
 )]
 _RE_SPANISH_HELD = re.compile(r"__LITES_(\w+?)__")
-# "juan arroba gmail punto com": an address, not a full stop.
+# "juan arroba gmail punto com": an address, not a full stop. Each ending is
+# one the English rules know as one (_EMAIL_TLDS_ALL), or the address is
+# taken apart again after ("Juan@gmail. Info.").
+_ES_ENDINGS = r"com|es|org|net|mx|ar|co|cl|pe|io|edu|info"
 _RE_SPANISH_ADDRESS = re.compile(
-    r"\b(\w[\w.]*)\s+arroba\s+(\w+)\s+punto\s+(com|es|org|net|mx|ar|co|cl|pe|io|dev|edu|info)\b",
-    re.IGNORECASE)
+    rf"\b(\w[\w.]*)\s+arroba\s+(\w+)\s+punto\s+({_ES_ENDINGS})\b", re.IGNORECASE)
+# Without "arroba", "es" ends an address only at the end of what's said:
+# "Ya terminé punto es hora de irnos" is a full stop and a sentence.
 _RE_SPANISH_DOT_DOMAIN = re.compile(
-    r"\b(\w+)\s+punto\s+(com|es|org|net|mx|ar|co|cl|pe|io|dev|edu|info)\b", re.IGNORECASE)
+    rf"\b(\w+)\s+punto\s+((?!es\b)(?:{_ES_ENDINGS})\b|es\b(?=[\s.,;:!?]*$))",
+    re.IGNORECASE)
 # Spanish phrase -> what the English rules read; longest first.
+_SPANISH_QUOTES = [(re.compile(r"\babre\s+comillas\b", re.IGNORECASE), "open quote"),
+                   (re.compile(r"\bcierra\s+comillas\b", re.IGNORECASE), "close quote")]
 _SPANISH_TO_ENGLISH = [(re.compile(rf"\b{said}\b", re.IGNORECASE), english) for said, english in (
-    (r"abre\s+comillas", "open quote"), (r"cierra\s+comillas", "close quote"),
     (r"punto\s+y\s+aparte", "period new paragraph"), (r"punto\s+y\s+seguido", "period"),
     (r"punto\s+y\s+coma", "semicolon"), (r"punto\s+final", "period"),
     (r"puntos\s+suspensivos", "ellipsis"), (r"dos\s+puntos", "colon"),
@@ -539,8 +549,21 @@ def join_spanish_addresses(text: str) -> str:
 
 def _from_spanish(text: str) -> str:
     """*text* with its Spanish marks and breaks said as English command words,
-    the ones that are only words held first; an address joined."""
-    text = join_spanish_addresses(text)
+    the ones that are only words held first; an address joined. What's
+    between "abre comillas" and "cierra comillas" stays as said, as English
+    keeps a quotation's words (_hold_quoted): "coma" in it isn't "comma"."""
+    text = _RE_SPANISH_LITERAL.sub(_hold_spanish, join_spanish_addresses(text))
+    for pattern, english in _SPANISH_QUOTES:
+        text = pattern.sub(english, text)
+    parts, last = [], 0
+    for quoted in _RE_QUOTED_TEXT.finditer(text):
+        parts += [_spanish_marks(text[last:quoted.start()]), quoted.group(0)]
+        last = quoted.end()
+    return "".join([*parts, _spanish_marks(text[last:])])
+
+
+def _spanish_marks(text: str) -> str:
+    """_from_spanish for text outside a quotation."""
     for pattern in _SPANISH_HOLD:
         text = pattern.sub(_hold_spanish, text)
     for pattern, english in _SPANISH_TO_ENGLISH:
@@ -655,7 +678,8 @@ def _mark_inside_quote(m: re.Match) -> str:
 # do. Otherwise "Look at this. My car" would become "Look@this.My car".
 _EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
 _EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
-                   "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw")
+                   "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
+                   "ar|cl|pe|info")
 # A name may be said with its marks between two of its words: "john dot doe",
 # "jane underscore smith", "john no space doe" (as in Dragon). The speech
 # model writes "no space" as one word as often ("Nospace", "no-space"), so
@@ -805,12 +829,18 @@ _RE_LEADING_BREAK = re.compile(rf"\s*(?:({_EN_NEW_LINE})|{_EN_NEW_PARAGRAPH}){_B
                                re.IGNORECASE)
 _RE_LEADING_BREAK_DE = re.compile(rf"\s*(?:({_DE_NEW_LINE})|{_DE_NEW_PARAGRAPH}){_BREAK_END}",
                                   re.IGNORECASE)
+_RE_LEADING_BREAK_ES = re.compile(
+    rf"\s*(?:(nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea)|nuevo\s+p[aá]rrafo){_BREAK_END}",
+    re.IGNORECASE)
+# English is understood in every command language.
+_LEADING_BREAKS = {"de": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_DE],
+                   "es": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_ES]}
 
 
 def leading_line_breaks(text: str, lang: str) -> tuple[str, str]:
     """(the line breaks *text* starts with, said as commands, as LINE_BREAK
     marks; the rest of *text*), so an address after them can be found."""
-    patterns = [_RE_LEADING_BREAK, _RE_LEADING_BREAK_DE] if lang == "de" else [_RE_LEADING_BREAK]
+    patterns = _LEADING_BREAKS.get(lang, [_RE_LEADING_BREAK])
     breaks = ""
     while True:
         for pattern in patterns:

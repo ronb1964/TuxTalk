@@ -49,6 +49,8 @@ before 0.15.0, so older entries use that name.
   which stopped the program running there. TuxTalk can't tell which app
   has the focus there, so it asks the accessibility system whether it's a
   terminal.
+- An email address ending in .info, .ar, .cl or .pe ("john at
+  example.info") is written whole, as one ending in .com is.
 - No space before a line break said after a full stop ("done period new
   paragraph" typed "done. " and then the break).
 

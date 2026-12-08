@@ -86,3 +86,49 @@ def test_an_address_said_alone_in_spanish_is_the_address():
     live.apply(Settings(command_language="es"))
     assert prepare_text("juan arroba gmail punto com", False, True, False, app_kind="",
                         ai=False, settings=live, languages={"es"}) == "juan@gmail.com"
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("juan arroba gmail punto info", "juan@gmail.info"),
+    ("ana arroba correo punto ar", "ana@correo.ar"),
+    # After a spoken line break, still the address on its own, no full stop.
+    ("Nueva línea juan arroba gmail punto com", LINE_BREAK + "juan@gmail.com"),
+])
+def test_each_spanish_address_ending_is_kept_whole(said, typed):
+    """"punto info" was joined, then taken apart again by the English rules,
+    which didn't know the ending: "Juan@gmail. Info."."""
+    from tuxtalk import live_settings as live
+    from tuxtalk.config import Settings
+    from tuxtalk.dictation_text import prepare_text
+    live.apply(Settings(command_language="es"))
+    assert prepare_text(said, False, True, False, app_kind="", ai=False, settings=live,
+                        languages={"es"}) == typed
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("Ya terminé punto es hora de irnos", "Ya terminé. Es hora de irnos."),
+    ("Todo bien punto es que no pude", "Todo bien. Es que no pude."),
+    ("Visita google punto es", "Visita google.es."),
+])
+def test_a_sentence_starting_with_es_after_punto_is_no_address(said, typed):
+    """"Es" starts many a Spanish sentence; it was read as the ".es" ending."""
+    assert normalize_text(said, lang="es") == typed
+
+
+def test_words_in_spanish_quotes_stay_spanish():
+    """They were turned into the English command words first: "hola comma adiós"."""
+    assert normalize_text("Dijo abre comillas hola coma adiós cierra comillas",
+                          lang="es") == "Dijo “hola coma adiós.”"
+
+
+def test_la_palabra_types_every_mark_phrase_the_list_shows():
+    """Help says "la palabra" before a mark types its words; before ¿, (, " and
+    the other opening and closing marks it typed the mark."""
+    from tuxtalk.commands_reference import SECTIONS
+    phrases = [phrase for section in SECTIONS for command in section.commands
+               for phrase in command.spanish
+               if not phrase.startswith(("la palabra", "pulsa", "presiona"))]
+    assert phrases
+    for phrase in phrases:
+        typed = normalize_text(f"Escribe la palabra {phrase} aquí", lang="es")
+        assert typed.lower() == f"escribe {phrase} aquí.".lower(), phrase
