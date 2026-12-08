@@ -199,7 +199,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     return bool(deleted)
 
 
-def correct_across_pause(text: str, message, uncapitalise=None):
+def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
     """(text to type, text taken back) for a phrase of *message*'s recording
     that corrects the one before the pause.
 
@@ -208,7 +208,8 @@ def correct_across_pause(text: str, message, uncapitalise=None):
     whole is typed in its place ("Meet at four."); otherwise the phrase is
     typed as said, a cue held back from the phrase before included, and
     nothing is taken back. *uncapitalise*: whether a sentence start's capital
-    may go (word_cases.lowercased; None where nouns have capitals)."""
+    may go (word_cases.lowercased; None where nouns have capitals).
+    *keep_um*: a plain "um" is a word (cleanup.um_is_a_word)."""
     from . import ai_cleanup
     prev = rs.state.last_inserted_text
     cue, message.held_cue = message.held_cue, ""
@@ -218,7 +219,7 @@ def correct_across_pause(text: str, message, uncapitalise=None):
         text = word_cases.first_lowercased(text, uncapitalise)  # "No wait, four", not "Four"
     said = f"{cue} {text}" if cue else text
     joined = prev + ("" if prev[-1:].isspace() else " ") + said
-    fixed = ai_cleanup.fix_self_corrections(joined, live.ai_engine)
+    fixed = ai_cleanup.fix_self_corrections(joined, live.ai_engine, keep_um)
     if fixed == joined or not fixed.strip():
         return said, ""
     if message.cancelled:

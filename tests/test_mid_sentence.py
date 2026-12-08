@@ -94,7 +94,7 @@ def test_the_window_is_asked_after_the_ai_not_before(monkeypatch):
     monkeypatch.setattr(live, "ai_engine", object())
     from tuxtalk import ai_cleanup
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections",
-                        lambda text, engine: asked.append("ai") or text)
+                        lambda text, engine, keep_um: asked.append("ai") or text)
     dictation_text.prepare_text("The cat sat", False, True, False, settings=live,
                                 continues=lambda: asked.append("window") or False)
     assert asked == ["ai", "window"]

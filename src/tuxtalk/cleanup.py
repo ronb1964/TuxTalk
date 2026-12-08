@@ -66,6 +66,12 @@ _RE_FILLER = re.compile(_FILLER_AROUND.format(word=_FILLER))
 UM_IS_A_WORD = frozenset({"de", "pt", "is"})
 _RE_FILLER_KEEPING_UM = re.compile(_FILLER_AROUND.format(word=rf"(?!um\b){_FILLER}"))
 
+
+def um_is_a_word(languages) -> bool:
+    """Whether a plain "um" is a word in one of *languages* (UM_IS_A_WORD),
+    so neither these rules nor the AI may take it out."""
+    return bool(languages & UM_IS_A_WORD)
+
 # One to three words repeated immediately with only spaces between them:
 # "the the", "will will", "I think I think". A comma between the copies
 # ("no, no, no", "again, again") usually means the repeat was deliberate, and
@@ -145,7 +151,7 @@ def clean_fillers_and_repeats(text: str, languages=frozenset()) -> str:
     where "um" is a word in one of them (UM_IS_A_WORD), a plain "um" stays."""
     if not text:
         return text
-    cleaned = _collapse_repeats(_remove_fillers(text, bool(languages & UM_IS_A_WORD)))
+    cleaned = _collapse_repeats(_remove_fillers(text, um_is_a_word(languages)))
     # A filler between two copies of a word ("the um the") becomes a repeat
     # only after the filler is gone, so collapse once more.
     cleaned = _collapse_repeats(cleaned)

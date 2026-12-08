@@ -231,6 +231,19 @@ def test_a_filler_like_may_still_go_with_a_correction():
                            "So I was going to order three boxes.")
 
 
+@pytest.mark.parametrize("edited, safe", [("Wir treffen uns um 16 Uhr.", True),
+                                           ("Wir treffen uns 16 Uhr.", False)])
+def test_where_um_is_a_word_the_ai_may_not_take_it_out(edited, safe):
+    """In German "um 16 Uhr" is "at 4 pm", but the AI is told "um" is a
+    filler it may delete; the wrong half with its "um" may still go."""
+    said = "Wir treffen uns um 15 Uhr, sorry, um 16 Uhr."
+    assert edit_is_safe(said, edited, keep_um=True) is safe
+
+
+def test_in_english_um_is_still_a_filler_the_ai_may_take_out():
+    assert edit_is_safe("Um, so we meet at 3, sorry, 4.", "So we meet at 4.")
+
+
 # Known trades, pinned so that changing one is a decision. Each is a shape
 # whose words can't tell a good answer from a bad one.
 @pytest.mark.parametrize("said, edited, accepted", [

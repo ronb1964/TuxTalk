@@ -145,3 +145,20 @@ def test_the_dictation_s_language_decides_whether_um_is_a_word(monkeypatch, lang
     monkeypatch.setattr(live, "remove_fillers", True)
     assert pipeline._prepared("Wir treffen uns um 14 Uhr.", job(language), True, "",
                               ai=False) == typed
+
+
+@pytest.mark.parametrize("language, typed", [
+    ("de", "Wir treffen uns um 15 Uhr, sorry, um 16 Uhr."),
+    ("en", "Wir treffen uns 16 Uhr."),
+])
+def test_the_ai_may_not_take_out_an_um_that_is_a_word(monkeypatch, language, typed):
+    """The AI is told "um" is a filler: in German its answer that took
+    the "um" out of "um 16 Uhr" is refused, and the words are typed as said."""
+    from dictation_jobs import job
+    from tuxtalk import pipeline
+    engine = type("AI", (), {"correct": lambda self, sentence: "Wir treffen uns 16 Uhr."})()
+    monkeypatch.setattr(live, "ai_engine", engine)
+    monkeypatch.setattr(live, "ai_corrections", True)
+    monkeypatch.setattr(live, "remove_fillers", True)
+    assert pipeline._prepared("Wir treffen uns um 15 Uhr, sorry, um 16 Uhr.", job(language),
+                              True, "", ai=True) == typed

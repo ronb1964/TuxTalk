@@ -287,11 +287,12 @@ def _join_split_correction(before: str, correction: str) -> str:
     return f"{before.rstrip('.!? ')}, {cue}, {correction[m.end():]}".rstrip()
 
 
-def fix_self_corrections(text: str, engine: CorrectionEngine) -> str:
+def fix_self_corrections(text: str, engine: CorrectionEngine, keep_um: bool = False) -> str:
     """Apply the AI to each sentence that contains a correction phrase.
 
     Line-break and literal-command markers split the text and are never sent
-    to the model. A sentence the model gets wrong is left exactly as spoken.
+    to the model. A sentence the model gets wrong is left exactly as spoken,
+    as is one it took a plain "um" out of with *keep_um* (edit_is_safe).
     """
     if not has_correction(text):
         return text
@@ -327,7 +328,7 @@ def fix_self_corrections(text: str, engine: CorrectionEngine) -> str:
                 # the punctuation the joining added would change.
                 changed = bool(edited) and edited != asked and not (
                     len(g) > 1 and has_correction(edited))
-                if changed and edit_is_safe(asked, edited):
+                if changed and edit_is_safe(asked, edited, keep_um):
                     logger.info("AI cleanup fixed a self-correction")
                     chunk = chunk.replace(core, edited)
                 elif changed:

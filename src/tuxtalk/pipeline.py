@@ -676,7 +676,9 @@ def _correction_or_held_cue(text: str, job: _Job):
         job.message.held_cue = text.strip()
         logger.info("Chunk is only a correction cue; waiting for the next phrase")
         return None
-    return type_at_pause.correct_across_pause(text, job.message, job.capitals.fitting)
+    from .cleanup import um_is_a_word
+    return type_at_pause.correct_across_pause(text, job.message, job.capitals.fitting,
+                                              um_is_a_word(job.languages))
 
 
 def _deliver(words: _Words, audio_f32, job: _Job) -> None:

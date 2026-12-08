@@ -16,6 +16,11 @@ before 0.15.0, so older entries use that name.
   English commands keep working. Only these for now, and written without
   a Spanish speaker, so it's never picked for you at setup; Discussion #60
   asks Spanish speakers to say what sounds wrong.
+- In German, Portuguese and Icelandic, where "um" is a word, Fix
+  self-corrections can't take it out any more: "Wir treffen uns um 15 Uhr,
+  sorry, um 16 Uhr" could come out as "Wir treffen uns 16 Uhr", since the
+  AI is told "um" is a filler. Now its answer must keep the "um", or the
+  words are typed as said.
 - On GNOME without the TuxTalk extension, a dictation over selected text
   in one of GNOME's own apps replaces it instead of going in beside it,
   and voice editing in GNOME Terminal or Ptyxis says it doesn't work in a

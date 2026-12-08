@@ -206,7 +206,7 @@ def test_voice_editing_alone_starts_the_engine_but_not_self_corrections(no_engin
 def test_self_corrections_are_skipped_while_only_voice_editing_is_on(no_engine, monkeypatch):
     live.apply(config.Settings(voice_editing=True))
     called = []
-    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda t, e: called.append(t) or t)
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda t, e, _: called.append(t) or t)
     monkeypatch.setattr(live, "commands", {})
     dictation_text.prepare_text("order two boxes, no wait, three boxes", True, True, False, settings=live)
     assert called == []

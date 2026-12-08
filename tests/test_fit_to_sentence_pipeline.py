@@ -127,7 +127,7 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
     it, space and all, so the fixed phrase starts the way it did."""
     from tuxtalk import ai_cleanup, type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
-    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine: "Meet at four.")
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
     monkeypatch.setattr(type_at_pause, "erase_typed", lambda text, what="": True)
     message = types.SimpleNamespace(held_cue="", cancelled=False)
     fixed, taken_back = type_at_pause.correct_across_pause("no wait, four.", message,
@@ -138,7 +138,7 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
 def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
     from tuxtalk import ai_cleanup, type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
-    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine: "Hunde")
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
     monkeypatch.setattr(type_at_pause, "erase_typed", lambda text, what="": True)
     message = types.SimpleNamespace(held_cue="", cancelled=False)
     fixed, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
@@ -157,7 +157,7 @@ def test_a_held_german_cue_doesnt_make_the_noun_after_it_small(monkeypatch):
     changing nothing, the noun keeps its capital."""
     from tuxtalk import ai_cleanup, type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
-    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine: text)
+    monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: text)
     message = types.SimpleNamespace(held_cue="nein", cancelled=False)
     said, taken_back = type_at_pause.correct_across_pause("Hunde", message, None)
     assert (said, taken_back) == ("nein, Hunde", "")

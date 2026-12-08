@@ -125,7 +125,7 @@ def _without_trailing_cue_words(run):
     return run[:end]
 
 
-def _without_fillers(run):
+def _without_fillers(run, fillers=_FILLERS):
     """*run* (a list of words) with filler words and phrases taken out."""
     kept, i = [], 0
     while i < len(run):
@@ -134,15 +134,15 @@ def _without_fillers(run):
                 i += len(phrase)
                 break
         else:
-            if run[i] not in _FILLERS:
+            if run[i] not in fillers:
                 kept.append(run[i])
             i += 1
     return kept
 
 
-def _deletion_allowed(run, src, start):
-    """True if deleting *run* (at *start* in *src*) is fillers, a stutter or a correction."""
-    core = _without_fillers(run)
+def _deletion_allowed(run, src, start, fillers=_FILLERS):
+    """True if deleting *run* (at *start* in *src*) is *fillers*, a stutter or a correction."""
+    core = _without_fillers(run, fillers)
     if not core:
         return True                                   # only fillers went
     n = len(core)
@@ -343,16 +343,21 @@ def _keeps_a_dropped_negation(src, out):
     return False
 
 
-def edit_is_safe(said: str, edited: str) -> bool:
-    """True only if *edited* is *said* with nothing but allowed edits."""
+def edit_is_safe(said: str, edited: str, keep_um: bool = False) -> bool:
+    """True only if *edited* is *said* with nothing but allowed edits. With
+    *keep_um*, a plain "um" is a word (cleanup.um_is_a_word), not a filler:
+    the AI is told it may delete "um", and "Sorry, um 15 Uhr" lost it."""
     if any(c in edited and c not in said for c in _LAYOUT_CHARS) or _adds_a_mark(said, edited):
         return False
+    fillers = _FILLERS - {"um"} if keep_um else _FILLERS
     src, out = words(said), words(edited)
-    if not out or _keeps_a_dropped_negation(_without_fillers(src), _without_fillers(out)):
+    if not out or _keeps_a_dropped_negation(_without_fillers(src, fillers),
+                                            _without_fillers(out, fillers)):
         return False
     runs = _deleted_runs(src, out)
-    if runs is not None and all(_deletion_allowed(run, src, start) for start, run in runs):
+    if runs is not None and all(_deletion_allowed(run, src, start, fillers)
+                                for start, run in runs):
         return True
     # Compare without fillers for the spliced shapes; those may go anywhere.
-    src, out = _without_fillers(src), _without_fillers(out)
+    src, out = _without_fillers(src, fillers), _without_fillers(out, fillers)
     return _is_spliced_correction(src, out) or _is_restated_correction(src, out)

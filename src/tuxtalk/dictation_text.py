@@ -135,12 +135,13 @@ def clean_up(text, ai, settings, languages=frozenset()):
     """The cleanup options: the rules first ("um", "the the"), then the AI
     for sentences with a self-correction (unless *ai* is False). *languages*:
     those the dictation may be in, some of which have "um" as a word."""
+    from .cleanup import clean_fillers_and_repeats, um_is_a_word
     if settings.remove_fillers:
-        from .cleanup import clean_fillers_and_repeats
         text = clean_fillers_and_repeats(text, languages)
     if ai and settings.ai_corrections and settings.ai_engine is not None:
         from . import ai_cleanup
-        text = ai_cleanup.fix_self_corrections(text, settings.ai_engine)
+        text = ai_cleanup.fix_self_corrections(text, settings.ai_engine,
+                                               um_is_a_word(languages))
     return text
 
 
