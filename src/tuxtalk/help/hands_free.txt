@@ -67,5 +67,8 @@ in the box; let go, and the box closes as your text is typed.
   • Copy the text, save it as a text file, or save subtitles (.srt) for a video.
   • "Show times" starts each paragraph with where it is in the file.
   • It runs on its own, so you can keep dictating while it works. Stop keeps
-    what's done.
+    what's done, and so does a failure partway through: what it had is shown,
+    with what went wrong, and kept under Earlier Transcripts.
+  • If part of the file's sound is damaged, it says so: that part is missing
+    from the text, and the subtitles after it keep their times.
   • Nothing leaves your computer.

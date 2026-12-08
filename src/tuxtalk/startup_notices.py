@@ -155,8 +155,9 @@ MODEL_OFFERS = {
               "computer, and it can slow dictation down. A smaller model needs about {memory}, "
               "though it makes more mistakes when it rewrites text. It's a one-time download "
               "of {size}, and the larger model is deleted afterwards.\n\n"
-              "Until then the one you have keeps working. Later, it's in Preferences, "
-              "Advanced, Fine-tuning, AI model."),
+              "Until then the one you have keeps working. Later, it's the Download button "
+              "in Preferences, Advanced. To keep the larger one, pick it in Fine-tuning, "
+              "AI model."),
 }
 
 

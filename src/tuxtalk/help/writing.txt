@@ -50,8 +50,9 @@ written without a Spanish speaker yet, so some words may not be the ones you'd s
 {examples_spanish}
 
 The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma"),
-and <b>la palabra</b> before one types it (<b>la palabra coma</b>). Every other command is
-English for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
+and <b>la palabra</b> before one types it (<b>la palabra coma</b>). An address works too:
+<b>juan arroba gmail punto com</b> types juan@gmail.com. Every other command is English
+for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
 
 ### Into the middle of a sentence
 Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at
@@ -139,7 +140,8 @@ One box at a time, each box a dictation of its own:
   • <b>Fix self-corrections with AI.</b> "meet at 3, no wait, 4" types "meet at 4".
     The AI runs on your computer (a one-time {AI_SIZE_TEXT} download) and only sees
     sentences with a correction phrase. If its answer changes anything besides the
-    correction, your words are typed exactly as you said them.
+    correction, your words are typed exactly as you said them. Which model runs it,
+    and the memory it needs: Writing → Voice Editing → Good to know.
   • Smart quotes, the closing period and spacing are under Fine-tuning.
 {examples_cleaner}
 

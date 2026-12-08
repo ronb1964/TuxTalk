@@ -95,8 +95,8 @@ SECTIONS = (
         _inline("period", "full stop", result=".", german=("Punkt",),
                 spanish=("punto", "punto y seguido", "punto final"),
                 note='Said on its own it goes on the end of what\'s there: "Is it ready?" '
-                     'then "period" (<b>Punkt</b>) makes "Is it ready."; "exclamation mark" '
-                     '(<b>Ausrufezeichen</b>) after a question mark makes "?!"'),
+                     'then "period" makes "Is it ready."; "exclamation mark" after a '
+                     'question mark makes "?!"'),
         _inline("question mark", result="?", german=("Fragezeichen",),
                 spanish=("signo de interrogación", "cierra interrogación")),
         _inline(result="¿", spanish=("abre interrogación",)),
@@ -224,7 +224,7 @@ SECTIONS = (
     Section("Changing Your Mind", FIXING,
             note="Needs <b>Fix self-corrections with AI</b> turned on in Preferences → "
                  "Advanced (a one-time download of about {ai_size}). English only, even "
-                 "with voice commands in German",
+                 "with voice commands in German or Spanish",
             commands=(
         Command(("no wait", "I mean", "make that", "scratch that", "or rather"),
                 'correct yourself mid-sentence: "meet at 3, no wait, 4" → "meet at 4"',

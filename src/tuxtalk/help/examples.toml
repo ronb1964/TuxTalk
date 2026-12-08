@@ -76,6 +76,11 @@ say = "john dot doe at gmail dot com"
 get = "john.doe@gmail.com"
 
 [[example]]
+group = "addresses"
+say = "www dot youtube dot com"
+get = "www.youtube.com"
+
+[[example]]
 group = "cleaner"
 say = "um so the the van is ready"
 get = "So the van is ready."
@@ -163,5 +168,12 @@ lang = "es"
 group = "spanish"
 say = "Llegamos a las tres en punto punto y aparte nos vemos"
 get = "Llegamos a las tres en punto.\n\nNos vemos."
+when = "Voice commands in set to Español"
+lang = "es"
+
+[[example]]
+group = "spanish"
+say = "juan arroba gmail punto com"
+get = "juan@gmail.com"
 when = "Voice commands in set to Español"
 lang = "es"

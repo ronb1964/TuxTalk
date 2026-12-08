@@ -48,7 +48,7 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ## New in 0.26
 
-**The tone word.** End a dictation with "make that formal", or professional, friendlier, casual or polite, and it gets typed already rewritten in that tone. Say only "make that friendlier" right after a dictation and it rewrites what you just said. It's in TuxTalk Labs with voice editing on, it never sends a rewrite by itself, and if the rewrite changes a number or an amount of time, or drops a "not", your words are typed as you said them instead.
+**The tone word.** End a dictation with "make that formal", or professional, friendlier, casual or polite, and it gets typed already rewritten in that tone. Say only "make that friendlier" right after a dictation and it rewrites what you just said. It's in TuxTalk Labs with voice editing on, it never sends a rewrite by itself, and if the rewrite changes a number or drops a "not", your words are typed as you said them instead.
 
 **A better AI.** Self-corrections, voice editing and the tone word now use Qwen3.5-4B, which changes what you meant a lot less often than the old one. It's a 2.7 GB download, and if you already had the AI on, TuxTalk asks once whether you want it.
 
@@ -298,7 +298,7 @@ enough interest and I'll make it happen.
 | **Permissions** | First run asks for your admin password once, to set up the hotkey helper and let TuxTalk type into other apps. No restart needed (without systemd it uses the `input` group, and then it does) |
 | **Audio** | Working microphone |
 | **GPU (optional)** | Any NVIDIA, AMD or Intel graphics chip (Vulkan), or CUDA on NVIDIA |
-| **Memory for the AI (optional)** | About 3 GB while it's on, for self-corrections and voice editing |
+| **Memory for the AI (optional)** | About 3 GB while it's on, for self-corrections and voice editing (1.5 GB with the smaller model TuxTalk picks on a computer with less than 12 GB) |
 
 ### Uninstalling
 
@@ -399,7 +399,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Two hotkeys, both always on.** Hold F8 to talk, or tap F9 to start and tap again to stop. Pick other keys if you like: Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space if your F-keys need Fn, another key that types nothing, or a combination like Alt+D or Ctrl+Shift+K.
 - **Hands-free if you want it.** Double-tap F9, talk, and it stops by itself when you go quiet. A single tap still works as a plain on/off switch, so a long dictation with thinking pauses never gets cut off. Say nothing for 10 seconds and it stops without typing anything.
 - **Your choice of speech model.** NVIDIA's Parakeet is the default: fast on any processor, for English and 24 European languages. OpenAI's Whisper covers 99 languages, from Tiny up to Large-v3. Not sure which? **What works with what?** in Preferences lays it out.
-- **Only these languages.** Tick the languages you actually speak and Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own never comes out in Russian letters for someone who speaks English.
+- **Only these languages.** Tick the languages you actually speak and Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own no longer comes out in Russian letters for someone who speaks English.
 - **Any graphics card.** NVIDIA, AMD or Intel through Vulkan, a 22 MB download. On NVIDIA you can use CUDA instead. TuxTalk times your graphics chip against your processor first and only uses it if it's really faster. With more than one card, you pick which one.
 - **See the words while you talk (Labs).** A box by the recording indicator shows what you've said so far, on a graphics card. Or pick Type at pause instead, and each phrase is typed as soon as you pause.
 - **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Advanced, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
@@ -422,7 +422,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Learns from your fixes.** Retype a name it got wrong and start your next dictation: a small note asks whether to remember it, and nothing is saved unless you click Remember. In apps that let TuxTalk read the text around the cursor, in English for now.
 - **Help you can search.** Type in Help, or press Ctrl+F, and every card and voice command that matches shows up with the tab it's on; click one to go there.
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
-- **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10.
+- **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10. If the engine fails partway, what it had done is kept, and it tells you when part of a file's sound was damaged.
 - **Pauses your music and videos** while you talk, and starts back up only what it paused.
 - **Recent Dictations.** Your last 20, one click to copy. Kept in memory only.
 - **Your Stats.** Words dictated and typing time saved, at your own typing speed.
@@ -587,7 +587,7 @@ On an RTX 4070 Super both were equally fast: half a second for 11 seconds of spe
 
 Before switching to Vulkan, TuxTalk times your graphics chip against your processor and only switches if the graphics chip is clearly faster. The graphics built into some desktop processors is too small to help, and in that case it tells you and keeps using the processor.
 
-Parakeet doesn't need a graphics card, since it's already fast on the processor. With the device set to Vulkan it runs on the graphics card anyway: on an RTX 4070 Super, a minute of speech took 0.2 seconds instead of 2, with the same accuracy. That needs a second copy of Parakeet in the graphics engine's format (669 MB). The processor copy stays too, as a fallback. CUDA can't run Parakeet.
+Parakeet doesn't need a graphics card, since it's already fast on the processor. With the device set to Vulkan it runs on the graphics card anyway: on an RTX 4070 Super, a minute of speech took 0.2 seconds instead of 2, with the same accuracy. That needs a second copy of Parakeet in the graphics engine's format (669 MB). If you had the processor copy it stays, as a fallback; otherwise Restart Service brings Parakeet back if it stops. CUDA can't run Parakeet.
 
 With more than one graphics card and Device on CUDA or Vulkan, a **Graphics card** setting shows up under Device, listing each card (on CUDA with how much of its memory is free). Automatic leaves the choice to TuxTalk as before: CUDA takes the card it ranks fastest, Vulkan the first one that isn't built into the processor. The graphics built into a processor isn't listed, since it's no faster than the processor itself. If the card you picked is taken out, TuxTalk goes back to the automatic choice.
 

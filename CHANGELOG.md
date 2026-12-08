@@ -86,8 +86,8 @@ before 0.15.0, so older entries use that name.
 - Typing into LibreOffice waits a little longer between keys (6 ms
   instead of 2): on a slower computer LibreOffice puts keys that arrive
   too fast in the wrong order, and "Text mit einem LibreOffice Dokument"
-  came out scrambled. Other apps keep their speed, and a slower Key delay
-  you set yourself is kept. Thanks to duckenfeld (#57).
+  came out scrambled. Other apps keep their speed, and a slower key_delay
+  set in config.toml is kept. Thanks to duckenfeld (#57).
 
 - The AI's engine and the graphics card's engine check for free disk space
   before they download, as the speech models already did: a full disk now
@@ -109,9 +109,9 @@ before 0.15.0, so older entries use that name.
   a small note floats over the window, Remember "Kubernetes" when you say
   "cooper netties"?, and Remember saves it the way Fix a Word does. No,
   and that pair isn't offered again; left alone for 10 seconds, the note
-  goes and asks the next time you fix it. It never takes the keyboard. It looks only once, in the window the
-  dictation went to, in apps that let TuxTalk read the text around the
-  cursor, and only when one to three words were replaced with a name or a
+  goes and asks the next time you fix it. It never takes the keyboard. It
+  looks only once, in the window the dictation went to, in apps that let
+  TuxTalk read the text around the cursor, and only when one to three words were replaced with a name or a
   term, not with everyday words, so ordinary editing doesn't ask. English
   only for now. Nothing is kept of what you dictated: the pairs you
   declined are stored as hashes. Turn it off in Preferences, Words.
