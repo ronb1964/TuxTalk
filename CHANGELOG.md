@@ -24,6 +24,9 @@ before 0.15.0, so older entries use that name.
   enter" presses Enter once the message is changed, where the Enter was
   dropped. And "We can't" made formal as "We are unable to" is used: it
   was refused as if the "not" had gone.
+- A transcript reopened from Earlier Transcripts keeps the languages it
+  was made in: a German one opened after switching to English kept its
+  "um 14 Uhr" with Remove ums and repeats, where it lost the "um".
 - In German, Portuguese and Icelandic, where "um" is a word, Fix
   self-corrections can't take it out any more: "Wir treffen uns um 15 Uhr,
   sorry, um 16 Uhr" could come out as "Wir treffen uns 16 Uhr", since the

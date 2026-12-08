@@ -1,5 +1,6 @@
 """Transcribe a File: closing the window or opening another file never loses
 a transcript without asking."""
+import json
 import os
 
 import pytest
@@ -228,13 +229,22 @@ def test_a_broken_list_is_ignored(win, tmp_path):
 
 
 def _kept_list(path):
-    import json
     return json.dumps([{"path": path, "total": 5, "when": 1.0, "pieces": [[0, 5, "Kept."]]}])
 
 
 def _aside(tmp_path):
     return sorted(p.name for p in tmp_path.iterdir()
                   if p.name.startswith("recent-transcripts.json.corrupt-"))
+
+
+@pytest.mark.parametrize("languages", ["de", [1, 2], None])
+def test_a_transcript_with_damaged_languages_is_still_kept(win, tmp_path, languages):
+    """The languages only steer "um"; the transcript itself is fine."""
+    (tmp_path / "recent-transcripts.json").write_text(json.dumps(
+        [{"path": "/a.mp3", "total": 5, "when": 1.0, "languages": languages,
+          "pieces": [[0, 5, "Kept."]]}]))
+    [entry] = history.recent()
+    assert entry.languages == frozenset() and entry.pieces[0].text == "Kept."
 
 
 def test_a_damaged_list_survives_the_next_transcript(win, tmp_path, caplog):
@@ -251,7 +261,6 @@ def test_a_damaged_list_survives_the_next_transcript(win, tmp_path, caplog):
 
 def test_a_list_with_one_damaged_transcript_keeps_it_aside(win, tmp_path):
     """The JSON reads, but one entry doesn't: it isn't dropped for good."""
-    import json
     good = json.loads(_kept_list("/videos/good.mov"))
     original = json.dumps(good + [{"path": "/videos/hour.mov", "total": "damaged",
                                    "pieces": [[0, 3600, "An hour of talk."]]}])
@@ -362,7 +371,6 @@ def test_a_transcript_with_a_field_it_cant_use_counts_as_damaged(win, tmp_path, 
 
 
 def test_the_one_kept_before_the_list_comes_along(win, tmp_path):
-    import json
     old = tmp_path / "last-transcript.json"
     old.write_text(json.dumps({"path": "/videos/old.mov", "total": 5, "when": 1.0,
                                "pieces": [[0, 5, "Old one."]]}))
@@ -604,6 +612,59 @@ def test_the_cleaned_text_keeps_the_languages_it_was_transcribed_with(win, monke
                  frozenset({"de"}))
     win.clean_check.set_active(True)
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
+    assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
+
+
+def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_with(
+        win, monkeypatch):
+    """Through the worker: the test above gives _on_done the languages
+    itself, so it wouldn't see _work forget them."""
+    import numpy as np
+    from gi.repository import GLib
+    from tuxtalk import config
+    from tuxtalk import transcribe_window as tw
+
+    class Engine:
+        describe = "Small on the processor"
+
+        def __init__(self, cfg):
+            pass
+
+        def reload_words(self):
+            pass
+
+    monkeypatch.setattr(config, "load_config",
+                        lambda: config.Settings(model="small", device="cpu", language="de"))
+    monkeypatch.setattr(ft, "decode",
+                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
+    monkeypatch.setattr(ft, "load_engine", Engine)
+    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
+        ft.Piece(0.0, 5.0, "Wir treffen uns, äh, um 14 Uhr.")])
+    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
+    win._work("/meeting.mp3")
+    win.clean_check.set_active(True)
+    assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
+
+
+def test_a_kept_transcript_reopened_keeps_the_languages_it_was_made_in(win, monkeypatch):
+    """Earlier Transcripts cleaned a reopened German transcript by today's
+    settings: switched to English since, its "um 14 Uhr" lost the "um"."""
+    from tuxtalk import transcribe_window as tw
+    win._on_done([ft.Piece(0.0, 5.0, "Wir treffen uns, äh, um 14 Uhr.")], 5.0, 1.0, False,
+                 frozenset({"de"}))
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
+    win.show_kept(history.recent()[0])
+    win.clean_check.set_active(True)
+    assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
+
+
+def test_one_kept_before_languages_were_saved_is_cleaned_by_the_settings(win, monkeypatch):
+    from tuxtalk import transcribe_window as tw
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
+    win.show_kept(history.Kept("/old.mp3", [ft.Piece(0.0, 5.0, "Wir treffen uns um 14 Uhr.")],
+                               5.0, 0.0))
+    win.clean_check.set_active(True)
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
 
 

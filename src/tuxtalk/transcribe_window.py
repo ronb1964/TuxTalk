@@ -445,7 +445,8 @@ class TranscribeWindow:
         # got further: a whole transcript isn't lost to a second try.
         longer = history.further_kept(self.path, pieces) if stopped else None
         self.remembered = (bool(pieces) and longer is None
-                           and history.remember(self.path, pieces, total) is not None)
+                           and history.remember(self.path, pieces, total,
+                                                self.languages) is not None)
         self._refresh_earlier()
         self._set_busy(False)
         self._show_text()
@@ -479,7 +480,9 @@ class TranscribeWindow:
         """Show a kept transcript as it was, ready to save another way."""
         if self.busy:
             return
-        self.path, self.pieces, self.languages = entry.path, entry.pieces, _languages_now()
+        # One kept before its languages were saved is cleaned by today's settings.
+        self.path, self.pieces = entry.path, entry.pieces
+        self.languages = entry.languages or _languages_now()
         self.kept = self.copied = False
         self.remembered = True
         self.file_label.set_markup(f"<b>{GLib.markup_escape_text(entry.name)}</b>")

@@ -28,9 +28,12 @@ SET_ASIDE_PATTERN = r"\.corrupt-\d{8}-\d{6}(?:-\d+)?"
 
 
 class Kept:
-    """One transcript kept for next time."""
-    def __init__(self, path, pieces, total, when):
+    """One transcript kept for next time. *languages*: those it was
+    transcribed in (language_limit.possible_languages), for its cleanup;
+    empty for one kept before they were."""
+    def __init__(self, path, pieces, total, when, languages=frozenset()):
         self.path, self.pieces, self.total, self.when = path, pieces, total, when
+        self.languages = languages
 
     @property
     def name(self):
@@ -81,9 +84,18 @@ def _entry(data):
         time.localtime(when)            # a date Earlier Transcripts can show
         if not pieces or (path is not None and not isinstance(path, str)):
             return None
-        return Kept(path, pieces, _seconds(data.get("total", 0)), when)
+        return Kept(path, pieces, _seconds(data.get("total", 0)), when,
+                    _languages(data.get("languages")))
     except (KeyError, TypeError, ValueError, OverflowError, OSError):
         return None
+
+
+def _languages(value):
+    """The language codes saved with an entry; none when there aren't any,
+    or not as a list of codes: the transcript itself is still fine."""
+    if isinstance(value, list) and all(isinstance(code, str) for code in value):
+        return frozenset(value)
+    return frozenset()
 
 
 # What reading the list found, beside the transcripts in it: nothing wrong, a
@@ -186,6 +198,7 @@ def _write(entries):
     target = recent_path()
     tmp = f"{target}.tmp"
     data = [{"path": e.path, "total": e.total, "when": e.when,
+             "languages": sorted(e.languages),
              "pieces": [[p.start, p.end, p.text] for p in e.pieces]} for e in entries]
     try:
         os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -203,11 +216,11 @@ def _write(entries):
         return False
 
 
-def remember(path, pieces, total):
+def remember(path, pieces, total, languages=frozenset()):
     """Put this transcript first in the list (a file done again replaces its
-    older copy) and keep MAX_RECENT. Returns the Kept, or None when it
-    couldn't be written."""
-    entry = Kept(path, list(pieces), total, time.time())
+    older copy) and keep MAX_RECENT. *languages*: those it was transcribed
+    in. Returns the Kept, or None when it couldn't be written."""
+    entry = Kept(path, list(pieces), total, time.time(), languages)
     kept, state = _read_kept()
     if state == _UNAVAILABLE or (state == _DAMAGED and not _set_aside(recent_path())):
         return None
