@@ -3,7 +3,7 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
-## [Unreleased]
+## [0.27.0] - 2026-12-08
 
 - Voice commands in Spanish, a first try: set Voice commands in to Español
   (first try) and say "coma", "punto", "dos puntos", "abre

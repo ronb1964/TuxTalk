@@ -95,6 +95,21 @@
   </screenshots>
 
   <releases>
+    <release version="0.27.0" date="2026-12-08">
+      <description>
+        <p>TuxTalk learns from your fixes</p>
+        <ul>
+          <li>Retype a name TuxTalk got wrong and, at your next dictation, a small note offers to remember it ("Remember Kubernetes when you say cooper netties?"). It only asks about names and terms, never ordinary editing, and it can be turned off in Preferences, Words. English only for now</li>
+          <li>The AI can run on the smaller Qwen2.5-1.5B again: TuxTalk picks it on a computer with less than 12 GB of memory, and Preferences, Advanced, Fine-tuning lets you pick either by hand. Thanks to Thomas</li>
+          <li>Parakeet keeps to the alphabets of the languages you dictate in, so an English word said on its own no longer comes out in Russian letters. Several languages is offered with Parakeet too. Thanks to Petros and sxe</li>
+          <li>A "www" address comes out whole: www.youtube.com, not "Www dot youtube.com."</li>
+          <li>Voice commands in Spanish, a first try: punctuation, new lines, Enter and Tab</li>
+          <li>Typing into LibreOffice waits a little longer between keys, so a slower computer no longer scrambles them. Thanks to duckenfeld</li>
+          <li>Transcribe a File keeps what it had done when the speech engine fails partway through, and says when part of a file's sound was damaged</li>
+          <li>When Parakeet stops working on the graphics card, the notice says how to bring it back. Thanks to sxe</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.26.0" date="2026-11-30">
       <description>
         <p>A tone word, a better AI, and Help that shows what you get</p>
