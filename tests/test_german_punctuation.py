@@ -357,9 +357,22 @@ def test_woertlich_mid_sentence_is_the_everyday_word(said, typed):
     ("Gut. Wörtlich Punkt steht da", "Gut. Punkt steht da."),
     # "das Wort" types the word anywhere.
     ("Ich mag das Wort Komma", "Ich mag Komma."),
+    # After a dash, said or written, or the engine's double space for a pause.
+    ("Gut Gedankenstrich wörtlich Komma", "Gut \u2013 Komma."),
+    ("Gut - wörtlich Komma bitte", "Gut - Komma bitte."),
+    ("Gut  wörtlich Komma", "Gut Komma."),
 ])
 def test_woertlich_starting_or_after_a_pause_types_the_word(said, typed):
     assert normalize_text(said, lang="de") == typed
+
+
+@pytest.mark.parametrize("said, line", [("neue Zeile", 1), ("neuer Absatz", 2)])
+def test_woertlich_after_a_spoken_line_break_types_the_word(said, line):
+    """A new line starts as a new dictation does: "wörtlich" there is the
+    command, where it was typed as the word and the mark after it as a mark."""
+    from tuxtalk.normalize import LINE_BREAK
+    assert normalize_text(f"Gut {said} wörtlich Punkt reicht", lang="de") == (
+        "Gut." + LINE_BREAK * line + "Punkt reicht.")
 
 
 def test_a_mark_said_with_line_breaks_after_it_is_typed():

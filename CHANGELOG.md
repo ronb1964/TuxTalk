@@ -24,6 +24,10 @@ before 0.15.0, so older entries use that name.
   enter" presses Enter once the message is changed, where the Enter was
   dropped. And "We can't" made formal as "We are unable to" is used: it
   was refused as if the "not" had gone.
+- With voice commands in German, "wörtlich" types the mark's word after
+  "neue Zeile", "neuer Absatz", a dash or a pause's double space too:
+  "Gut neue Zeile wörtlich Punkt reicht" typed "Wörtlich. Reicht." on the
+  new line, where it types "Punkt reicht."
 - Two voice edits said together in German, "die Kommas entfernen und mach
   es kürzer", are made one after the other, as in English: the commas go
   exactly, in code. They went to the AI as one.

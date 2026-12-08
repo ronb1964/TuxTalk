@@ -30,8 +30,8 @@ mind mid-sentence ("no wait") and the tone word ("make that formal"). Once it's 
 the Commands tab lists the German words for each command, and says which have none. A
 new install set up for German starts with German commands on.
 
-To type a mark's word instead of the mark, say <b>wörtlich</b> before it at the start or
-after a pause, or <b>das Wort</b> anywhere (<b>das Wort Punkt</b>). In the middle of a
+To type a mark's word instead of the mark, say <b>wörtlich</b> before it at the start,
+after a pause, a line break or a dash, or <b>das Wort</b> anywhere (<b>das Wort Punkt</b>). In the middle of a
 sentence <b>wörtlich</b> is the everyday word, and the mark after it is a mark:
 {examples_literal_german}
 

@@ -315,9 +315,15 @@ _GERMAN_PUNCTUATION_WORDS = (rf"komma|beistrich|punkt|{_DE_QUESTION}|{_DE_EXCLAI
 _GERMAN_MARK_WORDS = rf"{_GERMAN_PUNCTUATION_WORDS}|{_DE_TAB}"
 # "wörtlich" as the literal command: only where nobody says the everyday
 # "literally", at the start of the dictation or after a pause (the engine's
-# comma or full stop). "Das meine ich wörtlich Ausrufezeichen" is the word
-# and the mark: "Das meine ich wörtlich!".
-WOERTLICH = r"(?:^\s*|(?<=[,.!?;:])|(?<=[,.!?;:]\s))wörtlich"
+# comma or full stop, a double space), a spoken line break or dash, or a
+# dash written. "Das meine ich wörtlich Ausrufezeichen" is the word and the
+# mark: "Das meine ich wörtlich!". Each break word is a lookbehind of its
+# own, since one must have a fixed length.
+_BEFORE_WOERTLICH = ("neue zeile", "zeilenumbruch", "zeilen umbruch", "neuer absatz",
+                     "neuen absatz", "neue absatz", "gedankenstrich", "geviertstrich",
+                     "geviert strich")
+WOERTLICH = ("(?:^\\s*|(?<=[,.!?;:])|(?<=[,.!?;:]\\s)|(?<=\\s\\s)|(?<=\\s[-\u2013\u2014]\\s)|"
+             + "|".join(f"(?<={word}\\s)" for word in _BEFORE_WOERTLICH) + ")wörtlich")
 # Before a German mark word, what types the word itself, English's "literal"
 # too. Not "die Wörter": "Ich kenne die Wörter Punkt und Komma" keeps them.
 _GERMAN_LITERAL = rf"(?:\b(?:literal|das\s+wort)|{WOERTLICH})"
