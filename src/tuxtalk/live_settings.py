@@ -187,13 +187,14 @@ def _apply_ai(model_setting, want_ai):
         threading.Thread(target=stopping.stop, daemon=True, name="tt-ai-stop").start()
     if not want_ai or ai_engine is not None:
         return
-    if not ai_download.is_installed():
+    if not ai_download.is_installed(model_setting):
         logger.warning("The AI is on but not downloaded; turn the option off and on in "
                        "Preferences")
         return
     from . import ai_cleanup
     from .ai_server import AIServer
-    ai_engine = ai_cleanup.CorrectionEngine(AIServer(warm_up=ai_cleanup.warm_up_messages()))
+    ai_engine = ai_cleanup.CorrectionEngine(
+        AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting))
     _ai_model_file = model_file
     ai_engine.start()
 

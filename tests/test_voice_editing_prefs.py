@@ -34,7 +34,7 @@ class Box:
 
 
 def test_switching_on_with_the_ai_present_just_saves_it(monkeypatch):
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_download, "chosen_model_waiting", lambda setting: False)
     saved = []
     stub, P = _prefs_stub(saved)
@@ -53,7 +53,7 @@ def test_declining_the_download_unticks_only_this_box(monkeypatch):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    monkeypatch.setattr(ai_download, "is_installed", lambda: False)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: False)
     monkeypatch.setattr(Gtk.Dialog, "run", lambda self: Gtk.ResponseType.CANCEL)
     saved = []
     stub, P = _prefs_stub(saved)
@@ -72,7 +72,7 @@ def test_downloading_the_ai_for_voice_editing_leaves_self_corrections_off(prefs_
     from gi.repository import Gtk
     from tuxtalk import download_progress_dialog
     installed = []
-    monkeypatch.setattr(ai_download, "is_installed", lambda: bool(installed))
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: bool(installed))
     monkeypatch.setattr(Gtk.Dialog, "run", lambda self: Gtk.ResponseType.OK)
 
     class Download:
@@ -119,7 +119,7 @@ def test_the_ai_downloads_in_the_flatpak_without_voice_editing(prefs_window, mon
     from tuxtalk import download_progress_dialog
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     installed = []
-    monkeypatch.setattr(ai_download, "is_installed", lambda: bool(installed))
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: bool(installed))
     monkeypatch.setattr(Gtk.Dialog, "run", lambda self: Gtk.ResponseType.OK)
 
     class Download:
@@ -154,7 +154,7 @@ def _labs(window):
 
 def test_the_advanced_tab_has_the_switch(prefs_window, monkeypatch):
     from gi.repository import Gtk
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     window = prefs_window()
     switch = next(w for w in _labs(window) if isinstance(w, Gtk.CheckButton)
                   and w.get_label().startswith("Voice editing"))

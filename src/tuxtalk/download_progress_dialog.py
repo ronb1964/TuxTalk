@@ -459,19 +459,22 @@ def run_downloads(parent, title, description, tasks, arrived=lambda: True):
 
 
 
-def download_chosen_ai_model(parent=None) -> bool:
-    """Download the chosen AI model for a user running on the other one
-    (ai_download.chosen_model_waiting), in the download window over
-    *parent*; the other one is deleted once it's here. True when it arrived.
-    The caller restarts the service, which keeps the other model until then."""
+def download_chosen_ai_model(parent=None, setting=None) -> bool:
+    """Download the AI model the ai_model setting *setting* chooses (None:
+    the saved one; Preferences passes the one picked before it's saved) for
+    a user running on the other one (ai_download.chosen_model_waiting), in
+    the download window over *parent*; the other one is deleted once it's
+    here. True when it arrived. The AI keeps the other model until it's
+    started again."""
     from . import ai_download
-    model = ai_download.MODELS[ai_download.chosen()]
+    model = ai_download.MODELS[ai_download.chosen(setting)]
     return run_downloads(
         parent, f"Downloading {model.name}",
         "One-time download. Everything runs on this computer, and the other model is "
         "deleted afterwards.",
-        [DownloadTask("AI model", model.size_text, ai_download.make_model_download_func())],
-        arrived=lambda: not ai_download.chosen_model_waiting()) is True
+        [DownloadTask("AI model", model.size_text,
+                      ai_download.make_model_download_func(setting))],
+        arrived=lambda: not ai_download.chosen_model_waiting(setting)) is True
 
 def show_cuda_download_dialog(parent=None, on_success_callback=None):
     """Download TuxTalk's CUDA libraries in the download window (Preferences'

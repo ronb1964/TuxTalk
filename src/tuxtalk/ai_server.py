@@ -54,7 +54,10 @@ class AIServer:
     real one.
     """
 
-    def __init__(self, warm_up):
+    def __init__(self, warm_up, model_setting=None):
+        # The ai_model setting live_settings applied (None: the saved one), so
+        # the server runs the model it decided on (ai_download.model_path).
+        self._model_setting = model_setting
         self._warm_up = warm_up
         self._proc = None
         self._port = None
@@ -76,7 +79,7 @@ class AIServer:
             self._failed_at = None
             if self._proc and self._proc.poll() is None:
                 return
-            if not ai_download.is_installed():
+            if not ai_download.is_installed(self._model_setting):
                 logger.warning("The AI is on but its download is missing; skipping")
                 return
             kill_orphaned_engines()
@@ -95,8 +98,8 @@ class AIServer:
                 # layers as its free memory holds (1 GB kept spare) and run the
                 # rest on the processor: forced to "all", the 3 GB model failed
                 # to start on a 4 GB card already holding Whisper.
-                [binary, "-m", ai_download.model_path(), "--host", "127.0.0.1",
-                 "--port", str(self._port),
+                [binary, "-m", ai_download.model_path(self._model_setting),
+                 "--host", "127.0.0.1", "--port", str(self._port),
                  "-c", "4096", "-np", "1", "--jinja", "-ngl", "auto", "--no-webui"],
                 {**os.environ, "LD_LIBRARY_PATH": _engine_libraries(binary),
                  "LLAMA_API_KEY": self._key})

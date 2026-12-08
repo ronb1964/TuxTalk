@@ -141,10 +141,10 @@ def test_the_engine_has_room_for_a_selection(monkeypatch):
     started = []
     engine = ai_cleanup.CorrectionEngine(
         ai_server.AIServer(warm_up=ai_cleanup.warm_up_messages()))
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_server, "kill_orphaned_engines", lambda: 0)
     monkeypatch.setattr(ai_download, "server_binary", lambda: "/x/llama-server")
-    monkeypatch.setattr(ai_download, "model_path", lambda: "/x/model.gguf")
+    monkeypatch.setattr(ai_download, "model_path", lambda setting=None: "/x/model.gguf")
     monkeypatch.setattr(ai_server.subprocess, "Popen",
                         lambda argv, **k: started.append(argv)
                         or types.SimpleNamespace(pid=42, stderr=io.BytesIO()))
@@ -186,7 +186,7 @@ class FakeEngine:
 @pytest.fixture
 def no_engine(monkeypatch):
     monkeypatch.setattr(ai_cleanup, "CorrectionEngine", FakeEngine)
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(live, "ai_engine", None)
     monkeypatch.setattr(live, "ai_corrections", False)
     monkeypatch.setattr(live, "voice_editing", False)

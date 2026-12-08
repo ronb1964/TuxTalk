@@ -126,7 +126,7 @@ def test_settings_start_and_stop_the_engine(monkeypatch):
             stopped.set()
 
     monkeypatch.setattr(ai, "CorrectionEngine", Engine)
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(live, "ai_engine", None)
 
     live.apply(Settings(remove_fillers=True, ai_corrections=True))

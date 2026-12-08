@@ -118,10 +118,10 @@ def dead_engine(monkeypatch):
     e._proc, e._port, e._key = _Proc(code=-9), 1234, "k"
     e._ready.set()
     started = []
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_server, "kill_orphaned_engines", lambda: 0)
     monkeypatch.setattr(ai_download, "server_binary", lambda: "/x/llama-server")
-    monkeypatch.setattr(ai_download, "model_path", lambda: "/x/model.gguf")
+    monkeypatch.setattr(ai_download, "model_path", lambda setting=None: "/x/model.gguf")
     monkeypatch.setattr(ai_server.subprocess, "Popen",
                         lambda *a, **k: started.append(a) or _Proc())
     monkeypatch.setattr(e, "_wait_until_ready", lambda proc, output: None)

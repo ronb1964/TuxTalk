@@ -265,10 +265,28 @@ def test_picking_a_model_with_the_ai_on_offers_its_download(prefs_window, monkey
     monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
                         lambda *a, **k: asked.append(a[2]) or Gtk.ResponseType.OK)
     monkeypatch.setattr(download_progress_dialog, "download_chosen_ai_model",
-                        lambda parent=None: fetched.append(parent) or False)
+                        lambda parent=None, setting=None: fetched.append(setting) or False)
     window = prefs_window(ai_corrections=True)
     _ai_model_dropdown(window).set_active_id("small")
-    assert asked == ["Download Qwen2.5-1.5B?"] and len(fetched) == 1
+    assert asked == ["Download Qwen2.5-1.5B?"] and fetched == ["small"]
+
+
+def test_the_download_fetches_the_model_picked_not_the_one_saved(monkeypatch, cache, memory):
+    """Picked in Preferences but not saved yet, the small model was offered,
+    and the download window then fetched the saved large one instead."""
+    from tuxtalk import download_progress_dialog
+    from tuxtalk.config import Settings
+    cache.add(LARGE)
+    monkeypatch.setattr("tuxtalk.config.load_config", lambda: Settings(ai_model="auto"))
+    built = []
+
+    def run_downloads(parent, title, text, tasks, arrived):
+        built.append(title)
+        cache.add(SMALL)            # the download went as asked
+        return arrived()
+    monkeypatch.setattr(download_progress_dialog, "run_downloads", run_downloads)
+    assert download_progress_dialog.download_chosen_ai_model(None, "small") is True
+    assert built == ["Downloading Qwen2.5-1.5B"]
 
 
 # --- the running AI engine ------------------------------------------------------------------
@@ -295,10 +313,10 @@ def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
             events.append(("stop", self.n))
     files = {"large": "/m/large.gguf", "small": "/m/small.gguf"}
     monkeypatch.setattr(ai_download, "model_path", lambda setting=None: files[setting])
-    monkeypatch.setattr(ai_download, "is_installed", lambda: True)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_cleanup, "CorrectionEngine", Engine)
     monkeypatch.setattr(ai_cleanup, "warm_up_messages", lambda: [])
-    monkeypatch.setattr(ai_server, "AIServer", lambda warm_up: None)
+    monkeypatch.setattr(ai_server, "AIServer", lambda warm_up, model_setting=None: None)
     monkeypatch.setattr(threading, "Thread",
                         lambda target, **k: SimpleNamespace(start=target))
     monkeypatch.setattr(live, "ai_engine", None)

@@ -149,9 +149,10 @@ def engine_installed() -> bool:
     return os.access(server_binary(), os.X_OK)
 
 
-def is_installed() -> bool:
-    """Engine and a model are both downloaded. Cheap: file checks only."""
-    return engine_installed() and model_path() is not None
+def is_installed(setting=None) -> bool:
+    """Engine and a model are both downloaded: file checks, and the ai_model
+    setting *setting* (None: the saved one, read) for which model."""
+    return engine_installed() and model_path(setting) is not None
 
 
 def make_engine_download_func():

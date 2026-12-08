@@ -166,7 +166,8 @@ _MIRRORED = [
                          ids=[",".join(changed) for changed, _n, _e in _MIRRORED])
 def test_a_change_in_preferences_is_in_force_after_the_reload(app, monkeypatch,
                                                               changed, name, expected):
-    monkeypatch.setattr(ai_download, "is_installed", lambda: False)  # no AI engine starts
+    # No AI engine starts.
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: False)
     # The numbers' language follows the desktop's until one is picked.
     monkeypatch.setattr(recommend, "system_language", lambda env=None: "en")
     cfg = _settings(swiss_spelling=False)     # its default follows the locale
@@ -183,7 +184,7 @@ def test_a_change_in_preferences_is_in_force_after_the_reload(app, monkeypatch,
 @pytest.mark.parametrize("name", ["open_apps", "live_text"])
 def test_the_flatpak_keeps_the_labs_switches_off(app, monkeypatch, name):
     """Labs are hidden there, so a backup from another install can't turn one on."""
-    monkeypatch.setattr(ai_download, "is_installed", lambda: False)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: False)
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     live.apply(_settings(**{name: True}))
     assert getattr(live, name) is False
