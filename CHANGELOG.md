@@ -10,6 +10,11 @@ before 0.15.0, so older entries use that name.
   the rest on the processor. The AI started first and counted the speech
   model's share as free: on a 4 GB card Parakeet was left 90 MB to work
   in and stopped on the next longer dictation. Thanks to sxe (#62).
+- A long dictation with Parakeet on the graphics card goes to it in pieces
+  of at most 90 seconds, cut at a pause between sentences, so it needs no
+  more graphics memory than a short one: 5 minutes at once took 3.8 GB, more
+  than a 4 GB card has, and the dictation was lost. Measured with a 3½
+  minute recording, the text came out the same as in one go.
 
 ## [0.27.0] - 2026-12-08
 

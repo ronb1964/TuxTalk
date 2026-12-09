@@ -28,9 +28,10 @@ import time
 import numpy as np
 
 from . import engine_process
+from .file_transcribe import cut_points
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
-from .parakeet_gpu_worker import encode_hold, encode_request, encode_words
+from .parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
 
 logger = setup_logger(__name__)
 
@@ -40,6 +41,13 @@ START_TIMEOUT = 180
 MIN_SAMPLES = SAMPLE_RATE    # shorter recordings are padded with silence to one second
 REPLY_TIMEOUT = 60           # for one recording, plus
 REPLY_PER_AUDIO_S = 1.0      # this many seconds per second of audio
+# The engine's graphics memory grows with the recording and none of it is
+# split, so a long dictation goes to the helper in pieces of at most what its
+# warm-up already took, cut at a quiet moment after MIN_PIECE_S. Measured with
+# Parakeet Ultra on Vulkan: 1.3 GB for 90 s, 2.0 GB for 3 minutes and 3.8 GB
+# for 5, more than a 4 GB card has, and the dictation was lost.
+MAX_PIECE_S = WARM_UP_SECONDS[-1]
+MIN_PIECE_S = 60
 
 
 class ParakeetGpuModel:
@@ -212,12 +220,21 @@ class ParakeetGpuModel:
             raise
 
     def _recognize_on_gpu(self, audio):
-        """Send one recording to the helper (restarting it if it died) and return its text."""
+        """Send one recording to the helper (restarting it if it died), in
+        pieces when it's longer than MAX_PIECE_S, and return its text."""
         if self._proc is None or self._proc.poll() is not None:
             logger.warning("Parakeet graphics helper had stopped; starting it again")
             self._start()
         self._send_words()
         self._send_held()
+        pieces = cut_points(audio, SAMPLE_RATE, MIN_PIECE_S, MAX_PIECE_S)
+        texts = (self._recognize_piece(audio[start:end]) for start, end in pieces)
+        return " ".join(text for text in texts if text)
+
+    def _recognize_piece(self, audio):
+        """The helper's text for *audio*, one request."""
+        if len(audio) < MIN_SAMPLES:        # a long recording's last few words
+            audio = np.pad(audio, (0, MIN_SAMPLES - len(audio)))
         timeout = REPLY_TIMEOUT + REPLY_PER_AUDIO_S * len(audio) / SAMPLE_RATE
         self._write(encode_request(audio), timeout)
         reply = self._read_reply(timeout)

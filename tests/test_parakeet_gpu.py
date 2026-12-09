@@ -105,6 +105,25 @@ def test_very_short_audio_is_padded_to_a_second(fake):
         model.close()
 
 
+def test_a_long_dictation_reaches_the_helper_in_pieces_and_comes_back_whole(fake):
+    """Parakeet's graphics memory grows with the recording: 5 minutes at
+    once needed 3.8 GB. The helper is sent pieces no longer than its
+    warm-up, cut at the quiet between two sentences, and every sample
+    of the recording is in one of them, in order."""
+    rng = np.random.default_rng(0)
+    speech = (rng.standard_normal(16000 * 300) * 0.1).astype(np.float32)
+    speech[16000 * 75:16000 * 76] = 0         # the pause after a sentence
+    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("ok"))
+    try:
+        text = model.recognize(speech)
+    finally:
+        model.close()
+    sent = [int(word) for word in text.split() if word.isdigit()]
+    assert len(sent) > 1 and sum(sent) == len(speech)
+    assert max(sent) <= parakeet_gpu.MAX_PIECE_S * 16000
+    assert 75 * 16000 <= sent[0] <= 76 * 16000
+
+
 def test_a_helper_that_cannot_start_says_why(fake):
     with pytest.raises(RuntimeError, match="no graphics chip"):
         parakeet_gpu.ParakeetGpuModel(0, command=fake("refuse"))
