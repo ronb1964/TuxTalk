@@ -118,6 +118,27 @@ def test_unticking_every_language_clears_the_several_label_too(monkeypatch):
     w.window.destroy()
 
 
+def test_ticking_one_language_is_what_the_window_ticks_next_time(monkeypatch):
+    """English and German down to Spanish alone picks Spanish, and opening
+    the window again ticks Spanish, not English and German."""
+    w = _build(monkeypatch, "small", "cpu")
+    language = _speech(w).language
+    monkeypatch.setitem(w.config, "auto_languages", "en,de")
+    language.fill()
+    asked = []
+
+    def ask(self, chosen):
+        asked.append(chosen)
+        return ["es"]
+    monkeypatch.setattr(type(language), "_ask_languages", ask)
+    assert language.pick_several() is True
+    assert language.combo.get_active_id() == "es"
+    language.pick_several()
+    assert asked[1] == {"es"}
+    assert _entry_labels(language.combo)["several"] == "Several: Spanish…"
+    w.window.destroy()
+
+
 def test_hovering_the_dropdown_or_change_list_explains_several_languages(monkeypatch):
     w = _build(monkeypatch, "parakeet-v3", "vulkan")
     language = _speech(w).language

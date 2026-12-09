@@ -15,6 +15,9 @@ before 0.15.0, so older entries use that name.
   more graphics memory than a short one: 5 minutes at once took 3.8 GB, more
   than a 4 GB card has, and the dictation was lost. Measured with a 3½
   minute recording, the text came out the same as in one go.
+- Ticking just one language in the Several languages window (English and
+  German down to Spanish) picks it and is what the window ticks next time:
+  it ticked English and German again, and the entry named them.
 
 ## [0.27.0] - 2026-12-08
 

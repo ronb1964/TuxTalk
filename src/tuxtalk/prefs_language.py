@@ -177,6 +177,9 @@ class LanguageRow(Tab):
         if len(codes) < 2:
             choice = codes[0] if codes else "auto"
             apply_language_choice(self.config, choice)
+            if codes:
+                # Opened again, the window ticks this one, not the list before.
+                self.config["auto_languages"] = language_limit.to_setting(codes)
         else:
             choice = SEVERAL_LANGUAGES
             self.update_config("language_mode", "auto")
