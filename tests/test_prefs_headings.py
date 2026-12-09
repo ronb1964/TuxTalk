@@ -14,10 +14,10 @@ CSS = (pathlib.Path(__file__).resolve().parent.parent / "src/tuxtalk/prefs_style
 SECTION_TITLES = ("Dictation Keys", "Startup Options", "Power Saving", "Speech Recognition",
                   "Microphone Setup", "Audio & Visual Feedback", "Text", "🧪 TuxTalk Labs",
                   "Your Words", "Snippets", "Your Dictation Stats", "💾 Backup", "🔄 Updates")
-# Accessibility and the GNOME extension show only where the desktop has them.
-SUBHEADINGS = ("Formatting", "Inserting text", "Privacy", "AI", "Editing by voice",
-               "Apps, windows, keys and the mouse", "While you talk", "Graphics card",
-               "Typing setup", "Earlier settings", "Words per day, last 2 weeks")
+SUBHEADINGS = ("Formatting", "Inserting text", "Accessibility", "Privacy", "AI",
+               "Editing by voice", "Apps, windows, keys and the mouse", "While you talk",
+               "Graphics card", "Typing setup", "GNOME extension", "Earlier settings",
+               "Words per day, last 2 weeks")
 
 
 def _labels_with(widget, style):
@@ -31,7 +31,10 @@ def _labels_with(widget, style):
     return found
 
 
-def test_every_section_title_and_small_heading_has_its_style(prefs_window):
+def test_every_section_title_and_small_heading_has_its_style(prefs_window, monkeypatch):
+    # Accessibility shows only where the desktop has the switch.
+    from tuxtalk import a11y_switch
+    monkeypatch.setattr(a11y_switch, "is_on", lambda: False)
     window = prefs_window().window
     titles = _labels_with(window, "section-title")
     assert [t for t in SECTION_TITLES if t not in titles] == []
@@ -48,4 +51,4 @@ def test_both_heading_styles_are_coloured_and_set_apart():
         rule = _rule(style)
         assert "@theme_selected_bg_color" in rule and "font-weight: 700" in rule
     assert "font-size: 120%" in _rule("section-title")
-    assert "border-bottom" in _rule("subheading")
+    assert "border-bottom: 1px solid" in _rule("subheading")
