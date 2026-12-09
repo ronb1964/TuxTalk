@@ -9,7 +9,8 @@ from gi.repository import Gtk
 
 from . import a11y_switch, startup_notices
 from .prefs_system_check import SystemCheck
-from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, section_title, subheading, tip_label
+from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
+                        subheading, tip_label)
 from .prefs_type_at_pause import TypeAtPause
 from .ui_style import show_message
 
@@ -502,16 +503,7 @@ class AdvancedTab(Tab):
         # can't see Shift or send Ctrl+C, so none of them work there yet.
         if os.environ.get("FLATPAK_ID"):
             return
-        labs_sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
-        labs_sep.set_margin_top(20)
-        labs_sep.set_margin_bottom(15)
-        grid.attach(labs_sep, 0, row, 2, 1)
-        row += 1
-
-        labs_header = section_title("🧪 TuxTalk Labs")
-        labs_header.set_margin_bottom(4)
-        grid.attach(labs_header, 0, row, 2, 1)
-        row += 1
+        row = section_header(grid, row, "🧪 TuxTalk Labs")
 
         labs_note = Gtk.Label(xalign=0)
         labs_note.set_markup(

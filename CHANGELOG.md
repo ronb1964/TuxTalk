@@ -157,7 +157,8 @@ before 0.15.0, so older entries use that name.
 - Preferences' headings stand out from the settings under them: each
   section's title is larger and in your desktop's accent colour, and the
   small headings within a section (Fine-tuning's Formatting, Inserting
-  text, Accessibility, Privacy and AI, the system check, TuxTalk Labs) are
+  text, Accessibility, Privacy and AI, the groups in the system check and
+  TuxTalk Labs) are
   in the accent colour with a line beneath, where plain bold ran together
   with everything else.
 

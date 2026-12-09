@@ -22,8 +22,8 @@ _PASSED_ON_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MAS
 
 
 def section_header(grid, row, title):
-    """A divider line and a bold section title (plain text) across *grid*
-    at *row*; returns the next free row."""
+    """A divider line and a section_title across *grid* at *row*; returns
+    the next free row."""
     sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
     sep.set_margin_top(20)
     sep.set_margin_bottom(15)
