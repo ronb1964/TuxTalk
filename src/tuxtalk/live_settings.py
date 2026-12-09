@@ -116,9 +116,10 @@ def _labs(on):
     return bool(on) and not os.environ.get("FLATPAK_ID")
 
 
-def apply(cfg):
+def apply(cfg, start_ai=True):
     """Bring every live option in line with *cfg*, at startup and on each
-    settings reload; start or stop the AI engine."""
+    settings reload; start or stop the AI engine, unless *start_ai* is
+    False (the service's startup, which calls start_ai later)."""
     global remove_fillers, auto_stop_seconds, ai_corrections, voice_editing
     global swiss_spelling, numbers_mode, numbers_language, command_language
     global voice_navigation, adapt_to_app, no_final_period
@@ -166,7 +167,18 @@ def apply(cfg):
     command_language = cfg.command_language
     ai_corrections = bool(cfg.ai_corrections)
     voice_editing = bool(cfg.voice_editing)
-    _apply_ai(cfg.ai_model, ai_corrections or voice_editing)
+    if start_ai:
+        _apply_ai(cfg.ai_model, ai_corrections or voice_editing)
+
+
+def start_ai():
+    """Start the AI engine if the settings last applied turn it on: at
+    startup, once the speech model has loaded. The engine puts on the
+    graphics card what fits in the memory free when it starts, keeping
+    1 GB spare. Started first, it counted the speech model's share as free,
+    and the speech model's load then took the spare: a 4 GB card was left
+    with 90 MB, and Parakeet failed on the next longer dictation (#62)."""
+    _apply_ai(settings.ai_model, ai_corrections or voice_editing)
 
 
 # The model file the running AI engine was started with (ai_download.model_path).

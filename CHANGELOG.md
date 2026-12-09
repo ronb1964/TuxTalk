@@ -3,6 +3,14 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
+## [Unreleased]
+
+- With the speech model on a graphics card and the AI on, the speech model
+  loads first and the AI takes only the graphics memory it leaves, running
+  the rest on the processor. The AI started first and counted the speech
+  model's share as free: on a 4 GB card Parakeet was left 90 MB to work
+  in and stopped on the next longer dictation. Thanks to sxe (#62).
+
 ## [0.27.0] - 2026-12-08
 
 - Voice commands in Spanish, a first try: set Voice commands in to Español

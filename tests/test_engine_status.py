@@ -163,6 +163,13 @@ def test_the_service_tells_the_tray_once_the_model_is_loaded(service_main):
     assert started.index("loads the speech model") < started.index("tells the tray what runs")
 
 
+def test_the_ai_starts_once_the_speech_model_holds_its_graphics_memory(service_main):
+    """The AI's engine sizes itself to the graphics memory free when it
+    starts: started first, it left a 4 GB card no room for Parakeet (#62)."""
+    started = service_main()
+    assert started.index("loads the speech model") < started.index("starts the AI")
+
+
 def test_the_tray_is_told_what_was_loaded(monkeypatch):
     told = []
     monkeypatch.setattr(engine, "_running_engine", ("small", "cpu"))

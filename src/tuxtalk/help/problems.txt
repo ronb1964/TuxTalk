@@ -100,8 +100,10 @@ Vulkan, a <b>Graphics card</b> choice shows under Device: Automatic, or the card
 Choose <b>Restart Service</b> in the TuxTalk menu, or turn dictation off and on
 again there. The log is {log_path}.{kde_notice}
   • <b>"Parakeet stopped working on the graphics card":</b> Restart Service starts it
-    again. If it keeps happening, please <a href="{REPORT_LINK}">report it</a>: the
-    log says why the graphics card refused.
+    again. On a card with 4 GB or less, the AI's smaller model (Preferences →
+    Advanced → Fine-tuning → AI model) leaves Parakeet more room. If it keeps
+    happening, please <a href="{REPORT_LINK}">report it</a>: the log says why the
+    graphics card refused.
 
 ### A settings change went wrong
 <b>Preferences → Updates &amp; Backup → Earlier settings</b> lists the copies TuxTalk

@@ -140,6 +140,31 @@ def test_settings_start_and_stop_the_engine(monkeypatch):
     assert events == ["start", "stop"] and live.ai_engine is None
 
 
+def test_the_ai_waits_at_startup_until_asked(monkeypatch):
+    """The service applies its settings before the speech model loads: the
+    AI engine starts only when start_ai says the speech model is in."""
+    from tuxtalk import ai_download
+    from tuxtalk.config import Settings
+    events = []
+
+    class Engine:
+        def __init__(self, server):
+            self.server = server
+
+        def start(self):
+            events.append("start")
+
+    monkeypatch.setattr(ai, "CorrectionEngine", Engine)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    monkeypatch.setattr(live, "ai_engine", None)
+
+    live.apply(Settings(ai_corrections=True), start_ai=False)
+    assert live.ai_engine is None and events == []
+    live.start_ai()
+    assert events == ["start"] and live.ai_engine is not None
+    live.ai_engine = None
+
+
 # --- "Actually" with no comma -----------------------------------------------
 # Parakeet often writes "Actually book it" with no comma. A sentence opening
 # that way counts as a correction only when the next word repeats a real word

@@ -170,6 +170,9 @@ def main():
     input_device_idx = recording.pick_input_device(cfg.mic)
     gtk_ok = _start_gtk(cfg)
     _load_model(cfg, gtk_ok)
+    # The AI engine (if on) loads in the background, sized to the graphics
+    # memory the speech model left (live_settings.start_ai).
+    live.start_ai()
     # The voice detector hears every recording (silence.py), and Type at
     # pause and hands-free judge it as it arrives: loaded now, the first
     # recording doesn't wait for it.
@@ -220,8 +223,8 @@ def _load_settings():
         restore_left_over()
     except Exception as e:
         logger.info(f"Could not check for sounds left turned down: {e}")
-    # The live options; the AI engine (if on) loads in the background.
-    live.apply(cfg)
+    # The live options. The AI engine waits for the speech model (main).
+    live.apply(cfg, start_ai=False)
 
     live.commands = load_custom_commands()
     if live.commands:
