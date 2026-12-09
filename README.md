@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://tuxtalk.app/"><b>Website</b></a> &nbsp;&bull;&nbsp;
   <a href="#installation">Install</a> &nbsp;&bull;&nbsp;
-  <a href="#new-in-026">New in 0.26</a> &nbsp;&bull;&nbsp;
+  <a href="#new-in-027">New in 0.27</a> &nbsp;&bull;&nbsp;
   <a href="#what-it-does">What it does</a> &nbsp;&bull;&nbsp;
   <a href="#all-the-features">All the features</a> &nbsp;&bull;&nbsp;
   <a href="#how-its-made">How it's made</a> &nbsp;&bull;&nbsp;
@@ -46,19 +46,19 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ---
 
-## New in 0.26
+## New in 0.27
 
-**The tone word.** End a dictation with "make that formal", or professional, friendlier, casual or polite, and it gets typed already rewritten in that tone. Say only "make that friendlier" right after a dictation and it rewrites what you just said. It's in TuxTalk Labs with voice editing on, it never sends a rewrite by itself, and if the rewrite changes a number or drops a "not", your words are typed as you said them instead.
+**It learns from the fixes you make.** When TuxTalk gets a name wrong and you retype it ("cooper netties" to "Kubernetes"), a small note asks the next time you dictate whether to remember it. Say yes and it's saved the same way Fix a Word saves it, say no and it won't ask about that one again. It only looks at names and terms, not everyday edits, it never takes the keyboard, and it keeps nothing of what you dictated. English only for now, and you can turn it off in Preferences, Words.
 
-**A better AI.** Self-corrections, voice editing and the tone word now use Qwen3.5-4B, which changes what you meant a lot less often than the old one. It's a 2.7 GB download, and if you already had the AI on, TuxTalk asks once whether you want it.
+**Voice commands in Spanish, a first try.** Set Voice commands in to Español and the punctuation, new line and new paragraph, ¿ and ¡, quotes, brackets and "pulsa intro" all work. I wrote them without a Spanish speaker, so if something sounds wrong, [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60) is the place to say so.
 
-**Typing without the clipboard.** Christian Reiß asked for a way to keep dictations off the clipboard completely, so there's a new Text Injection choice, Keystroke Typing (No Clipboard), in Preferences, Advanced, Fine-tuning ([#50](https://github.com/ronb1964/TuxTalk/pull/50)).
+**A smaller AI for smaller computers.** The 3 GB model pushed an 8 GB laptop into swap. On a computer with less than 12 GB of memory TuxTalk now uses the older, smaller Qwen2.5-1.5B by itself, and Preferences, Advanced, Fine-tuning, AI model lets you pick either one (Thomas, [#63](https://github.com/ronb1964/TuxTalk/discussions/63)).
 
-**Names keep their capitals.** When TuxTalk fits a dictation into the middle of a sentence, "Thanks, John will call" stays John, and a spoken comma before a pause no longer leaves a stray capital on the next word. Your Words keep theirs too, "New York" and all.
+**No more Russian letters for an English address.** Parakeet picks the language on its own, and "www.youtube.com" said by itself could come out in Cyrillic. Now it sticks to the alphabets of the languages you dictate in, and a "www" address comes out whole (Petros and sxe, [#61](https://github.com/ronb1964/TuxTalk/issues/61)).
 
-**Help shows what you get.** Each card has "you say, you get" examples, every one checked against what TuxTalk really types, and the search box finds anything Help shows.
+**Transcribe a File keeps what it did.** If the speech engine fails partway through a long file, you get the transcript up to that point instead of losing all of it, and a damaged bit of sound is reported instead of a plain "Done".
 
-Plus nearly every voice command works in German now, a punctuation mark said on its own goes on the end of what's there (Andy, [#52](https://github.com/ronb1964/TuxTalk/discussions/52)), Period at the end can be set to Never, a German keyboard on KDE with X11 no longer types z for y ([#57](https://github.com/ronb1964/TuxTalk/issues/57)), Remove "um" leaves the German and Portuguese "um" alone (Thomas, [#58](https://github.com/ronb1964/TuxTalk/issues/58)), and Bernát Gábor sent a sharper recording orb, a GNOME paste that no longer flashes, and Type at pause that gets each phrase in sooner ([#53](https://github.com/ronb1964/TuxTalk/pull/53), [#54](https://github.com/ronb1964/TuxTalk/pull/54), [#55](https://github.com/ronb1964/TuxTalk/pull/55)). Jacob Thompson fixed dictations that start with "From" going missing ([#56](https://github.com/ronb1964/TuxTalk/pull/56)). The [changelog](CHANGELOG.md) has the rest.
+Plus typing into LibreOffice no longer scrambles on a slower computer (duckenfeld, [#57](https://github.com/ronb1964/TuxTalk/issues/57)), when Parakeet stops on the graphics card the notice tells you how to get it back (sxe, [#62](https://github.com/ronb1964/TuxTalk/issues/62)), the tone word works in more sentences, Preferences' headings stand out from the settings under them, and a lot of small punctuation fixes in English and German. The [changelog](CHANGELOG.md) has the rest.
 
 ---
 
