@@ -94,7 +94,9 @@ class LanguageRow(Tab):
         # Picking the entry already selected does nothing, so the list of
         # several languages gets its own button, shown only with that entry.
         self.several_button = Gtk.Button(label="Change list…")
-        self.several_button.set_tooltip_text(LANGUAGE_TIP)
+        self.several_button.set_tooltip_text(
+            "Tick the languages Several languages picks from: Whisper picks only from\n"
+            "them, Parakeet keeps to their alphabets.")
         self.several_button.set_no_show_all(True)
         self.several_button.connect("clicked", lambda _b: self.pick_several())
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -187,8 +189,8 @@ class LanguageRow(Tab):
     def _relabel_several(self):
         """Name the languages now ticked in the Several entry."""
         label = several_languages_label(self.config.get("auto_languages", ""))
-        # A new label on the selected entry fires "changed", which would open
-        # the picker again (as the CUDA entry's label looped).
+        # While the row changes, a handler must see a refill, not a pick: one
+        # taken for a pick would open the picker again (as the CUDA label looped).
         self.filling = True
         try:
             for entry in self.combo.get_model():   # ComboBoxText rows are (text, id)

@@ -30,6 +30,11 @@ def _speech(w):
     return w.general_tab.speech
 
 
+def _entry_labels(combo):
+    """The dropdown's entries, {id: what it shows}."""
+    return {row[1]: row[0] for row in combo.get_model()}
+
+
 def _pick_model(w, model):
     combo = _speech(w).model_combo
     for i, row in enumerate(combo.get_model()):
@@ -94,11 +99,10 @@ def test_detect_automatically_stops_the_several_entry_naming_the_old_list(monkey
     monkeypatch.setitem(w.config, "auto_languages", "en,de")
     language.choice = prefs_language.SEVERAL_LANGUAGES
     language.fill()
-    labels = lambda: {row[1]: row[0] for row in language.combo.get_model()}
-    assert labels()["several"] == "Several: English, German…"
+    assert _entry_labels(language.combo)["several"] == "Several: English, German…"
     language.combo.set_active_id("auto")
     assert w.config["auto_languages"] == ""
-    assert labels()["several"] == "Several languages…"
+    assert _entry_labels(language.combo)["several"] == "Several languages…"
     w.window.destroy()
 
 
@@ -109,7 +113,7 @@ def test_unticking_every_language_clears_the_several_label_too(monkeypatch):
     language.fill()
     monkeypatch.setattr(type(language), "_ask_languages", lambda self, chosen: [])
     assert language.pick_several() is True
-    assert {row[1]: row[0] for row in language.combo.get_model()}["several"] == "Several languages…"
+    assert _entry_labels(language.combo)["several"] == "Several languages…"
     assert language.combo.get_active_id() == "auto"
     w.window.destroy()
 
@@ -117,6 +121,7 @@ def test_unticking_every_language_clears_the_several_label_too(monkeypatch):
 def test_hovering_the_dropdown_or_change_list_explains_several_languages(monkeypatch):
     w = _build(monkeypatch, "parakeet-v3", "vulkan")
     language = _speech(w).language
-    for widget in (language.combo, language.several_button):
-        assert "Several languages:" in widget.get_tooltip_text()
+    assert "Several languages:" in language.combo.get_tooltip_text()
+    assert "Tick the languages Several languages picks from" in \
+        language.several_button.get_tooltip_text()
     w.window.destroy()
