@@ -11,7 +11,7 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import prefs, prefs_speech, prefs_words
+from tuxtalk import prefs, prefs_language, prefs_speech, prefs_words
 from tuxtalk.config import Settings
 
 
@@ -82,4 +82,41 @@ def test_a_new_several_languages_label_doesnt_reopen_the_picker(monkeypatch):
     language.combo.get_model().connect("row-changed", lambda *_: seen.append(language.filling))
     assert language.pick_several() is True
     assert seen and all(seen)
+    w.window.destroy()
+
+
+def test_detect_automatically_stops_the_several_entry_naming_the_old_list(monkeypatch):
+    """Back to Detect automatically, the Several entry read "Several:
+    English, German…" until Preferences was opened again, though the list
+    was already empty (Ron's 0.27 test)."""
+    w = _build(monkeypatch, "parakeet-v3", "vulkan")
+    language = _speech(w).language
+    monkeypatch.setitem(w.config, "auto_languages", "en,de")
+    language.choice = prefs_language.SEVERAL_LANGUAGES
+    language.fill()
+    labels = lambda: {row[1]: row[0] for row in language.combo.get_model()}
+    assert labels()["several"] == "Several: English, German…"
+    language.combo.set_active_id("auto")
+    assert w.config["auto_languages"] == ""
+    assert labels()["several"] == "Several languages…"
+    w.window.destroy()
+
+
+def test_unticking_every_language_clears_the_several_label_too(monkeypatch):
+    w = _build(monkeypatch, "small", "cpu")
+    language = _speech(w).language
+    monkeypatch.setitem(w.config, "auto_languages", "en,de")
+    language.fill()
+    monkeypatch.setattr(type(language), "_ask_languages", lambda self, chosen: [])
+    assert language.pick_several() is True
+    assert {row[1]: row[0] for row in language.combo.get_model()}["several"] == "Several languages…"
+    assert language.combo.get_active_id() == "auto"
+    w.window.destroy()
+
+
+def test_hovering_the_dropdown_or_change_list_explains_several_languages(monkeypatch):
+    w = _build(monkeypatch, "parakeet-v3", "vulkan")
+    language = _speech(w).language
+    for widget in (language.combo, language.several_button):
+        assert "Several languages:" in widget.get_tooltip_text()
     w.window.destroy()

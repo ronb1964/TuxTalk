@@ -149,6 +149,11 @@ before 0.15.0, so older entries use that name.
   languages window says which letters each tick lets through. Thanks to
   Petros and sxe (#61).
 
+- Hovering over the Language dropdown in Preferences, or its Change list…
+  button, explains Several languages. Choosing Detect automatically (or
+  unticking every language) no longer leaves the Several entry naming the
+  languages ticked before, as "Several: English, German…".
+
 - A "www" address comes out whole: Parakeet often writes "www dot
   youtube.com", half joined, sometimes with the "dot" glued on ("www
   dotyoutube.com"), cut to its "d" ("wwwwdgoogle.com") or with a fourth w,

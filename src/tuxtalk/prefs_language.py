@@ -17,6 +17,11 @@ from .ui_style import WARNING_AMBER
 
 # The Language dropdown's entry for auto-detect held to a list of languages.
 SEVERAL_LANGUAGES = "several"
+LANGUAGE_TIP = ("The language you speak.\n"
+                "Detect automatically works for most people. Picking your language\n"
+                "makes it a little faster, and it never takes you for another one.\n"
+                "Several languages: Whisper picks only from the ones you tick,\n"
+                "Parakeet keeps to their alphabets.")
 
 
 def language_choice(config):
@@ -77,21 +82,19 @@ class LanguageRow(Tab):
 
     def build(self, grid, row):
         """The label and the dropdown at *row* of *grid*."""
-        label = tip_label(
-            "Language",
-            "The language you speak.\n"
-            "Detect automatically works for most people. Picking your language\n"
-            "makes it a little faster, and it never takes you for another one.\n"
-            "Several languages: Whisper picks only from the ones you tick,\n"
-            "Parakeet keeps to their alphabets.")
+        label = tip_label("Language", LANGUAGE_TIP)
         grid.attach(label, 0, row, 1, 1)
         self.combo = dropdown(Gtk.ComboBoxText())
+        # A dropdown's entries can't each have a tooltip: the dropdown and its
+        # Change list… button explain Several languages as the label does.
+        self.combo.set_tooltip_text(LANGUAGE_TIP)
         label.set_mnemonic_widget(self.combo)
         self.fill()
         self.combo.connect("changed", self._on_changed)
         # Picking the entry already selected does nothing, so the list of
         # several languages gets its own button, shown only with that entry.
         self.several_button = Gtk.Button(label="Change list…")
+        self.several_button.set_tooltip_text(LANGUAGE_TIP)
         self.several_button.set_no_show_all(True)
         self.several_button.connect("clicked", lambda _b: self.pick_several())
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -156,6 +159,8 @@ class LanguageRow(Tab):
             return
         apply_language_choice(self.config, choice)
         self.choice = choice
+        # Detect automatically empties the list: the entry stops naming it.
+        self._relabel_several()
 
     def pick_several(self):
         """Pick the languages auto-detect may choose from. True once the
@@ -174,14 +179,14 @@ class LanguageRow(Tab):
             choice = SEVERAL_LANGUAGES
             self.update_config("language_mode", "auto")
             self.update_config("auto_languages", language_limit.to_setting(codes))
-            self._relabel_several()
+        self._relabel_several()
         self._select(choice)
         self._on_picked()
         return True
 
     def _relabel_several(self):
         """Name the languages now ticked in the Several entry."""
-        label = several_languages_label(self.config["auto_languages"])
+        label = several_languages_label(self.config.get("auto_languages", ""))
         # A new label on the selected entry fires "changed", which would open
         # the picker again (as the CUDA entry's label looped).
         self.filling = True
