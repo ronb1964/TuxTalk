@@ -5,15 +5,19 @@ long Fine-tuning fold. Every section title and every small heading is drawn
 by prefs_tab.section_title or prefs_tab.subheading, which give it a style
 class that prefs_style.css colours and sizes.
 """
-from dataclasses import asdict
 import pathlib
 
 from gi.repository import Gtk
 
-from tuxtalk import prefs, prefs_words
-from tuxtalk.config import Settings
-
 CSS = (pathlib.Path(__file__).resolve().parent.parent / "src/tuxtalk/prefs_style.css").read_text()
+
+SECTION_TITLES = ("Dictation Keys", "Startup Options", "Power Saving", "Speech Recognition",
+                  "Microphone Setup", "Audio & Visual Feedback", "Text", "🧪 TuxTalk Labs",
+                  "Your Words", "Snippets", "Your Dictation Stats", "💾 Backup", "🔄 Updates")
+# Accessibility and the GNOME extension show only where the desktop has them.
+SUBHEADINGS = ("Formatting", "Inserting text", "Privacy", "AI", "Editing by voice",
+               "Apps, windows, keys and the mouse", "While you talk", "Graphics card",
+               "Typing setup", "Earlier settings", "Words per day, last 2 weeks")
 
 
 def _labels_with(widget, style):
@@ -27,31 +31,21 @@ def _labels_with(widget, style):
     return found
 
 
-def _window(monkeypatch):
-    monkeypatch.setattr(prefs.PreferencesWindow, "load_config",
-                        lambda self: asdict(Settings()))
-    monkeypatch.setattr(prefs_words, "load_custom_commands", lambda: {})
-    monkeypatch.setattr(prefs_words.WordsTab, "_watch_custom_commands_file",
-                        lambda self: None)
-    monkeypatch.setattr(prefs.PreferencesWindow, "_show_window", lambda self: None)
-    return prefs.PreferencesWindow()
+def test_every_section_title_and_small_heading_has_its_style(prefs_window):
+    window = prefs_window().window
+    titles = _labels_with(window, "section-title")
+    assert [t for t in SECTION_TITLES if t not in titles] == []
+    subheadings = _labels_with(window, "subheading")
+    assert [h for h in SUBHEADINGS if h not in subheadings] == []
 
 
-def test_every_section_title_and_small_heading_has_its_style(monkeypatch):
-    w = _window(monkeypatch)
-    titles = _labels_with(w.window, "section-title")
-    for title in ("Dictation Keys", "Speech Recognition", "Microphone Setup", "Text",
-                  "🧪 TuxTalk Labs", "💾 Backup", "🔄 Updates"):
-        assert title in titles
-    subheadings = _labels_with(w.window, "subheading")
-    # Accessibility shows only where the desktop has the switch, not in a test.
-    for heading in ("Formatting", "Inserting text", "AI", "Privacy"):
-        assert heading in subheadings
-    w.window.destroy()
+def _rule(style):
+    return CSS.split(f".talktype-prefs label.{style} {{")[1].split("}")[0]
 
 
-def test_the_stylesheet_colours_both_heading_styles():
+def test_both_heading_styles_are_coloured_and_set_apart():
     for style in ("section-title", "subheading"):
-        assert f".talktype-prefs label.{style} {{" in CSS
-    rule = CSS.split(".talktype-prefs label.subheading {")[1].split("}")[0]
-    assert "@theme_selected_bg_color" in rule and "border-bottom" in rule
+        rule = _rule(style)
+        assert "@theme_selected_bg_color" in rule and "font-weight: 700" in rule
+    assert "font-size: 120%" in _rule("section-title")
+    assert "border-bottom" in _rule("subheading")

@@ -5,7 +5,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import stats as stats_module
-from .prefs_tab import Tab, subheading
+from .prefs_tab import Tab, section_title, subheading
 from .ui_style import show_message
 
 _PERIODS = [("today", "Today"), ("week", "Last 7 days"), ("all", "All time")]
@@ -25,8 +25,8 @@ class StatsTab(Tab):
         vbox.set_margin_end(20)
         vbox.set_margin_top(10)
         vbox.set_margin_bottom(10)
-        header = Gtk.Label(xalign=0)
-        header.set_markup('<span size="large"><b>Your Dictation Stats</b></span>')
+        header = section_title("Your Dictation Stats")
+        header.set_margin_bottom(0)     # the page must fit without scrolling
         vbox.pack_start(header, False, False, 0)
         self.subtitle = Gtk.Label(xalign=0)
         self.subtitle.set_line_wrap(True)

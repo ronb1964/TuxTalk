@@ -9,16 +9,16 @@ from . import config
 from .config import (ConfigNotLoadedError, load_custom_commands, merge_custom_command_edits,
                      save_custom_commands)
 from .logger import setup_logger
-from .prefs_tab import Tab
+from .prefs_tab import Tab, section_title
 from .ui_style import WARNING_AMBER, show_message
 
 logger = setup_logger(__name__)
 
 
 def _section(vbox, title, text):
-    """A heading in large bold, with the line under it that says what it's for."""
-    header = Gtk.Label(xalign=0)
-    header.set_markup(f'<span size="large"><b>{title}</b></span>')
+    """A section's title, with the line under it that says what it's for."""
+    header = section_title(title)
+    header.set_margin_bottom(0)     # the box spaces its rows already
     vbox.pack_start(header, False, False, 0)
     desc = Gtk.Label(label=text, xalign=0)
     desc.set_line_wrap(True)

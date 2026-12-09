@@ -331,12 +331,6 @@ window.talktype-prefs, dialog.talktype-prefs {
     opacity: 0.7;
 }
 
-/* Section headers should stand out more */
-.talktype-prefs notebook > stack > grid > label:first-child {
-    color: shade(@theme_selected_bg_color, 1.4);
-    font-weight: 600;
-}
-
 /* ===== RECORDING QUALITY GRADE LABELS ===== */
 .talktype-prefs .level-too-quiet {
     color: #d25b5b;
