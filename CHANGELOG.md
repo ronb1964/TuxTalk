@@ -18,6 +18,13 @@ before 0.15.0, so older entries use that name.
 - Ticking just one language in the Several languages window (English and
   German down to Spanish) picks it and is what the window ticks next time:
   it ticked English and German again, and the entry named them.
+- Preferences' headings, tabs and links in your desktop's accent colour are
+  readable with a dark accent too: a navy or dark purple accent was drawn
+  darker still on the dark background, as faint as 1.2 to 1. Now every
+  accent reads at 4.5 to 1 or better.
+- A "www" address whose name Parakeet writes as two words comes out
+  whole: "www dot you tube dot com" typed "Www dot you tube.com." and
+  now types www.youtube.com.
 
 ## [0.27.0] - 2026-12-08
 

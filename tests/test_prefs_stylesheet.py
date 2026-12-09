@@ -91,3 +91,46 @@ def test_every_tab_has_an_outline_not_only_the_open_one(prefs_window):
     tab.set_path(path)
     edge = tab.get_border(Gtk.StateFlags.NORMAL)
     assert edge.left >= 1 and edge.right >= 1 and edge.top >= 1
+
+
+def _contrast(rgb, background):
+    """WCAG's contrast ratio of two (r, g, b) colours in 0..1."""
+    def luminance(colour):
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in colour]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    light, dark = sorted((luminance(rgb), luminance(background)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+@pytest.mark.parametrize("accent", ["#1c2b5a", "#613583", "#a51d2d", "#3daee9", "#f6d32d"])
+def test_headings_in_the_accent_colour_are_readable_on_the_dark_background(
+        prefs_window, accent):
+    """A navy or dark purple desktop accent, darkened as the headings had
+    it, was 1.2:1 to 2.3:1 on Preferences' background: hard to read.
+    WCAG asks 4.5:1 for text."""
+    from gi.repository import Gdk, Gtk
+    window = prefs_window().window
+    theme = Gtk.CssProvider()
+    theme.load_from_data(f"@define-color theme_selected_bg_color {accent};".encode())
+    screen = window.get_screen()
+    Gtk.StyleContext.add_provider_for_screen(screen, theme, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+    try:
+        heading = next(w for w in _all_widgets(window)
+                       if isinstance(w, Gtk.Label)
+                       and w.get_style_context().has_class("section-title"))
+        color = heading.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+        background = Gdk.RGBA()
+        background.parse("#1e1e1e")
+        ratio = _contrast((color.red, color.green, color.blue),
+                          (background.red, background.green, background.blue))
+        assert ratio >= 4.5, f"{accent}: {ratio:.1f}:1"
+    finally:
+        Gtk.StyleContext.remove_provider_for_screen(screen, theme)
+
+
+def _all_widgets(widget):
+    """*widget* and everything inside it, including notebook pages not shown."""
+    yield widget
+    if hasattr(widget, "get_children"):
+        for child in widget.get_children():
+            yield from _all_widgets(child)

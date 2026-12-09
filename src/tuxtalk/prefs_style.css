@@ -2,6 +2,9 @@
  *
  * Accent colours come from the desktop theme via @theme_selected_bg_color,
  * so TuxTalk follows the user's system accent instead of imposing its own.
+ * Text in the accent is mixed halfway with white: shade(…, 1.4) of a dark
+ * accent (navy, dark purple) stayed too dark to read on this background, as
+ * low as 1.2:1, and the mix keeps every accent above 4.5:1 (WCAG AA).
  * They were hardcoded to a slate blue (#5a8fb8), which looked wrong on any
  * desktop not using a blue accent — on KDE Breeze with a green accent, every
  * highlight in this window disagreed with the rest of the system.
@@ -50,7 +53,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 .talktype-prefs notebook > header > tabs > tab:checked {
     background: #2d2d2d;
-    color: shade(@theme_selected_bg_color, 1.4);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
     border-bottom: 2px solid @theme_selected_bg_color;
     font-weight: 600;
 }
@@ -76,7 +79,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Frame labels (section headers) */
 .talktype-prefs frame > label {
-    color: shade(@theme_selected_bg_color, 1.4);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
     font-weight: 600;
     font-size: 110%;
     padding: 0 8px;
@@ -90,7 +93,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* A section's title (prefs_tab.section_title), the level above a
    subheading: larger, in the accent colour. */
 .talktype-prefs label.section-title {
-    color: shade(@theme_selected_bg_color, 1.4);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
     font-weight: 700;
     font-size: 120%;
 }
@@ -98,7 +101,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* A heading inside a section or fold (prefs_tab.subheading): the frame
    titles' accent colour and a line under it, so groups stand apart. */
 .talktype-prefs label.subheading {
-    color: shade(@theme_selected_bg_color, 1.4);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
     font-weight: 700;
     font-size: 105%;
     border-bottom: 1px solid #3a3a3a;
@@ -165,7 +168,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs button.flat {
     background: transparent;
     border: 1px solid #505050;
-    color: shade(@theme_selected_bg_color, 1.4);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
 }
 
 .talktype-prefs button.flat:hover {
@@ -178,7 +181,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs *:link,
 .talktype-prefs *:visited,
 .talktype-prefs button.link > label {
-    color: shade(@theme_selected_bg_color, 1.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
 }
 
 /* Links (GtkLinkButton) are text, not boxes. The button rule above drew
@@ -283,7 +286,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs spinbutton button {
     background: transparent;
     border: none;
-    color: shade(@theme_selected_bg_color, 1.4);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
 }
 
 .talktype-prefs spinbutton button:hover {

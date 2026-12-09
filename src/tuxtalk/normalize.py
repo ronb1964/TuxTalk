@@ -741,9 +741,10 @@ _RE_SPOKEN_DOT_DOMAIN = re.compile(
 # glued on ("www dotyoutube.com"), cut to its "d" after a fourth w
 # ("wwwwdgoogle.com"; after three, "wwwdropbox.com" is the address's own d)
 # or a fourth w ("wwww dot youtube.com"), the rest already written as an address.
-# Only before one, so "www" alone stays.
+# Only before one, so "www" alone stays. After "www dot" the name may be two
+# words, as Parakeet writes "you tube" ("www dot you tube dot com").
 _RE_WWW_HALF_JOINED = re.compile(
-    r"(?<![\w'’])(?:[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+)|[wW]{4}d)"
+    r"(?<![\w'’])(?:[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+)((?i:[a-z0-9-]+)\s+)?|[wW]{4}d)"
     r"((?i:[a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:" + _EMAIL_TLDS_ALL + r"))\b")
 _NOT_DOMAIN_WORDS = frozenset("the a an this that my your our its his her their and or of".split())
 _RE_AFTER_AT = re.compile(r"(?i)\bat\s+$")
@@ -756,7 +757,17 @@ def _join_spoken_web(text: str) -> str:
     """Spoken dots in *text*'s addresses written as dots ("gmail dot com"),
     then a half-joined "www" joined to the address after it."""
     text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
-    return _RE_WWW_HALF_JOINED.sub(lambda m: "www." + m.group(1).lower(), text)
+    return _RE_WWW_HALF_JOINED.sub(_join_www, text)
+
+
+def _join_www(m):
+    """"www dot you tube.com" -> "www.youtube.com"; one with an ordinary
+    word before the name ("www dot and example.com") stays as it is."""
+    first, address = m.groups()
+    first = (first or "").strip().lower()
+    if first in _NOT_DOMAIN_WORDS:
+        return m.group(0)
+    return "www." + first + address.lower()
 
 
 def _join_spoken_dots(m):
