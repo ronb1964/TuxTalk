@@ -5,7 +5,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import stats as stats_module
-from .prefs_tab import Tab
+from .prefs_tab import Tab, subheading
 from .ui_style import show_message
 
 _PERIODS = [("today", "Today"), ("week", "Last 7 days"), ("all", "All time")]
@@ -57,10 +57,7 @@ class StatsTab(Tab):
     def _build_chart(self, vbox):
         """Words per day for the last two weeks, the speed line and the
         footnote on time saved."""
-        chart_title = Gtk.Label(xalign=0)
-        chart_title.set_markup("<b>Words per day, last 2 weeks</b>")
-        chart_title.set_margin_top(6)
-        vbox.pack_start(chart_title, False, False, 0)
+        vbox.pack_start(subheading("Words per day, last 2 weeks"), False, False, 0)
         self.chart = Gtk.DrawingArea()
         self.chart.set_size_request(-1, 105)
         self.chart.connect("draw", self._draw_chart)

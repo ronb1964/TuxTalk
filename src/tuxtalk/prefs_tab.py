@@ -28,12 +28,17 @@ def section_header(grid, row, title):
     sep.set_margin_top(20)
     sep.set_margin_bottom(15)
     grid.attach(sep, 0, row, 2, 1)
-    header = Gtk.Label()
-    header.set_markup(f"<b>{GLib.markup_escape_text(title)}</b>")
-    header.set_xalign(0)
-    header.set_margin_bottom(10)
-    grid.attach(header, 0, row + 1, 2, 1)
+    grid.attach(section_title(title), 0, row + 1, 2, 1)
     return row + 2
+
+
+def section_title(text):
+    """A section's title, larger and in the accent colour (prefs_style.css):
+    the level above subheading."""
+    label = Gtk.Label(label=text, xalign=0)
+    label.get_style_context().add_class("section-title")
+    label.set_margin_bottom(10)
+    return label
 
 
 def fold(grid, row, show_label, hide_label):
@@ -123,10 +128,13 @@ def tip_label(name, tooltip):
 
 
 def subheading(text):
-    """A small heading inside a section or fold."""
-    label = Gtk.Label(xalign=0)
-    label.set_markup(f'<span weight="600">{GLib.markup_escape_text(text)}</span>')
-    label.set_margin_top(6)
+    """A small heading inside a section or fold, in the accent colour with a
+    line under it (prefs_style.css), so the groups in a long fold such as
+    Fine-tuning stand apart instead of running together."""
+    label = Gtk.Label(label=text, xalign=0)
+    label.get_style_context().add_class("subheading")
+    label.set_margin_top(14)
+    label.set_margin_bottom(2)
     return label
 
 

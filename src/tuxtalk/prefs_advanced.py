@@ -9,7 +9,7 @@ from gi.repository import Gtk
 
 from . import a11y_switch, startup_notices
 from .prefs_system_check import SystemCheck
-from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, subheading, tip_label
+from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, section_title, subheading, tip_label
 from .prefs_type_at_pause import TypeAtPause
 from .ui_style import show_message
 
@@ -105,11 +105,7 @@ class AdvancedTab(Tab):
         """The Text section; returns the next row."""
         # The text options people turn on. The ones that already do the right
         # thing by themselves are folded into Fine-tuning below.
-        text_header = Gtk.Label()
-        text_header.set_markup('<b>Text</b>')
-        text_header.set_xalign(0)
-        text_header.set_margin_bottom(10)
-        grid.attach(text_header, 0, row, 2, 1)
+        grid.attach(section_title("Text"), 0, row, 2, 1)
         row += 1
 
         grid.attach(self._send_automatically_option(), 0, row, 2, 1)
@@ -512,8 +508,7 @@ class AdvancedTab(Tab):
         grid.attach(labs_sep, 0, row, 2, 1)
         row += 1
 
-        labs_header = Gtk.Label(xalign=0)
-        labs_header.set_markup('<b>🧪 TuxTalk Labs</b>')
+        labs_header = section_title("🧪 TuxTalk Labs")
         labs_header.set_margin_bottom(4)
         grid.attach(labs_header, 0, row, 2, 1)
         row += 1

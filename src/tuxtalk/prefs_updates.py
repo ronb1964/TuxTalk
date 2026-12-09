@@ -13,17 +13,18 @@ from gi.repository import GLib, Gtk, Pango
 from . import installation, source_install
 from .desktop_detect import is_gnome
 from .logger import setup_logger
-from .prefs_tab import Tab, dropdown, subheading
+from .prefs_tab import Tab, dropdown, section_title, subheading
 from .progress_window import run_with_progress
 from .ui_style import WARNING_AMBER, show_message
 
 logger = setup_logger(__name__)
 
 
-def _header(markup):
-    """A section's heading, in bold."""
-    label = Gtk.Label(xalign=0)
-    label.set_markup(f"<b>{markup}</b>")
+def _header(text):
+    """A section's title with no gap of its own below: the tab must fit
+    without scrolling, and its rows are spaced already."""
+    label = section_title(text)
+    label.set_margin_bottom(0)
     return label
 
 

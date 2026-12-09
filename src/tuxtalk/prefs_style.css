@@ -87,6 +87,24 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: #d4d4d4;
 }
 
+/* A section's title (prefs_tab.section_title), the level above a
+   subheading: larger, in the accent colour. */
+.talktype-prefs label.section-title {
+    color: shade(@theme_selected_bg_color, 1.4);
+    font-weight: 700;
+    font-size: 120%;
+}
+
+/* A heading inside a section or fold (prefs_tab.subheading): the frame
+   titles' accent colour and a line under it, so groups stand apart. */
+.talktype-prefs label.subheading {
+    color: shade(@theme_selected_bg_color, 1.4);
+    font-weight: 700;
+    font-size: 105%;
+    border-bottom: 1px solid #3a3a3a;
+    padding-bottom: 4px;
+}
+
 .talktype-prefs label:disabled {
     color: #6a6a6a;
 }

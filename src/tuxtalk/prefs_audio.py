@@ -10,7 +10,7 @@ from . import mic_volume
 from .logger import setup_logger
 from .mic_test import MicTest
 from .prefs_indicator import IndicatorSettings
-from .prefs_tab import Tab, dropdown, section_header, tip_label
+from .prefs_tab import Tab, dropdown, section_header, section_title, tip_label
 from .ui_style import show_message
 
 logger = setup_logger(__name__)
@@ -49,10 +49,7 @@ class AudioTab(Tab):
     def _build_microphone(self, grid, row):
         """Microphone Setup: the dropdown, the input volume and the test.
         Returns the next row."""
-        header = Gtk.Label(xalign=0)
-        header.set_markup("<b>Microphone Setup</b>")
-        header.set_margin_bottom(10)
-        grid.attach(header, 0, row, 2, 1)
+        grid.attach(section_title("Microphone Setup"), 0, row, 2, 1)
 
         mic_label = Gtk.Label(label="Microphone:", xalign=0)
         grid.attach(mic_label, 0, row + 1, 1, 1)

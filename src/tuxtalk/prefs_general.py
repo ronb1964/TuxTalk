@@ -15,7 +15,8 @@ from .logger import setup_logger
 from .prefs_hotkey_test import run_hotkey_test
 from .prefs_speech import SpeechSection
 from .prefs_system_check import UPDATE_HELPER_LABEL
-from .prefs_tab import Tab, dropdown, fold, scroll_into_view, section_header, tip_label
+from .prefs_tab import (Tab, dropdown, fold, scroll_into_view, section_header, section_title,
+                        tip_label)
 from .ui_style import WARNING_AMBER, message_dialog, one_column, show_message
 
 logger = setup_logger(__name__)
@@ -157,11 +158,7 @@ class GeneralTab(Tab):
         grid.set_margin_bottom(20)
 
         # First on the first tab: the keys are the one thing most people change.
-        header = Gtk.Label()
-        header.set_markup('<b>Dictation Keys</b>')
-        header.set_xalign(0)
-        header.set_margin_bottom(10)
-        grid.attach(header, 0, 0, 2, 1)
+        grid.attach(section_title("Dictation Keys"), 0, 0, 2, 1)
         row = self._build_keys(grid, 1)
         row = self._build_shortcuts(grid, row)
         self.speech = SpeechSection(self.win)

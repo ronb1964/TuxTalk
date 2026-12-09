@@ -154,6 +154,13 @@ before 0.15.0, so older entries use that name.
   unticking every language) no longer leaves the Several entry naming the
   languages ticked before, as "Several: English, German…".
 
+- Preferences' headings stand out from the settings under them: each
+  section's title is larger and in your desktop's accent colour, and the
+  small headings within a section (Fine-tuning's Formatting, Inserting
+  text, Accessibility, Privacy and AI, the system check, TuxTalk Labs) are
+  in the accent colour with a line beneath, where plain bold ran together
+  with everything else.
+
 - A "www" address comes out whole: Parakeet often writes "www dot
   youtube.com", half joined, sometimes with the "dot" glued on ("www
   dotyoutube.com"), cut to its "d" ("wwwwdgoogle.com") or with a fourth w,
