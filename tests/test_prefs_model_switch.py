@@ -86,9 +86,9 @@ def test_a_new_several_languages_label_doesnt_reopen_the_picker(monkeypatch):
 
 
 def test_detect_automatically_stops_the_several_entry_naming_the_old_list(monkeypatch):
-    """Back to Detect automatically, the Several entry read "Several:
-    English, German…" until Preferences was opened again, though the list
-    was already empty (Ron's 0.27 test)."""
+    """Back to Detect automatically, the saved list is cleared and the
+    Several entry stops naming it: it kept "Several: English, German…"
+    until Preferences was opened again."""
     w = _build(monkeypatch, "parakeet-v3", "vulkan")
     language = _speech(w).language
     monkeypatch.setitem(w.config, "auto_languages", "en,de")
