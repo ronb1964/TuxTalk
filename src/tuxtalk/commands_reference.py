@@ -13,7 +13,8 @@ shown by an example each, and what to tell the AI can be worded any way.
 Each command is checked by its *kind*: "inline" (normalize_text turns it into
 punctuation or formatting mid-sentence), "key" (a closing "press enter",
 split_key_command), "undo" (detect_undo_command), "fix" (Fix a Word's
-phrases), "edit" ("edit that, ..."), "tone" (a tone said at the end of a
+phrases), "remember" ("remember that", voice_commands.handle_remember),
+"edit" ("edit that, ..."), "tone" (a tone said at the end of a
 dictation, or alone after one), "select" (voice_navigation),
 "correction" (a self-correction the AI acts on, found by its pattern),
 "instruction" (an example of what to tell the AI; any wording works),
@@ -220,6 +221,11 @@ SECTIONS = (
                  "fix the last word"),
                 "open Fix a Word on what you just said, to teach TuxTalk the right spelling "
                 "for next time", "fix", german=("Wort korrigieren", "korrigiere das Wort")),
+        Command(("remember that", "remember those", "remember that word"),
+                "remember the names you fixed by hand in your last dictation, as Fix a Word "
+                "would", "remember",
+                "Say it on its own, after retyping the word in the app. English dictation only "
+                "for now", german=("merk dir das", "merke dir das")),
     )),
     Section("Changing Your Mind", FIXING,
             note="Needs <b>Fix self-corrections with AI</b> turned on in Preferences → "

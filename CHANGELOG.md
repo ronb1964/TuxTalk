@@ -5,6 +5,18 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Say "remember that" after retyping a name TuxTalk got wrong, and it's
+  remembered as Fix a Word would: hold the dictation key, say only "remember
+  that", let go. It needs no next dictation, so a fix made after your last
+  one counts too, and no mouse, where the note's buttons were the only way
+  in. With the note on screen it answers it, and it works with the note
+  turned off. In German voice commands, "merk dir das". A sentence ending in
+  the words ("I hope you remember that") is typed as said.
+- Up to three names fixed by hand in one dictation are offered together
+  ("Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper
+  land”?"), where two fixed names offered neither. An ordinary edit beside a
+  fixed name ("big" to "large") is left out of it, and a dictation mostly
+  rewritten still offers nothing.
 - With the speech model on a graphics card and the AI on, the speech model
   loads first and the AI takes only the graphics memory it leaves, running
   the rest on the processor. The AI started first and counted the speech

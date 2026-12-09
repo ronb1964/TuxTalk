@@ -8,8 +8,9 @@ TYPED = "I deployed it with cooper netties yesterday. "
 
 
 def _found(typed, before, after=""):
-    found = cw.find_correction(typed, before, after)
-    return None if found is None else (found.heard, found.meant)
+    """(heard, meant) of the one fix found, a list of them for several, or None."""
+    found = [(fix.heard, fix.meant) for fix in cw.find_corrections(typed, before, after)]
+    return None if not found else found[0] if len(found) == 1 else found
 
 
 def test_a_retyped_name_is_noticed():
@@ -36,10 +37,29 @@ def test_edits_that_arent_a_misheard_name_offer_nothing(now):
     assert _found(TYPED, now) is None
 
 
-def test_two_separate_changes_offer_nothing():
-    """One run of changed words is a fix; two is editing."""
+def test_two_names_fixed_in_one_dictation_are_both_noticed():
+    """Only one changed run was a fix: two names misheard in one dictation
+    offered neither."""
     assert _found("We use cooper netties and hyper land daily.",
-                  "We use Kubernetes and Hyprland daily.") is None
+                  "We use Kubernetes and Hyprland daily.") == [
+        ("cooper netties", "Kubernetes"), ("hyper land", "Hyprland")]
+
+
+def test_an_edit_beside_a_fixed_name_leaves_only_the_name():
+    assert _found("We use cooper netties on big servers daily.",
+                  "We use Kubernetes on large servers daily.") == ("cooper netties", "Kubernetes")
+
+
+LONG = ("this morning we tried cooper netties first and then hyper land second and after "
+        "that jelly fin third and finally pod man fourth on the old server at work")
+
+
+def test_up_to_three_fixes_are_noticed_and_four_is_a_rewrite():
+    three = LONG.replace("cooper netties", "Kubernetes").replace("hyper land", "Hyprland")
+    three = three.replace("jelly fin", "Jellyfin")
+    assert [meant for _heard, meant in _found(LONG, three)] == [
+        "Kubernetes", "Hyprland", "Jellyfin"]
+    assert _found(LONG, three.replace("pod man", "Podman")) is None
 
 
 def test_a_name_given_its_capital_is_noticed():
@@ -157,7 +177,7 @@ def watch(monkeypatch, tmp_path):
 def test_a_corrected_dictation_is_offered_once(watch):
     cw.check_last_dictation()
     cw.check_last_dictation()
-    assert watch.offered == [cw.Correction("cooper netties", "Kubernetes")]
+    assert watch.offered == [[cw.Correction("cooper netties", "Kubernetes")]]
 
 
 def test_nothing_is_offered_with_the_setting_off(watch):
@@ -211,14 +231,14 @@ def note(monkeypatch, tmp_path):
 
 
 def test_the_note_asks_in_plain_words(note):
-    assert note.module.question(cw.Correction("cooper netties", "Kubernetes")) == (
+    assert note.module.question([cw.Correction("cooper netties", "Kubernetes")]) == (
         "Remember “Kubernetes” when you say “cooper netties”?")
 
 
 def test_remember_saves_it_as_fix_a_word_does(note):
     from gi.repository import Gtk
     correction = cw.Correction("cooper netties", "Kubernetes")
-    win, finish = note.module._build(correction, Gtk)
+    win, finish = note.module._build([correction], Gtk)
     remember = [b for b in _buttons(win) if b.get_label() == "Remember"][0]
     remember.clicked()
     finish(False)               # the timeout after a click changes nothing
@@ -230,7 +250,7 @@ def test_remember_saves_it_as_fix_a_word_does(note):
 def test_no_means_never_again(note):
     from gi.repository import Gtk
     correction = cw.Correction("cooper netties", "Kubernetes")
-    win, _finish = note.module._build(correction, Gtk)
+    win, _finish = note.module._build([correction], Gtk)
     [b for b in _buttons(win) if b.get_label() == "No"][0].clicked()
     assert note.saved == [] and cw.was_declined(correction)
 
@@ -240,7 +260,7 @@ def test_no_answer_asks_again_next_time(note):
     buttons, declined the word for good."""
     from gi.repository import Gtk
     correction = cw.Correction("cooper netties", "Kubernetes")
-    _win, finish = note.module._build(correction, Gtk)
+    _win, finish = note.module._build([correction], Gtk)
     finish(None)
     assert note.saved == [] and not cw.was_declined(correction)
 
@@ -277,7 +297,7 @@ def test_a_dictation_typed_while_reading_isnt_taken_for_a_fix(watch, monkeypatch
 
 def test_the_note_never_takes_the_keyboard(note):
     from gi.repository import Gtk
-    win, _finish = note.module._build(cw.Correction("cooper netties", "Kubernetes"), Gtk)
+    win, _finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     assert win.get_accept_focus() is False
     assert not any(b.get_can_focus() for b in _buttons(win))
 
@@ -292,7 +312,7 @@ def test_the_note_shows_its_question(note):
     """A colour Pango can't read blanked the whole label once."""
     from gi.repository import Gtk
     from gtk_text import widgets
-    win, _finish = note.module._build(cw.Correction("cooper netties", "Kubernetes"), Gtk)
+    win, _finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     label = next(w for w in widgets(win) if isinstance(w, Gtk.Label) and w.get_text()
                  and "Remember “" in w.get_text())
     assert "cooper netties" in label.get_text()
@@ -304,7 +324,7 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
     dictation ends with its full ten seconds."""
     from gi.repository import Gtk
     from tuxtalk import recording_state as rs
-    win, finish = note.module._build(cw.Correction("cooper netties", "Kubernetes"), Gtk)
+    win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     monkeypatch.setattr(note.module, "_current", finish)
     left = [note.module.SHOWN_S]
     monkeypatch.setattr(rs.state, "is_recording", True)
@@ -321,3 +341,105 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
         ticks += 1
     assert ticks == note.module.SHOWN_S
     assert note.saved == [] and not cw.was_declined(cw.Correction("cooper netties", "Kubernetes"))
+
+
+TWO = [cw.Correction("cooper netties", "Kubernetes"), cw.Correction("hyper land", "Hyprland")]
+
+
+def test_the_note_asks_about_every_fix_at_once(note):
+    assert note.module.question(TWO) == (
+        "Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper land”?")
+
+
+def test_remember_saves_every_fix_and_no_declines_them_all(note):
+    from gi.repository import Gtk
+    win, _finish = note.module._build(TWO, Gtk)
+    [b for b in _buttons(win) if b.get_label() == "Remember"][0].clicked()
+    assert note.saved == [("cooper netties", "Kubernetes"), ("hyper land", "Hyprland")]
+    assert note.said == ["Remembered: Kubernetes and Hyprland"]
+    win, _finish = note.module._build(TWO, Gtk)
+    [b for b in _buttons(win) if b.get_label() == "No"][0].clicked()
+    assert all(cw.was_declined(fix) for fix in TWO)
+
+
+def test_the_note_says_it_can_be_answered_by_voice(note, monkeypatch):
+    from gi.repository import Gtk
+    from gtk_text import widgets
+    from tuxtalk import live_settings as live
+    monkeypatch.setattr(live, "command_language", "en")
+    win, _finish = note.module._build(TWO, Gtk)
+    assert any(isinstance(w, Gtk.Label) and w.get_text() == "or say “remember that”"
+               for w in widgets(win))
+    monkeypatch.setattr(live, "command_language", "de")
+    assert note.module.voice_answer() == "or say „merk dir das“"
+
+
+# --- "remember that" --------------------------------------------------------------------------
+
+@pytest.fixture
+def said(watch, note, monkeypatch):
+    """voice_commands.handle_remember on what was said, with the last
+    dictation (watch) fixed in the window and no note on screen."""
+    from tuxtalk import live_settings as live
+    from tuxtalk import voice_commands
+    monkeypatch.setattr(live, "command_language", "en")
+    monkeypatch.setattr(note.module, "_current", None)
+    return lambda words: voice_commands.handle_remember(words, beeps_on=False)
+
+
+def test_remember_that_remembers_a_fix_made_after_the_last_dictation(said, note):
+    """Done dictating, then a fixed name: no later dictation brings the note."""
+    assert said("Remember that.") is True
+    assert note.saved == [("cooper netties", "Kubernetes")]
+    assert note.said == ["Remembered: Kubernetes"]
+
+
+def test_remember_that_answers_the_note_on_screen(said, note, monkeypatch):
+    answered = []
+    monkeypatch.setattr(note.module, "answer_shown", lambda: answered.append(True) or True)
+    assert said("remember that") is True
+    assert answered == [True] and note.saved == []
+
+
+def test_remember_that_with_nothing_fixed_says_so_and_saves_nothing(said, note, watch):
+    watch.text["now"] = "Notes. " + TYPED
+    assert said("Remember that.") is True
+    assert note.saved == [] and note.said == ["No word changed in your last dictation"]
+
+
+def test_remember_that_in_another_window_says_so(said, note, watch):
+    watch.text["same"] = None
+    assert said("Remember that.") is True
+    assert note.saved == [] and note.said == ["Can't see your last dictation here"]
+
+
+def test_remember_that_overrides_an_earlier_no(said, note):
+    """Said, it's the user's own ask: a pair declined on the note is saved."""
+    cw.decline(cw.Correction("cooper netties", "Kubernetes"))
+    said("Remember that.")
+    assert note.saved == [("cooper netties", "Kubernetes")]
+
+
+@pytest.mark.parametrize("words", ["I hope you remember that.", "Remember that I'm away.",
+                                   "merk dir das"])
+def test_remember_that_is_a_command_only_said_on_its_own(said, note, words):
+    """A sentence ending in the words is typed: people say it all the time.
+    The German words count only with voice commands in German."""
+    assert said(words) is False and note.saved == []
+
+
+def test_merk_dir_das_with_voice_commands_in_german(said, note, monkeypatch):
+    from tuxtalk import live_settings as live
+    monkeypatch.setattr(live, "command_language", "de")
+    assert said("Merk dir das.") is True
+    assert note.saved == [("cooper netties", "Kubernetes")]
+
+
+def test_the_note_doesnt_ask_about_a_word_remembered_on_its_way(note, monkeypatch):
+    """"remember that" said as the note was about to show saved the word."""
+    from tuxtalk import vocabulary
+    monkeypatch.setattr(note.module, "_current", None)
+    monkeypatch.setattr(vocabulary, "existing_fix",
+                        lambda heard: {"cooper netties": "Kubernetes"}.get(heard))
+    note.module._show_now(TWO[:1], None)
+    assert note.module._current is None

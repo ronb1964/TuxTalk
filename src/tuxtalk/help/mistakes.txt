@@ -9,19 +9,24 @@
     speech model. Handy for names, brands and technical terms, like
     "bamboo studio" → BambuStudio.
   • Or just fix it by hand: retype the wrong word in the app, then hold
-    <b>{hold}</b> for your next dictation. A small note asks <i>Remember
-    “Kubernetes” when you say “cooper netties”?</i>, and Remember saves it as
-    Fix a Word would. No, and it won't ask about that fix again. It stays while
-    you dictate; left alone, it goes 10 seconds after your dictation ends and
-    asks the next time you fix it. It
-    works in apps that let TuxTalk read the text around the cursor, when you
-    dictate in English, and only for a name or a term, not an everyday word.
+    <b>{hold}</b>, say only <b>remember that</b>, let go. TuxTalk sees what you
+    changed in your last dictation and remembers it as Fix a Word would, up to
+    three names fixed in one dictation.
+  • If you go on dictating instead, a small note asks <i>Remember “Kubernetes”
+    when you say “cooper netties”?</i> Click Remember, or once you've finished
+    that dictation, hold <b>{hold}</b>, say only <b>remember that</b>, let go.
+    No, and it won't ask about that fix again. It stays while you dictate;
+    left alone, it goes 10 seconds after your dictation ends and asks the next
+    time you fix it.
+  • Both work in apps that let TuxTalk read the text around the cursor, when
+    you dictate in English, and only for a name or a term, not an everyday word,
+    nor yet a word at the very start or end of the dictation.
     Giving a name its capital counts too ("jellyfin" to "Jellyfin").
     When what it misheard is an everyday word ("on" for the brand Onn) or an
     abbreviation ("MB" for Emby), it offers the word beside it too ("on box"
     to "Onn box"), so not every "on" or "MB" changes. On Wayland the note
-    needs XWayland, which nearly every desktop has. Turn it off in
-    Preferences → Words.
+    needs XWayland, which nearly every desktop has. Turn the note off in
+    Preferences → Words; <b>remember that</b> still works.
 
 ### Your Words: names and terms spelled your way
 In <b>Preferences → Words</b>.

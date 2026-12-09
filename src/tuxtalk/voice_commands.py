@@ -164,10 +164,15 @@ _GERMAN_FIX_WORD_PHRASES = frozenset({
 })
 
 
+def _said(raw: str) -> str:
+    """*raw* as a whole-dictation command is compared: lower case, words only."""
+    return " ".join(re.sub(r"[^\w\s]", " ", raw.lower()).split())
+
+
 def handle_fix_word(raw: str, beeps_on: bool) -> bool:
     """"fix that word": open Fix a Word over the app, on the newest dictation.
     True when the dictation was that command."""
-    said = " ".join(re.sub(r"[^\w\s]", " ", raw.lower()).split())
+    said = _said(raw)
     german = said in _GERMAN_FIX_WORD_PHRASES and live.command_language == "de"
     if said not in _FIX_WORD_PHRASES and not german:
         return False
@@ -201,6 +206,49 @@ def handle_fix_word(raw: str, beeps_on: bool) -> bool:
         return True
     if handoff:
         _remove_when_closed(window, handoff)
+    return True
+
+
+# "remember that": the whole dictation is one of these. Said at the end of
+# a dictation the words are often a sentence's own ("I hope you remember that").
+_REMEMBER_PHRASES = frozenset({
+    "remember that", "remember that word", "remember those", "remember those words",
+    "remember this",
+})
+_GERMAN_REMEMBER_PHRASES = frozenset({
+    "merk dir das", "merke dir das", "merk dir das wort", "merk dir die wörter", "das merken",
+})
+
+
+def handle_remember(raw: str, beeps_on: bool) -> bool:
+    """"remember that": remember the words fixed by hand in the last
+    dictation, as the Remember note's button does (correction_watch,
+    remember_note): its answer when it's on screen, else a look at the
+    window now, so a fix made after the last dictation needs no other one.
+    True when the dictation was that command."""
+    said = _said(raw)
+    german = said in _GERMAN_REMEMBER_PHRASES and live.command_language == "de"
+    if said not in _REMEMBER_PHRASES and not german:
+        return False
+    logger.info("Voice command: remember that")
+    from . import correction_watch, remember_note, screen_message, vocabulary
+    if remember_note.answer_shown():
+        beeps.beep(beeps_on, *READY_BEEP)
+        return True
+    fixes = correction_watch.corrections_now(rs.state.last_message)
+    if fixes is None:
+        why = ("Remembering a fixed word works in English only for now"
+               if not correction_watch.dictating_in_english()
+               else "Can't see your last dictation here")
+    else:
+        fixes = [fix for fix in fixes if vocabulary.existing_fix(fix.heard) != fix.meant]
+        why = "" if fixes else "No word changed in your last dictation"
+    if why:
+        screen_message.show_over_active_window(why, low=True)
+        beeps.beep(beeps_on, *CANCEL_BEEP)
+        return True
+    remember_note.answer(fixes, True)
+    beeps.beep(beeps_on, *READY_BEEP)
     return True
 
 

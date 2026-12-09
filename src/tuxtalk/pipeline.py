@@ -512,6 +512,8 @@ def _ran_as_command(raw: str, job: _Job) -> bool:
                 or voice_commands.handle_navigation(raw, job.beeps_on)
                 # "fix that word": Fix a Word on the dictation before this one.
                 or voice_commands.handle_fix_word(raw, job.beeps_on)
+                # "remember that": the words fixed by hand in the last dictation.
+                or voice_commands.handle_remember(raw, job.beeps_on)
                 # "open Firefox", "new tab" (TuxTalk Labs). A phrase cut at a
                 # pause ends its recording when the command acted.
                 or voice_commands.handle_voice_action(

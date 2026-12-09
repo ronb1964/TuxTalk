@@ -47,6 +47,8 @@ def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
         # As the speech model writes it: a capital and a period.
         assert voice_commands.handle_fix_word(f"{phrase.capitalize()}.", False)
         assert opened[0][0] == "tuxtalk.fix_word_dialog"
+    elif kind == "remember":
+        assert voice_commands._said(f"{phrase.capitalize()}.") in voice_commands._REMEMBER_PHRASES
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase)
     elif kind == "tone":
@@ -111,6 +113,9 @@ def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, r
         opened = []
         monkeypatch.setattr(explain, "start_helper_window", lambda *args: opened.append(args))
         assert voice_commands.handle_fix_word(f"{phrase.capitalize()}.", False)
+    elif kind == "remember":
+        assert (voice_commands._said(f"{phrase.capitalize()}.")
+                in voice_commands._GERMAN_REMEMBER_PHRASES)
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase, "de")
     elif kind == "select":

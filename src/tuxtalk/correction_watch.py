@@ -6,9 +6,11 @@ The last dictation as typed (last_dictation.on_screen) is looked for in the
 text around the cursor, read over the accessibility bus. A correction is
 one run of one to three words replaced by one to three others, with most of
 the dictation still there as it was, and a name or a term among the new
-words: changing "big" to "large" is editing, not a mishearing. A run whose
-words would mean anything on their own takes a word beside it into the fix. Apps that
-don't answer are skipped, as fitting the sentence skips them.
+words: changing "big" to "large" is editing, not a mishearing. Up to
+MAX_FIXES such runs are each a fix of their own; an edit among them is left
+out. A run whose words would mean anything on their own takes a word beside
+it into the fix. Apps that don't answer are skipped, as fitting the
+sentence skips them.
 
 Nothing the user wrote is logged or kept: the pairs declined are stored as
 hashes only (declined-fixes.txt), so the file holds no dictated words.
@@ -27,8 +29,10 @@ logger = setup_logger(__name__)
 
 DECLINED_FILE = "declined-fixes.txt"
 MAX_WORDS = 3            # a fix replaces at most this many words, with at most this many
-# Of the dictation's words, at least this share, and at least two, must be
-# there unchanged: less, and it was rewritten, not fixed.
+MAX_FIXES = 3            # more runs changed than this is rewriting, not fixing
+# Of the dictation's words, each fixed run counted as one, at least this
+# share, and at least two, must be there unchanged: less, and it was
+# rewritten, not fixed.
 KEPT_SHARE = 0.6
 # Around the cursor, the dictation's length twice over plus this, at most
 # MAX_READ: enough to find it again after a fix that made it longer.
@@ -82,12 +86,12 @@ def _words(text):
     return found
 
 
-def _one_replaced_run(typed, around, case=False):
-    """The (typed slice, around slice) of the one run of words replaced in
-    *around*'s copy of *typed* (both _words lists), or None when there's no
-    such single run inside it: none, several, or a change at an end, which
-    can't be told from the text around it. With *case*, words differing
-    only in capitals differ."""
+def _replaced_runs(typed, around, case=False):
+    """The (typed slice, around slice) of each run of words replaced in
+    *around*'s copy of *typed* (both _words lists), in order, or None when
+    there's none, a word was added or taken out (an edit), or a change is
+    at an end, which can't be told from the text around it. With *case*,
+    words differing only in capitals differ."""
     def key(word):
         return word.core if case else word.low
     matcher = difflib.SequenceMatcher(None, [key(w) for w in typed], [key(w) for w in around],
@@ -100,10 +104,9 @@ def _one_replaced_run(typed, around, case=False):
     if ops[equal[0]][1] != 0 or ops[equal[-1]][2] != len(typed):
         return None
     changed = [op for op in inner if op[0] != "equal"]
-    if len(changed) != 1 or changed[0][0] != "replace":
+    if not changed or any(op[0] != "replace" for op in changed):
         return None
-    _tag, i1, i2, j1, j2 = changed[0]
-    return (i1, i2), (j1, j2)
+    return [((i1, i2), (j1, j2)) for _tag, i1, i2, j1, j2 in changed]
 
 
 def _any_word(word) -> bool:
@@ -115,21 +118,16 @@ def _any_word(word) -> bool:
     return is_everyday(word.low) or is_risky(word.low) or word.core.isupper()
 
 
-def _capital_only_run(typed, around):
-    """The run (as _one_replaced_run) of a name given its capital by hand
-    ("jellyfin" to "Jellyfin"); None for anything else: a capital starting
-    a sentence split by hand ("report. Will you"), an everyday word's, or
-    one taken away."""
-    run = _one_replaced_run(typed, around, case=True)
-    if run is None:
-        return None
+def _capital_only(typed, around, run) -> bool:
+    """Whether *run* (as _replaced_runs gives it) is a name given its
+    capital by hand ("jellyfin" to "Jellyfin"), not a capital starting a
+    sentence split by hand ("report. Will you"), an everyday word's, or one
+    taken away."""
     (i1, i2), (j1, j2) = run
     pairs = list(zip(typed[i1:i2], around[j1:j2], strict=False))
     starts_sentence = re.search(r"[.!?\u2026:][\"'\u201d\u2019)\]}]*$", around[j1 - 1].raw)
-    if (i2 - i1 != j2 - j1 or starts_sentence
-            or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs)):
-        return None
-    return run
+    return not (i2 - i1 != j2 - j1 or starts_sentence
+                or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs))
 
 
 def _with_a_neighbour(typed, around, run):
@@ -148,44 +146,60 @@ def _with_a_neighbour(typed, around, run):
     return None
 
 
-def find_correction(typed, before, after) -> Correction | None:
-    """The correction the user made to the dictation *typed*, from the text
-    *before* and *after* the cursor now, or None when there's none to offer.
-    Words are compared without their capitals first, so an app's own
-    capitals elsewhere don't hide a fix; only when nothing else changed is
-    a capital alone one (_capital_only_run)."""
-    from .vocabulary import is_risky
-    from .word_cases import is_everyday
+def find_corrections(typed, before, after) -> list[Correction]:
+    """The corrections the user made to the dictation *typed*, from the text
+    *before* and *after* the cursor now, in order; none when it was
+    rewritten rather than fixed. Words are compared without their capitals
+    first, so an app's own capitals elsewhere don't hide a fix; only when
+    nothing else changed are capitals alone fixes (_capital_only)."""
     around = before + after
     if " ".join(typed.split()) in " ".join(around.split()):
-        return None
+        return []
     typed_words, around_words = _words(typed), _words(around)
-    run = (_one_replaced_run(typed_words, around_words)
-           or _capital_only_run(typed_words, around_words))
-    if run is None:
-        return None
+    runs = _replaced_runs(typed_words, around_words)
+    if runs is None:
+        runs = _replaced_runs(typed_words, around_words, case=True) or []
+        runs = [run for run in runs if _capital_only(typed_words, around_words, run)]
+    if not runs or _rewritten(typed_words, runs):
+        return []
+    fixes = (_as_correction(typed_words, around_words, run) for run in runs)
+    return [fix for fix in fixes if fix is not None]
+
+
+def _rewritten(typed, runs) -> bool:
+    """Whether *runs* (as _replaced_runs gives them) of the dictation *typed*
+    rewrote it rather than fixed words: too many runs, too long a run, or
+    too little left as it was. Each run counts once there, however many
+    words the engine split the name into: "cooper netties" and "hyper land"
+    are two mistakes in an eight-word sentence, not half of it rewritten."""
+    kept = len(typed) - sum(i2 - i1 for (i1, i2), _ in runs)
+    return (len(runs) > MAX_FIXES or kept < max(2, KEPT_SHARE * (kept + len(runs)))
+            or any(i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS for (i1, i2), (j1, j2) in runs))
+
+
+def _as_correction(typed, around, run) -> Correction | None:
+    """The Correction *run* (as _replaced_runs gives it) makes, or None when
+    it's an edit rather than a misheard name."""
+    from .vocabulary import is_risky
+    from .word_cases import is_everyday
     (i1, i2), (j1, j2) = run
-    kept = len(typed_words) - (i2 - i1)
-    if kept < max(2, KEPT_SHARE * len(typed_words)) or i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS:
-        return None
     # Only everyday words typed in is an edit, not a misheard name: asked of
     # what was typed, before a word beside it ("big" to "large" before a
     # name) can make it look like one.
-    if all(is_everyday(w.low) for w in around_words[j1:j2]):
+    if all(is_everyday(w.low) for w in around[j1:j2]):
         return None
     # One word that means anything on its own, or a run of only the most
     # common words ("on the"), takes a word beside it; "see sharp" is a
-    # phrase already. The run is inside the dictation (_one_replaced_run),
-    # so it has a word on each side.
-    heard = typed_words[i1:i2]
-    if (_any_word(heard[0]) if len(heard) == 1
-            else all(is_risky(w.low) for w in heard)):
-        run = _with_a_neighbour(typed_words, around_words, run)
+    # phrase already. The run is inside the dictation (_replaced_runs), so
+    # it has a word on each side.
+    heard = typed[i1:i2]
+    if _any_word(heard[0]) if len(heard) == 1 else all(is_risky(w.low) for w in heard):
+        run = _with_a_neighbour(typed, around, run)
         if run is None:
             return None
         (i1, i2), (j1, j2) = run
-    return Correction(" ".join(w.low for w in typed_words[i1:i2]),
-                      " ".join(w.core for w in around_words[j1:j2]))
+    return Correction(" ".join(w.low for w in typed[i1:i2]),
+                      " ".join(w.core for w in around[j1:j2]))
 
 
 # --- the pairs declined -----------------------------------------------------------------------
@@ -225,7 +239,8 @@ def decline(correction) -> None:
 
 # --- when a recording starts --------------------------------------------------------------------
 
-def _worth_offering(correction) -> bool:
+def worth_offering(correction) -> bool:
+    """Whether to ask about *correction*: not declined, nor remembered already."""
     from . import vocabulary
     return (not was_declined(correction)
             and vocabulary.existing_fix(correction.heard) != correction.meant)
@@ -233,8 +248,8 @@ def _worth_offering(correction) -> bool:
 
 def check_last_dictation() -> None:
     """Look once at the last dictation, if the focus is still on the window it
-    went to, and offer to remember a word the user corrected in it. Run on a
-    thread of its own as a recording starts: it reads over D-Bus. A problem
+    went to, and offer to remember the words the user corrected in it. Run on
+    a thread of its own as a recording starts: it reads over D-Bus. A problem
     is logged, never raised: nothing would catch it on that thread."""
     try:
         _check_last_dictation()
@@ -255,25 +270,42 @@ def _first_look(message) -> bool:
 
 def _check_last_dictation():
     """check_last_dictation's work."""
-    from . import atspi_helper, focused_window, last_dictation, language_limit
-    from . import live_settings as live
     from . import recording_state as rs
     message = rs.state.last_message
     if not _first_look(message):
         return
-    if "en" not in language_limit.possible_languages(live.settings, live.settings.language):
-        return          # the list of everyday words is English
+    fixes = [fix for fix in corrections_now(message) or [] if worth_offering(fix)]
+    if not fixes:
+        return
+    logger.info(f"The last dictation was corrected by hand ({len(fixes)} words); offering "
+                "to remember the fixes")
+    from . import remember_note
+    remember_note.offer(fixes)
+
+
+def dictating_in_english() -> bool:
+    """Whether English is among the languages dictated in: the list that
+    tells a name from an everyday word is English."""
+    from . import language_limit
+    from . import live_settings as live
+    return "en" in language_limit.possible_languages(live.settings, live.settings.language)
+
+
+def corrections_now(message) -> list[Correction] | None:
+    """The words the user fixed by hand in the dictation *message* (the
+    last one typed), read from the focused window now; None when it can't
+    be told: dictating in another language, the focus in another window,
+    an app that doesn't answer, or another dictation typed meanwhile."""
+    from . import atspi_helper, focused_window, last_dictation
+    from . import recording_state as rs
+    if not dictating_in_english():
+        return None
     typed, where = last_dictation.on_screen(), last_dictation.where_typed()
     if not typed.strip() or focused_window.same_window(where, focused_window.look()) is not True:
-        return
+        return None
     chars = min(MAX_READ, 2 * len(typed) + READ_MARGIN)
     text = atspi_helper.text_around_cursor(chars, focused_app=focused_window.focused_app)
     # A dictation typed meanwhile makes *typed* another one's text: no fix to find.
     if text is None or rs.state.last_message is not message:
-        return
-    correction = find_correction(typed, *text)
-    if correction is None or not _worth_offering(correction):
-        return
-    logger.info("The last dictation was corrected by hand; offering to remember the fix")
-    from . import remember_note
-    remember_note.offer(correction)
+        return None
+    return find_corrections(typed, *text)

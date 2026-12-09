@@ -150,7 +150,9 @@ class WordsTab(Tab):
             "Retype a name TuxTalk got wrong (\u201ccooper netties\u201d to "
             "\u201cKubernetes\u201d) and start\n"
             "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
-            "would. No word is saved unless you click Remember.\n\n"
+            "would. No word is saved unless you click Remember.\n"
+            "Or, after fixing it, hold your dictation key and say \u201cremember that\u201d:\n"
+            "that works with this box off too.\n\n"
             "It reads the text around the cursor, in apps that allow it, as fitting the\n"
             "sentence does. English only for now.")
         return check
