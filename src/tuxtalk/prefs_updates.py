@@ -15,7 +15,7 @@ from .desktop_detect import is_gnome
 from .logger import setup_logger
 from .prefs_tab import Tab, dropdown, section_title, subheading
 from .progress_window import run_with_progress
-from .ui_style import WARNING_AMBER, show_message
+from .ui_style import WARNING_AMBER, follow_links, show_message
 
 logger = setup_logger(__name__)
 
@@ -83,6 +83,7 @@ def _how_it_updates(install_type):
     row.pack_start(info, False, True, 0)
     changelog_link = Gtk.LinkButton.new_with_label(
         update_checker.get_releases_url(), "Full changelog")
+    follow_links(changelog_link)
     changelog_link.set_valign(Gtk.Align.CENTER)
     row.pack_start(changelog_link, False, False, 0)
     return row

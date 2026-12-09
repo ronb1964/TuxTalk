@@ -217,10 +217,13 @@ def test_report_a_problem_in_a_card_opens_its_window(help_window, monkeypatch):
     assert opened == [label]
 
 
-def test_a_web_link_is_left_to_gtk_to_open(monkeypatch):
-    """Help handles only its own Report a problem link; any other is a web
-    page, which GTK opens. (The handler is called directly: emitting the
-    signal would open the browser.)"""
-    from tuxtalk import help_dialog
+def test_a_web_link_opens_in_the_browser(monkeypatch):
+    """Help's own Report a problem link opens its window; any other is a web
+    page, handed to the browser as TuxTalk starts apps (test_web_links)."""
+    from tuxtalk import app_launcher, help_dialog
+    handed = []
     monkeypatch.setattr(help_dialog, "_open_report", lambda widget: pytest.fail("opened"))
-    assert help_dialog._on_link(None, help_text.ISSUES_URL) is False
+    monkeypatch.setattr(app_launcher, "open_uri", lambda url: handed.append(url) or True)
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    assert help_dialog._on_link(None, help_text.ISSUES_URL) is True
+    assert handed == [help_text.ISSUES_URL]

@@ -256,6 +256,28 @@ def selectable_text(label):
 FALLBACK_ACCENT = (0x4c / 255, 0xaf / 255, 0x50 / 255)
 
 
+def open_web_page(uri) -> bool:
+    """Open *uri* in the user's browser if it's a web page, started as
+    TuxTalk starts apps (app_launcher.open_uri). GTK's own opening started a
+    browser that wasn't running yet with TuxTalk's Python settings and
+    library folders. An activate-link handler's answer: False for anything
+    else, or when it couldn't open (GTK then opens it its own way), and in
+    the Flatpak, whose portal opens links with the desktop's environment."""
+    if os.environ.get("FLATPAK_ID") or not uri.startswith(("https://", "http://")):
+        return False
+    from . import app_launcher
+    return app_launcher.open_uri(uri)
+
+
+def follow_links(widget):
+    """Open the web links of *widget*, a Gtk.LinkButton or a Gtk.Label with
+    links in its markup, with open_web_page."""
+    if isinstance(widget, Gtk.LinkButton):
+        widget.connect("activate-link", lambda button: open_web_page(button.get_uri()))
+    elif isinstance(widget, Gtk.Label):
+        widget.connect("activate-link", lambda _label, uri: open_web_page(uri))
+
+
 def desktop_accent_rgb():
     """The desktop theme's accent color as (r, g, b) in 0..1: what the
     recording indicator paints in "System accent" mode, and what
@@ -735,6 +757,8 @@ def show_message(parent, kind, title, text="", buttons=Gtk.ButtonsType.OK,
             button.get_style_context().add_class("destructive-action")
     if text and markup:
         dialog.format_secondary_markup(text)
+        for label in dialog.get_message_area().get_children():
+            follow_links(label)
     elif text:
         dialog.format_secondary_text(text)
     if default is not None:

@@ -9,6 +9,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import app_icon, notes_text  # noqa: E402
+from .ui_style import follow_links  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -163,7 +164,9 @@ def _links(content):
     for uri, label in (("https://tuxtalk.app/", "Website"),
                        ("https://github.com/ronb1964/TuxTalk", "GitHub Repository"),
                        (update_checker.get_releases_url(), "View Full Changelog")):
-        links_box.pack_start(Gtk.LinkButton.new_with_label(uri, label), False, False, 0)
+        link = Gtk.LinkButton.new_with_label(uri, label)
+        follow_links(link)
+        links_box.pack_start(link, False, False, 0)
     content.pack_start(links_box, False, False, 0)
 
 

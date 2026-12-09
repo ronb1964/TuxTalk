@@ -118,19 +118,19 @@ echo "   Python version: $PYTHON_VERSION"
 cp -L $VENV_PATH/bin/python3 AppDir/usr/bin/python3
 chmod +x AppDir/usr/bin/python3
 
-# Bundle Python shared library
-echo "   Bundling libpython..."
-if [ -f "/usr/lib/x86_64-linux-gnu/libpython${PYTHON_VERSION}.so.1.0" ]; then
-    cp "/usr/lib/x86_64-linux-gnu/libpython${PYTHON_VERSION}.so.1.0" AppDir/usr/lib/
-else
-    echo "❌ ERROR: Could not find libpython${PYTHON_VERSION}.so.1.0"
+# No libpython: Ubuntu's python3 has it built in (readelf lists no
+# libpython among its NEEDED), and no bundled module links it.
+if ldd AppDir/usr/bin/python3 | grep -q libpython; then
+    echo "❌ ERROR: this python3 loads libpython${PYTHON_VERSION}.so: bundle it again"
     exit 1
 fi
 
-# Copy Python standard library
+# Copy Python standard library, without config-*: the static libpython
+# archives (20 MB) and Makefile there are for compiling against Python.
 echo "   Copying Python stdlib..."
 mkdir -p "AppDir/usr/lib/python${PYTHON_VERSION}"
 rsync -a --exclude='site-packages' --exclude='__pycache__' --exclude='*.pyc' \
+    --exclude="config-${PYTHON_VERSION}-*" \
     "/usr/lib/python${PYTHON_VERSION}/" "AppDir/usr/lib/python${PYTHON_VERSION}/"
 
 # Copy Python packages (excluding large unnecessary ones)

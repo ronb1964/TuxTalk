@@ -1,0 +1,104 @@
+"""Web links in TuxTalk's windows open in the user's browser the way TuxTalk
+starts apps (app_launcher.open_uri, with launch_env's clean environment).
+
+GTK's own opening handed a browser that wasn't running yet TuxTalk's
+PYTHONHOME, GI_TYPELIB_PATH and AppImage library folders. The browser is
+never really started here: app_launcher.open_uri is replaced, and it says
+the page opened, so GTK's own handler never runs either.
+"""
+import pytest
+from gi.repository import Gtk
+
+from gtk_text import widgets
+from tuxtalk import app_launcher, ui_style
+
+PAGE = "https://github.com/ronb1964/TuxTalk/discussions"
+
+
+@pytest.fixture
+def opened(monkeypatch):
+    """The addresses handed to the browser."""
+    handed = []
+    monkeypatch.setattr(app_launcher, "open_uri", lambda url: handed.append(url) or True)
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    return handed
+
+
+def test_a_link_in_a_labels_text_opens_through_tuxtalks_launcher(opened):
+    label = Gtk.Label()
+    label.set_markup(f'Leave a note on <a href="{PAGE}">Discussions</a>.')
+    ui_style.follow_links(label)
+    assert label.emit("activate-link", PAGE) is True
+    assert opened == [PAGE]
+
+
+def test_a_link_button_opens_through_tuxtalks_launcher(opened):
+    button = Gtk.LinkButton.new_with_label(PAGE, "Send feedback")
+    ui_style.follow_links(button)
+    assert button.emit("activate-link") is True
+    assert opened == [PAGE]
+
+
+@pytest.mark.parametrize("uri", ["mailto:someone@example.com", "file:///tmp/notes.txt"])
+def test_anything_but_a_web_page_is_left_to_gtk(opened, uri):
+    assert ui_style.open_web_page(uri) is False
+    assert opened == []
+
+
+def test_the_flatpak_leaves_links_to_its_portal(opened, monkeypatch):
+    """The portal opens links outside the sandbox, with the desktop's own
+    environment."""
+    monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    assert ui_style.open_web_page(PAGE) is False
+    assert opened == []
+
+
+def _web_links(window):
+    """(widget, address) for every web link in *window*."""
+    import re
+    for widget in widgets(window):
+        if isinstance(widget, Gtk.LinkButton):
+            yield widget, widget.get_uri()
+        elif isinstance(widget, Gtk.Label) and widget.get_use_markup():
+            for address in re.findall(r'<a href="(https?://[^"]+)"', widget.get_label()):
+                yield widget, address
+
+
+def _follow_every_link(window, opened):
+    links = list(_web_links(window))
+    assert links
+    for widget, address in links:
+        args = () if isinstance(widget, Gtk.LinkButton) else (address,)
+        assert widget.emit("activate-link", *args) is True, address
+    assert opened == [address for _widget, address in links]
+
+
+def test_every_link_in_help_opens_through_tuxtalks_launcher(opened, monkeypatch):
+    from tuxtalk import help_dialog
+    shown = []
+    monkeypatch.setattr(Gtk.Window, "show_all", lambda self: shown.append(self))
+    monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
+    help_dialog.show_help_dialog()
+    try:
+        _follow_every_link(shown[0], opened)
+    finally:
+        shown[0].destroy()
+
+
+def test_every_link_in_about_opens_through_tuxtalks_launcher(opened, about_window):
+    _follow_every_link(about_window, opened)
+
+
+def test_a_message_with_a_link_opens_it_through_tuxtalks_launcher(opened, monkeypatch):
+    """Uninstall's last message asks for feedback with a link."""
+    shown = []
+
+    def run(dialog):        # the links are followed while the box is up
+        _follow_every_link(dialog, opened)
+        shown.append(dialog)
+        return Gtk.ResponseType.OK
+    monkeypatch.setattr(Gtk.Dialog, "run", run)
+    ui_style.show_message(None, Gtk.MessageType.INFO, "TuxTalk is uninstalled",
+                          f'If TuxTalk didn\'t work out for you, <a href="{PAGE}">tell us '
+                          "why</a>.", markup=True)
+    assert shown

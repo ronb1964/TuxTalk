@@ -12,7 +12,7 @@ from gi.repository import GLib, Gtk
 from . import extension_helper
 from .config import saved_hold_key
 from .logger import setup_logger
-from .ui_style import more_below_bar, show_message
+from .ui_style import follow_links, more_below_bar, show_message
 
 logger = setup_logger(__name__)
 
@@ -124,6 +124,7 @@ def _note(markup, width=-1):
     """A wrapped, left-aligned note set apart from the line above."""
     label = Gtk.Label()
     label.set_markup(markup)
+    follow_links(label)
     label.set_halign(Gtk.Align.START)
     label.set_xalign(0)
     label.set_margin_top(10)
@@ -137,7 +138,7 @@ def _notes(vbox, extension_installed):
     extension went in (it starts after logging out and back in)."""
     # A single, passive feedback invitation. It lives here on purpose: this
     # screen is seen once and dismissed, so the ask never interrupts dictation
-    # later. GTK opens the link in the user's default browser when clicked.
+    # later. The link opens in the user's default browser (follow_links).
     vbox.pack_start(_note(
         '<span>Once you\'ve tried it out, I\'d love to hear how it\'s '
         'working for you, good or bad. Leave a note on the '

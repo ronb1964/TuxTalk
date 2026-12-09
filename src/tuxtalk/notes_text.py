@@ -8,6 +8,7 @@ import re
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from .logger import setup_logger
+from .ui_style import open_web_page
 
 logger = setup_logger(__name__)
 
@@ -99,6 +100,8 @@ def scrolled_notes(text):
 
 def _open(view, url):
     """Open *url* in the browser."""
+    if open_web_page(url):
+        return
     try:
         Gtk.show_uri_on_window(view.get_toplevel(), url, Gdk.CURRENT_TIME)
     except GLib.Error as e:

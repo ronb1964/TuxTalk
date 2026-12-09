@@ -553,6 +553,18 @@ def _no_real_sound(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_browser(monkeypatch):
+    """No test may start a real app or open a page in the user's browser (a
+    link handler did both): one that gets here fails; fake app_launcher.open_uri."""
+    from gi.repository import Gio, Gtk
+    def _refuse(*_args, **_kwargs):
+        raise AssertionError("tests must not start real apps or open real pages")
+    for owner, name in ((Gio.DesktopAppInfo, "launch_uris_as_manager"),
+                        (Gio.AppInfo, "launch_default_for_uri"), (Gtk, "show_uri_on_window")):
+        monkeypatch.setattr(owner, name, _refuse)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_media_players(monkeypatch):
     """Never let a test pause the user's music.
 

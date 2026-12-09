@@ -12,7 +12,7 @@ import urllib.parse
 import pytest
 from gi.repository import GLib, Gtk
 
-from tuxtalk import help_dialog, problem_report, problem_report_window
+from tuxtalk import app_launcher, help_dialog, problem_report, problem_report_window
 from tuxtalk.config import Settings
 
 # The real one, before the report fixture stands in for it.
@@ -237,7 +237,8 @@ def test_opening_an_issue_copies_the_report_and_opens_the_form(window, monkeypat
     win = window()
     copied, opened = [], []
     monkeypatch.setattr(win, "_copy", lambda: copied.append(win._text()) or True)
-    monkeypatch.setattr(Gtk, "show_uri_on_window", lambda w, uri, t: opened.append(uri))
+    monkeypatch.setattr(app_launcher, "open_uri", lambda uri: opened.append(uri) or True)
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
     win._on_issue(None)
     assert copied == ["the report"]
     assert opened and opened[0].startswith(problem_report_window.ISSUE_URL)

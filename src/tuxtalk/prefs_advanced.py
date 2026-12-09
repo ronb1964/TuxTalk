@@ -12,7 +12,7 @@ from .prefs_system_check import SystemCheck
 from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
                         subheading, tip_label)
 from .prefs_type_at_pause import TypeAtPause
-from .ui_style import show_message
+from .ui_style import follow_links, show_message
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -677,6 +677,7 @@ class AdvancedTab(Tab):
         labs_help.connect("clicked", lambda _b: show_help_dialog(tab="writing"))
         labs_links.pack_start(labs_help, False, False, 0)
         labs_feedback = Gtk.LinkButton.new_with_label(FEEDBACK_URL, "Send feedback")
+        follow_links(labs_feedback)
         labs_feedback.set_tooltip_text("Tell us how the Labs features work for you "
                                        "(TuxTalk Discussions on GitHub)")
         labs_links.pack_start(labs_feedback, False, False, 0)

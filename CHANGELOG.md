@@ -25,6 +25,13 @@ before 0.15.0, so older entries use that name.
 - A "www" address whose name Parakeet writes as two words comes out
   whole: "www dot you tube dot com" typed "Www dot you tube.com." and
   now types www.youtube.com.
+- A link clicked in TuxTalk's windows (Help, About, Preferences, Report a
+  Problem, the setup's last page) opens the browser the way TuxTalk opens
+  apps, with your desktop's own settings. A browser that wasn't running
+  yet was started with TuxTalk's Python and library settings from the
+  AppImage and the packages, which could make it misbehave.
+- The AppImage leaves out about 25 MB (unpacked) of Python's files for
+  compiling programs, which it never used.
 
 ## [0.27.0] - 2026-12-08
 

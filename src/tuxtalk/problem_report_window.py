@@ -11,6 +11,8 @@ import urllib.parse
 
 from gi.repository import Gdk, GLib, Gtk
 
+from . import ui_style
+
 logger = logging.getLogger(__name__)
 
 ISSUE_URL = "https://github.com/ronb1964/TuxTalk/issues/new"
@@ -156,7 +158,8 @@ class ReportWindow:
             return
         url = issue_url()
         try:
-            Gtk.show_uri_on_window(self.window, url, Gdk.CURRENT_TIME)
+            if not ui_style.open_web_page(url):
+                Gtk.show_uri_on_window(self.window, url, Gdk.CURRENT_TIME)
         except GLib.Error as e:
             logger.warning(f"Could not open the bug form ({e.message}); URL: {url}")
             self.status.set_text(f"The report is copied, but the browser didn't open. Go to {url}")
