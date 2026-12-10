@@ -140,6 +140,19 @@ def _target(asker, node) -> Target | None:
 def _press_action(asker, node, role) -> int | None:
     """The index of *node*'s action that presses it, or None."""
     names = [action[0].lower() for action in asker.call(node, _ACTION, "GetActions")[0]]
+    found = _pressing(names, role)
+    if found is None and names and not any(n.strip(";") for n in names):
+        # Firefox answers GetActions with ";;" for every name, while asked
+        # one at a time it says "press": its toolbar was left out entirely.
+        names = [asker.call(node, _ACTION, "GetName", GLib.Variant("(i)", (index,)))[0].lower()
+                 for index in range(len(names))]
+        found = _pressing(names, role)
+    return found
+
+
+def _pressing(names, role) -> int | None:
+    """The index among the action *names* of the one that presses a widget
+    of *role*, or None."""
     for index, action in enumerate(names):
         if action in _PRESS_ACTIONS:
             return index

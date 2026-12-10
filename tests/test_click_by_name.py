@@ -233,6 +233,26 @@ def test_click_and_a_name_presses_the_one_called_that(window):
     assert _pressed(window) == [(save, "DoAction", (0,))]
 
 
+def test_firefoxs_toolbar_buttons_are_found_though_it_lists_their_actions_as_semicolons(
+        window, monkeypatch):
+    """Firefox answers GetActions with ";;" for every name and "press" only
+    when asked one at a time: "click new tab" found nothing in its toolbar."""
+    new_tab = window.add(BUTTON, "New Tab", ["press"])
+    answer = window.call
+
+    def firefox(node, interface, method, args=None):
+        if method == "GetActions":
+            window.calls.append((node, method, None))
+            return ([(";;", ";;", ";;") for _ in window.nodes[node]["actions"]],)
+        if method == "GetName":
+            window.calls.append((node, method, args.unpack()))
+            return (window.nodes[node]["actions"][args.unpack()[0]],)
+        return answer(node, interface, method, args)
+    monkeypatch.setattr(window, "call", firefox)
+    assert click_by_name.act(ClickRequest(name="new tab"), beeps_on=True) is True
+    assert _pressed(window) == [(new_tab, "DoAction", (0,))]
+
+
 def test_a_button_that_opens_a_dialog_is_clicked_though_it_answers_late(window, monkeypatch):
     """Kate's Save answers only once its file dialog closes: the dialog was
     open and "couldn't click Save" was said over it."""
