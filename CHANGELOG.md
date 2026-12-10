@@ -5,6 +5,16 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- The window and desktop commands work on Hyprland and Sway: "close
+  Firefox", "switch to Firefox", "maximize window" (full screen on Sway),
+  "switch to desktop three", "next desktop", "move window to desktop two",
+  "move window to the other screen" and "center window" for a floating
+  window. "open Firefox" with Firefox open brings it forward there too.
+  Minimize, snapping, show desktop and show all windows still say they
+  can't be done: a tiling desktop has no such thing. Closing is the
+  window's own close, so an app with unsaved work still asks. Thanks to
+  Phanlock (#60).
+
 - Dictating into the middle of a sentence with German among your
   languages: a word that is never a noun goes small, so "Thank you very
   much" no longer gets "Very", and "und dann" no longer "und Dann"; a noun

@@ -8,8 +8,9 @@ those three act only on an app with a window open, else the words are typed.
 Each desktop does it its own way, as for bringing a window forward
 (app_focus): KDE through a KWin script (kwin_windows), GNOME through
 TuxTalk's extension inside GNOME Shell (its WindowAction method), X11
-through the window manager (x11_windows). Elsewhere (COSMIC, Sway...) a note
-says it can't be done here. Closing is always the polite close, the same as
+through the window manager (x11_windows), Hyprland and Sway over their own
+sockets (hyprland_windows, sway_windows), which have no minimize. Elsewhere
+(COSMIC, niri...) a note says it can't be done here. Closing is always the polite close, the same as
 the window's X button, so an app with unsaved work still asks to save.
 
 An app's window is told apart by its identity (menu entry, window classes);
@@ -168,7 +169,8 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
                                              TIMEOUT_S))
     if desktop_detect.is_x11_session(os.environ):
         return x11_windows.act(action, desktop_file, names, every)
-    return None
+    tiler = app_focus.tiling_compositor()
+    return tiler.act(action, desktop_file, names, every) if tiler else None
 
 
 def _kwin_window(where) -> str:

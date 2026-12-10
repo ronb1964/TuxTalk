@@ -6,8 +6,10 @@ the rest.
 Each desktop does it its own way, as for the window commands
 (window_actions): KDE through KWin's own shortcuts and methods
 (kwin_desktop), GNOME through TuxTalk's extension inside GNOME Shell (its
-DesktopCommand method), X11 through the window manager (x11_desktop).
-Elsewhere (COSMIC, Sway...) a note says it can't be done here. Each answers
+DesktopCommand method), X11 through the window manager (x11_desktop),
+Hyprland and Sway over their own sockets (hyprland_windows, sway_windows),
+which tile and so have no snapping, show desktop or overview. Elsewhere
+(COSMIC, niri...) a note says it can't be done here. Each answers
 with the same few words ("done", "no_desktop", "edge"...), turned here into
 the note that says what happened.
 
@@ -31,7 +33,7 @@ TIMEOUT_S = window_actions.TIMEOUT_S
 # A desktop's answer -> the note saying why nothing was done.
 _NOTES = {"no_window": "no_focused_window", "no_desktop": "no_such_desktop",
           "one_desktop": "one_desktop", "one_screen": "one_screen",
-          "edge": "no_desktop_that_way"}
+          "edge": "no_desktop_that_way", "tiled": "only_floating"}
 
 
 def run(request: DesktopRequest, where, beeps_on: bool) -> bool:
@@ -67,7 +69,7 @@ def _ask_desktop(action: str, number: int | None, still_wanted):
     """This desktop's answer, or None where nothing can be asked. KWin is
     asked questions before some shortcuts (how many desktops, whether
     there is another screen), so it asks *still_wanted* again right before
-    acting; GNOME's extension and X11 act straight away."""
+    acting; the others act straight away."""
     desktop = desktop_detect.get_desktop_environment()
     if desktop == "kde":
         return kwin_desktop.act(action, number, TIMEOUT_S, still_wanted)
@@ -77,7 +79,8 @@ def _ask_desktop(action: str, number: int | None, still_wanted):
                                             TIMEOUT_S))
     if desktop_detect.is_x11_session(os.environ):
         return x11_desktop.act(action, number)
-    return None
+    tiler = app_focus.tiling_compositor()
+    return tiler.desktop_act(action, number) if tiler else None
 
 
 def _cant(action: str) -> str:

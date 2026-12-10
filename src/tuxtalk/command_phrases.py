@@ -50,6 +50,18 @@ FRONT_WINDOW_ACTIONS = frozenset(
     | {"center", "to desktop", "to next desktop", "to previous desktop", "to next screen"})
 DESKTOP_ACTIONS = FRONT_WINDOW_ACTIONS | {
     "show desktop", "overview", "desktop", "next desktop", "previous desktop"}
+# Which way each step goes, switching desktops or moving a window between them.
+DESKTOP_STEPS = {"next desktop": 1, "previous desktop": -1,
+                 "to next desktop": 1, "to previous desktop": -1}
+
+
+def numbered_desktop_after(number: int, action: str) -> int | None:
+    """The desktop the step *action* (a DESKTOP_STEPS name) goes to from
+    desktop *number*, where desktops are numbered from 1 and made when first
+    gone to (Hyprland's and Sway's workspaces): one up or down. None below
+    the first, and from a desktop with no number (0 or less)."""
+    target = number + DESKTOP_STEPS[action]
+    return target if number >= 1 and target >= 1 else None
 
 
 @dataclass(frozen=True)

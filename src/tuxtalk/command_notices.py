@@ -73,6 +73,11 @@ NOTES = {
         "Can't switch desktops here",
         "This desktop doesn't let TuxTalk show the desktop or switch desktops. Use the "
         "desktop's own keys."),
+    # Hyprland and Sway centre only a floating window: a tiled one fills its tile.
+    "only_floating": (
+        "Only a floating window can be centered",
+        "This window is tiled, so it has no place of its own to center in. Make it float "
+        "with your desktop's own keys, then say it again."),
     "no_overview_here": (
         "No window overview here",
         "This desktop has no overview of all windows that TuxTalk can open. Try Alt+Tab."),

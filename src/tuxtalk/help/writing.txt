@@ -507,10 +507,15 @@ Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>
     window naming them, and nothing opens.
   • Where it works: KDE Plasma 6 has everything. GNOME has it with the TuxTalk extension
     (log out and back in once after updating). X11 desktops like Cinnamon and Xfce have all but
-    <b>show all windows</b>. On COSMIC, Sway and Hyprland, windows and desktops can't be
-    done (TuxTalk says so; use the window's own buttons), and an open app is started
-    again, which most then answer by showing the window they already have. Sound, music,
-    screenshots and the lock work there; a screenshot of just the window only on COSMIC.
+    <b>show all windows</b>. Hyprland and Sway have the window and desktop commands but
+    <b>minimize</b>, snapping, <b>show desktop</b> and <b>show all windows</b>, which a
+    tiling desktop doesn't have. There <b>maximize window</b> fills the screen (on Sway,
+    full screen), <b>center window</b> needs a floating window, and a desktop is a
+    numbered workspace, so <b>next desktop</b> goes one number up. On COSMIC, windows and
+    desktops can't be done (TuxTalk says so; use the window's own buttons), and an open
+    app is started again, which most then answer by showing the window they already
+    have. Sound, music, screenshots and the lock work on all of them; a screenshot of just
+    the window not on Hyprland or Sway.
   • In a hands-free or Type at pause recording, a command ends the recording.
   • One word alone (copy, paste, save, pause, next...) is typed as a word: people say those
     as answers in chats.

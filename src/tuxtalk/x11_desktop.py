@@ -25,6 +25,7 @@ import threading
 import time
 
 from . import desktop_detect, x11_activate
+from .command_phrases import DESKTOP_STEPS
 from .window_geometry import overlap
 
 log = logging.getLogger(__name__)
@@ -60,8 +61,6 @@ _SNAP_PLACES = {
     "snap bottom left": (0, 1, 1, 2), "snap bottom right": (1, 2, 1, 2),
 }
 _WINDOW_ACTIONS = (*_SNAP_PLACES, "center", "to next screen", "to desktop")
-_DESKTOP_STEPS = {"next desktop": 1, "previous desktop": -1,
-                  "to next desktop": 1, "to previous desktop": -1}
 
 
 def monitors(display) -> list:
@@ -282,16 +281,16 @@ def _desktop_after(display, step: int):
 def _desktops(display, action: str, number: int | None, window) -> str:
     """The desktop commands: switching, and moving *window* (None for the
     switching ones)."""
-    if _desktop_count(display) == 1 and action in _DESKTOP_STEPS:
+    if _desktop_count(display) == 1 and action in DESKTOP_STEPS:
         return "one_desktop"
-    if action in _DESKTOP_STEPS:
-        index = _desktop_after(display, _DESKTOP_STEPS[action])
+    if action in DESKTOP_STEPS:
+        index = _desktop_after(display, DESKTOP_STEPS[action])
     elif number is None:
         return "unknown"
     else:
         index = number - 1 if 1 <= number <= _desktop_count(display) else None
     if index is None:
-        return "edge" if action in _DESKTOP_STEPS else "no_desktop"
+        return "edge" if action in DESKTOP_STEPS else "no_desktop"
     if window is None:
         display.ask_window_manager(display.root, b"_NET_CURRENT_DESKTOP", (index, 0))
     else:
@@ -396,7 +395,7 @@ def act(action: str, number: int | None):
             return _show_desktop(display)
         if action in ("desktop", "next desktop", "previous desktop"):
             return _desktops(display, action, number, None)
-        if action in _WINDOW_ACTIONS or action in _DESKTOP_STEPS:
+        if action in _WINDOW_ACTIONS or action in DESKTOP_STEPS:
             return _on_window(display, action, number)
         return "unknown"
     finally:

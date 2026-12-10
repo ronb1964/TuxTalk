@@ -7,9 +7,11 @@ Each desktop does it its own way:
          serves ActivateApp there, and GNOME Shell already knows which
          windows belong to which menu entry;
   X11    the window manager's list of windows and a _NET_ACTIVE_WINDOW
-         request (x11_activate), on Xfce, MATE, Cinnamon, i3 and the rest.
-Elsewhere (COSMIC, Sway, Hyprland, niri) there's no way TuxTalk knows of, and
-the app is started again; most then show their open window or a new one.
+         request (x11_activate), on Xfce, MATE, Cinnamon, i3 and the rest;
+  Hyprland and Sway  their own sockets (hyprland_windows, sway_windows),
+         which the window and desktop commands use too (tiling_compositor).
+Elsewhere (COSMIC, niri) there's no way TuxTalk knows of, and the app is
+started again; most then show their open window or a new one.
 
 The dictation service asks GNOME Shell directly rather than through the
 tray: the tray adds nothing to the answer, and the call works with no tray
@@ -22,7 +24,8 @@ dictation worker, never GTK's thread.
 import logging
 import os
 
-from . import desktop_detect, gnome_extensions, kwin_activate, x11_activate
+from . import (desktop_detect, gnome_extensions, hyprland_windows, kwin_activate, sway_windows,
+               x11_activate)
 from .app_finder import AppEntry
 from .extension_helper import EXTENSION_UUID
 
@@ -97,6 +100,19 @@ def bring_forward(entry: AppEntry, timeout: float, exact: bool):
         return bool(call_extension("ActivateApp", "s", (entry.app_id,), timeout))
     if desktop_detect.is_x11_session(os.environ):
         return x11_activate.activate(desktop_file(entry), names)
+    tiler = tiling_compositor()
+    return tiler.activate(desktop_file(entry), names) if tiler else None
+
+
+def tiling_compositor():
+    """The module that does window and desktop commands on the tiling
+    compositor TuxTalk runs on (hyprland_windows, sway_windows), or None
+    elsewhere. Asked after X11: i3, which has an IPC socket too, is an X11
+    window manager and is asked as one."""
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return hyprland_windows
+    if os.environ.get("SWAYSOCK"):
+        return sway_windows
     return None
 
 

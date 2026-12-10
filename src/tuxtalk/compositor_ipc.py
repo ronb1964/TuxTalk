@@ -1,6 +1,7 @@
 """Asking a compositor a question over its local socket: Sway's and i3's IPC,
 Hyprland's command socket and niri's. compositor_focus asks them which
-window has focus and where it is, keyboard_layout which layout is on.
+window has focus and where it is, keyboard_layout which layout is on, and
+hyprland_windows and sway_windows ask them to close, focus or move a window.
 
 Each question is one short connection with a short timeout: Hyprland serves
 its socket synchronously and freezes the desktop while a connection stays
@@ -16,6 +17,9 @@ from .single_instance import session_runtime_dir
 TIMEOUT = 0.25      # seconds
 
 _I3_MAGIC = b"i3-ipc"
+I3_RUN_COMMAND = 0
+I3_GET_WORKSPACES = 1
+I3_GET_OUTPUTS = 3
 I3_GET_TREE = 4
 I3_GET_INPUTS = 100
 
@@ -71,10 +75,12 @@ def niri_request(path, request):
     return json.loads(exchange(path, request + b"\n", _recv_line))
 
 
-def i3_request(path, kind):
-    """Sway's or i3's answer to message *kind* (I3_GET_TREE...) on the IPC
-    socket at *path*, decoded from its JSON."""
-    return exchange(path, _I3_MAGIC + struct.pack("<II", 0, kind), _i3_reply)
+def i3_request(path, kind, payload=b""):
+    """Sway's or i3's answer to message *kind* (I3_GET_TREE...) with
+    *payload* (a command, for I3_RUN_COMMAND) on the IPC socket at *path*,
+    decoded from its JSON."""
+    return exchange(path, _I3_MAGIC + struct.pack("<II", len(payload), kind) + payload,
+                    _i3_reply)
 
 
 def hyprland_socket(signature):
@@ -87,3 +93,10 @@ def hyprland_request(signature, request):
     sends it); Hyprland replies and hangs up. {} for an empty reply."""
     return json.loads(exchange(hyprland_socket(signature), request, _recv_until_closed)
                       or b"{}")
+
+
+def hyprland_text(signature, request):
+    """Hyprland's plain answer to *request* (b"dispatch ..."): "ok", or what
+    went wrong."""
+    reply = exchange(hyprland_socket(signature), request, _recv_until_closed)
+    return reply.decode(errors="replace").strip()
