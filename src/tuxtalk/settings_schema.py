@@ -320,9 +320,10 @@ def _migrate_settings(s: Settings) -> Settings:
     - Live text and Type at pause are one choice in Preferences: with both
       on, Type at pause goes off. Together, the box showed each phrase and
       then emptied as it was typed.
-    - A model name no longer offered becomes its nearest (OLD_MODEL_NAMES).
+    - A model name no longer offered becomes its nearest (OLD_MODEL_NAMES);
+      one written by hand in capitals ("Large-v3") is read as it's meant.
     """
-    for name in _CHOICES:
+    for name in (*_CHOICES, "model"):
         value = getattr(s, name)
         if isinstance(value, str):
             setattr(s, name, value.lower())

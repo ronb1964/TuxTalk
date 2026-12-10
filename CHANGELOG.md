@@ -5,6 +5,9 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A model name written by hand in config.toml with capitals ("Large-v3")
+  is read as meant; it was reset to Parakeet.
+
 - "Edit that" on a dictation it can't select leaves it to "undo that";
   it was forgotten all the same. A tone said after a dictation of many
   short lines is no longer refused as too long sooner than the same text

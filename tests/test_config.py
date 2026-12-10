@@ -245,6 +245,15 @@ def test_a_model_name_no_longer_offered_becomes_the_one_that_replaced_it(old, no
     assert repaired(s).model == now
 
 
+@pytest.mark.parametrize("written, read", [("Large-v3", "large-v3"), ("Small.EN", "small")])
+def test_a_model_name_written_in_capitals_is_read_as_meant(written, read):
+    """"Large-v3" typed by hand was reset to Parakeet, though "Vulkan" was
+    read as vulkan."""
+    s = Settings()
+    apply_toml(s, {"model": written})
+    assert repaired(s).model == read
+
+
 def test_every_model_a_config_may_hold_can_be_found_and_downloaded():
     from tuxtalk.settings_schema import VALID_MODELS
     from tuxtalk.model_helper import MODEL_REPOS
