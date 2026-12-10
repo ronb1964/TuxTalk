@@ -21,6 +21,7 @@ other. Commands that type something else are the Snippets.
 The dialog lives in fix_word_dialog.py; this module is the part with no GTK,
 so the rules can be tested.
 """
+import functools
 import os
 import re
 
@@ -120,6 +121,19 @@ def existing_fix(phrase):
     return commands[keys[0]] if keys else None
 
 
+def _locked(change):
+    """*change*, a read-change-write of the snippets or Your Words, run under
+    config.locked(): Fix a Word from the tray and the Words tab's Save in
+    Preferences each read before the other wrote, and the later undid the
+    earlier."""
+    @functools.wraps(change)
+    def run(*args, **kwargs):
+        with config.locked():
+            return change(*args, **kwargs)
+    return run
+
+
+@_locked
 def save_fix(phrase, replacement):
     """Save *phrase* -> *replacement* into the custom voice commands.
 
@@ -171,6 +185,7 @@ def split_commands(words, commands):
     return [(word, fixes[word]) for word in words], snippets
 
 
+@_locked
 def adopt_fixes():
     """Once, the first time the Words tab opens: add the spelling each word
     fix types ("clawed claw" -> ClaudeClaw) to Your Words, so the fixes are
@@ -228,6 +243,7 @@ def _phrases_for(word, phrases, commands, old):
     return wanted
 
 
+@_locked
 def save_word(word, phrases, old=None):
     """Save one row of the Words tab: *word*, and the *phrases* TuxTalk hears
     instead, which are fixed to it. *old* is the word the row had (None for a
@@ -265,6 +281,7 @@ def save_word(word, phrases, old=None):
     _save_both(commands, words, before)
 
 
+@_locked
 def remove_word(word):
     """Take *word* off Your Words, and the mishearings fixed to it. Raises
     config.ConfigNotLoadedError for a snippets file that can't be read."""

@@ -550,10 +550,13 @@ class WordsTab(Tab):
         False when edits weren't saved, which the user has been told: the
         window then stays open, so they aren't thrown away.
         """
-        commands = merge_custom_command_edits(
-            self._commands_loaded, self._commands_from_store(), load_custom_commands())
         try:
-            save_custom_commands(commands)
+            # Under the lock Fix a Word saves under (vocabulary._locked), so
+            # one saved between this read and the write isn't lost.
+            with config.locked():
+                commands = merge_custom_command_edits(
+                    self._commands_loaded, self._commands_from_store(), load_custom_commands())
+                save_custom_commands(commands)
         except ConfigNotLoadedError:
             # The file can't be read, and writing over it would delete every
             # snippet in it. With no edits here, nothing is lost by waiting.

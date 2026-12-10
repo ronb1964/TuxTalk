@@ -84,6 +84,29 @@ def test_save_adds_to_existing_voice_commands(commands_file):
     }
 
 
+def test_a_fix_waits_while_another_save_holds_the_lock(commands_file):
+    """Fix a Word from the tray and the Words tab's Save each read before
+    the other wrote, and the later undid the earlier."""
+    import threading
+    held, release, done = threading.Event(), threading.Event(), []
+
+    def preferences_saving():
+        with config.locked():
+            held.set()
+            release.wait(5)
+    other = threading.Thread(target=preferences_saving)
+    other.start()
+    assert held.wait(5)
+    fix = threading.Thread(target=lambda: done.append(vocabulary.save_fix("bamboo", "Bambu")))
+    fix.start()
+    fix.join(0.3)
+    assert fix.is_alive() and done == []        # waiting its turn
+    release.set()
+    fix.join(5)
+    other.join(5)
+    assert done == [None] and config.load_custom_commands() == {"bamboo": "Bambu"}
+
+
 def test_save_reports_what_it_replaced(commands_file):
     config.save_custom_commands({"gift tarot": "Giftarot"})
 
