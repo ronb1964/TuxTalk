@@ -94,6 +94,38 @@ Add the VM to `VMS` in `vmlib.py` if it's new: its libvirt name, address,
 screen size, tags (`no-tray` for a desktop without a system tray) and the
 command that opens its terminal.
 
+### Hyprland and Sway
+
+`hyprland` and `sway` are the CachyOS VM booted from a snapshot of its own
+each, `tuxtalk-hyprland` and `tuxtalk-sway` (children of `tuxtalk-clean`,
+which stays Plasma for the source and AUR installs; `run.py prepare
+hyprland` or `sway` saves one again). Only one of them can run at a time.
+What each has over `tuxtalk-clean`:
+
+- the packages up to date, and for Hyprland `hyprland kitty waybar grim
+  slurp xdg-desktop-portal-hyprland hyprpolkitagent mako qt5-wayland
+  qt6-wayland`, for Sway `sway swaybg swayidle foot grim slurp
+  xdg-desktop-portal-wlr polkit-gnome mako qt5-wayland qt6-wayland`;
+- 3D graphics, which Hyprland needs (Sway got the same): video `virtio` with
+  `<acceleration accel3d='yes'/>`, and SPICE with `<listen type='none'/>` and
+  `<gl enable='yes' rendernode='/dev/dri/renderD128'/>` (the AMD graphics of
+  this computer). The snapshots keep this setup; reverting `tuxtalk-clean`
+  brings back the plain one. QEMU can't take a picture of that screen, so
+  `vm.screenshot()` falls back to `grim` inside the session;
+- the Plasma Login Manager logging in to `hyprland.desktop` or
+  `sway.desktop` (`/etc/plasmalogin.conf`), the test user's shell bash
+  instead of fish, as the harness's ssh commands are bash, and KWrite as the
+  default text editor (CachyOS's is micro, in a terminal, where the
+  open-apps checks see no window);
+- Hyprland: `~/.config/hypr/hyprland.lua` (Hyprland 0.57 reads Lua): a 1920 x
+  1080 screen, waybar (the tray) and hyprpolkitagent (the password prompt) at
+  start, no update-news or donation window (it opened in front and took the
+  dictations), and every tiled window opening maximized, so the harness's
+  click in the middle of the screen reaches the newest window;
+- Sway: `~/.config/sway/config`, Arch's own config (swaybar and its tray,
+  foot) plus a 1920 x 1080 screen, the GNOME polkit agent and tabbed
+  workspaces, for the same click.
+
 ## The voice
 
 Until someone records the phrases, a computer voice reads them: piper when

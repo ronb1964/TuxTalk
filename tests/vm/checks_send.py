@@ -164,7 +164,7 @@ def switch_during_countdown(run, shot_name):
     mark = say_then_wait_for_countdown(run, "send_plain")
     if mark is None:
         return Outcome("fail", "the countdown never started")
-    run.vm.tap("alt", "tab", hold=0.15)
+    _switch_to(run, "TT Other")
     time.sleep(0.8)
     shot = run.shot(shot_name)
     time.sleep(3.5)
@@ -178,6 +178,17 @@ def switch_during_countdown(run, shot_name):
     detail = "; ".join(problems) or ("Nothing sent; log: “Not sent: another window has the focus "
                                      "now”")
     return Outcome("fail" if problems else "pass", detail, typed=first, screenshot=shot)
+
+
+def _switch_to(run, title):
+    """Switch to the window *title* as a person would: Alt+Tab, or on the
+    tiling compositors, which have no Alt+Tab, their own focus command."""
+    if "hyprland" in run.vm.spec.tags:
+        run.vm.session("hyprctl", "dispatch", f'hl.dsp.focus({{ window = "title:^{title}$" }})')
+    elif "sway" in run.vm.spec.tags:
+        run.vm.session("swaymsg", f'[title="^{title}$"] focus')
+    else:
+        run.vm.tap("alt", "tab", hold=0.15)
 
 
 @check("Send automatically", "send_switch", "Switching windows during the wait sends nothing")

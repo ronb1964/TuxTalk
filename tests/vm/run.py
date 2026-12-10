@@ -10,7 +10,8 @@
                                VM as it is now (no revert, no first run)
   run.py report RUN_FOLDER     rebuild a run's report.html
 
-VMs: silverblue, ubuntu, mint, kde, zorin, pop, suse, debian (see vmlib.VMS).
+VMs: silverblue, ubuntu, mint, kde, zorin, pop, suse, debian, hyprland, sway
+(see vmlib.VMS).
 Runs are kept in ~/.local/share/talktype-vm-tools/runs/. See README.md.
 """
 import argparse

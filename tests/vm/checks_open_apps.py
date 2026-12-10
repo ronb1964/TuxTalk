@@ -208,8 +208,10 @@ def opened_by_voice(run, phrase_id, timeout=25):
     found = re.search(r"Opened (\S+\.desktop)", opened.log)
     if found:
         opened.program, name = _entry(run, found.group(1))
-        names = (*names_of(opened.program),
-                 found.group(1).removesuffix(".desktop").split(".")[-1], name)
+        # Its AT-SPI name can be the whole app id too: Arch's Meld is
+        # "org.gnome.Meld".
+        app_id = found.group(1).removesuffix(".desktop")
+        names = (*names_of(opened.program), app_id, app_id.split(".")[-1], name)
         deadline = time.monotonic() + timeout
         while opened.app is None and time.monotonic() < deadline:
             opened.new_apps = sorted(_apps(run) - before_apps)

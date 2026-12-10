@@ -29,6 +29,7 @@ class VMSpec:
     tags: tuple         # what the checks can ask for: desktop, "no-tray", ...
     terminal: list      # command that opens a terminal running the rest of the line
     expected_device: str = '"cpu"'   # config.toml's device after first run (no GPU in a VM)
+    snapshot: str = SNAPSHOT         # the libvirt snapshot a run starts from
 
     @property
     def tray(self):
@@ -61,6 +62,15 @@ VMS = {v.key: v for v in (
     # The oldest libraries of the .deb distros, and Xfce on X11.
     VMSpec("debian", "debian13", "192.168.122.168", 1280, 800, ("xfce", "x11"),
            ["xfce4-terminal", "--maximize", "-x"]),
+    # The tiling Wayland compositors Hyprland and Sway, each on the CachyOS VM
+    # from a snapshot of its own: the VM's tuxtalk-clean stays Plasma for the
+    # source and AUR installs. Waybar and swaybar hold the tray. Their screen
+    # is drawn with virgl, which virsh can't take a picture of, so
+    # screenshot() asks grim instead.
+    VMSpec("hyprland", "CachyOS", "192.168.122.252", 1920, 1080, ("hyprland",), ["kitty"],
+           snapshot="tuxtalk-hyprland"),
+    VMSpec("sway", "CachyOS", "192.168.122.252", 1920, 1080, ("sway",), ["foot"],
+           snapshot="tuxtalk-sway"),
 )}
 
 
@@ -107,14 +117,14 @@ class VM:
 
     def take_clean_snapshot(self):
         self.power_off()
-        _virsh("snapshot-delete", self.spec.domain, SNAPSHOT, check=False)
-        _virsh("snapshot-create-as", self.spec.domain, SNAPSHOT,
+        _virsh("snapshot-delete", self.spec.domain, self.spec.snapshot, check=False)
+        _virsh("snapshot-create-as", self.spec.domain, self.spec.snapshot,
                "No TuxTalk, no hotkey helper (release-test harness base)")
 
     def revert_and_boot(self):
         if self.state() != "shut off":
             _virsh("destroy", self.spec.domain, check=False)
-        _virsh("snapshot-revert", self.spec.domain, SNAPSHOT)
+        _virsh("snapshot-revert", self.spec.domain, self.spec.snapshot)
         _virsh("start", self.spec.domain)
         self.wait_for_desktop()
 
@@ -125,7 +135,7 @@ class VM:
             if time.monotonic() > deadline:
                 raise TimeoutError(f"{self.spec.key}: no ssh after {timeout}s")
             time.sleep(3)
-        shells = "gnome-shell|plasmashell|cinnamon|cosmic-panel|xfce4-session"
+        shells = "gnome-shell|plasmashell|cinnamon|cosmic-panel|xfce4-session|Hyprland|swaybar"
         while self.ssh(f"pgrep -u $(id -u) -x '{shells}'", check=False).returncode != 0:
             if time.monotonic() > deadline:
                 raise TimeoutError(f"{self.spec.key}: the desktop never started")
@@ -238,7 +248,14 @@ class VM:
 
     def screenshot(self, path):
         ppm = Path(path).with_suffix(".ppm")
-        _virsh("screenshot", self.spec.domain, str(ppm))
+        if _virsh("screenshot", self.spec.domain, str(ppm), check=False).returncode:
+            # QEMU has no picture of a screen drawn with virgl ("no surface"):
+            # the compositor's own, through grim (wlroots' screencopy).
+            remote = f"{self.home}/{REMOTE}/screen.ppm"
+            grabbed = self.session("grim", "-t", "ppm", remote, check=False)
+            if grabbed.returncode:
+                raise OSError(f"no screenshot: {grabbed.stderr.strip()}")
+            self.get(remote, ppm)
         image = Image.open(ppm).convert("RGB")
         image.thumbnail((1280, 1280))
         image.save(path, quality=72)
