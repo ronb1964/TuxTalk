@@ -231,6 +231,15 @@ def ready(run):
         raise Abort("the dictation service never reported ready")
     asked = run.vm.ui("find", "label", "Let dictation fit into your sentences?",
                       timeout=30) is not None
+    if asked and run.window_blind():
+        # GNOME without the extension yet: the question must say fitting
+        # needs it, or turning accessibility on seems to do nothing (#66).
+        said = " ".join(texts(run, "TuxTalk"))
+        if "GNOME extension" not in said:
+            shot = run.shot("a11y-question-no-extension-note")
+            run.vm.ui("click", "button", "Not Now", check=True)
+            return Outcome("fail", "the accessibility question doesn't say that on GNOME "
+                           "fitting needs TuxTalk's extension", screenshot=shot)
     if asked:
         run.vm.ui("click", "button", "Not Now", check=True)
     elif not a11y_on(run):

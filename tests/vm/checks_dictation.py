@@ -553,6 +553,22 @@ def fits_the_sentence(run):
     said after "Yesterday " and before "and then we left", the words come
     with a small first letter, no period and a space on each side; said
     after "It rained." they start a sentence of their own."""
+    return _fit_outcome(run)
+
+
+@check("Words and numbers", "fits_with_german_ticked",
+       "The same with German ticked beside English: an English word still joins small")
+def fits_with_german_ticked(run):
+    """With German possible, fitting kept every capital, as any word might
+    be a German noun: "Thank you Very much" (#66). A word that is never a
+    noun ("the") must go small; English with German ticked is a common setup."""
+    with run.settings_put_back("language", "language_mode", "auto_languages"):
+        run.set_config(language="", language_mode="auto", auto_languages="en,de")
+        return _fit_outcome(run)
+
+
+def _fit_outcome(run):
+    """fits_the_sentence's work, for the settings the VM runs on now."""
     found = run.vm.ssh(f"for e in {' '.join(FIT_EDITORS)}; do command -v $e && break; done",
                        check=False).stdout.strip()
     if not found:
