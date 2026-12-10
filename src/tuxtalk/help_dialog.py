@@ -327,6 +327,7 @@ def show_help_dialog(tab=None):
         open_section(help_window.notebook, tab)
     _open_help = help_window
     window.connect("destroy", _forget_help)
+    help_window.settings_monitor = commands_cards.follow_settings(window, _follow_settings)
     window.show_all()
     window.present()  # Bring to front and focus
     # The keyboard and a screen reader start on the tabs, at the section
@@ -335,6 +336,15 @@ def show_help_dialog(tab=None):
     # GTK then starts on the search box, the first thing that takes focus.
     help_window.notebook.grab_focus()
     return window
+
+
+def _follow_settings():
+    """The settings were saved while Help is open: its text follows them (the
+    keys it names, the language of its voice commands)."""
+    if _open_help is not None:
+        sections = help_text.tabs()
+        if _written(sections) != _open_help.written:
+            _open_help.write(sections)
 
 
 def _forget_help(_window):

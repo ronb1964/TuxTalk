@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Help and the Voice Commands window follow a change of Voice commands in
+  (or the keys) while they're open; before, they showed the old language
+  until opened again.
+
 - On Hyprland and Sway, F8 and your other dictation keys no longer reach
   the app you're dictating into: a terminal typed "^[[19~" before the
   words, and Left Ctrl+Space a stray character. While dictation is on,

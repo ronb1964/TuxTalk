@@ -197,6 +197,31 @@ def test_opened_again_it_shows_the_commands_in_the_language_set_now(monkeypatch)
         dialog.destroy()
 
 
+def test_an_open_window_follows_the_command_language_when_it_is_saved(monkeypatch):
+    """Changed in Preferences while the window was open, the commands stayed
+    in English until it was opened again."""
+    import os
+    import time
+    from gi.repository import GLib
+    from gtk_text import tree_text
+    from tuxtalk import config
+    os.makedirs(os.path.dirname(config.CONFIG_PATH), exist_ok=True)
+    monkeypatch.setattr(config, "load_config", config.Settings)
+    dialog = _open_window(monkeypatch)
+    try:
+        monkeypatch.setattr(config, "load_config",
+                            lambda: config.Settings(command_language="de"))
+        with open(config.CONFIG_PATH, "a") as settings:     # Preferences saving
+            settings.write("\n")
+        deadline = time.monotonic() + 5
+        while "Beistrich" not in " ".join(tree_text(dialog)) and time.monotonic() < deadline:
+            GLib.MainContext.default().iteration(False)
+            time.sleep(0.01)
+        assert voice_commands_dialog.INTRO_GERMAN in " ".join(tree_text(dialog))
+    finally:
+        dialog.destroy()
+
+
 def test_an_open_window_shows_the_ai_model_picked_since(monkeypatch):
     """Its "Changing your mind" note gives the AI's download size: with the
     window open, picking the other model left the old size in it."""

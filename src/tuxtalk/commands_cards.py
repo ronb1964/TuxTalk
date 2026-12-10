@@ -13,6 +13,9 @@ from gi.repository import Gtk
 
 from . import cards
 from . import commands_reference as ref
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
 
 # Each group's class in prefs_style.css (its colours) and its icon.
 GROUP_LOOK = {
@@ -36,6 +39,24 @@ def labs_line(sections):
     need = " and ".join(f"<b>{cards.escape(box)}</b>" for box in boxes)
     return (f"<b>Labs</b>: the cards tagged Labs need {need} ticked in "
             "<b>Preferences → Advanced → TuxTalk Labs</b>.")
+
+
+def follow_settings(window, refresh):
+    """While *window* is open, call *refresh* on GTK's thread each time the
+    settings are saved: Voice commands in changed in Preferences left an open
+    Help or Voice Commands window in the old language until it was opened
+    again. *refresh* checks whether anything it shows changed."""
+    from gi.repository import Gio, GLib
+    from .config import CONFIG_PATH
+    try:
+        monitor = Gio.File.new_for_path(CONFIG_PATH).monitor_file(Gio.FileMonitorFlags.NONE,
+                                                                  None)
+    except GLib.Error as e:     # the window then follows them when opened again, as before
+        logger.warning(f"Not following the settings while this window is open: {e.message}")
+        return None
+    monitor.connect("changed", lambda *_: GLib.idle_add(lambda: refresh() and False))
+    window.connect("destroy", lambda *_: monitor.cancel())
+    return monitor
 
 
 def command_language() -> str:

@@ -83,6 +83,8 @@ def show_voice_commands_dialog():
 
     _active_dialog = dialog
     tabs = _show_body(dialog)
+    # Kept with the window, which the monitor lives as long as.
+    dialog.settings_monitor = commands_cards.follow_settings(dialog, lambda: _show_body(dialog))
     dialog.show_all()
     # On the tabs, as in Help: the intro, which can be selected, would take
     # the focus first, and Left and Right would move a cursor in it.
