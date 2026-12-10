@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- German: carrying on a sentence your last dictation left unfinished keeps
+  a noun's capital ("und Hand aufs Herz", not "und hand aufs Herz"); only a
+  word that is never a noun, like "dann", "und" or "ich", goes small.
+
 - On GNOME, TuxTalk says when fitting a dictation into the sentence can't
   work because its GNOME extension is off, which is how it knows which app
   you're in there: in the message after turning accessibility on, once at

@@ -8,8 +8,9 @@ acronym "NASA" "nASA".
 
 Names ("John", "Paris") are capitalized both as sentence starts and as
 names, so in English only a common word that's never a name loses its
-capital (word_cases). Elsewhere, German included, the first word carries on
-small but for I, an acronym and Your Words, as it always did.
+capital (word_cases). In German, whose nouns have capitals, only a word
+that is never a noun goes small ("und dann", but "und Hand"). Elsewhere the
+first word carries on small but for I, an acronym and Your Words.
 """
 
 import pytest
@@ -108,10 +109,40 @@ def test_a_snippet_of_only_spaces_still_ends_the_sentence(monkeypatch):
     assert rs.state.continue_mid_sentence is False
 
 
-def test_with_german_among_its_languages_it_carries_on_as_before():
-    """The dictation may be German (English and German both possible), whose
-    nouns keep their capitals when fitted into a sentence; carried on, the
-    first word goes small as it did."""
+def _carried_on(text, languages):
+    """*text* typed carrying on an unfinished sentence, in a dictation that
+    may be in *languages*."""
+    capitals = pipeline._capitals(frozenset(languages))
+    return dictation_text.prepare_text(text, False, False, False, settings=live,
+                                       continues=lambda: True,
+                                       carry_on=capitals.carrying_on)
+
+
+@pytest.mark.parametrize("languages", [{"de"}, {"en", "de"}])
+def test_a_german_noun_keeps_its_capital_carrying_on(languages):
+    """The capital of a German noun is no sentence start's: "und Hand aufs
+    Herz" was typed "und hand aufs Herz"."""
+    assert _carried_on("Hand aufs Herz", languages) == "Hand aufs Herz"
+
+
+@pytest.mark.parametrize("languages", [{"de"}, {"en", "de"}])
+def test_a_german_word_that_is_never_a_noun_goes_small_carrying_on(languages):
+    assert _carried_on("Dann essen wir", languages) == "dann essen wir"
+
+
+def test_an_english_word_that_is_never_a_noun_goes_small_with_german_possible():
+    """English and German both possible: "Then" is no German noun, so it goes
+    small; "Hand", English or German, keeps its capital."""
+    assert _carried_on("Then we eat", {"en", "de"}) == "then we eat"
+    assert _carried_on("Then we eat", {"de"}) == "Then we eat"
+
+
+def test_formal_sie_keeps_its_capital_carrying_on():
+    assert _carried_on("Sie kommen morgen", {"de"}) == "Sie kommen morgen"
+
+
+def test_with_german_among_its_languages_nothing_is_fitted_by_the_english_list():
+    """German nouns keep their capitals when fitted into a sentence or after
+    a said comma, so neither rule applies."""
     capitals = pipeline._capitals(frozenset({"en", "de"}))
     assert capitals.fitting is None and capitals.after_comma is None
-    assert capitals.carrying_on("Dann") == "dann"

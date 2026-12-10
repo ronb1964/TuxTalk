@@ -124,9 +124,8 @@ class _Capitals(NamedTuple):
     none where nouns have capitals.
     carrying_on: the first word after an unfinished sentence, the last
     dictation's or a Type at pause phrase's: as fitting, but where nouns have
-    capitals any word but I, an acronym and Your Words, nouns too, as before
-    0.26, since most words after "und" aren't nouns (a German list would
-    tell them apart: CODE_HEALTH row 148)."""
+    capitals a word that is never a noun ("und Dann" goes small, "und Hand"
+    keeps its capital)."""
     after_comma: Callable[..., str] | None
     fitting: Callable[..., str] | None
     carrying_on: Callable[..., str] | None
@@ -147,9 +146,9 @@ def _capitals(languages: frozenset[str]) -> _Capitals:
     nouns = sentence_fit.capitalised_nouns(languages)
     rule = functools.partial(word_cases.lowercased, your_words=tuple(live.words))
     english = functools.partial(rule, english="en" in languages)
-    other = functools.partial(rule, english=False)
     if nouns:
-        return _Capitals(after_comma=None, fitting=None, carrying_on=other)
+        never_nouns = functools.partial(english, nouns=True)
+        return _Capitals(after_comma=None, fitting=None, carrying_on=never_nouns)
     return _Capitals(after_comma=rule, fitting=english, carrying_on=english)
 
 

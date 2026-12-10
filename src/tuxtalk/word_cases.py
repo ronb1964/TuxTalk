@@ -16,8 +16,12 @@ kept: about 72,000 words.
 
 The list is English only. Where it can't tell (english=False), a capital
 goes unless the word plainly isn't a sentence start: I, an acronym, one of
-Your Words. Which rule a word gets, and none in a language that gives its
-nouns capitals, is the caller's to say (pipeline._capitals).
+Your Words. Where nouns have capitals (German), only a word that is never a
+noun loses it, from a short list of German pronouns, articles, conjunctions,
+prepositions, adverbs and verb forms (_GERMAN_NEVER_NOUNS), and of English
+ones where the dictation may be English, so "und Hand" keeps its noun's
+capital and "und Dann" goes small. Which rule a word gets is the caller's to
+say (pipeline._capitals).
 """
 import functools
 import gzip
@@ -41,6 +45,46 @@ _FIRST_WORD = re.compile(WORD)
 # the name's), a newline or a tab.
 _NAME_ENDS = re.compile("[\n\t\xa7]")
 
+# German words that are never nouns, so never keep a capital mid-sentence:
+# pronouns, articles, conjunctions, prepositions, adverbs and verb forms.
+# Left out: "sie", "ihr" and their forms (formal "Sie", "Ihr" have capitals),
+# and words that are also nouns ("morgen", "mal", "recht", infinitives).
+_GERMAN_NEVER_NOUNS = frozenset((
+    "ich", "du", "er", "es", "wir", "mich", "mir", "dich", "dir", "ihn", "ihm", "uns", "euch",
+    "sich", "man", "mein", "meine", "meinen", "meinem", "meiner", "meines", "dein", "deine",
+    "deinen", "deinem", "deiner", "deines", "sein", "seine", "seinen", "seinem", "seiner",
+    "seines", "unser", "unsere", "unseren", "unserem", "unserer", "euer", "eure", "euren", "eurem",
+    "eurer", "jemand", "niemand", "nichts", "etwas", "alles", "alle", "beide", "viele", "einige",
+    "manche", "jeder", "jede", "jedes", "jeden", "jedem", "dieser", "diese", "dieses", "diesen",
+    "diesem", "welcher", "welche", "welches", "welchen", "welchem", "was", "wer", "wen", "wem",
+    "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+    "kein", "keine", "keinen", "keinem", "keiner", "keines",
+    "und", "oder", "aber", "denn", "sondern", "doch", "dass", "ob", "weil", "wenn", "als", "wie",
+    "obwohl", "bevor", "nachdem", "damit", "sodass", "falls", "sowie", "sowohl", "weder",
+    "entweder",
+    "in", "im", "an", "am", "auf", "aus", "bei", "beim", "mit", "nach", "von", "vom", "vor", "zu",
+    "zum", "zur", "für", "über", "unter", "um", "durch", "gegen", "ohne", "bis", "seit",
+    "zwischen", "hinter", "neben", "trotz", "wegen", "während",
+    "dann", "auch", "noch", "schon", "nicht", "nur", "sehr", "so", "jetzt", "hier", "da", "dort",
+    "immer", "nie", "oft", "wieder", "heute", "gestern", "bald", "gleich", "gerade", "eben", "ja",
+    "nein", "vielleicht", "also", "sonst", "trotzdem", "deshalb", "deswegen", "darum", "außerdem",
+    "zuerst", "danach", "dabei", "dafür", "dazu", "davon", "daher", "wohl", "etwa", "ganz", "fast",
+    "mehr", "weniger", "sogar", "eigentlich", "natürlich", "wirklich", "bitte", "danke",
+    "bin", "bist", "ist", "sind", "seid", "war", "warst", "waren", "habe", "hast", "hat", "habt",
+    "hatte", "hatten", "wird", "wirst", "werde", "würde", "würden", "kann", "kannst", "konnte",
+    "muss", "musst", "musste", "will", "willst", "wollte", "soll", "sollte", "darf", "möchte",
+    "mag",
+))
+# English words that are never nouns and aren't German nouns either, for a
+# dictation that may be English or German ("and Then" goes small, while
+# "hand", English everyday but a German noun, keeps its capital).
+_ENGLISH_NEVER_NOUNS = frozenset((
+    "the", "and", "but", "or", "then", "because", "so", "it", "we", "they", "he", "she", "you",
+    "this", "that", "there", "which", "who", "what", "where", "how", "why", "if", "when", "while",
+    "also", "just", "my", "our", "your", "their", "his", "her", "its", "maybe", "now", "still",
+    "too", "very", "really",
+))
+
 
 @functools.cache
 def _lowercase_words() -> frozenset:
@@ -59,7 +103,8 @@ def is_everyday(word: str) -> bool:
     return word.isdigit() or word in _lowercase_words()
 
 
-def lowercased(word: str, your_words=(), english: bool = True, text: str = "") -> str:
+def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
+               nouns: bool = False) -> str:
     """*word* without its first capital when that capital can only be a
     sentence start's ("Bring" is "bring", "Don’t" is "don’t", "Well-known" is
     "well-known"); else as it is: "I" and "I'm", "NASA", the start of one of
@@ -67,13 +112,18 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "") -
     "New York" when *text*, the words from *word* on, says "New York ...")
     and, with *english*, any word the list doesn't hold, so a name.
     Without *english* (a dictation that may be in another language, where
-    the list can't tell) every other word loses its capital."""
+    the list can't tell) every other word loses its capital. With *nouns*
+    (one that may be German, whose nouns have capitals) only a word that is
+    never a noun loses it: German's, and English's too with *english*."""
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
     context = _NAME_ENDS.split(text or word, 1)[0]
     if key == "i" or key.startswith("i'") or starts_with_word(context, your_words):
         return word
+    if nouns:
+        never_noun = key in _GERMAN_NEVER_NOUNS or english and key in _ENGLISH_NEVER_NOUNS
+        return word[0].lower() + word[1:] if never_noun else word
     if english and key not in _lowercase_words() \
             and key.split("-", 1)[0] not in _lowercase_words():
         return word
