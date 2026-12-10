@@ -627,12 +627,29 @@ Both reviewers get this, word for word, plus what to review and the files:
 > a socket, writes a file other users could read, or could log dictated text
 > or audio; (10) threads: GTK touched only from its main thread, shared state
 > guarded; (11) in windows, keyboard-only use, focus order and labels a
-> screen reader can read. For each
+> screen reader can read; (12) settings and desktops in combination: for each
+> rule that protects one group (German nouns keep their capitals, say), name
+> who it makes things worse for and in what setup (English written with German
+> also ticked), and check the code on the setups users have, not only the
+> default (several languages, digits on, Caps Lock on, the GNOME extension
+> off, KDE, GNOME, X11, Sway, Hyprland, COSMIC). For each
 > touched file give its length and its three longest functions. Verify each
 > claim before reporting it (grep before calling something unused). Rank by
 > harm to users first (lost text, a crash, a security or privacy hole), then
 > by what an experienced developer opening the file would notice. Say
 > plainly when a category is clean. Read-only: no edits.
+
+## EVERY DESKTOP, NAMED BEFORE BUILDING
+
+Ron, 2026-12-10, after Hyprland window commands turned out missing (#60) and
+fitting failed on GNOME without the extension and with German ticked (#66):
+"should we be building with the other window managers in mind?" Yes. Before
+a feature is built, its plan says what it does on KDE, GNOME (with and without
+the TuxTalk extension), X11 desktops (Cinnamon, Xfce, MATE), Sway, Hyprland
+and COSMIC: built for each, or Help says plainly where it doesn't work and
+what to use instead. The VM runs (Step 4b) cover each desktop TuxTalk claims;
+a claim with no VM behind it isn't made. Smaller window managers (niri,
+river, labwc) aren't claimed unless asked for.
 
 ## KEEP IT SIMPLE — EVERY NEW FEATURE
 
