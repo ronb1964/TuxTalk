@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- "Edit that" on a dictation it can't select leaves it to "undo that";
+  it was forgotten all the same. A tone said after a dictation of many
+  short lines is no longer refused as too long sooner than the same text
+  selected.
+
 - Voice editing done without the AI ("remove the commas", "make this all
   caps") leaves the number words in your selection as they are; with
   Numbers as digits on, it also turned "two cats" into "2 cats".

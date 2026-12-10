@@ -95,6 +95,17 @@ def test_edit_that_selects_the_dictation_and_edits_it(editing):
     assert rs.state.last_inserted_text == ""        # undo can't count into the rewrite
 
 
+def test_a_dictation_that_cant_be_selected_can_still_be_undone(editing, monkeypatch):
+    """No keys select it, so it's on screen as typed: it was forgotten all
+    the same, and "undo that" couldn't reach it."""
+    from tuxtalk import voice_navigation
+    pressed, edits, problems = editing
+    monkeypatch.setattr(voice_navigation, "plan", lambda *a, **k: None)
+    assert _said("Edit that, make it shorter.")       # taken as the command, not typed
+    assert pressed == [] and edits == [] and problems == ["shortcut_failed"]
+    assert rs.state.last_inserted_text == "We meet at three. "
+
+
 def test_with_type_at_pause_it_edits_every_phrase_on_screen(editing):
     """Phrases since the last Enter are one message: "edit that" takes all of
     them, not only the last phrase."""

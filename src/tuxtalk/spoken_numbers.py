@@ -22,6 +22,7 @@ import logging
 import re
 
 from .language_codes import locale_language
+from .logger import error_without_words
 from .normalize import LINE_BREAK, format_times
 
 logger = logging.getLogger(__name__)
@@ -165,8 +166,7 @@ def _small_digits_as_words(text: str) -> str:
             return digit
         if _RE_RANGE_AFTER.match(text, m.end()) or _RE_RANGE_BEFORE.search(before):
             return digit                                    # "2 to 4", "3 out of 10"
-        sentence_start = (not before or before[-1] in ".!?"
-                          or text[:m.start()].rstrip(" \t").endswith(("\n", LINE_BREAK)))
+        sentence_start = _starts_sentence(text, m.start())
         if prev and not sentence_start:
             before_word = prev.group(1)
             # A name: any capital in it ("Python 3", "iPhone 5"), not "I".
@@ -379,7 +379,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     try:
         text = alpha2digit(text, lang, threshold=threshold)
     except Exception as e:  # a parser surprise must never cost the dictation
-        logger.warning(f"Couldn't convert numbers to digits: {e}")
+        # The error can quote a dictated word: its type and where it was raised only.
+        logger.warning(f"Couldn't convert numbers to digits: {error_without_words(e)}")
 
     if english:
         text = _RE_TIME_AFTER_WORD.sub(lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)

@@ -166,6 +166,19 @@ def test_line_breaks_said_before_a_tone_stay_where_they_were(dictate):
     assert events == [("typed", LINE_BREAK * 2 + "Please let me know if you wish to visit. ")]
 
 
+def test_line_breaks_dont_count_toward_the_length_limit(dictate, monkeypatch):
+    """Each line break counted as its marker's length, so a tone after a
+    dictation of short lines was refused as too long sooner than the same
+    text selected."""
+    from tuxtalk import ai_cleanup
+    from tuxtalk.normalize import LINE_BREAK
+    monkeypatch.setattr(ai_cleanup, "MAX_EDIT_CHARS", 60)
+    lines = LINE_BREAK.join(["see you soon"] * 4)       # 51 characters with real breaks
+    ai = _FakeAI("\n".join(["See you soon."] * 4))
+    events = dictate(lines + ", make that formal", ai)
+    assert "too_long" not in events and len(ai.asked) == 1
+
+
 def test_a_rewrite_is_never_sent_automatically(dictate, monkeypatch):
     """The AI can change what a sentence means ("under a van" made formal
     came out "under the influence"): the user reads it before it goes."""

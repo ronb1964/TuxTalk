@@ -394,7 +394,7 @@ def restyle(text: str, instruction: str, beeps_on: bool):
     result, why = None, ""
     # The AI sees real line breaks, never the marker that stands for them.
     plain = text.replace(LINE_BREAK, "\n")
-    if len(text) > ai_cleanup.MAX_EDIT_CHARS:
+    if len(plain) > ai_cleanup.MAX_EDIT_CHARS:
         why = "too long"
     elif ai is None or not ai.is_ready():
         why = "the AI is off" if ai is None else "the AI is still starting"
@@ -820,11 +820,13 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
     except Exception as e:
         logger.error(f"Voice edit: selecting the text failed: {e}")
         selected = False
-    # The text is selected now (and then replaced): undo's count and the
-    # screen copy no longer match it, and nothing in it reaches the next phrase.
-    rs.state.last_inserted_text = ""
-    type_at_pause.start_afresh(message, ended=False)
-    last_dictation.forget_shown()
+    # Keys went to select the text (and then replace it): undo's count and
+    # the screen copy no longer match it, and nothing in it reaches the next
+    # phrase. With no keys to select it, it's on screen as it was.
+    if plan is not None:
+        rs.state.last_inserted_text = ""
+        type_at_pause.start_afresh(message, ended=False)
+        last_dictation.forget_shown()
     if not selected:
         notices.edit_problem("shortcut_failed", beeps_on)
     elif edit_selection(lambda: instruction, beeps_on, injection_mode, focused_class,

@@ -767,7 +767,6 @@ def paste_text(text: str) -> bool:
 
     try:
         if which("wl-copy"):
-            # Copy text to clipboard
             paste_start = time.time()
             logger.info(f"TIMING: Starting paste operation for {len(text)} chars")
             # Optionally keep what the user had copied, to put back afterwards

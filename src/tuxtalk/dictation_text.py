@@ -223,7 +223,6 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     if app_kind:
         # A shell or a compiler doesn't read “curly” quotes as quotes.
         auto_period = smart_quotes = False
-    # Apply custom voice commands (phrase → replacement)
     # Quoted replacements come back as placeholder tokens in `protected`
     processed, protected = apply_custom_commands(raw, settings)
     # Your Words, first pass: before tidying, a hyphen inside a word can only
