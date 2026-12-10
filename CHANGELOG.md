@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Uninstalling deletes TuxTalk's log even when you keep your settings:
+  with "Log transcribed text" on, it holds what you dictated, and it
+  stayed behind with nothing said.
+
 - A dictation starting with a word or number that begins with a dot
   (".NET", ".env", ".25 percent") is no longer taken for a full stop said
   on its own: the ". " before it stays, and it gets its space.

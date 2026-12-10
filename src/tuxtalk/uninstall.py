@@ -153,6 +153,11 @@ HF_REPOS = tuple(sorted({_hub_folder(repo) for repo in (
 RUNTIME_FILES = ("talktype-history.json", ".talktype-history-" + "[a-z0-9_]" * 8,
                  "tuxtalk-fix-word-*.json")
 
+# The log and its rolled-over copy, by both names: gone even when the
+# settings stay, since with "Log transcribed text" on they hold what was
+# dictated, and no TuxTalk is left to clear them.
+LOG_FILES = tuple(name + copy for name in (LOG_FILE_NAME, "talktype.log") for copy in ("", ".old"))
+
 ICON_SIZES = ("256x256", "128x128", "64x64", "48x48", "32x32")
 
 # The packages, by how TuxTalk was installed. A system install's is the one
@@ -339,6 +344,14 @@ def _sort_data(plan, data_dir):
         plan.downloads += _contents(old_data, _owner(*_DOWNLOADED))
 
 
+def _log_files(home, config_dir):
+    """The logs (LOG_FILES) in the settings folder, by both its names; files
+    only, never what a link leads to."""
+    return [folder / name for folder in (config_dir, home / ".config" / "talktype")
+            for name in LOG_FILES
+            if os.path.isfile(folder / name) and not (folder / name).is_symlink()]
+
+
 def _runtime_files(runtime):
     """The files in the session's runtime folder that hold dictated text
     (RUNTIME_FILES), never a folder by one of those names."""
@@ -396,6 +409,7 @@ def find(home, install_type, environ=os.environ, appimage=None, *,
             plan.leftovers.append(path)
     plan.folders = _folders_to_empty(home, config_dir, data_dir)
     _sort_data(plan, data_dir)
+    plan.downloads += _log_files(home, config_dir)
 
     plan.runtime = _runtime_files(Path(single_instance.session_runtime_dir(environ)))
 
@@ -1014,9 +1028,9 @@ def _remove_the_rest(plan, delete_personal, delete_shared, tray, result):
     # Looked for again: stopping may have written a file (the stats).
     again = find(home, plan.install_type, appimage=installation.get_running_appimage_path())
     again.kept = plan.kept
-    if delete_personal:
-        logger.info("Uninstalled TuxTalk; deleting the settings and this log")
-        stop_file_logging()         # its folder is about to go
+    logger.info("Uninstalled TuxTalk; deleting this log"
+                + (" and the settings" if delete_personal else ""))
+    stop_file_logging()             # the log, and maybe its folder, is about to go
     failed = _wait_for(lambda: remove_files(again, delete_personal, delete_shared))
     result.not_removed += [_shown(path, home) for path in failed]
     _wait_for(_refresh_menus)

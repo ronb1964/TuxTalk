@@ -89,6 +89,16 @@ def test_downloads_and_launchers_go_and_settings_and_shared_models_stay(home):
         "Documents", "Documents/TuxTalk-settings-2026-10-20-0900.zip"])
 
 
+def test_the_log_goes_even_when_the_settings_stay(home):
+    """With "Log transcribed text" on the log holds what was dictated, and it
+    stayed after an uninstall that kept the settings, with nothing said."""
+    config = home / ".config/tuxtalk"
+    for name in ("tuxtalk.log", "tuxtalk.log.old"):
+        (config / name).write_text("2026-12-10 - Transcribed: my dictation")
+    uninstall.remove_files(_find(home), delete_personal=False, delete_shared=False)
+    assert sorted(p.name for p in config.iterdir()) == ["config.toml", "custom_words.txt"]
+
+
 def test_shared_models_go_when_asked_but_only_ones_tuxtalk_downloads(home):
     """The Hugging Face cache is shared: a faster-whisper model TuxTalk never
     downloads is another app's (review of 0.17). One an older config could
