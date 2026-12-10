@@ -5,6 +5,9 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- German voice editing: "die Punkte entfernen" keeps the period of every day
+  in a date span ("3./4. Mai", "3. bis 5. Mai"), not only the last one's.
+
 - The .rpm is signed, and Fedora and RHEL have a dnf repository: add
   https://tuxtalk.app/rpm/tuxtalk.repo once and TuxTalk updates with your
   other dnf updates, every package and the repository's index checked

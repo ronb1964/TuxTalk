@@ -303,8 +303,11 @@ def _marks_named(name: str, lang: str) -> str:
 
 
 # In German a day's number ends in a period before its month ("am 3. Oktober"),
-# which taking the periods out mustn't take.
-_GERMAN_DATE_PERIOD = re.compile(rf"(?<!\w)(?:0?[1-9]|[12]\d|3[01])(\.)(?=\s*(?i:{_MONTHS})\b)")
+# which taking the periods out mustn't take; so does each day of a span
+# before it ("3./4. Mai", "3. bis 5. Mai").
+_DAY = r"(?:0?[1-9]|[12]\d|3[01])"
+_GERMAN_DATE_PERIOD = re.compile(
+    rf"(?<!\w){_DAY}(\.)(?=(?:\s*(?:[/–-]|bis|und)\s*{_DAY}\.)*\s*(?i:{_MONTHS})\b)")
 
 
 def _remove_marks(text: str, marks: str, lang: str) -> str:

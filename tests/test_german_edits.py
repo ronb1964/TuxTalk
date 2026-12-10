@@ -102,6 +102,13 @@ def test_a_german_date_keeps_its_period_when_the_periods_go():
                            "de") == "Wir treffen uns am 3. Oktober Bis dann"
 
 
+@pytest.mark.parametrize("dates", ["3./4. Mai", "3. bis 5. Mai", "3. und 4. Mai", "3.–4. Mai"])
+def test_each_day_of_a_german_date_span_keeps_its_period(dates):
+    """"3./4. Mai" lost the first day's period ("3/4. Mai")."""
+    assert mechanical_edit(f"Wir sind am {dates} weg.", "die Punkte entfernen",
+                           "de") == f"Wir sind am {dates} weg"
+
+
 @pytest.mark.parametrize("said", [
     "mach das rot", "in Blau", "die Schrift größer machen", "die Schrift grösser machen",
     "die Schriftart ändern", "die Farbe ändern", "die Größe ändern", "die Grösse ändern",
