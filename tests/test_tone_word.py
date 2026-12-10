@@ -356,3 +356,21 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     result = voice_edit._rewritten("Pay $1500.", "make this more formal", False)
     assert (result == answer) is kept
     assert problems == ([] if kept else ["tone_unsafe"])
+
+
+@pytest.mark.parametrize("before, after", [
+    ("We can attend.", "We cannot attend."),                       # a "not" added
+    ("I can't come and I won't pay the bill.",
+     "I'm unable to come, and I will pay the bill."),             # one of two dropped
+    ("Do not cancel and do not refund.", "Please cancel and do not refund."),
+])
+def test_a_rewrite_that_adds_or_drops_a_not_is_not_used(before, after):
+    assert not restyle_keeps_facts(before, after)
+
+
+@pytest.mark.parametrize("after", [
+    "We are unable to make it on Friday.",
+    "We cannot make it on Friday. Please don't hesitate to reach out.",
+])
+def test_a_rewrite_that_keeps_the_not_is_used(after):
+    assert restyle_keeps_facts("we can't make it friday", after)

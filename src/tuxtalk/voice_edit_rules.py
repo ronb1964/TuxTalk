@@ -163,14 +163,24 @@ def _durations(text: str, written_only: bool = False) -> collections.Counter:
         if not (written_only and amount.lower() in ("a", "an")))
 
 
+# A formal rewrite often closes with "please don't hesitate to ask", a "not"
+# that changes nothing said, so it isn't counted.
+_HESITATE = re.compile(r"\b(?:do not|don['\u2019]t) hesitate\b", re.IGNORECASE)
+
+
+def _negations(text: str) -> int:
+    """How many times *text* says "not" in any form (_NEGATION)."""
+    return len(_NEGATION.findall(_HESITATE.sub("", text)))
+
+
 def restyle_keeps_facts(before: str, after: str) -> bool:
     """Whether *after*, the AI's rewrite of *before* in another tone, can be
     typed in its place: every number and amount of time kept, as many times
     and as written, and none added but one spelling out an amount of time
     said (a date, a price, a phone number or a delay changed, or "$50" made
-    "$50 plus $500", is the harm that matters), a "not" kept where there
-    was one (dropped, the meaning flips), not empty, and not padded out to
-    several times the length (made-up details)."""
+    "$50 plus $500", is the harm that matters), as many "not"s as were
+    said (one dropped or added flips the meaning), not empty, and not
+    padded out to several times the length (made-up details)."""
     if not after.strip() or _numbers(before) - _numbers(after):
         return False
     # A number added only spells out an amount of time said ("a week" as "one
@@ -185,7 +195,7 @@ def restyle_keeps_facts(before: str, after: str) -> bool:
         return False
     if _durations(before) - _durations(after):
         return False
-    if _NEGATION.search(before) and not _NEGATION.search(after):
+    if _negations(before) != _negations(after):
         return False
     return len(after) <= max(3 * len(before), len(before) + 80)
 
