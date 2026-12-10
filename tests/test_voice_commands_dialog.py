@@ -59,7 +59,7 @@ def test_help_lists_exactly_the_literal_words(help_pages):
     commands = re.sub(r"<[^>]+>", "", commands)
     listed = re.search(r"It works with: ([^.]*)\.", commands).group(1).split(", ")
     assert sorted(listed) == sorted(normalize.LITERAL_REPLACEMENTS)
-    assert 'literal new line, the word new line\n"new line" (not a line break)' in commands
+    assert 'literal new line\n"new line" (not a line break)' in commands
     assert normalize.normalize_text("literal new line").lower().startswith("new line")
 
 

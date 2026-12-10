@@ -552,6 +552,7 @@ words one through ten.
 Say **"literal"** before any command to output the word instead:
 - "literal comma" → types "comma" (not ,)
 - "literal period" → types "period" (not .)
+- "I don't like the word comma" → types "I don't like the word comma." ("the word" works too, and is typed with it)
 
 ### In German
 With **Voice commands in** set to Deutsch, most commands above can be said in German too, the verb last as most people say it ("den letzten Satz löschen") or first ("lösche den letzten Satz"). A few of them:
@@ -567,13 +568,14 @@ With **Voice commands in** set to Deutsch, most commands above can be said in Ge
 | "Enter drücken" / "Tab drücken" (at the end) | Presses the key |
 | "das letzte Wort löschen" / "alles löschen" | Undo, as above |
 | "Wort korrigieren" | Opens Fix a Word |
-| "das Wort Punkt", or "wörtlich Punkt" at the start, after a pause, a line break or a dash | Types the word "Punkt" |
+| "wörtlich Punkt" at the start, after a pause, a line break or a dash | Types the word "Punkt" |
+| "das Wort Punkt", anywhere | Types "das Wort Punkt" |
 | "alles in Großbuchstaben" / "die Kommas entfernen" (voice editing) | Done exactly, without the AI |
 
 The same words in an ordinary sentence stay words: "auf den Punkt", "Punkt 12 Uhr", "drei Komma fünf". So does "wörtlich" in the middle of a sentence: "Das meine ich wörtlich Ausrufezeichen" types "Das meine ich wörtlich!". Before "Enter drücken" or "Tab drücken", "wörtlich" anywhere keeps the key from being pressed: the words are typed. The Labs commands work in German too ("den letzten Satz markieren", "Firefox öffnen", "Fenster schließen", "Mausraster"), with their Labs setting on. The Voice Commands window shows the German words first once Deutsch is on. Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay English.
 
 ### In Spanish (a first try)
-With **Voice commands in** set to Español (first try): "coma", "punto" (or "punto y seguido", "punto final"), "punto y coma", "dos puntos", "signo de interrogación" or "cierra interrogación" for ?, "abre interrogación" for ¿ (and the same with "exclamación"), "abre comillas" / "cierra comillas", "abre paréntesis" / "cierra paréntesis", "guion", "puntos suspensivos", "nueva línea" or "salto de línea", "nuevo párrafo", "punto y aparte" (a full stop and a new paragraph), and "pulsa intro" or "pulsa tabulador" at the end. "juan arroba gmail punto com" types juan@gmail.com. The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma"), and "la palabra coma" types the word. Everything else is English for now. It was written without a Spanish speaker, so tell us in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60) what sounds wrong.
+With **Voice commands in** set to Español (first try): "coma", "punto" (or "punto y seguido", "punto final"), "punto y coma", "dos puntos", "signo de interrogación" or "cierra interrogación" for ?, "abre interrogación" for ¿ (and the same with "exclamación"), "abre comillas" / "cierra comillas", "abre paréntesis" / "cierra paréntesis", "guion", "puntos suspensivos", "nueva línea" or "salto de línea", "nuevo párrafo", "punto y aparte" (a full stop and a new paragraph), and "pulsa intro" or "pulsa tabulador" at the end. "juan arroba gmail punto com" types juan@gmail.com. The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma"), "literal coma" types the word "coma", and "la palabra coma" types "la palabra coma". Everything else is English for now. It was written without a Spanish speaker, so tell us in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60) what sounds wrong.
 
 </details>
 

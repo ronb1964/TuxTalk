@@ -52,7 +52,7 @@ def test_german_spoken_marks_become_marks(said, typed):
      "Punkt, Punkt, Komma, Strich, fertig ist das Mondgesicht."),
     # "wörtlich" after a pause, or "das Wort", types the mark's word itself.
     ("Schreib, wörtlich Komma bitte", "Schreib, Komma bitte."),
-    ("Schreib das Wort Fragezeichen", "Schreib Fragezeichen."),
+    ("Schreib das Wort Fragezeichen", "Schreib das Wort Fragezeichen."),
     # Compound words are never marks.
     ("Der Treffpunkt ist am Bahnhof", "Der Treffpunkt ist am Bahnhof."),
 ])
@@ -278,7 +278,7 @@ def test_a_mark_word_ending_the_dictation_is_the_mark():
     # "wörtlich" types the words themselves, the verb small as German writes it.
     ("Schreib, wörtlich Tab drücken bitte", "Schreib, Tab drücken bitte."),
     ("Schreib. Wörtlich Geviertstrich", "Schreib. Geviertstrich."),
-    ("Schreib das Wort neue Zeile", "Schreib neue Zeile."),
+    ("Schreib das Wort neue Zeile", "Schreib das Wort neue Zeile."),
     # English's words for it too, as at the end of a dictation (key_commands).
     ("Schreib literal Tab drücken bitte", "Schreib Tab drücken bitte."),
 ])
@@ -356,7 +356,7 @@ def test_woertlich_mid_sentence_is_the_everyday_word(said, typed):
     ("Gut, wörtlich Komma", "Gut, Komma."),
     ("Gut. Wörtlich Punkt steht da", "Gut. Punkt steht da."),
     # "das Wort" types the word anywhere.
-    ("Ich mag das Wort Komma", "Ich mag Komma."),
+    ("Ich mag das Wort Komma", "Ich mag das Wort Komma."),
     # After a dash, said or written, or the engine's double space for a pause.
     ("Gut Gedankenstrich wörtlich Komma", "Gut \u2013 Komma."),
     ("Gut - wörtlich Komma bitte", "Gut - Komma bitte."),

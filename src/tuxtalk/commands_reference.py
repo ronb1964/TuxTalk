@@ -23,7 +23,7 @@ dictation, or alone after one), "select" (voice_navigation),
 processor's own shortcut),
 "action" (command_phrases.parse: the Labs apps, windows, desktops and sound),
 "mouse" (mouse_phrases: while a grid shows, or for the clicks at any time), or
-"literal" (normalize_text types the word after "literal" or "the word").
+"literal" (normalize_text types the word after "literal").
 """
 from typing import NamedTuple
 
@@ -75,18 +75,18 @@ def _inline(*said, result, note="", german=(), german_result="", spanish=(), spa
     return Command(said, result, "inline", note, german, german_result, spanish, spanish_result)
 
 
-def _literal(word, result, *said, german="", german_not="", spanish=""):
-    """The command that types *word* itself; *said* adds other ways to say
-    it, and *german* names the German word that "wörtlich" types, instead
-    of *german_not* where the German command does something else than
-    *result*; *spanish* the one "la palabra" types. With German or Spanish
-    on the row shows both: the English ways still type *word*."""
+def _literal(word, result, german="", german_not="", spanish=""):
+    """The command that types *word* itself after "literal"; *german* names
+    the German word that "wörtlich" types, instead of *german_not* where the
+    German command does something else than *result*; *spanish* the one
+    "literal" types with Spanish commands. With German or Spanish on the row
+    shows both: the English way still types *word*."""
     instead = german_not or result
-    return Command((f"literal {word}", *said), f'"{word}" (not {result})', "literal",
-                   german=(f"wörtlich {german}", f"das Wort {german}") if german else (),
+    return Command((f"literal {word}",), f'"{word}" (not {result})', "literal",
+                   german=(f"wörtlich {german}",) if german else (),
                    german_result=(f'"{german}" (not {instead}); the English ways type "{word}"'
                                   if german else ""),
-                   spanish=(f"la palabra {spanish}",) if spanish else (),
+                   spanish=(f"literal {spanish}",) if spanish else (),
                    spanish_result=(f'"{spanish}" (not {result}); the English ways type '
                                    f'"{word}"' if spanish else ""))
 
@@ -173,25 +173,29 @@ SECTIONS = (
                 spanish=("pulsa intro", "presiona intro", "pulsa enter")),
     )),
     Section("Literal Words", DICTATION,
-            note="Say <b>literal</b> or <b>the word</b> before a punctuation or line-break "
-                 "word to type the word itself. It works with: "
-                 + ", ".join(LITERAL_REPLACEMENTS) + ". <b>literal</b> before a command "
+            note="Say <b>literal</b> before a punctuation or line-break word to type the "
+                 "word itself: <b>literal comma</b> types \"comma\". It works with: "
+                 + ", ".join(LITERAL_REPLACEMENTS) + ". Said with <b>the word</b> "
+                 "before it, the mark word is typed with \"the word\", as you said it: "
+                 "<b>I don't like the word comma</b> types \"I don't like the word "
+                 "comma.\" <b>literal</b> before a command "
                  "from Select and Move, Apps and Windows, Keys and Web or Sound and "
                  "System types its words too (<b>literal open Firefox</b>). With voice "
-                 "commands in German, <b>das Wort</b> does the same (<b>das Wort Punkt</b>), "
-                 "and <b>wörtlich</b> at the start, after a pause or after a line break "
+                 "commands in German, <b>wörtlich</b> does the same at the start, after a "
+                 "pause or after a line break "
                  "or dash: in the middle of a "
                  "sentence it's the everyday word, so <b>Das meine ich wörtlich "
                  "Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before "
                  "<b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, "
-                 "wherever it's said. In Spanish, <b>la palabra</b> does the same "
-                 "(<b>la palabra coma</b>).",
+                 "wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In "
+                 "Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> "
+                 "types \"la palabra coma\".",
             commands=(
-                _literal("period", ".", "the word period", german="Punkt", spanish="punto"),
-                _literal("comma", ",", "the word comma", german="Komma", spanish="coma"),
+                _literal("period", ".", german="Punkt", spanish="punto"),
+                _literal("comma", ",", german="Komma", spanish="coma"),
                 _literal("press tab", "a tab character", german="Tab drücken",
                          german_not="the Tab key"),
-                _literal("new line", "a line break", "the word new line", german="neue Zeile"),
+                _literal("new line", "a line break", german="neue Zeile"),
                 _literal("question mark", "?", german="Fragezeichen"),
                 _literal("exclamation point", "!", german="Ausrufezeichen"),
             )),

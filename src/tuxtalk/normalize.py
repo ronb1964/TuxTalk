@@ -88,14 +88,16 @@ LITERAL_REPLACEMENTS = {
 # comes back as "press tab", the one escape that takes a comma)
 LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
 
-# Precompile literal escape patterns: "literal <word>" or "the word <word>".
-# "press, tab" too, which the Tab rule below also accepts; a comma in the
-# others is a real one ("the word question, Mark").
+# Precompile literal escape patterns: "literal <word>" types the word alone,
+# "the word <word>" the word with "the word" before it, as said ("I don't
+# like the word comma"). "press, tab" too, which the Tab rule below also
+# accepts; a comma in the others is a real one ("the word question, Mark").
 _LITERAL_PATTERNS = [
-    (re.compile(rf"\b(?:literal|the\s+words?)\s+{re.escape(word)}\b", re.IGNORECASE), placeholder)
+    (re.compile(rf"\b(?:literal\s+|(the\s+words?\s+)){re.escape(word)}\b", re.IGNORECASE),
+     r"\g<1>" + placeholder)
     for word, placeholder in LITERAL_REPLACEMENTS.items()
-] + [(re.compile(r"\b(?:literal|the\s+words?)\s+press,\s+tab\b", re.IGNORECASE),
-      LITERAL_REPLACEMENTS["press tab"])]
+] + [(re.compile(r"\b(?:literal\s+|(the\s+words?\s+))press,\s+tab\b", re.IGNORECASE),
+      r"\g<1>" + LITERAL_REPLACEMENTS["press tab"])]
 
 # An article before a mark word makes it a thing talked about. A capital A
 # counts only where a sentence, a line (a dictated line break, LINE_BREAK, ends
@@ -328,7 +330,7 @@ WOERTLICH = ("(?:^\\s*|(?<=[,.!?;:])|(?<=[,.!?;:]\\s)|(?<=\\s\\s)|(?<=\\s[-\u201
              + "|".join(f"(?<={word}\\s)" for word in _BEFORE_WOERTLICH) + ")wörtlich")
 # Before a German mark word, what types the word itself, English's "literal"
 # too. Not "die Wörter": "Ich kenne die Wörter Punkt und Komma" keeps them.
-_GERMAN_LITERAL = rf"(?:\b(?:literal|das\s+wort)|{WOERTLICH})"
+_GERMAN_LITERAL = rf"(?:\bliteral|{WOERTLICH})"
 _RE_GERMAN_HELD = re.compile(r"__LITDE_(\w+?)__")
 # Said with German commands on, a mark word is the mark, as in Dragon, and
 # "wörtlich" before it types the word. Rules can't parse German, so only
@@ -407,8 +409,10 @@ def _hold_german_run(m: re.Match) -> str:
 
 
 _GERMAN_PROTECT_PATTERNS = [
-    # "wörtlich Komma", "das Wort Punkt": the word itself, without "wörtlich".
+    # "wörtlich Komma": the word itself, without "wörtlich"; "das Wort Punkt"
+    # keeps "das Wort", which is part of what was said.
     re.compile(rf"{_GERMAN_LITERAL}\s+()({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
+    re.compile(rf"(\b(?i:das\s+wort)\s+)({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
     # "Komma-Fehler": a mark word starting a compound.
     re.compile(rf"(\b)({_GERMAN_MARK_WORDS})(?=-\w)", re.IGNORECASE),
     re.compile(rf"({_GERMAN_ARTICLE}|{_GERMAN_STRONG})({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
@@ -493,9 +497,10 @@ _ES_DETERMINER = (r"un|una|el|la|los|las|este|esta|ese|esa|aquel|aquella|cada|ot
 # Every mark phrase "la palabra" can type as words, the opening and closing ones too.
 _ES_LITERAL_MARK = (_ES_MARK + r"|(?:abre|cierra)\s+(?:interrogaci[oó]n|exclamaci[oó]n|comillas|"
                     r"par[eé]ntesis)|signo\s+de\s+(?:interrogaci[oó]n|exclamaci[oó]n)")
-# "la palabra coma" and "literal coma" type the word, without the command.
-_RE_SPANISH_LITERAL = re.compile(rf"\b(?:la\s+palabra|literal)\s+()({_ES_LITERAL_MARK})\b",
-                                 re.IGNORECASE)
+# "literal coma" types the word, without "literal"; "la palabra coma" keeps
+# "la palabra", which is part of what was said.
+_RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral\s+|(\bla\s+palabra\s+))"
+                                 rf"({_ES_LITERAL_MARK})\b", re.IGNORECASE)
 _SPANISH_HOLD = [re.compile(pattern, re.IGNORECASE) for pattern in (
     rf"(\b(?:{_ES_DETERMINER})\s+)({_ES_MARK})\b",
     # "coma" the verb ("que coma", "no se lo coma") and the medical word.
@@ -542,6 +547,11 @@ def _hold_spanish(m: re.Match) -> str:
     return m.group(1) + "__LITES_" + "_".join(m.group(2).split()) + "__"
 
 
+def _hold_spanish_alone(m: re.Match) -> str:
+    """The word or words *m* matched held, without what came before them ("literal")."""
+    return "__LITES_" + "_".join(m.group(2).split()) + "__"
+
+
 def join_spanish_addresses(text: str) -> str:
     """*text* with its spoken Spanish addresses written: "juan arroba gmail
     punto com" is juan@gmail.com, "google punto com" google.com."""
@@ -554,7 +564,9 @@ def _from_spanish(text: str) -> str:
     the ones that are only words held first; an address joined. What's
     between "abre comillas" and "cierra comillas" stays as said, as English
     keeps a quotation's words (_hold_quoted): "coma" in it isn't "comma"."""
-    text = _RE_SPANISH_LITERAL.sub(_hold_spanish, join_spanish_addresses(text))
+    text = _RE_SPANISH_LITERAL.sub(
+        lambda m: _hold_spanish(m) if m.group(1) else _hold_spanish_alone(m),
+        join_spanish_addresses(text))
     for pattern, english in _SPANISH_QUOTES:
         text = pattern.sub(english, text)
     parts, last = [], 0

@@ -607,7 +607,7 @@ def test_each_spanish_phrase_listed_works_with_spanish_commands_on(kind, phrase,
         assert key_commands.split_key_command(f"Hasta mañana, {phrase}", "es")[1] == key
     else:
         assert kind == "literal"
-        word = phrase.removeprefix("la palabra ")
+        word = phrase.removeprefix("literal ")
         assert normalize.normalize_text(f"Escribe {phrase} aquí", lang="es") == (
             f"Escribe {word} aquí.")
 

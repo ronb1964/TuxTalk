@@ -52,8 +52,10 @@ def test_everyday_spanish_keeps_its_words(said):
     assert normalize_text(said, lang="es") == said + "."
 
 
-def test_la_palabra_types_the_word_itself():
-    assert normalize_text("Escribe la palabra coma aquí", lang="es") == "Escribe coma aquí."
+def test_literal_types_the_word_itself_and_la_palabra_keeps_its_words():
+    assert normalize_text("Escribe literal coma aquí", lang="es") == "Escribe coma aquí."
+    assert normalize_text("Escribe la palabra coma aquí", lang="es") == (
+        "Escribe la palabra coma aquí.")
 
 
 def test_spanish_words_are_words_with_english_commands():
@@ -67,7 +69,8 @@ def test_spanish_words_are_words_with_english_commands():
     ("Juan, presiona la tecla tabulador", "Juan", "TAB"),
     ("pulsa intro", "", "ENTER"),
     ("Para seguir pulsa intro y espera", "Para seguir pulsa intro y espera", ""),
-    ("Escribe la palabra pulsa intro", "Escribe pulsa intro", ""),
+    ("Escribe la palabra pulsa intro", "Escribe la palabra pulsa intro", ""),
+    ("Escribe literal pulsa intro", "Escribe pulsa intro", ""),
     ("See you, press enter", "See you", "ENTER"),       # English still works
 ])
 def test_pulsa_intro_presses_enter_at_the_end(said, kept, key):
@@ -123,13 +126,14 @@ def test_words_in_spanish_quotes_stay_spanish():
 
 
 def test_la_palabra_types_every_mark_phrase_the_list_shows():
-    """Help says "la palabra" before a mark types its words; before ¿, (, " and
-    the other opening and closing marks it typed the mark."""
+    """Help says "la palabra" before a mark types its words, "la palabra"
+    with them; before ¿, (, " and the other opening and closing marks it
+    typed the mark."""
     from tuxtalk.commands_reference import SECTIONS
     phrases = [phrase for section in SECTIONS for command in section.commands
                for phrase in command.spanish
-               if not phrase.startswith(("la palabra", "pulsa", "presiona"))]
+               if not phrase.startswith(("literal", "pulsa", "presiona"))]
     assert phrases
     for phrase in phrases:
         typed = normalize_text(f"Escribe la palabra {phrase} aquí", lang="es")
-        assert typed.lower() == f"escribe {phrase} aquí.".lower(), phrase
+        assert typed.lower() == f"escribe la palabra {phrase} aquí.".lower(), phrase

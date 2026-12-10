@@ -47,6 +47,9 @@ US_LETTER_KEYS = dict(zip("abcdefghijklmnopqrstuvwxyz",
 # Enter."), and a short pause after "press" comes out as a comma ("press,
 # tab"). "literal" or "the word" before it types the words.
 _LITERAL = r"(?:literal|the\s+words?)"
+# The words before a command that only say "type it": these go, while "the
+# word" and its German and Spanish kin are typed with it.
+_DROPPED_LITERAL = re.compile(r"(?:literal|wörtlich)\s", re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
 # mid-sentence may be the everyday word ("Ich meine das wörtlich Enter
@@ -111,9 +114,10 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
     if lang == "de" and _WOERTLICH_BEFORE.search(raw, 0, match.start()):
         return raw, ""
     if match.group("literal"):
-        # Typed as words, without "literal", like "literal new line". A
-        # "press tab" keeps it: without it normalize.py would type a tab.
-        if key == "TAB":
+        # Typed as words, without "literal", like "literal new line", and
+        # with "the words" ("das Wort", "la palabra"), which are part of what
+        # was said. A "press tab" keeps it: normalize.py types it as words.
+        if key == "TAB" or not _DROPPED_LITERAL.match(match.group("literal")):
             return raw, ""
         return raw[:match.start("literal")] + raw[match.end("literal"):], ""
     lead = match.group("lead").strip()

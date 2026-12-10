@@ -40,6 +40,16 @@ say = "Dear Anna comma new line thanks for the quote period new paragraph see yo
 get = "Dear Anna,\nThanks for the quote.\n\nSee you Monday."
 
 [[example]]
+group = "literal"
+say = "literal comma"
+get = "Comma."
+
+[[example]]
+group = "literal"
+say = "I don't like the word comma"
+get = "I don't like the word comma."
+
+[[example]]
 group = "quotes"
 say = "she said quote hello unquote and left"
 get = "She said “hello” and left."
@@ -152,6 +162,13 @@ lang = "de"
 
 [[example]]
 group = "literal_german"
+say = "Ich mag das Wort Komma nicht"
+get = "Ich mag das Wort Komma nicht."
+when = "Voice commands in set to Deutsch"
+lang = "de"
+
+[[example]]
+group = "literal_german"
 say = "Das meine ich wörtlich Ausrufezeichen"
 get = "Das meine ich wörtlich!"
 when = "Voice commands in set to Deutsch"
@@ -175,5 +192,19 @@ lang = "es"
 group = "spanish"
 say = "juan arroba gmail punto com"
 get = "juan@gmail.com"
+when = "Voice commands in set to Español"
+lang = "es"
+
+[[example]]
+group = "literal_spanish"
+say = "Escribe literal coma aquí"
+get = "Escribe coma aquí."
+when = "Voice commands in set to Español"
+lang = "es"
+
+[[example]]
+group = "literal_spanish"
+say = "No me gusta la palabra coma"
+get = "No me gusta la palabra coma."
 when = "Voice commands in set to Español"
 lang = "es"

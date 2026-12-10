@@ -15,6 +15,11 @@ TuxTalk the text before the cursor (most do); elsewhere it goes in after the spa
 No period at the end, for names, short entries and commands: <b>Preferences → Advanced →
 Fine-tuning → Period at the end: Never</b>. A period you say is still typed.
 {examples_paragraphs}
+
+To type a punctuation word as a word, not its mark, say <b>literal</b> right before it:
+<b>literal comma</b> types the word "comma". Saying <b>the word</b> before it works too, and
+then "the word" is typed as well, since it's part of what you said:
+{examples_literal}
 {examples_quotes}
 
 ### Voice commands in German
@@ -31,9 +36,10 @@ the Commands tab lists the German words for each command, and says which have no
 new install set up for German starts with German commands on.
 
 To type a mark's word instead of the mark, say <b>wörtlich</b> before it at the start,
-after a pause, a line break or a dash, or <b>das Wort</b> anywhere (<b>das Wort
-Punkt</b>). In the middle of a sentence <b>wörtlich</b> is the everyday word, and the
-mark after it is a mark:
+after a pause, a line break or a dash: <b>wörtlich Punkt</b> types the word "Punkt".
+<b>das Wort</b> before it works anywhere, and then "das Wort" is typed as well (<b>das Wort
+Punkt</b> types "das Wort Punkt"). In the middle of a sentence <b>wörtlich</b> is the
+everyday word, and the mark after it is a mark:
 {examples_literal_german}
 
 Before <b>Enter drücken</b> or <b>Tab drücken</b>, <b>wörtlich</b> anywhere keeps the key
@@ -49,8 +55,12 @@ written without a Spanish speaker yet, so some words may not be the ones you'd s
      <b>punto y aparte</b> or <b>pulsa intro</b> in them, let go.
 {examples_spanish}
 
-The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma"),
-and <b>la palabra</b> before one types it (<b>la palabra coma</b>). An address works too:
+The words stay words in an ordinary sentence ("en punto", "punto de vista", "que coma").
+To type one as a word, say <b>literal</b> before it: <b>literal coma</b> types "coma".
+<b>la palabra</b> before it works too, and then "la palabra" is typed as well:
+{examples_literal_spanish}
+
+An address works too:
 <b>juan arroba gmail punto com</b> types juan@gmail.com. Every other command is English
 for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
 
