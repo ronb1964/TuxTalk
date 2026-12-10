@@ -277,3 +277,11 @@ def test_full_stop_said_after_a_question_takes_its_place(desktop, monkeypatch):
     desktop["around"] = ("Is it ready? ", "")
     dictate(monkeypatch, "Full stop.")
     assert desktop["typed"] == [("backspace", 2), ". "]
+
+
+def test_the_text_on_either_side_is_kept_with_the_dictation(desktop, monkeypatch):
+    """Where it starts and ends, so a name fixed at either end of it can be
+    told from the text beyond (correction_watch)."""
+    desktop["around"] = ("Notes. ", " Bye.")
+    dictate(monkeypatch, "Send it to cooper netties.")
+    assert rs.state.current.message.edges == ("Notes. ", " Bye.")

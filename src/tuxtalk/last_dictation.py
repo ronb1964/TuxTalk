@@ -62,6 +62,13 @@ def on_screen() -> str:
     return shown if typed and shown and shown.endswith(typed) else typed
 
 
+def edges() -> tuple | None:
+    """The text on either side of the last dictation when it was typed (its
+    message's edges), while on_screen is that whole dictation; else None."""
+    message = rs.state.last_message
+    return message.edges if message.shown and on_screen() == message.shown else None
+
+
 def where_typed():
     """(class, which window) the last piece went to, as focused_window looks."""
     return rs.state.last_inserted_window, rs.state.last_inserted_where[1]

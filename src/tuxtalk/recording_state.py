@@ -75,6 +75,11 @@ class Message:
     # (last_dictation.remember_shown).
     shown: str | None = field(default="", repr=False)
     shown_window: tuple | None = None
+    # The text on either side of the cursor when its first words were typed
+    # (the few characters fitting the sentence reads), None when it wasn't
+    # read: where the dictation starts and ends, for correction_watch. Kept
+    # in memory only.
+    edges: tuple | None = field(default=None, repr=False)
 
     def add(self, outcome: str, landed) -> None:
         """Words of it were delivered: delivery.inject_text's *outcome*, and

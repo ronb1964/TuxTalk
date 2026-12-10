@@ -17,6 +17,12 @@ before 0.15.0, so older entries use that name.
   land”?"), where two fixed names offered neither. An ordinary edit beside a
   fixed name ("big" to "large") is left out of it, and a dictation mostly
   rewritten still offers nothing.
+- A name fixed at the very start or end of a dictation counts too ("send
+  it to cooper netties" to "send it to Kubernetes"), where only one in the
+  middle did: TuxTalk couldn't tell a change at an end from the text
+  beyond it. It now keeps, in memory only, the few characters on either
+  side that it reads anyway to fit a dictation into the sentence, and
+  finds the dictation's ends by them, wherever the cursor is later.
 - With the speech model on a graphics card and the AI on, the speech model
   loads first and the AI takes only the graphics memory it leaves, running
   the rest on the processor. The AI started first and counted the speech

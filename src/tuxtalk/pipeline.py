@@ -260,6 +260,8 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> N
     if _nothing_to_type(raw, said, in_password, job):
         return
     around = _read_cursor(job)
+    if not job.message.has_words:
+        job.message.edges = around
     words = _shape_text(raw, said, key, job)
     if words is None:
         return

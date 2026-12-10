@@ -19,8 +19,8 @@
     left alone, it goes 10 seconds after your dictation ends and asks the next
     time you fix it.
   • Both work in apps that let TuxTalk read the text around the cursor, when
-    you dictate in English, and only for a name or a term, not an everyday word,
-    nor yet a word at the very start or end of the dictation.
+    you dictate in English, and only for a name or a term, not an everyday word.
+    A name you fix at the very start or end of a dictation counts too.
     Giving a name its capital counts too ("jellyfin" to "Jellyfin").
     When what it misheard is an everyday word ("on" for the brand Onn) or an
     abbreviation ("MB" for Emby), it offers the word beside it too ("on box"

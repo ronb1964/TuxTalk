@@ -90,13 +90,13 @@ def _replaced_runs(typed, around, case=False):
     """The (typed slice, around slice) of each run of words replaced in
     *around*'s copy of *typed* (both _words lists), in order, or None when
     there's none, a word was added or taken out (an edit), or a change is
-    at an end, which can't be told from the text around it. With *case*,
-    words differing only in capitals differ."""
+    at an end, which can't be told from the text around it (find_corrections
+    anchors the ends where it can). With *case*, words differing only in
+    capitals differ."""
     def key(word):
         return word.core if case else word.low
-    matcher = difflib.SequenceMatcher(None, [key(w) for w in typed], [key(w) for w in around],
-                                      autojunk=False)
-    ops = matcher.get_opcodes()
+    ops = difflib.SequenceMatcher(None, [key(w) for w in typed], [key(w) for w in around],
+                                  autojunk=False).get_opcodes()
     equal = [i for i, op in enumerate(ops) if op[0] == "equal"]
     if not equal:
         return None
@@ -146,33 +146,67 @@ def _with_a_neighbour(typed, around, run):
     return None
 
 
-def find_corrections(typed, before, after) -> list[Correction]:
+def find_corrections(typed, before, after, edges=None, from_start=False,
+                     to_end=False) -> list[Correction]:
     """The corrections the user made to the dictation *typed*, from the text
     *before* and *after* the cursor now, in order; none when it was
-    rewritten rather than fixed. Words are compared without their capitals
-    first, so an app's own capitals elsewhere don't hide a fix; only when
-    nothing else changed are capitals alone fixes (_capital_only)."""
-    around = before + after
-    if " ".join(typed.split()) in " ".join(around.split()):
+    rewritten rather than fixed. *edges* is the text on either side of it
+    when it was typed (rs.Message.edges), None when unknown; *from_start*
+    and *to_end*, that *before* and *after* reach the ends of the app's
+    text. Words are compared without their capitals first, so an app's own
+    capitals elsewhere don't hide a fix; only when nothing else changed are
+    capitals alone fixes (_capital_only)."""
+    if " ".join(typed.split()) in " ".join((before + after).split()):
         return []
-    typed_words, around_words = _words(typed), _words(around)
-    runs = _replaced_runs(typed_words, around_words)
+    lead, trail = _anchors(edges)
+    dictation = lead + _words(typed) + trail
+    around = ([_START] if from_start else []) + _words(before + after) + (
+        [_END] if to_end else [])
+    runs = _replaced_runs(dictation, around)
     if runs is None:
-        runs = _replaced_runs(typed_words, around_words, case=True) or []
-        runs = [run for run in runs if _capital_only(typed_words, around_words, run)]
-    if not runs or _rewritten(typed_words, runs):
+        runs = _replaced_runs(dictation, around, case=True) or []
+        runs = [run for run in runs if _capital_only(dictation, around, run)]
+    if not runs or _edited(dictation, runs, len(lead), len(trail)):
         return []
-    fixes = (_as_correction(typed_words, around_words, run) for run in runs)
+    fixes = (_as_correction(dictation, around, run) for run in runs)
     return [fix for fix in fixes if fix is not None]
 
 
-def _rewritten(typed, runs) -> bool:
+# The start and the end of the app's text, as words: matched like any other,
+# they tell a change at either end of a dictation from the text beyond it.
+# The start counts as a sentence's end before it (_capital_only), and
+# neither joins a word beside it (_with_a_neighbour).
+_START = _Word("\x00start", "\x00start", ".")
+_END = _Word("\x00end", "\x00end", "")
+
+
+def _anchors(edges) -> tuple[list, list]:
+    """The words just before and after the dictation when it was typed, to
+    find its ends by: a side shorter than what was read for it
+    (sentence_fit.WINDOW) reached the start or end of the text, else its
+    outermost word may be cut and is left out. None (unknown) anchors
+    neither end."""
+    from .sentence_fit import WINDOW
+    if edges is None:
+        return [], []
+    before, after = edges
+    lead, trail = _words(before), _words(after)
+    lead = [_START, *lead] if len(before) < WINDOW else lead[1:]
+    trail = [*trail, _END] if len(after) < WINDOW else trail[:-1]
+    return lead, trail
+
+
+def _edited(typed, runs, lead, trail) -> bool:
     """Whether *runs* (as _replaced_runs gives them) of the dictation *typed*
-    rewrote it rather than fixed words: too many runs, too long a run, or
-    too little left as it was. Each run counts once there, however many
-    words the engine split the name into: "cooper netties" and "hyper land"
-    are two mistakes in an eight-word sentence, not half of it rewritten."""
-    kept = len(typed) - sum(i2 - i1 for (i1, i2), _ in runs)
+    are editing rather than fixed words: the text beside the dictation (its
+    first *lead* and last *trail* words) changed, too many runs, too long a
+    run, or too little left as it was. Each run counts once there, however
+    many words the engine split the name into: "cooper netties" and "hyper
+    land" are two mistakes in an eight-word sentence, not half of it
+    rewritten."""
+    if any(i1 < lead or i2 > len(typed) - trail for (i1, i2), _ in runs):
+        return True
+    kept = len(typed) - lead - trail - sum(i2 - i1 for (i1, i2), _ in runs)
     return (len(runs) > MAX_FIXES or kept < max(2, KEPT_SHARE * (kept + len(runs)))
             or any(i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS for (i1, i2), (j1, j2) in runs))
 
@@ -308,4 +342,7 @@ def corrections_now(message) -> list[Correction] | None:
     # A dictation typed meanwhile makes *typed* another one's text: no fix to find.
     if text is None or rs.state.last_message is not message:
         return None
-    return find_corrections(typed, *text)
+    before, after = text
+    # Less than asked for on a side: it reaches the text's start or end.
+    return find_corrections(typed, before, after, last_dictation.edges(),
+                            from_start=len(before) < chars, to_end=len(after) < chars)

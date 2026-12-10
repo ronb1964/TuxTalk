@@ -140,6 +140,50 @@ def test_the_punctuation_around_the_words_isnt_part_of_the_fix():
         "cooper netties", "Kubernetes")
 
 
+# --- a name fixed at either end of the dictation ----------------------------------------
+# What was on either side of it when typed (rs.Message.edges, the few
+# characters fitting the sentence reads) tells its ends from the text beyond.
+
+END_TYPED = "Send the report to cooper netties."
+
+
+def _found_at_ends(typed, before, after, edges):
+    found = cw.find_corrections(typed, before, after, edges, from_start=True, to_end=True)
+    return [(fix.heard, fix.meant) for fix in found]
+
+
+def test_a_name_fixed_at_the_end_is_noticed_wherever_the_cursor_is():
+    """Names often come last; a change at the end was taken for the text after it."""
+    fixed = "Notes. Send the report to Kubernetes. Bye."
+    for cut in (len("Notes. Send the report to Kubernetes."), len("Notes. Send")):
+        assert _found_at_ends(END_TYPED, fixed[:cut], fixed[cut:], ("Notes. ", " Bye.")) == [
+            ("cooper netties", "Kubernetes")]
+
+
+def test_a_name_fixed_at_the_start_is_noticed():
+    assert _found_at_ends("Cooper netties is down again.", "Notes. Kubernetes is down again.",
+                          "", ("Notes. ", "")) == [("cooper netties", "Kubernetes")]
+
+
+def test_a_dictation_typed_into_a_longer_text_is_found_by_the_words_beside_it():
+    """Read from the middle of the text, its outermost words may be cut."""
+    before = "Yesterday the build log says: Kubernetes is down again."
+    assert cw.find_corrections("cooper netties is down again.", before, " More to say.",
+                               ("g says: ", " More to")) == [
+        cw.Correction("cooper netties", "Kubernetes")]
+
+
+def test_without_the_text_beside_it_an_end_stays_unknown():
+    """A dictation typed where the app didn't say what was around the cursor."""
+    assert _found_at_ends(END_TYPED, "Notes. Send the report to Kubernetes.", " Bye.",
+                          None) == []
+
+
+def test_the_text_beside_the_dictation_changed_is_no_fix_of_it():
+    assert _found_at_ends(END_TYPED, "Memo. Send the report to cooper netties.", " Bye.",
+                          ("Notes. ", " Bye.")) == []
+
+
 def test_more_than_three_words_changed_is_an_edit():
     assert _found("We met with the one and only cooper netties team today.",
                   "We met with the Kubernetes Platform Infrastructure Engineering team today."
@@ -163,7 +207,7 @@ def watch(monkeypatch, tmp_path):
                                language_mode="auto", dictation_language="en")
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     monkeypatch.setattr(live, "settings", settings)
-    monkeypatch.setattr(rs.state, "last_message", object())
+    monkeypatch.setattr(rs.state, "last_message", rs.Message())
     monkeypatch.setattr(last_dictation, "on_screen", lambda: TYPED)
     monkeypatch.setattr(focused_window, "look", lambda: ("kate", None))
     monkeypatch.setattr(focused_window, "same_window", lambda a, b: text.get("same", True))
@@ -288,7 +332,7 @@ def test_a_dictation_typed_while_reading_isnt_taken_for_a_fix(watch, monkeypatch
     from tuxtalk import recording_state as rs
 
     def read_meanwhile(chars, focused_app=None):
-        monkeypatch.setattr(rs.state, "last_message", object())
+        monkeypatch.setattr(rs.state, "last_message", rs.Message())
         return watch.text["now"], ""
     monkeypatch.setattr(atspi_helper, "text_around_cursor", read_meanwhile)
     cw.check_last_dictation()
@@ -443,3 +487,16 @@ def test_the_note_doesnt_ask_about_a_word_remembered_on_its_way(note, monkeypatc
                         lambda heard: {"cooper netties": "Kubernetes"}.get(heard))
     note.module._show_now(TWO[:1], None)
     assert note.module._current is None
+
+
+def test_the_text_beside_a_dictation_is_used_only_for_all_of_it(monkeypatch):
+    """With Type at pause the edges are its first phrase's: when only the
+    last phrase is known on screen, they'd anchor the wrong words."""
+    from tuxtalk import last_dictation
+    from tuxtalk import recording_state as rs
+    message = rs.Message(shown="First phrase. Second phrase.", edges=("Notes. ", ""))
+    monkeypatch.setattr(rs.state, "last_message", message)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Second phrase.")
+    assert last_dictation.edges() == ("Notes. ", "")
+    message.shown = None                      # the screen copy can't be trusted
+    assert last_dictation.edges() is None
