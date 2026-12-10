@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Voice editing: "delete this" and "make this bold" leave other text alone
+  that you selected while they were being heard, as a rewrite already did;
+  before, the Delete or the shortcut went to whatever was selected by then.
+
 - A tone rewrite that adds a "not", or drops one of several ("I can't come
   and I won't pay" made "... and I will pay"), is no longer typed: your
   words are typed as you said them, as when every "not" was dropped.

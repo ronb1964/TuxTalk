@@ -123,11 +123,12 @@ def _not_pressed(focused_class, window, beeps_on, message) -> None:
     notices.edit_problem("focus_moved" if moved else "shortcut_failed", beeps_on)
 
 
-def _delete_selection(focused_class, window, beeps_on, message) -> bool:
-    """"Delete this": Delete on the selection, still selected in
+def _delete_selection(selected, focused_class, window, beeps_on, message) -> bool:
+    """"Delete this": Delete on *selected*, still selected in
     *focused_class*. True when it was pressed. Transcribing can take
     seconds, and Delete must not reach a window the user has switched to
-    meanwhile, so it needs a window to compare with."""
+    meanwhile, or other text selected there, so it needs a window to
+    compare with."""
     if focused_class is None:
         logger.info("Voice edit: the focused window is unknown, so Delete can't be checked")
         notices.edit_problem("cant_check_window", beeps_on)
@@ -136,6 +137,8 @@ def _delete_selection(focused_class, window, beeps_on, message) -> bool:
         return False
     if focus_moved(focused_class, window):
         notices.edit_problem("focus_moved", beeps_on)
+        return False
+    if not _selection_unchanged(selected, (focused_class, window), beeps_on):
         return False
     if not keyboard_output.send_keys([(111, 1), (111, 0)], what="delete",     # KEY_DELETE
                                      claim=_only_into(focused_class, window)):
@@ -146,9 +149,9 @@ def _delete_selection(focused_class, window, beeps_on, message) -> bool:
     return True
 
 
-def _format_selection(fmt, focused_class, window, beeps_on, message) -> bool:
+def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -> bool:
     """Bold, italic or underline (*fmt*, voice_edit_rules.formatting) with
-    the app's own shortcut on the selection, still selected. True when it
+    the app's own shortcut on *selected*, still selected. True when it
     was pressed."""
     if not is_word_processor(focused_class):
         logger.info(f"Voice edit: no formatting shortcuts in {focused_class!r}")
@@ -158,6 +161,8 @@ def _format_selection(fmt, focused_class, window, beeps_on, message) -> bool:
         return False
     if focus_moved(focused_class, window):
         notices.edit_problem("focus_moved", beeps_on)
+        return False
+    if not _selection_unchanged(selected, (focused_class, window), beeps_on):
         return False
     claim = _only_into(focused_class, window)
     if not all(keyboard_output.send_format_shortcut(kind, claim) for kind in fmt):
@@ -289,22 +294,37 @@ def _selection_now(where):
     return selected
 
 
+def _selection_unchanged(selected, where, beeps_on) -> bool:
+    """Whether *selected* is exactly what's selected in *where* now, the
+    user told when it isn't. Hearing the instruction and the AI's rewrite
+    take seconds, in which other text can be selected: a key or a rewrite
+    would then change that, and a case or an indent changed meanwhile would
+    be undone by a rewrite."""
+    now = _selection_now(where)
+    if now == selected:
+        return True
+    logger.info("Voice edit: the selection changed meanwhile, or couldn't be read again; "
+                "left alone")
+    notices.edit_problem("no_clipboard" if now is None else "selection_changed", beeps_on)
+    return False
+
+
 # _edit_with_keys's answer for an instruction that needs the text rewritten.
 _NOT_A_KEY_EDIT = object()
 
 
-def _edit_with_keys(instruction, focused_class, window, beeps_on, message):
-    """Deleting and formatting, which need no AI and press keys only: what
-    the edit returned, or _NOT_A_KEY_EDIT for a rewrite. Esc a moment
-    before stops the keys at the first (keyboard_output.until_cancelled)."""
+def _edit_with_keys(instruction, selected, focused_class, window, beeps_on, message):
+    """Deleting and formatting *selected*, which need no AI and press keys
+    only: what the edit returned, or _NOT_A_KEY_EDIT for a rewrite. Esc a
+    moment before stops the keys at the first (keyboard_output.until_cancelled)."""
     if voice_edit_rules.is_delete(instruction, live.command_language):
-        return _delete_selection(focused_class, window, beeps_on, message)
+        return _delete_selection(selected, focused_class, window, beeps_on, message)
     fmt = voice_edit_rules.formatting(instruction, live.command_language)
     if fmt == voice_edit_rules.CANT_FORMAT:
         notices.edit_problem("cant_format", beeps_on)
         return None
     if fmt:
-        return _format_selection(fmt, focused_class, window, beeps_on, message)
+        return _format_selection(fmt, selected, focused_class, window, beeps_on, message)
     return _NOT_A_KEY_EDIT
 
 
@@ -532,7 +552,7 @@ def _change_selection(get_instruction, beeps_on, injection_mode, where, t0, mess
         if moved is not None:
             return False if moved else _UNCHANGED
         logger.info(f"Voice edit: {live.loggable(instruction)} ({len(selected)} characters)")
-        keys = _edit_with_keys(instruction, focused_class, window, beeps_on, message)
+        keys = _edit_with_keys(instruction, selected, focused_class, window, beeps_on, message)
     if keys is not _NOT_A_KEY_EDIT:
         return True if keys else _UNCHANGED
     result = _rewritten(selected, instruction, beeps_on)
@@ -716,13 +736,7 @@ def _rewrite_over_selection(result, selected, injection_mode, message, beeps_on,
         # Typing now would put the rewrite into whatever window has focus.
         notices.edit_problem("window_changed", beeps_on)
         return _UNCHANGED
-    # Exactly the text it rewrites: a case or an indent changed meanwhile
-    # would be lost, and other text selected would be replaced.
-    now = _selection_now(where)
-    if now != selected:
-        logger.info("Voice edit: the selection changed while the AI worked, or couldn't "
-                    "be read again; not typed")
-        notices.edit_problem("no_clipboard" if now is None else "selection_changed", beeps_on)
+    if not _selection_unchanged(selected, where, beeps_on):
         return _UNCHANGED
     outcome = _type_rewrite(result, injection_mode, message, beeps_on, into)
     if outcome in delivery.GAVE_UP_UNTYPED:

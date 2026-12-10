@@ -1008,7 +1008,8 @@ def test_bold_in_a_word_processor_is_its_shortcut(edit_env, keys_sent, monkeypat
     run_edit()
     assert keys_sent == [[(29, 1), (48, 1), (48, 0), (29, 0)], [(29, 1), (23, 1), (23, 0), (29, 0)]]
     assert edit_env["typed"] == [] and edit_env["notices"] == [] and edit_env["engine"].asked == []
-    assert edit_env["beeps"] == [READY_BEEP] and edit_env["put_back"] == 1
+    assert edit_env["beeps"] == [READY_BEEP]
+    assert edit_env["put_back"] == 2        # the second look's, then the user's
 
 
 def test_bold_in_a_plain_text_app_says_where_it_works(edit_env, keys_sent, monkeypatch):
@@ -1040,6 +1041,27 @@ def test_delete_this_presses_delete(edit_env, keys_sent, monkeypatch):
     run_edit()
     assert keys_sent == [[(111, 1), (111, 0)]]
     assert edit_env["typed"] == [] and edit_env["engine"].asked == [] and edit_env["notices"] == []
+
+
+@pytest.mark.parametrize("said, focused", [
+    ("Delete this.", "org.kde.kwrite"),
+    ("Make this bold.", "libreoffice-writer"),
+])
+def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sent, monkeypatch,
+                                                              said, focused):
+    """Select A, say "delete this", then select B while it's heard: B was deleted."""
+    where = (focused, ("tray", "{doc}"))
+    monkeypatch.setattr(focused_window, "look", lambda: where)
+    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
+
+    def heard_then_reselected(audio, lang):
+        edit_env["selection"]["text"] = "Paragraph B, which the user selected next."
+        return said
+    monkeypatch.setattr(speech_engine, "transcribe", heard_then_reselected)
+    run_edit(where=where)
+    from tuxtalk import edit_notices
+    assert keys_sent == []
+    assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
 
 
 def test_esc_while_the_instruction_is_heard_deletes_nothing(edit_env, keys_sent, monkeypatch):
