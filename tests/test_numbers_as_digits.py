@@ -134,6 +134,9 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     ("It was nineteen eighty four.", "It was 1984."),
     ("back in twenty twenty five", "back in 2025"),
     ("built in nineteen oh five", "built in 1905"),
+    # An hour and its minutes, or a price, aren't a year.
+    ("the meeting is eleven thirty tomorrow", "the meeting is 11 30 tomorrow"),
+    ("it costs twelve fifty", "it costs 12 50"),
     # Times.
     ("Meet me at seven thirty.", "Meet me at 7:30."),
     ("at seven fifteen pm", "at 7:15 PM"),
@@ -196,6 +199,13 @@ def test_as_digits_leaves_the_engines_digits_alone():
 @pytest.mark.parametrize("text, lang, expected", [
     ("Die Straße ist dreiundzwanzig Meter lang", "de", "Die Straße ist 23 Meter lang"),
     ("Tengo veinticinco años y tres gatos", "es", "Tengo 25 años y 3 gatos"),
+    # A time after its word gets a colon; two numbers in a row were joined
+    # into a "year" ("um 1145") in every language.
+    ("Wir treffen uns um elf fünfundvierzig am Bahnhof", "de", "Wir treffen uns um 11:45 am Bahnhof"),
+    ("um zwanzig dreißig", "de", "um 20:30"),
+    ("Nos vemos a las once cuarenta y cinco", "es", "Nos vemos a las 11:45"),
+    ("Er ist zwölf fünfzig Meter gelaufen", "de", "Er ist 12 50 Meter gelaufen"),
+    ("rendez-vous à onze quarante-cinq", "fr", "rendez-vous à 11 45"),
     ("J'ai vingt-cinq ans", "fr", "J'ai 25 ans"),
 ])
 def test_other_languages(text, lang, expected):

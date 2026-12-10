@@ -86,9 +86,17 @@ _RE_TIME_AFTER_WORD = re.compile(
 # "7 15 pm": an hour and minutes right before am/pm.
 _RE_TIME_BEFORE_AMPM = re.compile(
     r"\b(1[0-2]|[1-9]) ([0-5]\d)(?=\s*[ap]\.?\s*m\b\.?)", re.IGNORECASE)
-# "19 84", "20 25": the two halves of a spoken year. Only centuries people
-# actually say (1100s to 2000s), so "10 30" or "7 30" are never years.
-_RE_YEAR = re.compile(r"(?<![\d.,:])\b(1[1-9]|20) ([1-9]\d)\b(?![.,:]?\d)")
+# "19 84", "20 25": the two halves of a spoken year, in English, the
+# language that says years this way. Only centuries people say (1300s to
+# 2000s), so an hour and its minutes ("10 30", "11 45") or a price
+# ("12 50") are never years.
+_RE_YEAR = re.compile(r"(?<![\d.,:])\b(1[3-9]|20) ([1-9]\d)\b(?![.,:]?\d)")
+# "um 11 45", "a las 20 30": an hour (0-23) and its minutes after a time word,
+# in German and Spanish, which write them with a colon too.
+_RE_TIME_AFTER_WORD_ELSEWHERE = {
+    "de": re.compile(r"\b(um|ab|bis|gegen)\s+([01]?\d|2[0-3]) ([0-5]\d)\b", re.IGNORECASE),
+    "es": re.compile(r"\b(las|la)\s+([01]?\d|2[0-3]) ([0-5]\d)\b", re.IGNORECASE),
+}
 # "19 oh 5": nineteen oh five.
 _RE_YEAR_OH = re.compile(r"\b(1[1-9]|20) oh (\d)\b", re.IGNORECASE)
 
@@ -378,9 +386,11 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         text = _RE_TIME_BEFORE_AMPM.sub(lambda m: f"{m.group(1)}:{m.group(2)}", text)
         text = format_times(text)
         text = _RE_YEAR_OH.sub(lambda m: f"{m.group(1)}0{m.group(2)}", text)
-    text = _RE_YEAR.sub(lambda m: m.group(1) + m.group(2), text)
-    if english:
+        text = _RE_YEAR.sub(lambda m: m.group(1) + m.group(2), text)
         text = _RE_POINT_DIGITS.sub(_point_digits, text)
+    elif lang in _RE_TIME_AFTER_WORD_ELSEWHERE:
+        text = _RE_TIME_AFTER_WORD_ELSEWHERE[lang].sub(
+            lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)

@@ -5,6 +5,13 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Numbers as digits: two numbers in a row are no longer joined into a
+  "year" outside English, nor in English below 1300, so "um elf
+  fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty"
+  or "twelve fifty" no longer type 1130 and 1250. German times after um,
+  ab, bis or gegen and Spanish ones after a las get a colon, as English
+  ones after at do.
+
 - Voice editing: "delete this" and "make this bold" leave other text alone
   that you selected while they were being heard, as a rewrite already did;
   before, the Delete or the shortcut went to whatever was selected by then.
