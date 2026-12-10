@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Preferences waits while the AI downloads, as it does for the speech
+  models: an uninstall or a second Apply can no longer close or change it
+  halfway through.
+
 - Uninstalling deletes TuxTalk's log even when you keep your settings:
   with "Log transcribed text" on, it holds what you dictated, and it
   stayed behind with nothing said.

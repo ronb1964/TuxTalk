@@ -200,7 +200,9 @@ class AdvancedTab(Tab):
     def _on_chosen_model_clicked(self, _button, box):
         """Download the chosen model, then restart the service onto it."""
         from tuxtalk.download_progress_dialog import download_chosen_ai_model
-        if download_chosen_ai_model(self.win.window, self.config["ai_model"]):
+        with self.win.busy():           # as the speech models' downloads
+            done = download_chosen_ai_model(self.win.window, self.config["ai_model"])
+        if done:
             box.hide()
             self.win.restart_service()
 
@@ -459,8 +461,11 @@ class AdvancedTab(Tab):
             [("Not Now", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
         from tuxtalk.download_progress_dialog import download_chosen_ai_model
-        if (answer == Gtk.ResponseType.OK
-                and download_chosen_ai_model(self.window, self.config["ai_model"])):
+        if answer != Gtk.ResponseType.OK:
+            return
+        with self.win.busy():           # as the speech models' downloads
+            done = download_chosen_ai_model(self.window, self.config["ai_model"])
+        if done:
             self.win.save_now({"ai_model": self.config["ai_model"]})
 
     def _fine_privacy(self, fine, frow):
@@ -855,15 +860,16 @@ class AdvancedTab(Tab):
             return
 
         from tuxtalk.download_progress_dialog import DownloadTask, run_downloads
-        result = run_downloads(
-            self.window, "Downloading the AI",
-            "One-time download. Everything runs on this computer.",
-            [DownloadTask("AI engine", ai_download.LLAMA_SIZE_TEXT,
-                          ai_download.make_engine_download_func()),
-             DownloadTask("AI model", model.size_text,
-                          ai_download.make_model_download_func(setting))],
-            arrived=lambda: (ai_download.is_installed()
-                             and not ai_download.chosen_model_waiting(setting)))
+        with self.win.busy():           # as the speech models' downloads
+            result = run_downloads(
+                self.window, "Downloading the AI",
+                "One-time download. Everything runs on this computer.",
+                [DownloadTask("AI engine", ai_download.LLAMA_SIZE_TEXT,
+                              ai_download.make_engine_download_func()),
+                 DownloadTask("AI model", model.size_text,
+                              ai_download.make_model_download_func(setting))],
+                arrived=lambda: (ai_download.is_installed()
+                                 and not ai_download.chosen_model_waiting(setting)))
 
         if result:
             self.update_config(key, True)

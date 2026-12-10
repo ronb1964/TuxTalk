@@ -271,6 +271,22 @@ def test_picking_a_model_with_the_ai_on_offers_its_download(prefs_window, monkey
     assert asked == ["Download Qwen2.5-1.5B?"] and fetched == ["small"]
 
 
+def test_the_ai_download_keeps_the_window_busy(prefs_window, monkeypatch, cache):
+    """As the speech models' downloads do: an uninstall's close, or Apply,
+    can't act on the window while the download window runs."""
+    from tuxtalk import download_progress_dialog
+    from tuxtalk.prefs_advanced import Gtk
+    cache.add(LARGE)
+    monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
+                        lambda *a, **k: Gtk.ResponseType.OK)
+    window = prefs_window(ai_corrections=True)
+    busy = []
+    monkeypatch.setattr(download_progress_dialog, "download_chosen_ai_model",
+                        lambda parent=None, setting=None: busy.append(window._busy) or False)
+    _ai_model_dropdown(window).set_active_id("small")
+    assert busy == [True] and window._busy is False
+
+
 @pytest.mark.parametrize("arrived", [True, False])
 def test_a_model_downloaded_from_the_dropdown_is_saved_at_once(prefs_window, monkeypatch,
                                                                cache, arrived):
