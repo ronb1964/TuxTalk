@@ -7,7 +7,7 @@ import pytest
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
-from tuxtalk.sentence_fit import fit, taken_by_mark
+from tuxtalk.sentence_fit import fit, starts_with_said_mark, taken_by_mark
 
 
 def typed(heard, lang="en"):
@@ -97,3 +97,18 @@ def test_a_full_stop_said_on_its_own_goes_in_before_more_text(said, after, typed
     It's spaced as any dictation is, with Add trailing space on (". ") or
     off ("."): never "end.more", nor "end. )"."""
     assert fit(said, "the end", after, None) == typed
+
+
+@pytest.mark.parametrize(("text", "said"), [
+    ("?", True), (", and then he left.", True), (". ", True), (".", True),
+    (".NET is a good framework.", False), (".env holds the keys.", False),
+    (".25 percent is the fee.", False), ("Hello.", False), ("", False),
+])
+def test_only_a_mark_on_its_own_counts_as_said(text, said):
+    """".NET" or ".25" starting a dictation was taken for a said full
+    stop: the ". " before it was erased ("We should switch.NET is ...")."""
+    assert starts_with_said_mark(text) is said
+
+
+def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
+    assert fit(".NET is good. ", "We use", "", None) == " .NET is good. "

@@ -372,7 +372,7 @@ def _join_said_mark(text: str, job: _Job) -> None:
     say (a terminal, an app without accessibility), nothing is taken back.
     Inside the recording's Esc (_deliver): nothing is erased once it's
     cancelled."""
-    if job.chunk_role is not None or text[:1] not in tuple(sentence_fit.MARKS) \
+    if job.chunk_role is not None or not sentence_fit.starts_with_said_mark(text) \
             or job.message.cancelled:
         return
     where = focused_window.look()

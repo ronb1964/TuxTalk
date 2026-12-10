@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A dictation starting with a word or number that begins with a dot
+  (".NET", ".env", ".25 percent") is no longer taken for a full stop said
+  on its own: the ". " before it stays, and it gets its space.
+
 - Numbers as digits: two numbers in a row are no longer joined into a
   "year" outside English, nor in English below 1300, so "um elf
   fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty"

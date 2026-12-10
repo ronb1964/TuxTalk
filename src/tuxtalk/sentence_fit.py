@@ -102,12 +102,19 @@ def _starts_sentence(before):
         or visible.rstrip(_CLOSERS).endswith(tuple(_SENTENCE_ENDS))
 
 
+def starts_with_said_mark(text: str) -> bool:
+    """Whether *text* starts with a punctuation mark said on its own
+    ("question mark", "comma and then he left"), not a word or number that
+    starts with one (".NET", ".env", ".25 percent")."""
+    return text[:1] in tuple(MARKS) and not text[1:2].isalnum()
+
+
 def _fit_start(text, before, uncapitalise):
     """The start of *text* after *before*: carried on in lowercase in the
     middle of a sentence, with a space in front where one is missing.
     Punctuation said on its own and a line break go in as they are."""
     visible = before.rstrip(_BLANKS)
-    if text[0] in MARKS + _LINE_BREAKS + _BLANKS or not visible \
+    if starts_with_said_mark(text) or text[0] in _LINE_BREAKS + _BLANKS or not visible \
             or visible[-1] in _LINE_BREAKS:
         return text     # joins as it is, or a new line: a new sentence, as always
     if not _starts_sentence(before):
