@@ -2,8 +2,9 @@
 the active window (window_geometry), for a few seconds, then gone.
 
 The corner notification is easy to miss on a big screen. This is a
-pill-shaped label, not a window: it takes no focus, clicks go
-through it, and there is nothing to close. The caller still sends the usual
+pill-shaped label, not a window: it takes no focus (ui_style.never_focused,
+which Sway and Hyprland need too), clicks go through it, and there is
+nothing to close. The caller still sends the usual
 notification as a backup, which stays in the notification history.
 
 Drawn in the dictation service, which runs GTK on X11 / XWayland (for the

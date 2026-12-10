@@ -5,6 +5,14 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- On Hyprland, "Send each dictation automatically" sends again. The
+  "Sending in 2 s" label took the keyboard as it appeared, so every send
+  stopped with "you switched windows". On Hyprland and Sway, holding a send
+  with a tap of F8 or F9 no longer loses the space after your words, so the
+  next dictation doesn't stick to the period: that space went into the
+  "Not sent" label. The "remember that" note and the click numbers no longer
+  take the keyboard there either.
+
 - On GNOME, TuxTalk shows one menu: the tray icon now hides as soon as the
   GNOME extension is running and comes back if it's turned off. Started at
   login before GNOME had loaded the extension, both icons showed; turned

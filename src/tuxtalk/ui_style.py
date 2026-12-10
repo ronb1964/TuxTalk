@@ -118,17 +118,33 @@ def rounded_box(cr, width, height, radius):
     cr.close_path()
 
 
+def never_focused(win):
+    """Keep the popup *win*, floating over the app being dictated into,
+    from taking the keyboard when it appears.
+
+    Not taking the focus is enough for an X window manager, but Sway, and
+    Hyprland after it, focus a popup the moment it appears unless its window
+    type is one that never wants the keyboard (a tooltip, a menu, a
+    notification...): the "Sending in 2 s" label took the keys, so the
+    automatic Enter was refused and a held send's space went into the label.
+    Tooltip is the type the recording indicator has always had on every
+    desktop."""
+    win.set_accept_focus(False)
+    win.set_type_hint(Gdk.WindowTypeHint.TOOLTIP)
+
+
 def click_through(win):
     """Make the popup *win* see-through where it isn't painted, never take
-    the focus, and let every click fall through to the window underneath:
-    the recording indicator, the floating labels and the live text box sit
-    over the app being dictated into, which must keep the keyboard."""
+    the focus (never_focused), and let every click fall through to the
+    window underneath: the recording indicator, the floating labels and the
+    live text box sit over the app being dictated into, which must keep the
+    keyboard."""
     import cairo
     win.set_app_paintable(True)
     visual = win.get_screen().get_rgba_visual()
     if visual is not None:
         win.set_visual(visual)
-    win.set_accept_focus(False)
+    never_focused(win)
     # An empty input region takes no clicks. None would remove the shape
     # instead, and then the whole transparent rectangle takes them.
     win.connect("realize", lambda w: w.input_shape_combine_region(cairo.Region()))

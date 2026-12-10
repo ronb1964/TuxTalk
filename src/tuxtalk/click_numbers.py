@@ -122,13 +122,13 @@ def _label(text):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, rounded_box
+    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, never_focused, rounded_box
     win = Gtk.Window(type=Gtk.WindowType.POPUP)
     win.set_app_paintable(True)
     visual = win.get_screen().get_rgba_visual()
     if visual is not None:
         win.set_visual(visual)
-    win.set_accept_focus(False)
+    never_focused(win)
     win.set_keep_above(True)
 
     def draw(widget, cr):

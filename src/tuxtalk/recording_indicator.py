@@ -8,14 +8,13 @@ toggled or hands-free)
 
 import gi
 gi.require_version('Gtk', '3.0')
-gi.require_version('Gdk', '3.0')
 try:
     # Try to use Cairo from GObject Introspection (needed for AppImage)
     gi.require_foreign('cairo')
 except (ValueError, ImportError):
     pass  # Already available or not needed
 
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, GLib
 import cairo
 import math
 import os
@@ -186,10 +185,9 @@ class RecordingIndicator(Gtk.Window):
         self.scale = _scale_for_size(size)
 
         # Unmanaged, it is in no taskbar and needs no hints for a window
-        # manager; the type has the compositor draw it as a tooltip, with no
-        # window shadow or animation.
+        # manager; click_through gives it a tooltip's type, which also has
+        # the compositor draw it with no window shadow or animation.
         self.set_can_focus(False)
-        self.set_type_hint(Gdk.WindowTypeHint.TOOLTIP)
         # Room for the orb, its satellites at full extension and the timer
         self.set_default_size(int(BASE_WIDTH * self.scale), int(BASE_HEIGHT * self.scale))
 

@@ -122,7 +122,6 @@ class LiveTextWindow:
         """The popup window, not shown yet."""
         win = Gtk.Window(type=Gtk.WindowType.POPUP)
         click_through(win)
-        win.set_type_hint(Gdk.WindowTypeHint.TOOLTIP)
         win.get_accessible().set_name("Live text")
         win.connect("draw", self._draw)
         self._layout = win.create_pango_layout("")

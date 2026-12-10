@@ -147,13 +147,13 @@ def _build(corrections, Gtk):
     """(the note's window, finish): finish(remember) answers once and takes
     the note down, whichever of its buttons (True, False), the timeout or a
     newer note (None, no answer) calls it first."""
-    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, rounded_box
+    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, never_focused, rounded_box
     win = Gtk.Window(type=Gtk.WindowType.POPUP)
     win.set_app_paintable(True)
     visual = win.get_screen().get_rgba_visual()
     if visual is not None:
         win.set_visual(visual)
-    win.set_accept_focus(False)
+    never_focused(win)
     win.set_keep_above(True)
 
     def draw(widget, cr):
