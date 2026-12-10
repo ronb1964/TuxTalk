@@ -233,6 +233,47 @@ def test_click_and_a_name_presses_the_one_called_that(window):
     assert _pressed(window) == [(save, "DoAction", (0,))]
 
 
+def test_a_button_that_opens_a_dialog_is_clicked_though_it_answers_late(window, monkeypatch):
+    """Kate's Save answers only once its file dialog closes: the dialog was
+    open and "couldn't click Save" was said over it."""
+    from gi.repository import Gio
+    save = window.add(BUTTON, "Save", ["click"])
+    answer = window.call
+
+    def busy_with_its_dialog(node, interface, method, args=None):
+        if method == "DoAction":
+            window.calls.append((node, method, args.unpack()))
+            raise GLib.Error.new_literal(Gio.io_error_quark(), "Timeout was reached",
+                                         Gio.IOErrorEnum.TIMED_OUT)
+        return answer(node, interface, method, args)
+    monkeypatch.setattr(window, "call", busy_with_its_dialog)
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is True
+    assert _pressed(window) == [(save, "DoAction", (0,))] and window.seen["said"] == []
+
+
+def test_a_button_the_app_refuses_to_press_says_so(window, monkeypatch):
+    window.add(BUTTON, "Save", ["click"])
+    answer = window.call
+
+    def refused(node, interface, method, args=None):
+        if method == "DoAction":
+            raise GLib.Error("org.a11y.atspi.Error: no such action")
+        return answer(node, interface, method, args)
+    monkeypatch.setattr(window, "call", refused)
+    # As on_bus does: an error from the bus is no answer.
+    monkeypatch.setattr(atspi_helper, "on_bus",
+                        lambda what, budget, work: _answer_or_none(work, window))
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is False
+    assert window.seen["said"] == ["not_clicked"]
+
+
+def _answer_or_none(work, fake):
+    try:
+        return work(fake)
+    except GLib.Error:
+        return None
+
+
 def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window, monkeypatch):
     """Neither Dolphin's nor GNOME Files' entries have an action that opens
     them, nor take the focus themselves."""

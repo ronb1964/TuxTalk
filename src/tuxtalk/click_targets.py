@@ -18,7 +18,7 @@ a screen reader seems to ask, which a relation set request makes them do.
 """
 from typing import NamedTuple
 
-from gi.repository import GLib
+from gi.repository import Gio, GLib
 
 from .logger import setup_logger
 
@@ -168,8 +168,17 @@ def press(asker, target: Target) -> bool:
     and the caller presses Enter. True when the app said it was done."""
     if target.action is None:
         return _select(asker, target.node)
-    return bool(asker.call(target.node, _ACTION, "DoAction",
-                           GLib.Variant("(i)", (target.action,)))[0])
+    try:
+        return bool(asker.call(target.node, _ACTION, "DoAction",
+                               GLib.Variant("(i)", (target.action,)))[0])
+    except GLib.Error as e:
+        if not e.matches(Gio.io_error_quark(), Gio.IOErrorEnum.TIMED_OUT):
+            raise
+        # A button that opens a dialog (Kate's Save) answers only once the
+        # dialog is closed: the press was made, and "couldn't click" was said
+        # over the dialog it opened.
+        logger.info("Click: no answer in time, as when the press opened a window; taken as done")
+        return True
 
 
 def _select(asker, node) -> bool:
