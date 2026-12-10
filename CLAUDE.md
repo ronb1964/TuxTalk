@@ -294,7 +294,13 @@ Both `build-deb.sh` and `build-rpm.sh` take no arguments — they read the
 version from `pyproject.toml` and repackage the **already-built, already-tested**
 AppImage, so they must run AFTER Step 3 and after Ron approves in Step 8.
 They need `fpm` installed (`gem install --user-install fpm`); the .rpm also
-needs `rpmbuild`.
+needs `rpmbuild` and `rpmsign` (`sudo dnf install rpm-build rpm-sign createrepo_c`).
+`build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
+keyring, used for nothing else; `packaging/rpm-signing.sh` names it) and stops
+if the key or the signature is missing. Then `./publish-dnf-repo.sh` writes the
+dnf repository's index for this version into `docs/rpm/repodata` (signed too);
+it's committed and pushed in Step 11 only AFTER `gh release create`, since the
+index points at the release's .rpm.
 
 Order among these three does not matter — each one removes only its OWN line
 from `SHA256SUMS.txt` and appends a fresh one. But `./build-release.sh` DELETES
@@ -322,6 +328,13 @@ gh release create vX.X.X --verify-tag \
   talktype-gnome-extension.zip \
   SHA256SUMS.txt \
   --title "..." --notes "..."
+```
+
+Then publish the dnf repository's index, which now points at a file that exists:
+```bash
+git add docs/rpm/repodata
+git commit -m "dnf repository: X.X.X"
+git push
 ```
 
 Note the .deb and .rpm use the bare version (`0.7.2`), NOT the `v` prefix the

@@ -5,6 +5,15 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- The .rpm is signed, and Fedora and RHEL have a dnf repository: add
+  https://tuxtalk.app/rpm/tuxtalk.repo once and TuxTalk updates with your
+  other dnf updates, every package and the repository's index checked
+  against TuxTalk's own key, whose fingerprint is
+  7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597. openSUSE's zypper
+  can't use the repository, as it won't fetch a package from another site
+  than its index, so there the .rpm is installed as before, after importing
+  the key. Thanks to Sean (#65).
+
 - German: carrying on a sentence your last dictation left unfinished keeps
   a noun's capital ("und Hand aufs Herz", not "und hand aufs Herz"); only a
   word that is never a noun, like "dann", "und" or "ich", goes small.

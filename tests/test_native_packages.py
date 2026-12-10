@@ -53,16 +53,42 @@ echo package > "$out"
 """
 
 
+# rpmsign: "signs" by appending a line, so the file changes as a real
+# signature changes it, and records the key it was asked to sign with.
+FAKE_RPMSIGN = """#!/bin/bash
+printf '%s\\0' "$@" > "$RECORD/rpmsign-args"
+[ -n "$TUXTALK_SIGN_FAILS" ] && exit 1
+for last; do :; done
+echo signed >> "$last"
+"""
+
+# gpg: has the signing key's private half unless TUXTALK_NO_KEY is set.
+FAKE_GPG = """#!/bin/sh
+[ -z "$TUXTALK_NO_KEY" ]
+"""
+
+# rpmkeys: a package checks out once the stand-in rpmsign has signed it.
+FAKE_RPMKEYS = """#!/bin/bash
+case " $* " in
+    *" --checksig "*) for last; do :; done
+                      grep -q '^signed$' "$last" && echo "$last: digests signatures OK" ;;
+esac
+exit 0
+"""
+
+
 @pytest.fixture
 def project(tmp_path):
-    """A copy of what the build scripts read, with a stand-in AppImage, fpm
-    and rpmbuild: (the project folder, its environment, the record)."""
+    """A copy of what the build scripts read, with a stand-in AppImage, fpm,
+    rpmbuild and signing tools: (the project folder, its environment, the record)."""
     copy = tmp_path / "project"
     copy.mkdir()
     for name in ("build-deb.sh", "build-rpm.sh", "pyproject.toml",
                  "io.github.ronb1964.TuxTalk.desktop", "io.github.ronb1964.TuxTalk.png"):
         shutil.copy2(ROOT / name, copy / name)
     shutil.copytree(ROOT / "packaging", copy / "packaging")
+    (copy / "docs/rpm").mkdir(parents=True)
+    shutil.copy2(ROOT / "docs/rpm/RPM-GPG-KEY-tuxtalk", copy / "docs/rpm")
     (copy / "icons").mkdir()
     shutil.copy2(ROOT / "icons/OFFICIAL_ICON_DO_NOT_CHANGE.svg", copy / "icons")
     (copy / "pyproject.toml").write_text(f'[tool.poetry]\nversion = "{VERSION}"\n')
@@ -73,6 +99,9 @@ def project(tmp_path):
     home_bin.mkdir(parents=True)
     (home_bin / "fpm").write_text(FAKE_FPM)
     (home_bin / "rpmbuild").write_text("#!/bin/sh\n")
+    (home_bin / "rpmsign").write_text(FAKE_RPMSIGN)
+    (home_bin / "gpg").write_text(FAKE_GPG)
+    (home_bin / "rpmkeys").write_text(FAKE_RPMKEYS)
     for tool in home_bin.iterdir():
         tool.chmod(0o755)
     record = tmp_path / "record"
@@ -228,3 +257,24 @@ def test_both_packages_replace_the_talktype_package(project, script):
 def test_both_packages_bring_pactl_for_turning_other_sounds_down(project, script, pactl):
     assert _build(project, script).returncode == 0
     assert pactl in _fpm_option(project, "--depends")
+
+
+def test_the_rpm_is_signed_with_the_tuxtalk_key(project):
+    assert _build(project, "build-rpm.sh").returncode == 0
+    args = (project[2] / "rpmsign-args").read_text().split("\0")
+    assert "--addsign" in args
+    assert "_gpg_name 7FC03E3847D0B22A8DA8E46B7ECD85C5B5AD1597" in args
+    assert (project[0] / f"tuxtalk-{VERSION}-1.x86_64.rpm").read_text().endswith("signed\n")
+
+
+def test_without_the_signing_key_no_rpm_is_built(project):
+    built = _build(project, "build-rpm.sh", TUXTALK_NO_KEY="1")
+    assert built.returncode != 0 and "package-signing key" in built.stderr
+    assert not list(project[0].glob("*.rpm"))
+
+
+def test_an_rpm_that_fails_to_sign_is_removed_not_left_unsigned(project):
+    built = _build(project, "build-rpm.sh", TUXTALK_SIGN_FAILS="1")
+    assert built.returncode != 0 and "couldn't be signed" in built.stderr
+    assert not list(project[0].glob("*.rpm"))
+    assert not (project[0] / "SHA256SUMS.txt").exists()

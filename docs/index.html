@@ -536,7 +536,12 @@
         <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
       </div>
       <div class="dl-row">
-        <div><h3>.rpm</h3><p class="for">Fedora, RHEL, openSUSE</p></div>
+        <div><h3>dnf repository</h3><p class="for">Fedora, RHEL. Updates come with dnf's.</p></div>
+        <div class="cmd"><code>sudo curl -fo /etc/yum.repos.d/tuxtalk.repo https://tuxtalk.app/rpm/tuxtalk.repo && sudo dnf install tuxtalk</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk#fedora--rhel-dnf-repository" target="_blank" rel="noopener">Details</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>.rpm</h3><p class="for">openSUSE, or Fedora without the repository</p></div>
         <div class="cmd"><code>sudo dnf install ./tuxtalk-*.x86_64.rpm</code><button class="copy" type="button">Copy</button></div>
         <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
       </div>
@@ -552,7 +557,7 @@
       </div>
     </div>
     <div class="dl-after">
-      <p>The Download buttons take you to the newest release on GitHub. Grab the file that ends in .AppImage, .deb or .rpm. What changed in each version is in the <a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</p>
+      <p>The Download buttons take you to the newest release on GitHub. Grab the file that ends in .AppImage, .deb or .rpm. The .rpm is signed with TuxTalk's own key (fingerprint 7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597); on openSUSE, <code>sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk</code> first lets zypper check it. What changed in each version is in the <a href="https://github.com/ronb1964/TuxTalk/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>.</p>
       <p>The first time it runs, TuxTalk asks for your admin password once. That sets up its hotkey helper, the one small piece that reads the keyboard, and lets TuxTalk type into other apps. No restart needed. On a system without systemd it uses the input group instead, tells you why, and then it does need a restart.</p>
       <p>On another distro and rather not use a package? The README has <a href="https://github.com/ronb1964/TuxTalk#from-source-any-distro" target="_blank" rel="noopener">steps to install it from source</a>, in a folder of its own. tuxtalk-appimage is the quicker install on Arch, and the two can't be installed together.</p>
       <p>The AppImage needs fusermount, which almost every desktop already has. If it won't start, install the fuse3 package. No Flatpak yet. If you'd like one, <a href="https://github.com/ronb1964/TuxTalk/discussions/6" target="_blank" rel="noopener">vote in the poll</a>.</p>

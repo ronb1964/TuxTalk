@@ -201,12 +201,35 @@ Download `tuxtalk_*_amd64.deb` from [Releases](https://github.com/ronb1964/TuxTa
 sudo apt install ./tuxtalk_*_amd64.deb
 ```
 
+### Fedora / RHEL (dnf repository)
+
+Add TuxTalk's repository once, and its updates come with your other dnf updates:
+
+```bash
+sudo curl -fo /etc/yum.repos.d/tuxtalk.repo https://tuxtalk.app/rpm/tuxtalk.repo
+sudo dnf install tuxtalk
+```
+
+dnf asks once whether to trust TuxTalk's package-signing key. Say yes if its
+fingerprint is `7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597`. From then
+on dnf checks that every TuxTalk package and the repository's index were signed
+with it. The packages themselves are downloaded from the GitHub release.
+
 ### Fedora / RHEL / openSUSE (.rpm)
 
-Download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/ronb1964/TuxTalk/releases):
+Or download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/ronb1964/TuxTalk/releases):
 
 ```bash
 sudo dnf install ./tuxtalk-*.x86_64.rpm
+```
+
+On openSUSE, import the key first, so zypper can check the package is ours
+(the repository above doesn't work with zypper, which can't fetch a package
+from another site than its index):
+
+```bash
+sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk
+sudo zypper install ./tuxtalk-*.x86_64.rpm
 ```
 
 Both packages install to `/opt/talktype` (the folder kept its old name so
@@ -433,7 +456,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Tells you why when it can't type.** If a dictation can't be typed into the window, TuxTalk says why and what fixes it.
 - **Private.** Everything runs on your computer, and what you dictate is never written to a log unless you turn that on for troubleshooting. Keystroke Typing (No Clipboard) keeps it off the clipboard too.
 - **GNOME extension.** A native panel menu on GNOME that also draws the recording indicator, sharp on a scaled screen, and sets the clipboard itself, so pasting doesn't flash a window. A tray icon everywhere else.
-- **Updates the right way.** Through your package manager for the .deb and .rpm, in place for the AppImage, or through your AUR helper on Arch.
+- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage, or through your AUR helper on Arch.
 
 ---
 

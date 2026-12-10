@@ -14,7 +14,11 @@
 #   it has typelib(AyatanaAppIndicator3), so the tray is "one or the other".
 #   wl-clipboard IS bundled inside /opt/talktype, so it is not declared.
 #
-# Requires: fpm (gem install --user-install fpm) and rpmbuild (rpm-build package).
+# The .rpm is signed with TuxTalk's package-signing key (packaging/rpm-signing.sh),
+# so dnf can tell it's ours; the build stops if the key isn't on this computer.
+#
+# Requires: fpm (gem install --user-install fpm), rpmbuild (rpm-build package)
+# and rpmsign (rpm-sign package).
 
 set -e
 
@@ -23,7 +27,10 @@ cd "$PROJECT_DIR"
 
 # shellcheck source=packaging/stage-from-appimage.sh
 source "$PROJECT_DIR/packaging/stage-from-appimage.sh"
+# shellcheck source=packaging/rpm-signing.sh
+source "$PROJECT_DIR/packaging/rpm-signing.sh"
 require_fpm
+require_signing_key rpmsign
 if ! command -v rpmbuild >/dev/null 2>&1; then
     echo "❌ rpmbuild not found. Install it with:  sudo dnf install rpm-build"
     exit 1
@@ -48,6 +55,9 @@ cp "$LIC_SRC/tuxtalk/LICENSE" "$LIC_SRC/tuxtalk/THIRD_PARTY_LICENSES.md" \
 POSTINST="$WORK/postinst.sh"
 finish_stage "$STAGE" "$POSTINST"
 
+RPM_BASENAME="tuxtalk-${VERSION}-1.x86_64.rpm"
+RPM_FILE="$PROJECT_DIR/$RPM_BASENAME"
+
 echo "🔧 Packaging with fpm..."
 rm -f "$PROJECT_DIR"/tuxtalk-"${VERSION}"-*.rpm "$PROJECT_DIR"/tuxtalk-"${VERSION}".*.rpm
 fpm -s dir -t rpm \
@@ -71,18 +81,28 @@ offline, on the processor or an NVIDIA, AMD or Intel graphics card." \
     --conflicts "talktype < 0.15.0" \
     --provides "talktype" \
     -C "$STAGE" \
-    -p "$PROJECT_DIR/tuxtalk-${VERSION}-1.x86_64.rpm" \
+    -p "$RPM_FILE" \
     opt usr
+
+# Signed before its checksum is taken, since signing rewrites the file.
+echo "🔏 Signing with the TuxTalk package-signing key..."
+# A package that fails either step is removed, so an unsigned one can't be uploaded.
+if ! rpmsign --addsign --define "_gpg_name $RPM_SIGNING_KEY" "$RPM_FILE" </dev/null ||
+   ! check_rpm_signed "$RPM_FILE" "$PROJECT_DIR/docs/rpm/RPM-GPG-KEY-tuxtalk"; then
+    rm -f "$RPM_FILE"
+    echo "❌ $RPM_BASENAME couldn't be signed, or doesn't check out against" \
+         "docs/rpm/RPM-GPG-KEY-tuxtalk. Removed it." >&2
+    exit 1
+fi
 
 echo ""
 echo "📦 .rpm Details:"
-ls -lh "$PROJECT_DIR"/tuxtalk-"${VERSION}"-1.x86_64.rpm
+ls -lh "$RPM_FILE"
 
 # Add this .rpm to SHA256SUMS.txt so the in-app updater can verify the download
 # before installing it with pkexec. build-release.sh created the file first, so
 # we append here (dropping any stale entry from a previous build). fail-closed:
 # the updater aborts a package download whose hash is missing from this file.
-RPM_BASENAME="tuxtalk-${VERSION}-1.x86_64.rpm"
 # shellcheck source=packaging/checksums.sh
 source "$PROJECT_DIR/packaging/checksums.sh"
 replace_checksums "$PROJECT_DIR" "$RPM_BASENAME"

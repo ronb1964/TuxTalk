@@ -21,6 +21,8 @@ REQUIRED_IN_GIT = [
     "package-extension.sh",    # step 10
     "build-deb.sh",            # step 10
     "build-rpm.sh",            # step 10
+    "publish-dnf-repo.sh",     # step 10, pushed in step 11
+    "packaging/rpm-signing.sh",  # sourced by build-rpm.sh and publish-dnf-repo.sh
     "packaging/checksums.sh",  # sourced by the three step 10 scripts
     "packaging/pinned-download.sh",  # sourced by container-build.sh
     "packaging/collect-licenses.sh",  # run by container-build.sh
