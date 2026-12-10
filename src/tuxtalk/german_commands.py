@@ -29,7 +29,7 @@ _VERBS_FIRST = {
     "zeige": "anzeigen", "zeig": "anzeigen", "drücke": "drücken", "drück": "drücken",
     "geh": "gehen", "gehe": "gehen", "scrolle": "scrollen", "scroll": "scrollen",
     "pausiere": "pausieren", "spiele": "abspielen", "spiel": "abspielen",
-    "zentriere": "zentrieren",
+    "zentriere": "zentrieren", "klicke": "klicken",
 }
 
 _PLACES = {"links": "left", "rechts": "right", "oben": "top", "unten": "bottom"}
@@ -110,6 +110,8 @@ _FIXED = {
                     "mouse grid"),
     "abbrechen": "cancel",
     **dict.fromkeys(("raster schließen", "raster ausblenden"), "close grid"),
+    **dict.fromkeys(("nummern anzeigen", "nummern zeigen", "zahlen anzeigen"), "show numbers"),
+    **dict.fromkeys(("nummern ausblenden", "nummern weg", "nummern schließen"), "hide numbers"),
     **dict.fromkeys(("hierhin bewegen", "maus hierhin", "maus hierhin bewegen",
                      "zeiger hierhin bewegen", "mauszeiger hierhin",
                      "mauszeiger hierhin bewegen"), "move here"),
@@ -160,6 +162,11 @@ _RULES = [
     (r"(?:nummer )?(.+)", lambda m: _numbered("{}", m[1])),
     (rf"({'|'.join(_CLICKS)})(?: (?:auf )?(?:nummer )?(.+))?",
      lambda m: _numbered(f"{_CLICKS[m[1]]} {{}}", m[2])),
+    # Clicking by name (click_phrases): "klick auf Speichern", and with the
+    # verb last, "auf Speichern klicken" ("klicke auf Speichern" is moved so).
+    (r"klick (?:auf )?(.+)", lambda m: f"click {m[1]}"),
+    (r"(?:auf )?(?:nummer )?(.+) (?:anklicken|klicken)",
+     lambda m: _numbered("click {}", m[1]) or f"click {m[1]}"),
     (r"(links|rechts|hoch|rauf|runter)(?: (.+))?",
      lambda m: _numbered(f"{_DIRECTIONS[m[1]]} {{}}", m[2])),
     (r"alle (.+) schließen", lambda m: f"close all {_app(m[1])}"),

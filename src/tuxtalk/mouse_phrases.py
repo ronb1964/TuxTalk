@@ -54,10 +54,11 @@ _WRITE = re.compile(r"^write(?= |$)")
 _RUN_TOGETHER = {"downtown": "down 2", "uptown": "up 2"}
 
 
-def _number(words: str) -> int | None:
+def cell_number(words: str) -> int | None:
     """The cell number *words* say ("5", "five", "number twelve", "twenty five"),
-    or None. Only read while a grid shows, where "too" and "free" are how
-    Parakeet often writes a "two" or a "three" said alone."""
+    or None. Only read while a grid or click numbers show (click_phrases),
+    where "too" and "free" are how Parakeet often writes a "two" or a
+    "three" said alone."""
     words = words.removeprefix("number ")
     if words in _HEARD_AS:
         return _HEARD_AS[words]
@@ -81,7 +82,7 @@ def _click(said: str, grid: bool) -> MouseRequest | None:
         if grid or word != "click":
             return MouseRequest(_CLICKS.get(word, "click"), in_grid=grid)
         return None
-    number = _number(m["cell"]) if grid else None
+    number = cell_number(m["cell"]) if grid else None
     return MouseRequest(_CLICKS.get(word, "click"), number, in_grid=True) if number else None
 
 
@@ -91,7 +92,7 @@ def _nudge(said: str) -> MouseRequest | None:
     if not m:
         return None
     steps = m["steps"]
-    steps = 1 if steps is None else _NUDGE_COUNTS.get(steps) or _number(steps)
+    steps = 1 if steps is None else _NUDGE_COUNTS.get(steps) or cell_number(steps)
     return MouseRequest("nudge", steps, in_grid=True, direction=m["direction"]) if steps else None
 
 
@@ -110,9 +111,9 @@ def parse(said: str, grid: bool) -> MouseRequest | None:
     if said == "move here":
         return MouseRequest("move", in_grid=True)
     if m := _MOVE.fullmatch(said):
-        number = _number(m["cell"])
+        number = cell_number(m["cell"])
         return MouseRequest("move", number, in_grid=True) if number else None
     if request := _nudge(said):
         return request
-    number = _number(said)
+    number = cell_number(said)
     return MouseRequest("zoom", number, in_grid=True) if number else None

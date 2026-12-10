@@ -690,7 +690,7 @@ def test_a_grid_word_whose_grid_went_meanwhile_isnt_typed_in_a_password_field(
     from tuxtalk import dictation_text
     shaped = []
     monkeypatch.setattr(dictation_text, "prepare_text", lambda *a, **k: shaped.append(a) or "x")
-    monkeypatch.setattr(voice_actions, "close_grid_unless_for_it",
+    monkeypatch.setattr(voice_actions, "close_pickers_unless_for_them",
                         lambda raw: mouse_grid.close("the minute ran out"))
     say("Five.")
     assert chat[2] == [] and shaped == [] and in_a_password_field == [1]
@@ -1078,3 +1078,21 @@ def test_a_grid_that_closes_on_a_refusal_still_notifies(rig):
     rig.visible = False
     assert act("grid") is False
     assert rig.notified == ["Can't place the pointer exactly on this screen setup"]
+
+
+def test_a_spot_clicked_by_name_is_placed_and_checked_like_a_grid_click(rig):
+    """A folder said by name (click_by_name): the grid shows while the
+    pointer is placed, then goes, and the spot is clicked."""
+    assert mouse_grid.click_at((960, 540), beeps_on=True) is True
+    assert rig.sent_before_the_click() == (16384, 16384)
+    assert rig.buttons() == LEFT_CLICK
+    assert not mouse_grid.showing() and not rig.windows[0].showing
+    assert rig.beeps == []          # click_by_name beeps once it's done
+
+
+def test_a_spot_clicked_by_name_isnt_clicked_when_the_pointer_never_shows(rig, monkeypatch):
+    """The grid never sees the pointer arrive: nothing is clicked, as for
+    the grid's own clicks."""
+    monkeypatch.setattr(mouse_grid, "_move_and_see", lambda session, fraction: None)
+    assert mouse_grid.click_at((960, 540), beeps_on=True) is False
+    assert rig.buttons() == [] and not mouse_grid.showing()

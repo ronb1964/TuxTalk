@@ -6,11 +6,12 @@ acts on it. Run on the dictation worker, after select and move has declined
 the dictation (voice_commands.handle_navigation)."""
 from collections.abc import Callable
 
-from . import (command_phrases, delivery, desktop_actions, everyday_keys, focused_window,
-               keyboard_output, mouse_grid, music_control, open_app, sound_control,
-               system_actions, web_commands, window_actions)
+from . import (click_by_name, command_phrases, delivery, desktop_actions, everyday_keys,
+               focused_window, keyboard_output, mouse_grid, music_control, open_app,
+               sound_control, system_actions, web_commands, window_actions)
 from . import live_settings as live
 from .app_commands import OpenRequest
+from .click_phrases import ClickRequest, NumbersRequest
 from .command_phrases import (AddressRequest, DesktopRequest, KeyRequest, MusicRequest,
                               SearchRequest, SoundRequest, SystemRequest, WindowRequest)
 from .mouse_phrases import MouseRequest
@@ -49,28 +50,37 @@ def run(raw: str, beeps_on: bool, ongoing=None) -> bool | None:
     if isinstance(request, MouseRequest):
         return _act(f"done (mouse: {request.action})",
                     lambda: mouse_grid.act(request, beeps_on), ongoing)
+    if isinstance(request, (ClickRequest, NumbersRequest)):
+        return _act("done (click by name)", lambda: click_by_name.act(request, beeps_on),
+                    ongoing)
     return None
 
 
 def _parse(raw: str):
-    """command_phrases.parse with the settings and the mouse grid as they are now."""
+    """command_phrases.parse with the settings, the mouse grid and the click
+    numbers as they are now."""
     return command_phrases.parse(raw, navigation=live.voice_navigation,
                                  actions=live.open_apps, grid=mouse_grid.showing(),
-                                 lang=live.command_language)
+                                 numbers=click_by_name.showing(), lang=live.command_language)
 
 
-def is_mouse_command(raw: str) -> bool:
-    """Whether the dictation *raw* is a mouse command, with the grid as it is
-    now. Those type nothing, so a password field lets them through: a voice
-    user can click out of one."""
-    return isinstance(_parse(raw), MouseRequest)
+def is_click_command(raw: str) -> bool:
+    """Whether the dictation *raw* is a mouse command or a click by name,
+    with the grid and the click numbers as they are now. Those type nothing,
+    so a password field lets them through: a voice user can click out of
+    one, or click "Sign in"."""
+    return isinstance(_parse(raw), (MouseRequest, ClickRequest, NumbersRequest))
 
 
-def close_grid_unless_for_it(raw: str) -> None:
-    """Close the mouse grid when the dictation *raw* isn't one of its
-    commands: anything else is then typed or run as usual, with the grid gone."""
-    if mouse_grid.showing() and not is_mouse_command(raw):
+def close_pickers_unless_for_them(raw: str) -> None:
+    """Close the mouse grid, or take the click numbers down, when the
+    dictation *raw* isn't one of its commands: anything else is then typed
+    or run as usual, with them gone."""
+    request = _parse(raw)
+    if mouse_grid.showing() and not isinstance(request, MouseRequest):
         mouse_grid.close("another dictation")
+    if click_by_name.showing() and not isinstance(request, (ClickRequest, NumbersRequest)):
+        click_by_name.hide("another dictation")
 
 
 def _send(act, request, what: str, beeps_on: bool, ongoing) -> bool:

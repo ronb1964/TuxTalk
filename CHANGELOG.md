@@ -5,6 +5,19 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Click what you see (TuxTalk Labs, with the apps, windows, keys and mouse
+  commands): "click Save" presses the button, link, tab or menu item called
+  that in the window you're in, as the accessibility system screen readers
+  use tells TuxTalk what's there. KDE and GNOME apps, Firefox and browsers
+  built on Chrome, web pages too; apps like Claude Desktop and VS Code show
+  almost nothing, and the mouse grid stays for those. Two things with one
+  name get a number each, and "show numbers" numbers everything that can be
+  clicked: say the number. A folder or file in a list is clicked with the
+  pointer, placed and checked as the mouse grid does it. If nothing is
+  called what you said, the words are typed. In German, "klick auf
+  Speichern" and "Nummern anzeigen". Works in a password field too, where
+  nothing is typed: "click Sign in".
+
 - Say "remember that" after retyping a name TuxTalk got wrong, and it's
   remembered as Fix a Word would: hold the dictation key, say only "remember
   that", let go. It needs no next dictation, so a fix made after your last

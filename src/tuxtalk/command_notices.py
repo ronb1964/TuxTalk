@@ -185,12 +185,34 @@ NOTES = {
         "The mouse didn't work this time",
         "TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps "
         "happening, open Preferences, Advanced, Show system check."),
+    # Clicking by name (click_by_name).
+    "cant_see_buttons": (
+        "Can't see this window's buttons",
+        "This window doesn't tell TuxTalk what's in it, so nothing was clicked. Say "
+        "\"mouse grid\" to click with the grid instead."),
+    "nothing_to_number": (
+        "Nothing to click here",
+        "TuxTalk found nothing it can click in this window. Say \"mouse grid\" to click "
+        "with the grid instead."),
+    "numbers_need_x": (
+        "Numbers need X (XWayland) here",
+        "This desktop has no X display for TuxTalk to draw the numbers on. \"Click\" and "
+        "a name still work."),
+    "no_number": (
+        "No number {number} here",
+        "There's no number {number} on the screen. Say one of the numbers shown, or "
+        "\"hide numbers\"."),
+    "not_clicked": (
+        "Couldn't click \u201c{name}\u201d",
+        "The window didn't take the click. Say \"mouse grid\" to click with the grid "
+        "instead."),
 }
 
 # Slips while finding a way around the mouse grid, which stays up: the beep
 # and the label over the window say it, and a notification each time would
 # cover the zoomed view and fill the history.
-_GRID_SLIPS = frozenset({"no_cell", "say_a_number", "nudge_needs_a_number", "smallest"})
+_GRID_SLIPS = frozenset({"no_cell", "say_a_number", "nudge_needs_a_number", "smallest",
+                        "no_number"})
 
 # kind -> label, for a command that was done but whose result the user may
 # not see (the volume level, the player paused), filled as say()'s are.

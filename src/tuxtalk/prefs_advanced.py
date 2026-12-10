@@ -357,7 +357,8 @@ class AdvancedTab(Tab):
         check.set_tooltip_text(
             "With it on, more apps, like KDE's, Firefox and Chrome, tell TuxTalk the text "
             "around the cursor,\nso a dictation into the middle of a sentence doesn't start "
-            "with a capital. Apps use a\nlittle more memory.")
+            "with a capital, and what's in\ntheir windows, so \u201cclick Save\u201d can "
+            "press a button by its name. Apps use a\nlittle more memory.")
         fine.attach(check, 0, frow + 1, 2, 1)
         self._a11y_note = Gtk.Label(label=A11Y_DESKTOPS_NOTE, xalign=0, wrap=True)
         self._a11y_note.get_style_context().add_class("dim-label")

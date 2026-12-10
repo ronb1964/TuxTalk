@@ -283,6 +283,67 @@ def _ask_focused_text(what, budget, focused_app, read):
         return None
 
 
+class Asker:
+    """Calls on the accessibility bus within one deadline, for questions
+    another module asks (on_bus): what can be clicked in a window, and
+    pressing it (click_targets)."""
+
+    def __init__(self, bus, deadline):
+        self._bus, self._deadline = bus, deadline
+
+    def call(self, node, interface, method, args=None):
+        """*method* of *interface* on the accessible *node*, unpacked."""
+        return _call(self._bus, node, interface, method, args, self._deadline)
+
+    def children(self, node):
+        return _children(self._bus, node, self._deadline)
+
+    def states(self, node) -> int:
+        return _states(self._bus, node, self._deadline)
+
+    def focused_window(self, focused_app):
+        """The window of the app with the focus by *focused_app*(), or None
+        (_focused_app_window)."""
+        return _focused_app_window(self._bus, focused_app, self._deadline)
+
+
+def on_bus(what, budget, work):
+    """*work*(asker), an Asker given *budget* seconds; None when there's no
+    accessibility bus, or no answer in time. *what* names the question in
+    the log."""
+    deadline = time.monotonic() + budget
+    try:
+        bus = _a11y_bus(deadline)
+        return None if bus is None else work(Asker(bus, deadline))
+    except (_OutOfTime, GLib.Error) as e:
+        logger.info(f"{what}: no answer ({type(e).__name__})")
+        return None
+    except Exception as e:
+        # An answer in a shape nobody expected.
+        logger.warning(f"{what}: couldn't be asked ({e!r})")
+        return None
+
+
+def _focused_app_window(bus, focused_app, deadline):
+    """The window of the app with the focus: its one active window, or,
+    for a Chromium or Electron app that marks none active (_unmarked_focus),
+    its one window that's showing; None when there isn't exactly one."""
+    focus = _in_time(focused_app, deadline)
+    if focus is None:
+        return None
+    seen, active, windows = [], [], []
+    for app, window in _active_windows(bus, deadline, seen):
+        active.append(app)
+        if app not in _SHELLS and _is_focused(bus, app, window, focus, deadline):
+            windows.append(window)
+    if not windows:
+        for name, app in _unmarked_apps(bus, seen, active, deadline):
+            if _is_focused(bus, name, app, focus, deadline):
+                windows += [w for w in _children(bus, app, deadline)
+                            if _states(bus, w, deadline) & 1 << _STATE_SHOWING]
+    return windows[0] if len(windows) == 1 else None
+
+
 def _focused_widget(bus, focused_app, deadline):
     """The focused text widget of the app with the focus, or None; never a
     password field. An app left in the background can still call a window

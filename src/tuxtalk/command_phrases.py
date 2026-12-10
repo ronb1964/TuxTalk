@@ -11,6 +11,8 @@ The order matters, first match wins:
   its own; "go to the top/bottom" are keys only when it is off;
 - mouse requests next while a grid shows (a number or "click" is then a
   command, "close grid" is not a window), after everything else otherwise;
+- clicking by name next ("click Save"; a number while click numbers show),
+  so the name after "click" is never read as anything else;
 - web search before the rest, since it takes any words after its prefix;
 - keys before windows, so "close tab" is a key and not an app named "tab";
 - fixed phrases (desktop, sound, music, system) before windows, so "switch to
@@ -20,8 +22,9 @@ The order matters, first match wins:
 import re
 from dataclasses import dataclass
 
-from . import german_commands, mouse_phrases, voice_navigation
+from . import click_phrases, german_commands, mouse_phrases, voice_navigation
 from .app_commands import OpenRequest, app_name, parse as parse_open
+from .click_phrases import ClickRequest, NumbersRequest
 from .mouse_phrases import MouseRequest
 from .undo import NUMBER_WORDS
 from .voice_navigation import MAX_COUNT, normalize
@@ -271,27 +274,28 @@ def _address_request(raw: str) -> AddressRequest | None:
 
 
 def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
-          lang: str = "en") -> (
+          numbers: bool = False, lang: str = "en") -> (
         voice_navigation.Command | OpenRequest | KeyRequest | DesktopRequest | SoundRequest
         | MusicRequest | SystemRequest | WindowRequest | AddressRequest | SearchRequest
-        | MouseRequest | None):
+        | MouseRequest | ClickRequest | NumbersRequest | None):
     """What *text* commands, or None when it's dictation to type.
 
     *navigation* is select and move being on, *actions* the voice commands,
-    *grid* the mouse grid being on screen, *lang* the command language: with
-    "de" a German command is read as the English one it means.
+    *grid* the mouse grid being on screen, *numbers* click numbers being on
+    screen (click_by_name), *lang* the command language: with "de" a German
+    command is read as the English one it means.
     """
     if navigation and (command := voice_navigation.parse(text, lang)):
         return command
     if not actions:
         return None
-    if lang == "de" and (request := _from_german(text, navigation, actions, grid)):
+    if lang == "de" and (request := _from_german(text, navigation, actions, grid, numbers)):
         return request
     if m := _SEARCH.match(text):
         return SearchRequest(m.group("words"))
     said = normalize(text)
-    if grid and (mouse := mouse_phrases.parse(said, grid)):
-        return mouse
+    if pointing := _pointing(said, grid, numbers):
+        return pointing
     if key := _key(said):
         return key
     if fixed := _fixed(said):
@@ -302,18 +306,25 @@ def parse(text: str, *, navigation: bool, actions: bool, grid: bool = False,
             or mouse_phrases.parse(said, grid))
 
 
-def _from_german(text: str, navigation: bool, actions: bool, grid: bool):
+def _pointing(said: str, grid: bool, numbers: bool) -> MouseRequest | ClickRequest | None:
+    """A mouse request while a grid shows, or a click by name (with a
+    number while click numbers show), or None."""
+    return (grid and mouse_phrases.parse(said, grid)) or click_phrases.parse(said, numbers)
+
+
+def _from_german(text: str, navigation: bool, actions: bool, grid: bool, numbers: bool):
     """What the German command *text* asks, read as the English one it
     means; None when it is no German command."""
     english = german_commands.to_english(text)
-    return english and parse(english, navigation=navigation, actions=actions, grid=grid)
+    return english and parse(english, navigation=navigation, actions=actions, grid=grid,
+                             numbers=numbers)
 
 
 def literal_words(raw: str, *, navigation: bool, actions: bool, grid: bool = False,
-                  lang: str = "en") -> str:
+                  numbers: bool = False, lang: str = "en") -> str:
     """The words to type for "literal <command>", else *raw* unchanged."""
     m = (_GERMAN_LITERAL if lang == "de" else _LITERAL).match(raw)
     if m and parse(m.group("rest"), navigation=navigation, actions=actions, grid=grid,
-                   lang=lang):
+                   numbers=numbers, lang=lang):
         return m.group("rest")
     return raw

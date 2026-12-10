@@ -161,6 +161,21 @@ def active_window_rect(report=_ASK):
     to its part on its monitor (_shown_part), or None when nothing could
     say. *report* is an active_window_report() taken earlier. GTK thread
     only: GDK lists the monitors, and finds the window in an X11 session."""
+    found = _frame_on(report)
+    return None if found is None else _shown_part(*found)
+
+
+def active_window_frame(report=_ASK):
+    """The active window's whole frame where TuxTalk's own windows are
+    drawn, also the part off its monitor (click_numbers puts a number
+    beside a button by it), or None, as active_window_rect. GTK thread only."""
+    found = _frame_on(report)
+    return None if found is None else found[0]
+
+
+def _frame_on(report):
+    """(the active window's frame where TuxTalk's windows are drawn, the
+    monitors), or None; *report* as active_window_rect takes it."""
     if report is _ASK:
         report = active_window_report()
     if report is None:
@@ -169,7 +184,7 @@ def active_window_rect(report=_ASK):
     if not report:
         return None
     monitors = screen_monitors()
-    return _shown_part(to_screen_rect(*report, monitors), monitors)
+    return to_screen_rect(*report, monitors), monitors
 
 
 def _shown_part(rect, monitors):

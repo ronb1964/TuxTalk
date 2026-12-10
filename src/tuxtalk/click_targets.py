@@ -1,0 +1,185 @@
+"""What can be clicked in the window with the focus, for "click Save" and
+"show numbers" (click_by_name), asked of the accessibility bus the way a
+screen reader asks it (atspi_helper.on_bus).
+
+A target is a button, link, tab, menu item, check box, radio button or
+dropdown that says it's on screen and can be pressed by its own action, or
+an entry of a list, tree or grid (a folder in a file manager), which has no
+action that opens it, and that won't take the focus itself (Qt, GTK 4):
+its list is given the focus and selects it, and the caller presses Enter,
+as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
+folders. Nothing here moves the pointer. Where
+each one is, in the window's own coordinates, is read only to put a number
+beside it.
+
+Apps say what they hold only with the desktop's accessibility switch on when
+they started (a11y_switch); Chromium and Electron build their tree only once
+a screen reader seems to ask, which a relation set request makes them do.
+"""
+from typing import NamedTuple
+
+from gi.repository import GLib
+
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
+
+_ACCESSIBLE = "org.a11y.atspi.Accessible"
+_ACTION = "org.a11y.atspi.Action"
+_COLLECTION = "org.a11y.atspi.Collection"
+_COMPONENT = "org.a11y.atspi.Component"
+_PROPERTIES = "org.freedesktop.DBus.Properties"
+_SELECTION = "org.a11y.atspi.Selection"
+
+# AtspiRole numbers (atspi-constants.h) of what's pressed by its own action,
+# and the word a target of that role is shown as.
+_PRESSED = {43: "button", 62: "button", 88: "link", 35: "menu item",
+            8: "menu item", 45: "menu item", 37: "tab", 7: "check box", 44: "radio button",
+            11: "dropdown"}
+# Entries of lists, trees and grids, and icons on a desktop: their only
+# action selects or scrolls (Qt's "Toggle", GTK 4's "listitem.scroll-to").
+_ENTRIES = {32, 56, 91, 26}
+# The names an action that presses has, lower-cased: GTK's "click", Qt's
+# "Press", Firefox's "press", "jump" for a link and "switch" for a tab.
+_PRESS_ACTIONS = ("click", "press", "activate", "jump", "switch", "open")
+# A check box's or a toggle button's one action may be "toggle", which is
+# its click; an entry's "Toggle" (Qt) only selects it, so it's not taken there.
+_TOGGLE = "toggle"
+_TOGGLED = {7, 62}
+_STATE_SHOWING = 25
+_WINDOW_COORDS = 1          # AtspiCoordType: relative to the window
+# More than this many in one window is a web page or a long list: the first
+# ones are kept, in the order the app gives them.
+MAX_TARGETS = 300
+
+
+class Target(NamedTuple):
+    """One thing that can be clicked: its *name* as the app gives it ("" for
+    none), its *kind* ("button", "link", "entry", ...), its accessible
+    *node*, the index of the *action* that presses it (None for an entry,
+    pressed by the focus and Enter) and its *box*, (x, y, width, height)
+    in the window's coordinates, None when not told."""
+
+    name: str
+    kind: str
+    node: tuple
+    action: int | None
+    box: tuple | None
+
+
+def collect(asker, window) -> list[Target]:
+    """The targets in *window* that are on screen, in the order the app
+    gives them."""
+    try:
+        # What Orca asks first: Chromium and Electron then build the tree.
+        asker.call(window, _ACCESSIBLE, "GetRelationSet")
+    except GLib.Error as e:
+        logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
+    targets = []
+    for node in _candidates(asker, window):
+        target = _target(asker, node)
+        if target is not None:
+            targets.append(target)
+            if len(targets) >= MAX_TARGETS:
+                break
+    return targets
+
+
+def _candidates(asker, window):
+    """The nodes in *window* of a target's role that say they're showing:
+    found by the window's Collection interface in one call, or walked where
+    it has none (Qt 5)."""
+    roles = [0, 0, 0, 0]          # a bit for each role, 32 to a number
+    for role in (*_PRESSED, *_ENTRIES):
+        roles[role // 32] |= 1 << role % 32
+    # Every empty part of the rule is "match all" (1): at-spi2-atk turns any
+    # other match type there into "no match". Roles: "match any" (2).
+    rule = GLib.Variant("((aiia{ss}iaiiasib)uib)", (
+        ([1 << _STATE_SHOWING, 0], 1, {}, 1, roles, 2, [], 1, False), 1, 0, True))
+    try:
+        return asker.call(window, _COLLECTION, "GetMatches", rule)[0]
+    except GLib.Error as e:
+        logger.debug(f"Click targets: no Collection interface, walking the window "
+                     f"({e.message})")
+        return list(_walk(asker, window))
+
+
+def _walk(asker, node, depth=0):
+    """_candidates by walking: what's showing, down to a depth no real
+    window goes past."""
+    if depth > 40:
+        return
+    for child in asker.children(node):
+        if not asker.states(child) & 1 << _STATE_SHOWING:
+            continue
+        if asker.call(child, _ACCESSIBLE, "GetRole")[0] in (*_PRESSED, *_ENTRIES):
+            yield child
+        yield from _walk(asker, child, depth + 1)
+
+
+def _target(asker, node) -> Target | None:
+    """The Target *node* is, or None when it can't be pressed or has no
+    room on the screen (a menu's hidden items say they're showing too)."""
+    try:
+        role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
+        name = asker.call(node, _PROPERTIES, "Get",
+                          GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]
+        box = _box(asker, node)
+        if box is not None and (box[2] <= 0 or box[3] <= 0):
+            return None
+        if role in _ENTRIES:
+            return Target(name.strip(), "entry", node, None, box)
+        action = _press_action(asker, node, role)
+        return None if action is None else Target(name.strip(), _PRESSED[role], node, action,
+                                                  box)
+    except GLib.Error as e:
+        logger.debug(f"Click targets: a widget didn't answer ({e.message})")
+        return None
+
+
+def _press_action(asker, node, role) -> int | None:
+    """The index of *node*'s action that presses it, or None."""
+    names = [action[0].lower() for action in asker.call(node, _ACTION, "GetActions")[0]]
+    for index, action in enumerate(names):
+        if action in _PRESS_ACTIONS:
+            return index
+    if role in _TOGGLED and _TOGGLE in names:
+        return names.index(_TOGGLE)
+    return None
+
+
+def _box(asker, node) -> tuple | None:
+    """*node*'s (x, y, width, height) in its window, or None when not told."""
+    try:
+        return tuple(asker.call(node, _COMPONENT, "GetExtents",
+                                GLib.Variant("(u)", (_WINDOW_COORDS,)))[0])
+    except GLib.Error:
+        return None
+
+
+def window_size(asker, window) -> tuple | None:
+    """*window*'s (width, height) as the app counts it, or None when not told."""
+    box = _box(asker, window)
+    return None if box is None or box[2] <= 0 or box[3] <= 0 else (box[2], box[3])
+
+
+def press(asker, target: Target) -> bool:
+    """Press *target* by its own action; an entry is selected in its list,
+    and the caller presses Enter. True when the app said it was done."""
+    if target.action is None:
+        return _select(asker, target.node)
+    return bool(asker.call(target.node, _ACTION, "DoAction",
+                           GLib.Variant("(i)", (target.action,)))[0])
+
+
+def _select(asker, node) -> bool:
+    """Select the entry *node* in its list, the list given the focus where
+    it takes it: GNOME Files' refuses, its view already having it."""
+    parent = asker.call(node, _PROPERTIES, "Get",
+                        GLib.Variant("(ss)", (_ACCESSIBLE, "Parent")))[0]
+    index = asker.call(node, _ACCESSIBLE, "GetIndexInParent")[0]
+    try:
+        asker.call(parent, _COMPONENT, "GrabFocus")
+    except GLib.Error as e:
+        logger.debug(f"Click targets: the list didn't take the focus ({e.message})")
+    return bool(asker.call(parent, _SELECTION, "SelectChild", GLib.Variant("(i)", (index,)))[0])

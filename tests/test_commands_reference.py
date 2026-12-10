@@ -14,6 +14,7 @@ from tuxtalk import (ai_cleanup, app_commands, app_finder, command_phrases, comm
                      commands_reference, explain, german_edits, help_outline, help_text,
                      key_commands, mouse_phrases, normalize, spoken_quotes, undo,
                      voice_commands, voice_edit_rules, voice_navigation)
+from tuxtalk.click_phrases import ClickRequest, NumbersRequest
 
 PHRASES = [(c.kind, phrase) for s in commands_reference.SECTIONS for c in s.commands
            for phrase in c.said]
@@ -49,6 +50,9 @@ def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
         assert opened[0][0] == "tuxtalk.fix_word_dialog"
     elif kind == "remember":
         assert voice_commands._said(f"{phrase.capitalize()}.") in voice_commands._REMEMBER_PHRASES
+    elif kind == "click":
+        assert isinstance(command_phrases.parse(phrase, navigation=False, actions=True,
+                                                numbers=True), (ClickRequest, NumbersRequest))
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase)
     elif kind == "tone":
@@ -116,6 +120,10 @@ def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, r
     elif kind == "remember":
         assert (voice_commands._said(f"{phrase.capitalize()}.")
                 in voice_commands._GERMAN_REMEMBER_PHRASES)
+    elif kind == "click":
+        assert isinstance(command_phrases.parse(phrase, navigation=False, actions=True,
+                                                numbers=True, lang="de"),
+                          (ClickRequest, NumbersRequest))
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase, "de")
     elif kind == "select":

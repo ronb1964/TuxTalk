@@ -1,0 +1,166 @@
+"""The numbers beside what can be clicked: everything in the window for "show
+numbers", the several things "click Close" found. Saying a number presses
+that one (click_by_name).
+
+Each number is a small label floating over the window, drawn by the
+dictation service through X11 (XWayland) as a popup, like remember_note: it
+never takes the keyboard, so the app keeps it. Without an X display there are
+no numbers: GTK 3 would make each label an ordinary window that takes the
+focus. A label goes at its target's top-left corner, from where the app says
+the target is in its window and where the desktop says the window is; where
+the desktop can't say, the labels go in a row with each target's name.
+
+GTK thread only, but showing() and number(), which only read. GTK is
+loaded when numbers are first shown: the dictation service's command code
+imports this, and parts of TuxTalk that never draw a window import that.
+"""
+from gi.repository import GLib
+
+from . import window_geometry
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
+
+# The numbers go after this long, unless one is said or another dictation
+# closes them first (voice_actions).
+TIMEOUT_S = 30
+_PAD = 3
+
+_labels = []        # the labels on screen
+_targets = []       # click_targets.Target by number - 1
+_where = None       # focused_window.look() of the window they're for
+_size = None        # that window's size as the app counts it
+_timer = None
+
+
+def showing() -> bool:
+    return bool(_targets)
+
+
+def number(n: int):
+    """(the target numbered *n*, the window it's in, that window's size), or None."""
+    targets, where, size = _targets, _where, _size
+    return (targets[n - 1], where, size) if 1 <= n <= len(targets) else None
+
+
+def show(targets, window_size, where) -> bool:
+    """Put a number beside each of *targets*, in the window the app says is
+    *window_size* (width, height) and focused_window.look() says is
+    *where*. False when there's no X display to draw them on."""
+    global _targets, _where, _size, _timer
+    from gi.repository import Gdk
+    from .ui_style import is_x11
+    hide()
+    if not is_x11(Gdk.Display.get_default()):
+        logger.info("Click numbers not shown: no X display, so the labels would take "
+                    "the keyboard")
+        return False
+    spots = _spots(targets, window_size)
+    for n, (target, spot) in enumerate(zip(targets, spots, strict=True), 1):
+        text = str(n) if spot is not None else f"{n}  {target.name or target.kind}"
+        _labels.append(_label(text))
+    _place(spots)
+    _targets, _where, _size = list(targets), where, window_size
+    _timer = GLib.timeout_add_seconds(TIMEOUT_S, _timed_out)
+    logger.info(f"Click numbers: {len(targets)} shown")
+    return True
+
+
+def hide() -> None:
+    """Take the numbers down."""
+    global _targets, _where, _size, _timer
+    for label in _labels:
+        label.destroy()
+    _labels.clear()
+    _targets, _where, _size = [], None, None
+    if _timer is not None:
+        GLib.source_remove(_timer)
+        _timer = None
+
+
+def _timed_out() -> bool:
+    global _timer
+    _timer = None
+    hide()
+    return False
+
+
+def _spots(targets, window_size):
+    """Where each target's label goes on the screen, its top-left corner, or
+    None for each where that isn't known (_to_screen)."""
+    place = _to_screen(window_size)
+    return [None if place is None or t.box is None else place(t.box[0], t.box[1])
+            for t in targets]
+
+
+def middle(target, window_size):
+    """The middle of *target* on the screen, where TuxTalk's own windows are
+    drawn, or None when that isn't known: where a folder is clicked."""
+    place = _to_screen(window_size)
+    if place is None or target.box is None:
+        return None
+    x, y, width, height = target.box
+    return place(x + width / 2, y + height / 2)
+
+
+def _to_screen(window_size):
+    """A function from a point in the active window, as its app counts it,
+    to the screen, or None when the window's place or size isn't known. The
+    desktop tells the window's frame, title bar included, and the app its
+    window without it, which is taken to be at the frame's bottom: the
+    frame's width over the app's sets the scale."""
+    frame = window_geometry.active_window_frame()
+    if frame is None or window_size is None:
+        return None
+    scale = frame.w / window_size[0]
+    title_bar = max(0, frame.h - window_size[1] * scale)
+    return lambda x, y: (round(frame.x + x * scale), round(frame.y + title_bar + y * scale))
+
+
+def _label(text):
+    """A small floating label showing *text*, not yet placed."""
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, rounded_box
+    win = Gtk.Window(type=Gtk.WindowType.POPUP)
+    win.set_app_paintable(True)
+    visual = win.get_screen().get_rgba_visual()
+    if visual is not None:
+        win.set_visual(visual)
+    win.set_accept_focus(False)
+    win.set_keep_above(True)
+
+    def draw(widget, cr):
+        rounded_box(cr, widget.get_allocated_width(), widget.get_allocated_height(), 5)
+        cr.set_source_rgba(*LABEL_FILL)
+        cr.fill_preserve()
+        cr.set_source_rgba(*NEWS_EDGE)
+        cr.set_line_width(1.5)
+        cr.stroke()
+        return False
+    win.connect("draw", draw)
+    colour = "#" + "".join(f"{round(c * 255):02x}" for c in LABEL_TEXT[:3])
+    label = Gtk.Label()
+    label.set_markup(f'<span foreground="{colour}" weight="bold">'
+                     f'{GLib.markup_escape_text(text)}</span>')
+    for side in ("start", "end", "top", "bottom"):
+        getattr(label, f"set_margin_{side}")(_PAD)
+    win.add(label)
+    return win
+
+
+def _place(spots):
+    """Move each label to its spot, or, with none known, in rows over the
+    middle of the main monitor; then show them."""
+    monitor = window_geometry.main_monitor_rect()
+    x, y = monitor.x + monitor.w // 4, monitor.y + monitor.h // 3
+    for win, spot in zip(_labels, spots, strict=True):
+        width = win.get_preferred_size()[1].width
+        if spot is None:
+            spot = (x, y)
+            x += width + 8
+            if x > monitor.x + monitor.w * 3 // 4:
+                x, y = monitor.x + monitor.w // 4, y + 40
+        win.move(*spot)
+        win.show_all()

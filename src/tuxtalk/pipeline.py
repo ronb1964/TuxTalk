@@ -295,8 +295,8 @@ def _nothing_to_type(raw: str, said: str, in_password: bool, job: _Job) -> bool:
     """Whether the dictation ends here with nothing typed: "press enter" or
     "press tab" said alone just presses the key, and in a password field
     nothing else gets past this, as when a mouse command was let through
-    but its grid closed before it ran (the words aren't seen by the AI
-    either)."""
+    but its grid closed before it ran, or a "click" and a name named
+    nothing (the words aren't seen by the AI either)."""
     if said and not raw.strip():
         _press_alone(said, in_password, job)
         return True
@@ -475,13 +475,13 @@ def _before_the_words(raw: str, audio_f32, job: _Job):
     # never sees them. Only "press enter" or "press tab" on its own still
     # presses the key, there and not where the phrases before went:
     # people type the password by hand, then say it to log in, or move
-    # between the boxes. A mouse command types nothing, so it goes ahead:
-    # it may be how a voice user clicks out of the box.
+    # between the boxes. A mouse command or a click by name types nothing,
+    # so it goes ahead: it may be how a voice user clicks out of the box.
     in_password = focused_window.is_password()
     if in_password:
         job.message.held_mark, job.message.held_cue = None, ""
         job.message.sentence_audio = []
-        if not key_only and not voice_actions.is_mouse_command(raw):
+        if not key_only and not voice_actions.is_click_command(raw):
             notices.password_field_refused(job.beeps_on)
             return None, True
 
@@ -505,9 +505,9 @@ def _ran_as_command(raw: str, job: _Job) -> bool:
     """Whether the whole dictation was a command, and was run instead of
     typed. Esc a moment before stops the keys of undo and of select and
     move at the first ("clear everything" emptied the box after it)."""
-    # The mouse grid closes for anything but its own words, before a
-    # command acts or the words are typed under it.
-    voice_actions.close_grid_unless_for_it(raw)
+    # The mouse grid and the click numbers close for anything but their own
+    # words, before a command acts or the words are typed under them.
+    voice_actions.close_pickers_unless_for_them(raw)
     with keyboard_output.until_cancelled(job.message):
         if (voice_commands.handle_undo(raw, job.beeps_on, job.notify_on)
                 # Select and move by voice ("select the last sentence"), TuxTalk Labs.

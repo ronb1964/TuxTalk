@@ -1,0 +1,334 @@
+"""Clicking by name: "click Save", "show numbers" and "click seven".
+
+The window is a fake accessibility bus (what click_targets asks); the
+numbers on screen are recorded, never drawn; Enter is pressed on the
+recording keyboard. Nothing here clicks or reads anything on the desktop.
+"""
+import pytest
+from gi.repository import GLib
+
+from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, click_targets,
+                     command_phrases, focused_window, gtk_loop, keyboard_output, voice_actions)
+from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+
+# AtspiRole numbers, as click_targets reads them.
+BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, LABEL = 43, 88, 37, 7, 32, 56, 29
+
+
+# --- which name is meant --------------------------------------------------------------------
+
+def _names(said, *names, kinds=None):
+    return [names[i] for i in click_match.matches(said, list(names), kinds)]
+
+
+def test_a_name_said_whole_wins_over_one_that_starts_with_it():
+    assert _names("save", "Save As…", "Save") == ["Save"]
+    assert _names("save as", "Save As…", "Save") == ["Save As…"]
+
+
+def test_the_start_of_a_name_finds_it_when_nothing_is_called_that_whole():
+    assert _names("open", "Open File...", "Recent") == ["Open File..."]
+
+
+def test_names_are_compared_as_people_say_them():
+    """A keyboard shortcut in brackets, GNOME Files' ". Folder", a
+    mnemonic's underscore and the dots of "..." aren't said."""
+    assert _names("open a new tab", "Open a new tab (Ctrl+T)") == ["Open a new tab (Ctrl+T)"]
+    assert _names("documents", "Documents. Folder", "Downloads. Folder") == ["Documents. Folder"]
+    assert _names("new window", "New _Window") == ["New _Window"]
+
+
+def test_two_things_with_one_name_are_both_found():
+    assert _names("close", "Close", "Minimize", "Close") == ["Close", "Close"]
+
+
+def test_a_kind_said_after_the_name_narrows_it_down():
+    assert click_match.matches("the save button", ["Save", "Save"], ["link", "button"]) == [1]
+
+
+def test_a_name_that_holds_the_kind_word_is_still_that_name():
+    """Firefox's "Close tab" button isn't any tab called Close."""
+    assert click_match.matches("close tab", ["Close tab", "Close"], ["button", "tab"]) == [0]
+
+
+def test_nothing_called_that_finds_nothing():
+    assert _names("subscribe", "Save", "Open") == []
+
+
+# --- what's said ---------------------------------------------------------------------------
+
+def _parse(text, numbers=False, lang="en"):
+    return command_phrases.parse(text, navigation=False, actions=True, numbers=numbers,
+                                 lang=lang)
+
+
+@pytest.mark.parametrize("said, name", [("Click Save.", "save"), ("click on Open", "open"),
+                                        ("Click the save button.", "the save button")])
+def test_click_and_a_name_is_a_click_by_name(said, name):
+    assert _parse(said) == ClickRequest(name=name)
+
+
+def test_numbers_are_shown_and_hidden_by_voice():
+    assert _parse("Show numbers.") == NumbersRequest("show")
+    assert _parse("Hide numbers.", numbers=True) == NumbersRequest("hide")
+
+
+def test_a_number_alone_picks_one_only_while_numbers_show():
+    assert _parse("Seven.") is None
+    assert _parse("Seven.", numbers=True) == ClickRequest(number=7)
+    assert _parse("Click number twelve.", numbers=True) == ClickRequest(number=12)
+
+
+def test_a_sentence_with_click_in_it_is_typed():
+    assert _parse("I clicked save.") is None
+    assert _parse("Click.") is None
+
+
+@pytest.mark.parametrize("said", ["Klick auf Speichern.", "Klicke auf Speichern.",
+                                  "Auf Speichern klicken."])
+def test_german_click_by_name(said):
+    assert _parse(said, lang="de") == ClickRequest(name="speichern")
+
+
+def test_german_numbers():
+    assert _parse("Nummern anzeigen.", lang="de") == NumbersRequest("show")
+    assert _parse("Sieben.", numbers=True, lang="de") == ClickRequest(number=7)
+
+
+# --- what's in the window --------------------------------------------------------------------
+
+class FakeWindow:
+    """A window's accessible objects as click_targets asks them: each a
+    (role, name, actions, box) by its path; *collection* False is an app
+    without the Collection interface (Qt 5), so it's walked."""
+
+    def __init__(self, collection=True):
+        self.nodes, self.calls, self.collection = {}, [], collection
+        self.window = (":app", "/window")
+        self.nodes[self.window] = dict(role=1, name="", actions=[], box=(0, 0, 800, 600),
+                                       children=[], showing=True)
+
+    def add(self, role, name, actions=(), box=(10, 20, 80, 30), showing=True):
+        node = (":app", f"/{len(self.nodes)}")
+        self.nodes[node] = dict(role=role, name=name, actions=list(actions), box=box,
+                                children=[], showing=showing)
+        self.nodes[self.window]["children"].append(node)
+        return node
+
+    def call(self, node, interface, method, args=None):
+        self.calls.append((node, method, args.unpack() if args is not None else None))
+        n = self.nodes[node]
+        if method == "GetRelationSet":
+            return ([],)
+        if method == "GetMatches":
+            if not self.collection:
+                raise GLib.Error("org.freedesktop.DBus.Error.UnknownMethod")
+            return ([c for c in n["children"] if self.nodes[c]["showing"]],)
+        if method == "GetRole":
+            return (n["role"],)
+        if method == "Get":
+            return (self.window,) if args.unpack()[1] == "Parent" else (n["name"],)
+        if method == "GetIndexInParent":
+            return (self.nodes[self.window]["children"].index(node),)
+        if method == "SelectChild":
+            return (True,)
+        if method == "GetExtents":
+            return (n["box"],)
+        if method == "GetActions":
+            return ([(a, "", "") for a in n["actions"]],)
+        if method == "DoAction":
+            return (True,)
+        if method == "GrabFocus":
+            if node != self.window:
+                raise GLib.Error("an entry doesn't take the focus itself")
+            return (True,)
+        raise AssertionError(method)
+
+    def children(self, node):
+        return self.nodes[node]["children"]
+
+    def states(self, node):
+        return 1 << 25 if self.nodes[node]["showing"] else 0
+
+    def focused_window(self, focused_app):
+        return self.window
+
+
+def _found(fake):
+    return [(t.name, t.kind, t.action) for t in click_targets.collect(fake, fake.window)]
+
+
+def test_each_toolkits_press_action_is_found():
+    """GTK calls it "click", Qt "Press", Firefox "jump" for a link and
+    "switch" for a tab."""
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    fake.add(BUTTON, "Open", ["SetFocus", "Press"])
+    fake.add(LINK, "Docs", ["jump"])
+    fake.add(TAB, "Downloads", ["switch"])
+    fake.add(CHECK_BOX, "Wrap lines", ["toggle"])
+    assert _found(fake) == [("Save", "button", 0), ("Open", "button", 1), ("Docs", "link", 0),
+                            ("Downloads", "tab", 0), ("Wrap lines", "check box", 0)]
+    assert fake.calls[0][1] == "GetRelationSet"     # Chromium builds its tree on that
+
+
+def test_a_list_entry_is_pressed_by_the_focus_and_enter():
+    """A folder in Dolphin or GNOME Files: its own action only selects it
+    (Qt's "Toggle") or scrolls to it."""
+    fake = FakeWindow()
+    fake.add(LIST_ITEM, "Documents", ["Toggle"])
+    fake.add(TABLE_CELL, "Music. Folder", ["listitem.scroll-to"])
+    assert _found(fake) == [("Documents", "entry", None), ("Music. Folder", "entry", None)]
+
+
+def test_what_cant_be_pressed_or_has_no_room_is_left_out():
+    fake = FakeWindow()
+    fake.add(BUTTON, "Hidden menu item", ["click"], box=(0, 0, 0, 0))
+    fake.add(BUTTON, "No action")
+    assert _found(fake) == []
+
+
+def test_a_window_without_the_collection_interface_is_walked():
+    fake = FakeWindow(collection=False)
+    fake.add(BUTTON, "Save", ["Press"])
+    fake.add(BUTTON, "Offscreen", ["Press"], showing=False)
+    assert _found(fake) == [("Save", "button", 0)]
+
+
+# --- clicking ------------------------------------------------------------------------------
+
+@pytest.fixture
+def window(monkeypatch):
+    """A fake window the focus is in; what was pressed, numbered and said."""
+    fake = FakeWindow()
+    seen = dict(numbered=[], said=[], keys=[], beeps=[])
+    monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: work(fake))
+    monkeypatch.setattr(focused_window, "look", lambda *a: ("kate", 7))
+    monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
+    monkeypatch.setattr(click_numbers, "show",
+                        lambda targets, size, where: seen["numbered"].append(
+                            ([t.name for t in targets], size, where)) or True)
+    monkeypatch.setattr(click_by_name, "say", lambda kind, beeps_on, **k: seen["said"].append(kind))
+    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: seen["beeps"].append(tone))
+
+    class Keys:
+        def press_keys(self, chords, **k):
+            seen["keys"].append(chords)
+            return True
+    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keys())
+    monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: send())
+    fake.seen = seen
+    return fake
+
+
+def _pressed(fake):
+    return [(node, method, args) for node, method, args in fake.calls
+            if method in ("DoAction", "SelectChild")]
+
+
+def test_click_and_a_name_presses_the_one_called_that(window):
+    save = window.add(BUTTON, "Save", ["click"])
+    window.add(BUTTON, "Save As…", ["click"])
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is True
+    assert _pressed(window) == [(save, "DoAction", (0,))]
+
+
+def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window, monkeypatch):
+    """Neither Dolphin's nor GNOME Files' entries have an action that opens
+    them, nor take the focus themselves."""
+    from tuxtalk import mouse_grid
+    clicked = []
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
+    monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on: clicked.append(spot) or True)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert clicked == [(300, 200)] and _pressed(window) == []
+
+
+def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window, monkeypatch):
+    """GNOME without TuxTalk's extension can't say where the window is: its
+    list selects the entry, and Enter opens it where the list has the
+    keyboard (GNOME Files)."""
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    window.add(TABLE_CELL, "Music. Folder", ["listitem.scroll-to"])
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert _pressed(window) == [(window.window, "SelectChild", (1,))]
+    assert (window.window, "GrabFocus", None) in window.calls
+    assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeypatch):
+    window.add(BUTTON, "Close", ["click"])
+    second = window.add(BUTTON, "Close", ["click"])
+    assert click_by_name.act(ClickRequest(name="close"), beeps_on=True) is True
+    assert _pressed(window) == []
+    assert window.seen["numbered"] == [(["Close", "Close"], (800, 600), ("kate", 7))]
+    targets = click_targets.collect(window, window.window)
+    monkeypatch.setattr(click_numbers, "number",
+                        lambda n: (targets[n - 1], ("kate", 7), (800, 600)))
+    monkeypatch.setattr(click_numbers, "showing", lambda: True)
+    monkeypatch.setattr(click_numbers, "hide", lambda: None)
+    assert click_by_name.act(ClickRequest(number=2), beeps_on=True) is True
+    assert _pressed(window)[-1] == (second, "DoAction", (0,))
+
+
+def test_a_name_that_names_nothing_here_is_typed_as_words(window):
+    """"Click here to subscribe." can be dictation too, as "open the door" is."""
+    window.add(BUTTON, "Save", ["click"])
+    assert click_by_name.act(ClickRequest(name="here to subscribe"), beeps_on=True) is None
+    assert _pressed(window) == [] and window.seen["said"] == []
+
+
+def test_a_window_that_doesnt_say_whats_in_it_types_the_words(window, monkeypatch):
+    monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: None)
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is None
+
+
+def test_show_numbers_numbers_everything_that_can_be_clicked(window):
+    window.add(BUTTON, "", ["click"])           # no name: a number still reaches it
+    window.add(LINK, "Docs", ["jump"])
+    assert click_by_name.act(NumbersRequest("show"), beeps_on=True) is True
+    assert window.seen["numbered"][0][0] == ["", "Docs"]
+
+
+def test_show_numbers_with_nothing_to_click_says_so(window):
+    assert click_by_name.act(NumbersRequest("show"), beeps_on=True) is False
+    assert window.seen["said"] == ["nothing_to_number"]
+
+
+def test_a_number_not_on_screen_says_so(window, monkeypatch):
+    monkeypatch.setattr(click_numbers, "number", lambda n: None)
+    assert click_by_name.act(ClickRequest(number=40), beeps_on=True) is False
+    assert window.seen["said"] == ["no_number"]
+
+
+def test_another_dictation_takes_the_numbers_down(monkeypatch):
+    from tuxtalk import live_settings as live
+    from tuxtalk import mouse_grid
+    monkeypatch.setattr(live, "open_apps", True)
+    monkeypatch.setattr(live, "voice_navigation", False)
+    monkeypatch.setattr(mouse_grid, "showing", lambda: False)
+    hidden = []
+    monkeypatch.setattr(click_by_name, "showing", lambda: True)
+    monkeypatch.setattr(click_by_name, "hide", hidden.append)
+    voice_actions.close_pickers_unless_for_them("Thanks for the update.")
+    assert hidden == ["another dictation"]
+    hidden.clear()
+    voice_actions.close_pickers_unless_for_them("Seven.")
+    assert hidden == []
+
+
+# --- where the numbers go ---------------------------------------------------------------------
+
+def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
+    """The desktop gives the window's frame, title bar included; the app
+    its own window without it, here at half the scale of the screen."""
+    from tuxtalk import window_geometry
+    monkeypatch.setattr(window_geometry, "active_window_frame",
+                        lambda: window_geometry.Rect(100, 50, 1600, 1260))
+    save = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
+    unknown = click_targets.Target("Open", "button", (":a", "/2"), 0, None)
+    assert click_numbers._spots([save, unknown], (800, 600)) == [(120, 50 + 60 + 40), None]
+    assert click_numbers.middle(save, (800, 600)) == (100 + 50 * 2, 50 + 60 + 35 * 2)
+    assert click_numbers.middle(unknown, (800, 600)) is None

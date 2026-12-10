@@ -1,0 +1,141 @@
+"""Clicking by name: "click Save" presses the thing called that in the
+window with the focus, "show numbers" puts a number beside everything that
+can be clicked there, and "click seven" (or "seven") presses number seven.
+"click Close" with two things called Close numbers just those two.
+
+What's in the window comes from the accessibility bus (click_targets), the
+name is matched by click_match, the numbers drawn by click_numbers. It runs
+on the dictation worker like every voice command (voice_actions); the
+numbers belong to GTK's thread. Where the window doesn't tell what's in it,
+the mouse grid is the way, and the notes say so.
+"""
+from . import (atspi_helper, beeps, click_match, click_numbers, click_targets,
+               focused_window, gtk_loop, keyboard_output, mouse_grid)
+from .click_phrases import NumbersRequest
+from .command_notices import say
+from .logger import setup_logger
+from .mouse_phrases import MAX_NUMBER
+
+logger = setup_logger(__name__)
+
+# How long a look through the window, or a press, may take: a big web page
+# answers in a few tenths of a second.
+LOOK_S = 2.0
+
+
+def showing() -> bool:
+    """Whether numbers are on the screen, so a number alone picks one."""
+    return click_numbers.showing()
+
+
+def hide(reason: str) -> None:
+    """Take the numbers down; *reason* is for the log."""
+    if click_numbers.showing():
+        logger.info(f"Click numbers hidden: {reason}")
+        gtk_loop.call(click_numbers.hide)
+
+
+def act(request, beeps_on: bool) -> bool | None:
+    """Do *request*, a click_phrases ClickRequest or NumbersRequest. True
+    when it was done, with the ready beep; False after a note; None for a
+    "click" and a name that names nothing here, so the words are typed, as
+    "open the door" is: a dictation can start with "click" too."""
+    if isinstance(request, NumbersRequest):
+        if request.action == "hide":
+            hide("asked")
+            beeps.beep(beeps_on, *beeps.READY_BEEP)
+            return True
+        return _number_all(beeps_on)
+    if request.number is not None:
+        return _pick(request.number, beeps_on)
+    return _click_named(request.name, beeps_on)
+
+
+def _look():
+    """(the window's size, its targets) of the window with the focus, or
+    None when it can't be told which window that is, or it doesn't answer."""
+    def look(asker):
+        window = asker.focused_window(focused_window.focused_app)
+        if window is None:
+            return None
+        return click_targets.window_size(asker, window), click_targets.collect(asker, window)
+    return atspi_helper.on_bus("Click by name", LOOK_S, look)
+
+
+def _click_named(name: str, beeps_on: bool) -> bool | None:
+    """"click *name*": press the one thing called that, or number them when
+    there are several; None when nothing is, or the window doesn't say."""
+    where = focused_window.look()
+    found = _look()
+    if found is None:
+        logger.info("Click by name: the window doesn't tell what's in it; typed as words")
+        return None
+    size, targets = found
+    picked = click_match.matches(name, [t.name for t in targets], [t.kind for t in targets])
+    if not picked:
+        logger.info(f"Click by name: nothing of {len(targets)} is called that; typed as words")
+        return None
+    if len(picked) == 1:
+        return _press(targets[picked[0]], where, size, beeps_on, name)
+    logger.info(f"Click by name: {len(picked)} things are called that; numbering them")
+    return _put_up([targets[i] for i in picked[:MAX_NUMBER]], size, where, beeps_on)
+
+
+def _number_all(beeps_on: bool) -> bool:
+    """"show numbers": a number beside everything that can be clicked."""
+    where = focused_window.look()
+    found = _look()
+    if found is None:
+        say("cant_see_buttons", beeps_on)
+        return False
+    size, targets = found
+    if not targets:
+        say("nothing_to_number", beeps_on)
+        return False
+    return _put_up(targets[:MAX_NUMBER], size, where, beeps_on)
+
+
+def _put_up(targets, size, where, beeps_on: bool) -> bool:
+    """Show the numbers on *targets*; the ready beep says they're up."""
+    if not gtk_loop.call(click_numbers.show, targets, size, where):
+        say("numbers_need_x", beeps_on)
+        return False
+    beeps.beep(beeps_on, *beeps.READY_BEEP)
+    return True
+
+
+def _pick(number: int, beeps_on: bool) -> bool:
+    """A number said while numbers show: press that one, and take them down."""
+    chosen = click_numbers.number(number)
+    if chosen is None:
+        say("no_number", beeps_on, number=number)
+        return False
+    hide("one was picked")
+    target, where, size = chosen
+    return _press(target, where, size, beeps_on, target.name or str(number))
+
+
+def _press(target, where, size, beeps_on: bool, said: str) -> bool:
+    """Press *target* in the window *where* (its size *size*): by its own
+    action, or, for an entry of a list or grid, a click on its middle with
+    the mouse grid's checked pointer; where that spot isn't known, it's
+    selected in its list and Enter pressed, which opens it where the list
+    has the keyboard (GNOME Files)."""
+    if target.action is None and (spot := gtk_loop.call(click_numbers.middle, target, size)):
+        if not mouse_grid.click_at(spot, beeps_on):
+            return False
+        logger.info("Clicked by name: an entry, with the pointer")
+        beeps.beep(beeps_on, *beeps.READY_BEEP)
+        return True
+    pressed = atspi_helper.on_bus("Click", LOOK_S,
+                                  lambda asker: click_targets.press(asker, target))
+    if pressed and target.action is None:
+        pressed = keyboard_output.send_only_into(
+            where, lambda: keyboard_output.output_backend().press_keys([((), "ENTER")]))
+    if not pressed:
+        say("not_clicked", beeps_on, name=said)
+        return False
+    # What it's called isn't logged: on a web page it can be anything.
+    logger.info(f"Clicked by name: a {target.kind}")
+    beeps.beep(beeps_on, *beeps.READY_BEEP)
+    return True

@@ -14,6 +14,7 @@ Each command is checked by its *kind*: "inline" (normalize_text turns it into
 punctuation or formatting mid-sentence), "key" (a closing "press enter",
 split_key_command), "undo" (detect_undo_command), "fix" (Fix a Word's
 phrases), "remember" ("remember that", voice_commands.handle_remember),
+"click" (click_phrases: a click by name, the numbers),
 "edit" ("edit that, ..."), "tone" (a tone said at the end of a
 dictation, or alone after one), "select" (voice_navigation),
 "correction" (a self-correction the AI acts on, found by its pattern),
@@ -332,6 +333,20 @@ SECTIONS = (
                 "moves it to your other screen (with two or more)", "action",
                 german=("Fenster auf den anderen Bildschirm",)),
     )),
+    Section("Clicking by Name", APPS, labs=LABS_ACTIONS, commands=(
+        Command(("click Save", "click on Open", "click the save button"),
+                "presses the button, link, tab or menu item called that in the window "
+                "you're in", "click", german=("klick auf Speichern", "auf Speichern klicken")),
+        Command(("show numbers",), "puts a number beside everything that can be clicked",
+                "click", german=("Nummern anzeigen",)),
+        Command(("two", "click two"), "presses the thing with that number, while numbers "
+                "show", "click", german=("zwei", "klick zwei")),
+        Command(("hide numbers",), "takes the numbers down", "click",
+                german=("Nummern ausblenden",)),
+    ), note="Two things with the same name each get a number: say the one you want. "
+            "It works where apps tell the desktop's accessibility system what's in them "
+            "(KDE and GNOME apps, Firefox, Chrome); if nothing is called what you said, "
+            "the words are typed."),
     Section("The Mouse", APPS, labs=LABS_ACTIONS, commands=(
         Command(("mouse grid", "show grid"),
                 "numbers each part of the screen (a second screen carries on from 10)",

@@ -97,8 +97,24 @@ def act(request, beeps_on: bool) -> bool:
     """Do the mouse_phrases.MouseRequest *request*: True when done, False when
     refused with a note, or with the cancel beep when the grid it was heard
     for closed first."""
+    return _guarded(lambda: _act(request, beeps_on), beeps_on)
+
+
+def click_at(point, beeps_on: bool) -> bool:
+    """Click the screen point *point*, where TuxTalk's own windows are
+    drawn: a folder said by name (click_by_name), which has no action of
+    its own that opens it. The pointer is placed and checked as for a grid
+    click, the grid showing for that moment, and nothing is clicked unless
+    it was seen to land. True when clicked (the caller beeps), False after
+    a note."""
+    return _guarded(lambda: _click_at(point, beeps_on), beeps_on)
+
+
+def _guarded(do, beeps_on: bool) -> bool:
+    """do(), a grid step, with a pointer that failed or a click given up
+    closing the grid with a note."""
     try:
-        return _act(request, beeps_on)
+        return do()
     except _PointerFailed:
         close("the virtual pointer failed")
         command_notices.say("pointer_failed", beeps_on)
@@ -474,6 +490,27 @@ def _point(session: _Session, request) -> bool:
         _move_again(session, target)
         logger.info(f"Mouse grid: moved to {where}")
     beeps.beep(session.beeps_on, *beeps.READY_BEEP)
+    return True
+
+
+def _click_at(point, beeps_on: bool) -> bool:
+    """click_at itself: a fresh grid, the pointer seen on *point*, the grid
+    gone, the click."""
+    if not _open(beeps_on):
+        return False
+    session = _session
+    if session is None:                 # closed meanwhile (Esc, a real click)
+        return False
+    if not _lands_on(session, point):
+        if _end(session, "the pointer didn't land on the spot"):
+            command_notices.say("cant_place", beeps_on)
+        return False
+    virtual_pointer.wait_for_dictation_keys()
+    if not _end(session, "clicked by name"):
+        return False
+    time.sleep(GONE_S)
+    _click("click", place=lambda: _move_again(session, point))
+    logger.info(f"Mouse: clicked by name at {_xy(point)}")
     return True
 
 

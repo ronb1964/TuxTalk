@@ -338,7 +338,7 @@ These work <b>right after you dictate</b>, on what you just said.
 ## 🧪 Apps, Windows, Keys and the Mouse by Voice
 Open apps, close or switch windows, snap and move them, press everyday keys, change
 desktops and volume, control music, lock or take a screenshot, go to an address or search
-the web, all by saying it. Turn it on in
+the web, and click a button by its name, all by saying it. Turn it on in
 <b>Preferences → Advanced → TuxTalk Labs → Apps, windows, keys and the mouse by voice</b>.
 
 The Commands tab lists every one of these commands.
@@ -381,6 +381,28 @@ Hold <b>{hold}</b>, say <b>snap left</b>, let go. The window you're in fills tha
     <b>move window to the other screen</b> send it there.
   • <b>minimize Firefox</b>, <b>maximize Firefox</b>, <b>restore Firefox</b>: any open app by
     name.
+
+### Clicking what you see
+Hold <b>{hold}</b>, say <b>click Save</b>, let go. TuxTalk presses the button, link, tab or
+menu item called that in the window you're in, as if you clicked it.
+  • Say the name as the window shows it: <b>click open file</b>, <b>click documents</b>. The
+    start of a name works too, and you can add what it is: <b>click the save button</b>.
+  • Two things with the same name, like two <b>Close</b> buttons, each get a number. Hold
+    <b>{hold}</b>, say the number, like <b>two</b>, let go: that one is pressed.
+  • Hold <b>{hold}</b>, say <b>show numbers</b>, let go: a number goes beside everything
+    TuxTalk can click in the window, things with no name too. Say a number to press it,
+    or <b>hide numbers</b>. They go after 30 seconds, or when you dictate anything else.
+  • A folder or file in a list is clicked with the pointer, placed and checked as the
+    mouse grid does it, so the grid shows for a moment first.
+  • If nothing in the window is called what you said, your words are typed as you said
+    them, like any dictation.
+  • It works in apps that tell the desktop's accessibility system what's in them: KDE and
+    GNOME apps, Firefox, and browsers built on Chrome, web pages included. That needs
+    <b>Preferences → Advanced → Fine-tuning → Turn on the desktop's accessibility</b>, and
+    an app opened before it was turned on needs opening again. Apps like Claude Desktop,
+    VS Code and Discord show almost nothing: use the mouse grid there.
+  • In German: <b>klick auf Speichern</b> (or <b>auf Speichern klicken</b>), <b>Nummern
+    anzeigen</b>.
 
 ### The mouse
 Hold <b>{hold}</b>, say <b>mouse grid</b>, let go. Numbers 1 to 9 appear over the screen.
