@@ -18,7 +18,8 @@ is for.
   helper that reads the keyboards), `hotkey_helper_client.py`,
   `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space),
   `secure_input.py`, the desktop hold-backs (`kwin_hotkeys.py`,
-  `cosmic_hotkeys.py`, `x11_hotkeys.py`) and the first-run test
+  `cosmic_hotkeys.py`, `tiling_hotkeys.py` for Hyprland and Sway,
+  `x11_hotkeys.py`) and the first-run test
   (`hotkey_test_dialog.py`).
 - **Typing and the virtual keyboard:** `virtual_keyboard.py`, with
   `keyboard_layout.py` (which keys to press for the layout), `keyboard_output.py`
