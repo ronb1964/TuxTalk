@@ -120,12 +120,11 @@ class _Capitals(NamedTuple):
     any language that doesn't give nouns capitals, so a name keeps its own.
     fitting: the first word fitted into the sentence at the cursor, or
     carried on across a pause (Type at pause): the list where the dictation
-    may be English, else any word but I, an acronym and Your Words, and
-    none where nouns have capitals.
+    may be English, else any word but I, an acronym and Your Words; where
+    nouns have capitals, only a word that is never a noun ("und Dann" goes
+    small, "und Hand" keeps its capital, "you Very much" goes small too).
     carrying_on: the first word after an unfinished sentence, the last
-    dictation's or a Type at pause phrase's: as fitting, but where nouns have
-    capitals a word that is never a noun ("und Dann" goes small, "und Hand"
-    keeps its capital)."""
+    dictation's or a Type at pause phrase's: as fitting."""
     after_comma: Callable[..., str] | None
     fitting: Callable[..., str] | None
     carrying_on: Callable[..., str] | None
@@ -148,7 +147,7 @@ def _capitals(languages: frozenset[str]) -> _Capitals:
     english = functools.partial(rule, english="en" in languages)
     if nouns:
         never_nouns = functools.partial(english, nouns=True)
-        return _Capitals(after_comma=None, fitting=None, carrying_on=never_nouns)
+        return _Capitals(after_comma=None, fitting=never_nouns, carrying_on=never_nouns)
     return _Capitals(after_comma=rule, fitting=english, carrying_on=english)
 
 

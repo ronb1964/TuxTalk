@@ -73,7 +73,9 @@ you said).
     turn it off: <b>Preferences → Advanced → Fine-tuning → Accessibility</b>.
   • Anywhere else it types as before, with a capital and a period; a terminal keeps
     its plain text.
-  • In German, where nouns have capitals, the first word keeps its capital.
+  • In German, where nouns have capitals, the first word keeps its capital unless it
+    can never be a noun ("und dann", but "und Hand"). With German among several
+    languages, an English word like "very" or "so" goes small too.
 
 ### Numbers
 <b>Preferences → Advanced → Numbers</b>: as the speech model writes them, as digits

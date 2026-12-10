@@ -141,8 +141,20 @@ def test_formal_sie_keeps_its_capital_carrying_on():
     assert _carried_on("Sie kommen morgen", {"de"}) == "Sie kommen morgen"
 
 
-def test_with_german_among_its_languages_nothing_is_fitted_by_the_english_list():
-    """German nouns keep their capitals when fitted into a sentence or after
-    a said comma, so neither rule applies."""
+def test_with_german_among_its_languages_a_said_comma_lowers_nothing():
+    """German nouns keep their capitals after a said comma."""
+    assert pipeline._capitals(frozenset({"en", "de"})).after_comma is None
+
+
+@pytest.mark.parametrize("said, before, after, typed", [
+    ("Very ", "Thank you ", "much for your support.", "very "),        # issue #66
+    ("So ", "Thank you ", "much for your support.", "so "),
+    ("Hand ", "und ", "aufs Herz.", "Hand "),                            # a German noun
+])
+def test_with_german_among_its_languages_only_a_word_never_a_noun_is_fitted(
+        said, before, after, typed):
+    """Fitted into a sentence with German possible, every word kept its
+    capital: "Thank you Very much" (Thomas, #66)."""
+    from tuxtalk.sentence_fit import fit
     capitals = pipeline._capitals(frozenset({"en", "de"}))
-    assert capitals.fitting is None and capitals.after_comma is None
+    assert fit(said, before, after, capitals.fitting) == typed

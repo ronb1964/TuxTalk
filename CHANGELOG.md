@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Dictating into the middle of a sentence with German among your
+  languages: a word that is never a noun goes small, so "Thank you very
+  much" no longer gets "Very", and "und dann" no longer "und Dann"; a noun
+  keeps its capital. Thanks to Thomas (#66).
+
 - A model name written by hand in config.toml with capitals ("Large-v3")
   is read as meant; it was reset to Parakeet.
 
