@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- On GNOME, TuxTalk shows one menu: the tray icon now hides as soon as the
+  GNOME extension is running and comes back if it's turned off. Started at
+  login before GNOME had loaded the extension, both icons showed; turned
+  off in the Extensions app, neither did. Thanks to Thomas (#66).
+
 - The window and desktop commands work on Hyprland and Sway: "close
   Firefox", "switch to Firefox", "maximize window" (full screen on Sway),
   "switch to desktop three", "next desktop", "move window to desktop two",

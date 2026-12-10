@@ -76,6 +76,7 @@ class DictationTray(ServiceLifecycle, Presets):
         else:
             self.indicator.set_status(AppIndicator3.IndicatorStatus.PASSIVE)
             logger.info("GTK tray hidden (GNOME extension is active)")
+        self._watch_extension()
 
         self.indicator.set_title("TuxTalk")  # Set the app name
 
@@ -133,6 +134,26 @@ class DictationTray(ServiceLifecycle, Presets):
         # After updating: the recommended setup, and the hotkey helper or
         # Parakeet Ultra this TuxTalk brings.
         update_offers.start(self.restart_if_on)
+
+    def _watch_extension(self):
+        """On GNOME, hide or show the tray icon as the extension turns on or
+        off while TuxTalk runs: started at login before Shell had loaded the
+        extension, the icon stayed beside the extension's, two menus (#66)."""
+        from . import desktop_detect, extension_helper, gnome_extensions
+        if os.environ.get('DEV_MODE') == '1' or not desktop_detect.is_gnome():
+            return
+        self._extension_watch = gnome_extensions.watch_state(
+            extension_helper.EXTENSION_UUID, self._on_extension_state)
+
+    def _on_extension_state(self, running: bool):
+        """The extension now runs (*running*) or doesn't: one menu either way."""
+        if running != self._should_show_tray:
+            return
+        self._should_show_tray = not running
+        self.indicator.set_status(AppIndicator3.IndicatorStatus.PASSIVE if running
+                                  else AppIndicator3.IndicatorStatus.ACTIVE)
+        logger.info("GTK tray " + ("hidden: the GNOME extension is on now" if running
+                                   else "shown: the GNOME extension is off now"))
 
     def _check_tray_visibility(self) -> bool:
         """
