@@ -1430,3 +1430,25 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
     voice_edit._type_rewrite("The rewrite.", "auto", rs.state.current.message, False, None)
     assert seen == [True]
     assert keyboard_output.this_thread.over_selection is False
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("remove the commas", "I have two cats three dogs and one fish."),
+    ("make this all caps", "I HAVE TWO CATS, THREE DOGS, AND ONE FISH."),
+])
+def test_an_edit_done_in_code_leaves_the_users_number_words(edit_env, monkeypatch, said, typed):
+    """With digits on, "remove the commas" also made "two cats" "2 cats"."""
+    monkeypatch.setattr("tuxtalk.dictation_text.numbers_to_digits",
+                        lambda text, settings: text.replace("two", "2"))
+    edit_env["selection"]["text"] = "I have two cats, three dogs, and one fish."
+    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
+    run_edit()
+    assert edit_env["typed"] == [typed] and edit_env["engine"].asked == []
+
+
+def test_the_ais_rewrite_gets_digits_as_dictation_does(edit_env, monkeypatch):
+    monkeypatch.setattr("tuxtalk.dictation_text.numbers_to_digits",
+                        lambda text, settings: text.replace("two", "2"))
+    edit_env["engine"].answer = "We finished two rooms of electrical work today."
+    run_edit()
+    assert edit_env["typed"] == ["We finished 2 rooms of electrical work today."]

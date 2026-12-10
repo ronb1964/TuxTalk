@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Voice editing done without the AI ("remove the commas", "make this all
+  caps") leaves the number words in your selection as they are; with
+  Numbers as digits on, it also turned "two cats" into "2 cats".
+
 - Preferences waits while the AI downloads, as it does for the speech
   models: an uninstall or a second Apply can no longer close or change it
   halfway through.

@@ -345,7 +345,7 @@ def _rewritten(selected, instruction, beeps_on):
     text = _apply_steps(selected, steps, beeps_on)
     if text is None:
         return None
-    result = _as_typed(text) if text != selected else None
+    result = text if text != selected else None
     if result and instruction in voice_edit_rules.TONE_INSTRUCTIONS:
         result = _ending_as_before(result, selected)
     # Exact: for an edit done in code, spacing may be the whole change
@@ -365,7 +365,9 @@ def _rewritten(selected, instruction, beeps_on):
 
 
 def _as_typed(text: str) -> str:
-    """A rewrite as TuxTalk types it: Swiss spelling and digits as set."""
+    """The AI's rewrite as TuxTalk types it: Swiss spelling and digits as
+    set. Not an edit done in code: the text there is the user's own, and
+    "remove the commas" mustn't also turn their "two cats" into "2 cats"."""
     if live.swiss_spelling:
         text = swiss_spelling(text)
     return dictation_text.numbers_to_digits(text, live)
@@ -436,6 +438,8 @@ def _apply_steps(selected, steps, beeps_on):
                 # Only spacing changed ("select all" got the line ends
                 # trimmed): not an edit anyone asked for.
                 done = None
+            elif done:
+                done = _as_typed(done)
             if done is None and len(steps) > 1:
                 # One change the AI had nothing for needn't cost the others.
                 logger.info(f"Voice edit: no change for {live.loggable(step)}")
