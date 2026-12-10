@@ -15,7 +15,7 @@ import checks_voice_actions  # noqa: F401
 from checks_dictation import type_in_terminal
 from checks_prefs import open_fold
 from checks_send import switch_during_countdown
-from harness import CHECKS, Abort, Outcome, check
+from harness import CHECKS, LOG, Abort, Outcome, check
 from vmlib import REMOTE
 
 PREFS = "TuxTalk Preferences"
@@ -96,6 +96,31 @@ def ext_active(run):
     if state in ("ACTIVE", "ENABLED"):
         return Outcome("pass", f"gnome-extensions says {state}")
     return Outcome("fail", f"gnome-extensions says {state}")
+
+
+@check(SECTION, "ext_one_menu", "One TuxTalk menu: the tray icon hides for the extension, "
+       "and comes back when it's turned off", desktops=("gnome",))
+def ext_one_menu(run):
+    """Thomas had two icons (#66): the tray decided at its start, before
+    GNOME had loaded the extension, and never looked again. It now follows
+    the extension turning on and off."""
+    last = run.vm.ssh(f"grep -E 'GTK tray (enabled|hidden|shown)' {LOG} | tail -1",
+                      check=False).stdout.strip()
+    if "hidden" not in last:
+        return Outcome("fail", f"after the login the tray icon shows beside the extension's "
+                       f"menu; the log's last word on it: {last or 'nothing'}")
+    mark = run.log_mark()
+    run.vm.session("gnome-extensions", "disable", UUID, check=False)
+    shown = run.wait_log(mark, "GTK tray shown", timeout=15)
+    mark = run.log_mark()
+    run.vm.session("gnome-extensions", "enable", UUID, check=False)
+    hidden = run.wait_log(mark, "GTK tray hidden", timeout=15)
+    shot = run.shot("one-menu")
+    if shown is None or hidden is None:
+        return Outcome("fail", f"turned off, the tray icon {'came back' if shown else 'stayed hidden'};"
+                       f" turned on again, it {'hid' if hidden else 'stayed'}", screenshot=shot)
+    return Outcome("pass", "Hidden after the login; shown with the extension off, hidden again "
+                   "with it on", screenshot=shot)
 
 
 @check(SECTION, "ext_terminal", "Terminal: plain text and no stray F8 (with the extension)",

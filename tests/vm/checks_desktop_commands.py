@@ -35,6 +35,13 @@ from vmlib import REMOTE
 
 SECTION = "Desktop commands by voice"
 SINK = "TT Sink"
+# Tiling compositors, whose workspaces are made when first used: there is
+# always a second to go to, and each says which is in use and where a
+# window is through its own tool.
+TILING = ("hyprland", "sway")
+# Where snapping, show desktop and the overview can't be done at all, which
+# TuxTalk answers with its note.
+NOTE_ONLY = ("cosmic", *TILING)
 # The desktops whose lockers are known to tell logind they locked. There,
 # and on Cinnamon, the check needs the lock up and TuxTalk to have confirmed
 # it; elsewhere TuxTalk's "not confirmed" note is the right answer to a lock
@@ -280,7 +287,7 @@ def snap_and_centre(run):
     if why := run.window_blind():
         return Outcome("skip", why)
     with _open_apps_on(run):
-        if "cosmic" in run.vm.spec.tags:
+        if set(NOTE_ONLY) & set(run.vm.spec.tags):
             return _refused_with(run, "snap_left", "cant_place_here")
         run.sink_ready(fresh=True)
         if _sink_box(run) is None:
@@ -350,7 +357,7 @@ def show_desktop_toggles(run):
     if why := run.window_blind():
         return Outcome("skip", why)
     with _open_apps_on(run):
-        if "cosmic" in run.vm.spec.tags:
+        if set(NOTE_ONLY) & set(run.vm.spec.tags):
             return _refused_with(run, "show_desktop", "cant_desktops_here")
         run.sink_ready(fresh=True)
         if _windows_hidden(run):
@@ -381,10 +388,68 @@ def show_desktop_toggles(run):
                        screenshot=shot)
 
 
+def _tiling(run):
+    """"hyprland" or "sway" on those VMs, else None."""
+    return next((t for t in TILING if t in run.vm.spec.tags), None)
+
+
+def _tiling_json(run, kind):
+    """The compositor's JSON answer about *kind* ("workspaces", "windows")."""
+    if _tiling(run) == "hyprland":
+        command = ("hyprctl", "-j", "activeworkspace" if kind == "workspaces" else "clients")
+    else:
+        command = ("swaymsg", "-r", "-t", "get_workspaces" if kind == "workspaces" else "get_tree")
+    try:
+        return json.loads(_session_tool(run, *command) or "null")
+    except json.JSONDecodeError:
+        return None
+
+
+def _tiling_current(run):
+    """The number of the workspace in use on Hyprland or Sway, or None."""
+    found = _tiling_json(run, "workspaces")
+    if _tiling(run) == "hyprland":
+        return (found or {}).get("id")
+    return next((w.get("num") for w in found or () if w.get("focused")), None)
+
+
+def _sway_window_workspace(node, title, workspace=None):
+    """The number of the workspace holding the window *title* in Sway's tree."""
+    if node.get("type") == "workspace":
+        workspace = node.get("num")
+    if node.get("name") == title and node.get("type") in ("con", "floating_con"):
+        return workspace
+    for child in node.get("nodes", []) + node.get("floating_nodes", []):
+        found = _sway_window_workspace(child, title, workspace)
+        if found is not None:
+            return found
+    return None
+
+
+def _tiling_window_desktop(run, title):
+    """The number of the workspace the window *title* is on, or None."""
+    found = _tiling_json(run, "windows")
+    if _tiling(run) == "hyprland":
+        return next(((c.get("workspace") or {}).get("id") for c in found or ()
+                     if c.get("title") == title), None)
+    return _sway_window_workspace(found or {}, title)
+
+
+def _tiling_first_workspace(run):
+    """Workspace 1 in use again, by the compositor's own command."""
+    if _tiling(run) == "hyprland":
+        _session_tool(run, "hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })')
+    else:
+        _session_tool(run, "swaymsg", "workspace", "number", "1")
+    time.sleep(0.5)
+
+
 def _current_desktop(run):
-    """The number from 1 of the desktop in use on KDE and X11; None on GNOME,
-    where an app can't ask."""
+    """The number from 1 of the desktop in use on KDE, X11, Hyprland and
+    Sway; None on GNOME, where an app can't ask."""
     tags = run.vm.spec.tags
+    if _tiling(run):
+        return _tiling_current(run)
     if "kde" in tags:
         return parse_numbers(_kwin_call(run, "/KWin", "org.kde.KWin.currentDesktop"),
                              r"\((\d+),")
@@ -421,6 +486,12 @@ def _two_desktops(run):
     began with); X11 desktops can't be added from here. Afterwards the first
     desktop is in use again."""
     _back_to_first_desktop(run)
+    if _tiling(run):            # a workspace is made by going to it
+        try:
+            yield None
+        finally:
+            _back_to_first_desktop(run)
+        return
     made, original = None, None
     try:
         original = count = _desktop_count(run)
@@ -454,6 +525,9 @@ def _back_to_first_desktop(run):
     wmctrl or xdotool when that was misheard."""
     if "gnome" in run.vm.spec.tags:
         _gnome_first_workspace(run)
+        return
+    if _tiling(run):
+        _tiling_first_workspace(run)
         return
     if _current_desktop(run) in (None, 1):
         return
@@ -509,6 +583,8 @@ def _sink_desktop(run):
     """The number from 1 of the desktop the test window is on: KWin's answer
     on KDE, the window manager's on X11; None on GNOME."""
     tags = run.vm.spec.tags
+    if _tiling(run):
+        return _tiling_window_desktop(run, SINK)
     if "kde" in tags:
         found = _kwin_windows(run, SINK)
         return found[0]["desktop"] if found else None
@@ -634,7 +710,7 @@ def overview(run):
     if why := run.window_blind():
         return Outcome("skip", why)
     with _open_apps_on(run):
-        if "cosmic" in run.vm.spec.tags or "x11" in run.vm.spec.tags:
+        if set(NOTE_ONLY) & set(run.vm.spec.tags) or "x11" in run.vm.spec.tags:
             return _refused_with(run, "show_all_windows", "no_overview_here")
         run.sink_ready(fresh=True)
         log, heard = _said(run, "show_all_windows", "Voice command: overview")
@@ -1080,6 +1156,9 @@ WINDOW_FRAME_PX = 160
 def window_screenshot(run):
     if {"gnome", "cosmic"} & set(run.vm.spec.tags):
         return _window_picker(run)
+    if _tiling(run):
+        return Outcome("skip", "windows fill the screen on this VM (opened maximized or "
+                       "tabbed), so a picture of one can't be told from the whole screen's")
     with _open_apps_on(run):
         _allow_screenshots(run)
         run.sink_ready(fresh=True)
