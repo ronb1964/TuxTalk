@@ -26,6 +26,9 @@ logger = setup_logger(__name__)
 CALL_TIMEOUT_MS = 1000
 # Beside config.toml (uninstall.CONFIG_NAMES).
 FILE_NAME = "a11y-switch.json"
+# Beside it once the user has been told, at a start, that on GNOME fitting
+# the sentence needs TuxTalk's extension too (startup_notices).
+EXTENSION_TOLD_FILE = "gnome-extension-for-fitting-told"
 
 
 def _call(method: str, args: GLib.Variant | None) -> tuple:

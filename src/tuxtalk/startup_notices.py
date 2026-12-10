@@ -36,6 +36,16 @@ A11Y_ON_BODY = (
     "KDE and GNOME apps, Firefox, Chrome and Claude Desktop. An app that was already open "
     "may need to be closed and opened once, and Chrome and apps built on it always do. "
     "Anywhere else, dictation types as before.")
+# On GNOME under Wayland only the extension says which app has the focus
+# (focused_window.look), and without that no text around the cursor is read.
+A11Y_GNOME_EXTENSION = (
+    " On GNOME it also needs TuxTalk's GNOME extension, which tells TuxTalk which app "
+    "you're in: turn it on in the Extensions app, then log out and back in.")
+EXTENSION_NEEDED_TITLE = "Dictation can't fit the sentence yet"
+EXTENSION_NEEDED_BODY = (
+    "TuxTalk's GNOME extension is off, and on GNOME it's how TuxTalk knows which app "
+    "you're in, so dictating into the middle of a sentence still starts with a capital and "
+    "ends with a period. Turn it on in the Extensions app, then log out and back in.")
 
 
 def handle_old_talktype_flatpak(stop=None, notify=None):
@@ -78,6 +88,7 @@ def show_after_start(restart_service):
         logger.warning(f"Could not offer the chosen AI model: {e}")
     try:
         offer_a11y_switch_at_start()
+        _say_extension_needed_once()
     except Exception as e:
         logger.warning(f"Could not offer the accessibility switch: {e}")
     return False
@@ -123,7 +134,37 @@ def offer_a11y_switch(parent=None):
     if answer != Gtk.ResponseType.OK:
         a11y_switch.decline()
     elif a11y_switch.allow():
-        show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, A11Y_ON_BODY, keep_above=True)
+        show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, a11y_on_body(),
+                     keep_above=True)
+
+
+def a11y_on_body() -> str:
+    """What's said once the switch is on: A11Y_ON_BODY, and on GNOME without
+    TuxTalk's extension that it's needed too."""
+    return A11Y_ON_BODY + (A11Y_GNOME_EXTENSION if _gnome_without_extension() else "")
+
+
+def _gnome_without_extension() -> bool:
+    """Whether this is GNOME under Wayland with TuxTalk's extension off."""
+    from . import desktop_detect, extension_helper
+    return (desktop_detect.is_gnome() and not desktop_detect.is_x11_session(os.environ)
+            and not extension_helper.is_extension_enabled())
+
+
+def _say_extension_needed_once():
+    """At a start, once: with the switch on, so dictation should fit the
+    sentence, on GNOME with the extension off, which stops it, say so. Those
+    who turned the switch on before the "Turned on" message said it saw
+    every dictation start with a capital and no reason why (issue #66)."""
+    from . import a11y_switch, config
+    marker = os.path.join(os.path.dirname(config.CONFIG_PATH), a11y_switch.EXTENSION_TOLD_FILE)
+    if os.path.exists(marker) or not a11y_switch.is_on() or not _gnome_without_extension():
+        return
+    show_message(None, Gtk.MessageType.INFO, EXTENSION_NEEDED_TITLE, EXTENSION_NEEDED_BODY,
+                 keep_above=True, take_focus=False)
+    with open(marker, "w"):
+        pass
+    logger.info("Said that fitting the sentence needs the GNOME extension")
 
 
 def _show_update_complete_once():

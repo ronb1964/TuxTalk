@@ -358,7 +358,8 @@ class AdvancedTab(Tab):
             "With it on, more apps, like KDE's, Firefox and Chrome, tell TuxTalk the text "
             "around the cursor,\nso a dictation into the middle of a sentence doesn't start "
             "with a capital, and what's in\ntheir windows, so \u201cclick Save\u201d can "
-            "press a button by its name. Apps use a\nlittle more memory.")
+            "press a button by its name. On GNOME it needs TuxTalk's GNOME extension "
+            "on too.\nApps use a little more memory.")
         fine.attach(check, 0, frow + 1, 2, 1)
         self._a11y_note = Gtk.Label(label=A11Y_DESKTOPS_NOTE, xalign=0, wrap=True)
         self._a11y_note.get_style_context().add_class("dim-label")
@@ -376,7 +377,7 @@ class AdvancedTab(Tab):
         turning_on = check.get_active()
         if turning_on and a11y_switch.allow():
             show_message(self.win.window, Gtk.MessageType.INFO, startup_notices.A11Y_ON_TITLE,
-                         startup_notices.A11Y_ON_BODY)
+                         startup_notices.a11y_on_body())
             return
         outcome = None if turning_on else a11y_switch.decline()
         if outcome == "handed over":

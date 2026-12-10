@@ -61,10 +61,12 @@ sentence (Your Words keep theirs, and in English a name: "Thanks, John will call
 where one is missing, and no period when more text follows (unless the period is all
 you said).
   • It works in apps that tell TuxTalk that text: GTK apps (most GNOME, Cinnamon
-    and Xfce apps; on GNOME with the TuxTalk extension, which tells TuxTalk
-    which app you're in), and KDE apps, Firefox, Chrome, Brave and apps built on
+    and Xfce apps), and KDE apps, Firefox, Chrome, Brave and apps built on
     Chrome like Claude Desktop once the desktop's accessibility is on, web pages'
-    text boxes like Gmail's included. Chrome and the apps built on it need closing and opening
+    text boxes like Gmail's included.
+  • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which
+    app you're in: without it every dictation starts with a capital and ends with a
+    period. Turn it on in the Extensions app, then log out and back in. Chrome and the apps built on it need closing and opening
     once if they were open when it went on; other apps may too. With two or more
     Chrome windows open it may not know which one you're in, and then types as before.
   • TuxTalk asks once before it turns accessibility on, and it stays on until you

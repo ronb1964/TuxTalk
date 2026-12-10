@@ -74,7 +74,8 @@ CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "
                 "config.toml.lock",
                 "kde-hotkeys.json", "explained.json", ".launchers-renamed",
                 rename_migration.NOTICE_FILE, LOG_FILE_NAME, "talktype.log",
-                a11y_switch.FILE_NAME, *ai_download.OFFERED_FILES.values(),
+                a11y_switch.FILE_NAME, a11y_switch.EXTENSION_TOLD_FILE,
+                *ai_download.OFFERED_FILES.values(),
                 correction_watch.DECLINED_FILE)
 # Of those names, the ones TuxTalk makes as folders; it writes the rest as
 # files. A folder of the user's named config.toml isn't TuxTalk's. Each of

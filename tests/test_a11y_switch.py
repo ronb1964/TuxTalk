@@ -139,3 +139,45 @@ def test_a_switch_that_wont_turn_on_isnt_remembered_as_tuxtalks(desktop, monkeyp
     monkeypatch.setattr(a11y_switch, "_set", lambda on: False)
     assert a11y_switch.allow() is False
     assert a11y_switch._load()["ours"] is False
+
+
+# --- GNOME: fitting the sentence needs TuxTalk's extension too (issue #66) ----------------
+
+@pytest.fixture
+def gnome(monkeypatch, tmp_path):
+    """GNOME under Wayland, its extension on or off; the messages shown."""
+    from tuxtalk import config, desktop_detect, extension_helper, startup_notices
+    state = types.SimpleNamespace(extension=False, shown=[], desktop="gnome", a11y=True)
+    monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
+    monkeypatch.setattr(desktop_detect, "is_gnome", lambda: state.desktop == "gnome")
+    monkeypatch.setattr(desktop_detect, "is_x11_session", lambda env: False)
+    monkeypatch.setattr(extension_helper, "is_extension_enabled", lambda: state.extension)
+    monkeypatch.setattr(a11y_switch, "is_on", lambda: state.a11y)
+    monkeypatch.setattr(startup_notices, "show_message",
+                        lambda parent, kind, title, *a, **k: state.shown.append(title))
+    state.notices = startup_notices
+    return state
+
+
+def test_turned_on_on_gnome_says_the_extension_is_needed_too(gnome):
+    assert "GNOME extension" in gnome.notices.a11y_on_body()
+    gnome.extension = True
+    assert gnome.notices.a11y_on_body() == gnome.notices.A11Y_ON_BODY
+    gnome.extension, gnome.desktop = False, "kde"
+    assert gnome.notices.a11y_on_body() == gnome.notices.A11Y_ON_BODY
+
+
+def test_with_it_already_on_and_the_extension_off_a_start_says_so_once(gnome):
+    """Turned on before the "Turned on" message said it, every dictation
+    started with a capital and nothing said why."""
+    gnome.notices._say_extension_needed_once()
+    gnome.notices._say_extension_needed_once()
+    assert gnome.shown == [gnome.notices.EXTENSION_NEEDED_TITLE]
+
+
+def test_nothing_is_said_with_the_extension_on_or_the_switch_off(gnome):
+    gnome.extension = True
+    gnome.notices._say_extension_needed_once()
+    gnome.extension, gnome.a11y = False, False
+    gnome.notices._say_extension_needed_once()
+    assert gnome.shown == []
