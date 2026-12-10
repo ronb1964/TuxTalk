@@ -5,6 +5,15 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- On Hyprland and Sway, F8 and your other dictation keys no longer reach
+  the app you're dictating into: a terminal typed "^[[19~" before the
+  words, and Left Ctrl+Space a stray character. While dictation is on,
+  TuxTalk makes them key bindings of the desktop's own, gives them back
+  when you turn dictation off, and makes them again when you reload your
+  desktop's config. A key you've bound yourself is left to you. On Hyprland
+  this needs a Lua config (hyprland.lua); with a hyprland.conf, Help's
+  Problems page says which keys to pick instead.
+
 - On Hyprland, "Send each dictation automatically" sends again. The
   "Sending in 2 s" label took the keyboard as it appeared, so every send
   stopped with "you switched windows". On Hyprland and Sway, holding a send

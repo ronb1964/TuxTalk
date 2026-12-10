@@ -1,11 +1,14 @@
 """Asking a compositor a question over its local socket: Sway's and i3's IPC,
 Hyprland's command socket and niri's. compositor_focus asks them which
-window has focus and where it is, keyboard_layout which layout is on, and
-hyprland_windows and sway_windows ask them to close, focus or move a window.
+window has focus and where it is, keyboard_layout which layout is on,
+hyprland_windows and sway_windows ask them to close, focus or move a window,
+and tiling_hotkeys has them hold the dictation keys back from apps.
 
 Each question is one short connection with a short timeout: Hyprland serves
 its socket synchronously and freezes the desktop while a connection stays
-open, and these answer in about a millisecond anyway.
+open, and these answer in about a millisecond anyway. Events are the
+exception, a connection that stays open on a thread of its own: Hyprland
+sends them on a second socket that holds nothing up.
 """
 import json
 import os
@@ -19,8 +22,10 @@ TIMEOUT = 0.25      # seconds
 _I3_MAGIC = b"i3-ipc"
 I3_RUN_COMMAND = 0
 I3_GET_WORKSPACES = 1
+I3_SUBSCRIBE = 2
 I3_GET_OUTPUTS = 3
 I3_GET_TREE = 4
+I3_GET_CONFIG = 9
 I3_GET_INPUTS = 100
 
 
@@ -83,6 +88,22 @@ def i3_request(path, kind, payload=b""):
                     _i3_reply)
 
 
+def i3_events(path, kinds):
+    """Sway's or i3's events of *kinds* (["workspace"]) on the IPC socket at
+    *path*, each decoded from its JSON, as they come, until the socket
+    closes (ConnectionError). For a thread of its own: it waits for them."""
+    payload = json.dumps(kinds).encode()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(TIMEOUT)
+        sock.connect(path)
+        sock.sendall(_I3_MAGIC + struct.pack("<II", len(payload), I3_SUBSCRIBE) + payload)
+        if not _i3_reply(sock).get("success"):
+            raise ConnectionError(f"the compositor refused to send {kinds} events")
+        sock.settimeout(None)
+        while True:
+            yield _i3_reply(sock)
+
+
 def hyprland_socket(signature):
     """The command socket of the Hyprland session *signature*."""
     return os.path.join(session_runtime_dir(), "hypr", signature, ".socket.sock")
@@ -100,3 +121,15 @@ def hyprland_text(signature, request):
     went wrong."""
     reply = exchange(hyprland_socket(signature), request, _recv_until_closed)
     return reply.decode(errors="replace").strip()
+
+
+def hyprland_events(signature):
+    """The event lines ("configreloaded>>") of the Hyprland session
+    *signature*, as they come, until it closes its event socket. For a
+    thread of its own: it waits for them."""
+    path = os.path.join(os.path.dirname(hyprland_socket(signature)), ".socket2.sock")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.connect(path)
+        with sock.makefile("r", encoding="utf-8", errors="replace") as lines:
+            for line in lines:
+                yield line.rstrip("\n")

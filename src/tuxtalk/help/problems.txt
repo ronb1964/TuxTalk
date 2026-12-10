@@ -43,6 +43,16 @@ It's set the old way, from a window that flashes for a moment, while:
 To type instead, with no clipboard and no flash, pick <b>Keystroke Typing (No
 Clipboard)</b> in Preferences → Advanced → Fine-tuning → Text Injection.
 
+### A ~ or odd characters before the words
+While dictation is on, TuxTalk keeps <b>{hold}</b> from the app you're in, so the key
+only starts dictation. Where it can't, the app gets the key too, and a terminal shows
+a ~ or something like ^[[19~ before the words:
+  • A key your desktop already uses for a shortcut of its own is left to the desktop.
+    Pick another in <b>Preferences → General</b>.
+  • On Hyprland this needs a Lua config (hyprland.lua, Hyprland 0.55 and newer). With
+    a hyprland.conf, pick a key that types nothing, like <b>Scroll Lock</b> or <b>Right Ctrl</b>.
+  • On GNOME it needs the TuxTalk extension.
+
 ### Letters come out wrong
   • Capitals and small letters swapped ("hELLO"): Caps Lock is on. TuxTalk can't
     see it, so turn it off before dictating.

@@ -411,7 +411,7 @@ remapper, for instance). Log out and back in afterwards.
 | **Ctrl+Alt+P** | Types your last dictation again, wherever your cursor is |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
-No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on. Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
+No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on Hyprland that needs its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
 
 Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--stop`). For the AppImage, use the AppImage file, by its full path, e.g. `/home/you/AppImages/TuxTalk.AppImage --toggle` (GNOME runs a shortcut without a shell, so `~` doesn't work there; Help shows yours). It starts TuxTalk if it isn't running and waits for the speech model to load, so the toggle is never lost.
 

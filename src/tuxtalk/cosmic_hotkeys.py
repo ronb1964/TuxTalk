@@ -40,7 +40,7 @@ import re
 import tempfile
 
 from . import desktop_detect
-from .hotkey_claims import QT_KEYSYMS, keys_to_claim
+from .hotkey_claims import keys_to_claim, keysym
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -94,8 +94,7 @@ def binding(qt_sequence):
     keycode), so a letter is held on the key that types it in the active
     layout, which is the key hotkey_keys.keycode_from_name listens to."""
     *mods, key = qt_sequence.split("+")
-    return (tuple(_COSMIC_MODIFIERS[m] for m in mods),
-            key.lower() if len(key) == 1 else QT_KEYSYMS.get(key, key))
+    return tuple(_COSMIC_MODIFIERS[m] for m in mods), keysym(key)
 
 
 def _taken(text):

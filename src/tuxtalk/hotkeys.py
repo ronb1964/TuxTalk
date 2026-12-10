@@ -88,14 +88,16 @@ def _claim_desktop_hotkeys(cfg):
     We read them below the desktop, so without this F8 also reaches the app
     ("~" in a terminal). On KDE a KWin script holds them (kwin_hotkeys); on
     GNOME the extension does, from the list sent to the tray here; on COSMIC
-    shortcuts of its own (cosmic_hotkeys); on other X11 desktops the X server
+    shortcuts of its own (cosmic_hotkeys); on Hyprland and Sway their key
+    bindings (tiling_hotkeys); on other X11 desktops the X server
     (x11_hotkeys). Called at startup and after every live settings change.
     None of it can fail dictation: the claims never raise, and the tray call
     is fire-and-forget.
     """
-    from . import cosmic_hotkeys, gnome_hotkeys, kwin_hotkeys, x11_hotkeys
+    from . import cosmic_hotkeys, gnome_hotkeys, kwin_hotkeys, tiling_hotkeys, x11_hotkeys
     kwin_hotkeys.claim(cfg)
     cosmic_hotkeys.claim(cfg)
+    tiling_hotkeys.claim(cfg)
     x11_hotkeys.claim(cfg)
     tray_link.call("NotifyClaimedHotkeys", gnome_hotkeys.accelerators(cfg), signature="as",
                    what="send the hotkeys to the tray")

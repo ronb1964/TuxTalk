@@ -6,21 +6,13 @@ desktop, the overview) gets the "can't here" note.
 
 Each compositor is a stand-in on a real Unix socket that speaks its
 protocol (Hyprland's command socket, Sway's i3 IPC) and records what it was
-asked: nothing here reaches the real desktop.
+asked (compositor_fakes): nothing here reaches the real desktop.
 """
-import json
 import logging
-import os
-import shutil
-import socket
-import struct
-import tempfile
-import threading
 
 import pytest
 
 from conftest import CHAT_WINDOW
-from desktop_fakes import set_desktop
 from tuxtalk import app_finder, app_focus, desktop_actions, window_actions
 from tuxtalk.app_commands import OpenRequest
 from tuxtalk.app_finder import AppEntry
@@ -35,92 +27,6 @@ def apps(monkeypatch):
     """Firefox and KWrite in the menu, and no default apps."""
     monkeypatch.setattr(app_finder, "installed_apps", lambda: [FIREFOX, KWRITE])
     monkeypatch.setattr(app_finder, "default_apps", lambda: {})
-
-
-@pytest.fixture
-def short_dir():
-    """A folder with a short path: a Unix socket's path may be 107 bytes at most."""
-    folder = tempfile.mkdtemp(prefix="tt-")
-    yield folder
-    shutil.rmtree(folder)
-
-
-class _Server:
-    """A stand-in compositor answering every connection on *path* with
-    handle(request bytes) -> reply bytes, read by *read*(conn), until stop()."""
-
-    def __init__(self, path, read):
-        self.read = read
-        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.sock.bind(str(path))
-        self.sock.listen(8)
-        threading.Thread(target=self._serve, daemon=True).start()
-
-    def _serve(self):
-        while True:
-            try:
-                conn, _ = self.sock.accept()
-            except OSError:         # stop() closed the socket
-                return
-            with conn:
-                conn.sendall(self.handle(self.read(conn)))
-
-    def stop(self):
-        self.sock.close()
-
-
-# --- Hyprland ------------------------------------------------------------------------
-
-class FakeHyprland(_Server):
-    """Hyprland's command socket: j/ questions answered from its windows,
-    monitors and workspace, and each dispatch recorded and answered "ok" when
-    it's in the syntax this Hyprland takes: Lua (0.55 and newer) or, with
-    *lua* False, the old words; every one refused with *refuse*."""
-
-    def __init__(self, path):
-        super().__init__(path, lambda conn: conn.recv(4096))
-        self.clients, self.active, self.lua, self.refuse = [], None, True, False
-        self.monitors = [{"id": 0, "name": "DP-1"}]
-        self.workspace = 1
-        self.dispatched = []
-
-    def window(self, address, cls, history, **more):
-        """Add a window of class *cls*; *history* 0 is the one used last."""
-        self.clients.append({"address": address, "class": cls, "initialClass": cls,
-                             "mapped": True, "focusHistoryID": history, "fullscreen": 0,
-                             "floating": False, "monitor": 0,
-                             "workspace": {"id": self.workspace}, **more})
-        return self.clients[-1]
-
-    def handle(self, request):
-        text = request.decode()
-        if text.startswith("dispatch "):
-            command = text.removeprefix("dispatch ")
-            self.dispatched.append(command)
-            if self.refuse:
-                return b"no such window"
-            return b"ok" if command.startswith("hl.dsp.") == self.lua else b"Invalid dispatcher"
-        answers = {"j/clients": self.clients, "j/monitors": self.monitors,
-                   "j/activeworkspace": {"id": self.workspace},
-                   "j/activewindow": next((c for c in self.clients
-                                           if c["address"] == self.active), {})}
-        return json.dumps(answers[text]).encode()
-
-    def done(self):
-        """What was done: the dispatches this Hyprland took."""
-        return [d for d in self.dispatched if d.startswith("hl.dsp.") == self.lua]
-
-
-@pytest.fixture
-def hyprland(monkeypatch, short_dir):
-    folder = f"{short_dir}/hypr/sig"
-    os.makedirs(folder)
-    set_desktop(monkeypatch, "Hyprland", "wayland")
-    monkeypatch.setenv("XDG_RUNTIME_DIR", short_dir)
-    monkeypatch.setenv("HYPRLAND_INSTANCE_SIGNATURE", "sig")
-    fake = FakeHyprland(f"{folder}/.socket.sock")
-    yield fake
-    fake.stop()
 
 
 def close(app="", every=False):
@@ -292,62 +198,10 @@ def test_what_hyprland_has_no_way_to_do_says_it_cant(hyprland, actions_on, actio
 
 # --- Sway ----------------------------------------------------------------------------
 
-def _read_i3(conn):
-    head = conn.recv(14)
-    assert head[:6] == b"i3-ipc"
-    length, kind = struct.unpack("<II", head[6:])
-    payload = b""
-    while len(payload) < length:
-        payload += conn.recv(length - len(payload))
-    return kind, payload
-
-
 def _con(con_id, app_id=None, x11_class=None, **more):
     return {"type": "con", "id": con_id, "app_id": app_id, "focused": False,
             "window_properties": {"class": x11_class} if x11_class else None,
             "nodes": [], "floating_nodes": [], **more}
-
-
-class FakeSway(_Server):
-    """Sway's i3 IPC: GET_TREE from its windows, GET_WORKSPACES and
-    GET_OUTPUTS, and each RUN_COMMAND recorded and answered as done."""
-
-    def __init__(self, path):
-        super().__init__(path, _read_i3)
-        self.tiled, self.floating, self.focus = [], [], []
-        self.outputs = [{"name": "DP-1", "active": True}]
-        self.workspace = 1
-        self.commands = []
-        self.refuse = False
-
-    def handle(self, request):
-        kind, payload = request
-        if kind == 0:
-            self.commands.append(payload.decode())
-            reply = [{"success": False, "error": "No matching node"} if self.refuse
-                     else {"success": True}]
-        else:
-            reply = {1: [{"num": self.workspace, "focused": True, "output": "DP-1"}],
-                     3: self.outputs, 4: self._tree()}[kind]
-        body = json.dumps(reply).encode()
-        return b"i3-ipc" + struct.pack("<II", len(body), kind) + body
-
-    def _tree(self):
-        workspace = {"type": "workspace", "id": 10, "num": self.workspace,
-                     "nodes": self.tiled, "floating_nodes": self.floating, "focus": self.focus}
-        output = {"type": "output", "id": 2, "nodes": [workspace], "floating_nodes": [],
-                  "focus": [10]}
-        return {"type": "root", "id": 1, "nodes": [output], "floating_nodes": [], "focus": [2]}
-
-
-@pytest.fixture
-def sway(monkeypatch, short_dir):
-    set_desktop(monkeypatch, "sway", "wayland")
-    path = f"{short_dir}/sway.sock"
-    monkeypatch.setenv("SWAYSOCK", path)
-    fake = FakeSway(path)
-    yield fake
-    fake.stop()
 
 
 def test_close_firefox_on_sway_kills_politely_the_one_used_last(sway, apps, actions_on):

@@ -101,9 +101,10 @@ atexit.register(shutil.rmtree, _LOG_DIR, ignore_errors=True)
 from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
 from tuxtalk import live_settings as live  # noqa: E402
 # The fixtures the hotkey helper's tests, the hotkey loop's, the window and
-# the voice command tests share, and the stand-in for the graphics cards.
+# the voice command tests share, and the stand-ins for the graphics cards
+# and for Hyprland and Sway.
 pytest_plugins = ["hotkey_helper_fakes", "hotkey_loop_fakes", "desktop_fakes",
-                  "voice_command_rig", "graphics_card_fakes"]
+                  "voice_command_rig", "graphics_card_fakes", "compositor_fakes"]
 from tuxtalk import recording_state as rs  # noqa: E402
 
 

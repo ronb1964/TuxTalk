@@ -418,14 +418,15 @@ def _signal(pid, sig) -> None:
 
 def release_desktop_hotkeys() -> None:
     """Hand back the hotkeys hotkeys._claim_desktop_hotkeys had the desktop hold,
-    or KWin or COSMIC would keep swallowing F8 with dictation off. The X
-    server lets go by itself when the service's connection closes, and
-    GNOME's extension when the tray reports the service stopped. Never
-    raises: quit path."""
+    or KWin, COSMIC, Hyprland or Sway would keep swallowing F8 with
+    dictation off. The X server lets go by itself when the service's
+    connection closes, and GNOME's extension when the tray reports the
+    service stopped. Never raises: quit path."""
     try:
-        from . import cosmic_hotkeys, kwin_hotkeys
+        from . import cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys
         kwin_hotkeys.release()
         cosmic_hotkeys.release()
+        tiling_hotkeys.release()
     except Exception as e:      # the quit goes on; the next start claims the keys afresh
         logger.info(f"Could not release the desktop's hotkeys: {e}")
 

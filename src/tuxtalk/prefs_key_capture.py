@@ -76,11 +76,13 @@ def typing_modifiers() -> frozenset:
 
 def _desktop_holds_keys() -> bool:
     """Whether this desktop keeps a dictation key from the focused app
-    (hotkeys._claim_desktop_hotkeys): KDE, COSMIC, X11, GNOME with the
-    TuxTalk extension, and the Flatpak, whose keys the desktop owns."""
-    from . import cosmic_hotkeys, desktop_detect, kwin_hotkeys, x11_hotkeys
+    (hotkeys._claim_desktop_hotkeys): KDE, COSMIC, Hyprland, Sway, X11,
+    GNOME with the TuxTalk extension, and the Flatpak, whose keys the
+    desktop owns."""
+    from . import cosmic_hotkeys, desktop_detect, kwin_hotkeys, tiling_hotkeys, x11_hotkeys
     if (os.environ.get("FLATPAK_ID") or kwin_hotkeys.should_claim()
-            or cosmic_hotkeys.should_claim() or x11_hotkeys.should_claim()):
+            or cosmic_hotkeys.should_claim() or tiling_hotkeys.should_claim()
+            or x11_hotkeys.should_claim()):
         return True
     if not desktop_detect.is_gnome():
         return False

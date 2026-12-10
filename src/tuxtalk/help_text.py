@@ -164,8 +164,8 @@ def _ctrl_space_line(keys):
         "\n  • With <b>Left Ctrl+Space</b> as your key, Ctrl+Space (and Right Ctrl+Space)\n"
         "    doesn't reach your apps while dictation is on, so code completion on it waits\n"
         "    until you turn dictation off. On a desktop where TuxTalk can't hold keys back\n"
-        "    (anything but KDE, GNOME with the TuxTalk extension, COSMIC and X11), the app\n"
-        "    gets Ctrl+Space as well.")
+        "    (anything but KDE, GNOME with the TuxTalk extension, COSMIC, Sway, Hyprland\n"
+        "    with a Lua config and X11), the app gets Ctrl+Space as well.")
 
 
 def tabs():

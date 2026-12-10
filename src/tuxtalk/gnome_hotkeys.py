@@ -14,7 +14,7 @@ Which keys may be claimed is decided once, in hotkey_claims, for every
 desktop.
 """
 
-from .hotkey_claims import QT_KEYSYMS, keys_to_claim
+from .hotkey_claims import keys_to_claim, keysym
 
 # Qt modifier names (what keys_to_claim produces) -> GTK accelerator syntax.
 _GNOME_MODIFIERS = {"Ctrl": "<Control>", "Shift": "<Shift>", "Alt": "<Alt>", "Meta": "<Super>"}
@@ -23,9 +23,7 @@ _GNOME_MODIFIERS = {"Ctrl": "<Control>", "Shift": "<Shift>", "Alt": "<Alt>", "Me
 def accelerator(qt_sequence):
     """'Ctrl+Alt+V' -> '<Control><Alt>v'; 'F8' -> 'F8'; 'ScrollLock' -> 'Scroll_Lock'."""
     *mods, key = qt_sequence.split("+")
-    # GTK accelerators name letters by their lowercase keysym.
-    key = key.lower() if len(key) == 1 else QT_KEYSYMS.get(key, key)
-    return "".join(_GNOME_MODIFIERS[m] for m in mods) + key
+    return "".join(_GNOME_MODIFIERS[m] for m in mods) + keysym(key)
 
 
 def accelerators(cfg):

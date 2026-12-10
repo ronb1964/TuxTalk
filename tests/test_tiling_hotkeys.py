@@ -1,0 +1,201 @@
+"""Hyprland and Sway: TuxTalk's hotkeys become the compositor's own key
+bindings while dictation is on, so F8 stops typing "^[[19~" into a terminal
+before the words, and Left Ctrl+Space stops typing a stray character.
+
+Each compositor is a stand-in on a real Unix socket (compositor_fakes) that
+keeps the bindings as the real one would. That the real ones then keep the
+key from the app is checked on the Hyprland and Sway VMs.
+"""
+import logging
+import os
+import time
+import types
+
+import pytest
+
+from tuxtalk import service_launcher, tiling_hotkeys as th
+
+THE_THREE = [(0, "F8"), (0, "F9"), (12, "v")]      # F8, F9 and Ctrl+Alt+V
+SWAY_THREE = ["Ctrl+Mod1+v", "F8", "F9"]
+
+
+def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False):
+    return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
+                                 voice_commands_hotkey=vc, paste_last_hotkey="",
+                                 voice_editing=voice_editing)
+
+
+@pytest.fixture(autouse=True)
+def fresh(monkeypatch):
+    """No keys wanted and no reload thread from an earlier test."""
+    monkeypatch.setattr(th, "_wanted", None)
+    monkeypatch.setattr(th, "_follower", None)
+
+
+def _soon(condition):
+    """Whether *condition*() comes true within a few seconds (the reload
+    thread acting on an event)."""
+    for _ in range(300):
+        if condition():
+            return True
+        time.sleep(0.01)
+    return False
+
+
+# --- Hyprland ------------------------------------------------------------------------
+
+def test_the_dictation_keys_become_hyprland_binds(hyprland):
+    assert th.claim(_cfg()) is True
+    assert hyprland.held() == THE_THREE
+
+
+def test_left_ctrl_space_is_held_on_hyprland(hyprland):
+    th.claim(_cfg(hotkey="Left Ctrl+Space", toggle="", vc=""))
+    assert hyprland.held() == [(4, "space")]
+
+
+def test_voice_editing_holds_shift_with_the_key_too_on_hyprland(hyprland):
+    th.claim(_cfg(vc="", voice_editing=True))
+    assert hyprland.held() == [(0, "F8"), (0, "F9"), (1, "F8"), (1, "F9")]
+
+
+def test_a_key_the_user_binds_in_hyprland_stays_theirs(hyprland, caplog):
+    hyprland.bind("F9", "my screenshot")
+    hyprland.bind("SUPER + F8", "my launcher")
+    with caplog.at_level(logging.WARNING, logger="tuxtalk"):
+        th.claim(_cfg())
+    assert hyprland.held() == [(0, "F8"), (12, "v")]
+    assert "Hyprland already has F9 in its key bindings" in caplog.text
+    assert [b["description"] for b in hyprland.binds[:2]] == ["my screenshot", "my launcher"]
+
+
+def test_stopping_dictation_gives_the_keys_back_on_hyprland(hyprland):
+    """Only TuxTalk's binds go; the user's stay."""
+    hyprland.bind("SUPER + Return", "terminal")
+    th.claim(_cfg())
+    service_launcher.release_desktop_hotkeys()
+    assert hyprland.held() == []
+    assert [b["key"] for b in hyprland.binds] == ["Return"]
+
+
+def test_a_changed_hotkey_replaces_the_old_one_on_hyprland(hyprland):
+    th.claim(_cfg())
+    th.claim(_cfg(hotkey="F7"))
+    assert hyprland.held() == [(0, "F7"), (0, "F9"), (12, "v")]
+
+
+def test_a_hyprland_config_reload_holds_the_keys_again(hyprland):
+    """Hyprland reloads by itself whenever its config file is saved, and a
+    reload drops every bind made since."""
+    th.claim(_cfg())
+    assert _soon(lambda: hyprland.events.listeners)
+    hyprland.reload()
+    assert _soon(lambda: hyprland.held() == THE_THREE)
+
+
+def test_no_keys_are_held_again_after_dictation_stops_on_hyprland(hyprland):
+    th.claim(_cfg())
+    assert _soon(lambda: hyprland.events.listeners)
+    th.release()
+    evals = len(hyprland.evals)
+    hyprland.reload()
+    time.sleep(0.2)
+    assert hyprland.held() == [] and len(hyprland.evals) == evals
+
+
+def test_a_hyprland_conf_holds_nothing_and_says_why(hyprland, caplog):
+    """A hyprland.conf takes no Lua, and Hyprland 0.57 has no other way."""
+    hyprland.lua_config = False
+    with caplog.at_level(logging.WARNING, logger="tuxtalk"):
+        assert th.claim(_cfg()) is False
+    assert "only supported with the lua config manager" in caplog.text
+
+
+def test_the_flatpak_leaves_hyprland_alone(hyprland, monkeypatch):
+    """Its keys come from the desktop's portal."""
+    monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    assert th.claim(_cfg()) is False and hyprland.evals == []
+
+
+# --- Sway ----------------------------------------------------------------------------
+
+def _ours(sway):
+    return sorted(combo for combo, command in sway.bindings.items()
+                  if command == f"nop {th.DESCRIPTION}")
+
+
+def test_the_dictation_keys_become_sway_bindings(sway):
+    assert th.claim(_cfg()) is True
+    assert _ours(sway) == SWAY_THREE
+
+
+def test_left_ctrl_space_is_held_on_sway(sway):
+    th.claim(_cfg(hotkey="Left Ctrl+Space", toggle="", vc=""))
+    assert _ours(sway) == ["Ctrl+space"]
+
+
+def test_a_key_the_users_sway_config_binds_stays_theirs(sway, caplog):
+    """Read with its $variables: $mod+F8 is Super+F8, not F8."""
+    sway.config = ("set $mod Mod4\nset $shot F9\n"
+                   "bindsym $mod+F8 exec wofi\nbindsym --release $shot exec grim\n")
+    with caplog.at_level(logging.WARNING, logger="tuxtalk"):
+        th.claim(_cfg())
+    assert _ours(sway) == ["Ctrl+Mod1+v", "F8"]
+    assert "Sway already has F9 in its key bindings" in caplog.text
+
+
+def test_a_key_bound_in_a_file_the_sway_config_includes_stays_theirs(sway, tmp_path,
+                                                                    monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    os.makedirs(tmp_path / "sway" / "config.d")
+    (tmp_path / "sway" / "config.d" / "keys").write_text("bindsym Mod1+Ctrl+v exec clipman\n")
+    sway.config = "include config.d/*\n"
+    th.claim(_cfg())
+    assert _ours(sway) == ["F8", "F9"]
+
+
+def test_stopping_dictation_gives_the_keys_back_on_sway(sway):
+    sway.bindings["Mod4+Return"] = "exec foot"
+    th.claim(_cfg())
+    service_launcher.release_desktop_hotkeys()
+    assert sway.bindings == {"Mod4+Return": "exec foot"}
+
+
+def test_a_crashed_services_keys_are_given_back_on_sway(sway, monkeypatch):
+    """Another process (the tray) gives them back: the keys held are noted
+    for it, since Sway can't list its bindings."""
+    th.claim(_cfg())
+    monkeypatch.setattr(th, "_wanted", None)    # what a fresh process knows
+    assert th.release() is True
+    assert sway.bindings == {}
+
+
+def test_a_changed_hotkey_replaces_the_old_one_on_sway(sway):
+    th.claim(_cfg())
+    th.claim(_cfg(hotkey="F7"))
+    assert _ours(sway) == ["Ctrl+Mod1+v", "F7", "F9"]
+
+
+def test_a_sway_reload_holds_the_keys_again(sway):
+    th.claim(_cfg())
+    assert _soon(lambda: sway.listeners)
+    sway.reload()
+    assert _soon(lambda: _ours(sway) == SWAY_THREE)
+
+
+def test_giving_back_never_removes_a_binding_the_user_has_since_made_on_sway(sway):
+    """F8 bound in the config and reloaded: Sway's F8 is theirs now."""
+    th.claim(_cfg())
+    assert _soon(lambda: sway.listeners)
+    sway.config = "bindsym F8 exec mine\n"
+    sway.reload()
+    assert _soon(lambda: _ours(sway) == ["Ctrl+Mod1+v", "F9"])
+    sway.bindings["F8"] = "exec mine"           # what the reload made of the config
+    th.release()
+    assert sway.bindings == {"F8": "exec mine"}
+
+
+def test_other_desktops_get_no_bindings(monkeypatch):
+    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
+    monkeypatch.delenv("SWAYSOCK", raising=False)
+    assert th.claim(_cfg()) is False and th.release() is True
