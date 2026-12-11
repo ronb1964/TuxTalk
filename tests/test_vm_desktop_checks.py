@@ -14,6 +14,7 @@ from tuxtalk import command_phrases
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 desktop = import_vm_tool("checks_desktop_commands")
 run = import_vm_tool("run")
+tiling = desktop.tiling
 voices = import_vm_tool("voices")
 
 
@@ -299,8 +300,7 @@ def test_a_floating_window_is_placed_by_the_tiling_compositors_answer(monkeypatc
     the compositor says it is, a floating window inside a workspace too."""
     run = types.SimpleNamespace(vm=types.SimpleNamespace(spec=types.SimpleNamespace(
         tags=(tag,), width=1920, height=1080)))
-    monkeypatch.setattr(desktop, "_tiling_json", lambda _run, kind: answer)
+    monkeypatch.setattr(tiling, "answer", lambda _run, what: answer)
     box = desktop._tiling_box(run)
     assert box == desktop.Box(560, 240, 800, 600) and desktop._centred(box, run.vm.spec)
-    if tag == "sway":
-        assert desktop._sway_window_workspace(SWAY_TREE, "TT Sink") == 2
+    assert tiling.window_desktop(run, "TT Sink") == (2 if tag == "sway" else None)
