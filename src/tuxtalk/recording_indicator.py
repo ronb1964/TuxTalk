@@ -401,10 +401,15 @@ class RecordingIndicator(Gtk.Window):
         """The audio level as the orb shows it (indicator_styles.orb_level)."""
         return indicator_styles.orb_level(self.orb_gain, self.audio_level, self.sensitivity)
 
-    def set_audio_level(self, level: float):
-        """Update the audio level for satellite animation (0.0 - 1.0)"""
-        self.audio_level = max(0.0, min(1.0, level))
-        self.orb_gain.follow(self.audio_level, time.monotonic())
+    def set_audio_level(self, level: float, generation=None):
+        """The audio level (0.0 - 1.0) the orb and its satellites show, which
+        the orb's gain learns this mic's range from; *generation* as
+        set_waveform's."""
+        with self._sound_lock:
+            if self._stale(generation):
+                return
+            self.audio_level = max(0.0, min(1.0, level))
+            self.orb_gain.follow(self.audio_level, time.monotonic())
 
     def set_waveform(self, samples, generation=None):
         """Append the latest audio block to a rolling window and expose that as

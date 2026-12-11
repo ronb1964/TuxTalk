@@ -116,9 +116,11 @@ class ShellIndicator:
         # The first switch to X11 since the Shell last drew is a warning, the
         # rest debug: without the extension it would be one per dictation.
         self._fallback_warned = False
-        # Guards _wave_history, the radial gain's updates and the handover
-        # of both to the X11 window: the audio thread feeds them while GTK's
-        # switches to X11, and a block between the two would be lost.
+        # Guards the sound (_level, _wave_history, _spectrum), the gains'
+        # updates and the handover to the X11 window: the audio thread feeds
+        # them while GTK's switches to X11, and a block between the two would
+        # be lost; and a block's showing is checked and published in one go,
+        # so a hide can't clear the sound in between.
         self._audio_lock = threading.Lock()
         self._update_id = None
         self._level = 0.0
@@ -326,10 +328,10 @@ class ShellIndicator:
     def hide_indicator(self):
         self._visible = False
         self._session += 1
-        self._level = 0.0
         with self._audio_lock:
+            self._level = 0.0
             self._wave_history = []
-        self._spectrum = []
+            self._spectrum = []
         GLib.idle_add(self._do_hide, self.style)
 
     def _do_hide(self, style: str) -> bool:
@@ -344,13 +346,18 @@ class ShellIndicator:
             logger.info(line)
         return False
 
-    def set_audio_level(self, level: float):
-        self._level = max(0.0, min(1.0, level))
-        # One writer: the fallback window follows the same gain itself.
-        if (fallback := self._fallback) is not None:
-            fallback.set_audio_level(level)
-        else:
-            self._orb_gain.follow(self._level, time.monotonic())
+    def set_audio_level(self, level: float, generation=None):
+        """The latest audio level, which the orb's gain learns from; one from
+        an earlier showing, as set_waveform's block, is dropped."""
+        with self._audio_lock:
+            if generation not in (None, self._session):
+                return
+            self._level = max(0.0, min(1.0, level))
+            # One writer: the fallback window follows the same gain itself.
+            if (fallback := self._fallback) is not None:
+                fallback.set_audio_level(level)
+            else:
+                self._orb_gain.follow(self._level, time.monotonic())
 
     def set_waveform(self, samples, generation=None):
         """Show the latest audio block; one from an earlier showing than
@@ -368,11 +375,12 @@ class ShellIndicator:
 
     def set_spectrum(self, bands, generation=None):
         """The latest band magnitudes, as set_waveform's block."""
-        if generation not in (None, self._session):
-            return
-        self._spectrum = [float(v) for v in bands]
-        if (fallback := self._fallback) is not None:
-            fallback.set_spectrum(bands)
+        with self._audio_lock:
+            if generation not in (None, self._session):
+                return
+            self._spectrum = [float(v) for v in bands]
+            if (fallback := self._fallback) is not None:
+                fallback.set_spectrum(bands)
 
     def get_visible(self) -> bool:
         return self._visible and (self._fallback is None or self._fallback.get_visible())

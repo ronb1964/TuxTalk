@@ -335,9 +335,10 @@ before 0.15.0, so older entries use that name.
   be used and puts back what you had copied. Each slow answer was waited
   for in turn, which could hold the edit for ten seconds or more.
 
-- The recording indicator's Waveform, Frequency bars and Radial styles no
-  longer open a dictation with a flash of the last one's sound, which
-  could happen when its last bit of audio came in just after it was hidden.
+- The recording indicator no longer opens a dictation with a flash of the
+  last one's sound, which could happen when its last bit of audio came in
+  just after it was hidden; the orb no longer learns the microphone's
+  range from that late audio either.
 
 - Two voice edits one right after the other put back what you had
   copied. The second one started before the first had put your copy back,
