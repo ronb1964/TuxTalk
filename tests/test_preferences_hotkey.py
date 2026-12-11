@@ -255,6 +255,14 @@ def test_help_names_the_key_from_the_settings(monkeypatch):
     assert "<b>Ctrl+Super+O</b> opens Preferences" in text and "Ctrl+Alt+O" not in text
 
 
+def test_help_says_where_apps_still_get_it(monkeypatch):
+    """Nothing holds it back on GNOME without TuxTalk's extension, or on
+    Hyprland with a hyprland.conf: there the app gets it too."""
+    text = " ".join(_start_here(monkeypatch).split())
+    assert ("While dictation is on, apps don't get it (on GNOME that needs TuxTalk's "
+            "extension, on Hyprland its Lua config)") in text
+
+
 def test_help_leaves_it_out_when_off_or_on_the_flatpak(monkeypatch):
     assert "opens Preferences\n" not in _start_here(monkeypatch, preferences_hotkey="")
     assert "opens Preferences\n" not in _start_here(monkeypatch, flatpak=True)

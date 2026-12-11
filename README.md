@@ -411,7 +411,7 @@ remapper, for instance). Log out and back in afterwards.
 | **F8** | Hold to record, release to transcribe (hold-to-talk) |
 | **F9** | Press once to start, press again to stop (tap-to-toggle) |
 | **Ctrl+Alt+P** | Types your last dictation again, wherever your cursor is |
-| **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search (an app that needs Ctrl+Alt+O, like a JetBrains IDE's Optimize Imports, doesn't get it while dictation's on: pick another key in Preferences → General → Show more shortcuts) |
+| **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search (an app that needs Ctrl+Alt+O, like a JetBrains IDE's Optimize Imports, doesn't get it while dictation's on, on GNOME with TuxTalk's extension and on Hyprland with its Lua config: pick another key in Preferences → General → Show more shortcuts) |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
 No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.

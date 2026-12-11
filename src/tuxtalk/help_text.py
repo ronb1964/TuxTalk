@@ -132,8 +132,9 @@ def _uninstall_text(is_flatpak):
 def _prefs_open(prefs_key):
     """Start Here's line on the Open Preferences key *prefs_key*, "" with none."""
     return (f" <b>{prefs_key}</b> opens Preferences\n  from any window, the keyboard already "
-            "in the box. While dictation is on,\n  apps don't get it: if one of yours needs "
-            "it, pick another in Preferences →\n  General → Show more shortcuts."
+            "in the box. While dictation is on,\n  apps don't get it (on GNOME that needs "
+            "TuxTalk's extension, on Hyprland its\n  Lua config): if one of yours needs it, "
+            "pick another in Preferences →\n  General → Show more shortcuts."
             if prefs_key else "")
 
 
