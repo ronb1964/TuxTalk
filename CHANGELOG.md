@@ -5,6 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- German voice commands: "wörtlich" with a pause after it ("wörtlich,
+  Komma") types the word "Komma", as "literal, comma" does in English;
+  the pause's comma made it the mark.
+
 - With Period at the end set to Never, a dictation that ends with a
   snippet in quotes (typed exactly as written, like "Thanks." or
   "(Thanks.)") keeps the snippet's own full stop.

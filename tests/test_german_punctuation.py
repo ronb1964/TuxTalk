@@ -361,6 +361,9 @@ def test_woertlich_mid_sentence_is_the_everyday_word(said, typed):
     ("Gut Gedankenstrich wörtlich Komma", "Gut \u2013 Komma."),
     ("Gut - wörtlich Komma bitte", "Gut - Komma bitte."),
     ("Gut  wörtlich Komma", "Gut Komma."),
+    # The engine's comma for a pause after it, as English "literal, comma".
+    ("Schreib, wörtlich, Komma bitte", "Schreib, Komma bitte."),
+    ("Schreib literal, Komma bitte", "Schreib Komma bitte."),
 ])
 def test_woertlich_starting_or_after_a_pause_types_the_word(said, typed):
     assert normalize_text(said, lang="de") == typed

@@ -412,8 +412,9 @@ def _hold_german_run(m: re.Match) -> str:
 
 _GERMAN_PROTECT_PATTERNS = [
     # "wörtlich Komma": the word itself, without "wörtlich"; "das Wort Punkt"
-    # keeps "das Wort", which is part of what was said.
-    re.compile(rf"{_GERMAN_LITERAL}\s+()({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
+    # keeps "das Wort", which is part of what was said. The engine writes a
+    # pause after "wörtlich" as a comma, which is still the command.
+    re.compile(rf"{_GERMAN_LITERAL},?\s+()({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
     re.compile(rf"(\b(?i:das\s+wort)\s+)({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
     # "Komma-Fehler": a mark word starting a compound.
     re.compile(rf"(\b)({_GERMAN_MARK_WORDS})(?=-\w)", re.IGNORECASE),
@@ -545,13 +546,9 @@ _RE_SPANISH_OPENER = re.compile(r"([¿¡])[\s,]*([^\W\d_]?)")
 
 
 def _hold_spanish(m: re.Match) -> str:
-    """The word or words *m* matched held as said (_RE_SPANISH_HELD gives them back)."""
-    return m.group(1) + "__LITES_" + "_".join(m.group(2).split()) + "__"
-
-
-def _hold_spanish_alone(m: re.Match) -> str:
-    """The word or words *m* matched held, without what came before them ("literal")."""
-    return "__LITES_" + "_".join(m.group(2).split()) + "__"
+    """The word or words *m* matched held as said (_RE_SPANISH_HELD gives them
+    back), after what its first group kept ("la palabra"; "literal" isn't kept)."""
+    return (m.group(1) or "") + "__LITES_" + "_".join(m.group(2).split()) + "__"
 
 
 def join_spanish_addresses(text: str) -> str:
@@ -566,9 +563,7 @@ def _from_spanish(text: str) -> str:
     the ones that are only words held first; an address joined. What's
     between "abre comillas" and "cierra comillas" stays as said, as English
     keeps a quotation's words (_hold_quoted): "coma" in it isn't "comma"."""
-    text = _RE_SPANISH_LITERAL.sub(
-        lambda m: _hold_spanish(m) if m.group(1) else _hold_spanish_alone(m),
-        join_spanish_addresses(text))
+    text = _RE_SPANISH_LITERAL.sub(_hold_spanish, join_spanish_addresses(text))
     for pattern, english in _SPANISH_QUOTES:
         text = pattern.sub(english, text)
     parts, last = [], 0
