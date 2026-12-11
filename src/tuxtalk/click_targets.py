@@ -264,7 +264,7 @@ def _select(asker, node) -> bool:
         took = False
     if not asker.call(parent, _SELECTION, "SelectChild", GLib.Variant("(i)", (index,)))[0]:
         return False
-    if took or (asker.toolkit(node) == "GTK" and any(
+    if took or (asker.toolkit(node).casefold() == "gtk" and any(
             asker.states(n) & 1 << _STATE_FOCUSED for n in (parent, node))):
         return True
     logger.info("Click: the list doesn't have the keyboard, so Enter isn't pressed")

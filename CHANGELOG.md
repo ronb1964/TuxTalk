@@ -31,7 +31,8 @@ before 0.15.0, so older entries use that name.
   of its own. A Firefox of your own in /opt is no longer taken for the
   distro's Firefox just because they share a name, nor is a launcher
   script called firefox that TuxTalk can't read through (one that may
-  start another profile).
+  start another profile, or changes its home folder first) or that starts
+  another app's Snap.
 
 - Preferences has a search box above the tabs. Type a setting's name or
   any word about it ("quotes", "clipboard", "login") and the settings that
@@ -195,7 +196,8 @@ before 0.15.0, so older entries use that name.
   name get a number each, and "show numbers" numbers everything that can be
   clicked: say the number; Esc, "hide numbers" or clicking into another
   window takes them down. A folder or file in a list is clicked with the
-  pointer, checked on the spot first, with nothing flashing up. If nothing is
+  pointer, checked on the spot first, with nothing flashing up, and only
+  when TuxTalk can tell you're still in that window. If nothing is
   called what you said, the words are typed. On GNOME it needs TuxTalk's
   GNOME extension on, which tells it which app you're in; without it a
   note says so. In German, "klick auf Speichern" and "Nummern anzeigen".

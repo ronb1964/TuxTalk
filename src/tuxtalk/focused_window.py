@@ -185,6 +185,12 @@ def _id(window):
     return window[1] if window is not None and window[0] == "own" else window
 
 
+def told_apart(where) -> bool:
+    """Whether the look *where* has its window's id, so a later look can be
+    known to be of that very window (same_window): COSMIC names only the app."""
+    return _id(where[1]) is not None
+
+
 def is_own(where) -> bool:
     """Whether *where* (a look or a destination) is one of TuxTalk's own windows."""
     return where[1] is not None and where[1][0] == "own"

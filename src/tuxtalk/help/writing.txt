@@ -419,6 +419,7 @@ menu item called that in the window you're in, as if you clicked it.
     types the word.
   • A folder or file in a list is clicked with the pointer: TuxTalk moves it there and
     checks it landed on the spot before clicking (the pointer hides for that moment).
+    If TuxTalk can't tell you're still in that window, it doesn't click, and says so.
   • If nothing in the window is called what you said, your words are typed as you said
     them, like any dictation.
   • It works in apps that tell the desktop's accessibility system what's in them: KDE and

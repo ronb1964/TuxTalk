@@ -72,9 +72,13 @@ def test_a_kind_of_two_words_is_said_after_the_name_too(said, kind):
     assert click_match.matches(said, ["Yes", "Yes"], ["link", kind]) == [1]
 
 
-def test_a_kind_said_never_finds_another_kind_whose_name_starts_with_the_words():
-    """Only a link "Save button documentation": "click Save button" clicked it."""
-    assert click_match.matches("save button", ["Save button documentation"], ["link"]) == []
+def test_a_kind_word_that_names_no_such_thing_is_part_of_the_name():
+    """"click new tab" found nothing beside Chrome's "Open a new tab"
+    button, "tab" taken for a kind and no tab called "new". A thing of the
+    kind said still comes first."""
+    assert click_match.matches("new tab", ["Open a new tab (Ctrl+T)"], ["button"]) == [0]
+    assert click_match.matches("save button", ["Save button help", "Save"],
+                               ["link", "button"]) == [1]
 
 
 def test_a_name_that_holds_the_kind_word_is_still_that_name():
@@ -442,9 +446,10 @@ def test_a_button_the_app_refuses_to_press_says_so(window, monkeypatch):
 
 
 def _answer_or_none(work, fake):
+    """atspi_helper.on_bus's answer: an error, or no answer in time, is none."""
     try:
         return work(fake)
-    except GLib.Error:
+    except (GLib.Error, atspi_helper.OutOfTime):
         return None
 
 
@@ -487,11 +492,14 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     assert window.seen["keys"] == [[((), "ENTER")]]
 
 
-@pytest.mark.parametrize("toolkit, has_the_keyboard", [("GTK", True), ("Qt", False)])
+@pytest.mark.parametrize("toolkit, has_the_keyboard", [("GTK", True), ("gtk", True),
+                                                       ("Qt", False)])
 def test_a_qt_entry_saying_its_focused_isnt_taken_for_the_keyboard(window, monkeypatch,
                                                                     toolkit, has_the_keyboard):
     """Qt says its current item is focused whether its list has the
-    keyboard or not: Enter went to whatever else had it."""
+    keyboard or not: Enter went to whatever else had it. GTK 4 says its
+    toolkit is "GTK", GTK 3 "gtk": a GTK 3 file manager's folder was never
+    opened."""
     monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
     window.takes_focus, window.toolkit_name = False, toolkit
     entry = window.add(TABLE_CELL, "Documents. Folder", ["Toggle"])
@@ -608,9 +616,9 @@ def test_a_folder_isnt_clicked_when_the_focus_moves_while_its_spot_is_worked_out
     assert clicked == [] and window.seen["said"] == ["focus_moved"]
 
 
-def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
-    """The numbers stay up half a minute: after a scroll the folder was
-    clicked where it had been, and after a resize at the old scale."""
+def _numbered_folder_moved(window, monkeypatch, box):
+    """A folder numbered, then scrolled to *box* and its window resized
+    (the app counting half the screen's pixels); what the pointer clicked."""
     from tuxtalk import mouse_grid, window_geometry
     clicked = []
     folder = window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
@@ -619,17 +627,88 @@ def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
     monkeypatch.setattr(window_geometry, "active_window_frame",
                         lambda: window_geometry.Rect(0, 0, 800, 600))
     _numbers_up(window, monkeypatch)
-    window.nodes[folder]["box"] = (10, 320, 80, 30)                 # scrolled down
-    window.nodes[window.window]["box"] = (0, 0, 400, 300)           # the app counts half
+    window.nodes[folder]["box"] = box
+    window.nodes[window.window]["box"] = (0, 0, 400, 300)
+    return clicked
+
+
+def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
+    """The numbers stay up half a minute: after a scroll the folder was
+    clicked where it had been, and after a resize at the old scale."""
+    clicked = _numbered_folder_moved(window, monkeypatch, (10, 120, 80, 30))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
-    assert clicked == [(100, 670)]
+    assert clicked == [(100, 270)]
+
+
+def test_a_folder_whose_middle_is_outside_its_window_is_selected_not_clicked(window,
+                                                                              monkeypatch):
+    """Scrolled half off the window, or read just before it shrank: its
+    middle is over whatever is past the window's edge, and the pointer
+    clicked that."""
+    clicked = _numbered_folder_moved(window, monkeypatch, (10, 290, 80, 30))
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
+    assert clicked == []
+    assert _pressed(window) == [(window.window, "SelectChild", (0,))]
+    assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+def test_a_folder_isnt_clicked_when_the_focus_cant_be_told_right_before_the_click(
+        window, monkeypatch):
+    """The last look timed out (the tray slow to answer): that isn't "the
+    same window", as another window under the pointer would get the click."""
+    looks = iter([KATE, KATE, KATE])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, (None, None)))
+    monkeypatch.setattr(click_by_name, "say_focus_unknown",
+                        lambda beeps_on: window.seen["said"].append("focus_unknown"))
+    clicked = _entry_clicked_with_the_pointer(window, monkeypatch, lambda: None)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is False
+    assert clicked == [] and window.seen["said"] == ["focus_unknown"]
+
+
+def test_a_folder_isnt_clicked_when_another_window_had_the_focus_as_its_frame_was_read(
+        window, monkeypatch):
+    """An Alt+Tab and back while the spot was worked out: the frame read was
+    the other window's, and the focus back by the check before the click."""
+    from tuxtalk import mouse_grid
+    focus = [KATE]
+    monkeypatch.setattr(focused_window, "look", lambda *a: focus[0])
+    _entry_clicked_with_the_pointer(window, monkeypatch, lambda: focus.__setitem__(0, DOLPHIN))
+    clicked = []
+
+    def click_at(spot, beeps_on, wanted):
+        focus[0] = KATE                     # back by the time the pointer is placed
+        if wanted():
+            clicked.append(spot)
+        return bool(clicked)
+    monkeypatch.setattr(mouse_grid, "click_at", click_at)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is False
+    assert clicked == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_where_windows_cant_be_told_apart_a_folder_is_selected_not_clicked(window,
+                                                                          monkeypatch):
+    """COSMIC names only the app: nothing could say the pointer's click
+    still goes into the window the folder was found in."""
+    cosmic_files = ("com.system76.CosmicFiles", None)
+    monkeypatch.setattr(focused_window, "look", lambda *a: cosmic_files)
+    clicked = _entry_clicked_with_the_pointer(window, monkeypatch, lambda: None)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert clicked == [] and _pressed(window) == [(window.window, "SelectChild", (0,))]
 
 
 def test_a_number_whose_target_doesnt_answer_presses_nothing(window, monkeypatch):
     """No answer in time isn't "still there": it was pressed all the same."""
-    window.add(BUTTON, "Save", ["click"])
+    save = window.add(BUTTON, "Save", ["click"])
     _numbers_up(window, monkeypatch)
-    monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: None)
+    states = window.states
+
+    def save_too_slow(node):
+        if node == save:
+            raise atspi_helper.OutOfTime
+        return states(node)
+    monkeypatch.setattr(window, "states", save_too_slow)
+    monkeypatch.setattr(atspi_helper, "on_bus",
+                        lambda what, budget, work: _answer_or_none(work, window))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is False
     assert _pressed(window) == [] and window.seen["said"] == ["no_number"]
 

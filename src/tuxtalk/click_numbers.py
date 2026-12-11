@@ -117,12 +117,18 @@ def _spots(targets, window_box):
 
 def middle(target, window_box):
     """The middle of *target* on the screen, where TuxTalk's own windows are
-    drawn, or None when that isn't known: where a folder is clicked."""
+    drawn, or None when that isn't known, or isn't inside its window (an
+    entry partly scrolled off, or read before a resize): a click there
+    would land on something else. Where a folder is clicked."""
     place = _to_screen(window_box)
     if place is None or target.box is None:
         return None
     x, y, width, height = target.box
-    return place(x + width / 2, y + height / 2)
+    middle_x, middle_y = x + width / 2, y + height / 2
+    left, top, window_width, window_height = window_box
+    if not (left <= middle_x < left + window_width and top <= middle_y < top + window_height):
+        return None
+    return place(middle_x, middle_y)
 
 
 def _to_screen(window_box):

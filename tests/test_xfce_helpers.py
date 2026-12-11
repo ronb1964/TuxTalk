@@ -506,6 +506,48 @@ def test_a_wrapper_that_adds_a_profile_isnt_plain_firefox(xdg, tmp_path):
     assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) == WEB
 
 
+@pytest.mark.parametrize("before", ['export HOME="$HOME/work"\n', "cd /srv/work\n",
+                                    "HOME=/srv/work\n", ". /etc/firefox-work.conf\n",
+                                    "set -- -P Work\n"])
+def test_a_wrapper_that_changes_how_firefox_runs_before_its_exec_isnt_plain_firefox(
+        xdg, tmp_path, before):
+    """Another HOME, folder or arguments set and then Arch's Firefox run is
+    another profile: a web search went to the plain Firefox entry."""
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    program(xdg["bin"] / "firefox", f'{before}exec {arch} "$@"\n')
+    picked(xdg, "firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) == WEB
+
+
+def test_a_wrapper_that_only_checks_and_comments_before_its_exec_is_still_followed(
+        xdg, tmp_path):
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    program(xdg["bin"] / "firefox",
+            f'# Arch\'s Firefox\nset -eu\n[ -x {arch} ] || exit 1\nexec {arch} "$@"\n')
+    picked(xdg, "firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) \
+        == "firefox.desktop"
+
+
+def test_a_wrapper_handing_over_to_another_snap_isnt_its_own_names_snap(
+        xdg, tmp_path, monkeypatch):
+    """A script called firefox running /snap/bin/chromium kept the name
+    firefox, so the search went to Firefox's Snap."""
+    snap = program(tmp_path / "usr/bin/snap")
+    snap_bin = tmp_path / "snap/bin"
+    snap_bin.mkdir(parents=True)
+    (snap_bin / "chromium").symlink_to(snap)
+    monkeypatch.setenv("PATH", f"{xdg['bin']}:{snap_bin}")
+    program(xdg["bin"] / "firefox", f'exec {snap_bin / "chromium"} "$@"\n')
+    picked(xdg, "firefox")
+    hint = "env BAMF_DESKTOP_FILE_HINT=/var/lib/snapd/desktop/applications/"
+    chromium = MenuApp("chromium_chromium.desktop",
+                       f"{hint}chromium_chromium.desktop {snap_bin}/chromium %U")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX_SNAP]) == WEB
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX_SNAP, chromium]) \
+        == "chromium_chromium.desktop"
+
+
 def test_a_wrapper_whose_last_exec_may_not_run_isnt_followed_to_it(xdg, tmp_path):
     """An earlier exec inside an if may be the one that runs: the script
     led only to its last one, Arch's Firefox, over the work one."""
@@ -584,6 +626,22 @@ def test_a_named_flatpak_installation_is_read_where_installations_d_says(
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == "extra.desktop"
     picked(xdg, "flatpak run --installation=other org.mozilla.firefox")    # named nowhere
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+def test_flatpaks_installations_folder_that_cant_be_listed_is_logged(tmp_path, monkeypatch,
+                                                                       caplog):
+    """No folder is the usual case and says nothing; one that can't be read
+    (not a folder, no permission) is a problem worth a line in the log."""
+    import logging
+    monkeypatch.setattr(launch_match, "_FLATPAK_INSTALLATIONS", str(tmp_path / "none"))
+    with caplog.at_level(logging.INFO, logger=launch_match.log.name):
+        assert launch_match._named_installation("extra") == ""
+    assert caplog.text == ""
+    monkeypatch.setattr(launch_match, "_FLATPAK_INSTALLATIONS",
+                        str(write(tmp_path, "installations.d", "")))
+    with caplog.at_level(logging.INFO, logger=launch_match.log.name):
+        assert launch_match._named_installation("extra") == ""
+    assert "Couldn't list" in caplog.text
 
 
 def test_each_flatpak_branch_and_arch_is_read_from_its_own_metadata(xdg):

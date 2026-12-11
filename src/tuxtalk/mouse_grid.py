@@ -105,9 +105,10 @@ def click_at(point, beeps_on: bool, wanted) -> bool | None:
     drawn: a folder said by name (click_by_name), which has no action of
     its own that opens it. The pointer is placed and checked as for a grid
     click, over the grid's windows drawing nothing for that moment, and
-    nothing is clicked unless it was seen to land; *wanted*() is asked
-    right before the press, after every wait, whether it's still wanted
-    (another window may have the focus by then), and says why not. True
+    nothing is clicked unless it was seen to land; *wanted*() is asked,
+    after every wait, right before the pointer goes back onto the spot for
+    the press, whether it's still wanted (another window may have the
+    focus by then), and says why not. True
     when clicked (the caller beeps), False after a note; None, with nothing
     said or moved, where those windows can't be put up (no X display, or
     nothing draws them see-through), so the caller can try another way."""
@@ -509,8 +510,11 @@ def _land_and_act(session: _Session, target, action: str, where: str,
     log. A click waits for a held dictation key with the grid still up,
     where a real click still cancels it. Then the grid goes, and the
     pointer is put back on the spot right before each press: the real
-    mouse may have moved it; *wanted* is _click's. False after a note, or
-    with the grid closed meanwhile (a real click, the timeout)."""
+    mouse may have moved it. *wanted*, given (click_at's), is asked right
+    before the pointer goes back, never between that and the press: it can
+    take a second or more, time for the real mouse to nudge the pointer
+    off the spot. False after a note, or with the grid closed meanwhile (a
+    real click, the timeout)."""
     if not _lands_on(session, target):
         if _end(session, "the pointer didn't land on the spot"):
             command_notices.say("cant_place", session.beeps_on)
@@ -522,7 +526,11 @@ def _land_and_act(session: _Session, target, action: str, where: str,
         return False
     time.sleep(GONE_S)
     if clicking:
-        _click(action, place=lambda: _move_again(session, target), wanted=wanted)
+        def place():
+            if wanted is not None and not wanted():     # it said why not
+                raise GaveUp("cancelled")
+            _move_again(session, target)
+        _click(action, place=place)
         logger.info(f"Mouse grid: {_CLICKS[action].done} {where}")
     else:
         if keyboard_output.esc_stopped("moved"):
@@ -554,11 +562,10 @@ def _click_here(action: str, beeps_on: bool) -> bool:
     return True
 
 
-def _click(action: str, place=None, wanted=None) -> None:
+def _click(action: str, place=None) -> None:
     """Make the click *action* asks for, where the pointer is or where
     *place*() puts it before each press (virtual_pointer.click). Esc is
-    looked at before each press (a double click has two), and *wanted*(),
-    given, which says why when the click is no longer wanted."""
+    looked at before each press (a double click has two)."""
     click = _CLICKS[action]
     # The click can put the cursor in other text, so "delete the last
     # sentence" must not erase from it; forgotten first, since even half a
@@ -566,7 +573,7 @@ def _click(action: str, place=None, wanted=None) -> None:
     delivery.forget_typed()
 
     def stopped():
-        return keyboard_output.esc_stopped("clicked") or (wanted is not None and not wanted())
+        return keyboard_output.esc_stopped("clicked")
 
     if not virtual_pointer.click(click.button, click.count, place=place, stopped=stopped):
         raise _PointerFailed

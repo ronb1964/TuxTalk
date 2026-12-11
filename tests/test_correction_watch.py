@@ -496,15 +496,20 @@ def test_remember_that_when_gtks_thread_doesnt_get_to_the_note_answers_none(
     answer a note later, and the fix is looked for in the window instead."""
     import logging
     import threading
-    from gi.repository import Gtk
+    from gi.repository import GLib, Gtk
     from tuxtalk import gtk_loop
     _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     monkeypatch.setattr(note.module, "_current", finish)
     monkeypatch.setattr(gtk_loop, "_thread", threading.Thread(target=lambda: None))
+    queued = []
+    monkeypatch.setattr(GLib, "idle_add", queued.append)
     monkeypatch.setattr(note.module, "ANSWER_WAIT_S", 0.01)
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
         assert note.module.answer_shown() is None
-    assert "didn't answer in time" in caplog.text and note.saved == []
+    assert "didn't answer in time" in caplog.text
+    for callback in queued:                 # GTK's thread gets to it after all
+        callback()
+    assert note.saved == [] and note.module._current is finish     # still unanswered
 
 
 TWO = [cw.Correction("cooper netties", "Kubernetes"), cw.Correction("hyper land", "Hyprland")]
