@@ -107,6 +107,26 @@ def test_a_dictation_that_cant_be_selected_can_still_be_undone(editing, monkeypa
     assert rs.state.last_inserted_text == "We meet at three. "
 
 
+@pytest.mark.parametrize("keys_went_out", [False, True])
+def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(editing, monkeypatch,
+                                                                     keys_went_out):
+    """The window changed right before the keys that select the dictation,
+    so none went out: it was forgotten all the same, and "undo that"
+    couldn't reach it. Keys that stopped partway did change what's there."""
+    pressed, edits, problems = editing
+    monkeypatch.setattr(voice_edit, "_only_into", lambda *where: lambda: (lambda: None))
+
+    def press_keys(chords, claim=None):
+        if keys_went_out:
+            claim()
+        return False
+    monkeypatch.setattr(keyboard_output, "output_backend",
+                        lambda: types.SimpleNamespace(press_keys=press_keys))
+    assert _said("Edit that, make it shorter.")
+    assert edits == [] and problems == ["shortcut_failed"]
+    assert rs.state.last_inserted_text == ("" if keys_went_out else "We meet at three. ")
+
+
 def test_with_type_at_pause_it_edits_every_phrase_on_screen(editing):
     """Phrases since the last Enter are one message: "edit that" takes all of
     them, not only the last phrase."""
