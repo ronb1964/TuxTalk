@@ -384,21 +384,27 @@ class SpeechSection(Tab):
 
     def _update_recommended_row(self, model):
         """The setup line, and 'Recommended for this computer: …  [Use
-        Recommended]', or a tick once the dropdowns already show it."""
+        Recommended]', or a tick once the dropdowns already show it. A
+        recommendation that can't be worked out hides that row this time
+        only; the setup line follows the dropdowns either way."""
         from . import recommend
         label = self.recommended_label
         try:
             hw, rec = self._recommendation()
         except Exception as e:
             logger.warning(f"Could not work out the recommended setup: {e}")
-            label.get_parent().set_no_show_all(True)
-            label.get_parent().hide()
-            return
+            hw = rec = None
         device = self.device_combo.get_active_id()
         self.setup_summary.set_markup("<b>{}</b> · {}".format(
             GLib.markup_escape_text(recommend.setup_title(model, device or "cpu", hw)),
             GLib.markup_escape_text(language_summary(self.config))))
         self._update_parakeet_row(model)
+        row = label.get_parent()
+        row.set_no_show_all(rec is None)
+        if rec is None:
+            row.hide()
+            return
+        row.show()
         if model == rec.model and device == rec.device:
             label.set_markup('<span color="#6db896">✓ You\'re on the recommended setup '
                              f'({GLib.markup_escape_text(rec.title)})</span>')

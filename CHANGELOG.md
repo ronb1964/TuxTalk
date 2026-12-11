@@ -208,6 +208,9 @@ before 0.15.0, so older entries use that name.
 - Preferences waits at most a few seconds for a busy tray when Apply
   restarts dictation or an update restarts TuxTalk; it could freeze for
   up to 50 seconds.
+- In Preferences → Speech, one failed look at the computer's hardware no
+  longer hides the recommended setup for as long as the window stays open,
+  and the bold setup line above it keeps following the dropdowns.
 
 ## [0.27.0] - 2026-12-08
 

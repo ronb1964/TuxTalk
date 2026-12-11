@@ -119,6 +119,26 @@ def test_a_refused_vulkan_setup_puts_the_device_back(speech, monkeypatch):
     assert section.config["device"] == "cpu"
 
 
+def test_one_failed_look_at_the_hardware_hides_the_recommendation_only_that_time(speech,
+                                                                                 monkeypatch):
+    """It hid the row for the rest of the window's life, and left the bold
+    setup line above it showing the old model as the dropdowns changed."""
+    section = speech("nvidia")
+    real = recommend.detect_hardware
+
+    def broken(cfg=None):
+        raise OSError("lspci timed out")
+    monkeypatch.setattr(recommend, "detect_hardware", broken)
+    section.model_combo.set_active_id("medium")
+    row = section.recommended_label.get_parent()
+    assert not row.get_visible()
+    assert "Whisper Medium" in section.setup_summary.get_text()
+    monkeypatch.setattr(recommend, "detect_hardware", real)
+    section.model_combo.set_active_id("small")
+    assert row.get_visible() and not row.get_no_show_all()
+    assert "Whisper Small" in section.setup_summary.get_text()
+
+
 def test_use_recommended_falls_back_to_the_processor_when_it_is_faster(speech, monkeypatch):
     """The speed check found the graphics chip slower: the processor
     version of the recommended setup is picked, and the row stops offering

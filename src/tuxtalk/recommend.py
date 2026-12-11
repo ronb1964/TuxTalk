@@ -237,11 +237,12 @@ def engine_line(cfg_model, cfg_device, running=None):
 def setup_title(model, device, hw):
     """"Parakeet on your NVIDIA GeForce RTX 4070", "Whisper Small on this
     computer's processor": a model and device in words. Parakeet on CUDA runs
-    on the processor (parakeet_engine), so it says so."""
+    on the processor (parakeet_engine), so it says so. *hw* is None when the
+    hardware couldn't be looked at."""
     name = model_title(model)
     if device == "cpu" or (device == "cuda" and model == PARAKEET):
         return f"{name} on this computer's processor"
-    card = hw.gpu_name or "graphics card"
+    card = (hw and hw.gpu_name) or "graphics card"
     if device == "cuda":
         return f"{name} on your {card} (CUDA)"
     return f"{name} on your {card}"
