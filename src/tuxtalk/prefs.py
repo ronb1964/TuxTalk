@@ -4,33 +4,33 @@ It runs as its own process (python -m tuxtalk.prefs), started from the tray's
 or the GNOME extension's menu, and restarts the dictation service when a
 change needs it.
 """
-import gi
-gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk, Gdk, GLib
-from . import ui_style
-from .ui_style import show_message
-from .logger import setup_logger
-from .prefs_audio import AudioTab
-from .prefs_advanced import AdvancedTab
-from .prefs_general import GeneralTab
-from .prefs_search_box import SearchBox
-from .prefs_stats import StatsTab
-from .prefs_updates import UpdatesTab
-from .prefs_words import WordsTab
+import atexit
 import os
 import subprocess
 import sys
 import threading
 import time
-import atexit
 from contextlib import contextmanager
-import dbus.mainloop.glib
 from dataclasses import asdict
-from . import prefs_ipc
-from . import config
+
+import dbus.mainloop.glib
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+from . import config, prefs_ipc, ui_style
 from .config import ConfigNotLoadedError, rewrite_config
+from .logger import setup_logger
+from .prefs_advanced import AdvancedTab
+from .prefs_audio import AudioTab
+from .prefs_general import GeneralTab
+from .prefs_search_box import SearchBox
+from .prefs_stats import StatsTab
+from .prefs_updates import UpdatesTab
+from .prefs_words import WordsTab
 from .settings_schema import changed_keys, merge_changed_keys
+from .ui_style import show_message
 
 logger = setup_logger(__name__)
 

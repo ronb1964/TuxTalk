@@ -137,7 +137,7 @@ class AdvancedTab(Tab):
         # Shown ticked only if its download is actually present. If the files
         # went missing, an unticked box is the truth, and ticking it downloads
         # them again (see _on_ai_corrections_toggled).
-        from tuxtalk import ai_download
+        from . import ai_download
         self.ai_corrections_check.set_active(
             bool(self.config.get("ai_corrections", False)) and ai_download.is_installed())
         self.ai_corrections_check.set_tooltip_text(
@@ -169,13 +169,13 @@ class AdvancedTab(Tab):
 
     def _ai_model(self):
         """The AI model the ai_model setting picks (ai_download.AiModel)."""
-        from tuxtalk import ai_download
+        from . import ai_download
         return ai_download.chosen_model(self.config.get("ai_model", "auto"))
 
     def _build_chosen_model_offer(self, grid, row):
         """The line offering the chosen AI model to someone running on the
         other one (shown only then); returns the next row."""
-        from tuxtalk import ai_download
+        from . import ai_download
         model = self._ai_model()
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         label = Gtk.Label(xalign=0, wrap=True)
@@ -199,7 +199,7 @@ class AdvancedTab(Tab):
 
     def _on_chosen_model_clicked(self, _button, box):
         """Download the chosen model, then restart the service onto it."""
-        from tuxtalk.download_progress_dialog import download_chosen_ai_model
+        from .download_progress_dialog import download_chosen_ai_model
         with self.win.busy():           # as the speech models' downloads
             done = download_chosen_ai_model(self.win.window, self.config["ai_model"])
         if done:
@@ -411,7 +411,7 @@ class AdvancedTab(Tab):
 
     def _fine_ai_model(self, fine, frow):
         """The AI's model: Automatic, or one of the two by hand."""
-        from tuxtalk import ai_download
+        from . import ai_download
         fine.attach(subheading("AI"), 0, frow, 2, 1)
         frow += 1
         large, small = ai_download.MODELS[ai_download.LARGE], ai_download.MODELS[ai_download.SMALL]
@@ -448,7 +448,7 @@ class AdvancedTab(Tab):
         choice is saved at once: the download deleted the other model, which
         Cancel would have left the setting pointing at. Saving it starts the
         AI again on it (live_settings._apply_ai)."""
-        from tuxtalk import ai_download
+        from . import ai_download
         self.update_config("ai_model", combo.get_active_id())
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
         if not ai_on or not ai_download.chosen_model_waiting(self.config["ai_model"]):
@@ -460,7 +460,7 @@ class AdvancedTab(Tab):
             "after. Until it's here, the AI keeps using the one you have.",
             [("Not Now", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
-        from tuxtalk.download_progress_dialog import download_chosen_ai_model
+        from .download_progress_dialog import download_chosen_ai_model
         if answer != Gtk.ResponseType.OK:
             return
         with self.win.busy():           # as the speech models' downloads
@@ -836,7 +836,7 @@ class AdvancedTab(Tab):
             self.update_config(key, False)
             return
 
-        from tuxtalk import ai_download
+        from . import ai_download
         setting = self.config.get("ai_model", "auto")
         # With only the model not chosen here (the larger one, on a computer
         # that's now short of memory for it), the chosen one comes first.
@@ -859,7 +859,7 @@ class AdvancedTab(Tab):
             self._untick_ai_feature(check, key, handler)
             return
 
-        from tuxtalk.download_progress_dialog import DownloadTask, run_downloads
+        from .download_progress_dialog import DownloadTask, run_downloads
         with self.win.busy():           # as the speech models' downloads
             result = run_downloads(
                 self.window, "Downloading the AI",

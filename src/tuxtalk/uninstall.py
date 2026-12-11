@@ -45,8 +45,8 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
                custom_words, desktop_detect, extension_helper, gnome_extensions, gnome_keybindings,
                installation, kwin_hotkeys, menu_cache, model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
-               single_instance, source_install, transcript_history, uinput_helper,
-               update_install, whisper_vulkan, ydotoold_leftovers)
+               single_instance, source_install, transcript_history, tray_instance,
+               uinput_helper, update_install, whisper_vulkan, ydotoold_leftovers)
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (ui_style.open_web_page) app_launcher, both after
 # the package is gone.
@@ -124,6 +124,7 @@ _DOWNLOADED_COPIES = _copies(*_saved("remote_desktop_token", gnome_keybindings.B
 _CONFIG = ((CONFIG_NAMES, _CONFIG_COPIES),)
 _PERSONAL = ((PERSONAL_DATA, _PERSONAL_COPIES),)
 _DOWNLOADED = ((DOWNLOADED_DATA, _DOWNLOADED_COPIES),)
+
 
 def _hub_folder(repo):
     """The Hugging Face cache's folder name for *repo*."""
@@ -1115,7 +1116,6 @@ def _hold_tray_lock():
     QUIT_WAIT_S (a running tray that can't uninstall, or a restart from
     Preferences that won't end): nothing is removed then. Off GTK's thread:
     it waits."""
-    from . import single_instance, tray_instance
     try:
         lock = single_instance.open_lock(tray_instance.TRAY_LOCK)
     except OSError as e:
