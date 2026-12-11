@@ -858,7 +858,7 @@ def test_a_half_written_www_address_alone_is_the_address(said):
 
 
 def test_www_before_an_ordinary_word_and_an_address_stays_words():
-    assert "and" in normalize_text("type www dot and example.com")
+    assert normalize_text("type www dot and example.com") == "Type www dot and example.com."
 
 
 def test_a_half_written_www_address_joins_inside_a_sentence():

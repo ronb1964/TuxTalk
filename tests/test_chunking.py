@@ -1388,14 +1388,15 @@ def test_period_at_the_end_never_keeps_an_abbreviations_dot_after_the_pause(
 @pytest.mark.parametrize("key", ["enter", "tab"])
 def test_period_at_the_end_never_leaves_it_off_a_phrase_a_key_said_ends(
         pipeline, monkeypatch, key):
-    """Mid-recording, the full stop before "press enter" would be the sent
-    message's last, and "press tab" leaves the box without one anyway: the
-    next phrase, in the next box, starts without one either."""
+    """With Never, a phrase that "press enter" or "press tab" ends mid-recording
+    is typed without its full stop: before Enter it would be the sent
+    message's last, and Tab leaves the box. The next phrase, in the new
+    message or box, ends without one too, as the recording's last."""
     monkeypatch.setattr(live, "no_final_period", True)
     texts, typed, _ = pipeline
     pressed = []
     monkeypatch.setattr(dictation_pipeline, "press_said", lambda *a, **k: pressed.append(a[0]))
-    texts.extend([f"see you at noon. Press {key}.", "bye.", "bye."])
+    texts.extend([f"see you at noon. Press {key}.", "bye."])
     type_chunk(frames_of(speech(1.0)), "middle")
     type_chunk(frames_of(speech(1.0)), "last")
     assert typed == ["See you at noon", "Bye "]
