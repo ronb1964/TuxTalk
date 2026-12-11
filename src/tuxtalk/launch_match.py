@@ -7,8 +7,9 @@ another profile ("-P Work"), a private window, a web app (--app-id),
 Thunar's Bulk Rename, another Flatpak branch, or a shell in the app's
 sandbox. Launcher scripts are read to the program they hand over to; two
 programs known that way are the same only at the same file, whatever
-their names. A Flatpak is known by its app id, also when it's run through
-Flatpak's exports/bin. When two entries can't be told apart, or nothing is
+their names, and a script that can't be read through is only itself. A
+Flatpak is known by its app id, also when it's run through Flatpak's
+exports/bin. When two entries can't be told apart, or nothing is
 sure, there's no answer: starting the wrong browser is worse than none.
 """
 import configparser
@@ -117,6 +118,10 @@ class Launch(NamedTuple):
     # program in a way that can't be read: two such paths that differ are
     # two programs, whatever their names.
     sure: bool = False
+    # *path* is a launcher script whose hand-over can't be read ("$FIREFOX"
+    # -P Work, an exec inside an if): it may run any program, any way, so
+    # only that very file is it.
+    unread: bool = False
     command: str = ""       # a Flatpak's: --command, else its app's own
     selectors: frozenset = frozenset()  # a Flatpak's --branch and the like
     options: tuple = ()     # its other options (--clear-env), in order: these must agree
@@ -145,15 +150,24 @@ def entry_starting(command, apps):
 def same_start(entry: Launch, wanted: Launch) -> bool:
     """Whether a menu *entry*'s Launch starts what *wanted* does. A Flatpak
     whose command can't be known is no one's: nothing is sure to be it."""
-    if wanted.pinned and not (wanted.path and entry.path == wanted.path):
-        return False
-    if wanted.sure and entry.sure and entry.path != wanted.path:
-        return False        # /usr/bin/firefox leading to Arch's, not /opt/personal/firefox
-    if wanted.install == "flatpak" and not wanted.command:
+    if not _may_be_one_file(entry, wanted) or (wanted.install == "flatpak"
+                                               and not wanted.command):
         return False
     return bool(entry.names & wanted.names) and entry.args == wanted.args \
         and entry.env == wanted.env and entry.command == wanted.command \
         and entry.options == wanted.options and _same_copy(entry, wanted)
+
+
+def _may_be_one_file(entry: Launch, wanted: Launch) -> bool:
+    """Whether the files *entry* and *wanted* run may be one program: a
+    pinned path, two programs each known by its file (/usr/bin/firefox
+    leading to Arch's, not /opt/personal/firefox) and a script that can't
+    be read through are only that very file."""
+    if wanted.pinned and not (wanted.path and entry.path == wanted.path):
+        return False
+    if (wanted.sure and entry.sure) or wanted.unread or entry.unread:
+        return entry.path == wanted.path
+    return True
 
 
 def _same_copy(entry: Launch, wanted: Launch) -> bool:
@@ -202,19 +216,19 @@ def _program_start(words, install, env):
     found = shutil.which(words[0])
     if found and f"{os.sep}exports{os.sep}bin{os.sep}" in found:
         return _exported_flatpak(found, words[1:], env)
-    names, path, pinned, sure = {os.path.basename(words[0])}, "", False, False
+    names, path, pinned, known = {os.path.basename(words[0])}, "", False, "name"
     if not install:
-        followed = _followed(os.path.realpath(found)) if found else ("", False)
+        followed = _followed(os.path.realpath(found)) if found else ("", "name")
         if followed is None:
             log.info("%s runs its program with arguments of its own: not matched", words[0])
             return None
-        path, sure = followed
+        path, known = followed
         if path:
             names.add(os.path.basename(path))
         pinned = os.sep in words[0] and (
             not path or os.path.dirname(os.path.abspath(words[0])) not in _SYSTEM_BIN_DIRS)
     return Launch(install, frozenset(names), _args(words[1:]), frozenset(env.items()),
-                  path, pinned, sure)
+                  path, pinned, sure=known == "file", unread=not known)
 
 
 def _snap_run(words):
@@ -242,31 +256,34 @@ def _sensible_browser(words):
 
 
 def _followed(path):
-    """(the file *path* runs, whether that's sure): launcher scripts
-    followed through their hand-over to the real program (_wrapper_target),
-    a few deep. Not sure where a script hands over some other way, or to a
-    Snap (whose file is snap itself, as every Snap's is): the program it
-    runs is then known only by its name. None where one hands over with
-    arguments of its own."""
+    """(the file *path* runs, how it's known): launcher scripts followed
+    through their hand-over to the real program (_wrapper_target), a few
+    deep. "file" where that's the program itself; "name" where a script
+    hands over to a Snap, whose file is snap itself, as every Snap's is;
+    "" where one hands over in a way that can't be read, so it may run
+    anything. None where one hands over with arguments of its own."""
     for _hop in range(_WRAPPER_HOPS):
         script, target = _wrapper_target(path)
         if target is None:
             return None
         if not script:
-            return path, True
+            return path, "file"
         if not target:
-            return path, False
+            return path, ""
+        if install_kind(target) == "snap":
+            return path, "name"
         path = target
-    return path, False
+    return path, ""
 
 
 def _wrapper_target(path):
-    """(whether the file at *path* is a script, the file it hands over to,
-    "" when that can't be told, or None when it hands over with arguments of
-    its own), read, never run: a short script's one "exec <program> "$@""
-    that always runs (Debian's /usr/bin/firefox ends "exec firefox-esr
-    "$@"", Arch's is "exec /usr/lib/firefox/firefox "$@""). A file that
-    can't be read counts as a script that can't be followed."""
+    """(whether the file at *path* is a script, the file it hands over to
+    (a Snap's command as it's named), "" when that can't be told, or None
+    when it hands over with arguments of its own), read, never run: a short
+    script's one "exec <program> "$@"" that always runs (Debian's
+    /usr/bin/firefox ends "exec firefox-esr "$@"", Arch's is "exec
+    /usr/lib/firefox/firefox "$@""). A file that can't be read counts as a
+    script that can't be followed."""
     try:
         with open(path, "rb") as f:
             head = f.read(_WRAPPER_MAX_BYTES)
@@ -284,9 +301,10 @@ def _wrapper_target(path):
     if own_arguments:
         return True, None
     found = shutil.which(program)
-    if not found or install_kind(found) == "snap":
+    if not found:
         return True, ""
-    return True, os.path.realpath(found)
+    # A Snap's command leads to snap itself: kept as it's named.
+    return True, found if install_kind(found) == "snap" else os.path.realpath(found)
 
 
 def _hand_over(lines, path):
