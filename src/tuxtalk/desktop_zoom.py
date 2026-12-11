@@ -406,13 +406,18 @@ def _remove_restore(desktop: str) -> bool:
     return True
 
 
-def restore_left_over() -> None:
+def restore_left_over() -> list[tuple[str, str]]:
     """Put back a zoom a service that stopped while zoomed left on, from
     each desktop's restore file. A file that makes no sense is deleted; one
-    that can't be read or acted on now is kept for later. Never raises."""
+    that can't be read or acted on now is kept for later. Returns (the
+    magnifier's name, its restore file) of each zoom still to be put back.
+    Never raises."""
+    names = {"kde": KWinZoom.name, **{d: name for d, (_root, name) in _GSETTINGS_ROOTS.items()}}
     with _lock:
-        for desktop in ("kde", *_GSETTINGS_ROOTS):
+        for desktop in names:
             _restore_left_over(desktop)
+        return [(name, _restore_path(desktop)) for desktop, name in names.items()
+                if os.path.exists(_restore_path(desktop))]
 
 
 def _restore_left_over(desktop: str) -> None:

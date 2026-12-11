@@ -146,8 +146,9 @@ before 0.15.0, so older entries use that name.
 
 - Uninstalling deletes TuxTalk's log even when you keep your settings, and
   its question says so: with "Log transcribed text" on, it holds what you
-  dictated, and it stayed behind with nothing said. A note of a mouse grid
-  zoom still waiting to be undone goes too; it kept TuxTalk's data folder.
+  dictated, and it stayed behind with nothing said. A desktop zoom a mouse
+  grid left on is put back first; one that can't be is named when it's done,
+  and its note kept so TuxTalk installed again can still put it back.
 
 - Turning "Log transcribed text" on said your words stay in the log until
   you turn it off. Turning it off only stops new ones; what's logged stays

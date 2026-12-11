@@ -667,10 +667,11 @@ def _stop_processes(plan):
 
 def undo_desktop_changes(plan):
     """Put the desktop back as it was: Alt+F7/Alt+F8 on GNOME if the hotkey
-    test was cut short, the GNOME extension, KDE's and COSMIC's shortcut
-    entries, the accessibility switch if TuxTalk turned it on. Runs after
-    stop_tuxtalk() and before the files go (the keybindings' backup is one
-    of them). Returns what's still there, in words."""
+    test was cut short, a zoom a mouse grid left on, the GNOME extension,
+    KDE's and COSMIC's shortcut entries, the accessibility switch if
+    TuxTalk turned it on. Runs after stop_tuxtalk() and before the files go
+    (the keybindings' backup and the zoom's record are among them). Returns
+    what's still there, in words."""
     left = []
     if not gnome_keybindings.restore_left_over():
         # Its backup stays (remove_files leaves plan.kept), so a reinstall
@@ -679,6 +680,11 @@ def undo_desktop_changes(plan):
                          / gnome_keybindings.BACKUP_NAME)
         left.append("GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had "
                     "cleared (TuxTalk couldn't put them back)")
+    for name, record in desktop_zoom.restore_left_over():
+        # Kept as the keybindings' backup is: TuxTalk again can still put it back.
+        plan.kept.append(Path(record))
+        left.append(f"the {name}'s zoom, which a mouse grid left on (TuxTalk couldn't put "
+                    "it back)")
     if plan.extension or desktop_detect.is_gnome():
         extension_helper.uninstall_extension()
         # Its result can't tell "removed nothing" from "wasn't there".

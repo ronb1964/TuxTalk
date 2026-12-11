@@ -678,6 +678,38 @@ def test_a_desktop_change_that_wont_undo_is_named_and_its_backup_kept(home, monk
     assert backup.exists()
 
 
+def test_a_zoom_left_on_is_put_back_or_named_and_its_note_kept(home, monkeypatch):
+    """A service stopped while the mouse grid had GNOME's magnifier on: the
+    note of how to put it back was deleted unused, and the zoom stayed at
+    3x with nothing said."""
+    from tuxtalk import desktop_zoom
+    data = home / ".local/share/TuxTalk"
+    note = data / "zoom-to-restore-gnome.json"
+    note.write_text('{"desktop": "gnome", "enabled": false, "mag_factor": 2.0}')
+    monkeypatch.setattr(uninstall.config, "get_data_dir", lambda: str(data))
+    monkeypatch.setattr(uninstall.gnome_keybindings, "restore_left_over", lambda: True)
+    monkeypatch.setattr(uninstall.kwin_hotkeys, "forget_our_components", lambda: True)
+    monkeypatch.setattr(uninstall.desktop_detect, "is_gnome", lambda: False)
+    monkeypatch.setattr(uninstall.cosmic_hotkeys, "release", lambda: True)
+    monkeypatch.setattr(uninstall.a11y_switch, "give_back", lambda: True)
+    monkeypatch.setattr(desktop_zoom, "_has_magnifier", lambda root, keys: True)
+    monkeypatch.setattr(desktop_zoom, "_set_magnifier", lambda root, enabled, factor: False)
+    plan = _find(home)
+    assert uninstall.undo_desktop_changes(plan) == [
+        "the GNOME magnifier's zoom, which a mouse grid left on (TuxTalk couldn't put it back)"]
+    uninstall.remove_files(plan, delete_personal=True, delete_shared=False)
+    assert note.exists()
+
+    put_back = []
+    monkeypatch.setattr(desktop_zoom, "_set_magnifier",
+                        lambda root, enabled, factor: put_back.append((enabled, factor)) or True)
+    plan = _find(home)
+    assert uninstall.undo_desktop_changes(plan) == []
+    assert put_back == [(False, 2.0)]
+    uninstall.remove_files(plan, delete_personal=True, delete_shared=False)
+    assert not note.exists()
+
+
 def test_a_time_out_after_the_password_carries_on_unsure(monkeypatch):
     """After the password the script runs as root and can't be killed, so it
     ran to the end (the package removed too): the rest is uninstalled, with a
