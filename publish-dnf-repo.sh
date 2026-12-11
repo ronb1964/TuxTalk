@@ -54,10 +54,12 @@ cp "$RPM_BASENAME" "$WORK/"
 createrepo_c --quiet --general-compress-type=gz --baseurl "$RELEASE_URL" "$WORK"
 gpg --batch --yes --local-user "$RPM_SIGNING_KEY" --armor --detach-sign \
     --output "$WORK/repodata/repomd.xml.asc" "$WORK/repodata/repomd.xml"
-# Checked against the published key alone, as dnf will check it.
+# Checked against the published key alone, as dnf will check it. gpgv says
+# what it found on stderr either way: shown only when the check fails.
 gpg --batch --yes --dearmor --output "$WORK/key.gpg" "$PUBLIC_KEY"
-if ! gpgv --keyring "$WORK/key.gpg" "$WORK/repodata/repomd.xml.asc" \
-        "$WORK/repodata/repomd.xml" 2>/dev/null; then
+if ! checked=$(gpgv --keyring "$WORK/key.gpg" "$WORK/repodata/repomd.xml.asc" \
+        "$WORK/repodata/repomd.xml" 2>&1); then
+    echo "$checked" >&2
     echo "❌ The index's signature doesn't check out against $PUBLIC_KEY." >&2
     exit 1
 fi
