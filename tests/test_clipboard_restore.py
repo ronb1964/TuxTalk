@@ -9,6 +9,7 @@ import os
 import subprocess
 import threading
 import time
+import types
 
 import pytest
 
@@ -16,6 +17,7 @@ from tuxtalk import clipboard as cb
 from tuxtalk import config as C
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output
+from voice_edit_rig import FakeBoard
 
 _REAL_PRIMARY_TO_KEEP = cb._primary_to_keep
 
@@ -634,6 +636,43 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
         for _ in range(5):
             assert cb._read_text() is cb._UNREADABLE
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
+
+
+# --- Voice editing: reading the selection (clipboard.copy_selection) ----------
+
+@pytest.mark.parametrize("users_copy, left", [
+    (b"what I copied", b"what I copied"),
+    (None, None),                   # couldn't be kept: at least the probe goes
+])
+def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
+        monkeypatch, users_copy, left):
+    """The app answered so slowly that the time to read the selection was up,
+    and the probe was still on the clipboard. That is nothing selected: it
+    said the clipboard couldn't be used, and either left the probe for the
+    next Ctrl+V to paste or, given no time to read the clipboard, never put
+    the user's copy back over it."""
+    board = FakeBoard(selected=None)
+    board.install(monkeypatch)
+    if users_copy is None:
+        monkeypatch.setattr(cb, "_read_clipboard", lambda deadline=None: cb.NOTHING)
+    clock = [0.0]
+    monkeypatch.setattr(cb, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    in_time, pressed = cb._wl_paste_types, []
+
+    def paste_types(timeout=1):
+        if timeout <= 0:            # as wl-paste given no time does
+            raise subprocess.TimeoutExpired("wl-paste", timeout)
+        answer = in_time(timeout)
+        if pressed:                 # the look after Ctrl+C answered slowly
+            clock[0] = cb.SELECTION_READ_S
+        return answer
+    monkeypatch.setattr(cb, "_wl_paste_types", paste_types)
+
+    def ctrl_c():
+        pressed.append(1)
+        return board.ctrl_c()
+    text, _ = cb.copy_selection(ctrl_c, sleep=lambda s: None)
+    assert text is None and board.data == left
 
 
 def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch):
