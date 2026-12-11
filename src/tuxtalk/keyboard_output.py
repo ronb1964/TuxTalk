@@ -21,7 +21,7 @@ from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
 from .key_commands import KEY_CODES
-from .logger import setup_logger
+from .logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK
 from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
 
@@ -800,10 +800,8 @@ def paste_text(text: str) -> bool:
                     _clipboard_keeper.paste_failed()
     except (virtual_keyboard.StoppedPartway, virtual_keyboard.GaveUp):
         raise       # the paste may have happened, or must not: nothing may deliver it now
-    except subprocess.TimeoutExpired as e:
-        logger.error(f"Paste injection timeout: {e}")
     except Exception as e:
-        logger.error(f"Paste injection failed: {e}")
+        logger.error(f"Paste injection failed: {error_without_words(e)}")
     return False
 
 

@@ -429,6 +429,18 @@ def test_a_voice_edit_typing_error_never_writes_the_words(monkeypatch, caplog, c
     assert _leaks(caplog, capsys) == []
 
 
+def test_a_failed_paste_never_writes_the_words(monkeypatch, caplog, capsys):
+    """The paste path's own catch-all: an error quoting the dictation."""
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr(keyboard_output, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(keyboard_output, "_keeping", lambda: False)
+    monkeypatch.setattr(keyboard_output, "_set_in_shell", _words_in_an_error)
+    _hear_every_level(caplog)
+    assert keyboard_output.paste_text(" ".join(SECRET)) is False
+    assert "Paste injection failed: ValueError" in caplog.text
+    assert _leaks(caplog, capsys) == []
+
+
 def test_an_error_s_cause_is_named_without_its_words():
     """A "raise ... from" names what went wrong first, its type only."""
     from tuxtalk.logger import error_without_words
