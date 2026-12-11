@@ -307,9 +307,13 @@ def _as_correction(typed, around, run) -> Correction | None:
 
 
 # Quotes and brackets, opening mark to closing mark. Single quotes are
-# left out: ' and \u2019 are apostrophes too ("O\u2019Brien").
+# left out: ' and \u2019 are apostrophes too ("O\u2019Brien"); but an opening
+# \u2018 never is, so a \u2019 after the words closes one left open among them
+# (_single_quote_open).
 _PAIRED = {'"': '"', "\u201c": "\u201d", "(": ")", "[": "]", "{": "}"}
 _PAIRED_BACK = {closing: opening for opening, closing in _PAIRED.items()}
+# A \u2019 that closes a quote: not inside a word, where it's an apostrophe.
+_CLOSING_SINGLE = re.compile(r"\u2019(?!\w)")
 
 
 def _as_written(words):
@@ -323,12 +327,18 @@ def _as_written(words):
     text = " ".join(w.raw for w in words)
     body = text[len(head):len(text) - len(tail)]
     for mark in tail:
-        if _more_of(body, _PAIRED_BACK.get(mark), mark):
+        if _more_of(body, _PAIRED_BACK.get(mark), mark) or (
+                mark == "\u2019" and _single_quote_open(body)):
             body += mark
     for mark in reversed(head):
         if _more_of(body, _PAIRED.get(mark), mark):
             body = mark + body
     return body
+
+
+def _single_quote_open(text) -> bool:
+    """Whether *text* opens a curly single quote (\u2018) it doesn't close."""
+    return text.count("\u2018") > len(_CLOSING_SINGLE.findall(text))
 
 
 def _more_of(text, mark, partner) -> bool:

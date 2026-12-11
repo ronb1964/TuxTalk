@@ -342,7 +342,8 @@ def test_every_file_tuxtalk_writes_in_its_folders_goes_with_them(home):
                  "backups/backup-folder", "backups/restore-pending",
                  "backups/.talktype-backup-x1y2z3w4.tmp", "backups/restore-pending.ab12cd34.tmp",
                  "custom_commands.toml.bak", "custom_words.txt.bak",
-                 "custom_commands.toml.a1b2c3d4.tmp", "config.toml.lock"):
+                 "custom_commands.toml.a1b2c3d4.tmp", "explained.json.k9m_2p0q.tmp",
+                 "config.toml.lock"):
         (config / name).write_text("")
     for name in ("stats.json.bak", ".stats-ab12cd34", "recent-transcripts.json.tmp",
                  "recent-transcripts.json.x1y2z3w4.tmp",

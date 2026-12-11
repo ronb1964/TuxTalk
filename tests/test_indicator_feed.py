@@ -10,8 +10,8 @@ class StubInd:
         self.waveform = None
         self.spectrum = None
 
-    def set_audio_level(self, v):
-        self.level = v
+    def set_audio_level(self, v, generation=None):
+        self.level, self.level_generation = v, generation
 
     def set_waveform(self, s, generation=None):
         self.waveform, self.generation = s, generation
@@ -68,4 +68,19 @@ def test_each_recordings_sound_says_which_recording_it_is(app, monkeypatch):
     rec = next_recording()
     rec.indicator_generation = 7
     recording._sd_callback(rec, _samples().reshape(-1, 1), 512, None, None)
-    assert ind.generation == 7
+    assert ind.generation == 7 and ind.level_generation == 7
+
+
+def test_sound_heard_before_the_indicator_starts_isnt_shown(app, monkeypatch):
+    """The microphone opens before the indicator says which recording it
+    shows: a block with no generation passed for any recording's, the last
+    one's still on screen included."""
+    from conftest import next_recording
+    from tuxtalk import recording_state as rs
+    ind = StubInd("waveform")
+    monkeypatch.setattr(recording, "indicator", ind)
+    monkeypatch.setattr(rs.state, "is_recording", True)
+    rec = next_recording()
+    assert rec.indicator_generation is None
+    recording._sd_callback(rec, _samples().reshape(-1, 1), 512, None, None)
+    assert ind.level is None and ind.waveform is None

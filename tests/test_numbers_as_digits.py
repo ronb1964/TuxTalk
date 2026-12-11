@@ -179,6 +179,15 @@ def test_oh_five_is_a_time_whichever_way_numbers_are_written(text, expected, sma
     assert to_digits(text, "en", small_as_words=small_as_words) == expected
 
 
+@pytest.mark.parametrize("small_as_words", [False, True])
+def test_go_to_one_oh_nine_is_no_time_but_nine_to_five_thirty_is(small_as_words):
+    """"go to one oh nine" (a room, a page) was written "go to 1:09": after
+    "to", an hour still a word with "oh" minutes is a number read out."""
+    assert ":" not in to_digits("go to one oh nine", "en", small_as_words=small_as_words)
+    assert to_digits("open from nine to five thirty", "en",
+                     small_as_words=small_as_words).endswith("to 5:30")
+
+
 @pytest.mark.parametrize("text, expected", [
     # Parakeet Ultra writes some small counts as digits itself (Ron's 0.17 test).
     ("I have 3 cats and 25 chickens.", "I have three cats and 25 chickens."),

@@ -583,6 +583,9 @@ def _copy_selection(where, beeps_on, message, ask=True):
         return copy_sent[-1]
     try:
         copied = _copy_in(where, send_copy, message, ask)
+    except clipboard.ClipboardBusy:
+        notices.edit_problem("clipboard_busy", beeps_on)
+        return None
     except clipboard.ClipboardUnavailable:
         notices.edit_problem("no_clipboard", beeps_on)
         return None

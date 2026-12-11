@@ -186,6 +186,22 @@ def test_the_bars_follow_animation_response(shell):
     ind.hide_indicator()
 
 
+def test_sound_from_the_last_showing_handed_over_late_isnt_shown(shell):
+    """The last recording's audio thread, held up, fed the next showing:
+    its level (and what the orb learns from it) was taken as the new one's."""
+    ind = si.ShellIndicator(style="bars")
+    ind.show_at_position()
+    last = ind.start_recording()
+    ind.hide_indicator()
+    ind.show_at_position()
+    audio = (np.sin(np.linspace(0, 40, 512)) * 8000).astype(np.int16)
+    recording.feed_indicator(ind, audio, SpectrumProcessor(bins=20), last)
+    assert (ind._level, ind._spectrum) == (0.0, [])
+    recording.feed_indicator(ind, audio, SpectrumProcessor(bins=20), ind.start_recording())
+    assert ind._level > 0.5 and len(ind._spectrum) == 20
+    ind.hide_indicator()
+
+
 def test_live_text_anchors_by_the_shell_indicator(bus, monkeypatch):
     monkeypatch.setattr(si, "active_window_rect", lambda: Rect(100, 200, 800, 600))
     monkeypatch.setattr(si, "monitor_rect_at", lambda horizontal, vertical: Rect(0, 0, 1920, 1080))

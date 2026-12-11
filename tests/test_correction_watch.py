@@ -247,6 +247,10 @@ def test_with_no_final_mark_words_typed_after_a_name_arent_taken_into_it():
 
 @pytest.mark.parametrize("now, meant", [
     ('We deployed Dr. "Kubernetes" on Monday.', 'Dr. "Kubernetes"'),
+    # An opening \u2018 is never an apostrophe, so its partner after the words stays.
+    ("We deployed Dr. \u2018Kubernetes\u2019 on Monday.", "Dr. \u2018Kubernetes\u2019"),
+    ("We deployed Dr. \u2018O\u2019Kubernetes\u2019 on Monday.",
+     "Dr. \u2018O\u2019Kubernetes\u2019"),
     ("We deployed Kubernetes \u2014 Engine on Monday.", "Kubernetes \u2014 Engine"),
     ('We deployed "Kubernetes" on Monday.', "Kubernetes"),
     ("We deployed (Kubernetes) on Monday.", "Kubernetes"),

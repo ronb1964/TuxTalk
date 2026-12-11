@@ -100,7 +100,7 @@ def feed_indicator(indicator, indata, spectrum_processor, generation=None):
     """
     audio = np.frombuffer(indata, dtype=np.int16).astype(np.float64)
     rms = float(np.sqrt(np.mean(audio ** 2))) if len(audio) else 0.0
-    indicator.set_audio_level(min(1.0, rms / 3000.0))
+    indicator.set_audio_level(min(1.0, rms / 3000.0), generation)
 
     style = getattr(indicator, "style", "orb")
     if style in ("waveform", "radial"):
@@ -306,8 +306,10 @@ def _sd_callback(rec, indata, frames_count, time_info, status):
     if silence is not None and _heard(rec, "silence", silence, indata):
         rec.went_quiet = True
 
-    # Feed the recording indicator whatever its active style needs.
-    if indicator:
+    # Feed the recording indicator whatever its active style needs, once it
+    # has said which recording it shows: the microphone opens first, and a
+    # block with no generation would pass for any recording's.
+    if indicator and rec.indicator_generation is not None:
         feed_indicator(indicator, indata, spectrum_processor, rec.indicator_generation)
 
 

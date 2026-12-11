@@ -135,15 +135,21 @@ _NUMBER = re.compile(r"[-\u2212]?\d+(?:[.,:/]\d+)*")
 # Spanish, French, Italian, Portuguese and Dutch. None is a common English
 # word; "non" before a hyphen is English's prefix ("non-profit"), not
 # counted. A language that says "not" twice in one sentence (Spanish "no
-# viene nadie", French "ne ... rien") counts both, so a rewrite that says it
-# once is refused: a fair rewrite lost, never a "not" dropped.
+# viene nadie", French "il ne dit jamais rien") counts both, so a rewrite
+# that says it once is refused: a fair rewrite lost, never a "not" dropped.
+# A word that is a "not" in one language and not in another (Italian "mai"
+# and German "Mai", French "pas" and Dutch "pas", "only") errs the same safe
+# way: a rewrite that drops it is refused.
 _NEGATION = re.compile(
     r"\b(?:not|never|no|none|nothing|nobody|cannot|neither|nor"
     r"|unable|unavailable|unwilling"
     r"|nicht|nichts|nie|niemals|niemand(?:en|em)?|kein(?:e|en|em|er|es)?|weder"
     r"|keinesfalls|keineswegs|nirgends|nirgendwo"
     r"|nunca|nada|nadie|jamás|tampoco|ningun(?:[oa]s?)?|ningún"
-    r"|pas|jamais|rien|mai|não|niet|nooit|geen)\b"
+    r"|pas|jamais|rien|aucun(?:e|s|es)?"
+    r"|mai|niente|nulla|nessun[oa]?"
+    r"|não|nenhuma?|ninguém"
+    r"|niet|nooit|geen|niets|nergens)\b"
     r"|\bnon\b(?![-\u2010\u2011])|\b\w+n['\u2019]t\b"
     r"|\b(?:do|does|did|is|are|was|were|wo|ca|could|would|should|has|have|had|ai|must)nt\b",
     re.IGNORECASE)

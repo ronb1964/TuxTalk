@@ -112,3 +112,22 @@ def test_a_block_from_the_last_recording_handed_over_late_isnt_shown(indicator):
     indicator.set_waveform([0.1] * 100, current)
     indicator.set_spectrum([0.1] * 24, current)
     assert len(indicator.waveform) == 100 and indicator.spectrum == [0.1] * 24
+
+
+def test_a_level_from_the_last_recording_handed_over_late_isnt_shown(indicator):
+    """The level, and the orb's gain learning the mic's range from it, took
+    a late block from the last recording as the new one's."""
+    import numpy as np
+    from gi.repository import Gtk
+    from tuxtalk import recording
+    indicator.style = "orb"
+    last = indicator.start_recording()
+    indicator.hide_indicator()
+    current = indicator.start_recording()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    loud = (np.sin(np.linspace(0, 40, 512)) * 8000).astype(np.int16)
+    recording.feed_indicator(indicator, loud, None, last)
+    assert indicator.audio_level == 0.0
+    recording.feed_indicator(indicator, loud, None, current)
+    assert indicator.audio_level > 0.5

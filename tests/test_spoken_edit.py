@@ -568,3 +568,16 @@ def test_the_users_clipboard_waits_only_for_a_pasted_rewrite(edit_env, edit_that
     assert (board.data == b"the user's clipboard") is (outcome != "rewritten")
     _time_passes()
     assert board.data == b"the user's clipboard"
+
+
+def test_an_edit_right_after_the_last_says_to_try_again_in_a_moment(edit_env, monkeypatch):
+    """The last edit's clipboard was still going back: the notice said the
+    clipboard couldn't be used, with no hint that a moment later it can."""
+    def busy(send_copy, **_):
+        raise clipboard.ClipboardBusy("the last voice edit's clipboard is still being put back")
+    monkeypatch.setattr(clipboard, "copy_selection", busy)
+    frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
+    voice_edit.transcribe_and_edit(frames, 16000, False, "", "type", rs.state.current.message,
+                                   None)
+    assert edit_env["typed"] == []
+    assert edit_env["notices"] == [edit_notices.NOTICES["clipboard_busy"]]

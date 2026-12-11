@@ -376,6 +376,21 @@ def test_a_clear_that_cant_see_the_copies_says_so_and_keeps_the_list(win, tmp_pa
     assert [e.path for e in history.recent()] == ["/videos/good.mov"]
 
 
+def test_a_clear_that_fails_says_so_in_the_window(win, tmp_path, monkeypatch):
+    """Clear This List that couldn't delete a copy showed nothing at all, so
+    the transcripts looked cleared when they weren't."""
+    win.path = "/videos/private.mov"
+    done(win, "Private.", kept_for_next_time=True)
+
+    def stuck(name):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(history.os, "remove", stuck)
+    win.answer = Gtk.ResponseType.ACCEPT
+    win._on_clear_earlier()
+    assert win.status.get_text().startswith("Couldn't clear all the earlier transcripts")
+    assert win.remembered and [e.path for e in history.recent()] == ["/videos/private.mov"]
+
+
 def test_a_damaged_transcript_an_older_tuxtalk_kept_isnt_deleted(win, tmp_path):
     damaged = ('{"path": "/videos/hour.mov", "total": "damaged", '
                '"pieces": [[0, 3600, "An hour of talk."]]}')
@@ -410,6 +425,22 @@ def test_the_one_kept_before_the_list_comes_along(win, tmp_path):
     kept = history.recent()
     assert [e.path for e in kept] == ["/videos/old.mov"]
     assert not old.exists() and (tmp_path / "recent-transcripts.json").exists()
+
+
+def test_a_transcript_in_any_language_is_kept_whatever_the_locales_encoding(win, monkeypatch):
+    """With a locale that isn't UTF-8, the list was written in the locale's
+    encoding and read back as UTF-8: "Grüße" failed to save, or came back
+    damaged. Here the locale's encoding is plain ASCII."""
+    real_fdopen = os.fdopen
+
+    def ascii_locale(fd, mode="r", *args, **kwargs):
+        if "b" not in mode:
+            kwargs["encoding"] = kwargs.get("encoding") or "ascii"
+        return real_fdopen(fd, mode, *args, **kwargs)
+    monkeypatch.setattr(os, "fdopen", ascii_locale)
+    assert history.remember("/videos/grüße.mov", [ft.Piece(0, 1, "Viele Grüße, ça va ?")], 1.0)
+    [kept] = history.recent()
+    assert kept.path == "/videos/grüße.mov" and kept.pieces[0].text == "Viele Grüße, ça va ?"
 
 
 # --- Remove ums and repeats ---------------------------------------------------

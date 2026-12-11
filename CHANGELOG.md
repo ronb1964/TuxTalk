@@ -335,13 +335,17 @@ before 0.15.0, so older entries use that name.
   be used and puts back what you had copied. Each slow answer was waited
   for in turn, which could hold the edit for ten seconds or more.
 
-- The recording indicator's Waveform, Frequency bars and Radial styles no
-  longer open a dictation with a flash of the last one's sound, which
-  could happen when its last bit of audio came in just after it was hidden.
+- The recording indicator no longer opens a dictation with a flash of the
+  last one's sound, which could happen when its last bit of audio came in
+  just after it was hidden; the orb no longer learns the microphone's
+  range from that late audio either.
 
 - Two voice edits one right after the other put back what you had
   copied. The second one started before the first had put your copy back,
   took the first rewrite for your copy, and left that on the clipboard.
+  It now waits for the first edit's copy to go back (on X11, once the app
+  has read the rewrite), and if that is still under way it says to try
+  again in a moment.
 
 - On Sway, TuxTalk types for the keyboard options in Sway's config
   (xkb_options, and the files it includes). With an option such as
@@ -366,6 +370,11 @@ before 0.15.0, so older entries use that name.
 
 - Ticking "Don't explain this again" on a full disk no longer loses the
   ones ticked before: the file was emptied before the new list was written.
+
+- On a computer whose language setting isn't UTF-8, TuxTalk's files are
+  saved in UTF-8, as it reads them: a custom word, a voice command or a
+  kept transcript with a letter like ü or é failed to save, or came back
+  damaged.
 
 ## [0.27.0] - 2026-12-08
 

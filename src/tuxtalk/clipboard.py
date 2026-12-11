@@ -592,6 +592,10 @@ class WaylandSelection:
     takes its own few seconds at most, since one cut short would leave the
     clipboard empty, not put back late."""
 
+    # schedule() has run its fn by the later of its delay and this: no read
+    # by an app is waited for.
+    LATEST_RUN_S = 0.0
+
     @staticmethod
     def schedule(delay, fn):
         """Run *fn* after *delay* seconds; returns its cancel(). Not a daemon
@@ -659,8 +663,9 @@ def _selection_board():
     return X11Selection
 
 
-# The latest voice edit's put back while put_back_later holds it: (when it's
-# due, run it, set once it has finished), for put_back_now.
+# The latest voice edit's put back while put_back_later holds it: (when its
+# schedule has run it at the latest, run it, set once it has finished), for
+# put_back_now and the next voice edit.
 _waiting_put_back = None
 _waiting_lock = threading.Lock()
 # How long the quit, or the next voice edit, waits for a put back already
@@ -679,6 +684,7 @@ def put_back_later(put_back, delay, also):
     user's copy instead. Run once, whichever of that and put_back_now
     comes first; it stays put_back_now's to wait for until it has finished."""
     global _waiting_put_back
+    board = _selection_board()
     started, done = threading.Event(), threading.Event()
 
     def run():
@@ -695,31 +701,32 @@ def put_back_later(put_back, delay, also):
                 if _waiting_put_back is not None and _waiting_put_back[1] is run:
                     _waiting_put_back = None
     with _waiting_lock:
-        _waiting_put_back = (time.monotonic() + delay, run, done)
-    _selection_board().schedule(delay, run)
+        _waiting_put_back = (time.monotonic() + max(delay, board.LATEST_RUN_S), run, done)
+    board.schedule(delay, run)
 
 
 def put_back_now():
-    """Before the service exits: run the latest voice edit's put back if it
-    is still waiting, once its delay is up (at most EDIT_RESTORE_DELAY_S
-    from now), or let it finish if its thread has started it. On X11 that
-    thread ends with the service, and the user's copy only outlives TuxTalk
-    if the clipboard manager is handed it after this (keep_copy_at_quit)."""
-    _finish_waiting_put_back(after_its_delay=True)
+    """Before the service exits: see the latest voice edit's put back done
+    (_finish_waiting_put_back). On X11 its thread ends with the service, and
+    the user's copy only outlives TuxTalk if the clipboard manager is handed
+    it after this (keep_copy_at_quit)."""
+    _finish_waiting_put_back()
 
 
-def _finish_waiting_put_back(after_its_delay):
-    """Run the latest voice edit's put back if it's still waiting (once its
-    delay is up, *after_its_delay*), and wait for it to finish, up to
-    PUT_BACK_FINISH_S. Whether it has: False while it is still under way."""
+def _finish_waiting_put_back():
+    """Wait for the latest voice edit's put back to run as scheduled (on X11
+    once the app has read the rewrite pasted, so a slow app isn't handed
+    the user's copy or the next edit's probe), at most until its schedule
+    would have run it (LATEST_RUN_S), and run it then if it hasn't started.
+    One already started is waited for up to PUT_BACK_FINISH_S more. Whether
+    it has finished: False while it is still under way."""
     with _waiting_lock:
         waiting = _waiting_put_back
     if waiting is None:
         return True
-    due, run, done = waiting
-    if after_its_delay:
-        time.sleep(max(0.0, due - time.monotonic()))
-    run()
+    latest, run, done = waiting
+    if not done.wait(max(0.0, latest - time.monotonic())):
+        run()
     if not done.wait(PUT_BACK_FINISH_S):
         logger.warning("The last voice edit's clipboard was still being put back")
         return False
@@ -730,6 +737,11 @@ class ClipboardUnavailable(Exception):
     """The clipboard couldn't be used to read the selection (wl-copy failed
     or is missing, or X11's wouldn't take the probe). Not the same as
     nothing being selected."""
+
+
+class ClipboardBusy(ClipboardUnavailable):
+    """The last voice edit's clipboard is still going back: a moment later
+    the clipboard is free again."""
 
 
 def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
@@ -746,22 +758,23 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     *on_line_copied* is called with the line an editor copied instead of a
     selection (some move the cursor when they do). *selections_on_primary*
     says the app puts every selection on the primary selection, so with
-    nothing there nothing was selected. Raises ClipboardUnavailable when the
-    edit before's clipboard is still being put back, the marker can't be
-    put on the clipboard, the app the clipboard went to doesn't answer, or
-    the clipboard can't be read within SELECTION_READ_S: no step that waits
+    nothing there nothing was selected. Raises ClipboardBusy when the edit
+    before's clipboard is still being put back, and ClipboardUnavailable
+    when the marker can't be put on the clipboard, the app the clipboard
+    went to doesn't answer, or the clipboard can't be read within
+    SELECTION_READ_S: no step that waits
     for an app or the X server waits past it, and the user's copy then goes
     back as for an app that doesn't answer. Wayland's clipboard or X11's
     (_selection_board)."""
     import secrets
     sleep = sleep or time.sleep
-    # The edit before's put back goes first, once its delay is up (a slow
+    # The edit before's put back goes first, as it was scheduled (a slow
     # app may not have read the rewrite pasted yet): else its rewrite would
     # be saved here as the user's copy, and the copy lost. One still under
     # way could land over this edit's probe, so this edit waits for another
     # go rather than share the clipboard with it.
-    if not _finish_waiting_put_back(after_its_delay=True):
-        raise ClipboardUnavailable("the last voice edit's clipboard is still being put back")
+    if not _finish_waiting_put_back():
+        raise ClipboardBusy("the last voice edit's clipboard is still being put back")
     board = _selection_board()
     deadline = time.monotonic() + SELECTION_READ_S
     _read_failures.worked("read")       # this check logs its own first failure
