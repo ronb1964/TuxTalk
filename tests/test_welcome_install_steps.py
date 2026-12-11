@@ -27,7 +27,7 @@ def test_a_failed_fix_is_reported_and_can_be_retried(dialog, monkeypatch):
     monkeypatch.setattr(wd, "show_message",
                         lambda parent, kind, title, text="", **k: warned.append((kind, text)))
     button = dialog.fix_typing_button
-    outcome = {"results": ["❌ Permissions: udevadm not found"], "uinput_fixed": False,
+    outcome = {"results": ["❌ Permissions: udevadm not found"], "typing_set_up": False,
                "cancelled": False, "needs_restart": False, "sees_no_keyboard": False}
     dialog._finish_fix_typing(button, outcome)
     assert button.get_sensitive()
@@ -42,7 +42,7 @@ def test_a_cancelled_password_prompt_needs_no_box(dialog, monkeypatch):
     warned = []
     monkeypatch.setattr(wd, "show_message", lambda *a, **k: warned.append(a))
     dialog._finish_fix_typing(dialog.fix_typing_button, {
-        "results": ["⚠️ Permissions setup cancelled"], "uinput_fixed": False,
+        "results": ["⚠️ Permissions setup cancelled"], "typing_set_up": False,
         "cancelled": True, "needs_restart": False, "sees_no_keyboard": False})
     assert warned == []
 
@@ -62,7 +62,7 @@ def test_a_cancelled_fix_says_so(monkeypatch):
     monkeypatch.setattr(secure_input, "fix_permissions",
                         lambda: (False, "Authentication was cancelled.", True))
     result = wd._fix_typing_steps()
-    assert not result["uinput_fixed"] and not result["needs_restart"]
+    assert not result["typing_set_up"] and not result["needs_restart"]
     assert "cancelled" in result["results"][0]
 
 
@@ -154,7 +154,7 @@ def needs_uinput(welcome_screen, monkeypatch, message_boxes):
 
 
 def _fix_outcome(ok):
-    return {"results": [] if ok else ["❌ Permissions: cancelled"], "uinput_fixed": ok,
+    return {"results": [] if ok else ["❌ Permissions: cancelled"], "typing_set_up": ok,
             "cancelled": not ok, "needs_restart": False, "sees_no_keyboard": False}
 
 
@@ -241,7 +241,7 @@ def test_a_num_lock_update_that_worked_says_the_helper_was_updated(lights_only):
     """Not "Typing Setup Complete!": typing worked before it."""
     d = lights_only
     d._finish_fix_typing(d.fix_typing_button, _fix_outcome(True))
-    assert d._uinput_status_label.get_text() == "✅ Hotkey helper updated"
+    assert d._typing_step_status.get_text() == "✅ Hotkey helper updated"
     assert "Hotkey helper updated" in d.typing_status_label.get_text()
     [box] = d.boxes.shown
     assert box.title == "Hotkey Helper Updated" and "Num Lock" in box.text
@@ -263,7 +263,7 @@ def test_without_typing_the_helper_update_is_asked_for_typing_not_num_lock(welco
 def test_set_it_up_goes_straight_on_when_nothing_is_needed(dialog, monkeypatch):
     responses = []
     monkeypatch.setattr(dialog.dialog, "response", lambda r: responses.append(r))
-    dialog.uinput_fixed = True                   # the fixture's only pending step, done
+    dialog.typing_set_up = True                   # the fixture's only pending step, done
     dialog.continue_button.clicked()
     assert responses == [Gtk.ResponseType.OK]
 
@@ -394,7 +394,7 @@ def test_a_helper_that_reads_no_keyboard_is_said_not_typing_setup(welcome_screen
     d = welcome_screen(typing_ok=False)
     shown = " ".join(tree_text(d.dialog))
     assert "can't see your keyboard" in shown and "Typing Setup Required" not in shown
-    assert not d.needs_uinput_fix and d.fix_typing_button is None
+    assert not d.needs_typing_setup and d.fix_typing_button is None
 
 
 def test_fix_typing_that_leaves_the_helper_reading_no_keyboard_isnt_called_ready(
@@ -403,7 +403,7 @@ def test_fix_typing_that_leaves_the_helper_reading_no_keyboard_isnt_called_ready
     still reads no keyboard: no "Ready!" and no "Typing Setup Complete"."""
     monkeypatch.setattr(secure_input, "fix_permissions", lambda: (True, "", False))
     outcome = wd._fix_typing_steps()
-    assert outcome["uinput_fixed"] and outcome["sees_no_keyboard"]
+    assert outcome["typing_set_up"] and outcome["sees_no_keyboard"]
     dialog._finish_fix_typing(dialog.fix_typing_button, outcome)
     status = dialog.typing_status_label.get_text()
     assert "can't see your keyboard" in status and "Ready" not in status
@@ -426,7 +426,7 @@ def test_first_run_offers_an_update_for_a_helper_too_old_for_the_keyboard(
     monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
     d = welcome_screen(typing_ok=True)
-    assert d.needs_uinput_fix is offered
+    assert d.needs_typing_setup is offered
     if offered:
         shown = " ".join(tree_text(d.dialog))
         assert "Hotkey Helper Update Required" in shown and "can only be read" in shown

@@ -346,7 +346,7 @@ def _desktop():
     return desktop_detect.get_desktop_environment()
 
 
-def _first(csv, index=0):
+def _item(csv, index=0):
     """Item *index* of a comma-separated list, or the first item if out of range."""
     items = [s.strip() for s in (csv or "").split(",")]
     return items[index] if 0 <= index < len(items) else (items[0] if items else "")
@@ -493,7 +493,7 @@ def _cosmic_layout():
     if "," in fields.get("layout", ""):
         _note_several_layouts(fields["layout"])
     options = re.search(r'\boptions:\s*Some\("([^"]*)"\)', config)
-    return (_first(fields.get("layout")), _first(fields.get("variant")),
+    return (_item(fields.get("layout")), _item(fields.get("variant")),
             options.group(1) if options else None)
 
 
@@ -521,7 +521,7 @@ def _hyprland_layout():
         return None
     index = int(board.get("active_layout_index") or 0)
     # Hyprland always passes its kb_options string, "" included.
-    return (_first(board.get("layout"), index), _first(board.get("variant"), index),
+    return (_item(board.get("layout"), index), _item(board.get("variant"), index),
             board.get("options") or "")
 
 
@@ -654,7 +654,7 @@ def _x11_layout():
     # ("us(dvorak),ua" lists just "dvorak") must not be applied to it.
     variant = variants[group] if group < len(variants) else ""
     # _first falls back to the first layout if the group is out of range.
-    return _first(fields["layout"], group), variant, fields.get("options", "")
+    return _item(fields["layout"], group), variant, fields.get("options", "")
 
 
 def _x11_server_layout():
@@ -682,7 +682,7 @@ def _system_layout():
         if layout:
             variant = re.search(r'Option\s+"XkbVariant"\s+"([^"]*)"', conf)
             options = re.search(r'Option\s+"XkbOptions"\s+"([^"]*)"', conf)
-            return (_first(layout.group(1)), _first(variant.group(1) if variant else ""),
+            return (_item(layout.group(1)), _item(variant.group(1) if variant else ""),
                     options.group(1) if options else "")
     except OSError:
         pass
@@ -690,7 +690,7 @@ def _system_layout():
         with open(_DEBIAN_KEYBOARD, errors="replace") as f:
             values = dict(re.findall(r'^(\w+)="?([^"\n]*)"?', f.read(), re.M))
         if values.get("XKBLAYOUT"):
-            return (_first(values["XKBLAYOUT"]), _first(values.get("XKBVARIANT", "")),
+            return (_item(values["XKBLAYOUT"]), _item(values.get("XKBVARIANT", "")),
                     values.get("XKBOPTIONS", ""))
     except OSError:
         pass

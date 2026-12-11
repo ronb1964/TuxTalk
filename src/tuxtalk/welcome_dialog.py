@@ -216,7 +216,7 @@ def _status_markup(text, color, max_lines=4):
 def _fix_typing_steps():
     """The blocking part of Fix Typing; runs off the GTK thread.
 
-    Returns a dict: results (lines to show), uinput_fixed, cancelled (the
+    Returns a dict: results (lines to show), typing_set_up, cancelled (the
     password was asked for and cancelled), needs_restart, and
     sees_no_keyboard: the helper, installed now, says it reads no keyboard,
     so the hotkeys still can't work.
@@ -232,7 +232,7 @@ def _fix_typing_steps():
         logger.warning(f"Permission setup result: {message}")
         results = (["⚠️ Permissions setup cancelled"] if cancelled
                    else [f"❌ Permissions: {message}"])
-    return {"results": results, "uinput_fixed": fixed, "cancelled": cancelled,
+    return {"results": results, "typing_set_up": fixed, "cancelled": cancelled,
             "needs_restart": needs_restart if fixed else False,
             "sees_no_keyboard": fixed and helper_sees_no_keyboard()}
 
@@ -331,7 +331,7 @@ class WelcomeDialog:
         logger.info(f"Welcome dialog: GNOME={self.has_gnome}, "
                     f"NVIDIA={self.hardware.has_nvidia} "
                     f"(graphics: {self.hardware.gpu_name or 'none found'}), "
-                    f"needs_uinput_fix={self.needs_uinput_fix}, "
+                    f"needs_typing_setup={self.needs_typing_setup}, "
                     f"needs_portaudio={self.needs_portaudio_install}")
 
         self.dialog = None
@@ -343,8 +343,8 @@ class WelcomeDialog:
         self._pulse_phase = 0  # where the pulse is on its sine wave
         self.fix_typing_button = None
         self.typing_status_label = None
-        self._uinput_status_label = None  # the typing step's "permissions needed" line
-        self.uinput_fixed = False  # Track if user fixed uinput during this dialog
+        self._typing_step_status = None  # the typing step's "permissions needed" line
+        self.typing_set_up = False  # Fix Typing or Update Helper worked in this dialog
         # Only the "input" group needs a restart; the hotkey helper doesn't.
         self.restart_needed = False
         self._continue_after_fix = False  # "Set it up" started Fix Typing: go on after it
@@ -388,7 +388,7 @@ class WelcomeDialog:
             has_uinput = check_uinput_permission()[0]
         outdated = None if self.sees_no_keyboard else outdated_helper()
         self.outdated_helper, self.helper_update_reason = outdated or (None, None)
-        self.needs_uinput_fix = not has_uinput or self.outdated_helper is not None
+        self.needs_typing_setup = not has_uinput or self.outdated_helper is not None
         # Typing and the keys work, and the update is for Num Lock alone:
         # skipping it costs that, not dictation.
         self.update_for_lights_only = has_uinput and self.helper_update_reason == "lights"
@@ -427,7 +427,7 @@ class WelcomeDialog:
             height += 160  # GNOME extension section
         if self.is_flatpak:
             height += 190  # Shortcut setup section (Flatpak)
-        elif self.needs_uinput_fix:
+        elif self.needs_typing_setup:
             height += 250  # Typing setup section
         if self.sees_no_keyboard:
             height += 60   # the helper reads no keyboard
@@ -614,7 +614,7 @@ class WelcomeDialog:
         # then typing.
         if self.needs_portaudio_install:
             self._build_portaudio_setup_section(vbox)
-            if self.needs_uinput_fix or self.offer_extension:
+            if self.needs_typing_setup or self.offer_extension:
                 sep_portaudio = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
                 sep_portaudio.set_margin_top(15)
                 sep_portaudio.set_margin_bottom(10)
@@ -633,7 +633,7 @@ class WelcomeDialog:
                 sep_sc.set_margin_top(15)
                 sep_sc.set_margin_bottom(10)
                 vbox.pack_start(sep_sc, False, False, 0)
-        elif self.needs_uinput_fix:
+        elif self.needs_typing_setup:
             self._build_typing_setup_section(vbox)
             if self.offer_extension:
                 sep_uinput = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
@@ -813,7 +813,7 @@ class WelcomeDialog:
             "Lets TuxTalk type into your apps and hear its hotkeys.\n"
             "This will prompt for your admin password.",
             self._on_fix_typing_clicked)
-        self._uinput_status_label = step.status
+        self._typing_step_status = step.status
         self.fix_typing_button = step.button
         self.typing_status_label = step.result
 
@@ -850,7 +850,7 @@ class WelcomeDialog:
         """Whether the typing setup this computer needs hasn't been done."""
         if self.is_flatpak:
             return False
-        return self.needs_uinput_fix and not self.uinput_fixed
+        return self.needs_typing_setup and not self.typing_set_up
 
     def _on_set_it_up(self, _button):
         """"Set it up" does the typing setup first when it's needed, so a user
@@ -917,7 +917,7 @@ class WelcomeDialog:
                 self._on_set_it_up(None)    # what's left: PortAudio, then OK
         elif isinstance(outcome, Exception):
             self._say_it_failed("Typing Setup Didn't Work", f"Error: {outcome}")
-        elif not outcome["uinput_fixed"] and not outcome["cancelled"]:
+        elif not outcome["typing_set_up"] and not outcome["cancelled"]:
             self._say_it_failed("Typing Setup Didn't Work", "\n".join(outcome["results"]))
 
     def _report_fix_typing(self, button, outcome):
@@ -930,21 +930,21 @@ class WelcomeDialog:
                 _status_markup(f"Error: {outcome}", "#f44336"))
             return
 
-        if outcome["uinput_fixed"]:
-            self.uinput_fixed = True
+        if outcome["typing_set_up"]:
+            self.typing_set_up = True
             self.restart_needed = self.restart_needed or outcome["needs_restart"]
         needs_restart = self.restart_needed
 
-        if self.uinput_fixed and outcome["sees_no_keyboard"]:
+        if self.typing_set_up and outcome["sees_no_keyboard"]:
             self._report_no_keyboard(button)
-        elif self.uinput_fixed and self.update_for_lights_only:
+        elif self.typing_set_up and self.update_for_lights_only:
             self._report_lights_update(button)
-        elif self.uinput_fixed:
+        elif self.typing_set_up:
             button.set_label("✅ Fixed!")
             button.set_sensitive(False)  # Disable - no more action needed
             # Or the status line above the button still says "needed".
-            if self._uinput_status_label is not None:
-                self._uinput_status_label.set_markup("✅ Input device permissions OK")
+            if self._typing_step_status is not None:
+                self._typing_step_status.set_markup("✅ Input device permissions OK")
 
             restart_note = " Restart your computer to complete." if needs_restart else ""
             self.typing_status_label.set_markup(
@@ -970,8 +970,8 @@ class WelcomeDialog:
         up already, so it's the hotkey helper that's said to be done."""
         button.set_label("✅ Updated!")
         button.set_sensitive(False)
-        if self._uinput_status_label is not None:
-            self._uinput_status_label.set_markup("✅ Hotkey helper updated")
+        if self._typing_step_status is not None:
+            self._typing_step_status.set_markup("✅ Hotkey helper updated")
         self.typing_status_label.set_markup(
             '<span color="#4CAF50"><b>✓ Ready!</b> Hotkey helper updated.</span>')
         show_message(self.dialog, Gtk.MessageType.INFO, "Hotkey Helper Updated",
@@ -984,8 +984,8 @@ class WelcomeDialog:
         logger.warning("Fix Typing: the hotkey helper reads no keyboard")
         button.set_label("✅ Typing Set Up")
         button.set_sensitive(False)
-        if self._uinput_status_label is not None:
-            self._uinput_status_label.set_markup("✅ Typing permissions OK")
+        if self._typing_step_status is not None:
+            self._typing_step_status.set_markup("✅ Typing permissions OK")
         self.typing_status_label.set_markup(
             _status_markup(f"{HELPER_SEES_NO_KEYBOARD}.", WARNING_AMBER))
         # In a box: "Set it up" goes straight on afterwards, past the line.

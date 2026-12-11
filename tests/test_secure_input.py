@@ -171,7 +171,7 @@ def test_first_run_fix_with_the_helper_asks_for_no_restart(monkeypatch):
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(si, "install_with_pkexec", lambda: (True, ""))
     result = wd._fix_typing_steps()
-    assert result["uinput_fixed"] and result["needs_restart"] is False
+    assert result["typing_set_up"] and result["needs_restart"] is False
 
 
 def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
