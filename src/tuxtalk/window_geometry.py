@@ -14,6 +14,7 @@ recording indicator, screen_message) are drawn through X11 / XWayland, which
 on a scaled screen counts physical pixels, so to_screen_rect() maps the
 window's rectangle into GDK's monitor of the same name.
 """
+import functools
 import os
 from collections import namedtuple
 
@@ -156,9 +157,15 @@ def _xid(window):
         gi.require_version("GdkX11", "3.0")
         from gi.repository import GdkX11  # noqa: F401  (gives Gdk windows get_xid)
     except (ImportError, ValueError) as e:
-        logger.info(f"No GdkX11, so the active window's X11 id is unknown: {e}")
+        _no_gdkx11(str(e))
         return None
     return window.get_xid()
+
+
+@functools.lru_cache(maxsize=1)
+def _no_gdkx11(reason) -> None:
+    """Say once that the X11 id is unknown: asked at every recording on X11."""
+    logger.info(f"No GdkX11, so the active window's X11 id is unknown: {reason}")
 
 
 _ASK = object()          # active_window_rect(): look the window up now

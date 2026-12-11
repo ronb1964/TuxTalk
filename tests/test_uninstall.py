@@ -696,7 +696,7 @@ def test_a_zoom_left_on_is_put_back_or_named_and_its_note_kept(home, monkeypatch
     monkeypatch.setattr(desktop_zoom, "_set_magnifier", lambda root, enabled, factor: False)
     plan = _find(home)
     assert uninstall.undo_desktop_changes(plan) == [
-        "the GNOME magnifier's zoom, which a mouse grid left on (TuxTalk couldn't put it back)"]
+        "the GNOME magnifier, which a mouse grid left zoomed in (TuxTalk couldn't put it back)"]
     uninstall.remove_files(plan, delete_personal=True, delete_shared=False)
     assert note.exists()
 

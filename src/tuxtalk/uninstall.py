@@ -683,7 +683,7 @@ def undo_desktop_changes(plan):
     for name, record in desktop_zoom.restore_left_over():
         # Kept as the keybindings' backup is: TuxTalk again can still put it back.
         plan.kept.append(Path(record))
-        left.append(f"the {name}'s zoom, which a mouse grid left on (TuxTalk couldn't put "
+        left.append(f"the {name}, which a mouse grid left zoomed in (TuxTalk couldn't put "
                     "it back)")
     if plan.extension or desktop_detect.is_gnome():
         extension_helper.uninstall_extension()
