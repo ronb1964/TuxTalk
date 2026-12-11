@@ -58,6 +58,9 @@ a ~ or something like ^[[19~ before the words:
     see it, so turn it off before dictating.
   • On COSMIC with more than one keyboard layout, TuxTalk types for the first one
     in COSMIC's settings; with another switched on, letters come out wrong.
+  • On Sway, TuxTalk reads keyboard options (xkb_options, like lv3:ralt_alt) from
+    Sway's config. One set only with swaymsg while Sway runs isn't seen: put it in
+    the config too, or characters like @ or € can come out wrong.
   • On X11, two letters swapped (y and z on a German keyboard, a and q on a French
     one): TuxTalk asks the X server for the layout with setxkbmap. Install it (on
     Arch it's xorg-setxkbmap) and dictate again.

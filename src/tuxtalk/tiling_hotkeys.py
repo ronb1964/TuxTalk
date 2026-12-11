@@ -34,15 +34,12 @@ they end with the session at the latest.
 Nothing here may be fatal: failing to hold a key costs the stray
 characters, never dictation.
 """
-import glob
 import json
 import os
-import re
 import threading
 
-from . import desktop_detect
-from .compositor_ipc import (I3_GET_CONFIG, I3_RUN_COMMAND, hyprland_events,
-                             hyprland_request, hyprland_text, i3_events, i3_request)
+from .compositor_ipc import (I3_RUN_COMMAND, hyprland_events, hyprland_request,
+                             hyprland_text, i3_events, i3_request, sway_config)
 from .hotkey_claims import keys_to_claim, keysym
 from .logger import setup_logger
 from .single_instance import runtime_dir
@@ -66,9 +63,6 @@ _SWAY_MODIFIERS = {"Ctrl": "Ctrl", "Shift": "Shift", "Alt": "Mod1", "Meta": "Mod
 _SWAY_MODIFIER_NAMES = {"shift": "Shift", "lock": "Lock", "ctrl": "Ctrl", "control": "Ctrl",
                         "mod1": "Mod1", "alt": "Mod1", "mod2": "Mod2", "mod3": "Mod3",
                         "mod4": "Mod4", "super": "Mod4", "mod5": "Mod5"}
-_SWAY_SET = re.compile(r"^[ \t]*set[ \t]+(\$\S+)[ \t]+(.*?)[ \t]*$", re.MULTILINE)
-_SWAY_INCLUDE = re.compile(r"^[ \t]*include[ \t]+(.+?)[ \t]*$", re.MULTILINE)
-_SWAY_MOST_FILES = 50       # a config including itself, or a glob gone wide
 _SWAY_HELD_FILE = "tuxtalk-sway-keys"
 
 _lock = threading.Lock()    # one holder at a time: the hotkey loop, the reload thread
@@ -160,33 +154,6 @@ def _read(path) -> str:
         return ""
 
 
-def _with_variables(text, defined_in):
-    """*text* with the $variables set in *defined_in* filled in, the longest
-    names first, so $mod doesn't eat into $modkey."""
-    variables = dict(_SWAY_SET.findall(defined_in))
-    for name in sorted(variables, key=len, reverse=True):
-        text = text.replace(name, variables[name])
-    return text
-
-
-def _sway_config() -> str:
-    """Sway's config as it loaded it, with the files it includes, and the
-    $variables filled in. An include's relative path is taken from Sway's
-    folder in the user's config, where Sway finds a user's own config."""
-    texts = [_sway_ask(I3_GET_CONFIG).get("config", "")]
-    folder = os.path.join(desktop_detect.config_home(), "sway")
-    seen = set()
-    for text in texts:              # grows as included files are read
-        for pattern in _SWAY_INCLUDE.findall(_with_variables(text, "\n".join(texts))):
-            pattern = os.path.expanduser(os.path.expandvars(pattern.strip("'\"")))
-            for path in sorted(glob.glob(os.path.join(folder, pattern))):
-                if path not in seen and len(texts) < _SWAY_MOST_FILES:
-                    seen.add(path)
-                    texts.append(_read(path))
-    whole = "\n".join(texts)
-    return _with_variables(whole, whole)
-
-
 def _sway_combo(word):
     """(frozenset of modifiers, key) for a key combination as Sway writes
     it ("$mod+Shift+F8" filled in: "Mod4+Shift+F8"), else None."""
@@ -220,7 +187,7 @@ def _sway_hold(keys):
     """Hold *keys* (_keys) with Sway bindings in place of the ones TuxTalk
     held before; the keys held now, as Sway spells them. Raises
     RuntimeError when Sway refuses one, OSError when it can't be reached."""
-    taken = {_sway_combo(word) for word in _sway_config().split()}
+    taken = {_sway_combo(word) for word in sway_config(os.environ["SWAYSOCK"]).split()}
     for before in _read(_sway_held_path()).split():
         if _sway_combo(before) in taken:
             continue        # the user's own now: a reload replaced ours with it

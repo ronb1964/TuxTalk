@@ -247,6 +247,11 @@ before 0.15.0, so older entries use that name.
   is left on the clipboard; your earlier copy went back over it.
   The same for a copy made in the instant before TuxTalk puts your earlier
   copy back after any voice edit.
+- On Sway, TuxTalk types for the keyboard options in Sway's config
+  (xkb_options, and the files it includes). With an option such as
+  lv3:ralt_alt, which makes Right Alt a plain Alt, characters like @ on a
+  Swiss or German keyboard were typed with Right Alt as AltGr, and came out
+  as an Alt shortcut in the app instead.
 
 ## [0.27.0] - 2026-12-08
 

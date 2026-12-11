@@ -10,11 +10,14 @@ open, and these answer in about a millisecond anyway. Events are the
 exception, a connection that stays open on a thread of its own: Hyprland
 sends them on a second socket that holds nothing up.
 """
+import glob
 import json
 import os
+import re
 import socket
 import struct
 
+from . import desktop_detect
 from .single_instance import session_runtime_dir
 
 TIMEOUT = 0.25      # seconds
@@ -133,3 +136,44 @@ def hyprland_events(signature):
         with sock.makefile("r", encoding="utf-8", errors="replace") as lines:
             for line in lines:
                 yield line.rstrip("\n")
+
+
+_SWAY_SET = re.compile(r"^[ \t]*set[ \t]+(\$\S+)[ \t]+(.*?)[ \t]*$", re.MULTILINE)
+_SWAY_INCLUDE = re.compile(r"^[ \t]*include[ \t]+(.+?)[ \t]*$", re.MULTILINE)
+_SWAY_MOST_FILES = 50       # a config including itself, or a glob gone wide
+
+
+def _with_variables(text, defined_in):
+    """*text* with the $variables set in *defined_in* filled in, the longest
+    names first, so $mod doesn't eat into $modkey."""
+    variables = dict(_SWAY_SET.findall(defined_in))
+    for name in sorted(variables, key=len, reverse=True):
+        text = text.replace(name, variables[name])
+    return text
+
+
+def _read_text(path) -> str:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def sway_config(path) -> str:
+    """The config of the Sway on the IPC socket at *path* as it loaded it,
+    with the files it includes, and the $variables filled in. An include's
+    relative path is taken from Sway's folder in the user's config, where
+    Sway finds a user's own config. Raises OSError when Sway can't be asked."""
+    texts = [i3_request(path, I3_GET_CONFIG).get("config", "")]
+    folder = os.path.join(desktop_detect.config_home(), "sway")
+    seen = set()
+    for text in texts:              # grows as included files are read
+        for pattern in _SWAY_INCLUDE.findall(_with_variables(text, "\n".join(texts))):
+            pattern = os.path.expanduser(os.path.expandvars(pattern.strip("'\"")))
+            for found in sorted(glob.glob(os.path.join(folder, pattern))):
+                if found not in seen and len(texts) < _SWAY_MOST_FILES:
+                    seen.add(found)
+                    texts.append(_read_text(found))
+    whole = "\n".join(texts)
+    return _with_variables(whole, whole)

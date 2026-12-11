@@ -593,14 +593,45 @@ def test_an_empty_answer_from_hyprland_is_logged_and_the_system_layout_used(
     assert "empty answer" in caplog.text
 
 
-def test_sway_reports_the_active_layout_by_its_description(monkeypatch):
-    inputs = [{"type": "pointer"},
-              {"type": "keyboard", "xkb_active_layout_index": 1,
-               "xkb_layout_names": ["English (US)", "German (Switzerland)"]}]
+_SWAY_KEYBOARD = {"type": "keyboard", "identifier": "1:1:AT_Translated_Set_2_keyboard",
+                  "xkb_active_layout_index": 1,
+                  "xkb_layout_names": ["English (US)", "German (Switzerland)"]}
+
+
+def test_sway_reports_the_active_layout_by_its_description(sway, monkeypatch):
     monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
-    monkeypatch.setenv("SWAYSOCK", "/x")
-    monkeypatch.setattr(kl, "_sway_inputs", lambda: inputs)
-    assert kl.active_layout() == ("ch", "", None)   # Sway doesn't report its options
+    sway.inputs = [{"type": "pointer"}, _SWAY_KEYBOARD]
+    assert kl.active_layout() == ("ch", "", None)   # no options set: XKB's defaults
+
+
+@pytest.mark.parametrize("config, options", [
+    ("input type:keyboard xkb_options lv3:ralt_alt\n", "lv3:ralt_alt"),
+    ("input * {\n    xkb_layout us,ch\n    xkb_options caps:escape,lv3:ralt_alt  # mine\n}\n",
+     "caps:escape,lv3:ralt_alt"),
+    ('input "1:1:AT_Translated_Set_2_keyboard" xkb_options compose:ralt\n', "compose:ralt"),
+    ("input type:keyboard xkb_options caps:escape\ninput * xkb_options lv3:ralt_alt\n",
+     "lv3:ralt_alt"),                                # the later one, as Sway merges them
+    ("input type:touchpad xkb_options lv3:ralt_alt\n", None),   # not a keyboard's
+    ("set $opts lv3:ralt_alt\ninput type:keyboard xkb_options $opts\n", "lv3:ralt_alt"),
+])
+def test_sway_options_come_from_its_config(sway, monkeypatch, config, options):
+    """Sway's GET_INPUTS has no options: with lv3:ralt_alt in its config,
+    Right Alt is Alt, and "@" planned as AltGr+Q came out as Alt+Q, an app
+    shortcut, on a Swiss keyboard."""
+    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
+    sway.inputs = [_SWAY_KEYBOARD]
+    sway.config = config
+    assert kl.active_layout() == ("ch", "", options)
+
+
+def test_sway_options_from_an_included_file(sway, monkeypatch, tmp_path):
+    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    (tmp_path / "sway").mkdir()
+    (tmp_path / "sway" / "keyboard").write_text("input * xkb_options lv3:ralt_alt\n")
+    sway.inputs = [_SWAY_KEYBOARD]
+    sway.config = "include keyboard\n"
+    assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
 
 
 def _x11(monkeypatch, layouts, variants, group, options=None):

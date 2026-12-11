@@ -190,7 +190,7 @@ def hyprland(monkeypatch, short_dir):
 
 # --- Sway ----------------------------------------------------------------------------
 
-_RUN_COMMAND, _SUBSCRIBE, _GET_CONFIG = 0, 2, 9
+_RUN_COMMAND, _SUBSCRIBE, _GET_CONFIG, _GET_INPUTS = 0, 2, 9, 100
 _WORKSPACE_EVENT = 0x80000000
 
 
@@ -211,7 +211,7 @@ def _i3_message(kind, reply):
 
 class FakeSway(_Server):
     """Sway's i3 IPC: GET_TREE from its windows, GET_WORKSPACES,
-    GET_OUTPUTS and GET_CONFIG (*config*), and each RUN_COMMAND recorded and
+    GET_OUTPUTS, GET_CONFIG (*config*) and GET_INPUTS (*inputs*), and each RUN_COMMAND recorded and
     answered as done. bindsym and unbindsym change *bindings* as Sway's
     would: one binding per key combo, and unbinding one that isn't there
     fails. Subscribers hear a reload."""
@@ -224,6 +224,7 @@ class FakeSway(_Server):
         self.commands = []
         self.refuse = False
         self.config = ""
+        self.inputs = []
         self.bindings = {}          # key combo -> command
 
     def handle(self, request):
@@ -237,7 +238,8 @@ class FakeSway(_Server):
             reply = {"success": True}
         else:
             reply = {1: [{"num": self.workspace, "focused": True, "output": "DP-1"}],
-                     3: self.outputs, 4: self._tree(), _GET_CONFIG: {"config": self.config}}[kind]
+                     3: self.outputs, 4: self._tree(), _GET_CONFIG: {"config": self.config},
+                     _GET_INPUTS: self.inputs}[kind]
         return _i3_message(kind, reply)
 
     def _run(self, command):

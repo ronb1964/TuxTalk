@@ -35,8 +35,9 @@ Finding the active layout and its options depends on the desktop:
              (the first layout of the list: which one is on isn't published)
   Hyprland   `j/devices` on its socket (the main keyboard, with its options)
   Sway       GET_INPUTS on its socket; names are descriptions, mapped to codes
-             with libxkbregistry. It reports no options: libxkbcommon's
-             defaults are used, as Sway does when its config sets none
+             with libxkbregistry. It reports no options, so they're read
+             from its config (GET_CONFIG and the files it includes); with
+             none set there, libxkbcommon's defaults, as Sway uses
   X11        setxkbmap -query for the list and options, XkbGetState for which
              layout is on; asked first on any X11 desktop, KDE and GNOME too,
              since the X server is what turns the keys into letters
@@ -525,9 +526,49 @@ def _hyprland_layout():
             board.get("options") or "")
 
 
+def _sway_socket():
+    return os.environ.get("SWAYSOCK") or os.environ["I3SOCK"]
+
+
 def _sway_inputs():
-    return compositor_ipc.i3_request(os.environ.get("SWAYSOCK") or os.environ["I3SOCK"],
-                                     compositor_ipc.I3_GET_INPUTS)
+    return compositor_ipc.i3_request(_sway_socket(), compositor_ipc.I3_GET_INPUTS)
+
+
+# "input <identifier> ...", the identifier quoted or not.
+_SWAY_INPUT = re.compile(r'input\s+("[^"]*"|\S+)\s*(.*)$')
+
+
+def _sway_options(board):
+    """The XKB options Sway's config gives the keyboard *board* (its
+    GET_INPUTS entry), or None when it sets none. Each "xkb_options" for
+    this keyboard's identifier, type:keyboard or * counts, on an input line
+    or in an input block, and the last one wins, as Sway merges them. Not
+    seen: options set at run time with swaymsg, or in an xkb_file."""
+    applies = {board.get("identifier"), "type:keyboard", "*"}
+    options, block = None, None
+    for line in _sway_config_lines():
+        if block is not None:
+            if line == "}":
+                block = None
+            elif block in applies and line.split(None, 1)[0] == "xkb_options":
+                options = line.split(None, 1)[1] if " " in line else ""
+            continue
+        found = _SWAY_INPUT.match(line)
+        if not found:
+            continue
+        target, rest = found.group(1).strip('"'), found.group(2)
+        if rest == "{":
+            block = target
+        elif target in applies and rest.split(None, 1)[:1] == ["xkb_options"]:
+            options = rest.split(None, 1)[1] if " " in rest else ""
+    return options.strip('"') if options is not None else None
+
+
+def _sway_config_lines():
+    """Sway's config, each line without its comment or indent, empty ones left out."""
+    lines = (raw.split("#", 1)[0].strip()
+             for raw in compositor_ipc.sway_config(_sway_socket()).splitlines())
+    return [line for line in lines if line]
 
 
 # Description -> (layout, variant) for every layout libxkbregistry knows,
@@ -590,9 +631,7 @@ def _sway_layout():
     if not names:
         return None
     found = _layout_from_description(names[index if index < len(names) else 0])
-    # GET_INPUTS has no options; they are only in Sway's own config, and
-    # Sway passes none when it sets none: libxkbcommon's defaults.
-    return (*found, None) if found else None
+    return (*found, _options_or_defaults(lambda: _sway_options(board))) if found else None
 
 
 def _setxkbmap_query():
