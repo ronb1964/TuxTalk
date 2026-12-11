@@ -272,7 +272,7 @@ before 0.15.0, so older entries use that name.
   loads first and the AI takes only the graphics memory it leaves, running
   the rest on the processor. The AI started first and counted the speech
   model's share as free: on a 4 GB card Parakeet was left 90 MB to work
-  in and stopped on the next longer dictation. Thanks to sxe (#62).
+  in and stopped on the next longer dictation. Thanks to Andy (sxe, #62).
 
 - A long dictation with Parakeet on the graphics card goes to it in pieces
   of at most 90 seconds, each cut at a pause, so it needs no more graphics
