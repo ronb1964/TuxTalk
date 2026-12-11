@@ -154,9 +154,9 @@ before 0.15.0, so older entries use that name.
   work because its GNOME extension is off, which is how it knows which app
   you're in there: in the message after turning accessibility on, once at
   a start for those who turned it on before, in Help and in the
-  accessibility box's tooltip. With it off, every dictation started with a
-  capital and ended with a period, and nothing said why. Thanks to Thomas
-  (#66).
+  accessibility box's tooltip, and where to install it when it isn't
+  installed. With it off, every dictation started with a capital and ended
+  with a period, and nothing said why. Thanks to Thomas (#66).
 
 - Click what you see (TuxTalk Labs, with the apps, windows, keys and mouse
   commands): "click Save" presses the button, link, tab or menu item called

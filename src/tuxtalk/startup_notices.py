@@ -38,14 +38,19 @@ A11Y_ON_BODY = (
     "Anywhere else, dictation types as before.")
 # On GNOME under Wayland only the extension says which app has the focus
 # (focused_window.look), and without that no text around the cursor is read.
+# The .deb, .rpm and AUR packages don't install it, so where it's missing
+# the step is installing it, not the Extensions app.
 A11Y_GNOME_EXTENSION = (
     " On GNOME it also needs TuxTalk's GNOME extension, which tells TuxTalk which app "
-    "you're in: turn it on in the Extensions app, then log out and back in.")
+    "you're in: {step}")
 EXTENSION_NEEDED_TITLE = "Dictation can't fit the sentence yet"
 EXTENSION_NEEDED_BODY = (
-    "TuxTalk's GNOME extension is off, and on GNOME it's how TuxTalk knows which app "
+    "TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app "
     "you're in, so dictating into the middle of a sentence still starts with a capital and "
-    "ends with a period. Turn it on in the Extensions app, then log out and back in.")
+    "ends with a period. {step}")
+EXTENSION_TURN_ON = "Turn it on in the Extensions app, then log out and back in."
+EXTENSION_INSTALL = ("Install it in Preferences → Advanced → Show system check → "
+                     "Install Extension, then log out and back in.")
 
 
 def handle_old_talktype_flatpak(stop=None, notify=None):
@@ -88,9 +93,12 @@ def show_after_start(restart_service):
         logger.warning(f"Could not offer the chosen AI model: {e}")
     try:
         offer_a11y_switch_at_start()
-        _say_extension_needed_once()
     except Exception as e:
         logger.warning(f"Could not offer the accessibility switch: {e}")
+    try:
+        _say_extension_needed_once()
+    except Exception as e:
+        logger.warning(f"Could not say that the GNOME extension is needed: {e}")
     return False
 
 
@@ -140,30 +148,71 @@ def offer_a11y_switch(parent=None):
 
 def a11y_on_body() -> str:
     """What's said once the switch is on: A11Y_ON_BODY, and on GNOME without
-    TuxTalk's extension that it's needed too."""
-    return A11Y_ON_BODY + (A11Y_GNOME_EXTENSION if _gnome_without_extension() else "")
+    TuxTalk's extension that it's needed too, which then counts as the
+    once-at-a-start notice (_say_extension_needed_once): it isn't said twice."""
+    missing = _gnome_extension_missing()
+    if not missing:
+        return A11Y_ON_BODY
+    _remember_extension_told()
+    return A11Y_ON_BODY + A11Y_GNOME_EXTENSION.format(step=_extension_step(missing))
 
 
-def _gnome_without_extension() -> bool:
-    """Whether this is GNOME under Wayland with TuxTalk's extension off."""
-    from . import desktop_detect, extension_helper
-    return (desktop_detect.is_gnome() and not desktop_detect.is_x11_session(os.environ)
-            and not extension_helper.is_extension_enabled())
+def _gnome_extension_missing():
+    """On GNOME under Wayland, "not installed" or "off" when TuxTalk's
+    extension is; None when it runs, or is turned on and GNOME Shell just
+    hasn't started it yet (at login, or before the logout after installing
+    it), or anywhere else. It goes by the user's own setting, since Shell
+    loads extensions alongside the apps that start at login."""
+    from . import desktop_detect, extension_helper, gnome_extensions
+    if not desktop_detect.is_gnome() or desktop_detect.is_x11_session(os.environ):
+        return None
+    if not extension_helper.is_extension_installed():
+        return "not installed"
+    if extension_helper.is_extension_enabled():
+        return None
+    enabled = gnome_extensions.read_enabled_extensions(timeout=5)
+    if enabled is None or extension_helper.EXTENSION_UUID in enabled:
+        return None         # unreadable: better nothing said than something wrong
+    return "off"
+
+
+def _extension_step(missing) -> str:
+    """How to get the extension going, for *missing* (_gnome_extension_missing)."""
+    return EXTENSION_INSTALL if missing == "not installed" else EXTENSION_TURN_ON
+
+
+def _extension_told_marker() -> str:
+    """The file whose presence says the extension notice was given."""
+    from . import a11y_switch, config
+    return os.path.join(os.path.dirname(config.CONFIG_PATH), a11y_switch.EXTENSION_TOLD_FILE)
+
+
+def _remember_extension_told():
+    """Write the marker; a failed write is logged, and the notice comes back
+    at the next start."""
+    try:
+        with open(_extension_told_marker(), "w"):
+            pass
+    except OSError as e:
+        logger.warning(f"Could not remember that the GNOME extension notice was given: {e}")
 
 
 def _say_extension_needed_once():
     """At a start, once: with the switch on, so dictation should fit the
-    sentence, on GNOME with the extension off, which stops it, say so. Those
-    who turned the switch on before the "Turned on" message said it saw
-    every dictation start with a capital and no reason why (issue #66)."""
-    from . import a11y_switch, config
-    marker = os.path.join(os.path.dirname(config.CONFIG_PATH), a11y_switch.EXTENSION_TOLD_FILE)
-    if os.path.exists(marker) or not a11y_switch.is_on() or not _gnome_without_extension():
+    sentence, on GNOME with the extension off or not installed, which stops
+    it, say so. Those who turned the switch on before the "Turned on" message
+    said it saw every dictation start with a capital and no reason why
+    (issue #66)."""
+    from . import a11y_switch
+    if os.path.exists(_extension_told_marker()) or not a11y_switch.is_on():
         return
-    show_message(None, Gtk.MessageType.INFO, EXTENSION_NEEDED_TITLE, EXTENSION_NEEDED_BODY,
+    missing = _gnome_extension_missing()
+    if not missing:
+        return
+    body = EXTENSION_NEEDED_BODY.format(state=missing, step=_extension_step(missing))
+    show_message(None, Gtk.MessageType.INFO, EXTENSION_NEEDED_TITLE, body,
                  keep_above=True, take_focus=False)
-    with open(marker, "w"):
-        pass
+    _remember_extension_told()
     logger.info("Said that fitting the sentence needs the GNOME extension")
 
 

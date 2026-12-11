@@ -145,16 +145,26 @@ def test_a_switch_that_wont_turn_on_isnt_remembered_as_tuxtalks(desktop, monkeyp
 
 @pytest.fixture
 def gnome(monkeypatch, tmp_path):
-    """GNOME under Wayland, its extension on or off; the messages shown."""
-    from tuxtalk import config, desktop_detect, extension_helper, startup_notices
-    state = types.SimpleNamespace(extension=False, shown=[], desktop="gnome", a11y=True)
+    """GNOME under Wayland with TuxTalk's extension installed; whether it
+    runs (extension) and whether the user has it turned on (enabled, GNOME's
+    enabled-extensions); the messages shown, with their text."""
+    from tuxtalk import (config, desktop_detect, extension_helper, gnome_extensions,
+                         startup_notices)
+    state = types.SimpleNamespace(extension=False, enabled=False, installed=True, shown=[],
+                                  texts=[], desktop="gnome", a11y=True)
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     monkeypatch.setattr(desktop_detect, "is_gnome", lambda: state.desktop == "gnome")
     monkeypatch.setattr(desktop_detect, "is_x11_session", lambda env: False)
     monkeypatch.setattr(extension_helper, "is_extension_enabled", lambda: state.extension)
+    monkeypatch.setattr(extension_helper, "is_extension_installed", lambda: state.installed)
+    monkeypatch.setattr(gnome_extensions, "read_enabled_extensions", lambda timeout=10: (
+        [extension_helper.EXTENSION_UUID] if state.enabled else ["other@example.org"]))
     monkeypatch.setattr(a11y_switch, "is_on", lambda: state.a11y)
-    monkeypatch.setattr(startup_notices, "show_message",
-                        lambda parent, kind, title, *a, **k: state.shown.append(title))
+
+    def shown(parent, kind, title, text="", *a, **k):
+        state.shown.append(title)
+        state.texts.append(text)
+    monkeypatch.setattr(startup_notices, "show_message", shown)
     state.notices = startup_notices
     return state
 
@@ -173,6 +183,7 @@ def test_with_it_already_on_and_the_extension_off_a_start_says_so_once(gnome):
     gnome.notices._say_extension_needed_once()
     gnome.notices._say_extension_needed_once()
     assert gnome.shown == [gnome.notices.EXTENSION_NEEDED_TITLE]
+    assert "Turn it on in the Extensions app" in gnome.texts[0]
 
 
 def test_nothing_is_said_with_the_extension_on_or_the_switch_off(gnome):
@@ -181,3 +192,64 @@ def test_nothing_is_said_with_the_extension_on_or_the_switch_off(gnome):
     gnome.extension, gnome.a11y = False, False
     gnome.notices._say_extension_needed_once()
     assert gnome.shown == []
+
+
+def test_an_extension_turned_on_but_not_loaded_yet_isnt_called_off(gnome):
+    """At login GNOME Shell may not have started its extensions yet, and
+    after installing one it waits for the next login: the user has it on,
+    so nothing is said, and a later start still looks."""
+    gnome.enabled = True
+    gnome.notices._say_extension_needed_once()
+    assert gnome.notices.a11y_on_body() == gnome.notices.A11Y_ON_BODY
+    assert gnome.shown == []
+    gnome.enabled = False
+    gnome.notices._say_extension_needed_once()
+    assert gnome.shown == [gnome.notices.EXTENSION_NEEDED_TITLE]
+
+
+def test_without_the_extension_installed_it_says_where_to_install_it(gnome):
+    """The .deb, .rpm and AUR packages don't install it: the Extensions app
+    has nothing to turn on."""
+    gnome.installed = False
+    gnome.notices._say_extension_needed_once()
+    [text] = gnome.texts
+    assert "not installed" in text and "Install Extension" in text
+    assert "Extensions app" not in text
+    assert "Install Extension" in gnome.notices.a11y_on_body()
+
+
+def test_turned_on_from_the_start_up_question_it_is_said_once(gnome, monkeypatch):
+    """The "Turned on" message already says the extension is needed: the
+    notice of its own isn't shown after it, at this start or the next."""
+    from gi.repository import Gtk
+    from tuxtalk import first_run_marker
+    monkeypatch.setattr(first_run_marker, "is_first_run", lambda: False)
+    monkeypatch.setattr(a11y_switch, "keep_on", lambda: None)
+    monkeypatch.setattr(a11y_switch, "answer", lambda: "")
+    monkeypatch.setattr(a11y_switch, "is_on", lambda: gnome.a11y)
+    monkeypatch.setattr(a11y_switch, "allow", lambda: True)
+    gnome.a11y = False
+    answers = iter([Gtk.ResponseType.OK, None])
+
+    def shown(parent, kind, title, text="", *a, **k):
+        gnome.shown.append(title)
+        gnome.a11y = True                   # Turn On turned it on
+        return next(answers)
+    monkeypatch.setattr(gnome.notices, "show_message", shown)
+    for name in ("_show_update_complete_once", "_show_rename_notice_once",
+                   "_offer_chosen_ai_model_once"):
+        monkeypatch.setattr(gnome.notices, name, lambda *a: None)
+    gnome.notices.show_after_start(None)
+    gnome.notices.show_after_start(None)
+    assert gnome.shown == [gnome.notices.A11Y_QUESTION_TITLE, gnome.notices.A11Y_ON_TITLE]
+
+
+def test_a_failed_accessibility_offer_still_gives_the_extension_notice(gnome, monkeypatch):
+    def broken():
+        raise RuntimeError("no accessibility bus")
+    monkeypatch.setattr(gnome.notices, "offer_a11y_switch_at_start", broken)
+    for name in ("_show_update_complete_once", "_show_rename_notice_once",
+                   "_offer_chosen_ai_model_once"):
+        monkeypatch.setattr(gnome.notices, name, lambda *a: None)
+    gnome.notices.show_after_start(None)
+    assert gnome.shown == [gnome.notices.EXTENSION_NEEDED_TITLE]

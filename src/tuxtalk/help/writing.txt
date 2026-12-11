@@ -77,7 +77,9 @@ you said).
     text boxes like Gmail's included.
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which
     app you're in: without it every dictation starts with a capital and ends with a
-    period. Turn it on in the Extensions app, then log out and back in. Chrome and the apps built on it need closing and opening
+    period. Not installed yet? <b>Preferences → Advanced → Show system check →
+    Install Extension</b>. Installed but off? Turn it on in the Extensions app. Then log
+    out and back in. Chrome and the apps built on it need closing and opening
     once if they were open when it went on; other apps may too. With two or more
     Chrome windows open it may not know which one you're in, and then types as before.
   • TuxTalk asks once before it turns accessibility on, and it stays on until you
