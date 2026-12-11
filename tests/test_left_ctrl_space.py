@@ -617,7 +617,7 @@ def test_a_shortcut_leaves_no_left_ctrl_held_after_it(keyboard, monkeypatch, whi
     (discussion #52)."""
     combo = parse_hotkey_combo("Ctrl+Alt+V")
     keys = Hotkeys(F8, F9, "Ctrl+Alt+V", combo if which == "voice_cmds" else None,
-                   ecodes.KEY_V, combo if which == "paste_last" else None)
+                   combo if which == "paste_last" else None)
     shown = []
     monkeypatch.setattr(keyboard_grab, "grabbed_devices", [])
     monkeypatch.setattr(modifier_hotkeys, "_hidden", (frozenset(), ()))

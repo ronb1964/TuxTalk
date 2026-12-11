@@ -172,7 +172,7 @@ def test_paste_last_still_works_beside_a_dictation_combo_on_the_same_key(
     monkeypatch.setattr(rs.state, "paste_last", None)
     pasted = []
     monkeypatch.setattr(hotkeys.dictation_worker, "submit", pasted.append)
-    keys = Hotkeys(ecodes.KEY_P, None, "", None, None,
+    keys = Hotkeys(ecodes.KEY_P, None, "", None,
                    paste_last_combo=({"CTRL", "ALT"}, ecodes.KEY_P), combos=(super_p,))
     held = set()
     for code, value in ((LCTRL, 1), (LALT, 1), (ecodes.KEY_P, 1), (ecodes.KEY_P, 0),

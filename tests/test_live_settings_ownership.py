@@ -40,7 +40,7 @@ class TestChangeSignalHasOneOwner:
         """
         reloaded = hotkey_keys.Hotkeys(
             hold_key=60, toggle_key=None, vc_hotkey_str="",
-            voice_cmds_combo=None, voice_cmds_main_key=None,
+            voice_cmds_combo=None,
         )
         monkeypatch.setattr(live, "config_file_changed", lambda: True)
         monkeypatch.setattr(service_tick, "_reload_live_settings", lambda cfg, ind: reloaded)

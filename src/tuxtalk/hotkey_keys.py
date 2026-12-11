@@ -124,7 +124,6 @@ class Hotkeys(NamedTuple):
     toggle_key: int | None
     vc_hotkey_str: str
     voice_cmds_combo: tuple | None
-    voice_cmds_main_key: int | None
     paste_last_combo: tuple | None = None
     # The combo that opens Preferences (config preferences_hotkey).
     prefs_combo: tuple | None = None
@@ -143,7 +142,6 @@ class Hotkeys(NamedTuple):
             toggle_key=dictation_keycode(cfg.toggle_hotkey) if cfg.toggle_hotkey else None,
             vc_hotkey_str=vc_hotkey_str,
             voice_cmds_combo=voice_cmds_combo,
-            voice_cmds_main_key=voice_cmds_combo[1] if voice_cmds_combo else None,
             paste_last_combo=parse_hotkey_combo(getattr(cfg, "paste_last_hotkey", "")),
             prefs_combo=parse_hotkey_combo(getattr(cfg, "preferences_hotkey", "")),
             combos=tuple(combo for combo in map(parse, filter(None, names)) if combo),
