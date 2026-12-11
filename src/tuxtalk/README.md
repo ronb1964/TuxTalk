@@ -37,14 +37,15 @@ is for.
 - **Help:** `help_dialog.py`, with `help/*.txt` (what it says, a file a
   page), `help_text.py` (fills them in for this computer), `help_pages.py`
   and `cards.py` (the card look), `help_search.py` and `help_results.py` (its
-  search; `word_search.py` is the matching Preferences' search shares), and
+  search; `word_search.py` is the matching and `search_pane.py` the box and
+  its keys, both shared with Preferences' search), and
   `problem_report_window.py` (Report a Problem).
 - **What every window shares:** `ui_style.py` (stylesheets, the dropdowns'
   look, the floating labels' painting, the emoji font and the Fold button),
   with `window_fit.py` (each window fitted to the screen, its content
   scrolled when it's taller), `web_links.py` (web pages opened in the
-  browser) and `message_box.py` (message boxes, and Escape, Ctrl+F and the
-  arrow keys in a search).
+  browser) and `message_box.py` (message boxes, and Escape closing a
+  window).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common words that are never a name,

@@ -125,11 +125,11 @@ def test_the_card_jumped_to_is_near_the_top_and_outlined():
     try:
         settle()
         parts = help_dialog._open_help
-        parts.box.set_text("live text")
-        parts.show_search()
+        parts.search.box.set_text("live text")
+        parts.search.show_matches()
         settle()
-        entry = parts.matches[0]
-        parts.jump(entry)
+        entry = parts.search.matches[0]
+        parts.search.go_to(entry)
         settle()
         focus, card = parts.found[(entry.tab, entry.part, entry.title)]
         notebook = parts.notebook

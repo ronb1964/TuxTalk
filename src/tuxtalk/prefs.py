@@ -26,7 +26,7 @@ from .message_box import show_message
 from .prefs_advanced import AdvancedTab
 from .prefs_audio import AudioTab
 from .prefs_general import GeneralTab
-from .prefs_search_box import SearchBox
+from .prefs_search_box import search_box
 from .prefs_stats import StatsTab
 from .prefs_updates import UpdatesTab
 from .prefs_words import WordsTab
@@ -328,7 +328,7 @@ class PreferencesWindow:
         vbox.pack_start(title, False, False, 0)
 
         # Above the tabs: a setting known by name may be on any of them.
-        self.search = SearchBox(self.window, self._build_tabs())
+        self.search = search_box(self.window, self._build_tabs())
         vbox.pack_start(self.search.box, False, False, 0)
         vbox.pack_start(self.search.stack, True, True, 0)
 

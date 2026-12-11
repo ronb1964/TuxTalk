@@ -15,7 +15,8 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
-from . import help_text, message_box, ui_style, web_links, window_fit
+from . import help_text, ui_style, web_links, window_fit
+from .search_pane import FOUND_MS, SearchPane
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
 
@@ -27,9 +28,8 @@ _LINE_CHARS = 87
 _CARD_FRAME_PX = 100
 _TABS_FRAME_PX = 60
 HEIGHT = 600
-# How long the card a search went to stays outlined, and how far below the
-# top of the page it's put (room for the feature's title over it).
-_FOUND_MS = 2500
+# How far below the top of the page the card a search went to is put (room
+# for the feature's title over it).
 _ABOVE_FOUND_PX = 40
 
 
@@ -112,30 +112,22 @@ def open_section(notebook, word):
 
 
 class _Help:
-    """An open Help window's tabs, its search box and what the box searches:
-    Help's text as it was last written for this computer, and the language
-    its voice commands were shown in."""
+    """An open Help window's tabs, its search (search_pane.SearchPane) and
+    what the search finds: Help's text as it was last written for this
+    computer, and the language its voice commands were shown in."""
 
     def __init__(self, window, sections):
         """The parts for *window*, written from *sections* (help_text.tabs())."""
         self.window = window
         self.notebook = Gtk.Notebook()
         self.notebook.get_accessible().set_name("Help sections")
-        self.box = Gtk.SearchEntry(placeholder_text="Search Help: a feature, a command, any word")
-        self.box.get_accessible().set_name("Search Help")
-        # search-changed waits a moment while typing goes on: a page of
-        # results built at every letter made typing stutter.
-        self.box.connect("search-changed", self.show_search)
-        self.box.connect("activate", self._pick_first)
-        # Esc in the box comes through the box, after an input method has
-        # had it (Esc there ends a word being composed, not the search).
-        self.box.connect("stop-search", lambda _box: self._escape())
-        self.stack = Gtk.Stack()
-        self.stack.add_named(self.notebook, "tabs")
-        self.results, self.buttons, self.matches, self.query = None, [], [], ""
+        self.search = SearchPane(
+            window, self.notebook, "Search Help: a feature, a command, any word", "Search Help",
+            find=lambda query: help_search.search(self.entries, query),
+            results_page=help_results.page, count_line=help_results.count_line,
+            go_to=self.jump, on_empty_escape=window.destroy)
         self.write(sections)
         window.connect("key-press-event", self._on_key)
-        message_box.focus_on_ctrl_f(window, self.box)
 
     def write(self, sections):
         """Write the tabs, and what the search box searches, from *sections*
@@ -151,79 +143,30 @@ class _Help:
         self.notebook.show_all()     # GTK won't show a hidden page
         if shown >= 0:      # -1 when first written; GTK reads -1 as the last tab
             self.notebook.set_current_page(shown)
-        self.show_search()
-
-    def show_search(self, *_args):
-        """Show the matches for the box's words, or the tabs when it's empty;
-        a screen reader hears the count with the box."""
-        if self.results is not None:
-            self.stack.remove(self.results)
-            self.results, self.buttons = None, []
-        self.query = self.box.get_text().strip()
-        if not self.query:
-            self.box.get_accessible().set_description("")
-            self.stack.set_visible_child_name("tabs")
-            return
-        self.matches = help_search.search(self.entries, self.query)
-        self.results, self.buttons = help_results.page(self.matches, self.query, self.jump)
-        self.box.get_accessible().set_description(
-            help_results.count_line(self.matches, self.query))
-        self.results.show_all()
-        self.stack.add_named(self.results, "results")
-        self.stack.set_visible_child_name("results")
-
-    def _pick_first(self, _box):
-        """Enter in the box goes to the first match, of what the box holds
-        now: Enter can come before search-changed has."""
-        if self.box.get_text().strip() != self.query:
-            self.show_search()
-        if self.matches and self.query:
-            self.jump(self.matches[0])
+        self.search.show_matches()
 
     def jump(self, entry):
         """Open *entry*'s tab at its card, outlined for a moment, with the
-        keyboard (and a screen reader) on it near the top; the box empties."""
+        keyboard (and a screen reader) on it near the top."""
         focus, card = self.found[(entry.tab, entry.part, entry.title)]
-        self.box.set_text("")
-        self.show_search()
         number = _page_of(self.notebook, entry.tab)
         self.notebook.set_current_page(number)
         style = card.get_style_context()
         style.add_class("tt-found")
-        GLib.timeout_add(_FOUND_MS, lambda: style.remove_class("tt-found"))
+        GLib.timeout_add(FOUND_MS, lambda: style.remove_class("tt-found"))
         focus.grab_focus()
         # Focusing alone scrolls only as far as it must, the card at the bottom.
-        cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, _FOUND_MS)
-
-    def clear_search(self):
-        """Back to the tabs, the box empty."""
-        self.box.set_text("")
-        self.show_search()
-
-    def _escape(self):
-        """Esc empties a search, keeping the keyboard in the box; with none,
-        it closes Help."""
-        if self.box.get_text():
-            self.clear_search()
-            self.box.grab_focus()
-        else:
-            self.window.destroy()
-        return True
+        cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, FOUND_MS)
 
     def _on_key(self, _window, event):
-        """Keys before the widget with the focus has them: Esc outside the
-        box (in it, the box's stop-search), the arrows through the results,
-        and a letter typed outside the box, which goes into it."""
-        in_box = self.window.get_focus() is self.box
-        if event.keyval == Gdk.KEY_Escape and not in_box:
-            return self._escape()
-        if event.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
-            return message_box.step_through_results(self.window, self.box, self.buttons,
-                                                 event.keyval == Gdk.KEY_Down)
+        """A letter typed outside the search box goes into it: Help has no
+        other box to type in."""
+        box = self.search.box
         modified = event.state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)
         typed = chr(Gdk.keyval_to_unicode(event.keyval))
-        if not modified and not in_box and typed.isprintable() and not typed.isspace():
-            self.box.grab_focus_without_selecting()     # the key then goes into it
+        if (not modified and self.window.get_focus() is not box and typed.isprintable()
+                and not typed.isspace()):
+            box.grab_focus_without_selecting()     # the key then goes into it
         return False
 
 
@@ -243,11 +186,12 @@ def _bring_forward(tab):
     sections = help_text.tabs()
     if _written(sections) != _open_help.written:
         _open_help.write(sections)
+    search = _open_help.search
     if tab:
-        _open_help.clear_search()
+        search.clear()
         open_section(_open_help.notebook, tab)
-    showing_tabs = _open_help.stack.get_visible_child_name() == "tabs"
-    (_open_help.notebook if showing_tabs else _open_help.box).grab_focus()
+    showing_tabs = search.stack.get_visible_child_name() == "tabs"
+    (_open_help.notebook if showing_tabs else search.box).grab_focus()
     from .raise_window import raise_window
     raise_window(_open_help.window)
     return _open_help.window
@@ -295,9 +239,9 @@ def show_help_dialog(tab=None):
     title.set_markup("<big><b>TuxTalk Help</b></big>")
     content.pack_start(title, False, False, 6)
     help_window = _Help(window, help_text.tabs())
-    help_window.box.set_margin_bottom(6)
-    content.pack_start(help_window.box, False, False, 0)
-    content.pack_start(help_window.stack, True, True, 0)
+    help_window.search.box.set_margin_bottom(6)
+    content.pack_start(help_window.search.box, False, False, 0)
+    content.pack_start(help_window.search.stack, True, True, 0)
     for widget in _buttons(window):
         content.pack_start(widget, False, False, 0)
 

@@ -191,9 +191,5 @@ def can_show(setting, notebook):
 def search(settings, query):
     """The *settings* answering *query*, best first (word_search.rank, a
     setting's name as its heading), each rank in the window's order."""
-    query = word_search.parse(query)
-    if query is None:
-        return []
-    ranked = [(rank, n) for n, setting in enumerate(settings)
-              if (rank := word_search.rank(setting.name, setting.words, query)) is not None]
-    return [settings[n] for _rank, n in sorted(ranked)]
+    return word_search.search(settings, query, lambda setting, parsed: word_search.rank(
+        setting.name, setting.words, parsed))
