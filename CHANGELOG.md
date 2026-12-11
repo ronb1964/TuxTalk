@@ -145,7 +145,8 @@ before 0.15.0, so older entries use that name.
   fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty",
   "twelve fifty" or "eleven oh five" no longer type 1130, 1250 and 1105.
   German times after um, ab, bis or gegen and Spanish ones after a las get
-  a colon, as English ones after at do.
+  a colon, as English ones after at do, and "at eleven oh five" or "twelve
+  oh five pm" type 11:05 and 12:05 PM.
 
 - Voice editing: "delete this" and "make this bold" leave other text alone
   that you selected while they were being heard, as a rewrite already did;
@@ -211,6 +212,13 @@ before 0.15.0, so older entries use that name.
   land”?"), where two fixed names offered neither. An ordinary edit beside a
   fixed name ("big" to "large") is left out of it, and a dictation mostly
   rewritten still offers nothing.
+
+- Help and the "Remove um" tooltips no longer say a plain "um" stays in
+  Icelandic: Icelandic isn't a language you can pick, so it only applies
+  when it's your desktop's language.
+
+- A name fixed by hand with full stops inside it ("J. K. Rowling", "Dr.
+  Kubernetes") is remembered with them, where they were left out.
 
 - A name fixed at the very start or end of a dictation counts too ("send
   it to cooper netties" to "send it to Kubernetes"), where only one in the

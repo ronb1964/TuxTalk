@@ -152,6 +152,9 @@ def _read_extension_list(key, timeout=10):
         return list(value) if isinstance(value, (list, tuple)) else None
     except (subprocess.TimeoutExpired, FileNotFoundError, ValueError, SyntaxError):
         return None
+    except OSError as e:        # a gsettings that can't be run (PermissionError)
+        logger.warning(f"Could not read GNOME's {key}: {e}")
+        return None
 
 
 def _write_extension_list(key, uuids: list) -> bool:
@@ -165,7 +168,7 @@ def _write_extension_list(key, uuids: list) -> bool:
             ['gsettings', 'set', 'org.gnome.shell', key, repr(uuids)],
             capture_output=True, text=True, errors="replace", timeout=10,
         )
-    except (subprocess.TimeoutExpired, FileNotFoundError) as e:
+    except (subprocess.TimeoutExpired, OSError) as e:
         logger.warning(f"Could not change GNOME's {key}: {e}")
         return False
     if result.returncode != 0:
@@ -220,7 +223,7 @@ def enable_extension(uuid: str) -> bool:
         if not live_enabled and result.stderr:
             # Expected on Wayland for a freshly-installed extension.
             logger.info(f"gnome-extensions enable deferred to gsettings: {result.stderr.strip()}")
-    except (subprocess.TimeoutExpired, FileNotFoundError) as e:
+    except (subprocess.TimeoutExpired, OSError) as e:
         logger.info(f"gnome-extensions enable unavailable, using gsettings: {e}")
 
     # Persist into the enabled list so it survives to the next shell start even

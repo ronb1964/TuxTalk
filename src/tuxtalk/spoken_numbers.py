@@ -79,14 +79,15 @@ _BEFORE_A_DECIMAL = frozenset({
 # Three or more digits read out one at a time: a zip code, a PIN, a phone
 # number. text2num gives "08 6 2 0" for "zero eight six two zero".
 _RE_DIGIT_RUN = re.compile(r"(?<![\d.,:])\b(?:0\d|\d)(?: \d\b){2,}(?![.,:]?\d)")
-# "at 7 30", "by 11 45": an hour of 1-12 and its minutes after a time word.
+# An hour's minutes as English says them: "30", or "oh 5" for :05.
+_MINUTES = r"([0-5]\d|oh \d)"
+# "at 7 30", "by 11 oh 5": an hour of 1-12 and its minutes after a time word.
 _RE_TIME_AFTER_WORD = re.compile(
-    r"\b(at|by|until|till|from|before|after|around|about|to)\s+(1[0-2]|[1-9]) ([0-5]\d)\b",
-    re.IGNORECASE,
-)
-# "7 15 pm": an hour and minutes right before am/pm.
+    r"\b(at|by|until|till|from|before|after|around|about|to)\s+(1[0-2]|[1-9]) "
+    + _MINUTES + r"\b", re.IGNORECASE)
+# "7 15 pm", "12 oh 5 pm": an hour and minutes right before am/pm.
 _RE_TIME_BEFORE_AMPM = re.compile(
-    r"\b(1[0-2]|[1-9]) ([0-5]\d)(?=\s*[ap]\.?\s*m\b\.?)", re.IGNORECASE)
+    r"\b(1[0-2]|[1-9]) " + _MINUTES + r"(?=\s*[ap]\.?\s*m\b\.?)", re.IGNORECASE)
 # "19 84", "20 25": the two halves of a spoken year, in English, the
 # language that says years this way. Only centuries people say (1300s to
 # 2000s), so an hour and its minutes ("10 30", "11 45") or a price
@@ -134,6 +135,11 @@ _UNITS = frozenset({
     "am", "pm", "kg", "km", "cm", "mm", "m", "g", "mg", "lb", "lbs", "oz", "ft", "mph",
     "kph", "gb", "mb", "kb", "tb", "ms", "hz", "khz", "ghz", "v", "w", "x", "k", "percent",
 })
+
+
+def _two_digits(minutes: str) -> str:
+    """_MINUTES as a clock writes them: "oh 5" is "05"."""
+    return "0" + minutes[-1] if len(minutes) > 2 else minutes
 
 
 def _point_digits(m: re.Match) -> str:
@@ -384,8 +390,10 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         logger.warning(f"Couldn't convert numbers to digits: {error_without_words(e)}")
 
     if english:
-        text = _RE_TIME_AFTER_WORD.sub(lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
-        text = _RE_TIME_BEFORE_AMPM.sub(lambda m: f"{m.group(1)}:{m.group(2)}", text)
+        text = _RE_TIME_AFTER_WORD.sub(
+            lambda m: f"{m.group(1)} {m.group(2)}:{_two_digits(m.group(3))}", text)
+        text = _RE_TIME_BEFORE_AMPM.sub(
+            lambda m: f"{m.group(1)}:{_two_digits(m.group(2))}", text)
         text = format_times(text)
         text = _RE_YEAR_OH.sub(lambda m: f"{m.group(1)}0{m.group(2)}", text)
         text = _RE_YEAR.sub(lambda m: m.group(1) + m.group(2), text)

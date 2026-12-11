@@ -29,9 +29,10 @@ SET_ASIDE_PATTERN = r"\.corrupt-\d{8}-\d{6}(?:-\d+)?"
 
 
 class Kept:
-    """One transcript kept for next time. *languages*: those it was
-    transcribed in (language_limit.possible_languages), for its cleanup;
-    empty for one kept before they were."""
+    """One transcript kept for next time. *languages*: those it may be in
+    by the settings it was transcribed with (language_limit.possible_languages),
+    for the cleanup of a piece without its own language heard; empty for one
+    kept before they were."""
     def __init__(self, path, pieces, total, when, languages=frozenset()):
         self.path, self.pieces, self.total, self.when = path, pieces, total, when
         self.languages = languages
@@ -80,9 +81,10 @@ def _entry(data):
     too far off to show, a time no file reaches), each of which broke Earlier
     Transcripts or saving the subtitles."""
     try:
-        texts = _heard(data["pieces"], data.get("heard"))
+        saved = data["pieces"]
+        texts = _heard([str(t) for _a, _b, t in saved], data.get("heard"))
         pieces = [Piece(_seconds(a), _seconds(b), text)
-                  for (a, b, _t), text in zip(data["pieces"], texts, strict=True)]
+                  for (a, b, _t), text in zip(saved, texts, strict=True)]
         path, when = data.get("path"), _number(data.get("when", 0))
         time.localtime(when)            # a date Earlier Transcripts can show
         if not pieces or (path is not None and not isinstance(path, str)):
@@ -93,17 +95,16 @@ def _entry(data):
         return None
 
 
-def _heard(pieces, languages):
-    """Each saved piece's text, as the Heard it was transcribed as when
-    *languages*, the entry's list of what Whisper heard each piece in, says
-    (file_transcribe.cleaned cleans each piece in its own language); plain
-    text for one saved before that list, or a list that doesn't fit."""
-    texts = [str(t) for _a, _b, t in pieces]
-    if not (isinstance(languages, list) and len(languages) == len(texts)
-            and all(code is None or code in KNOWN for code in languages)):
+def _heard(texts, heard):
+    """The saved pieces' *texts*, each as the Heard it was transcribed as
+    where *heard*, the entry's list of what Whisper heard each piece in, has
+    a language the pickers offer (file_transcribe.cleaned cleans each piece
+    in its own language); plain text for the others, and for all of them in
+    one saved before that list, or a list that doesn't fit."""
+    if not (isinstance(heard, list) and len(heard) == len(texts)):
         return texts
-    return [Heard(text, code) if code else text
-            for text, code in zip(texts, languages, strict=True)]
+    return [Heard(text, code) if isinstance(code, str) and code in KNOWN else text
+            for text, code in zip(texts, heard, strict=True)]
 
 
 def _languages(value):
@@ -209,6 +210,11 @@ def _set_aside(target):
     return True
 
 
+def _known(code):
+    """*code*, a language Whisper heard, when the pickers offer it; else None."""
+    return code if code in KNOWN else None
+
+
 def _write(entries):
     """Write the list whole or not at all, readable only by this user."""
     target = recent_path()
@@ -218,7 +224,7 @@ def _write(entries):
              "pieces": [[p.start, p.end, str(p.text)] for p in e.pieces],
              # Beside the pieces, not in them: an older TuxTalk reads each
              # piece as three values, and skips a key it doesn't know.
-             "heard": [getattr(p.text, "language", None) for p in e.pieces]}
+             "heard": [_known(getattr(p.text, "language", None)) for p in e.pieces]}
             for e in entries]
     try:
         os.makedirs(os.path.dirname(target), exist_ok=True)

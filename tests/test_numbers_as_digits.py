@@ -137,8 +137,10 @@ def test_one_and_two_as_pronouns_and_idioms_stay_words(text):
     # An hour and its minutes, or a price, aren't a year.
     ("the meeting is eleven thirty tomorrow", "the meeting is 11 30 tomorrow"),
     ("it costs twelve fifty", "it costs 12 50"),
-    ("the call is at eleven oh five", "the call is at 11 oh 5"),
     # Times.
+    ("the call is at eleven oh five", "the call is at 11:05"),
+    ("lunch is twelve oh five pm", "lunch is 12:05 PM"),
+    ("back in nineteen oh five at eleven oh five", "back in 1905 at 11:05"),
     ("Meet me at seven thirty.", "Meet me at 7:30."),
     ("at seven fifteen pm", "at 7:15 PM"),
     ("Parakeet wrote at 7 30 by itself", "Parakeet wrote at 7:30 by itself"),

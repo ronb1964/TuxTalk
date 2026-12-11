@@ -161,3 +161,23 @@ def test_forget_leaves_other_extensions_and_an_unreadable_list_alone(monkeypatch
         return types.SimpleNamespace(returncode=1, stdout="", stderr="")
     monkeypatch.setattr(ge.subprocess, "run", failing)
     ge.forget_extension(UUID)
+
+
+def test_a_gsettings_that_cant_be_run_is_logged_not_raised(monkeypatch, caplog):
+    """A gsettings without permission to run raised out of enable_extension."""
+    def run(argv, **kwargs):
+        raise PermissionError(13, "Permission denied", argv[0])
+    monkeypatch.setattr(ge.subprocess, "run", run)
+    assert ge.enable_extension(UUID) is False
+    assert "Could not read GNOME's enabled-extensions" in caplog.text
+
+
+def test_a_gsettings_that_can_read_but_not_write_is_logged_not_raised(monkeypatch, caplog):
+    def run(argv, **kwargs):
+        if argv[:2] == ["gsettings", "set"]:
+            raise PermissionError(13, "Permission denied", argv[0])
+        return types.SimpleNamespace(returncode=0 if argv[0] == "gsettings" else 1,
+                                     stdout="@as []", stderr="")
+    monkeypatch.setattr(ge.subprocess, "run", run)
+    assert ge.enable_extension(UUID) is False
+    assert "Could not change GNOME's enabled-extensions" in caplog.text

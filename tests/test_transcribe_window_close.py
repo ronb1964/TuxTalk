@@ -714,6 +714,43 @@ def test_each_piece_of_a_file_is_cleaned_in_its_own_language(win, monkeypatch):
                                               "Wir treffen uns um 14 Uhr."]
 
 
+def test_a_piece_in_a_language_the_pickers_dont_offer_is_cleaned_by_the_settings(
+        win, monkeypatch):
+    """Heard as Welsh, a German piece was cleaned in the other pieces'
+    English, also when reopened, and "um 14 Uhr" lost its "um"."""
+    import numpy as np
+    from gi.repository import GLib
+    from tuxtalk import config
+    from tuxtalk import transcribe_window as tw
+    from tuxtalk.language_limit import Heard
+
+    class Engine:
+        describe = "Small on the processor"
+
+        def __init__(self, cfg):
+            pass
+
+        def reload_words(self):
+            pass
+
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(
+        model="small", device="cpu", auto_languages="en,de"))
+    monkeypatch.setattr(ft, "decode",
+                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
+    monkeypatch.setattr(ft, "load_engine", Engine)
+    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
+        ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
+        ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "cy"))])
+    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+    win._work("/meeting.mp3")
+    win.clean_check.set_active(True)
+    shown = ["So, we meet on Monday.", "Wir treffen uns um 14 Uhr."]
+    assert [p.text for p in win._shown()] == shown
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
+    win.show_kept(history.recent()[0])
+    assert [p.text for p in win._shown()] == shown
+
+
 def test_the_window_shows_and_keeps_what_was_done_before_the_engine_failed(win, monkeypatch):
     """It said only "Something went wrong", with the pieces done thrown away."""
     import numpy as np
@@ -773,14 +810,28 @@ def test_a_kept_transcript_reopened_cleans_each_piece_in_its_own_language(win, m
                                               "Wir treffen uns um 14 Uhr."]
 
 
-@pytest.mark.parametrize("heard", [["en"], ["xx", "de"], "de", None])
-def test_a_kept_transcript_whose_heard_list_doesnt_fit_reads_as_plain_text(win, tmp_path,
-                                                                             heard):
+@pytest.mark.parametrize("heard, languages", [
+    (["en"], [None, None]), ("de", [None, None]), (None, [None, None]),
+    (["xx", "de"], [None, "de"]), ([[], "de"], [None, "de"]), ([{}, "de"], [None, "de"]),
+])
+def test_a_kept_transcript_keeps_each_language_heard_that_it_can_read(win, tmp_path, heard,
+                                                                     languages):
+    """One code the pickers don't offer, or a damaged one, threw away every
+    piece's language, or the whole transcript."""
     (tmp_path / "recent-transcripts.json").write_text(json.dumps(
         [{"path": "/a.mp3", "total": 9, "when": 1.0, "languages": ["en"], "heard": heard,
           "pieces": [[0, 5, "One."], [5, 9, "Two."]]}]))
     [entry] = history.recent()
-    assert [getattr(p.text, "language", None) for p in entry.pieces] == [None, None]
+    assert [getattr(p.text, "language", None) for p in entry.pieces] == languages
+
+
+def test_a_language_the_pickers_dont_offer_isnt_kept_with_a_transcript(win):
+    from tuxtalk.language_limit import Heard
+    history.remember("/a.mp3", [ft.Piece(0.0, 3.0, Heard("One.", "en")),
+                                ft.Piece(3.0, 6.0, Heard("Zwei.", "de")),
+                                ft.Piece(6.0, 9.0, Heard("Tri.", "cy"))], 9.0)
+    assert [getattr(p.text, "language", None) for p in history.recent()[0].pieces] == [
+        "en", "de", None]
 
 
 def test_one_kept_before_languages_were_saved_is_cleaned_by_the_settings(win, monkeypatch):
