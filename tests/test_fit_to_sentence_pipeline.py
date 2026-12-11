@@ -285,3 +285,45 @@ def test_the_text_on_either_side_is_kept_with_the_dictation(desktop, monkeypatch
     desktop["around"] = ("Notes. ", " Bye.")
     dictate(monkeypatch, "Send it to cooper netties.")
     assert rs.state.current.message.edges == ("Notes. ", " Bye.")
+
+
+@pytest.fixture
+def english_or_german(desktop, monkeypatch):
+    """Auto-detect held to English and German, "um" taken out: by the
+    settings alone, a dictation may be German, so "um" is a word and a
+    capital may be a noun's."""
+    monkeypatch.setattr(pipeline, "_languages", lambda language: frozenset({"en", "de"}))
+    monkeypatch.setattr(live, "remove_fillers", True)
+    monkeypatch.setattr(live, "ai_engine", None)
+    return desktop
+
+
+def test_english_whisper_heard_loses_its_um_with_german_on_the_list(english_or_german,
+                                                                    monkeypatch):
+    from tuxtalk.language_limit import Heard
+    dictate(monkeypatch, Heard("So, um, we should go.", "en"))
+    assert english_or_german["typed"] == ["So, we should go. "]
+
+
+def test_german_whisper_heard_keeps_its_um(english_or_german, monkeypatch):
+    from tuxtalk.language_limit import Heard
+    dictate(monkeypatch, Heard("Wir treffen uns um 14 Uhr.", "de"))
+    assert english_or_german["typed"] == ["Wir treffen uns um 14 Uhr. "]
+
+
+def test_an_engine_that_doesnt_say_keeps_the_settings_guess(english_or_german, monkeypatch):
+    """Parakeet doesn't say what it heard: "um" may be German's word."""
+    dictate(monkeypatch, "Wir treffen uns um 14 Uhr.")
+    assert english_or_german["typed"] == ["Wir treffen uns um 14 Uhr. "]
+
+
+def test_english_whisper_heard_takes_englishs_capitals(english_or_german, monkeypatch):
+    """With German possible a capital is left alone (it may be a noun's);
+    heard as English, "Hand" in the middle of a sentence goes small."""
+    from tuxtalk.language_limit import Heard
+    english_or_german["around"] = ("give me a ", " now")
+    dictate(monkeypatch, "Hand.")
+    assert english_or_german["typed"] == ["Hand"]
+    english_or_german["typed"].clear()
+    dictate(monkeypatch, Heard("Hand.", "en"))
+    assert english_or_german["typed"] == ["hand"]

@@ -45,7 +45,8 @@ def _strip_hallucinations(text: str, no_speech_prob: float = 0.0) -> str:
 
 def transcribe(audio_f32, language: str | None) -> str | None:
     """Transcribe audio with the loaded engine (Whisper or Parakeet) and
-    filter hallucinations: the raw text, or None if no speech was detected."""
+    filter hallucinations: the raw text, or None if no speech was detected.
+    Whisper's says the language it heard (language_limit.Heard)."""
     started = time.time()
     engine = wake()
     if engine is None:
@@ -70,6 +71,7 @@ def _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, star
     from . import word_spelling
     raw = engine.transcribe(audio_f32, language, prompt=words_prompt or None,
                             limit_to=limit_to)
+    heard = getattr(raw, "language", None)
     logger.info(f"TIMING: Transcription completed in {time.time() - started:.2f}s (Vulkan GPU)")
     logger.info(f"Raw transcription (Vulkan GPU): {live.loggable(raw)}")
     # whisper.cpp's no-speech score isn't reliable (0.90 on clear speech,
@@ -80,7 +82,14 @@ def _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, star
         logger.info("Whisper read your words back with nothing said; dropped")
         return None
     no_speech = 1.0 if silence.has_no_speech(audio_f32, SAMPLE_RATE) else 0.0
-    return _strip_hallucinations(raw, no_speech_prob=no_speech) or None
+    return _heard(_strip_hallucinations(raw, no_speech_prob=no_speech), heard)
+
+
+def _heard(raw, language):
+    """*raw* as the Heard text of a Whisper dictation in *language*; None for
+    nothing heard."""
+    from .language_limit import Heard
+    return Heard(raw, language) if raw else None
 
 
 def _transcribe_parakeet(engine, audio_f32, started, languages):
@@ -139,8 +148,8 @@ def _transcribe_whisper(engine, audio_f32, language, limit_to, words_prompt, sta
     as hotwords, which faster-whisper puts in every 30-second window's prompt."""
     from . import language_limit, word_spelling
     options = dict(WHISPER_OPTIONS, hotwords=words_prompt)
-    segments, _ = language_limit.whisper_held_to(engine.transcribe, audio_f32, language,
-                                                 limit_to, **options)
+    segments, info = language_limit.whisper_held_to(engine.transcribe, audio_f32, language,
+                                                    limit_to, **options)
     # A generator: the decoding happens as it is read, so read it before timing.
     seg_list = list(segments)
     transcribe_time = time.time() - started
@@ -160,7 +169,7 @@ def _transcribe_whisper(engine, audio_f32, language, limit_to, words_prompt, sta
     raw = _strip_hallucinations(raw, no_speech_prob=max_no_speech_prob)
     if raw:
         logger.info(f"Raw transcription (after hallucination filter): {live.loggable(raw)}")
-    return raw or None
+    return _heard(raw, info.language)
 
 
 def rest(minutes):

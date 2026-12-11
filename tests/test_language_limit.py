@@ -150,6 +150,13 @@ def test_without_a_list_auto_detect_is_untouched(words_off, monkeypatch):
     assert fake.calls == [None]
 
 
+def test_faster_whisper_says_the_language_it_heard_for_the_text_rules(words_off, monkeypatch):
+    """The capitals and "um" follow it, not the settings' guess."""
+    assert _transcribe(monkeypatch, FakeWhisper("fr", {"fr": 0.9}), ()).language == "fr"
+    held = _transcribe(monkeypatch, FakeWhisper("fr", {"fr": 0.66, "es": 0.2}), ("en", "es"))
+    assert held.language == "es"
+
+
 # --- the graphics engine (whisper-server) --------------------------------------------
 
 def test_language_scores_are_only_asked_for_when_needed():
@@ -174,7 +181,9 @@ class FakeServer(wv.VulkanWhisperModel):
     def _inference(self, fields, wav, timeout):
         self.requests.append(fields)
         language = fields["language"] if fields["language"] != "auto" else self.heard
-        reply = {"segments": [{"text": f"in {language}", "no_speech_prob": 0.0}]}
+        # whisper.cpp names the language it used in full.
+        reply = {"segments": [{"text": f"in {language}", "no_speech_prob": 0.0}],
+                 "language": {"fr": "french", "es": "spanish", "en": "english"}[language]}
         if fields["no_language_probabilities"] == "false":
             reply["language_probabilities"] = self.scores
         return reply
@@ -204,6 +213,19 @@ def test_the_service_passes_the_list_to_the_graphics_engine(words_off, monkeypat
     server = FakeServer("fr", {"fr": 0.66, "es": 0.2})
     assert _transcribe(monkeypatch, server, ("en", "es")) == "in es"
     assert [r["language"] for r in server.requests] == ["auto", "es"]
+
+
+def test_the_graphics_engine_says_the_language_it_heard(words_off, monkeypatch):
+    server = FakeServer("fr", {"fr": 0.66, "es": 0.2})
+    assert _transcribe(monkeypatch, server, ("en", "es")).language == "es"
+    assert _transcribe(monkeypatch, FakeServer("fr", {}), ()).language == "fr"
+
+
+def test_whisper_cpps_language_names_as_codes():
+    assert wv.heard_language({"language": "german"}) == "de"
+    assert wv.heard_language({"language": "Norwegian"}) == "no"
+    assert wv.heard_language({"language": "klingon"}) is None
+    assert wv.heard_language({}) is None
 
 
 # --- Preferences ----------------------------------------------------------------------

@@ -647,6 +647,42 @@ def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_w
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
 
 
+@pytest.mark.parametrize("heard, typed", [
+    ("de", "Wir treffen uns um 14 Uhr."),
+    ("en", "Wir treffen uns 14 Uhr."),
+])
+def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, heard, typed):
+    """With German and English on the auto-detect list, the settings alone
+    can't tell which a file is in: Whisper says, piece by piece."""
+    import numpy as np
+    from gi.repository import GLib
+    from tuxtalk import config
+    from tuxtalk import transcribe_window as tw
+    from tuxtalk.language_limit import Heard
+
+    class Engine:
+        describe = "Small on the processor"
+
+        def __init__(self, cfg):
+            pass
+
+        def reload_words(self):
+            pass
+
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(
+        model="small", device="cpu", auto_languages="en,de"))
+    monkeypatch.setattr(ft, "decode",
+                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
+    monkeypatch.setattr(ft, "load_engine", Engine)
+    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
+        ft.Piece(0.0, 5.0, Heard("Wir treffen uns, äh, um 14 Uhr.", heard))])
+    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
+    win._work("/meeting.mp3")
+    win.clean_check.set_active(True)
+    assert [p.text for p in win._shown()] == [typed]
+
+
 def test_the_window_shows_and_keeps_what_was_done_before_the_engine_failed(win, monkeypatch):
     """It said only "Something went wrong", with the pieces done thrown away."""
     import numpy as np

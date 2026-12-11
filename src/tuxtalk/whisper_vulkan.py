@@ -581,6 +581,13 @@ def request_fields(language=None, prompt=None, scores=False):
     return fields
 
 
+def heard_language(reply):
+    """The code of the language whisper.cpp says it heard a reply in ("de";
+    it names it in full, "german"), or None."""
+    from .language_limit import code_of_name
+    return code_of_name(reply.get("language"))
+
+
 def language_scores(reply):
     """{language code: probability} from a reply asked for with scores=True,
     or {} when it has none."""
@@ -677,7 +684,8 @@ class VulkanWhisperModel:
         logger.info(f"Graphics engine ready (warm-up took {time.time() - started:.1f}s)")
 
     def transcribe(self, audio_f32, language=None, timeout=120, prompt=None, limit_to=()):
-        """The text of *audio_f32*. *prompt*
+        """The text of *audio_f32* (language_limit.Heard: with the language
+        Whisper heard it in). *prompt*
         is Your Words (word_spelling.prompt), to steer Whisper's spelling.
 
         *limit_to* holds auto-detect to those languages (language_limit.py):
@@ -695,7 +703,8 @@ class VulkanWhisperModel:
                 logger.info(f"Language: Whisper heard {heard}, which isn't on your list; "
                             f"using {better}")
                 reply = self._inference(request_fields(better, prompt), wav, timeout)
-        return parse_result(reply)
+        from .language_limit import Heard
+        return Heard(parse_result(reply), heard_language(reply))
 
     def _inference(self, fields, wav, timeout):
         """One /inference request; the server's JSON reply."""

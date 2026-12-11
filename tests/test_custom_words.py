@@ -155,7 +155,7 @@ class FakeWhisper:
         self.kwargs = kwargs
         seg = type("Seg", (), {"text": self.reply, "no_speech_prob": 0.0,
                                "avg_logprob": -0.1, "compression_ratio": 1.0})()
-        return [seg], None
+        return [seg], type("Info", (), {"language": "en", "all_language_probs": None})()
 
 
 @pytest.fixture

@@ -5,6 +5,13 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- With a Whisper model, Remove "um" and the capitals follow the language
+  Whisper heard, not a guess from your settings. Set up for English and
+  German, an English "um" now goes and a German "um 14 Uhr" stays, and an
+  English sentence gets English capitals; Transcribe a File does the same.
+  Parakeet doesn't say which language it heard, so it goes by your settings
+  as before.
+
 - On Xfce, a web search and "open the browser" find the browser you
   picked in Default Applications in more setups: Debian's "Debian
   Sensible Browser" choice (the browser update-alternatives picks), a

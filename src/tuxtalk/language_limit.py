@@ -21,7 +21,8 @@ config.toml; "" means any language.
 
 possible_languages says which languages a dictation may be in, from the
 same settings, for the text rules that depend on it (capitals, "um") and
-Parakeet's alphabets.
+Parakeet's alphabets. Whisper says which one it heard (Heard), and that
+is used instead where it does.
 """
 from . import recommend
 from .logger import setup_logger
@@ -53,6 +54,36 @@ def possible_languages(cfg, language) -> frozenset[str]:
     from .sentence_fit import dictation_languages
     return frozenset(dictation_languages(language, parse(getattr(cfg, "auto_languages", "")),
                                          recommend.effective_language(cfg)))
+
+
+class Heard(str):
+    """Text an engine heard, with *language*, the language Whisper heard it
+    in ("de"): None where the engine doesn't say (Parakeet). A str, so what
+    reads only the text needn't know."""
+    language: str | None = None
+
+    def __new__(cls, text: str, language: str | None):
+        heard = super().__new__(cls, text)
+        heard.language = language
+        return heard
+
+
+def heard_in(texts) -> frozenset[str]:
+    """The languages Whisper heard *texts* in (Heard): better than
+    possible_languages' guess for the text rules, as auto-detect picks for
+    each. Empty where none says (Parakeet, or text from elsewhere)."""
+    return frozenset(language for text in texts
+                     if (language := getattr(text, "language", None)))
+
+
+# whisper.cpp names the language it heard in full ("german").
+_CODES_BY_NAME = {name.lower(): code for code, name in LANGUAGES}
+
+
+def code_of_name(name) -> str | None:
+    """whisper.cpp's name for a language as its code ("german" -> "de");
+    None for one the pickers don't offer."""
+    return _CODES_BY_NAME.get((name or "").lower())
 
 
 def to_setting(codes):

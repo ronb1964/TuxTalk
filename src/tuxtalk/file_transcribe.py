@@ -177,8 +177,10 @@ class FileEngine:
 
     def text(self, audio):
         """The text of one piece of the file, from whichever engine is loaded,
-        with the user's words steered and spelled as dictation does."""
+        with the user's words steered and spelled as dictation does; from
+        Whisper, Heard (language_limit), with the language it heard."""
         from . import language_limit, word_spelling
+        heard = None
         if self.kind == "parakeet":
             from .parakeet_engine import keep_to, steer
             steer(self.model, self.words)       # as dictation does (engine._transcribe_parakeet)
@@ -188,17 +190,18 @@ class FileEngine:
             text = self.model.transcribe(audio, self.language, timeout=600,
                                          prompt=word_spelling.prompt(self.words) or None,
                                          limit_to=self.limit_to)
+            heard = text.language
         else:
             from .engine import REPETITION_GUARDS
             options = dict(beam_size=5, vad_filter=False, **REPETITION_GUARDS,
                            hotwords=word_spelling.prompt(self.words))
-            segments, _ = language_limit.whisper_held_to(
+            segments, info = language_limit.whisper_held_to(
                 self.model.transcribe, audio, self.language, self.limit_to, **options)
-            text = " ".join(s.text.strip() for s in segments)
+            text, heard = " ".join(s.text.strip() for s in segments), info.language
         text = " ".join((text or "").split())
         if self.words:
             text = word_spelling.fix_spelling(text, self.words)
-        return text
+        return language_limit.Heard(text, heard) if heard else text
 
     def reload_words(self):
         """Your Words as they are now: they can change between two files."""

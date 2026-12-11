@@ -31,7 +31,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from . import file_transcribe as ft  # noqa: E402
 from . import transcript_history as history  # noqa: E402
-from .language_limit import possible_languages  # noqa: E402
+from .language_limit import heard_in, possible_languages  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -97,6 +97,12 @@ def _languages_now():
     from .config import load_config
     cfg = load_config()
     return possible_languages(cfg, cfg.language)
+
+
+def _languages_of(pieces, cfg):
+    """The languages a transcript is in, for its cleanup: those Whisper heard
+    its pieces in, else the settings' guess (Parakeet doesn't say)."""
+    return heard_in(p.text for p in pieces) or possible_languages(cfg, cfg.language)
 
 
 def _saved_file_mode(path):
@@ -424,7 +430,7 @@ class TranscribeWindow:
                 pieces, problem = e.pieces, f"Something went wrong: {e}"
             GLib.idle_add(self._on_done, pieces, total, time.time() - started,
                           self._cancel.is_set() or problem is not None,
-                          possible_languages(cfg, cfg.language), sound.damaged, problem)
+                          _languages_of(pieces, cfg), sound.damaged, problem)
         except (ft.NotDownloaded, ft.NoSound) as e:
             GLib.idle_add(self._on_failed, str(e) + (
                 " Choose a model in Preferences → General, or dictate once, and it downloads."
@@ -444,7 +450,7 @@ class TranscribeWindow:
                  problem=None):
         """Show the finished (or stopped) transcript and say how it went,
         keeping it under Earlier Transcripts. On GTK's thread. *languages*:
-        those of the settings it was transcribed with, for its cleanup;
+        those it was transcribed in (_languages_of), for its cleanup;
         *damaged*: how many bits of the file's sound couldn't be read;
         *problem*: what stopped the engine partway, said with what it did."""
         self.pieces = pieces

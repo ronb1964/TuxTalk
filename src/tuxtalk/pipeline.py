@@ -153,7 +153,8 @@ def _capitals(languages: frozenset[str]) -> _Capitals:
 
 class _Job(NamedTuple):
     """One dictation's (or Type at pause phrase's) settings, as they were
-    when its work was queued or, for *languages* and *capitals*, started."""
+    when its work was queued or, for *languages* and *capitals*, started,
+    then heard (_in_the_language_heard)."""
     beeps_on: bool
     smart_quotes: bool
     notify_on: bool
@@ -208,6 +209,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
         raw = None if audio_f32 is None else _hear(audio_f32, job, t0)
         if raw is None or _cancelled(job):
             return
+        job = _in_the_language_heard(job, raw)
         raw, in_password = _before_the_words(raw, audio_f32, job)
         # Again after the context pass, which can take seconds: no command
         # runs and no key is pressed for a cancelled recording.
@@ -460,6 +462,19 @@ def _hear(audio_f32, job: _Job, t0: float):
         logger.info("Nothing recognized, so nothing was typed")
         beeps.beep(job.beeps_on, *CANCEL_BEEP)
     return None
+
+
+def _in_the_language_heard(job: _Job, raw: str) -> _Job:
+    """*job* with the text rules (capitals, "um") of the language Whisper
+    heard *raw* in, where it says: the settings' guess can't tell an English
+    dictation from a German one when both are on the auto-detect list, or
+    when nothing limits it. Parakeet doesn't say: the guess stays."""
+    from .language_limit import heard_in
+    heard = heard_in([raw])
+    if not heard or heard == job.languages:
+        return job
+    logger.info(f"Text rules: {', '.join(sorted(heard))}, the language Whisper heard")
+    return job._replace(languages=heard, capitals=_capitals(heard))
 
 
 def _before_the_words(raw: str, audio_f32, job: _Job):

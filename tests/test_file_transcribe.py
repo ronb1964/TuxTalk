@@ -251,8 +251,10 @@ def test_whisper_text_honours_the_language_list():
             return iter([seg]), info
     model = Whisper()
     engine = ft.FileEngine(model, "whisper", "Whisper", limit_to=("en", "es"))
-    assert engine.text(_speech(1)) == "hola"
+    text = engine.text(_speech(1))
+    assert text == "hola"
     assert model.languages == [None, "es"]
+    assert text.language == "es"        # for the cleanup's "um" (language_limit.heard_in)
 
 
 def test_whisper_on_a_file_has_dictations_guards_against_repeating_itself():
