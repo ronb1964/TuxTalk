@@ -540,14 +540,15 @@ def _sway_options(board):
     """The XKB options Sway's config gives the keyboard *board* (its
     GET_INPUTS entry), or None when it sets none. An "xkb_options" for this
     keyboard's identifier, type:keyboard or * counts, on an input line or in
-    an input block. The last one for each of them stands, and the most
-    specific of them wins wherever it is in the config, as sway-input(5)
-    says: the identifier, then type:keyboard, then *. Not seen: options set
-    at run time with swaymsg, or in an xkb_file."""
-    options = {target: value for target, name, value in _sway_input_settings()
-               if name == "xkb_options"}
-    return next((options[target] for target in (board.get("identifier"), "type:keyboard", "*")
-                 if target in options), None)
+    an input block, and the last of them stands: Sway merges each "input *"
+    line into every input config it holds, and each "input type:keyboard"
+    into the keyboards' own (sway/config/input.c, store_input_config), so
+    whichever of the three it looks up holds the latest value. Not seen:
+    options set at run time with swaymsg, or in an xkb_file."""
+    targets = (board.get("identifier"), "type:keyboard", "*")
+    found = [value for target, name, value in _sway_input_settings()
+             if name == "xkb_options" and target in targets]
+    return found[-1] if found else None
 
 
 def _sway_input_settings():

@@ -653,17 +653,21 @@ def test_sway_options_come_from_its_config(sway, config, options):
 
 
 @pytest.mark.parametrize("config", [
-    "input type:keyboard xkb_options lv3:ralt_alt\ninput * xkb_options compose:rctrl\n",
+    "input type:keyboard xkb_options compose:rctrl\ninput * xkb_options lv3:ralt_alt\n",
     "input * xkb_options compose:rctrl\ninput type:keyboard xkb_options lv3:ralt_alt\n",
     "input type:keyboard xkb_options compose:rctrl\n"
     'input "1:1:AT_Translated_Set_2_keyboard" xkb_options lv3:ralt_alt\n',
-    'input "1:1:AT_Translated_Set_2_keyboard" xkb_options lv3:ralt_alt\n'
-    "input type:keyboard xkb_options compose:rctrl\n",
+    'input "1:1:AT_Translated_Set_2_keyboard" xkb_options compose:rctrl\n'
+    "input type:keyboard xkb_options lv3:ralt_alt\n",
+    "input * {\n    xkb_options compose:rctrl\n}\ninput type:keyboard {\n"
+    "    xkb_layout ch\n}\ninput * xkb_options lv3:ralt_alt\n",
 ])
-def test_the_most_specific_sway_options_win_wherever_they_are(sway, config):
-    """As sway-input(5) says: the keyboard's identifier, then type:keyboard,
-    then *. Taking the later line instead typed "@" on a German keyboard
-    as AltGr+Q with Right Alt made a plain Alt: an app's Alt+Q shortcut."""
+def test_the_last_sway_options_for_the_keyboard_win(sway, config):
+    """Sway merges each "input *" line into every input config it holds and
+    each "input type:keyboard" into the keyboards' own, so the last line
+    that reaches the keyboard stands. Taking another typed "@" on a German
+    keyboard as AltGr+Q with Right Alt made a plain Alt: an app's Alt+Q
+    shortcut."""
     sway.inputs = [_SWAY_KEYBOARD]
     sway.config = config
     assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
