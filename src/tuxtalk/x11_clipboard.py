@@ -210,7 +210,7 @@ class X11Board:
         try:
             saved = _ask("CLIPBOARD", lambda _board, done: _ask_owner(done), deadline)
         except TimeoutError:
-            logger.warning("Couldn't read the clipboard to restore it later: GTK's thread was busy")
+            logger.warning("Couldn't read the clipboard in time to restore it later")
             return NOTHING
         if saved is _UNREADABLE:
             logger.info("The app that owns the clipboard didn't answer; not restoring it")
@@ -284,7 +284,7 @@ class X11Selection:
             owned = _on_gtk(_own_probe, probe, deadline=deadline)
         except TimeoutError as e:
             GLib.idle_add(_take_back_probe, probe, saved)
-            raise OSError("GTK's thread was busy") from e
+            raise OSError("the probe couldn't be offered in time") from e
         if not owned:
             raise OSError("the X server didn't let TuxTalk own the clipboard")
 

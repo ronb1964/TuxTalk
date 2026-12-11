@@ -548,7 +548,8 @@ def test_gtk_too_busy_to_read_or_restore_is_logged(board, monkeypatch, caplog):
     with caplog.at_level("INFO", logger="tuxtalk.x11_clipboard"):
         assert x11.X11Board.read() is cb.NOTHING
         assert x11.X11Board.put_back(cb.EMPTY, "dictated words") is False
-    assert caplog.text.count("GTK's thread was busy") == 2
+    assert "Couldn't read the clipboard in time to restore it later" in caplog.text
+    assert "Couldn't restore the clipboard: GTK's thread was busy" in caplog.text
 
 
 # --- Voice editing: the selection an app's Ctrl+C copies (X11Selection) ----------------
