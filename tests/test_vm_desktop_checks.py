@@ -2,6 +2,7 @@
 (xprop, wpctl, pactl, the sound server's streams). A misread answer would
 pass or fail a check for the wrong reason, so each reading is pinned here.
 """
+import contextlib
 import re
 import types
 from collections import namedtuple
@@ -143,6 +144,29 @@ def test_only_the_picture_the_check_took_is_counted_and_removed(clock):
     files, _sizes, _dims, _log, _shot = desktop._pictures_from(run, "take_screenshot", "shot")
     assert files == [folder.NEW]
     assert folder.removed == [folder.NEW] and folder.OLD in folder.files
+
+
+@pytest.mark.parametrize("answers, status", [
+    ([False, False, True], "pass"),
+    ([None, None, True], "pass"),
+    ([None], "manual"),
+    ([False], "fail"),
+])
+def test_the_overview_passes_only_when_the_desktop_says_it_opened(
+        monkeypatch, clock, answers, status):
+    """A desktop that couldn't be asked ended the wait at once and the check
+    passed, the overview never seen open: now that is the screenshot's to
+    show (manual), and an overview opening a moment later still passes."""
+    monkeypatch.setattr(desktop, "_overview_state",   # the last answer stays
+                        lambda _run: answers.pop(0) if len(answers) > 1 else answers[0])
+    monkeypatch.setattr(desktop, "_open_apps_on", lambda _run: contextlib.nullcontext())
+    monkeypatch.setattr(desktop, "_said", lambda *_a: ("Voice command: overview", ""))
+    monkeypatch.setattr(desktop, "_not_a_command", lambda *_a: None)
+    vm = types.SimpleNamespace(spec=types.SimpleNamespace(tags=("gnome",)),
+                               tap=lambda _key: None)
+    run = types.SimpleNamespace(vm=vm, window_blind=lambda: None, sink_text=lambda: "",
+                                sink_ready=lambda **_k: None, shot=lambda name: name)
+    assert desktop.overview(run).status == status
 
 
 @pytest.mark.parametrize("answer, absent", [

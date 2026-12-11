@@ -715,8 +715,9 @@ def overview(run):
         log, heard = _said(run, "show_all_windows", "Voice command: overview")
         if bad := _not_a_command(run, "show_all_windows", log, heard):
             return bad
-        opened = _until(5, lambda: _overview_state(run) is not False)
-        opened = _overview_state(run) if opened else False
+        # Waited for as open: a desktop that can't be asked (None) is no
+        # answer, and is said so rather than passed.
+        opened = _until(5, lambda: _overview_state(run) is True) or _overview_state(run)
         shot = run.shot("overview")
         run.vm.tap("esc")
         time.sleep(1)
@@ -726,10 +727,12 @@ def overview(run):
             return Outcome("fail", f"expected the overview open and nothing typed; open: "
                            f"{opened}; log: {'done' if done else 'not done'}", typed=typed,
                            screenshot=shot)
-        seen = ("the desktop says the overview was open" if opened else
-                "whether it opened can't be read here (the screenshot shows it)")
-        return Outcome("pass", f"TuxTalk asked for the overview; {seen}; Esc closed it",
-                       screenshot=shot)
+        if opened is None:
+            return Outcome("manual", "TuxTalk asked for the overview and nothing was typed, "
+                           "but the desktop didn't say whether it opened: the screenshot "
+                           "shows it", screenshot=shot)
+        return Outcome("pass", "TuxTalk asked for the overview; the desktop says it was open; "
+                       "Esc closed it", screenshot=shot)
 
 
 def _overview_state(run):
