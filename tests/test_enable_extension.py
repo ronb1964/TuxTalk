@@ -7,6 +7,7 @@ so the UUID is also written straight into org.gnome.shell enabled-extensions,
 which the shell reads on its next start.
 """
 
+import os
 import types
 
 
@@ -181,3 +182,37 @@ def test_a_gsettings_that_can_read_but_not_write_is_logged_not_raised(monkeypatc
     monkeypatch.setattr(ge.subprocess, "run", run)
     assert ge.enable_extension(UUID) is False
     assert "Could not change GNOME's enabled-extensions" in caplog.text
+
+
+def test_enable_fails_when_the_disabled_list_cant_be_read(monkeypatch, caplog):
+    """It may be on disabled-extensions, where GNOME won't start it: setup
+    mustn't say it worked because enabled-extensions already holds it."""
+    run, state = _fake_run(enable_rc=1, get_out=f"['{UUID}']")
+
+    def unreadable_disabled_list(argv, **kwargs):
+        if argv[:2] == ["gsettings", "get"] and argv[3] == "disabled-extensions":
+            return types.SimpleNamespace(returncode=1, stdout="", stderr="dconf is busy")
+        return run(argv, **kwargs)
+    monkeypatch.setattr(ge.subprocess, "run", unreadable_disabled_list)
+    with caplog.at_level("INFO", logger="tuxtalk"):
+        assert ge.enable_extension(UUID) is False
+    assert "Could not read GNOME's disabled-extensions: dconf is busy" in caplog.text
+
+
+def test_a_list_gsettings_prints_oddly_is_left_alone_and_logged(monkeypatch, caplog):
+    def run(argv, **k):
+        return types.SimpleNamespace(returncode=0, stdout="'not a list'\n", stderr="")
+    monkeypatch.setattr(ge.subprocess, "run", run)
+    with caplog.at_level("INFO", logger="tuxtalk"):
+        assert ge.read_enabled_extensions() is None
+    assert "Could not make out GNOME's enabled-extensions" in caplog.text
+
+
+def test_the_switch_for_all_extensions_reads_through_odd_bytes(monkeypatch, tmp_path):
+    """A gsettings that also prints bytes that aren't UTF-8 (a warning in
+    another encoding): they raised out of the look at the extension."""
+    gsettings = tmp_path / "gsettings"
+    gsettings.write_text("#!/bin/sh\nprintf 'true\\n'\nprintf 'Warnung: \\377' >&2\n")
+    gsettings.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    assert ge.user_extensions_disabled() is True
