@@ -589,12 +589,27 @@ def test_the_tray_answers_restart_app(monkeypatch):
 def test_preferences_asks_the_tray_to_restart(monkeypatch):
     from tuxtalk import update_ui
     asked = []
-    iface = types.SimpleNamespace(RestartApp=lambda: asked.append(True))
+    iface = types.SimpleNamespace(RestartApp=lambda timeout: asked.append(timeout))
     monkeypatch.setattr(update_ui, "show_message",
                         lambda *a, **k: pytest.fail("no fallback needed"))
 
     assert update_ui.restart_via_tray(lambda: iface) is True
-    assert asked == [True]
+    assert asked == [update_ui.TRAY_ASK_S]
+
+
+def test_a_busy_tray_holds_preferences_seconds_not_most_of_a_minute(monkeypatch):
+    """The proxy's own introspection call has D-Bus's 25 s default and no
+    way to shorten it, and the request had the same: a tray busy on its
+    main loop froze Apply for up to 50 s."""
+    from tuxtalk import dbus_calls, update_ui
+    looked = []
+    bus = types.SimpleNamespace(
+        get_object=lambda name, path, **kw: looked.append(kw) or types.SimpleNamespace())
+    monkeypatch.setattr(dbus_calls, "session", lambda: bus)
+    monkeypatch.setattr("dbus.Interface", lambda obj, interface: obj)
+    update_ui.tray_interface()
+    assert looked == [{"introspect": False}]
+    assert update_ui.TRAY_ASK_S <= 5
 
 
 def test_preferences_explains_when_the_tray_is_unreachable(monkeypatch):

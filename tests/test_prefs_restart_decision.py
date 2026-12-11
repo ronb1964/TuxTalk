@@ -136,7 +136,7 @@ class TestApplyOrRestart:
         monkeypatch.setattr(single_instance, "held_elsewhere", lambda lock: True)
         monkeypatch.setattr(update_ui, "tray_interface", lambda: SimpleNamespace(
             RestartService=lambda: asked.append("Restart Service"),
-            RestartIfOn=lambda: asked.append("restart if on")))
+            RestartIfOn=lambda timeout: asked.append("restart if on")))
         assert prefs_cls.restart_service(None) is True
         assert asked == ["restart if on"]
 

@@ -444,13 +444,23 @@ def _installed_restart_prompt(restart=None):
     done.present()
 
 
+# How long a window waits for the tray to take a request (pass it as the
+# call's timeout=): the tray's handlers only queue the work on its main
+# loop, so a slower answer is a tray busy with something else, and the
+# window would otherwise freeze for D-Bus's default 25 s.
+TRAY_ASK_S = 5
+
+
 def tray_interface():
-    """The running tray's D-Bus interface. Raises when it can't be reached."""
+    """The running tray's D-Bus interface. Raises when it can't be reached.
+    Without introspection: that look at the object is a call of its own,
+    with D-Bus's 25 s default and no way to shorten it."""
     import dbus
     from . import dbus_calls
     from .dbus_service import DBUS_NAME, DBUS_PATH, DBUS_INTERFACE
     bus = dbus_calls.session()
-    return dbus.Interface(bus.get_object(DBUS_NAME, DBUS_PATH), DBUS_INTERFACE)
+    return dbus.Interface(bus.get_object(DBUS_NAME, DBUS_PATH, introspect=False),
+                          DBUS_INTERFACE)
 
 
 def restart_via_tray(get_interface=None) -> bool:
@@ -464,7 +474,7 @@ def restart_via_tray(get_interface=None) -> bool:
     get_interface is injectable for testing. Returns True when the tray took
     the request; otherwise the user is told to reopen TuxTalk."""
     try:
-        (get_interface or tray_interface)().RestartApp()
+        (get_interface or tray_interface)().RestartApp(timeout=TRAY_ASK_S)
         return True
     except Exception as e:
         logger.warning(f"Could not ask the tray to restart: {e}")

@@ -205,6 +205,9 @@ before 0.15.0, so older entries use that name.
 - The computer's clock being set while you hold the dictation key (an
   internet time update) no longer makes a dictation a tap, or a tap a
   dictation: the hold is timed by a clock that never jumps.
+- Preferences waits at most a few seconds for a busy tray when Apply
+  restarts dictation or an update restarts TuxTalk; it could freeze for
+  up to 50 seconds.
 
 ## [0.27.0] - 2026-12-08
 
