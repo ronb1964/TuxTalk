@@ -678,7 +678,7 @@ def test_preferences_package_update_restarts_through_the_tray(prefs_update, monk
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart: ran.append((kind, restart)))
+                        lambda release, kind, restart, done: ran.append((kind, restart)))
     prefs_update._on_download_update_clicked(None)
     kind, restart = ran[0]
     assert kind == "deb"
@@ -696,13 +696,47 @@ def test_a_package_update_saves_what_isnt_saved_before_it_restarts(prefs_update,
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart: ran.append(restart))
+                        lambda release, kind, restart, done: ran.append(restart))
     monkeypatch.setattr(prefs_update.win, "save_before_restart",
                         lambda: prefs_update.asked.append("save") or saved)
     prefs_update._on_download_update_clicked(None)
     assert prefs_update.asked == []                 # nothing saved before "Restart Now"
     ran[0]()
     assert prefs_update.asked == (["save", "restart"] if saved else ["save"])
+
+
+def test_an_uninstall_cant_close_preferences_while_a_package_update_runs(prefs_update,
+                                                                         monkeypatch):
+    """The root install outlives a closed window: an uninstall that closed
+    Preferences meanwhile could have TuxTalk installed again after it."""
+    from tuxtalk import update_ui
+    ran = []
+    monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
+    monkeypatch.setattr(update_ui, "run_package_update",
+                        lambda release, kind, restart, done: ran.append(done))
+    win = prefs_update.win
+    prefs_update._on_download_update_clicked(None)
+    assert win.on_window_close(None, None) is True      # the uninstall's close waits
+    assert not win.window.get_sensitive()
+    ran[0]()                                            # the install is over
+    assert win.window.get_sensitive() and not win._busy
+
+
+@pytest.mark.parametrize("installed", [True, False])
+def test_preferences_is_held_while_its_appimage_update_runs(prefs_update, monkeypatch,
+                                                            idle_queue, installed):
+    from tuxtalk import update_ui
+    held = []
+    monkeypatch.setattr(installation, "get_install_type", lambda: "appimage")
+    monkeypatch.setattr(update_ui, "show_message", lambda *a, **k: None)
+    monkeypatch.setattr(update_install, "download_update",
+                        lambda *a, **k: held.append(prefs_update.win._busy) or APPIMAGE_DOWNLOAD)
+    monkeypatch.setattr(update_install, "install_appimage_update",
+                        lambda path, progress: (installed, "" if installed else "No room"))
+    prefs_update._on_download_update_clicked(None)
+    idle_queue(lambda: not prefs_update.win._busy)
+    assert held == [True]
+    assert prefs_update.win.window.get_sensitive()
 
 
 # ---- package updates ----------------------------------------------------

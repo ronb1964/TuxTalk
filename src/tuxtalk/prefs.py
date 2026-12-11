@@ -553,13 +553,18 @@ class PreferencesWindow:
         """The window can't be used, its close button included, while code
         inside Apply runs the main loop (KDE's wait): a second Apply, OK or
         Cancel would otherwise run inside the first."""
-        self.window.set_sensitive(False)
-        self._busy = True
+        self.set_busy(True)
         try:
             yield
         finally:
-            self._busy = False
-            self.window.set_sensitive(True)
+            self.set_busy(False)
+
+    def set_busy(self, on):
+        """Hold the window as busy() does, or let it go, for work whose end
+        comes later in a callback: an update downloading and installing on
+        its own thread, which an uninstall must not close the window under."""
+        self._busy = on
+        self.window.set_sensitive(not on)
 
     def _apply_launch_at_login(self, before):
         """Create or turn off the autostart entry, as onboarding does

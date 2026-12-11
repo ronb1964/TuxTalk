@@ -314,14 +314,15 @@ def _update_buttons(dialog, method, release):
 
 
 def run_appimage_update(release, restart, *, parent=None, failed=None,
-                        quitting=lambda: False, run_install=None):
+                        quitting=lambda: False, run_install=None, done=lambda: None):
     """Download *release*'s AppImage (checked against the release's
     SHA256SUMS.txt) and install it, behind a progress
     window over *parent* (None: from the tray) that can't be closed
     meanwhile; then *restart()* onto it, or say why it didn't go in, also to
     *failed(message)*. Nothing is installed once *quitting()*, and nothing
     said. *run_install(install)* runs the install: the tray's lets a Quit
-    wait for an install under way. Only for a release with an AppImage."""
+    wait for an install under way. *done()* runs first when it's over,
+    whatever the outcome. Only for a release with an AppImage."""
     def work(progress):
         """On its own thread: the download, then the install; (installed, why not)."""
         said = [""]
@@ -343,6 +344,7 @@ def run_appimage_update(release, restart, *, parent=None, failed=None,
         return run_install(install) if run_install else install()
 
     def finish(result):
+        done()
         success, message = result or (False, UNEXPECTED)
         logger.info(f"AppImage update: installed={success}, {message}")
         if success:
@@ -364,7 +366,8 @@ def _set_margins(widget, value):
     widget.set_margin_bottom(value)
 
 
-def run_package_update(release, install_type, restart=None, *, quitting=lambda: False):
+def run_package_update(release, install_type, restart=None, *, quitting=lambda: False,
+                       done=lambda: None):
     """Download + pkexec-install the .rpm/.deb for `install_type`, then offer to
     restart. Shows its own progress and result dialogs. Call from the GTK thread.
 
@@ -373,9 +376,11 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     restart_via_tray, which asks the tray to do the same. If None, the dialog
     tells the user to reopen TuxTalk instead. *quitting* says when TuxTalk
     began quitting meanwhile: then nothing is installed after the download,
-    and no result is shown (an install already started finishes)."""
+    and no result is shown (an install already started finishes). *done()*
+    runs first when it's over, whatever the outcome."""
     url, filename = update_install.get_package_asset(release, install_type)
     if not url:
+        done()
         _error("This release has no package for your install type.\n"
                "Please update from the GitHub release page.")
         return
@@ -405,6 +410,7 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
             return False, f"The update failed: {e}\n\nPlease try again or update from GitHub."
 
     def finish(result):
+        done()
         if quitting():
             return
         success, message = result
