@@ -15,7 +15,7 @@
   <a href="https://aur.archlinux.org/packages/tuxtalk-appimage"><img src="https://img.shields.io/aur/version/tuxtalk-appimage" alt="AUR version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <a href="https://github.com/ronb1964/TuxTalk/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/ronb1964/TuxTalk/tests.yml?branch=main&label=tests" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/GNOME%20%C2%B7%20KDE%20%C2%B7%20COSMIC%20%C2%B7%20Sway%20%C2%B7%20X11-supported-555" alt="GNOME, KDE, COSMIC, Sway and X11">
+  <img src="https://img.shields.io/badge/GNOME%20%C2%B7%20KDE%20%C2%B7%20COSMIC%20%C2%B7%20Sway%20%C2%B7%20Hyprland%20%C2%B7%20X11-supported-555" alt="GNOME, KDE, COSMIC, Sway, Hyprland and X11">
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@ Want something else? One button shows every choice, with what it costs you in do
 
 ### Teach it your words
 
-Names, brands, the part numbers you use every day. Put them in **Your Words**, in the Words tab, and they come out spelled your way, with Parakeet or Whisper, even when the model hears them split up, like "tux talk". If one still comes out wrong, say "fix that word" or pick it out of a recent dictation with **Fix a Word**, type it the right way, and it's fixed from then on. Or just retype it in the app: when you start your next dictation, TuxTalk asks whether to remember it. Each fix is kept under its word.
+Names, brands, the part numbers you use every day. Put them in **Your Words**, in the Words tab, and they come out spelled your way, with Parakeet or Whisper, even when the model hears them split up, like "tux talk". If one still comes out wrong, say "fix that word" or pick it out of a recent dictation with **Fix a Word**, type it the right way, and it's fixed from then on. Or just retype it in the app and say "remember that", or start your next dictation and TuxTalk asks whether to remember it. Each fix is kept under its word.
 
 Snippets are your own shortcuts, like "my email" for your address.
 
@@ -161,7 +161,7 @@ I'm Ron, and I don't write code. TuxTalk is written by Claude, Anthropic's AI, a
 
 I know what a lot of people think of AI-written apps, and plenty of the time they've earned it. Thing is, I don't want TuxTalk to be one of those. Keeping the code clean matters to me as much as the app working. That means nothing left lying around that isn't used, no two pieces of code doing the same job, comments that explain why something is there, and a [written checklist](CLAUDE.md#code-a-human-reviewer-would-respect--every-change) every change has to meet before it goes in. The goal is that an experienced developer can open any file and think it's well put together, not just that it happens to work.
 
-And it's not only my word. Over 10,000 automated tests run on every change. Before a release it gets tested in virtual machines on Ubuntu, Linux Mint, Fedora Silverblue, Fedora KDE, Zorin, Pop!_OS, openSUSE Tumbleweed and Debian, plus Nobara, which I use it on every day. The hotkey helper had a security review from another developer, guelz, who went on to contribute a feature too. If you read the code and something looks off, open an issue. I'd rather hear it.
+And it's not only my word. Over 10,000 automated tests run on every change. Before a release it gets tested in virtual machines on Ubuntu, Linux Mint, Fedora Silverblue, Fedora KDE, Zorin, Pop!_OS, openSUSE Tumbleweed, Debian and CachyOS (on Hyprland and on Sway), plus Nobara, which I use it on every day. The hotkey helper had a security review from another developer, guelz, who went on to contribute a feature too. If you read the code and something looks off, open an issue. I'd rather hear it.
 
 There's more about who's behind TuxTalk on the [About page](https://tuxtalk.app/about.html).
 
@@ -333,7 +333,8 @@ menu entry and the GNOME extension, and it turns your desktop's accessibility of
 again if TuxTalk turned it on. It may ask for your password once. The speech
 and AI models sit in a download folder other apps can share, so they go only
 if you tick that box too. Your settings and word list stay unless you tick the
-box to delete them, so installing again picks up where you left off.
+box to delete them, so installing again picks up where you left off. TuxTalk's
+log goes either way, since it can hold what you dictated.
 
 If TuxTalk won't open, the same thing runs from a terminal:
 
@@ -373,8 +374,9 @@ gnome-extensions uninstall talktype@ronb1964.github.io
 ```
 
 The `rm -rf ~/.local/share/TuxTalk ~/.config/tuxtalk` line also deletes your
-settings and word list; leave out `~/.config/tuxtalk` to keep them. The last
-line only matters on GNOME.
+settings and word list. To keep them, leave out `~/.config/tuxtalk` and delete
+just the log, which can hold what you dictated:
+`rm -f ~/.config/tuxtalk/tuxtalk.log*`. The last line only matters on GNOME.
 
 Versions before 0.16 may also have set up a typing service and put you in the
 `input` group. 0.18 and later remove that service when they start; if it's
@@ -412,7 +414,7 @@ remapper, for instance). Log out and back in afterwards.
 | **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search (an app that needs Ctrl+Alt+O, like a JetBrains IDE's Optimize Imports, doesn't get it while dictation's on: pick another key in Preferences → General → Show more shortcuts) |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
-No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on Hyprland that needs its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
+No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
 
 Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--stop`). For the AppImage, use the AppImage file, by its full path, e.g. `/home/you/AppImages/TuxTalk.AppImage --toggle` (GNOME runs a shortcut without a shell, so `~` doesn't work there; Help shows yours). It starts TuxTalk if it isn't running and waits for the speech model to load, so the toggle is never lost.
 
@@ -436,17 +438,17 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Plain text in terminals.** No capital at the start and no period at the end when you dictate a command.
 - **Voice editing (Labs).** Select text, hold Shift+F8 and say how to change it. Tone and rewrites go to the AI, while caps, lists, commas and removing a word are done exactly in code. Bold, italics and underline work in LibreOffice and other word processors. Or end a dictation with "make that formal" (or friendlier, casual, polite, professional) and it's typed already rewritten, never sent by itself.
 - **Select and move by voice (Labs).** Say "select the last sentence" or "go to the end" on its own and TuxTalk does it instead of typing it.
-- **Open apps by voice (Labs).** "open Firefox", "open the browser", "open email". If it's already open it comes to the front, except on COSMIC, where it starts again. A script of your own opens too once it has a menu entry (Help → Writing says how).
-- **Windows, tabs and pages by voice (Labs).** "snap left", "switch to Firefox", "close window", "new tab", "go back a page", "scroll down 5", "go to youtube.com" or "web search cheap tires".
+- **Open apps by voice (Labs).** "open Firefox", "open the browser", "open email". If it's already open it comes to the front, except on COSMIC, and on GNOME without TuxTalk's extension, where it starts again. A script of your own opens too once it has a menu entry (Help → Writing says how).
+- **Windows, tabs and pages by voice (Labs).** "snap left", "switch to Firefox", "close window", "new tab", "go back a page", "scroll down 5", "go to youtube.com" or "web search cheap tires". On Hyprland and Sway there's no minimizing, snapping or show desktop, and "maximize window" is full screen on Sway; COSMIC can't do the window commands yet and says so.
 - **The rest of your desktop by voice (Labs).** "show desktop", "switch to desktop two", "volume down", "pause music", "lock screen", "take a screenshot". Forget one and "what can I say" brings up the list.
-- **Click what you see (Labs).** "click Save" presses the button, link, tab or menu item called that, in KDE and GNOME apps, Firefox and Chrome (on GNOME with TuxTalk's GNOME extension on). "show numbers" numbers everything that can be clicked, and you say the number.
+- **Click what you see (Labs).** "click Save" presses the button, link, tab or menu item called that, in KDE and GNOME apps, Firefox and Chrome, once TuxTalk has turned on the desktop's accessibility (on GNOME, with TuxTalk's GNOME extension on too). "show numbers" numbers everything that can be clicked, and you say the number. In German, "klick auf Speichern" and "Nummern anzeigen".
 - **Mouse by voice (Labs).** "mouse grid", a number or two, then "click". On KDE, GNOME and Cinnamon the desktop zooms in on the part you picked, and "left 3" or "up two" nudges the click a few pixels.
 - **Snippets.** Make a phrase type anything you want, like "my email" for your address.
 - **Your Words.** The names and terms you use, spelled your way.
 - **Fix a Word.** Teach it a name or term it keeps getting wrong. Or just say "fix that word" right after a dictation.
 - **Learns from your fixes.** Retype a name it got wrong and say "remember that", or start your next dictation and a small note asks whether to remember it. Nothing is saved unless you say so, and up to three names fixed in one dictation are remembered together. In apps that let TuxTalk read the text around the cursor, in English for now.
 - **Help you can search.** Type in Help, or press Ctrl+F, and every card and voice command that matches shows up with the tab it's on; click one to go there.
-- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is, like Advanced → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it. Ctrl+Alt+O opens Preferences from any window with the keyboard already in that box.
+- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is, like Advanced → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it. Ctrl+Alt+O opens Preferences from any window with the keyboard already in that box (pick another key in Preferences → General → Show more shortcuts).
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
 - **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10. If the engine fails partway, what it had done is kept, and it tells you when part of a file's sound was damaged.
 - **Pauses your music and videos** while you talk, and starts back up only what it paused.
@@ -570,9 +572,11 @@ With **Voice commands in** set to Deutsch, most commands above can be said in Ge
 | "Enter drücken" / "Tab drücken" (at the end) | Presses the key |
 | "das letzte Wort löschen" / "alles löschen" | Undo, as above |
 | "Wort korrigieren" | Opens Fix a Word |
+| "merk dir das" | Remembers a name you fixed by hand, as "remember that" does |
 | "wörtlich Punkt" at the start, after a pause, a line break or a dash | Types the word "Punkt" |
 | "das Wort Punkt", anywhere | Types "das Wort Punkt" |
 | "alles in Großbuchstaben" / "die Kommas entfernen" (voice editing) | Done exactly, without the AI |
+| "klick auf Speichern" / "Nummern anzeigen" (Labs) | Clicks by name, as "click Save" / "show numbers" do |
 
 The same words in an ordinary sentence stay words: "auf den Punkt", "Punkt 12 Uhr", "drei Komma fünf". So does "wörtlich" in the middle of a sentence: "Das meine ich wörtlich Ausrufezeichen" types "Das meine ich wörtlich!". Before "Enter drücken" or "Tab drücken", "wörtlich" anywhere keeps the key from being pressed: the words are typed. The Labs commands work in German too ("den letzten Satz markieren", "Firefox öffnen", "Fenster schließen", "Mausraster"), with their Labs setting on. The Voice Commands window shows the German words first once Deutsch is on. Changing your mind mid-sentence ("no wait") and the tone word ("make that formal") stay English.
 
