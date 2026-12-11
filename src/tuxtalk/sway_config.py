@@ -7,13 +7,17 @@ Sway runs an include where it stands, so a line after the include overrides
 what the included file set, and it finds a relative path from the folder of
 the file that includes it (it changes to that folder first). It fills in a
 $variable as it reads each line, with the value set by then: a later "set"
-changes the lines after it, never the ones before. Which config Sway
-started with (sway -c, ~/.sway/config, the user's Sway folder...) comes from
-its GET_VERSION answer; the user's Sway folder stands in when that has none.
+changes the lines after it, never the ones before. An include may name
+several paths, each a glob, quoted where it holds a space; Sway splits and
+expands them as a shell would (wordexp in sway/config.c) and reads the files
+in that order. Which config Sway started with (sway -c, ~/.sway/config, the
+user's Sway folder...) comes from its GET_VERSION answer; the user's Sway
+folder stands in when that has none.
 """
 import glob
 import os
 import re
+import shlex
 
 from . import desktop_detect
 from .compositor_ipc import I3_GET_CONFIG, I3_GET_VERSION, i3_request
@@ -24,6 +28,10 @@ logger = setup_logger(__name__)
 _SET = re.compile(r"^[ \t]*set[ \t]+(\$\S+)[ \t]+(.*?)[ \t]*$")
 _INCLUDE = re.compile(r"^[ \t]*include[ \t]+(.+?)[ \t]*$")
 _MOST_FILES = 50        # a config including itself, or a glob gone wide
+
+# The config file each Sway started with, by its socket's path: read() runs
+# before every typed chunk, and a running Sway never changes it.
+_loaded_configs = {}
 
 
 def read_optional(path) -> str:
@@ -64,20 +72,43 @@ def _expanded(text, folder, variables, included) -> list:
         if not include:
             lines.append(line)
             continue
-        pattern = os.path.expanduser(os.path.expandvars(include.group(1).strip("'\"")))
-        for path in sorted(glob.glob(os.path.join(folder, pattern))):
+        for path in _included_paths(include.group(1), folder):
             real = os.path.realpath(path)
-            if real not in included and len(included) < _MOST_FILES:
-                included.add(real)
-                lines += _expanded(read_optional(path), os.path.dirname(real), variables,
-                                   included)
+            if real in included:
+                continue
+            if len(included) == _MOST_FILES:
+                # Guessing past what can be read would take keys the user binds.
+                raise ValueError(f"Sway's config includes more than {_MOST_FILES} files; "
+                                 f"{path} and any after it weren't read")
+            included.add(real)
+            lines += _expanded(read_optional(path), os.path.dirname(real), variables, included)
     return lines
+
+
+def _included_paths(paths, folder) -> list:
+    """The files an include of *paths* ("keys/common 'my keys'") reads, in
+    order: each path split off as a shell would, ~ and $VARIABLES of the
+    environment filled in, and its glob expanded from *folder*. None when
+    the quotes don't close, as Sway's wordexp refuses that."""
+    try:
+        words = shlex.split(paths)
+    except ValueError:
+        logger.info(f"Sway's config has an include it can't read: include {paths}")
+        return []
+    found = []
+    for word in words:
+        pattern = os.path.expanduser(os.path.expandvars(word))
+        found += sorted(glob.glob(os.path.join(folder, pattern)))
+    return found
 
 
 def _top_folder(path) -> str:
     """The folder of the config the Sway on the socket at *path* started
     with, where its relative includes are found from."""
-    loaded = i3_request(path, I3_GET_VERSION).get("loaded_config_file_name") or ""
+    if path not in _loaded_configs:
+        _loaded_configs[path] = (i3_request(path, I3_GET_VERSION)
+                                 .get("loaded_config_file_name") or "")
+    loaded = _loaded_configs[path]
     if os.path.isabs(loaded):
         return os.path.dirname(loaded)
     return os.path.join(desktop_detect.config_home(), "sway")
@@ -86,7 +117,8 @@ def _top_folder(path) -> str:
 def read(path) -> str:
     """The config of the Sway on the IPC socket at *path* as it loaded it,
     with the files it includes in place and the $variables filled in.
-    Raises OSError when Sway can't be asked."""
+    Raises OSError when Sway can't be asked, ValueError when it includes
+    more files than are read."""
     lines = _expanded(i3_request(path, I3_GET_CONFIG).get("config", ""), _top_folder(path),
                       {}, set())
     return "\n".join(lines)
