@@ -204,10 +204,7 @@ def _put_clipboard_back(put_back, went_in):
         return
     pasted = went_in[-1]
     also = (pasted, *pasted.split("\n"))
-    if EDIT_RESTORE_DELAY_S:
-        clipboard.put_back_later(put_back, EDIT_RESTORE_DELAY_S, also)
-    else:
-        put_back(also=also)
+    clipboard.put_back_later(put_back, EDIT_RESTORE_DELAY_S, also)
 
 
 def _comparable(text: str) -> list:

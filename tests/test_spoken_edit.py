@@ -24,6 +24,7 @@ from voice_edit_rig import FakeBoard, fake_edit_world
 
 # The real one, before a test's fake world replaces it.
 REAL_COPY_SELECTION = clipboard.copy_selection
+REAL_PUT_BACK_LATER = clipboard.put_back_later
 
 S = "SHIFT"
 
@@ -487,7 +488,7 @@ def test_after_esc_on_edit_that_the_users_clipboard_comes_back(edit_env, edit_th
     monkeypatch.setattr(clipboard, "copy_selection",
                         lambda send, **_: REAL_COPY_SELECTION(send, sleep=lambda s: _time_passes()))
     monkeypatch.setattr(keyboard_output, "send_copy_keystroke", lambda claim=None: board.ctrl_c())
-    monkeypatch.setattr(voice_edit, "EDIT_RESTORE_DELAY_S", 1.0)
+    monkeypatch.setattr(clipboard, "put_back_later", REAL_PUT_BACK_LATER)
     monkeypatch.setattr(HeldTimer, "pending", [])
     monkeypatch.setattr("threading.Timer", HeldTimer)
     message = rs.state.current.message
@@ -517,7 +518,7 @@ def test_the_users_clipboard_waits_only_for_a_pasted_rewrite(edit_env, edit_that
     monkeypatch.setattr(clipboard, "copy_selection",
                         lambda send, **_: REAL_COPY_SELECTION(send, sleep=lambda s: None))
     monkeypatch.setattr(keyboard_output, "send_copy_keystroke", lambda claim=None: board.ctrl_c())
-    monkeypatch.setattr(voice_edit, "EDIT_RESTORE_DELAY_S", 1.0)
+    monkeypatch.setattr(clipboard, "put_back_later", REAL_PUT_BACK_LATER)
     monkeypatch.setattr(HeldTimer, "pending", [])
     monkeypatch.setattr("threading.Timer", HeldTimer)
     if outcome == "ai_not_ready":

@@ -1,7 +1,7 @@
 """The world around a voice edit, faked, for the voice editing tests
 (test_voice_editing.py, test_spoken_edit.py)."""
 from tuxtalk import clipboard as cb
-from tuxtalk import delivery, history, voice_edit
+from tuxtalk import delivery, history
 from tuxtalk import engine as speech_engine
 from tuxtalk import live_settings as live
 
@@ -42,10 +42,16 @@ def fake_edit_world(monkeypatch):
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen["notices"].append(msg))
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *a: seen["beeps"].append(a))
     monkeypatch.setattr(history, "add_entry", lambda text: seen["history"].append(text))
-    monkeypatch.setattr(voice_edit, "EDIT_RESTORE_DELAY_S", 0)
+    monkeypatch.setattr(cb, "put_back_later", put_back_now)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     seen["engine"], seen["selection"] = engine, selection
     return seen
+
+
+def put_back_now(put_back, delay, also):
+    """clipboard.put_back_later without its wait, for tests that check the
+    clipboard right after an edit."""
+    put_back(also=also)
 
 
 class FakeBoard:

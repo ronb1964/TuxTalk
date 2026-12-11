@@ -12,6 +12,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from gtk_text import find, shown_text  # noqa: E402
+from voice_edit_rig import put_back_now  # noqa: E402
 from tuxtalk import config  # noqa: E402
 from tuxtalk import logger as tlog  # noqa: E402
 from tuxtalk import live_settings as live  # noqa: E402
@@ -304,7 +305,7 @@ def test_a_voice_edit_never_writes_the_words(monkeypatch, caplog, capsys):
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, one_block=False, **kw:
                         typed.append(text) or "ok")
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr(voice_edit, "EDIT_RESTORE_DELAY_S", 0)
+    monkeypatch.setattr(cb, "put_back_later", put_back_now)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
@@ -418,7 +419,7 @@ def test_a_voice_edit_typing_error_never_writes_the_words(monkeypatch, caplog, c
     monkeypatch.setattr(delivery, "inject_text", _words_in_an_error)
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr(voice_edit, "EDIT_RESTORE_DELAY_S", 0)
+    monkeypatch.setattr(cb, "put_back_later", put_back_now)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     frames = [np.full(16000, 1000, dtype=np.int16).tobytes()]
