@@ -84,13 +84,28 @@ def show_voice_commands_dialog():
     _active_dialog = dialog
     tabs = _show_body(dialog)
     # Kept with the window, which the monitor lives as long as.
-    dialog.settings_monitor = commands_cards.follow_settings(dialog, lambda: _show_body(dialog))
+    dialog.settings_monitor = commands_cards.follow_settings(dialog, lambda: _refresh(dialog))
     dialog.show_all()
     # On the tabs, as in Help: the intro, which can be selected, would take
     # the focus first, and Left and Right would move a cursor in it.
     tabs.grab_focus()
     dialog.present()
     return dialog
+
+
+def _refresh(dialog) -> None:
+    """The settings saved while *dialog* is open: its body built again if
+    what it shows changed, the keyboard back on the tabs if it was in the
+    old body. Nothing for a window closed since the refresh was queued: it
+    would leave its tabs behind for the next window to show."""
+    if _active_dialog is not dialog:
+        return
+    old = _active_tabs
+    focus = dialog.get_focus()
+    held = focus is not None and focus.is_ancestor(old.get_parent())
+    tabs = _show_body(dialog)
+    if held and tabs is not old:
+        tabs.grab_focus()
 
 
 def _show_body(dialog):
