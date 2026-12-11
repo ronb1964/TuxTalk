@@ -21,17 +21,41 @@ def dialog(welcome_screen):
 
 
 def test_a_failed_fix_is_reported_and_can_be_retried(dialog, monkeypatch):
-    dialogs = []
-    monkeypatch.setattr("tuxtalk.ui_style.message_dialog", lambda **k: dialogs.append(k) or None)
+    """Said in a box as success is, so a screen reader reads it out too: a
+    changed label alone is never announced."""
+    warned = []
+    monkeypatch.setattr(wd, "show_message",
+                        lambda parent, kind, title, text="", **k: warned.append((kind, text)))
     button = dialog.fix_typing_button
     outcome = {"results": ["❌ Permissions: udevadm not found"], "uinput_fixed": False,
-               "needs_restart": False, "sees_no_keyboard": False}
+               "cancelled": False, "needs_restart": False, "sees_no_keyboard": False}
     dialog._finish_fix_typing(button, outcome)
     assert button.get_sensitive()
     assert "Fix Typing" in button.get_label()
     assert "udevadm not found" in dialog.typing_status_label.get_text()
     assert "permissions configured" not in dialog.typing_status_label.get_text().lower()
-    assert dialogs == []          # no "Permissions Configured" box
+    assert [kind for kind, text in warned] == [Gtk.MessageType.WARNING]
+    assert "udevadm not found" in warned[0][1]
+
+
+def test_a_cancelled_password_prompt_needs_no_box(dialog, monkeypatch):
+    warned = []
+    monkeypatch.setattr(wd, "show_message", lambda *a, **k: warned.append(a))
+    dialog._finish_fix_typing(dialog.fix_typing_button, {
+        "results": ["⚠️ Permissions setup cancelled"], "uinput_fixed": False,
+        "cancelled": True, "needs_restart": False, "sees_no_keyboard": False})
+    assert warned == []
+
+
+def test_a_failed_portaudio_install_is_said_in_a_box(needs_portaudio, monkeypatch):
+    warned = []
+    monkeypatch.setattr(wd, "show_message",
+                        lambda parent, kind, title, text="", **k: warned.append((kind, text)))
+    d = needs_portaudio
+    d._finish_install_portaudio(d.install_portaudio_button, (False, "dnf: no such package"))
+    d._finish_install_portaudio(d.install_portaudio_button, (False, "Installation cancelled"))
+    assert [kind for kind, text in warned] == [Gtk.MessageType.WARNING]
+    assert "no such package" in warned[0][1]
 
 
 def test_a_cancelled_fix_says_so(monkeypatch):
@@ -131,7 +155,7 @@ def needs_uinput(welcome_screen, monkeypatch, message_boxes):
 
 def _fix_outcome(ok):
     return {"results": [] if ok else ["❌ Permissions: cancelled"], "uinput_fixed": ok,
-            "needs_restart": False, "sees_no_keyboard": False}
+            "cancelled": not ok, "needs_restart": False, "sees_no_keyboard": False}
 
 
 def test_set_it_up_runs_the_typing_fix_first(needs_uinput, monkeypatch):

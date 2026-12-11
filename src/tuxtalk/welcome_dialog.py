@@ -216,21 +216,23 @@ def _status_markup(text, color, max_lines=4):
 def _fix_typing_steps():
     """The blocking part of Fix Typing; runs off the GTK thread.
 
-    Returns a dict: results (lines to show), uinput_fixed, needs_restart,
-    and sees_no_keyboard: the helper, installed now, says it reads no
-    keyboard, so the hotkeys still can't work.
+    Returns a dict: results (lines to show), uinput_fixed, cancelled (the
+    password was asked for and cancelled), needs_restart, and
+    sees_no_keyboard: the helper, installed now, says it reads no keyboard,
+    so the hotkeys still can't work.
     """
     from tuxtalk.secure_input import fix_permissions
     logger.info("Setting up typing and hotkey permissions...")
     fixed, message, needs_restart = fix_permissions()
+    cancelled = not fixed and "cancelled" in message.lower()
     if fixed:
         logger.info("Typing and hotkey permissions set up")
         results = ["✅ Device permissions configured"]
     else:
         logger.warning(f"Permission setup result: {message}")
-        results = (["⚠️ Permissions setup cancelled"] if "cancelled" in message.lower()
+        results = (["⚠️ Permissions setup cancelled"] if cancelled
                    else [f"❌ Permissions: {message}"])
-    return {"results": results, "uinput_fixed": fixed,
+    return {"results": results, "uinput_fixed": fixed, "cancelled": cancelled,
             "needs_restart": needs_restart if fixed else False,
             "sees_no_keyboard": fixed and helper_sees_no_keyboard()}
 
@@ -696,6 +698,7 @@ class WelcomeDialog:
             button.set_label("📦 Install PortAudio (Recommended)")
             self.portaudio_status_label.set_markup(
                 _status_markup(f"Error: {outcome}", "#f44336"))
+            self._say_it_failed("PortAudio Wasn't Installed", f"Error: {outcome}")
             return
         success, message = outcome
         if success:
@@ -727,6 +730,15 @@ class WelcomeDialog:
                 )
             else:
                 self.portaudio_status_label.set_markup(_status_markup(message, "#f44336"))
+                self._say_it_failed("PortAudio Wasn't Installed", message)
+
+    def _say_it_failed(self, title, why):
+        """A failed install in a message box, as success is: a screen reader
+        reads a box out, not a status label that changed. Not for a
+        cancelled password prompt, which the user did themselves."""
+        lines = [line for line in str(why).splitlines() if line.strip()][:4]
+        show_message(self.dialog, Gtk.MessageType.WARNING, title,
+                     "\n".join(lines) + "\n\nYou can press the button to try again.")
 
     def _run_in_background(self, work, finish):
         """Run blocking *work* on a thread, then *finish(outcome)* on the GTK thread.
@@ -905,9 +917,13 @@ class WelcomeDialog:
         if self._continue_after_fix:
             self._continue_after_fix = False
             if self._typing_fix_pending():
-                self._continue_without_typing()
+                self._continue_without_typing()     # its own warning box
             else:
                 self._on_set_it_up(None)    # what's left: PortAudio, then OK
+        elif isinstance(outcome, Exception):
+            self._say_it_failed("Typing Setup Didn't Work", f"Error: {outcome}")
+        elif not outcome["uinput_fixed"] and not outcome["cancelled"]:
+            self._say_it_failed("Typing Setup Didn't Work", "\n".join(outcome["results"]))
 
     def _report_fix_typing(self, button, outcome):
         """Show the result of Fix Typing (GTK thread)."""

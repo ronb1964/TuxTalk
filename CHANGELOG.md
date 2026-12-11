@@ -211,6 +211,10 @@ before 0.15.0, so older entries use that name.
 - In Preferences → Speech, one failed look at the computer's hardware no
   longer hides the recommended setup for as long as the window stays open,
   and the bold setup line above it keeps following the dropdowns.
+- On the welcome screen, a Fix Typing or PortAudio install that fails says
+  so in a message box, as one that works does, so a screen reader reads it
+  out; before, only the small line beside the button changed. A cancelled
+  password prompt still just says so on that line.
 
 ## [0.27.0] - 2026-12-08
 
