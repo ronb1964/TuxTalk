@@ -182,16 +182,30 @@ def _quit_file_manager(run, program, quit_it, before, names):
     return {} if _until(10, gone) else _file_manager_windows(run, before, names)
 
 
+# The file managers' places: GTK's bookmarks (a link, then the name shown
+# if it has one) and KDE's (each with a title).
+BOOKMARKS = "~/.config/gtk-3.0/bookmarks ~/.local/share/user-places.xbel"
+# _make_folder's exit statuses for a place and for a folder already there.
+PLACE_THERE, FOLDER_THERE = 3, 4
+
+
 def _make_folder(run):
     """Makes ~/Recipes for the check: None, else why it can't. A folder or
-    bookmark of that name already there would be two things called that,
-    numbered, not clicked; and the check removes only a folder it made."""
-    bookmarks = "~/.config/gtk-3.0/bookmarks ~/.local/share/user-places.xbel"
-    made = run.vm.ssh(f"! grep -qsi '/{FOLDER}' {bookmarks} && mkdir ~/{FOLDER}", check=False)
+    place called that already there would be two things called that,
+    numbered, not clicked; and the check removes only a folder it made. A
+    place counts by its name shown as well as where it leads, so any
+    mention of the name in the places is one."""
+    made = run.vm.ssh(f"grep -qsi {FOLDER} {BOOKMARKS} && exit {PLACE_THERE}; "
+                      f"[ -e ~/{FOLDER} ] && exit {FOLDER_THERE}; mkdir ~/{FOLDER}",
+                      check=False)
     if made.returncode == 0:
         return None
-    return (f"the VM already has a {FOLDER} folder in its home folder or its file "
-            "manager's places, so the check left it alone")
+    if made.returncode == PLACE_THERE:
+        return (f"the file manager's places already name {FOLDER}, so the check didn't "
+                "make a second thing called that")
+    if made.returncode == FOLDER_THERE:
+        return f"the VM already has a {FOLDER} in its home folder, so the check left it alone"
+    return f"~/{FOLDER} couldn't be made: {made.stderr.strip() or made.returncode}"
 
 
 @check(SECTION, "click_folder_by_name", "“click recipes” clicks the folder in the file manager",

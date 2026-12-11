@@ -483,3 +483,19 @@ def test_a_centring_check_stopped_midway_keeps_its_own_error(
         desktop._tiling_centre(types.SimpleNamespace())
     if raised is desktop.Abort:
         assert "connection lost" in str(stopped.value) and tiled == [False]
+
+
+def test_sway_refusing_workspace_one_stops_the_run_saying_why(no_waiting):
+    """swaymsg prints why it failed on its error output and exits non-zero:
+    the stop says both, and the workspace still in use."""
+    def session(*command, check=True):
+        if command[:2] == ("swaymsg", "workspace"):
+            return types.SimpleNamespace(stdout="", stderr="Unable to connect to sway",
+                                         returncode=1)
+        return types.SimpleNamespace(stdout='[{"num": 2, "focused": true}]', stderr="",
+                                     returncode=0)
+    vm = types.SimpleNamespace(spec=types.SimpleNamespace(tags=("sway",)), session=session)
+    with pytest.raises(desktop.Abort) as stopped:
+        tiling.first_workspace(types.SimpleNamespace(vm=vm))
+    assert "workspace 2 in use" in str(stopped.value)
+    assert "Unable to connect to sway (exit status 1)" in str(stopped.value)

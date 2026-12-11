@@ -4,6 +4,8 @@ TuxTalk typed as words, or a misread count, would fail or pass a check for
 the wrong reason.
 """
 import contextlib
+import os
+import subprocess
 import types
 
 import pytest
@@ -96,8 +98,8 @@ class FakeVM:
         self.ssh_calls.append(command)
         if command.startswith("pkill") and self.killable:
             self.files = []
-        made = "mkdir" in command and not self.folder_there
-        return types.SimpleNamespace(returncode=0 if made or "mkdir" not in command else 1)
+        there = "mkdir" in command and self.folder_there
+        return types.SimpleNamespace(returncode=clicks.FOLDER_THERE if there else 0, stderr="")
 
     def session(self, *command, check=True):
         self.session_calls.append(command)
@@ -293,3 +295,60 @@ def test_an_accessibility_bus_that_stops_answering_isnt_taken_for_the_window_gon
     run.vm.session = quit_and_the_bus_fails
     outcome = clicks.click_folder_by_name(run)
     assert outcome.status == "fail" and "couldn't be read" in outcome.detail
+
+
+class Shell:
+    """A VM whose ssh commands run in a real shell here, with *home* as the
+    home folder: the folder check's own command, not a stand-in's idea of it."""
+
+    def __init__(self, home):
+        self.home = home
+
+    def ssh(self, command, check=True):
+        env = {"HOME": str(self.home), "PATH": os.environ["PATH"], "LC_ALL": "C"}
+        return subprocess.run(["bash", "-c", command], env=env, capture_output=True,
+                              text=True, timeout=10)
+
+
+@pytest.mark.parametrize("place, where", [
+    ("file:///home/ron/Documents/food Recipes\n", ".config/gtk-3.0/bookmarks"),
+    ('<bookmark href="file:///home/ron/Kochbuch"><title>Recipes</title></bookmark>\n',
+     ".local/share/user-places.xbel"),
+    ("file:///home/ron/Recipes\n", ".config/gtk-3.0/bookmarks"),
+])
+def test_a_place_already_called_recipes_is_left_alone(tmp_path, place, where):
+    """A place counts by the name the file manager shows, not only where it
+    leads: GTK's "food Recipes" and KDE's place titled Recipes went unseen."""
+    (tmp_path / where).parent.mkdir(parents=True)
+    (tmp_path / where).write_text(place)
+    run = types.SimpleNamespace(vm=Shell(tmp_path))
+    assert "places already name Recipes" in (clicks._make_folder(run) or "")
+    assert not (tmp_path / clicks.FOLDER).exists()
+
+
+def test_a_recipes_folder_already_in_the_home_folder_is_not_taken_for_one_made(tmp_path):
+    """`mkdir -p` would succeed here, and the check would then remove the
+    VM's own folder."""
+    (tmp_path / clicks.FOLDER).mkdir()
+    (tmp_path / clicks.FOLDER / "soup.txt").write_text("")
+    run = types.SimpleNamespace(vm=Shell(tmp_path))
+    assert "already has a Recipes in its home folder" in (clicks._make_folder(run) or "")
+
+
+def test_the_folder_is_made_when_nothing_is_called_that(tmp_path):
+    run = types.SimpleNamespace(vm=Shell(tmp_path))
+    assert clicks._make_folder(run) is None
+    assert (tmp_path / clicks.FOLDER).is_dir()
+
+
+def test_a_folder_that_cant_be_made_says_why(tmp_path):
+    """A home folder it can't write to isn't "already has a Recipes folder"."""
+    if os.geteuid() == 0:
+        pytest.skip("root can write anywhere")
+    home = tmp_path / "home"
+    home.mkdir(mode=0o500)
+    try:
+        why = clicks._make_folder(types.SimpleNamespace(vm=Shell(home)))
+    finally:
+        home.chmod(0o700)
+    assert why.startswith("~/Recipes couldn't be made") and "Permission denied" in why
