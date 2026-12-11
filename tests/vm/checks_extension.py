@@ -88,11 +88,16 @@ def ext_after_reboot(run):
                    "TuxTalk hotkey helper”", screenshot=shot)
 
 
+def _state(run):
+    """The extension's state as gnome-extensions says it ("ACTIVE"...)."""
+    info = run.vm.session("gnome-extensions", "info", UUID, check=False).stdout
+    return next((line.split(":", 1)[1].strip() for line in info.splitlines()
+                 if line.strip().startswith("State")), "not installed")
+
+
 @check(SECTION, "ext_active", "The extension is running after the login", desktops=("gnome",))
 def ext_active(run):
-    info = run.vm.session("gnome-extensions", "info", UUID, check=False).stdout
-    state = next((line.split(":", 1)[1].strip() for line in info.splitlines()
-                  if line.strip().startswith("State")), "not installed")
+    state = _state(run)
     if state in ("ACTIVE", "ENABLED"):
         return Outcome("pass", f"gnome-extensions says {state}")
     return Outcome("fail", f"gnome-extensions says {state}")
@@ -101,9 +106,10 @@ def ext_active(run):
 @check(SECTION, "ext_one_menu", "One TuxTalk menu: the tray icon hides for the extension, "
        "and comes back when it's turned off", desktops=("gnome",))
 def ext_one_menu(run):
-    """Thomas had two icons (#66): the tray decided at its start, before
-    GNOME had loaded the extension, and never looked again. It now follows
-    the extension turning on and off."""
+    """Two icons showed (#66): the tray decided at its start, before GNOME
+    had loaded the extension, and never looked again. It now follows the
+    extension turning on and off. The extension must be on again at the
+    end, or every later check of this section would run without it."""
     last = run.vm.ssh(f"grep -E 'GTK tray (enabled|hidden|shown)' {LOG} | tail -1",
                       check=False).stdout.strip()
     if "hidden" not in last:
@@ -116,6 +122,8 @@ def ext_one_menu(run):
     run.vm.session("gnome-extensions", "enable", UUID, check=False)
     hidden = run.wait_log(mark, "GTK tray hidden", timeout=15)
     shot = run.shot("one-menu")
+    if (state := _state(run)) not in ("ACTIVE", "ENABLED"):
+        raise Abort(f"the extension didn't turn on again (gnome-extensions says {state})")
     if shown is None or hidden is None:
         return Outcome("fail", f"turned off, the tray icon {'came back' if shown else 'stayed hidden'};"
                        f" turned on again, it {'hid' if hidden else 'stayed'}", screenshot=shot)
