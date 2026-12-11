@@ -187,6 +187,19 @@ def test_a_file_included_from_an_included_file_is_found_beside_it(sway, tmp_path
     assert _ours(sway) == ["Ctrl+Mod1+v", "F8"]
 
 
+def test_sways_includes_are_found_beside_the_config_it_started_with(sway, tmp_path,
+                                                                    monkeypatch):
+    """sway -c /elsewhere/config, or ~/.sway/config: its relative includes
+    are beside it, not in $XDG_CONFIG_HOME/sway."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "unused"))
+    (tmp_path / "elsewhere").mkdir()
+    (tmp_path / "elsewhere" / "keys").write_text("bindsym F9 exec grim\n")
+    sway.config_file = str(tmp_path / "elsewhere" / "config")
+    sway.config = "include keys\n"
+    th.claim(_cfg())
+    assert _ours(sway) == ["Ctrl+Mod1+v", "F8"]
+
+
 def test_the_keys_go_to_sways_default_mode_whatever_mode_is_on(sway):
     """Bound while the user is in Sway's resize mode, they would be bound
     there, and F8 would type into the app again once back in the default

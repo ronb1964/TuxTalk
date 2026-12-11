@@ -201,7 +201,7 @@ def hyprland(monkeypatch, short_dir):
 
 # --- Sway ----------------------------------------------------------------------------
 
-_RUN_COMMAND, _SUBSCRIBE, _GET_CONFIG, _GET_INPUTS = 0, 2, 9, 100
+_RUN_COMMAND, _SUBSCRIBE, _GET_VERSION, _GET_CONFIG, _GET_INPUTS = 0, 2, 7, 9, 100
 _WORKSPACE_EVENT = 0x80000000
 
 
@@ -222,13 +222,14 @@ def _i3_message(kind, reply):
 
 class FakeSway(_Server):
     """Sway's i3 IPC: GET_TREE from its windows, GET_WORKSPACES,
-    GET_OUTPUTS, GET_CONFIG (*config*) and GET_INPUTS (*inputs*), and each
-    RUN_COMMAND recorded and answered as done. bindsym and unbindsym change
-    the bindings of the mode the user is in (*mode*), or of the one named
-    first ("mode default bindsym ..."), as Sway's would: one binding per key
-    combo, and unbinding one that isn't there fails. *bindings* are the
-    default mode's. A reload makes them the config's bindsym lines again,
-    and subscribers hear it."""
+    GET_OUTPUTS, GET_VERSION (naming *config_file*, the config Sway started
+    with: "" stands for one in $XDG_CONFIG_HOME/sway), GET_CONFIG (*config*)
+    and GET_INPUTS (*inputs*), and each RUN_COMMAND recorded and answered as
+    done. bindsym and unbindsym change the bindings of the mode the user is
+    in (*mode*), or of the one named first ("mode default bindsym ..."), as
+    Sway's would: one binding per key combo, and unbinding one that isn't
+    there fails. *bindings* are the default mode's. A reload makes them the
+    config's bindsym lines again, and subscribers hear it."""
 
     def __init__(self, path):
         super().__init__(path, _read_i3)
@@ -238,6 +239,7 @@ class FakeSway(_Server):
         self.commands = []
         self.refuse = False
         self.config = ""
+        self.config_file = ""
         self.inputs = []
         self.bindings = {}          # key combo -> command, in the default mode
         self.modes = {"default": self.bindings}
@@ -255,6 +257,8 @@ class FakeSway(_Server):
         else:
             reply = {1: [{"num": self.workspace, "focused": True, "output": "DP-1"}],
                      3: self.outputs, 4: self._tree(), _GET_CONFIG: {"config": self.config},
+                     _GET_VERSION: {"major": 1, "minor": 11,
+                                    "loaded_config_file_name": self.config_file},
                      _GET_INPUTS: self.inputs}[kind]
         return _i3_message(kind, reply)
 

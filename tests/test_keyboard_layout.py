@@ -673,6 +673,15 @@ def test_the_last_sway_options_for_the_keyboard_win(sway, config):
     assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
 
 
+def test_a_sway_variable_set_again_later_keeps_the_options_it_gave(sway):
+    """Sway fills in $opts as it reads each line, with the value set by
+    then; read with the last value, the options were compose:rctrl."""
+    sway.inputs = [_SWAY_KEYBOARD]
+    sway.config = ("set $opts lv3:ralt_alt\ninput type:keyboard xkb_options $opts\n"
+                   "set $opts compose:rctrl\n")
+    assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
+
+
 def test_sway_options_from_an_included_file(sway, monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     (tmp_path / "sway").mkdir()

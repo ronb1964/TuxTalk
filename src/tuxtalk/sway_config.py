@@ -5,16 +5,18 @@ tiling_hotkeys the keys the user binds.
 
 Sway runs an include where it stands, so a line after the include overrides
 what the included file set, and it finds a relative path from the folder of
-the file that includes it (it changes to that folder first). The config Sway
-started with is taken to be in the user's Sway folder, where Sway looks for
-it first; one given with sway -c elsewhere has its relative includes missed.
+the file that includes it (it changes to that folder first). It fills in a
+$variable as it reads each line, with the value set by then: a later "set"
+changes the lines after it, never the ones before. Which config Sway
+started with (sway -c, ~/.sway/config, the user's Sway folder...) comes from
+its GET_VERSION answer; the user's Sway folder stands in when that has none.
 """
 import glob
 import os
 import re
 
 from . import desktop_detect
-from .compositor_ipc import I3_GET_CONFIG, i3_request
+from .compositor_ipc import I3_GET_CONFIG, I3_GET_VERSION, i3_request
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -46,20 +48,23 @@ def _with_variables(text, variables):
 
 
 def _expanded(text, folder, variables, included) -> list:
-    """*text*'s lines with each include replaced by the lines of the files
-    it names, found from *folder*. *variables* gathers the $variables set so
-    far, which an include's path may use; *included* the files read."""
+    """*text*'s lines, each with the $variables set before it filled in and
+    each include replaced by the lines of the files it names, found from
+    *folder*. *variables* gathers the $variables set so far; *included* the
+    files read."""
     lines = []
     for line in text.splitlines():
         setting = _SET.match(line)
         if setting:
-            variables[setting.group(1)] = setting.group(2)
+            variables[setting.group(1)] = _with_variables(setting.group(2), variables)
+            lines.append(line)
+            continue
+        line = _with_variables(line, variables)
         include = _INCLUDE.match(line)
         if not include:
             lines.append(line)
             continue
-        pattern = _with_variables(include.group(1), variables).strip("'\"")
-        pattern = os.path.expanduser(os.path.expandvars(pattern))
+        pattern = os.path.expanduser(os.path.expandvars(include.group(1).strip("'\"")))
         for path in sorted(glob.glob(os.path.join(folder, pattern))):
             real = os.path.realpath(path)
             if real not in included and len(included) < _MOST_FILES:
@@ -69,11 +74,19 @@ def _expanded(text, folder, variables, included) -> list:
     return lines
 
 
+def _top_folder(path) -> str:
+    """The folder of the config the Sway on the socket at *path* started
+    with, where its relative includes are found from."""
+    loaded = i3_request(path, I3_GET_VERSION).get("loaded_config_file_name") or ""
+    if os.path.isabs(loaded):
+        return os.path.dirname(loaded)
+    return os.path.join(desktop_detect.config_home(), "sway")
+
+
 def read(path) -> str:
     """The config of the Sway on the IPC socket at *path* as it loaded it,
     with the files it includes in place and the $variables filled in.
     Raises OSError when Sway can't be asked."""
-    variables = {}
-    lines = _expanded(i3_request(path, I3_GET_CONFIG).get("config", ""),
-                      os.path.join(desktop_detect.config_home(), "sway"), variables, set())
-    return _with_variables("\n".join(lines), variables)
+    lines = _expanded(i3_request(path, I3_GET_CONFIG).get("config", ""), _top_folder(path),
+                      {}, set())
+    return "\n".join(lines)
