@@ -24,8 +24,10 @@ from tuxtalk import recording_state as rs
 from tuxtalk import keyboard_devices
 from tuxtalk import recording
 from tuxtalk import pipeline
+from tuxtalk import live_settings as live
+from tuxtalk.hotkey_keys import track_modifier
 
-F8 = ecodes.KEY_F8
+F8, LSHIFT, RCTRL = ecodes.KEY_F8, ecodes.KEY_LEFTSHIFT, ecodes.KEY_RIGHTCTRL
 
 
 class StampedEvent(KeyEvent):
@@ -194,3 +196,53 @@ def test_a_failed_write_falls_back_to_the_old_behaviour(kb, monkeypatch):
     assert rs.state.is_recording
     kb.physical(F8, 0); pump(kb)
     assert kb.stops == [1]
+
+
+# --- a modifier pressed just before the grab (Discussion #68) -----------------------
+
+def pump_tracking(kb, held, toggle=None):
+    """pump, with the modifiers held followed as the hotkey loop does, and a
+    toggle key."""
+    for event in kb.read():
+        if keyboard_grab.is_own_injected_event(kb, event):
+            continue
+        track_modifier(held, event)
+        hotkeys._handle_key_event(event, F8, toggle, None, held, [kb], Cfg(), 0)
+
+
+def test_a_shift_pressed_just_after_the_hotkey_isnt_left_held_for_the_desktop(kb):
+    """Shift and the dictation key pressed together, the key a hair first:
+    TuxTalk reads it alone, a dictation, and grabs. Shift went down before
+    the grab, so the desktop saw it; let go during the dictation, its
+    release reached only TuxTalk, and the desktop held Shift until it was
+    pressed again, so the dictation was typed in capitals."""
+    held = set()
+    kb.physical(F8, 1)
+    kb.physical(LSHIFT, 1)                            # before TuxTalk has read F8
+    pump_tracking(kb, held)
+    assert rs.state.is_recording and kb.grabbed
+    kb.physical(LSHIFT, 0)                            # let go while grabbed
+    kb.physical(F8, 0)
+    pump_tracking(kb, held)
+    assert kb.stops == [1] and not kb.grabbed
+    assert kb.desktop_count.get(LSHIFT, 0) == 0
+    assert kb.desktop_count.get(F8, 0) == 0
+
+
+def test_shift_let_go_first_on_a_right_ctrl_toggle_isnt_left_held(kb, monkeypatch):
+    """Shift+Right Ctrl, the toggle key, starts a voice edit: Right Ctrl is
+    hidden from the desktop while it's down, so typing meanwhile isn't Ctrl
+    shortcuts. Shift let go before Right Ctrl came up was stuck the same way."""
+    monkeypatch.setattr(live, "voice_editing", True)
+    held = set()
+    kb.physical(LSHIFT, 1)
+    pump_tracking(kb, held, RCTRL)
+    kb.physical(RCTRL, 1)
+    pump_tracking(kb, held, RCTRL)
+    assert rs.state.is_recording and kb.grabbed
+    kb.physical(LSHIFT, 0)                            # first, while grabbed
+    kb.physical(RCTRL, 0)
+    pump_tracking(kb, held, RCTRL)
+    assert not kb.grabbed
+    assert kb.desktop_count.get(LSHIFT, 0) == 0
+    assert kb.desktop_count.get(RCTRL, 0) == 0
