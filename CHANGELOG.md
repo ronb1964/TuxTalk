@@ -100,6 +100,11 @@ before 0.15.0, so older entries use that name.
 - Installing TuxTalk's GNOME extension no longer says it failed when GNOME
   turned it on at once but its settings couldn't be read just then.
 
+- Preferences, Updates & Backup no longer says Check for Updates installs
+  the new package with your password where TuxTalk can't tell your
+  package manager; there it says to update with it, or from the release
+  page, as Check for Updates does.
+
 - The window and desktop commands work on Hyprland and Sway: "close
   Firefox", "switch to Firefox", "maximize window" (full screen on Sway),
   "switch to desktop three", "next desktop", "move window to desktop two",
