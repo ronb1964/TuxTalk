@@ -379,7 +379,7 @@ def _write(fn, *args, deadline=None):
     try:
         return gtk_loop.call(fn, *args, finish_within=time_left(deadline, READ_WAIT_S))
     except TimeoutError:
-        logger.info("The clipboard goes back once GTK's thread gets to it")
+        logger.info("GTK's thread is busy: the clipboard is set once it gets to it")
         return None
 
 
