@@ -98,8 +98,9 @@ _RE_TIME_AFTER_WORD_ELSEWHERE = {
     "de": re.compile(r"\b(um|ab|bis|gegen)\s+([01]?\d|2[0-3]) ([0-5]\d)\b", re.IGNORECASE),
     "es": re.compile(r"\b(las|la)\s+([01]?\d|2[0-3]) ([0-5]\d)\b", re.IGNORECASE),
 }
-# "19 oh 5": nineteen oh five.
-_RE_YEAR_OH = re.compile(r"\b(1[1-9]|20) oh (\d)\b", re.IGNORECASE)
+# "19 oh 5": nineteen oh five, in the centuries _RE_YEAR takes, so "eleven
+# oh five" is never the year 1105.
+_RE_YEAR_OH = re.compile(r"\b(1[3-9]|20) oh (\d)\b", re.IGNORECASE)
 
 # A lone digit 1-9 before a lowercase word: a count Parakeet Ultra wrote as a
 # digit ("3 cats"), which "Digits from 10 up" writes as a word.
