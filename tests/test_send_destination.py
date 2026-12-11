@@ -17,7 +17,7 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
 from stand_ins import held_timers
-from voice_edit_rig import put_back_now
+from voice_edit_rig import put_back_at_once
 from tuxtalk import (atspi_helper, compositor_focus, dbus_service, focused_window, history,
                      modifier_hotkeys, send_countdown)
 from tuxtalk import recording_state as rs
@@ -1048,7 +1048,7 @@ def edit_that(chat, monkeypatch):
                                                if chords == [((), "ENTER")] else True)))
     monkeypatch.setattr(clipboard, "copy_selection",
                         lambda send_copy, **_: ("See you at noon.", lambda also=(): None))
-    monkeypatch.setattr(clipboard, "put_back_later", put_back_now)
+    monkeypatch.setattr(clipboard, "put_back_later", put_back_at_once)
     return chat
 
 

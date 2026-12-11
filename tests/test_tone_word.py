@@ -176,7 +176,7 @@ def test_line_breaks_dont_count_toward_the_length_limit(dictate, monkeypatch):
     lines = LINE_BREAK.join(["see you soon"] * 4)       # 51 characters with real breaks
     ai = _FakeAI("\n".join(["See you soon."] * 4))
     events = dictate(lines + ", make that formal", ai)
-    assert "too_long" not in events and len(ai.asked) == 1
+    assert "tone_not_changed" not in events and len(ai.asked) == 1
 
 
 def test_a_rewrite_is_never_sent_automatically(dictate, monkeypatch):
