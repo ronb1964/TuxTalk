@@ -232,7 +232,7 @@ before 0.15.0, so older entries use that name.
   dictation: the hold is timed by a clock that never jumps.
 - Preferences waits at most a few seconds for a busy tray when Apply
   restarts dictation or an update restarts TuxTalk; it could freeze for
-  up to 50 seconds.
+  up to 50 seconds. The tray still does the restart once it's free.
 - In Preferences → Speech, one failed look at the computer's hardware no
   longer hides the recommended setup for as long as the window stays open,
   and the bold setup line above it keeps following the dropdowns. Use

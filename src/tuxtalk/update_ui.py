@@ -455,6 +455,22 @@ def _installed_restart_prompt(restart=None):
 # loop, so a slower answer is a tray busy with something else, and the
 # window would otherwise freeze for D-Bus's default 25 s.
 TRAY_ASK_S = 5
+# The tray didn't answer within TRAY_ASK_S: the request is already in its
+# queue and runs once its main loop is free.
+_NO_REPLY = "org.freedesktop.DBus.Error.NoReply"
+
+
+def ask_tray(method) -> None:
+    """Call the running tray's *method* (RestartApp, RestartIfOn), waiting
+    at most TRAY_ASK_S. A tray too busy to answer in time still does it, so
+    that counts as asked (said "quit and open it again", then it restarted
+    anyway). Raises when the tray can't be reached or lacks the method."""
+    try:
+        getattr(tray_interface(), method)(timeout=TRAY_ASK_S)
+    except Exception as e:
+        if getattr(e, "get_dbus_name", lambda: None)() != _NO_REPLY:
+            raise
+        logger.info(f"The tray is busy: its {method} runs once it's free")
 
 
 def tray_interface():
@@ -469,7 +485,7 @@ def tray_interface():
                           DBUS_INTERFACE)
 
 
-def restart_via_tray(get_interface=None) -> bool:
+def restart_via_tray() -> bool:
     """Ask the running tray to restart TuxTalk into a just-installed update.
 
     Preferences is a separate process started by the tray, so it can't
@@ -477,10 +493,10 @@ def restart_via_tray(get_interface=None) -> bool:
     still holding the single-instance lock and exit, and the old dictation
     service would keep running. The tray's restart_app stops the service,
     quits (closing Preferences too) and starts the new copy.
-    get_interface is injectable for testing. Returns True when the tray took
-    the request; otherwise the user is told to reopen TuxTalk."""
+    Returns True when the tray took the request; otherwise the user is told
+    to reopen TuxTalk."""
     try:
-        (get_interface or tray_interface)().RestartApp(timeout=TRAY_ASK_S)
+        ask_tray("RestartApp")
         return True
     except Exception as e:
         logger.warning(f"Could not ask the tray to restart: {e}")

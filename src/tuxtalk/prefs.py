@@ -769,7 +769,7 @@ class PreferencesWindow:
             return True
         if single_instance.held_elsewhere(tray_instance.TRAY_LOCK):
             try:
-                update_ui.tray_interface().RestartIfOn(timeout=update_ui.TRAY_ASK_S)
+                update_ui.ask_tray("RestartIfOn")
                 return True
             except Exception as e:
                 logger.warning(f"Could not ask the tray to restart dictation: {e}")
