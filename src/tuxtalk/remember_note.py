@@ -147,34 +147,16 @@ def _build(corrections, Gtk):
     """(the note's window, finish): finish(remember) answers once and takes
     the note down, whichever of its buttons (True, False), the timeout or a
     newer note (None, no answer) calls it first."""
-    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, never_focused, rounded_box
-    win = Gtk.Window(type=Gtk.WindowType.POPUP)
-    win.set_app_paintable(True)
-    visual = win.get_screen().get_rgba_visual()
-    if visual is not None:
-        win.set_visual(visual)
-    never_focused(win)
-    win.set_keep_above(True)
-
-    def draw(widget, cr):
-        width, height = widget.get_allocated_width(), widget.get_allocated_height()
-        rounded_box(cr, width, height, 12)
-        cr.set_source_rgba(*LABEL_FILL)
-        cr.fill_preserve()
-        cr.set_source_rgba(*NEWS_EDGE)
-        cr.set_line_width(1.5)
-        cr.stroke()
-        return False
-    win.connect("draw", draw)
-
+    from .ui_style import LABEL_TEXT_HEX, boxed_popup
+    win = boxed_popup(12, takes_clicks=True)
     box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
     for side in ("start", "end", "top", "bottom"):
         getattr(box, f"set_margin_{side}")(_PAD)
-    colour = "#" + "".join(f"{round(c * 255):02x}" for c in LABEL_TEXT[:3])
     words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     for text, alpha in ((question(corrections), "100%"), (voice_answer(), "65%")):
         label = Gtk.Label(xalign=0)
-        label.set_markup(f'<span foreground="{colour}" alpha="{alpha}">{_escape(text)}</span>')
+        label.set_markup(f'<span foreground="{LABEL_TEXT_HEX}" alpha="{alpha}">'
+                         f'{_escape(text)}</span>')
         words.pack_start(label, False, False, 0)
     box.pack_start(words, False, False, 0)
     no, remember = Gtk.Button(label="No"), Gtk.Button(label="Remember")

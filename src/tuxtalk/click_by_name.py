@@ -12,10 +12,13 @@ the mouse grid is the way, and the notes say so.
 import threading
 import time
 
-from . import (atspi_helper, beeps, click_match, click_numbers, click_targets,
-               focused_window, gtk_loop, keyboard_output, mouse_grid)
+from gi.repository import GLib
+
+from . import (atspi_helper, beeps, click_match, click_numbers, click_targets, delivery,
+               focused_window, gtk_loop, keyboard_output, mouse_grid, notices,
+               window_actions)
 from .click_phrases import NumbersRequest
-from .command_notices import say
+from .command_notices import say, say_focus_unknown
 from .logger import setup_logger
 from .mouse_phrases import MAX_NUMBER
 
@@ -24,6 +27,8 @@ logger = setup_logger(__name__)
 # How long a look through the window, or a press, may take: a big web page
 # answers in a few tenths of a second.
 LOOK_S = 2.0
+# How often the window with the focus is asked about while numbers show.
+FOCUS_CHECK_S = 0.5
 
 
 def showing() -> bool:
@@ -31,15 +36,15 @@ def showing() -> bool:
     return click_numbers.showing()
 
 
-# How often the window with the focus is asked about while numbers show.
-FOCUS_CHECK_S = 0.5
-
-
-def hide(reason: str) -> None:
-    """Take the numbers down; *reason* is for the log."""
+def hide(reason: str, wait: bool = True) -> None:
+    """Take the numbers down; *reason* is for the log. Without *wait* they
+    go on GTK's thread's next turn: the hotkey loop must never wait on it."""
     if click_numbers.showing():
         logger.info(f"Click numbers hidden: {reason}")
-        gtk_loop.call(click_numbers.hide)
+        if wait:
+            gtk_loop.call(click_numbers.hide)
+        else:
+            GLib.idle_add(click_numbers.hide)
 
 
 def act(request, beeps_on: bool) -> bool | None:
@@ -73,6 +78,8 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
     """"click *name*": press the one thing called that, or number them when
     there are several; None when nothing is, or the window doesn't say."""
     where = focused_window.look()
+    if _focus_unknown(where, beeps_on):
+        return False
     found = _look()
     if found is None:
         logger.info("Click by name: the window doesn't tell what's in it; typed as words")
@@ -83,6 +90,8 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
         logger.info(f"Click by name: nothing of {len(targets)} is called that; typed as words")
         return None
     if len(picked) == 1:
+        # Numbers left up could press what this click closed or moved.
+        hide("a click by name")
         return _press(targets[picked[0]], where, box, beeps_on, name)
     logger.info(f"Click by name: {len(picked)} things are called that; numbering them")
     return _put_up([targets[i] for i in picked[:MAX_NUMBER]], box, where, beeps_on)
@@ -91,6 +100,8 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
 def _number_all(beeps_on: bool) -> bool:
     """"show numbers": a number beside everything that can be clicked."""
     where = focused_window.look()
+    if _focus_unknown(where, beeps_on):
+        return False
     found = _look()
     if found is None:
         say("cant_see_buttons", beeps_on)
@@ -100,6 +111,16 @@ def _number_all(beeps_on: bool) -> bool:
         say("nothing_to_number", beeps_on)
         return False
     return _put_up(targets[:MAX_NUMBER], box, where, beeps_on)
+
+
+def _focus_unknown(where, beeps_on: bool) -> bool:
+    """Whether the desktop didn't say which app has the focus (GNOME
+    without TuxTalk's extension), the look *where* has no class: said so,
+    as blaming the window, or typing "click Save" as words, would be wrong."""
+    if where[0] is not None or focused_window.is_own(where):
+        return False
+    say_focus_unknown(beeps_on)
+    return True
 
 
 def _put_up(targets, box, where, beeps_on: bool) -> bool:
@@ -120,15 +141,20 @@ def _watch_focus(where, shown: int) -> None:
     count of times they were)."""
     while click_numbers.showing() and click_numbers.shown_count() == shown:
         time.sleep(FOCUS_CHECK_S)
-        if click_numbers.shown_count() == shown and focused_window.look() != where:
-            hide("another window has the focus")
+        # Two looks at one window can differ in shape (the tray's id or the
+        # compositor's), so only a window known to be another one counts.
+        if focused_window.same_window(where, focused_window.look()) is False:
+            if gtk_loop.call(click_numbers.hide_if_current, shown):
+                logger.info("Click numbers hidden: another window has the focus")
             return
 
 
 def _pick(number: int, beeps_on: bool) -> bool:
     """A number said while numbers show: press that one, and take them down."""
     chosen = click_numbers.number(number)
-    if chosen is None:
+    # A real click since they went up can have closed what it was beside.
+    if chosen is None or atspi_helper.on_bus(
+            "Click", LOOK_S, lambda asker: click_targets.showing(asker, chosen[0])) is False:
         say("no_number", beeps_on, number=number)
         return False
     hide("one was picked")
@@ -137,14 +163,25 @@ def _pick(number: int, beeps_on: bool) -> bool:
 
 
 def _press(target, where, box, beeps_on: bool, said: str) -> bool:
-    """Press *target* in the window *where* (its box *box*, as click_targets.window_box): by its own
-    action, or, for an entry of a list or grid, a click on its middle with
-    the mouse grid's checked pointer; where that spot isn't known, it's
-    selected in its list and Enter pressed, which opens it where the list
-    has the keyboard (GNOME Files)."""
-    if target.action is None and (spot := gtk_loop.call(click_numbers.middle, target, box)):
-        if not mouse_grid.click_at(spot, beeps_on):
-            return False
+    """Press *target* in the window *where* (its box *box*, as
+    click_targets.window_box): by its own action, or, for an entry of a list
+    or grid, a click on its middle with the mouse grid's checked pointer;
+    where that spot isn't known, or the pointer can't be checked (X without
+    compositing), it's selected in its list and Enter pressed, which opens
+    it where the list has the keyboard (GNOME Files).
+    Nothing is pressed once Esc has cancelled the dictation or another
+    window has the focus: the look can take seconds."""
+    if not window_actions.still_wanted("click by name", where, True, beeps_on):
+        return False
+    # A press can put the cursor in other text (another tab's page), so
+    # "delete the last sentence" must not erase from it.
+    delivery.forget_typed()
+    spot = gtk_loop.call(click_numbers.middle, target, box) if target.action is None else None
+    # None: the pointer can't be checked here, and the entry is selected instead.
+    clicked = None if spot is None else mouse_grid.click_at(spot, beeps_on)
+    if clicked is False:
+        return False
+    if clicked:
         logger.info("Clicked by name: an entry, with the pointer")
         beeps.beep(beeps_on, *beeps.READY_BEEP)
         return True
@@ -153,10 +190,20 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     if pressed and target.action is None:
         pressed = keyboard_output.send_only_into(
             where, lambda: keyboard_output.output_backend().press_keys([((), "ENTER")]))
-    if not pressed:
-        say("not_clicked", beeps_on, name=said)
+    if pressed is not True:
+        _not_done(pressed, beeps_on, said)
         return False
     # What it's called isn't logged: on a web page it can be anything.
     logger.info(f"Clicked by name: a {target.kind}")
     beeps.beep(beeps_on, *beeps.READY_BEEP)
     return True
+
+
+def _not_done(why, beeps_on: bool, said: str) -> None:
+    """The note for a press not made: *why* is keyboard_output.send_only_into's
+    "moved" (another window has the focus) or "cancelled" (Esc, which said
+    so itself), else the window didn't take it."""
+    if why == "moved":
+        notices.edit_problem("focus_moved", beeps_on)
+    elif why != "cancelled":
+        say("not_clicked", beeps_on, name=said)

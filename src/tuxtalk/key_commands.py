@@ -45,11 +45,12 @@ US_LETTER_KEYS = dict(zip("abcdefghijklmnopqrstuvwxyz",
 # "press enter", "hit enter", "press the enter key", "press return", "press
 # tab". Speech engines often capitalise and punctuate it ("... noon. Press
 # Enter."), and a short pause after "press" comes out as a comma ("press,
-# tab"). "literal" or "the word" before it types the words.
+# tab"). "literal" or "the word" before it types the words, with a pause
+# after them too, which the engine writes as a comma ("literal, press enter").
 _LITERAL = r"(?:literal|the\s+words?)"
 # The words before a command that only say "type it": these go, while "the
 # word" and its German and Spanish kin are typed with it.
-_DROPPED_LITERAL = re.compile(r"(?:literal|wörtlich)\s", re.IGNORECASE)
+_DROPPED_LITERAL = re.compile(r"(?:literal|wörtlich),?\s", re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
 # mid-sentence may be the everyday word ("Ich meine das wörtlich Enter
@@ -63,7 +64,7 @@ def _english_trailing(literal: str) -> re.Pattern:
     words."""
     return re.compile(
         r"(?P<lead>^|[\s,;:.!?]+)"
-        rf"(?P<literal>{literal}\s+)?"
+        rf"(?P<literal>{literal},?\s+)?"
         r"(?:press|hit),?\s+(?:the\s+)?(?P<key>enter|return|tab)(?:\s+key)?"
         r"[\s.!?,]*$",
         re.IGNORECASE,
@@ -72,7 +73,7 @@ def _english_trailing(literal: str) -> re.Pattern:
 
 # German: "Enter drücken", "Eingabe drücken", "Tab-Taste drücken", the verb
 # last as most say it, or first ("drück Enter").
-_GERMAN_LEAD = rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_GERMAN_LITERAL}\s+)?"
+_GERMAN_LEAD = rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_GERMAN_LITERAL},?\s+)?"
 _GERMAN_KEY = r"(?P<key>enter|eingabe|return|tab|tabulator)(?:[\s-]?taste)?"
 _GERMAN_TRAILING = (
     re.compile(_GERMAN_LEAD + r"(?:die\s+)?" + _GERMAN_KEY + r",?\s+drücken[\s.!?,]*$",
@@ -83,7 +84,7 @@ _GERMAN_TRAILING = (
 # Spanish: "pulsa intro", "presiona enter", "pulsa la tecla tabulador".
 _SPANISH_LITERAL = r"(?:literal|the\s+words?|la\s+palabra|las\s+palabras)"
 _SPANISH_TRAILING = re.compile(
-    rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_SPANISH_LITERAL}\s+)?"
+    rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_SPANISH_LITERAL},?\s+)?"
     r"(?:pulsa|presiona|pulsar|presionar|dale\s+a),?\s+(?:la\s+tecla\s+)?"
     r"(?P<key>intro|enter|tabulador|tab)[\s.!?,]*$",
     re.IGNORECASE)

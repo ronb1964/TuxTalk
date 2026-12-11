@@ -109,8 +109,15 @@ _bus_changed = threading.Condition()
 _last_active = ()
 
 
-class _OutOfTime(Exception):
-    pass
+class OutOfTime(Exception):
+    """The question's time ran out before a call could be made."""
+
+
+def no_collection(error: GLib.Error) -> bool:
+    """Whether *error* is an app's answer that it has no Collection
+    interface (Qt 5, some others), so its window is walked instead; a
+    timeout isn't: walking the same slow app would only take longer."""
+    return Gio.DBusError.get_remote_error(error) in _NO_COLLECTION
 
 
 def focused_is_password(budget: float = BUDGET_S, focused_app=lambda: None) -> bool:
@@ -125,7 +132,7 @@ def focused_is_password(budget: float = BUDGET_S, focused_app=lambda: None) -> b
     try:
         bus = _a11y_bus(deadline)
         return bus is not None and _password_focus(bus, focused_app, deadline)
-    except _OutOfTime:
+    except OutOfTime:
         logger.info(f"Password field check: no answer in {budget}s, typing as usual")
         return False
     except GLib.Error as e:
@@ -248,7 +255,7 @@ def lone_active_is_terminal(budget: float = CONTEXT_BUDGET_S) -> bool | None:
                    if app not in _SHELLS]
         widget = _focused_with_text(bus, windows[0], deadline) if len(windows) == 1 else None
         return None if widget is None else _role(bus, widget, deadline) == _ROLE_TERMINAL
-    except (_OutOfTime, GLib.Error) as e:
+    except (OutOfTime, GLib.Error) as e:
         logger.debug(f"Terminal, app unknown: no answer ({type(e).__name__})")
         return None
     except Exception as e:
@@ -274,7 +281,7 @@ def _ask_focused_text(what, budget, focused_app, read):
         bus = _a11y_bus(deadline)
         widget = None if bus is None else _focused_widget(bus, focused_app, deadline)
         return None if widget is None else read(bus, widget, deadline)
-    except (_OutOfTime, GLib.Error) as e:
+    except (OutOfTime, GLib.Error) as e:
         logger.debug(f"{what}: no answer ({type(e).__name__})")
         return None
     except Exception as e:
@@ -291,9 +298,12 @@ class Asker:
     def __init__(self, bus, deadline):
         self._bus, self._deadline = bus, deadline
 
-    def call(self, node, interface, method, args=None):
-        """*method* of *interface* on the accessible *node*, unpacked."""
-        return _call(self._bus, node, interface, method, args, self._deadline)
+    def call(self, node, interface, method, args=None, slow=False):
+        """*method* of *interface* on the accessible *node*, unpacked. A
+        *slow* one may take all the time left, not CALL_TIMEOUT_MS: one
+        question about a whole web page takes a few tenths of a second."""
+        return _call(self._bus, node, interface, method, args, self._deadline,
+                     slow=slow)
 
     def children(self, node):
         return _children(self._bus, node, self._deadline)
@@ -315,7 +325,7 @@ def on_bus(what, budget, work):
     try:
         bus = _a11y_bus(deadline)
         return None if bus is None else work(Asker(bus, deadline))
-    except (_OutOfTime, GLib.Error) as e:
+    except (OutOfTime, GLib.Error) as e:
         logger.info(f"{what}: no answer ({type(e).__name__})")
         return None
     except Exception as e:
@@ -324,10 +334,12 @@ def on_bus(what, budget, work):
         return None
 
 
-def _focused_app_window(bus, focused_app, deadline):
-    """The window of the app with the focus: its one active window, or,
-    for a Chromium or Electron app that marks none active (_unmarked_focus),
-    its one window that's showing; None when there isn't exactly one."""
+def _focused_app_active(bus, focused_app, deadline):
+    """(the app with the focus by *focused_app*(), its windows that say
+    they're active, (name, app) of each app on the bus, the names of those
+    with an active window), or None when the desktop can't name the app in
+    time. An app left in the background can still call a window of its own
+    active (issue #40), so only the app the desktop names counts."""
     focus = _in_time(focused_app, deadline)
     if focus is None:
         return None
@@ -336,6 +348,17 @@ def _focused_app_window(bus, focused_app, deadline):
         active.append(app)
         if app not in _SHELLS and _is_focused(bus, app, window, focus, deadline):
             windows.append(window)
+    return focus, windows, seen, active
+
+
+def _focused_app_window(bus, focused_app, deadline):
+    """The window of the app with the focus: its one active window, or,
+    for a Chromium or Electron app that marks none active (_unmarked_focus),
+    its one window that's showing; None when there isn't exactly one."""
+    found = _focused_app_active(bus, focused_app, deadline)
+    if found is None:
+        return None
+    focus, windows, seen, active = found
     if not windows:
         for name, app in _unmarked_apps(bus, seen, active, deadline):
             if _is_focused(bus, name, app, focus, deadline):
@@ -346,19 +369,14 @@ def _focused_app_window(bus, focused_app, deadline):
 
 def _focused_widget(bus, focused_app, deadline):
     """The focused text widget of the app with the focus, or None; never a
-    password field. An app left in the background can still call a window
-    of its own active (issue #40), so only the app the desktop names
-    counts, and nothing when it can't name one in time. Where it calls
-    none of its windows active, its own windows are looked through
-    (_unmarked_focus), if it's a Chromium or Electron app."""
-    focus = _in_time(focused_app, deadline)
-    if focus is None:
+    password field. Only the app the desktop names counts
+    (_focused_app_active), and nothing when it can't name one in time.
+    Where it calls none of its windows active, its own windows are looked
+    through (_unmarked_focus), if it's a Chromium or Electron app."""
+    found = _focused_app_active(bus, focused_app, deadline)
+    if found is None:
         return None
-    seen, active, windows = [], [], []
-    for app, window in _active_windows(bus, deadline, seen):
-        active.append(app)
-        if app not in _SHELLS and _is_focused(bus, app, window, focus, deadline):
-            windows.append(window)
+    focus, windows, seen, active = found
     if len(windows) > 1:
         return None
     focused = (_focused_with_text(bus, windows[0], deadline) if windows
@@ -484,7 +502,7 @@ def wake(focused_app) -> None:
             if name not in _SHELLS and _is_focused(bus, name, app, focus, deadline):
                 _call(bus, app, _ACCESSIBLE, "GetAttributes", None, deadline)
                 _toolkit(bus, app[0], deadline)     # known before the checks need it
-    except (_OutOfTime, GLib.Error) as e:
+    except (OutOfTime, GLib.Error) as e:
         logger.debug(f"Waking the focused app on the accessibility bus: no answer: {e!r}")
     except Exception as e:
         # An answer in a shape nobody expected: a dictation reads as before.
@@ -636,7 +654,7 @@ def _process_of(bus, name, deadline):
         pid = _call(bus, ("org.freedesktop.DBus", "/org/freedesktop/DBus"),
                     "org.freedesktop.DBus", "GetConnectionUnixProcessID",
                     GLib.Variant("(s)", (name,)), deadline)[0]
-    except (GLib.Error, _OutOfTime) as e:
+    except (GLib.Error, OutOfTime) as e:
         logger.debug(f"Password field check: no process for {name}: {e!r}")
         return None
     return None if _command_of(pid) == _FLATPAK_PROXY else pid
@@ -796,14 +814,15 @@ def _open_bus():
         None, None)
 
 
-def _call(bus, node, interface, method, args, deadline):
-    """One call on the accessible *node*, a (bus name, path) pair."""
+def _call(bus, node, interface, method, args, deadline, slow=False):
+    """One call on the accessible *node*, a (bus name, path) pair, given
+    CALL_TIMEOUT_MS of the time left, or with *slow* all of it."""
     left_ms = int((deadline - time.monotonic()) * 1000)
     if left_ms <= 0:
-        raise _OutOfTime
+        raise OutOfTime
     reply = bus.call_sync(node[0], node[1], interface, method, args, None,
                           Gio.DBusCallFlags.NO_AUTO_START,
-                          min(CALL_TIMEOUT_MS, left_ms), None)
+                          left_ms if slow else min(CALL_TIMEOUT_MS, left_ms), None)
     return reply.unpack()
 
 
@@ -894,8 +913,8 @@ def _focused_in(bus, window, deadline):
                          if _has_text(bus, w, deadline)), None)
         return found[0] if found else None
     except GLib.Error as e:
-        if Gio.DBusError.get_remote_error(e) not in _NO_COLLECTION:
-            raise   # a timeout: walking the same slow app would only take longer
+        if not no_collection(e):
+            raise
     first = _walk_for_focus(bus, window, deadline)
     if first is not None and _qt_item(bus, window, first, deadline):
         return _walk_for_focus(bus, window, deadline, with_text=True)

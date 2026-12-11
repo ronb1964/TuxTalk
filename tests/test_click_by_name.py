@@ -4,12 +4,21 @@ The window is a fake accessibility bus (what click_targets asks); the
 numbers on screen are recorded, never drawn; Enter is pressed on the
 recording keyboard. Nothing here clicks or reads anything on the desktop.
 """
+import time
+from types import SimpleNamespace
+
 import pytest
-from gi.repository import GLib
+from gi.repository import Gio, GLib
 
 from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, click_targets,
-                     command_phrases, focused_window, gtk_loop, keyboard_output, voice_actions)
+                     command_phrases, focused_window, gtk_loop, keyboard_output, notices,
+                     voice_actions)
+from tuxtalk import recording_state as rs
 from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+
+# Where the focus is, as focused_window.look() says it.
+KATE = ("kate", ("compositor", 7))
+DOLPHIN = ("org.kde.dolphin", ("compositor", 8))
 
 # AtspiRole numbers, as click_targets reads them.
 BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, LABEL, MENU = 43, 88, 37, 7, 32, 56, 29, 33
@@ -44,6 +53,23 @@ def test_two_things_with_one_name_are_both_found():
 
 def test_a_kind_said_after_the_name_narrows_it_down():
     assert click_match.matches("the save button", ["Save", "Save"], ["link", "button"]) == [1]
+
+
+def test_a_kind_said_finds_the_start_of_a_name_another_kind_has_whole():
+    """A link called Save hid the "Save As" button: "click Save button"
+    found nothing."""
+    assert click_match.matches("save button", ["Save", "Save As…"], ["link", "button"]) == [1]
+
+
+@pytest.mark.parametrize("said, kind", [("the yes radio button", "radio button"),
+                                        ("the yes check box", "check box"),
+                                        ("yes toggle button", "button"),
+                                        ("yes menu item", "menu item"),
+                                        ("yes menu", "menu"), ("yes menu", "menu item")])
+def test_a_kind_of_two_words_is_said_after_the_name_too(said, kind):
+    """"click the Remember me check box", "click the File menu" (a menu
+    bar's menu)."""
+    assert click_match.matches(said, ["Yes", "Yes"], ["link", kind]) == [1]
 
 
 def test_a_name_that_holds_the_kind_word_is_still_that_name():
@@ -104,6 +130,7 @@ class FakeWindow:
 
     def __init__(self, collection=True):
         self.nodes, self.calls, self.collection = {}, [], collection
+        self.selection, self.focused, self.takes_focus = True, set(), True
         self.window = (":app", "/window")
         self.nodes[self.window] = dict(role=1, name="", actions=[], box=(0, 0, 800, 600),
                                        children=[], showing=True)
@@ -115,14 +142,15 @@ class FakeWindow:
         self.nodes[self.window]["children"].append(node)
         return node
 
-    def call(self, node, interface, method, args=None):
+    def call(self, node, interface, method, args=None, slow=False):
         self.calls.append((node, method, args.unpack() if args is not None else None))
         n = self.nodes[node]
         if method == "GetRelationSet":
             return ([],)
         if method == "GetMatches":
             if not self.collection:
-                raise GLib.Error("org.freedesktop.DBus.Error.UnknownMethod")
+                raise Gio.DBusError.new_for_dbus_error(
+                    "org.freedesktop.DBus.Error.UnknownMethod", "No Collection interface")
             return ([c for c in n["children"] if self.nodes[c]["showing"]],)
         if method == "GetRole":
             return (n["role"],)
@@ -141,14 +169,18 @@ class FakeWindow:
         if method == "GrabFocus":
             if node != self.window:
                 raise GLib.Error("an entry doesn't take the focus itself")
-            return (True,)
+            return (self.takes_focus,)
+        if method == "GetInterfaces":
+            return (["org.a11y.atspi.Accessible", "org.a11y.atspi.Component"]
+                    + ["org.a11y.atspi.Selection"] * self.selection,)
         raise AssertionError(method)
 
     def children(self, node):
         return self.nodes[node]["children"]
 
     def states(self, node):
-        return 1 << 25 if self.nodes[node]["showing"] else 0
+        return (1 << 25 if self.nodes[node]["showing"] else 0) | (
+            1 << 12 if node in self.focused else 0)
 
     def focused_window(self, focused_app):
         return self.window
@@ -181,6 +213,20 @@ def test_a_list_entry_is_pressed_by_the_focus_and_enter():
     assert _found(fake) == [("Documents", "entry", None), ("Music. Folder", "entry", None)]
 
 
+def test_a_web_pages_list_items_and_table_cells_arent_numbered():
+    """Every <li> and <td> of a page said it was an entry: they filled the
+    numbers, and "click Price" tied with a table cell. A list that selects
+    its entries (a file manager's) says so; a page's lists and tables don't."""
+    fake = FakeWindow()
+    fake.selection = False
+    fake.add(LIST_ITEM, "Home")
+    fake.add(TABLE_CELL, "Price")
+    fake.add(BUTTON, "Price", ["press"])
+    assert _found(fake) == [("Price", "button", 0)]
+    asked = [node for node, method, _ in fake.calls if method == "GetInterfaces"]
+    assert asked == [fake.window]          # each list asked once
+
+
 def test_what_cant_be_pressed_or_has_no_room_is_left_out():
     fake = FakeWindow()
     fake.add(BUTTON, "Hidden menu item", ["click"], box=(0, 0, 0, 0))
@@ -195,6 +241,85 @@ def test_a_window_without_the_collection_interface_is_walked():
     assert _found(fake) == [("Save", "button", 0)]
 
 
+def _timed_out():
+    return GLib.Error.new_literal(Gio.io_error_quark(), "Timeout was reached",
+                                  Gio.IOErrorEnum.TIMED_OUT)
+
+
+class FakeBus:
+    """*fake*, a FakeWindow, behind the D-Bus connection atspi_helper's own
+    Asker calls: a question about the whole window (GetMatches) answers in
+    *matches_ms*, and times out when given less; *calls* has each method."""
+
+    def __init__(self, fake, matches_ms):
+        self.fake, self.matches_ms, self.calls = fake, matches_ms, []
+
+    def call_sync(self, name, path, interface, method, args, reply_type, flags, timeout_ms,
+                  cancellable):
+        node = (name, path)
+        self.calls.append(method)
+        if method == "GetMatches" and timeout_ms < self.matches_ms:
+            raise _timed_out()
+        if method == "GetChildren":
+            reply = (self.fake.children(node),)
+        elif method == "GetState":
+            reply = ([self.fake.states(node), 0],)
+        else:
+            reply = self.fake.call(node, interface, method, args)
+        return SimpleNamespace(unpack=lambda: reply)
+
+
+def test_a_big_web_page_is_asked_once_with_the_time_left():
+    """Asking a whole Firefox or Chrome page what's in it takes a few tenths
+    of a second: cut at a tenth, the page was walked instead, the walk ran
+    out of time, and "click" and "show numbers" found nothing at all."""
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    bus = FakeBus(fake, matches_ms=400)
+    asker = atspi_helper.Asker(bus, time.monotonic() + click_by_name.LOOK_S)
+    assert [t.name for t in click_targets.collect(asker, fake.window)] == ["Save"]
+    assert "GetChildren" not in bus.calls
+
+
+def test_a_page_that_doesnt_answer_in_time_isnt_walked_too():
+    """Walking the same slow page would only take longer."""
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    bus = FakeBus(fake, matches_ms=10_000)
+    asker = atspi_helper.Asker(bus, time.monotonic() + 0.05)
+    with pytest.raises(GLib.Error):
+        click_targets.collect(asker, fake.window)
+    assert "GetChildren" not in bus.calls
+
+
+def test_a_page_too_big_to_read_in_time_still_gives_what_was_found(monkeypatch):
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    late = fake.add(BUTTON, "Open", ["click"])
+    answer = fake.call
+
+    def out_of_time_at_open(node, interface, method, args=None, slow=False):
+        if node == late:
+            raise atspi_helper.OutOfTime
+        return answer(node, interface, method, args)
+    monkeypatch.setattr(fake, "call", out_of_time_at_open)
+    assert _found(fake) == [("Save", "button", 0)]
+
+
+def test_a_widget_closing_while_the_window_is_walked_leaves_out_only_it(monkeypatch):
+    fake = FakeWindow(collection=False)
+    closing = fake.add(BUTTON, "Gone", ["Press"])
+    fake.add(BUTTON, "Save", ["Press"])
+    states = fake.states
+
+    def closed(node):
+        if node == closing:
+            raise GLib.Error("org.freedesktop.DBus.Error.UnknownObject")
+        return states(node)
+    monkeypatch.setattr(fake, "states", closed)
+    assert _found(fake) == [("Save", "button", 0)]
+
+
 # --- clicking ------------------------------------------------------------------------------
 
 @pytest.fixture
@@ -203,12 +328,14 @@ def window(monkeypatch):
     fake = FakeWindow()
     seen = dict(numbered=[], said=[], keys=[], beeps=[])
     monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: work(fake))
-    monkeypatch.setattr(focused_window, "look", lambda *a: ("kate", 7))
+    monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
     monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
     monkeypatch.setattr(click_numbers, "show",
                         lambda targets, size, where: seen["numbered"].append(
                             ([t.name for t in targets], size, where)) or True)
     monkeypatch.setattr(click_by_name, "say", lambda kind, beeps_on, **k: seen["said"].append(kind))
+    monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps_on: seen["said"].append(kind))
+    monkeypatch.setattr(click_by_name, "_watch_focus", lambda where, shown: None)
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: seen["beeps"].append(tone))
 
     class Keys:
@@ -240,7 +367,7 @@ def test_firefoxs_toolbar_buttons_are_found_though_it_lists_their_actions_as_sem
     new_tab = window.add(BUTTON, "New Tab", ["press"])
     answer = window.call
 
-    def firefox(node, interface, method, args=None):
+    def firefox(node, interface, method, args=None, slow=False):
         if method == "GetActions":
             window.calls.append((node, method, None))
             return ([(";;", ";;", ";;") for _ in window.nodes[node]["actions"]],)
@@ -259,7 +386,7 @@ def test_firefoxs_menu_bar_menus_are_found(window, monkeypatch):
     file_menu = window.add(MENU, "File", ["click"])
     answer = window.call
 
-    def firefox(node, interface, method, args=None):
+    def firefox(node, interface, method, args=None, slow=False):
         if method == "GetActions":
             return ([("<Alt>F;", "<Alt>F;", "<Alt>F;") for _ in window.nodes[node]["actions"]],)
         if method == "GetName":
@@ -278,7 +405,7 @@ def test_a_button_that_opens_a_dialog_is_clicked_though_it_answers_late(window, 
     save = window.add(BUTTON, "Save", ["click"])
     answer = window.call
 
-    def busy_with_its_dialog(node, interface, method, args=None):
+    def busy_with_its_dialog(node, interface, method, args=None, slow=False):
         if method == "DoAction":
             window.calls.append((node, method, args.unpack()))
             raise GLib.Error.new_literal(Gio.io_error_quark(), "Timeout was reached",
@@ -293,7 +420,7 @@ def test_a_button_the_app_refuses_to_press_says_so(window, monkeypatch):
     window.add(BUTTON, "Save", ["click"])
     answer = window.call
 
-    def refused(node, interface, method, args=None):
+    def refused(node, interface, method, args=None, slow=False):
         if method == "DoAction":
             raise GLib.Error("org.a11y.atspi.Error: no such action")
         return answer(node, interface, method, args)
@@ -324,6 +451,19 @@ def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window
     assert clicked == [(300, 200)] and _pressed(window) == []
 
 
+def test_where_the_pointer_cant_be_checked_a_folder_is_selected_and_enter_pressed(
+        window, monkeypatch):
+    """X without compositing: the grid's windows can't be put up to see
+    where the pointer lands."""
+    from tuxtalk import mouse_grid
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
+    monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on: None)
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert _pressed(window) == [(window.window, "SelectChild", (0,))]
+    assert window.seen["keys"] == [[((), "ENTER")]]
+
+
 def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window, monkeypatch):
     """GNOME without TuxTalk's extension can't say where the window is: its
     list selects the entry, and Enter opens it where the list has the
@@ -337,19 +477,90 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     assert window.seen["keys"] == [[((), "ENTER")]]
 
 
+@pytest.mark.parametrize("has_the_keyboard", [True, False])
+def test_enter_goes_to_a_selected_folder_only_where_its_list_has_the_keyboard(
+        window, monkeypatch, has_the_keyboard):
+    """A list that won't take the focus may not have it: Enter would then
+    press whatever has it, another window's button even."""
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    window.takes_focus = False
+    if has_the_keyboard:
+        window.focused.add(window.window)       # GNOME Files: its view has it already
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is has_the_keyboard
+    assert window.seen["keys"] == ([[((), "ENTER")]] if has_the_keyboard else [])
+    assert window.seen["said"] == ([] if has_the_keyboard else ["not_clicked"])
+
+
 def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeypatch):
     window.add(BUTTON, "Close", ["click"])
     second = window.add(BUTTON, "Close", ["click"])
     assert click_by_name.act(ClickRequest(name="close"), beeps_on=True) is True
     assert _pressed(window) == []
-    assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), ("kate", 7))]
+    assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), KATE)]
     targets = click_targets.collect(window, window.window)
     monkeypatch.setattr(click_numbers, "number",
-                        lambda n: (targets[n - 1], ("kate", 7), (0, 0, 800, 600)))
+                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600)))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
     monkeypatch.setattr(click_numbers, "hide", lambda: None)
     assert click_by_name.act(ClickRequest(number=2), beeps_on=True) is True
     assert _pressed(window)[-1] == (second, "DoAction", (0,))
+
+
+def _numbers_up(window, monkeypatch):
+    """The numbers as "show numbers" put them up in *window*."""
+    targets = click_targets.collect(window, window.window)
+    monkeypatch.setattr(click_numbers, "number",
+                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600)))
+    monkeypatch.setattr(click_numbers, "showing", lambda: True)
+    monkeypatch.setattr(click_numbers, "hide", lambda: None)
+
+
+@pytest.mark.parametrize("request_", [ClickRequest(name="save"), ClickRequest(number=1)])
+def test_a_click_by_name_forgets_the_last_dictation_for_undo(window, monkeypatch, request_):
+    """Dictated in one browser tab, "click" another tab: "delete last
+    sentence" then erased in the other tab's document."""
+    window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Hello there.")
+    assert click_by_name.act(request_, beeps_on=True) is True
+    assert rs.state.last_inserted_text == ""
+
+
+@pytest.mark.parametrize("request_, looks", [(ClickRequest(name="save"), [KATE, DOLPHIN]),
+                                             (ClickRequest(number=1), [DOLPHIN])])
+def test_nothing_is_pressed_once_another_window_has_the_focus(window, monkeypatch, request_,
+                                                              looks):
+    """The look can take two seconds; a switch to another app meanwhile
+    (or since the numbers went up) must not press anything there."""
+    window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    looks = iter(looks)
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, DOLPHIN))
+    assert click_by_name.act(request_, beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_nothing_is_pressed_after_esc(window, monkeypatch):
+    window.add(BUTTON, "Save", ["click"])
+    monkeypatch.setattr(keyboard_output, "esc_cancelled", lambda: True)
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == []
+
+
+@pytest.mark.parametrize("sent, done, said", [(True, True, []), (False, False, ["not_clicked"]),
+                                              ("moved", False, ["focus_moved"]),
+                                              ("cancelled", False, [])])
+def test_enter_on_a_selected_folder_counts_only_when_it_went_in(window, monkeypatch,
+                                                                 sent, done, said):
+    """Enter refused because the focus moved, or stopped by Esc, isn't a
+    click: no ready beep, and a Type at pause recording goes on."""
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: sent)
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is done
+    assert window.seen["said"] == said
+    assert bool(window.seen["beeps"]) is done
 
 
 def test_a_name_that_names_nothing_here_is_typed_as_words(window):
@@ -362,6 +573,19 @@ def test_a_name_that_names_nothing_here_is_typed_as_words(window):
 def test_a_window_that_doesnt_say_whats_in_it_types_the_words(window, monkeypatch):
     monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: None)
     assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is None
+
+
+@pytest.mark.parametrize("request_", [ClickRequest(name="save"), NumbersRequest("show")])
+def test_where_the_desktop_doesnt_say_which_app_has_the_focus_it_says_so(window, monkeypatch,
+                                                                          request_):
+    """GNOME without TuxTalk's extension: "click Save" was typed as words,
+    and "show numbers" blamed the app for not telling what's in it."""
+    told = []
+    window.add(BUTTON, "Save", ["click"])
+    monkeypatch.setattr(focused_window, "look", lambda *a: (None, None))
+    monkeypatch.setattr(click_by_name, "say_focus_unknown", told.append)
+    assert click_by_name.act(request_, beeps_on=True) is False
+    assert told == [True] and _pressed(window) == [] and window.seen["said"] == []
 
 
 def test_show_numbers_numbers_everything_that_can_be_clicked(window):
@@ -398,6 +622,18 @@ def test_another_dictation_takes_the_numbers_down(monkeypatch):
     assert hidden == []
 
 
+def test_literal_and_a_number_types_the_number_while_numbers_show(monkeypatch):
+    """As "literal five" does with the mouse grid up: "literal seven" was
+    typed as "literal seven"."""
+    from tuxtalk import live_settings as live
+    from tuxtalk import mouse_grid
+    monkeypatch.setattr(live, "open_apps", True)
+    monkeypatch.setattr(live, "voice_navigation", False)
+    monkeypatch.setattr(mouse_grid, "showing", lambda: False)
+    monkeypatch.setattr(click_by_name, "showing", lambda: True)
+    assert voice_actions.typed_as_words("Literal seven.") == "seven."
+
+
 # --- where the numbers go ---------------------------------------------------------------------
 
 def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
@@ -423,29 +659,73 @@ def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(
     assert click_numbers._spots([new_tab], (45, 45, 1988, 1394)) == [(54, 185)]
 
 
-def test_numbers_go_when_another_window_takes_the_focus(monkeypatch):
+FIREFOX = ("firefox", ("compositor", 1))
+SAVE = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
+
+
+@pytest.fixture
+def numbers_up(monkeypatch):
+    """Numbers up once in Firefox, as show() leaves them, with none drawn;
+    the focus watch asks every time without waiting."""
+    monkeypatch.setattr(click_numbers, "_up", ([SAVE], FIREFOX, (0, 0, 800, 600)))
+    monkeypatch.setattr(click_numbers, "_shown", 1)
+    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
+    monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
+
+
+def test_numbers_go_when_another_window_takes_the_focus(numbers_up, monkeypatch):
     """A click into another app left them over it until 30 seconds passed."""
-    looks = iter([("firefox", 1), ("firefox", 1), ("org.kde.dolphin", 2)])
-    hidden = []
-    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
+    looks = iter([FIREFOX, FIREFOX, DOLPHIN])
     monkeypatch.setattr(focused_window, "look", lambda *a: next(looks))
-    monkeypatch.setattr(click_numbers, "showing", lambda: not hidden)
-    monkeypatch.setattr(click_numbers, "shown_count", lambda: 1)
-    monkeypatch.setattr(click_by_name, "hide", hidden.append)
-    click_by_name._watch_focus(("firefox", 1), 1)
-    assert hidden == ["another window has the focus"]
+    click_by_name._watch_focus(FIREFOX, 1)
+    assert not click_numbers.showing()
 
 
-def test_numbers_put_up_again_end_the_last_ones_watch(monkeypatch):
+def test_numbers_stay_when_the_same_window_is_told_another_way(numbers_up, monkeypatch):
+    """The tray names a window by its own id, the compositor by another,
+    and the class's case can differ: a slow tray took the numbers down."""
+    looks = iter([("Firefox", ("tray", "{1}")), FIREFOX])
+
+    def look(*a):
+        found = next(looks, None)
+        if found is None:       # the numbers put up again: the watch ends
+            monkeypatch.setattr(click_numbers, "_shown", 2)
+            return FIREFOX
+        return found
+    monkeypatch.setattr(focused_window, "look", look)
+    click_by_name._watch_focus(FIREFOX, 1)
+    assert click_numbers.showing()
+
+
+def test_a_slow_watch_leaves_numbers_put_up_meanwhile(numbers_up, monkeypatch):
+    """Numbers put up again in Dolphin while the old watch waited for its
+    answer were taken down by it."""
+    def look(*a):
+        monkeypatch.setattr(click_numbers, "_up", ([SAVE], DOLPHIN, (0, 0, 800, 600)))
+        monkeypatch.setattr(click_numbers, "_shown", 2)
+        return DOLPHIN
+    monkeypatch.setattr(focused_window, "look", look)
+    click_by_name._watch_focus(FIREFOX, 1)
+    assert click_numbers.showing()
+
+
+def test_a_number_beside_something_gone_since_presses_nothing(window, monkeypatch):
+    """A real click closed the menu its number was beside."""
+    save = window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    window.nodes[save]["showing"] = False
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["no_number"]
+
+
+def test_a_click_by_name_takes_the_numbers_down(window, monkeypatch):
+    """They'd be left beside what the click closed or moved."""
+    window.add(BUTTON, "Save", ["click"])
     hidden = []
-    counts = iter([1, 2])
-    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
-    monkeypatch.setattr(focused_window, "look", lambda *a: ("org.kde.dolphin", 2))
-    monkeypatch.setattr(click_numbers, "showing", lambda: True)
-    monkeypatch.setattr(click_numbers, "shown_count", lambda: next(counts, 2))
-    monkeypatch.setattr(click_by_name, "hide", hidden.append)
-    click_by_name._watch_focus(("firefox", 1), 1)
-    assert hidden == []
+    monkeypatch.setattr(click_numbers, "showing", lambda: not hidden)
+    monkeypatch.setattr(click_numbers, "hide", lambda: hidden.append(1))
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is True
+    assert hidden == [1]
 
 
 def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
@@ -455,6 +735,7 @@ def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
     monkeypatch.setattr(rs.state.current.message, "finishing", False, raising=False)
     monkeypatch.setattr(mouse_grid, "close", lambda why: None)
-    monkeypatch.setattr(click_by_name, "hide", hidden.append)
+    monkeypatch.setattr(click_by_name, "hide",
+                        lambda reason, wait=True: hidden.append((reason, wait)))
     hotkeys._on_esc(None)
-    assert hidden == ["Esc"]
+    assert hidden == [("Esc", False)]       # the hotkey loop never waits on GTK

@@ -161,6 +161,10 @@ def test_literal_types_the_words():
     assert lw("literal new tab") == "new tab"
     assert lw("Literal open Firefox") == "open Firefox"
     assert lw("literal translations") == "literal translations"
+    # A pause after "literal", which the engine writes as a comma.
+    assert lw("Literal, new tab.") == "new tab."
+    assert literal_words("Wörtlich, neuer Tab.", navigation=True, actions=True,
+                         lang="de") == "neuer Tab."
     assert literal_words("literal new tab", navigation=True, actions=False) == "literal new tab"
 
 

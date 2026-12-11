@@ -56,7 +56,10 @@ before 0.15.0, so older entries use that name.
   "literal comma" still types the word alone. The same in German ("das
   Wort Komma") and Spanish ("la palabra coma", and now "literal coma" for
   the word alone). Help explains both, with examples. A short pause after
-  "literal" no longer stops it working.
+  "literal" no longer stops it working, before a voice command too:
+  "literal, press enter" types the words, where it pressed Enter (which
+  can send a chat message), and "literal, new tab" no longer opens a tab.
+  The same for "wörtlich" and Spanish "literal".
 
 - Help and the Voice Commands window follow a change of Voice commands in
   (or the keys) while they're open; before, they showed the old language
@@ -174,7 +177,9 @@ before 0.15.0, so older entries use that name.
   clicked: say the number; Esc, "hide numbers" or clicking into another
   window takes them down. A folder or file in a list is clicked with the
   pointer, checked on the spot first, with nothing flashing up. If nothing is
-  called what you said, the words are typed. In German, "klick auf
+  called what you said, the words are typed. On GNOME it needs TuxTalk's
+  GNOME extension on, which tells it which app you're in; without it a
+  note says so. In German, "klick auf
   Speichern" and "Nummern anzeigen". Works in a password field too, where
   nothing is typed: "click Sign in".
 
@@ -184,7 +189,8 @@ before 0.15.0, so older entries use that name.
   one counts too, and no mouse, where the note's buttons were the only way
   in. With the note on screen it answers it, and it works with the note
   turned off. In German voice commands, "merk dir das". A sentence ending in
-  the words ("I hope you remember that") is typed as said.
+  the words ("I hope you remember that") is typed as said, and so are the
+  words alone when TuxTalk sees nothing fixed ("Remember that?" in a chat).
 - Up to three names fixed by hand in one dictation are offered together
   ("Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper
   land”?"), where two fixed names offered neither. An ordinary edit beside a

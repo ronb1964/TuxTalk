@@ -2,7 +2,8 @@
 
 That includes self-corrections ("no wait", "scratch that"), the words
 "literal" really works with, and the fact that the commands are English words
-whatever language you dictate in.
+whatever language you dictate in, unless Voice commands in is German or
+Spanish.
 """
 import re
 
@@ -218,6 +219,50 @@ def test_an_open_window_follows_the_command_language_when_it_is_saved(monkeypatc
             GLib.MainContext.default().iteration(False)
             time.sleep(0.01)
         assert voice_commands_dialog.INTRO_GERMAN in " ".join(tree_text(dialog))
+    finally:
+        dialog.destroy()
+
+
+def _following(monkeypatch):
+    """The refresh the window asks for each time the settings are saved."""
+    from tuxtalk import commands_cards
+    refreshes = []
+    monkeypatch.setattr(commands_cards, "follow_settings",
+                        lambda window, refresh: refreshes.append(refresh))
+    return refreshes
+
+
+def test_a_refresh_queued_as_the_window_closed_leaves_the_next_one_whole(monkeypatch):
+    """Settings saved just before the window closed: the late refresh built
+    tabs for the closed window, and the next one opened empty."""
+    from gi.repository import Gtk
+    from gtk_text import widgets
+    refreshes = _following(monkeypatch)
+    dialog = _open_window(monkeypatch)
+    dialog.destroy()
+    refreshes[0]()
+    dialog = _open_window(monkeypatch)
+    try:
+        assert any(isinstance(w, Gtk.Notebook) for w in widgets(dialog))
+    finally:
+        dialog.destroy()
+
+
+def test_the_keyboard_stays_on_the_tabs_when_the_language_changes(monkeypatch):
+    """The tabs built again in German took the keyboard focus with the old
+    ones: Left and Right did nothing until a click."""
+    from gi.repository import Gtk
+    from tuxtalk import config
+    refreshes = _following(monkeypatch)
+    monkeypatch.setattr(config, "load_config", config.Settings)
+    dialog = _open_window(monkeypatch)
+    try:
+        old = dialog.get_focus()
+        monkeypatch.setattr(config, "load_config",
+                            lambda: config.Settings(command_language="de"))
+        refreshes[0]()
+        focus = dialog.get_focus()
+        assert isinstance(focus, Gtk.Notebook) and focus is not old
     finally:
         dialog.destroy()
 

@@ -39,6 +39,10 @@ from tuxtalk import recording
     ("", ("", False)),
     # "literal" types the words, like "literal new line".
     ("Type literal press enter", ("Type press enter", False)),
+    # A pause after "literal" is a comma from the engine: still the words,
+    # never Enter, which can send a chat message.
+    ("Literal, press enter.", ("press enter.", False)),
+    ("Type literal, press enter", ("Type press enter", False)),
 ])
 def test_split_press_enter(raw, expected):
     words, said = expected
@@ -65,6 +69,8 @@ def test_split_press_enter(raw, expected):
     # Either language's literal word keeps either language's command words.
     ("literal Enter drücken", ("Enter drücken", "")),
     ("wörtlich press enter", ("press enter", "")),
+    ("Wörtlich, Enter drücken.", ("Enter drücken.", "")),
+    ("literal, press enter", ("press enter", "")),
 ])
 def test_german_press_enter_and_tab_with_german_commands_on(raw, expected):
     assert split_key_command(raw, "de") == expected

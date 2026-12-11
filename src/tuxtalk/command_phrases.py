@@ -189,8 +189,10 @@ _NO_SUCH_DESKTOP = re.compile(
 
 _SEARCH = re.compile(r"^\s*web\s+search\s*[,:]?\s+(?P<words>.+?)[\s.!?]*$", re.IGNORECASE)
 _GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
-_LITERAL = re.compile(r"^\s*literal\s+(?P<rest>.+)$", re.IGNORECASE)
-_GERMAN_LITERAL = re.compile(r"^\s*(?:literal|wörtlich)\s+(?P<rest>.+)$", re.IGNORECASE)
+# "literal" before a command types its words; a pause after it comes from
+# the engine as a comma ("literal, new tab").
+_LITERAL = re.compile(r"^\s*literal,?\s+(?P<rest>.+)$", re.IGNORECASE)
+_GERMAN_LITERAL = re.compile(r"^\s*(?:literal|wörtlich),?\s+(?P<rest>.+)$", re.IGNORECASE)
 
 ADDRESS_ENDINGS = frozenset({
     "com", "org", "net", "io", "gov", "edu", "app", "dev", "co", "uk", "de", "ca", "au",

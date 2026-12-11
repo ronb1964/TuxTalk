@@ -116,6 +116,7 @@ def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 LABEL_FILL = (0.12, 0.12, 0.13, 0.94)
 NEWS_EDGE = (0.45, 0.62, 0.90, 1.0)
 LABEL_TEXT = (0.98, 0.93, 0.85, 1.0)
+LABEL_TEXT_HEX = "#" + "".join(f"{round(c * 255):02x}" for c in LABEL_TEXT[:3])
 
 
 def paint_label(cr, size, radius, edge, layout, text_at):
@@ -176,14 +177,45 @@ def click_through(win):
     live text box sit over the app being dictated into, which must keep the
     keyboard."""
     import cairo
+    _see_through(win)
+    # An empty input region takes no clicks. None would remove the shape
+    # instead, and then the whole transparent rectangle takes them.
+    win.connect("realize", lambda w: w.input_shape_combine_region(cairo.Region()))
+
+
+def _see_through(win):
+    """Make the popup *win* see-through where it isn't painted, and never
+    take the focus (never_focused)."""
     win.set_app_paintable(True)
     visual = win.get_screen().get_rgba_visual()
     if visual is not None:
         win.set_visual(visual)
     never_focused(win)
-    # An empty input region takes no clicks. None would remove the shape
-    # instead, and then the whole transparent rectangle takes them.
-    win.connect("realize", lambda w: w.input_shape_combine_region(cairo.Region()))
+
+
+def boxed_popup(radius: int, takes_clicks: bool):
+    """A floating popup drawn as a dark box with corners of *radius* and
+    the blue edge of news, for widgets put in it: the click numbers, which
+    every click goes through (click_through), and the Remember note, whose
+    buttons *takes_clicks*. It never takes the keyboard and stays above the
+    other windows."""
+    win = Gtk.Window(type=Gtk.WindowType.POPUP)
+    if takes_clicks:
+        _see_through(win)
+    else:
+        click_through(win)
+    win.set_keep_above(True)
+
+    def draw(widget, cr):
+        rounded_box(cr, widget.get_allocated_width(), widget.get_allocated_height(), radius)
+        cr.set_source_rgba(*LABEL_FILL)
+        cr.fill_preserve()
+        cr.set_source_rgba(*NEWS_EDGE)
+        cr.set_line_width(1.5)
+        cr.stroke()
+        return False
+    win.connect("draw", draw)
+    return win
 
 
 def _match_menu_width(combo, allocation):

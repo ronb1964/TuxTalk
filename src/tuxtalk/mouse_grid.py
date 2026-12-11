@@ -100,13 +100,15 @@ def act(request, beeps_on: bool) -> bool:
     return _guarded(lambda: _act(request, beeps_on), beeps_on)
 
 
-def click_at(point, beeps_on: bool) -> bool:
+def click_at(point, beeps_on: bool) -> bool | None:
     """Click the screen point *point*, where TuxTalk's own windows are
     drawn: a folder said by name (click_by_name), which has no action of
     its own that opens it. The pointer is placed and checked as for a grid
     click, over the grid's windows drawing nothing for that moment, and
-    nothing is clicked unless it was seen to land. True when clicked (the caller beeps), False after
-    a note."""
+    nothing is clicked unless it was seen to land. True when clicked (the
+    caller beeps), False after a note; None, with nothing said or moved,
+    where those windows can't be put up (no X display, or nothing draws
+    them see-through), so the caller can try another way."""
     return _guarded(lambda: _click_at(point, beeps_on), beeps_on)
 
 
@@ -246,27 +248,39 @@ def _put_up(windows, beeps_on: bool, magnifier):
     return session, None
 
 
-def _open(beeps_on: bool, seen: bool = True) -> bool:
+def _open(beeps_on: bool) -> bool:
     """Show a fresh grid, a top-level one even if one shows, and measure how
-    the pointer lands on it; drawing nothing unless *seen* (click_at)."""
-    from . import mouse_grid_window
+    the pointer lands on it."""
     close("a new grid")
     magnifier = desktop_zoom.find()     # a D-Bus call on KDE: before the grid shows
+    session, refused = _start(beeps_on, magnifier, seen=True)
+    if refused:
+        command_notices.say(refused, beeps_on)
+    if session is None:
+        return False
+    logger.info(f"Mouse grid: shown on {len(session.grid.monitors)} screen(s)")
+    return True
+
+
+def _start(beeps_on: bool, magnifier, seen: bool):
+    """Put a grid up, drawing nothing unless *seen* (click_at), and measure
+    how the pointer lands on it: (its session, None); (None, the
+    command_notices kind) when it can't be shown, nothing said; (None,
+    None) when it closed, after its note if it has one."""
+    from . import mouse_grid_window
     windows = mouse_grid_window.GridWindows(lambda: close("a real mouse click"), seen)
     session, refused = gtk_loop.call(_put_up, windows, beeps_on, magnifier)
     if refused:
-        command_notices.say(refused, beeps_on)
-        return False
+        return None, refused
     session.fit = _calibrate(session)
     if session.fit is None:
         if _end(session, "the pointer can't be placed exactly"):
             command_notices.say("cant_place", beeps_on)
-        return False
+        return None, None
     if _session is not session:         # a real click closed it meanwhile
-        return False
+        return None, None
     gtk_loop.call(_restart_timer, session)
-    logger.info(f"Mouse grid: shown on {len(session.grid.monitors)} screen(s)")
-    return True
+    return session, None
 
 
 def _calibrate(session: _Session) -> Fit | None:
@@ -456,12 +470,9 @@ def _nudge(session: _Session, request) -> bool:
 
 def _point(session: _Session, request) -> bool:
     """A click or a move in the grid: the pointer onto the cell's centre (with
-    no number, the dot's spot) and seen there. The desktop's zoom goes back
-    first, and with it still on nothing is done: the click would land where
-    the user can't see it. A click then waits for a held dictation key with
-    the grid still up, where a real click still cancels it. Then the grid
-    goes, and the pointer is put back on the spot right before each press:
-    the real mouse may have moved it."""
+    no number, the dot's spot), done there (_land_and_act). The desktop's
+    zoom goes back first, and with it still on nothing is done: the click
+    would land where the user can't see it."""
     target = session.grid.target(request.number)
     if isinstance(target, str):
         command_notices.say(target, session.beeps_on, number=request.number)
@@ -470,47 +481,51 @@ def _point(session: _Session, request) -> bool:
         if _end(session, "the desktop zoom couldn't be put back"):
             command_notices.say("zoom_not_back", session.beeps_on)
         return False
+    where = f"{_spot_name(session, request.number)} at {_xy(target)}"
+    if not _land_and_act(session, target, request.action, where):
+        return False
+    beeps.beep(session.beeps_on, *beeps.READY_BEEP)
+    return True
+
+
+def _click_at(point, beeps_on: bool) -> bool | None:
+    """click_at itself: a fresh grid that draws nothing, with no desktop
+    zoom, the pointer seen on *point*, the grid gone, the click."""
+    close("a click by name")
+    session, refused = _start(beeps_on, None, seen=False)
+    if refused:
+        logger.info(f"Mouse: no click by name with the pointer here ({refused})")
+        return None
+    return session is not None and _land_and_act(session, point, "click",
+                                                 f"by name at {_xy(point)}")
+
+
+def _land_and_act(session: _Session, target, action: str, where: str) -> bool:
+    """The pointer onto the screen point *target* and seen there, then
+    *action*, a click or "move", done there; *where* names the spot in the
+    log. A click waits for a held dictation key with the grid still up,
+    where a real click still cancels it. Then the grid goes, and the
+    pointer is put back on the spot right before each press: the real
+    mouse may have moved it. False after a note, or with the grid closed
+    meanwhile (a real click, the timeout)."""
     if not _lands_on(session, target):
         if _end(session, "the pointer didn't land on the spot"):
             command_notices.say("cant_place", session.beeps_on)
         return False
-    where = f"{_spot_name(session, request.number)} at {_xy(target)}"
-    clicking = request.action != "move"
+    clicking = action != "move"
     if clicking:
         virtual_pointer.wait_for_dictation_keys()
-    if not _end(session, request.action):
-        return False                    # closed meanwhile: a real click, the timeout
+    if not _end(session, action):
+        return False
     time.sleep(GONE_S)
     if clicking:
-        _click(request.action, place=lambda: _move_again(session, target))
-        logger.info(f"Mouse grid: {_CLICKS[request.action].done} {where}")
+        _click(action, place=lambda: _move_again(session, target))
+        logger.info(f"Mouse grid: {_CLICKS[action].done} {where}")
     else:
         if keyboard_output.esc_stopped("moved"):
             return False
         _move_again(session, target)
         logger.info(f"Mouse grid: moved to {where}")
-    beeps.beep(session.beeps_on, *beeps.READY_BEEP)
-    return True
-
-
-def _click_at(point, beeps_on: bool) -> bool:
-    """click_at itself: a fresh grid that draws nothing, the pointer seen on
-    *point*, the grid gone, the click."""
-    if not _open(beeps_on, seen=False):
-        return False
-    session = _session
-    if session is None:                 # closed meanwhile (Esc, a real click)
-        return False
-    if not _lands_on(session, point):
-        if _end(session, "the pointer didn't land on the spot"):
-            command_notices.say("cant_place", beeps_on)
-        return False
-    virtual_pointer.wait_for_dictation_keys()
-    if not _end(session, "clicked by name"):
-        return False
-    time.sleep(GONE_S)
-    _click("click", place=lambda: _move_again(session, point))
-    logger.info(f"Mouse: clicked by name at {_xy(point)}")
     return True
 
 

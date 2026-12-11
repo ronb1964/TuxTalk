@@ -439,7 +439,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Open apps by voice (Labs).** "open Firefox", "open the browser", "open email". If it's already open it comes to the front, except on COSMIC, where it starts again. A script of your own opens too once it has a menu entry (Help → Writing says how).
 - **Windows, tabs and pages by voice (Labs).** "snap left", "switch to Firefox", "close window", "new tab", "go back a page", "scroll down 5", "go to youtube.com" or "web search cheap tires".
 - **The rest of your desktop by voice (Labs).** "show desktop", "switch to desktop two", "volume down", "pause music", "lock screen", "take a screenshot". Forget one and "what can I say" brings up the list.
-- **Click what you see (Labs).** "click Save" presses the button, link, tab or menu item called that, in KDE and GNOME apps, Firefox and Chrome. "show numbers" numbers everything that can be clicked, and you say the number.
+- **Click what you see (Labs).** "click Save" presses the button, link, tab or menu item called that, in KDE and GNOME apps, Firefox and Chrome (on GNOME with TuxTalk's GNOME extension on). "show numbers" numbers everything that can be clicked, and you say the number.
 - **Mouse by voice (Labs).** "mouse grid", a number or two, then "click". On KDE, GNOME and Cinnamon the desktop zooms in on the part you picked, and "left 3" or "up two" nudges the click a few pixels.
 - **Snippets.** Make a phrase type anything you want, like "my email" for your address.
 - **Your Words.** The names and terms you use, spelled your way.

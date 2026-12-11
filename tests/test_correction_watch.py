@@ -478,16 +478,27 @@ def test_remember_that_answers_the_note_on_screen(said, note, monkeypatch):
     assert answered == [True] and note.saved == []
 
 
-def test_remember_that_with_nothing_fixed_says_so_and_saves_nothing(said, note, watch):
+def test_remember_that_with_nothing_fixed_is_typed(said, note, watch):
+    """"Remember that?" alone can be a chat message: it was eaten with "No
+    word changed in your last dictation"."""
     watch.text["now"] = "Notes. " + TYPED
-    assert said("Remember that.") is True
-    assert note.saved == [] and note.said == ["No word changed in your last dictation"]
+    assert said("Remember that?") is False
+    assert note.saved == [] and note.said == []
 
 
-def test_remember_that_in_another_window_says_so(said, note, watch):
+def test_remember_that_in_another_window_is_typed(said, note, watch):
     watch.text["same"] = None
+    assert said("Remember that.") is False
+    assert note.saved == [] and note.said == []
+
+
+def test_remember_that_for_a_fix_already_remembered_says_so(said, note, monkeypatch):
+    """It said "No word changed in your last dictation", which wasn't true."""
+    from tuxtalk import vocabulary
+    monkeypatch.setattr(vocabulary, "existing_fix",
+                        lambda heard: {"cooper netties": "Kubernetes"}.get(heard))
     assert said("Remember that.") is True
-    assert note.saved == [] and note.said == ["Can't see your last dictation here"]
+    assert note.saved == [] and note.said == ["Already remembered"]
 
 
 def test_remember_that_overrides_an_earlier_no(said, note):
@@ -498,7 +509,7 @@ def test_remember_that_overrides_an_earlier_no(said, note):
 
 
 @pytest.mark.parametrize("words", ["I hope you remember that.", "Remember that I'm away.",
-                                   "merk dir das"])
+                                   "merk dir das", "Remember this."])
 def test_remember_that_is_a_command_only_said_on_its_own(said, note, words):
     """A sentence ending in the words is typed: people say it all the time.
     The German words count only with voice commands in German."""

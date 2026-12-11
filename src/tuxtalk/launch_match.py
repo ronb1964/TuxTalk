@@ -53,12 +53,20 @@ _VALUE_OPTIONS = {*_SELECTORS, "--command", "--env", "--cwd", "--runtime", "--ru
 # pick of its own, and only that very file is the same program.
 _SYSTEM_BIN_DIRS = frozenset({"/usr/bin", "/bin", "/usr/local/bin", "/usr/sbin", "/sbin",
                               "/usr/local/sbin", "/usr/games", "/usr/local/games"})
-# A launcher script's hand-over to the real program, how long one can be, and
-# how many are followed (a personal ~/.local/bin/firefox running Arch's
-# /usr/bin/firefox, which runs /usr/lib/firefox/firefox).
-_EXEC_LINE = re.compile(r'exec\s+"?([\w./+-]+)"?\s+"\$@"')
+# A launcher script's hand-over to the real program (exec, the program, any
+# arguments of its own, "$@"), how long one can be, and how many are
+# followed (a personal ~/.local/bin/firefox running Arch's /usr/bin/firefox,
+# which runs /usr/lib/firefox/firefox).
+_EXEC_LINE = re.compile(r'exec\s+"?([\w./+-]+)"?(.*?)\s*"\$@"')
 _WRAPPER_MAX_BYTES = 4096
 _WRAPPER_HOPS = 4
+# What starts and ends a part of a script that may not run: an exec inside
+# one isn't sure to be the one that runs.
+_OPENS = frozenset({"if", "case", "while", "until", "for"})
+_CLOSES = frozenset({"fi", "esac", "done", "}"})
+# Debian's /usr/bin/firefox first runs a copy diverted to firefox.real, if
+# there is one ("$FIREFOX.real", FIREFOX the script itself).
+_DIVERTED = re.compile(r'\[ -x "\$\w+\.real" \] && exec "\$\w+\.real" "\$@"')
 # Debian's sensible-browser runs $BROWSER, else on a display x-www-browser
 # (the browser picked with update-alternatives); read, never run.
 _SENSIBLE_BROWSER = "sensible-browser"
@@ -162,7 +170,9 @@ def _same_copy(entry: Launch, wanted: Launch) -> bool:
 
 
 def what_starts(commandline):
-    """*commandline*'s Launch, or None when it starts nothing."""
+    """*commandline*'s Launch, or None when it starts nothing, or what it
+    starts can't be told apart (a launcher script that adds arguments of its
+    own: "exec firefox -P Work" is another profile)."""
     try:
         words = shlex.split(commandline or "")
     except ValueError:
@@ -194,7 +204,11 @@ def _program_start(words, install, env):
         return _exported_flatpak(found, words[1:], env)
     names, path, pinned, sure = {os.path.basename(words[0])}, "", False, False
     if not install:
-        path, sure = _followed(os.path.realpath(found)) if found else ("", False)
+        followed = _followed(os.path.realpath(found)) if found else ("", False)
+        if followed is None:
+            log.info("%s runs its program with arguments of its own: not matched", words[0])
+            return None
+        path, sure = followed
         if path:
             names.add(os.path.basename(path))
         pinned = os.sep in words[0] and (
@@ -228,13 +242,16 @@ def _sensible_browser(words):
 
 
 def _followed(path):
-    """The file *path* runs, and whether that's sure: launcher scripts
+    """(the file *path* runs, whether that's sure): launcher scripts
     followed through their hand-over to the real program (_wrapper_target),
     a few deep. Not sure where a script hands over some other way, or to a
     Snap (whose file is snap itself, as every Snap's is): the program it
-    runs is then known only by its name."""
+    runs is then known only by its name. None where one hands over with
+    arguments of its own."""
     for _hop in range(_WRAPPER_HOPS):
         script, target = _wrapper_target(path)
+        if target is None:
+            return None
         if not script:
             return path, True
         if not target:
@@ -244,11 +261,12 @@ def _followed(path):
 
 
 def _wrapper_target(path):
-    """(whether the file at *path* is a script, the file it hands over to or
-    ""), read, never run: a short script's last "exec <program> "$@""
-    (Debian's /usr/bin/firefox ends "exec firefox-esr "$@"", Arch's "exec
-    /usr/lib/firefox/firefox "$@""). A file that can't be read counts as a
-    script that can't be followed."""
+    """(whether the file at *path* is a script, the file it hands over to,
+    "" when that can't be told, or None when it hands over with arguments of
+    its own), read, never run: a short script's one "exec <program> "$@""
+    that always runs (Debian's /usr/bin/firefox ends "exec firefox-esr
+    "$@"", Arch's is "exec /usr/lib/firefox/firefox "$@""). A file that
+    can't be read counts as a script that can't be followed."""
     try:
         with open(path, "rb") as f:
             head = f.read(_WRAPPER_MAX_BYTES)
@@ -259,12 +277,39 @@ def _wrapper_target(path):
         return False, ""
     if len(head) >= _WRAPPER_MAX_BYTES:
         return True, ""
-    lines = head.decode("utf-8", "replace").splitlines()
-    targets = [m.group(1) for line in lines if (m := _EXEC_LINE.fullmatch(line.strip()))]
-    found = shutil.which(targets[-1]) if targets else None
+    hand_over = _hand_over(head.decode("utf-8", "replace").splitlines(), path)
+    if hand_over is None:
+        return True, ""
+    program, own_arguments = hand_over
+    if own_arguments:
+        return True, None
+    found = shutil.which(program)
     if not found or install_kind(found) == "snap":
         return True, ""
     return True, os.path.realpath(found)
+
+
+def _hand_over(lines, path):
+    """(the program, its arguments of its own) of the script *lines*' one
+    exec, when that's a plain "exec <program> ... "$@"" that always runs:
+    None for an exec inside an if, a case, a loop or a function, after
+    "&&", or beside another exec, as an earlier one may run instead.
+    Debian's run of a copy diverted to the script's *path*.real counts
+    only when there is one."""
+    depth, execs = 0, []
+    for line in lines:
+        code = line.strip()
+        words = code.replace(";", " ").split()
+        if not words or words[0].startswith("#") or (
+                _DIVERTED.fullmatch(code) and not os.path.exists(path + ".real")):
+            continue
+        opened = words[0] in _OPENS or code.endswith("{")
+        if "exec" in words:
+            execs.append(None if depth or opened else _EXEC_LINE.fullmatch(code))
+        depth = max(0, depth + opened - (words[0] in _CLOSES or words[-1] in _CLOSES))
+    if len(execs) != 1 or execs[0] is None:
+        return None
+    return execs[0].group(1), execs[0].group(2).strip()
 
 
 def _exported_flatpak(found, args, env):

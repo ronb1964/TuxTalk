@@ -4,7 +4,7 @@ that one (click_by_name).
 
 Each number is a small label floating over the window, drawn by the
 dictation service through X11 (XWayland) as a popup, like remember_note: it
-never takes the keyboard, so the app keeps it. Without an X display there are
+never takes the keyboard, so the app keeps it, nor a click. Without an X display there are
 no numbers: GTK 3 would make each label an ordinary window that takes the
 focus. A label goes at its target's top-left corner, from where the app says
 the target is in its window and where the desktop says the window is; where
@@ -27,15 +27,17 @@ TIMEOUT_S = 30
 _PAD = 3
 
 _labels = []        # the labels on screen
-_targets = []       # click_targets.Target by number - 1
-_where = None       # focused_window.look() of the window they're for
-_box = None         # that window's box as the app counts it (click_targets.window_box)
+# What the numbers on screen are for, None with none up, set as one so
+# number() never reads half of an old set: (click_targets.Target by
+# number - 1, focused_window.look() of the window they're for, that
+# window's box as the app counts it, click_targets.window_box).
+_up = None
 _timer = None
 _shown = 0          # how many times numbers were put up, so a watch knows its own
 
 
 def showing() -> bool:
-    return bool(_targets)
+    return _up is not None
 
 
 def shown_count() -> int:
@@ -45,15 +47,18 @@ def shown_count() -> int:
 
 def number(n: int):
     """(the target numbered *n*, the window it's in, that window's box), or None."""
-    targets, where, box = _targets, _where, _box
-    return (targets[n - 1], where, box) if 1 <= n <= len(targets) else None
+    up = _up
+    if up is None or not 1 <= n <= len(up[0]):
+        return None
+    targets, where, box = up
+    return targets[n - 1], where, box
 
 
 def show(targets, window_box, where) -> bool:
     """Put a number beside each of *targets*, in the window the app says is
     *window_box* (x, y, width, height) and focused_window.look() says is
     *where*. False when there's no X display to draw them on."""
-    global _targets, _where, _box, _timer, _shown
+    global _up, _timer, _shown
     from gi.repository import Gdk
     from .ui_style import is_x11
     hide()
@@ -66,7 +71,7 @@ def show(targets, window_box, where) -> bool:
         text = str(n) if spot is not None else f"{n}  {target.name or target.kind}"
         _labels.append(_label(text))
     _place(spots)
-    _targets, _where, _box = list(targets), where, window_box
+    _up = list(targets), where, window_box
     _shown += 1
     _timer = GLib.timeout_add_seconds(TIMEOUT_S, _timed_out)
     logger.info(f"Click numbers: {len(targets)} shown")
@@ -75,14 +80,24 @@ def show(targets, window_box, where) -> bool:
 
 def hide() -> None:
     """Take the numbers down."""
-    global _targets, _where, _box, _timer
+    global _up, _timer
     for label in _labels:
         label.destroy()
     _labels.clear()
-    _targets, _where, _box = [], None, None
+    _up = None
     if _timer is not None:
         GLib.source_remove(_timer)
         _timer = None
+
+
+def hide_if_current(shown: int) -> bool:
+    """Take the numbers down if they're still the ones put up when
+    shown_count() was *shown*: a watch on an older set, slow to decide,
+    leaves new ones alone. True when it took them down."""
+    if _up is None or _shown != shown:
+        return False
+    hide()
+    return True
 
 
 def _timed_out() -> bool:
@@ -128,31 +143,13 @@ def _to_screen(window_box):
 
 
 def _label(text):
-    """A small floating label showing *text*, not yet placed."""
-    import gi
-    gi.require_version("Gtk", "3.0")
+    """A small floating label showing *text*, not yet placed. Clicks go
+    through it: it sits on its target's corner, which a real click may aim at."""
     from gi.repository import Gtk
-    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, never_focused, rounded_box
-    win = Gtk.Window(type=Gtk.WindowType.POPUP)
-    win.set_app_paintable(True)
-    visual = win.get_screen().get_rgba_visual()
-    if visual is not None:
-        win.set_visual(visual)
-    never_focused(win)
-    win.set_keep_above(True)
-
-    def draw(widget, cr):
-        rounded_box(cr, widget.get_allocated_width(), widget.get_allocated_height(), 5)
-        cr.set_source_rgba(*LABEL_FILL)
-        cr.fill_preserve()
-        cr.set_source_rgba(*NEWS_EDGE)
-        cr.set_line_width(1.5)
-        cr.stroke()
-        return False
-    win.connect("draw", draw)
-    colour = "#" + "".join(f"{round(c * 255):02x}" for c in LABEL_TEXT[:3])
+    from .ui_style import LABEL_TEXT_HEX, boxed_popup
+    win = boxed_popup(5, takes_clicks=False)
     label = Gtk.Label()
-    label.set_markup(f'<span foreground="{colour}" weight="bold">'
+    label.set_markup(f'<span foreground="{LABEL_TEXT_HEX}" weight="bold">'
                      f'{GLib.markup_escape_text(text)}</span>')
     for side in ("start", "end", "top", "bottom"):
         getattr(label, f"set_margin_{side}")(_PAD)

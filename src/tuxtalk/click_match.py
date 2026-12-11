@@ -11,11 +11,16 @@ two "Close" buttons are both found and the user picks one by number.
 """
 import re
 
-# Said after the name, a word for what kind of thing it is: "click the Save
-# button". Left out of the name when nothing is called that whole.
-_KINDS = {"button": "button", "link": "link", "tab": "tab", "menu": "menu item",
-          "checkbox": "check box", "box": "check box", "folder": "entry", "file": "entry",
-          "icon": "entry", "item": "entry"}
+# Said after the name, a word or two for what kind of thing it is, and the
+# kinds (click_targets') each means: "click the Save button", "click the
+# Remember me check box". Left out of the name when nothing is called that
+# whole. A toggle button is a button there; "menu" is a menu bar's menu or
+# a menu's item.
+_KINDS = {"button": {"button"}, "link": {"link"}, "tab": {"tab"},
+          "menu": {"menu", "menu item"}, "menu item": {"menu item"},
+          "check box": {"check box"}, "checkbox": {"check box"}, "box": {"check box"},
+          "radio button": {"radio button"}, "toggle button": {"button"},
+          "folder": {"entry"}, "file": {"entry"}, "icon": {"entry"}, "item": {"entry"}}
 # Said before the name: "click on the Save button".
 _LEADING = ("on", "the", "a")
 _SHORTCUT = re.compile(r"\((?:ctrl|alt|shift|super|meta|f\d+)[^)]*\)", re.IGNORECASE)
@@ -53,13 +58,25 @@ def matches(said: str, names: list[str], kinds: list[str] | None = None) -> list
     while spoken and spoken[0] in _LEADING:
         spoken = spoken[1:]
     found = _best(spoken, names)
-    kind = _KINDS.get(spoken[-1]) if len(spoken) > 1 and kinds is not None else None
-    if kind is None or (found and _how_well(words(names[found[0]]), spoken) == EXACT):
+    split = _kind_said(spoken) if kinds is not None else None
+    if split is None or (found and _how_well(words(names[found[0]]), spoken) == EXACT):
         return found
-    # "the Save button": the name without the kind word, of that kind,
-    # unless something is called that whole (a "Close tab" button).
-    narrowed = [i for i in _best(spoken[:-1], names) if kinds[i] == kind]
-    return narrowed or found
+    # "the Save button": the name without the kind word, among those of
+    # that kind only, so a link called Save doesn't hide a "Save As"
+    # button; unless something is called that whole (a "Close tab" button).
+    name, wanted = split
+    of_kind = [i for i, kind in enumerate(kinds) if kind in wanted]
+    return [of_kind[i] for i in _best(name, [names[i] for i in of_kind])] or found
+
+
+def _kind_said(spoken: list[str]):
+    """(the name's words, the kinds meant) when *spoken* ends in a kind's
+    word or two, with words left for the name; else None."""
+    for size in (2, 1):
+        kinds = _KINDS.get(" ".join(spoken[-size:])) if len(spoken) > size else None
+        if kinds is not None:
+            return spoken[:-size], kinds
+    return None
 
 
 def _best(spoken: list[str], names: list[str]) -> list[int]:

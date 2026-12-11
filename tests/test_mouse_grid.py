@@ -1093,6 +1093,25 @@ def test_a_spot_clicked_by_name_is_placed_and_checked_like_a_grid_click(rig):
     assert rig.beeps == []          # click_by_name beeps once it's done
 
 
+def test_a_spot_clicked_by_name_needs_no_desktop_zoom_and_shows_no_grid(rig, caplog,
+                                                                       monkeypatch):
+    """The zoom lookup is a D-Bus call on KDE, and "Mouse grid: shown" in
+    the log read as if a grid had been asked for."""
+    monkeypatch.setattr(desktop_zoom, "find", lambda: pytest.fail("the zoom was looked up"))
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
+        assert mouse_grid.click_at((960, 540), beeps_on=True) is True
+    assert "Mouse grid: shown" not in caplog.text
+
+
+@pytest.mark.parametrize("refused", ["grid_needs_x", "grid_needs_compositing"])
+def test_a_spot_clicked_by_name_where_no_grid_can_show_is_left_to_the_caller(rig, refused):
+    """X without compositing said "The mouse grid needs see-through windows
+    here" for a folder said by name: the caller selects it instead."""
+    rig.refused = refused
+    assert mouse_grid.click_at((960, 540), beeps_on=True) is None
+    assert rig.notes == [] and rig.buttons() == [] and rig.landings() == []
+
+
 def test_a_spot_clicked_by_name_isnt_clicked_when_the_pointer_never_shows(rig, monkeypatch):
     """The grid never sees the pointer arrive: nothing is clicked, as for
     the grid's own clicks."""
