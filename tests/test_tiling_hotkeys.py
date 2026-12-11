@@ -254,6 +254,18 @@ def test_a_sway_reload_holds_the_keys_again(sway):
     assert _soon(lambda: _ours(sway) == SWAY_THREE)
 
 
+def test_a_sway_reload_holds_the_keys_claimed_not_settings_changed_since(sway):
+    """Settings reloaded while TuxTalk runs change one at a time, and are
+    claimed again once all are in: a config reload in between held a mix."""
+    cfg = _cfg()
+    th.claim(cfg)
+    assert _soon(lambda: sway.listeners)
+    cfg.hotkey = "F7"
+    sway.reload()
+    assert _soon(lambda: len(_ours(sway)) == 3)
+    assert _ours(sway) == SWAY_THREE
+
+
 def test_giving_back_never_removes_a_binding_the_user_has_since_made_on_sway(sway):
     """F8 bound in the config and reloaded: Sway's F8 is theirs now."""
     th.claim(_cfg())

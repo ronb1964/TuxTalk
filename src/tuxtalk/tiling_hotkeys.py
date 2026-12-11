@@ -70,7 +70,7 @@ _SWAY_MODIFIER_NAMES = {"shift": "Shift", "lock": "Lock", "ctrl": "Ctrl", "contr
 _SWAY_HELD_FILE = "tuxtalk-sway-keys"
 
 _lock = threading.Lock()    # one holder at a time: the hotkey loop, the reload thread
-_wanted = None              # the settings whose keys are held, until release()
+_wanted = None              # the keys held (_keys), until release()
 _follower = None            # the thread following config reloads
 _no_lua = False             # Hyprland refused Lua: nothing can be held in this session
 
@@ -230,7 +230,7 @@ def _note_no_lua(refusal) -> None:
 def _hold_wanted(compositor) -> bool:
     """Hold the keys of _wanted; with _lock held. True if any are held."""
     try:
-        held = _hold(compositor, _keys(_wanted))
+        held = _hold(compositor, _wanted)
     except _NoLua as e:
         _note_no_lua(e)
         return False
@@ -247,13 +247,16 @@ def _hold_wanted(compositor) -> bool:
 def claim(cfg) -> bool:
     """Hold *cfg*'s hotkeys back from the focused app on Hyprland or Sway,
     and again after each config reload. True if any are held. Safe to call
-    again after a hotkey change: the keys held before are given back first."""
+    again after a hotkey change: the keys held before are given back first.
+    The keys are read from *cfg* now: a reload of the settings changes it
+    one setting at a time, and the reload thread must not hold half of it."""
     global _wanted
     compositor = _compositor()
     if compositor is None or _no_lua:
         return False
+    keys = tuple(_keys(cfg))
     with _lock:
-        _wanted = cfg
+        _wanted = keys
         held = _hold_wanted(compositor)
     if not _no_lua:
         _follow_reloads(compositor)
