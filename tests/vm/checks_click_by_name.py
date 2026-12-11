@@ -135,8 +135,8 @@ def click_show_numbers(run):
 def _windows(run):
     """The windows the accessibility bus shows, each (process id, index):
     its ui.py entry, or None when the bus didn't answer, which is not the
-    same as no windows. Not by app name: a second process of the same app
-    (Dolphin started while one runs) has its own window 0 too."""
+    same as no windows. Not by app name: each process of an app has its
+    own window 0."""
     found = run.vm.ui("windows")
     return None if found is None else {(w["pid"], w["index"]): w for w in found}
 
@@ -160,8 +160,9 @@ def _folder_shown(run, before, names):
     if any(w["title"].startswith(FOLDER) for w in windows.values()):
         return "opened"
     for pid, index in windows:
+        # The app too: without a process id, ui.py would look in every app's window.
         item = run.vm.ui("find", "list item|table cell|icon|tree item", f"~{FOLDER}",
-                         timeout=2, pid=pid, index=index)
+                         timeout=2, app=windows[pid, index]["app"], pid=pid, index=index)
         if item and "selected" in item["states"]:
             return "selected"
     return None
@@ -214,6 +215,12 @@ def click_folder_by_name(run):
     if why := run.window_blind():
         return Outcome("skip", why)
     manager = next(v for k, v in FILE_MANAGERS.items() if k in run.vm.spec.tags)
+    # Its quit or pkill afterwards would end a file manager already running
+    # too (the VM user's, with --as-is), and GNOME Files opens the check's
+    # window inside it.
+    if not run.vm.ssh(f"pgrep -x {manager[0]}", check=False).returncode:
+        return Outcome("skip", f"{manager[0]} was already running, and quitting it after the "
+                       "check would close its own windows too")
     if why := _make_folder(run):
         return Outcome("skip", why)
     try:

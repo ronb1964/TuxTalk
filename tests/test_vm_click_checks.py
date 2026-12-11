@@ -96,8 +96,12 @@ class FakeVM:
 
     def ssh(self, command, check=True):
         self.ssh_calls.append(command)
+        if command.startswith("pgrep"):
+            running = any(w["app"] == self.files_window["app"] for w in self.windows)
+            return types.SimpleNamespace(returncode=0 if running else 1, stderr="")
         if command.startswith("pkill") and self.killable:
             self.files = []
+            self.others = [w for w in self.others if w["app"] != self.files_window["app"]]
         there = "mkdir" in command and self.folder_there
         return types.SimpleNamespace(returncode=clicks.FOLDER_THERE if there else 0, stderr="")
 
@@ -109,11 +113,16 @@ class FakeVM:
     def session_background(self, _name, *_command):
         self.files = [self.files_window]
 
-    def ui(self, what, *args, timeout=20, pid=None, index=None):
+    def ui(self, what, *args, timeout=20, app=None, pid=None, index=None):
+        """ui.py: "windows", or a search in the windows of *index* that
+        *app* and *pid* narrow it to, as ui.py does, every app's without."""
         if what == "windows":
             return self.windows if self.answers else None
-        self.searched.append(pid)
-        found = args[1] == f"~{clicks.FOLDER}" and pid == self.selected_in
+        looked = [w for w in self.windows if w["index"] == index
+                  and app in (None, w["app"]) and pid in (None, w["pid"])]
+        self.searched.extend(w["pid"] for w in looked)
+        found = args[1] == f"~{clicks.FOLDER}" and any(
+            w["pid"] == self.selected_in for w in looked)
         return {"states": ["selected"]} if found else None
 
 
@@ -264,14 +273,33 @@ def test_recipes_selected_in_another_app_isnt_the_file_managers(said):
     assert set(run.vm.searched) == {FakeVM.PID}
 
 
-def test_a_second_dolphin_process_has_its_own_window_zero(said):
-    """`dolphin ~` started while a Dolphin runs can be a process of its own,
-    whose first window is index 0 too: keyed by app and index, it was taken
-    for the window already open, and the file manager "didn't open"."""
+@pytest.mark.parametrize("tags, app", [
+    (("kde",), "dolphin"),
+    (("gnome",), "org.gnome.Nautilus"),
+])
+def test_a_file_manager_already_running_is_left_alone(said, tags, app):
+    """With --as-is and a Dolphin or Files already open, the check's
+    `pkill -x dolphin` or `nautilus -q` afterwards ended that one too, with
+    every window the VM user had in it. The check skips, saying why."""
     said["click_recipes"] = CLICKED
-    run = FakeRun(windows=[{"app": "dolphin", "pid": 100, "index": 0, "title": "Downloads"}])
+    theirs = {"app": app, "pid": 100, "index": 0, "title": "Downloads"}
+    run = FakeRun(tags=tags, windows=[theirs])
     outcome = clicks.click_folder_by_name(run)
-    assert outcome.status == "pass", outcome.detail
+    assert outcome.status == "skip" and "already running" in outcome.detail
+    assert run.vm.windows == [theirs] and run.vm.session_calls == []
+    assert not any(c.startswith("pkill") or "mkdir" in c for c in run.vm.ssh_calls)
+
+
+def test_a_window_without_a_process_id_is_searched_in_its_own_app_alone(said):
+    """With the file manager's process id unreadable, the search for Recipes
+    went without --pid, in every app's window of that index: one selected
+    in another app passed the check."""
+    said["click_recipes"] = CLICKED
+    run = FakeRun(windows=[{"app": "Notes", "pid": 50, "index": 0, "title": "Notes"}],
+                  selected_in=50)
+    run.vm.files_window["pid"] = None
+    outcome = clicks.click_folder_by_name(run)
+    assert outcome.status == "fail" and "neither opened nor selected" in outcome.detail
 
 
 def test_another_window_opening_meanwhile_isnt_the_file_manager_staying_open(said):

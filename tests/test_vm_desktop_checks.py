@@ -108,18 +108,21 @@ def test_an_unconfirmed_screenshot_is_waited_for(log, settled):
 class ScreenshotFolder:
     """The VM's home folder as the screenshot check's ssh commands see it:
     *old* pictures there before, *touched* ones of them changed while the
-    check runs, and "take a screenshot" saving *saved*."""
+    check runs, and "take a screenshot" saving *saved*, with *another* app
+    saving a picture of its own meanwhile when it's given."""
 
     OLD = "/home/ron/Pictures/Screenshot-2026-01-01.png"
     NEW = "/home/ron/Pictures/Screenshots/Screenshot-now.png"
+    ANOTHER = "/home/ron/Pictures/Screenshots/Screenshot-from-spectacle.png"
 
-    def __init__(self):
+    def __init__(self, another=False):
         self.files, self.touched, self.removed = {self.OLD}, set(), []
+        self.saved = {self.NEW} | ({self.ANOTHER} if another else set())
 
     def ssh(self, command, check=True):
         out = ""
         if command.startswith("find ~"):
-            since = self.touched | ({self.NEW} & self.files)
+            since = self.touched | (self.saved & self.files)
             out = "\n".join(sorted(since if "-newer" in command else self.files))
         elif command.startswith("rm -f /"):
             self.removed.append(command.split()[-1])
@@ -129,9 +132,15 @@ class ScreenshotFolder:
         return types.SimpleNamespace(stdout=out, returncode=0)
 
     def say(self, _phrase_id, wait=True):
-        self.files.add(self.NEW)
+        self.files |= self.saved
         self.touched.add(self.OLD)
         return "", "", 0
+
+
+def _pictures(folder):
+    run = types.SimpleNamespace(vm=folder, say=folder.say, log_since=lambda _mark: SAVED,
+                                shot=lambda name: name)
+    return desktop._pictures_from(run, "take_screenshot", "shot")
 
 
 def test_only_the_picture_the_check_took_is_counted_and_removed(clock):
@@ -139,11 +148,24 @@ def test_only_the_picture_the_check_took_is_counted_and_removed(clock):
     --as-is, a picture of the VM's own that something touched meanwhile
     went too, and counted as a second screenshot."""
     folder = ScreenshotFolder()
-    run = types.SimpleNamespace(vm=folder, say=folder.say, log_since=lambda _mark: SAVED,
-                                shot=lambda name: name)
-    files, _sizes, _dims, _log, _shot = desktop._pictures_from(run, "take_screenshot", "shot")
-    assert files == [folder.NEW]
+    found = _pictures(folder)
+    assert found.files == [folder.NEW] and found.kept == []
     assert folder.removed == [folder.NEW] and folder.OLD in folder.files
+
+
+def test_another_apps_new_picture_is_kept_and_its_place_said(monkeypatch, clock):
+    """A picture another app saved while the check waited was new too, and
+    removed with TuxTalk's: the log never says which file is TuxTalk's, so
+    with two new both stay, and the report says where."""
+    folder = ScreenshotFolder(another=True)
+    monkeypatch.setattr(desktop, "_open_apps_on", lambda _run: contextlib.nullcontext())
+    monkeypatch.setattr(desktop, "_allow_screenshots", lambda _run: None)
+    run = types.SimpleNamespace(vm=folder, say=folder.say, log_since=lambda _mark: SAVED,
+                                shot=lambda name: name, sink_ready=lambda **_ready: None)
+    outcome = desktop.screenshot_saved(run)
+    assert folder.removed == [] and {folder.NEW, folder.ANOTHER} <= folder.files
+    assert outcome.status == "fail"
+    assert folder.NEW in outcome.detail and folder.ANOTHER in outcome.detail
 
 
 @pytest.mark.parametrize("answers, status", [
@@ -483,6 +505,7 @@ def test_a_centring_check_stopped_midway_keeps_its_own_error(
         desktop._tiling_centre(types.SimpleNamespace())
     if raised is desktop.Abort:
         assert "connection lost" in str(stopped.value) and tiled == [False]
+        assert stopped.value.__cause__ is stopped_by
 
 
 def test_sway_refusing_workspace_one_stops_the_run_saying_why(no_waiting):

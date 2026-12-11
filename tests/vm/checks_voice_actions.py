@@ -678,8 +678,8 @@ def _browser_shows(run, window, part, stale):
     *part* in its own address bar or its title, when that title wasn't one
     there before the command (*stale*, every title then): where it went, not
     only that a browser came forward. Another window's bar or title never
-    counts, the same browser's other windows included."""
-    mine = {"app": window["app"], "index": window["index"]}
+    counts, the same browser's other windows and processes included."""
+    mine = {"app": window["app"], "pid": window["pid"], "index": window["index"]}
     bar = run.vm.ui("find", ADDRESS_BAR, "~address", timeout=3, **mine) or {}
     now = next((w for w in run.vm.ui("windows", **mine) or []), {})
     title = now.get("title") or ""
