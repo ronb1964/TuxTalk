@@ -45,8 +45,9 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
                custom_words, desktop_detect, extension_helper, gnome_extensions, gnome_keybindings,
                installation, kwin_hotkeys, menu_cache, model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
-               single_instance, source_install, transcript_history, tray_instance,
-               uinput_helper, update_install, whisper_vulkan, ydotoold_leftovers)
+               single_instance, source_install, startup_notices, transcript_history,
+               tray_instance, uinput_helper, update_install, whisper_vulkan,
+               ydotoold_leftovers)
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (ui_style.open_web_page) app_launcher, both after
 # the package is gone.
@@ -75,7 +76,7 @@ CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "
                 "config.toml.lock",
                 "kde-hotkeys.json", "explained.json", ".launchers-renamed",
                 rename_migration.NOTICE_FILE, LOG_FILE_NAME, "talktype.log",
-                a11y_switch.FILE_NAME, a11y_switch.EXTENSION_TOLD_FILE,
+                a11y_switch.FILE_NAME, startup_notices.EXTENSION_TOLD_FILE,
                 *ai_download.OFFERED_FILES.values(),
                 correction_watch.DECLINED_FILE)
 # Of those names, the ones TuxTalk makes as folders; it writes the rest as

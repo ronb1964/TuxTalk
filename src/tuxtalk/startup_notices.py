@@ -16,6 +16,10 @@ from .message_box import show_message  # noqa: E402
 
 logger = setup_logger(__name__)
 
+# Beside config.toml once the user has been told, at a start, that on GNOME
+# fitting the sentence needs TuxTalk's extension too (uninstall.CONFIG_NAMES).
+EXTENSION_TOLD_FILE = "gnome-extension-for-fitting-told"
+
 OLD_FLATPAK_NOTICE_TITLE = "Stopped the old TalkType Flatpak"
 OLD_FLATPAK_NOTICE_BODY = (
     "It was running next to TuxTalk, its new name, so everything you said "
@@ -157,7 +161,7 @@ def _say_extension_needed_once():
     who turned the switch on before the "Turned on" message said it saw
     every dictation start with a capital and no reason why (issue #66)."""
     from . import a11y_switch, config
-    marker = os.path.join(os.path.dirname(config.CONFIG_PATH), a11y_switch.EXTENSION_TOLD_FILE)
+    marker = os.path.join(os.path.dirname(config.CONFIG_PATH), EXTENSION_TOLD_FILE)
     if os.path.exists(marker) or not a11y_switch.is_on() or not _gnome_without_extension():
         return
     show_message(None, Gtk.MessageType.INFO, EXTENSION_NEEDED_TITLE, EXTENSION_NEEDED_BODY,
