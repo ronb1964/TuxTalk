@@ -16,7 +16,7 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import (atspi_helper, delivery, delivery_notices, focused_window, history,
+from tuxtalk import (atspi_helper, delivery_notices, focused_window, history,
                      screen_message, send_countdown)
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
