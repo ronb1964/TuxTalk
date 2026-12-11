@@ -28,7 +28,10 @@ import os
 from .command_phrases import DESKTOP_STEPS, FRONT_WINDOW_ACTIONS, numbered_desktop_after
 from .compositor_ipc import hyprland_request, hyprland_text
 
-_MAXIMIZED = 1      # j/clients' "fullscreen": 0 none, 1 maximized, 2 full screen
+# j/clients' "fullscreen": 0 none, 1 maximized, 2 full screen; each one's
+# mode in Lua and in the old words' toggle.
+_MAXIMIZED, _FULL_SCREEN = 1, 2
+_MODES = {_MAXIMIZED: ("maximized", "fullscreen 1"), _FULL_SCREEN: ("fullscreen", "fullscreen 0")}
 # What a tiling compositor has no way to do; the snaps go with them.
 _NOT_HERE = ("show desktop", "overview")
 
@@ -96,12 +99,15 @@ def _focus(client: dict) -> None:
 
 
 def _set_maximized(client: dict, maximized: bool) -> None:
-    """Maximize *client*, which has the focus, or put it back."""
-    if (client.get("fullscreen") == _MAXIMIZED) == maximized:
+    """Maximize *client*, which has the focus, or put it back from maximized
+    or full screen."""
+    state = client.get("fullscreen") or 0
+    if (state == _MAXIMIZED) if maximized else not state:
         return
-    _dispatch(_lua("window.fullscreen", window=_window(client), mode="maximized",
+    mode, old_words = _MODES[_MAXIMIZED if maximized else state]
+    _dispatch(_lua("window.fullscreen", window=_window(client), mode=mode,
                    action="set" if maximized else "unset"),
-              "fullscreen 1")
+              old_words)
 
 
 def _do(action: str, client: dict, named: bool) -> None:
