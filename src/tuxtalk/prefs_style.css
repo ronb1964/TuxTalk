@@ -2,9 +2,11 @@
  *
  * Accent colours come from the desktop theme via @theme_selected_bg_color,
  * so TuxTalk follows the user's system accent instead of imposing its own.
- * Text in the accent is mixed halfway with white: shade(…, 1.4) of a dark
+ * Text in the accent is mixed 60 % with white: shade(…, 1.4) of a dark
  * accent (navy, dark purple) stayed too dark to read on this background, as
- * low as 1.2:1, and the mix keeps every accent above 4.5:1 (WCAG AA).
+ * low as 1.2:1. The mix keeps even a black accent above 4.5:1 (WCAG AA) on
+ * every background accent text sits on here, #1e1e1e to #303030; half and
+ * half left navy at 3.8:1 on a selected tab's #2d2d2d.
  * They were hardcoded to a slate blue (#5a8fb8), which looked wrong on any
  * desktop not using a blue accent — on KDE Breeze with a green accent, every
  * highlight in this window disagreed with the rest of the system.
@@ -53,7 +55,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 .talktype-prefs notebook > header > tabs > tab:checked {
     background: #2d2d2d;
-    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
     border-bottom: 2px solid @theme_selected_bg_color;
     font-weight: 600;
 }
@@ -79,7 +81,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Frame labels (section headers) */
 .talktype-prefs frame > label {
-    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
     font-weight: 600;
     font-size: 110%;
     padding: 0 8px;
@@ -93,7 +95,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* A section's title (prefs_tab.section_title), the level above a
    subheading: larger, in the accent colour. */
 .talktype-prefs label.section-title {
-    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
     font-weight: 700;
     font-size: 120%;
 }
@@ -101,7 +103,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* A heading inside a section or fold (prefs_tab.subheading): the frame
    titles' accent colour and a line under it, so groups stand apart. */
 .talktype-prefs label.subheading {
-    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
     font-weight: 700;
     font-size: 105%;
     border-bottom: 1px solid #3a3a3a;
@@ -168,7 +170,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs button.flat {
     background: transparent;
     border: 1px solid #505050;
-    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
 }
 
 .talktype-prefs button.flat:hover {
@@ -286,7 +288,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs spinbutton button {
     background: transparent;
     border: none;
-    color: mix(@theme_selected_bg_color, #ffffff, 0.5);
+    color: mix(@theme_selected_bg_color, #ffffff, 0.6);
 }
 
 .talktype-prefs spinbutton button:hover {

@@ -102,28 +102,68 @@ def _contrast(rgb, background):
     return (light + 0.05) / (dark + 0.05)
 
 
-@pytest.mark.parametrize("accent", ["#1c2b5a", "#613583", "#a51d2d", "#3daee9", "#f6d32d"])
-def test_headings_in_the_accent_colour_are_readable_on_the_dark_background(
-        prefs_window, accent):
+def _shown_on(widget):
+    """The background *widget*'s text is drawn on: its own, or the nearest
+    widget's around it that has one."""
+    from gi.repository import Gtk
+    while widget is not None:
+        background = widget.get_style_context().get_property("background-color",
+                                                             Gtk.StateFlags.NORMAL)
+        if background.alpha > 0:
+            return background
+        widget = widget.get_parent()
+    raise AssertionError("nothing under it has a background")
+
+
+def _checked_tab(notebook):
+    """The selected tab's style: a CSS node, not a widget."""
+    from gi.repository import Gtk
+    path = notebook.get_path().copy()
+    for node in ("header", "tabs", "tab"):
+        path.iter_set_object_name(path.append_type(Gtk.Widget), node)
+    tab = Gtk.StyleContext()
+    tab.set_screen(notebook.get_screen())
+    tab.set_path(path)
+    tab.set_state(Gtk.StateFlags.CHECKED)
+    return tab
+
+
+def _accent_texts(window):
+    """(what, its colour, the background it's on) for text drawn in the
+    accent: a section title, a subheading, a frame's label, the selected tab."""
+    from gi.repository import Gtk
+    widgets = list(_all_widgets(window))
+    for what in ("section-title", "subheading"):
+        label = next(w for w in widgets if isinstance(w, Gtk.Label)
+                     and w.get_style_context().has_class(what))
+        yield what, label.get_style_context().get_color(Gtk.StateFlags.NORMAL), _shown_on(label)
+    frame = next(w for w in widgets if isinstance(w, Gtk.Frame) and w.get_label_widget())
+    label = frame.get_label_widget()
+    yield "frame label", label.get_style_context().get_color(Gtk.StateFlags.NORMAL), \
+        _shown_on(label)
+    tab = _checked_tab(next(w for w in widgets if isinstance(w, Gtk.Notebook)))
+    yield ("selected tab", tab.get_color(Gtk.StateFlags.CHECKED),
+           tab.get_property("background-color", Gtk.StateFlags.CHECKED))
+
+
+@pytest.mark.parametrize("accent", ["#000000", "#000080", "#1c2b5a", "#613583", "#a51d2d",
+                                    "#3daee9", "#f6d32d"])
+def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, accent):
     """A navy or dark purple desktop accent, darkened as the headings had
-    it, was 1.2:1 to 2.3:1 on Preferences' background: hard to read.
-    WCAG asks 4.5:1 for text."""
-    from gi.repository import Gdk, Gtk
+    it, was 1.2:1 to 2.3:1 on Preferences' background: hard to read, and
+    mixed half with white, navy was still 3.8:1 on a selected tab. WCAG asks
+    4.5:1 for text."""
+    from gi.repository import Gtk
     window = prefs_window().window
     theme = Gtk.CssProvider()
     theme.load_from_data(f"@define-color theme_selected_bg_color {accent};".encode())
     screen = window.get_screen()
     Gtk.StyleContext.add_provider_for_screen(screen, theme, Gtk.STYLE_PROVIDER_PRIORITY_USER)
     try:
-        heading = next(w for w in _all_widgets(window)
-                       if isinstance(w, Gtk.Label)
-                       and w.get_style_context().has_class("section-title"))
-        color = heading.get_style_context().get_color(Gtk.StateFlags.NORMAL)
-        background = Gdk.RGBA()
-        background.parse("#1e1e1e")
-        ratio = _contrast((color.red, color.green, color.blue),
-                          (background.red, background.green, background.blue))
-        assert ratio >= 4.5, f"{accent}: {ratio:.1f}:1"
+        for what, color, background in _accent_texts(window):
+            ratio = _contrast((color.red, color.green, color.blue),
+                              (background.red, background.green, background.blue))
+            assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
     finally:
         Gtk.StyleContext.remove_provider_for_screen(screen, theme)
 
