@@ -8,12 +8,11 @@ Things I'd like to add or fix, roughly grouped. Nothing here has a date on it. W
 
 From 0.25 on, each release gets one bigger feature, plus fixes and a few small things. This is the order I'm planning, and it can still change:
 
-German voice commands came in 0.25 and the AI styles (the tone word) in 0.26. Next:
+German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. Next:
 
-1. For 0.27, learning from your corrections. When you fix a word, TuxTalk offers to remember it, and asks first. Voice commands in Spanish ride along with it (see Dictation below).
-2. A history you can search, kept on disk, only if you turn it on.
-3. Live text out of TuxTalk Labs.
-4. Wake words (see Dictation).
+1. A history you can search, kept on disk, only if you turn it on.
+2. Live text out of TuxTalk Labs.
+3. Wake words (see Dictation).
 
 Small ones that can ride along with any release: translating what you say into English, and help for quiet or whispered speech.
 
@@ -45,7 +44,7 @@ big ways. Roughly in order:
 - [ ] "Make this bold" and the other formatting commands in plain text boxes too, as Markdown (`**word**` in a GitHub comment or a text editor). Today they press the app's own Ctrl+B, which only word processors have ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)).
 - [ ] Keep both AI models on disk and switch between them, so trying the bigger one doesn't mean deleting the smaller one first ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)), and delete either one, or both, from Preferences to free the space, with each one's size shown. Today turning the AI off leaves it on disk, and only Uninstall removes it.
 
-- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish comes in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French was offered too and comes after.
+- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French was offered too and comes after.
 - [ ] Start and stop dictation with spoken words ("wake up", "go to sleep"), for people who can't press a key ([#45](https://github.com/ronb1964/TuxTalk/discussions/45)). The microphone would stay on, all on your own computer, so it has to never wake up from a TV or other voices and never miss you in noise. Off unless you turn it on, in TuxTalk Labs first.
 
 ## Audio
@@ -86,10 +85,10 @@ big ways. Roughly in order:
 
 ## Hands-free use
 
-For people who can't use their hands or would rather not. Someone helps set it up once, and after that nothing should need a click. Planned as its own release after learning from corrections, and nothing here is promised yet.
+For people who can't use their hands or would rather not. Someone helps set it up once, and after that nothing should need a click. Clicking by name came first, in 0.28; nothing else here is promised yet.
 
 - [ ] One choice of how you'll use your computer (keyboard and mouse, mostly voice, voice only) that turns the right things on together, instead of a dozen settings.
-- [ ] Click by saying what's on the button ("click Save"), and "show numbers" to put a number on every button and link when a name isn't enough. The mouse grid stays for things that aren't buttons.
+- [~] Click by saying what's on the button ("click Save"), and "show numbers" to put a number on every button and link when a name isn't enough. The mouse grid stays for things that aren't buttons. In TuxTalk Labs since 0.28; it comes out of Labs once people have tried it.
 - [ ] Scrolling that keeps going until you say stop, in the window you're working in.
 - [ ] Answer every TuxTalk question by voice ("yes", "not now"), with the buttons still there, no time limit, and nothing done if nobody answers.
 - [ ] TuxTalk saying its messages and questions out loud, and "read that back" for your last dictation or the selected text, in a natural voice that runs well on older computers too. Not a screen reader: Orca does that.
