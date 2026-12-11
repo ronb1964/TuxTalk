@@ -28,6 +28,7 @@ from datetime import datetime
 from pathlib import Path
 
 import checks_ai  # noqa: F401
+import checks_click_by_name  # noqa: F401
 import checks_desktop_commands  # noqa: F401
 import checks_dictation  # noqa: F401  (each module registers its checks in import order)
 import checks_extension  # noqa: F401

@@ -21,7 +21,12 @@ OUTPUT_FILE.screen holds the root window's size ("1920 1080"). It runs on
 X11 (XWayland on a Wayland desktop), whose root pixels are the ones
 TuxTalk's mouse grid logs: a Wayland app is never told where it is.
 
-Usage: sink.py OUTPUT_FILE [TITLE] [password|long|ask|buttons]
+"named" is for clicking by name: buttons called Apple, Banana, Cherry and
+Cherry, one below the other. Each press, by the pointer or through the
+accessibility bus, is a line of OUTPUT_FILE: the name and which of that
+name it was ("Cherry 2").
+
+Usage: sink.py OUTPUT_FILE [TITLE] [password|long|ask|buttons|named]
 """
 import os
 import signal
@@ -41,6 +46,7 @@ from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 # Enough lines to scroll on any screen the VMs have.
 FILLER = "".join(f"line {n}\n" for n in range(1, 401))
 LETTERS = "ABCDEFGHI"
+NAMES = ("Apple", "Banana", "Cherry", "Cherry")
 BUTTON_NAMES = {1: "", 2: "middle ", 3: "right "}
 
 
@@ -83,6 +89,17 @@ def buttons_view(presses, save):
     return grid
 
 
+def named_view(presses, save):
+    """The NAMES buttons, each press appended to *presses* and saved."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, homogeneous=True)
+    for n, name in enumerate(NAMES):
+        button = Gtk.Button(label=name)
+        line = f"{name} {NAMES[:n + 1].count(name)}"
+        button.connect("clicked", lambda _b, line=line: (presses.append(line), save()))
+        box.pack_start(button, True, True, 0)
+    return box
+
+
 def save_screen_size(out_path):
     """The root window's size, in the pixels the presses are logged in."""
     root = Gdk.get_default_root_window()
@@ -114,9 +131,9 @@ def main():
         view = Gtk.Entry(visibility=False)
         window.add(view)
         changes, text = view, view.get_text
-    elif mode == "buttons":
+    elif mode in ("buttons", "named"):
         presses = []
-        view = buttons_view(presses, lambda: save())
+        view = (buttons_view if mode == "buttons" else named_view)(presses, lambda: save())
         window.add(view)
         changes, text = None, lambda: "".join(f"{line}\n" for line in presses)
     else:
@@ -142,7 +159,7 @@ def main():
         os.replace(tmp, out_path)
 
     def clear():
-        if mode == "buttons":
+        if mode in ("buttons", "named"):
             presses.clear()
             save()
         else:
@@ -153,7 +170,7 @@ def main():
         f.write(str(os.getpid()))
     if changes is not None:
         changes.connect("changed", save)
-    else:
+    elif mode == "buttons":
         save_screen_size(out_path)
     save()
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, clear)

@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import checks_open_apps  # noqa: F401  (registers the checks AGAIN repeats)
+import checks_click_by_name  # noqa: F401
 import checks_desktop_commands  # noqa: F401
 import checks_voice_actions  # noqa: F401
 from checks_dictation import type_in_terminal
@@ -151,7 +152,8 @@ AGAIN = ("open_again_focuses", "close_asks_to_save", "close_this_window", "switc
          "minimize_maximize", "go_to_in_browser", "web_search", "snap_and_centre",
          "show_desktop_toggles", "switch_desktops", "move_window_to_desktop", "one_screen_note",
          "overview", "restore_by_name", "firefox_go_back", "firefox_new_tab",
-         "fits_the_sentence", "fits_with_german_ticked", "terminal_new_line")
+         "fits_the_sentence", "fits_with_german_ticked", "terminal_new_line",
+         "click_by_name", "click_by_name_numbers", "click_show_numbers", "click_folder_by_name")
 for _chk in [c for c in CHECKS if c.id in AGAIN]:
     check(SECTION, f"ext_{_chk.id}", f"{_chk.name} (with the extension)",
           desktops=("gnome",))(_chk.func)
