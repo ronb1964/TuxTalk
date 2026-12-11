@@ -100,11 +100,13 @@ def _focus(client: dict) -> None:
 
 def _set_maximized(client: dict, maximized: bool) -> None:
     """Maximize *client*, which has the focus, or put it back from maximized
-    or full screen."""
+    or full screen. Hyprland's fullscreen is a set of those two bits, so a
+    window can be both (3); full screen is the one taken back first."""
     state = client.get("fullscreen") or 0
     if (state == _MAXIMIZED) if maximized else not state:
         return
-    mode, old_words = _MODES[_MAXIMIZED if maximized else state]
+    full = not maximized and state & _FULL_SCREEN
+    mode, old_words = _MODES[_FULL_SCREEN if full else _MAXIMIZED]
     _dispatch(_lua("window.fullscreen", window=_window(client), mode=mode,
                    action="set" if maximized else "unset"),
               old_words)

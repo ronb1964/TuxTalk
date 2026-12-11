@@ -112,6 +112,17 @@ def test_restore_window_on_hyprland_takes_a_full_screen_window_back(hyprland, ac
     assert hyprland.done()[-1] == "fullscreen 0"
 
 
+def test_restore_window_on_hyprland_takes_back_a_window_maximized_and_full_screen(
+        hyprland, actions_on):
+    """Hyprland's full screen state is a set of bits: 3 is maximized and
+    full screen at once, which "restore window" failed on."""
+    hyprland.window("0xa1", "mpv", 0, fullscreen=3)
+    hyprland.active = "0xa1"
+    assert window_actions.run(WindowRequest("restore"), CHAT_WINDOW, False) is True
+    assert hyprland.done()[-1] == ('hl.dsp.window.fullscreen({ window = "address:0xa1", '
+                                   'mode = "fullscreen", action = "unset" })')
+
+
 def test_switch_to_firefox_on_hyprland_focuses_its_window(hyprland, apps, actions_on):
     hyprland.window("0xa1", "firefox", 1, workspace={"id": 4})
     request = WindowRequest("switch", OpenRequest("firefox"))
