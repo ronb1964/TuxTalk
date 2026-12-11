@@ -50,8 +50,9 @@ before 0.15.0, so older entries use that name.
   (the tray's Preferences… does that now too, the keyboard back in the
   box). Pick another key, or None, in Preferences → General → More
   shortcuts. It isn't Ctrl+Alt+S because KDE Connect uses that for its SMS
-  window. Each desktop holds it back from the app you're in, as it does
-  F8.
+  window. While dictation is on, the app you're in doesn't get it, as with
+  F8 (on GNOME that needs TuxTalk's extension, on Hyprland its Lua
+  config).
 
 - "The word" before a punctuation word stays in the text: "I don't like
   the word comma" types just that, where it typed "I don't like comma."
