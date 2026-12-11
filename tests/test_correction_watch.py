@@ -212,13 +212,50 @@ def test_a_fix_at_the_end_that_lost_the_dictations_final_mark_is_no_fix():
 
 
 def test_an_abbreviation_in_a_fix_is_no_sentence_end():
-    """"remember that" saved "Dr" for "cooper netties", and refused "J. K. Rowling"."""
+    """"remember that" saved "Dr" for "cooper netties", and refused "J. K.
+    Rowling" ending the dictation: the stop after each initial was taken
+    for the sentence's end."""
     assert cw.find_corrections(END_TYPED, "Hi Bob. Send the report to Dr. Kubernetes.", "",
                                ("Hi Bob. ", ""), to_end=True) == [
         cw.Correction("cooper netties", "Dr. Kubernetes")]
-    assert cw.find_corrections("I read cooper netties today.", "Hi. I read J. K. Rowling today.",
-                               "", ("Hi. ", ""), to_end=True) == [
+    assert cw.find_corrections("I read cooper netties.", "Hi Bob. I read J. K. Rowling.",
+                               "", ("Hi Bob. ", ""), to_end=True) == [
         cw.Correction("cooper netties", "J. K. Rowling")]
+
+
+@pytest.mark.parametrize("typed, now, fix", [
+    ("I write code in see.", "I write code in C.", ("in see", "in C")),
+    ("We went with plan be.", "We went with Plan B.", ("plan be", "Plan B")),
+    ("I need more vitamin see.", "I need more vitamin D.", ("vitamin see", "vitamin D")),
+    ("Send it to Bob junior.", "Send it to Bob Jr.", ("junior", "Jr")),
+])
+def test_a_letter_or_an_abbreviation_ending_the_dictation_is_still_a_fix(typed, now, fix):
+    """Its stop ends the sentence there, whatever it would mean inside one:
+    "in C." fixed at the end of a dictation was no longer offered."""
+    assert _found_at_ends(typed, "Hi Bob. " + now, "", ("Hi Bob. ", "")) == [fix]
+
+
+def test_with_no_final_mark_words_typed_after_a_name_arent_taken_into_it():
+    """With "Period at the end" set to Never, nothing marks where the
+    dictation ended: "thanks" typed after the name was saved with it."""
+    typed = "Send it to cooper netties"
+    assert _found_at_ends(typed, "Hi Bob. Send it to Kubernetes thanks", "",
+                          ("Hi Bob. ", "")) == []
+    assert _found_at_ends(typed, "Hi Bob. Send it to Kubernetes", "", ("Hi Bob. ", "")) == [
+        ("cooper netties", "Kubernetes")]
+
+
+@pytest.mark.parametrize("now, meant", [
+    ('We deployed Dr. "Kubernetes" on Monday.', 'Dr. "Kubernetes"'),
+    ("We deployed Kubernetes \u2014 Engine on Monday.", "Kubernetes \u2014 Engine"),
+    ('We deployed "Kubernetes" on Monday.', "Kubernetes"),
+    ("We deployed (Kubernetes) on Monday.", "Kubernetes"),
+])
+def test_a_fix_is_saved_as_written_its_quotes_whole(now, meant):
+    """A quote closed after the name was cut off ('Dr. "Kubernetes'), and a
+    dash on its own was joined to the word before ("Kubernetes\u2014 Engine");
+    quotes and brackets around the whole name aren't part of it."""
+    assert _found("We deployed cooper netties on Monday.", now) == [("cooper netties", meant)]
 
 
 def test_words_typed_after_the_dictation_dont_hide_a_name_fixed_inside_it():

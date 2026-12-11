@@ -40,8 +40,8 @@ READ_MARGIN, MAX_READ = 200, 2000
 
 _WORD = re.compile(r"\S+")
 # A word ending a sentence: its mark, and any quote or bracket closing after it.
-_CLOSERS = r"[\"'\u201d\u2019)\]}]*$"
-_SENTENCE_END = re.compile(r"[.!?\u2026]" + _CLOSERS)
+_CLOSING_TAIL = r"[\"'\u201d\u2019)\]}]*$"
+_SENTENCE_END = re.compile(r"[.!?\u2026]" + _CLOSING_TAIL)
 # A word without the quotes, brackets and sentence marks around it, so a
 # name's own marks stay: "C#", "C++".
 _EDGES = re.compile(r"^[\"'\u201c\u201d\u2018\u2019(\[{\u00bf\u00a1]*(.*?)"
@@ -78,14 +78,16 @@ class _Word(NamedTuple):
 
 def _words(text):
     """The _Words of *text*."""
-    found = []
+    found, start = [], 0
     for m in _WORD.finditer(text):
         core = _EDGES.match(m.group()).group(1)
         if re.search(r"\w", core):
             found.append(_Word(core.lower(), core, m.group()))
+            start = m.start()
         elif found:
-            # A dash on its own is no word, but a mark after the one before.
-            found[-1] = found[-1]._replace(raw=found[-1].raw + m.group())
+            # A dash on its own is no word, but a mark after the one before,
+            # with the space between kept as written ("Kubernetes \u2014 Engine").
+            found[-1] = found[-1]._replace(raw=text[start:m.end()])
     return found
 
 
@@ -129,7 +131,7 @@ def _capital_only(typed, around, run) -> bool:
     (i1, i2), (j1, j2) = run
     pairs = list(zip(typed[i1:i2], around[j1:j2], strict=False))
     before = around[j1 - 1].raw
-    starts_sentence = _SENTENCE_END.search(before) or re.search(":" + _CLOSERS, before)
+    starts_sentence = _SENTENCE_END.search(before) or re.search(":" + _CLOSING_TAIL, before)
     return not (i2 - i1 != j2 - j1 or starts_sentence
                 or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs))
 
@@ -233,15 +235,22 @@ def _edited(typed, runs, lead, trail) -> bool:
             or any(i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS for (i1, i2), (j1, j2) in runs))
 
 
-def _sentence_end(word):
-    """The mark *word* (a _Word) ends a sentence with, and any closing quote
-    or bracket after it; None for none or an abbreviation's stop ("Dr.",
-    "J.")."""
-    from .sentence_fit import is_abbreviation_stop
+def _final_mark(word):
+    """The sentence mark *word* (a _Word) ends with, and any closing quote or
+    bracket after it, an abbreviation's stop too ("in C.", "Jr."): at the
+    end of a dictation it ends the sentence all the same. None for none."""
     end = _SENTENCE_END.search(word.raw)
-    if end is None or (end.group().startswith(".") and is_abbreviation_stop(word.core)):
+    return end.group() if end else None
+
+
+def _sentence_end(word):
+    """_final_mark, but None for an abbreviation's stop ("Dr.", "J."), for a
+    word with more of the sentence after it."""
+    from .sentence_fit import is_abbreviation_stop
+    end = _final_mark(word)
+    if end and end.startswith(".") and is_abbreviation_stop(word.core):
         return None
-    return end.group()
+    return end
 
 
 def _within_a_sentence(typed, around, run, first, last):
@@ -250,19 +259,25 @@ def _within_a_sentence(typed, around, run, first, last):
     only there can words typed beside the dictation since sit next to it.
     "cooper netties." fixed to "Kubernetes. Thanks" means "Kubernetes". None
     when that side runs across a sentence end it can't be cut at (the run
-    starts the dictation, or the heard side has no such end), or doesn't end
-    with the heard side's own mark ("Kubernetes, thanks!")."""
+    starts the dictation, or the heard side has no such end), doesn't end
+    with the heard side's own mark ("Kubernetes, thanks!"), or, at an end
+    the heard side has no mark at, has more than one word: with no mark,
+    nothing tells the name from words typed after it ("Kubernetes thanks"
+    over "cooper netties"). A name of several words fixed there isn't
+    offered, the safe side of it."""
     (i1, i2), (j1, j2) = run
     if i1 != first and i2 != last:
         return run
-    heard_end = _sentence_end(typed[i2 - 1])
+    heard_end = _final_mark(typed[i2 - 1])
     for j in range(j1, j2 - 1):
         meant_end = _sentence_end(around[j])
         if meant_end:
             if i1 == first or meant_end != heard_end:
                 return None
             return (i1, i2), (j1, j + 1)
-    if i2 == last and heard_end and _sentence_end(around[j2 - 1]) != heard_end:
+    if i2 == last and heard_end and _final_mark(around[j2 - 1]) != heard_end:
+        return None
+    if i2 == last and not heard_end and j2 - j1 > 1:
         return None
     return run
 
@@ -291,13 +306,40 @@ def _as_correction(typed, around, run) -> Correction | None:
     return Correction(" ".join(w.low for w in typed[i1:i2]), _as_written(around[j1:j2]))
 
 
+# Quotes and brackets, opening mark to closing mark. Single quotes are
+# left out: ' and \u2019 are apostrophes too ("O\u2019Brien").
+_PAIRED = {'"': '"', "\u201c": "\u201d", "(": ")", "[": "]", "{": "}"}
+_PAIRED_BACK = {closing: opening for opening, closing in _PAIRED.items()}
+
+
 def _as_written(words):
     """*words* (_Words) as the user wrote them, with the marks between them
-    ("J. K. Rowling") but not the ones before the first or after the last."""
+    ("J. K. Rowling") but not the ones around them all: a quote or bracket
+    opened or closed among the words keeps its partner from beside them
+    ('Dr. "Kubernetes"', not 'Dr. "Kubernetes')."""
     first, last = words[0], words[-1]
+    head = first.raw[:first.raw.index(first.core)]
+    tail = last.raw[last.raw.index(last.core) + len(last.core):]
     text = " ".join(w.raw for w in words)
-    end = len(text) - len(last.raw) + last.raw.index(last.core) + len(last.core)
-    return text[first.raw.index(first.core):end]
+    body = text[len(head):len(text) - len(tail)]
+    for mark in tail:
+        if _more_of(body, _PAIRED_BACK.get(mark), mark):
+            body += mark
+    for mark in reversed(head):
+        if _more_of(body, _PAIRED.get(mark), mark):
+            body = mark + body
+    return body
+
+
+def _more_of(text, mark, partner) -> bool:
+    """Whether *text* has *mark* (one half of a quote or a bracket, None for
+    none) more times than its *partner*, the other half: a straight quote,
+    both halves at once, an odd number of times."""
+    if mark is None:
+        return False
+    if mark == partner:
+        return text.count(mark) % 2 == 1
+    return text.count(mark) > text.count(partner)
 
 
 # --- the pairs declined -----------------------------------------------------------------------
