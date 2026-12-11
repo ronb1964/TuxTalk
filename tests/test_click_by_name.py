@@ -131,6 +131,7 @@ class FakeWindow:
     def __init__(self, collection=True):
         self.nodes, self.calls, self.collection = {}, [], collection
         self.selection, self.focused, self.takes_focus = True, set(), True
+        self.toolkit_name = "GTK"
         self.window = (":app", "/window")
         self.nodes[self.window] = dict(role=1, name="", actions=[], box=(0, 0, 800, 600),
                                        children=[], showing=True)
@@ -184,6 +185,9 @@ class FakeWindow:
 
     def focused_window(self, focused_app):
         return self.window
+
+    def toolkit(self, node):
+        return self.toolkit_name
 
 
 def _found(fake):
@@ -446,7 +450,8 @@ def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window
     clicked = []
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
-    monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on: clicked.append(spot) or True)
+    monkeypatch.setattr(mouse_grid, "click_at",
+                        lambda spot, beeps_on, wanted: clicked.append(spot) or True)
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
     assert clicked == [(300, 200)] and _pressed(window) == []
 
@@ -457,7 +462,7 @@ def test_where_the_pointer_cant_be_checked_a_folder_is_selected_and_enter_presse
     where the pointer lands."""
     from tuxtalk import mouse_grid
     monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
-    monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on: None)
+    monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on, wanted: None)
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
     assert _pressed(window) == [(window.window, "SelectChild", (0,))]
@@ -475,6 +480,19 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     assert _pressed(window) == [(window.window, "SelectChild", (1,))]
     assert (window.window, "GrabFocus", None) in window.calls
     assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+@pytest.mark.parametrize("toolkit, has_the_keyboard", [("GTK", True), ("Qt", False)])
+def test_a_qt_entry_saying_its_focused_isnt_taken_for_the_keyboard(window, monkeypatch,
+                                                                    toolkit, has_the_keyboard):
+    """Qt says its current item is focused whether its list has the
+    keyboard or not: Enter went to whatever else had it."""
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    window.takes_focus, window.toolkit_name = False, toolkit
+    entry = window.add(TABLE_CELL, "Documents. Folder", ["Toggle"])
+    window.focused.add(entry)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is has_the_keyboard
+    assert window.seen["keys"] == ([[((), "ENTER")]] if has_the_keyboard else [])
 
 
 @pytest.mark.parametrize("has_the_keyboard", [True, False])
@@ -539,6 +557,76 @@ def test_nothing_is_pressed_once_another_window_has_the_focus(window, monkeypatc
     monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, DOLPHIN))
     assert click_by_name.act(request_, beeps_on=True) is False
     assert _pressed(window) == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_nothing_is_pressed_when_the_focus_moves_while_the_bus_is_asked(window, monkeypatch):
+    """The focus is asked about again right before the button is pressed:
+    the bus can take seconds after the first check."""
+    window.add(BUTTON, "Save", ["click"])
+    looks = iter([KATE, KATE])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, DOLPHIN))
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["focus_moved"]
+    assert window.seen["beeps"] == []
+
+
+def _entry_clicked_with_the_pointer(window, monkeypatch, while_placing):
+    """A folder clicked on its middle, *while_placing*() run as the spot is
+    worked out; what the pointer clicked, as mouse_grid.click_at does: only
+    where *wanted*() still says so right before the press."""
+    from tuxtalk import mouse_grid
+    clicked = []
+
+    def middle(target, size):
+        while_placing()
+        return (300, 200)
+
+    def click_at(spot, beeps_on, wanted):
+        if not wanted():
+            return False
+        clicked.append(spot)
+        return True
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    monkeypatch.setattr(click_numbers, "middle", middle)
+    monkeypatch.setattr(mouse_grid, "click_at", click_at)
+    return clicked
+
+
+def test_a_folder_isnt_clicked_when_the_focus_moves_while_its_spot_is_worked_out(
+        window, monkeypatch):
+    """Its spot comes from the window with the focus: an Alt+Tab then
+    clicked the same place in another app."""
+    clicked = _entry_clicked_with_the_pointer(
+        window, monkeypatch,
+        lambda: monkeypatch.setattr(focused_window, "look", lambda *a: DOLPHIN))
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is False
+    assert clicked == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
+    """The numbers stay up half a minute: after a scroll the folder was
+    clicked where it had been, and after a resize at the old scale."""
+    from tuxtalk import mouse_grid, window_geometry
+    clicked = []
+    folder = window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    monkeypatch.setattr(mouse_grid, "click_at",
+                        lambda spot, beeps_on, wanted: clicked.append(spot) or True)
+    monkeypatch.setattr(window_geometry, "active_window_frame",
+                        lambda: window_geometry.Rect(0, 0, 800, 600))
+    _numbers_up(window, monkeypatch)
+    window.nodes[folder]["box"] = (10, 320, 80, 30)                 # scrolled down
+    window.nodes[window.window]["box"] = (0, 0, 400, 300)           # the app counts half
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
+    assert clicked == [(100, 670)]
+
+
+def test_a_number_whose_target_doesnt_answer_presses_nothing(window, monkeypatch):
+    """No answer in time isn't "still there": it was pressed all the same."""
+    window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: None)
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["no_number"]
 
 
 def test_nothing_is_pressed_after_esc(window, monkeypatch):

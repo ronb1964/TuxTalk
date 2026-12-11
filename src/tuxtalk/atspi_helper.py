@@ -311,6 +311,10 @@ class Asker:
     def states(self, node) -> int:
         return _states(self._bus, node, self._deadline)
 
+    def toolkit(self, node) -> str:
+        """The toolkit of the app *node* is in, as _toolkit tells it."""
+        return _toolkit(self._bus, node[0], self._deadline)
+
     def focused_window(self, focused_app):
         """The window of the app with the focus by *focused_app*(), or None
         (_focused_app_window)."""
