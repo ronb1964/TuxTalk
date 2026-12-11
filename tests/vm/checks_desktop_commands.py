@@ -71,6 +71,9 @@ SCREENSHOTS = "~/Pictures"
 
 # A window's place: x and y are None where the desktop doesn't tell an app.
 Box = namedtuple("Box", "x y width height")
+# What "take a screenshot" left: the new pictures, their sizes in bytes and
+# (width, height), the log since, the report's screenshot, those kept in the VM.
+Pictures = namedtuple("Pictures", "files sizes dimensions log shot kept")
 
 
 def parse_numbers(text, pattern):
@@ -1121,11 +1124,27 @@ def _screenshots(run, newer=None):
 
 
 def _new_screenshots(run, marker, before):
-    """The screenshot files a check made: changed since *marker* was touched
-    and not among *before*, those there when it started. Only these are
-    removed afterwards: a picture of the VM's own, from a run with --as-is,
-    is never one of them, even when something touches it meanwhile."""
+    """The screenshot files changed since *marker* was touched and not among
+    *before*, those there when the check started: never a picture of the
+    VM's own that something touches meanwhile (a run with --as-is)."""
     return sorted(_screenshots(run, marker) - before)
+
+
+def _remove_ours(run, files, log):
+    """Remove the new pictures *files* when surely the check's own: just one,
+    and TuxTalk said it saved one (its log never names the file). Else
+    another app's may be among them, and none is removed. Gives those kept."""
+    if len(files) == 1 and re.search(SCREENSHOT_LINE + "saved", log):
+        run.vm.ssh(f"rm -f {shlex.quote(files[0])}", check=False)
+        return []
+    return list(files)
+
+
+def _with_kept(outcome, kept):
+    """*outcome*, its detail naming the pictures *kept* in the VM, if any."""
+    if kept:
+        outcome.detail += f"; left in the VM, not known to be TuxTalk's: {', '.join(kept)}"
+    return outcome
 
 
 def screenshot_settled(log):
@@ -1168,12 +1187,11 @@ def _png_size(run, path):
 
 def _pictures_from(run, phrase_id, shot_name):
     """Say *phrase_id* and wait until TuxTalk can save nothing more (Escape
-    at the deadline, for a question still showing). (the new pictures'
-    files, their sizes in bytes, their (width, height), the log since, the
-    report's screenshot); the pictures are removed again."""
+    at the deadline, for a question still showing): its Pictures, the
+    check's own removed again."""
     marker = f"~/{REMOTE}/shot.marker"
     folder_existed = not run.vm.ssh(f"test -d {SCREENSHOTS}/Screenshots", check=False).returncode
-    files, before = [], _screenshots(run)
+    before, log = _screenshots(run), ""
     try:
         run.vm.ssh(f"touch {marker}")
         _typed, _heard, mark = run.say(phrase_id, wait=False)
@@ -1192,13 +1210,12 @@ def _pictures_from(run, phrase_id, shot_name):
                  for f in files]
         dimensions = [_png_size(run, f) for f in files]
     finally:
-        # One last look, so a picture saved late is removed too.
-        for file in {*files, *_new_screenshots(run, marker, before)}:
-            run.vm.ssh(f"rm -f {shlex.quote(file)}", check=False)
+        # One last look, so a picture saved late is counted too.
+        kept = _remove_ours(run, _new_screenshots(run, marker, before), log)
         if not folder_existed:
             run.vm.ssh(f"rmdir {SCREENSHOTS}/Screenshots", check=False)
         run.vm.ssh(f"rm -f {marker}", check=False)
-    return files, sizes, dimensions, log, shot
+    return Pictures(files, sizes, dimensions, log, shot, kept)
 
 
 @check(SECTION, "screenshot_saved", "“take a screenshot” saves exactly one picture")
@@ -1206,12 +1223,13 @@ def screenshot_saved(run):
     with _open_apps_on(run):
         _allow_screenshots(run)
         run.sink_ready(fresh=True)
-        files, sizes, _dimensions, log, shot = _pictures_from(run, "take_screenshot", "screenshot")
-    if bad := _not_a_command(run, "take_screenshot", log, heard_in(log)):
-        return bad
-    if problem := screenshot_problem(files, sizes, log):
-        return Outcome("fail", problem, screenshot=shot)
-    return Outcome("pass", "One picture saved and removed again", screenshot=shot)
+        found = _pictures_from(run, "take_screenshot", "screenshot")
+    outcome = _not_a_command(run, "take_screenshot", found.log, heard_in(found.log))
+    if outcome is None:
+        problem = screenshot_problem(found.files, found.sizes, found.log)
+        outcome = Outcome("fail" if problem else "pass",
+                          problem or "One picture saved and removed again", screenshot=found.shot)
+    return _with_kept(outcome, found.kept)
 
 
 # A window's picture may carry its frame and shadow beyond the size KWin or
@@ -1234,21 +1252,21 @@ def window_screenshot(run):
         if box is None:
             return Outcome("skip", "the test window's size can't be read here, so a picture "
                            "of it can't be told from another")
-        files, sizes, dimensions, log, shot = _pictures_from(run, "take_window_screenshot",
-                                                             "window-screenshot")
-    if bad := _not_a_command(run, "take_window_screenshot", log, heard_in(log)):
-        return bad
-    if problem := screenshot_problem(files, sizes, log):
-        return Outcome("fail", problem, screenshot=shot)
-    size, screen = dimensions[0], (run.vm.spec.width, run.vm.spec.height)
+        found = _pictures_from(run, "take_window_screenshot", "window-screenshot")
+    if bad := _not_a_command(run, "take_window_screenshot", found.log, heard_in(found.log)):
+        return _with_kept(bad, found.kept)
+    if problem := screenshot_problem(found.files, found.sizes, found.log):
+        return _with_kept(Outcome("fail", problem, screenshot=found.shot), found.kept)
+    size, screen = found.dimensions[0], (run.vm.spec.width, run.vm.spec.height)
     if size is None or size == screen:
-        return Outcome("fail", f"the picture is {size}, the whole screen is {screen}",
-                       screenshot=shot)
-    if abs(size[0] - box.width) > WINDOW_FRAME_PX or abs(size[1] - box.height) > WINDOW_FRAME_PX:
-        return Outcome("fail", f"the picture is {size}, the test window "
-                       f"{(box.width, box.height)}", screenshot=shot)
-    return Outcome("pass", f"One picture of the window ({size[0]}x{size[1]}, the screen is "
-                   f"{screen[0]}x{screen[1]}), removed again", screenshot=shot)
+        detail = f"the picture is {size}, the whole screen is {screen}"
+    elif abs(size[0] - box.width) > WINDOW_FRAME_PX or abs(size[1] - box.height) > WINDOW_FRAME_PX:
+        detail = f"the picture is {size}, the test window {(box.width, box.height)}"
+    else:
+        return _with_kept(Outcome("pass", f"One picture of the window ({size[0]}x{size[1]}, the "
+                                  f"screen is {screen[0]}x{screen[1]}), removed again",
+                                  screenshot=found.shot), found.kept)
+    return _with_kept(Outcome("fail", detail, screenshot=found.shot), found.kept)
 
 
 def _window_picker(run):
@@ -1262,7 +1280,7 @@ def _window_picker(run):
         run.sink_ready(fresh=True)
         marker, before = f"~/{REMOTE}/shot.marker", _screenshots(run)
         run.vm.ssh(f"touch {marker}")
-        cancelled, shot = None, None
+        cancelled, shot, log = None, None, ""
         try:
             _typed, _heard, mark = run.say("take_window_screenshot", wait=False)
             run.wait_log(mark, "asked the desktop's picker", "Voice command not done",
@@ -1275,22 +1293,22 @@ def _window_picker(run):
         finally:
             if not cancelled:
                 run.vm.tap("esc")       # a picker still open would hold the keyboard
-            for file in _new_screenshots(run, marker, before):
-                run.vm.ssh(f"rm -f {shlex.quote(file)}", check=False)
+            kept = _remove_ours(run, _new_screenshots(run, marker, before), log)
             run.vm.ssh(f"rm -f {marker}", check=False)
     if bad := _not_a_command(run, "take_window_screenshot", log, heard_in(log)):
-        return bad
+        return _with_kept(bad, kept)
     noted = "Voice command not done: screenshot_cancelled" in log
     # The Escape is for the picker: the dictation was over by then.
     dictation_cancelled = "Recording cancelled" in log
     if not cancelled or not noted or files or dictation_cancelled:
         said = [line for line in log.splitlines()
                 if "screenshot" in line.lower() or "Recording cancelled" in line]
-        return Outcome("fail", f"Escape in the picker: cancelled {bool(cancelled)}, the note "
-                       f"{noted}, {len(files)} picture(s) saved, the dictation cancelled "
-                       f"{dictation_cancelled}; log: {said}", screenshot=shot)
-    return Outcome("pass", "TuxTalk asked the desktop's picker; Escape ended it as cancelled, "
-                   "with the note and nothing saved", screenshot=shot)
+        return _with_kept(Outcome(
+            "fail", f"Escape in the picker: cancelled {bool(cancelled)}, the note {noted}, "
+            f"{len(files)} picture(s) saved, the dictation cancelled {dictation_cancelled}; "
+            f"log: {said}", screenshot=shot), kept)
+    return _with_kept(Outcome("pass", "TuxTalk asked the desktop's picker; Escape ended it as "
+                              "cancelled, with the note and nothing saved", screenshot=shot), kept)
 
 
 @check(SECTION, "what_can_i_say", "“what can I say” opens the Voice Commands window")
