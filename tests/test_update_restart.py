@@ -852,6 +852,24 @@ def test_preferences_is_held_while_its_appimage_update_runs(prefs_update, monkey
     assert prefs_update.win.window.get_sensitive()
 
 
+@pytest.mark.parametrize("updated", [True, False])
+def test_preferences_is_let_go_once_its_extension_update_is_over(prefs_update, monkeypatch,
+                                                                 idle_queue, updated):
+    """Held while the extension downloads, and let go after a failed update
+    as after one that worked: left greyed out, Preferences took no clicks."""
+    from tuxtalk import extension_helper, prefs_updates
+    held, told = [], []
+    monkeypatch.setattr(extension_helper, "download_and_install_extension",
+                        lambda progress=None: held.append(prefs_update.win._busy) or updated)
+    monkeypatch.setattr(prefs_updates, "show_message",
+                        lambda parent, kind, title, *a, **k: told.append(title))
+    prefs_update._on_update_extension_clicked(None)
+    idle_queue(lambda: told)
+    assert held == [True] and not prefs_update.win._busy
+    assert prefs_update.win.window.get_sensitive()
+    assert told == ["Extension Updated!" if updated else "Update Failed"]
+
+
 # ---- package updates ----------------------------------------------------
 
 def _package(tmp_path):

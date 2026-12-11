@@ -73,7 +73,12 @@ _DIVERTED = re.compile(r'\[ -x "\$(\w+)\.real" \] && exec "\$\1\.real" "\$@"')
 # cd, source, a variable set) may change how the program runs.
 _HARMLESS = frozenset({"[", "test", "echo", "printf", "exit", ":", "true", "false", "fi"})
 _IF_WORDS = frozenset({"if", "elif", "then", "else", "!"})
-_STATEMENTS = re.compile(r";|&&|\|\|")
+# Where one statement ends and the next starts: ";", "&&", "||", a pipe,
+# and a lone "&" (": & export HOME=..." runs the export), but not the "&"
+# of a redirection (">&2", "&>file").
+_STATEMENTS = re.compile(r";|&&|\|\||\||(?<![<>])&(?!>)")
+# printf, harmless otherwise, sets a variable with -v.
+_SETS_IN_PASSING = re.compile(r"^printf\s+-v")
 _ASSIGNED = re.compile(r"(\w+)=")
 # Debian's sensible-browser runs $BROWSER, else on a display x-www-browser
 # (the browser picked with update-alternatives); read, never run.
@@ -233,6 +238,8 @@ def _program_start(words, install, env):
         if known == "snap":
             # The Snap it hands over to, by that Snap's name: a script
             # called firefox running /snap/bin/chromium isn't Firefox's Snap.
+            # Never pinned to the script's path: what runs is that Snap,
+            # the same from any entry that starts it.
             return Launch("snap", frozenset({os.path.basename(path)}), _args(words[1:]),
                           frozenset(env.items()))
         if path:
@@ -324,7 +331,9 @@ def _hand_over(lines, path):
     """(the program, its arguments of its own) of the script *lines*' one
     exec, when that's a plain "exec <program> ... "$@"" that always runs:
     None for an exec inside an if, a case, a loop or a function, after
-    "&&", or beside another exec, as an earlier one may run instead.
+    "&&", or beside another exec, as an earlier one may run instead; and
+    for a line before it that may change how the program runs
+    (_leaves_the_program_alone: a HOME exported, a cd, even behind ": &").
     Debian's run of a copy diverted to the script's *path*.real counts
     only when there is one."""
     depth, execs = 0, []
@@ -358,12 +367,16 @@ def _leaves_the_program_alone(code: str, diverted) -> bool:
     the program runs: each statement in it a test, a message (to the
     screen, not a file), an exit, set's options or an if's words (Ubuntu's
     check for the Firefox Snap), or a variable of *diverted* set (Debian's
-    FIREFOX, used only to look for firefox.real). A HOME exported or a cd
-    before "exec firefox" still made the script plain Firefox."""
+    FIREFOX, used only to look for firefox.real). Statements are split at
+    ";", "&&", "||", pipes and a lone "&"; printf -v, which sets a
+    variable, doesn't count. A HOME exported or a cd before "exec firefox"
+    still made the script plain Firefox."""
     for statement in _STATEMENTS.split(code):
         words = statement.split()
         while words and words[0] in _IF_WORDS:
             words = words[1:]
+        if _SETS_IN_PASSING.search(" ".join(words)):
+            return False
         if not words or (words[0] in _HARMLESS and not any(
                 ">" in word and word not in (">&2", "1>&2") for word in words)):
             continue

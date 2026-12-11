@@ -54,9 +54,14 @@ def _separator():
 
 def how_it_updates_text(install_type, owner=installation.system_package):
     """One line on how an install of this type updates. *owner* names the
-    package a system install belongs to (the AUR's, on Arch), if one does."""
-    package = ("Check for Updates installs the new .deb or .rpm through your package "
-               "manager, with your password.")
+    package a system install belongs to (the AUR's, on Arch), if one does.
+    Whether Check for Updates installs a package itself is
+    update_ui.get_update_guidance's decision, so the two never disagree."""
+    from . import update_ui
+    method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
+    if method == "pkexec_package":
+        return ("Check for Updates installs the new .deb or .rpm through your package "
+                "manager, with your password.")
     if install_type == "system":
         pkg = owner()
         if pkg:
@@ -66,7 +71,8 @@ def how_it_updates_text(install_type, owner=installation.system_package):
         return "Installed from source: update it the way you installed it."
     return {
         "appimage": "Updates install and TuxTalk restarts by itself.",
-        "rpm": package, "deb": package, "package": package,
+        "package": ("Installed from a package: update TuxTalk with your system's package "
+                    "manager, or from the release page."),
         "source": ("Installed from source: Check for Updates shows the command that "
                    "installs the new version."),
         "aur": "Installed from the AUR: update with your AUR helper (yay -S tuxtalk-appimage).",

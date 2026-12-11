@@ -157,7 +157,7 @@ def gnome_notices(monkeypatch, tmp_path):
     state = types.SimpleNamespace(running=False, shell_state=2.0, shell_knows=True,
                                   shell_enabled=None, enabled=False, installed=True,
                                   own=True, all_off=False, shown=[], texts=[], desktop="gnome",
-                                  a11y=True)
+                                  a11y=True, shell_version=None)
 
     def info(uuid):
         if not state.shell_knows:
@@ -168,6 +168,7 @@ def gnome_notices(monkeypatch, tmp_path):
     monkeypatch.setattr(desktop_detect, "is_gnome", lambda: state.desktop == "gnome")
     monkeypatch.setattr(desktop_detect, "is_x11_session", lambda env: False)
     monkeypatch.setattr(gnome_extensions, "extension_info", info)
+    monkeypatch.setattr(gnome_extensions, "shell_version", lambda: state.shell_version)
     monkeypatch.setattr(gnome_extensions, "is_installed_anywhere", lambda uuid: state.installed)
     monkeypatch.setattr(gnome_extensions, "is_extension_installed", lambda uuid: state.own)
     monkeypatch.setattr(gnome_extensions, "read_enabled_extensions", lambda timeout=10: (
@@ -242,6 +243,20 @@ def test_without_the_extension_installed_it_says_where_to_install_it(gnome_notic
     assert "Extensions app" not in text
 
 
+@pytest.mark.parametrize("version, says_install", [(42, False), (44, False), (45, True),
+                                                   (None, True)])
+def test_on_a_gnome_too_old_for_it_installing_it_isnt_offered(gnome_notices, version,
+                                                               says_install):
+    """GNOME 42 to 44 can't run it: "install it" only led to "not made for
+    this version of GNOME" after the next login."""
+    gnome_notices.installed, gnome_notices.shell_knows = False, False
+    gnome_notices.shell_version = version
+    gnome_notices.notices._say_extension_needed_once()
+    [text] = gnome_notices.texts
+    assert ("Install Extension" in text) is says_install
+    assert ("needs GNOME 45 or newer" in text) is not says_install
+
+
 def test_an_extension_installed_for_everyone_isnt_called_not_installed(gnome_notices):
     """A distribution's package puts it in /usr/share, not the user's own
     folder; GNOME Shell knows it from there."""
@@ -265,6 +280,22 @@ def test_the_system_extension_folder_counts_as_installed(monkeypatch, tmp_path, 
     folder.mkdir(parents=True)
     (folder / "metadata.json").write_text("{}")
     assert gnome_extensions.is_installed_anywhere(uuid)
+
+
+def test_with_xdg_data_home_set_the_extension_is_installed_where_gnome_looks(monkeypatch,
+                                                                            tmp_path):
+    """GNOME Shell reads the user's extensions from $XDG_DATA_HOME; TuxTalk
+    installed into ~/.local/share all the same and then didn't own the
+    copy it found, so Install Extension wrote one GNOME never loads."""
+    from tuxtalk import extension_helper, gnome_extensions
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data-home"))
+    uuid = extension_helper.EXTENSION_UUID
+    folder = tmp_path / "data-home" / "gnome-shell" / "extensions" / uuid
+    assert gnome_extensions.extension_folder(uuid) == str(folder)
+    folder.mkdir(parents=True)
+    (folder / "metadata.json").write_text("{}")
+    assert gnome_extensions.is_extension_installed(uuid)
 
 
 def test_an_extension_that_failed_to_load_is_called_not_working(gnome_notices):
@@ -320,6 +351,23 @@ def test_an_extension_shell_says_is_off_is_said_without_gnomes_settings(gnome_no
     gnome_notices.notices._say_extension_needed_once()
     [text] = gnome_notices.texts
     assert "Turn it on in the Extensions app" in text
+
+
+def test_an_extension_an_older_gnome_shell_says_is_disabled_is_said_off(gnome_notices):
+    """GNOME 44 and older send only its state, DISABLED: with GNOME's
+    settings unreadable nothing was said."""
+    gnome_notices.enabled, gnome_notices.shell_state = None, 2.0
+    gnome_notices.notices._say_extension_needed_once()
+    [text] = gnome_notices.texts
+    assert "Turn it on in the Extensions app" in text
+
+
+def test_an_extension_an_older_gnome_shell_is_still_loading_isnt_called_off(gnome_notices):
+    """INITIALIZED, or ENABLING: on its way to running, the settings say."""
+    for state in (6.0, 8.0):
+        gnome_notices.enabled, gnome_notices.shell_state = None, state
+        gnome_notices.notices._say_extension_needed_once()
+    assert gnome_notices.texts == []
 
 
 def test_an_extension_shell_has_on_but_not_started_yet_isnt_called_off(gnome_notices):
@@ -379,6 +427,16 @@ def test_turned_on_shown_a_moment_later_leaves_the_keyboard_alone(gnome_notices,
     fn, args = idle.get(timeout=5)
     fn(*args)
     assert took_focus == [False]
+
+
+def test_turned_on_over_preferences_takes_the_keyboard(gnome_notices, monkeypatch):
+    """Modal to Preferences, whose tickbox turned it on: left without the
+    keyboard, neither it nor Preferences answered a key."""
+    took_focus = []
+    monkeypatch.setattr(startup_notices, "show_message",
+                        lambda *a, **k: took_focus.append(k.get("take_focus", True)))
+    gnome_notices.notices.show_a11y_on(object())
+    assert took_focus == [True]
 
 
 def test_turned_on_from_the_start_up_question_it_is_said_once(gnome_notices, monkeypatch):

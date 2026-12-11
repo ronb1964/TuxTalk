@@ -10,15 +10,25 @@ import ast
 import os
 import subprocess
 
-from .desktop_detect import data_dirs
-from .logger import setup_logger
+from .desktop_detect import data_dirs, data_home
+from .logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
 
+# The list of extensions is read at every paste on GNOME (clipboard): each
+# way a read of a key fails is logged once.
+_failures = FailureNotes()
+
 
 def get_extension_dir() -> str:
-    """The folder this user's GNOME Shell extensions are installed in."""
-    return os.path.join(os.path.expanduser('~'), '.local', 'share', 'gnome-shell', 'extensions')
+    """The folder this user's GNOME Shell extensions are installed in, in
+    their data folder ($XDG_DATA_HOME, else ~/.local/share), where GNOME
+    Shell looks for them."""
+    return _extensions_in(data_home())
+
+
+def _extensions_in(data_folder: str) -> str:
+    return os.path.join(data_folder, 'gnome-shell', 'extensions')
 
 
 def extension_folder(uuid: str) -> str:
@@ -34,11 +44,10 @@ def is_extension_installed(uuid: str) -> bool:
 
 def is_installed_anywhere(uuid: str) -> bool:
     """Whether the extension *uuid* is installed for this user or for
-    everyone (a distribution's package puts it in /usr/share): where TuxTalk
-    installs it, and wherever GNOME Shell looks (XDG_DATA_HOME first)."""
-    folders = [get_extension_dir()] + [os.path.join(d, 'gnome-shell', 'extensions')
-                                       for d in data_dirs()]
-    return any(os.path.isfile(os.path.join(f, uuid, 'metadata.json')) for f in folders)
+    everyone (a distribution's package puts it in /usr/share): wherever
+    GNOME Shell looks, the user's own folder (get_extension_dir) first."""
+    return any(os.path.isfile(os.path.join(_extensions_in(d), uuid, 'metadata.json'))
+               for d in data_dirs())
 
 
 def is_extension_enabled(uuid: str) -> bool:
@@ -73,9 +82,10 @@ def is_enabled_in_shell(uuid: str) -> bool:
 
 
 # GNOME Shell's ExtensionState values: running (called ENABLED before GNOME
-# 45); and the two that say it can't run: it failed to load, or its
-# metadata doesn't name this GNOME version.
-STATE_ACTIVE, STATE_ERROR, STATE_OUT_OF_DATE = 1.0, 3.0, 4.0
+# 45); not running and not on its way to (DISABLED before 45); and the two
+# that say it can't run: it failed to load, or its metadata doesn't name
+# this GNOME version.
+STATE_ACTIVE, STATE_INACTIVE, STATE_ERROR, STATE_OUT_OF_DATE = 1.0, 2.0, 3.0, 4.0
 
 
 def extension_info(uuid: str):
@@ -100,6 +110,27 @@ def extension_info(uuid: str):
         return None
 
 
+def shell_version():
+    """GNOME Shell's major version (42 for "42.9"), or None when Shell
+    can't be asked or its answer can't be read."""
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        ret = bus.call_sync(
+            "org.gnome.Shell", "/org/gnome/Shell",
+            "org.freedesktop.DBus.Properties", "Get",
+            GLib.Variant("(ss)", ("org.gnome.Shell", "ShellVersion")),
+            GLib.VariantType("(v)"), Gio.DBusCallFlags.NONE, 2000, None)
+    except GLib.Error as e:     # not GNOME, or its shell isn't answering
+        logger.info(f"Could not ask GNOME Shell its version: {e.message}")
+        return None
+    version = ret.unpack()[0]
+    major = version.split(".", 1)[0] if isinstance(version, str) else ""
+    return int(major) if major.isdigit() else None
+
+
 def is_running(info: dict) -> bool:
     """Whether GNOME Shell's info about an extension says it's running:
     state 1 (ENABLED, called ACTIVE since GNOME 45). Its 'enabled' only says
@@ -118,25 +149,28 @@ def user_extensions_disabled(timeout=2):
 
 def _gsettings_get(key, timeout):
     """org.gnome.shell *key* as gsettings prints it, or None when it can't
-    be read within *timeout* seconds, which is logged."""
+    be read within *timeout* seconds, which is logged the first time it
+    fails that way (_failures)."""
     try:
         result = subprocess.run(
             ['gsettings', 'get', 'org.gnome.shell', key],
             capture_output=True, text=True, errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
-        logger.info(f"GNOME's {key} wasn't read: gsettings took over {timeout} s")
-        return None
+        problem = f"gsettings took over {timeout} s"
     except FileNotFoundError:
-        logger.info(f"GNOME's {key} wasn't read: there is no gsettings here")
-        return None
+        problem = "there is no gsettings here"
     except OSError as e:        # a gsettings that can't be run (PermissionError)
-        logger.warning(f"Could not read GNOME's {key}: {e}")
-        return None
-    if result.returncode != 0:
+        problem = str(e)
+    else:
+        if result.returncode == 0:
+            if _failures.worked(key):
+                logger.info(f"GNOME's {key} can be read again")
+            return result.stdout.strip()
         # The Flatpak's runtime has no org.gnome.shell schema.
-        logger.info(f"Could not read GNOME's {key}: {result.stderr.strip()}")
-        return None
-    return result.stdout.strip()
+        problem = result.stderr.strip()
+    if _failures.failed(key, problem):
+        logger.info(f"Could not read GNOME's {key}: {problem}")
+    return None
 
 
 def state_handler(uuid: str, on_change):
@@ -291,8 +325,9 @@ def enable_extension(uuid: str) -> bool:
 
     # An earlier uninstall's "disable" may have left it on disabled-extensions,
     # where GNOME won't start it, whatever enabled-extensions says; a list
-    # that can't be read may hold it too.
-    if not forget_extension(uuid):
+    # that can't be read may hold it too. A live enable that worked has
+    # taken it off that list already.
+    if not forget_extension(uuid) and not live_enabled:
         return False
 
     # Success if it is enabled now, or will be on the next shell start.

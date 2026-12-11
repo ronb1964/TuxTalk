@@ -122,7 +122,7 @@ def test_the_extension_of_0_18_never_pairs_a_class_with_the_last_windows_frame(m
     from tuxtalk import dbus_service
     service = object.__new__(dbus_service.TuxTalkDBusService)
     dbus_service.TuxTalkDBusService.SetFocusedWindowClass(service, "firefox")
-    monkeypatch.setattr(compositor_focus, "focused_rect", lambda: None)
+    monkeypatch.setattr(compositor_focus, "focused_frame", lambda: None)
     assert focused_window.look() == ("firefox", None)
 
 

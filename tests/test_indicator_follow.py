@@ -25,7 +25,7 @@ def test_the_rect_is_one_to_one_without_screen_sizes():
 
 def test_the_active_window_rect_follows_the_same_sources(monkeypatch):
     monkeypatch.setattr(wg, "screen_monitors", lambda: [("DP-6", Rect(0, 0, 3440, 1440))])
-    monkeypatch.setattr(wg, "_reported", lambda: "100,200,800,600|DP-6|0,0,3440,1440")
+    monkeypatch.setattr(wg, "_reported", lambda: ("100,200,800,600|DP-6|0,0,3440,1440", None))
     assert wg.active_window_rect() == Rect(100, 200, 800, 600)
 
 
@@ -33,32 +33,32 @@ def test_a_window_bigger_than_its_screen_counts_only_its_part_on_the_screen(monk
     # Ubuntu's desktop icons layer keeps the screen's unscaled size at 150 %:
     # 1920x1200 on a 1280x800 logical screen, which GDK sees as 1920x1200.
     monkeypatch.setattr(wg, "screen_monitors", lambda: [("Virtual-1", Rect(0, 0, 1920, 1200))])
-    monkeypatch.setattr(wg, "_reported", lambda: "0,0,1920,1200|Virtual-1|0,0,1280,800")
+    monkeypatch.setattr(wg, "_reported", lambda: ("0,0,1920,1200|Virtual-1|0,0,1280,800", None))
     assert wg.active_window_rect() == Rect(0, 0, 1920, 1200)
 
 
 def test_a_window_partly_off_the_screen_counts_only_the_part_shown(monkeypatch):
     monkeypatch.setattr(wg, "screen_monitors", lambda: [("DP-1", Rect(0, 0, 1920, 1080))])
-    monkeypatch.setattr(wg, "_reported", lambda: "-400,100,800,600|DP-1|0,0,1920,1080")
+    monkeypatch.setattr(wg, "_reported", lambda: ("-400,100,800,600|DP-1|0,0,1920,1080", None))
     assert wg.active_window_rect() == Rect(0, 100, 400, 600)
 
 
 def test_a_window_mostly_off_the_screen_counts_only_the_part_shown(monkeypatch):
     monkeypatch.setattr(wg, "screen_monitors", lambda: [("DP-1", Rect(0, 0, 1920, 1080))])
-    monkeypatch.setattr(wg, "_reported", lambda: "-500,100,800,600|DP-1|0,0,1920,1080")
+    monkeypatch.setattr(wg, "_reported", lambda: ("-500,100,800,600|DP-1|0,0,1920,1080", None))
     assert wg.active_window_rect() == Rect(0, 100, 300, 600)
 
 
 def test_a_window_across_two_screens_counts_its_part_on_the_one_it_covers_most(monkeypatch):
     monkeypatch.setattr(wg, "screen_monitors", lambda: [
         ("DP-1", Rect(0, 0, 1920, 1080)), ("DP-2", Rect(1920, 0, 1920, 1080))])
-    monkeypatch.setattr(wg, "_reported", lambda: "1800,100,800,600|DP-2|1920,0,1920,1080")
+    monkeypatch.setattr(wg, "_reported", lambda: ("1800,100,800,600|DP-2|1920,0,1920,1080", None))
     assert wg.active_window_rect() == Rect(1920, 100, 680, 600)
 
 
 def test_a_window_whose_middle_is_on_no_screen_is_kept_whole(monkeypatch):
     monkeypatch.setattr(wg, "screen_monitors", lambda: [("DP-1", Rect(0, 0, 1920, 1080))])
-    monkeypatch.setattr(wg, "_reported", lambda: "4000,100,800,600|DP-1|0,0,1920,1080")
+    monkeypatch.setattr(wg, "_reported", lambda: ("4000,100,800,600|DP-1|0,0,1920,1080", None))
     assert wg.active_window_rect() == Rect(4000, 100, 800, 600)
 
 

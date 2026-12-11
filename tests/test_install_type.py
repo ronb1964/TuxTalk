@@ -8,6 +8,8 @@ never touch the real environment.
 import subprocess
 import sys
 
+import pytest
+
 from tuxtalk import installation, source_install
 from tuxtalk.installation import get_install_type
 from tuxtalk.update_install import get_package_asset, package_install_argv
@@ -261,6 +263,17 @@ def test_a_package_install_of_unknown_kind_is_sent_to_its_package_manager_or_git
     assert g["command"] is None and g["message"] == (
         "TuxTalk 0.21.0 is available. Please update using your system's package manager, "
         "or download it from the release page.")
+
+
+@pytest.mark.parametrize("install_type", ["rpm", "deb", "package"])
+def test_preferences_promises_an_installed_package_only_where_check_for_updates_installs_it(
+        install_type):
+    """A package tree whose package manager isn't known gets manual
+    guidance from Check for Updates: Preferences promised it installed the
+    update with your password."""
+    installs_it = get_update_guidance(install_type, "0.21.0")["can_auto_update"]
+    assert installs_it is (install_type != "package")
+    assert ("with your password" in how_it_updates_text(install_type)) is installs_it
 
 
 def test_preferences_says_in_one_line_how_each_new_type_updates():

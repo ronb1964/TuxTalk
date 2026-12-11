@@ -508,7 +508,9 @@ def test_a_wrapper_that_adds_a_profile_isnt_plain_firefox(xdg, tmp_path):
 
 @pytest.mark.parametrize("before", ['export HOME="$HOME/work"\n', "cd /srv/work\n",
                                     "HOME=/srv/work\n", ". /etc/firefox-work.conf\n",
-                                    "set -- -P Work\n"])
+                                    "set -- -P Work\n", ": & export HOME=/srv/work\n",
+                                    ": & cd /srv/work\n", "true | cd /srv/work\n",
+                                    "printf -v HOME %s /srv/work\n"])
 def test_a_wrapper_that_changes_how_firefox_runs_before_its_exec_isnt_plain_firefox(
         xdg, tmp_path, before):
     """Another HOME, folder or arguments set and then Arch's Firefox run is

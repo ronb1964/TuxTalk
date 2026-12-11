@@ -189,8 +189,11 @@ def _sway_note_held(held):
 def _sway_hold(keys):
     """Hold *keys* (_keys) with Sway bindings in place of the ones TuxTalk
     held before; the keys held now, as Sway spells them. Raises
-    RuntimeError when Sway refuses one, OSError when it can't be reached."""
-    taken = {_sway_combo(word) for word in sway_config.read(os.environ["SWAYSOCK"]).split()}
+    RuntimeError when Sway refuses one, OSError when it can't be reached or
+    a file its config includes can't be read, ValueError when it includes
+    more than are read (sway_config.read)."""
+    taken = {_sway_combo(word)
+             for word in sway_config.read(os.environ["SWAYSOCK"], strict=True).split()}
     for before in sway_config.read_optional(_sway_held_path()).split():
         if _sway_combo(before) in taken:
             continue        # the user's own now: a reload replaced ours with it

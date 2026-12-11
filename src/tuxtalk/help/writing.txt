@@ -81,7 +81,8 @@ you said).
     Install Extension</b>. Installed but off? Turn it on in the Extensions app.
     Stopped working after a GNOME upgrade? Uninstall Extension and Install Extension
     in the same place, or <b>Preferences → Updates &amp; Backup → Check for Updates</b>
-    (GNOME before version 45 can't run it at all). Then log out and back in. Chrome
+    (GNOME before version 45 can't run it at all; a GNOME on Xorg session doesn't
+    need it). Then log out and back in. Chrome
     and the apps built on it need closing and opening once if they were open when it
     went on; other apps may too. With two or more Chrome windows open it may not know
     which one you're in, and then types as before.
@@ -421,6 +422,8 @@ menu item called that in the window you're in, as if you clicked it.
   • A folder or file in a list is clicked with the pointer: TuxTalk moves it there and
     checks it landed on the spot before clicking (the pointer hides for that moment).
     If TuxTalk can't tell you're still in that window, it doesn't click, and says so.
+    Where it can't tell one window from another (COSMIC) or check the pointer (X11
+    without a compositor), it selects the folder and presses Enter instead.
   • If nothing in the window is called what you said, your words are typed as you said
     them, like any dictation.
   • It works in apps that tell the desktop's accessibility system what's in them: KDE and

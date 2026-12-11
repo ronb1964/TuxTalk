@@ -221,16 +221,16 @@ def _click_entry(target, where, box, beeps_on: bool) -> bool | None:
     nothing done, where its spot isn't known or isn't inside its window (a
     part scrolled off, a resize meanwhile), the pointer can't be checked
     (X without compositing), or the desktop doesn't tell windows apart, so
-    it's selected instead. The spot comes from the frame of whichever
-    window has the focus, so *where* must be known to have it right before
-    and after the frame is read, and right before the pointer goes onto
-    the spot (_still_in)."""
+    it's selected instead. The spot comes from a frame told as *where*'s
+    (click_numbers.middle), and *where* must be known to have the focus
+    right before and after it is read, and right before the pointer goes
+    onto the spot (_still_in)."""
     if not focused_window.told_apart(where):
         logger.info("Click by name: windows can't be told apart here; the entry is selected")
         return None
     if not _still_in(where, beeps_on):
         return False
-    spot = gtk_loop.call(click_numbers.middle, target, box)
+    spot = gtk_loop.call(click_numbers.middle, target, box, where)
     if spot is None:
         return None
     if not _still_in(where, beeps_on):

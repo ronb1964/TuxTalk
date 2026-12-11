@@ -218,6 +218,21 @@ def test_a_key_bound_in_the_second_file_of_one_sway_include_stays_theirs(sway, t
     assert sway.bindings == {"F8": "exec mpc toggle"}
 
 
+def test_a_key_in_an_included_file_that_cant_be_read_stays_theirs(sway, tmp_path,
+                                                                  monkeypatch):
+    """Read as empty, the file's F8 was taken from the user, then unbound
+    when dictation stopped: nothing is held instead."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    (tmp_path / "sway").mkdir()
+    (tmp_path / "sway" / "keys").write_bytes(b"# caf\xe9\nbindsym F8 exec mpc toggle\n")
+    sway.config = "include keys\n"
+    sway.bindings["F8"] = "exec mpc toggle"
+    assert th.claim(_cfg()) is False
+    assert _ours(sway) == []
+    th.release()
+    assert sway.bindings == {"F8": "exec mpc toggle"}
+
+
 def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, tmp_path,
                                                                         monkeypatch, caplog):
     """Past the files read, a key bound in one not read would be taken:
@@ -235,6 +250,20 @@ def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, t
         assert th.claim(_cfg()) is False
     assert _ours(sway) == []
     assert "includes more than 50 files" in caplog.text
+
+
+def test_sway_is_asked_once_which_config_it_started_with(sway, monkeypatch):
+    """The config is read before every typed chunk, for the keyboard's
+    options; which file Sway started with never changes while it runs."""
+    from tuxtalk import sway_config
+    asked = []
+    real = sway_config.i3_request
+    monkeypatch.setattr(sway_config, "i3_request",
+                        lambda path, kind: asked.append(kind) or real(path, kind))
+    for _ in range(3):
+        sway_config.read(os.environ["SWAYSOCK"])
+    assert asked.count(sway_config.I3_GET_VERSION) == 1
+    assert asked.count(sway_config.I3_GET_CONFIG) == 3
 
 
 def test_a_sway_variable_set_again_later_leaves_the_key_bound_before_it(sway):

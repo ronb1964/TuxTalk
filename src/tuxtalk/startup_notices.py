@@ -77,6 +77,10 @@ EXTENSION_PROBLEMS = {
     "not working, system": ("not working, often after a GNOME upgrade",
                             "Your distribution installed it: an update of its package may fix "
                             "it. Or " + _OWN_COPY),
+    "too old": ("not installed",
+                f"It needs GNOME {EXTENSION_FIRST_GNOME} or newer, so on this GNOME dictation "
+                "types as it always did. In a GNOME on Xorg session TuxTalk can tell which app "
+                "you're in without it."),
     "out of date": ("not made for this version of GNOME",
                     _TOO_OLD + "Preferences → Updates & Backup → Check for Updates may have a "
                     "newer one; then log out and back in."),
@@ -192,9 +196,11 @@ def show_a11y_on(parent=None):
         body = A11Y_ON_BODY
         if missing:
             body += A11Y_GNOME_EXTENSION.format(step=EXTENSION_PROBLEMS[missing][1])
-        # A moment after the yes, maybe mid-dictation: the keyboard stays put.
+        # A moment after the yes at a start, maybe mid-dictation: the keyboard
+        # stays put. Over Preferences, whose tickbox asked, it's modal: the
+        # keyboard goes to it, or none of Preferences' keys would work.
         show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, body, keep_above=True,
-                     take_focus=False)
+                     take_focus=parent is not None)
         if missing:
             _remember_extension_told()
     _look_at_extension(show)
@@ -245,7 +251,11 @@ def _gnome_extension_missing():
     if info:
         return _what_shell_says(info, uuid)
     if not gnome_extensions.is_installed_anywhere(uuid):
-        return "not installed"
+        # No copy runs on a GNOME older than its metadata names: installing
+        # one would only bring "not made for this version" next time.
+        version = gnome_extensions.shell_version()
+        too_old = version is not None and version < EXTENSION_FIRST_GNOME
+        return "too old" if too_old else "not installed"
     return _what_settings_say(uuid)
 
 
@@ -253,7 +263,10 @@ def _what_shell_says(info, uuid):
     """_gnome_extension_missing from GNOME Shell's *info* on the extension.
     Its "enabled" says the extension is on the user's list and not held off
     (disabled-extensions, the switch for all extensions), which settles it
-    where GNOME's settings can't be read, as in the Flatpak."""
+    where GNOME's settings can't be read, as in the Flatpak. GNOME 44 and
+    older don't send it; there INACTIVE (DISABLED) says the same, and a
+    state on the way to running (loading, enabling) leaves it to the
+    settings."""
     from . import gnome_extensions
     if gnome_extensions.is_running(info):
         return None
@@ -263,9 +276,9 @@ def _what_shell_says(info, uuid):
         # The one Preferences' Uninstall and Update Extension buttons work on.
         own = gnome_extensions.is_extension_installed(uuid)
         return problem if own else f"{problem}, system"
-    if "enabled" not in info:
+    if "enabled" not in info and state != gnome_extensions.STATE_INACTIVE:
         return _what_settings_say(uuid)
-    if info["enabled"]:
+    if info.get("enabled"):
         return None
     return "all off" if gnome_extensions.user_extensions_disabled(timeout=2) else "off"
 

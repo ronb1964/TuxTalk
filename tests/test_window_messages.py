@@ -70,23 +70,23 @@ def test_without_a_name_several_monitors_are_one_to_one():
 def sources(monkeypatch):
     monkeypatch.setattr(wg, "screen_monitors", lambda: [("DP-6", Rect(0, 0, 3440, 1440))])
     monkeypatch.setattr(wg, "_reported", lambda: None)
-    monkeypatch.setattr(compositor_focus, "focused_rect", lambda: None)
-    monkeypatch.setattr(wg, "_x11_active_rect", lambda: None)
+    monkeypatch.setattr(compositor_focus, "focused_frame", lambda: None)
+    monkeypatch.setattr(wg, "_x11_active_frame", lambda: None)
 
 
 def test_the_tray_report_comes_first(sources, monkeypatch):
-    monkeypatch.setattr(wg, "_reported", lambda: "100,200,800,600|DP-6|0,0,3440,1440")
-    monkeypatch.setattr(compositor_focus, "focused_rect", lambda: Rect(0, 0, 10, 10))
+    monkeypatch.setattr(wg, "_reported", lambda: ("100,200,800,600|DP-6|0,0,3440,1440", None))
+    monkeypatch.setattr(compositor_focus, "focused_frame", lambda: (Rect(0, 0, 10, 10), 1))
     assert wg.active_window_center() == (500, 500)
 
 
 def test_then_the_compositor(sources, monkeypatch):
-    monkeypatch.setattr(compositor_focus, "focused_rect", lambda: Rect(0, 0, 1000, 400))
+    monkeypatch.setattr(compositor_focus, "focused_frame", lambda: (Rect(0, 0, 1000, 400), 1))
     assert wg.active_window_center() == (500, 200)
 
 
 def test_then_x11(sources, monkeypatch):
-    monkeypatch.setattr(wg, "_x11_active_rect", lambda: Rect(10, 10, 100, 100))
+    monkeypatch.setattr(wg, "_x11_active_frame", lambda: (Rect(10, 10, 100, 100), 1))
     assert wg.active_window_center() == (60, 60)
 
 
@@ -96,21 +96,22 @@ def test_nobody_knows(sources):
 
 # --- Sway and Hyprland say where their focused window is --------------------------------
 
-def test_sway_focused_rect(monkeypatch):
-    tree = {"nodes": [{"type": "con", "focused": True, "app_id": "foot",
+def test_sway_tells_the_focused_windows_frame_with_its_id(monkeypatch):
+    tree = {"nodes": [{"type": "con", "focused": True, "app_id": "foot", "id": 12,
                        "rect": {"x": 10, "y": 20, "width": 300, "height": 200}}]}
     monkeypatch.setenv("SWAYSOCK", "/tmp/sway.sock")
     for var in ("HYPRLAND_INSTANCE_SIGNATURE", "NIRI_SOCKET"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(compositor_ipc, "exchange", lambda path, req, read: tree)
-    assert compositor_focus.focused_rect() == Rect(10, 20, 300, 200)
+    assert compositor_focus.focused_frame() == (Rect(10, 20, 300, 200), 12)
 
 
-def test_hyprland_focused_rect(monkeypatch):
+def test_hyprland_tells_the_focused_windows_frame_with_its_address(monkeypatch):
     monkeypatch.setenv("HYPRLAND_INSTANCE_SIGNATURE", "abc")
+    answer = {"at": [5, 6], "size": [70, 80], "address": "0x5a1"}
     monkeypatch.setattr(compositor_ipc, "exchange",
-                        lambda path, req, read: json.dumps({"at": [5, 6], "size": [70, 80]}).encode())
-    assert compositor_focus.focused_rect() == Rect(5, 6, 70, 80)
+                        lambda path, req, read: json.dumps(answer).encode())
+    assert compositor_focus.focused_frame() == (Rect(5, 6, 70, 80), "0x5a1")
 
 
 # --- the tray keeps the latest report ------------------------------------------------------
@@ -164,7 +165,7 @@ def test_gdk_is_only_used_on_the_gtk_thread(sources, monkeypatch):
     from gi.repository import GLib
     from tuxtalk import screen_message
     queued, gdk_calls, shown = [], [], []
-    monkeypatch.setattr(wg, "_reported", lambda: "100,200,800,600|DP-6|0,0,3440,1440")
+    monkeypatch.setattr(wg, "_reported", lambda: ("100,200,800,600|DP-6|0,0,3440,1440", None))
     monkeypatch.setattr(wg, "screen_monitors",
                         lambda: gdk_calls.append("monitors") or [("DP-6", Rect(0, 0, 3440, 1440))])
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: queued.append((fn, args)))
@@ -181,7 +182,7 @@ def test_on_x11_the_window_manager_is_asked_on_the_gtk_thread(sources, monkeypat
     from gi.repository import GLib
     from tuxtalk import screen_message
     queued, shown = [], []
-    monkeypatch.setattr(wg, "_x11_active_rect", lambda: Rect(10, 10, 100, 100))
+    monkeypatch.setattr(wg, "_x11_active_frame", lambda: (Rect(10, 10, 100, 100), 1))
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: queued.append((fn, args)))
     monkeypatch.setattr(screen_message, "_show_now", lambda text, center, *opts: shown.append(center))
     screen_message.show_over_active_window("x")
@@ -235,7 +236,7 @@ def test_the_service_holding_the_name_reads_its_own_cache(monkeypatch):
     monkeypatch.setattr(dbus_service, "_exporting_as", ":1.5")
     monkeypatch.setattr(dbus_service, "_focus",
                         dbus_service.FocusReport(geometry="1,2,3,4|DP-6|0,0,10,10"))
-    assert wg._reported() == "1,2,3,4|DP-6|0,0,10,10"
+    assert wg._reported() == ("1,2,3,4|DP-6|0,0,10,10", None)
     assert bus.asked == []
 
 
