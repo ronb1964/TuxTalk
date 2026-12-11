@@ -180,7 +180,8 @@ before 0.15.0, so older entries use that name.
   one counts too, and no mouse, where the note's buttons were the only way
   in. With the note on screen it answers it, and it works with the note
   turned off. In German voice commands, "merk dir das". A sentence ending in
-  the words ("I hope you remember that") is typed as said.
+  the words ("I hope you remember that") is typed as said, and so are the
+  words alone when TuxTalk sees nothing fixed ("Remember that?" in a chat).
 - Up to three names fixed by hand in one dictation are offered together
   ("Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper
   land”?"), where two fixed names offered neither. An ordinary edit beside a
