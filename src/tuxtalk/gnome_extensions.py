@@ -26,9 +26,18 @@ def extension_folder(uuid: str) -> str:
 
 
 def is_extension_installed(uuid: str) -> bool:
-    """Whether the extension *uuid* is installed: GNOME Shell loads a folder
-    only with its metadata.json."""
+    """Whether the extension *uuid* is installed for this user: GNOME Shell
+    loads a folder only with its metadata.json."""
     return os.path.isfile(os.path.join(extension_folder(uuid), 'metadata.json'))
+
+
+def is_installed_anywhere(uuid: str) -> bool:
+    """Whether the extension *uuid* is installed for this user or for
+    everyone (a distribution's package puts it in /usr/share)."""
+    data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    folders = [get_extension_dir()] + [os.path.join(d, 'gnome-shell', 'extensions')
+                                       for d in data_dirs.split(':') if d]
+    return any(os.path.isfile(os.path.join(f, uuid, 'metadata.json')) for f in folders)
 
 
 def is_extension_enabled(uuid: str) -> bool:
@@ -56,11 +65,23 @@ def is_extension_enabled(uuid: str) -> bool:
 def is_enabled_in_shell(uuid: str) -> bool:
     """Ask GNOME Shell whether an extension is running, over its D-Bus interface.
 
-    org.gnome.Shell.Extensions.GetExtensionInfo returns a dict whose 'state'
-    says it (_is_on). Returns False on any error (not GNOME, shell not
-    running, name not reachable), which is the correct "don't hide the tray"
-    default. Needs --talk-name=org.gnome.Shell in the Flatpak manifest.
+    Returns False on any error (not GNOME, shell not running, name not
+    reachable), which is the correct "don't hide the tray" default.
     """
+    return is_running(extension_info(uuid) or {})
+
+
+# GNOME Shell's ExtensionState values that say an extension can't run: it
+# failed to load, or it doesn't name this GNOME version (after an upgrade).
+STATE_ERROR, STATE_OUT_OF_DATE = 3.0, 4.0
+
+
+def extension_info(uuid: str):
+    """GNOME Shell's org.gnome.Shell.Extensions.GetExtensionInfo for *uuid*:
+    a dict whose 'state' says whether it runs (is_running), {} when Shell
+    doesn't know the extension, None when Shell can't be asked (not GNOME,
+    or not answering within 2 s). Needs --talk-name=org.gnome.Shell in the
+    Flatpak manifest."""
     import gi
     gi.require_version("Gio", "2.0")
     from gi.repository import Gio, GLib
@@ -72,17 +93,31 @@ def is_enabled_in_shell(uuid: str) -> bool:
             GLib.Variant("(s)", (uuid,)),
             GLib.VariantType("(a{sv})"),
             Gio.DBusCallFlags.NONE, 2000, None)
-        return _is_on(ret.unpack()[0])
-    except GLib.Error:      # not GNOME, or its shell isn't answering: off GNOME, always
-        return False
+        return ret.unpack()[0]
+    except GLib.Error:      # not GNOME, or its shell isn't answering
+        return None
 
 
-def _is_on(info: dict) -> bool:
+def is_running(info: dict) -> bool:
     """Whether GNOME Shell's info about an extension says it's running:
     state 1 (ENABLED, called ACTIVE since GNOME 45). Its 'enabled' only says
     the extension is on the user's list, which one in ERROR or OUT_OF_DATE
     still is, after a GNOME upgrade say, with no menu of its own."""
     return info.get("state") == 1.0
+
+
+def user_extensions_disabled(timeout=2):
+    """Whether GNOME's own switch for all extensions (org.gnome.shell
+    disable-user-extensions) holds every user's extension off, whatever
+    enabled-extensions says; None when it can't be read."""
+    try:
+        result = subprocess.run(
+            ['gsettings', 'get', 'org.gnome.shell', 'disable-user-extensions'],
+            capture_output=True, text=True, timeout=timeout)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    value = result.stdout.strip()
+    return value == 'true' if result.returncode == 0 and value in ('true', 'false') else None
 
 
 def state_handler(uuid: str, on_change):
@@ -91,7 +126,7 @@ def state_handler(uuid: str, on_change):
     def handle(_bus, _sender, _path, _interface, _signal, params, _data):
         changed, info = params.unpack()
         if changed == uuid:
-            on_change(_is_on(info))
+            on_change(is_running(info))
     return handle
 
 

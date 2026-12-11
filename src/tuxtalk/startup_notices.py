@@ -5,6 +5,7 @@ desktop's accessibility switch (a11y_switch), asked here, at a start or
 just after first-run setup. Only from the tray's start, though a dictation may be
 going on then (offer_a11y_switch says how that's handled)."""
 import os
+import threading
 
 import gi
 
@@ -52,9 +53,19 @@ EXTENSION_NEEDED_BODY = (
     "TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app "
     "you're in, so dictating into the middle of a sentence still starts with a capital and "
     "ends with a period. {step}")
-EXTENSION_TURN_ON = "Turn it on in the Extensions app, then log out and back in."
-EXTENSION_INSTALL = ("Install it in Preferences → Advanced → Show system check → "
-                     "Install Extension, then log out and back in.")
+# What keeps the extension from running (_gnome_extension_missing): how the
+# notice puts it, and what to do about it.
+EXTENSION_PROBLEMS = {
+    "not installed": ("not installed", "Install it in Preferences → Advanced → Show system "
+                      "check → Install Extension, then log out and back in."),
+    "off": ("off", "Turn it on in the Extensions app, then log out and back in."),
+    "all off": ("off, like all your extensions",
+                "Switch extensions on in the Extensions app, then log out and back in."),
+    "not working": ("not working, often after a GNOME upgrade",
+                    "Install it again in Preferences → Advanced → Show system check: "
+                    "Uninstall Extension, then Install Extension, then log out and back in. "
+                    "Check for Updates may also have a newer one."),
+}
 
 
 def handle_old_talktype_flatpak(stop=None, notify=None):
@@ -95,12 +106,14 @@ def show_after_start(restart_service):
         _offer_chosen_ai_model_once(restart_service)
     except Exception as e:
         logger.warning(f"Could not offer the chosen AI model: {e}")
+    turned_on = False
     try:
-        offer_a11y_switch_at_start()
+        turned_on = offer_a11y_switch_at_start()
     except Exception as e:
         logger.warning(f"Could not offer the accessibility switch: {e}")
     try:
-        _say_extension_needed_once()
+        if not turned_on:       # "Turned on" says it already, where it's needed
+            _say_extension_needed_once()
     except Exception as e:
         logger.warning(f"Could not say that the GNOME extension is needed: {e}")
     return False
@@ -109,11 +122,11 @@ def show_after_start(restart_service):
 def offer_a11y_switch_at_start():
     """At the tray's start: the switch on again after a yes (a11y_switch.keep_on),
     or the question, unless first-run setup is still to come, which has it
-    asked once the dictation service runs (offer_a11y_switch_after_setup)."""
+    asked once the dictation service runs (offer_a11y_switch_after_setup).
+    True when the question was asked and it was turned on."""
     from . import a11y_switch, first_run_marker
     a11y_switch.keep_on()
-    if not first_run_marker.is_first_run():
-        offer_a11y_switch()
+    return not first_run_marker.is_first_run() and offer_a11y_switch()
 
 
 def offer_a11y_switch_after_setup():
@@ -128,61 +141,100 @@ def offer_a11y_switch_after_setup():
     return False
 
 
-def offer_a11y_switch(parent=None):
+def offer_a11y_switch(parent=None) -> bool:
     """Ask once whether TuxTalk may turn on the desktop's accessibility
     switch, unless it's on already (a screen reader, the user's own) or
     there's none to turn on. After a yes, say where it works and that an
-    app already open may need a restart.
+    app already open may need a restart (show_a11y_on); True then.
     Enter alone says Not Now: TuxTalk's own auto-send presses Enter, and the
     question can come up while the user dictates, and it doesn't take the
     keyboard for the same reason."""
     from . import a11y_switch
     if a11y_switch.answer() or a11y_switch.is_on() is not False:
-        return
+        return False
     answer = show_message(parent, Gtk.MessageType.QUESTION, A11Y_QUESTION_TITLE,
                           A11Y_QUESTION_BODY, [("Not Now", Gtk.ResponseType.CANCEL),
                                                ("Turn On", Gtk.ResponseType.OK)],
                           keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     if answer != Gtk.ResponseType.OK:
         a11y_switch.decline()
-    elif a11y_switch.allow():
-        show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, a11y_on_body(),
-                     keep_above=True)
+        return False
+    if not a11y_switch.allow():
+        return False
+    show_a11y_on(parent)
+    return True
 
 
-def a11y_on_body() -> str:
-    """What's said once the switch is on: A11Y_ON_BODY, and on GNOME without
-    TuxTalk's extension that it's needed too, which then counts as the
-    once-at-a-start notice (_say_extension_needed_once): it isn't said twice."""
-    missing = _gnome_extension_missing()
-    if not missing:
-        return A11Y_ON_BODY
-    _remember_extension_told()
-    return A11Y_ON_BODY + A11Y_GNOME_EXTENSION.format(step=_extension_step(missing))
+def show_a11y_on(parent=None):
+    """Say the switch is on (A11Y_ON_BODY), and on GNOME without TuxTalk's
+    extension running that it's needed too, which then counts as the
+    once-at-a-start notice (_say_extension_needed_once): it isn't said twice.
+    Shown once the extension has been looked at, a moment later."""
+    def show(missing):
+        body = A11Y_ON_BODY
+        if missing:
+            body += A11Y_GNOME_EXTENSION.format(step=EXTENSION_PROBLEMS[missing][1])
+        show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, body, keep_above=True)
+        if missing:
+            _remember_extension_told()
+    _look_at_extension(show)
+
+
+def _look_at_extension(deliver):
+    """Call *deliver(_gnome_extension_missing())* on GTK's thread. On GNOME
+    under Wayland the look asks GNOME Shell and GNOME's settings, which can
+    take seconds, so it's made on a thread of its own: this is called from
+    GTK's thread, at the tray's start or from Preferences."""
+    if not _on_gnome_wayland():
+        deliver(None)
+        return
+
+    def look():
+        try:
+            missing = _gnome_extension_missing()
+        except Exception as e:
+            logger.warning(f"Could not tell whether the GNOME extension runs: {e}")
+            missing = None
+
+        def hand_over():
+            try:
+                deliver(missing)
+            except Exception as e:
+                logger.warning(f"Could not say whether the GNOME extension is needed: {e}")
+            return False
+        GLib.idle_add(hand_over)
+    threading.Thread(target=look, name="extension-look", daemon=True).start()
+
+
+def _on_gnome_wayland() -> bool:
+    """Where TuxTalk needs its GNOME extension to know the app with the focus."""
+    from . import desktop_detect
+    return desktop_detect.is_gnome() and not desktop_detect.is_x11_session(os.environ)
 
 
 def _gnome_extension_missing():
-    """On GNOME under Wayland, "not installed" or "off" when TuxTalk's
-    extension is; None when it runs, or is turned on and GNOME Shell just
-    hasn't started it yet (at login, or before the logout after installing
-    it), or anywhere else. It goes by the user's own setting, since Shell
-    loads extensions alongside the apps that start at login."""
-    from . import desktop_detect, extension_helper, gnome_extensions
-    if not desktop_detect.is_gnome() or desktop_detect.is_x11_session(os.environ):
+    """On GNOME under Wayland, what keeps TuxTalk's extension from running,
+    as a key of EXTENSION_PROBLEMS; None when it runs, or is turned on and
+    GNOME Shell just hasn't started it yet (at login, or before the logout
+    after installing it), or when that can't be told. GNOME Shell's own
+    info says first; the user's settings then, since Shell loads extensions
+    alongside the apps that start at login."""
+    from . import extension_helper, gnome_extensions
+    uuid = extension_helper.EXTENSION_UUID
+    info = gnome_extensions.extension_info(uuid)
+    if info and gnome_extensions.is_running(info):
         return None
-    if not extension_helper.is_extension_installed():
+    if info and info.get("state") in (gnome_extensions.STATE_ERROR,
+                                      gnome_extensions.STATE_OUT_OF_DATE):
+        return "not working"
+    if not info and not gnome_extensions.is_installed_anywhere(uuid):
         return "not installed"
-    if extension_helper.is_extension_enabled():
-        return None
-    enabled = gnome_extensions.read_enabled_extensions(timeout=5)
-    if enabled is None or extension_helper.EXTENSION_UUID in enabled:
+    enabled = gnome_extensions.read_enabled_extensions(timeout=2)
+    if enabled is None:
         return None         # unreadable: better nothing said than something wrong
-    return "off"
-
-
-def _extension_step(missing) -> str:
-    """How to get the extension going, for *missing* (_gnome_extension_missing)."""
-    return EXTENSION_INSTALL if missing == "not installed" else EXTENSION_TURN_ON
+    if uuid not in enabled:
+        return "off"
+    return "all off" if gnome_extensions.user_extensions_disabled(timeout=2) else None
 
 
 def _extension_told_marker() -> str:
@@ -203,21 +255,24 @@ def _remember_extension_told():
 
 def _say_extension_needed_once():
     """At a start, once: with the switch on, so dictation should fit the
-    sentence, on GNOME with the extension off or not installed, which stops
-    it, say so. Those who turned the switch on before the "Turned on" message
-    said it saw every dictation start with a capital and no reason why
-    (issue #66)."""
+    sentence, on GNOME with the extension not running, which stops it, say
+    so and why. Those who turned the switch on before the "Turned on"
+    message said it saw every dictation start with a capital and no reason
+    why (issue #66)."""
     from . import a11y_switch
     if os.path.exists(_extension_told_marker()) or not a11y_switch.is_on():
         return
-    missing = _gnome_extension_missing()
-    if not missing:
-        return
-    body = EXTENSION_NEEDED_BODY.format(state=missing, step=_extension_step(missing))
-    show_message(None, Gtk.MessageType.INFO, EXTENSION_NEEDED_TITLE, body,
-                 keep_above=True, take_focus=False)
-    _remember_extension_told()
-    logger.info("Said that fitting the sentence needs the GNOME extension")
+
+    def say(missing):
+        if not missing or os.path.exists(_extension_told_marker()):
+            return
+        state, step = EXTENSION_PROBLEMS[missing]
+        show_message(None, Gtk.MessageType.INFO, EXTENSION_NEEDED_TITLE,
+                     EXTENSION_NEEDED_BODY.format(state=state, step=step),
+                     keep_above=True, take_focus=False)
+        _remember_extension_told()
+        logger.info(f"Said that fitting the sentence needs the GNOME extension ({missing})")
+    _look_at_extension(say)
 
 
 def _show_update_complete_once():
