@@ -168,6 +168,17 @@ def test_a_row_hidden_until_it_applies_isnt_offered(prefs_window):
     assert "Download & Install" not in [s.name for s in _search(window, "download install")]
 
 
+def test_a_tab_asked_for_from_the_tray_replaces_the_results_on_show(prefs_window, monkeypatch):
+    """Check for Updates with results showing switched the hidden tabs and
+    left the old results in front."""
+    monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
+    window = prefs_window()
+    _search(window, "beeps")
+    window.bring_to_front("updates")
+    assert window.search.stack.get_visible_child_name() == "tabs"
+    assert "Updates" in _tab(window)
+
+
 def test_escape_clears_the_search_and_brings_the_tabs_back(prefs_window):
     window = prefs_window()
     _search(window, "beeps")

@@ -486,8 +486,10 @@ class PreferencesWindow:
     def bring_to_front(self, tab=None):
         """Show this window in front of the others (another "open" happened),
         the keyboard in the search box as when it opened: the Preferences
-        shortcut is pressed to find a setting."""
+        shortcut is pressed to find a setting. A *tab* asked for (Your Stats,
+        Check for Updates) replaces search results on show."""
         if tab:
+            self.search.clear()
             self.select_tab(tab)
         from .raise_window import raise_window
         raise_window(self.window)
