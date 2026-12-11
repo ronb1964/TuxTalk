@@ -55,14 +55,8 @@ EOF
     # Install desktop file
     install -Dm644 tuxtalk.desktop "${pkgdir}/usr/share/applications/tuxtalk.desktop"
 
-    # Extract and install icon from AppImage.
-    #
-    # The icon inside the AppImage is io.github.ronb1964.TuxTalk.png. It used
-    # to be talktype.png, and this step hardcoded that old name behind
-    # `2>/dev/null || true`, so after the rename it failed silently and the
-    # package shipped with no icon at all for several releases. Glob for any
-    # top-level PNG so a future rename cannot repeat that, and fail loudly if
-    # none is found rather than quietly producing a package without an icon.
+    # The AppImage's icon: any top-level PNG, so a renamed icon can't leave
+    # the package without one again, and a build with none fails loudly.
     cd "${srcdir}"
     chmod +x "TuxTalk-v${pkgver}-x86_64.AppImage"
     ./"TuxTalk-v${pkgver}-x86_64.AppImage" --appimage-extract 'io.github.ronb1964.TuxTalk.png' >/dev/null 2>&1 || true

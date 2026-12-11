@@ -181,7 +181,8 @@ def package_install_argv(install_type: str,
         if which("dnf"):
             return ["dnf", "install", "-y"]
         if which("zypper"):
-            # TuxTalk's .rpm isn't signed; the SHA256 check vouches for it.
+            # The SHA256 check vouches for the download. The .rpm is signed
+            # since 0.28; the flag is for the unsigned ones before it.
             return ["env", f"ZYPP_LOCK_TIMEOUT={LOCK_WAIT_S}", "zypper", "--non-interactive",
                     "install", "--allow-unsigned-rpm"]
         if which("rpm"):
