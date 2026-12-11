@@ -334,10 +334,12 @@ def on_bus(what, budget, work):
         return None
 
 
-def _focused_app_window(bus, focused_app, deadline):
-    """The window of the app with the focus: its one active window, or,
-    for a Chromium or Electron app that marks none active (_unmarked_focus),
-    its one window that's showing; None when there isn't exactly one."""
+def _focused_app_active(bus, focused_app, deadline):
+    """(the app with the focus by *focused_app*(), its windows that say
+    they're active, (name, app) of each app on the bus, the names of those
+    with an active window), or None when the desktop can't name the app in
+    time. An app left in the background can still call a window of its own
+    active (issue #40), so only the app the desktop names counts."""
     focus = _in_time(focused_app, deadline)
     if focus is None:
         return None
@@ -346,6 +348,17 @@ def _focused_app_window(bus, focused_app, deadline):
         active.append(app)
         if app not in _SHELLS and _is_focused(bus, app, window, focus, deadline):
             windows.append(window)
+    return focus, windows, seen, active
+
+
+def _focused_app_window(bus, focused_app, deadline):
+    """The window of the app with the focus: its one active window, or,
+    for a Chromium or Electron app that marks none active (_unmarked_focus),
+    its one window that's showing; None when there isn't exactly one."""
+    found = _focused_app_active(bus, focused_app, deadline)
+    if found is None:
+        return None
+    focus, windows, seen, active = found
     if not windows:
         for name, app in _unmarked_apps(bus, seen, active, deadline):
             if _is_focused(bus, name, app, focus, deadline):
@@ -356,19 +369,14 @@ def _focused_app_window(bus, focused_app, deadline):
 
 def _focused_widget(bus, focused_app, deadline):
     """The focused text widget of the app with the focus, or None; never a
-    password field. An app left in the background can still call a window
-    of its own active (issue #40), so only the app the desktop names
-    counts, and nothing when it can't name one in time. Where it calls
-    none of its windows active, its own windows are looked through
-    (_unmarked_focus), if it's a Chromium or Electron app."""
-    focus = _in_time(focused_app, deadline)
-    if focus is None:
+    password field. Only the app the desktop names counts
+    (_focused_app_active), and nothing when it can't name one in time.
+    Where it calls none of its windows active, its own windows are looked
+    through (_unmarked_focus), if it's a Chromium or Electron app."""
+    found = _focused_app_active(bus, focused_app, deadline)
+    if found is None:
         return None
-    seen, active, windows = [], [], []
-    for app, window in _active_windows(bus, deadline, seen):
-        active.append(app)
-        if app not in _SHELLS and _is_focused(bus, app, window, focus, deadline):
-            windows.append(window)
+    focus, windows, seen, active = found
     if len(windows) > 1:
         return None
     focused = (_focused_with_text(bus, windows[0], deadline) if windows
