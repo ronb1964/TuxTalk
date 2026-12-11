@@ -7,7 +7,7 @@ second to go to.
 import json
 import time
 
-from harness import Abort
+from harness import Abort, session_output
 
 TILING = ("hyprland", "sway")
 
@@ -17,11 +17,6 @@ def kind(run):
     return next((t for t in TILING if t in run.vm.spec.tags), None)
 
 
-def _tool(run, *command):
-    """The standard output of *command* run inside the desktop session."""
-    return run.vm.session(*command, check=False).stdout
-
-
 def answer(run, what):
     """The compositor's JSON answer about *what* ("workspaces", "windows")."""
     if kind(run) == "hyprland":
@@ -29,7 +24,7 @@ def answer(run, what):
     else:
         command = ("swaymsg", "-r", "-t", "get_workspaces" if what == "workspaces" else "get_tree")
     try:
-        return json.loads(_tool(run, *command) or "null")
+        return json.loads(session_output(run, *command) or "null")
     except json.JSONDecodeError:
         return None
 
@@ -78,36 +73,53 @@ def window_place(run, title):
     return (rect["x"], rect["y"], rect["width"], rect["height"]) if rect else None
 
 
+def _dispatch(run, lua, old_words):
+    """Have Hyprland do *lua* (0.57 on) or, where that's refused (before,
+    and 0.55 and 0.56 with a hyprland.conf), *old_words*: None when one was
+    done, else what it answered to each."""
+    replies = []
+    for command in (lua, old_words):
+        reply = session_output(run, "hyprctl", "dispatch", command).strip()
+        if reply == "ok":
+            return None
+        replies.append(f"{command.split('(')[0].split()[0]}: {reply or 'no answer'}")
+    return " / ".join(replies)
+
+
 def first_workspace(run):
-    """Workspace 1 in use again, by the compositor's own command: Hyprland's
-    in Lua (0.57 on) and, where that's refused (a hyprland.conf), in the old
-    words. Abort when it isn't, as every later check would run on the wrong
-    workspace."""
+    """Workspace 1 in use again, by the compositor's own command. Abort when
+    it isn't, as every later check would run on the wrong workspace."""
     if kind(run) == "hyprland":
-        _tool(run, "hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })')
-        time.sleep(0.5)
-        if current(run) != 1:
-            _tool(run, "hyprctl", "dispatch", "workspace", "1")
+        refused = _dispatch(run, 'hl.dsp.focus({ workspace = "1" })', "workspace 1")
     else:
-        _tool(run, "swaymsg", "workspace", "number", "1")
+        refused = session_output(run, "swaymsg", "workspace", "number", "1").strip()
     time.sleep(0.5)
     if (now := current(run)) != 1:
-        raise Abort(f"workspace 1 could not be brought back (workspace {now} in use)")
+        raise Abort(f"workspace 1 could not be brought back (workspace {now} in use; "
+                    f"the command's answer: {refused or 'ok'})")
 
 
 def float_window(run, title, floating):
     """The window *title* floating, 800 x 600 at the top left, or tiled
-    again, by the compositor's own command."""
-    if kind(run) == "hyprland":
-        window = f'window = "title:^{title}$"'
-        commands = ([f'hl.dsp.window.float({{ {window}, action = "enable" }})',
-                     f"hl.dsp.window.resize({{ {window}, x = 800, y = 600 }})",
-                     f"hl.dsp.window.move({{ {window}, x = 0, y = 0, relative = false }})"]
-                    if floating else [f'hl.dsp.window.float({{ {window}, action = "disable" }})'])
-        for command in commands:
-            _tool(run, "hyprctl", "dispatch", command)
-    else:
+    again, by the compositor's own command: None when it was taken, else
+    what was refused and why."""
+    if kind(run) == "sway":
         what = ("floating enable, resize set 800 600, move position 0 0" if floating
                 else "floating disable")
-        _tool(run, "swaymsg", f'[title="^{title}$"] {what}')
+        done = run.vm.session("swaymsg", f'[title="^{title}$"] {what}', check=False)
+        time.sleep(0.5)
+        return None if done.returncode == 0 else f"swaymsg: {done.stdout.strip()}"
+    window = f'window = "title:^{title}$"'
+    old_window = f"title:^{title}$"
+    steps = ([(f'hl.dsp.window.float({{ {window}, action = "enable" }})',
+               f"setfloating {old_window}"),
+              (f"hl.dsp.window.resize({{ {window}, x = 800, y = 600 }})",
+               f"resizewindowpixel exact 800 600,{old_window}"),
+              (f"hl.dsp.window.move({{ {window}, x = 0, y = 0, relative = false }})",
+               f"movewindowpixel exact 0 0,{old_window}")]
+             if floating else
+             [(f'hl.dsp.window.float({{ {window}, action = "disable" }})',
+               f"settiled {old_window}")])
+    refused = [why for lua, old_words in steps if (why := _dispatch(run, lua, old_words))]
     time.sleep(0.5)
+    return "; ".join(refused) or None

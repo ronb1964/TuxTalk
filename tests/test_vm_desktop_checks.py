@@ -285,15 +285,18 @@ def test_without_pactl_the_volume_checks_are_skipped_saying_so(clock):
 
 
 SWAY_TREE = {"type": "root", "nodes": [{"type": "output", "nodes": [
-    {"type": "workspace", "num": 2, "nodes": [{"type": "con", "name": "Files"}],
+    {"type": "workspace", "num": 1, "nodes": [{"type": "con", "name": "Files"}]},
+    {"type": "workspace", "num": 2, "nodes": [],
      "floating_nodes": [{"type": "floating_con", "name": "TT Sink",
                          "rect": {"x": 560, "y": 240, "width": 800, "height": 600}}]}]}]}
 
 
 @pytest.mark.parametrize("tag, answer", [
     ("sway", SWAY_TREE),
-    ("hyprland", [{"title": "Files", "at": [0, 0], "size": [1920, 1080]},
-                  {"title": "TT Sink", "at": [560, 240], "size": [800, 600]}]),
+    ("hyprland", [{"title": "Files", "at": [0, 0], "size": [1920, 1080],
+                   "workspace": {"id": 1}},
+                  {"title": "TT Sink", "at": [560, 240], "size": [800, 600],
+                   "workspace": {"id": 2}}]),
 ])
 def test_a_floating_window_is_placed_by_the_tiling_compositors_answer(monkeypatch, tag, answer):
     """The centring check on Hyprland and Sway judges the test window where
@@ -303,4 +306,66 @@ def test_a_floating_window_is_placed_by_the_tiling_compositors_answer(monkeypatc
     monkeypatch.setattr(tiling, "answer", lambda _run, what: answer)
     box = desktop._tiling_box(run)
     assert box == desktop.Box(560, 240, 800, 600) and desktop._centred(box, run.vm.spec)
-    assert tiling.window_desktop(run, "TT Sink") == (2 if tag == "sway" else None)
+    assert tiling.window_desktop(run, "TT Sink") == 2
+    assert tiling.window_desktop(run, "Files") == 1
+
+
+class Hyprland:
+    """hyprctl in the session: "ok" to a dispatch in Lua if *lua*, to one in
+    the old words (a hyprland.conf before 0.57) if *old_words*."""
+
+    def __init__(self, lua, old_words):
+        self.lua, self.old_words, self.sent = lua, old_words, []
+        self.spec = types.SimpleNamespace(tags=("hyprland",))
+
+    def session(self, *command, check=True):
+        dispatch = command[-1]
+        self.sent.append(dispatch)
+        taken = self.lua if dispatch.startswith("hl.dsp.") else self.old_words
+        return types.SimpleNamespace(stdout="ok\n" if taken else "Invalid dispatcher\n",
+                                     returncode=0)
+
+
+@pytest.fixture
+def no_waiting(monkeypatch):
+    monkeypatch.setattr(tiling, "time", types.SimpleNamespace(sleep=lambda s: None))
+
+
+@pytest.mark.parametrize("floating, old_words", [
+    (True, ["setfloating title:^TT Sink$", "resizewindowpixel exact 800 600,title:^TT Sink$",
+            "movewindowpixel exact 0 0,title:^TT Sink$"]),
+    (False, ["settiled title:^TT Sink$"]),
+])
+def test_with_a_hyprland_conf_the_window_floats_and_tiles_in_the_old_words(
+        no_waiting, floating, old_words):
+    """Lua alone was sent: on a hyprland.conf every step was refused, the
+    window stayed tiled and the centring check failed for no fault of
+    TuxTalk's."""
+    vm = Hyprland(lua=False, old_words=True)
+    assert tiling.float_window(types.SimpleNamespace(vm=vm), "TT Sink", floating) is None
+    assert [sent for sent in vm.sent if not sent.startswith("hl.dsp.")] == old_words
+
+
+def test_with_lua_the_old_words_are_never_sent(no_waiting):
+    vm = Hyprland(lua=True, old_words=False)
+    assert tiling.float_window(types.SimpleNamespace(vm=vm), "TT Sink", True) is None
+    assert all(sent.startswith("hl.dsp.") for sent in vm.sent) and len(vm.sent) == 3
+
+
+def test_a_float_refused_both_ways_says_what_hyprland_answered(no_waiting):
+    vm = Hyprland(lua=False, old_words=False)
+    refused = tiling.float_window(types.SimpleNamespace(vm=vm), "TT Sink", False)
+    assert refused == ("hl.dsp.window.float: Invalid dispatcher / "
+                       "settiled: Invalid dispatcher")
+
+
+def test_a_window_that_cant_be_tiled_again_fails_the_centring(monkeypatch):
+    """Left floating, the window may be off the middle of the screen the
+    later checks click to reach it."""
+    monkeypatch.setattr(desktop, "_refused_with",
+                        lambda *_a: desktop.Outcome("pass", "said so"))
+    monkeypatch.setattr(desktop, "_centre_floating", lambda _run: (None, "centred"))
+    monkeypatch.setattr(tiling, "float_window",
+                        lambda _run, _title, floating: None if floating else "settiled: no")
+    bad, _saw = desktop._tiling_centre(types.SimpleNamespace())
+    assert bad.status == "fail" and "settiled: no" in bad.detail
