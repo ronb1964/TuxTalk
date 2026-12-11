@@ -192,9 +192,10 @@ before 0.15.0, so older entries use that name.
   a start for those who turned it on before, in Help and in the
   accessibility box's tooltip, and where to install it when it isn't
   installed, or what to do when it stopped working after a GNOME upgrade
-  (on a GNOME older than 45 it can't run at all, and it says so; for a copy
-  your distribution installed, it says to update that package or install
-  TuxTalk's own) or all extensions are switched off. With it off, every
+  (on a GNOME older than 45 it can't run at all, and it says so instead of
+  offering to install it, and that a GNOME on Xorg session doesn't need it;
+  for a copy your distribution installed, it says to update that package or
+  install TuxTalk's own) or all extensions are switched off. With it off, every
   dictation started with a capital and ended with a period, and nothing
   said why. Thanks to Thomas (#66).
 

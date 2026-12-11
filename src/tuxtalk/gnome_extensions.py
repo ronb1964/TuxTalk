@@ -78,9 +78,10 @@ def is_enabled_in_shell(uuid: str) -> bool:
 
 
 # GNOME Shell's ExtensionState values: running (called ENABLED before GNOME
-# 45); and the two that say it can't run: it failed to load, or its
-# metadata doesn't name this GNOME version.
-STATE_ACTIVE, STATE_ERROR, STATE_OUT_OF_DATE = 1.0, 3.0, 4.0
+# 45); not running and not on its way to (DISABLED before 45); and the two
+# that say it can't run: it failed to load, or its metadata doesn't name
+# this GNOME version.
+STATE_ACTIVE, STATE_INACTIVE, STATE_ERROR, STATE_OUT_OF_DATE = 1.0, 2.0, 3.0, 4.0
 
 
 def extension_info(uuid: str):
@@ -103,6 +104,27 @@ def extension_info(uuid: str):
         return ret.unpack()[0]
     except GLib.Error:      # not GNOME, or its shell isn't answering
         return None
+
+
+def shell_version():
+    """GNOME Shell's major version (42 for "42.9"), or None when Shell
+    can't be asked or its answer can't be read."""
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        ret = bus.call_sync(
+            "org.gnome.Shell", "/org/gnome/Shell",
+            "org.freedesktop.DBus.Properties", "Get",
+            GLib.Variant("(ss)", ("org.gnome.Shell", "ShellVersion")),
+            GLib.VariantType("(v)"), Gio.DBusCallFlags.NONE, 2000, None)
+    except GLib.Error as e:     # not GNOME, or its shell isn't answering
+        logger.info(f"Could not ask GNOME Shell its version: {e.message}")
+        return None
+    version = ret.unpack()[0]
+    major = version.split(".", 1)[0] if isinstance(version, str) else ""
+    return int(major) if major.isdigit() else None
 
 
 def is_running(info: dict) -> bool:

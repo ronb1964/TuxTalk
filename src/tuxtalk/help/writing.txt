@@ -81,7 +81,8 @@ you said).
     Install Extension</b>. Installed but off? Turn it on in the Extensions app.
     Stopped working after a GNOME upgrade? Uninstall Extension and Install Extension
     in the same place, or <b>Preferences → Updates &amp; Backup → Check for Updates</b>
-    (GNOME before version 45 can't run it at all). Then log out and back in. Chrome
+    (GNOME before version 45 can't run it at all; a GNOME on Xorg session doesn't
+    need it). Then log out and back in. Chrome
     and the apps built on it need closing and opening once if they were open when it
     went on; other apps may too. With two or more Chrome windows open it may not know
     which one you're in, and then types as before.
