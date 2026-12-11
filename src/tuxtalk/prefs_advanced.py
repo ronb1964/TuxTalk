@@ -548,8 +548,9 @@ class AdvancedTab(Tab):
         hold = self.config.get("hotkey") or "F8"      # the key Help names too
         self.voice_editing_check.set_tooltip_text(
             f"Select some text in any app, hold Shift+{hold} (Shift first, then your hold key;\n"
-            "or tap Shift with your toggle key), and say what you want: “make this more formal”,\n"
-            "“shorten this”, “fix the grammar”, “turn this into a bullet list”.\n"
+            "or hold Shift and tap your toggle key), and say what you want:\n"
+            "“make this more formal”, “shorten this”, “fix the grammar”,\n"
+            "“turn this into a bullet list”.\n"
             "The selection is replaced with the rewrite. Ctrl+Z puts it back.\n"
             "Or, right after dictating, say “edit that, make it shorter”: no keys needed,\n"
             "handy with hands-free and Type at pause, and the way to go when your\n"

@@ -46,8 +46,8 @@ NOTICES = {
                       "\u201cedit that, make it shorter\u201d.",
     "already_sent": "That dictation was already sent, so there's nothing to edit.",
     "not_the_dictation": "The text has changed since you dictated it, so \u201cedit "
-                         "that\u201d left it alone. Select what to change and hold Shift "
-                         "with your dictation key instead.",
+                         "that\u201d left it alone. Select what to change and hold Shift, "
+                         "then your dictation key, instead.",
     "already_sent_auto": "That dictation was already sent, so there's nothing to edit. "
                          "With Send each dictation automatically on, tap the dictation "
                          "hotkey during the countdown to keep it, then say \u201cedit "

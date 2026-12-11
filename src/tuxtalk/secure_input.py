@@ -394,7 +394,7 @@ def stuck_shift_reason(running):
     it come up: what's typed next comes out in capitals (#68)."""
     if running is None or _version(running) >= _version(MODIFIERS_LET_UP_SINCE):
         return None
-    return ("With the hotkey helper on this computer, a Shift held as you start a dictation "
+    return ("With the helper you have, a Shift held as you start a dictation "
             "can stay stuck, so what you type next comes out in capitals")
 
 
