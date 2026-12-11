@@ -650,9 +650,10 @@ def main():
             _start_first_run(tray, command)
         else:
             _start_normally(tray, command, open_window)
-    except Exception as e:
-        # If any error, only auto-start if NOT during onboarding
-        logger.error(f"Error in first run setup: {e}")
+    except Exception:
+        # A bug, never an expected failure: its traceback goes to the log.
+        # Dictation still starts, unless the welcome screen is up.
+        logger.exception("Starting the first run or the service failed")
         if not tray.onboarding_in_progress:
             tray._auto_start_service(1000)
 

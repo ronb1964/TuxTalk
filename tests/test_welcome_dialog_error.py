@@ -53,3 +53,18 @@ def test_closing_the_welcome_quits_and_says_how_to_finish(tray_main, monkeypatch
     assert "starts the service" not in started and "marks setup done" not in started
     assert told == [("TuxTalk setup isn't finished",
                      "Open TuxTalk again to finish setting it up.")]
+
+
+def test_a_bug_in_the_trays_start_is_logged_with_where_it_broke(tray_main, monkeypatch, caplog):
+    """One line with the error's text and no traceback left nothing to find
+    the bug by; dictation still starts."""
+    from tuxtalk import tray
+
+    def broken(*a, **k):
+        raise KeyError("model")
+    monkeypatch.setattr(tray, "_start_normally", broken)
+    with caplog.at_level("ERROR", logger="tuxtalk.tray"):
+        started = tray_main()
+    assert "starts the service" in started
+    failed = [r for r in caplog.records if r.levelname == "ERROR" and r.exc_info]
+    assert failed and failed[0].exc_info[0] is KeyError
