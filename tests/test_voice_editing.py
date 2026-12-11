@@ -87,6 +87,42 @@ def test_a_clipboard_that_cant_be_read_after_ctrl_c_says_so_and_comes_back(monke
     assert board.data == b"what I copied"
 
 
+@pytest.mark.parametrize("users_copy, left", [
+    (b"what I copied", b"what I copied"),
+    (None, None),                   # couldn't be kept: at least the probe goes
+])
+def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
+        monkeypatch, users_copy, left):
+    """The app answered so slowly that the time to read the selection was up,
+    and the probe was still on the clipboard. That is nothing selected: it
+    said the clipboard couldn't be used, and either left the probe for the
+    next Ctrl+V to paste or, given no time to read the clipboard, never put
+    the user's copy back over it."""
+    import subprocess
+    board = FakeBoard(selected=None)
+    board.install(monkeypatch)
+    if users_copy is None:
+        monkeypatch.setattr(cb, "_read_clipboard", lambda deadline=None: cb.NOTHING)
+    clock = [0.0]
+    monkeypatch.setattr(cb, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    in_time, pressed = cb._wl_paste_types, []
+
+    def paste_types(timeout=1):
+        if timeout <= 0:            # as wl-paste given no time does
+            raise subprocess.TimeoutExpired("wl-paste", timeout)
+        answer = in_time(timeout)
+        if pressed:                 # the look after Ctrl+C answered slowly
+            clock[0] = cb.SELECTION_READ_S
+        return answer
+    monkeypatch.setattr(cb, "_wl_paste_types", paste_types)
+
+    def ctrl_c():
+        pressed.append(1)
+        return board.ctrl_c()
+    text, _ = cb.copy_selection(ctrl_c, sleep=lambda s: None)
+    assert text is None and board.data == left
+
+
 def test_a_failed_keystroke_means_no_selection(monkeypatch):
     board = FakeBoard()
     board.install(monkeypatch)
