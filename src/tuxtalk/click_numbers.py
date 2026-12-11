@@ -29,7 +29,7 @@ _PAD = 3
 _labels = []        # the labels on screen
 _targets = []       # click_targets.Target by number - 1
 _where = None       # focused_window.look() of the window they're for
-_size = None        # that window's size as the app counts it
+_box = None         # that window's box as the app counts it (click_targets.window_box)
 _timer = None
 
 
@@ -38,16 +38,16 @@ def showing() -> bool:
 
 
 def number(n: int):
-    """(the target numbered *n*, the window it's in, that window's size), or None."""
-    targets, where, size = _targets, _where, _size
-    return (targets[n - 1], where, size) if 1 <= n <= len(targets) else None
+    """(the target numbered *n*, the window it's in, that window's box), or None."""
+    targets, where, box = _targets, _where, _box
+    return (targets[n - 1], where, box) if 1 <= n <= len(targets) else None
 
 
-def show(targets, window_size, where) -> bool:
+def show(targets, window_box, where) -> bool:
     """Put a number beside each of *targets*, in the window the app says is
-    *window_size* (width, height) and focused_window.look() says is
+    *window_box* (x, y, width, height) and focused_window.look() says is
     *where*. False when there's no X display to draw them on."""
-    global _targets, _where, _size, _timer
+    global _targets, _where, _box, _timer
     from gi.repository import Gdk
     from .ui_style import is_x11
     hide()
@@ -55,12 +55,12 @@ def show(targets, window_size, where) -> bool:
         logger.info("Click numbers not shown: no X display, so the labels would take "
                     "the keyboard")
         return False
-    spots = _spots(targets, window_size)
+    spots = _spots(targets, window_box)
     for n, (target, spot) in enumerate(zip(targets, spots, strict=True), 1):
         text = str(n) if spot is not None else f"{n}  {target.name or target.kind}"
         _labels.append(_label(text))
     _place(spots)
-    _targets, _where, _size = list(targets), where, window_size
+    _targets, _where, _box = list(targets), where, window_box
     _timer = GLib.timeout_add_seconds(TIMEOUT_S, _timed_out)
     logger.info(f"Click numbers: {len(targets)} shown")
     return True
@@ -68,11 +68,11 @@ def show(targets, window_size, where) -> bool:
 
 def hide() -> None:
     """Take the numbers down."""
-    global _targets, _where, _size, _timer
+    global _targets, _where, _box, _timer
     for label in _labels:
         label.destroy()
     _labels.clear()
-    _targets, _where, _size = [], None, None
+    _targets, _where, _box = [], None, None
     if _timer is not None:
         GLib.source_remove(_timer)
         _timer = None
@@ -85,36 +85,39 @@ def _timed_out() -> bool:
     return False
 
 
-def _spots(targets, window_size):
+def _spots(targets, window_box):
     """Where each target's label goes on the screen, its top-left corner, or
     None for each where that isn't known (_to_screen)."""
-    place = _to_screen(window_size)
+    place = _to_screen(window_box)
     return [None if place is None or t.box is None else place(t.box[0], t.box[1])
             for t in targets]
 
 
-def middle(target, window_size):
+def middle(target, window_box):
     """The middle of *target* on the screen, where TuxTalk's own windows are
     drawn, or None when that isn't known: where a folder is clicked."""
-    place = _to_screen(window_size)
+    place = _to_screen(window_box)
     if place is None or target.box is None:
         return None
     x, y, width, height = target.box
     return place(x + width / 2, y + height / 2)
 
 
-def _to_screen(window_size):
+def _to_screen(window_box):
     """A function from a point in the active window, as its app counts it,
     to the screen, or None when the window's place or size isn't known. The
     desktop tells the window's frame, title bar included, and the app its
     window without it, which is taken to be at the frame's bottom: the
-    frame's width over the app's sets the scale."""
+    frame's width over the app's sets the scale. The app's window may not
+    start at 0, 0 (window_box): its widgets are counted from where it does."""
     frame = window_geometry.active_window_frame()
-    if frame is None or window_size is None:
+    if frame is None or window_box is None:
         return None
-    scale = frame.w / window_size[0]
-    title_bar = max(0, frame.h - window_size[1] * scale)
-    return lambda x, y: (round(frame.x + x * scale), round(frame.y + title_bar + y * scale))
+    left, top, width, height = window_box
+    scale = frame.w / width
+    title_bar = max(0, frame.h - height * scale)
+    return lambda x, y: (round(frame.x + (x - left) * scale),
+                         round(frame.y + title_bar + (y - top) * scale))
 
 
 def _label(text):

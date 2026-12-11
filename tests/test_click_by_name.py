@@ -324,10 +324,10 @@ def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeyp
     second = window.add(BUTTON, "Close", ["click"])
     assert click_by_name.act(ClickRequest(name="close"), beeps_on=True) is True
     assert _pressed(window) == []
-    assert window.seen["numbered"] == [(["Close", "Close"], (800, 600), ("kate", 7))]
+    assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), ("kate", 7))]
     targets = click_targets.collect(window, window.window)
     monkeypatch.setattr(click_numbers, "number",
-                        lambda n: (targets[n - 1], ("kate", 7), (800, 600)))
+                        lambda n: (targets[n - 1], ("kate", 7), (0, 0, 800, 600)))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
     monkeypatch.setattr(click_numbers, "hide", lambda: None)
     assert click_by_name.act(ClickRequest(number=2), beeps_on=True) is True
@@ -390,6 +390,16 @@ def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
                         lambda: window_geometry.Rect(100, 50, 1600, 1260))
     save = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
     unknown = click_targets.Target("Open", "button", (":a", "/2"), 0, None)
-    assert click_numbers._spots([save, unknown], (800, 600)) == [(120, 50 + 60 + 40), None]
-    assert click_numbers.middle(save, (800, 600)) == (100 + 50 * 2, 50 + 60 + 35 * 2)
-    assert click_numbers.middle(unknown, (800, 600)) is None
+    assert click_numbers._spots([save, unknown], (0, 0, 800, 600)) == [(120, 50 + 60 + 40), None]
+    assert click_numbers.middle(save, (0, 0, 800, 600)) == (100 + 50 * 2, 50 + 60 + 35 * 2)
+    assert click_numbers.middle(unknown, (0, 0, 800, 600)) is None
+
+
+def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(monkeypatch):
+    """Firefox on Wayland says its window starts 45 pixels in, past its
+    shadow, and its widgets with it: the "2" went 45 pixels below "New Tab"."""
+    from tuxtalk import window_geometry
+    monkeypatch.setattr(window_geometry, "active_window_frame",
+                        lambda: window_geometry.Rect(45, 45, 1988, 1394))
+    new_tab = click_targets.Target("New Tab", "button", (":a", "/1"), 0, (54, 185, 155, 32))
+    assert click_numbers._spots([new_tab], (45, 45, 1988, 1394)) == [(54, 185)]

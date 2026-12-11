@@ -52,13 +52,13 @@ def act(request, beeps_on: bool) -> bool | None:
 
 
 def _look():
-    """(the window's size, its targets) of the window with the focus, or
+    """(the window's box, its targets) of the window with the focus, or
     None when it can't be told which window that is, or it doesn't answer."""
     def look(asker):
         window = asker.focused_window(focused_window.focused_app)
         if window is None:
             return None
-        return click_targets.window_size(asker, window), click_targets.collect(asker, window)
+        return click_targets.window_box(asker, window), click_targets.collect(asker, window)
     return atspi_helper.on_bus("Click by name", LOOK_S, look)
 
 
@@ -70,15 +70,15 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
     if found is None:
         logger.info("Click by name: the window doesn't tell what's in it; typed as words")
         return None
-    size, targets = found
+    box, targets = found
     picked = click_match.matches(name, [t.name for t in targets], [t.kind for t in targets])
     if not picked:
         logger.info(f"Click by name: nothing of {len(targets)} is called that; typed as words")
         return None
     if len(picked) == 1:
-        return _press(targets[picked[0]], where, size, beeps_on, name)
+        return _press(targets[picked[0]], where, box, beeps_on, name)
     logger.info(f"Click by name: {len(picked)} things are called that; numbering them")
-    return _put_up([targets[i] for i in picked[:MAX_NUMBER]], size, where, beeps_on)
+    return _put_up([targets[i] for i in picked[:MAX_NUMBER]], box, where, beeps_on)
 
 
 def _number_all(beeps_on: bool) -> bool:
@@ -88,16 +88,16 @@ def _number_all(beeps_on: bool) -> bool:
     if found is None:
         say("cant_see_buttons", beeps_on)
         return False
-    size, targets = found
+    box, targets = found
     if not targets:
         say("nothing_to_number", beeps_on)
         return False
-    return _put_up(targets[:MAX_NUMBER], size, where, beeps_on)
+    return _put_up(targets[:MAX_NUMBER], box, where, beeps_on)
 
 
-def _put_up(targets, size, where, beeps_on: bool) -> bool:
+def _put_up(targets, box, where, beeps_on: bool) -> bool:
     """Show the numbers on *targets*; the ready beep says they're up."""
-    if not gtk_loop.call(click_numbers.show, targets, size, where):
+    if not gtk_loop.call(click_numbers.show, targets, box, where):
         say("numbers_need_x", beeps_on)
         return False
     beeps.beep(beeps_on, *beeps.READY_BEEP)
@@ -111,17 +111,17 @@ def _pick(number: int, beeps_on: bool) -> bool:
         say("no_number", beeps_on, number=number)
         return False
     hide("one was picked")
-    target, where, size = chosen
-    return _press(target, where, size, beeps_on, target.name or str(number))
+    target, where, box = chosen
+    return _press(target, where, box, beeps_on, target.name or str(number))
 
 
-def _press(target, where, size, beeps_on: bool, said: str) -> bool:
-    """Press *target* in the window *where* (its size *size*): by its own
+def _press(target, where, box, beeps_on: bool, said: str) -> bool:
+    """Press *target* in the window *where* (its box *box*, as click_targets.window_box): by its own
     action, or, for an entry of a list or grid, a click on its middle with
     the mouse grid's checked pointer; where that spot isn't known, it's
     selected in its list and Enter pressed, which opens it where the list
     has the keyboard (GNOME Files)."""
-    if target.action is None and (spot := gtk_loop.call(click_numbers.middle, target, size)):
+    if target.action is None and (spot := gtk_loop.call(click_numbers.middle, target, box)):
         if not mouse_grid.click_at(spot, beeps_on):
             return False
         logger.info("Clicked by name: an entry, with the pointer")

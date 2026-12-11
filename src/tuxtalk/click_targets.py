@@ -170,10 +170,12 @@ def _box(asker, node) -> tuple | None:
         return None
 
 
-def window_size(asker, window) -> tuple | None:
-    """*window*'s (width, height) as the app counts it, or None when not told."""
+def window_box(asker, window) -> tuple | None:
+    """*window*'s (x, y, width, height) as the app counts it, or None when
+    not told. It need not start at 0, 0: Firefox on Wayland puts its window
+    45 pixels in, past the shadow its surface holds, and its widgets with it."""
     box = _box(asker, window)
-    return None if box is None or box[2] <= 0 or box[3] <= 0 else (box[2], box[3])
+    return None if box is None or box[2] <= 0 or box[3] <= 0 else box
 
 
 def press(asker, target: Target) -> bool:
