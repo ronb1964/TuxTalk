@@ -35,6 +35,7 @@ logger = setup_logger(__name__)
 _CSS = b"""
 window.mouse-grid { background-color: rgba(0, 0, 0, 0.18); }
 window.mouse-grid-zoomed { background-color: rgba(0, 0, 0, 0); }
+window.mouse-grid-unseen { background-color: rgba(0, 0, 0, 0); }
 .mouse-grid-cell { border: 2px solid rgba(255, 210, 0, 0.9); }
 /* Right and bottom only: neighbours share one 1 px line, and the region's
    own outline is the top and left. */
@@ -208,15 +209,19 @@ class _MonitorWindow(Gtk.Window):
             if strip.width > 0 and strip.height > 0:
                 self._put_box(strip, "mouse-grid-dim")
 
-    def draw_grid(self, grid: Grid):
-        """Replace everything shown with the grid's current level."""
+    def draw_grid(self, grid: Grid, seen: bool = True):
+        """Replace everything shown with the grid's current level; nothing
+        at all, unless *seen*, for a window only there to see the pointer
+        land (GridWindows)."""
         for child in self._fixed.get_children():
             child.destroy()
         context = self.get_style_context()
         region = grid.region
         context.remove_class("mouse-grid")
         context.remove_class("mouse-grid-zoomed")
-        if region is None:
+        if not seen:
+            context.add_class("mouse-grid-unseen")
+        elif region is None:
             context.add_class("mouse-grid")
             self._put_cells([c for c in grid.cells if self._holds(c.rect)])
         else:
@@ -238,10 +243,15 @@ class _MonitorWindow(Gtk.Window):
 
 
 class GridWindows:
-    """The grid on screen: made by show(), redrawn by redraw(), gone by hide()."""
+    """The grid on screen: made by show(), redrawn by redraw(), gone by hide().
+    Not *seen*, its windows draw nothing: a click on a folder by name needs
+    only to see where the pointer lands, which Wayland tells an app only
+    over a window of its own, and a grid flashing up for it looked like a
+    mistake."""
 
-    def __init__(self, on_real_click: Callable[[], None]):
+    def __init__(self, on_real_click: Callable[[], None], seen: bool = True):
         self._on_real_click = on_real_click
+        self._seen = seen
         self._windows: list[_MonitorWindow] = []
         self._pointer: tuple[float, tuple[float, float]] | None = None
 
@@ -279,7 +289,7 @@ class GridWindows:
 
     def redraw(self, grid: Grid):
         for window in self._windows:
-            window.draw_grid(grid)
+            window.draw_grid(grid, self._seen)
 
     def hide(self):
         """Take the grid's windows away, the pointer shown again first: a

@@ -241,3 +241,18 @@ def test_the_deepest_corner_numbers_stay_inside_their_cells(windows):
 def test_a_roomy_cell_keeps_the_16_px_number_and_a_tiny_one_has_none():
     assert mgw.corner_size(mgw.Cell(1, mgw.Rect(0, 0, 120, 120))) == (16, 3)
     assert mgw.corner_size(mgw.Cell(1, mgw.Rect(0, 0, 14, 8.9))) is None
+
+
+def test_unseen_the_windows_draw_nothing_but_still_cover_the_monitors(monkeypatch):
+    """A folder clicked by name needs the windows only to see where the
+    pointer lands: drawn, the grid flashed up for it."""
+    monkeypatch.setattr(Gdk.Screen, "is_composited", lambda screen: True)
+    unseen = mgw.GridWindows(lambda: None, seen=False)
+    try:
+        assert unseen.show(Grid(mgw.monitors())) is None
+        window = unseen._windows[0]
+        assert window.get_visible() and window.get_style_context().has_class("mouse-grid-unseen")
+        assert not window.get_style_context().has_class("mouse-grid")
+        assert _labels(window) == []
+    finally:
+        unseen.hide()

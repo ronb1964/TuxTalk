@@ -28,9 +28,10 @@ class FakeWindows:
     """The grid's windows: each move of the recording pointer since they
     showed is a motion event when it changes where the pointer is, as on X."""
 
-    def __init__(self, rig, on_real_click):
+    def __init__(self, rig, on_real_click, seen=True):
         self.rig = rig
         self.on_real_click = on_real_click
+        self.seen = seen        # False: the windows draw nothing (click_at)
         self.showing = False
         self.drawn = []
         self.dots = []          # the click dot at each redraw
@@ -186,8 +187,8 @@ def rig(pointer, monkeypatch):
     and notes it gave."""
     rig = Rig(pointer)
 
-    def windows(on_real_click):
-        made = FakeWindows(rig, on_real_click)
+    def windows(on_real_click, seen=True):
+        made = FakeWindows(rig, on_real_click, seen)
         rig.windows.append(made)
         return made
 
@@ -1081,9 +1082,11 @@ def test_a_grid_that_closes_on_a_refusal_still_notifies(rig):
 
 
 def test_a_spot_clicked_by_name_is_placed_and_checked_like_a_grid_click(rig):
-    """A folder said by name (click_by_name): the grid shows while the
-    pointer is placed, then goes, and the spot is clicked."""
+    """A folder said by name (click_by_name): the grid's windows, drawing
+    nothing (a grid flashing up looked like a mistake), are there while the
+    pointer is placed, then go, and the spot is clicked."""
     assert mouse_grid.click_at((960, 540), beeps_on=True) is True
+    assert rig.windows[0].seen is False
     assert rig.sent_before_the_click() == (16384, 16384)
     assert rig.buttons() == LEFT_CLICK
     assert not mouse_grid.showing() and not rig.windows[0].showing

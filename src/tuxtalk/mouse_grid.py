@@ -104,8 +104,8 @@ def click_at(point, beeps_on: bool) -> bool:
     """Click the screen point *point*, where TuxTalk's own windows are
     drawn: a folder said by name (click_by_name), which has no action of
     its own that opens it. The pointer is placed and checked as for a grid
-    click, the grid showing for that moment, and nothing is clicked unless
-    it was seen to land. True when clicked (the caller beeps), False after
+    click, over the grid's windows drawing nothing for that moment, and
+    nothing is clicked unless it was seen to land. True when clicked (the caller beeps), False after
     a note."""
     return _guarded(lambda: _click_at(point, beeps_on), beeps_on)
 
@@ -246,13 +246,13 @@ def _put_up(windows, beeps_on: bool, magnifier):
     return session, None
 
 
-def _open(beeps_on: bool) -> bool:
+def _open(beeps_on: bool, seen: bool = True) -> bool:
     """Show a fresh grid, a top-level one even if one shows, and measure how
-    the pointer lands on it."""
+    the pointer lands on it; drawing nothing unless *seen* (click_at)."""
     from . import mouse_grid_window
     close("a new grid")
     magnifier = desktop_zoom.find()     # a D-Bus call on KDE: before the grid shows
-    windows = mouse_grid_window.GridWindows(lambda: close("a real mouse click"))
+    windows = mouse_grid_window.GridWindows(lambda: close("a real mouse click"), seen)
     session, refused = gtk_loop.call(_put_up, windows, beeps_on, magnifier)
     if refused:
         command_notices.say(refused, beeps_on)
@@ -494,9 +494,9 @@ def _point(session: _Session, request) -> bool:
 
 
 def _click_at(point, beeps_on: bool) -> bool:
-    """click_at itself: a fresh grid, the pointer seen on *point*, the grid
-    gone, the click."""
-    if not _open(beeps_on):
+    """click_at itself: a fresh grid that draws nothing, the pointer seen on
+    *point*, the grid gone, the click."""
+    if not _open(beeps_on, seen=False):
         return False
     session = _session
     if session is None:                 # closed meanwhile (Esc, a real click)

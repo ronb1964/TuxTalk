@@ -124,7 +124,7 @@ before 0.15.0, so older entries use that name.
   name get a number each, and "show numbers" numbers everything that can be
   clicked: say the number; Esc, "hide numbers" or clicking into another
   window takes them down. A folder or file in a list is clicked with the
-  pointer, placed and checked as the mouse grid does it. If nothing is
+  pointer, checked on the spot first, with nothing flashing up. If nothing is
   called what you said, the words are typed. In German, "klick auf
   Speichern" and "Nummern anzeigen". Works in a password field too, where
   nothing is typed: "click Sign in".
