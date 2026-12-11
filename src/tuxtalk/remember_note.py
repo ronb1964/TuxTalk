@@ -20,6 +20,8 @@ from .logger import setup_logger
 logger = setup_logger(__name__)
 
 SHOWN_S = 10
+# How long "remember that" waits for GTK's thread to answer the note.
+ANSWER_WAIT_S = 2
 _PAD = 14
 _current = None          # finish() of the note on screen; a new one closes it unanswered
 
@@ -81,13 +83,19 @@ def answer(corrections, remember: bool | None) -> None:
 
 def answer_shown() -> bool:
     """Answer Remember to the note on screen, as its button would: True when
-    there was one. Safe from any thread."""
-    finish = _current
-    if finish is None:
+    this answered it. Safe from any thread. Looked at and answered on GTK's
+    thread at once, so a note that times out meanwhile isn't taken as
+    answered (the ready beep with nothing saved)."""
+    from . import gtk_loop
+    try:
+        return gtk_loop.call(_answer_remember, timeout=ANSWER_WAIT_S)
+    except TimeoutError:
+        logger.info("The remember note didn't answer in time; looking for the fix again")
         return False
-    from gi.repository import GLib
-    GLib.idle_add(finish, True)        # returns None: runs once
-    return True
+
+
+def _answer_remember() -> bool:
+    return _current is not None and _current(True)
 
 
 def _center(report):
@@ -167,15 +175,18 @@ def _build(corrections, Gtk):
 
     answered = []
 
-    def finish(remember_it):
+    def finish(remember_it) -> bool:
+        """Close the note with the answer *remember_it*: True when this
+        answered it, False when it was answered already."""
         global _current
         if answered:
-            return
+            return False
         answered.append(remember_it)
         if _current is finish:
             _current = None
         win.destroy()
         answer(corrections, remember_it)
+        return True
     no.connect("clicked", lambda _b: finish(False))
     remember.connect("clicked", lambda _b: finish(True))
     return win, finish

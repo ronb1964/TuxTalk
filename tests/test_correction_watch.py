@@ -420,6 +420,28 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
     assert note.saved == [] and not cw.was_declined(cw.Correction("cooper netties", "Kubernetes"))
 
 
+def test_remember_that_said_as_the_note_times_out_isnt_taken_as_remembered(note, monkeypatch):
+    """The note's answer was queued for GTK's thread while the note could
+    still time out first: "remember that" then gave the ready beep with
+    nothing saved."""
+    from gi.repository import Gtk
+    win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
+    monkeypatch.setattr(note.module, "_current", finish)
+    finish(None)                                            # timed out
+    monkeypatch.setattr(note.module, "_current", finish)    # as read a moment before
+    assert note.module.answer_shown() is False
+    assert note.saved == []
+
+
+def test_remember_that_answers_the_note_and_says_so(note, monkeypatch):
+    from gi.repository import Gtk
+    win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
+    monkeypatch.setattr(note.module, "_current", finish)
+    assert note.module.answer_shown() is True
+    assert note.saved == [("cooper netties", "Kubernetes")]
+    assert note.module.answer_shown() is False              # answered once
+
+
 TWO = [cw.Correction("cooper netties", "Kubernetes"), cw.Correction("hyper land", "Hyprland")]
 
 
