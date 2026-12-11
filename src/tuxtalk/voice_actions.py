@@ -107,7 +107,8 @@ def _act(what: str, do: Callable[[], bool | None], ongoing) -> bool | None:
     command), done by do(), so the recording can end after it; only one
     that was done ends it, so a refused one ("Couldn't tell which window")
     lets the user carry on talking. *what* is for the log when Esc came
-    first; do() looks at Esc again right before the desktop is asked."""
+    first. A window, sound, mouse or click command's do() looks at Esc
+    again right before it acts, after its own looking around."""
     if keyboard_output.esc_stopped(what):
         return False
     done = do()

@@ -12,8 +12,9 @@ the mouse grid is the way, and the notes say so.
 import threading
 import time
 
-from . import (atspi_helper, beeps, click_match, click_numbers, click_targets,
-               focused_window, gtk_loop, keyboard_output, mouse_grid)
+from . import (atspi_helper, beeps, click_match, click_numbers, click_targets, delivery,
+               focused_window, gtk_loop, keyboard_output, mouse_grid, notices,
+               window_actions)
 from .click_phrases import NumbersRequest
 from .command_notices import say
 from .logger import setup_logger
@@ -137,11 +138,18 @@ def _pick(number: int, beeps_on: bool) -> bool:
 
 
 def _press(target, where, box, beeps_on: bool, said: str) -> bool:
-    """Press *target* in the window *where* (its box *box*, as click_targets.window_box): by its own
-    action, or, for an entry of a list or grid, a click on its middle with
-    the mouse grid's checked pointer; where that spot isn't known, it's
-    selected in its list and Enter pressed, which opens it where the list
-    has the keyboard (GNOME Files)."""
+    """Press *target* in the window *where* (its box *box*, as
+    click_targets.window_box): by its own action, or, for an entry of a list
+    or grid, a click on its middle with the mouse grid's checked pointer;
+    where that spot isn't known, it's selected in its list and Enter
+    pressed, which opens it where the list has the keyboard (GNOME Files).
+    Nothing is pressed once Esc has cancelled the dictation or another
+    window has the focus: the look can take seconds."""
+    if not window_actions.still_wanted("click by name", where, True, beeps_on):
+        return False
+    # A press can put the cursor in other text (another tab's page), so
+    # "delete the last sentence" must not erase from it.
+    delivery.forget_typed()
     if target.action is None and (spot := gtk_loop.call(click_numbers.middle, target, box)):
         if not mouse_grid.click_at(spot, beeps_on):
             return False
@@ -153,10 +161,20 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     if pressed and target.action is None:
         pressed = keyboard_output.send_only_into(
             where, lambda: keyboard_output.output_backend().press_keys([((), "ENTER")]))
-    if not pressed:
-        say("not_clicked", beeps_on, name=said)
+    if pressed is not True:
+        _not_done(pressed, beeps_on, said)
         return False
     # What it's called isn't logged: on a web page it can be anything.
     logger.info(f"Clicked by name: a {target.kind}")
     beeps.beep(beeps_on, *beeps.READY_BEEP)
     return True
+
+
+def _not_done(why, beeps_on: bool, said: str) -> None:
+    """The note for a press not made: *why* is keyboard_output.send_only_into's
+    "moved" (another window has the focus) or "cancelled" (Esc, which said
+    so itself), else the window didn't take it."""
+    if why == "moved":
+        notices.edit_problem("focus_moved", beeps_on)
+    elif why != "cancelled":
+        say("not_clicked", beeps_on, name=said)

@@ -8,8 +8,14 @@ import pytest
 from gi.repository import GLib
 
 from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, click_targets,
-                     command_phrases, focused_window, gtk_loop, keyboard_output, voice_actions)
+                     command_phrases, focused_window, gtk_loop, keyboard_output, notices,
+                     voice_actions)
+from tuxtalk import recording_state as rs
 from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+
+# Where the focus is, as focused_window.look() says it.
+KATE = ("kate", ("compositor", 7))
+DOLPHIN = ("org.kde.dolphin", ("compositor", 8))
 
 # AtspiRole numbers, as click_targets reads them.
 BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, LABEL, MENU = 43, 88, 37, 7, 32, 56, 29, 33
@@ -203,12 +209,13 @@ def window(monkeypatch):
     fake = FakeWindow()
     seen = dict(numbered=[], said=[], keys=[], beeps=[])
     monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: work(fake))
-    monkeypatch.setattr(focused_window, "look", lambda *a: ("kate", 7))
+    monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
     monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
     monkeypatch.setattr(click_numbers, "show",
                         lambda targets, size, where: seen["numbered"].append(
                             ([t.name for t in targets], size, where)) or True)
     monkeypatch.setattr(click_by_name, "say", lambda kind, beeps_on, **k: seen["said"].append(kind))
+    monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps_on: seen["said"].append(kind))
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: seen["beeps"].append(tone))
 
     class Keys:
@@ -342,14 +349,70 @@ def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeyp
     second = window.add(BUTTON, "Close", ["click"])
     assert click_by_name.act(ClickRequest(name="close"), beeps_on=True) is True
     assert _pressed(window) == []
-    assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), ("kate", 7))]
+    assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), KATE)]
     targets = click_targets.collect(window, window.window)
     monkeypatch.setattr(click_numbers, "number",
-                        lambda n: (targets[n - 1], ("kate", 7), (0, 0, 800, 600)))
+                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600)))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
     monkeypatch.setattr(click_numbers, "hide", lambda: None)
     assert click_by_name.act(ClickRequest(number=2), beeps_on=True) is True
     assert _pressed(window)[-1] == (second, "DoAction", (0,))
+
+
+def _numbers_up(window, monkeypatch):
+    """The numbers as "show numbers" put them up in *window*."""
+    targets = click_targets.collect(window, window.window)
+    monkeypatch.setattr(click_numbers, "number",
+                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600)))
+    monkeypatch.setattr(click_numbers, "showing", lambda: True)
+    monkeypatch.setattr(click_numbers, "hide", lambda: None)
+
+
+@pytest.mark.parametrize("request_", [ClickRequest(name="save"), ClickRequest(number=1)])
+def test_a_click_by_name_forgets_the_last_dictation_for_undo(window, monkeypatch, request_):
+    """Dictated in one browser tab, "click" another tab: "delete last
+    sentence" then erased in the other tab's document."""
+    window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    monkeypatch.setattr(rs.state, "last_inserted_text", "Hello there.")
+    assert click_by_name.act(request_, beeps_on=True) is True
+    assert rs.state.last_inserted_text == ""
+
+
+@pytest.mark.parametrize("request_, looks", [(ClickRequest(name="save"), [KATE, DOLPHIN]),
+                                             (ClickRequest(number=1), [DOLPHIN])])
+def test_nothing_is_pressed_once_another_window_has_the_focus(window, monkeypatch, request_,
+                                                              looks):
+    """The look can take two seconds; a switch to another app meanwhile
+    (or since the numbers went up) must not press anything there."""
+    window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    looks = iter(looks)
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, DOLPHIN))
+    assert click_by_name.act(request_, beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_nothing_is_pressed_after_esc(window, monkeypatch):
+    window.add(BUTTON, "Save", ["click"])
+    monkeypatch.setattr(keyboard_output, "esc_cancelled", lambda: True)
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == []
+
+
+@pytest.mark.parametrize("sent, done, said", [(True, True, []), (False, False, ["not_clicked"]),
+                                              ("moved", False, ["focus_moved"]),
+                                              ("cancelled", False, [])])
+def test_enter_on_a_selected_folder_counts_only_when_it_went_in(window, monkeypatch,
+                                                                 sent, done, said):
+    """Enter refused because the focus moved, or stopped by Esc, isn't a
+    click: no ready beep, and a Type at pause recording goes on."""
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: sent)
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is done
+    assert window.seen["said"] == said
+    assert bool(window.seen["beeps"]) is done
 
 
 def test_a_name_that_names_nothing_here_is_typed_as_words(window):
