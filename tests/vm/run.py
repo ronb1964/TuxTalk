@@ -2,7 +2,9 @@
 """Runs a TuxTalk AppImage through the release checklist in the test VMs.
 
   run.py prepare VM            take TuxTalk off a running VM and save it as
-                               the "clean" snapshot every run starts from
+                               the "clean" snapshot every run starts from;
+                               refused unless the VM runs that VM's desktop
+                               (hyprland and sway share the CachyOS VM)
   run.py test VM... --appimage PATH [--keep-running]
                                revert each VM, run every check, write the report
   run.py test VM --appimage PATH --as-is --only ID,ID...
@@ -26,6 +28,7 @@ from datetime import datetime
 from pathlib import Path
 
 import checks_ai  # noqa: F401
+import checks_click_by_name  # noqa: F401
 import checks_desktop_commands  # noqa: F401
 import checks_dictation  # noqa: F401  (each module registers its checks in import order)
 import checks_extension  # noqa: F401
@@ -42,7 +45,7 @@ import checks_update  # noqa: F401
 import checks_voice_actions  # noqa: F401
 import report
 from harness import CHECKS, Abort, Result, Run
-from vmlib import GUEST_DIR, REMOTE, TOOLS, VM, VMS
+from vmlib import GUEST_DIR, REMOTE, TOOLS, VM, VMS, VMBusy, domains_held
 
 RUNS = TOOLS / "runs"
 # First run must come before Preferences (its defaults), and Preferences
@@ -60,12 +63,17 @@ LOG_LINES = 25
 
 
 def prepare(key):
+    """Saves the running VM, TuxTalk taken off, as *key*'s snapshot; the
+    desktop running must be *key*'s, or the snapshot would hold another."""
     vm = VM(VMS[key])
-    if vm.state() != "running":
-        subprocess.run(["virsh", "-c", "qemu:///system", "start", vm.spec.domain], check=True)
-    vm.wait_for_desktop()
-    print(vm.ssh("bash -s", input=(GUEST_DIR / "clean-tuxtalk.sh").read_text()).stdout.strip())
-    vm.take_clean_snapshot()
+    with domains_held([vm.spec]):
+        if vm.state() != "running":
+            subprocess.run(["virsh", "-c", "qemu:///system", "start", vm.spec.domain],
+                           check=True)
+        vm.wait_for_desktop()
+        cleaned = vm.ssh("bash -s", input=(GUEST_DIR / "clean-tuxtalk.sh").read_text())
+        print(cleaned.stdout.strip())
+        vm.take_clean_snapshot()
     print(f"{key}: snapshot saved")
 
 
@@ -189,24 +197,25 @@ def test(keys, appimage, keep_running, as_is=False, only=None):
                 "results": [asdict(r) for r in results]}
         (out_dir / "results.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
 
-    for key in keys:
-        vm = VM(VMS[key])
-        if as_is:
-            vm.install_guest_helpers()
-            info = {"key": key, "label": vm.spec.domain, "os": "as it was", "desktop": "",
-                    "gallery": []}
-        else:
-            print(f"{key}: reverting to the clean snapshot and booting")
-            info = set_up_vm(vm, appimage)
-        vms.append(info)
-        run = Run(vm, out_dir, appimage)
-        try:
-            run_checks(run, info, results, save, only)
-        finally:
-            voices_used |= run.voices_used
-            save()
-            if not keep_running:
-                vm.power_off()
+    with domains_held([VMS[key] for key in keys]):
+        for key in keys:
+            vm = VM(VMS[key])
+            if as_is:
+                vm.install_guest_helpers()
+                info = {"key": key, "label": vm.spec.domain, "os": "as it was", "desktop": "",
+                        "gallery": []}
+            else:
+                print(f"{key}: reverting to the clean snapshot and booting")
+                info = set_up_vm(vm, appimage)
+            vms.append(info)
+            run = Run(vm, out_dir, appimage)
+            try:
+                run_checks(run, info, results, save, only)
+            finally:
+                voices_used |= run.voices_used
+                save()
+                if not keep_running:
+                    vm.power_off()
     save()
     page = report.build(out_dir)
     print(f"Report: {page}")
@@ -230,18 +239,21 @@ def main():
     args = parser.parse_args()
     if args.command == "test" and (problem := selection_problem(args.vms, args.only)):
         parser.error(problem)
-    if args.command == "prepare":
-        prepare(args.vm)
-    elif args.command == "test":
-        results = test(args.vms, args.appimage.expanduser().resolve(),
-                       args.keep_running or args.as_is, args.as_is, args.only)
-        # Whoever started the run (a person or an agent) sees a failure in
-        # the exit status too, not only in the report; so does a run that
-        # ran nothing.
-        sys.exit(1 if not results or any(r.status in ("fail", "error") for r in results)
-                 else 0)
-    else:
-        print(report.build(args.folder))
+    try:
+        if args.command == "prepare":
+            prepare(args.vm)
+        elif args.command == "test":
+            results = test(args.vms, args.appimage.expanduser().resolve(),
+                           args.keep_running or args.as_is, args.as_is, args.only)
+            # Whoever started the run (a person or an agent) sees a failure
+            # in the exit status too, not only in the report; so does a run
+            # that ran nothing.
+            sys.exit(1 if not results or any(r.status in ("fail", "error") for r in results)
+                     else 0)
+        else:
+            print(report.build(args.folder))
+    except VMBusy as busy:
+        sys.exit(f"run.py: {busy}")
 
 
 if __name__ == "__main__":

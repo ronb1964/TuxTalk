@@ -241,7 +241,8 @@ def _step(run, phrase_id, line):
         return log, Outcome("misheard", f"the computer voice's “{said}” was heard as "
                             f"“{heard}”", heard=heard)
     seen = [entry.split(" - ")[-1] for entry in log.splitlines()
-            if "Mouse" in entry or "Voice command" in entry or "Text injected" in entry]
+            if any(word in entry for word in ("Mouse", "Click", "Voice command",
+                                              "Text injected"))]
     return log, Outcome("fail", f"“{said}”: no “{line}” in the log; it says {seen[-4:]}",
                         heard=heard)
 

@@ -10,9 +10,10 @@ Each check judges an effect it can see (the window's size and place, KWin's
 or the X server's own answer, the sound server's volume, the pretend
 player's calls, logind's LockedHint or Cinnamon's screensaver, a new file)
 and never the absence of one. A desktop that can't do a command says so
-with a note in the log: COSMIC can't place windows or switch desktops, X11
-desktops have no overview, a one-screen VM has no other screen. Those are
-checked as the note, and GNOME without the TuxTalk extension (which can't
+with a note in the log: COSMIC can't place windows or switch desktops,
+Hyprland and Sway can't snap a window, show the desktop or open an overview
+and centre only a floating window, X11 desktops have no overview, a
+one-screen VM has no other screen. Those are checked as the note, and GNOME without the TuxTalk extension (which can't
 tell which window has the focus) is skipped until the extension is there
 (checks_extension.AGAIN). What the VM can't judge is Ron's part: how the
 commands feel on his own desktop and screens.
@@ -24,6 +25,8 @@ import shlex
 import time
 from collections import namedtuple
 
+import tiling
+
 from checks_open_apps import opened_by_voice
 from checks_send import PLAYER_LOG
 from checks_type_at_pause import PAUSE_S
@@ -31,14 +34,11 @@ from checks_voice_actions import (
     _action_blocker, _kwin_windows, _no_editor, _not_a_command, _open_apps_on, _sink,
     _sink_state, _until, _wayland)
 from harness import Abort, Outcome, check, heard_in
+from tiling import TILING
 from vmlib import REMOTE
 
 SECTION = "Desktop commands by voice"
 SINK = "TT Sink"
-# Tiling compositors, whose workspaces are made when first used: there is
-# always a second to go to, and each says which is in use and where a
-# window is through its own tool.
-TILING = ("hyprland", "sway")
 # Where snapping, show desktop and the overview can't be done at all, which
 # TuxTalk answers with its note.
 NOTE_ONLY = ("cosmic", *TILING)
@@ -288,7 +288,12 @@ def snap_and_centre(run):
         return Outcome("skip", why)
     with _open_apps_on(run):
         if set(NOTE_ONLY) & set(run.vm.spec.tags):
-            return _refused_with(run, "snap_left", "cant_place_here")
+            snapped = _refused_with(run, "snap_left", "cant_place_here")
+            if snapped.status != "pass" or not tiling.kind(run):
+                return snapped
+            bad, saw = _tiling_centre(run)
+            return bad or Outcome("pass", f"{snapped.detail}; {saw}",
+                                  screenshot=snapped.screenshot)
         run.sink_ready(fresh=True)
         if _sink_box(run) is None:
             return Outcome("skip", "this desktop reports no window sizes through AT-SPI")
@@ -308,6 +313,46 @@ def snap_and_centre(run):
         if bad:
             return bad
         return Outcome("pass", "; ".join([*seen, saw]) + "; nothing typed")
+
+
+def _tiling_box(run):
+    """The test window's Box as Hyprland or Sway places it, or None."""
+    place = tiling.window_place(run, SINK)
+    return Box(*place) if place else None
+
+
+def _tiling_centre(run):
+    """Hyprland and Sway centre only a floating window: "centre window" on
+    the tiled test window must say so, and on it floating, in a corner, put
+    it in the middle at the same size. The window is tiled again afterwards,
+    as the later checks click the middle of the screen to reach it.
+    (Outcome that stops the check or None, what it saw)."""
+    tiled = _refused_with(run, "centre_window", "only_floating")
+    if tiled.status != "pass":
+        return tiled, None
+    spec = run.vm.spec
+    try:
+        tiling.float_window(run, SINK, True)
+        kept = _tiling_box(run)
+        if kept is None or _centred(kept, spec):
+            return Outcome("fail", f"the test window couldn't be made to float in a corner "
+                           f"for the check: {kept}"), None
+        log, heard = _said(run, "centre_window", "Voice command: center")
+        if bad := _not_a_command(run, "centre_window", log, heard):
+            return bad, None
+        box = _until(8, lambda: (b := _tiling_box(run)) and _centred(b, spec) and b)
+        typed = run.sink_text().strip()
+        shot = run.shot("centre-floating")
+        same = box and abs(box.width - kept.width) <= 0.05 * kept.width \
+            and abs(box.height - kept.height) <= 0.05 * kept.height
+        if "Voice command: center" not in log or not same or typed:
+            return Outcome("fail", f"“centre window” on the floating window: it was {kept} "
+                           f"and is now {_tiling_box(run)}; typed {typed[:40]!r}",
+                           typed=typed, screenshot=shot), None
+        return None, (f"center: tiled, it said only a floating window can be; floating, it "
+                      f"went from {kept.x}, {kept.y} to {box.x}, {box.y} at the same size")
+    finally:
+        tiling.float_window(run, SINK, False)
 
 
 # --- the desktop itself: show it, switch desktops --------------------------------
@@ -388,68 +433,12 @@ def show_desktop_toggles(run):
                        screenshot=shot)
 
 
-def _tiling(run):
-    """"hyprland" or "sway" on those VMs, else None."""
-    return next((t for t in TILING if t in run.vm.spec.tags), None)
-
-
-def _tiling_json(run, kind):
-    """The compositor's JSON answer about *kind* ("workspaces", "windows")."""
-    if _tiling(run) == "hyprland":
-        command = ("hyprctl", "-j", "activeworkspace" if kind == "workspaces" else "clients")
-    else:
-        command = ("swaymsg", "-r", "-t", "get_workspaces" if kind == "workspaces" else "get_tree")
-    try:
-        return json.loads(_session_tool(run, *command) or "null")
-    except json.JSONDecodeError:
-        return None
-
-
-def _tiling_current(run):
-    """The number of the workspace in use on Hyprland or Sway, or None."""
-    found = _tiling_json(run, "workspaces")
-    if _tiling(run) == "hyprland":
-        return (found or {}).get("id")
-    return next((w.get("num") for w in found or () if w.get("focused")), None)
-
-
-def _sway_window_workspace(node, title, workspace=None):
-    """The number of the workspace holding the window *title* in Sway's tree."""
-    if node.get("type") == "workspace":
-        workspace = node.get("num")
-    if node.get("name") == title and node.get("type") in ("con", "floating_con"):
-        return workspace
-    for child in node.get("nodes", []) + node.get("floating_nodes", []):
-        found = _sway_window_workspace(child, title, workspace)
-        if found is not None:
-            return found
-    return None
-
-
-def _tiling_window_desktop(run, title):
-    """The number of the workspace the window *title* is on, or None."""
-    found = _tiling_json(run, "windows")
-    if _tiling(run) == "hyprland":
-        return next(((c.get("workspace") or {}).get("id") for c in found or ()
-                     if c.get("title") == title), None)
-    return _sway_window_workspace(found or {}, title)
-
-
-def _tiling_first_workspace(run):
-    """Workspace 1 in use again, by the compositor's own command."""
-    if _tiling(run) == "hyprland":
-        _session_tool(run, "hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })')
-    else:
-        _session_tool(run, "swaymsg", "workspace", "number", "1")
-    time.sleep(0.5)
-
-
 def _current_desktop(run):
     """The number from 1 of the desktop in use on KDE, X11, Hyprland and
     Sway; None on GNOME, where an app can't ask."""
     tags = run.vm.spec.tags
-    if _tiling(run):
-        return _tiling_current(run)
+    if tiling.kind(run):
+        return tiling.current(run)
     if "kde" in tags:
         return parse_numbers(_kwin_call(run, "/KWin", "org.kde.KWin.currentDesktop"),
                              r"\((\d+),")
@@ -486,7 +475,7 @@ def _two_desktops(run):
     began with); X11 desktops can't be added from here. Afterwards the first
     desktop is in use again."""
     _back_to_first_desktop(run)
-    if _tiling(run):            # a workspace is made by going to it
+    if tiling.kind(run):            # a workspace is made by going to it
         try:
             yield None
         finally:
@@ -526,8 +515,8 @@ def _back_to_first_desktop(run):
     if "gnome" in run.vm.spec.tags:
         _gnome_first_workspace(run)
         return
-    if _tiling(run):
-        _tiling_first_workspace(run)
+    if tiling.kind(run):
+        tiling.first_workspace(run)
         return
     if _current_desktop(run) in (None, 1):
         return
@@ -583,8 +572,8 @@ def _sink_desktop(run):
     """The number from 1 of the desktop the test window is on: KWin's answer
     on KDE, the window manager's on X11; None on GNOME."""
     tags = run.vm.spec.tags
-    if _tiling(run):
-        return _tiling_window_desktop(run, SINK)
+    if tiling.kind(run):
+        return tiling.window_desktop(run, SINK)
     if "kde" in tags:
         found = _kwin_windows(run, SINK)
         return found[0]["desktop"] if found else None
@@ -705,7 +694,8 @@ def one_screen_note(run):
                        screenshot=shot)
 
 
-@check(SECTION, "overview", "“show all windows” opens the overview (not on X11 or COSMIC)")
+@check(SECTION, "overview",
+       "“show all windows” opens the overview (not on X11, COSMIC, Hyprland or Sway)")
 def overview(run):
     if why := run.window_blind():
         return Outcome("skip", why)
@@ -820,10 +810,14 @@ def _holds(run, percent, muted, reads=3):
 @contextlib.contextmanager
 def _output_restored(run):
     """The default output at 50 percent and not muted for the block, as it was
-    afterwards. Yields False when its volume can't be read."""
+    afterwards. Yields None, or why that can't be done: its volume can't be
+    read, or there's no pactl to set it with."""
     start = _output(run)
     if start is None:
-        yield False
+        yield "neither wpctl nor pactl can read the output's volume here"
+        return
+    if not _has(run, "pactl"):
+        yield "pactl needed: the check sets the output's volume with it"
         return
     try:
         sink = _settled_sink(run)
@@ -833,7 +827,7 @@ def _output_restored(run):
                 f"the output stayed at {_output(run)} (pactl: {_pactl_output(run, sink)}), "
                 f"not the 50% the check needs; the default output is {sink or 'unsettled'}, "
                 f"the outputs {'; '.join(_sinks(run)[1])}")
-        yield True
+        yield None
     finally:
         _set_output(run, *start)
 
@@ -848,9 +842,9 @@ def _close_to(run, percent, muted):
 @check(SECTION, "volume_commands",
        "“volume down”, “volume up three”, “mute sound” and “unmute sound” change the output")
 def volume_commands(run):
-    with _open_apps_on(run), _output_restored(run) as readable:
-        if not readable:
-            return Outcome("skip", "neither wpctl nor pactl can read the output's volume here")
+    with _open_apps_on(run), _output_restored(run) as why_not:
+        if why_not:
+            return Outcome("skip", why_not)
         run.sink_ready(fresh=True)
         seen = []
         for phrase_id, line, percent, muted in (
@@ -908,9 +902,10 @@ def _stream_now(run, index):
 @check(SECTION, "volume_kept_after_sounds_come_back",
        "“volume down” sticks when the other sounds come back up")
 def volume_kept_after_sounds_come_back(run):
-    with _open_apps_on(run), run.settings_put_back("duck_audio"), _output_restored(run) as ok:
-        if not ok:
-            return Outcome("skip", "neither wpctl nor pactl can read the output's volume here")
+    with _open_apps_on(run), run.settings_put_back("duck_audio"), \
+            _output_restored(run) as why_not:
+        if why_not:
+            return Outcome("skip", why_not)
         run.set_config(duck_audio=True)
         run.sink_ready(fresh=True)
         run.vm.ssh(f"setsid -f timeout 25 pw-play ~/{REMOTE}/tone.wav "
@@ -1198,7 +1193,7 @@ WINDOW_FRAME_PX = 160
 def window_screenshot(run):
     if {"gnome", "cosmic"} & set(run.vm.spec.tags):
         return _window_picker(run)
-    if _tiling(run):
+    if tiling.kind(run):
         return Outcome("skip", "windows fill the screen on this VM (opened maximized or "
                        "tabbed), so a picture of one can't be told from the whole screen's")
     with _open_apps_on(run):

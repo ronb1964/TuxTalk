@@ -2,6 +2,8 @@
 virtual keyboard (through QEMU, so the guest kernel sees real key events, the
 same as a USB keyboard), screenshots, and the guest helpers in guest/.
 """
+import contextlib
+import fcntl
 import functools
 import json
 import shlex
@@ -28,6 +30,7 @@ class VMSpec:
     height: int
     tags: tuple         # what the checks can ask for: desktop, "no-tray", ...
     terminal: list      # command that opens a terminal running the rest of the line
+    shell: str          # the process that shows this VM's desktop is up
     expected_device: str = '"cpu"'   # config.toml's device after first run (no GPU in a VM)
     snapshot: str = SNAPSHOT         # the libvirt snapshot a run starts from
 
@@ -38,40 +41,62 @@ class VMSpec:
 
 VMS = {v.key: v for v in (
     VMSpec("silverblue", "Fedora Silverblue 44", "192.168.122.198", 1920, 1200,
-           ("gnome", "no-tray", "immutable"), ["ptyxis", "--new-window", "--"]),
+           ("gnome", "no-tray", "immutable"), ["ptyxis", "--new-window", "--"],
+           "gnome-shell"),
     # Ubuntu 26.04 ships Ptyxis as its terminal, and no gnome-terminal.
     VMSpec("ubuntu", "ubuntu26.04", "192.168.122.32", 1920, 1200, ("gnome",),
-           ["ptyxis", "--new-window", "--"]),
+           ["ptyxis", "--new-window", "--"], "gnome-shell"),
     # Cinnamon opens a terminal small in a corner, where clicking the middle
     # of the screen would land on the test window behind it.
     VMSpec("mint", "MintCinnamon", "192.168.122.199", 1920, 1080, ("cinnamon", "x11"),
-           ["gnome-terminal", "--maximize", "--wait", "--"]),
+           ["gnome-terminal", "--maximize", "--wait", "--"], "cinnamon"),
     VMSpec("kde", "fedora44-KDE", "192.168.122.227", 1920, 1080, ("kde",),
-           ["konsole", "-e"]),
+           ["konsole", "-e"], "plasmashell"),
     # Zorin's own taskbar and AppIndicator extension on GNOME 46 (the Zorin
     # forum user who couldn't reach TuxTalk 0.15.1, 2026-10).
     VMSpec("zorin", "ZorinOS18", "192.168.122.88", 1280, 800, ("gnome",),
-           ["gnome-terminal", "--wait", "--"]),
+           ["gnome-terminal", "--wait", "--"], "gnome-shell"),
     # COSMIC (System76's own desktop, Pop's default since 24.04). cosmic-term
     # can't be given a command to run, so the checks use gnome-terminal.
     VMSpec("pop", "Pop!_OS", "192.168.122.40", 1280, 800, ("cosmic",),
-           ["gnome-terminal", "--maximize", "--wait", "--"]),
+           ["gnome-terminal", "--maximize", "--wait", "--"], "cosmic-panel"),
     # Rolling release with the newest Plasma, and the .rpm outside Fedora.
     VMSpec("suse", "OpenSUSE_Tumbleweed", "192.168.122.182", 1280, 800, ("kde",),
-           ["konsole", "-e"]),
+           ["konsole", "-e"], "plasmashell"),
     # The oldest libraries of the .deb distros, and Xfce on X11.
     VMSpec("debian", "debian13", "192.168.122.168", 1280, 800, ("xfce", "x11"),
-           ["xfce4-terminal", "--maximize", "-x"]),
+           ["xfce4-terminal", "--maximize", "-x"], "xfce4-session"),
     # The tiling Wayland compositors Hyprland and Sway, each on the CachyOS VM
     # from a snapshot of its own: the VM's tuxtalk-clean stays Plasma for the
     # source and AUR installs. Waybar and swaybar hold the tray. Their screen
     # is drawn with virgl, which virsh can't take a picture of, so
     # screenshot() asks grim instead.
     VMSpec("hyprland", "CachyOS", "192.168.122.252", 1920, 1080, ("hyprland",), ["kitty"],
-           snapshot="tuxtalk-hyprland"),
+           "Hyprland", snapshot="tuxtalk-hyprland"),
     VMSpec("sway", "CachyOS", "192.168.122.252", 1920, 1080, ("sway",), ["foot"],
-           snapshot="tuxtalk-sway"),
+           "swaybar", snapshot="tuxtalk-sway"),
 )}
+
+
+class VMBusy(RuntimeError):
+    """Another run holds the VM's libvirt domain."""
+
+
+@contextlib.contextmanager
+def domains_held(specs):
+    """Holds a lock on the libvirt domain of each of *specs* while a run
+    uses them, or raises VMBusy at once. Hyprland and Sway are one domain:
+    two runs reverting it at once would each test the other's desktop."""
+    folder = TOOLS / "locks"
+    folder.mkdir(parents=True, exist_ok=True)
+    with contextlib.ExitStack() as stack:
+        for domain in sorted({spec.domain for spec in specs}):
+            lock = stack.enter_context(open(folder / f"{domain}.lock", "w"))
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise VMBusy(f"another run is using the VM {domain}") from None
+        yield
 
 
 def _virsh(*args, check=True):
@@ -128,18 +153,29 @@ class VM:
         _virsh("start", self.spec.domain)
         self.wait_for_desktop()
 
+    def running_shells(self):
+        """The desktop shells of VMS running in the test user's session."""
+        shells = "|".join(sorted({spec.shell for spec in VMS.values()}))
+        found = self.ssh(f"pgrep -u $(id -u) -l -x '{shells}'", check=False).stdout
+        return {line.split()[-1] for line in found.splitlines() if line.strip()}
+
     def wait_for_desktop(self, timeout=240):
-        """Until ssh answers and the auto-login desktop has settled."""
+        """Until ssh answers and the auto-login desktop has settled. A
+        desktop that isn't this VM's raises at once: the CachyOS domain runs
+        Plasma, Hyprland or Sway, and a Hyprland run that tested Sway would
+        report Sway's results as Hyprland's."""
         deadline = time.monotonic() + timeout
         while self.ssh("true", check=False, timeout=10).returncode != 0:
             if time.monotonic() > deadline:
                 raise TimeoutError(f"{self.spec.key}: no ssh after {timeout}s")
             time.sleep(3)
-        shells = "gnome-shell|plasmashell|cinnamon|cosmic-panel|xfce4-session|Hyprland|swaybar"
-        while self.ssh(f"pgrep -u $(id -u) -x '{shells}'", check=False).returncode != 0:
+        while not (shells := self.running_shells()):
             if time.monotonic() > deadline:
                 raise TimeoutError(f"{self.spec.key}: the desktop never started")
             time.sleep(3)
+        if self.spec.shell not in shells:
+            raise RuntimeError(f"{self.spec.key}: the VM runs {', '.join(sorted(shells))}, "
+                               f"not {self.spec.shell}")
         time.sleep(10)   # the shell is up before its panel and audio are
 
     # ssh
@@ -248,13 +284,17 @@ class VM:
 
     def screenshot(self, path):
         ppm = Path(path).with_suffix(".ppm")
-        if _virsh("screenshot", self.spec.domain, str(ppm), check=False).returncode:
+        taken = _virsh("screenshot", self.spec.domain, str(ppm), check=False)
+        if taken.returncode:
+            if not {"hyprland", "sway"} & set(self.spec.tags):
+                raise OSError(f"no screenshot: {taken.stderr.strip()}")
             # QEMU has no picture of a screen drawn with virgl ("no surface"):
             # the compositor's own, through grim (wlroots' screencopy).
             remote = f"{self.home}/{REMOTE}/screen.ppm"
             grabbed = self.session("grim", "-t", "ppm", remote, check=False)
             if grabbed.returncode:
-                raise OSError(f"no screenshot: {grabbed.stderr.strip()}")
+                raise OSError(f"no screenshot: {taken.stderr.strip()}; grim: "
+                              f"{grabbed.stderr.strip()}")
             self.get(remote, ppm)
         image = Image.open(ppm).convert("RGB")
         image.thumbnail((1280, 1280))

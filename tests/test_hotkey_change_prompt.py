@@ -188,7 +188,6 @@ def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
         def run(self):
             return Gtk.ResponseType.CANCEL
     monkeypatch.setattr(prefs_general, "message_dialog", lambda **k: Dialog())
-    monkeypatch.setattr("tuxtalk.message_box.message_dialog", lambda **k: Dialog())
     tab = prefs_window().general_tab
     tab._ask_hotkey_question("Right Ctrl needs a newer hotkey helper", "", False, False,
                              update=True)

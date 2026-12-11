@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import checks_open_apps  # noqa: F401  (registers the checks AGAIN repeats)
+import checks_click_by_name  # noqa: F401
 import checks_desktop_commands  # noqa: F401
 import checks_voice_actions  # noqa: F401
 from checks_dictation import type_in_terminal
@@ -88,11 +89,16 @@ def ext_after_reboot(run):
                    "TuxTalk hotkey helper”", screenshot=shot)
 
 
+def _state(run):
+    """The extension's state as gnome-extensions says it ("ACTIVE"...)."""
+    info = run.vm.session("gnome-extensions", "info", UUID, check=False).stdout
+    return next((line.split(":", 1)[1].strip() for line in info.splitlines()
+                 if line.strip().startswith("State")), "not installed")
+
+
 @check(SECTION, "ext_active", "The extension is running after the login", desktops=("gnome",))
 def ext_active(run):
-    info = run.vm.session("gnome-extensions", "info", UUID, check=False).stdout
-    state = next((line.split(":", 1)[1].strip() for line in info.splitlines()
-                  if line.strip().startswith("State")), "not installed")
+    state = _state(run)
     if state in ("ACTIVE", "ENABLED"):
         return Outcome("pass", f"gnome-extensions says {state}")
     return Outcome("fail", f"gnome-extensions says {state}")
@@ -101,9 +107,10 @@ def ext_active(run):
 @check(SECTION, "ext_one_menu", "One TuxTalk menu: the tray icon hides for the extension, "
        "and comes back when it's turned off", desktops=("gnome",))
 def ext_one_menu(run):
-    """Thomas had two icons (#66): the tray decided at its start, before
-    GNOME had loaded the extension, and never looked again. It now follows
-    the extension turning on and off."""
+    """Two icons showed (#66): the tray decided at its start, before GNOME
+    had loaded the extension, and never looked again. It now follows the
+    extension turning on and off. The extension must be on again at the
+    end, or every later check of this section would run without it."""
     last = run.vm.ssh(f"grep -E 'GTK tray (enabled|hidden|shown)' {LOG} | tail -1",
                       check=False).stdout.strip()
     if "hidden" not in last:
@@ -116,6 +123,8 @@ def ext_one_menu(run):
     run.vm.session("gnome-extensions", "enable", UUID, check=False)
     hidden = run.wait_log(mark, "GTK tray hidden", timeout=15)
     shot = run.shot("one-menu")
+    if (state := _state(run)) not in ("ACTIVE", "ENABLED"):
+        raise Abort(f"the extension didn't turn on again (gnome-extensions says {state})")
     if shown is None or hidden is None:
         return Outcome("fail", f"turned off, the tray icon {'came back' if shown else 'stayed hidden'};"
                        f" turned on again, it {'hid' if hidden else 'stayed'}", screenshot=shot)
@@ -143,7 +152,8 @@ AGAIN = ("open_again_focuses", "close_asks_to_save", "close_this_window", "switc
          "minimize_maximize", "go_to_in_browser", "web_search", "snap_and_centre",
          "show_desktop_toggles", "switch_desktops", "move_window_to_desktop", "one_screen_note",
          "overview", "restore_by_name", "firefox_go_back", "firefox_new_tab",
-         "fits_the_sentence", "fits_with_german_ticked", "terminal_new_line")
+         "fits_the_sentence", "fits_with_german_ticked", "terminal_new_line",
+         "click_by_name", "click_by_name_numbers", "click_show_numbers", "click_folder_by_name")
 for _chk in [c for c in CHECKS if c.id in AGAIN]:
     check(SECTION, f"ext_{_chk.id}", f"{_chk.name} (with the extension)",
           desktops=("gnome",))(_chk.func)

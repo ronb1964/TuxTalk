@@ -196,13 +196,16 @@ Claude can test alone is done. First build the .deb and .rpm from the new
 AppImage (`./build-deb.sh; ./build-rpm.sh`): the last check of a run
 (`package_update`) installs them through Download & Install's root script
 with apt, dnf and zypper, and skips without them. Then run the harness on
-all eight VMs, two runs side by side (each VM uses 8 GB):
+all ten VMs, two runs side by side (each VM uses 8 GB). Hyprland and Sway
+are two snapshots of the one CachyOS VM, so they go one after the other at
+the end of a run, never in both (run.py refuses a VM another run holds):
 ```bash
 cd /home/ron/Projects/TuxTalk/tests/vm
-python3 -u run.py test kde suse mint debian --appimage ~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
+python3 -u run.py test kde suse mint debian hyprland sway --appimage ~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
 python3 -u run.py test silverblue zorin ubuntu pop --appimage ~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
 ```
-- The two ways in without a package file, in the CachyOS VM: the README's
+- The two ways in without a package file, in the CachyOS VM once Hyprland
+  and Sway are done with it: the README's
   From source steps from snapshot tuxtalk-clean (part 1's Task 8 driver,
   the archive served inside the VM), and `makepkg` of `aur/python-onnx-asr`
   and `aur/tuxtalk` from snapshot tuxtalk-aur-deps. The tag doesn't exist

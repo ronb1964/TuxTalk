@@ -8,9 +8,11 @@ either (none are named `test_*.py`), because they need the VMs.
 
 ## What it does
 
-1. **Clean start.** Each VM has a libvirt snapshot called `tuxtalk-clean`
-   with no TuxTalk on it. A run reverts to it, boots, and copies the AppImage
-   in over ssh. This takes the place of `fresh-start-for-testing.sh`.
+1. **Clean start.** Each VM has a libvirt snapshot with no TuxTalk on it,
+   `tuxtalk-clean` (Hyprland and Sway have their own, below). A run reverts
+   to it, boots, checks the desktop that started is that VM's (its `shell`
+   in `vmlib.VMS`), and copies the AppImage in over ssh. This takes the
+   place of `fresh-start-for-testing.sh`.
 2. **First run without a person.** `guest/ui.py` reads and presses TuxTalk's
    buttons through AT-SPI, the accessibility interface screen readers use,
    by their labels. F8 and F9 are pressed on the VM's own virtual keyboard
@@ -67,7 +69,8 @@ python3 -u run.py test silverblue --appimage ~/AppImages/TuxTalk-v0.17.0-x86_64.
 ```
 
 A Silverblue run takes about 10 minutes. Several VMs run one after the
-other: `run.py test silverblue ubuntu ...`. Runs are kept in
+other: `run.py test silverblue ubuntu ...`. A run holds its VMs while it
+uses them, and a second run that names one of them is refused at once. Runs are kept in
 `~/.local/share/talktype-vm-tools/runs/<date-time>/` with `results.json`,
 `report.html` and `shots/`. `--keep-running` leaves the VM on afterwards, to
 look at what happened.
@@ -91,15 +94,18 @@ python3 run.py prepare ubuntu
 ```
 
 Add the VM to `VMS` in `vmlib.py` if it's new: its libvirt name, address,
-screen size, tags (`no-tray` for a desktop without a system tray) and the
-command that opens its terminal.
+screen size, tags (`no-tray` for a desktop without a system tray), the
+command that opens its terminal and the process that shows its desktop is
+up (`plasmashell`, `gnome-shell`, ...). `prepare` refuses a VM running
+another desktop, so a snapshot never holds the wrong one.
 
 ### Hyprland and Sway
 
 `hyprland` and `sway` are the CachyOS VM booted from a snapshot of its own
 each, `tuxtalk-hyprland` and `tuxtalk-sway` (children of `tuxtalk-clean`,
 which stays Plasma for the source and AUR installs; `run.py prepare
-hyprland` or `sway` saves one again). Only one of them can run at a time.
+hyprland` or `sway` saves one again, from that desktop only). Only one of
+them can run at a time: name both in one run, one after the other.
 What each has over `tuxtalk-clean`:
 
 - the packages up to date, and for Hyprland `hyprland kitty waybar grim

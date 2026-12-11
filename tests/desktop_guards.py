@@ -2,8 +2,8 @@
 no send countdown on screen, no password check over the accessibility bus,
 no explanation windows, no Hugging Face lookups, no hotkeys in the real
 KWin or X server, no commands to the user's TuxTalk or services, no sound,
-no browser and no media players. conftest imports them by name, which is
-how pytest finds them.
+no browser and no media players. conftest loads this module as a pytest
+plugin, so every fixture here runs, a new one too.
 """
 import os
 import threading
@@ -129,7 +129,7 @@ def _no_real_tuxtalk(monkeypatch):
     """Never let a test send commands to the user's running TuxTalk.
 
     A second tray asks the running one to show its menu window, so a test of
-    the single-instance lock opened the menu on Ron's desktop (2026-10-16);
+    the single-instance lock opened the menu on the developer's desktop;
     --toggle could even start a recording. Tests of control pass a fake bus.
     """
     from tuxtalk import control
@@ -140,8 +140,8 @@ def _no_real_tuxtalk(monkeypatch):
     monkeypatch.setattr(control, "_session_bus", _refuse)
 
 
-# The user's own dictation services, running as the suite starts (Ron's dev
-# TuxTalk runs all day): never found, never signalled.
+# The user's own dictation services, running as the suite starts (a
+# developer's own TuxTalk may run all day): never found, never signalled.
 from tuxtalk import service_launcher as _launcher
 _USERS_SERVICES = frozenset(_launcher.find_service_pids())
 
@@ -192,7 +192,7 @@ _SOUND_PLAYERS = {"paplay", "aplay", "pw-play", "pw-cat", "canberra-gtk-play", "
 def _no_sound_on_the_speakers():
     """No test may play sound on the user's speakers, for the whole run.
 
-    Installed once, at conftest import, and never undone. A fixture's patch
+    Installed once, as the suite loads this module, and never undone. A fixture's patch
     is put back when its test ends, while a beep the test asked for can still
     be waiting on the sound thread; it then played on the real output. Every
     sounddevice stream that plays (OutputStream, Stream, the Raw ones, and
@@ -243,13 +243,15 @@ def drain_sounds(submit, wait):
 
 
 @pytest.fixture(autouse=True)
-def _no_real_sound(request, monkeypatch):
+def _no_real_sound(request, monkeypatch, _dictation_state_put_back):
     """Sounds go to a player that plays nothing (test_beeps brings a fake
     sound system of its own), and every sound a test asked for is over, and
     whoever asked told so, before the test's fakes are put back: a beep left
     on the sound thread would otherwise run against whatever the next test
     has. The queue drained is the real one, and waited for with the real
-    wait, even where the test faked them."""
+    wait, even where the test faked them. Asking for conftest's
+    _dictation_state_put_back sets it up first, so it puts the dictation
+    state back only once the last callback has run."""
     from tuxtalk import beeps
     submit, wait = beeps._submit, beeps.wait_until_played
     if request.module.__name__.rpartition(".")[2] != "test_beeps":
