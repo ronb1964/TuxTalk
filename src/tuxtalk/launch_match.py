@@ -66,8 +66,15 @@ _WRAPPER_HOPS = 4
 _OPENS = frozenset({"if", "case", "while", "until", "for"})
 _CLOSES = frozenset({"fi", "esac", "done", "}"})
 # Debian's /usr/bin/firefox first runs a copy diverted to firefox.real, if
-# there is one ("$FIREFOX.real", FIREFOX the script itself).
-_DIVERTED = re.compile(r'\[ -x "\$\w+\.real" \] && exec "\$\w+\.real" "\$@"')
+# there is one ("$FIREFOX.real", FIREFOX the script itself, set just before).
+_DIVERTED = re.compile(r'\[ -x "\$(\w+)\.real" \] && exec "\$\1\.real" "\$@"')
+# What a script may do before its exec and still run the program as it's
+# named: a test, a message, an exit, an if's words. Anything else (export,
+# cd, source, a variable set) may change how the program runs.
+_HARMLESS = frozenset({"[", "test", "echo", "printf", "exit", ":", "true", "false", "fi"})
+_IF_WORDS = frozenset({"if", "elif", "then", "else", "!"})
+_STATEMENTS = re.compile(r";|&&|\|\|")
+_ASSIGNED = re.compile(r"(\w+)=")
 # Debian's sensible-browser runs $BROWSER, else on a display x-www-browser
 # (the browser picked with update-alternatives); read, never run.
 _SENSIBLE_BROWSER = "sensible-browser"
@@ -223,6 +230,11 @@ def _program_start(words, install, env):
             log.info("%s runs its program with arguments of its own: not matched", words[0])
             return None
         path, known = followed
+        if known == "snap":
+            # The Snap it hands over to, by that Snap's name: a script
+            # called firefox running /snap/bin/chromium isn't Firefox's Snap.
+            return Launch("snap", frozenset({os.path.basename(path)}), _args(words[1:]),
+                          frozenset(env.items()))
         if path:
             names.add(os.path.basename(path))
         pinned = os.sep in words[0] and (
@@ -258,10 +270,11 @@ def _sensible_browser(words):
 def _followed(path):
     """(the file *path* runs, how it's known): launcher scripts followed
     through their hand-over to the real program (_wrapper_target), a few
-    deep. "file" where that's the program itself; "name" where a script
-    hands over to a Snap, whose file is snap itself, as every Snap's is;
-    "" where one hands over in a way that can't be read, so it may run
-    anything. None where one hands over with arguments of its own."""
+    deep. "file" where that's the program itself; "snap" where a script
+    hands over to a Snap, the file then its command as it's named
+    (/snap/bin/chromium), since every Snap's file is snap itself; "" where
+    one hands over in a way that can't be read, so it may run anything.
+    None where one hands over with arguments of its own."""
     for _hop in range(_WRAPPER_HOPS):
         script, target = _wrapper_target(path)
         if target is None:
@@ -271,7 +284,7 @@ def _followed(path):
         if not target:
             return path, ""
         if install_kind(target) == "snap":
-            return path, "name"
+            return target, "snap"
         path = target
     return path, ""
 
@@ -315,19 +328,62 @@ def _hand_over(lines, path):
     Debian's run of a copy diverted to the script's *path*.real counts
     only when there is one."""
     depth, execs = 0, []
-    for line in lines:
-        code = line.strip()
-        words = code.replace(";", " ").split()
-        if not words or words[0].startswith("#") or (
-                _DIVERTED.fullmatch(code) and not os.path.exists(path + ".real")):
-            continue
+    diverted = {m.group(1) for line in lines if (m := _DIVERTED.fullmatch(line.strip()))}
+    for code, words in _code_lines(lines, path):
         opened = words[0] in _OPENS or code.endswith("{")
         if "exec" in words:
             execs.append(None if depth or opened else _EXEC_LINE.fullmatch(code))
+        elif not execs and not _leaves_the_program_alone(code, diverted):
+            return None
         depth = max(0, depth + opened - (words[0] in _CLOSES or words[-1] in _CLOSES))
     if len(execs) != 1 or execs[0] is None:
         return None
     return execs[0].group(1), execs[0].group(2).strip()
+
+
+def _code_lines(lines, path):
+    """(the line, its words) of each of a script's *lines* that may run: no
+    blank line or comment, nor Debian's run of a copy diverted to the
+    script's *path*.real when there's none."""
+    for line in lines:
+        code = line.strip()
+        words = code.replace(";", " ").split()
+        if words and not words[0].startswith("#") and not (
+                _DIVERTED.fullmatch(code) and not os.path.exists(path + ".real")):
+            yield code, words
+
+
+def _leaves_the_program_alone(code: str, diverted) -> bool:
+    """Whether the script line *code*, run before its exec, can't change how
+    the program runs: each statement in it a test, a message (to the
+    screen, not a file), an exit, set's options or an if's words (Ubuntu's
+    check for the Firefox Snap), or a variable of *diverted* set (Debian's
+    FIREFOX, used only to look for firefox.real). A HOME exported or a cd
+    before "exec firefox" still made the script plain Firefox."""
+    for statement in _STATEMENTS.split(code):
+        words = statement.split()
+        while words and words[0] in _IF_WORDS:
+            words = words[1:]
+        if not words or (words[0] in _HARMLESS and not any(
+                ">" in word and word not in (">&2", "1>&2") for word in words)):
+            continue
+        if words[0] == "set" and _options_only(words[1:]):
+            continue
+        assigned = _ASSIGNED.match(words[0])
+        if assigned is None or assigned.group(1) not in diverted:
+            return False
+    return True
+
+
+def _options_only(words) -> bool:
+    """Whether set's *words* only switch the shell's options ("-e", "-o
+    errexit"), never the arguments "$@" hands on ("set -- -P Work")."""
+    after_o = False
+    for word in words:
+        if not after_o and (word == "--" or not word.startswith(("-", "+"))):
+            return False
+        after_o = not after_o and word in ("-o", "+o")
+    return True
 
 
 def _exported_flatpak(found, args, env):
@@ -423,8 +479,11 @@ def _named_installation(name: str) -> str:
     installations.d ([Installation "name"] Path=...), or "" if none says."""
     try:
         files = sorted(os.listdir(_FLATPAK_INSTALLATIONS))
-    except OSError:
+    except FileNotFoundError:
         return ""           # most systems have no folder: only the default installation
+    except OSError as exc:
+        log.info("Couldn't list %s: %s", _FLATPAK_INSTALLATIONS, exc)
+        return ""
     for file in files:
         parser = configparser.ConfigParser(interpolation=None, strict=False)
         path = os.path.join(_FLATPAK_INSTALLATIONS, file)

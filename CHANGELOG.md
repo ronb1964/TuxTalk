@@ -31,7 +31,8 @@ before 0.15.0, so older entries use that name.
   of its own. A Firefox of your own in /opt is no longer taken for the
   distro's Firefox just because they share a name, nor is a launcher
   script called firefox that TuxTalk can't read through (one that may
-  start another profile).
+  start another profile, or changes its home folder first) or that starts
+  another app's Snap.
 
 - Preferences has a search box above the tabs. Type a setting's name or
   any word about it ("quotes", "clipboard", "login") and the settings that
