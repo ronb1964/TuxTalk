@@ -165,15 +165,20 @@ def _durations(text: str, written_only: bool = False) -> collections.Counter:
 
 # A formal rewrite often closes with "please don't hesitate to ask", a "not"
 # that changes nothing said, so one the rewrite adds isn't counted. One said
-# is ("do not hesitate to cancel" made "please hesitate to cancel" flips it).
+# is ("do not hesitate to cancel" made "please hesitate to cancel" flips it),
+# unless the rewrite says "feel free" in its place, which means the same.
 _HESITATE = re.compile(r"\b(?:do not|don['\u2019]?t) hesitate\b", re.IGNORECASE)
+_FEEL_FREE = re.compile(r"\bfeel free\b", re.IGNORECASE)
 
 
 def _keeps_negations(before: str, after: str) -> bool:
     """Whether *after* says "not" in any form (_NEGATION) as many times as
-    *before*, a "don't hesitate" it adds aside."""
-    added = max(0, len(_HESITATE.findall(after)) - len(_HESITATE.findall(before)))
-    return len(_NEGATION.findall(before)) == len(_NEGATION.findall(after)) - added
+    *before*, a "don't hesitate" it adds, or makes "feel free", aside."""
+    hesitated = len(_HESITATE.findall(before)) - len(_HESITATE.findall(after))
+    freed = len(_FEEL_FREE.findall(after)) - len(_FEEL_FREE.findall(before))
+    added = max(0, -hesitated)
+    reworded = max(0, min(hesitated, freed))
+    return len(_NEGATION.findall(before)) - reworded == len(_NEGATION.findall(after)) - added
 
 
 def restyle_keeps_facts(before: str, after: str) -> bool:
