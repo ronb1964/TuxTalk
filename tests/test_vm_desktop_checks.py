@@ -359,13 +359,20 @@ def test_a_float_refused_both_ways_says_what_hyprland_answered(no_waiting):
                        "settiled: Invalid dispatcher")
 
 
-def test_a_window_that_cant_be_tiled_again_fails_the_centring(monkeypatch):
+@pytest.mark.parametrize("centred", [
+    (None, "centred"),
+    (desktop.Outcome("fail", "it couldn't be made to float: swaymsg: no"), None),
+])
+def test_a_window_that_cant_be_tiled_again_stops_the_run(monkeypatch, centred):
     """Left floating, the window may be off the middle of the screen the
-    later checks click to reach it."""
+    later checks click to reach it, so they stop; and when the centring had
+    failed too, both are said: the re-tile's refusal was dropped."""
     monkeypatch.setattr(desktop, "_refused_with",
                         lambda *_a: desktop.Outcome("pass", "said so"))
-    monkeypatch.setattr(desktop, "_centre_floating", lambda _run: (None, "centred"))
+    monkeypatch.setattr(desktop, "_centre_floating", lambda _run: centred)
     monkeypatch.setattr(tiling, "float_window",
                         lambda _run, _title, floating: None if floating else "settiled: no")
-    bad, _saw = desktop._tiling_centre(types.SimpleNamespace())
-    assert bad.status == "fail" and "settiled: no" in bad.detail
+    with pytest.raises(desktop.Abort, match="settiled: no") as stopped:
+        desktop._tiling_centre(types.SimpleNamespace())
+    if centred[0]:
+        assert centred[0].detail in str(stopped.value)

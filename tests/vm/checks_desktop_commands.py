@@ -320,17 +320,20 @@ def _tiling_centre(run):
     """Hyprland and Sway centre only a floating window: "centre window" on
     the tiled test window must say so, and on it floating, in a corner, put
     it in the middle at the same size. The window is tiled again afterwards,
-    as the later checks click the middle of the screen to reach it.
-    (Outcome that stops the check or None, what it saw)."""
+    as the later checks click the middle of the screen to reach it: when it
+    can't be, the run stops. (Outcome that stops the check or None, what it
+    saw)."""
     tiled = _refused_with(run, "centre_window", "only_floating")
     if tiled.status != "pass":
         return tiled, None
+    bad = None
     try:
         bad, saw = _centre_floating(run)
     finally:
-        refused = tiling.float_window(run, SINK, False)
-    if refused and not bad:
-        bad = Outcome("fail", f"the test window couldn't be tiled again: {refused}")
+        if refused := tiling.float_window(run, SINK, False):
+            found = f"; the check had found: {bad.detail}" if bad else ""
+            raise Abort(f"the test window couldn't be tiled again, so the later checks "
+                        f"would click beside it: {refused}{found}")
     return bad, saw
 
 
