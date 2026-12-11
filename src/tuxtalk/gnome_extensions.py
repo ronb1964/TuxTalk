@@ -54,11 +54,10 @@ def is_extension_enabled(uuid: str) -> bool:
 
 
 def is_enabled_in_shell(uuid: str) -> bool:
-    """Ask GNOME Shell whether an extension is enabled via its D-Bus interface.
+    """Ask GNOME Shell whether an extension is running, over its D-Bus interface.
 
-    org.gnome.Shell.Extensions.GetExtensionInfo returns a dict whose 'state' is
-    1.0 when ENABLED (GNOME's ExtensionState enum) plus, on newer shells, an
-    explicit 'enabled' boolean. Returns False on any error (not GNOME, shell not
+    org.gnome.Shell.Extensions.GetExtensionInfo returns a dict whose 'state'
+    says it (_is_on). Returns False on any error (not GNOME, shell not
     running, name not reachable), which is the correct "don't hide the tray"
     default. Needs --talk-name=org.gnome.Shell in the Flatpak manifest.
     """
@@ -79,10 +78,11 @@ def is_enabled_in_shell(uuid: str) -> bool:
 
 
 def _is_on(info: dict) -> bool:
-    """Whether GNOME Shell's info about an extension says it's running: an
-    explicit 'enabled' on newer shells, else state 1 (ENABLED, ACTIVE since
-    GNOME 45)."""
-    return bool(info.get("enabled")) or info.get("state") == 1.0
+    """Whether GNOME Shell's info about an extension says it's running:
+    state 1 (ENABLED, called ACTIVE since GNOME 45). Its 'enabled' only says
+    the extension is on the user's list, which one in ERROR or OUT_OF_DATE
+    still is, after a GNOME upgrade say, with no menu of its own."""
+    return info.get("state") == 1.0
 
 
 def state_handler(uuid: str, on_change):

@@ -73,9 +73,10 @@ before 0.15.0, so older entries use that name.
   take the keyboard there either.
 
 - On GNOME, TuxTalk shows one menu: the tray icon now hides as soon as the
-  GNOME extension is running and comes back if it's turned off. Started at
-  login before GNOME had loaded the extension, both icons showed; turned
-  off in the Extensions app, neither did. Thanks to Thomas (#66).
+  GNOME extension is running and comes back if it's turned off, or stops
+  working (out of date after a GNOME upgrade, say). Started at login
+  before GNOME had loaded the extension, both icons showed; turned off in
+  the Extensions app, neither did. Thanks to Thomas (#66).
 
 - The window and desktop commands work on Hyprland and Sway: "close
   Firefox", "switch to Firefox", "maximize window" (full screen on Sway),

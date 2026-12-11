@@ -5,6 +5,7 @@ icon beside the extension's (#66), and turning the extension off in the
 Extensions app left no menu at all."""
 import types
 
+import pytest
 from gi.repository import GLib
 
 from tuxtalk import gnome_extensions
@@ -27,9 +28,15 @@ def _heard(uuid, **info):
 
 
 def test_the_extension_turning_on_or_off_is_heard():
-    assert _heard(UUID, state=1.0) == [True]                 # ACTIVE
-    assert _heard(UUID, state=2.0) == [False]                # INACTIVE
-    assert _heard(UUID, enabled=True, state=8.0) == [True]   # newer shells say it outright
+    assert _heard(UUID, enabled=True, state=1.0) == [True]   # ACTIVE
+    assert _heard(UUID, enabled=False, state=2.0) == [False]  # INACTIVE
+
+
+@pytest.mark.parametrize("state", [3.0, 4.0, 8.0])     # ERROR, OUT_OF_DATE, ACTIVATING
+def test_an_extension_still_on_the_list_but_not_running_leaves_the_tray_icon(state):
+    """After a GNOME upgrade the extension can be enabled and out of date:
+    it shows no menu, so the tray's icon must stay."""
+    assert _heard(UUID, enabled=True, state=state) == [False]
 
 
 def test_another_extension_changing_is_ignored():
