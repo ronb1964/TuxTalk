@@ -100,11 +100,14 @@ atexit.register(shutil.rmtree, _LOG_DIR, ignore_errors=True)
 # rename migration, so the settings above must come first.
 from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
 from tuxtalk import live_settings as live  # noqa: E402
-# The fixtures the hotkey helper's tests, the hotkey loop's, the window and
-# the voice command tests share, and the stand-ins for the graphics cards
-# and for Hyprland and Sway.
-pytest_plugins = ["hotkey_helper_fakes", "hotkey_loop_fakes", "desktop_fakes",
-                  "voice_command_rig", "graphics_card_fakes", "compositor_fakes"]
+# The guards every test runs with (desktop_guards: off the user's desktop,
+# speakers and services), the fixtures the hotkey helper's tests, the hotkey
+# loop's, the window and the voice command tests share, and the stand-ins
+# for the graphics cards and for Hyprland and Sway. A plugin's fixtures are
+# all found, so a guard added there runs without being listed here.
+pytest_plugins = ["desktop_guards", "hotkey_helper_fakes", "hotkey_loop_fakes",
+                  "desktop_fakes", "voice_command_rig", "graphics_card_fakes",
+                  "compositor_fakes"]
 from tuxtalk import recording_state as rs  # noqa: E402
 
 
@@ -312,25 +315,6 @@ def _no_keyboards_an_old_helper_misses(monkeypatch, request):
         from tuxtalk import helper_keyboard_access
         monkeypatch.setattr(helper_keyboard_access, "read_only_keyboards", lambda: [])
         monkeypatch.setattr(helper_keyboard_access, "keyboards_also_mice", lambda: [])
-
-
-from desktop_guards import (  # noqa: E402,F401  pytest finds fixtures by name
-    _no_real_send_countdown,
-    _no_real_password_check,
-    _no_real_explanation_windows,
-    _no_hub_lookups,
-    _own_hub_cache,
-    _no_real_kwin,
-    _no_real_x11_grabs,
-    _no_real_tuxtalk,
-    _no_real_services,
-    _no_sound_on_the_speakers,
-    drain_sounds,
-    _no_real_sound,
-    _no_real_browser,
-    _no_real_media_players,
-)
-
 
 
 _HOTKEY_TEST_FLAG = os.path.join(_LOG_DIR, ".hotkey_test_mode")
