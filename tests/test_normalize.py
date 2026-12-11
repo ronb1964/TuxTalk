@@ -1201,6 +1201,8 @@ def test_a_letter_and_number_are_written_together(said, typed):
     ("out of eight people", "Out of eight people."),  # "of" ends in f
     ("if eight people come", "If eight people come."),
     ("the grade was an F. Eight of us passed", "The grade was an F. Eight of us passed."),
+    ("we went with plan B two weeks later", "We went with plan B two weeks later."),
+    ("option C three times a day", "Option C three times a day."),
 ])
 def test_words_next_to_a_number_are_left_alone(said, typed):
     assert normalize_text(said) == typed

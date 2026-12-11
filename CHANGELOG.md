@@ -199,6 +199,9 @@ before 0.15.0, so older entries use that name.
   Ctrl+C and then didn't answer says the clipboard can't be used and puts
   back what you had copied. It said "select some text first" and left your
   copy lost.
+- A letter before a number counting days, weeks or times stays apart:
+  "plan B two weeks later" typed "plan B2 weeks later". "F eight" is still
+  F8.
 
 ## [0.27.0] - 2026-12-08
 
