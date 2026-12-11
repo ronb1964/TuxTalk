@@ -689,6 +689,19 @@ def test_sway_options_from_an_included_file(sway, monkeypatch, tmp_path):
     assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
 
 
+def test_sway_options_are_read_from_the_first_fifty_included_files(sway, monkeypatch, tmp_path):
+    """Past the files read, the options seen so far still hold: all of
+    them were dropped, typing with the defaults."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    parts = tmp_path / "sway" / "parts"
+    parts.mkdir(parents=True)
+    for n in range(51):
+        (parts / f"{n:02}").write_text("input * xkb_options lv3:ralt_alt\n" if n == 0 else "\n")
+    sway.inputs = [_SWAY_KEYBOARD]
+    sway.config = "include parts/*\n"
+    assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
+
+
 def test_a_sway_line_after_an_include_overrides_the_included_file(sway, monkeypatch, tmp_path):
     """Sway reads an included file where the include stands, not after the
     whole config."""

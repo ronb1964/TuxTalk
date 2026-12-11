@@ -13,7 +13,12 @@ expands them as a shell would (wordexp in sway/config.c) and reads the files
 in that order. Which config Sway started with (sway -c, ~/.sway/config, the
 user's Sway folder...) comes from its GET_VERSION answer; the user's Sway
 folder stands in when that has none.
+
+A hotkey claim reads it strictly: a key bound in an included file that
+couldn't be read, or past the most files read, would be taken from the user
+and then unbound. The keyboard's options are read from whatever could be.
 """
+import functools
 import glob
 import os
 import re
@@ -34,17 +39,30 @@ _MOST_FILES = 50        # a config including itself, or a glob gone wide
 _loaded_configs = {}
 
 
-def read_optional(path) -> str:
-    """The text of the file at *path*; "" when there is none, or when it
-    can't be read, which is logged."""
+class TooManyFiles(ValueError):
+    """Sway's config includes more files than are read."""
+
+
+def read_optional(path, strict=False) -> str:
+    """The text of the file at *path*; "" when there is none. One that
+    can't be read, or isn't UTF-8, is logged and read as "", or with
+    *strict* raises OSError."""
     try:
         with open(path, encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
         return ""
     except (OSError, UnicodeDecodeError) as e:
+        if strict:
+            raise OSError(f"Could not read {path}: {e}") from e
         logger.info(f"Could not read {path}: {e}")
         return ""
+
+
+@functools.lru_cache(maxsize=None)
+def _note_once(problem) -> None:
+    """Log *problem* once: the keyboard's options are read before every typed chunk."""
+    logger.info(problem)
 
 
 def _with_variables(text, variables):
@@ -55,12 +73,13 @@ def _with_variables(text, variables):
     return text
 
 
-def _expanded(text, folder, variables, included) -> list:
-    """*text*'s lines, each with the $variables set before it filled in and
-    each include replaced by the lines of the files it names, found from
-    *folder*. *variables* gathers the $variables set so far; *included* the
-    files read."""
-    lines = []
+def _expand(text, folder, variables, included, lines, strict) -> None:
+    """Add *text*'s lines to *lines*, each with the $variables set before it
+    filled in and each include replaced by the lines of the files it names,
+    found from *folder*. *variables* gathers the $variables set so far;
+    *included* the files read. An included file that can't be read raises
+    OSError with *strict* (read_optional); more files than are read raise
+    TooManyFiles, with the lines before it added."""
     for line in text.splitlines():
         setting = _SET.match(line)
         if setting:
@@ -77,19 +96,18 @@ def _expanded(text, folder, variables, included) -> list:
             if real in included:
                 continue
             if len(included) == _MOST_FILES:
-                # Guessing past what can be read would take keys the user binds.
-                raise ValueError(f"Sway's config includes more than {_MOST_FILES} files; "
-                                 f"{path} and any after it weren't read")
+                raise TooManyFiles(f"Sway's config includes more than {_MOST_FILES} files; "
+                                   f"{path} and any after it weren't read")
             included.add(real)
-            lines += _expanded(read_optional(path), os.path.dirname(real), variables, included)
-    return lines
+            _expand(read_optional(path, strict), os.path.dirname(real), variables, included,
+                    lines, strict)
 
 
 def _included_paths(paths, folder) -> list:
     """The files an include of *paths* ("keys/common 'my keys'") reads, in
     order: each path split off as a shell would, ~ and $VARIABLES of the
-    environment filled in, and its glob expanded from *folder*. None when
-    the quotes don't close, as Sway's wordexp refuses that."""
+    environment filled in, and its glob expanded from *folder*. None of
+    them when the quotes don't close, as Sway's wordexp refuses that."""
     try:
         words = shlex.split(paths)
     except ValueError:
@@ -114,11 +132,20 @@ def _top_folder(path) -> str:
     return os.path.join(desktop_detect.config_home(), "sway")
 
 
-def read(path) -> str:
+def read(path, strict=False) -> str:
     """The config of the Sway on the IPC socket at *path* as it loaded it,
     with the files it includes in place and the $variables filled in.
-    Raises OSError when Sway can't be asked, ValueError when it includes
-    more files than are read."""
-    lines = _expanded(i3_request(path, I3_GET_CONFIG).get("config", ""), _top_folder(path),
-                      {}, set())
+    Raises OSError when Sway can't be asked. With *strict*, for a hotkey
+    claim, an included file that can't be read raises OSError, and more
+    included files than are read TooManyFiles (a ValueError); without, the
+    first is read as empty and past the second the rest is left out, each
+    logged."""
+    lines = []
+    try:
+        _expand(i3_request(path, I3_GET_CONFIG).get("config", ""), _top_folder(path), {}, set(),
+                lines, strict)
+    except TooManyFiles as e:
+        if strict:
+            raise
+        _note_once(str(e))
     return "\n".join(lines)

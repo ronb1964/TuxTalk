@@ -218,6 +218,21 @@ def test_a_key_bound_in_the_second_file_of_one_sway_include_stays_theirs(sway, t
     assert sway.bindings == {"F8": "exec mpc toggle"}
 
 
+def test_a_key_in_an_included_file_that_cant_be_read_stays_theirs(sway, tmp_path,
+                                                                  monkeypatch):
+    """Read as empty, the file's F8 was taken from the user, then unbound
+    when dictation stopped: nothing is held instead."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    (tmp_path / "sway").mkdir()
+    (tmp_path / "sway" / "keys").write_bytes(b"# caf\xe9\nbindsym F8 exec mpc toggle\n")
+    sway.config = "include keys\n"
+    sway.bindings["F8"] = "exec mpc toggle"
+    assert th.claim(_cfg()) is False
+    assert _ours(sway) == []
+    th.release()
+    assert sway.bindings == {"F8": "exec mpc toggle"}
+
+
 def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, tmp_path,
                                                                         monkeypatch, caplog):
     """Past the files read, a key bound in one not read would be taken:
