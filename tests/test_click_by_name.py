@@ -446,9 +446,10 @@ def test_a_button_the_app_refuses_to_press_says_so(window, monkeypatch):
 
 
 def _answer_or_none(work, fake):
+    """atspi_helper.on_bus's answer: an error, or no answer in time, is none."""
     try:
         return work(fake)
-    except GLib.Error:
+    except (GLib.Error, atspi_helper.OutOfTime):
         return None
 
 
@@ -697,9 +698,17 @@ def test_where_windows_cant_be_told_apart_a_folder_is_selected_not_clicked(windo
 
 def test_a_number_whose_target_doesnt_answer_presses_nothing(window, monkeypatch):
     """No answer in time isn't "still there": it was pressed all the same."""
-    window.add(BUTTON, "Save", ["click"])
+    save = window.add(BUTTON, "Save", ["click"])
     _numbers_up(window, monkeypatch)
-    monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: None)
+    states = window.states
+
+    def save_too_slow(node):
+        if node == save:
+            raise atspi_helper.OutOfTime
+        return states(node)
+    monkeypatch.setattr(window, "states", save_too_slow)
+    monkeypatch.setattr(atspi_helper, "on_bus",
+                        lambda what, budget, work: _answer_or_none(work, window))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is False
     assert _pressed(window) == [] and window.seen["said"] == ["no_number"]
 
