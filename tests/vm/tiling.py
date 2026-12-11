@@ -73,16 +73,23 @@ def window_place(run, title):
     return (rect["x"], rect["y"], rect["width"], rect["height"]) if rect else None
 
 
+def _refusal(done):
+    """What a compositor command that wasn't taken said: its answer and its
+    error output, with its exit status when that isn't 0."""
+    said = "; ".join(text for text in (done.stdout.strip(), done.stderr.strip()) if text)
+    return (said or "no answer") + (f" (exit status {done.returncode})" if done.returncode else "")
+
+
 def _dispatch(run, lua, old_words):
     """Have Hyprland do *lua* (0.57 on) or, where that's refused (before,
     and 0.55 and 0.56 with a hyprland.conf), *old_words*: None when one was
     done, else what it answered to each."""
     replies = []
     for command in (lua, old_words):
-        reply = session_output(run, "hyprctl", "dispatch", command).strip()
-        if reply == "ok":
+        done = run.vm.session("hyprctl", "dispatch", command, check=False)
+        if done.stdout.strip() == "ok":
             return None
-        replies.append(f"{command.split('(')[0].split()[0]}: {reply or 'no answer'}")
+        replies.append(f"{command.split('(')[0].split()[0]}: {_refusal(done)}")
     return " / ".join(replies)
 
 
@@ -92,7 +99,8 @@ def first_workspace(run):
     if kind(run) == "hyprland":
         refused = _dispatch(run, 'hl.dsp.focus({ workspace = "1" })', "workspace 1")
     else:
-        refused = session_output(run, "swaymsg", "workspace", "number", "1").strip()
+        done = run.vm.session("swaymsg", "workspace", "number", "1", check=False)
+        refused = _refusal(done) if done.returncode else None
     time.sleep(0.5)
     if (now := current(run)) != 1:
         raise Abort(f"workspace 1 could not be brought back (workspace {now} in use; "
@@ -108,7 +116,7 @@ def float_window(run, title, floating):
                 else "floating disable")
         done = run.vm.session("swaymsg", f'[title="^{title}$"] {what}', check=False)
         time.sleep(0.5)
-        return None if done.returncode == 0 else f"swaymsg: {done.stdout.strip()}"
+        return None if done.returncode == 0 else f"swaymsg: {_refusal(done)}"
     window = f'window = "title:^{title}$"'
     old_window = f"title:^{title}$"
     steps = ([(f'hl.dsp.window.float({{ {window}, action = "enable" }})',

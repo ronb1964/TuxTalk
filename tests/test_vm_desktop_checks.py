@@ -323,7 +323,7 @@ class Hyprland:
         self.sent.append(dispatch)
         taken = self.lua if dispatch.startswith("hl.dsp.") else self.old_words
         return types.SimpleNamespace(stdout="ok\n" if taken else "Invalid dispatcher\n",
-                                     returncode=0)
+                                     stderr="", returncode=0)
 
 
 @pytest.fixture
@@ -357,6 +357,19 @@ def test_a_float_refused_both_ways_says_what_hyprland_answered(no_waiting):
     refused = tiling.float_window(types.SimpleNamespace(vm=vm), "TT Sink", False)
     assert refused == ("hl.dsp.window.float: Invalid dispatcher / "
                        "settiled: Invalid dispatcher")
+
+
+@pytest.mark.parametrize("tag", ["hyprland", "sway"])
+def test_a_compositor_command_that_fails_silently_says_its_error_and_exit_status(
+        no_waiting, tag):
+    """hyprctl and swaymsg print why they failed (no compositor to talk to)
+    on their error output: the report said only "no answer"."""
+    failed = types.SimpleNamespace(stdout="", stderr="Couldn't connect to the socket",
+                                   returncode=1)
+    vm = types.SimpleNamespace(spec=types.SimpleNamespace(tags=(tag,)),
+                               session=lambda *_command, check=True: failed)
+    refused = tiling.float_window(types.SimpleNamespace(vm=vm), "TT Sink", False)
+    assert "Couldn't connect to the socket (exit status 1)" in refused
 
 
 @pytest.mark.parametrize("centred", [
