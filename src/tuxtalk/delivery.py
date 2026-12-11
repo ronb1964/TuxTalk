@@ -279,6 +279,8 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     if deleted:
         last_dictation.trim_shown(text, len(text))
         # A voice move's place in the text (nav_context) was in what's gone.
+        # Not forget_typed(): the rest on screen is known (trim_shown), and
+        # the text typed next continues the sentence as before.
         rs.state.last_inserted_text, rs.state.nav_context = "", None
     return bool(deleted)
 
