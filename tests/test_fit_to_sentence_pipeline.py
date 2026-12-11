@@ -324,6 +324,16 @@ def test_numbers_follow_the_language_whisper_heard(english_or_german, monkeypatc
     assert english_or_german["typed"] == ["Wir treffen uns um 14:30. "]
 
 
+def test_a_language_off_the_pickers_heard_keeps_the_settings_rules(desktop, monkeypatch):
+    """Whisper hears a short English word as Welsh now and then; Welsh's
+    rules took a name's capital in the middle of a sentence."""
+    from tuxtalk.language_limit import Heard
+    monkeypatch.setattr(pipeline, "_languages", lambda language: frozenset({"en"}))
+    desktop["around"] = ("I met ", " today")
+    dictate(monkeypatch, Heard("Sarah.", "cy"))
+    assert desktop["typed"] == ["Sarah"]
+
+
 def test_an_engine_that_doesnt_say_keeps_the_settings_guess(english_or_german, monkeypatch):
     """Parakeet doesn't say what it heard: "um" may be German's word."""
     dictate(monkeypatch, "Wir treffen uns um 14 Uhr.")
