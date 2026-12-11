@@ -13,9 +13,9 @@ and never the absence of one. A desktop that can't do a command says so
 with a note in the log: COSMIC can't place windows or switch desktops,
 Hyprland and Sway can't snap a window, show the desktop or open an overview
 and centre only a floating window, X11 desktops have no overview, a
-one-screen VM has no other screen. Those are checked as the note, and GNOME without the TuxTalk extension (which can't
-tell which window has the focus) is skipped until the extension is there
-(checks_extension.AGAIN). What the VM can't judge is Ron's part: how the
+one-screen VM has no other screen. Those are checked as the note, and
+GNOME without the TuxTalk extension (which can't tell which window has the
+focus) is skipped until the extension is there (checks_extension.AGAIN). What the VM can't judge is Ron's part: how the
 commands feel on his own desktop and screens.
 """
 import contextlib
