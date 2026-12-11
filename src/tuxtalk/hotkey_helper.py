@@ -78,18 +78,19 @@ being dictated into. That's allowed once per press of a hotkey (never Esc)
 that is physically held, for one client at a time. Left Ctrl is never hidden
 on its own, only as the modifier of a held hotkey. It grabs the keyboard the
 press came from, and another real keyboard only if it holds a modifier
-reported with the press (Shift for a voice edit, on a split keyboard). One
-that's a mouse as well (a Logitech one: see check_keyboard) moves no pointer
-while it's held, and one holding a modifier for a hotkey pressed elsewhere
-isn't held: that HIDE is refused. It ends by itself as soon as that key
-comes up there, when someone else's session comes to the front, when the
-program that asked goes away, or after 15 minutes at most. A press's release
-is reported from the keyboard it was pressed on, so holding the same key on
-another keyboard can't keep a recording or a grab going. Left Ctrl's own
-release waits for the last keyboard of its group holding it: the desktop
-sees Ctrl down until then, and TuxTalk mustn't type under it. A keyboard the
-helper may only read (its node isn't writable for the input group) is never
-held: its keys are reported, and a held hotkey reaches the desktop as it is.
+reported with the press (Shift for a voice edit, on a split keyboard); any
+other modifier down on one it holds is hidden too (see let_up). One that's a
+mouse as well (a Logitech one: see check_keyboard) moves no pointer while
+held, and one holding a modifier for a hotkey pressed elsewhere isn't held:
+that HIDE is refused. It ends by itself as soon as that key comes up there,
+when someone else's session comes to the front, when the program that asked
+goes away, or after 15 minutes at most. A press's release is reported from
+the keyboard it was pressed on, so holding the same key on another keyboard
+can't keep a recording or a grab going. Left Ctrl's own release waits for
+the last keyboard of its group holding it: the desktop sees Ctrl down until
+then, and TuxTalk mustn't type under it. A keyboard the helper may only read
+(its node isn't writable for the input group) is never held: its keys are
+reported, and a held hotkey reaches the desktop as it is.
 
 What the helper can't stop: TuxTalk types through /dev/uinput, which the
 user at the screen gets (secure_input.py), so any program they run can type
@@ -143,7 +144,7 @@ import sys
 import time
 
 PROTOCOL = 1
-VERSION = "1.17"
+VERSION = "1.18"
 
 DEFAULT_SOCKET_DIR = "/run/tuxtalk-hotkeys"
 SOCKET_NAME = "hotkeys.sock"
@@ -355,9 +356,8 @@ def udev_tags(rdev, data_dir=UDEV_DATA_DIR):
 
 
 def _writable_by_others(st, tags):
-    if "uaccess" in tags or st.st_mode & 0o002:
-        return True
-    return bool(st.st_mode & 0o020) and st.st_gid not in (0, *os.getgroups())
+    return ("uaccess" in tags or bool(st.st_mode & 0o002)
+            or (bool(st.st_mode & 0o020) and st.st_gid not in (0, *os.getgroups())))
 
 
 def others_can_write(st, data_dir=UDEV_DATA_DIR):
@@ -851,10 +851,9 @@ class Helper:
         """Before the real keyboards' modifiers count together for a key on
         *keyboard*, make sure none of them has become one a program can
         write to since the last scan (reclassify)."""
-        if keyboard.group != "real":
-            return
-        for k in [k for k in self.keyboards.values() if k.group == "real"]:
-            self.reclassify(k)
+        if keyboard.group == "real":
+            for k in [k for k in self.keyboards.values() if k.group == "real"]:
+                self.reclassify(k)
 
     # -- state ------------------------------------------------------------------------
 
@@ -1145,7 +1144,7 @@ class Helper:
             return False            # holds none of them (listen_only_holding)
         if keyboard.mouse and not is_origin:
             return self.never_hold_mouse(keyboard, codes)
-        released = self.let_up(keyboard, codes)
+        released = self.let_up(keyboard, codes, is_origin)
         if released is None:
             return None
         if not (is_origin or released):
@@ -1184,16 +1183,18 @@ class Helper:
         log(f"not holding {keyboard.name!r}: a mouse too, maybe holding a modifier")
         return None
 
-    def let_up(self, keyboard, codes):
-        """Tell the desktop that those of *codes* down on *keyboard* went up;
-        the ones that were, or None when one couldn't be. The desktop then
-        still sees it down: a Right Ctrl it holds would turn TuxTalk's typing
-        into shortcuts, so nothing may be called hidden. What did go up is
-        left up for it."""
+    def let_up(self, keyboard, codes, is_origin):
+        """Tell the desktop that those of *codes* down on *keyboard* went up, and
+        any other modifier there if it's to be held (*is_origin*, or holding some
+        of *codes*): pressed after the hotkey, the desktop would miss its release
+        (Shift stuck). The ones that were, or None when one couldn't be (the
+        desktop still sees it down: a Right Ctrl makes typing shortcuts there)."""
         really_down = keyboard.kernel_down()
         if really_down is None:
             return None                 # nothing sent yet: nothing to take back
         wanted = [c for c in codes if c in really_down]
+        if wanted or is_origin:
+            wanted += sorted((really_down & MODIFIERS) - set(codes))
         released = [c for c in wanted if self.inject(keyboard, c, 0)]
         if len(released) == len(wanted):
             return released
@@ -1376,16 +1377,15 @@ class Helper:
         except OSError as e:
             # Gone (unplugged), or failing in a way the next scan may mend:
             # either way, stop reading it rather than spin on it.
-            if e.errno not in (errno.ENODEV, errno.EIO, errno.EBADF):
+            gone = e.errno in (errno.ENODEV, errno.EIO, errno.EBADF)
+            if not gone:
                 log(f"couldn't read keyboard {keyboard.name!r}: {e}")
                 # By its descriptor: the path may hold a new device by now.
                 identity = node_identity(keyboard.fd)
                 if identity is not None:
                     self.unreadable[keyboard.path] = (
                         identity, time.monotonic() + UNREADABLE_RETRY_S)
-                self.drop_keyboard(keyboard, "let go")
-                return 0
-            self.drop_keyboard(keyboard)
+            self.drop_keyboard(keyboard, "gone" if gone else "let go")
             return 0
         for offset in range(0, len(data) - EVENT.size + 1, EVENT.size):
             sec, usec, kind, code, value = EVENT.unpack_from(data, offset)

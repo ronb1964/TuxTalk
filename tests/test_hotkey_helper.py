@@ -17,7 +17,7 @@ from hotkey_helper_fakes import ready_client as _ready
 from tuxtalk import hotkey_helper as hh
 
 F8, F9, ESC, P, A = 66, 67, 1, 25, 30
-LCTRL, LALT, LSHIFT = 29, 56, 42
+LCTRL, LALT, LSHIFT, RSHIFT = 29, 56, 42, 54
 HELLO = f"HELLO 1 {hh.VERSION} keyboards=1"      # the setup's one keyboard
 
 
@@ -170,6 +170,42 @@ def test_hide_tells_the_desktop_it_went_up_then_keeps_the_keyboards(setup):
     say(sock, "UNHIDE")
     assert heard(sock) == ["UP 66", "OK UNHIDE"]
     assert kb.calls[-1] == ("grab", False) and helper.hide is None
+
+
+def test_a_modifier_pressed_just_after_the_hotkey_is_hidden_with_it(setup):
+    """Shift and F8 pressed together, F8 a hair first: TuxTalk hears F8
+    alone and asks to hide only it, but the desktop saw Shift go down. Left
+    down for it, Shift's release while the keyboard is held would never
+    reach it, and everything typed after came out in capitals."""
+    helper, kb, connect, say, heard, _seat = setup
+    sock = _ready(connect, say, heard)
+    kb.press(F8)
+    assert heard(sock) == ["DOWN 66 -"]
+    kb.press(RSHIFT)
+    say(sock, "HIDE 66")
+    assert heard(sock) == ["OK HIDE"]
+    assert kb.calls == [("inject", F8, 0), ("inject", RSHIFT, 0), ("grab", True),
+                        ("inject", F8, 1), ("inject", RSHIFT, 1)]
+    kb.press(RSHIFT, 0)
+    kb.press(F8, 0)
+    assert heard(sock) == ["UP 66"]          # nothing said about Shift, never reported
+    assert helper.hide is None and kb.down == set()
+
+
+def test_a_modifier_on_a_keyboard_not_held_is_left_alone(setup):
+    """Shift held on the laptop's own keyboard while F8 is held on a USB
+    one: that keyboard isn't held, so the desktop sees Shift's release."""
+    helper, kb, connect, say, heard, _seat = setup
+    other = FakeKeyboard("/dev/input/event-other")
+    kb.group = other.group = "real"
+    helper.keyboards[other.path] = other
+    sock = _ready(connect, say, heard)
+    kb.press(F8)
+    heard(sock)
+    other.press(RSHIFT)
+    say(sock, "HIDE 66")
+    assert heard(sock) == ["OK HIDE"]
+    assert other.calls == []
 
 
 def test_hide_is_refused_unless_the_hotkey_is_held(setup):
