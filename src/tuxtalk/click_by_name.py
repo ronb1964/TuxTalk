@@ -63,14 +63,18 @@ def act(request, beeps_on: bool) -> bool | None:
     return _click_named(request.name, beeps_on)
 
 
-def _look():
-    """(the window's box, its targets) of the window with the focus, or
-    None when it can't be told which window that is, or it doesn't answer."""
+def _look(where):
+    """(the app's window on the accessibility bus, its box, its targets) of
+    *where*'s app, the window it calls active, or None when it has none, or
+    doesn't answer. Asked of *where*'s app, not of a fresh look: an Alt+Tab
+    and back meanwhile found another app's buttons, then pressed with every
+    check of *where* passed."""
     def look(asker):
-        window = asker.focused_window(focused_window.focused_app)
+        window = asker.focused_window(lambda: focused_window.app_of(where))
         if window is None:
             return None
-        return click_targets.window_box(asker, window), click_targets.collect(asker, window)
+        return (window, click_targets.window_box(asker, window),
+                click_targets.collect(asker, window))
     return atspi_helper.on_bus("Click by name", LOOK_S, look)
 
 
@@ -80,11 +84,11 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
     where = focused_window.look()
     if _focus_unknown(where, beeps_on):
         return False
-    found = _look()
+    found = _look(where)
     if found is None:
         logger.info("Click by name: the window doesn't tell what's in it; typed as words")
         return None
-    box, targets = found
+    window, box, targets = found
     picked = click_match.matches(name, [t.name for t in targets], [t.kind for t in targets])
     if not picked:
         logger.info(f"Click by name: nothing of {len(targets)} is called that; typed as words")
@@ -92,9 +96,9 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
     if len(picked) == 1:
         # Numbers left up could press what this click closed or moved.
         hide("a click by name")
-        return _press(targets[picked[0]], where, box, beeps_on, name)
+        return _press(targets[picked[0]], window, where, box, beeps_on, name)
     logger.info(f"Click by name: {len(picked)} things are called that; numbering them")
-    return _put_up([targets[i] for i in picked[:MAX_NUMBER]], box, where, beeps_on)
+    return _put_up([targets[i] for i in picked[:MAX_NUMBER]], window, box, where, beeps_on)
 
 
 def _number_all(beeps_on: bool) -> bool:
@@ -102,15 +106,15 @@ def _number_all(beeps_on: bool) -> bool:
     where = focused_window.look()
     if _focus_unknown(where, beeps_on):
         return False
-    found = _look()
+    found = _look(where)
     if found is None:
         say("cant_see_buttons", beeps_on)
         return False
-    box, targets = found
+    window, box, targets = found
     if not targets:
         say("nothing_to_number", beeps_on)
         return False
-    return _put_up(targets[:MAX_NUMBER], box, where, beeps_on)
+    return _put_up(targets[:MAX_NUMBER], window, box, where, beeps_on)
 
 
 def _focus_unknown(where, beeps_on: bool) -> bool:
@@ -123,9 +127,10 @@ def _focus_unknown(where, beeps_on: bool) -> bool:
     return True
 
 
-def _put_up(targets, box, where, beeps_on: bool) -> bool:
-    """Show the numbers on *targets*; the ready beep says they're up."""
-    if not gtk_loop.call(click_numbers.show, targets, box, where):
+def _put_up(targets, window, box, where, beeps_on: bool) -> bool:
+    """Show the numbers on *targets*, found in the app's *window*; the ready
+    beep says they're up."""
+    if not gtk_loop.call(click_numbers.show, targets, box, where, window):
         say("numbers_need_x", beeps_on)
         return False
     threading.Thread(target=_watch_focus, args=(where, click_numbers.shown_count()),
@@ -153,39 +158,41 @@ def _pick(number: int, beeps_on: bool) -> bool:
     """A number said while numbers show: press that one, and take them down."""
     chosen = click_numbers.number(number)
     now = None if chosen is None else atspi_helper.on_bus(
-        "Click", LOOK_S, lambda asker: _again(asker, chosen[0], chosen[2]))
+        "Click", LOOK_S, lambda asker: _again(asker, chosen[0], chosen[2], chosen[3]))
     if now is None:
         say("no_number", beeps_on, number=number)
         return False
     hide("one was picked")
     target, box = now
-    return _press(target, chosen[1], box, beeps_on, target.name or str(number))
+    return _press(target, chosen[3], chosen[1], box, beeps_on, target.name or str(number))
 
 
-def _again(asker, target, box):
-    """(*target*, its window's *box*) as they are now, or None when it no
-    longer says it's on screen, or doesn't answer: the numbers stay up half
-    a minute, and a real click meanwhile can have closed what one is beside.
-    An entry, clicked on its middle, is placed afresh: a scroll or a resize
-    moves it."""
+def _again(asker, target, box, window):
+    """(*target*, the *box* of the app's *window* it was found in) as they
+    are now, or None when it no longer says it's on screen, or doesn't
+    answer: the numbers stay up half a minute, and a real click meanwhile
+    can have closed what one is beside. An entry, clicked on its middle, is
+    placed afresh, by its own window: a scroll or a resize moves it, and
+    the window with the focus for a moment may be another."""
     if not click_targets.showing(asker, target):
         return None
     if target.action is not None:
         return target, box
-    window = asker.focused_window(focused_window.focused_app)
-    return (click_targets.located(asker, target),
-            None if window is None else click_targets.window_box(asker, window))
+    return click_targets.located(asker, target), click_targets.window_box(asker, window)
 
 
-def _press(target, where, box, beeps_on: bool, said: str) -> bool:
-    """Press *target* in the window *where* (its box *box*, as
-    click_targets.window_box): by its own action, or, for an entry of a list
+def _press(target, window, where, box, beeps_on: bool, said: str) -> bool:
+    """Press *target*, found in the app's *window*, in the window *where*
+    (its box *box*, as click_targets.window_box), once *window* is known to
+    be *where*'s (_found_in_focus): by its own action, or, for an entry of a list
     or grid, a click on its middle with the mouse grid's checked pointer
     (_click_entry); where that can't be done, it's selected in its list and
     Enter pressed, which opens it where the list has the keyboard (GNOME
     Files). Nothing is pressed once Esc has cancelled the dictation or
     another window has the focus, asked first and again right before the
     press: the look, the pointer's checks and the bus can each take seconds."""
+    if not _found_in_focus(window, where, beeps_on):
+        return False
     clicked = _click_entry(target, where, box, beeps_on) if target.action is None else None
     if clicked is not None:
         if clicked:
@@ -213,6 +220,20 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     logger.info(f"Clicked by name: a {target.kind}")
     beeps.beep(beeps_on, *beeps.READY_BEEP)
     return True
+
+
+def _found_in_focus(window, where, beeps_on: bool) -> bool:
+    """Whether the app's *window* the target was found in is still the one
+    *where*'s app calls active; says so when not. With the focus on
+    another of its windows and back while it was looked through, the
+    targets are that one's, and every check of *where* passes."""
+    now = atspi_helper.on_bus(
+        "Click", LOOK_S, lambda asker: asker.focused_window(lambda: focused_window.app_of(where)))
+    if now is not None and now == window:
+        return True
+    logger.info("Click by name not done: the window it was found in no longer has the focus")
+    notices.edit_problem("focus_moved", beeps_on)
+    return False
 
 
 def _click_entry(target, where, box, beeps_on: bool) -> bool | None:

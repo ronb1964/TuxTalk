@@ -135,7 +135,9 @@ def test_german_numbers():
 class FakeWindow:
     """A window's accessible objects as click_targets asks them: each a
     (role, name, actions, box) by its path; *collection* False is an app
-    without the Collection interface (Qt 5), so it's walked."""
+    without the Collection interface (Qt 5), so it's walked. *focus_of*,
+    when set, gives the window the bus calls active for an app
+    (focused_window's focused_app answer), else it's always this one."""
 
     def __init__(self, collection=True):
         self.nodes, self.calls, self.collection = {}, [], collection
@@ -144,13 +146,22 @@ class FakeWindow:
         self.window = (":app", "/window")
         self.nodes[self.window] = dict(role=1, name="", actions=[], box=(0, 0, 800, 600),
                                        children=[], showing=True)
+        self.focus_of = None
 
-    def add(self, role, name, actions=(), box=(10, 20, 80, 30), showing=True):
+    def add(self, role, name, actions=(), box=(10, 20, 80, 30), showing=True, parent=None):
         node = (":app", f"/{len(self.nodes)}")
+        parent = parent or self.window
         self.nodes[node] = dict(role=role, name=name, actions=list(actions), box=box,
-                                children=[], showing=showing)
-        self.nodes[self.window]["children"].append(node)
+                                children=[], showing=showing, parent=parent)
+        self.nodes[parent]["children"].append(node)
         return node
+
+    def add_window(self, box=(0, 0, 800, 600)):
+        """Another window, of this app or another; its path."""
+        window = (":app", f"/window{len(self.nodes)}")
+        self.nodes[window] = dict(role=1, name="", actions=[], box=box, children=[],
+                                  showing=True)
+        return window
 
     def call(self, node, interface, method, args=None, slow=False):
         self.calls.append((node, method, args.unpack() if args is not None else None))
@@ -165,9 +176,9 @@ class FakeWindow:
         if method == "GetRole":
             return (n["role"],)
         if method == "Get":
-            return (self.window,) if args.unpack()[1] == "Parent" else (n["name"],)
+            return (n["parent"],) if args.unpack()[1] == "Parent" else (n["name"],)
         if method == "GetIndexInParent":
-            return (self.nodes[self.window]["children"].index(node),)
+            return (self.nodes[n["parent"]]["children"].index(node),)
         if method == "SelectChild":
             return (True,)
         if method == "GetExtents":
@@ -193,7 +204,7 @@ class FakeWindow:
             1 << 12 if node in self.focused else 0)
 
     def focused_window(self, focused_app):
-        return self.window
+        return self.window if self.focus_of is None else self.focus_of(focused_app())
 
     def toolkit(self, node):
         return self.toolkit_name
@@ -342,9 +353,10 @@ def window(monkeypatch):
     seen = dict(numbered=[], said=[], keys=[], beeps=[])
     monkeypatch.setattr(atspi_helper, "on_bus", lambda what, budget, work: work(fake))
     monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
+    monkeypatch.setattr("tuxtalk.compositor_focus.window_pid", lambda window_id: None)
     monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
     monkeypatch.setattr(click_numbers, "show",
-                        lambda targets, size, where: seen["numbered"].append(
+                        lambda targets, size, where, found_in: seen["numbered"].append(
                             ([t.name for t in targets], size, where)) or True)
     monkeypatch.setattr(click_by_name, "say", lambda kind, beeps_on, **k: seen["said"].append(kind))
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps_on: seen["said"].append(kind))
@@ -531,7 +543,7 @@ def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeyp
     assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), KATE)]
     targets = click_targets.collect(window, window.window)
     monkeypatch.setattr(click_numbers, "number",
-                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600)))
+                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600), window.window))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
     monkeypatch.setattr(click_numbers, "hide", lambda: None)
     assert click_by_name.act(ClickRequest(number=2), beeps_on=True) is True
@@ -542,7 +554,7 @@ def _numbers_up(window, monkeypatch):
     """The numbers as "show numbers" put them up in *window*."""
     targets = click_targets.collect(window, window.window)
     monkeypatch.setattr(click_numbers, "number",
-                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600)))
+                        lambda n: (targets[n - 1], KATE, (0, 0, 800, 600), window.window))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
     monkeypatch.setattr(click_numbers, "hide", lambda: None)
 
@@ -683,6 +695,80 @@ def test_a_folder_isnt_clicked_when_another_window_had_the_focus_as_its_frame_wa
     monkeypatch.setattr(mouse_grid, "click_at", click_at)
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is False
     assert clicked == [] and window.seen["said"] == ["focus_moved"]
+
+
+# Kate's second window, as the compositor tells it.
+KATE_2 = ("kate", ("compositor", 9))
+
+
+def _focus_away_while_looking(window, monkeypatch, away, away_window):
+    """An Alt+Tab to *away* (a look; its window on the bus *away_window*)
+    right after the first look, and back to Kate once a window has been
+    looked through. The bus calls an app's window active only while it's
+    that app's turn."""
+    focus = [KATE]
+
+    def look(*a):
+        now = focus[0]
+        if now == KATE and not looks:
+            focus[0] = away
+        looks.append(now)
+        return now
+    looks = []
+    monkeypatch.setattr(focused_window, "look", look)
+
+    def active(app):
+        if app is None or app[0] != focus[0][0]:
+            return None
+        return window.window if focus[0] == KATE else away_window
+    window.focus_of = active
+    collect = click_targets.collect
+
+    def collect_then_back(asker, found_in):
+        found = collect(asker, found_in)
+        focus[0] = KATE
+        return found
+    monkeypatch.setattr(click_targets, "collect", collect_then_back)
+
+
+def test_nothing_is_pressed_that_was_found_while_another_app_had_the_focus(window, monkeypatch):
+    """Dolphin's Save was found, and pressed with the focus back in Kate,
+    where every check looked."""
+    window.add(BUTTON, "Save", ["click"])
+    dolphin = window.add_window()
+    dolphins_save = window.add(BUTTON, "Save", ["click"], parent=dolphin)
+    _focus_away_while_looking(window, monkeypatch, DOLPHIN, dolphin)
+    click_by_name.act(ClickRequest(name="save"), beeps_on=True)
+    assert dolphins_save not in [node for node, _method, _args in _pressed(window)]
+
+
+def test_nothing_is_pressed_that_was_found_in_another_window_of_the_app(window, monkeypatch):
+    """Kate's second window had the focus a moment while the window was
+    looked through: its Save was pressed, in a window nobody was in."""
+    window.add(BUTTON, "Save", ["click"])
+    second = window.add_window()
+    window.add(BUTTON, "Save", ["click"], parent=second)
+    _focus_away_while_looking(window, monkeypatch, KATE_2, second)
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_a_numbered_folder_is_placed_by_its_own_window_with_the_focus_away_a_moment(
+        window, monkeypatch):
+    """The box was read from the window with the focus as the number was
+    said: Dolphin's for a moment, and the folder in Kate was clicked at
+    Dolphin's scale."""
+    clicked = _numbered_folder_moved(window, monkeypatch, (10, 120, 80, 30))
+    dolphin = window.add_window(box=(0, 0, 800, 600))
+    focus = [KATE]
+    window.focus_of = lambda app: window.window if focus[0] == KATE else dolphin
+    showing, located = click_targets.showing, click_targets.located
+    monkeypatch.setattr(click_targets, "showing",
+                        lambda asker, t: focus.__setitem__(0, DOLPHIN) or showing(asker, t))
+    monkeypatch.setattr(click_targets, "located",
+                        lambda asker, t: focus.__setitem__(0, KATE) or located(asker, t))
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
+    assert clicked == [(100, 270)]
 
 
 def test_where_windows_cant_be_told_apart_a_folder_is_selected_not_clicked(window,
@@ -879,7 +965,7 @@ SAVE = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
 def numbers_up(monkeypatch):
     """Numbers up once in Firefox, as show() leaves them, with none drawn;
     the focus watch asks every time without waiting."""
-    monkeypatch.setattr(click_numbers, "_up", ([SAVE], FIREFOX, (0, 0, 800, 600)))
+    monkeypatch.setattr(click_numbers, "_up", ([SAVE], FIREFOX, (0, 0, 800, 600), None))
     monkeypatch.setattr(click_numbers, "_shown", 1)
     monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
     monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
@@ -913,7 +999,7 @@ def test_a_slow_watch_leaves_numbers_put_up_meanwhile(numbers_up, monkeypatch):
     """Numbers put up again in Dolphin while the old watch waited for its
     answer were taken down by it."""
     def look(*a):
-        monkeypatch.setattr(click_numbers, "_up", ([SAVE], DOLPHIN, (0, 0, 800, 600)))
+        monkeypatch.setattr(click_numbers, "_up", ([SAVE], DOLPHIN, (0, 0, 800, 600), None))
         monkeypatch.setattr(click_numbers, "_shown", 2)
         return DOLPHIN
     monkeypatch.setattr(focused_window, "look", look)
