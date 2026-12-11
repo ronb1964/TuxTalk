@@ -747,6 +747,7 @@ class _Level3Watch:
     def __init__(self):
         self.due = time.time() + LAYOUT_RECHECK_S     # _watch has just read them
         self.found = None       # set by the reading thread, taken by poll
+        self.found_lock = threading.Lock()  # so poll never clears an answer it didn't take
         self.last = None        # the read before, which a new answer must match
         self.failed = False
         self.built_for = None   # the layout the hotkey loop's keys were made on
@@ -760,7 +761,8 @@ class _Level3Watch:
         if now >= self.due:
             self.due = now + LAYOUT_RECHECK_S
             threading.Thread(target=self._read, daemon=True).start()
-        found, self.found = self.found, None
+        with self.found_lock:
+            found, self.found = self.found, None
         if found is None:
             return None
         agreed, self.last = found == self.last, found
@@ -769,7 +771,9 @@ class _Level3Watch:
     def _read(self) -> None:
         from .keyboard_layout import active_layout, level3_keys
         try:
-            self.found = (level3_keys(), active_layout())
+            found = (level3_keys(), active_layout())
+            with self.found_lock:
+                self.found = found
             self.failed = False
         except Exception as e:      # a bug of TuxTalk's own: the hotkeys go on as they are
             if not self.failed:
