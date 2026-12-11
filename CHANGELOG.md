@@ -157,8 +157,8 @@ before 0.15.0, so older entries use that name.
 - A tone rewrite that adds a "not", or drops one of several ("I can't come
   and I won't pay" made "... and I will pay"), is no longer typed: your
   words are typed as you said them, as when every "not" was dropped.
-  German and Spanish ones count too: "Ich kann nicht kommen" made more
-  formal as "Ich kann kommen" was typed.
+  German, Spanish, French, Italian, Portuguese and Dutch ones count too:
+  "Ich kann nicht kommen" made more formal as "Ich kann kommen" was typed.
 
 - German voice editing: "die Punkte entfernen" keeps the period of every day
   in a date span ("3./4. Mai", "3. bis 5. Mai"), not only the last one's.
