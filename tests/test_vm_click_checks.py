@@ -68,30 +68,43 @@ def test_the_count_of_numbers_shown_is_the_last_the_log_gives():
     assert clicks.numbers_shown("INFO - Click numbers not shown: no X display") is None
 
 
-class FakeVM:
-    """A VM whose file manager opens a window when started, which a quit in
-    the session closes if *quits*, and pkill if *killable*."""
+FILES = {"app": "Files", "index": 0, "title": "Home"}
 
-    def __init__(self, tags, quits=True, killable=True):
+
+class FakeVM:
+    """A VM whose file manager opens a window called Home when started,
+    which a quit in the session closes if *quits*, and pkill if *killable*.
+    *windows* are open before; *folder_there*: ~/Recipes or a bookmark to
+    it already is."""
+
+    def __init__(self, tags, quits=True, killable=True, windows=(), folder_there=False):
         self.spec = types.SimpleNamespace(tags=tags)
         self.home, self.quits, self.killable = "/home/ron", quits, killable
-        self.windows, self.session_calls = [], []
+        self.others, self.files, self.folder_there = list(windows), [], folder_there
+        self.session_calls, self.ssh_calls, self.answers = [], [], True
+
+    @property
+    def windows(self):
+        return self.others + self.files
 
     def ssh(self, command, check=True):
+        self.ssh_calls.append(command)
         if command.startswith("pkill") and self.killable:
-            self.windows = []
+            self.files = []
+        made = "mkdir" in command and not self.folder_there
+        return types.SimpleNamespace(returncode=0 if made or "mkdir" not in command else 1)
 
     def session(self, *command, check=True):
         self.session_calls.append(command)
         if self.quits:
-            self.windows = []
+            self.files = []
 
     def session_background(self, _name, *_command):
-        self.windows = [{"title": "Home"}]
+        self.files = [FILES]
 
     def ui(self, what, *args, timeout=20):
         if what == "windows":
-            return self.windows
+            return self.windows if self.answers else None
         return {"states": ["selected"]} if args[1] == f"~{clicks.FOLDER}" else None
 
 
@@ -187,4 +200,50 @@ def test_the_file_manager_is_quit_inside_the_desktop_session(said):
 def test_a_file_manager_that_stays_open_fails_the_check(said):
     said["click_recipes"] = CLICKED
     outcome = clicks.click_folder_by_name(FakeRun(quits=False, killable=False))
+    assert outcome.status == "fail" and "stayed open" in outcome.detail
+
+
+def test_a_recipes_folder_already_there_is_left_alone(said):
+    """With --as-is on a VM that had one, the check's rmdir removed a
+    folder it never made; and a second thing called Recipes is numbered,
+    not clicked."""
+    said["click_recipes"] = CLICKED
+    run = FakeRun(folder_there=True)
+    assert clicks.click_folder_by_name(run).status == "skip"
+    assert not any("rmdir" in c for c in run.vm.ssh_calls) and run.vm.files == []
+
+
+def test_the_folder_the_check_made_is_removed(said):
+    said["click_recipes"] = CLICKED
+    run = FakeRun()
+    clicks.click_folder_by_name(run)
+    assert run.vm.ssh_calls[-1] == f"rmdir ~/{clicks.FOLDER}"
+
+
+def test_a_window_called_home_already_open_doesnt_hide_the_file_managers(said):
+    said["click_recipes"] = CLICKED
+    run = FakeRun(windows=[{"app": "Notes", "index": 0, "title": "Home"}])
+    assert clicks.click_folder_by_name(run).status == "pass"
+
+
+def test_another_window_opening_meanwhile_isnt_the_file_manager_staying_open(said):
+    said["click_recipes"] = CLICKED
+    run = FakeRun(tags=("gnome",))
+    quit_files = run.vm.session
+
+    def quit_and_a_note_opens(*command, check=True):
+        quit_files(*command, check=check)
+        run.vm.others.append({"app": "Notes", "index": 0, "title": "Note"})
+    run.vm.session = quit_and_a_note_opens
+    assert clicks.click_folder_by_name(run).status == "pass"
+
+
+def test_an_accessibility_bus_that_stops_answering_isnt_taken_for_the_window_gone(said):
+    said["click_recipes"] = CLICKED
+    run = FakeRun(tags=("gnome",), quits=False, killable=False)
+
+    def quit_and_the_bus_fails(*_command, check=True):
+        run.vm.answers = False
+    run.vm.session = quit_and_the_bus_fails
+    outcome = clicks.click_folder_by_name(run)
     assert outcome.status == "fail" and "stayed open" in outcome.detail
