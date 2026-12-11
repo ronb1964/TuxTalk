@@ -2,6 +2,7 @@
 import pytest
 
 from tuxtalk import command_phrases
+from tuxtalk.click_phrases import ClickRequest
 from tuxtalk.mouse_phrases import MouseRequest
 
 
@@ -76,17 +77,25 @@ def test_literal_types_a_mouse_command():
         "literal five", navigation=True, actions=True, grid=True) == "five"
 
 
-@pytest.mark.parametrize("said", ["click the five buttons", "I moved here last year",
-                                  "move here now", "five buttons", "cancel my order"])
+@pytest.mark.parametrize("said", ["I moved here last year", "move here now", "five buttons",
+                                  "cancel my order"])
 def test_a_sentence_is_never_a_mouse_command(said):
-    """"click the five buttons" may be a click by name (click_phrases),
-    whose words are typed when nothing is called that; never the grid's."""
-    assert not isinstance(parse(said, grid=True), MouseRequest)
+    assert parse(said, grid=True) is None
 
 
-@pytest.mark.parametrize("said", ["²", "five²", "move ²", "click ٣"])
+def test_click_and_words_is_a_click_by_name_never_the_grids():
+    """"click the five buttons" names something to click (click_phrases),
+    whose words are typed when nothing is called that."""
+    assert parse("click the five buttons", grid=True) == ClickRequest(name="the five buttons")
+
+
+@pytest.mark.parametrize("said", ["²", "five²", "move ²"])
 def test_odd_digits_are_words_not_a_crash(said):
-    assert not isinstance(parse(said, grid=True), MouseRequest)
+    assert parse(said, grid=True) is None
+
+
+def test_click_and_an_odd_digit_is_a_name_not_a_crash():
+    assert parse("click ٣", grid=True) == ClickRequest(name="٣")
 
 
 @pytest.mark.parametrize("said", ["new tab", "close Firefox", "go to youtube dot com",
@@ -167,6 +176,10 @@ def test_with_a_grid_free_is_three(said, wanted):
     assert parse(said, grid=True) == wanted
 
 
-@pytest.mark.parametrize("said", ["Free.", "click free", "move free", "right free"])
+@pytest.mark.parametrize("said", ["Free.", "move free", "right free"])
 def test_free_is_a_word_without_a_grid(said):
-    assert not isinstance(parse(said, grid=False), MouseRequest)
+    assert parse(said, grid=False) is None
+
+
+def test_click_free_without_a_grid_is_a_click_by_name():
+    assert parse("click free", grid=False) == ClickRequest(name="free")

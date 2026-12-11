@@ -30,6 +30,22 @@ def _opened(phrase):
     return "open quote " if re.fullmatch(spoken_quotes.CLOSING, phrase) else ""
 
 
+# What each "click" row's words make, by the row's first English words: a
+# click by name, a number picked, the numbers shown or hidden.
+_CLICK_MEANS = {
+    "click Save": lambda r: isinstance(r, ClickRequest) and r.number is None and bool(r.name),
+    "two": ClickRequest(number=2).__eq__,
+    "show numbers": NumbersRequest("show").__eq__,
+    "hide numbers": NumbersRequest("hide").__eq__,
+}
+
+
+def _click_row(phrase):
+    """The first English words of the "click" row *phrase* is listed in."""
+    return next(c.said[0] for s in commands_reference.SECTIONS for c in s.commands
+                if c.kind == "click" and phrase in (*c.said, *c.said_in("de")))
+
+
 @pytest.mark.parametrize("kind,phrase", PHRASES)
 def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
     if kind == "inline":
@@ -51,8 +67,8 @@ def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
     elif kind == "remember":
         assert voice_commands._said(f"{phrase.capitalize()}.") in voice_commands._REMEMBER_PHRASES
     elif kind == "click":
-        assert isinstance(command_phrases.parse(phrase, navigation=False, actions=True,
-                                                numbers=True), (ClickRequest, NumbersRequest))
+        assert _CLICK_MEANS[_click_row(phrase)](command_phrases.parse(
+            phrase, navigation=False, actions=True, numbers=True))
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase)
     elif kind == "tone":
@@ -125,9 +141,8 @@ def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, r
         assert (voice_commands._said(f"{phrase.capitalize()}.")
                 in voice_commands._GERMAN_REMEMBER_PHRASES)
     elif kind == "click":
-        assert isinstance(command_phrases.parse(phrase, navigation=False, actions=True,
-                                                numbers=True, lang="de"),
-                          (ClickRequest, NumbersRequest))
+        assert _CLICK_MEANS[_click_row(phrase)](command_phrases.parse(
+            phrase, navigation=False, actions=True, numbers=True, lang="de"))
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase, "de")
     elif kind == "select":
@@ -408,11 +423,16 @@ def test_every_command_phrase_help_spells_out_works(monkeypatch):
 # action, a window verb, a top-level alternative of a fixed phrase, an exact
 # edit, an undo unit, a spoken mark) is shown by a phrase here, so such a
 # command added without a row fails these. A new wording of an action
-# already listed, or an alternative nested inside a phrase, isn't caught.
+# already listed, or an alternative nested inside a phrase, isn't caught;
+# nor are the other wordings of "remember that" and the click numbers
+# ("remember those words", "number them", "close numbers"), left off the
+# list on purpose so a row doesn't grow long.
 
-def _listed(kind):
+def _listed(kind, lang=None):
+    """The phrases listed for commands of *kind*: the English ones, or with
+    *lang* that language's own."""
     return [p for s in commands_reference.SECTIONS for c in s.commands if c.kind == kind
-            for p in c.said]
+            for p in (c.said if lang is None else c.said_in(lang))]
 
 
 def _requests():
@@ -561,17 +581,14 @@ def test_every_spanish_mark_and_key_is_listed():
     into a mark or a break is shown on the Spanish list, and so is a way to
     press each key Spanish presses at the end: one added to the code
     without a row fails here."""
-    def listed(kind):
-        return [p for s in commands_reference.SECTIONS for c in s.commands if c.kind == kind
-                for p in c.said_in("es")]
     rules = normalize._SPANISH_QUOTES + normalize._SPANISH_TO_ENGLISH
     missing = [pattern.pattern for pattern, _english in rules
-               if not any(pattern.fullmatch(p) for p in listed("inline"))]
+               if not any(pattern.fullmatch(p) for p in _listed("inline", "es"))]
     assert missing == []
     keys = {key_commands.split_key_command(f"Hasta mañana, {p}", "es")[1]
-            for p in listed("key")}
+            for p in _listed("key", "es")}
     assert keys == {"ENTER", "TAB"}
-    assert all(key_commands._SPANISH_TRAILING.search(p) for p in listed("key"))
+    assert all(key_commands._SPANISH_TRAILING.search(p) for p in _listed("key", "es"))
 
 
 def test_each_section_is_in_one_of_the_groups():

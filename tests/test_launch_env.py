@@ -123,7 +123,7 @@ def test_every_tuxtalk_process_turns_off_huggingfaces_xet_downloads():
     import sys
     env = {k: v for k, v in os.environ.items() if k != "HF_HUB_DISABLE_XET"}
     out = subprocess.run(
-        [sys.executable, "-c", "import tuxtalk.download_utils, huggingface_hub.constants as c;"
+        [sys.executable, "-c", "import tuxtalk, huggingface_hub.constants as c;"
                                " print(c.HF_HUB_DISABLE_XET)"],
         env=env, capture_output=True, text=True, timeout=60)
     assert out.stdout.strip() == "True", out.stderr
