@@ -94,7 +94,7 @@ def helper_update_text(running, reason) -> str:
         lights = secure_input.lock_lights_reason(running)
         why = f". {lights}, so the number pad can stop typing numbers until it's updated."
     elif reason == "shift":
-        why = f". {secure_input.stuck_shift_reason(running)}, until it's updated."
+        why = f". {secure_input.stuck_shift_reason(running)}."
     elif keys:
         names = listed(keys)
         can_t = "can't be a dictation key" if len(keys) == 1 else "can't be dictation keys"

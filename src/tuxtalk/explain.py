@@ -54,8 +54,8 @@ EXPLANATIONS = {
         "Use voice editing in text editors, word processors, browsers and chat boxes."),
     "no_selection": (
         "Select the text first",
-        "Voice editing changes the text you've selected. Select it first, then hold "
-        "Shift with your dictation key and say how to change it, like “make this "
+        "Voice editing changes the text you've selected. Select it first. Then hold "
+        "Shift, press your dictation key with it, and say how to change it, like “make this "
         "more formal”."),
     "no_shortcuts": (
         "No bold or italics here",

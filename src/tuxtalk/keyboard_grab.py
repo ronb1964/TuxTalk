@@ -37,7 +37,7 @@ from evdev import ecodes
 from . import ctrl_kept, keyboard_devices, modifier_hotkeys
 from . import recording_state as rs
 from .hotkey_keys import MODIFIER_CODES, keys_down
-from .logger import setup_logger
+from .logger import is_quiet, setup_logger
 
 logger = setup_logger(__name__)
 
@@ -53,9 +53,8 @@ _injected_pending: list = []   # [(device path, code, value, sent at, expiry tim
 # Why each keyboard last refused a grab, by its path (grab_all_devices).
 _refused: dict = {}
 
-# Set inside quietly(); those of grabbed_devices it took, whose release
-# isn't logged either.
-_quiet = False
+# Those of grabbed_devices taken inside logger.quietly() (a key remapper's
+# repeats, hotkeys._pressed_again), whose release, outside it, isn't logged either.
 _quiet_grabs: list = []
 
 
@@ -119,7 +118,7 @@ def grab_keyboards_hiding(devices, codes) -> None:
     """
     keyboards, held, shown = _let_up_for_desktop(devices, set(codes) | MODIFIER_CODES)
     hid = {code for _dev, code in held}
-    if (also := hid - set(codes)) and not _quiet:
+    if also := hid - set(codes):
         # A stuck Shift or Ctrl can then be told from one TuxTalk never saw.
         names = ", ".join(sorted(ecodes.KEY[code] for code in also))
         logger.info(f"Also hid from the desktop, held down as the keyboard was grabbed: {names}")
@@ -171,19 +170,6 @@ def _let_up_for_desktop(devices, codes):
     return keyboards, held, shown
 
 
-@contextlib.contextmanager
-def quietly():
-    """Leave the grabs taken inside, and their releases, out of the log: a
-    key remapper's repeats of a held dictation key let go of the keyboards
-    and grab them again about 30 times a second (hotkeys._pressed_again)."""
-    global _quiet
-    _quiet = True
-    try:
-        yield
-    finally:
-        _quiet = False
-
-
 def grab_all_devices(devices) -> None:
     """Take an exclusive grab on each device, tracking the ones that succeed.
 
@@ -199,10 +185,9 @@ def grab_all_devices(devices) -> None:
             dev.grab()
             grabbed_devices.append(dev)
             _refused.pop(which, None)
-            if _quiet:
+            if is_quiet():
                 _quiet_grabs.append(dev)
-            else:
-                logger.info(f"Grabbed device: {name}")
+            logger.info(f"Grabbed device: {name}")
         except Exception as e:
             if _refused.get(which) != str(e):
                 _refused[which] = str(e)

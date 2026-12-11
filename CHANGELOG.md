@@ -15,11 +15,8 @@ before 0.15.0, so older entries use that name.
   with its update to 1.18: TuxTalk asks to update it when it starts, and
   System check says why (updating asks for your password once). Help now
   says Shift goes down first for a voice edit: pressed after the key, it's
-  a dictation. Thanks to Andy (sxe, #68).
-
-- German voice commands: "wörtlich" with a pause after it ("wörtlich,
-  Komma") types the word "Komma", as "literal, comma" does in English;
-  the pause's comma made it the mark.
+  a dictation. Help → Problems says how to free a Shift that stays held.
+  Thanks to Andy (sxe, #68).
 
 - With Period at the end set to Never, a dictation that ends with a
   snippet in quotes (typed exactly as written, like "Thanks." or
@@ -75,7 +72,8 @@ before 0.15.0, so older entries use that name.
   "literal" no longer stops it working, before a voice command too:
   "literal, press enter" types the words, where it pressed Enter (which
   can send a chat message), and "literal, new tab" no longer opens a tab.
-  The same for "wörtlich" and Spanish "literal".
+  The same for "wörtlich" ("wörtlich, Komma" types "Komma") and Spanish
+  "literal".
 
 - Help and the Voice Commands window follow a change of Voice commands in
   (or the keys) while they're open; before, they showed the old language

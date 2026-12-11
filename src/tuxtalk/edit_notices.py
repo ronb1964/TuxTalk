@@ -7,10 +7,10 @@ longer explanations for the kinds that are rules rather than errors.
 NOTICES = {
     "not_installed": "Voice editing needs its AI. Turn it on in Preferences, Advanced.",
     "not_ready": "Voice editing's AI is still starting. Try again in a few seconds.",
-    "no_selection": "Select the text to change first, then hold Shift with your dictation "
-                    "key and say how to change it.",
+    "no_selection": "Select the text to change first. Then hold Shift, press your dictation "
+                    "key with it, and say how to change it.",
     "too_long": "That's too much text to edit at once. Select a smaller part.",
-    "no_instruction": "I didn't catch what to change. Hold Shift with your dictation key "
+    "no_instruction": "I didn't catch what to change. Hold Shift, then your dictation key, "
                       "and say it, like \u201cmake this more formal\u201d.",
     "no_answer": "No change: the text may already read that way. Try saying it another way.",
     "terminal": "Voice editing doesn't work in a terminal: there's no selection there to "

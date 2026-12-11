@@ -56,6 +56,10 @@ a ~ or something like ^[[19~ before the words:
 ### Letters come out wrong
   • Capitals and small letters swapped ("hELLO"): Caps Lock is on. TuxTalk can't
     see it, so turn it off before dictating.
+  • Everything typed after a dictation comes out in capitals: a Shift pressed just
+    after <b>{hold}</b> stayed held for the desktop. Press and let go of Shift once to
+    free it. With the hotkey helper, update it when TuxTalk asks, or with <b>Update
+    Hotkey Helper</b> in <b>Preferences → Advanced → Show system check</b>.
   • On COSMIC with more than one keyboard layout, TuxTalk types for the first one
     in COSMIC's settings; with another switched on, letters come out wrong.
   • On Sway, TuxTalk reads keyboard options (xkb_options, like lv3:ralt_alt) from

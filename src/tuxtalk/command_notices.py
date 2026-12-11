@@ -32,7 +32,7 @@ NOTES = {
     "cant_size_here": (
         "Can't minimize or maximize here",
         "This desktop doesn't let TuxTalk change a window's size. Use the window's "
-        "own buttons."),
+        "own buttons or your desktop's keys."),
     "no_focused_window": (
         "Couldn't tell which window",
         "TuxTalk couldn't tell which window has the focus, so it did nothing. Click "

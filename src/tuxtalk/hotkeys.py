@@ -42,7 +42,7 @@ from .beeps import CANCEL_BEEP
 from .config import Settings
 from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
                           dictation_keycode, keys_down, track_modifier)
-from .logger import setup_logger
+from .logger import quietly, setup_logger
 from .normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
@@ -520,7 +520,7 @@ def _pressed_again(hold_key, held_modifiers, devices) -> bool:
         logger.info("Dictation key down again before its dictation stopped (a key remapper's"
                     " repeat?): it goes on, the keyboards held again without a log line each")
     if not keyboard_grab.grabbed_devices:   # a Right Ctrl hides itself
-        with keyboard_grab.quietly():
+        with quietly():
             _hide_hold_key(hold_key, held_modifiers, devices)
     return True
 

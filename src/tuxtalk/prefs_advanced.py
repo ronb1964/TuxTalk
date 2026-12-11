@@ -541,14 +541,14 @@ class AdvancedTab(Tab):
         # Voice editing (voice_edit.transcribe_and_edit): the AI that fixes
         # self-corrections rewrites the selected text the way the user says.
         self.voice_editing_check = Gtk.CheckButton(
-            label="Voice editing: select text, hold Shift with your dictation key, "
+            label="Voice editing: select text, hold Shift, then your dictation key, "
                   "say how to change it")
         self.voice_editing_check.set_active(
             bool(self.config.get("voice_editing", False)) and ai_download.is_installed())
         hold = self.config.get("hotkey") or "F8"      # the key Help names too
         self.voice_editing_check.set_tooltip_text(
-            f"Select some text in any app, hold Shift+{hold} (Shift with your hold key, or tap\n"
-            "Shift with your toggle key), and say what you want: “make this more formal”,\n"
+            f"Select some text in any app, hold Shift+{hold} (Shift first, then your hold key;\n"
+            "or tap Shift with your toggle key), and say what you want: “make this more formal”,\n"
             "“shorten this”, “fix the grammar”, “turn this into a bullet list”.\n"
             "The selection is replaced with the rewrite. Ctrl+Z puts it back.\n"
             "Or, right after dictating, say “edit that, make it shorter”: no keys needed,\n"

@@ -117,6 +117,9 @@ def test_a_key_held_through_a_remapper_writes_a_few_log_lines_not_one_per_repeat
     # Each repeat lets go of the keyboards and grabs them again: logged,
     # three seconds held wrote some 180 lines into a problem report.
     import logging
+
+    from tuxtalk import logger
+    caplog.handler.addFilter(logger._not_quiet)     # what the log file lets through
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
         remapper_holds_f8(hold, 3.0)
         hold.at(3.0 + REPRESS_S)

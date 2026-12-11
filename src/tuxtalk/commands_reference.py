@@ -272,8 +272,8 @@ SECTIONS = (
     )),
     Section("Editing by Voice", EDITING, labs=LABS_EDIT, commands=(
         _command(("make this more formal", "fix the grammar", "make it friendlier"),
-                 "the AI rewrites the selected text: hold Shift with your dictation key as "
-                 "you say it", "instruction", "Help → Writing has the details",
+                 "the AI rewrites the selected text: hold Shift, then your dictation key, "
+                 "as you say it", "instruction", "Help → Writing has the details",
                  de=("mach es förmlicher", "korrigiere die Grammatik", "mach es freundlicher")),
         _command(("make this all caps", "make this lower case", "make this title case",
                   "indent this", "unindent this"), "the same way, done exactly, without the AI",
