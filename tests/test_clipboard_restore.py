@@ -646,11 +646,11 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
 ])
 def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
         monkeypatch, users_copy, left):
-    """The app answered so slowly that the time to read the selection was up,
-    and the probe was still on the clipboard. That is nothing selected: it
-    said the clipboard couldn't be used, and either left the probe for the
-    next Ctrl+V to paste or, given no time to read the clipboard, never put
-    the user's copy back over it."""
+    """The app had its whole wait and the look after Ctrl+C was so slow the
+    time to read the selection was up, with the probe still on the clipboard.
+    That is nothing selected. The bug: it said the clipboard couldn't be
+    used, and either left the probe for the next Ctrl+V to paste or, given
+    no time to read the clipboard, never put the user's copy back over it."""
     board = FakeBoard(selected=None)
     board.install(monkeypatch)
     if users_copy is None:
@@ -673,6 +673,48 @@ def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
         return board.ctrl_c()
     text, _ = cb.copy_selection(ctrl_c, sleep=lambda s: None)
     assert text is None and board.data == left
+
+
+@pytest.mark.parametrize("users_copy, copy_lands, left", [
+    (b"what I copied", True, b"what I copied"),
+    (None, False, None),            # couldn't be kept: at least the probe goes
+])
+def test_a_slow_app_cut_short_by_the_time_limit_is_not_nothing_selected(
+        monkeypatch, users_copy, copy_lands, left):
+    """Saving the user's copy and offering the probe used up most of the
+    time, so the app had less than its wait to copy. The probe still there
+    then isn't an answer: the bug took it for nothing selected ("select some
+    text first"), and the app's copy landing just after was left over the
+    user's copy. It's the clipboard not answering: the user's copy goes
+    back at once, or with none kept, the probe goes."""
+    board = FakeBoard(selected=None)
+    board.install(monkeypatch)
+    if users_copy is None:
+        monkeypatch.setattr(cb, "_read_clipboard", lambda deadline=None: cb.NOTHING)
+    clock = [0.0]
+    monkeypatch.setattr(cb, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    offer, pressed = board.write_sensitive, []
+
+    def slow_offer(text):
+        clock[0] = cb.SELECTION_READ_S - 0.25
+        offer(text)
+    monkeypatch.setattr(cb, "_wl_copy_sensitive", slow_offer)
+    in_time = cb._wl_paste_types
+
+    def paste_types(timeout=1):
+        if pressed:
+            clock[0] += 0.1
+            if copy_lands and clock[0] >= cb.SELECTION_READ_S + 0.1:  # the app's copy
+                board.data = b"the selected text"
+        return in_time(timeout)
+    monkeypatch.setattr(cb, "_wl_paste_types", paste_types)
+
+    def ctrl_c():
+        pressed.append(1)
+        return board.ctrl_c()
+    with pytest.raises(cb.ClipboardUnavailable):
+        cb.copy_selection(ctrl_c, sleep=lambda s: None)
+    assert board.data == left
 
 
 def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch):

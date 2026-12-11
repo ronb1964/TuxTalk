@@ -724,8 +724,9 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     The app copies its own selection: *send_copy* presses Ctrl+C and returns
     whether the keystroke went out. A unique marker goes on the clipboard
     first: an app with nothing selected leaves the clipboard alone, so the
-    marker still being there means no selection, however late it's seen.
-    With nothing selected, the clipboard is put back before returning.
+    marker still being there once the app has had its whole *wait* means no
+    selection. With nothing selected, the clipboard is put back before
+    returning.
     *on_line_copied* is called with the line an editor copied instead of a
     selection (some move the cursor when they do). *selections_on_primary*
     says the app puts every selection on the primary selection, so with
@@ -778,16 +779,21 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     except Exception as e:
         logger.warning(f"Couldn't use the clipboard to read the selection: {e}")
         raise ClipboardUnavailable(str(e)) from e
-    current = _copy_put_there(board, send_copy, marker, wait, deadline, sleep)
+    current, had_its_wait = _copy_put_there(board, send_copy, marker, wait, deadline, sleep)
     copied = current if current not in (None, _UNREADABLE, marker) else None
-    if current is _UNREADABLE or (current is None and time.monotonic() >= deadline):
+    if (current is _UNREADABLE or (current is None and time.monotonic() >= deadline)
+            or (current == marker and not had_its_wait)):
         # The app took the clipboard with its Ctrl+C and doesn't answer, or
         # the time is up with no answer either way: the user's copy goes
         # back over whatever is there rather than be lost with it. The probe
-        # still there is an answer: nothing is selected.
+        # still there is only an answer (nothing selected) once the app has
+        # had its whole wait: a slow app's copy may yet land over it.
         logger.warning("The clipboard didn't answer in time; can't tell what's selected")
         if saved is not NOTHING:
             board.write_back_unanswered(saved, deadline=deadline)
+        elif current == marker:
+            # Nothing to put back, but the probe mustn't be the next Ctrl+V.
+            put_back(deadline=_time_to_read(deadline))
         raise ClipboardUnavailable("the clipboard's owner didn't answer in time")
     rejected = copied
     if copied and _line_copied(copied, selections_on_primary,
@@ -798,24 +804,31 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
             on_line_copied(rejected)
     if not copied:
         # What the app copied instead of a selection (that whole line, or
-        # nothing) is on the clipboard now, and may be replaced. A check
-        # that used up its time still reads the clipboard to put the copy
-        # back: unread, it was left lost under the probe.
-        put_back(also=(rejected,),
-                 deadline=max(deadline, time.monotonic() + _PUT_BACK_READ_S))
+        # nothing) is on the clipboard now, and may be replaced.
+        put_back(also=(rejected,), deadline=_time_to_read(deadline))
         return None, put_back
     text = copied
     return text, put_back
 
 
+def _time_to_read(deadline):
+    """*deadline*, or later when that leaves less than _PUT_BACK_READ_S: the
+    read that puts the user's copy back still gets time once a check has
+    used up its own (unread, the copy was left lost under the probe)."""
+    return max(deadline, time.monotonic() + _PUT_BACK_READ_S)
+
+
 def _copy_put_there(board, send_copy, marker, wait, deadline, sleep):
     """Press the copy (*send_copy*) and wait up to *wait* seconds, and no
-    later than *deadline*, for the app to put its selection on *board*:
-    what board.text() gives once something other than *marker* is there,
-    or when the wait is over; None when the keystroke didn't go out."""
+    later than *deadline*, for the app to put its selection on *board*.
+    Returns what board.text() gives once something other than *marker* is
+    there, or when the wait is over (None when the keystroke didn't go
+    out), and whether the app had its whole *wait*: not when *deadline*
+    cut it short."""
     if not send_copy():
-        return None
+        return None, True
     current = None
+    had_its_wait = time.monotonic() + wait <= deadline
     until = min(time.monotonic() + wait, deadline)
     # Counted for the tests' sleep, and timed: on X11 a read of an app's
     # copy may take up to a second or two of its own.
@@ -824,4 +837,4 @@ def _copy_put_there(board, send_copy, marker, wait, deadline, sleep):
         if current not in (None, _UNREADABLE, marker) or time.monotonic() >= until:
             break
         sleep(_COPY_POLL_S)
-    return current
+    return current, had_its_wait
