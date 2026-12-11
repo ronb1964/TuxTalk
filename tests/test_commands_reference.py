@@ -30,20 +30,18 @@ def _opened(phrase):
     return "open quote " if re.fullmatch(spoken_quotes.CLOSING, phrase) else ""
 
 
-# What each "click" row's words make, by the row's first English words: a
-# click by name, a number picked, the numbers shown or hidden.
+# What each listed "click" phrase makes: a click by the name said, a
+# number picked, the numbers shown or hidden. A phrase listed without its
+# line here fails, so a new one gets checked too.
 _CLICK_MEANS = {
-    "click Save": lambda r: isinstance(r, ClickRequest) and r.number is None and bool(r.name),
-    "two": ClickRequest(number=2).__eq__,
-    "show numbers": NumbersRequest("show").__eq__,
-    "hide numbers": NumbersRequest("hide").__eq__,
+    "click Save": ClickRequest(name="save"), "click on Open": ClickRequest(name="open"),
+    "click the save button": ClickRequest(name="the save button"),
+    "klick auf Speichern": ClickRequest(name="speichern"),
+    "auf Speichern klicken": ClickRequest(name="speichern"),
+    **dict.fromkeys(("two", "click two", "zwei", "klick zwei"), ClickRequest(number=2)),
+    **dict.fromkeys(("show numbers", "Nummern anzeigen"), NumbersRequest("show")),
+    **dict.fromkeys(("hide numbers", "Nummern ausblenden"), NumbersRequest("hide")),
 }
-
-
-def _click_row(phrase):
-    """The first English words of the "click" row *phrase* is listed in."""
-    return next(c.said[0] for s in commands_reference.SECTIONS for c in s.commands
-                if c.kind == "click" and phrase in (*c.said, *c.said_in("de")))
 
 
 @pytest.mark.parametrize("kind,phrase", PHRASES)
@@ -67,8 +65,8 @@ def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
     elif kind == "remember":
         assert voice_commands._said(f"{phrase.capitalize()}.") in voice_commands._REMEMBER_PHRASES
     elif kind == "click":
-        assert _CLICK_MEANS[_click_row(phrase)](command_phrases.parse(
-            phrase, navigation=False, actions=True, numbers=True))
+        assert command_phrases.parse(
+            phrase, navigation=False, actions=True, numbers=True) == _CLICK_MEANS[phrase]
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase)
     elif kind == "tone":
@@ -141,8 +139,8 @@ def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, r
         assert (voice_commands._said(f"{phrase.capitalize()}.")
                 in voice_commands._GERMAN_REMEMBER_PHRASES)
     elif kind == "click":
-        assert _CLICK_MEANS[_click_row(phrase)](command_phrases.parse(
-            phrase, navigation=False, actions=True, numbers=True, lang="de"))
+        assert command_phrases.parse(phrase, navigation=False, actions=True, numbers=True,
+                                     lang="de") == _CLICK_MEANS[phrase]
     elif kind == "edit":
         assert voice_edit_rules.spoken_edit(phrase, "de")
     elif kind == "select":
