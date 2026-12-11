@@ -662,8 +662,10 @@ def _selection_board():
 # due, run it, set once it has finished), for put_back_now.
 _waiting_put_back = None
 _waiting_lock = threading.Lock()
-# How long the quit waits for a put back already under way: its reads wait
-# for an app a second or two at most.
+# How long the quit, or the next voice edit, waits for a put back already
+# under way on its own thread before going on without it. Most take a
+# moment; one held up by an app that doesn't answer (each read gives up
+# after a second on Wayland, about twice READ_WAIT_S on X11) may not.
 PUT_BACK_FINISH_S = 2.0
 
 
@@ -700,14 +702,21 @@ def put_back_now():
     from now), or let it finish if its thread has started it. On X11 that
     thread ends with the service, and the user's copy only outlives TuxTalk
     if the clipboard manager is handed it after this (keep_copy_at_quit)."""
+    _finish_waiting_put_back(after_its_delay=True)
+
+
+def _finish_waiting_put_back(after_its_delay):
+    """Run the latest voice edit's put back if it's still waiting (once its
+    delay is up, *after_its_delay*), and wait for it to finish."""
     with _waiting_lock:
         waiting = _waiting_put_back
     if waiting is not None:
         due, run, done = waiting
-        time.sleep(max(0.0, due - time.monotonic()))
+        if after_its_delay:
+            time.sleep(max(0.0, due - time.monotonic()))
         run()
         if not done.wait(PUT_BACK_FINISH_S):
-            logger.warning("The clipboard was still being put back when TuxTalk quit")
+            logger.warning("The last voice edit's clipboard was still being put back")
 
 
 class ClipboardUnavailable(Exception):
@@ -738,6 +747,9 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     clipboard or X11's (_selection_board)."""
     import secrets
     sleep = sleep or time.sleep
+    # The edit before's put back, if still waiting, goes first: else its
+    # rewrite would be saved here as the user's copy, and the copy lost.
+    _finish_waiting_put_back(after_its_delay=False)
     board = _selection_board()
     deadline = time.monotonic() + SELECTION_READ_S
     _read_failures.worked("read")       # this check logs its own first failure

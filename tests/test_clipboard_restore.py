@@ -735,6 +735,27 @@ def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch)
     assert put_back == [("the rewrite",)]
 
 
+def test_two_quick_voice_edits_put_back_the_copy_not_the_first_rewrite(monkeypatch):
+    """A second voice edit started before the first one's clipboard went
+    back: it saved the first rewrite as the user's copy, the first edit's
+    timer then left the second selection alone, and the second edit put
+    the first rewrite back. What the user had copied was lost."""
+    board = FakeBoard(selected="first selection")
+    board.install(monkeypatch)
+    timers = []
+    monkeypatch.setattr(cb.WaylandSelection, "schedule",
+                        staticmethod(lambda delay, fn: timers.append(fn)))
+    _, put_back_a = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    board.data = b"first rewrite"                       # pasted
+    cb.put_back_later(put_back_a, 1.0, ("first rewrite",))
+    board.selected = "second selection"
+    _, put_back_b = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    timers[0]()                                         # the first edit's timer
+    board.data = b"second rewrite"
+    put_back_b(also=("second rewrite",))
+    assert board.data == b"what I copied"
+
+
 def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):
     """The put back's own thread had just started when the user quit: the
     quit saw nothing waiting and went on, and the thread ended with the
