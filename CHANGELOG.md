@@ -223,7 +223,8 @@ before 0.15.0, so older entries use that name.
   F8.
 - The computer's clock being set while you hold the dictation key (an
   internet time update) no longer makes a dictation a tap, or a tap a
-  dictation: the hold is timed by a clock that never jumps.
+  dictation: the hold is timed by a clock that never jumps. The recording
+  indicator's timer no longer jumps with the clock either.
 - Preferences waits at most a few seconds for a busy tray when Apply
   restarts dictation or an update restarts TuxTalk; it could freeze for
   up to 50 seconds.

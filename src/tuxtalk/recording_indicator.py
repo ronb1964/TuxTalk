@@ -197,7 +197,7 @@ class RecordingIndicator(Gtk.Window):
         ui_style.click_through(self)
 
         # Animation state
-        self.start_time = time.time()
+        self.start_time = time.monotonic()
         self.pulse_phase = 0.0  # For pulsing animation
         self.base_size = int(15 * self.scale)  # Base orb radius (scaled)
         self.particle_pulse_phase = 0.0  # For individual particle pulsing
@@ -252,7 +252,7 @@ class RecordingIndicator(Gtk.Window):
 
                 # Start animation
                 self._color_cache = None
-                self.start_time = time.time()
+                self.start_time = time.monotonic()
                 if self.animation_timeout_id is None:
                     self.animation_timeout_id = GLib.timeout_add(16, self.update_animation)
             except Exception:
@@ -310,7 +310,7 @@ class RecordingIndicator(Gtk.Window):
         would run after it and clear it again."""
         def _do_start():
             self.is_recording = True
-            self.start_time = time.time()
+            self.start_time = time.monotonic()
             return False
 
         GLib.idle_add(_do_start)
@@ -479,8 +479,12 @@ class RecordingIndicator(Gtk.Window):
                                   frame)
 
         # Draw timer aligned with orb center (scaled position)
-        elapsed = int(time.time() - self.start_time)
-        self.draw_timer(cr, orb_x + 32 * self.scale, orb_y, elapsed)
+        self.draw_timer(cr, orb_x + 32 * self.scale, orb_y, self.elapsed_s())
+
+    def elapsed_s(self) -> int:
+        """Whole seconds since the recording started, on a clock that the
+        computer's clock being set (an internet time update) doesn't move."""
+        return int(time.monotonic() - self.start_time)
 
     def draw_pill_background(self, cr, orb_x, orb_y):
         """Draw semi-transparent pill-shaped background"""
