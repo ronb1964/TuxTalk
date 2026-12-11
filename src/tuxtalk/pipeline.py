@@ -384,7 +384,7 @@ def _join_said_mark(text: str, job: _Job) -> None:
         return
     tail = sentence_fit.taken_by_mark(around[0], text[0])
     if tail:
-        type_at_pause.erase_typed(tail, "Fitting the mark", read_in=where)
+        delivery.erase_typed(tail, "Fitting the mark", read_in=where)
 
 
 def _still_wanted(words, job: _Job) -> bool:

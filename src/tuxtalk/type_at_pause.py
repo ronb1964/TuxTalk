@@ -20,16 +20,13 @@ from . import (
     engine,
     focused_window,
     keyboard_layout,
-    keyboard_output,
     last_dictation,
     notices,
     send_countdown,
     sentence_fit,
-    virtual_keyboard,
     word_cases,
 )
 from . import live_settings as live
-from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import READY_BEEP
 from .chunk_text import boundary_mark, engine_period, word_count, words_in_context
@@ -156,49 +153,6 @@ def corrects_across_pause(raw: str, chunk_role, message) -> bool:
     return ai_cleanup.opens_with_correction(rs.state.last_inserted_text, raw)
 
 
-def erase_typed(text: str, what: str = "Correction across a pause", read_in=None) -> bool:
-    """Backspace over *text*, the end of the text before the cursor: the
-    phrase before the pause, just typed, or what a mark said on its own goes
-    in place of (pipeline._join_said_mark). False when it can't be done
-    safely; then nothing more is erased. *what* names the change in the log
-    and the notification. *read_in*: the look *text* was read from the app
-    in; then the focus must still be there, else in the window the last
-    dictation went to.
-
-    The backspaces go only into the window checked here, and never into a
-    password field, as a dictation's keys (keyboard_output.delivering): the
-    Flatpak's portal can take a while to get its keyboard ready, and a
-    Right Ctrl dictation key held makes them wait, time enough to click
-    into another document, whose text they would delete."""
-    where = focused_window.look()
-    elsewhere = (focused_window.changed(read_in, where) if read_in is not None
-                 else keyboard_output.not_where_typed(where[0], where))
-    if elsewhere:
-        logger.info(f"{what} skipped: the text is in another window")
-        return False
-    # Time enough since the text was read (the AI that found a correction,
-    # the app's own answer) to click into a password field of the same window.
-    if focused_window.is_password():
-        logger.info(f"{what} skipped: a password field has the focus")
-        return False
-    try:
-        with keyboard_output.delivering(where):
-            deleted = keyboard_output.output_backend().backspaces(len(text))
-    except virtual_keyboard.GaveUp as stop:
-        logger.info(f"{what} skipped before its backspaces: {stop.reason}")
-        return False
-    except virtual_keyboard.StoppedPartway:
-        logger.error(f"{what} stopped partway; typing as said")
-        rs.state.last_inserted_text = ""
-        last_dictation.forget_shown()
-        notify_module.notify(f"{what} stopped partway", "Check the text before it.")
-        return False
-    if deleted:
-        last_dictation.trim_shown(text, len(text))
-        rs.state.last_inserted_text = ""
-    return bool(deleted)
-
-
 def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
     """(text to type, text taken back) for a phrase of *message*'s recording
     that corrects the one before the pause.
@@ -226,7 +180,7 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
         # Esc while the AI worked: the phrase before stays as it is.
         logger.info("Correction across a pause skipped: the recording was cancelled")
         return said, ""
-    if not erase_typed(prev):
+    if not delivery.erase_typed(prev):
         return said, ""
     logger.info("AI cleanup fixed a self-correction across a pause")
     return _started_like(prev, fixed, uncapitalise), prev

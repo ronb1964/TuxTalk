@@ -16,7 +16,7 @@ import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
 
-from tuxtalk import (atspi_helper, delivery_notices, focused_window, history,
+from tuxtalk import (atspi_helper, delivery, delivery_notices, focused_window, history,
                      screen_message, send_countdown)
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
@@ -292,7 +292,7 @@ def test_no_wait_doesnt_backspace_in_a_password_field(desktop, monkeypatch):
                         lambda: types.SimpleNamespace(backspaces=lambda n: erased.append(n)))
     monkeypatch.setattr(rs.state, "last_inserted_window", None)
     desktop["password"] = True
-    assert type_at_pause.erase_typed("Meet at three. ") is False
+    assert delivery.erase_typed("Meet at three. ") is False
     assert erased == []
 
 

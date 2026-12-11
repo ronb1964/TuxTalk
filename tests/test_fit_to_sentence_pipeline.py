@@ -128,7 +128,7 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
     from tuxtalk import ai_cleanup, type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
-    monkeypatch.setattr(type_at_pause, "erase_typed", lambda text, what="": True)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
     message = types.SimpleNamespace(held_cue="", cancelled=False)
     fixed, taken_back = type_at_pause.correct_across_pause("no wait, four.", message,
                                                            word_cases.lowercased)
@@ -139,7 +139,7 @@ def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
     from tuxtalk import ai_cleanup, type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
-    monkeypatch.setattr(type_at_pause, "erase_typed", lambda text, what="": True)
+    monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
     message = types.SimpleNamespace(held_cue="", cancelled=False)
     fixed, _ = type_at_pause.correct_across_pause("nein, Hunde", message, None)
     assert fixed == " Hunde"
