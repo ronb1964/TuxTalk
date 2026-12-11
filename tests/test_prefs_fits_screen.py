@@ -13,7 +13,7 @@ import pytest
 from gi.repository import Gtk
 
 from tuxtalk import prefs, prefs_words
-from tuxtalk import ui_style
+from tuxtalk import window_fit
 from tuxtalk.config import Settings
 from dataclasses import asdict
 
@@ -31,7 +31,7 @@ def _fake_display(height, workarea_height=None):
 
 def _build(monkeypatch, screen_height):
     display = _fake_display(screen_height)
-    monkeypatch.setattr(ui_style.Gdk.Display, "get_default", lambda: display)
+    monkeypatch.setattr(window_fit.Gdk.Display, "get_default", lambda: display)
     monkeypatch.setattr(prefs.PreferencesWindow, "load_config",
                         lambda self: asdict(Settings()))
     monkeypatch.setattr(prefs_words, "load_custom_commands", lambda: {})
@@ -64,9 +64,9 @@ def test_every_tab_scrolls_so_the_window_can_shrink(monkeypatch):
 def test_short_screen_caps_the_opening_height(monkeypatch):
     w = _build(monkeypatch, 768)
     try:
-        ui_style.fit_window_to_screen(w.window)     # as when the window is created
+        window_fit.fit_window_to_screen(w.window)     # as when the window is created
         _width, height = w.window.get_size()
-        assert 0 < height <= ui_style.workarea_height() - ui_style._TITLE_BAR
+        assert 0 < height <= window_fit.workarea_height() - window_fit._TITLE_BAR
         assert _min_height(w) <= height
     finally:
         w.window.destroy()
@@ -96,5 +96,5 @@ def test_windows_never_count_on_the_whole_screen(monkeypatch, screen, panels, us
     """Pop!_OS, 1280x800: Setup Complete was as tall as the screen and its
     buttons sat behind COSMIC's floating dock, which Wayland doesn't report."""
     display = _fake_display(screen, screen - panels)
-    monkeypatch.setattr(ui_style.Gdk.Display, "get_default", lambda: display)
-    assert ui_style.workarea_height() == usable
+    monkeypatch.setattr(window_fit.Gdk.Display, "get_default", lambda: display)
+    assert window_fit.workarea_height() == usable

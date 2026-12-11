@@ -422,10 +422,10 @@ class WelcomeDialog:
         """Build the GTK dialog with appropriate content."""
         self.dialog = Gtk.Dialog(title="Welcome to TuxTalk!")
         # Resizable, and capped to the screen when it's created (the realize
-        # hook's ui_style.fit_window_to_screen), so the footer (Set it up
+        # hook's window_fit.fit_window_to_screen), so the footer (Set it up
         # button) is always reachable. The content below is in a
         # ScrolledWindow, so overflow scrolls instead of being cut off.
-        from .ui_style import fit_dialog_to_screen
+        from .window_fit import fit_dialog_to_screen
         fit_dialog_to_screen(self.dialog, 580, self.height)
         self.dialog.set_modal(True)
         self.dialog.set_position(Gtk.WindowPosition.CENTER)

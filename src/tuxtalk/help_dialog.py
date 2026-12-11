@@ -15,7 +15,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
-from . import help_text, ui_style
+from . import help_text, ui_style, window_fit
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
 
@@ -92,7 +92,7 @@ def _fit(window, notebook):
     char = context.get_metrics(context.get_font_description(), None).get_approximate_char_width()
     tabs = notebook.get_preferred_width()[0] + _TABS_FRAME_PX
     wanted = max(int(_LINE_CHARS * char / Pango.SCALE + _CARD_FRAME_PX), tabs)
-    width = ui_style.width_on_screen(wanted)
+    width = window_fit.width_on_screen(wanted)
     notebook.set_scrollable(width < wanted)
     window.set_default_size(width, HEIGHT)
 

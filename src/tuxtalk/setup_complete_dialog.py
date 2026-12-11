@@ -249,7 +249,7 @@ def _buttons(dialog, needs_restart, model_ready=True):
 def _text_area(content):
     """(scrolled window, box inside it, height cap or None): the text
     scrolls only on a screen too short for it; the buttons stay below."""
-    from .ui_style import workarea_height
+    from .window_fit import workarea_height
     scrolled = Gtk.ScrolledWindow()
     scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scrolled.set_propagate_natural_height(True)
@@ -287,7 +287,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
             or no download worked). The screen then says so instead of
             "ready to use".
     """
-    from .ui_style import fit_dialog_to_screen
+    from .window_fit import fit_dialog_to_screen
     dialog = Gtk.Dialog(title="TuxTalk - Ready!" if model_ready else "TuxTalk - Setup Complete")
     dialog.set_border_width(0)
     fit_dialog_to_screen(dialog, _WIDTH, -1)  # auto-height, resizable; capped when realized

@@ -2,7 +2,7 @@
 
 On Pop!_OS at 1280x800 About and Setup Complete were as tall as the screen
 and their buttons sat behind COSMIC's dock (VM, 2026-10-21). One rule in
-ui_style fits every window as it's created, so none has to remember to.
+window_fit fits every window as it's created, so none has to remember to.
 These build real windows without showing them.
 """
 from types import SimpleNamespace
@@ -11,16 +11,16 @@ import pytest
 
 from gi.repository import GObject, Gtk
 
-from tuxtalk import ui_style
+from tuxtalk import ui_style, window_fit
 
 USABLE = 600                   # three quarters of an 800 px screen
-CAP = USABLE - ui_style._TITLE_BAR
-MEASURE_THE_MONITOR = ui_style.workarea_height    # short_screen stands in for it
+CAP = USABLE - window_fit._TITLE_BAR
+MEASURE_THE_MONITOR = window_fit.workarea_height    # short_screen stands in for it
 
 
 @pytest.fixture(autouse=True)
 def short_screen(monkeypatch):
-    monkeypatch.setattr(ui_style, "workarea_height", lambda near=None: USABLE)
+    monkeypatch.setattr(window_fit, "workarea_height", lambda near=None: USABLE)
 
 
 def _tall_label():
@@ -52,7 +52,7 @@ def test_a_tall_dialog_scrolls_and_keeps_its_buttons_in_view(monkeypatch, deskto
     dialog.get_content_area().show_all()
     try:
         assert _min_height(dialog) > CAP
-        ui_style.fit_window_to_screen(dialog)
+        window_fit.fit_window_to_screen(dialog)
         if desktop == "COSMIC":
             # As tall as it may be: COSMIC opens a window short unless its
             # minimum asks for more.
@@ -81,7 +81,7 @@ def test_a_window_with_its_own_scrolling_text_shrinks_that_and_keeps_its_buttons
     dialog.get_content_area().pack_start(start, False, False, 0)
     dialog.get_content_area().show_all()
     try:
-        ui_style.fit_window_to_screen(dialog)
+        window_fit.fit_window_to_screen(dialog)
         assert _min_height(dialog) <= CAP
         assert text.get_min_content_height() > 400      # as much text as fits
         assert start.get_parent() is dialog.get_content_area()
@@ -105,7 +105,7 @@ def test_scrolling_areas_side_by_side_both_give_up_height():
     dialog.get_content_area().pack_start(start, False, False, 0)
     dialog.get_content_area().show_all()
     try:
-        ui_style.fit_window_to_screen(dialog)
+        window_fit.fit_window_to_screen(dialog)
         assert _min_height(dialog) <= CAP
         assert start.get_parent() is dialog.get_content_area()
     finally:
@@ -118,7 +118,7 @@ def test_a_message_with_a_lot_of_text_fits_too():
     dialog.format_secondary_text("A line that goes on.\n" * 80)
     dialog.get_content_area().show_all()
     try:
-        ui_style.fit_window_to_screen(dialog)
+        window_fit.fit_window_to_screen(dialog)
         assert _min_height(dialog) <= CAP
         ok = dialog.get_widget_for_response(Gtk.ResponseType.OK)
         assert not any(isinstance(w, Gtk.ScrolledWindow) for w in _ancestors(ok))
@@ -131,7 +131,7 @@ def test_a_long_wrapping_message_fits_too():
     narrowest it is thousands of pixels tall, and GTK held the window to
     that (3837 px on a 1280x800 screen)."""
     dialog = Gtk.Dialog(title="TuxTalk")
-    ui_style.fit_dialog_to_screen(dialog, 480, -1)
+    window_fit.fit_dialog_to_screen(dialog, 480, -1)
     label = Gtk.Label(label="A long sentence that wraps over several lines. " * 60)
     label.set_line_wrap(True)
     dialog.get_content_area().pack_start(label, True, True, 0)
@@ -139,7 +139,7 @@ def test_a_long_wrapping_message_fits_too():
     dialog.get_content_area().show_all()
     try:
         assert _min_height(dialog) > CAP
-        ui_style.fit_window_to_screen(dialog)
+        window_fit.fit_window_to_screen(dialog)
         assert _min_height(dialog) <= CAP
         assert dialog.get_size() == (480, CAP)
         assert not any(isinstance(w, Gtk.ScrolledWindow) for w in _ancestors(ok))
@@ -155,7 +155,7 @@ def test_a_tall_plain_window_scrolls_as_a_whole():
     window.add(box)
     box.show_all()
     try:
-        ui_style.fit_window_to_screen(window)
+        window_fit.fit_window_to_screen(window)
         assert _min_height(window) <= CAP
         assert isinstance(window.get_child(), Gtk.ScrolledWindow)
     finally:
@@ -170,7 +170,7 @@ def test_a_window_that_already_fits_is_left_as_it_is():
     dialog.set_default_size(400, 200)
     dialog.get_content_area().show_all()
     try:
-        ui_style.fit_window_to_screen(dialog)
+        window_fit.fit_window_to_screen(dialog)
         assert label.get_parent() is dialog.get_content_area()
         assert dialog.get_size() == (400, 200)
     finally:
@@ -185,7 +185,7 @@ def test_a_window_asking_for_more_than_the_screen_opens_shorter():
     window.add(scrolled)
     window.set_default_size(500, 900)
     try:
-        ui_style.fit_window_to_screen(window)
+        window_fit.fit_window_to_screen(window)
         assert window.get_size()[1] == CAP
         assert window.get_child() is scrolled
     finally:
@@ -195,8 +195,8 @@ def test_a_window_asking_for_more_than_the_screen_opens_shorter():
 def test_every_window_is_fitted_as_it_is_created(monkeypatch):
     """Through the hook, as the app does it: created (not shown), the tall
     dialog already fits, its Close button outside the scrolling part."""
-    monkeypatch.setattr(ui_style, "_fitting_hook", None)
-    ui_style.fit_windows_to_screen()
+    monkeypatch.setattr(window_fit, "_fitting_hook", None)
+    window_fit.fit_windows_to_screen()
     dialog = Gtk.Dialog(title="About TuxTalk")
     try:
         label = _tall_label()
@@ -210,7 +210,7 @@ def test_every_window_is_fitted_as_it_is_created(monkeypatch):
     finally:
         dialog.destroy()
         GObject.signal_remove_emission_hook(GObject.signal_lookup("realize", Gtk.Widget),
-                                            ui_style._fitting_hook)
+                                            window_fit._fitting_hook)
 
 
 def _monitor(height):
@@ -225,15 +225,15 @@ def test_a_window_without_a_parent_fits_the_shortest_monitor(monkeypatch):
     tall, short = _monitor(1600), _monitor(800)
     display = SimpleNamespace(get_primary_monitor=lambda: tall, get_n_monitors=lambda: 2,
                               get_monitor=lambda i: (tall, short)[i])
-    monkeypatch.setattr(ui_style, "workarea_height", MEASURE_THE_MONITOR)
-    monkeypatch.setattr(ui_style.Gdk.Display, "get_default", lambda: display)
+    monkeypatch.setattr(window_fit, "workarea_height", MEASURE_THE_MONITOR)
+    monkeypatch.setattr(window_fit.Gdk.Display, "get_default", lambda: display)
     window = Gtk.Window(title="Voice Commands")
     scrolled = Gtk.ScrolledWindow()
     scrolled.add(_tall_label())
     window.add(scrolled)
     window.set_default_size(500, 1100)
     try:
-        ui_style.fit_window_to_screen(window)
+        window_fit.fit_window_to_screen(window)
         assert window.get_size()[1] == CAP
     finally:
         window.destroy()
@@ -245,7 +245,7 @@ def test_popups_are_never_touched():
     popup = Gtk.Window(type=Gtk.WindowType.POPUP)
     popup.add(_tall_label())
     try:
-        ui_style._on_window_realize(popup)
+        window_fit._on_window_realize(popup)
         assert isinstance(popup.get_child(), Gtk.Label)
     finally:
         popup.destroy()
@@ -307,7 +307,7 @@ def test_a_title_bar_gtk_draws_is_counted_once(monkeypatch):
     window.add(Gtk.ScrolledWindow())
     window.set_default_size(500, 900)
     try:
-        ui_style.fit_window_to_screen(window)
+        window_fit.fit_window_to_screen(window)
         assert window.get_size()[1] == USABLE
     finally:
         window.destroy()

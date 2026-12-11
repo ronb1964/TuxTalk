@@ -136,7 +136,7 @@ class UnifiedDownloadDialog:
         _extra = 100 if self._description else 0
         self.dialog.set_modal(True)
         self.dialog.set_position(Gtk.WindowPosition.CENTER)
-        from .ui_style import fit_dialog_to_screen
+        from .window_fit import fit_dialog_to_screen
         fit_dialog_to_screen(self.dialog, 620, 200 + _extra + (len(self.tasks) * 120))
 
         if self.parent:

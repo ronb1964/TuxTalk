@@ -39,6 +39,10 @@ is for.
   and `cards.py` (the card look), `help_search.py` and `help_results.py` (its
   search; `word_search.py` is the matching Preferences' search shares), and
   `problem_report_window.py` (Report a Problem).
+- **What every window shares:** `ui_style.py` (stylesheets, the dropdowns'
+  look, the floating labels' painting, web links, the emoji font, message
+  boxes and the Fold button), with `window_fit.py` (each window fitted to the
+  screen, its content scrolled when it's taller).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common words that are never a name,

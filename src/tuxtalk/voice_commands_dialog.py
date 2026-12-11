@@ -10,7 +10,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
-from . import cards, commands_cards, commands_reference, ui_style
+from . import cards, commands_cards, commands_reference, ui_style, window_fit
 from .logger import setup_logger
 from .ui_style import close_on_escape
 
@@ -60,7 +60,7 @@ def show_voice_commands_dialog():
         return None
 
     dialog = Gtk.Dialog(title="Voice Commands")
-    dialog.set_default_size(ui_style.width_on_screen(WIDTH), HEIGHT)
+    dialog.set_default_size(window_fit.width_on_screen(WIDTH), HEIGHT)
     ui_style.use_tuxtalk_style(dialog)
     dialog.set_resizable(True)
     dialog.set_modal(False)

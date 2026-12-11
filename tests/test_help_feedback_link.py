@@ -232,8 +232,8 @@ def test_a_screen_reader_hears_the_tabs_named(dialog):
 
 def test_every_tab_shows_on_a_normal_screen(monkeypatch, shown_help):
     """On a screen with room, all the tabs are in view at once: no arrows."""
-    from tuxtalk import ui_style
-    monkeypatch.setattr(ui_style, "workarea_width", lambda: 1920)
+    from tuxtalk import window_fit
+    monkeypatch.setattr(window_fit, "workarea_width", lambda: 1920)
     dialog = shown_help()
     notebook = _notebook(dialog)
     assert not notebook.get_scrollable()
@@ -244,8 +244,8 @@ def test_help_fits_a_narrow_screen(monkeypatch, shown_help):
     """With large text or a small screen, Help opens no wider than the
     screen, its lines wrapping and its tabs scrolling, instead of running
     off its edge: the window as shown, not only the size it asked for."""
-    from tuxtalk import ui_style
-    monkeypatch.setattr(ui_style, "workarea_width", lambda: 640)
+    from tuxtalk import window_fit
+    monkeypatch.setattr(window_fit, "workarea_width", lambda: 640)
     dialog = shown_help()
     assert dialog.get_allocated_width() <= 640 - 40
     assert _notebook(dialog).get_scrollable()
@@ -256,15 +256,15 @@ def test_the_screen_width_is_the_narrowest_monitors(monkeypatch):
     width came from the shortest monitor, the landscape one, and Help could
     open 800 px wide on the 600 px screen."""
     from types import SimpleNamespace as Fake
-    from tuxtalk import ui_style
+    from tuxtalk import window_fit
 
     def monitor(width, height):
         area = Fake(width=width, height=height)
         return Fake(get_workarea=lambda: area, get_geometry=lambda: area)
     monitors = [monitor(1920, 1080), monitor(600, 1600)]
     display = Fake(get_n_monitors=lambda: 2, get_monitor=monitors.__getitem__)
-    monkeypatch.setattr(ui_style.Gdk.Display, "get_default", lambda: display)
-    assert ui_style.workarea_width() == 600
+    monkeypatch.setattr(window_fit.Gdk.Display, "get_default", lambda: display)
+    assert window_fit.workarea_width() == 600
 
 
 def test_opening_help_again_brings_the_open_one_forward(dialog, monkeypatch):

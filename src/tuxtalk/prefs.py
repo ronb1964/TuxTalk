@@ -418,7 +418,7 @@ class PreferencesWindow:
         is the content's natural height: the whole Words tab, the tallest
         page that is not expected to scroll.
         """
-        from .ui_style import fit_dialog_to_screen
+        from .window_fit import fit_dialog_to_screen
         # Hidden widgets measure as zero; window.show_all() follows anyway.
         content.show_all()
         desired = content.get_preferred_height()[1]
