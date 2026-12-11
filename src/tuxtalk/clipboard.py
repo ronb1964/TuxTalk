@@ -534,7 +534,9 @@ _read_failures = FailureNotes()
 
 
 def _read_text():
-    """The clipboard as text, or None when it holds no text."""
+    """The clipboard as text, None when it holds no text, or _UNREADABLE
+    when wl-paste failed (an app that took it with its Ctrl+C and doesn't
+    answer): that is no answer about the selection, as on X11."""
     try:
         types = _wl_paste_types()
         mime = next((t for t in TEXT_TYPES if t in types), None)
@@ -542,7 +544,7 @@ def _read_text():
     except (OSError, subprocess.SubprocessError) as e:
         if _read_failures.failed("read", e):
             logger.info(f"Couldn't read the clipboard: {e}")
-        return None     # callers leave a clipboard they can't read alone
+        return _UNREADABLE
     _read_failures.worked("read")
     return text
 
@@ -587,7 +589,7 @@ class WaylandSelection:
 
     @staticmethod
     def text():
-        """The clipboard as text, None when it holds none or can't be read."""
+        """The clipboard as text, None when it holds none, or _UNREADABLE."""
         return _read_text()
 
     @staticmethod

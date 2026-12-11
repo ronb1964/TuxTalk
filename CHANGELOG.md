@@ -195,6 +195,10 @@ before 0.15.0, so older entries use that name.
   AppImage and the packages, which could make it misbehave.
 - The AppImage leaves out about 25 MB (unpacked) of Python's files for
   compiling programs, which it never used.
+- On Wayland, a voice edit in an app that took the clipboard with its
+  Ctrl+C and then didn't answer says the clipboard can't be used and puts
+  back what you had copied. It said "select some text first" and left your
+  copy lost.
 
 ## [0.27.0] - 2026-12-08
 

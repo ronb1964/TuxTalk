@@ -69,6 +69,24 @@ def test_a_slow_app_is_waited_for(monkeypatch):
     assert text == "late selection"
 
 
+def test_a_clipboard_that_cant_be_read_after_ctrl_c_says_so_and_comes_back(monkeypatch):
+    """An app that took the clipboard with its Ctrl+C and doesn't answer is
+    no "select some text first": the edit says the clipboard can't be used,
+    and what the user had copied goes back over the app's copy."""
+    board = FakeBoard()
+    board.install(monkeypatch)
+    real_paste = cb._wl_paste
+
+    def paste(mime):
+        if board.data == b"the selected text":
+            raise OSError("wl-paste exited 1")
+        return real_paste(mime)
+    monkeypatch.setattr(cb, "_wl_paste", paste)
+    with pytest.raises(cb.ClipboardUnavailable):
+        cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    assert board.data == b"what I copied"
+
+
 def test_a_failed_keystroke_means_no_selection(monkeypatch):
     board = FakeBoard()
     board.install(monkeypatch)

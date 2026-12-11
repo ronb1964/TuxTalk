@@ -631,5 +631,5 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
     monkeypatch.setattr(cb, "_read_failures", cb.FailureNotes())
     with caplog.at_level("INFO", logger="tuxtalk.clipboard"):
         for _ in range(5):
-            assert cb._read_text() is None
+            assert cb._read_text() is cb._UNREADABLE
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
