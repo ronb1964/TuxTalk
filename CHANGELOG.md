@@ -77,9 +77,9 @@ before 0.15.0, so older entries use that name.
 - On Hyprland, "Send each dictation automatically" sends again. The
   "Sending in 2 s" label took the keyboard as it appeared, so every send
   stopped with "you switched windows". On Hyprland and Sway, holding a send
-  with a tap of F8 or F9 no longer loses the space after your words, so the
-  next dictation doesn't stick to the period: that space went into the
-  "Not sent" label. The "remember that" note and the click numbers no longer
+  with a tap of your dictation key no longer loses the space after your
+  words, so the next dictation doesn't stick to the period: that space went
+  into the "Not sent" label. The "remember that" note and the click numbers no longer
   take the keyboard there either.
 
 - On GNOME, TuxTalk shows one menu: the tray icon now hides as soon as the
@@ -99,9 +99,10 @@ before 0.15.0, so older entries use that name.
   Phanlock (#60).
 
 - Dictating into the middle of a sentence with German among your
-  languages: a word that is never a noun goes small, so "Thank you very
-  much" no longer gets "Very", and "und dann" no longer "und Dann"; a noun
-  keeps its capital. Thanks to Thomas (#66).
+  languages: a word that is never a noun goes small, so "very much" fitted
+  after "Thank you" no longer comes out "Thank you Very much", and "und
+  dann" no longer "und Dann"; a noun keeps its capital. Thanks to Thomas
+  (#66).
 
 - A model name written by hand in config.toml with capitals ("Large-v3")
   is read as meant; it was reset to Parakeet.
@@ -118,6 +119,7 @@ before 0.15.0, so older entries use that name.
 - Preferences waits while the AI downloads, as it does for the speech
   models: an uninstall or a second Apply can no longer close or change it
   halfway through.
+
 - Preferences also waits while an update downloads and installs from its
   Updates tab: an uninstall could close it halfway, and the update's
   install, already asking as root, then put TuxTalk back.
@@ -125,9 +127,14 @@ before 0.15.0, so older entries use that name.
 - Uninstalling deletes TuxTalk's log even when you keep your settings:
   with "Log transcribed text" on, it holds what you dictated, and it
   stayed behind with nothing said.
+
 - Turning "Log transcribed text" on said your words stay in the log until
   you turn it off. Turning it off only stops new ones; what's logged stays
   until Clear log now, and the message, its tooltip and Help now say so.
+
+- When typing a dictation or turning its numbers into digits fails, the
+  log names the kind of error only; it could quote what you dictated, even
+  with Log transcribed text off.
 
 - A dictation starting with a word or number that begins with a dot
   (".NET", ".env", ".25 percent") is no longer taken for a full stop said
@@ -137,9 +144,8 @@ before 0.15.0, so older entries use that name.
   "year" outside English, nor in English below 1300, so "um elf
   fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty",
   "twelve fifty" or "eleven oh five" no longer type 1130, 1250 and 1105.
-  German times after um,
-  ab, bis or gegen and Spanish ones after a las get a colon, as English
-  ones after at do.
+  German times after um, ab, bis or gegen and Spanish ones after a las get
+  a colon, as English ones after at do.
 
 - Voice editing: "delete this" and "make this bold" leave other text alone
   that you selected while they were being heard, as a rewrite already did;
@@ -185,107 +191,132 @@ before 0.15.0, so older entries use that name.
   pointer, checked on the spot first, with nothing flashing up. If nothing is
   called what you said, the words are typed. On GNOME it needs TuxTalk's
   GNOME extension on, which tells it which app you're in; without it a
-  note says so. In German, "klick auf
-  Speichern" and "Nummern anzeigen". Works in a password field too, where
-  nothing is typed: "click Sign in".
+  note says so. In German, "klick auf Speichern" and "Nummern anzeigen".
+  Works in a password field too, where nothing is typed: "click Sign in".
 
 - Say "remember that" after retyping a name TuxTalk got wrong, and it's
   remembered as Fix a Word would: hold the dictation key, say only "remember
   that", let go. It needs no next dictation, so a fix made after your last
   one counts too, and no mouse, where the note's buttons were the only way
   in. With the note on screen it answers it, and it works with the note
-  turned off. In German voice commands, "merk dir das". A sentence ending in
-  the words ("I hope you remember that") is typed as said, and so are the
-  words alone when TuxTalk sees nothing fixed ("Remember that?" in a chat).
+  turned off. In German voice commands it's "merk dir das"; like the note,
+  it needs English among the languages you dictate in for now. A sentence
+  ending in the words ("I hope you remember that") is typed as said, and so
+  are the words alone when TuxTalk sees nothing fixed ("Remember that?" in
+  a chat).
+
 - Up to three names fixed by hand in one dictation are offered together
   ("Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper
   land”?"), where two fixed names offered neither. An ordinary edit beside a
   fixed name ("big" to "large") is left out of it, and a dictation mostly
   rewritten still offers nothing.
+
 - A name fixed at the very start or end of a dictation counts too ("send
   it to cooper netties" to "send it to Kubernetes"), where only one in the
   middle did: TuxTalk couldn't tell a change at an end from the text
   beyond it. It now keeps, in memory only, the few characters on either
   side that it reads anyway to fit a dictation into the sentence, and
   finds the dictation's ends by them, wherever the cursor is later.
+
 - With the speech model on a graphics card and the AI on, the speech model
   loads first and the AI takes only the graphics memory it leaves, running
   the rest on the processor. The AI started first and counted the speech
   model's share as free: on a 4 GB card Parakeet was left 90 MB to work
   in and stopped on the next longer dictation. Thanks to sxe (#62).
+
 - A long dictation with Parakeet on the graphics card goes to it in pieces
-  of at most 90 seconds, cut at a pause between sentences, so it needs no
-  more graphics memory than a short one: 5 minutes at once took 3.8 GB, more
-  than a 4 GB card has, and the dictation was lost. Measured with a 3½
+  of at most 90 seconds, each cut at a pause, so it needs no more graphics
+  memory than a short one: 5 minutes at once took 3.8 GB, more than a 4 GB
+  card has, and the dictation was lost. Measured with a 3½
   minute recording, the text came out the same as in one go.
+
 - Ticking just one language in the Several languages window (English and
   German down to Spanish) picks it and is what the window ticks next time:
   it ticked English and German again, and the entry named them.
+
 - Preferences' headings, tabs and links in your desktop's accent colour are
   readable with a dark accent too: a navy or dark purple accent was drawn
   darker still on the dark background, as faint as 1.2 to 1. Now every
   accent reads at 4.5 to 1 or better.
+
 - A "www" address whose name Parakeet writes as two words comes out
   whole: "www dot you tube dot com" typed "Www dot you tube.com." and
   now types www.youtube.com.
+
 - A link clicked in TuxTalk's windows (Help, About, Preferences, Report a
   Problem, the setup's last page) opens the browser the way TuxTalk opens
   apps, with your desktop's own settings. A browser that wasn't running
   yet was started with TuxTalk's Python and library settings from the
   AppImage and the packages, which could make it misbehave.
+
 - The AppImage leaves out about 25 MB (unpacked) of Python's files for
   compiling programs, which it never used.
+
 - On Wayland, a voice edit in an app that took the clipboard with its
   Ctrl+C and then didn't answer says the clipboard can't be used and puts
   back what you had copied. It said "select some text first" and left your
   copy lost.
+
 - A letter before a number counting days, weeks or times stays apart:
   "plan B two weeks later" typed "plan B2 weeks later". "F eight" is still
   F8.
+
 - The computer's clock being set while you hold the dictation key (an
   internet time update) no longer makes a dictation a tap, or a tap a
   dictation: the hold is timed by a clock that never jumps. The recording
   indicator's timer no longer jumps with the clock either.
+
 - Preferences waits at most a few seconds for a busy tray when Apply
   restarts dictation or an update restarts TuxTalk; it could freeze for
   up to 50 seconds. The tray still does the restart once it's free.
+
 - In Preferences → Speech, one failed look at the computer's hardware no
   longer hides the recommended setup for as long as the window stays open,
   and the bold setup line above it keeps following the dropdowns. Use
   Recommended and "What works with what?" say when the look fails, where
   the click did nothing.
+
 - On the welcome screen, a Fix Typing or PortAudio install that fails says
   so in a message box, as one that works does, so a screen reader reads it
   out; before, only the small line beside the button changed. A cancelled
   password prompt still just says so on that line.
+
 - On the welcome screen, an Update Helper that fails is titled "The Hotkey
   Helper Wasn't Updated", not "Typing Setup Didn't Work".
+
 - An uninstall that closes Preferences takes its window away at once; on
   a rare timing it stayed on screen, frozen, and the uninstall stopped
   with "Preferences is still open".
+
 - The offers to update the hotkey helper or download Parakeet Ultra, which
   come up by themselves soon after TuxTalk starts, leave the keyboard in
   the window you're dictating into: the words went into the offer, and a
   space could press its Update or Download button.
+
 - On X11, voice editing puts back what you had copied when a clipboard
   manager set to keep every kind of copy (CopyQ can be) took over TuxTalk's
   own short-lived copy; it was left lost. A rewrite typed rather than
-  pasted gets your copy back after a second, not two, so quitting right
-  after it no longer loses the copy.
+  pasted gets your copy back after a second, not two, and quitting TuxTalk
+  right after any voice edit puts your copy back first; before, it could
+  be lost.
+
 - On X11, when the app you're voice editing in freezes right after copying
   your selection, something you copy elsewhere while TuxTalk waits for it
-  is left on the clipboard; your earlier copy went back over it.
-  The same for a copy made in the instant before TuxTalk puts your earlier
-  copy back after any voice edit.
+  is left on the clipboard; your earlier copy went back over it. The same
+  for a copy made in the instant before TuxTalk puts your earlier copy back
+  after any voice edit.
+
 - A voice edit waits at most three seconds to read your selection, however
   slowly the app or the X server answers, then says the clipboard couldn't
   be used and puts back what you had copied. Each slow answer was waited
   for in turn, which could hold the edit for ten seconds or more.
+
 - On Sway, TuxTalk types for the keyboard options in Sway's config
   (xkb_options, and the files it includes). With an option such as
   lv3:ralt_alt, which makes Right Alt a plain Alt, characters like @ on a
   Swiss or German keyboard were typed with Right Alt as AltGr, and came out
   as an Alt shortcut in the app instead.
+
 - Power Saving rests the speech model after its time again for people
   who type a lot: every V, P or O typed in any app, and every Esc, counted
   as using TuxTalk, because they are the last keys of its shortcuts. Now
