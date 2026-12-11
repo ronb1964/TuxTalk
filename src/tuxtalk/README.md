@@ -44,8 +44,8 @@ is for.
   look, the floating labels' painting, the emoji font and the Fold button),
   with `window_fit.py` (each window fitted to the screen, its content
   scrolled when it's taller), `web_links.py` (web pages opened in the
-  browser) and `message_box.py` (message boxes, and Escape closing a
-  window).
+  browser), `message_box.py` (message boxes, and Escape closing a
+  window) and `plain_words.py` (a list put as a sentence says it).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common words that are never a name,

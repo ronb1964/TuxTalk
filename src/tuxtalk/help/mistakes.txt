@@ -12,7 +12,8 @@
     window, hold <b>{hold}</b>, say only <b>remember that</b> (with voice commands in
     German, <b>merk dir das</b>), let go. TuxTalk sees what you changed in your last
     dictation and remembers it as Fix a Word would, up to three names fixed in one
-    dictation. If it sees nothing you fixed, the words are typed as you said them.
+    dictation. If it sees nothing you fixed, or English isn't among the languages
+    you dictate in, the words are typed as you said them.
   • If you go on dictating instead, a small note asks <i>Remember “Kubernetes”
     when you say “cooper netties”?</i> Click Remember, or once you've finished
     that dictation, hold <b>{hold}</b>, say only <b>remember that</b>, let go.

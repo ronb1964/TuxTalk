@@ -19,6 +19,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from .logger import setup_logger  # noqa: E402
+from .plain_words import listed  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -92,7 +93,7 @@ def helper_update_text(running, reason) -> str:
         lights = secure_input.lock_lights_reason(running)
         why = f". {lights}, so the number pad can stop typing numbers until it's updated."
     elif keys:
-        names = keys[0] if len(keys) == 1 else f"{', '.join(keys[:-1])} and {keys[-1]}"
+        names = listed(keys)
         can_t = "can't be a dictation key" if len(keys) == 1 else "can't be dictation keys"
         why = f": until it's updated, {names} {can_t}, and it misses this version's fixes."
     else:

@@ -205,8 +205,9 @@ before 0.15.0, so older entries use that name.
   turned off. In German voice commands it's "merk dir das"; like the note,
   it needs English among the languages you dictate in for now. A sentence
   ending in the words ("I hope you remember that") is typed as said, and so
-  are the words alone when TuxTalk sees nothing fixed ("Remember that?" in
-  a chat).
+  are the words alone when TuxTalk sees nothing fixed, or without English
+  among your languages ("Remember that?" in a chat). If the fix can't be
+  saved (a full disk), it says so and ends with the cancel beep.
 
 - Up to three names fixed by hand in one dictation are offered together
   ("Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper

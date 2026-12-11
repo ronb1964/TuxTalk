@@ -54,6 +54,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
 from . import app_launcher, dbus_calls  # noqa: E402, F401
 from .logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
+from .plain_words import listed  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -748,7 +749,7 @@ def confirm_text(plan, size):
                                         ("its menu entry", "applications" in found),
                                         ("the GNOME extension", plan.extension)) if there]
     if desktop:
-        lines.append(_and(desktop))
+        lines.append(listed(desktop))
     if plan.logs:
         # Gone even when the settings stay; the tickbox below says they stay.
         lines.append("its log, which can hold what you dictated")
@@ -767,11 +768,6 @@ def _other_appimages_line(plan):
         return []
     other = "other " if plan.install_type == "appimage" else ""
     return [f"the {other}TuxTalk AppImage{'s' if len(found) > 1 else ''} in ~/AppImages"]
-
-
-def _and(items):
-    """"a", "a and b", "a, b and c"."""
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def _shown(path, home):
@@ -917,7 +913,7 @@ def root_result(report, leave_group, package=False):
             unsure.append("the program's package")
         if leave_group:
             unsure.append("your place in the 'input' group")
-        result.not_removed.append(f"maybe {_and(unsure)} (removing "
+        result.not_removed.append(f"maybe {listed(unsure)} (removing "
                                   f"{'them' if len(unsure) > 1 else 'it'} took too long to "
                                   "confirm)")
         return result

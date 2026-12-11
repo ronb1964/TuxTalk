@@ -224,34 +224,31 @@ def handle_remember(raw: str, beeps_on: bool) -> bool:
     dictation, as the Remember note's button does (correction_watch,
     remember_note): its answer when it's on screen, else a look at the
     window now, so a fix made after the last dictation needs no other one.
-    True when the dictation was that command. With no note and nothing fixed
-    that can be seen it isn't: "Remember that?" alone can be a chat message,
-    and is typed."""
+    True when the dictation was that command, the ready beep for fixes
+    saved. With no note and nothing fixed that can be seen it isn't, nor
+    without English among the languages, where fixes aren't looked for:
+    "Remember that?" alone can be a chat message, and is typed."""
     said = _said(raw)
     german = said in _GERMAN_REMEMBER_PHRASES and live.command_language == "de"
     if said not in _REMEMBER_PHRASES and not german:
         return False
     from . import correction_watch, remember_note, screen_message, vocabulary
-    if remember_note.answer_shown():
+    saved = remember_note.answer_shown()
+    if saved is not None:
         logger.info("Voice command: remember that, the note's answer")
-        beeps.beep(beeps_on, *READY_BEEP)
+        beeps.beep(beeps_on, *(READY_BEEP if saved else CANCEL_BEEP))
         return True
     fixes = correction_watch.corrections_now(rs.state.last_message)
-    if fixes is None and not correction_watch.dictating_in_english():
-        why = "Remembering a fixed word works in English only for now"
-    elif not fixes:
+    if not fixes:
         logger.info("Remember that: nothing fixed in the last dictation is seen; typed as words")
         return False
-    else:
-        fixes = [fix for fix in fixes if vocabulary.existing_fix(fix.heard) != fix.meant]
-        why = "" if fixes else "Already remembered"
     logger.info("Voice command: remember that")
-    if why:
-        screen_message.show_over_active_window(why, low=True)
+    fixes = [fix for fix in fixes if vocabulary.existing_fix(fix.heard) != fix.meant]
+    if not fixes:
+        screen_message.show_over_active_window("Already remembered", low=True)
         beeps.beep(beeps_on, *CANCEL_BEEP)
         return True
-    remember_note.answer(fixes, True)
-    beeps.beep(beeps_on, *READY_BEEP)
+    beeps.beep(beeps_on, *(READY_BEEP if remember_note.answer(fixes, True) else CANCEL_BEEP))
     return True
 
 
