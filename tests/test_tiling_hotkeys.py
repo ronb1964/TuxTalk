@@ -30,6 +30,7 @@ def fresh(monkeypatch):
     """No keys wanted and no reload thread from an earlier test."""
     monkeypatch.setattr(th, "_wanted", None)
     monkeypatch.setattr(th, "_follower", None)
+    monkeypatch.setattr(th, "_no_lua", False)
 
 
 def _soon(condition):
@@ -108,12 +109,27 @@ def test_no_keys_are_held_again_after_dictation_stops_on_hyprland(hyprland):
     assert hyprland.held() == [] and len(hyprland.evals) == evals
 
 
-def test_a_hyprland_conf_holds_nothing_and_says_why(hyprland, caplog):
-    """A hyprland.conf takes no Lua, and Hyprland 0.57 has no other way."""
+def test_a_hyprland_conf_holds_nothing_and_says_why_once(hyprland, caplog):
+    """A hyprland.conf takes no Lua, and Hyprland 0.57 has no other way.
+    Said once, at info: it isn't going to change while TuxTalk runs, and
+    asking again at every config save and every stop only filled the log."""
     hyprland.lua_config = False
-    with caplog.at_level(logging.WARNING, logger="tuxtalk"):
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
         assert th.claim(_cfg()) is False
+        assert th.claim(_cfg(hotkey="F7")) is False
+        assert th.release() is True
     assert "only supported with the lua config manager" in caplog.text
+    assert len(hyprland.evals) == 1 and "WARNING" not in caplog.text
+    assert caplog.text.count("Hyprland takes no Lua") == 1
+    assert th._follower is None                 # no reloads followed
+
+
+def test_a_hyprland_conf_seen_first_when_giving_back_is_no_failure(hyprland):
+    """The tray gives the keys back after a crashed service: with a
+    hyprland.conf none were held."""
+    hyprland.lua_config = False
+    assert th.release() is True
+    assert th.release() is True and len(hyprland.evals) == 1
 
 
 def test_the_flatpak_leaves_hyprland_alone(hyprland, monkeypatch):

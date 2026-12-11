@@ -12,7 +12,8 @@ things on (compositor_ipc):
             Lua config. The binds are kept in a Lua table, so giving the keys
             back removes exactly those. A hyprland.conf takes no Lua, and from
             0.57 nothing else makes a bind while Hyprland runs: there the keys
-            aren't held.
+            aren't held, and once Hyprland has said so nothing is asked again
+            until TuxTalk starts again.
   Sway      bindsym <key> nop, and unbindsym to give it back, both in its
             default mode: a binding made while the user is in another mode
             (resize) would go there. Sway can't list its bindings, so the keys
@@ -71,6 +72,11 @@ _SWAY_HELD_FILE = "tuxtalk-sway-keys"
 _lock = threading.Lock()    # one holder at a time: the hotkey loop, the reload thread
 _wanted = None              # the settings whose keys are held, until release()
 _follower = None            # the thread following config reloads
+_no_lua = False             # Hyprland refused Lua: nothing can be held in this session
+
+
+class _NoLua(RuntimeError):
+    """Hyprland refused TuxTalk's Lua: its config is a hyprland.conf."""
 
 
 def _compositor():
@@ -136,7 +142,7 @@ def _hyprland_hold(keys):
                    f"function() end, {{ description = {json.dumps(DESCRIPTION)} }}))")
     reply = hyprland_text(_signature(), f"eval {'; '.join(lua)}".encode())
     if reply != "ok":
-        raise RuntimeError(f"Hyprland refused the binds: {reply}")
+        raise _NoLua(reply)
     made = len(_hyprland_ours()[0]) if held else 0
     if made != len(held):
         raise RuntimeError(f"Hyprland made {made} of the {len(held)} binds asked for")
@@ -206,10 +212,21 @@ def _hold(compositor, keys) -> list:
     return (_hyprland_hold if compositor == "hyprland" else _sway_hold)(keys)
 
 
+def _note_no_lua(refusal) -> None:
+    """Remember, and say once, that this Hyprland holds no keys (_NoLua)."""
+    global _no_lua
+    _no_lua = True
+    logger.info(f"Hyprland takes no Lua here ({refusal}): with a hyprland.conf it can't hold "
+                "the hotkeys back, so they reach the focused app as well")
+
+
 def _hold_wanted(compositor) -> bool:
     """Hold the keys of _wanted; with _lock held. True if any are held."""
     try:
         held = _hold(compositor, _keys(_wanted))
+    except _NoLua as e:
+        _note_no_lua(e)
+        return False
     except (OSError, RuntimeError, ValueError) as e:
         logger.warning(f"Could not hold the hotkeys back from the focused app on "
                        f"{_NAMES[compositor]}: {e}")
@@ -226,12 +243,13 @@ def claim(cfg) -> bool:
     again after a hotkey change: the keys held before are given back first."""
     global _wanted
     compositor = _compositor()
-    if compositor is None:
+    if compositor is None or _no_lua:
         return False
     with _lock:
         _wanted = cfg
         held = _hold_wanted(compositor)
-    _follow_reloads(compositor)
+    if not _no_lua:
+        _follow_reloads(compositor)
     return held
 
 
@@ -242,10 +260,12 @@ def release() -> bool:
     compositor = _compositor()
     with _lock:
         _wanted = None
-        if compositor is None:
+        if compositor is None or _no_lua:
             return True
         try:
             _hold(compositor, [])
+        except _NoLua as e:
+            _note_no_lua(e)     # so none were held
         except (OSError, RuntimeError, ValueError) as e:
             logger.info(f"Could not give the hotkeys back to {_NAMES[compositor]}: {e}")
             return False
