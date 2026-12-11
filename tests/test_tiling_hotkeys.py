@@ -233,6 +233,83 @@ def test_a_key_in_an_included_file_that_cant_be_read_stays_theirs(sway, tmp_path
     assert sway.bindings == {"F8": "exec mpc toggle"}
 
 
+def _sway_keys_file(tmp_path, monkeypatch, sway, text):
+    """An included file "keys" in the user's Sway folder, holding *text*."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    (tmp_path / "sway").mkdir(exist_ok=True)
+    (tmp_path / "sway" / "keys").write_text(text)
+    sway.config = "include keys\n"
+    return tmp_path / "sway" / "keys"
+
+
+def test_quitting_gives_the_keys_back_after_an_include_became_unreadable(sway, tmp_path,
+                                                                         monkeypatch):
+    """The config read failed before anything was unbound, and TuxTalk's F8
+    stayed a Sway binding that did nothing after it quit."""
+    keys = _sway_keys_file(tmp_path, monkeypatch, sway, "bindsym Mod4+Return exec foot\n")
+    th.claim(_cfg())
+    keys.write_bytes(b"# caf\xe9\n")
+    assert th.release() is True
+    assert sway.bindings == {}
+
+
+def test_a_hotkey_change_gives_the_old_keys_back_after_an_include_became_unreadable(
+        sway, tmp_path, monkeypatch):
+    keys = _sway_keys_file(tmp_path, monkeypatch, sway, "bindsym Mod4+Return exec foot\n")
+    th.claim(_cfg())
+    keys.write_bytes(b"# caf\xe9\n")
+    assert th.claim(_cfg(hotkey="F7")) is False
+    assert sway.bindings == {}
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads any folder")
+def test_a_key_in_an_include_folder_that_cant_be_read_stays_theirs(sway, tmp_path,
+                                                                  monkeypatch):
+    """glob() finds nothing in a folder it can't list, as in one that isn't
+    there: the F8 bound inside was taken from the user."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    folder = tmp_path / "sway" / "config.d"
+    folder.mkdir(parents=True)
+    (folder / "keys").write_text("bindsym F8 exec mpc toggle\n")
+    sway.config = "include config.d/*\n"
+    sway.bindings["F8"] = "exec mpc toggle"
+    folder.chmod(0)
+    try:
+        assert th.claim(_cfg()) is False
+    finally:
+        folder.chmod(0o700)
+    assert sway.bindings == {"F8": "exec mpc toggle"}
+
+
+def test_an_include_folder_that_isnt_there_holds_the_keys(sway, tmp_path, monkeypatch):
+    """Sway reads nothing from it either."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    sway.config = "include config.d/*\n"
+    assert th.claim(_cfg()) is True
+
+
+def test_an_included_file_gone_before_it_is_read_holds_nothing(sway, tmp_path, monkeypatch):
+    """Found by the include's glob and deleted before it was opened: it may
+    have bound F8."""
+    from tuxtalk import sway_config
+    keys = _sway_keys_file(tmp_path, monkeypatch, sway, "")
+    keys.unlink()
+    monkeypatch.setattr(sway_config.glob, "glob", lambda pattern: [str(keys)])
+    assert th.claim(_cfg()) is False
+    assert _ours(sway) == []
+
+
+def test_an_unreadable_include_is_logged_once_not_at_every_typed_chunk(sway, tmp_path,
+                                                                     monkeypatch, caplog):
+    from tuxtalk import sway_config
+    keys = _sway_keys_file(tmp_path, monkeypatch, sway, "")
+    keys.write_bytes(b"# caf\xe9\n")
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
+        for _ in range(3):
+            sway_config.read(os.environ["SWAYSOCK"])
+    assert caplog.text.count(f"Could not read {keys}") == 1
+
+
 def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, tmp_path,
                                                                         monkeypatch, caplog):
     """Past the files read, a key bound in one not read would be taken:

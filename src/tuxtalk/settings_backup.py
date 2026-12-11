@@ -242,7 +242,7 @@ def backup_folder():
 def set_backup_folder(folder):
     """Remember *folder* for Save Backup and Load Backup to open in."""
     os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
-    with open(_folder_path(), "w") as f:
+    with open(_folder_path(), "w", encoding="utf-8") as f:   # backup_folder decodes UTF-8
         f.write(folder)
 
 
@@ -254,7 +254,7 @@ def write_backup(path):
     _write_zip(path, files)
     try:
         os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
-        with open(_last_saved_path(), "w") as f:
+        with open(_last_saved_path(), "w", encoding="utf-8") as f:
             f.write(_now().isoformat(timespec="seconds"))
     except OSError as e:
         logger.warning(f"Could not note when the backup was saved: {e}")

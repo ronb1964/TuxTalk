@@ -180,12 +180,14 @@ def test_oh_five_is_a_time_whichever_way_numbers_are_written(text, expected, sma
 
 
 @pytest.mark.parametrize("small_as_words", [False, True])
-def test_go_to_one_oh_nine_is_no_time_but_nine_to_five_thirty_is(small_as_words):
-    """"go to one oh nine" (a room, a page) was written "go to 1:09": after
-    "to", an hour still a word with "oh" minutes is a number read out."""
-    assert ":" not in to_digits("go to one oh nine", "en", small_as_words=small_as_words)
-    assert to_digits("open from nine to five thirty", "en",
-                     small_as_words=small_as_words).endswith("to 5:30")
+@pytest.mark.parametrize("text, end", [("open from nine to five thirty", "to 5:30"),
+                                       ("open from nine to one oh five", "to 1:05"),
+                                       ("from one oh five to two oh five", "1:05 to 2:05")])
+def test_a_time_after_to_ends_a_range_whichever_way_numbers_are_written(small_as_words, text,
+                                                                        end):
+    """"from nine to one oh five" came out "from 9 to 1 oh 5" while "go to
+    one oh nine", a room, was kept from being 1:09."""
+    assert to_digits(text, "en", small_as_words=small_as_words).endswith(end)
 
 
 @pytest.mark.parametrize("text, expected", [

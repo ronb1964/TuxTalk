@@ -142,8 +142,14 @@ def focused_app():
     (atspi_helper); the process None where the compositor doesn't tell it
     (compositor_focus.window_pid), and None in all when the class isn't
     known."""
+    return app_of(look())
+
+
+def app_of(where):
+    """(class, process) of the window of the look *where*, as focused_app();
+    None when its class isn't known."""
     from . import compositor_focus
-    wm_class, window = look()
+    wm_class, window = where[:2]
     if wm_class is None:
         return None
     pid = compositor_focus.window_pid(window[1]) if window and window[0] == "compositor" else None

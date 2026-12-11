@@ -146,8 +146,9 @@ before 0.15.0, so older entries use that name.
 
 - Uninstalling deletes TuxTalk's log even when you keep your settings, and
   its question says so: with "Log transcribed text" on, it holds what you
-  dictated, and it stayed behind with nothing said. A note of a mouse grid
-  zoom still waiting to be undone goes too; it kept TuxTalk's data folder.
+  dictated, and it stayed behind with nothing said. A desktop zoom a mouse
+  grid left on is put back first; one that can't be is named when it's done,
+  and its note kept so TuxTalk installed again can still put it back.
 
 - Turning "Log transcribed text" on said your words stay in the log until
   you turn it off. Turning it off only stops new ones; what's logged stays
@@ -387,9 +388,10 @@ before 0.15.0, so older entries use that name.
   ones ticked before: the file was emptied before the new list was written.
 
 - On a computer whose language setting isn't UTF-8, TuxTalk's files are
-  saved in UTF-8, as it reads them: a custom word, a voice command or a
-  kept transcript with a letter like ü or é failed to save, or came back
-  damaged.
+  saved and read in UTF-8: a custom word, a voice command or a kept
+  transcript with a letter like ü or é failed to save, or came back
+  damaged. The same goes for the backup folder you picked and the menu
+  and login launchers when your home folder's name has such a letter.
 
 ## [0.27.0] - 2026-12-08
 

@@ -46,18 +46,20 @@ def shown_count() -> int:
 
 
 def number(n: int):
-    """(the target numbered *n*, the window it's in, that window's box), or None."""
+    """(the target numbered *n*, the window it's in, that window's box, the
+    app's window it was found in), or None."""
     up = _up
     if up is None or not 1 <= n <= len(up[0]):
         return None
-    targets, where, box = up
-    return targets[n - 1], where, box
+    targets, where, box, window = up
+    return targets[n - 1], where, box, window
 
 
-def show(targets, window_box, where) -> bool:
+def show(targets, window_box, where, window) -> bool:
     """Put a number beside each of *targets*, in the window the app says is
     *window_box* (x, y, width, height) and focused_window.look() says is
-    *where*. False when there's no X display to draw them on."""
+    *where*; *window* is the app's own, on the accessibility bus, they were
+    found in. False when there's no X display to draw them on."""
     global _up, _timer, _shown
     from gi.repository import Gdk
     from .ui_style import is_x11
@@ -71,7 +73,7 @@ def show(targets, window_box, where) -> bool:
         text = str(n) if spot is not None else f"{n}  {target.name or target.kind}"
         _labels.append(_label(text))
     _place(spots)
-    _up = list(targets), where, window_box
+    _up = list(targets), where, window_box, window
     _shown += 1
     _timer = GLib.timeout_add_seconds(TIMEOUT_S, _timed_out)
     logger.info(f"Click numbers: {len(targets)} shown")
