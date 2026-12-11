@@ -202,24 +202,24 @@ def test_a_lock_screen_that_never_goes_down_is_reported(lock_screen_vm):
 
 
 class SoundServer:
-    """The VM's sound server as the volume checks' ssh commands see it: one
-    output at Debian's 40%, whose next *put_back* sets go back to 40% a
-    moment later, after one read (as when it brought the output back after
+    """The VM's sound server as the volume checks' ssh commands see it, on
+    the fake *clock*: one output at Debian's 40%, whose next *put_back* sets
+    go back to 40% 0.3 s later (as when it brought the output back after
     TuxTalk's start), its outputs still changing for the first *changing*
-    lists."""
+    lists. *programs*: what `command -v` finds."""
 
-    def __init__(self, put_back=0, changing=0):
+    def __init__(self, clock, put_back=0, changing=0, programs=("wpctl", "pactl")):
         self.level, self.muted, self.put_back, self.changing = 40, False, put_back, changing
-        self.sets, self.pending, self.reads = [], False, 0
+        self.clock, self.programs, self.sets, self.put_back_at = clock, programs, [], None
 
     def ssh(self, command, check=True):
-        out = ""
+        if self.put_back_at is not None and self.clock[0] >= self.put_back_at:
+            self.level, self.put_back_at = 40, None
+        out, code = "", 0
         if command.startswith("command -v"):
-            out = "/usr/bin/wpctl"
+            found = command.split()[-1] in self.programs
+            out, code = (f"/usr/bin/{command.split()[-1]}", 0) if found else ("", 1)
         elif command.startswith("wpctl get-volume"):
-            self.reads += 1
-            if self.pending and self.reads == 2:
-                self.level, self.pending = 40, False
             out = f"Volume: {self.level / 100:.2f}{' [MUTED]' if self.muted else ''}\n"
         elif command == "pactl get-default-sink":
             out = "alsa_output.pci\n"
@@ -231,38 +231,76 @@ class SoundServer:
             self.sets.append(command)
             self.level = int(re.search(r"(\d+)%", command)[1])
             self.muted = command.endswith(" 1")
-            self.pending, self.reads = self.put_back > 0, 0
-            self.put_back -= self.pending
-        return types.SimpleNamespace(stdout=out, returncode=0)
+            if self.put_back > 0:
+                self.put_back -= 1
+                self.put_back_at = self.clock[0] + 0.3
+        return types.SimpleNamespace(stdout=out, returncode=code)
 
 
 @pytest.fixture
 def clock(monkeypatch):
-    """The checks' waits pass at once."""
-    import time
+    """The volume checks' waits pass at once, on a clock of their own: the
+    harness's modules get it, never the rest of the process. _until comes
+    from checks_voice_actions and waits with that module's time."""
     now = [0.0]
-    monkeypatch.setattr(time, "monotonic", lambda: now[0])
-    monkeypatch.setattr(time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    fake = types.SimpleNamespace(monotonic=lambda: now[0],
+                                 sleep=lambda s: now.__setitem__(0, now[0] + s))
+    monkeypatch.setattr(desktop, "time", fake)
+    monkeypatch.setitem(desktop._until.__globals__, "time", fake)
     return now
 
 
 def _volume_setup(server):
+    """(why the volume checks can't run or None, the output a second into
+    the block, as the checks read it)."""
     run = types.SimpleNamespace(vm=server)
-    with desktop._output_restored(run) as ready:
-        during = server.level
-    return ready, during
+    with desktop._output_restored(run) as why_not:
+        server.clock[0] += 1
+        during = desktop._output(run)
+    return why_not, during
 
 
 def test_the_volume_checks_start_at_50_once_the_output_holds_it(clock):
-    server = SoundServer(put_back=2, changing=3)
-    ready, during = _volume_setup(server)
-    assert ready and during == 50
+    server = SoundServer(clock, put_back=2, changing=3)
+    why_not, during = _volume_setup(server)
+    assert why_not is None and during == (50, False)
     assert server.level == 40       # put back afterwards
     # Set by the output's name, once its outputs stopped changing.
     assert all("alsa_output.pci" in command for command in server.sets[:-1])
 
 
 def test_an_output_that_never_holds_50_says_what_the_sound_server_reports(clock):
-    server = SoundServer(put_back=1000)
+    server = SoundServer(clock, put_back=1000)
     with pytest.raises(RuntimeError, match=r"stayed at \(40, False\).*alsa_output\.pci"):
         _volume_setup(server)
+
+
+def test_without_pactl_the_volume_checks_are_skipped_saying_so(clock):
+    """The output is set with pactl alone: without it the 50% set never
+    came and the check failed after 15 s, though nothing was wrong."""
+    server = SoundServer(clock, programs=("wpctl",))
+    why_not, _during = _volume_setup(server)
+    assert why_not.startswith("pactl needed") and server.sets == []
+
+
+SWAY_TREE = {"type": "root", "nodes": [{"type": "output", "nodes": [
+    {"type": "workspace", "num": 2, "nodes": [{"type": "con", "name": "Files"}],
+     "floating_nodes": [{"type": "floating_con", "name": "TT Sink",
+                         "rect": {"x": 560, "y": 240, "width": 800, "height": 600}}]}]}]}
+
+
+@pytest.mark.parametrize("tag, answer", [
+    ("sway", SWAY_TREE),
+    ("hyprland", [{"title": "Files", "at": [0, 0], "size": [1920, 1080]},
+                  {"title": "TT Sink", "at": [560, 240], "size": [800, 600]}]),
+])
+def test_a_floating_window_is_placed_by_the_tiling_compositors_answer(monkeypatch, tag, answer):
+    """The centring check on Hyprland and Sway judges the test window where
+    the compositor says it is, a floating window inside a workspace too."""
+    run = types.SimpleNamespace(vm=types.SimpleNamespace(spec=types.SimpleNamespace(
+        tags=(tag,), width=1920, height=1080)))
+    monkeypatch.setattr(desktop, "_tiling_json", lambda _run, kind: answer)
+    box = desktop._tiling_box(run)
+    assert box == desktop.Box(560, 240, 800, 600) and desktop._centred(box, run.vm.spec)
+    if tag == "sway":
+        assert desktop._sway_window_workspace(SWAY_TREE, "TT Sink") == 2
