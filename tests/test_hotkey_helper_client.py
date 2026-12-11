@@ -8,6 +8,7 @@ without changing what hold, Shift+hold and the safety nets do.
 import os
 import socket
 import threading
+import types
 
 import pytest
 
@@ -169,6 +170,33 @@ def test_a_quick_tap_still_starts_and_stops(rig):
     loop(5)
     assert calls == [("start", False), ("stop",)]
     assert helper.hide is None
+
+
+def test_a_remappers_quick_release_and_press_through_the_helper_keep_one_dictation(
+        rig, monkeypatch):
+    """A key remapper repeats a held key it remaps as a release and a press
+    (xremap, #69); the helper passes each on. The dictation goes on, the key
+    hidden again, until the key stays up."""
+    helper, kb, client, loop, calls = rig
+    monkeypatch.setattr(hotkeys, "REPRESS_S", 0.5)      # these few passes take far less
+    cfg = types.SimpleNamespace(beeps=False, notify=False, smart_quotes=False, language="",
+                                auto_space=True, auto_period=True, injection_mode="type")
+    kb.press(F8)
+    loop()
+    for _ in range(3):
+        kb.press(F8, 0)
+        kb.press(F8)
+        loop()
+        hotkeys._stop_after_let_go([client], cfg)
+    assert calls == [("start", False)]
+    assert helper.hide is not None and keyboard_grab.grabbed_devices == [client]
+    kb.press(F8, 0)
+    loop()
+    hotkeys._stop_after_let_go([client], cfg)
+    assert calls == [("start", False)] and helper.hide is None
+    monkeypatch.setattr(hotkeys, "REPRESS_S", 0)        # the wait is over
+    hotkeys._stop_after_let_go([client], cfg)
+    assert calls == [("start", False), ("stop",)]
 
 
 def test_esc_cancels(rig, monkeypatch):

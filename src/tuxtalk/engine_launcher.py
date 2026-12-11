@@ -18,6 +18,7 @@ folder comes first on sys.path; no module here is named like a standard one.)
 The environment is the engine's, except that LD_LIBRARY_PATH is still the
 service's (Python itself may need it, as in the AppImage); the engine's
 arrives in ENGINE_LIBRARY_PATH and is put in place just before the exec.
+MangoHud's overlay is turned off for every engine.
 """
 import ctypes
 import os
@@ -49,6 +50,12 @@ def main(argv):
     libs = os.environ.pop(ENGINE_LIBRARY_PATH, None)
     if libs is not None:
         os.environ["LD_LIBRARY_PATH"] = libs
+    # MangoHud's Vulkan layer, which MANGOHUD=1 in /etc/environment turns on
+    # for every program, crashed the graphics engine's speed check (exit -11).
+    # Its layer file names this as the off switch, which the Vulkan loader
+    # lets win over MANGOHUD=1. Only MangoHud's: other layers a session turns
+    # on pick the graphics card on some laptops.
+    os.environ["DISABLE_MANGOHUD"] = "1"
     # Python ignores these; an engine expects them as any program gets them
     # (subprocess's restore_signals did this when the service started it).
     for ignored in (signal.SIGPIPE, signal.SIGXFSZ):

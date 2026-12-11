@@ -9,6 +9,7 @@ These tests pin down the invariant that makes that impossible:
     no matter how recording ends, every grab is released.
 """
 
+import logging
 import time
 import pytest
 from evdev import ecodes
@@ -144,6 +145,25 @@ def test_devices_that_fail_to_grab_are_not_tracked():
 
     assert ok.is_grabbed
     assert denied not in keyboard_grab.grabbed_devices
+
+
+def test_a_keyboard_a_remapper_holds_is_said_once_not_at_every_press(monkeypatch, caplog):
+    """xremap holds the keyboards it reads for good (#69): the log said so
+    at each press, about 25 times a second for a remapped held key."""
+    monkeypatch.setattr(keyboard_grab, "_refused", {})
+    held = FakeDevice("Digital Media Keyboard", fail_grab=True)
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
+        for _ in range(5):
+            keyboard_grab.grab_all_devices([held])
+            keyboard_grab.release_all()
+    assert caplog.text.count("Could not grab Digital Media Keyboard") == 1
+
+    held._fail_grab = False                 # the remapper stopped
+    keyboard_grab.grab_all_devices([held])
+    keyboard_grab.release_all()
+    held._fail_grab = True                  # and started again: worth saying
+    keyboard_grab.grab_all_devices([held])
+    assert caplog.text.count("Could not grab Digital Media Keyboard") == 2
 
 
 # --- a failed start must not lock the keyboard -----------------------------

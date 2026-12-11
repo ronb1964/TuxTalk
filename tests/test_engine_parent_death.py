@@ -83,6 +83,18 @@ def test_the_engine_gets_its_own_libraries_and_the_launcher_the_services(monkeyp
     assert out.strip() == "/engine/libs"
 
 
+def test_an_engine_never_loads_mangohud_even_when_the_session_turns_it_on(monkeypatch):
+    """MANGOHUD=1 in /etc/environment put MangoHud's Vulkan layer in the
+    graphics engine's speed check, which crashed (#69). Every engine, the
+    Parakeet helper too (it gets the service's environment), starts through
+    the launcher."""
+    monkeypatch.setenv("MANGOHUD", "1")
+    command, env = engine_process.parent_death_command(
+        ["/bin/sh", "-c", 'echo "$DISABLE_MANGOHUD"'])
+    out = subprocess.run(command, env=env, capture_output=True, text=True).stdout
+    assert out.strip() == "1"
+
+
 def test_an_engine_that_cant_start_says_why(tmp_path):
     command, env = engine_process.parent_death_command([str(tmp_path / "missing-server")])
     result = subprocess.run(command, env=env, capture_output=True, text=True)

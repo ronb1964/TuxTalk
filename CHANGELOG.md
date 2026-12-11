@@ -393,6 +393,17 @@ before 0.15.0, so older entries use that name.
   damaged. The same goes for the backup folder you picked and the menu
   and login launchers when your home folder's name has such a letter.
 
+- Hold-to-talk works with a key remapper that repeats a held key as
+  quick presses (xremap does, for a key its keymap changes): each repeat
+  ended the dictation and cancelled it as a tap, so holding the key did
+  nothing. Letting go now stops it a tenth of a second later, unless the
+  key comes back down. Thanks to Joffrey (#69).
+
+- With MangoHud turned on for every program (MANGOHUD=1 in
+  /etc/environment), the graphics card's speed check at first launch
+  crashed. TuxTalk's own engines now start with MangoHud's overlay off;
+  your games keep it. Thanks to Joffrey (#69).
+
 ## [0.27.0] - 2026-12-08
 
 - Voice commands in Spanish, a first try: set Voice commands in to Español
