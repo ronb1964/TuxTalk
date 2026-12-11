@@ -899,7 +899,6 @@ def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
     its own window without it, here at half the scale of the screen."""
     from tuxtalk import window_geometry
     frame = window_geometry.Rect(100, 50, 1600, 1260)
-    monkeypatch.setattr(window_geometry, "active_window_frame", lambda: frame)
     monkeypatch.setattr(window_geometry, "frame_of", lambda where: frame)
     save = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
     unknown = click_targets.Target("Open", "button", (":a", "/2"), 0, None)

@@ -204,20 +204,14 @@ def active_window_rect(report=_ASK):
     return None if found is None else _shown_part(*found)
 
 
-def active_window_frame(report=_ASK):
-    """The active window's whole frame where TuxTalk's own windows are
-    drawn, also the part off its monitor (click_numbers puts a number
-    beside a button by it), or None, as active_window_rect. GTK thread only."""
-    found = _frame_on(report)
-    return None if found is None else found[0]
-
-
 def frame_of(where):
-    """The whole frame of the window *where* (a focused_window.look()), as
-    active_window_frame, or None when the answer that tells the active
-    window's frame doesn't also say it is *where*: a frame read on its own
-    may be another window's, as after an Alt+Tab and back meanwhile, and a
-    click aimed by it lands at that one's place. GTK thread only."""
+    """The whole frame of the window *where* (a focused_window.look()) where
+    TuxTalk's own windows are drawn, also the part off its monitor
+    (click_numbers puts a number beside a button by it), or None when the
+    answer that tells the active window's frame doesn't also say it is
+    *where*: a frame read on its own may be another window's, as after an
+    Alt+Tab and back meanwhile, and a click aimed by it lands at that one's
+    place. GTK thread only."""
     from .focused_window import is_window
     found = _report_and_window()
     if found is None:
