@@ -638,6 +638,19 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
 
 
+def test_a_failed_look_at_whether_the_clipboard_is_empty_is_logged(tmp_path, monkeypatch,
+                                                                    caplog):
+    """It was taken for "not empty" in silence, and the log then said only
+    "Clipboard changed during the voice edit", which wasn't so."""
+    from shell_stubs import stub
+    stub(tmp_path, "wl-paste", "echo 'Failed to connect to a Wayland server' >&2; exit 1")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with caplog.at_level("INFO", logger="tuxtalk.clipboard"):
+        assert cb.WaylandSelection.is_empty() is False
+    assert any("Couldn't tell whether the clipboard is empty" in r.message
+               for r in caplog.records)
+
+
 # --- Voice editing: reading the selection (clipboard.copy_selection) ----------
 
 @pytest.mark.parametrize("users_copy, left", [

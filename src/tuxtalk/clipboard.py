@@ -623,7 +623,8 @@ class WaylandSelection:
         """Whether nothing at all is on it; False when it can't be read."""
         try:
             return not _wl_paste_types(time_left(deadline, 1))
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, subprocess.SubprocessError) as e:
+            logger.info(f"Couldn't tell whether the clipboard is empty: {e}")
             return False
 
     @staticmethod
