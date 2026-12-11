@@ -102,6 +102,27 @@ def test_search_reads_the_new_text_after_help_is_rewritten(help_window, monkeypa
     assert _results(stack)
 
 
+def test_open_help_follows_the_command_language_when_it_is_saved(help_window, monkeypatch):
+    """Changed in Preferences while Help was open, its Commands tab stayed
+    in English until Help was opened again."""
+    import os
+    import time
+    from gi.repository import GLib
+
+    def commands_tab():
+        notebook = _one(help_window, Gtk.Notebook)
+        return " ".join(_texts(notebook.get_nth_page(help_dialog._page_of(notebook, "Commands"))))
+    os.makedirs(os.path.dirname(config.CONFIG_PATH), exist_ok=True)
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
+    with open(config.CONFIG_PATH, "a") as settings:        # Preferences saving
+        settings.write("\n")
+    deadline = time.monotonic() + 5
+    while "Beistrich" not in commands_tab() and time.monotonic() < deadline:
+        GLib.MainContext.default().iteration(False)
+        time.sleep(0.01)
+    assert "Beistrich" in commands_tab()
+
+
 def test_help_brought_forward_shows_the_commands_in_the_language_set_now(help_window,
                                                                          monkeypatch):
     """Voice commands in changed to Deutsch while Help was open: opening Help
