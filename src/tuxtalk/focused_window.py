@@ -191,6 +191,12 @@ def told_apart(where) -> bool:
     return _id(where[1]) is not None
 
 
+def is_window(where, window) -> bool:
+    """Whether the look *where* is of *window*, a (source, id) tagged as
+    look() tags one: the same id from the same source."""
+    return window is not None and _id(where[1]) == window
+
+
 def is_own(where) -> bool:
     """Whether *where* (a look or a destination) is one of TuxTalk's own windows."""
     return where[1] is not None and where[1][0] == "own"

@@ -110,17 +110,20 @@ def _timed_out() -> bool:
 def _spots(targets, window_box):
     """Where each target's label goes on the screen, its top-left corner, or
     None for each where that isn't known (_to_screen)."""
-    place = _to_screen(window_box)
+    place = _to_screen(window_geometry.active_window_frame(), window_box)
     return [None if place is None or t.box is None else place(t.box[0], t.box[1])
             for t in targets]
 
 
-def middle(target, window_box):
+def middle(target, window_box, where):
     """The middle of *target* on the screen, where TuxTalk's own windows are
     drawn, or None when that isn't known, or isn't inside its window (an
     entry partly scrolled off, or read before a resize): a click there
-    would land on something else. Where a folder is clicked."""
-    place = _to_screen(window_box)
+    would land on something else. Where a folder is clicked. The window's
+    frame must be told as that of *where*, the look the target was found in
+    (window_geometry.frame_of): with the focus away and back while it was
+    read, the other window's frame put the click at its place."""
+    place = _to_screen(window_geometry.frame_of(where), window_box)
     if place is None or target.box is None:
         return None
     x, y, width, height = target.box
@@ -131,14 +134,13 @@ def middle(target, window_box):
     return place(middle_x, middle_y)
 
 
-def _to_screen(window_box):
+def _to_screen(frame, window_box):
     """A function from a point in the active window, as its app counts it,
     to the screen, or None when the window's place or size isn't known. The
-    desktop tells the window's frame, title bar included, and the app its
+    desktop tells the window's *frame*, title bar included, and the app its
     window without it, which is taken to be at the frame's bottom: the
     frame's width over the app's sets the scale. The app's window may not
     start at 0, 0 (window_box): its widgets are counted from where it does."""
-    frame = window_geometry.active_window_frame()
     if frame is None or window_box is None:
         return None
     left, top, width, height = window_box

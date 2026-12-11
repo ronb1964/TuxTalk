@@ -433,39 +433,42 @@ def focused_window():
 # Sway / i3 and Hyprland say where it is too; niri doesn't (its windows scroll),
 # and X11 is asked through GDK in window_geometry.
 
-def _rect_from_i3(path):
+def _frame_from_i3(path):
     from .window_geometry import Rect
     node = _focused_i3_node(path)
     if not node:
         return None
     r = node.get("rect") or {}
-    return Rect(r["x"], r["y"], r["width"], r["height"]) if r.get("width") else None
+    if not r.get("width"):
+        return None
+    return Rect(r["x"], r["y"], r["width"], r["height"]), node.get("id")
 
 
-def _rect_from_hyprland(signature):
+def _frame_from_hyprland(signature):
     from .window_geometry import Rect
     window = hyprland_request(signature, b"j/activewindow")
     at, size = window.get("at"), window.get("size")
-    return Rect(at[0], at[1], size[0], size[1]) if at and size else None
+    return (Rect(at[0], at[1], size[0], size[1]), window.get("address")) if at and size else None
 
 
-def focused_rect():
-    """The focused window's frame (window_geometry.Rect, compositor
-    coordinates) on Sway, i3 or Hyprland, or None. A failure is logged once,
-    as focused_window's is."""
+def focused_frame():
+    """(the focused window's frame, its id) on Sway, i3 or Hyprland, or
+    None: the frame a window_geometry.Rect in compositor coordinates, the id
+    focused_window's, both from one answer. A failure is logged once, as
+    focused_window's is."""
     env = os.environ
     source = _source(env)
     try:
         if source == "hyprland":
-            rect = _rect_from_hyprland(env["HYPRLAND_INSTANCE_SIGNATURE"])
+            frame = _frame_from_hyprland(env["HYPRLAND_INSTANCE_SIGNATURE"])
         elif source == "i3":
-            rect = _rect_from_i3(env.get("SWAYSOCK") or env.get("I3SOCK"))
+            frame = _frame_from_i3(env.get("SWAYSOCK") or env.get("I3SOCK"))
         else:
-            rect = None
+            frame = None
     except Exception as e:      # an odd answer mustn't stop the window that asked
         if _failures.failed("frame", e):
             logger.info(f"Could not ask the compositor where the focused window is: {e}")
         return None
     if _failures.worked("frame"):
         logger.info("The compositor answers again about where the focused window is")
-    return rect
+    return frame

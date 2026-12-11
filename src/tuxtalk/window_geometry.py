@@ -5,7 +5,7 @@ Wayland doesn't let an app ask where other apps' windows are, so this asks
 whoever does know, first answer wins:
   1. the tray's cache, which KDE's KWin script (kwin_focus.py) and the GNOME
      extension push to, the way they already push the window's class;
-  2. Sway / i3 and Hyprland directly (compositor_focus.focused_rect);
+  2. Sway / i3 and Hyprland directly (compositor_focus.focused_frame);
   3. in an X11 session, the window manager, through GDK.
 Nothing answered: None, and the caller uses the middle of the screen.
 
@@ -116,28 +116,32 @@ def monitor_rect_at(x, y):
 
 
 def _reported():
-    """Where the KWin script or GNOME extension last told the tray the
-    focused window is, or None."""
+    """(frame, which window) the KWin script or GNOME extension last told
+    the tray, from one answer: the frame as parse_reported reads it, the
+    window ("tray", id) as focused_window.look() tags it, None when not
+    told; None when no frame was told."""
     from .focused_window import reported
-    frame = (reported(timeout=_DBUS_TIMEOUT_S) or ("", "", ""))[-1]
-    return frame or None
+    _class, window_id, frame = reported(timeout=_DBUS_TIMEOUT_S) or ("", "", "")
+    return (frame, ("tray", window_id) if window_id else None) if frame else None
 
 
-def _x11_active_rect():
-    """The active window's frame in an X11 session, from the window manager.
-    Not under Wayland: XWayland knows only the X11 apps."""
+def _x11_active_frame():
+    """(the active window's frame, its X11 window) in an X11 session, from
+    the window manager, or None. Not under Wayland: XWayland knows only the
+    X11 apps."""
     from .desktop_detect import is_x11_session
     if not is_x11_session(os.environ):
         return None
     import gi
     gi.require_version("Gdk", "3.0")
-    from gi.repository import Gdk
+    gi.require_version("GdkX11", "3.0")
+    from gi.repository import Gdk, GdkX11  # noqa: F401  (GdkX11 gives the window its xid)
     screen = Gdk.Screen.get_default()
     window = screen.get_active_window() if screen is not None else None
     if window is None:
         return None
     g = window.get_frame_extents()
-    return Rect(g.x, g.y, g.width, g.height)
+    return Rect(g.x, g.y, g.width, g.height), window.get_xid()
 
 
 _ASK = object()          # active_window_rect(): look the window up now
@@ -147,13 +151,24 @@ def active_window_report():
     """(window Rect, output name, output Rect) in the compositor's coordinates,
     from the sources that need no GDK (the tray's cache, Sway / Hyprland), or
     None. Safe from any thread."""
+    found = _report_and_window()
+    return None if found is None else found[0]
+
+
+def _report_and_window():
+    """(active_window_report's answer, which window it is as
+    focused_window.look() tags it, or None), both from one answer of the
+    first source that knows, or None."""
     from . import compositor_focus
     reported = _reported()
-    parsed = parse_reported(reported) if reported else None
+    parsed = parse_reported(reported[0]) if reported else None
     if parsed:
-        return parsed
-    rect = compositor_focus.focused_rect()
-    return (rect, "", None) if rect else None
+        return parsed, reported[1]
+    framed = compositor_focus.focused_frame()
+    if framed is None:
+        return None
+    rect, window_id = framed
+    return (rect, "", None), (None if window_id is None else ("compositor", window_id))
 
 
 def active_window_rect(report=_ASK):
@@ -173,14 +188,30 @@ def active_window_frame(report=_ASK):
     return None if found is None else found[0]
 
 
+def frame_of(where):
+    """The whole frame of the window *where* (a focused_window.look()), as
+    active_window_frame, or None when the answer that tells the active
+    window's frame doesn't also say it is *where*: a frame read on its own
+    may be another window's, as after an Alt+Tab and back meanwhile, and a
+    click aimed by it lands at that one's place. GTK thread only."""
+    from .focused_window import is_window
+    found = _report_and_window()
+    if found is None:
+        x11 = _x11_active_frame()
+        found = None if x11 is None else ((x11[0], "", None), ("compositor", x11[1]))
+    if found is None or not is_window(where, found[1]):
+        return None
+    return to_screen_rect(*found[0], screen_monitors())
+
+
 def _frame_on(report):
     """(the active window's frame where TuxTalk's windows are drawn, the
     monitors), or None; *report* as active_window_rect takes it."""
     if report is _ASK:
         report = active_window_report()
     if report is None:
-        rect = _x11_active_rect()
-        report = (rect, "", None) if rect else None
+        x11 = _x11_active_frame()
+        report = (x11[0], "", None) if x11 else None
     if not report:
         return None
     monitors = screen_monitors()

@@ -459,7 +459,7 @@ def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window
     from tuxtalk import mouse_grid
     clicked = []
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
-    monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: (300, 200))
     monkeypatch.setattr(mouse_grid, "click_at",
                         lambda spot, beeps_on, wanted: clicked.append(spot) or True)
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
@@ -471,7 +471,7 @@ def test_where_the_pointer_cant_be_checked_a_folder_is_selected_and_enter_presse
     """X without compositing: the grid's windows can't be put up to see
     where the pointer lands."""
     from tuxtalk import mouse_grid
-    monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: (300, 200))
     monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on, wanted: None)
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
@@ -483,7 +483,7 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     """Where the desktop doesn't say where the window is, or the entry
     doesn't say where it is in it, there's no spot to click: its list,
     given the focus, selects the entry, and Enter opens it."""
-    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     window.add(TABLE_CELL, "Music. Folder", ["listitem.scroll-to"])
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
@@ -500,7 +500,7 @@ def test_a_qt_entry_saying_its_focused_isnt_taken_for_the_keyboard(window, monke
     keyboard or not: Enter went to whatever else had it. GTK 4 says its
     toolkit is "GTK", GTK 3 "gtk": a GTK 3 file manager's folder was never
     opened."""
-    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     window.takes_focus, window.toolkit_name = False, toolkit
     entry = window.add(TABLE_CELL, "Documents. Folder", ["Toggle"])
     window.focused.add(entry)
@@ -513,7 +513,7 @@ def test_enter_goes_to_a_selected_folder_only_where_its_list_has_the_keyboard(
         window, monkeypatch, has_the_keyboard):
     """A list that won't take the focus may not have it: Enter would then
     press whatever has it, another window's button even."""
-    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     window.takes_focus = False
     if has_the_keyboard:
         window.focused.add(window.window)       # GNOME Files: its view has it already
@@ -590,7 +590,7 @@ def _entry_clicked_with_the_pointer(window, monkeypatch, while_placing):
     from tuxtalk import mouse_grid
     clicked = []
 
-    def middle(target, size):
+    def middle(target, size, where):
         while_placing()
         return (300, 200)
 
@@ -624,8 +624,8 @@ def _numbered_folder_moved(window, monkeypatch, box):
     folder = window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(mouse_grid, "click_at",
                         lambda spot, beeps_on, wanted: clicked.append(spot) or True)
-    monkeypatch.setattr(window_geometry, "active_window_frame",
-                        lambda: window_geometry.Rect(0, 0, 800, 600))
+    monkeypatch.setattr(window_geometry, "frame_of",
+                        lambda where: window_geometry.Rect(0, 0, 800, 600))
     _numbers_up(window, monkeypatch)
     window.nodes[folder]["box"] = box
     window.nodes[window.window]["box"] = (0, 0, 400, 300)
@@ -727,7 +727,7 @@ def test_enter_on_a_selected_folder_counts_only_when_it_went_in(window, monkeypa
                                                                  sent, done, said):
     """Enter refused because the focus moved, or stopped by Esc, isn't a
     click: no ready beep, and a Type at pause recording goes on."""
-    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: sent)
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is done
@@ -812,13 +812,53 @@ def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
     """The desktop gives the window's frame, title bar included; the app
     its own window without it, here at half the scale of the screen."""
     from tuxtalk import window_geometry
-    monkeypatch.setattr(window_geometry, "active_window_frame",
-                        lambda: window_geometry.Rect(100, 50, 1600, 1260))
+    frame = window_geometry.Rect(100, 50, 1600, 1260)
+    monkeypatch.setattr(window_geometry, "active_window_frame", lambda: frame)
+    monkeypatch.setattr(window_geometry, "frame_of", lambda where: frame)
     save = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
     unknown = click_targets.Target("Open", "button", (":a", "/2"), 0, None)
     assert click_numbers._spots([save, unknown], (0, 0, 800, 600)) == [(120, 50 + 60 + 40), None]
-    assert click_numbers.middle(save, (0, 0, 800, 600)) == (100 + 50 * 2, 50 + 60 + 35 * 2)
-    assert click_numbers.middle(unknown, (0, 0, 800, 600)) is None
+    assert click_numbers.middle(save, (0, 0, 800, 600), KATE) == (100 + 50 * 2, 50 + 60 + 35 * 2)
+    assert click_numbers.middle(unknown, (0, 0, 800, 600), KATE) is None
+
+
+@pytest.fixture
+def frame_told(monkeypatch):
+    """The tray tells nothing; the compositor's one answer tells the
+    focused window's frame and id, set by the test; GDK lists one monitor."""
+    from tuxtalk import compositor_focus, window_geometry
+    told = {}
+    monkeypatch.setattr(window_geometry, "_reported", lambda: None)
+    monkeypatch.setattr(compositor_focus, "focused_frame", lambda: told.get("frame"))
+    monkeypatch.setattr(window_geometry, "_x11_active_frame", lambda: None)
+    monkeypatch.setattr(window_geometry, "screen_monitors", lambda: [])
+    return told
+
+
+def test_a_spot_is_only_worked_out_from_a_frame_told_as_the_windows_own(frame_told):
+    """An Alt+Tab to Dolphin and back while the spot was worked out: the
+    frame read was Dolphin's, the focus back in Kate by every check, and
+    the folder in Kate was clicked at Dolphin's place."""
+    from tuxtalk import window_geometry
+    frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 8)     # Dolphin's
+    assert click_numbers.middle(SAVE, (0, 0, 800, 600), KATE) is None
+    frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 7)     # Kate's
+    assert click_numbers.middle(SAVE, (0, 0, 800, 600), KATE) == (150, 85)
+
+
+def test_a_folder_isnt_clicked_by_another_windows_frame_with_the_focus_back(
+        window, monkeypatch, frame_told):
+    """Every look says Kate; the one frame told while the spot was worked
+    out was Dolphin's: the folder is selected and opened with Enter instead."""
+    from tuxtalk import mouse_grid, window_geometry
+    clicked = []
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
+    monkeypatch.setattr(mouse_grid, "click_at",
+                        lambda spot, beeps_on, wanted: clicked.append(spot) or True)
+    frame_told["frame"] = (window_geometry.Rect(0, 0, 800, 600), 8)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert clicked == [] and _pressed(window) == [(window.window, "SelectChild", (0,))]
 
 
 def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(monkeypatch):
