@@ -43,6 +43,9 @@ _STAMP_SLACK_S = 2e-6
 
 _injected_pending: list = []   # [(device path, code, value, sent at, expiry time)]
 
+# Why each keyboard last refused a grab, by its path (grab_all_devices).
+_refused: dict = {}
+
 
 def inject_key(dev, code: int, value: int) -> bool:
     """Send a key event through *dev* and remember to skip it when it comes back."""
@@ -145,15 +148,22 @@ def grab_all_devices(devices) -> None:
     """Take an exclusive grab on each device, tracking the ones that succeed.
 
     Devices that refuse the grab (permissions, already grabbed) are skipped and
-    left untracked so we never try to release something we don't hold.
+    left untracked so we never try to release something we don't hold. Each
+    refusal is logged once, until a grab of that device succeeds or it's
+    refused for another reason: a key remapper holds its keyboards for good.
     """
     for dev in devices:
+        name = getattr(dev, "name", dev)
+        which = getattr(dev, "path", None) or name
         try:
             dev.grab()
             grabbed_devices.append(dev)
-            logger.info(f"Grabbed device: {dev.name}")
+            _refused.pop(which, None)
+            logger.info(f"Grabbed device: {name}")
         except Exception as e:
-            logger.warning(f"Could not grab {getattr(dev, 'name', dev)}: {e}")
+            if _refused.get(which) != str(e):
+                _refused[which] = str(e)
+                logger.warning(f"Could not grab {name}: {e}")
 
 
 def release_all(give_ctrl_back=True) -> None:
