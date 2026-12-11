@@ -458,8 +458,8 @@ def _unmarked_apps(bus, seen, active_apps, deadline):
 
 def _toolkit(bus, name, deadline) -> str:
     """The toolkit of the app at bus name *name*, as it tells the bus
-    ("Chromium" for Chrome and Electron apps, "GTK", "Qt"), "" when it has
-    none to tell. An answer is kept, as it never changes for one
+    ("Chromium" for Chrome and Electron apps, "gtk" for GTK 3, "GTK" for
+    GTK 4, "Qt"), "" when it has none to tell. An answer is kept, as it never changes for one
     connection; no answer in time is asked again next time, or a slow
     first answer would leave Chrome's password fields unchecked."""
     with _toolkits_lock:

@@ -487,11 +487,14 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     assert window.seen["keys"] == [[((), "ENTER")]]
 
 
-@pytest.mark.parametrize("toolkit, has_the_keyboard", [("GTK", True), ("Qt", False)])
+@pytest.mark.parametrize("toolkit, has_the_keyboard", [("GTK", True), ("gtk", True),
+                                                       ("Qt", False)])
 def test_a_qt_entry_saying_its_focused_isnt_taken_for_the_keyboard(window, monkeypatch,
                                                                     toolkit, has_the_keyboard):
     """Qt says its current item is focused whether its list has the
-    keyboard or not: Enter went to whatever else had it."""
+    keyboard or not: Enter went to whatever else had it. GTK 4 says its
+    toolkit is "GTK", GTK 3 "gtk": a GTK 3 file manager's folder was never
+    opened."""
     monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
     window.takes_focus, window.toolkit_name = False, toolkit
     entry = window.add(TABLE_CELL, "Documents. Folder", ["Toggle"])
