@@ -518,13 +518,16 @@ class TranscribeWindow:
             item = Gtk.MenuItem(label=f"{entry.name}  ·  {_when(entry.when)}")
             item.connect("activate", lambda _i, e=entry: self._open_kept(e))
             menu.append(item)
+        # A list that can't be read still holds private text: it can be cleared.
+        kept = bool(entries) or history.anything_kept()
         if entries:
             menu.append(Gtk.SeparatorMenuItem())
+        if kept:
             clear = Gtk.MenuItem(label="Clear This List…")
             clear.connect("activate", lambda _i: self._on_clear_earlier())
             menu.append(clear)
         menu.show_all()
-        self.earlier_btn.set_sensitive(not self.busy and bool(entries))
+        self.earlier_btn.set_sensitive(not self.busy and kept)
 
     def _on_clear_earlier(self):
         if self._ask("Clear earlier transcripts?",

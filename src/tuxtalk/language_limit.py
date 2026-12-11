@@ -68,15 +68,21 @@ class Heard(str):
         return heard
 
 
+def offered_code(code) -> str | None:
+    """*code*, a language an engine heard, when the pickers offer it; else
+    None, for anything else too (a damaged saved list). faster-whisper names
+    any of its 99, and a short English "Okay" heard as Welsh would take
+    Welsh's rules, its names' capitals lost."""
+    return code if isinstance(code, str) and code in KNOWN else None
+
+
 def heard_in(texts) -> frozenset[str]:
     """The languages Whisper heard *texts* in (Heard): better than
     possible_languages' guess for the text rules, as auto-detect picks for
     each. Empty where none says (Parakeet, or text from elsewhere). Only the
-    pickers' languages: faster-whisper names any of its 99, and a short
-    English "Okay" heard as Welsh would take Welsh's rules, its names'
-    capitals lost."""
-    return frozenset(language for text in texts
-                     if (language := getattr(text, "language", None)) in KNOWN)
+    pickers' languages (offered_code)."""
+    return frozenset(code for text in texts
+                     if (code := offered_code(getattr(text, "language", None))))
 
 
 # whisper.cpp names the language it heard in full ("german").

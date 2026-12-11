@@ -15,7 +15,7 @@ import re
 import time
 
 from .file_transcribe import Piece
-from .language_limit import KNOWN, Heard
+from .language_limit import Heard, offered_code
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -103,8 +103,8 @@ def _heard(texts, heard):
     one saved before that list, or a list that doesn't fit."""
     if not (isinstance(heard, list) and len(heard) == len(texts)):
         return texts
-    return [Heard(text, code) if isinstance(code, str) and code in KNOWN else text
-            for text, code in zip(texts, heard, strict=True)]
+    codes = [offered_code(code) for code in heard]
+    return [Heard(text, code) if code else text for text, code in zip(texts, codes, strict=True)]
 
 
 def _languages(value):
@@ -161,7 +161,7 @@ def _read_kept():
 
 def _kept_before_the_list(target):
     """The one transcript kept before there was a list, which comes along once."""
-    old = os.path.join(os.path.dirname(target), OLD_LAST_FILE)
+    old = _old_last_path()
     try:
         entries = _read_list(old)
     except FileNotFoundError:
@@ -210,42 +210,32 @@ def _set_aside(target):
     return True
 
 
-def _known(code):
-    """*code*, a language Whisper heard, when the pickers offer it; else None."""
-    return code if code in KNOWN else None
-
-
 def _write(entries):
-    """Write the list whole or not at all, readable only by this user."""
-    target = recent_path()
-    tmp = f"{target}.tmp"
+    """Write the list whole or not at all, readable only by this user, and
+    on the disk before it replaces the last one (config.write_text_atomic):
+    a power cut mustn't leave the transcripts kept an empty file."""
+    from . import config
     data = [{"path": e.path, "total": e.total, "when": e.when,
              "languages": sorted(e.languages),
              "pieces": [[p.start, p.end, str(p.text)] for p in e.pieces],
              # Beside the pieces, not in them: an older TuxTalk reads each
              # piece as three values, and skips a key it doesn't know.
-             "heard": [_known(getattr(p.text, "language", None)) for p in e.pieces]}
+             "heard": [offered_code(getattr(p.text, "language", None)) for p in e.pieces]}
             for e in entries]
     try:
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False)
-        os.replace(tmp, target)
+        config.write_text_atomic(recent_path(), json.dumps(data, ensure_ascii=False),
+                                 keep_backup=False)
         return True
     except OSError as e:
         logger.warning(f"Couldn't keep the transcripts for next time: {e}")
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
         return False
 
 
 def remember(path, pieces, total, languages=frozenset()):
     """Put this transcript first in the list (a file done again replaces its
-    older copy) and keep MAX_RECENT. *languages*: those it was transcribed
-    in. Returns the Kept, or None when it couldn't be written."""
+    older copy) and keep MAX_RECENT. *languages*: those it may be in by the
+    settings it was transcribed with (Kept). Returns the Kept, or None when
+    it couldn't be written."""
     entry = Kept(path, list(pieces), total, time.time(), languages)
     kept, state = _read_kept()
     if state == _UNAVAILABLE or (state == _DAMAGED and not _set_aside(recent_path())):
@@ -264,25 +254,52 @@ def further_kept(path, pieces):
                 None)
 
 
-def forget_all():
-    """Clear the list, the damaged ones set aside, an older TuxTalk's one
-    transcript (the user asked for the transcripts gone; left, that one would
-    come back as the list) and a half-written list a write killed midway left
-    behind, which holds them in full. True when nothing is kept any more. The
-    list goes last, so when something else can't go, what the window shows is
-    still kept."""
-    target = recent_path()
-    folder = os.path.dirname(target)
-    set_aside = re.compile(re.escape(RECENT_FILE) + SET_ASIDE_PATTERN)
+def _copies_beside():
+    """The copies of kept transcripts beside the list: the damaged ones set
+    aside, and a half-written list a write killed midway left behind, which
+    holds them in full (config.write_text_atomic's temp file, or the .tmp an
+    older TuxTalk wrote through). Raises OSError when they can't be looked
+    for."""
+    from .config import ATOMIC_TEMP
+    copy = re.compile(re.escape(RECENT_FILE) + f"(?:{SET_ASIDE_PATTERN}|{ATOMIC_TEMP}|\\.tmp)")
     try:
-        with os.scandir(folder) as found:
-            copies = [entry.path for entry in found if set_aside.fullmatch(entry.name)]
+        with os.scandir(os.path.dirname(recent_path())) as found:
+            return [entry.path for entry in found if copy.fullmatch(entry.name)]
     except FileNotFoundError:
-        copies = []
+        return []
+
+
+def _old_last_path():
+    return os.path.join(os.path.dirname(recent_path()), OLD_LAST_FILE)
+
+
+def anything_kept():
+    """Whether any transcript is kept, readable or not: the list, a copy
+    beside it, or an older TuxTalk's one transcript. True when that can't be
+    told, so Clear This List is still offered for a list that can't be read
+    (its text is private, and the user may want it gone)."""
+    try:
+        if _copies_beside():
+            return True
+    except OSError as e:
+        _report(f"Couldn't look for the earlier transcripts set aside: {e}")
+        return True
+    return any(os.path.lexists(name) for name in (recent_path(), _old_last_path()))
+
+
+def forget_all():
+    """Clear the list, the copies beside it (_copies_beside) and an older
+    TuxTalk's one transcript (the user asked for the transcripts gone; left,
+    that one would come back as the list). True when nothing is kept any
+    more. The list goes last, so when something else can't go, what the
+    window shows is still kept."""
+    target = recent_path()
+    try:
+        copies = _copies_beside()
     except OSError as e:
         logger.warning(f"Couldn't look for the earlier transcripts set aside: {e}")
         return False
-    for name in (*copies, os.path.join(folder, OLD_LAST_FILE), f"{target}.tmp", target):
+    for name in (*copies, _old_last_path(), target):
         try:
             os.remove(name)
         except FileNotFoundError:

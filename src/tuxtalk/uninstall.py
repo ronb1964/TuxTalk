@@ -114,9 +114,11 @@ _CONFIG_COPIES = _copies(
     r"config\.toml\.corrupt-\d{8}-\d{6}",
     re.escape(custom_words.FILE_NAME) + r"\.before-words-tab")
 # Stats save through a temp file of their own (stats._write), the
-# transcripts through their name and .tmp, and a damaged transcript list is
-# kept as .corrupt-<time>, -2 for a second in the same second (transcript_history).
+# transcripts through write_text_atomic's (an older TuxTalk's through their
+# name and .tmp), and a damaged transcript list is kept as .corrupt-<time>,
+# -2 for a second in the same second (transcript_history).
 _PERSONAL_COPIES = _copies(r"\.stats-[a-z0-9_]{8}",
+                           *_saved(transcript_history.RECENT_FILE),
                            re.escape(transcript_history.RECENT_FILE) + r"\.tmp",
                            re.escape(transcript_history.RECENT_FILE)
                            + transcript_history.SET_ASIDE_PATTERN)

@@ -319,13 +319,46 @@ def test_clearing_the_list_clears_every_copy_kept(win, tmp_path):
     assert history.recent() == [] and sorted(p.name for p in tmp_path.iterdir()) == []
 
 
-def test_clearing_the_list_clears_a_half_written_one_too(win, tmp_path):
-    """A write killed midway leaves the transcripts in full in the .tmp
+@pytest.mark.parametrize("half_written", ["recent-transcripts.json.x1y2z3w4.tmp",
+                                          "recent-transcripts.json.tmp"])     # an older TuxTalk's
+def test_clearing_the_list_clears_a_half_written_one_too(win, tmp_path, half_written):
+    """A write killed midway leaves the transcripts in full in a temp file
     beside the list: Clear This List left them there."""
     history.remember("/videos/new.mov", [ft.Piece(0, 1, "New.")], 1.0)
-    (tmp_path / "recent-transcripts.json.tmp").write_text(_kept_list("/videos/private.mov"))
+    (tmp_path / half_written).write_text(_kept_list("/videos/private.mov"))
     assert history.forget_all()
     assert sorted(p.name for p in tmp_path.iterdir()) == []
+
+
+def test_a_write_that_cant_reach_the_disk_keeps_the_last_list(win, tmp_path, monkeypatch):
+    """The list was replaced without being synced to the disk first: a
+    power cut right after could leave it empty, every transcript kept lost.
+    One that can't be synced leaves the last list as it was, and no temp
+    file holding the transcripts behind."""
+    import os
+
+    def no_sync(fd):
+        raise OSError(5, "Input/output error")
+    (tmp_path / "recent-transcripts.json").write_text(_kept_list("/videos/good.mov"))
+    monkeypatch.setattr(os, "fsync", no_sync)
+    assert history.remember("/videos/new.mov", [ft.Piece(0, 1, "New.")], 1.0) is None
+    assert (tmp_path / "recent-transcripts.json").read_text() == _kept_list("/videos/good.mov")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["recent-transcripts.json"]
+
+
+@pytest.mark.parametrize("damaged", ["recent-transcripts.json",
+                                     "recent-transcripts.json.corrupt-20261111-093000"])
+def test_a_list_that_cant_be_read_can_still_be_cleared(win, tmp_path, damaged):
+    """With only a damaged list kept, or only one set aside, Earlier
+    Transcripts had nothing to offer, so the private text in it couldn't be
+    cleared from the window."""
+    (tmp_path / damaged).write_text('[{"path": "/videos/private.mov", "pieces": [[0, 3')
+    win._refresh_earlier()
+    assert [i.get_label() for i in win.earlier_menu.get_children()] == ["Clear This List…"]
+    assert win.earlier_btn.get_sensitive()
+    win.answer = Gtk.ResponseType.ACCEPT
+    win._on_clear_earlier()
+    assert list(tmp_path.iterdir()) == [] and not win.earlier_btn.get_sensitive()
 
 
 def test_a_clear_that_cant_see_the_copies_says_so_and_keeps_the_list(win, tmp_path,

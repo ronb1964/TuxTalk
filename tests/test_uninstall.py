@@ -345,6 +345,7 @@ def test_every_file_tuxtalk_writes_in_its_folders_goes_with_them(home):
                  "custom_commands.toml.a1b2c3d4.tmp", "config.toml.lock"):
         (config / name).write_text("")
     for name in ("stats.json.bak", ".stats-ab12cd34", "recent-transcripts.json.tmp",
+                 "recent-transcripts.json.x1y2z3w4.tmp",
                  "recent-transcripts.json.corrupt-20261111-093000",
                  "recent-transcripts.json.corrupt-20261111-093000-2",
                  "last-transcript.json",
