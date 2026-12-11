@@ -365,6 +365,17 @@ def test_press_tab_at_the_start_indents_the_line():
     assert normalize_text("press tab press tab hello") == "\t\tHello."
 
 
+@pytest.mark.parametrize("heard, typed", [
+    ("I don't like the word literal, comma.", "I don't like the word comma."),
+    ("Literal, comma.", "Comma."),
+    ("I don't like the word comma.", "I don't like the word comma."),
+])
+def test_a_pause_after_literal_still_types_the_word(heard, typed):
+    """The engine writes a pause after "literal" as a comma: the word went,
+    taken for a comma said at the end ("the word literal.")."""
+    assert normalize_text(heard) == typed
+
+
 def test_literal_press_tab_types_the_words():
     assert normalize_text("literal press tab to continue") == "Press tab to continue."
     assert normalize_text("literal press, tab to continue") == "Press tab to continue."

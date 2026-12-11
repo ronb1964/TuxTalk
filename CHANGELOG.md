@@ -9,7 +9,8 @@ before 0.15.0, so older entries use that name.
   the word comma" types just that, where it typed "I don't like comma."
   "literal comma" still types the word alone. The same in German ("das
   Wort Komma") and Spanish ("la palabra coma", and now "literal coma" for
-  the word alone). Help explains both, with examples.
+  the word alone). Help explains both, with examples. A short pause after
+  "literal" no longer stops it working.
 
 - Help and the Voice Commands window follow a change of Voice commands in
   (or the keys) while they're open; before, they showed the old language

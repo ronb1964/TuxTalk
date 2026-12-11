@@ -90,13 +90,15 @@ LITERAL_RESTORE = {ph: word for word, ph in LITERAL_REPLACEMENTS.items()}
 
 # Precompile literal escape patterns: "literal <word>" types the word alone,
 # "the word <word>" the word with "the word" before it, as said ("I don't
-# like the word comma"). "press, tab" too, which the Tab rule below also
-# accepts; a comma in the others is a real one ("the word question, Mark").
+# like the word comma"). The engine writes a pause after "literal" as a
+# comma ("literal, comma"), which is still the command. "press, tab" too,
+# which the Tab rule below also accepts; a comma in the others is a real one
+# ("the word question, Mark").
 _LITERAL_PATTERNS = [
-    (re.compile(rf"\b(?:literal\s+|(the\s+words?\s+)){re.escape(word)}\b", re.IGNORECASE),
+    (re.compile(rf"\b(?:literal,?\s+|(the\s+words?\s+)){re.escape(word)}\b", re.IGNORECASE),
      r"\g<1>" + placeholder)
     for word, placeholder in LITERAL_REPLACEMENTS.items()
-] + [(re.compile(r"\b(?:literal\s+|(the\s+words?\s+))press,\s+tab\b", re.IGNORECASE),
+] + [(re.compile(r"\b(?:literal,?\s+|(the\s+words?\s+))press,\s+tab\b", re.IGNORECASE),
       r"\g<1>" + LITERAL_REPLACEMENTS["press tab"])]
 
 # An article before a mark word makes it a thing talked about. A capital A
@@ -499,7 +501,7 @@ _ES_LITERAL_MARK = (_ES_MARK + r"|(?:abre|cierra)\s+(?:interrogaci[oó]n|exclama
                     r"par[eé]ntesis)|signo\s+de\s+(?:interrogaci[oó]n|exclamaci[oó]n)")
 # "literal coma" types the word, without "literal"; "la palabra coma" keeps
 # "la palabra", which is part of what was said.
-_RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral\s+|(\bla\s+palabra\s+))"
+_RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral,?\s+|(\bla\s+palabra\s+))"
                                  rf"({_ES_LITERAL_MARK})\b", re.IGNORECASE)
 _SPANISH_HOLD = [re.compile(pattern, re.IGNORECASE) for pattern in (
     rf"(\b(?:{_ES_DETERMINER})\s+)({_ES_MARK})\b",
