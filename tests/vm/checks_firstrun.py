@@ -14,8 +14,10 @@ A11Y_QUESTION = "Let dictation fit into your sentences?"
 FLAGS = re.compile("[\U0001F1E6-\U0001F1FF]")   # regional-indicator letters make flag emoji
 
 
-def texts(run, window):
-    return run.vm.ui("texts", window) or []
+def texts(run, window, **where):
+    """Every label and text of the windows titled *window* (ui.py texts),
+    [] when none shows; *where*: ui()'s app, pid and index."""
+    return run.vm.ui("texts", window, **where) or []
 
 
 @check("First run", "welcome", "Welcome screen appears and recommends a setup")
@@ -223,8 +225,8 @@ def _question_texts(run):
     no other: the menu window, titled TuxTalk too, may be open beside it."""
     for window in run.vm.ui("windows") or []:
         if window["title"] == "TuxTalk":
-            said = run.vm.ui("texts", "TuxTalk", app=window["app"], index=window["index"])
-            if A11Y_QUESTION in (said or []):
+            said = texts(run, "TuxTalk", pid=window["pid"], index=window["index"])
+            if A11Y_QUESTION in said:
                 return said
     return []
 

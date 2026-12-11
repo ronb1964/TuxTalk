@@ -7,7 +7,7 @@ which logs each call: one call is one password prompt for a real user.
 import json
 import time
 
-from checks_firstrun import WELCOME
+from checks_firstrun import WELCOME, texts
 from harness import Outcome, check
 from vmlib import REMOTE
 
@@ -57,10 +57,6 @@ def root_calls(run):
     return len(run.vm.read(f"~/{REMOTE}/pkexec-calls.log").strip().splitlines())
 
 
-def texts(run, window):
-    return [t for t in (run.vm.ui("texts", window) or []) if t]
-
-
 def quit_tuxtalk(run):
     """Quit, then anything left. Killing only the AppImage's own process
     would unmount its files under a TuxTalk that's still running."""
@@ -81,14 +77,14 @@ def ask_from_preferences(run):
     run.vm.ui("click", "button", "~Uninstall TuxTalk", PREFS, check=True)
     if run.vm.ui("find", "label", QUESTION, ASK_BOX, timeout=30) is None:
         return None
-    return texts(run, ASK_BOX)
+    return [t for t in texts(run, ASK_BOX) if t]
 
 
 def wait_done(run, timeout=180):
     """The closing message's text once it shows (then closed with OK), or None."""
     if run.vm.ui("find", "label", DONE, DONE_BOX, timeout=timeout) is None:
         return None
-    words = texts(run, DONE_BOX)
+    words = [t for t in texts(run, DONE_BOX) if t]
     shot = run.shot("uninstall-done")
     run.vm.ui("click", "button", "OK", DONE_BOX)
     time.sleep(3)
