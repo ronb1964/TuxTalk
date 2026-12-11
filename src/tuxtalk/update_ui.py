@@ -377,13 +377,19 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     tells the user to reopen TuxTalk instead. *quitting* says when TuxTalk
     began quitting meanwhile: then nothing is installed after the download,
     and no result is shown (an install already started finishes). *done()*
-    runs first when it's over, whatever the outcome."""
+    runs on the GTK thread once no installer it started still runs, whatever
+    the outcome: after the result for one left to finish in the background."""
     url, filename = update_install.get_package_asset(release, install_type)
     if not url:
         done()
         _error("This release has no package for your install type.\n"
                "Please update from the GitHub release page.")
         return
+
+    installing = []         # set once the installer starts: it calls done() itself
+
+    def installer_exited():
+        GLib.idle_add(done)
 
     def work(progress):
         """On its own thread: the download, then the install as root;
@@ -402,7 +408,9 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
             if quitting():
                 return False, "TuxTalk quit before the update was installed."
             progress("Waiting for your password to install…", said[1])
-            return update_install.install_package_update(downloaded, install_type)
+            installing.append(True)
+            return update_install.install_package_update(downloaded, install_type,
+                                                         installer_exited)
         except Exception as e:
             # Caught here to name the error in the box; run_with_progress
             # would hand finish only None.
@@ -410,7 +418,8 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
             return False, f"The update failed: {e}\n\nPlease try again or update from GitHub."
 
     def finish(result):
-        done()
+        if not installing:
+            done()
         if quitting():
             return
         success, message = result
