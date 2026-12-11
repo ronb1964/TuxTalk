@@ -66,7 +66,6 @@ _SMALL_BADGE_PX = 24
 # (13 px for a 9 px font, measured).
 _CORNER_PX, _CORNER_MIN_PX, _CORNER_INSET_PX, _DOT_PX = 16, 8, 3, 10
 _LINE_PER_FONT_PX = 1.45
-_css_loaded = False
 
 
 def monitors() -> list[Rect]:
@@ -80,17 +79,6 @@ def monitors() -> list[Rect]:
         g = display.get_monitor(i).get_geometry()
         rects.append(Rect(g.x, g.y, g.width, g.height))
     return rects
-
-
-def _load_css_once(screen):
-    global _css_loaded
-    if _css_loaded:
-        return
-    provider = Gtk.CssProvider()
-    provider.load_from_data(_CSS)
-    Gtk.StyleContext.add_provider_for_screen(
-        screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 100)
-    _css_loaded = True
 
 
 def _badge(cell: Cell) -> Gtk.Label:
@@ -278,7 +266,7 @@ class GridWindows:
             logger.info("No grid shown: this desktop doesn't draw see-through windows")
             return "grid_needs_compositing"
         self.hide()
-        _load_css_once(screen)
+        ui_style.add_screen_css(_CSS, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 100)
         self._pointer = None
         self._windows = [_MonitorWindow(area, self._on_motion, self._on_press)
                          for area in grid.monitors]

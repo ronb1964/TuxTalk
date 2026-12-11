@@ -10,8 +10,9 @@ import threading
 import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
+from tuxtalk.ui_style import add_screen_css
 
 try:
     from tuxtalk.logger import setup_logger
@@ -72,24 +73,6 @@ _CSS = b"""
         border-radius: 4px;
     }
 """
-_style_installed = False
-
-
-def _install_style():
-    """Add the dialog's stylesheet to the screen once per process."""
-    global _style_installed
-    if _style_installed:
-        return
-    screen = Gdk.Screen.get_default()
-    if screen is None:
-        return
-    provider = Gtk.CssProvider()
-    provider.load_from_data(_CSS)
-    Gtk.StyleContext.add_provider_for_screen(
-        screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-    _style_installed = True
-
-
 class DownloadTask:
     """Represents a single download task with progress tracking."""
 
@@ -160,7 +143,7 @@ class UnifiedDownloadDialog:
             self.dialog.set_transient_for(self.parent)
 
         self.dialog.get_style_context().add_class(_STYLE_CLASS)
-        _install_style()
+        add_screen_css(_CSS)
 
         content = self.dialog.get_content_area()
         content.set_margin_top(20)

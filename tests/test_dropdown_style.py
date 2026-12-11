@@ -224,3 +224,28 @@ def test_the_dictation_key_lists_stay_one_column(prefs_window):
     tab = prefs_window().general_tab
     assert tab.hotkey_combo.get_wrap_width() == tab.toggle_combo.get_wrap_width() == 1
     assert len(tab.hotkey_combo.get_model()) > 15       # long enough to have been a grid
+
+
+def test_a_stylesheet_goes_on_the_screen_once_however_many_windows_open(monkeypatch):
+    """Every window of a kind asks for its sheet; a provider stacked each
+    time would pile up for as long as the process runs."""
+    from gi.repository import Gtk
+    from tuxtalk import ui_style
+    added = []
+    monkeypatch.setattr(ui_style, "_sheets_on_screen", set())
+    monkeypatch.setattr(Gtk.StyleContext, "add_provider_for_screen",
+                        lambda screen, provider, priority: added.append(priority))
+    sheet = b".tt-test-once { color: red; }"
+    assert ui_style.add_screen_css(sheet) and ui_style.add_screen_css(sheet)
+    assert added == [Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION]
+
+
+def test_a_sheet_that_doesnt_load_leaves_the_window_in_the_themes_look(monkeypatch, caplog):
+    from gi.repository import Gtk
+    from tuxtalk import ui_style
+    added = []
+    monkeypatch.setattr(ui_style, "_sheets_on_screen", set())
+    monkeypatch.setattr(Gtk.StyleContext, "add_provider_for_screen",
+                        lambda *a: added.append(a))
+    assert ui_style.add_screen_css(b".tt-broken { color: ; ") is False
+    assert added == [] and "didn't load" in caplog.text

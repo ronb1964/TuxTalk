@@ -12,14 +12,13 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk
 
+from .ui_style import add_screen_css
+
 logger = logging.getLogger(__name__)
 
 # Single shared instance — reopening just re-presents the existing window rather
 # than stacking duplicates.
 _window = None
-# Guard so the (screen-wide) opaque-background CSS is installed only once.
-_css_installed = False
-
 # Bare Gtk.Windows render TRANSLUCENT under KDE's Breeze-GTK theme, which makes
 # the text unreadable over whatever is behind it. Force the theme's own (opaque)
 # window background so it's solid in both light and dark.
@@ -33,22 +32,6 @@ _STEPS = [
     "In the settings window, find <b>“Started Remote Desktop”</b>.",
     "Uncheck <b>“Show a message in a pop-up”</b>, then click <b>Apply</b>.",
 ]
-
-
-def _install_css_once():
-    """Install the opaque-background CSS for the whole screen, once."""
-    global _css_installed
-    if _css_installed:
-        return
-    try:
-        provider = Gtk.CssProvider()
-        provider.load_from_data(_CSS)
-        Gtk.StyleContext.add_provider_for_screen(
-            Gdk.Screen.get_default(), provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        _css_installed = True
-    except Exception as e:
-        logger.info(f"The notification help window's style didn't load: {e}")
 
 
 def _footer(win):
@@ -87,7 +70,7 @@ def show_notification_help_window(parent=None):
             _window.present()
             return _window
 
-        _install_css_once()
+        add_screen_css(_CSS)
 
         win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
         win.set_title("Turn Off the Dictation Notification")

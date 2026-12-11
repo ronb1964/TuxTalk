@@ -6,11 +6,12 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import tray_presets  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .tray_items import DictationItem, relabel, themed_icon  # noqa: E402
+from .ui_style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -52,10 +53,7 @@ class TrayMenu:
         # While the menu moves the Performance dot itself, the radio items'
         # "activate" isn't a click.
         self._moving_dot = False
-        css_provider = Gtk.CssProvider()
-        css_provider.load_from_data(_MENU_CSS)
-        Gtk.StyleContext.add_provider_for_screen(
-            Gdk.Screen.get_default(), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        add_screen_css(_MENU_CSS)
         self.widget = None
         self.service_toggle = None
         self.engine_item = None

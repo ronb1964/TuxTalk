@@ -1,9 +1,16 @@
-"""Shared GTK styling that must be installed screen-wide, and the widgets
-built on it.
+"""What TuxTalk's windows share, in every process that opens one (the tray,
+Preferences, the dictation service's floating labels):
 
-Kept in one place because TuxTalk draws dropdowns from two different processes
-— the tray (welcome dialog) and Preferences — and neither inherits the other's
-CSS. Duplicating the rule invites fixing it in one and forgetting the other.
+- stylesheets on the screen (add_screen_css), the dropdowns' and Preferences'
+  own look, the desktop's accent colour;
+- the floating labels' painting and click-through windows;
+- web links opened the way TuxTalk opens apps;
+- every window fitted to the screen, its content scrolled when it's taller;
+- the emoji font, and prepare_windows() that sets all of these up;
+- message boxes, Escape and Ctrl+F, and the Fold button.
+
+One place, because no process inherits another's CSS or hooks, and a rule
+written twice gets fixed in one copy and forgotten in the other.
 """
 
 import ctypes
@@ -73,6 +80,33 @@ def is_x11(display):
     dropdowns off on X11 from 0.14.3 to 0.17."""
     gtype = getattr(type(display), "__gtype__", None)
     return gtype is not None and gtype.name == "GdkX11Display"
+
+
+# The sheets add_screen_css has put on the screen in this process.
+_sheets_on_screen = set()
+
+
+def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION) -> bool:
+    """Put the stylesheet *css* on the default screen, once per process for
+    each sheet. On the screen, as a provider on a window's own style context
+    never reaches the widgets inside it; each sheet scopes its rules with a
+    class of its own. False when there is no screen (a headless run) or the
+    sheet didn't load (logged): the window then opens in the theme's look
+    rather than not at all."""
+    if css in _sheets_on_screen:
+        return True
+    screen = Gdk.Screen.get_default()
+    if screen is None:
+        return False
+    provider = Gtk.CssProvider()
+    try:
+        provider.load_from_data(css)
+    except GLib.Error as e:
+        logger.warning(f"A stylesheet didn't load: {e}")
+        return False
+    Gtk.StyleContext.add_provider_for_screen(screen, provider, priority)
+    _sheets_on_screen.add(css)
+    return True
 
 
 # The floating labels' dark see-through box (screen_message, live text), the
@@ -321,14 +355,10 @@ def apply_dropdown_list_style():
         return
 
     try:
-        provider = Gtk.CssProvider()
         # X11 is the one backend where GTK3 places list popups right.
         list_mode = is_x11(screen.get_display())
-        css = _DROPDOWN_CSS + _SWATCH_CSS if list_mode else _SWATCH_CSS
-        provider.load_from_data(css)
-        Gtk.StyleContext.add_provider_for_screen(
-            screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-        )
+        if not add_screen_css(_DROPDOWN_CSS + _SWATCH_CSS if list_mode else _SWATCH_CSS):
+            return
         if not list_mode:
             # One hook for the whole process catches every combo, including
             # ones built later, so no window has to remember to opt in.
@@ -655,7 +685,6 @@ button.tt-more-below:hover {
     background-color: alpha(@theme_selected_bg_color, 0.4);
 }
 """
-_more_below_css_installed = False
 
 
 def more_below_bar(scrolled, label="More below: scroll down to see everything",
@@ -670,17 +699,9 @@ def more_below_bar(scrolled, label="More below: scroll down to see everything",
     and the bar shows only while there's more. Clicking it scrolls down most
     of a page. It keeps its height when hidden, so nothing jumps around.
     """
-    global _more_below_css_installed
     scrolled.set_overlay_scrolling(False)
     scrolled.get_style_context().add_class("tt-more-scroll")
-    if not _more_below_css_installed:
-        screen = Gdk.Screen.get_default()
-        if screen is not None:
-            provider = Gtk.CssProvider()
-            provider.load_from_data(_MORE_BELOW_CSS)
-            Gtk.StyleContext.add_provider_for_screen(
-                screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-            _more_below_css_installed = True
+    add_screen_css(_MORE_BELOW_CSS)
 
     button = Gtk.Button(label=f"▼  {label}  ▼")
     button.get_style_context().add_class("tt-more-below")

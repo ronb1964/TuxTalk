@@ -17,9 +17,9 @@ import threading
 import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, GLib
 from . import config, extension_helper
-from .ui_style import WARNING_AMBER, Fold, more_below_bar, show_message
+from .ui_style import WARNING_AMBER, Fold, add_screen_css, more_below_bar, show_message
 
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)
@@ -92,7 +92,7 @@ def _no_keyboard_label():
     return label
 
 
-# The welcome screen's styles. They go on the whole screen (_install_css), so
+# The welcome screen's styles. They go on the whole screen (add_screen_css), so
 # every rule uses a class only the welcome screen's widgets carry.
 _CSS = b"""
     .welcome-checkbox {
@@ -183,23 +183,6 @@ _CSS = b"""
         font-size: 9pt;
     }
 """
-_css_installed = False
-
-
-def _install_css(screen):
-    """Add the welcome screen's stylesheet to *screen*, once per process.
-    Screen-wide, because a window's own provider never reaches the widgets
-    inside it."""
-    global _css_installed
-    if _css_installed:
-        return
-    provider = Gtk.CssProvider()
-    provider.load_from_data(_CSS)
-    Gtk.StyleContext.add_provider_for_screen(
-        screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-    _css_installed = True
-
-
 def _status_markup(text, color, max_lines=4):
     """Pango markup for a status label: escaped, and at most *max_lines* lines.
 
@@ -454,7 +437,7 @@ class WelcomeDialog:
         # that response is stopped too; ours keeps the window from going.
         self.dialog.connect("response", self._hold_while_busy)
         self.dialog.connect("delete-event", lambda *_a: self._busy > 0)
-        _install_css(self.dialog.get_screen() or Gdk.Screen.get_default())
+        add_screen_css(_CSS)
 
         content = self.dialog.get_content_area()
         scrolled, vbox = self._build_scroller(content)
