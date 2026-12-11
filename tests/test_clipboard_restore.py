@@ -734,7 +734,7 @@ def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch)
     """On X11 the wait for a pasted rewrite's read is a thread that ends
     with the service: a quit inside it lost the user's copy. The quit runs
     the put back itself, once, as soon as its delay is up."""
-    class Board:
+    class Board(cb.WaylandSelection):
         @staticmethod
         def schedule(delay, fn):
             fired.append(fn)            # held: the service quits first
@@ -775,22 +775,38 @@ def test_a_voice_edit_waits_out_the_last_edits_delay_before_its_copy(monkeypatch
     then pasted the user's copy instead. It runs once the delay is up."""
     board = FakeBoard(selected="second selection")
     board.install(monkeypatch)
-    clock, put_back_at = [0.0], []
-    monkeypatch.setattr(cb, "time", types.SimpleNamespace(
-        monotonic=lambda: clock[0], sleep=lambda s: clock.__setitem__(0, clock[0] + s)))
+    put_back_at = []
     monkeypatch.setattr(cb.WaylandSelection, "schedule", staticmethod(lambda delay, fn: None))
-    cb.put_back_later(lambda also=(): put_back_at.append(clock[0]), 1.0, ("first rewrite",))
-    clock[0] = 0.25                     # the next edit starts a quarter second on
-    cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
-    assert put_back_at == [1.0]
+    started = time.monotonic()
+    cb.put_back_later(lambda also=(): put_back_at.append(time.monotonic() - started), 0.3,
+                      ("first rewrite",))
+    cb.copy_selection(board.ctrl_c, sleep=lambda s: None)      # the next edit, at once
+    assert len(put_back_at) == 1 and put_back_at[0] >= 0.3
+
+
+def test_on_x11_the_next_voice_edit_waits_for_the_app_to_read_the_last_rewrite(monkeypatch):
+    """On X11 the put back waits for the app to read the rewrite pasted, but
+    the next edit ran it as soon as the delay was up: a slow app then pasted
+    the user's copy, or the next edit's probe, instead of the rewrite."""
+    from tuxtalk import x11_clipboard as x11
+    board = FakeBoard(selected="second selection")
+    board.install(monkeypatch)
+    read, read_first = threading.Event(), []
+    monkeypatch.setattr(x11, "_offer", types.SimpleNamespace(read=read))
+    monkeypatch.setattr(cb, "_selection_board", lambda: x11.X11Selection)
+    cb.put_back_later(lambda also=(): read_first.append(read.is_set()), 0.05, ("first rewrite",))
+    board.install(monkeypatch)          # the next edit's own selection
+    threading.Timer(0.3, read.set).start()      # the app reads the rewrite late
+    text, _put_back = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    assert read_first == [True] and text == "second selection"
 
 
 def test_a_voice_edit_isnt_started_while_the_last_ones_copy_is_still_going_back(monkeypatch):
     """The last edit's put back was still inside its write when the next
     edit gave up waiting for it: the next edit saved the last rewrite as
     the user's copy, and the late write landed over its probe. The next
-    edit is refused instead (the notice says the clipboard couldn't be
-    used), the clipboard left to the put back under way."""
+    edit is refused instead (the notice says to try again in a moment),
+    the clipboard left to the put back under way."""
     board = FakeBoard(selected="second selection")
     board.install(monkeypatch)
     monkeypatch.setattr(cb, "PUT_BACK_FINISH_S", 0.05)
@@ -808,7 +824,7 @@ def test_a_voice_edit_isnt_started_while_the_last_ones_copy_is_still_going_back(
     cb.put_back_later(put_back, 0.0, ("first rewrite",))
     assert began.wait(5)
     try:
-        with pytest.raises(cb.ClipboardUnavailable):
+        with pytest.raises(cb.ClipboardBusy):
             cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
         assert board.sensitive_writes == []     # no probe offered
     finally:
@@ -826,7 +842,7 @@ def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):
         finish.wait(5)
         finished.append(also)
 
-    class Board:
+    class Board(cb.WaylandSelection):
         @staticmethod
         def schedule(delay, fn):
             threading.Thread(target=fn, daemon=True).start()

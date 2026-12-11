@@ -268,6 +268,9 @@ class X11Selection:
 
     read = staticmethod(X11Board.read)
     schedule = staticmethod(X11Board.schedule)
+    # schedule() has run its fn by the later of its delay and this, the
+    # longest it waits for an app to read the rewrite pasted.
+    LATEST_RUN_S = RESTORE_CAP_S
 
     @staticmethod
     def offer_probe(marker, saved, deadline=None):

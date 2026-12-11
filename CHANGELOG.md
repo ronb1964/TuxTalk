@@ -342,6 +342,9 @@ before 0.15.0, so older entries use that name.
 - Two voice edits one right after the other put back what you had
   copied. The second one started before the first had put your copy back,
   took the first rewrite for your copy, and left that on the clipboard.
+  It now waits for the first edit's copy to go back (on X11, once the app
+  has read the rewrite), and if that is still under way it says to try
+  again in a moment.
 
 - On Sway, TuxTalk types for the keyboard options in Sway's config
   (xkb_options, and the files it includes). With an option such as

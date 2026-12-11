@@ -17,6 +17,8 @@ NOTICES = {
                 "replace.",
     "no_clipboard": "TuxTalk couldn't use the clipboard to read the selection, so nothing "
                     "was changed.",
+    "clipboard_busy": "Your clipboard is still going back after the last edit, so nothing "
+                      "was changed. Try again in a moment.",
     "window_changed": "You switched windows while TuxTalk was working on the edit, so "
                       "the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk "
                       "menu.",
@@ -69,6 +71,7 @@ LABELS = {
     "no_answer": "No change, try other words",
     "terminal": "Can't edit in a terminal",
     "no_clipboard": "Couldn't read the selection",
+    "clipboard_busy": "Clipboard busy, try again",
     "window_changed": "Window changed, see Recent Dictations",
     "selection_changed": "Selection changed, see Recent Dictations",
     "keys_selection_changed": "Selection changed, nothing done",
