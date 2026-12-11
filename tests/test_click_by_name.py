@@ -451,6 +451,19 @@ def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window
     assert clicked == [(300, 200)] and _pressed(window) == []
 
 
+def test_where_the_pointer_cant_be_checked_a_folder_is_selected_and_enter_pressed(
+        window, monkeypatch):
+    """X without compositing: the grid's windows can't be put up to see
+    where the pointer lands."""
+    from tuxtalk import mouse_grid
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: (300, 200))
+    monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on: None)
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert _pressed(window) == [(window.window, "SelectChild", (0,))]
+    assert window.seen["keys"] == [[((), "ENTER")]]
+
+
 def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window, monkeypatch):
     """GNOME without TuxTalk's extension can't say where the window is: its
     list selects the entry, and Enter opens it where the list has the

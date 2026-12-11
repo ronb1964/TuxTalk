@@ -168,8 +168,9 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     """Press *target* in the window *where* (its box *box*, as
     click_targets.window_box): by its own action, or, for an entry of a list
     or grid, a click on its middle with the mouse grid's checked pointer;
-    where that spot isn't known, it's selected in its list and Enter
-    pressed, which opens it where the list has the keyboard (GNOME Files).
+    where that spot isn't known, or the pointer can't be checked (X without
+    compositing), it's selected in its list and Enter pressed, which opens
+    it where the list has the keyboard (GNOME Files).
     Nothing is pressed once Esc has cancelled the dictation or another
     window has the focus: the look can take seconds."""
     if not window_actions.still_wanted("click by name", where, True, beeps_on):
@@ -177,9 +178,12 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     # A press can put the cursor in other text (another tab's page), so
     # "delete the last sentence" must not erase from it.
     delivery.forget_typed()
-    if target.action is None and (spot := gtk_loop.call(click_numbers.middle, target, box)):
-        if not mouse_grid.click_at(spot, beeps_on):
-            return False
+    spot = gtk_loop.call(click_numbers.middle, target, box) if target.action is None else None
+    # None: the pointer can't be checked here, and the entry is selected instead.
+    clicked = None if spot is None else mouse_grid.click_at(spot, beeps_on)
+    if clicked is False:
+        return False
+    if clicked:
         logger.info("Clicked by name: an entry, with the pointer")
         beeps.beep(beeps_on, *beeps.READY_BEEP)
         return True
