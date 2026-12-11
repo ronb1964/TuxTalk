@@ -284,13 +284,17 @@ class VM:
 
     def screenshot(self, path):
         ppm = Path(path).with_suffix(".ppm")
-        if _virsh("screenshot", self.spec.domain, str(ppm), check=False).returncode:
+        taken = _virsh("screenshot", self.spec.domain, str(ppm), check=False)
+        if taken.returncode:
+            if not {"hyprland", "sway"} & set(self.spec.tags):
+                raise OSError(f"no screenshot: {taken.stderr.strip()}")
             # QEMU has no picture of a screen drawn with virgl ("no surface"):
             # the compositor's own, through grim (wlroots' screencopy).
             remote = f"{self.home}/{REMOTE}/screen.ppm"
             grabbed = self.session("grim", "-t", "ppm", remote, check=False)
             if grabbed.returncode:
-                raise OSError(f"no screenshot: {grabbed.stderr.strip()}")
+                raise OSError(f"no screenshot: {taken.stderr.strip()}; grim: "
+                              f"{grabbed.stderr.strip()}")
             self.get(remote, ppm)
         image = Image.open(ppm).convert("RGB")
         image.thumbnail((1280, 1280))
