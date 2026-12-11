@@ -162,7 +162,7 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
     whole is typed in its place ("Meet at four."); otherwise the phrase is
     typed as said, a cue held back from the phrase before included, and
     nothing is taken back. *uncapitalise*: whether a sentence start's capital
-    may go (word_cases.lowercased; where nouns have capitals, only a word's
+    may go (word_cases.lowercased; where nouns have capitals, only the capital of a word
     that is never a noun; None keeps every capital).
     *keep_um*: a plain "um" is a word (cleanup.um_is_a_word)."""
     from . import ai_cleanup
