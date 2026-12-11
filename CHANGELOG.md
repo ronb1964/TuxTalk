@@ -145,7 +145,8 @@ before 0.15.0, so older entries use that name.
   fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty",
   "twelve fifty" or "eleven oh five" no longer type 1130, 1250 and 1105.
   German times after um, ab, bis or gegen and Spanish ones after a las get
-  a colon, as English ones after at do.
+  a colon, as English ones after at do, and "at eleven oh five" or "twelve
+  oh five pm" type 11:05 and 12:05 PM.
 
 - Voice editing: "delete this" and "make this bold" leave other text alone
   that you selected while they were being heard, as a rewrite already did;
