@@ -18,6 +18,7 @@ from gi.repository import Gtk, GLib
 import cairo
 import math
 import os
+import threading
 import time
 
 from . import indicator_styles, ui_style, x11_desktop
@@ -168,6 +169,11 @@ class RecordingIndicator(Gtk.Window):
         self._wave_history = []          # accumulated rolling window (see set_waveform)
         self._wave_history_max = 1024    # ~23 ms at 44.1 kHz; spans the display
         self.spectrum = None   # band magnitudes for bars
+        # The audio thread publishes the sound above; the hide clears it on
+        # GTK's thread. Once hidden, a block still arriving is dropped
+        # (_ended), or the next recording would start with this one's wave.
+        self._sound_lock = threading.Lock()
+        self._ended = False
         self._radial_gain = LevelGain()   # learns this mic's range for the radial
         # And for the orb, from its levels: public, since a GNOME Shell
         # indicator falling back to this window hands over what it learned.
@@ -281,6 +287,9 @@ class RecordingIndicator(Gtk.Window):
 
     def hide_indicator(self):
         """Hide the indicator and stop animation"""
+        with self._sound_lock:
+            self._ended = True
+
         def _do_hide():
             """Hide the window, stop its animation and clear the recording's
             sound, on GTK's thread."""
@@ -313,6 +322,8 @@ class RecordingIndicator(Gtk.Window):
             self.start_time = time.monotonic()
             return False
 
+        with self._sound_lock:
+            self._ended = False
         GLib.idle_add(_do_start)
 
     def stop_recording(self):
@@ -322,9 +333,10 @@ class RecordingIndicator(Gtk.Window):
         # Clear the reactive buffers so nothing lingers on screen after the key
         # is released — draw_waveform/draw_bars early-out on empty data, where
         # a bright dash of the last block would otherwise stay for seconds.
-        self._wave_history = []
-        self.waveform = None
-        self.spectrum = None
+        with self._sound_lock:
+            self._wave_history = []
+            self.waveform = None
+            self.spectrum = None
 
     def apply_settings(self, position, size, offset_x, offset_y,
                        style=None, color_mode=None, custom_color=None,
@@ -392,17 +404,22 @@ class RecordingIndicator(Gtk.Window):
         The Flatpak's bundled PortAudio delivers uniform 384-frame blocks
         ~115x/sec and the system PortAudio smaller, varied blocks ~193x/sec, so
         drawing only the latest block would look different on each."""
-        if self.style == "radial":
-            self._radial_gain.update(samples, time.monotonic())
-        self._wave_history.extend(samples)
-        excess = len(self._wave_history) - self._wave_history_max
-        if excess > 0:
-            del self._wave_history[:excess]
-        self.waveform = self._wave_history
+        with self._sound_lock:
+            if self._ended:
+                return
+            if self.style == "radial":
+                self._radial_gain.update(samples, time.monotonic())
+            self._wave_history.extend(samples)
+            excess = len(self._wave_history) - self._wave_history_max
+            if excess > 0:
+                del self._wave_history[:excess]
+            self.waveform = self._wave_history
 
     def set_spectrum(self, bands):
         """Latest band magnitudes (0..1), for the bars style."""
-        self.spectrum = bands
+        with self._sound_lock:
+            if not self._ended:
+                self.spectrum = bands
 
     def _resolved_colors(self):
         """(rgb, orb palette) for the current color settings, cached: the
@@ -429,7 +446,6 @@ class RecordingIndicator(Gtk.Window):
             self.pulse_phase = (self.pulse_phase + 0.05) % (2 * math.pi)
             self.particle_pulse_phase = (self.particle_pulse_phase + 0.03) % (2 * math.pi)
 
-        # Trigger redraw
         self.drawing_area.queue_draw()
         return True
 
@@ -438,7 +454,6 @@ class RecordingIndicator(Gtk.Window):
         width = widget.get_allocated_width()
         height = widget.get_allocated_height()
 
-        # Clear with full transparency
         cr.set_source_rgba(0, 0, 0, 0)
         cr.set_operator(cairo.OPERATOR_SOURCE)
         cr.paint()
@@ -539,7 +554,6 @@ class RecordingIndicator(Gtk.Window):
         cr.move_to(x + 2 * self.scale, text_y + 2 * self.scale)
         cr.show_text(time_text)
 
-        # Draw main text
         cr.set_source_rgb(0.9, 0.9, 0.9)
         cr.move_to(x, text_y)
         cr.show_text(time_text)

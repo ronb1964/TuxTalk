@@ -263,9 +263,9 @@ def _came_at_the_start(rec) -> bool:
     """Whether *rec*'s first block, arriving now, came within FIRST_BLOCK_S
     of its start (a clock the wall clock's changes don't move); False when
     that moment is unknown. How soon is kept for the log."""
-    if rec.started_at is None:
+    if rec.press_t0 is None:
         return False
-    rec.first_block_after = time.monotonic() - rec.started_at
+    rec.first_block_after = time.monotonic() - rec.press_t0
     return 0 <= rec.first_block_after <= FIRST_BLOCK_S
 
 
@@ -455,10 +455,9 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     # text unsent, a hold dictates more onto it. Counted before the
     # microphone opens, so a send set up meanwhile waits for this recording.
     serial, held = send_countdown.recording_begins()
-    now = time.monotonic()
     rec = rs.state.current = rs.Recording(
         rs.Message(serial=serial), edit_mode=edit_mode,
-        held_send=held or held_send, press_t0=now, started_at=now)
+        held_send=held or held_send, press_t0=time.monotonic())
     # Set before the stream starts — _sd_callback drops frames unless it's set.
     rs.state.is_recording = True
     if mic_stream.stuck():

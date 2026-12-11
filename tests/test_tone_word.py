@@ -293,6 +293,8 @@ def test_a_rewrite_that_changes_a_number_or_the_meaning_is_not_used(before, afte
     ("Meet at 3:30.", "Could we meet at 3:30 PM?"),
     ("We can't make it Friday.", "Unfortunately, we are unable to attend on Friday."),
     ("The part isn't available.", "Unfortunately, the part is unavailable."),
+    ("Ich kann morgen nicht kommen.", "Leider kann ich morgen nicht kommen."),
+    ("Das geht nicht.", "Das ist leider nicht möglich."),
 ])
 def test_a_fair_rewrite_is_still_used(before, after):
     assert restyle_keeps_facts(before, after)
@@ -378,6 +380,12 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     ("Do not cancel and do not refund.", "Please cancel and do not refund."),
     # A "don't hesitate" said is a "not" like any other.
     ("Do not hesitate to cancel the order.", "Please hesitate to cancel the order."),
+    # German and Spanish, rewritten with a tone said in English.
+    ("Ich kann nicht kommen.", "Ich kann kommen."),
+    ("Wir haben keine Zeit.", "Wir haben Zeit."),
+    ("Nunca pagaré la factura.", "Pagaré la factura."),
+    # Made "feel free", it says the same, but another "not" still counts.
+    ("Don't hesitate to call me. Don't pay him.", "Feel free to call me. Pay him."),
 ])
 def test_a_rewrite_that_adds_or_drops_a_not_is_not_used(before, after):
     assert not restyle_keeps_facts(before, after)
@@ -390,3 +398,9 @@ def test_a_rewrite_that_adds_or_drops_a_not_is_not_used(before, after):
 ])
 def test_a_rewrite_that_keeps_the_not_is_used(after):
     assert restyle_keeps_facts("we can't make it friday", after)
+
+
+def test_dont_hesitate_made_feel_free_in_a_friendlier_rewrite_is_used():
+    """It says the same, friendlier. It was refused, and typed as spoken."""
+    assert restyle_keeps_facts("Don't hesitate to call me if anything comes up.",
+                               "Feel free to call me if anything comes up!")

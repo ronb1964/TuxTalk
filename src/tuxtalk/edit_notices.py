@@ -17,10 +17,11 @@ NOTICES = {
                 "replace.",
     "no_clipboard": "TuxTalk couldn't use the clipboard to read the selection, so nothing "
                     "was changed.",
-    "window_changed": "You switched windows while the AI was working, so the rewrite "
-                      "wasn't typed. It's in Recent Dictations in the TuxTalk menu.",
-    "selection_changed": "The selection changed while the AI was working, so the rewrite "
-                         "wasn't typed. It's in Recent Dictations in the TuxTalk menu.",
+    "window_changed": "You switched windows while TuxTalk was working on it, so the "
+                      "rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu.",
+    "selection_changed": "The selection changed while TuxTalk was working on it, so the "
+                         "rewrite wasn't typed. It's in Recent Dictations in the TuxTalk "
+                         "menu.",
     "keys_selection_changed": "The selection changed before TuxTalk pressed the key, so "
                               "nothing was changed.",
     "focus_moved": "You switched windows before the edit was done, so nothing was changed.",

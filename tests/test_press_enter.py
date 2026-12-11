@@ -184,7 +184,7 @@ def _first_block_dropped(monkeypatch, came):
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(rs.state, "is_recording", True)
     rec = rs.state.current
-    rec.started_at = None if came is None else time.monotonic() - came
+    rec.press_t0 = None if came is None else time.monotonic() - came
     recording._sd_callback(rec, np.zeros((320, 1), np.int16), 320, None,
                            types.SimpleNamespace(input_overflow=True))
     monkeypatch.setattr(rs.state, "is_recording", False)

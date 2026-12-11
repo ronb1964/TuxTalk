@@ -638,6 +638,19 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
 
 
+def test_a_failed_look_at_whether_the_clipboard_is_empty_is_logged(tmp_path, monkeypatch,
+                                                                    caplog):
+    """It was taken for "not empty" in silence, and the log then said only
+    "Clipboard changed during the voice edit", which wasn't so."""
+    from shell_stubs import stub
+    stub(tmp_path, "wl-paste", "echo 'Failed to connect to a Wayland server' >&2; exit 1")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with caplog.at_level("INFO", logger="tuxtalk.clipboard"):
+        assert cb.WaylandSelection.is_empty() is False
+    assert any("Couldn't tell whether the clipboard is empty" in r.message
+               for r in caplog.records)
+
+
 # --- Voice editing: reading the selection (clipboard.copy_selection) ----------
 
 @pytest.mark.parametrize("users_copy, left", [
@@ -646,11 +659,11 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
 ])
 def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
         monkeypatch, users_copy, left):
-    """The app answered so slowly that the time to read the selection was up,
-    and the probe was still on the clipboard. That is nothing selected: it
-    said the clipboard couldn't be used, and either left the probe for the
-    next Ctrl+V to paste or, given no time to read the clipboard, never put
-    the user's copy back over it."""
+    """The app had its whole wait and the look after Ctrl+C was so slow the
+    time to read the selection was up, with the probe still on the clipboard.
+    That is nothing selected. The bug: it said the clipboard couldn't be
+    used, and either left the probe for the next Ctrl+V to paste or, given
+    no time to read the clipboard, never put the user's copy back over it."""
     board = FakeBoard(selected=None)
     board.install(monkeypatch)
     if users_copy is None:
@@ -675,6 +688,48 @@ def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
     assert text is None and board.data == left
 
 
+@pytest.mark.parametrize("users_copy, copy_lands, left", [
+    (b"what I copied", True, b"what I copied"),
+    (None, False, None),            # couldn't be kept: at least the probe goes
+])
+def test_a_slow_app_cut_short_by_the_time_limit_is_not_nothing_selected(
+        monkeypatch, users_copy, copy_lands, left):
+    """Saving the user's copy and offering the probe used up most of the
+    time, so the app had less than its wait to copy. The probe still there
+    then isn't an answer: the bug took it for nothing selected ("select some
+    text first"), and the app's copy landing just after was left over the
+    user's copy. It's the clipboard not answering: the user's copy goes
+    back at once, or with none kept, the probe goes."""
+    board = FakeBoard(selected=None)
+    board.install(monkeypatch)
+    if users_copy is None:
+        monkeypatch.setattr(cb, "_read_clipboard", lambda deadline=None: cb.NOTHING)
+    clock = [0.0]
+    monkeypatch.setattr(cb, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    offer, pressed = board.write_sensitive, []
+
+    def slow_offer(text):
+        clock[0] = cb.SELECTION_READ_S - 0.25
+        offer(text)
+    monkeypatch.setattr(cb, "_wl_copy_sensitive", slow_offer)
+    in_time = cb._wl_paste_types
+
+    def paste_types(timeout=1):
+        if pressed:
+            clock[0] += 0.1
+            if copy_lands and clock[0] >= cb.SELECTION_READ_S + 0.1:  # the app's copy
+                board.data = b"the selected text"
+        return in_time(timeout)
+    monkeypatch.setattr(cb, "_wl_paste_types", paste_types)
+
+    def ctrl_c():
+        pressed.append(1)
+        return board.ctrl_c()
+    with pytest.raises(cb.ClipboardUnavailable):
+        cb.copy_selection(ctrl_c, sleep=lambda s: None)
+    assert board.data == left
+
+
 def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch):
     """On X11 the wait for a pasted rewrite's read is a thread that ends
     with the service: a quit inside it lost the user's copy. The quit runs
@@ -691,6 +746,27 @@ def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch)
     fired[0]()                          # the thread getting there after all
     cb.put_back_now()
     assert put_back == [("the rewrite",)]
+
+
+def test_two_quick_voice_edits_put_back_the_copy_not_the_first_rewrite(monkeypatch):
+    """A second voice edit started before the first one's clipboard went
+    back: it saved the first rewrite as the user's copy, the first edit's
+    timer then left the second selection alone, and the second edit put
+    the first rewrite back. What the user had copied was lost."""
+    board = FakeBoard(selected="first selection")
+    board.install(monkeypatch)
+    timers = []
+    monkeypatch.setattr(cb.WaylandSelection, "schedule",
+                        staticmethod(lambda delay, fn: timers.append(fn)))
+    _, put_back_a = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    board.data = b"first rewrite"                       # pasted
+    cb.put_back_later(put_back_a, 1.0, ("first rewrite",))
+    board.selected = "second selection"
+    _, put_back_b = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    timers[0]()                                         # the first edit's timer
+    board.data = b"second rewrite"
+    put_back_b(also=("second rewrite",))
+    assert board.data == b"what I copied"
 
 
 def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):

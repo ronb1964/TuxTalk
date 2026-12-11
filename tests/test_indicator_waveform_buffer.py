@@ -73,3 +73,24 @@ def test_hide_indicator_also_clears_the_buffers(indicator):
         Gtk.main_iteration()
     assert not indicator.waveform
     assert not indicator.spectrum
+
+
+def test_a_block_arriving_after_the_hide_doesnt_open_the_next_recording(indicator):
+    """The audio thread can publish one last block after the hide has
+    cleared the sound on GTK's thread: the next recording then started
+    with the last one's wave on screen."""
+    from gi.repository import Gtk
+    indicator.start_recording()
+    indicator.set_waveform([0.5] * 200)
+    indicator.set_spectrum([0.5] * 24)
+    indicator.hide_indicator()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    indicator.set_waveform([0.9] * 200)          # late, from the recording just ended
+    indicator.set_spectrum([0.9] * 24)
+    indicator.start_recording()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    assert not indicator.waveform and not indicator.spectrum
+    indicator.set_waveform([0.1] * 100)          # the new recording's own sound
+    assert len(indicator.waveform) == 100

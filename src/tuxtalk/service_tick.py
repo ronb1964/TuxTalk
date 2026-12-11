@@ -224,7 +224,8 @@ def _leave_the_clipboard() -> None:
     """Before the service exits: let the app read a dictation just pasted on
     X11, put the user's copy back if that is still pending (after a paste,
     or a voice edit), and hand it to the clipboard manager to keep.
-    Bounded: about two seconds for each."""
+    Bounded, but a voice edit's put back can take several seconds: its
+    delay, then reads that each give up on an app after a second or two."""
     x11_clipboard.wait_for_paste()
     keyboard_output.restore_clipboard_now()
     clipboard.put_back_now()

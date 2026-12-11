@@ -157,6 +157,8 @@ before 0.15.0, so older entries use that name.
 - A tone rewrite that adds a "not", or drops one of several ("I can't come
   and I won't pay" made "... and I will pay"), is no longer typed: your
   words are typed as you said them, as when every "not" was dropped.
+  German and Spanish ones count too: "Ich kann nicht kommen" made more
+  formal as "Ich kann kommen" was typed.
 
 - German voice editing: "die Punkte entfernen" keeps the period of every day
   in a date span ("3./4. Mai", "3. bis 5. Mai"), not only the last one's.
@@ -324,6 +326,14 @@ before 0.15.0, so older entries use that name.
   slowly the app or the X server answers, then says the clipboard couldn't
   be used and puts back what you had copied. Each slow answer was waited
   for in turn, which could hold the edit for ten seconds or more.
+
+- The recording indicator's Waveform, Frequency bars and Radial styles no
+  longer open a dictation with a flash of the last one's sound, which
+  could happen when its last bit of audio came in just after it was hidden.
+
+- Two voice edits one right after the other put back what you had
+  copied. The second one started before the first had put your copy back,
+  took the first rewrite for your copy, and left that on the clipboard.
 
 - On Sway, TuxTalk types for the keyboard options in Sway's config
   (xkb_options, and the files it includes). With an option such as

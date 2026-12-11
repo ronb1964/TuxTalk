@@ -5,6 +5,8 @@ GTK loop, so a hide still queued from the previous dictation must not clear
 is_recording afterwards. That would leave no red border, and the orb would
 pulse instead of following the voice.
 """
+import threading
+
 from tuxtalk import recording_indicator as ri
 
 
@@ -33,6 +35,8 @@ class _Ind:
         self.is_recording = False
         self.animation_timeout_id = None
         self.style = "orb"
+        self._sound_lock = threading.Lock()
+        self._ended = False
 
     def hide(self):
         pass

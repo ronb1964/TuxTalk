@@ -523,6 +523,27 @@ def test_a_selection_changed_while_the_ai_worked_is_left_alone(edit_env, monkeyp
     assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
 
 
+def test_a_selection_changed_during_an_edit_done_in_code_doesnt_blame_the_ai(
+        edit_env, monkeypatch):
+    """"remove the commas" needs no AI, yet the notice for a selection
+    changed meanwhile said "while the AI was working"."""
+    from tuxtalk import clipboard, edit_notices
+    from tuxtalk import engine as speech_engine
+    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "remove the commas")
+    edit_env["selection"]["text"] = "Eggs, milk, bread."
+    first_copy = clipboard.copy_selection
+
+    def copy_then_select_other_text(send_copy, **kw):
+        copied = first_copy(send_copy, **kw)
+        edit_env["selection"]["text"] = "Paragraph B, which the user selected next."
+        return copied
+    monkeypatch.setattr(clipboard, "copy_selection", copy_then_select_other_text)
+    run_edit()
+    assert edit_env["typed"] == [] and edit_env["engine"].asked == []
+    assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
+    assert "AI" not in edit_env["notices"][0]
+
+
 def test_a_selection_clicked_away_while_the_ai_worked_says_it_changed(edit_env, monkeypatch):
     """Clicking away (nothing selected any more) said the clipboard couldn't
     be used, which wasn't so: the selection changed, and the rewrite waits in

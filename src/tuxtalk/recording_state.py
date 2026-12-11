@@ -115,7 +115,8 @@ class Recording:
     held_send: bool = False
     # When it started, a moment after its key went down (time.monotonic(),
     # as a clock change mustn't turn a tap into a dictation): what the
-    # hold's length is timed from, for the shortest hold.
+    # hold's length is timed from, for the shortest hold, and how soon its
+    # first block came (recording._came_at_the_start).
     press_t0: float | None = None
     # Raw int16 blocks since it began, or since Type at pause's last cut.
     frames: list = field(default_factory=list, repr=False)
@@ -123,9 +124,8 @@ class Recording:
     # reported dropping audio (recording._sd_callback; logged when it stops).
     samples_heard: int = 0
     overflows: list = field(default_factory=list, repr=False)
-    # When it started (time.monotonic()), and how long after that its first
-    # block came when a drop came with it (recording._came_at_the_start).
-    started_at: float | None = None
+    # How long after press_t0 its first block came, when a drop came with it
+    # (recording._came_at_the_start).
     first_block_after: float | None = None
     # finish_capture took its audio (under type_at_pause.chunk_lock): a
     # block still arriving is dropped.
