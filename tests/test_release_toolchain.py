@@ -48,15 +48,25 @@ def test_release_toolchain_is_tracked(path):
 
 
 # A script another one runs: "bash x.sh", "source x.sh" or ". x.sh", with
-# /build/ (the project inside the build container), $PROJECT_DIR/ or ./ in
-# front, and "./x.sh" anywhere, all from the project root.
-_RUNS = re.compile(r'(?:\bbash|\bsource|^\s*\.)\s+"?(?:\$\{?PROJECT_DIR\}?/|/build/|\./)?'
+# /build/ (the project inside the build container), a variable holding the
+# project's folder ($PROJECT_DIR/, $SCRIPT_DIR/) or ./ in front, and
+# "./x.sh" anywhere, all from the project root.
+_RUNS = re.compile(r'(?:\bbash|\bsource|^\s*\.)\s+"?(?:\$\{?\w+\}?/|/build/|\./)?'
                    r'([\w./-]+\.(?:sh|py))|(?<![\w/.])\./([\w-]+\.(?:sh|py))', re.M)
 
+BUILD_SCRIPTS = ["build-release.sh", "container-build.sh", "build-deb.sh", "build-rpm.sh",
+                 "publish-dnf-repo.sh", "package-extension.sh"]
 
-@pytest.mark.parametrize("script", ["build-release.sh", "container-build.sh", "build-deb.sh",
-                                    "build-rpm.sh", "publish-dnf-repo.sh",
-                                    "package-extension.sh"])
+
+@pytest.mark.parametrize("script", BUILD_SCRIPTS)
+def test_every_file_a_build_script_sources_is_seen(script):
+    """A sourced file the pattern can't read goes unchecked by the test below."""
+    for line in (ROOT / script).read_text().splitlines():
+        if re.match(r'\s*(?:source|\.)\s', line):
+            assert _RUNS.search(line), f"{script}: the check can't read {line.strip()!r}"
+
+
+@pytest.mark.parametrize("script", BUILD_SCRIPTS)
 def test_build_script_calls_nothing_that_is_missing_from_git(script):
     """Catches a new dependency being added and left untracked, or not
     added at all."""
