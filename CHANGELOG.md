@@ -212,6 +212,10 @@ before 0.15.0, so older entries use that name.
   fixed name ("big" to "large") is left out of it, and a dictation mostly
   rewritten still offers nothing.
 
+- Help and the "Remove um" tooltips no longer say a plain "um" stays in
+  Icelandic: Icelandic isn't a language you can pick, so it only applies
+  when it's your desktop's language.
+
 - A name fixed by hand with full stops inside it ("J. K. Rowling", "Dr.
   Kubernetes") is remembered with them, where they were left out.
 

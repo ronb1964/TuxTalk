@@ -63,6 +63,8 @@ _FILLER_AROUND = r"(?i)(, *)?(?<![-'’])\b{word}\b(?![-'’])[,.]? *"
 _RE_FILLER = re.compile(_FILLER_AROUND.format(word=_FILLER))
 # Where a plain "um" is a word ("um 14 Uhr" in German, "um carro" in
 # Portuguese, "um þig" in Icelandic), only a drawn-out "umm" is a hesitation.
+# Icelandic counts only as the desktop's language: the pickers don't offer
+# it, and Whisper hearing it isn't trusted (language_limit.heard_in).
 UM_IS_A_WORD = frozenset({"de", "pt", "is"})
 _RE_FILLER_KEEPING_UM = re.compile(_FILLER_AROUND.format(word=rf"(?!um\b){_FILLER}"))
 

@@ -86,7 +86,7 @@ def _brought_forward(wait_s):
 
 _CLEAN_TIP = (
     "Takes out um, uh and words said twice, like \u201cthe the\u201d.\n"
-    "Set up for German, Portuguese or Icelandic, a plain \u201cum\u201d stays: "
+    "Set up for German or Portuguese, a plain \u201cum\u201d stays: "
     "it\u2019s a word there.\n"
     "Untick it to see it exactly as it was heard. Copy and the saves use what's shown.")
 

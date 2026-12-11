@@ -125,8 +125,8 @@ class AdvancedTab(Tab):
             "\u201cUm, so the the van is ready\u201d becomes \u201cSo the van is ready\u201d.\n\n"
             "Instant, and nothing to download. It only ever removes um/uh and words\n"
             "repeated right next to each other; doubles people mean, like\n"
-            "\u201cthat that\u201d or \u201chad had\u201d, are left alone. With German,\n"
-            "Portuguese or Icelandic as one of your dictation languages a plain\n"
+            "\u201cthat that\u201d or \u201chad had\u201d, are left alone. With German\n"
+            "or Portuguese as one of your dictation languages a plain\n"
             "\u201cum\u201d stays, even in English: it\u2019s a word there "
             "(\u201cum 14 Uhr\u201d).")
         grid.attach(fillers_check, 0, row, 2, 1)

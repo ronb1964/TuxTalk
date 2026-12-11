@@ -150,9 +150,9 @@ One box at a time, each box a dictation of its own:
 
 ### Optional: cleaner text (Preferences → Advanced)
   • <b>Remove "um", "uh" and accidentally repeated words.</b> Instant, nothing
-    to download. Where "um" is a word, in German ("um 14 Uhr"), Portuguese
-    ("um carro") and Icelandic, a plain "um" stays and "äh" and "ähm" still go.
-    With a Whisper model that's when Whisper hears you speak one of those.
+    to download. Where "um" is a word, in German ("um 14 Uhr") and Portuguese
+    ("um carro"), a plain "um" stays and "äh" and "ähm" still go. With a
+    Whisper model that's when Whisper hears you speak one of those.
     Parakeet doesn't say which language it heard, so with it, it's when one of
     those is your dictation language, on your list of languages, or, with
     neither set, your usual language (the one picked at setup, else your
