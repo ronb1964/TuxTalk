@@ -281,6 +281,37 @@ def test_a_key_in_an_include_folder_that_cant_be_read_stays_theirs(sway, tmp_pat
     assert sway.bindings == {"F8": "exec mpc toggle"}
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads any folder")
+def test_a_key_in_a_folder_deep_in_an_include_glob_that_cant_be_read_stays_theirs(
+        sway, tmp_path, monkeypatch):
+    """"profiles/*/*.conf" with profiles/ readable and profiles/work/ not:
+    glob() skipped work/ and the F8 bound in it was taken."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    work = tmp_path / "sway" / "profiles" / "work"
+    work.mkdir(parents=True)
+    (work / "keys.conf").write_text("bindsym F8 exec mpc toggle\n")
+    sway.config = "include profiles/*/*.conf\n"
+    sway.bindings["F8"] = "exec mpc toggle"
+    work.chmod(0)
+    try:
+        assert th.claim(_cfg()) is False
+    finally:
+        work.chmod(0o700)
+    assert sway.bindings == {"F8": "exec mpc toggle"}
+
+
+def test_a_dangling_link_in_an_include_folder_still_holds_the_keys(sway, tmp_path,
+                                                                    monkeypatch):
+    """A link to a file that's gone (dotfiles, a removed package's) is one
+    Sway skips; it stopped TuxTalk holding the keys at all."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    folder = tmp_path / "sway" / "config.d"
+    folder.mkdir(parents=True)
+    (folder / "old").symlink_to(tmp_path / "gone")
+    sway.config = "include config.d/*\n"
+    assert th.claim(_cfg()) is True
+
+
 def test_an_include_folder_that_isnt_there_holds_the_keys(sway, tmp_path, monkeypatch):
     """Sway reads nothing from it either."""
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))

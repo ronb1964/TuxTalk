@@ -19,6 +19,7 @@ folder of them, that couldn't be read, or past the most files read, would be
 taken from the user and then unbound. The keyboard's options, and the check
 that a key TuxTalk gives back isn't the user's again, read whatever could be.
 """
+import fnmatch
 import functools
 import glob
 import os
@@ -54,7 +55,10 @@ def read_optional(path, strict=False) -> str:
         with open(path, encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError as e:
-        if strict:
+        # A dangling link (dotfiles, a package's left-over) is one Sway skips
+        # too (its realpath fails); a file gone since the glob may have held
+        # a binding.
+        if strict and not os.path.islink(path):
             raise OSError(f"Could not read {path}: {e}") from e
         return ""
     except (OSError, UnicodeDecodeError) as e:
@@ -115,14 +119,29 @@ def _check_folder(pattern) -> None:
     taken from the user. No folder at all is fine: Sway reads nothing
     from it either."""
     folder = os.path.dirname(pattern)
-    while _GLOB_MAGIC.search(folder):
-        folder = os.path.dirname(folder)
-    try:
-        os.listdir(folder or ".")
-    except (FileNotFoundError, NotADirectoryError):
-        return
-    except OSError as e:
-        raise OSError(f"Could not read the folder {folder}: {e}") from e
+    base, parts = folder, []
+    while _GLOB_MAGIC.search(base):
+        base, part = os.path.split(base)
+        parts.insert(0, part)
+    # Each level a glob goes down is listed, so an unreadable folder deep in
+    # "profiles/*/keys/*" raises too, not only the first one.
+    folders = [base or "."]
+    for part in parts + [None]:
+        found = []
+        for each in folders:
+            try:
+                names = os.listdir(each)
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            except OSError as e:
+                raise OSError(f"Could not read the folder {each}: {e}") from e
+            if part is not None:
+                # As glob(): a * doesn't match a hidden folder.
+                hidden_too = part.startswith(".")
+                found += [os.path.join(each, name) for name in fnmatch.filter(names, part)
+                          if (hidden_too or not name.startswith("."))
+                          and os.path.isdir(os.path.join(each, name))]
+        folders = found
 
 
 def _included_paths(paths, folder, strict=False) -> list:
