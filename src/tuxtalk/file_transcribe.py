@@ -360,17 +360,20 @@ _SENTENCE_END = re.compile(r"[.!?…。！？]['\")\]]*$")
 
 def cleaned(pieces, languages=frozenset()):
     """The pieces with um, uh and repeated words taken out (cleanup.py's
-    rules, no AI), for "Remove ums and repeats"; in *languages* where "um"
-    is a word, a plain "um" stays. The pieces themselves stay as heard. A
-    piece that's left empty is dropped.
+    rules, no AI), for "Remove ums and repeats"; in a language where "um" is
+    a word, a plain "um" stays. Each piece is cleaned in the language
+    Whisper heard it in, else in *languages*: one German piece in an English
+    file keeps its "um", and the English ones lose theirs. The pieces
+    themselves stay as heard. A piece that's left empty is dropped.
 
     The cleanup capitalizes what it leaves at the start ("uh, the" ->
     "The"); in a piece that carries on a sentence from the one before, the
     word keeps the case it was heard with."""
     from .cleanup import clean_fillers_and_repeats
+    from .language_limit import heard_in
     out, carries = [], False
     for piece in pieces:
-        text = clean_fillers_and_repeats(piece.text, languages)
+        text = clean_fillers_and_repeats(piece.text, heard_in([piece.text]) or languages)
         if text and carries:
             first = re.match(r"\w+", text)
             heard = first and re.search(rf"\b{re.escape(first.group())}\b", piece.text, re.I)
