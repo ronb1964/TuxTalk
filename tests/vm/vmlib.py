@@ -216,6 +216,12 @@ class VM:
             self.put(path, f"{REMOTE}/{path.name}")
         self.ssh(f"chmod +x ~/{REMOTE}/*")
 
+    def install_appimage(self, appimage):
+        """The AppImage at *appimage* copied to ~/AppImages, ready to run."""
+        self.ssh("mkdir -p ~/AppImages")
+        self.put(appimage, f"AppImages/{appimage.name}")
+        self.ssh(f"chmod +x ~/{shlex.quote(f'AppImages/{appimage.name}')}")
+
     # The desktop session
 
     def session(self, *command, check=True, timeout=120):

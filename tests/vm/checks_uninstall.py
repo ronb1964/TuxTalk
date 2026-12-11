@@ -180,11 +180,8 @@ def uninstall_keep(run):
 
 @check(SECTION, "uninstall_reinstall", "Installing again starts first-run setup")
 def uninstall_reinstall(run):
-    name = run.appimage.name
-    run.vm.put(run.appimage, f"{REMOTE}/{name}")
-    run.vm.ssh(f"mkdir -p ~/AppImages && mv -f ~/{REMOTE}/{name} ~/AppImages/{name} "
-               f"&& chmod +x ~/AppImages/{name}")
-    run.vm.session_background("tuxtalk", f"{run.vm.home}/AppImages/{name}")
+    run.vm.install_appimage(run.appimage)
+    run.vm.session_background("tuxtalk", f"{run.vm.home}/AppImages/{run.appimage.name}")
     welcome = run.vm.ui("find", "dialog", WELCOME, timeout=120)
     shot = run.shot("uninstall-reinstalled")
     quit_tuxtalk(run)

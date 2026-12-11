@@ -7,6 +7,7 @@ that booted Sway reported Sway's results as Hyprland's, and `prepare
 hyprland` saved whatever session ran under Hyprland's name.
 """
 import contextlib
+import shlex
 import time
 import types
 from pathlib import Path
@@ -78,7 +79,24 @@ def test_an_as_is_hyprland_run_on_sway_left_running_stops(monkeypatch, tmp_path)
     monkeypatch.setattr(run, "RUNS", tmp_path)
     monkeypatch.setattr(run, "domains_held", lambda _specs: contextlib.nullcontext())
     with pytest.raises(RuntimeError, match="runs swaybar, not Hyprland"):
-        run.test(["hyprland"], Path("TuxTalk.AppImage"), True, as_is=True)
+        run.test(["sway", "hyprland"], Path("TuxTalk.AppImage"), True, as_is=True)
+    assert list(tmp_path.iterdir()) == [], "a refused run left an empty run folder"
+
+
+def test_the_appimage_is_made_runnable_whatever_its_file_is_called():
+    """The name went into the guest's shell unquoted: a space in it made
+    chmod miss the file, and the first-run checks found nothing to start."""
+    class Recording(vmlib.VM):
+        def ssh(self, command, check=True, timeout=600, input=None):
+            self.sent.append(command)
+
+        def put(self, local, remote):
+            self.sent.append(("put", remote))
+    vm = Recording(vmlib.VMS["kde"])
+    vm.sent = []
+    vm.install_appimage(Path("/home/ron/AppImages/TuxTalk test build.AppImage"))
+    assert ("put", "AppImages/TuxTalk test build.AppImage") in vm.sent
+    assert shlex.split(vm.sent[-1]) == ["chmod", "+x", "~/AppImages/TuxTalk test build.AppImage"]
 
 
 def test_a_run_refused_as_busy_leaves_no_folder(monkeypatch, tmp_path):

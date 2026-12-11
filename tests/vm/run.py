@@ -93,9 +93,7 @@ def set_up_vm(vm, appimage):
         # that: a finding of its own, not tested here.
         vm.ssh("sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -q pulseaudio-utils",
                timeout=600)
-    vm.ssh("mkdir -p ~/AppImages")
-    vm.put(appimage, f"AppImages/{appimage.name}")
-    vm.ssh(f"chmod +x ~/AppImages/{appimage.name}")
+    vm.install_appimage(appimage)
     tone = RUNS / "tone.wav"
     if not tone.exists():
         subprocess.run(["sox", "-n", "-r", "48000", "-c", "2", str(tone),
@@ -196,6 +194,12 @@ def test(keys, appimage, keep_running, as_is=False, only=None):
 
 def _test_held(keys, appimage, keep_running, as_is, only):
     """test(), once its VMs are held."""
+    if as_is:
+        # Not reverted, so nothing has checked which desktop runs: Sway
+        # left running would report its results as Hyprland's. Asked of
+        # every VM before the run's folder is made, so a refusal leaves none.
+        for key in keys:
+            VM(VMS[key]).expect_desktop()
     started = datetime.now()
     out_dir = new_run_folder(started)
     results, vms, voices_used = [], [], set()
@@ -210,9 +214,6 @@ def _test_held(keys, appimage, keep_running, as_is, only):
     for key in keys:
         vm = VM(VMS[key])
         if as_is:
-            # Not reverted, so nothing has checked which desktop runs: Sway
-            # left running would report its results as Hyprland's.
-            vm.expect_desktop()
             vm.install_guest_helpers()
             info = {"key": key, "label": vm.spec.domain, "os": "as it was", "desktop": "",
                     "gallery": []}
