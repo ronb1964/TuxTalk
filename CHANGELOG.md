@@ -235,7 +235,9 @@ before 0.15.0, so older entries use that name.
   up to 50 seconds.
 - In Preferences → Speech, one failed look at the computer's hardware no
   longer hides the recommended setup for as long as the window stays open,
-  and the bold setup line above it keeps following the dropdowns.
+  and the bold setup line above it keeps following the dropdowns. Use
+  Recommended and "What works with what?" say when the look fails, where
+  the click did nothing.
 - On the welcome screen, a Fix Typing or PortAudio install that fails says
   so in a message box, as one that works does, so a screen reader reads it
   out; before, only the small line beside the button changed. A cancelled

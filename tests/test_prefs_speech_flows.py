@@ -139,6 +139,36 @@ def test_one_failed_look_at_the_hardware_hides_the_recommendation_only_that_time
     assert "Whisper Small" in section.setup_summary.get_text()
 
 
+def test_a_first_failed_look_still_shows_the_recommendation_once_one_works(speech,
+                                                                           monkeypatch):
+    """A look that failed while the window was being built kept the row's
+    label hidden for good: the row came back empty."""
+    real = recommend.recommend
+
+    def broken(*args, **kwargs):
+        raise OSError("lspci timed out")
+    monkeypatch.setattr(recommend, "recommend", broken)
+    section = speech("nvidia")
+    section.win.window.show_all()               # as the window opens
+    monkeypatch.setattr(recommend, "recommend", real)
+    section.model_combo.set_active_id("medium")
+    assert section.recommended_label.get_visible()
+    assert "Recommended for this computer" in section.recommended_label.get_text()
+
+
+@pytest.mark.parametrize("button", ["_on_use_recommended_clicked", "_show_compatibility"])
+def test_a_failed_look_at_the_hardware_says_so_when_clicked(speech, monkeypatch, button):
+    section = speech("nvidia")
+    speech.answer(Gtk.ResponseType.OK)
+
+    def broken(cfg=None):
+        raise OSError("lspci timed out")
+    monkeypatch.setattr(recommend, "detect_hardware", broken)
+    getattr(section, button)(None)
+    assert speech.asked == ["Couldn't look at this computer's hardware"]
+    assert _shown(section)[1:] == ("small", "cpu")
+
+
 def test_use_recommended_falls_back_to_the_processor_when_it_is_faster(speech, monkeypatch):
     """The speed check found the graphics chip slower: the processor
     version of the recommended setup is picked, and the row stops offering
