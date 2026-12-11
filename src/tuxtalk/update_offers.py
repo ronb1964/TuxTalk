@@ -5,9 +5,10 @@ TuxTalk (asked at every start until it's updated: without it the dictation
 keys can stop working, or on KDE Plasma Num Lock goes off) and Parakeet
 Ultra (asked once). At most one offer a start, so two never stack.
 
-They come up while people may be typing, so Not Now is the default: an
-Enter meant for their own window must not start a download or a password
-prompt.
+They come up while people may be typing, so they leave the keyboard where
+it is (dictated words must not land in the box, nor a space press a
+button), and Not Now is the default: an Enter meant for their own window
+must not start a download or a password prompt.
 """
 import os
 import threading
@@ -109,7 +110,7 @@ def _ask_helper_update(running, reason) -> bool:
         None, Gtk.MessageType.QUESTION, "TuxTalk's hotkey helper needs an update",
         helper_update_text(running, reason),
         [("Not Now", Gtk.ResponseType.CANCEL), ("Update Helper", Gtk.ResponseType.OK)],
-        keep_above=True, default=Gtk.ResponseType.CANCEL)
+        keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     return answer == Gtk.ResponseType.OK
 
 
@@ -161,15 +162,13 @@ def _offer_parakeet_update(device):
     from .message_box import show_message
     from .model_helper import download_parakeet_update, parakeet_update_size
     size_text = parakeet_update_size(device)
-    # It comes up by itself while people may be typing: an Enter meant for
-    # their own window must not start a 670 MB download.
     answer = show_message(
         None, Gtk.MessageType.QUESTION, "Parakeet got more accurate",
         "TuxTalk now uses Parakeet Ultra, a retrained Parakeet that makes fewer mistakes "
         f"at the same speed. It's a one-time {size_text} download, and your Parakeet "
         "keeps working while it downloads.",
         [("Not Now", Gtk.ResponseType.CANCEL), (f"Download ({size_text})", Gtk.ResponseType.OK)],
-        keep_above=True, default=Gtk.ResponseType.CANCEL)
+        keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     if answer != Gtk.ResponseType.OK:
         logger.info("Parakeet Ultra offer: not now")
         return False

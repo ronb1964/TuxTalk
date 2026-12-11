@@ -121,6 +121,16 @@ def test_not_now_is_the_default_button(monkeypatch):
     assert ("add_button", ("Update Helper", update_offers.Gtk.ResponseType.OK)) in calls
 
 
+def test_the_offer_leaves_the_keyboard_in_the_window_being_dictated_into(message_boxes):
+    """It opens by itself about 20 s after start: words dictated as it comes
+    up must not land in the box, nor a space press one of its buttons."""
+    from tuxtalk import update_offers
+    message_boxes.answer = update_offers.Gtk.ResponseType.CANCEL
+    update_offers._ask_helper_update("1.4", "keys")
+    [box] = message_boxes.shown
+    assert box.takes_focus is False
+
+
 def test_the_update_runs_off_gtk_s_thread_and_answers_on_it(monkeypatch):
     """pkexec waits for the password for up to five minutes: on GTK's thread
     the tray (or Preferences) froze, and the answer must come back there."""
