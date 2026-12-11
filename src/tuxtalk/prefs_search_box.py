@@ -48,6 +48,10 @@ def _result(setting, query, on_pick):
     lines.pack_start(where, False, False, 0)
     button = Gtk.Button()
     button.set_relief(Gtk.ReliefStyle.NONE)
+    # Lit under the keyboard and the pointer (prefs_style.css): a flat
+    # button shows no focus of its own in most themes, so the arrows moved
+    # through the list with nothing to show which one Enter would open.
+    button.get_style_context().add_class("prefs-result")
     button.add(lines)
     button.get_accessible().set_name(f"{setting.name}, {', '.join(setting.where)}")
     button.connect("clicked", lambda _b: on_pick(setting))

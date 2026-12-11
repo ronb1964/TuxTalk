@@ -187,6 +187,27 @@ def test_the_arrows_move_through_the_results_and_escape_comes_back(prefs_window)
     assert window.search.stack.get_visible_child_name() == "tabs"
 
 
+def test_the_result_the_arrows_are_on_is_lit(prefs_window):
+    """Arrowing down showed nothing on the result Enter would open: a flat
+    button's focus doesn't show in most themes. One under the pointer is
+    only tinted (on the test display the pointer rests on the second)."""
+    window = prefs_window()
+    _search(window, "hotkey")
+    window.search.box.grab_focus()
+    first, second = window.search.buttons[:2]
+    _key(window, Gdk.KEY_Down)
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+
+    def background(button):
+        context = button.get_style_context()
+        color = context.get_property("background-color", context.get_state())
+        return round(color.red, 2), round(color.green, 2), round(color.blue, 2), color.alpha
+    assert window.window.get_focus() == first
+    assert background(first) == (0.54, 0.71, 0.97, 0.18)      # the search's blue
+    assert background(second) != background(first)     # even under the pointer
+
+
 def test_ctrl_f_puts_the_keyboard_in_the_box(prefs_window):
     window = prefs_window()
     window.general_tab.hotkey_combo.grab_focus()
