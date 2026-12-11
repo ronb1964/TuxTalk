@@ -245,6 +245,8 @@ before 0.15.0, so older entries use that name.
 - On X11, when the app you're voice editing in freezes right after copying
   your selection, something you copy elsewhere while TuxTalk waits for it
   is left on the clipboard; your earlier copy went back over it.
+  The same for a copy made in the instant before TuxTalk puts your earlier
+  copy back after any voice edit.
 
 ## [0.27.0] - 2026-12-08
 

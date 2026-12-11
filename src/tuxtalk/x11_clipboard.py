@@ -36,9 +36,12 @@ _dictation_at = float("-inf")       # time.monotonic() of the latest dictation o
 _NO_READ_DUE = threading.Event()    # X11Board.schedule's read, with no dictation on offer
 _NO_READ_DUE.set()
 # The X server's time of each copy any app has made since the latest probe
-# (X11Selection.offer_probe), the probe's own included: for
-# write_back_unanswered, on GTK's thread only.
+# (X11Selection.offer_probe), the probe's own included, and that of the
+# newest one when X11Selection.text() last looked: for its write_backs, on
+# GTK's thread only. The server's own times, from the clipboard's
+# owner-change: the TIMESTAMP an app answers isn't always real (Wine, Java).
 _copied_at = []
+_looked_at = None
 _watching_copies = False
 
 # The owner of the user's copy is another app, answering through the X
@@ -284,7 +287,7 @@ class X11Selection:
         copy would never go back over it."""
         from . import gtk_loop
         try:
-            held = gtk_loop.call(_held_probe, timeout=READ_WAIT_S)
+            held = gtk_loop.call(_look, timeout=READ_WAIT_S)
             if held is not None:
                 return held
             text = _ask("CLIPBOARD", _request_text)
@@ -313,10 +316,11 @@ class X11Selection:
 
     @staticmethod
     def write_back(saved):
-        """Put a read() result back; never raises."""
+        """Put a read() result back, over the copy text() last looked at
+        only: a copy made since stays. Never raises."""
         from . import gtk_loop
         try:
-            if not gtk_loop.call(_put_back, saved, timeout=READ_WAIT_S):
+            if not gtk_loop.call(_put_back_as_looked, saved, timeout=READ_WAIT_S):
                 logger.info("Couldn't put the clipboard back after the voice edit")
         except TimeoutError:
             logger.warning("Couldn't restore the clipboard: GTK's thread was busy")
@@ -356,6 +360,27 @@ def _own_probe(probe):
         _watching_copies = True
     _copied_at.clear()
     return _own(probe)
+
+
+def _look():
+    """On GTK's thread, for X11Selection.text(): note the newest copy's time
+    as the one looked at, and give the probe's text while it's held."""
+    global _looked_at
+    _looked_at = max(_copied_at, default=_owned_at)
+    return _held_probe()
+
+
+def _put_back_as_looked(saved):
+    """On GTK's thread: X11Selection.write_back(). A copy heard of since
+    the look is left; with the looked-at copy's time the X server refuses
+    over one not heard of yet. Without the server's notes of copies
+    (no XFixes), put back as before."""
+    from gi.repository import Gdk
+    if not Gdk.Display.get_default().supports_selection_notification():
+        return _put_back(saved)
+    if _looked_at is None or max(_copied_at, default=_owned_at) != _looked_at:
+        return False
+    return _put_back(saved, at=_looked_at)
 
 
 def _put_back_over_unanswered(saved):

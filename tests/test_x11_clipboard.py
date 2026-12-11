@@ -152,7 +152,8 @@ def board(monkeypatch):
     from gi.repository import Gdk, Gtk
     for name, value in (("_owner", None), ("_offer", None),
                         ("_dictation_read", threading.Event()),
-                        ("_dictation_at", float("-inf")), ("_copied_at", [])):
+                        ("_dictation_at", float("-inf")), ("_copied_at", []),
+                        ("_looked_at", None)):
         monkeypatch.setattr(x11, name, value)
     monkeypatch.setattr(gtk_loop, "_thread", threading.Thread())
     Gtk.selection_owner_set(None, Gdk.SELECTION_CLIPBOARD, Gdk.CURRENT_TIME)
@@ -692,4 +693,26 @@ def test_a_copy_made_after_an_app_froze_is_not_put_back_over(x11_only):
             return "went on"
         with _app_offering(_TEXT):
             assert _in_the_service(edit) == "couldn't use the clipboard"
+        assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
+
+
+def test_a_copy_made_between_the_look_and_the_put_back_stays(x11_only, monkeypatch):
+    """The user copies something in the instant after TuxTalk looked at the
+    clipboard and before it put their earlier copy back: the newer copy
+    stays, whether this process has heard of it yet or not."""
+    with contextlib.ExitStack() as apps:
+        def ctrl_c():
+            apps.enter_context(_app_offering({"UTF8_STRING": "the selected words"}))
+            return True
+        with _app_offering(_TEXT):
+            text, put_back = _in_the_service(lambda: cb.copy_selection(ctrl_c, wait=3))
+        assert text == "the selected words"
+        look = x11.X11Selection.text
+
+        def look_then_someone_copies():
+            seen = look()
+            apps.enter_context(_app_offering({"UTF8_STRING": "copied meanwhile"}))
+            return seen
+        monkeypatch.setattr(x11.X11Selection, "text", staticmethod(look_then_someone_copies))
+        _in_the_service(put_back)
         assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
