@@ -118,15 +118,28 @@ def _said_last_stop(heard: str, lang: str) -> bool:
     return text.rstrip().rstrip(_CLOSING).endswith(".")
 
 
-def without_final_period(text: str, heard: str, lang: str) -> str:
+def _snippet_last_stop(heard: str, snippets, words) -> bool:
+    """Whether *heard* ends with a snippet (*snippets*, Your Words *words*)
+    typed exactly as written whose text ends with a full stop of its own
+    ("Thanks."): the user's, not the speech model's."""
+    if not snippets:
+        return False
+    replaced, protected = custom_commands.apply(heard, snippets, words)
+    end = replaced.rstrip().rstrip(".!?,").rstrip()
+    return any(end.endswith(placeholder) and literal.rstrip().endswith(".")
+               for placeholder, literal in protected.items())
+
+
+def without_final_period(text: str, heard: str, lang: str, snippets=None, words=()) -> str:
     """*text*, ready to type, without the full stop it ends with (Period at
     the end: Never): not an abbreviation's (sentence_fit.is_abbreviation_stop),
-    nor one said (_said_last_stop, *heard* in command language *lang*)."""
+    nor one said (_said_last_stop, *heard* in command language *lang*), nor
+    a snippet's typed as written (_snippet_last_stop)."""
     found = _FINAL_STOP.search(text)
     if found is None:
         return text
     if is_abbreviation_stop(_LAST_WORD.search(text[:found.start()]).group()) \
-            or _said_last_stop(heard, lang):
+            or _said_last_stop(heard, lang) or _snippet_last_stop(heard, snippets, words):
         return text
     return text[:found.start()] + text[found.end():]
 
@@ -279,7 +292,8 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # added, so "hello new line" leaves no orphan ". " on the next line.
     text = append_auto_punct(text, auto_period, auto_space)
     if whole and settings.no_final_period:
-        text = without_final_period(text, raw, settings.command_language)
+        text = without_final_period(text, raw, settings.command_language, settings.commands,
+                                    settings.words)
     if app_kind:
         text = plain_for_app(text, app_kind)
     logger.info(f"Normalized text: {settings.loggable(text)}")

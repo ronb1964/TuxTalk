@@ -90,3 +90,64 @@ def test_the_dropdown_sets_both_settings():
     changes.clear()
     combo.set_active_id("as_heard")
     assert changes == [("auto_period", False), ("no_final_period", False)]
+
+
+SIGN_OFF = {"sign off": '"Thanks."', "best wishes": "Best wishes"}
+
+
+@pytest.mark.parametrize(("typed", "heard", "left"), [
+    ("See you then. Thanks. ", "See you then. Sign off.", "See you then. Thanks. "),
+    ("See you then. Thanks. ", "See you then sign off", "See you then. Thanks. "),
+    ("See you then. Best wishes. ", "See you then. Best wishes.", "See you then. Best wishes "),
+    ("Sign off is at five. ", "Sign off is at five.", "Sign off is at five "),
+])
+def test_never_keeps_the_full_stop_of_a_snippet_typed_as_written(typed, heard, left):
+    """A snippet in quotes is typed exactly as written, its own full stop
+    too; one without quotes ends like any dictation."""
+    assert without_final_period(typed, heard, "en", SIGN_OFF) == left
+
+
+def _dictated(monkeypatch, heard):
+    """What a whole dictation of *heard* types, with Period at the end:
+    Never, nothing around the cursor read and typing recorded."""
+    import numpy as np
+    from tuxtalk import (atspi_helper, delivery, engine, focused_window, history,
+                         keyboard_output, pipeline, screen_message)
+    from tuxtalk import live_settings as live
+    from tuxtalk import recording_state as rs
+    typed = []
+    keyboard = type("Keyboard", (), {"typeable": lambda self, t: t,
+                                     "type_text": lambda self, t: typed.append(t) or True})()
+    monkeypatch.setattr(keyboard_output, "output_backend", lambda: keyboard)
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
+    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: None)
+    monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
+    monkeypatch.setattr(focused_window, "window_class", lambda: None)
+    monkeypatch.setattr(focused_window, "text_around_cursor", lambda cancelled=None: None)
+    monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
+    monkeypatch.setattr(live, "usage_stats", False, raising=False)
+    monkeypatch.setattr(live, "words", [], raising=False)
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: heard)
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False, auto_period=True,
+                                   message=rs.state.current.message)
+    return typed
+
+
+def test_a_dictation_ending_in_a_literal_snippet_keeps_its_full_stop(never, monkeypatch):
+    from tuxtalk import live_settings as live
+    monkeypatch.setattr(live, "commands", SIGN_OFF)
+    assert _dictated(monkeypatch, "See you then. Sign off.") == ["See you then. Thanks. "]
+
+
+def test_a_tone_rewrite_said_at_the_end_is_typed_without_the_ais_full_stop(never, monkeypatch):
+    """The words were shaped without one; the AI's rewrite in the tone adds it back."""
+    from tuxtalk import live_settings as live
+    from tuxtalk import voice_edit
+    monkeypatch.setattr(live, "voice_editing", True)
+    monkeypatch.setattr(voice_edit, "restyle", lambda text, tone, beeps: "Thank you for your help.")
+    assert _dictated(monkeypatch, "Thanks for the help, make that formal.") == [
+        "Thank you for your help "]

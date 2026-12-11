@@ -13,7 +13,8 @@ question mark makes "Is it ready?!" (and a question mark after one stays one). T
 an app that tells
 TuxTalk the text before the cursor (most do); elsewhere it goes in after the space.
 No period at the end, for names, short entries and commands: <b>Preferences → Advanced →
-Fine-tuning → Period at the end: Never</b>. A period you say is still typed.
+Fine-tuning → Period at the end: Never</b>. A period you say is still typed, and so is
+the one a snippet in quotes ends with.
 {examples_paragraphs}
 
 To type a punctuation word as a word, not its mark, say <b>literal</b> right before it:

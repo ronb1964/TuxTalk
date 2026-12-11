@@ -355,11 +355,13 @@ def _final_period_as_set(words: _Words, job: _Job) -> str:
     """*words*' text without its last full stop where Period at the end is
     Never: a whole dictation's (prepare_text did it before a tone rewrite,
     which can add one), a Type at pause recording's last phrase's, and a
-    middle phrase's that "press enter" sends. Any other middle phrase's mark
-    is the sentence's end between two phrases."""
+    middle phrase's that "press enter" sends ("press tab" leaves the box
+    without one whatever the setting). Any other middle phrase's mark is
+    the sentence's end between two phrases."""
     if live.no_final_period and (job.chunk_role != "middle" or words.said == "ENTER"):
         return dictation_text.without_final_period(words.text, words.raw,
-                                                   live.command_language)
+                                                   live.command_language, live.commands,
+                                                   live.words)
     return words.text
 
 
