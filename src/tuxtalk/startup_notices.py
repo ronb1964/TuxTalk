@@ -1,9 +1,11 @@
-"""What the tray says once at start-up, about what happened before it: an
-old TalkType Flatpak it stopped, the update that just went in, and the
-rename from TalkType; and the one question before TuxTalk turns on the
-desktop's accessibility switch (a11y_switch), asked here, at a start or
-just after first-run setup. Only from the tray's start, though a dictation may be
-going on then (offer_a11y_switch says how that's handled)."""
+"""What the tray says once at start-up: an old TalkType Flatpak it stopped,
+the update that just went in, the rename from TalkType and the chosen AI
+model to download; the one question before TuxTalk turns on the desktop's
+accessibility switch (a11y_switch), at a start or just after first-run
+setup, and the "Turned on" message after a yes, Preferences' too
+(show_a11y_on); and, on GNOME, why the sentence isn't fitted when TuxTalk's
+extension isn't running. A dictation may be going on as any of them comes
+up (offer_a11y_switch says how that's handled)."""
 import os
 import threading
 
@@ -53,8 +55,14 @@ EXTENSION_NEEDED_BODY = (
     "TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app "
     "you're in, so dictating into the middle of a sentence still starts with a capital and "
     "ends with a period. {step}")
+# The first GNOME version the extension's metadata names (shell-version).
+EXTENSION_FIRST_GNOME = 45
+_OWN_COPY = ("install TuxTalk's own copy, which GNOME uses in its place: Preferences → "
+             "Advanced → Show system check → Install Extension, then log out and back in.")
+_TOO_OLD = (f"GNOME before version {EXTENSION_FIRST_GNOME} can't run it. On a newer GNOME, ")
 # What keeps the extension from running (_gnome_extension_missing): how the
-# notice puts it, and what to do about it.
+# notice puts it, and what to do about it. ", system": installed by the
+# distribution, where Preferences can't uninstall or update it.
 EXTENSION_PROBLEMS = {
     "not installed": ("not installed", "Install it in Preferences → Advanced → Show system "
                       "check → Install Extension, then log out and back in."),
@@ -64,7 +72,17 @@ EXTENSION_PROBLEMS = {
     "not working": ("not working, often after a GNOME upgrade",
                     "Install it again in Preferences → Advanced → Show system check: "
                     "Uninstall Extension, then Install Extension, then log out and back in. "
-                    "Check for Updates may also have a newer one."),
+                    "Preferences → Updates & Backup → Check for Updates may also have a "
+                    "newer one."),
+    "not working, system": ("not working, often after a GNOME upgrade",
+                            "Your distribution installed it: an update of its package may fix "
+                            "it. Or " + _OWN_COPY),
+    "out of date": ("not made for this version of GNOME",
+                    _TOO_OLD + "Preferences → Updates & Backup → Check for Updates may have a "
+                    "newer one; then log out and back in."),
+    "out of date, system": ("not made for this version of GNOME",
+                            _TOO_OLD + "an update of your distribution's package may have a "
+                            "newer one, or " + _OWN_COPY),
 }
 
 
@@ -174,7 +192,9 @@ def show_a11y_on(parent=None):
         body = A11Y_ON_BODY
         if missing:
             body += A11Y_GNOME_EXTENSION.format(step=EXTENSION_PROBLEMS[missing][1])
-        show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, body, keep_above=True)
+        # A moment after the yes, maybe mid-dictation: the keyboard stays put.
+        show_message(parent, Gtk.MessageType.INFO, A11Y_ON_TITLE, body, keep_above=True,
+                     take_focus=False)
         if missing:
             _remember_extension_told()
     _look_at_extension(show)
@@ -217,18 +237,42 @@ def _gnome_extension_missing():
     as a key of EXTENSION_PROBLEMS; None when it runs, or is turned on and
     GNOME Shell just hasn't started it yet (at login, or before the logout
     after installing it), or when that can't be told. GNOME Shell's own
-    info says first; the user's settings then, since Shell loads extensions
-    alongside the apps that start at login."""
+    info says first; the user's settings when Shell doesn't know it, since
+    Shell loads extensions alongside the apps that start at login."""
     from . import extension_helper, gnome_extensions
     uuid = extension_helper.EXTENSION_UUID
     info = gnome_extensions.extension_info(uuid)
-    if info and gnome_extensions.is_running(info):
-        return None
-    if info and info.get("state") in (gnome_extensions.STATE_ERROR,
-                                      gnome_extensions.STATE_OUT_OF_DATE):
-        return "not working"
-    if not info and not gnome_extensions.is_installed_anywhere(uuid):
+    if info:
+        return _what_shell_says(info, uuid)
+    if not gnome_extensions.is_installed_anywhere(uuid):
         return "not installed"
+    return _what_settings_say(uuid)
+
+
+def _what_shell_says(info, uuid):
+    """_gnome_extension_missing from GNOME Shell's *info* on the extension.
+    Its "enabled" says the extension is on the user's list and not held off
+    (disabled-extensions, the switch for all extensions), which settles it
+    where GNOME's settings can't be read, as in the Flatpak."""
+    from . import gnome_extensions
+    if gnome_extensions.is_running(info):
+        return None
+    state = info.get("state")
+    if state in (gnome_extensions.STATE_ERROR, gnome_extensions.STATE_OUT_OF_DATE):
+        problem = "not working" if state == gnome_extensions.STATE_ERROR else "out of date"
+        # The one Preferences' Uninstall and Update Extension buttons work on.
+        own = gnome_extensions.is_extension_installed(uuid)
+        return problem if own else f"{problem}, system"
+    if "enabled" not in info:
+        return _what_settings_say(uuid)
+    if info["enabled"]:
+        return None
+    return "all off" if gnome_extensions.user_extensions_disabled(timeout=2) else "off"
+
+
+def _what_settings_say(uuid):
+    """_gnome_extension_missing from GNOME's settings alone."""
+    from . import gnome_extensions
     enabled = gnome_extensions.read_enabled_extensions(timeout=2)
     if enabled is None:
         return None         # unreadable: better nothing said than something wrong
