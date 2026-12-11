@@ -81,8 +81,8 @@ def test_a_restore_that_failed_again_keeps_the_real_values(wm_keys):
     """A left-over backup that can't be put back yet: reading the bindings
     then finds them cleared, and saving that over the backup lost Alt+F8 and
     Alt+F7 for good. The test leaves them alone instead."""
-    G.disable_for_hotkey_test()                 # a test that never gave them back
-    wm_keys.fail_keys = {"begin-move"}             # and the next restore fails
+    G.disable_for_hotkey_test()          # a test that never gave them back
+    wm_keys.fail_keys = {"begin-move"}   # and the next restore fails
     assert G.disable_for_hotkey_test() is None
     assert json.loads(wm_keys.backup.read_text()) == {
         "begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
@@ -94,9 +94,9 @@ def test_a_restore_that_failed_again_keeps_the_real_values(wm_keys):
 def test_restore_still_tries_the_second_binding_if_the_first_fails(wm_keys):
     saved = G.disable_for_hotkey_test()
     wm_keys.fail_keys = {"begin-resize"}
-    G.restore(saved)                     # must not raise
+    G.restore(saved)                 # must not raise
     assert wm_keys.values["begin-move"] == "['<Alt>F7']"
-    assert wm_keys.backup.exists()         # retried at the next start
+    assert wm_keys.backup.exists()   # retried at the next start
 
 
 def test_restore_skips_values_that_were_never_captured(wm_keys):

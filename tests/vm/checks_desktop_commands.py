@@ -15,8 +15,9 @@ Hyprland and Sway can't snap a window, show the desktop or open an overview
 and centre only a floating window, X11 desktops have no overview, a
 one-screen VM has no other screen. Those are checked as the note, and
 GNOME without the TuxTalk extension (which can't tell which window has the
-focus) is skipped until the extension is there (checks_extension.AGAIN). What the VM can't judge is Ron's part: how the
-commands feel on his own desktop and screens.
+focus) is skipped until the extension is there (checks_extension.AGAIN).
+What the VM can't judge is Ron's part: how the commands feel on his own
+desktop and screens.
 """
 import contextlib
 import json
@@ -544,9 +545,9 @@ def _gnome_desktop_command(run, action, number):
     """The TuxTalk extension's answer to DesktopCommand(*action*, *number*),
     asked directly, as TuxTalk asks it."""
     return session_output(run, "gdbus", "call", "--session", "--dest", "org.gnome.Shell",
-                         "--object-path", "/io/github/ronb1964/TuxTalk/Extension",
-                         "--method", "io.github.ronb1964.TuxTalk.Extension.DesktopCommand",
-                         action, str(number))
+                          "--object-path", "/io/github/ronb1964/TuxTalk/Extension",
+                          "--method", "io.github.ronb1964.TuxTalk.Extension.DesktopCommand",
+                          action, str(number))
 
 
 def _gnome_first_workspace(run):
@@ -740,9 +741,9 @@ def _overview_state(run):
                             "org.kde.kwin.Effects", "activeEffects")
     else:
         answer = session_output(run, "gdbus", "call", "--session", "--dest", "org.gnome.Shell",
-                               "--object-path", "/org/gnome/Shell", "--method",
-                               "org.freedesktop.DBus.Properties.Get", "org.gnome.Shell",
-                               "OverviewActive")
+                                "--object-path", "/org/gnome/Shell", "--method",
+                                "org.freedesktop.DBus.Properties.Get", "org.gnome.Shell",
+                                "OverviewActive")
     return overview_open(answer, desktop)
 
 
@@ -970,7 +971,7 @@ def _fake_player(run, status):
 def _player_status(run):
     """"Playing" or "Paused", as the pretend player says."""
     out = session_output(run, *PLAYER_BUS, "org.freedesktop.DBus.Properties.Get",
-                        "org.mpris.MediaPlayer2.Player", "PlaybackStatus")
+                         "org.mpris.MediaPlayer2.Player", "PlaybackStatus")
     found = re.search(r"'(\w+)'", out)
     return found[1] if found else None
 
@@ -1033,8 +1034,8 @@ def _pause_music_at_a_pause(run):
 @check(SECTION, "music_commands", "“pause music”, “play music” and “next track” reach the player")
 def music_commands(run):
     names = session_output(run, "gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
-                          "--object-path", "/org/freedesktop/DBus", "--method",
-                          "org.freedesktop.DBus.ListNames")
+                           "--object-path", "/org/freedesktop/DBus", "--method",
+                           "org.freedesktop.DBus.ListNames")
     if others := sorted(set(re.findall(r"org\.mpris\.MediaPlayer2\.[\w.-]+", names))):
         return Outcome("skip", f"another media player is on the bus ({', '.join(others)}); "
                        "TuxTalk would pause it too")
@@ -1131,7 +1132,7 @@ def _allow_screenshots(run):
     in the VM can click it. Whether the question shows is Ron's check."""
     table, permission_id, app = SCREENSHOT_PERMISSION
     session_output(run, *PERMISSION_STORE, "org.freedesktop.impl.portal.PermissionStore."
-                  "SetPermission", table, "true", permission_id, repr(app), "['yes']")
+                   "SetPermission", table, "true", permission_id, repr(app), "['yes']")
 
 
 def _png_size(run, path):

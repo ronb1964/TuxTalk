@@ -22,8 +22,9 @@ CLICK_IDS = {"click_by_name", "click_by_name_numbers", "click_show_numbers"}
 @pytest.mark.parametrize("key", sorted(run.VMS))
 def test_every_vm_runs_the_click_checks(key):
     """The file manager's on KDE and GNOME only, and on GNOME each again
-    with the extension: a check the runner stopped importing, or dropped
-    from the extension's list, would leave the report without a word."""
+    with the extension: a check renamed, given the wrong desktops or
+    dropped from the extension's list would leave the report without a
+    word."""
     spec = run.VMS[key]
     ids = {c.id for c in run.selected(spec)}
     wanted = CLICK_IDS | ({"click_folder_by_name"} if {"kde", "gnome"} & set(spec.tags)
