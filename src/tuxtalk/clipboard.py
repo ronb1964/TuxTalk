@@ -611,6 +611,12 @@ class WaylandSelection:
         _write_back(saved)
 
     @staticmethod
+    def write_back_unanswered(saved):
+        """write_back, over an app that took the clipboard and didn't answer.
+        Wayland can't tell whether something was copied after it."""
+        _write_back(saved)
+
+    @staticmethod
     def primary():
         """The highlighted text, None, or _UNREADABLE (_primary_to_keep)."""
         return _primary_to_keep()
@@ -750,7 +756,7 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
         # back over it rather than be lost with it.
         logger.warning("The app with the clipboard didn't answer; can't tell what's selected")
         if saved is not NOTHING:
-            board.write_back(saved)
+            board.write_back_unanswered(saved)
         raise ClipboardUnavailable("the clipboard's owner didn't answer")
     rejected = copied
     if copied and _line_copied(copied, selections_on_primary, board.primary):

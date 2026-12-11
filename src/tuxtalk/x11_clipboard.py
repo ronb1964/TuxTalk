@@ -35,6 +35,11 @@ _dictation_read = threading.Event()     # set when an app reads the latest dicta
 _dictation_at = float("-inf")       # time.monotonic() of the latest dictation offered
 _NO_READ_DUE = threading.Event()    # X11Board.schedule's read, with no dictation on offer
 _NO_READ_DUE.set()
+# The X server's time of each copy any app has made since the latest probe
+# (X11Selection.offer_probe), the probe's own included: for
+# write_back_unanswered, on GTK's thread only.
+_copied_at = []
+_watching_copies = False
 
 # The owner of the user's copy is another app, answering through the X
 # server; GTK waits up to 30 s for one that doesn't. So the copy is asked for
@@ -262,7 +267,7 @@ class X11Selection:
             raise OSError("GTK's loop isn't running to answer for the clipboard")
         probe = _Offer(None, {_PROBE_TYPE: marker.encode("utf-8")}, True, None)
         try:
-            owned = gtk_loop.call(_own, probe, timeout=READ_WAIT_S)
+            owned = gtk_loop.call(_own_probe, probe, timeout=READ_WAIT_S)
         except TimeoutError as e:
             raise OSError("GTK's thread was busy") from e
         if not owned:
@@ -317,6 +322,20 @@ class X11Selection:
             logger.warning("Couldn't restore the clipboard: GTK's thread was busy")
 
     @staticmethod
+    def write_back_unanswered(saved):
+        """Put a read() result back over the copy of an app that took the
+        clipboard after the probe and then didn't answer, but not over a
+        copy made after that app's: one this process has heard of, or, with
+        the app's own time, one the X server knows and it hasn't yet."""
+        from . import gtk_loop
+        try:
+            if not gtk_loop.call(_put_back_over_unanswered, saved, timeout=READ_WAIT_S):
+                logger.info("Something was copied after the app that didn't answer; "
+                            "leaving the clipboard as it is")
+        except TimeoutError:
+            logger.warning("Couldn't restore the clipboard: GTK's thread was busy")
+
+    @staticmethod
     def primary():
         """The highlighted text, None when nothing is, or _UNREADABLE when
         the app that has it didn't answer."""
@@ -324,6 +343,30 @@ class X11Selection:
             return _ask("PRIMARY", _request_text)
         except TimeoutError:
             return _UNREADABLE
+
+
+def _own_probe(probe):
+    """On GTK's thread: offer *probe*, and from now on note the time of
+    every copy made, for write_back_unanswered."""
+    global _watching_copies
+    from gi.repository import Gdk, Gtk
+    if not _watching_copies:
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).connect(
+            "owner-change", lambda _board, event: _copied_at.append(event.selection_time))
+        _watching_copies = True
+    _copied_at.clear()
+    return _own(probe)
+
+
+def _put_back_over_unanswered(saved):
+    """On GTK's thread: X11Selection.write_back_unanswered(). The app's copy
+    is the one copy made after the probe (_owned_at is the probe's time);
+    with its time the X server refuses over any later copy. With none, it's
+    GTK's thread that didn't answer, and the probe is put back over."""
+    copies = [at for at in _copied_at if at > _owned_at]
+    if not copies:
+        return _held_probe() is not None and _put_back(saved, at=_owned_at)
+    return len(copies) == 1 and _put_back(saved, at=copies[0])
 
 
 def _held_probe():

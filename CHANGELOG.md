@@ -242,6 +242,9 @@ before 0.15.0, so older entries use that name.
   own short-lived copy; it was left lost. A rewrite typed rather than
   pasted gets your copy back after a second, not two, so quitting right
   after it no longer loses the copy.
+- On X11, when the app you're voice editing in freezes right after copying
+  your selection, something you copy elsewhere while TuxTalk waits for it
+  is left on the clipboard; your earlier copy went back over it.
 
 ## [0.27.0] - 2026-12-08
 

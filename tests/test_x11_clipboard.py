@@ -152,7 +152,7 @@ def board(monkeypatch):
     from gi.repository import Gdk, Gtk
     for name, value in (("_owner", None), ("_offer", None),
                         ("_dictation_read", threading.Event()),
-                        ("_dictation_at", float("-inf"))):
+                        ("_dictation_at", float("-inf")), ("_copied_at", [])):
         monkeypatch.setattr(x11, name, value)
     monkeypatch.setattr(gtk_loop, "_thread", threading.Thread())
     Gtk.selection_owner_set(None, Gdk.SELECTION_CLIPBOARD, Gdk.CURRENT_TIME)
@@ -670,3 +670,26 @@ def test_a_whole_line_an_editor_copies_with_nothing_selected_is_no_selection(x11
             text, _put_back = _in_the_service(lambda: cb.copy_selection(ctrl_c, wait=3))
         assert text is None
     assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))
+
+
+def test_a_copy_made_after_an_app_froze_is_not_put_back_over(x11_only):
+    """The app took the clipboard with its Ctrl+C and froze; the user copied
+    something else in the second TuxTalk waited for it. That newer copy
+    stays: only the frozen app's goes under the user's earlier one."""
+    with contextlib.ExitStack() as apps:
+        def ctrl_c():
+            apps.enter_context(_app_offering(
+                {"UTF8_STRING": "the selected words"})).send_signal(signal.SIGSTOP)
+            threading.Timer(0.3, lambda: apps.enter_context(
+                _app_offering({"UTF8_STRING": "copied meanwhile"}))).start()
+            return True
+
+        def edit():
+            try:
+                cb.copy_selection(ctrl_c, wait=0.6)
+            except cb.ClipboardUnavailable:
+                return "couldn't use the clipboard"
+            return "went on"
+        with _app_offering(_TEXT):
+            assert _in_the_service(edit) == "couldn't use the clipboard"
+        assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
