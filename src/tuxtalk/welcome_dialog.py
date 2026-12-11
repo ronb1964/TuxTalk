@@ -610,11 +610,10 @@ class WelcomeDialog:
         # The setup this computer should get (recommend.py), with Other options.
         self._build_recommendation(vbox)
 
-        # PortAudio setup section (shown FIRST if needed - required for audio recording)
+        # The steps without which nothing works: the microphone's library,
+        # then typing.
         if self.needs_portaudio_install:
             self._build_portaudio_setup_section(vbox)
-
-            # Separator after PortAudio section
             if self.needs_uinput_fix or self.offer_extension:
                 sep_portaudio = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
                 sep_portaudio.set_margin_top(15)
@@ -634,11 +633,8 @@ class WelcomeDialog:
                 sep_sc.set_margin_top(15)
                 sep_sc.set_margin_bottom(10)
                 vbox.pack_start(sep_sc, False, False, 0)
-        # Typing setup section (shown if needed - this is critical for typing to work)
         elif self.needs_uinput_fix:
             self._build_typing_setup_section(vbox)
-
-            # Separator after typing setup section
             if self.offer_extension:
                 sep_uinput = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
                 sep_uinput.set_margin_top(15)
@@ -703,7 +699,6 @@ class WelcomeDialog:
         success, message = outcome
         if success:
             button.set_label("✅ Installed!")
-            # Update the initial "not found" status to show success
             self.portaudio_initial_status.set_markup(
                 '✅ <span color="#4CAF50">PortAudio library installed</span>'
             )

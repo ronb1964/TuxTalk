@@ -226,7 +226,7 @@ class DictationTray(ServiceLifecycle, Presets):
         the PID is unknown (e.g., service was started before the tray).
         """
         # Fast path: check cached PID directly via /proc
-        pid = getattr(self, '_service_pid', None)
+        pid = self._service_pid
         if pid:
             if self._check_pid_is_service(pid):
                 return True
@@ -339,7 +339,7 @@ class DictationTray(ServiceLifecycle, Presets):
         A tray started after the service missed the report; the service's
         ready file covers that."""
         from .service_launcher import read_ready_pid
-        for pid in (getattr(self, "_ready_pid", None), read_ready_pid()):
+        for pid in (self._ready_pid, read_ready_pid()):
             if pid and self._check_pid_is_service(pid):
                 return pid
         return None
@@ -423,10 +423,8 @@ class DictationTray(ServiceLifecycle, Presets):
         """The Dictation item was clicked: start or stop the service. The
         status poll's set_active() only redraws it, so this is a click."""
         if widget.get_active():
-            # Turn service ON
             self.start_service(None)
         else:
-            # Turn service OFF
             self.stop_service(None)
 
     def _emit_model_changed(self, model_name: str):

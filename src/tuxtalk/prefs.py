@@ -170,6 +170,7 @@ class PreferencesWindow:
         # The model and device dictation still runs, for those saved without
         # a download (save_before_restart): what a cancelled download goes back to.
         self._still_running = {}
+        self._saved_before = {}         # what the latest save replaced (save_config)
         self._restarts_asked = 0        # the latest restart's number (_apply_or_restart)
         # Set while busy() (Apply waiting for KDE's verdict on a new hotkey).
         self._busy = False
@@ -637,9 +638,9 @@ class PreferencesWindow:
         """The title bar's close: asks first about changes not applied."""
         if self._busy:
             return True     # Apply/OK is still using the window
-        # Closing with the X used to drop unapplied changes without a word.
-        # Ask first, the way KDE's System Settings does. (Cancel still closes
-        # without asking: clicking it already says "throw them away".)
+        # Unapplied changes are asked about, the way KDE's System Settings
+        # does. (Cancel closes without asking: clicking it already says
+        # "throw them away".)
         if self.has_unapplied_changes():
             answer = self.ask_apply_before_closing()
             if answer == "apply":

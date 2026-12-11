@@ -6,8 +6,8 @@ takes away only the program.
 Running it sets up much more: the hotkey helper service and udev rules (as
 root), the input group on older setups, a launcher, an icon and start at
 login, the GNOME extension, KDE shortcuts, and gigabytes of downloads
-(speech models, the Vulkan and AI engines, CUDA libraries). A Zorin OS user
-removed the .deb in October 2026 and found all of it still there.
+(speech models, the Vulkan and AI engines, CUDA libraries), none of which a
+package manager knows about.
 
 This takes all of it away, with one password prompt. TuxTalk's own
 downloads always go; settings, Your Words, snippets and stats only when

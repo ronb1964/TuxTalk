@@ -236,7 +236,7 @@ def _paste_last_dictation(cfg) -> None:
         beeps.beep(cfg.beeps, *CANCEL_BEEP)
         return
     text = entries[0].replace("\n", LINE_BREAK)
-    if getattr(cfg, "auto_space", True):
+    if cfg.auto_space:
         text += " "
     logger.info("Paste last dictation")
     outcome = delivery.inject_text(text, cfg.injection_mode)
