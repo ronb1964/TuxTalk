@@ -17,6 +17,7 @@ import threading
 import pytest
 
 from desktop_fakes import set_desktop
+from tuxtalk import sway_config
 
 
 @pytest.fixture
@@ -307,6 +308,7 @@ def sway(monkeypatch, short_dir):
     monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
     path = f"{short_dir}/sway.sock"
     monkeypatch.setenv("SWAYSOCK", path)
+    monkeypatch.setattr(sway_config, "_loaded_configs", {})     # each test's own Sway
     fake = FakeSway(path)
     yield fake
     fake.stop()

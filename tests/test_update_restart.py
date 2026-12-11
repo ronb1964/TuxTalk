@@ -702,7 +702,7 @@ def test_preferences_package_update_restarts_through_the_tray(prefs_update, monk
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart, done: ran.append((kind, restart)))
+                        lambda release, kind, restart, done, holding: ran.append((kind, restart)))
     prefs_update._on_download_update_clicked(None)
     kind, restart = ran[0]
     assert kind == "deb"
@@ -720,7 +720,7 @@ def test_a_package_update_saves_what_isnt_saved_before_it_restarts(prefs_update,
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart, done: ran.append(restart))
+                        lambda release, kind, restart, done, holding: ran.append(restart))
     monkeypatch.setattr(prefs_update.win, "save_before_restart",
                         lambda: prefs_update.asked.append("save") or saved)
     prefs_update._on_download_update_clicked(None)
@@ -737,7 +737,7 @@ def test_an_uninstall_cant_close_preferences_while_a_package_update_runs(prefs_u
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart, done: ran.append(done))
+                        lambda release, kind, restart, done, holding: ran.append(done))
     win = prefs_update.win
     prefs_update._on_download_update_clicked(None)
     assert win.on_window_close(None, None) is True      # the uninstall's close waits
@@ -779,11 +779,46 @@ def test_preferences_stays_held_while_a_slow_installer_runs_on(prefs_update, mon
     win = prefs_update.win
     prefs_update._on_download_update_clicked(None)
     idle_queue(lambda: told)                            # "taking longer than expected"
+    assert told[0].endswith("Preferences stays locked until it's done.")
     assert win.on_window_close(None, None) is True      # the uninstall's close waits
     assert win._busy
     finish.set()                                        # the installer is done
     idle_queue(lambda: not win._busy)
     assert win.window.get_sensitive()
+
+
+@pytest.mark.parametrize("returncode", [0, 1])
+def test_preferences_is_let_go_once_an_ordinary_package_install_ends(prefs_update, monkeypatch,
+                                                                    idle_queue, tmp_path,
+                                                                    returncode):
+    """Installed or refused within the wait, the installer has exited by the
+    time the result shows, and Preferences can be used again."""
+    from tuxtalk import update_ui
+    package = _package(tmp_path)
+    results = []
+
+    class FastProc:
+        stdin = io.BytesIO()     # takes the root install script
+
+        def wait(self, timeout=None):
+            self.returncode = returncode
+            return returncode
+
+    monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
+    monkeypatch.setattr(update_install, "get_package_asset",
+                        lambda release, kind: ("https://x/t.deb", "t.deb"))
+    monkeypatch.setattr(update_install, "download_update", lambda *a, **k: _checked(package))
+    monkeypatch.setattr(update_install, "package_install_argv", lambda t: ["dpkg", "-i"])
+    monkeypatch.setattr(update_install.subprocess, "Popen", lambda *a, **k: FastProc())
+    monkeypatch.setattr(update_ui, "_error", results.append)
+    monkeypatch.setattr(update_ui, "_installed_restart_prompt",
+                        lambda restart: results.append("installed"))
+    win = prefs_update.win
+    prefs_update._on_download_update_clicked(None)
+    idle_queue(lambda: results and not win._busy)
+    assert win.window.get_sensitive()
+    assert (results == ["installed"]) is (returncode == 0)
+    assert "stays locked" not in str(results)
 
 
 def test_an_update_that_fails_to_start_lets_preferences_go(prefs_update, monkeypatch):

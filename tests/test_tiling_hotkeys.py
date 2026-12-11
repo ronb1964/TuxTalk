@@ -200,6 +200,54 @@ def test_a_file_included_from_an_included_file_is_found_beside_it(sway, tmp_path
     assert _ours(sway) == ["Ctrl+Mod1+v", "F8"]
 
 
+def test_a_key_bound_in_the_second_file_of_one_sway_include_stays_theirs(sway, tmp_path,
+                                                                        monkeypatch):
+    """include keys/common keys/local names two files, read in that order;
+    read as one path, neither was found and the user's F8 was taken, then
+    removed when dictation stopped."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    keys = tmp_path / "sway" / "keys"
+    keys.mkdir(parents=True)
+    (keys / "common").write_text("bindsym Mod4+Return exec foot\n")
+    (keys / "local").write_text("bindsym F8 exec mpc toggle\n")
+    sway.config = "include keys/common 'keys/local'\n"
+    sway.bindings["F8"] = "exec mpc toggle"
+    th.claim(_cfg())
+    assert _ours(sway) == ["Ctrl+Mod1+v", "F9"]
+    th.release()
+    assert sway.bindings == {"F8": "exec mpc toggle"}
+
+
+def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, tmp_path,
+                                                                        monkeypatch, caplog):
+    """Past the files read, a key bound in one not read would be taken:
+    nothing is held then, and the log says why."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    parts = tmp_path / "sway" / "parts"
+    parts.mkdir(parents=True)
+    for n in range(50):
+        (parts / f"{n:02}").write_text(f"bindsym Mod4+{n} workspace {n}\n")
+    sway.config = "include parts/*\n"
+    assert th.claim(_cfg()) is True
+    th.release()
+    (parts / "50").write_text("bindsym F8 exec mpc toggle\n")
+    with caplog.at_level(logging.WARNING, logger="tuxtalk"):
+        assert th.claim(_cfg()) is False
+    assert _ours(sway) == []
+    assert "includes more than 50 files" in caplog.text
+
+
+def test_a_sway_variable_set_again_later_leaves_the_key_bound_before_it(sway):
+    """set $key F8; bindsym $key ...; set $key F9: the user binds F8, which
+    stays theirs through dictation on and off."""
+    sway.config = "set $key F8\nbindsym $key exec mpc toggle\nset $key F9\n"
+    sway.bindings["F8"] = "exec mpc toggle"
+    th.claim(_cfg())
+    assert "F8" not in _ours(sway)
+    th.release()
+    assert sway.bindings == {"F8": "exec mpc toggle"}
+
+
 def test_sways_includes_are_found_beside_the_config_it_started_with(sway, tmp_path,
                                                                     monkeypatch):
     """sway -c /elsewhere/config, or ~/.sway/config: its relative includes

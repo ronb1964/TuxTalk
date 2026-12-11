@@ -367,7 +367,7 @@ def _set_margins(widget, value):
 
 
 def run_package_update(release, install_type, restart=None, *, quitting=lambda: False,
-                       done=lambda: None):
+                       done=lambda: None, holding=""):
     """Download + pkexec-install the .rpm/.deb for `install_type`, then offer to
     restart. Shows its own progress and result dialogs. Call from the GTK thread.
 
@@ -378,7 +378,9 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     began quitting meanwhile: then nothing is installed after the download,
     and no result is shown (an install already started finishes). *done()*
     runs on the GTK thread once no installer it started still runs, whatever
-    the outcome: after the result for one left to finish in the background."""
+    the outcome: after the result for one left to finish in the background,
+    which then says that *holding* (the window done() lets go) stays locked
+    until then."""
     url, filename = update_install.get_package_asset(release, install_type)
     if not url:
         done()
@@ -387,8 +389,10 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
         return
 
     installing = []         # set once the installer starts: it calls done() itself
+    exited = []             # set once that installer has exited
 
     def installer_exited():
+        exited.append(True)
         GLib.idle_add(done)
 
     def work(progress):
@@ -425,6 +429,8 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
         success, message = result
         if success:
             _installed_restart_prompt(restart)
+        elif holding and installing and not exited:
+            _error(f"{message}\n\n{holding} stays locked until it's done.")
         else:
             _error(message)
 

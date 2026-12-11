@@ -51,8 +51,9 @@ before 0.15.0, so older entries use that name.
   (the tray's Preferences… does that now too, the keyboard back in the
   box). Pick another key, or None, in Preferences → General → More
   shortcuts. It isn't Ctrl+Alt+S because KDE Connect uses that for its SMS
-  window. Each desktop holds it back from the app you're in, as it does
-  F8.
+  window. While dictation is on, the app you're in doesn't get it, as with
+  F8 (on GNOME that needs TuxTalk's extension, on Hyprland its Lua
+  config).
 
 - "The word" before a punctuation word stays in the text: "I don't like
   the word comma" types just that, where it typed "I don't like comma."
@@ -125,7 +126,10 @@ before 0.15.0, so older entries use that name.
 
 - Preferences also waits while an update downloads and installs from its
   Updates tab: an uninstall could close it halfway, and the update's
-  install, already asking as root, then put TuxTalk back.
+  install, already asking as root, then put TuxTalk back. When a .deb or
+  .rpm install takes over five minutes, its message says Preferences stays
+  locked until it's done. The tooltip of "Check automatically when TuxTalk
+  starts" no longer says the Updates tab opens: a window of its own does.
 
 - Uninstalling deletes TuxTalk's log even when you keep your settings, and
   its question says so: with "Log transcribed text" on, it holds what you
@@ -182,10 +186,12 @@ before 0.15.0, so older entries use that name.
   you're in there: in the message after turning accessibility on, once at
   a start for those who turned it on before, in Help and in the
   accessibility box's tooltip, and where to install it when it isn't
-  installed, or what to do when it stopped working after a GNOME upgrade or
-  all extensions are switched off. With it off, every dictation started
-  with a capital and ended with a period, and nothing said why. Thanks to
-  Thomas (#66).
+  installed, or what to do when it stopped working after a GNOME upgrade
+  (on a GNOME older than 45 it can't run at all, and it says so; for a copy
+  your distribution installed, it says to update that package or install
+  TuxTalk's own) or all extensions are switched off. With it off, every
+  dictation started with a capital and ended with a period, and nothing
+  said why. Thanks to Thomas (#66).
 
 - Click what you see (TuxTalk Labs, with the apps, windows, keys and mouse
   commands): "click Save" presses the button, link, tab or menu item called

@@ -357,7 +357,8 @@ class UpdatesTab(Tab):
                            lambda b: self.update_config("auto_check_updates", b.get_active()))
         auto_check.set_tooltip_text(
             "When enabled, TuxTalk will check for updates once per day when it starts.\n"
-            "If an update is found, you'll be notified and this tab will open.")
+            "If an update is found, a window says what's new and how to install it;\n"
+            "a GNOME extension update gets a notification.")
         vbox.pack_start(_indented(auto_check), False, False, 0)
         install_type = installation.get_install_type()
         vbox.pack_start(_how_it_updates(install_type), False, False, 0)
@@ -592,7 +593,7 @@ class UpdatesTab(Tab):
         if method == "pkexec_package":
             self._held_while(lambda done: update_ui.run_package_update(
                 self._current_release, install_type, self._restart_after_package_update,
-                done=done))
+                done=done, holding="Preferences"))
             return
         url = self._current_release.get("appimage_url")
         if not url:
@@ -641,11 +642,16 @@ class UpdatesTab(Tab):
             update_checker.open_release_page(self._current_release["html_url"])
 
     def _on_update_extension_clicked(self, button):
-        """Download and install the newest GNOME extension, with a progress window."""
+        """Download and install the newest GNOME extension, with a progress
+        window, Preferences held busy meanwhile (_held_while)."""
+        self._held_while(self._update_extension)
+
+    def _update_extension(self, done):
+        """Start the extension's download and install; *done()* once it's over."""
         from . import extension_helper
 
         def finish(success):
-            self.win.set_busy(False)
+            done()
             if not success:
                 show_message(self.window, Gtk.MessageType.ERROR, "Update Failed",
                              "Failed to update the GNOME extension.\n"
@@ -659,6 +665,5 @@ class UpdatesTab(Tab):
                 "<span color='#4CAF50'>Extension updated!</span>\n"
                 "Log out and log back in to activate the new version.")
 
-        self._held_while(lambda _done: run_with_progress(
-            self.window, "Updating Extension", "Downloading extension...",
-            extension_helper.download_and_install_extension, finish))
+        run_with_progress(self.window, "Updating Extension", "Downloading extension...",
+                          extension_helper.download_and_install_extension, finish)

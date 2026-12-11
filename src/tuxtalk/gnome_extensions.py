@@ -10,6 +10,7 @@ import ast
 import os
 import subprocess
 
+from .desktop_detect import data_dirs
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -33,10 +34,10 @@ def is_extension_installed(uuid: str) -> bool:
 
 def is_installed_anywhere(uuid: str) -> bool:
     """Whether the extension *uuid* is installed for this user or for
-    everyone (a distribution's package puts it in /usr/share)."""
-    data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    everyone (a distribution's package puts it in /usr/share): where TuxTalk
+    installs it, and wherever GNOME Shell looks (XDG_DATA_HOME first)."""
     folders = [get_extension_dir()] + [os.path.join(d, 'gnome-shell', 'extensions')
-                                       for d in data_dirs.split(':') if d]
+                                       for d in data_dirs()]
     return any(os.path.isfile(os.path.join(f, uuid, 'metadata.json')) for f in folders)
 
 
@@ -71,9 +72,10 @@ def is_enabled_in_shell(uuid: str) -> bool:
     return is_running(extension_info(uuid) or {})
 
 
-# GNOME Shell's ExtensionState values that say an extension can't run: it
-# failed to load, or it doesn't name this GNOME version (after an upgrade).
-STATE_ERROR, STATE_OUT_OF_DATE = 3.0, 4.0
+# GNOME Shell's ExtensionState values: running (called ENABLED before GNOME
+# 45); and the two that say it can't run: it failed to load, or its
+# metadata doesn't name this GNOME version.
+STATE_ACTIVE, STATE_ERROR, STATE_OUT_OF_DATE = 1.0, 3.0, 4.0
 
 
 def extension_info(uuid: str):
@@ -103,21 +105,38 @@ def is_running(info: dict) -> bool:
     state 1 (ENABLED, called ACTIVE since GNOME 45). Its 'enabled' only says
     the extension is on the user's list, which one in ERROR or OUT_OF_DATE
     still is, after a GNOME upgrade say, with no menu of its own."""
-    return info.get("state") == 1.0
+    return info.get("state") == STATE_ACTIVE
 
 
 def user_extensions_disabled(timeout=2):
     """Whether GNOME's own switch for all extensions (org.gnome.shell
     disable-user-extensions) holds every user's extension off, whatever
     enabled-extensions says; None when it can't be read."""
+    value = _gsettings_get('disable-user-extensions', timeout)
+    return value == 'true' if value in ('true', 'false') else None
+
+
+def _gsettings_get(key, timeout):
+    """org.gnome.shell *key* as gsettings prints it, or None when it can't
+    be read within *timeout* seconds, which is logged."""
     try:
         result = subprocess.run(
-            ['gsettings', 'get', 'org.gnome.shell', 'disable-user-extensions'],
-            capture_output=True, text=True, timeout=timeout)
-    except (subprocess.TimeoutExpired, OSError):
+            ['gsettings', 'get', 'org.gnome.shell', key],
+            capture_output=True, text=True, errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        logger.info(f"GNOME's {key} wasn't read: gsettings took over {timeout} s")
         return None
-    value = result.stdout.strip()
-    return value == 'true' if result.returncode == 0 and value in ('true', 'false') else None
+    except FileNotFoundError:
+        logger.info(f"GNOME's {key} wasn't read: there is no gsettings here")
+        return None
+    except OSError as e:        # a gsettings that can't be run (PermissionError)
+        logger.warning(f"Could not read GNOME's {key}: {e}")
+        return None
+    if result.returncode != 0:
+        # The Flatpak's runtime has no org.gnome.shell schema.
+        logger.info(f"Could not read GNOME's {key}: {result.stderr.strip()}")
+        return None
+    return result.stdout.strip()
 
 
 def state_handler(uuid: str, on_change):
@@ -173,23 +192,19 @@ def _read_extension_list(key, timeout=10):
     with only TuxTalk — silently disabling every other GNOME extension they have.
     None means "don't touch it".
     """
+    raw = _gsettings_get(key, timeout)
+    if raw is None:
+        return None
+    if raw.startswith('@as'):
+        raw = raw[len('@as'):].strip()
     try:
-        result = subprocess.run(
-            ['gsettings', 'get', 'org.gnome.shell', key],
-            capture_output=True, text=True, timeout=timeout,
-        )
-        if result.returncode != 0:
-            return None
-        raw = result.stdout.strip()
-        if raw.startswith('@as'):
-            raw = raw[len('@as'):].strip()
         value = ast.literal_eval(raw)
-        return list(value) if isinstance(value, (list, tuple)) else None
-    except (subprocess.TimeoutExpired, FileNotFoundError, ValueError, SyntaxError):
-        return None
-    except OSError as e:        # a gsettings that can't be run (PermissionError)
-        logger.warning(f"Could not read GNOME's {key}: {e}")
-        return None
+    except (ValueError, SyntaxError):
+        value = None
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    logger.info(f"Could not make out GNOME's {key}: {raw!r}")
+    return None
 
 
 def _write_extension_list(key, uuids: list) -> bool:
@@ -214,7 +229,8 @@ def _write_extension_list(key, uuids: list) -> bool:
 
 def forget_extension(uuid: str, keys=("disabled-extensions",)) -> bool:
     """Take *uuid* out of org.gnome.shell's extension lists named by *keys*.
-    False when it is still on one: GNOME refused the change.
+    False when it may still be on one: a list couldn't be read, or GNOME
+    refused the change.
 
     `gnome-extensions disable` puts an extension on disabled-extensions,
     which outlasts an uninstall and would keep a later reinstall from
@@ -223,7 +239,9 @@ def forget_extension(uuid: str, keys=("disabled-extensions",)) -> bool:
     cleared = True
     for key in keys:
         current = _read_extension_list(key)
-        if current is not None and uuid in current:
+        if current is None:
+            cleared = False
+        elif uuid in current:
             cleared &= _write_extension_list(key, [u for u in current if u != uuid])
     return cleared
 
@@ -272,7 +290,8 @@ def enable_extension(uuid: str) -> bool:
             logger.info(f"Added {uuid} to enabled-extensions (activates on next login)")
 
     # An earlier uninstall's "disable" may have left it on disabled-extensions,
-    # where GNOME won't start it, whatever enabled-extensions says.
+    # where GNOME won't start it, whatever enabled-extensions says; a list
+    # that can't be read may hold it too.
     if not forget_extension(uuid):
         return False
 

@@ -96,10 +96,13 @@ mkdir -p "$last/repodata"
 echo index > "$last/repodata/repomd.xml"
 """
 
-# gpgv: the index's signature checks out unless TUXTALK_BAD_INDEX_SIGNATURE.
+# gpgv: the index's signature checks out unless TUXTALK_BAD_INDEX_SIGNATURE,
+# when it says why on stderr, as the real one does.
 FAKE_GPGV = """#!/bin/sh
 echo "$*" > "$RECORD/gpgv-args"
-[ -z "$TUXTALK_BAD_INDEX_SIGNATURE" ]
+[ -z "$TUXTALK_BAD_INDEX_SIGNATURE" ] && exit 0
+echo "gpgv: BAD signature from TuxTalk" >&2
+exit 1
 """
 
 # The key the .rpm is signed with, as the build scripts name it.
@@ -352,13 +355,16 @@ def test_the_index_points_at_the_release_and_is_signed(built_rpm):
     assert "--keyring" in (built_rpm[2] / "gpgv-args").read_text()
 
 
-@pytest.mark.parametrize("why, how", [
-    ("an unsigned rpm", {"TUXTALK_BAD_SIGNATURE": "1"}),
-    ("an index whose signature doesn't check out", {"TUXTALK_BAD_INDEX_SIGNATURE": "1"}),
+@pytest.mark.parametrize("why, how, said", [
+    ("an unsigned rpm", {"TUXTALK_BAD_SIGNATURE": "1"}, "isn't signed with the TuxTalk key"),
+    ("an index whose signature doesn't check out", {"TUXTALK_BAD_INDEX_SIGNATURE": "1"},
+     "gpgv: BAD signature from TuxTalk"),
 ])
-def test_a_bad_signature_leaves_the_published_index_alone(built_rpm, why, how):
+def test_a_bad_signature_leaves_the_published_index_alone(built_rpm, why, how, said):
+    """And says why: for the index, what gpgv found."""
     published = _build(built_rpm, "publish-dnf-repo.sh", **how)
     assert published.returncode != 0, why
+    assert said in published.stderr
     assert _index(built_rpm) == "the earlier version's index"
 
 
