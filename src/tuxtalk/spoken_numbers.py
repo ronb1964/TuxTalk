@@ -153,6 +153,17 @@ def _two_digits(minutes: str) -> str:
         else minutes
 
 
+def _time_after_word(m: re.Match) -> str:
+    """A _RE_TIME_AFTER_WORD match as a clock time ("at 7:30"). After "to",
+    an hour still a word with "oh" minutes is a number read out, not a time:
+    "go to one oh nine" is room 109, where "from nine to five thirty" ends
+    at 5:30."""
+    word, hour, minutes = m.groups()
+    if word.lower() == "to" and not hour.isdigit() and minutes.lower().startswith("oh"):
+        return m.group()
+    return f"{word} {_as_digits(hour)}:{_two_digits(minutes)}"
+
+
 def _point_digits(m: re.Match) -> str:
     """A _RE_POINT_DIGITS match as a decimal (".26"), else as it was. Only
     after a word that puts a number after it, or at a phrase's start, and
@@ -401,9 +412,7 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         logger.warning(f"Couldn't convert numbers to digits: {error_without_words(e)}")
 
     if english:
-        text = _RE_TIME_AFTER_WORD.sub(
-            lambda m: f"{m.group(1)} {_as_digits(m.group(2))}:{_two_digits(m.group(3))}",
-            text)
+        text = _RE_TIME_AFTER_WORD.sub(_time_after_word, text)
         text = _RE_TIME_BEFORE_AMPM.sub(
             lambda m: f"{_as_digits(m.group(1))}:{_two_digits(m.group(2))}", text)
         text = format_times(text)
