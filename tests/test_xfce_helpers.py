@@ -47,19 +47,13 @@ def helper(folder, name, commands, binaries="", category="WebBrowser"):
 
 
 def installed(xdg, name):
-    """A program *name* in the fixture's PATH; its full path."""
-    program = xdg["bin"] / name
-    program.write_text("#!/bin/sh\n")
-    os.chmod(program, 0o755)
-    return str(program)
+    """A compiled program *name* in the fixture's PATH; its full path."""
+    return program(xdg["bin"] / name)
 
 
 def installed_at(path):
-    """A program at *path*; its path."""
-    path.parent.mkdir(parents=True)
-    path.write_text("#!/bin/sh\n")
-    os.chmod(path, 0o755)
-    return str(path)
+    """A compiled program at *path*; its path."""
+    return program(path)
 
 
 def test_a_browser_picked_by_its_command_is_found(xdg):
@@ -470,14 +464,37 @@ def test_the_distros_firefox_isnt_a_firefox_of_its_own_elsewhere(xdg, tmp_path):
         == "firefox.desktop"
 
 
-def test_a_wrapper_that_hands_over_another_way_is_still_found_by_name(xdg, tmp_path):
-    """A script whose hand-over can't be read (a variable) may run the
-    program the entry runs: its name still finds the one entry."""
+@pytest.mark.parametrize("script", [
+    'exec "$FIREFOX" -P Work "$@"\n',
+    'if [ -n "$WORK" ]; then\n    exec firefox -P Work "$@"\nfi\nexec firefox "$@"\n',
+    '/usr/lib/firefox/firefox -P Work "$@"\n',
+])
+def test_a_wrapper_that_cant_be_read_through_isnt_plain_firefox_by_its_name(xdg, tmp_path,
+                                                                           script):
+    """A script in PATH called firefox whose hand-over can't be read (a
+    variable, an exec inside an if, no exec at all) may start another
+    profile: a web search went to the plain Firefox entry by the name alone."""
     arch = program(tmp_path / "usr/lib/firefox/firefox")
-    program(xdg["bin"] / "firefox", 'exec "$FIREFOX" "$@"\n')
-    picked(xdg, str(xdg["bin"] / "firefox"))
-    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) \
-        == "firefox.desktop"
+    program(xdg["bin"] / "firefox", script)
+    picked(xdg, "firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) == WEB
+    # An entry running that very script is still it.
+    assert app_finder._app_behind_xfce_launcher(
+        WEB, [LAUNCHER, MenuApp("own.desktop", "firefox %u")]) == "own.desktop"
+
+
+def test_ubuntus_firefox_script_leads_to_the_snaps_entry(xdg, tmp_path, monkeypatch):
+    """Xubuntu's helper runs /usr/bin/firefox, a script that checks for the
+    Snap and runs /snap/bin/firefox; the menu has only the Snap's entry."""
+    snap_bin = tmp_path / "snap/bin"
+    program(snap_bin / "firefox")
+    program(xdg["bin"] / "firefox",
+            'set -e\nif ! [ -x /snap/bin/firefox ]; then\n    echo "needs the snap" >&2\n'
+            f'    exit 1\nfi\nexec {snap_bin / "firefox"} "$@"\n')
+    monkeypatch.setenv("PATH", f"{xdg['bin']}:{snap_bin}")
+    picked(xdg, "firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX_SNAP]) \
+        == "firefox_firefox.desktop"
 
 
 def test_a_wrapper_that_adds_a_profile_isnt_plain_firefox(xdg, tmp_path):

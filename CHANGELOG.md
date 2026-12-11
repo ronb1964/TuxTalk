@@ -29,7 +29,9 @@ before 0.15.0, so older entries use that name.
   "snap run" command, a launcher script of your own in ~/.local/bin, a
   Flatpak run with options such as --cwd, or from a Flatpak installation
   of its own. A Firefox of your own in /opt is no longer taken for the
-  distro's Firefox just because they share a name.
+  distro's Firefox just because they share a name, nor is a launcher
+  script called firefox that TuxTalk can't read through (one that may
+  start another profile).
 
 - Preferences has a search box above the tabs. Type a setting's name or
   any word about it ("quotes", "clipboard", "login") and the settings that
@@ -204,8 +206,9 @@ before 0.15.0, so older entries use that name.
   turned off. In German voice commands it's "merk dir das"; like the note,
   it needs English among the languages you dictate in for now. A sentence
   ending in the words ("I hope you remember that") is typed as said, and so
-  are the words alone when TuxTalk sees nothing fixed ("Remember that?" in
-  a chat).
+  are the words alone when TuxTalk sees nothing fixed, or without English
+  among your languages ("Remember that?" in a chat). If the fix can't be
+  saved (a full disk), it says so and ends with the cancel beep.
 
 - Up to three names fixed by hand in one dictation are offered together
   ("Remember “Kubernetes” for “cooper netties” and “Hyprland” for “hyper

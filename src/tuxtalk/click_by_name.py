@@ -152,14 +152,29 @@ def _watch_focus(where, shown: int) -> None:
 def _pick(number: int, beeps_on: bool) -> bool:
     """A number said while numbers show: press that one, and take them down."""
     chosen = click_numbers.number(number)
-    # A real click since they went up can have closed what it was beside.
-    if chosen is None or atspi_helper.on_bus(
-            "Click", LOOK_S, lambda asker: click_targets.showing(asker, chosen[0])) is False:
+    now = None if chosen is None else atspi_helper.on_bus(
+        "Click", LOOK_S, lambda asker: _again(asker, chosen[0], chosen[2]))
+    if now is None:
         say("no_number", beeps_on, number=number)
         return False
     hide("one was picked")
-    target, where, box = chosen
-    return _press(target, where, box, beeps_on, target.name or str(number))
+    target, box = now
+    return _press(target, chosen[1], box, beeps_on, target.name or str(number))
+
+
+def _again(asker, target, box):
+    """(*target*, its window's *box*) as they are now, or None when it no
+    longer says it's on screen, or doesn't answer: the numbers stay up half
+    a minute, and a real click meanwhile can have closed what one is beside.
+    An entry, clicked on its middle, is placed afresh: a scroll or a resize
+    moves it."""
+    if not click_targets.showing(asker, target):
+        return None
+    if target.action is not None:
+        return target, box
+    window = asker.focused_window(focused_window.focused_app)
+    return (click_targets.located(asker, target),
+            None if window is None else click_targets.window_box(asker, window))
 
 
 def _press(target, where, box, beeps_on: bool, said: str) -> bool:
@@ -170,24 +185,28 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     compositing), it's selected in its list and Enter pressed, which opens
     it where the list has the keyboard (GNOME Files).
     Nothing is pressed once Esc has cancelled the dictation or another
-    window has the focus: the look can take seconds."""
-    if not window_actions.still_wanted("click by name", where, True, beeps_on):
+    window has the focus, asked first and again right before the press:
+    the look, the pointer's checks and the bus can each take seconds."""
+    def wanted():
+        return window_actions.still_wanted("click by name", where, True, beeps_on)
+    if not wanted():
         return False
     # A press can put the cursor in other text (another tab's page), so
     # "delete the last sentence" must not erase from it.
     delivery.forget_typed()
     spot = gtk_loop.call(click_numbers.middle, target, box) if target.action is None else None
     # None: the pointer can't be checked here, and the entry is selected instead.
-    clicked = None if spot is None else mouse_grid.click_at(spot, beeps_on)
+    clicked = None if spot is None else mouse_grid.click_at(spot, beeps_on, wanted)
     if clicked is False:
         return False
     if clicked:
         logger.info("Clicked by name: an entry, with the pointer")
         beeps.beep(beeps_on, *beeps.READY_BEEP)
         return True
-    pressed = atspi_helper.on_bus("Click", LOOK_S,
-                                  lambda asker: click_targets.press(asker, target))
-    if pressed and target.action is None:
+    pressed = atspi_helper.on_bus(
+        "Click", LOOK_S,
+        lambda asker: click_targets.press(asker, target) if wanted() else "cancelled")
+    if pressed is True and target.action is None:
         pressed = keyboard_output.send_only_into(
             where, lambda: keyboard_output.output_backend().press_keys([((), "ENTER")]))
     if pressed is not True:
@@ -201,8 +220,8 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
 
 def _not_done(why, beeps_on: bool, said: str) -> None:
     """The note for a press not made: *why* is keyboard_output.send_only_into's
-    "moved" (another window has the focus) or "cancelled" (Esc, which said
-    so itself), else the window didn't take it."""
+    "moved" (another window has the focus) or "cancelled" (stopped by Esc
+    or still_wanted, which said so), else the window didn't take it."""
     if why == "moved":
         notices.edit_problem("focus_moved", beeps_on)
     elif why != "cancelled":

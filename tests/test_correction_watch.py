@@ -449,26 +449,62 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
     assert note.saved == [] and not cw.was_declined(cw.Correction("cooper netties", "Kubernetes"))
 
 
-def test_remember_that_said_as_the_note_times_out_isnt_taken_as_remembered(note, monkeypatch):
-    """The note's answer was queued for GTK's thread while the note could
-    still time out first: "remember that" then gave the ready beep with
-    nothing saved."""
+def _gtk_gets_to_it_after(monkeypatch, meanwhile):
+    """gtk_loop.call as GTK's thread runs it: queued, and *meanwhile*()
+    happens on that thread before the call is reached."""
+    from tuxtalk import gtk_loop
+
+    def call(fn, *args, **_wait):
+        meanwhile()
+        return fn(*args)
+    monkeypatch.setattr(gtk_loop, "call", call)
+
+
+@pytest.mark.parametrize("newer", [False, True])
+def test_remember_that_answers_the_note_on_screen_when_gtk_gets_to_it(note, monkeypatch,
+                                                                       newer):
+    """The answer was queued for GTK's thread while the note could time out,
+    or a newer note take its place, first: "remember that" then gave the
+    ready beep with nothing saved, or answered the note that had gone."""
     from gi.repository import Gtk
-    win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
+    first = cw.Correction("cooper netties", "Kubernetes")
+    _win, finish = note.module._build([first], Gtk)
     monkeypatch.setattr(note.module, "_current", finish)
-    finish(None)                                            # timed out
-    monkeypatch.setattr(note.module, "_current", finish)    # as read a moment before
-    assert note.module.answer_shown() is False
-    assert note.saved == []
+
+    def meanwhile():
+        finish(None)                                        # timed out
+        if newer:
+            _later, later = note.module._build([cw.Correction("hyper land", "Hyprland")], Gtk)
+            monkeypatch.setattr(note.module, "_current", later)
+    _gtk_gets_to_it_after(monkeypatch, meanwhile)
+    assert note.module.answer_shown() is (True if newer else None)
+    assert note.saved == ([("hyper land", "Hyprland")] if newer else [])
 
 
 def test_remember_that_answers_the_note_and_says_so(note, monkeypatch):
     from gi.repository import Gtk
-    win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
+    _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
     monkeypatch.setattr(note.module, "_current", finish)
     assert note.module.answer_shown() is True
     assert note.saved == [("cooper netties", "Kubernetes")]
-    assert note.module.answer_shown() is False              # answered once
+    assert note.module.answer_shown() is None               # answered once
+
+
+def test_remember_that_when_gtks_thread_doesnt_get_to_the_note_answers_none(
+        note, monkeypatch, caplog):
+    """A GTK thread busy past the wait: the call is called off, never to
+    answer a note later, and the fix is looked for in the window instead."""
+    import logging
+    import threading
+    from gi.repository import Gtk
+    from tuxtalk import gtk_loop
+    _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
+    monkeypatch.setattr(note.module, "_current", finish)
+    monkeypatch.setattr(gtk_loop, "_thread", threading.Thread(target=lambda: None))
+    monkeypatch.setattr(note.module, "ANSWER_WAIT_S", 0.01)
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
+        assert note.module.answer_shown() is None
+    assert "didn't answer in time" in caplog.text and note.saved == []
 
 
 TWO = [cw.Correction("cooper netties", "Kubernetes"), cw.Correction("hyper land", "Hyprland")]
@@ -550,6 +586,44 @@ def test_remember_that_for_a_fix_already_remembered_says_so(said, note, monkeypa
                         lambda heard: {"cooper netties": "Kubernetes"}.get(heard))
     assert said("Remember that.") is True
     assert note.saved == [] and note.said == ["Already remembered"]
+
+
+@pytest.mark.parametrize("language, auto_languages", [("de", ""), ("", "de,fr")])
+def test_remember_that_without_english_among_the_languages_is_typed(said, note, watch,
+                                                                     language, auto_languages):
+    """Fixes aren't looked for there: "Remember that?" in a German chat was
+    eaten with a note that it works in English only."""
+    watch.settings.language, watch.settings.auto_languages = language, auto_languages
+    if language:
+        watch.settings.language_mode = "manual"
+    assert said("Remember that?") is False
+    assert note.saved == [] and note.said == []
+
+
+@pytest.fixture
+def beeped(monkeypatch):
+    """The tones "remember that" ended with."""
+    tones = []
+    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: tones.append(tone))
+    return tones
+
+
+@pytest.mark.parametrize("note_up", [False, True])
+def test_remember_that_whose_save_fails_ends_with_the_cancel_beep(said, note, monkeypatch,
+                                                                   beeped, note_up):
+    """A full disk: the note said "Couldn't remember that word" and the
+    ready beep said it was done."""
+    from gi.repository import Gtk
+    from tuxtalk import beeps, vocabulary
+
+    def full_disk(phrase, word):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(vocabulary, "save_fix", full_disk)
+    if note_up:
+        _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
+        monkeypatch.setattr(note.module, "_current", finish)
+    assert said("Remember that.") is True
+    assert note.said == ["Couldn't remember that word"] and beeped == [beeps.CANCEL_BEEP]
 
 
 def test_remember_that_overrides_an_earlier_no(said, note):

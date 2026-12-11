@@ -10,8 +10,8 @@ focus itself (Qt, GTK 4):
 its list is given the focus and selects it, and the caller presses Enter,
 as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
 folders. Nothing here moves the pointer. Where
-each one is, in the window's own coordinates, is read only to put a number
-beside it.
+each one is, in the window's own coordinates, is read to put a number
+beside it, and for click_by_name to click an entry on its middle.
 
 Apps say what they hold only with the desktop's accessibility switch on when
 they started (a11y_switch); Chromium and Electron build their tree only once
@@ -223,6 +223,12 @@ def showing(asker, target: Target) -> bool:
     return bool(asker.states(target.node) & 1 << _STATE_SHOWING)
 
 
+def located(asker, target: Target) -> Target:
+    """*target* with where it is read again (None when not told): a scroll
+    or a resize since it was found moves it."""
+    return target._replace(box=_box(asker, target.node))
+
+
 def press(asker, target: Target) -> bool:
     """Press *target* by its own action; an entry is selected in its list,
     and the caller presses Enter. True when the app said it was done."""
@@ -244,8 +250,11 @@ def press(asker, target: Target) -> bool:
 def _select(asker, node) -> bool:
     """Select the entry *node* in its list, the list given the focus where
     it takes it: GNOME Files' refuses, its view already having it. False,
-    so no Enter is pressed, unless the list or the entry then has the
-    keyboard: Enter would press whatever else has it."""
+    so no Enter is pressed, unless the list took the focus, or in a GTK app
+    the list or the entry then has the keyboard: Enter would press whatever
+    else has it. Qt says its current item, and the frames around it, are
+    focused whether the list has the keyboard or not
+    (atspi_helper._ITEM_ROLES), so that's no sign there."""
     parent = _parent(asker, node)
     index = asker.call(node, _ACCESSIBLE, "GetIndexInParent")[0]
     try:
@@ -255,7 +264,8 @@ def _select(asker, node) -> bool:
         took = False
     if not asker.call(parent, _SELECTION, "SelectChild", GLib.Variant("(i)", (index,)))[0]:
         return False
-    if took or any(asker.states(n) & 1 << _STATE_FOCUSED for n in (parent, node)):
+    if took or (asker.toolkit(node) == "GTK" and any(
+            asker.states(n) & 1 << _STATE_FOCUSED for n in (parent, node))):
         return True
     logger.info("Click: the list doesn't have the keyboard, so Enter isn't pressed")
     return False
