@@ -9,10 +9,12 @@ before 0.15.0, so older entries use that name.
   snippet in quotes (typed exactly as written, like "Thanks.") keeps the
   snippet's own full stop.
 
-- With a Whisper model, Remove "um" and the capitals follow the language
-  Whisper heard, not a guess from your settings. Set up for English and
-  German, an English "um" now goes and a German "um 14 Uhr" stays, and an
-  English sentence gets English capitals; Transcribe a File does the same.
+- With a Whisper model, Remove "um", numbers as digits and the capitals
+  follow the language Whisper heard, not a guess from your settings. Set up
+  for English and German, an English "um" now goes and a German "um 14 Uhr"
+  stays, German numbers are read as German ("um 14 30" stays a time, where
+  it became 1430), and an English sentence gets English capitals;
+  Transcribe a File does the same with "um".
   Parakeet doesn't say which language it heard, so it goes by your settings
   as before.
 

@@ -39,13 +39,19 @@ def apply_custom_commands(text: str, settings) -> tuple[str, dict[str, str]]:
     return result, protected
 
 
-def numbers_to_digits(text: str, settings) -> str:
-    """*text* with spoken numbers as digits, when that option is on."""
+def numbers_to_digits(text: str, settings, languages=frozenset()) -> str:
+    """*text* with spoken numbers as digits, when that option is on, read in
+    the usual language, or in the one language the dictation can be in
+    (*languages*, as clean_up's) when that's another: Whisper heard German
+    though English is usual, and "um 14 30" isn't one number."""
     if not settings.numbers_mode:
         return text
+    from .language_codes import locale_language
     from .spoken_numbers import to_digits
-    return to_digits(text, settings.numbers_language,
-                     small_as_words=settings.numbers_mode == "small_as_words")
+    language = settings.numbers_language
+    if len(languages) == 1 and locale_language(language) not in languages:
+        (language,) = languages
+    return to_digits(text, language, small_as_words=settings.numbers_mode == "small_as_words")
 
 
 # A made-up word put before a dictation to see whether it starts with a
@@ -274,7 +280,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
 
     # Spoken numbers as digits. Before the quoted snippets come back, so a
     # literal snippet is typed exactly as written.
-    text = numbers_to_digits(text, settings)
+    text = numbers_to_digits(text, settings, languages)
 
     # Restore quoted (literal) custom command replacements before any further
     # processing so that auto-period/space checks see the real final text.

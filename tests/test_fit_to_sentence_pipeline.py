@@ -311,6 +311,19 @@ def test_german_whisper_heard_keeps_its_um(english_or_german, monkeypatch):
     assert english_or_german["typed"] == ["Wir treffen uns um 14 Uhr. "]
 
 
+def test_numbers_follow_the_language_whisper_heard(english_or_german, monkeypatch):
+    """English is usual, so numbers were read as English: "um 14 30" became
+    "um 1430"."""
+    from tuxtalk.language_limit import Heard
+    monkeypatch.setattr(live, "numbers_mode", "all")
+    monkeypatch.setattr(live, "numbers_language", "en")
+    dictate(monkeypatch, Heard("Wir treffen uns um vierzehn Uhr dreißig mit drei Leuten.", "de"))
+    assert english_or_german["typed"] == ["Wir treffen uns um 14 Uhr 30 mit 3 Leuten. "]
+    english_or_german["typed"].clear()
+    dictate(monkeypatch, Heard("Wir treffen uns um 14 30.", "de"))
+    assert english_or_german["typed"] == ["Wir treffen uns um 14:30. "]
+
+
 def test_an_engine_that_doesnt_say_keeps_the_settings_guess(english_or_german, monkeypatch):
     """Parakeet doesn't say what it heard: "um" may be German's word."""
     dictate(monkeypatch, "Wir treffen uns um 14 Uhr.")
