@@ -859,13 +859,14 @@ def _follow_combos(cfg: Settings, devices, keys: "hotkey_keys.Hotkeys", level3) 
                           *_combo_presses.held_with(keys.toggle_key))
 
 
-def _on_shortcuts(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, cfg) -> None:
+def _on_shortcuts(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, cfg) -> bool:
     """Paste Last Dictation's, the cheat sheet's and Preferences' combos for
-    *event*, a key the combo dictation keys didn't pass on (combo_keys.Presses)."""
-    if not _on_paste_last(event, keys.paste_last_combo, held_modifiers, devices, cfg,
-                          (keys.hold_key, keys.toggle_key)):
-        _on_window_combo(event, keys.voice_cmds_combo, keys.prefs_combo, held_modifiers,
-                         devices)
+    *event*, a key the combo dictation keys didn't pass on (combo_keys.Presses).
+    True when *event* was one of them."""
+    return (_on_paste_last(event, keys.paste_last_combo, held_modifiers, devices, cfg,
+                           (keys.hold_key, keys.toggle_key))
+            or _on_window_combo(event, keys.voice_cmds_combo, keys.prefs_combo,
+                                held_modifiers, devices))
 
 
 def _on_key_event(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, cfg: Settings,
@@ -884,10 +885,10 @@ def _on_key_event(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, c
         # since TuxTalk pressed it again, and then nothing let go of it.
         ctrl_kept.let_go(devices)
     passed = _combo_presses.events(event, held_modifiers, (keys.hold_key, keys.toggle_key))
-    if event not in passed:
-        # A combo dictation key's key typed without its modifiers is still
-        # the end of TuxTalk's own shortcuts: Ctrl+Alt+P with Super+P dictating.
-        _on_shortcuts(event, keys, held_modifiers, devices, cfg)
+    # A combo dictation key's key typed without its modifiers is still the
+    # end of TuxTalk's own shortcuts: Ctrl+Alt+P with Super+P dictating.
+    if event not in passed and _on_shortcuts(event, keys, held_modifiers, devices, cfg):
+        svc.last_activity = now
     for key_event in passed:
         # A hotkey counts as activity whether or not the auto-timeout is on
         # now: it can be switched on later, and must then count from the

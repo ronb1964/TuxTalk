@@ -13,7 +13,8 @@ import pytest
 from evdev import ecodes
 
 from conftest import KeyEvent
-from tuxtalk import config, gnome_hotkeys, hotkey_keys, hotkeys, keyboard_grab, kwin_hotkeys
+from tuxtalk import (combo_keys, config, gnome_hotkeys, hotkey_keys, hotkeys, keyboard_grab,
+                     kwin_hotkeys)
 from tuxtalk import recording_state as rs
 from tuxtalk import tray_link
 from tuxtalk.hotkey_helper_client import watch_specs
@@ -87,12 +88,19 @@ def test_the_cheat_sheet_combo_still_opens_the_cheat_sheet(tray):
     assert tray["cheat_sheet"] == 1 and tray["opened"] == 0
 
 
-def test_after_a_combo_dictation_key_passes_it_on_too(tray):
-    """With Super+P dictating, a key the combo dictation keys didn't pass on
-    goes to the shortcuts directly (hotkeys._on_shortcuts)."""
-    keys = hotkey_keys.Hotkeys.from_settings(config.Settings(hotkey="F8", toggle_hotkey="F9"))
-    hotkeys._on_shortcuts(KeyEvent(O, 1), keys, {CTRL, ALT}, [], SimpleNamespace())
-    assert tray["opened"] == 1
+def test_it_works_beside_a_dictation_key_on_the_same_letter(tray, monkeypatch):
+    """With Super+O dictating, Ctrl+Alt+O still opens Preferences, and
+    counts as using TuxTalk under Power Saving; a plain O doesn't."""
+    cfg = config.Settings(hotkey="Super+O", toggle_hotkey="F9")
+    keys = hotkey_keys.Hotkeys.from_settings(cfg)
+    monkeypatch.setattr(hotkeys, "_combo_presses", combo_keys.Presses(keys.combos))
+    svc, held = SimpleNamespace(last_activity=0.0, input_device_idx=0), set()
+    for code, value in ((O, 1), (O, 0)):
+        hotkeys._on_key_event(KeyEvent(code, value), keys, held, [], cfg, svc, 5.0)
+    assert svc.last_activity == 0.0
+    for code, value in ((CTRL, 1), (ALT, 1), (O, 1)):
+        hotkeys._on_key_event(KeyEvent(code, value), keys, held, [], cfg, svc, 5.0)
+    assert tray["opened"] == 1 and svc.last_activity == 5.0
 
 
 def test_the_tray_is_asked_through_its_open_preferences(monkeypatch):

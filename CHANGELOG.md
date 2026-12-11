@@ -323,6 +323,8 @@ before 0.15.0, so older entries use that name.
   as using TuxTalk, because they are the last keys of its shortcuts. Now
   only the shortcut itself counts (Ctrl+Alt+V and the others, with their
   modifiers held), and Esc only when there is a recording to cancel.
+  That holds with a dictation key on the same letter too: with Super+P
+  dictating, Ctrl+Alt+P counts as using TuxTalk; it didn't.
 
 ## [0.27.0] - 2026-12-08
 
