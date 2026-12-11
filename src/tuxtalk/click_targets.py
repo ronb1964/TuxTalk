@@ -179,6 +179,11 @@ def window_box(asker, window) -> tuple | None:
     return None if box is None or box[2] <= 0 or box[3] <= 0 else box
 
 
+def showing(asker, target: Target) -> bool:
+    """Whether *target* still says it's on screen."""
+    return bool(asker.states(target.node) & 1 << _STATE_SHOWING)
+
+
 def press(asker, target: Target) -> bool:
     """Press *target* by its own action; an entry is selected in its list,
     and the caller presses Enter. True when the app said it was done."""

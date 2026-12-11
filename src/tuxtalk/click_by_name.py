@@ -12,6 +12,8 @@ the mouse grid is the way, and the notes say so.
 import threading
 import time
 
+from gi.repository import GLib
+
 from . import (atspi_helper, beeps, click_match, click_numbers, click_targets, delivery,
                focused_window, gtk_loop, keyboard_output, mouse_grid, notices,
                window_actions)
@@ -27,20 +29,24 @@ logger = setup_logger(__name__)
 LOOK_S = 2.0
 
 
+# How often the window with the focus is asked about while numbers show.
+FOCUS_CHECK_S = 0.5
+
+
 def showing() -> bool:
     """Whether numbers are on the screen, so a number alone picks one."""
     return click_numbers.showing()
 
 
-# How often the window with the focus is asked about while numbers show.
-FOCUS_CHECK_S = 0.5
-
-
-def hide(reason: str) -> None:
-    """Take the numbers down; *reason* is for the log."""
+def hide(reason: str, wait: bool = True) -> None:
+    """Take the numbers down; *reason* is for the log. Without *wait* they
+    go on GTK's thread's next turn: the hotkey loop must never wait on it."""
     if click_numbers.showing():
         logger.info(f"Click numbers hidden: {reason}")
-        gtk_loop.call(click_numbers.hide)
+        if wait:
+            gtk_loop.call(click_numbers.hide)
+        else:
+            GLib.idle_add(click_numbers.hide)
 
 
 def act(request, beeps_on: bool) -> bool | None:
@@ -84,6 +90,8 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
         logger.info(f"Click by name: nothing of {len(targets)} is called that; typed as words")
         return None
     if len(picked) == 1:
+        # Numbers left up could press what this click closed or moved.
+        hide("a click by name")
         return _press(targets[picked[0]], where, box, beeps_on, name)
     logger.info(f"Click by name: {len(picked)} things are called that; numbering them")
     return _put_up([targets[i] for i in picked[:MAX_NUMBER]], box, where, beeps_on)
@@ -121,15 +129,20 @@ def _watch_focus(where, shown: int) -> None:
     count of times they were)."""
     while click_numbers.showing() and click_numbers.shown_count() == shown:
         time.sleep(FOCUS_CHECK_S)
-        if click_numbers.shown_count() == shown and focused_window.look() != where:
-            hide("another window has the focus")
+        # Two looks at one window can differ in shape (the tray's id or the
+        # compositor's), so only a window known to be another one counts.
+        if focused_window.same_window(where, focused_window.look()) is False:
+            if gtk_loop.call(click_numbers.hide_if_current, shown):
+                logger.info("Click numbers hidden: another window has the focus")
             return
 
 
 def _pick(number: int, beeps_on: bool) -> bool:
     """A number said while numbers show: press that one, and take them down."""
     chosen = click_numbers.number(number)
-    if chosen is None:
+    # A real click since they went up can have closed what it was beside.
+    if chosen is None or atspi_helper.on_bus(
+            "Click", LOOK_S, lambda asker: click_targets.showing(asker, chosen[0])) is False:
         say("no_number", beeps_on, number=number)
         return False
     hide("one was picked")

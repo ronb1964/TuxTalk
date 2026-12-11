@@ -369,7 +369,7 @@ def _on_esc(cfg) -> None:
     else:
         mouse_grid.close("Esc")
         from . import click_by_name
-        click_by_name.hide("Esc")
+        click_by_name.hide("Esc", wait=False)
 
 
 def _on_test_or_combo(event, hold_key, toggle_key, window_combos, paste_last_combo,

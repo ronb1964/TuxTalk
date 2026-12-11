@@ -216,6 +216,7 @@ def window(monkeypatch):
                             ([t.name for t in targets], size, where)) or True)
     monkeypatch.setattr(click_by_name, "say", lambda kind, beeps_on, **k: seen["said"].append(kind))
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps_on: seen["said"].append(kind))
+    monkeypatch.setattr(click_by_name, "_watch_focus", lambda where, shown: None)
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: seen["beeps"].append(tone))
 
     class Keys:
@@ -486,29 +487,73 @@ def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(
     assert click_numbers._spots([new_tab], (45, 45, 1988, 1394)) == [(54, 185)]
 
 
-def test_numbers_go_when_another_window_takes_the_focus(monkeypatch):
+FIREFOX = ("firefox", ("compositor", 1))
+SAVE = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
+
+
+@pytest.fixture
+def numbers_up(monkeypatch):
+    """Numbers up once in Firefox, as show() leaves them, with none drawn;
+    the focus watch asks every time without waiting."""
+    monkeypatch.setattr(click_numbers, "_up", ([SAVE], FIREFOX, (0, 0, 800, 600)))
+    monkeypatch.setattr(click_numbers, "_shown", 1)
+    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
+    monkeypatch.setattr(gtk_loop, "call", lambda fn, *a: fn(*a))
+
+
+def test_numbers_go_when_another_window_takes_the_focus(numbers_up, monkeypatch):
     """A click into another app left them over it until 30 seconds passed."""
-    looks = iter([("firefox", 1), ("firefox", 1), ("org.kde.dolphin", 2)])
-    hidden = []
-    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
+    looks = iter([FIREFOX, FIREFOX, DOLPHIN])
     monkeypatch.setattr(focused_window, "look", lambda *a: next(looks))
-    monkeypatch.setattr(click_numbers, "showing", lambda: not hidden)
-    monkeypatch.setattr(click_numbers, "shown_count", lambda: 1)
-    monkeypatch.setattr(click_by_name, "hide", hidden.append)
-    click_by_name._watch_focus(("firefox", 1), 1)
-    assert hidden == ["another window has the focus"]
+    click_by_name._watch_focus(FIREFOX, 1)
+    assert not click_numbers.showing()
 
 
-def test_numbers_put_up_again_end_the_last_ones_watch(monkeypatch):
+def test_numbers_stay_when_the_same_window_is_told_another_way(numbers_up, monkeypatch):
+    """The tray names a window by its own id, the compositor by another,
+    and the class's case can differ: a slow tray took the numbers down."""
+    looks = iter([("Firefox", ("tray", "{1}")), FIREFOX])
+
+    def look(*a):
+        found = next(looks, None)
+        if found is None:       # the numbers put up again: the watch ends
+            monkeypatch.setattr(click_numbers, "_shown", 2)
+            return FIREFOX
+        return found
+    monkeypatch.setattr(focused_window, "look", look)
+    click_by_name._watch_focus(FIREFOX, 1)
+    assert click_numbers.showing()
+
+
+def test_a_slow_watch_leaves_numbers_put_up_meanwhile(numbers_up, monkeypatch):
+    """Numbers put up again in Dolphin while the old watch waited for its
+    answer were taken down by it."""
+    def look(*a):
+        monkeypatch.setattr(click_numbers, "_up", ([SAVE], DOLPHIN, (0, 0, 800, 600)))
+        monkeypatch.setattr(click_numbers, "_shown", 2)
+        return DOLPHIN
+    monkeypatch.setattr(focused_window, "look", look)
+    click_by_name._watch_focus(FIREFOX, 1)
+    assert click_numbers.showing()
+
+
+def test_a_number_beside_something_gone_since_presses_nothing(window, monkeypatch):
+    """A real click closed the menu its number was beside."""
+    save = window.add(BUTTON, "Save", ["click"])
+    _numbers_up(window, monkeypatch)
+    window.nodes[save]["showing"] = False
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is False
+    assert _pressed(window) == [] and window.seen["said"] == ["no_number"]
+
+
+def test_a_click_by_name_takes_the_numbers_down(window, monkeypatch):
+    """They'd be left beside what the click closed or moved."""
+    window.add(BUTTON, "Save", ["click"])
     hidden = []
-    counts = iter([1, 2])
-    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
-    monkeypatch.setattr(focused_window, "look", lambda *a: ("org.kde.dolphin", 2))
-    monkeypatch.setattr(click_numbers, "showing", lambda: True)
-    monkeypatch.setattr(click_numbers, "shown_count", lambda: next(counts, 2))
-    monkeypatch.setattr(click_by_name, "hide", hidden.append)
-    click_by_name._watch_focus(("firefox", 1), 1)
-    assert hidden == []
+    monkeypatch.setattr(click_numbers, "showing", lambda: not hidden)
+    monkeypatch.setattr(click_numbers, "hide", lambda: hidden.append(1))
+    assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is True
+    assert hidden == [1]
 
 
 def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
@@ -518,6 +563,7 @@ def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
     monkeypatch.setattr(rs.state.current.message, "finishing", False, raising=False)
     monkeypatch.setattr(mouse_grid, "close", lambda why: None)
-    monkeypatch.setattr(click_by_name, "hide", hidden.append)
+    monkeypatch.setattr(click_by_name, "hide",
+                        lambda reason, wait=True: hidden.append((reason, wait)))
     hotkeys._on_esc(None)
-    assert hidden == ["Esc"]
+    assert hidden == [("Esc", False)]       # the hotkey loop never waits on GTK

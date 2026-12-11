@@ -27,15 +27,17 @@ TIMEOUT_S = 30
 _PAD = 3
 
 _labels = []        # the labels on screen
-_targets = []       # click_targets.Target by number - 1
-_where = None       # focused_window.look() of the window they're for
-_box = None         # that window's box as the app counts it (click_targets.window_box)
+# What the numbers on screen are for, None with none up, set as one so
+# number() never reads half of an old set: (click_targets.Target by
+# number - 1, focused_window.look() of the window they're for, that
+# window's box as the app counts it, click_targets.window_box).
+_up = None
 _timer = None
 _shown = 0          # how many times numbers were put up, so a watch knows its own
 
 
 def showing() -> bool:
-    return bool(_targets)
+    return _up is not None
 
 
 def shown_count() -> int:
@@ -45,15 +47,18 @@ def shown_count() -> int:
 
 def number(n: int):
     """(the target numbered *n*, the window it's in, that window's box), or None."""
-    targets, where, box = _targets, _where, _box
-    return (targets[n - 1], where, box) if 1 <= n <= len(targets) else None
+    up = _up
+    if up is None or not 1 <= n <= len(up[0]):
+        return None
+    targets, where, box = up
+    return targets[n - 1], where, box
 
 
 def show(targets, window_box, where) -> bool:
     """Put a number beside each of *targets*, in the window the app says is
     *window_box* (x, y, width, height) and focused_window.look() says is
     *where*. False when there's no X display to draw them on."""
-    global _targets, _where, _box, _timer, _shown
+    global _up, _timer, _shown
     from gi.repository import Gdk
     from .ui_style import is_x11
     hide()
@@ -66,7 +71,7 @@ def show(targets, window_box, where) -> bool:
         text = str(n) if spot is not None else f"{n}  {target.name or target.kind}"
         _labels.append(_label(text))
     _place(spots)
-    _targets, _where, _box = list(targets), where, window_box
+    _up = list(targets), where, window_box
     _shown += 1
     _timer = GLib.timeout_add_seconds(TIMEOUT_S, _timed_out)
     logger.info(f"Click numbers: {len(targets)} shown")
@@ -75,14 +80,24 @@ def show(targets, window_box, where) -> bool:
 
 def hide() -> None:
     """Take the numbers down."""
-    global _targets, _where, _box, _timer
+    global _up, _timer
     for label in _labels:
         label.destroy()
     _labels.clear()
-    _targets, _where, _box = [], None, None
+    _up = None
     if _timer is not None:
         GLib.source_remove(_timer)
         _timer = None
+
+
+def hide_if_current(shown: int) -> bool:
+    """Take the numbers down if they're still the ones put up when
+    shown_count() was *shown*: a watch on an older set, slow to decide,
+    leaves new ones alone. True when it took them down."""
+    if _up is None or _shown != shown:
+        return False
+    hide()
+    return True
 
 
 def _timed_out() -> bool:
