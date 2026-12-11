@@ -11,8 +11,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import cards, prefs_search, word_search
-from .search_pane import FOUND_MS, SearchPane
+from . import cards, prefs_search, search_pane, word_search
 
 # A setting gone to is lit a moment (prefs_style.css's .prefs-found).
 _FOUND_CLASS = "prefs-found"
@@ -26,9 +25,7 @@ _SETTLE_MS = 500
 
 def count_line(found, query):
     """The line over the results: 2 settings for 'quotes', or none."""
-    if not found:
-        return f"No settings found for '{query}'"
-    return f"{len(found)} setting{'' if len(found) == 1 else 's'} for '{query}'"
+    return search_pane.count_line(found, query, "setting")
 
 
 def _result(setting, query, on_pick):
@@ -65,7 +62,7 @@ def _light(widgets):
         for widget in widgets:
             widget.get_style_context().remove_class(_FOUND_CLASS)
         return False
-    GLib.timeout_add(FOUND_MS, unlight)
+    GLib.timeout_add(search_pane.FOUND_MS, unlight)
 
 
 def _keyboard_target(control):
@@ -93,8 +90,8 @@ def _results_page(found, query, on_pick):
     heading.set_markup(f"<b>{GLib.markup_escape_text(count_line(found, query))}</b>")
     results.pack_start(heading, False, False, 0)
     if not found:
-        results.pack_start(Gtk.Label(label="Try a shorter word, or another name for it.",
-                                     xalign=0), False, False, 0)
+        results.pack_start(Gtk.Label(label=search_pane.NOTHING_FOUND_TIP, xalign=0),
+                           False, False, 0)
     buttons = [_result(setting, query, on_pick) for setting in found]
     for button in buttons:
         results.pack_start(button, False, False, 0)
@@ -133,8 +130,8 @@ def search_box(window, notebook):
         shown = [setting for setting in prefs_search.index(notebook)
                  if prefs_search.can_show(setting, notebook)]
         return prefs_search.search(shown, query)
-    pane = SearchPane(window, notebook, "Search settings: a name or any word",
-                      "Search Preferences", find=find, results_page=_results_page,
-                      count_line=count_line,
-                      go_to=lambda setting: _go_to(notebook, setting, pane.box))
+    pane = search_pane.SearchPane(window, notebook, "Search settings: a name or any word",
+                                  "Search Preferences", find=find, results_page=_results_page,
+                                  count_line=count_line,
+                                  go_to=lambda setting: _go_to(notebook, setting, pane.box))
     return pane
