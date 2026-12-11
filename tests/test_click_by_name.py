@@ -113,6 +113,7 @@ class FakeWindow:
 
     def __init__(self, collection=True):
         self.nodes, self.calls, self.collection = {}, [], collection
+        self.selection, self.focused, self.takes_focus = True, set(), True
         self.window = (":app", "/window")
         self.nodes[self.window] = dict(role=1, name="", actions=[], box=(0, 0, 800, 600),
                                        children=[], showing=True)
@@ -151,14 +152,18 @@ class FakeWindow:
         if method == "GrabFocus":
             if node != self.window:
                 raise GLib.Error("an entry doesn't take the focus itself")
-            return (True,)
+            return (self.takes_focus,)
+        if method == "GetInterfaces":
+            return (["org.a11y.atspi.Accessible", "org.a11y.atspi.Component"]
+                    + ["org.a11y.atspi.Selection"] * self.selection,)
         raise AssertionError(method)
 
     def children(self, node):
         return self.nodes[node]["children"]
 
     def states(self, node):
-        return 1 << 25 if self.nodes[node]["showing"] else 0
+        return (1 << 25 if self.nodes[node]["showing"] else 0) | (
+            1 << 12 if node in self.focused else 0)
 
     def focused_window(self, focused_app):
         return self.window
@@ -189,6 +194,20 @@ def test_a_list_entry_is_pressed_by_the_focus_and_enter():
     fake.add(LIST_ITEM, "Documents", ["Toggle"])
     fake.add(TABLE_CELL, "Music. Folder", ["listitem.scroll-to"])
     assert _found(fake) == [("Documents", "entry", None), ("Music. Folder", "entry", None)]
+
+
+def test_a_web_pages_list_items_and_table_cells_arent_numbered():
+    """Every <li> and <td> of a page said it was an entry: they filled the
+    numbers, and "click Price" tied with a table cell. A list that selects
+    its entries (a file manager's) says so; a page's lists and tables don't."""
+    fake = FakeWindow()
+    fake.selection = False
+    fake.add(LIST_ITEM, "Home")
+    fake.add(TABLE_CELL, "Price")
+    fake.add(BUTTON, "Price", ["press"])
+    assert _found(fake) == [("Price", "button", 0)]
+    asked = [node for node, method, _ in fake.calls if method == "GetInterfaces"]
+    assert asked == [fake.window]          # each list asked once
 
 
 def test_what_cant_be_pressed_or_has_no_room_is_left_out():
@@ -426,6 +445,21 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     assert _pressed(window) == [(window.window, "SelectChild", (1,))]
     assert (window.window, "GrabFocus", None) in window.calls
     assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+@pytest.mark.parametrize("has_the_keyboard", [True, False])
+def test_enter_goes_to_a_selected_folder_only_where_its_list_has_the_keyboard(
+        window, monkeypatch, has_the_keyboard):
+    """A list that won't take the focus may not have it: Enter would then
+    press whatever has it, another window's button even."""
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size: None)
+    window.takes_focus = False
+    if has_the_keyboard:
+        window.focused.add(window.window)       # GNOME Files: its view has it already
+    window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is has_the_keyboard
+    assert window.seen["keys"] == ([[((), "ENTER")]] if has_the_keyboard else [])
+    assert window.seen["said"] == ([] if has_the_keyboard else ["not_clicked"])
 
 
 def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeypatch):

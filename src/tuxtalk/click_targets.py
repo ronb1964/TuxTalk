@@ -4,8 +4,9 @@ screen reader asks it (atspi_helper.on_bus).
 
 A target is a button, link, tab, menu item, check box, radio button or
 dropdown that says it's on screen and can be pressed by its own action, or
-an entry of a list, tree or grid (a folder in a file manager), which has no
-action that opens it, and that won't take the focus itself (Qt, GTK 4):
+an entry of a list, tree or grid that selects its entries (a folder in a
+file manager), which has no action that opens it, and that won't take the
+focus itself (Qt, GTK 4):
 its list is given the focus and selects it, and the caller presses Enter,
 as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
 folders. Nothing here moves the pointer. Where
@@ -47,6 +48,7 @@ _PRESS_ACTIONS = ("click", "press", "activate", "jump", "switch", "open")
 # its click; an entry's "Toggle" (Qt) only selects it, so it's not taken there.
 _TOGGLE = "toggle"
 _TOGGLED = {7, 62}
+_STATE_FOCUSED = 12
 _STATE_SHOWING = 25
 _WINDOW_COORDS = 1          # AtspiCoordType: relative to the window
 # More than this many in one window is a web page or a long list: the first
@@ -76,10 +78,10 @@ def collect(asker, window) -> list[Target]:
         asker.call(window, _ACCESSIBLE, "GetRelationSet")
     except GLib.Error as e:
         logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
-    targets = []
+    targets, lists = [], {}
     try:
         for node in _candidates(asker, window):
-            target = _target(asker, node)
+            target = _target(asker, node, lists)
             if target is not None:
                 targets.append(target)
                 if len(targets) >= MAX_TARGETS:
@@ -134,9 +136,10 @@ def _walk(asker, node, depth=0):
             yield from _walk(asker, child, depth + 1)
 
 
-def _target(asker, node) -> Target | None:
+def _target(asker, node, lists: dict) -> Target | None:
     """The Target *node* is, or None when it can't be pressed or has no
-    room on the screen (a menu's hidden items say they're showing too)."""
+    room on the screen (a menu's hidden items say they're showing too).
+    *lists* is _in_a_list's, kept for one look."""
     try:
         role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
         if role not in _PRESSED and role not in _ENTRIES:
@@ -147,13 +150,29 @@ def _target(asker, node) -> Target | None:
         if box is not None and (box[2] <= 0 or box[3] <= 0):
             return None
         if role in _ENTRIES:
-            return Target(name.strip(), "entry", node, None, box)
+            return Target(name.strip(), "entry", node, None, box) if _in_a_list(
+                asker, node, lists) else None
         action = _press_action(asker, node, role)
         return None if action is None else Target(name.strip(), _PRESSED[role], node, action,
                                                   box)
     except GLib.Error as e:
         logger.debug(f"Click targets: a widget didn't answer ({e.message})")
         return None
+
+
+def _in_a_list(asker, node, lists: dict) -> bool:
+    """Whether the entry *node* is in a list, tree or grid that selects its
+    entries, as _select needs: on a web page every list item and table cell
+    is an entry too, which filled the numbers and tied "click Price" with a
+    cell. *lists* has each parent's answer, so each is asked once."""
+    parent = _parent(asker, node)
+    if parent not in lists:
+        lists[parent] = _SELECTION in asker.call(parent, _ACCESSIBLE, "GetInterfaces")[0]
+    return lists[parent]
+
+
+def _parent(asker, node) -> tuple:
+    return asker.call(node, _PROPERTIES, "Get", GLib.Variant("(ss)", (_ACCESSIBLE, "Parent")))[0]
 
 
 def _press_action(asker, node, role) -> int | None:
@@ -186,7 +205,8 @@ def _box(asker, node) -> tuple | None:
     try:
         return tuple(asker.call(node, _COMPONENT, "GetExtents",
                                 GLib.Variant("(u)", (_WINDOW_COORDS,)))[0])
-    except GLib.Error:
+    except GLib.Error as e:
+        logger.debug(f"Click targets: a widget didn't say where it is ({e.message})")
         return None
 
 
@@ -223,12 +243,19 @@ def press(asker, target: Target) -> bool:
 
 def _select(asker, node) -> bool:
     """Select the entry *node* in its list, the list given the focus where
-    it takes it: GNOME Files' refuses, its view already having it."""
-    parent = asker.call(node, _PROPERTIES, "Get",
-                        GLib.Variant("(ss)", (_ACCESSIBLE, "Parent")))[0]
+    it takes it: GNOME Files' refuses, its view already having it. False,
+    so no Enter is pressed, unless the list or the entry then has the
+    keyboard: Enter would press whatever else has it."""
+    parent = _parent(asker, node)
     index = asker.call(node, _ACCESSIBLE, "GetIndexInParent")[0]
     try:
-        asker.call(parent, _COMPONENT, "GrabFocus")
+        took = bool(asker.call(parent, _COMPONENT, "GrabFocus")[0])
     except GLib.Error as e:
         logger.debug(f"Click targets: the list didn't take the focus ({e.message})")
-    return bool(asker.call(parent, _SELECTION, "SelectChild", GLib.Variant("(i)", (index,)))[0])
+        took = False
+    if not asker.call(parent, _SELECTION, "SelectChild", GLib.Variant("(i)", (index,)))[0]:
+        return False
+    if took or any(asker.states(n) & 1 << _STATE_FOCUSED for n in (parent, node)):
+        return True
+    logger.info("Click: the list doesn't have the keyboard, so Enter isn't pressed")
+    return False
