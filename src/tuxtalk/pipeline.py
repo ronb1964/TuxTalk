@@ -342,8 +342,9 @@ def _after_a_phrase(job: _Job) -> bool:
 
 def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> _Words:
     """*words* fitted into the sentence at the cursor (sentence_fit), *around*
-    it; as they are when the app didn't say. No small first letter in a
-    language that capitalises its nouns."""
+    it; as they are when the app didn't say. Where the dictation may be in a
+    language that capitalises its nouns, only a first word that is never a
+    noun loses its capital (_capitals)."""
     if around is None:
         return words
     if _after_a_phrase(job):
