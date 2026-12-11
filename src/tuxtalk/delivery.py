@@ -273,13 +273,13 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
         return False
     except virtual_keyboard.StoppedPartway:
         logger.error(f"{what} stopped partway; typing as said")
-        rs.state.last_inserted_text = ""
-        last_dictation.forget_shown()
+        forget_typed()
         notify_module.notify(f"{what} stopped partway", "Check the text before it.")
         return False
     if deleted:
         last_dictation.trim_shown(text, len(text))
-        rs.state.last_inserted_text = ""
+        # A voice move's place in the text (nav_context) was in what's gone.
+        rs.state.last_inserted_text, rs.state.nav_context = "", None
     return bool(deleted)
 
 
