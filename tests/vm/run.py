@@ -9,7 +9,8 @@
                                revert each VM, run every check, write the report
   run.py test VM --appimage PATH --as-is --only ID,ID...
                                for writing checks: run just those checks on the
-                               VM as it is now (no revert, no first run)
+                               VM as it is now (no revert, no first run),
+                               which must be running that VM's desktop
   run.py report RUN_FOLDER     rebuild a run's report.html
 
 VMs: silverblue, ubuntu, mint, kde, zorin, pop, suse, debian, hyprland, sway
@@ -186,6 +187,15 @@ def run_checks(run, info, results, save, only=None):
 
 
 def test(keys, appimage, keep_running, as_is=False, only=None):
+    """Runs the checks on the VMs of *keys* and writes the report; the
+    results. The VMs are held before the run's folder is made, so a run
+    refused as busy leaves none behind."""
+    with domains_held([VMS[key] for key in keys]):
+        return _test_held(keys, appimage, keep_running, as_is, only)
+
+
+def _test_held(keys, appimage, keep_running, as_is, only):
+    """test(), once its VMs are held."""
     started = datetime.now()
     out_dir = new_run_folder(started)
     results, vms, voices_used = [], [], set()
@@ -197,25 +207,27 @@ def test(keys, appimage, keep_running, as_is=False, only=None):
                 "results": [asdict(r) for r in results]}
         (out_dir / "results.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
 
-    with domains_held([VMS[key] for key in keys]):
-        for key in keys:
-            vm = VM(VMS[key])
-            if as_is:
-                vm.install_guest_helpers()
-                info = {"key": key, "label": vm.spec.domain, "os": "as it was", "desktop": "",
-                        "gallery": []}
-            else:
-                print(f"{key}: reverting to the clean snapshot and booting")
-                info = set_up_vm(vm, appimage)
-            vms.append(info)
-            run = Run(vm, out_dir, appimage)
-            try:
-                run_checks(run, info, results, save, only)
-            finally:
-                voices_used |= run.voices_used
-                save()
-                if not keep_running:
-                    vm.power_off()
+    for key in keys:
+        vm = VM(VMS[key])
+        if as_is:
+            # Not reverted, so nothing has checked which desktop runs: Sway
+            # left running would report its results as Hyprland's.
+            vm.expect_desktop()
+            vm.install_guest_helpers()
+            info = {"key": key, "label": vm.spec.domain, "os": "as it was", "desktop": "",
+                    "gallery": []}
+        else:
+            print(f"{key}: reverting to the clean snapshot and booting")
+            info = set_up_vm(vm, appimage)
+        vms.append(info)
+        run = Run(vm, out_dir, appimage)
+        try:
+            run_checks(run, info, results, save, only)
+        finally:
+            voices_used |= run.voices_used
+            save()
+            if not keep_running:
+                vm.power_off()
     save()
     page = report.build(out_dir)
     print(f"Report: {page}")
