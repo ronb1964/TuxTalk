@@ -719,6 +719,16 @@ def test_a_copy_made_between_the_look_and_the_put_back_stays(x11_only, monkeypat
         assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
 
 
+def test_copies_made_for_the_rest_of_the_session_are_not_all_noted(board):
+    """The first voice edit starts noting the time of every copy any app
+    makes, and only the next one forgot them: a list growing all session.
+    The newest few are what putting the user's copy back needs."""
+    import types
+    for at in range(1, 1001):
+        x11._note_copy(None, types.SimpleNamespace(selection_time=at))
+    assert len(x11._copied_at) <= 3 and max(x11._copied_at) == 1000
+
+
 def test_a_slow_x_server_cant_hold_a_voice_edit_past_its_limit(x11_only, monkeypatch):
     """Every question to the X server answered, but slowly: asked one after
     the other, with no limit for the whole, they held the edit for as long
