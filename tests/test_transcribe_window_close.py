@@ -648,14 +648,15 @@ def test_the_cleaned_text_keeps_the_languages_it_was_transcribed_with(win, monke
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
 
 
-def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_with(
-        win, monkeypatch):
-    """Through the worker: the test above gives _on_done the languages
-    itself, so it wouldn't see _work forget them."""
+@pytest.fixture
+def transcribe(win, monkeypatch):
+    """transcribe(settings, heard): a file transcribed in *win* through its
+    worker with the settings *settings*, the sound and the engine faked and
+    GTK's loop run at once. *heard* is the pieces the engine hears, or a
+    function standing in for ft.transcribe."""
     import numpy as np
     from gi.repository import GLib
     from tuxtalk import config
-    from tuxtalk import transcribe_window as tw
 
     class Engine:
         describe = "Small on the processor"
@@ -666,16 +667,27 @@ def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_w
         def reload_words(self):
             pass
 
-    monkeypatch.setattr(config, "load_config",
-                        lambda: config.Settings(model="small", device="cpu", language="de"))
-    monkeypatch.setattr(ft, "decode",
-                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
-    monkeypatch.setattr(ft, "load_engine", Engine)
-    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
-        ft.Piece(0.0, 5.0, "Wir treffen uns, äh, um 14 Uhr.")])
-    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+    def run(settings, heard, path="/meeting.mp3"):
+        monkeypatch.setattr(config, "load_config", lambda: settings)
+        monkeypatch.setattr(ft, "decode",
+                            lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
+        monkeypatch.setattr(ft, "load_engine", Engine)
+        monkeypatch.setattr(ft, "transcribe", heard if callable(heard)
+                            else lambda audio, engine, progress, stopped: heard)
+        monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+        win._work(path)
+    return run
+
+
+def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_with(
+        win, monkeypatch, transcribe):
+    """Through the worker: the test above gives _on_done the languages
+    itself, so it wouldn't see _work forget them."""
+    from tuxtalk import config
+    from tuxtalk import transcribe_window as tw
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
-    win._work("/meeting.mp3")
+    transcribe(config.Settings(model="small", device="cpu", language="de"),
+               [ft.Piece(0.0, 5.0, "Wir treffen uns, äh, um 14 Uhr.")])
     win.clean_check.set_active(True)
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
 
@@ -684,98 +696,42 @@ def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_w
     ("de", "Wir treffen uns um 14 Uhr."),
     ("en", "Wir treffen uns 14 Uhr."),
 ])
-def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, heard, typed):
+def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, transcribe, heard,
+                                                        typed):
     """With German and English on the auto-detect list, the settings alone
     can't tell which a file is in: Whisper says which language it heard."""
-    import numpy as np
-    from gi.repository import GLib
     from tuxtalk import config
     from tuxtalk import transcribe_window as tw
     from tuxtalk.language_limit import Heard
-
-    class Engine:
-        describe = "Small on the processor"
-
-        def __init__(self, cfg):
-            pass
-
-        def reload_words(self):
-            pass
-
-    monkeypatch.setattr(config, "load_config", lambda: config.Settings(
-        model="small", device="cpu", auto_languages="en,de"))
-    monkeypatch.setattr(ft, "decode",
-                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
-    monkeypatch.setattr(ft, "load_engine", Engine)
-    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
-        ft.Piece(0.0, 5.0, Heard("Wir treffen uns, äh, um 14 Uhr.", heard))])
-    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
-    win._work("/meeting.mp3")
+    transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
+               [ft.Piece(0.0, 5.0, Heard("Wir treffen uns, äh, um 14 Uhr.", heard))])
     win.clean_check.set_active(True)
     assert [p.text for p in win._shown()] == [typed]
 
 
-def test_each_piece_of_a_file_is_cleaned_in_its_own_language(win, monkeypatch):
+def test_each_piece_of_a_file_is_cleaned_in_its_own_language(win, transcribe):
     """One German piece in an English file kept every English "um"."""
-    import numpy as np
-    from gi.repository import GLib
     from tuxtalk import config
     from tuxtalk.language_limit import Heard
-
-    class Engine:
-        describe = "Small on the processor"
-
-        def __init__(self, cfg):
-            pass
-
-        def reload_words(self):
-            pass
-
-    monkeypatch.setattr(config, "load_config", lambda: config.Settings(
-        model="small", device="cpu", auto_languages="en,de"))
-    monkeypatch.setattr(ft, "decode",
-                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
-    monkeypatch.setattr(ft, "load_engine", Engine)
-    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
-        ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
-        ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))])
-    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
-    win._work("/meeting.mp3")
+    transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
+               [ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
+                ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))])
     win.clean_check.set_active(True)
     assert [p.text for p in win._shown()] == ["So, we meet on Monday.",
                                               "Wir treffen uns um 14 Uhr."]
 
 
 def test_a_piece_in_a_language_the_pickers_dont_offer_is_cleaned_by_the_settings(
-        win, monkeypatch):
+        win, monkeypatch, transcribe):
     """Heard as Welsh, a German piece was cleaned in the other pieces'
     English, also when reopened, and "um 14 Uhr" lost its "um"."""
-    import numpy as np
-    from gi.repository import GLib
     from tuxtalk import config
     from tuxtalk import transcribe_window as tw
     from tuxtalk.language_limit import Heard
-
-    class Engine:
-        describe = "Small on the processor"
-
-        def __init__(self, cfg):
-            pass
-
-        def reload_words(self):
-            pass
-
-    monkeypatch.setattr(config, "load_config", lambda: config.Settings(
-        model="small", device="cpu", auto_languages="en,de"))
-    monkeypatch.setattr(ft, "decode",
-                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
-    monkeypatch.setattr(ft, "load_engine", Engine)
-    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
-        ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
-        ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "cy"))])
-    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
-    win._work("/meeting.mp3")
+    transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
+               [ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
+                ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "cy"))])
     win.clean_check.set_active(True)
     shown = ["So, we meet on Monday.", "Wir treffen uns um 14 Uhr."]
     assert [p.text for p in win._shown()] == shown
@@ -784,31 +740,14 @@ def test_a_piece_in_a_language_the_pickers_dont_offer_is_cleaned_by_the_settings
     assert [p.text for p in win._shown()] == shown
 
 
-def test_the_window_shows_and_keeps_what_was_done_before_the_engine_failed(win, monkeypatch):
+def test_the_window_shows_and_keeps_what_was_done_before_the_engine_failed(win, transcribe):
     """It said only "Something went wrong", with the pieces done thrown away."""
-    import numpy as np
-    from gi.repository import GLib
     from tuxtalk import config
 
-    class Engine:
-        describe = "Parakeet on the graphics card"
-
-        def __init__(self, cfg):
-            pass
-
-        def reload_words(self):
-            pass
-
-    def transcribe(audio, engine, progress, stopped):
+    def engine_fails(audio, engine, progress, stopped):
         raise ft.StoppedPartway(RuntimeError("the helper stopped"),
                                 [ft.Piece(0.0, 25.0, "The first half.")])
-    monkeypatch.setattr(config, "load_config", lambda: config.Settings(model="parakeet-v3"))
-    monkeypatch.setattr(ft, "decode",
-                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
-    monkeypatch.setattr(ft, "load_engine", Engine)
-    monkeypatch.setattr(ft, "transcribe", transcribe)
-    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
-    win._work("/lecture.mp3")
+    transcribe(config.Settings(model="parakeet-v3"), engine_fails, "/lecture.mp3")
     assert [p.text for p in win._shown()] == ["The first half."]
     assert "the helper stopped" in win.status.get_text()
     assert "Stopped at about" in win.status.get_text()
