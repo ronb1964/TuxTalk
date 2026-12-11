@@ -604,8 +604,10 @@ class WaylandSelection:
         return _read_clipboard(deadline)
 
     @staticmethod
-    def offer_probe(marker, deadline=None):
-        """Put *marker* on the clipboard; raises when it can't be."""
+    def offer_probe(marker, saved, deadline=None):
+        """Put *marker* on the clipboard; raises when it can't be. A wl-copy
+        that fails leaves no probe for the user's copy *saved* to go back
+        over."""
         _wl_copy_sensitive(marker)
 
     @staticmethod
@@ -760,7 +762,7 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
         board.write_back(saved, deadline=deadline)
 
     try:
-        board.offer_probe(marker, deadline=deadline)
+        board.offer_probe(marker, saved, deadline=deadline)
     except Exception as e:
         logger.warning(f"Couldn't use the clipboard to read the selection: {e}")
         raise ClipboardUnavailable(str(e)) from e

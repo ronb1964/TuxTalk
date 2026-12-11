@@ -613,7 +613,8 @@ def test_the_probe_is_no_text_for_a_clipboard_manager_to_keep(x11_only):
     voice edit put a "tuxtalk-selection-probe-..." in its history. In a
     type of its own an app asking for text gets none, and TuxTalk still
     sees it's there."""
-    _in_the_service(lambda: x11.X11Selection.offer_probe("tuxtalk-selection-probe-1"))
+    _in_the_service(lambda: x11.X11Selection.offer_probe("tuxtalk-selection-probe-1",
+                                                              cb.NOTHING))
     assert _in_the_service(x11.X11Selection.text) == "tuxtalk-selection-probe-1"
     assert _what_it_read(_start_reading()) == repr((None, b"secret"))
 
@@ -746,11 +747,30 @@ def test_a_slow_x_server_cant_hold_a_voice_edit_past_its_limit(x11_only, monkeyp
         assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))
 
 
-def _slowly(step):
+def test_a_probe_the_x_server_is_too_slow_to_take_is_taken_back(x11_only, monkeypatch):
+    """The X server slow to hand the clipboard to TuxTalk's probe: the edit
+    gives up, and when the probe lands after all, the user's copy goes back
+    over it instead of the probe staying on the clipboard."""
+    monkeypatch.setattr(x11, "_own_probe", _slowly(x11._own_probe, x11.READ_WAIT_S * 1.5))
+
+    def edit():
+        try:
+            cb.copy_selection(lambda: True)
+        except cb.ClipboardUnavailable:
+            return "couldn't use the clipboard"
+        return "went on"
+    with _app_offering(_TEXT):
+        assert _in_the_service(edit) == "couldn't use the clipboard"
+        _pump_until(lambda: False, seconds=0.5)     # the probe lands, then is taken back
+    assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))
+
+
+def _slowly(step, seconds=x11.READ_WAIT_S * 0.9):
     """*step*, on GTK's thread, after waiting as a slow X server's answer
-    does: a little under READ_WAIT_S, so no one question is given up on."""
+    does: by default a little under READ_WAIT_S, so no one question is
+    given up on."""
     def slow(*args):
-        time.sleep(x11.READ_WAIT_S * 0.9)
+        time.sleep(seconds)
         return step(*args)
     return slow
 

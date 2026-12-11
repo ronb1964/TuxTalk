@@ -144,41 +144,26 @@ def _own(offer, at=None):
     server then refuses if another app has copied since, even if this
     process hasn't heard of it yet. GTK's selection API, since PyGObject
     can't reach set_with_data."""
-    global _offer, _owned_at
-    from gi.repository import Gdk, Gtk
-    owner = _the_owner()
-    _offer = offer
-    types = TEXT_TYPES if offer.text is not None else tuple(offer.data)
-    Gtk.selection_clear_targets(owner, Gdk.SELECTION_CLIPBOARD)
-    for info, name in enumerate((*types, PASSWORD_HINT) if offer.sensitive else types):
-        Gtk.selection_add_target(owner, Gdk.SELECTION_CLIPBOARD,
-                                 Gdk.Atom.intern(name, False), info)
-    # A real time, not CurrentTime, which ICCCM rules out for taking a
-    # selection: apps compare it to tell the newest copy.
-    now = at or _server_time()
-    if not Gtk.selection_owner_set(owner, Gdk.SELECTION_CLIPBOARD, now):
-        _offer = None
-        return False
-    _owned_at = now
-    return True
-
-
-def _the_owner():
-    """On GTK's thread: the invisible window that owns the clipboard for the
-    service, made the first time."""
-    global _owner
-    from gi.repository import Gtk
+    global _owner, _offer, _owned_at
+    from gi.repository import Gdk, GdkX11, Gtk
     if _owner is None:
         _owner = Gtk.Invisible()
         _owner.connect("selection-get", _answer_paste)
         _owner.connect("selection-clear-event", _taken_over)
-    return _owner
-
-
-def _server_time():
-    """On GTK's thread: the X server's time now, a round trip to it."""
-    from gi.repository import GdkX11
-    return GdkX11.x11_get_server_time(_the_owner().get_window())
+    _offer = offer
+    types = TEXT_TYPES if offer.text is not None else tuple(offer.data)
+    Gtk.selection_clear_targets(_owner, Gdk.SELECTION_CLIPBOARD)
+    for info, name in enumerate((*types, PASSWORD_HINT) if offer.sensitive else types):
+        Gtk.selection_add_target(_owner, Gdk.SELECTION_CLIPBOARD,
+                                 Gdk.Atom.intern(name, False), info)
+    # A real time, not CurrentTime, which ICCCM rules out for taking a
+    # selection: apps compare it to tell the newest copy.
+    now = at or GdkX11.x11_get_server_time(_owner.get_window())
+    if not Gtk.selection_owner_set(_owner, Gdk.SELECTION_CLIPBOARD, now):
+        _offer = None
+        return False
+    _owned_at = now
+    return True
 
 
 def _answer_paste(_owner, selection_data, _info, _time):
@@ -281,21 +266,20 @@ class X11Selection:
     schedule = staticmethod(X11Board.schedule)
 
     @staticmethod
-    def offer_probe(marker, deadline=None):
+    def offer_probe(marker, saved, deadline=None):
         """Offer *marker*; raises OSError when the service can't own the
-        clipboard, by *deadline* too. A probe still asking the X server the
-        time then isn't offered after all (_own_probe); one the server is
-        slow to take after that may still land."""
+        clipboard, by *deadline* too. A probe GTK's thread was still
+        offering then (a slow X server) is taken back once it's done, the
+        user's copy *saved* (as read() gave it) going back over it."""
+        from gi.repository import GLib
         from . import gtk_loop
         if not gtk_loop.running():
             raise OSError("GTK's loop isn't running to answer for the clipboard")
         probe = _Offer(None, {_PROBE_TYPE: marker.encode("utf-8")}, True, None)
-        wanted = threading.Event()
-        wanted.set()
         try:
-            owned = _on_gtk(_own_probe, probe, wanted, deadline=deadline)
+            owned = _on_gtk(_own_probe, probe, deadline=deadline)
         except TimeoutError as e:
-            wanted.clear()
+            GLib.idle_add(_take_back_probe, probe, saved)
             raise OSError("GTK's thread was busy") from e
         if not owned:
             raise OSError("the X server didn't let TuxTalk own the clipboard")
@@ -395,12 +379,9 @@ def _write(fn, *args, deadline=None):
         return None
 
 
-def _own_probe(probe, wanted):
-    """On GTK's thread: offer *probe* while *wanted* is set, and from now on
-    note the time of every copy made, for write_back_unanswered. Asking the
-    X server the time is a round trip: a slow server can hold it past
-    offer_probe's deadline, which then clears *wanted*, and the probe isn't
-    offered after it."""
+def _own_probe(probe):
+    """On GTK's thread: offer *probe*, and from now on note the time of
+    every copy made, for write_back_unanswered."""
     global _watching_copies
     from gi.repository import Gdk, Gtk
     if not _watching_copies:
@@ -408,8 +389,17 @@ def _own_probe(probe, wanted):
             "owner-change", lambda _board, event: _copied_at.append(event.selection_time))
         _watching_copies = True
     _copied_at.clear()
-    now = _server_time()
-    return wanted.is_set() and _own(probe, at=now)
+    return _own(probe)
+
+
+def _take_back_probe(probe, saved):
+    """On GTK's thread, after offer_probe gave up on *probe*: if it was
+    offered after all, put the user's copy *saved* back over it, or leave
+    the clipboard empty when there's none, with the probe's time: never
+    over a copy made since. Run by GLib.idle_add, so False."""
+    if _offer is probe:
+        _put_back(EMPTY if saved is NOTHING else saved, at=_owned_at)
+    return False
 
 
 def _clear_probe():
@@ -601,12 +591,12 @@ def _put_back(saved, at=None):
     (text in every text type, files in each type they came in), or leave
     the clipboard empty if it was; *at* as for _own(). True if it was."""
     global _offer
-    from gi.repository import Gdk, Gtk
+    from gi.repository import Gdk, GdkX11, Gtk
     if saved is NOTHING:
         return False
     if saved is EMPTY:
         _offer = None
-        now = at or _server_time()
+        now = at or GdkX11.x11_get_server_time(_owner.get_window())
         # False when the X server kept another app's copy: GDK only knows
         # this process's windows, so asking it who owns the clipboard
         # can't tell that from an empty one.
