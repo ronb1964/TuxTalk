@@ -95,6 +95,23 @@
   </screenshots>
 
   <releases>
+    <release version="0.28.0" date="2026-12-11">
+      <description>
+        <p>Click what you see, by its name</p>
+        <ul>
+          <li>In TuxTalk Labs, say "click Save" and TuxTalk presses the button, link, tab or menu item with that name in the window you're in. "show numbers" puts a number on everything you can click when a name isn't enough</li>
+          <li>Say "remember that" after retyping a name TuxTalk got wrong, and it's remembered, with no mouse and no next dictation needed</li>
+          <li>Preferences has a search box, and Ctrl+Alt+O opens it from any window</li>
+          <li>The window and desktop commands work on Hyprland and Sway, and your dictation key no longer reaches the app there</li>
+          <li>The .rpm is signed, and Fedora and RHEL get a dnf repository, so TuxTalk updates with everything else. Thanks to Sean</li>
+          <li>A Shift pressed just after the dictation key no longer stays stuck for the desktop. Thanks to Andy</li>
+          <li>Hold-to-talk works with a key remapper like xremap, and MangoHud no longer crashes the graphics card's speed check. Thanks to Joffrey</li>
+          <li>On GNOME, TuxTalk shows one menu, and fitting into a sentence no longer gives "Thank you Very much" with German among your languages. Thanks to Thomas</li>
+          <li>On a 4 GB graphics card, the speech model loads before the AI and long dictations go in pieces, so they fit. Thanks to sxe</li>
+          <li>Voice edits put back what you had copied in more cases, and a tone rewrite that flips a "not" is refused</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.27.0" date="2026-12-08">
       <description>
         <p>TuxTalk learns from your fixes</p>

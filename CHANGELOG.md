@@ -3,7 +3,7 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
-## [Unreleased]
+## [0.28.0] - 2026-12-11
 
 - A Shift pressed a moment after the dictation key, as when Shift and
   Right Ctrl go down together for a voice edit, no longer stays held for

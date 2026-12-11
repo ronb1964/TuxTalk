@@ -9,7 +9,7 @@ MIGRATION_LOG = _rename_migration.run_at_startup()
 import ctypes.util  # noqa: E402
 import os  # noqa: E402
 
-__version__ = "0.27.0"
+__version__ = "0.28.0"
 
 # Here, as the package is imported before any module of it and so before
 # huggingface_hub, which reads its settings once, on import: its XET
