@@ -129,10 +129,15 @@ _THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 # "3, 40" differ: one amount or two, so a rewrite that respaces it is refused.
 _NUMBER = re.compile(r"[-\u2212]?\d+(?:[.,:/]\d+)*")
 # A "not" in any spelling the engine writes, "don't" and "dont" alike, and
-# the words a formal rewrite puts in its place ("We can't" is "We are unable to").
+# the words a formal rewrite puts in its place ("We can't" is "We are unable
+# to"). German and Spanish ones too, counted whatever the languages set: a
+# tone rewrites text dictated in either ("Ich kann nicht kommen" made "Ich
+# kann kommen"), and none is an English word.
 _NEGATION = re.compile(
     r"\b(?:not|never|no|none|nothing|nobody|cannot|neither|nor"
-    r"|unable|unavailable|unwilling)\b|\b\w+n['\u2019]t\b"
+    r"|unable|unavailable|unwilling"
+    r"|nicht|nichts|nie|niemals|niemand(?:en|em)?|kein(?:e|en|em|er|es)?|weder"
+    r"|nunca|nada|nadie|jamás|tampoco|ningun[oa]?|ningún)\b|\b\w+n['\u2019]t\b"
     r"|\b(?:do|does|did|is|are|was|were|wo|ca|could|would|should|has|have|had|ai|must)nt\b",
     re.IGNORECASE)
 
