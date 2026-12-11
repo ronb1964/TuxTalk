@@ -9,6 +9,9 @@ on the dictation worker like every voice command (voice_actions); the
 numbers belong to GTK's thread. Where the window doesn't tell what's in it,
 the mouse grid is the way, and the notes say so.
 """
+import threading
+import time
+
 from . import (atspi_helper, beeps, click_match, click_numbers, click_targets,
                focused_window, gtk_loop, keyboard_output, mouse_grid)
 from .click_phrases import NumbersRequest
@@ -26,6 +29,10 @@ LOOK_S = 2.0
 def showing() -> bool:
     """Whether numbers are on the screen, so a number alone picks one."""
     return click_numbers.showing()
+
+
+# How often the window with the focus is asked about while numbers show.
+FOCUS_CHECK_S = 0.5
 
 
 def hide(reason: str) -> None:
@@ -100,8 +107,22 @@ def _put_up(targets, box, where, beeps_on: bool) -> bool:
     if not gtk_loop.call(click_numbers.show, targets, box, where):
         say("numbers_need_x", beeps_on)
         return False
+    threading.Thread(target=_watch_focus, args=(where, click_numbers.shown_count()),
+                     name="click-numbers-focus", daemon=True).start()
     beeps.beep(beeps_on, *beeps.READY_BEEP)
     return True
+
+
+def _watch_focus(where, shown: int) -> None:
+    """Take the numbers down once another window has the focus: they're for
+    *where*, and a click elsewhere left them over the next app. Ends with
+    the numbers, or when they're put up again (*shown* is no longer the
+    count of times they were)."""
+    while click_numbers.showing() and click_numbers.shown_count() == shown:
+        time.sleep(FOCUS_CHECK_S)
+        if click_numbers.shown_count() == shown and focused_window.look() != where:
+            hide("another window has the focus")
+            return
 
 
 def _pick(number: int, beeps_on: bool) -> bool:

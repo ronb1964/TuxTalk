@@ -21,8 +21,8 @@ from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
-# The numbers go after this long, unless one is said or another dictation
-# closes them first (voice_actions).
+# The numbers go after this long, unless one is said, or another dictation,
+# Esc or another window taking the focus closes them first.
 TIMEOUT_S = 30
 _PAD = 3
 
@@ -31,10 +31,16 @@ _targets = []       # click_targets.Target by number - 1
 _where = None       # focused_window.look() of the window they're for
 _box = None         # that window's box as the app counts it (click_targets.window_box)
 _timer = None
+_shown = 0          # how many times numbers were put up, so a watch knows its own
 
 
 def showing() -> bool:
     return bool(_targets)
+
+
+def shown_count() -> int:
+    """How many times numbers were put up since TuxTalk started."""
+    return _shown
 
 
 def number(n: int):
@@ -47,7 +53,7 @@ def show(targets, window_box, where) -> bool:
     """Put a number beside each of *targets*, in the window the app says is
     *window_box* (x, y, width, height) and focused_window.look() says is
     *where*. False when there's no X display to draw them on."""
-    global _targets, _where, _box, _timer
+    global _targets, _where, _box, _timer, _shown
     from gi.repository import Gdk
     from .ui_style import is_x11
     hide()
@@ -61,6 +67,7 @@ def show(targets, window_box, where) -> bool:
         _labels.append(_label(text))
     _place(spots)
     _targets, _where, _box = list(targets), where, window_box
+    _shown += 1
     _timer = GLib.timeout_add_seconds(TIMEOUT_S, _timed_out)
     logger.info(f"Click numbers: {len(targets)} shown")
     return True

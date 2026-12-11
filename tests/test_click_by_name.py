@@ -403,3 +403,40 @@ def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(
                         lambda: window_geometry.Rect(45, 45, 1988, 1394))
     new_tab = click_targets.Target("New Tab", "button", (":a", "/1"), 0, (54, 185, 155, 32))
     assert click_numbers._spots([new_tab], (45, 45, 1988, 1394)) == [(54, 185)]
+
+
+def test_numbers_go_when_another_window_takes_the_focus(monkeypatch):
+    """A click into another app left them over it until 30 seconds passed."""
+    looks = iter([("firefox", 1), ("firefox", 1), ("org.kde.dolphin", 2)])
+    hidden = []
+    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks))
+    monkeypatch.setattr(click_numbers, "showing", lambda: not hidden)
+    monkeypatch.setattr(click_numbers, "shown_count", lambda: 1)
+    monkeypatch.setattr(click_by_name, "hide", hidden.append)
+    click_by_name._watch_focus(("firefox", 1), 1)
+    assert hidden == ["another window has the focus"]
+
+
+def test_numbers_put_up_again_end_the_last_ones_watch(monkeypatch):
+    hidden = []
+    counts = iter([1, 2])
+    monkeypatch.setattr(click_by_name, "FOCUS_CHECK_S", 0)
+    monkeypatch.setattr(focused_window, "look", lambda *a: ("org.kde.dolphin", 2))
+    monkeypatch.setattr(click_numbers, "showing", lambda: True)
+    monkeypatch.setattr(click_numbers, "shown_count", lambda: next(counts, 2))
+    monkeypatch.setattr(click_by_name, "hide", hidden.append)
+    click_by_name._watch_focus(("firefox", 1), 1)
+    assert hidden == []
+
+
+def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
+    from tuxtalk import hotkeys, mouse_grid
+    from tuxtalk import recording_state as rs
+    hidden = []
+    monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
+    monkeypatch.setattr(rs.state.current.message, "finishing", False, raising=False)
+    monkeypatch.setattr(mouse_grid, "close", lambda why: None)
+    monkeypatch.setattr(click_by_name, "hide", hidden.append)
+    hotkeys._on_esc(None)
+    assert hidden == ["Esc"]

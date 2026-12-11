@@ -122,7 +122,8 @@ before 0.15.0, so older entries use that name.
   built on Chrome, web pages too; apps like Claude Desktop and VS Code show
   almost nothing, and the mouse grid stays for those. Two things with one
   name get a number each, and "show numbers" numbers everything that can be
-  clicked: say the number. A folder or file in a list is clicked with the
+  clicked: say the number; Esc, "hide numbers" or clicking into another
+  window takes them down. A folder or file in a list is clicked with the
   pointer, placed and checked as the mouse grid does it. If nothing is
   called what you said, the words are typed. In German, "klick auf
   Speichern" and "Nummern anzeigen". Works in a password field too, where

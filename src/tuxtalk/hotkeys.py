@@ -358,7 +358,8 @@ def _on_esc(cfg) -> None:
     while what was said is still being transcribed or typed. The keyboard
     comes back first: stopping the stream can take seconds with a slow
     sound server. With nothing of that to cancel, it closes the mouse grid,
-    which never takes the keyboard to hear Esc itself."""
+    which never takes the keyboard to hear Esc itself, and takes down the
+    click numbers, which don't either."""
     rec = rs.state.current
     if rs.state.is_recording:
         keyboard_grab.release_all()
@@ -367,6 +368,8 @@ def _on_esc(cfg) -> None:
         recording.cancel_finishing(rec, cfg.beeps, cfg.notify)
     else:
         mouse_grid.close("Esc")
+        from . import click_by_name
+        click_by_name.hide("Esc")
 
 
 def _on_test_or_combo(event, hold_key, toggle_key, voice_cmds_combo, paste_last_combo,

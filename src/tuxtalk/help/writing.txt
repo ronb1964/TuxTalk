@@ -406,7 +406,8 @@ menu item called that in the window you're in, as if you clicked it.
     <b>{hold}</b>, say the number, like <b>two</b>, let go: that one is pressed.
   • Hold <b>{hold}</b>, say <b>show numbers</b>, let go: a number goes beside everything
     TuxTalk can click in the window, things with no name too. Say a number to press it,
-    or <b>hide numbers</b>. They go after 30 seconds, or when you dictate anything else.
+    or <b>hide numbers</b>. They also go when you press Esc, click into another window, after
+    30 seconds, or when you dictate anything else.
   • A folder or file in a list is clicked with the pointer, placed and checked as the
     mouse grid does it, so the grid shows for a moment first.
   • If nothing in the window is called what you said, your words are typed as you said
