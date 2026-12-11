@@ -212,6 +212,9 @@ before 0.15.0, so older entries use that name.
   fixed name ("big" to "large") is left out of it, and a dictation mostly
   rewritten still offers nothing.
 
+- A name fixed by hand with full stops inside it ("J. K. Rowling", "Dr.
+  Kubernetes") is remembered with them, where they were left out.
+
 - A name fixed at the very start or end of a dictation counts too ("send
   it to cooper netties" to "send it to Kubernetes"), where only one in the
   middle did: TuxTalk couldn't tell a change at an end from the text

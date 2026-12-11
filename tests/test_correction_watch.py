@@ -178,9 +178,16 @@ def test_without_the_text_beside_it_an_end_stays_unknown():
                           None) == []
 
 
-def test_the_text_beside_the_dictation_changed_is_no_fix_of_it():
+def test_the_text_beside_the_dictation_changed_is_no_fix_at_its_end():
     assert _found_at_ends(END_TYPED, "Memo. Send the report to Kubernetes.", " Bye.",
                           ("Notes. ", " Bye.")) == []
+
+
+def test_the_text_beside_the_dictation_changed_still_shows_a_fix_inside_it():
+    """The words on both sides of a fix in the middle tell it from an edit."""
+    assert _found_at_ends("Send the report to cooper netties today.",
+                          "Memo. Send the report to Kubernetes today.", " Bye.",
+                          ("Notes. ", " Bye.")) == [("cooper netties", "Kubernetes")]
 
 
 def test_words_typed_after_a_name_fixed_at_the_end_arent_part_of_the_fix():
@@ -190,6 +197,28 @@ def test_words_typed_after_a_name_fixed_at_the_end_arent_part_of_the_fix():
         assert cw.find_corrections(END_TYPED, "Hi Bob. Send the report to Kubernetes." + thanks,
                                    "", ("Hi Bob. ", ""), to_end=True) == [
             cw.Correction("cooper netties", "Kubernetes")]
+
+
+def test_a_whole_sentence_typed_after_a_name_fixed_at_the_end_isnt_part_of_the_fix():
+    assert cw.find_corrections(END_TYPED, "Hi Bob. Send the report to Kubernetes. Thanks for "
+                               "all your help", "", ("Hi Bob. ", ""), to_end=True) == [
+        cw.Correction("cooper netties", "Kubernetes")]
+
+
+def test_a_fix_at_the_end_that_lost_the_dictations_final_mark_is_no_fix():
+    """Words typed on after the name, with no full stop of their own between."""
+    assert cw.find_corrections(END_TYPED, "Hi Bob. Send the report to Kubernetes, thanks!", "",
+                               ("Hi Bob. ", ""), to_end=True) == []
+
+
+def test_an_abbreviation_in_a_fix_is_no_sentence_end():
+    """"remember that" saved "Dr" for "cooper netties", and refused "J. K. Rowling"."""
+    assert cw.find_corrections(END_TYPED, "Hi Bob. Send the report to Dr. Kubernetes.", "",
+                               ("Hi Bob. ", ""), to_end=True) == [
+        cw.Correction("cooper netties", "Dr. Kubernetes")]
+    assert cw.find_corrections("I read cooper netties today.", "Hi. I read J. K. Rowling today.",
+                               "", ("Hi. ", ""), to_end=True) == [
+        cw.Correction("cooper netties", "J. K. Rowling")]
 
 
 def test_words_typed_after_the_dictation_dont_hide_a_name_fixed_inside_it():

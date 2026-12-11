@@ -39,10 +39,11 @@ KEPT_SHARE = 0.6
 READ_MARGIN, MAX_READ = 200, 2000
 
 _WORD = re.compile(r"\S+")
+# A word ending a sentence: its mark, and any quote or bracket closing after it.
+_CLOSERS = r"[\"'\u201d\u2019)\]}]*$"
+_SENTENCE_END = re.compile(r"[.!?\u2026]" + _CLOSERS)
 # A word without the quotes, brackets and sentence marks around it, so a
 # name's own marks stay: "C#", "C++".
-# A word ending a sentence: its mark, and any quote or bracket closing after it.
-_SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u201d\u2019)\]}]*$")
 _EDGES = re.compile(r"^[\"'\u201c\u201d\u2018\u2019(\[{\u00bf\u00a1]*(.*?)"
                     r"[\"'\u201c\u201d\u2018\u2019)\]}.,;:!?\u2026]*$", re.DOTALL)
 _checked = None          # the last dictation's Message, once it has been looked at
@@ -127,7 +128,8 @@ def _capital_only(typed, around, run) -> bool:
     taken away."""
     (i1, i2), (j1, j2) = run
     pairs = list(zip(typed[i1:i2], around[j1:j2], strict=False))
-    starts_sentence = re.search(r"[.!?\u2026:][\"'\u201d\u2019)\]}]*$", around[j1 - 1].raw)
+    before = around[j1 - 1].raw
+    starts_sentence = _SENTENCE_END.search(before) or re.search(":" + _CLOSERS, before)
     return not (i2 - i1 != j2 - j1 or starts_sentence
                 or any(t.low != a.low or _any_word(t) or a.core.islower() for t, a in pairs))
 
@@ -178,9 +180,16 @@ def _corrections(dictation, around, lead, trail) -> list[Correction]:
     if runs is None:
         runs = _replaced_runs(dictation, around, case=True) or []
         runs = [run for run in runs if _capital_only(dictation, around, run)]
-    if not runs or _edited(dictation, runs, lead, trail):
+    if not runs:
         return []
-    fixes = (_as_correction(dictation, around, run) for run in runs)
+    # Cut before the lengths are judged: "Kubernetes. Thanks for all your
+    # help" typed over "cooper netties." is a one-word fix. A run refused
+    # there is still judged at its full length.
+    cut = [_within_a_sentence(dictation, around, run, lead, len(dictation) - trail)
+           for run in runs]
+    if _edited(dictation, [c or run for c, run in zip(cut, runs, strict=True)], lead, trail):
+        return []
+    fixes = (_as_correction(dictation, around, run) for run in cut if run is not None)
     return [fix for fix in fixes if fix is not None]
 
 
@@ -215,7 +224,8 @@ def _edited(typed, runs, lead, trail) -> bool:
     run, or too little left as it was. Each run counts once there, however
     many words the engine split the name into: "cooper netties" and "hyper
     land" are two mistakes in an eight-word sentence, not half of it
-    rewritten."""
+    rewritten. find_corrections then looks again without the text beside
+    it, so a change there blocks only a fix at the dictation's ends."""
     if any(i1 < lead or i2 > len(typed) - trail for (i1, i2), _ in runs):
         return True
     kept = len(typed) - lead - trail - sum(i2 - i1 for (i1, i2), _ in runs)
@@ -223,20 +233,37 @@ def _edited(typed, runs, lead, trail) -> bool:
             or any(i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS for (i1, i2), (j1, j2) in runs))
 
 
-def _within_a_sentence(typed, around, run):
-    """*run* with its typed-over side ending at the sentence end the heard
-    side ends with: words typed after a dictation's last word sit next to
-    the run when the end anchor matched, and "cooper netties." fixed to
-    "Kubernetes. Thanks" means "Kubernetes". None when that side runs across
-    a sentence end the heard side doesn't have."""
+def _sentence_end(word):
+    """The mark *word* (a _Word) ends a sentence with, and any closing quote
+    or bracket after it; None for none or an abbreviation's stop ("Dr.",
+    "J.")."""
+    from .sentence_fit import is_abbreviation_stop
+    end = _SENTENCE_END.search(word.raw)
+    if end is None or (end.group().startswith(".") and is_abbreviation_stop(word.core)):
+        return None
+    return end.group()
+
+
+def _within_a_sentence(typed, around, run, first, last):
+    """*run* with its typed-over side ending where the heard side does, for a
+    run at the dictation's first word (*first*) or after its last (*last*):
+    only there can words typed beside the dictation since sit next to it.
+    "cooper netties." fixed to "Kubernetes. Thanks" means "Kubernetes". None
+    when that side runs across a sentence end it can't be cut at (the run
+    starts the dictation, or the heard side has no such end), or doesn't end
+    with the heard side's own mark ("Kubernetes, thanks!")."""
     (i1, i2), (j1, j2) = run
-    heard_end = _SENTENCE_END.search(typed[i2 - 1].raw)
+    if i1 != first and i2 != last:
+        return run
+    heard_end = _sentence_end(typed[i2 - 1])
     for j in range(j1, j2 - 1):
-        meant_end = _SENTENCE_END.search(around[j].raw)
+        meant_end = _sentence_end(around[j])
         if meant_end:
-            if heard_end is None or meant_end.group() != heard_end.group():
+            if i1 == first or meant_end != heard_end:
                 return None
             return (i1, i2), (j1, j + 1)
+    if i2 == last and heard_end and _sentence_end(around[j2 - 1]) != heard_end:
+        return None
     return run
 
 
@@ -245,9 +272,6 @@ def _as_correction(typed, around, run) -> Correction | None:
     it's an edit rather than a misheard name."""
     from .vocabulary import is_risky
     from .word_cases import is_everyday
-    run = _within_a_sentence(typed, around, run)
-    if run is None:
-        return None
     (i1, i2), (j1, j2) = run
     # Only everyday words typed in is an edit, not a misheard name: asked of
     # what was typed, before a word beside it ("big" to "large" before a
@@ -264,8 +288,16 @@ def _as_correction(typed, around, run) -> Correction | None:
         if run is None:
             return None
         (i1, i2), (j1, j2) = run
-    return Correction(" ".join(w.low for w in typed[i1:i2]),
-                      " ".join(w.core for w in around[j1:j2]))
+    return Correction(" ".join(w.low for w in typed[i1:i2]), _as_written(around[j1:j2]))
+
+
+def _as_written(words):
+    """*words* (_Words) as the user wrote them, with the marks between them
+    ("J. K. Rowling") but not the ones before the first or after the last."""
+    first, last = words[0], words[-1]
+    text = " ".join(w.raw for w in words)
+    end = len(text) - len(last.raw) + last.raw.index(last.core) + len(last.core)
+    return text[first.raw.index(first.core):end]
 
 
 # --- the pairs declined -----------------------------------------------------------------------
