@@ -256,6 +256,37 @@ def test_the_layout_is_believed_after_two_reads_alike(monkeypatch):
     assert watch.poll(watch.due) == (frozenset(), ("us", "", ""))
 
 
+def test_a_layout_read_just_as_the_last_is_taken_isnt_lost(monkeypatch):
+    """The reading thread's answer, set between poll taking the one before
+    and clearing it, was cleared unseen."""
+    import threading
+    answer = (frozenset({LALT}), ("us", "", ""))
+    monkeypatch.setattr(keyboard_layout, "level3_keys", lambda: answer[0])
+    monkeypatch.setattr(keyboard_layout, "active_layout", lambda: answer[1])
+
+    class Racing(hotkeys._Level3Watch):
+        """A read that finishes, if it can, right after poll looks."""
+        reader = None
+
+        @property
+        def found(self):
+            seen = self._found
+            if self.reader is None:
+                self.reader = threading.Thread(target=self._read)
+                self.reader.start()
+                self.reader.join(0.2)
+            return seen
+
+        @found.setter
+        def found(self, value):
+            self._found = value
+    watch = Racing()
+    watch.due, watch.last = float("inf"), answer        # poll starts no read of its own
+    assert watch.poll(0) is None
+    watch.reader.join(5)
+    assert watch.poll(0) == answer
+
+
 def test_a_switched_layout_moves_a_combo_to_its_letters_new_key(monkeypatch):
     """Alt+Y kept the US Y key after switching to German, where Y is
     another key: the intended key did nothing, and the old one dictated

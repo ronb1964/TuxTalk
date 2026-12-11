@@ -252,6 +252,20 @@ def test_sway_keys_are_held_with_fifty_included_files_and_none_past_that(sway, t
     assert "includes more than 50 files" in caplog.text
 
 
+def test_sway_is_asked_once_which_config_it_started_with(sway, monkeypatch):
+    """The config is read before every typed chunk, for the keyboard's
+    options; which file Sway started with never changes while it runs."""
+    from tuxtalk import sway_config
+    asked = []
+    real = sway_config.i3_request
+    monkeypatch.setattr(sway_config, "i3_request",
+                        lambda path, kind: asked.append(kind) or real(path, kind))
+    for _ in range(3):
+        sway_config.read(os.environ["SWAYSOCK"])
+    assert asked.count(sway_config.I3_GET_VERSION) == 1
+    assert asked.count(sway_config.I3_GET_CONFIG) == 3
+
+
 def test_a_sway_variable_set_again_later_leaves_the_key_bound_before_it(sway):
     """set $key F8; bindsym $key ...; set $key F9: the user binds F8, which
     stays theirs through dictation on and off."""
