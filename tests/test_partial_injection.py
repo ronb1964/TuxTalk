@@ -220,3 +220,28 @@ def test_a_dictation_refused_before_its_first_key_leaves_the_last_one_to_fix(mon
                         lambda: focused_window.Destination("kwrite", None, password=True))
     assert delivery.inject_text("swordfish", "type", message=refused) == "password_field"
     assert rs.state.last_message is earlier and earlier.shown == "Hi Sam. We meet at three. "
+
+
+@pytest.mark.parametrize("stopped", [False, True])
+def test_backspacing_over_a_phrase_forgets_where_a_voice_move_left_the_cursor(
+        monkeypatch, stopped):
+    """A correction across a pause backspaced over the phrase before it, all
+    of it or stopping partway, but where "move left three words" had left
+    the cursor in it was kept: "select the last word" then counted from
+    text no longer there."""
+    import types
+    monkeypatch.setattr(focused_window, "look", lambda: ("kwrite", None))
+    monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
+    monkeypatch.setattr(focused_window, "is_password", lambda: False)
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+
+    def backspaces(count):
+        if stopped:
+            raise virtual_keyboard.StoppedPartway("backspaces")
+        return True
+    monkeypatch.setattr(keyboard_output, "output_backend",
+                        lambda: types.SimpleNamespace(backspaces=backspaces))
+    monkeypatch.setattr(rs.state, "last_inserted_text", "")
+    monkeypatch.setattr(rs.state, "nav_context", ("See you ", "at noon. "))
+    assert delivery.erase_typed("at noon. ") is not stopped
+    assert rs.state.nav_context is None

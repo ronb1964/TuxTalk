@@ -181,8 +181,10 @@ def switch_during_countdown(run, shot_name):
 
 
 def _switch_to(run, title):
-    """Switch to the window *title* as a person would: Alt+Tab, or on the
-    tiling compositors, which have no Alt+Tab, their own focus command."""
+    """Switch windows as a person would: on the tiling compositors, which
+    have no Alt+Tab, their own focus command for the window *title*;
+    elsewhere Alt+Tab, to the window used before, which the callers make
+    sure is *title*."""
     if "hyprland" in run.vm.spec.tags:
         run.vm.session("hyprctl", "dispatch", f'hl.dsp.focus({{ window = "title:^{title}$" }})')
     elif "sway" in run.vm.spec.tags:

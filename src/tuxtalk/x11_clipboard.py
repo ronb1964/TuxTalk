@@ -40,7 +40,11 @@ _NO_READ_DUE.set()
 # newest one when X11Selection.text() last looked: for its write_backs, on
 # GTK's thread only. The server's own times, from the clipboard's
 # owner-change: the TIMESTAMP an app answers isn't always real (Wine, Java).
+# Only the newest _COPIES_KEPT: the write_backs need the newest, and whether
+# one copy or more came after the probe; every copy for the rest of the
+# session would otherwise be noted.
 _copied_at = []
+_COPIES_KEPT = 3
 _looked_at = None
 _watching_copies = False
 
@@ -375,7 +379,7 @@ def _write(fn, *args, deadline=None):
     try:
         return gtk_loop.call(fn, *args, finish_within=time_left(deadline, READ_WAIT_S))
     except TimeoutError:
-        logger.info("The clipboard goes back once GTK's thread gets to it")
+        logger.info("GTK's thread is busy: the clipboard is set once it gets to it")
         return None
 
 
@@ -385,11 +389,17 @@ def _own_probe(probe):
     global _watching_copies
     from gi.repository import Gdk, Gtk
     if not _watching_copies:
-        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).connect(
-            "owner-change", lambda _board, event: _copied_at.append(event.selection_time))
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).connect("owner-change", _note_copy)
         _watching_copies = True
     _copied_at.clear()
     return _own(probe)
+
+
+def _note_copy(_board, event):
+    """On GTK's thread, at every copy any app makes: note its time in
+    _copied_at, the newest few only (the server's times only go up)."""
+    _copied_at.append(event.selection_time)
+    del _copied_at[:-_COPIES_KEPT]
 
 
 def _take_back_probe(probe, saved):

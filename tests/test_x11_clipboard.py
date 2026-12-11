@@ -674,10 +674,12 @@ def test_a_whole_line_an_editor_copies_with_nothing_selected_is_no_selection(x11
     assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))
 
 
-def test_a_copy_made_after_an_app_froze_is_not_put_back_over(x11_only):
+def test_a_copy_made_after_an_app_froze_is_not_put_back_over(x11_only, caplog):
     """The app took the clipboard with its Ctrl+C and froze; the user copied
     something else in the second TuxTalk waited for it. That newer copy
-    stays: only the frozen app's goes under the user's earlier one."""
+    stays: only the frozen app's goes under the user's earlier one. The log
+    line says the put back saw the newer copy, not that the copy was only
+    made after it (a helper app slow to start)."""
     with contextlib.ExitStack() as apps:
         def ctrl_c():
             apps.enter_context(_app_offering(
@@ -692,15 +694,18 @@ def test_a_copy_made_after_an_app_froze_is_not_put_back_over(x11_only):
             except cb.ClipboardUnavailable:
                 return "couldn't use the clipboard"
             return "went on"
-        with _app_offering(_TEXT):
+        with _app_offering(_TEXT), caplog.at_level("INFO", logger="tuxtalk.x11_clipboard"):
             assert _in_the_service(edit) == "couldn't use the clipboard"
+        assert "Something was copied after the app that didn't answer" in caplog.text
         assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
 
 
-def test_a_copy_made_between_the_look_and_the_put_back_stays(x11_only, monkeypatch):
+@pytest.mark.parametrize("heard", [True, False])
+def test_a_copy_made_between_the_look_and_the_put_back_stays(x11_only, monkeypatch, heard):
     """The user copies something in the instant after TuxTalk looked at the
     clipboard and before it put their earlier copy back: the newer copy
-    stays, whether this process has heard of it yet or not."""
+    stays, whether this process has heard of it yet (its time noted) or not
+    (the X server refuses a put back timed before it)."""
     with contextlib.ExitStack() as apps:
         def ctrl_c():
             apps.enter_context(_app_offering({"UTF8_STRING": "the selected words"}))
@@ -713,20 +718,44 @@ def test_a_copy_made_between_the_look_and_the_put_back_stays(x11_only, monkeypat
         def look_then_someone_copies(deadline=None):
             seen = look(deadline)
             apps.enter_context(_app_offering({"UTF8_STRING": "copied meanwhile"}))
+            until = time.monotonic() + 5
+            while heard and not max(x11._copied_at, default=0) > x11._looked_at:
+                assert time.monotonic() < until, "the copy's time was never noted"
+                time.sleep(0.01)
             return seen
         monkeypatch.setattr(x11.X11Selection, "text", staticmethod(look_then_someone_copies))
+        put_back_as_looked = x11._put_back_as_looked
+
+        def not_heard_of_yet(saved):
+            x11._copied_at[:] = [at for at in x11._copied_at if at <= x11._looked_at]
+            return put_back_as_looked(saved)
+        if not heard:
+            monkeypatch.setattr(x11, "_put_back_as_looked", not_heard_of_yet)
         _in_the_service(put_back)
         assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
+
+
+def test_copies_made_for_the_rest_of_the_session_are_not_all_noted(board):
+    """The first voice edit starts noting the time of every copy any app
+    makes, and only the next one forgot them: a list growing all session.
+    The newest few are what putting the user's copy back needs."""
+    import types
+    for at in range(1, 1001):
+        x11._note_copy(None, types.SimpleNamespace(selection_time=at))
+    assert len(x11._copied_at) <= 3 and max(x11._copied_at) == 1000
 
 
 def test_a_slow_x_server_cant_hold_a_voice_edit_past_its_limit(x11_only, monkeypatch):
     """Every question to the X server answered, but slowly: asked one after
     the other, with no limit for the whole, they held the edit for as long
     as they took. The edit gives up at SELECTION_READ_S, says the clipboard
-    couldn't be used, and the user's copy still comes back."""
+    couldn't be used, and the user's copy still comes back. A shorter limit
+    here, and each answer well inside READ_WAIT_S, so it's the limit for
+    the whole that stops the edit, not one question given up on."""
     from tuxtalk import notices, voice_edit
+    monkeypatch.setattr(cb, "SELECTION_READ_S", 1.5)
     for name in ("_ask_owner", "_own_probe", "_look", "_request_text", "_request_probe"):
-        monkeypatch.setattr(x11, name, _slowly(getattr(x11, name)))
+        monkeypatch.setattr(x11, name, _slowly(getattr(x11, name), x11.READ_WAIT_S * 0.6))
     told = []
     monkeypatch.setattr(notices, "edit_problem", lambda kind, _beeps: told.append(kind))
     with contextlib.ExitStack() as apps:

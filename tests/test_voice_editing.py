@@ -71,8 +71,10 @@ def test_a_slow_app_is_waited_for(monkeypatch):
 
 def test_a_clipboard_that_cant_be_read_after_ctrl_c_says_so_and_comes_back(monkeypatch):
     """An app that took the clipboard with its Ctrl+C and doesn't answer is
-    no "select some text first": the edit says the clipboard can't be used,
-    and what the user had copied goes back over the app's copy."""
+    no "select some text first": copy_selection raises ClipboardUnavailable,
+    which the edit tells as the clipboard that can't be used (see
+    test_the_edit_says_the_clipboard_could_not_be_used), and what the user
+    had copied goes back over the app's copy."""
     board = FakeBoard()
     board.install(monkeypatch)
     real_paste = cb._wl_paste
@@ -1067,7 +1069,9 @@ def test_delete_this_presses_delete(edit_env, keys_sent, monkeypatch):
 ])
 def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sent, monkeypatch,
                                                               said, focused):
-    """Select A, say "delete this", then select B while it's heard: B was deleted."""
+    """Select A, say "delete this", then select B while it's heard: B was
+    deleted. The notice says nothing was changed: there is no AI rewrite
+    waiting in Recent Dictations, as a rewrite's notice says."""
     where = (focused, ("tray", "{doc}"))
     monkeypatch.setattr(focused_window, "look", lambda: where)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
@@ -1077,9 +1081,10 @@ def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sen
         return said
     monkeypatch.setattr(speech_engine, "transcribe", heard_then_reselected)
     run_edit(where=where)
-    from tuxtalk import edit_notices
     assert keys_sent == []
-    assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
+    assert len(edit_env["notices"]) == 1
+    assert "nothing was changed" in edit_env["notices"][0]
+    assert "Recent Dictations" not in edit_env["notices"][0]
 
 
 def test_esc_while_the_instruction_is_heard_deletes_nothing(edit_env, keys_sent, monkeypatch):
@@ -1456,8 +1461,9 @@ def test_a_rewrite_goes_in_as_a_replacement_and_the_next_delivery_does_not(monke
 ])
 def test_an_edit_done_in_code_leaves_the_users_number_words(edit_env, monkeypatch, said, typed):
     """With digits on, "remove the commas" also made "two cats" "2 cats"."""
+    import re
     monkeypatch.setattr("tuxtalk.dictation_text.numbers_to_digits",
-                        lambda text, settings: text.replace("two", "2"))
+                        lambda text, settings: re.sub(r"(?i)\btwo\b", "2", text))
     edit_env["selection"]["text"] = "I have two cats, three dogs, and one fish."
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     run_edit()

@@ -176,7 +176,7 @@ def test_line_breaks_dont_count_toward_the_length_limit(dictate, monkeypatch):
     lines = LINE_BREAK.join(["see you soon"] * 4)       # 51 characters with real breaks
     ai = _FakeAI("\n".join(["See you soon."] * 4))
     events = dictate(lines + ", make that formal", ai)
-    assert "too_long" not in events and len(ai.asked) == 1
+    assert "tone_not_changed" not in events and len(ai.asked) == 1
 
 
 def test_a_rewrite_is_never_sent_automatically(dictate, monkeypatch):
@@ -376,6 +376,8 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     ("I can't come and I won't pay the bill.",
      "I'm unable to come, and I will pay the bill."),             # one of two dropped
     ("Do not cancel and do not refund.", "Please cancel and do not refund."),
+    # A "don't hesitate" said is a "not" like any other.
+    ("Do not hesitate to cancel the order.", "Please hesitate to cancel the order."),
 ])
 def test_a_rewrite_that_adds_or_drops_a_not_is_not_used(before, after):
     assert not restyle_keeps_facts(before, after)
@@ -384,6 +386,7 @@ def test_a_rewrite_that_adds_or_drops_a_not_is_not_used(before, after):
 @pytest.mark.parametrize("after", [
     "We are unable to make it on Friday.",
     "We cannot make it on Friday. Please don't hesitate to reach out.",
+    "We cannot make it on Friday. Please dont hesitate to reach out.",
 ])
 def test_a_rewrite_that_keeps_the_not_is_used(after):
     assert restyle_keeps_facts("we can't make it friday", after)

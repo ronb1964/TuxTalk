@@ -27,6 +27,7 @@ class _Ind:
     hide_indicator = ri.RecordingIndicator.hide_indicator
     start_recording = ri.RecordingIndicator.start_recording
     stop_recording = ri.RecordingIndicator.stop_recording
+    elapsed_s = ri.RecordingIndicator.elapsed_s
 
     def __init__(self):
         self.is_recording = False
@@ -45,3 +46,20 @@ def test_a_pending_hide_does_not_clear_the_next_recording(monkeypatch):
     ind.start_recording()       # the next one starts before the loop catches up
     loop.run()
     assert ind.is_recording is True
+
+
+def test_the_timer_counts_on_when_the_computers_clock_is_set(monkeypatch):
+    """An internet time update moving the clock back an hour mid-recording
+    made the indicator's timer jump with it."""
+    import types
+    loop = FakeGLib()
+    monkeypatch.setattr(ri, "GLib", loop)
+    clock = {"wall": 1_000_000.0, "steady": 500.0}
+    monkeypatch.setattr(ri, "time", types.SimpleNamespace(
+        time=lambda: clock["wall"], monotonic=lambda: clock["steady"]))
+    ind = _Ind()
+    ind.start_recording()
+    loop.run()
+    clock["wall"] += 5 - 3600
+    clock["steady"] += 5
+    assert ind.elapsed_s() == 5

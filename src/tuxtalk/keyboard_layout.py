@@ -23,8 +23,9 @@ options, which can turn Right Alt into AltGr on a US layout
 Alt that types none, and the hotkey dropdown would misjudge Right Alt.
 
 Finding the active layout and its options depends on the desktop:
-  X11        the X server's own layout and options (setxkbmap), whatever
-             the desktop: it's what turns the keys into letters. The rows
+  X11        setxkbmap -query for the list and options, XkbGetState for
+             which layout is on, whatever the desktop (KDE and GNOME too):
+             the X server is what turns the keys into letters. The rows
              below answer on Wayland, and on X11 without setxkbmap
   KDE        org.kde.keyboard over D-Bus (the active one of the configured
              list); options from kxkbrc through kreadconfig, as KWin
@@ -38,9 +39,6 @@ Finding the active layout and its options depends on the desktop:
              with libxkbregistry. It reports no options, so they're read
              from its config (GET_CONFIG and the files it includes); with
              none set there, libxkbcommon's defaults, as Sway uses
-  X11        setxkbmap -query for the list and options, XkbGetState for which
-             layout is on; asked first on any X11 desktop, KDE and GNOME too,
-             since the X server is what turns the keys into letters
   otherwise  the system default (xorg.conf.d / /etc/default/keyboard)
 Options None means "the desktop passes none": libxkbcommon then takes
 XKB_DEFAULT_OPTIONS. "" means no options. Options that can't be read are
@@ -714,7 +712,7 @@ def _x11_layout():
     # A layout without a variant of its own has none; the first layout's
     # ("us(dvorak),ua" lists just "dvorak") must not be applied to it.
     variant = variants[group] if group < len(variants) else ""
-    # _first falls back to the first layout if the group is out of range.
+    # _item falls back to the first layout if the group is out of range.
     return _item(fields["layout"], group), variant, fields.get("options", "")
 
 

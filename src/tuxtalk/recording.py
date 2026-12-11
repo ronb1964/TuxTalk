@@ -455,9 +455,10 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     # text unsent, a hold dictates more onto it. Counted before the
     # microphone opens, so a send set up meanwhile waits for this recording.
     serial, held = send_countdown.recording_begins()
+    now = time.monotonic()
     rec = rs.state.current = rs.Recording(
         rs.Message(serial=serial), edit_mode=edit_mode,
-        held_send=held or held_send, press_t0=time.monotonic(), started_at=time.monotonic())
+        held_send=held or held_send, press_t0=now, started_at=now)
     # Set before the stream starts — _sd_callback drops frames unless it's set.
     rs.state.is_recording = True
     if mic_stream.stuck():

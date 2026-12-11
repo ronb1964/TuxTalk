@@ -517,6 +517,9 @@ _COPY_POLL_S = 0.05
 # other an app with no text to give held a voice edit about ten seconds.
 # Room for the user's copy to be read and a slow app's copy (COPY_WAIT_S).
 SELECTION_READ_S = 3.0
+# How long the put back after finding nothing selected may read the
+# clipboard, however little of SELECTION_READ_S is left.
+_PUT_BACK_READ_S = 1.0
 
 
 def _primary_to_keep(deadline=None):
@@ -656,9 +659,12 @@ def _selection_board():
 
 
 # The latest voice edit's put back while put_back_later holds it: (when it's
-# due, run it), for put_back_now.
+# due, run it, set once it has finished), for put_back_now.
 _waiting_put_back = None
 _waiting_lock = threading.Lock()
+# How long the quit waits for a put back already under way: its reads wait
+# for an app a second or two at most.
+PUT_BACK_FINISH_S = 2.0
 
 
 def put_back_later(put_back, delay, also):
@@ -666,36 +672,42 @@ def put_back_later(put_back, delay, also):
     passed; on X11 also once the app has read a rewrite pasted meanwhile
     (x11_clipboard.X11Board.schedule), so a slow app isn't handed the
     user's copy instead. Run once, whichever of that and put_back_now
-    comes first."""
+    comes first; it stays put_back_now's to wait for until it has finished."""
     global _waiting_put_back
-    ran = threading.Event()
+    started, done = threading.Event(), threading.Event()
 
     def run():
         global _waiting_put_back
         with _waiting_lock:
-            if ran.is_set():
+            if started.is_set():
                 return
-            ran.set()
-            if _waiting_put_back is not None and _waiting_put_back[1] is run:
-                _waiting_put_back = None
-        put_back(also=also)
+            started.set()
+        try:
+            put_back(also=also)
+        finally:
+            with _waiting_lock:
+                done.set()
+                if _waiting_put_back is not None and _waiting_put_back[1] is run:
+                    _waiting_put_back = None
     with _waiting_lock:
-        _waiting_put_back = (time.monotonic() + delay, run)
+        _waiting_put_back = (time.monotonic() + delay, run, done)
     _selection_board().schedule(delay, run)
 
 
 def put_back_now():
     """Before the service exits: run the latest voice edit's put back if it
     is still waiting, once its delay is up (at most EDIT_RESTORE_DELAY_S
-    from now). On X11 the wait for a pasted rewrite's read is a thread that
-    ends with the service, and the user's copy only outlives TuxTalk if the
-    clipboard manager is handed it after this (keep_copy_at_quit)."""
+    from now), or let it finish if its thread has started it. On X11 that
+    thread ends with the service, and the user's copy only outlives TuxTalk
+    if the clipboard manager is handed it after this (keep_copy_at_quit)."""
     with _waiting_lock:
         waiting = _waiting_put_back
     if waiting is not None:
-        due, run = waiting
+        due, run, done = waiting
         time.sleep(max(0.0, due - time.monotonic()))
         run()
+        if not done.wait(PUT_BACK_FINISH_S):
+            logger.warning("The clipboard was still being put back when TuxTalk quit")
 
 
 class ClipboardUnavailable(Exception):
@@ -709,18 +721,18 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     """The text selected in the focused app, and put_back() to restore what
     the user had on the clipboard. The text is None when nothing is selected.
 
-    The app copies its own selection: *send_copy* presses Ctrl+C (Ctrl+Shift+C
-    in a terminal) and returns whether the keystroke went out. A unique marker
-    goes on the clipboard first: an app with nothing selected leaves the
-    clipboard alone, so the marker still being there means no selection.
+    The app copies its own selection: *send_copy* presses Ctrl+C and returns
+    whether the keystroke went out. A unique marker goes on the clipboard
+    first: an app with nothing selected leaves the clipboard alone, so the
+    marker still being there means no selection, however late it's seen.
     With nothing selected, the clipboard is put back before returning.
     *on_line_copied* is called with the line an editor copied instead of a
     selection (some move the cursor when they do). *selections_on_primary*
     says the app puts every selection on the primary selection, so with
     nothing there nothing was selected. Raises ClipboardUnavailable when the
     marker can't be put on the clipboard, the app the clipboard went to
-    doesn't answer, or no selection is found within SELECTION_READ_S: no
-    step that waits for an app or the X server waits past it, and the
+    doesn't answer, or the clipboard can't be read within SELECTION_READ_S:
+    no step that waits for an app or the X server waits past it, and the
     user's copy then goes back as for an app that doesn't answer. Wayland's
     clipboard or X11's (_selection_board)."""
     import secrets
@@ -768,10 +780,11 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
         raise ClipboardUnavailable(str(e)) from e
     current = _copy_put_there(board, send_copy, marker, wait, deadline, sleep)
     copied = current if current not in (None, _UNREADABLE, marker) else None
-    if copied is None and (current is _UNREADABLE or time.monotonic() >= deadline):
+    if current is _UNREADABLE or (current is None and time.monotonic() >= deadline):
         # The app took the clipboard with its Ctrl+C and doesn't answer, or
-        # the time is up: the user's copy goes back over whatever is there
-        # rather than be lost with it.
+        # the time is up with no answer either way: the user's copy goes
+        # back over whatever is there rather than be lost with it. The probe
+        # still there is an answer: nothing is selected.
         logger.warning("The clipboard didn't answer in time; can't tell what's selected")
         if saved is not NOTHING:
             board.write_back_unanswered(saved, deadline=deadline)
@@ -785,8 +798,11 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
             on_line_copied(rejected)
     if not copied:
         # What the app copied instead of a selection (that whole line, or
-        # nothing) is on the clipboard now, and may be replaced.
-        put_back(also=(rejected,), deadline=deadline)
+        # nothing) is on the clipboard now, and may be replaced. A check
+        # that used up its time still reads the clipboard to put the copy
+        # back: unread, it was left lost under the probe.
+        put_back(also=(rejected,),
+                 deadline=max(deadline, time.monotonic() + _PUT_BACK_READ_S))
         return None, put_back
     text = copied
     return text, put_back

@@ -138,7 +138,8 @@ def _delete_selection(selected, focused_class, window, beeps_on, message) -> boo
     if focus_moved(focused_class, window):
         notices.edit_problem("focus_moved", beeps_on)
         return False
-    if not _selection_unchanged(selected, (focused_class, window), beeps_on):
+    if not _selection_unchanged(selected, (focused_class, window), beeps_on,
+                                "keys_selection_changed"):
         return False
     if not keyboard_output.send_keys([(111, 1), (111, 0)], what="delete",     # KEY_DELETE
                                      claim=_only_into(focused_class, window)):
@@ -162,7 +163,8 @@ def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -
     if focus_moved(focused_class, window):
         notices.edit_problem("focus_moved", beeps_on)
         return False
-    if not _selection_unchanged(selected, (focused_class, window), beeps_on):
+    if not _selection_unchanged(selected, (focused_class, window), beeps_on,
+                                "keys_selection_changed"):
         return False
     claim = _only_into(focused_class, window)
     if not all(keyboard_output.send_format_shortcut(kind, claim) for kind in fmt):
@@ -291,18 +293,20 @@ def _selection_now(where):
     return selected
 
 
-def _selection_unchanged(selected, where, beeps_on) -> bool:
+def _selection_unchanged(selected, where, beeps_on, changed="selection_changed") -> bool:
     """Whether *selected* is exactly what's selected in *where* now, the
-    user told when it isn't. Hearing the instruction and the AI's rewrite
-    take seconds, in which other text can be selected: a key or a rewrite
-    would then change that, and a case or an indent changed meanwhile would
-    be undone by a rewrite."""
+    user told when it isn't (with notice *changed*: a rewrite's, or
+    "keys_selection_changed" for Delete and formatting, which have no
+    rewrite to keep). Hearing the instruction and the AI's rewrite take
+    seconds, in which other text can be selected: a key or a rewrite would
+    then change that, and a case or an indent changed meanwhile would be
+    undone by a rewrite."""
     now = _selection_now(where)
     if now == selected:
         return True
     logger.info("Voice edit: the selection changed meanwhile, or couldn't be read again; "
                 "left alone")
-    notices.edit_problem("no_clipboard" if now is None else "selection_changed", beeps_on)
+    notices.edit_problem("no_clipboard" if now is None else changed, beeps_on)
     return False
 
 
@@ -811,16 +815,23 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
             message.add("failed", None)     # asked to change it: not sent as it is
         return False
     plan = nav.plan(nav.parse("select that"), target, "")
+    claimed = []
+
+    def claim():
+        take = _only_into(*where)()
+        claimed.append(True)        # the keys go out from here on
+        return take
     try:
         selected = plan is not None and keyboard_output.output_backend().press_keys(
-            plan.chords, claim=_only_into(*where))
+            plan.chords, claim=claim)
     except Exception as e:
         logger.error(f"Voice edit: selecting the text failed: {e}")
         selected = False
-    # Keys went to select the text (and then replace it): undo's count and
-    # the screen copy no longer match it, and nothing in it reaches the next
-    # phrase. With no keys to select it, it's on screen as it was.
-    if plan is not None:
+    # Keys went to select the text (and then replace it), some or all of
+    # them: undo's count and the screen copy no longer match it, and nothing
+    # in it reaches the next phrase. With no keys sent (none to select it,
+    # or the window changed first), it's on screen as it was.
+    if selected or claimed:
         rs.state.last_inserted_text = ""
         type_at_pause.start_afresh(message, ended=False)
         last_dictation.forget_shown()
