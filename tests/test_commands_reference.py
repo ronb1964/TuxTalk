@@ -518,16 +518,20 @@ def test_opening_an_address_and_a_web_search_are_listed():
     assert {"OpenRequest", "AddressRequest", "SearchRequest"} <= kinds
 
 
+# The edits done in code, each one phrasing (voice_edit_rules): every one
+# needs a phrase in the list, in English and in German.
+_EXACT_EDITS = (voice_edit_rules._UPPER, voice_edit_rules._LOWER, voice_edit_rules._TITLE,
+                voice_edit_rules._REMOVE_MARKS, voice_edit_rules._BULLETED,
+                voice_edit_rules._NUMBERED, voice_edit_rules._INDENT,
+                voice_edit_rules._UNINDENT, voice_edit_rules._REMOVE_BULLETS,
+                voice_edit_rules._REMOVE_WORD, voice_edit_rules._DELETE)
+
+
 def test_every_edit_done_in_code_is_listed():
     """Each exact edit (all caps, a list, indent, remove a word, Delete) and
     each formatting shortcut has a phrase: they work only as worded."""
     listed = [voice_edit_rules._norm(p) for p in _listed("exact")]
-    rules = (voice_edit_rules._UPPER, voice_edit_rules._LOWER, voice_edit_rules._TITLE,
-             voice_edit_rules._REMOVE_MARKS, voice_edit_rules._BULLETED,
-             voice_edit_rules._NUMBERED, voice_edit_rules._INDENT, voice_edit_rules._UNINDENT,
-             voice_edit_rules._REMOVE_BULLETS, voice_edit_rules._REMOVE_WORD,
-             voice_edit_rules._DELETE)
-    missing = [rule.pattern for rule in rules if not any(rule.match(p) for p in listed)]
+    missing = [rule.pattern for rule in _EXACT_EDITS if not any(rule.match(p) for p in listed)]
     assert missing == []
     shortcuts = {k for p in _listed("format") for k in voice_edit_rules.formatting(p)}
     assert shortcuts == set(voice_edit_rules._SHORTCUTS.values())
@@ -541,12 +545,8 @@ def test_every_edit_done_in_code_has_a_german_phrase_listed():
     listed = [german_edits.to_english(p) or (f"remove the word {german_edits.word_to_remove(p)}"
                                              if german_edits.word_to_remove(p) else None)
               for p in said]
-    rules = (voice_edit_rules._UPPER, voice_edit_rules._LOWER, voice_edit_rules._TITLE,
-             voice_edit_rules._REMOVE_MARKS, voice_edit_rules._BULLETED,
-             voice_edit_rules._NUMBERED, voice_edit_rules._INDENT, voice_edit_rules._UNINDENT,
-             voice_edit_rules._REMOVE_BULLETS, voice_edit_rules._REMOVE_WORD,
-             voice_edit_rules._DELETE)
-    missing = [rule.pattern for rule in rules if not any(rule.match(p) for p in listed if p)]
+    missing = [rule.pattern for rule in _EXACT_EDITS
+               if not any(rule.match(p) for p in listed if p)]
     assert missing == []
 
 
