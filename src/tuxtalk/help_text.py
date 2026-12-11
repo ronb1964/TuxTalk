@@ -128,6 +128,14 @@ def _uninstall_text(is_flatpak):
             "in a terminal does the same.")
 
 
+def _prefs_open(prefs_key):
+    """Start Here's line on the Open Preferences key *prefs_key*, "" with none."""
+    return (f" <b>{prefs_key}</b> opens Preferences\n  from any window, the keyboard already "
+            "in the box. While dictation is on,\n  apps don't get it: if one of yours needs "
+            "it, pick another in Preferences →\n  General → Show more shortcuts."
+            if prefs_key else "")
+
+
 def _key_choice_tip(is_flatpak, keys_where):
     """The tip on picking a dictation key without Fn, or anywhere on the
     Flatpak, whose keys are set in *keys_where* (the desktop's settings)."""
@@ -256,8 +264,6 @@ def _values():
                  "typed again. " if paste_key else "")
     paste_line = (f"<b>{paste_key}</b> types your last dictation again, and\n    "
                   if paste_key else "")
-    prefs_open = (f" <b>{prefs_key}</b> opens Preferences\n  from any window, the keyboard "
-                  "already in the box." if prefs_key else "")
     key_choice_tip = _key_choice_tip(is_flatpak, keys_where)
 
     # The Flatpak's shortcuts portal never hears Esc.
@@ -273,7 +279,7 @@ def _values():
 
     return {"hold": hold, "toggle": toggle, "paste_tip": paste_tip, "esc_tip": esc_tip,
             "ctrl_space_line": _ctrl_space_line(keys),
-            "paste_line": paste_line, "prefs_open": prefs_open,
+            "paste_line": paste_line, "prefs_open": _prefs_open(prefs_key),
             "key_choice_tip": key_choice_tip,
             "mouse_tip": _mouse_tip(hold, is_flatpak),
             "shortcut_line": shortcut_line, "typing_para": typing_para,
