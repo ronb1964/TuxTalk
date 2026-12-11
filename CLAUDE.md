@@ -135,6 +135,7 @@ Code reviews read code, not prose; this is its own step, BEFORE the build.
    (`commands_reference.py`), every Preferences and first-run label and
    tooltip the release touched, the README (all of it, not only "New in"),
    the website (`docs/*.html`, comparison and privacy pages included), the
+   ROADMAP (what it lists as not done yet must not have shipped), the
    AppStream file, and the CHANGELOG's section for this release. It also
    says what's MISSING: each new feature or setting must be findable in
    Help and the README. Grep the old wording of anything renamed or removed.
