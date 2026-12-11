@@ -10,6 +10,7 @@ from harness import Abort, Outcome, check
 from vmlib import REMOTE
 
 WELCOME = "Welcome to TuxTalk!"
+A11Y_QUESTION = "Let dictation fit into your sentences?"
 FLAGS = re.compile("[\U0001F1E6-\U0001F1FF]")   # regional-indicator letters make flag emoji
 
 
@@ -217,6 +218,17 @@ def setup_complete(run):
                    "and no model picker", screenshot=shot)
 
 
+def _question_texts(run):
+    """Every text of the window asking the accessibility question, and of
+    no other: the menu window, titled TuxTalk too, may be open beside it."""
+    for window in run.vm.ui("windows") or []:
+        if window["title"] == "TuxTalk":
+            said = run.vm.ui("texts", "TuxTalk", app=window["app"], index=window["index"])
+            if A11Y_QUESTION in (said or []):
+                return said
+    return []
+
+
 @check("First run", "ready", "Start Using TuxTalk, then the menu window (no tray)")
 def ready(run):
     if run.vm.ui("find", "button", "Start Using TuxTalk!", timeout=120) is None:
@@ -229,34 +241,37 @@ def ready(run):
     # after this run as before and its window (titled TuxTalk too) is gone.
     if run.wait_log(mark, "Dictation service is ready", timeout=120) is None:
         raise Abort("the dictation service never reported ready")
-    asked = run.vm.ui("find", "label", "Let dictation fit into your sentences?",
-                      timeout=30) is not None
-    if asked and run.window_blind():
+    asked = run.vm.ui("find", "label", A11Y_QUESTION, timeout=30) is not None
+    # A problem is kept until the end: the menu window must still be closed
+    # below, or every later check's click lands on it.
+    problems, problem_shot = [], None
+    if asked and run.window_blind() and "GNOME extension" not in " ".join(_question_texts(run)):
         # GNOME without the extension yet: the question must say fitting
         # needs it, or turning accessibility on seems to do nothing (#66).
-        said = " ".join(texts(run, "TuxTalk"))
-        if "GNOME extension" not in said:
-            shot = run.shot("a11y-question-no-extension-note")
-            run.vm.ui("click", "button", "Not Now", check=True)
-            return Outcome("fail", "the accessibility question doesn't say that on GNOME "
-                           "fitting needs TuxTalk's extension", screenshot=shot)
+        problems.append("the accessibility question doesn't say that on GNOME fitting needs "
+                        "TuxTalk's extension")
+        problem_shot = run.shot("a11y-question-no-extension-note")
     if asked:
         run.vm.ui("click", "button", "Not Now", check=True)
     elif not a11y_on(run):
-        return Outcome("fail", "the accessibility question never came, with the desktop's "
-                       "switch off", screenshot=run.shot("no-a11y-question"))
+        problems.append("the accessibility question never came, with the desktop's switch off")
+        problem_shot = run.shot("no-a11y-question")
     question = ("ready with the accessibility question unanswered, then Not Now" if asked
                 else "no accessibility question: the desktop's switch is on already")
-    if run.vm.spec.tray:
-        return Outcome("pass", f"Dictation service ready; {question}", screenshot=shot)
-    log = run.log_since(mark)
-    menu = run.vm.ui("find", "frame", "TuxTalk", timeout=10)
-    menu_shot = run.shot("menu-window")
-    if "No system tray and no extension running" in log and menu is not None:
-        run.vm.tap("esc")   # close it, so the test windows get the clicks
-        return Outcome("pass", "Menu window opened by itself (log: “No system tray and no "
-                       f"extension running”); {question}", screenshot=menu_shot)
-    return Outcome("fail", f"menu window found: {menu is not None}", screenshot=menu_shot)
+    seen = f"Dictation service ready; {question}"
+    if not run.vm.spec.tray:
+        log = run.log_since(mark)
+        menu = run.vm.ui("find", "frame", "TuxTalk", timeout=10)
+        shot = run.shot("menu-window")
+        if "No system tray and no extension running" in log and menu is not None:
+            run.vm.tap("esc")   # close it, so the test windows get the clicks
+            seen = ("Menu window opened by itself (log: “No system tray and no extension "
+                    f"running”); {question}")
+        else:
+            problems.append(f"menu window found: {menu is not None}")
+    if problems:
+        return Outcome("fail", "; ".join(problems), screenshot=problem_shot or shot)
+    return Outcome("pass", seen, screenshot=shot)
 
 
 @check("First run", "defaults", "Default settings are right")
