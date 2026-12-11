@@ -7,7 +7,6 @@ working") not counting, and a few everyday names for what TuxTalk calls by
 another (CPU for "the processor"). rank() says how well one place answers a
 search: the words in its heading first, then anywhere in it.
 """
-import functools
 import re
 import unicodedata
 from typing import NamedTuple
@@ -54,10 +53,8 @@ class _PlainLetters(dict):
 _PLAIN_LETTERS = _PlainLetters()
 
 
-@functools.lru_cache(maxsize=4096)
 def _plain(text):
-    """*text* without accents, as long as it was. Kept: each search ranks
-    the same texts of Help and Preferences again."""
+    """*text* without accents, as long as it was."""
     return text if text.isascii() else text.translate(_PLAIN_LETTERS)
 
 
