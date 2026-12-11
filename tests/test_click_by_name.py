@@ -4,8 +4,11 @@ The window is a fake accessibility bus (what click_targets asks); the
 numbers on screen are recorded, never drawn; Enter is pressed on the
 recording keyboard. Nothing here clicks or reads anything on the desktop.
 """
+import time
+from types import SimpleNamespace
+
 import pytest
-from gi.repository import GLib
+from gi.repository import Gio, GLib
 
 from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, click_targets,
                      command_phrases, focused_window, gtk_loop, keyboard_output, notices,
@@ -121,14 +124,15 @@ class FakeWindow:
         self.nodes[self.window]["children"].append(node)
         return node
 
-    def call(self, node, interface, method, args=None):
+    def call(self, node, interface, method, args=None, slow=False):
         self.calls.append((node, method, args.unpack() if args is not None else None))
         n = self.nodes[node]
         if method == "GetRelationSet":
             return ([],)
         if method == "GetMatches":
             if not self.collection:
-                raise GLib.Error("org.freedesktop.DBus.Error.UnknownMethod")
+                raise Gio.DBusError.new_for_dbus_error(
+                    "org.freedesktop.DBus.Error.UnknownMethod", "No Collection interface")
             return ([c for c in n["children"] if self.nodes[c]["showing"]],)
         if method == "GetRole":
             return (n["role"],)
@@ -201,6 +205,85 @@ def test_a_window_without_the_collection_interface_is_walked():
     assert _found(fake) == [("Save", "button", 0)]
 
 
+def _timed_out():
+    return GLib.Error.new_literal(Gio.io_error_quark(), "Timeout was reached",
+                                  Gio.IOErrorEnum.TIMED_OUT)
+
+
+class FakeBus:
+    """*fake*, a FakeWindow, behind the D-Bus connection atspi_helper's own
+    Asker calls: a question about the whole window (GetMatches) answers in
+    *matches_ms*, and times out when given less; *calls* has each method."""
+
+    def __init__(self, fake, matches_ms):
+        self.fake, self.matches_ms, self.calls = fake, matches_ms, []
+
+    def call_sync(self, name, path, interface, method, args, reply_type, flags, timeout_ms,
+                  cancellable):
+        node = (name, path)
+        self.calls.append(method)
+        if method == "GetMatches" and timeout_ms < self.matches_ms:
+            raise _timed_out()
+        if method == "GetChildren":
+            reply = (self.fake.children(node),)
+        elif method == "GetState":
+            reply = ([self.fake.states(node), 0],)
+        else:
+            reply = self.fake.call(node, interface, method, args)
+        return SimpleNamespace(unpack=lambda: reply)
+
+
+def test_a_big_web_page_is_asked_once_with_the_time_left():
+    """Asking a whole Firefox or Chrome page what's in it takes a few tenths
+    of a second: cut at a tenth, the page was walked instead, the walk ran
+    out of time, and "click" and "show numbers" found nothing at all."""
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    bus = FakeBus(fake, matches_ms=400)
+    asker = atspi_helper.Asker(bus, time.monotonic() + click_by_name.LOOK_S)
+    assert [t.name for t in click_targets.collect(asker, fake.window)] == ["Save"]
+    assert "GetChildren" not in bus.calls
+
+
+def test_a_page_that_doesnt_answer_in_time_isnt_walked_too():
+    """Walking the same slow page would only take longer."""
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    bus = FakeBus(fake, matches_ms=10_000)
+    asker = atspi_helper.Asker(bus, time.monotonic() + 0.05)
+    with pytest.raises(GLib.Error):
+        click_targets.collect(asker, fake.window)
+    assert "GetChildren" not in bus.calls
+
+
+def test_a_page_too_big_to_read_in_time_still_gives_what_was_found(monkeypatch):
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    late = fake.add(BUTTON, "Open", ["click"])
+    answer = fake.call
+
+    def out_of_time_at_open(node, interface, method, args=None, slow=False):
+        if node == late:
+            raise atspi_helper.OutOfTime
+        return answer(node, interface, method, args)
+    monkeypatch.setattr(fake, "call", out_of_time_at_open)
+    assert _found(fake) == [("Save", "button", 0)]
+
+
+def test_a_widget_closing_while_the_window_is_walked_leaves_out_only_it(monkeypatch):
+    fake = FakeWindow(collection=False)
+    closing = fake.add(BUTTON, "Gone", ["Press"])
+    fake.add(BUTTON, "Save", ["Press"])
+    states = fake.states
+
+    def closed(node):
+        if node == closing:
+            raise GLib.Error("org.freedesktop.DBus.Error.UnknownObject")
+        return states(node)
+    monkeypatch.setattr(fake, "states", closed)
+    assert _found(fake) == [("Save", "button", 0)]
+
+
 # --- clicking ------------------------------------------------------------------------------
 
 @pytest.fixture
@@ -248,7 +331,7 @@ def test_firefoxs_toolbar_buttons_are_found_though_it_lists_their_actions_as_sem
     new_tab = window.add(BUTTON, "New Tab", ["press"])
     answer = window.call
 
-    def firefox(node, interface, method, args=None):
+    def firefox(node, interface, method, args=None, slow=False):
         if method == "GetActions":
             window.calls.append((node, method, None))
             return ([(";;", ";;", ";;") for _ in window.nodes[node]["actions"]],)
@@ -267,7 +350,7 @@ def test_firefoxs_menu_bar_menus_are_found(window, monkeypatch):
     file_menu = window.add(MENU, "File", ["click"])
     answer = window.call
 
-    def firefox(node, interface, method, args=None):
+    def firefox(node, interface, method, args=None, slow=False):
         if method == "GetActions":
             return ([("<Alt>F;", "<Alt>F;", "<Alt>F;") for _ in window.nodes[node]["actions"]],)
         if method == "GetName":
@@ -286,7 +369,7 @@ def test_a_button_that_opens_a_dialog_is_clicked_though_it_answers_late(window, 
     save = window.add(BUTTON, "Save", ["click"])
     answer = window.call
 
-    def busy_with_its_dialog(node, interface, method, args=None):
+    def busy_with_its_dialog(node, interface, method, args=None, slow=False):
         if method == "DoAction":
             window.calls.append((node, method, args.unpack()))
             raise GLib.Error.new_literal(Gio.io_error_quark(), "Timeout was reached",
@@ -301,7 +384,7 @@ def test_a_button_the_app_refuses_to_press_says_so(window, monkeypatch):
     window.add(BUTTON, "Save", ["click"])
     answer = window.call
 
-    def refused(node, interface, method, args=None):
+    def refused(node, interface, method, args=None, slow=False):
         if method == "DoAction":
             raise GLib.Error("org.a11y.atspi.Error: no such action")
         return answer(node, interface, method, args)

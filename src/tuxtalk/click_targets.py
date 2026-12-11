@@ -20,6 +20,7 @@ from typing import NamedTuple
 
 from gi.repository import Gio, GLib
 
+from . import atspi_helper
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -76,19 +77,23 @@ def collect(asker, window) -> list[Target]:
     except GLib.Error as e:
         logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
     targets = []
-    for node in _candidates(asker, window):
-        target = _target(asker, node)
-        if target is not None:
-            targets.append(target)
-            if len(targets) >= MAX_TARGETS:
-                break
+    try:
+        for node in _candidates(asker, window):
+            target = _target(asker, node)
+            if target is not None:
+                targets.append(target)
+                if len(targets) >= MAX_TARGETS:
+                    break
+    except atspi_helper.OutOfTime:
+        # A page too big to read in the time: what was found still works.
+        logger.info(f"Click targets: out of time, {len(targets)} found")
     return targets
 
 
 def _candidates(asker, window):
-    """The nodes in *window* of a target's role that say they're showing:
+    """The nodes in *window* that say they're showing, of a target's role:
     found by the window's Collection interface in one call, or walked where
-    it has none (Qt 5)."""
+    it has none (Qt 5), there of any role."""
     roles = [0, 0, 0, 0]          # a bit for each role, 32 to a number
     for role in (*_PRESSED, *_ENTRIES):
         roles[role // 32] |= 1 << role % 32
@@ -97,24 +102,36 @@ def _candidates(asker, window):
     rule = GLib.Variant("((aiia{ss}iaiiasib)uib)", (
         ([1 << _STATE_SHOWING, 0], 1, {}, 1, roles, 2, [], 1, False), 1, 0, True))
     try:
-        return asker.call(window, _COLLECTION, "GetMatches", rule)[0]
+        return asker.call(window, _COLLECTION, "GetMatches", rule, slow=True)[0]
     except GLib.Error as e:
+        if not atspi_helper.no_collection(e):
+            raise
         logger.debug(f"Click targets: no Collection interface, walking the window "
                      f"({e.message})")
-        return list(_walk(asker, window))
+        return _walk(asker, window)
 
 
 def _walk(asker, node, depth=0):
-    """_candidates by walking: what's showing, down to a depth no real
-    window goes past."""
+    """_candidates by walking: everything showing, of any role (_target
+    asks each its role once), down to a depth no real window goes past. A
+    widget that doesn't answer, one closing meanwhile, is left out with
+    what's inside it."""
     if depth > 40:
         return
-    for child in asker.children(node):
-        if not asker.states(child) & 1 << _STATE_SHOWING:
+    try:
+        children = asker.children(node)
+    except GLib.Error as e:
+        logger.debug(f"Click targets: a widget didn't say what's in it ({e.message})")
+        return
+    for child in children:
+        try:
+            showing = asker.states(child) & 1 << _STATE_SHOWING
+        except GLib.Error as e:
+            logger.debug(f"Click targets: a widget didn't answer ({e.message})")
             continue
-        if asker.call(child, _ACCESSIBLE, "GetRole")[0] in (*_PRESSED, *_ENTRIES):
+        if showing:
             yield child
-        yield from _walk(asker, child, depth + 1)
+            yield from _walk(asker, child, depth + 1)
 
 
 def _target(asker, node) -> Target | None:
@@ -122,6 +139,8 @@ def _target(asker, node) -> Target | None:
     room on the screen (a menu's hidden items say they're showing too)."""
     try:
         role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
+        if role not in _PRESSED and role not in _ENTRIES:
+            return None
         name = asker.call(node, _PROPERTIES, "Get",
                           GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]
         box = _box(asker, node)
