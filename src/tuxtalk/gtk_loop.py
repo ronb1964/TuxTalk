@@ -7,6 +7,7 @@ download at startup, is made on the loop's thread (call); everything else
 hands GTK work to it with GLib.idle_add.
 """
 import threading
+import time
 
 from .logger import setup_logger
 
@@ -45,15 +46,22 @@ def here() -> bool:
     return _thread is None or threading.current_thread() is _thread
 
 
-def call(fn, *args, timeout=None):
+def call(fn, *args, timeout=None, finish_within=None):
     """fn(*args) on the loop's thread, waited for: what it returns, or what
     it raises (SystemExit too, so a download that gives up still ends the
     service). With *timeout*, a call the loop hasn't started within that
-    many seconds is called off, never to run, and raises TimeoutError."""
+    many seconds is called off, never to run, and raises TimeoutError.
+
+    With *finish_within*, the caller waits that many seconds at most in
+    all: a call not finished by then raises TimeoutError too, but one the
+    loop has started (or, without *timeout*, will start) runs on to its end
+    there, what it returns dropped. Once started a callback can take any
+    time, one that asks a slow X server for instance."""
     if here():
         return fn(*args)
     from gi.repository import GLib
     done, result, lock = threading.Event(), {}, threading.Lock()
+    give_up_at = None if finish_within is None else time.monotonic() + finish_within
 
     def run():
         with lock:
@@ -70,12 +78,16 @@ def call(fn, *args, timeout=None):
         return False
 
     GLib.idle_add(run)
-    if not done.wait(timeout):
+    first_wait = min((t for t in (timeout, finish_within) if t is not None), default=None)
+    if not done.wait(first_wait):
         with lock:
-            if not result.get("started"):
+            started = result.get("started")
+            if not started and timeout is not None:
                 result["called_off"] = True
-                raise TimeoutError(f"GTK's thread didn't get to {fn.__name__}")
-        done.wait()
+        if not started:
+            raise TimeoutError(f"GTK's thread didn't get to {fn.__name__}")
+        if not done.wait(None if give_up_at is None else max(0.0, give_up_at - time.monotonic())):
+            raise TimeoutError(f"GTK's thread didn't finish {fn.__name__} in time")
     if "error" in result:
         raise result["error"]
     return result.get("value")

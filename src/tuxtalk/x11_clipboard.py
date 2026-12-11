@@ -17,7 +17,7 @@ import threading
 import time
 
 from .clipboard import (_UNREADABLE, EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
-                        PASSWORD_HINT, RESTORE_DELAY_S, TEXT_TYPES, best_type)
+                        PASSWORD_HINT, RESTORE_DELAY_S, TEXT_TYPES, best_type, time_left)
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -144,26 +144,41 @@ def _own(offer, at=None):
     server then refuses if another app has copied since, even if this
     process hasn't heard of it yet. GTK's selection API, since PyGObject
     can't reach set_with_data."""
-    global _owner, _offer, _owned_at
-    from gi.repository import Gdk, GdkX11, Gtk
-    if _owner is None:
-        _owner = Gtk.Invisible()
-        _owner.connect("selection-get", _answer_paste)
-        _owner.connect("selection-clear-event", _taken_over)
+    global _offer, _owned_at
+    from gi.repository import Gdk, Gtk
+    owner = _the_owner()
     _offer = offer
     types = TEXT_TYPES if offer.text is not None else tuple(offer.data)
-    Gtk.selection_clear_targets(_owner, Gdk.SELECTION_CLIPBOARD)
+    Gtk.selection_clear_targets(owner, Gdk.SELECTION_CLIPBOARD)
     for info, name in enumerate((*types, PASSWORD_HINT) if offer.sensitive else types):
-        Gtk.selection_add_target(_owner, Gdk.SELECTION_CLIPBOARD,
+        Gtk.selection_add_target(owner, Gdk.SELECTION_CLIPBOARD,
                                  Gdk.Atom.intern(name, False), info)
     # A real time, not CurrentTime, which ICCCM rules out for taking a
     # selection: apps compare it to tell the newest copy.
-    now = at or GdkX11.x11_get_server_time(_owner.get_window())
-    if not Gtk.selection_owner_set(_owner, Gdk.SELECTION_CLIPBOARD, now):
+    now = at or _server_time()
+    if not Gtk.selection_owner_set(owner, Gdk.SELECTION_CLIPBOARD, now):
         _offer = None
         return False
     _owned_at = now
     return True
+
+
+def _the_owner():
+    """On GTK's thread: the invisible window that owns the clipboard for the
+    service, made the first time."""
+    global _owner
+    from gi.repository import Gtk
+    if _owner is None:
+        _owner = Gtk.Invisible()
+        _owner.connect("selection-get", _answer_paste)
+        _owner.connect("selection-clear-event", _taken_over)
+    return _owner
+
+
+def _server_time():
+    """On GTK's thread: the X server's time now, a round trip to it."""
+    from gi.repository import GdkX11
+    return GdkX11.x11_get_server_time(_the_owner().get_window())
 
 
 def _answer_paste(_owner, selection_data, _info, _time):
@@ -195,15 +210,16 @@ class X11Board:
     a password, a picture or files go with it."""
 
     @staticmethod
-    def read():
+    def read(deadline=None):
         """What it holds: (bytes, type, sensitive, more), EMPTY or NOTHING;
         *more* is the other (type, bytes) pairs a file manager's copy offers,
-        which say "copy" or "cut" to it."""
+        which say "copy" or "cut" to it. NOTHING too when it isn't read by
+        *deadline* (copy_selection's)."""
         from . import gtk_loop
         if not gtk_loop.running():
             return NOTHING
         try:
-            saved = _ask("CLIPBOARD", lambda _board, done: _ask_owner(done))
+            saved = _ask("CLIPBOARD", lambda _board, done: _ask_owner(done), deadline)
         except TimeoutError:
             logger.warning("Couldn't read the clipboard to restore it later: GTK's thread was busy")
             return NOTHING
@@ -256,28 +272,36 @@ class X11Selection:
     X11Board's reading and offering, once the copy looked at is one it may
     replace, as on Wayland. PRIMARY is what every X11 app highlights. Each
     question to another app is given up on after about twice READ_WAIT_S
-    at most (getting onto GTK's thread, then the answer)."""
+    at most (getting onto GTK's thread, then the answer), and every step at
+    copy_selection's *deadline*, a callback GTK's thread has started too: a
+    slow X server can hold one. A write of the user's copy is never called
+    off past it, only no longer waited for (_write)."""
 
     read = staticmethod(X11Board.read)
     schedule = staticmethod(X11Board.schedule)
 
     @staticmethod
-    def offer_probe(marker):
+    def offer_probe(marker, deadline=None):
         """Offer *marker*; raises OSError when the service can't own the
-        clipboard."""
+        clipboard, by *deadline* too. A probe still asking the X server the
+        time then isn't offered after all (_own_probe); one the server is
+        slow to take after that may still land."""
         from . import gtk_loop
         if not gtk_loop.running():
             raise OSError("GTK's loop isn't running to answer for the clipboard")
         probe = _Offer(None, {_PROBE_TYPE: marker.encode("utf-8")}, True, None)
+        wanted = threading.Event()
+        wanted.set()
         try:
-            owned = gtk_loop.call(_own_probe, probe, timeout=READ_WAIT_S)
+            owned = _on_gtk(_own_probe, probe, wanted, deadline=deadline)
         except TimeoutError as e:
+            wanted.clear()
             raise OSError("GTK's thread was busy") from e
         if not owned:
             raise OSError("the X server didn't let TuxTalk own the clipboard")
 
     @staticmethod
-    def text():
+    def text(deadline=None):
         """The clipboard as text: the probe while this process still offers
         it, asked of nobody, so polling it is quick; once an app has copied,
         that app's text, None when it holds none, _UNREADABLE when it (or
@@ -285,73 +309,98 @@ class X11Selection:
         every type (CopyQ can be) may take the probe over: its copy is the
         probe still, so it's asked for when there's no text, or the user's
         copy would never go back over it."""
-        from . import gtk_loop
         try:
-            held = gtk_loop.call(_look, timeout=READ_WAIT_S)
+            held = _on_gtk(_look, deadline=deadline)
             if held is not None:
                 return held
-            text = _ask("CLIPBOARD", _request_text)
-            return _ask("CLIPBOARD", _request_probe) if text is None else text
+            text = _ask("CLIPBOARD", _request_text, deadline)
+            return _ask("CLIPBOARD", _request_probe, deadline) if text is None else text
         except TimeoutError:
             return _UNREADABLE
 
     @staticmethod
-    def is_empty():
+    def is_empty(deadline=None):
         """Whether nothing at all is on it; False when it can't be read."""
         try:
-            types = _ask("CLIPBOARD", _request_types)
+            types = _ask("CLIPBOARD", _request_types, deadline)
         except TimeoutError:
             return False
         return types is not _UNREADABLE and not types
 
     @staticmethod
-    def clear():
+    def clear(deadline=None):
         """Leave the clipboard empty while it still holds the probe, looked
-        at and done in one go on GTK's thread: never over a dictation
-        offered since, and with the probe's time, the X server refuses over
-        another app's copy made since."""
-        from . import gtk_loop
-        gtk_loop.call(lambda: _held_probe() is not None and _put_back(EMPTY, _owned_at),
-                      timeout=READ_WAIT_S)
+        at and done in one go on GTK's thread (_clear_probe)."""
+        _write(_clear_probe, deadline=deadline)
 
     @staticmethod
-    def write_back(saved):
+    def write_back(saved, deadline=None):
         """Put a read() result back, over the copy text() last looked at
         only: a copy made since stays. Never raises."""
-        from . import gtk_loop
         try:
-            if not gtk_loop.call(_put_back_as_looked, saved, timeout=READ_WAIT_S):
+            if _write(_put_back_as_looked, saved, deadline=deadline) is False:
                 logger.info("Couldn't put the clipboard back after the voice edit")
         except TimeoutError:
             logger.warning("Couldn't restore the clipboard: GTK's thread was busy")
 
     @staticmethod
-    def write_back_unanswered(saved):
+    def write_back_unanswered(saved, deadline=None):
         """Put a read() result back over the copy of an app that took the
         clipboard after the probe and then didn't answer, but not over a
         copy made after that app's: one this process has heard of, or, with
         the app's own time, one the X server knows and it hasn't yet."""
-        from . import gtk_loop
         try:
-            if not gtk_loop.call(_put_back_over_unanswered, saved, timeout=READ_WAIT_S):
+            if _write(_put_back_over_unanswered, saved, deadline=deadline) is False:
                 logger.info("Something was copied after the app that didn't answer; "
                             "leaving the clipboard as it is")
         except TimeoutError:
             logger.warning("Couldn't restore the clipboard: GTK's thread was busy")
 
     @staticmethod
-    def primary():
+    def primary(deadline=None):
         """The highlighted text, None when nothing is, or _UNREADABLE when
         the app that has it didn't answer."""
         try:
-            return _ask("PRIMARY", _request_text)
+            return _ask("PRIMARY", _request_text, deadline)
         except TimeoutError:
             return _UNREADABLE
 
 
-def _own_probe(probe):
-    """On GTK's thread: offer *probe*, and from now on note the time of
-    every copy made, for write_back_unanswered."""
+def _on_gtk(fn, *args, deadline=None):
+    """fn(*args) on GTK's thread, for X11Selection: called off unless the
+    thread gets to it within READ_WAIT_S (TimeoutError). With *deadline*,
+    within what's left of it too, and given up on then even once started,
+    its answer dropped (gtk_loop.call's finish_within)."""
+    from . import gtk_loop
+    wait = time_left(deadline, READ_WAIT_S)
+    return gtk_loop.call(fn, *args, timeout=wait,
+                         finish_within=None if deadline is None else wait)
+
+
+def _write(fn, *args, deadline=None):
+    """fn(*args) on GTK's thread, a write of the clipboard for X11Selection:
+    what it returns, or None when it's still to come. Without *deadline*,
+    called off unless the thread gets to it within READ_WAIT_S
+    (TimeoutError). With one, waited for until then at most but never
+    called off: past copy_selection's limit the user's copy still goes
+    back, once GTK's thread gets to it, and fn's own checks of the X
+    server's times keep it off a copy made since."""
+    from . import gtk_loop
+    if deadline is None:
+        return gtk_loop.call(fn, *args, timeout=READ_WAIT_S)
+    try:
+        return gtk_loop.call(fn, *args, finish_within=time_left(deadline, READ_WAIT_S))
+    except TimeoutError:
+        logger.info("The clipboard goes back once GTK's thread gets to it")
+        return None
+
+
+def _own_probe(probe, wanted):
+    """On GTK's thread: offer *probe* while *wanted* is set, and from now on
+    note the time of every copy made, for write_back_unanswered. Asking the
+    X server the time is a round trip: a slow server can hold it past
+    offer_probe's deadline, which then clears *wanted*, and the probe isn't
+    offered after it."""
     global _watching_copies
     from gi.repository import Gdk, Gtk
     if not _watching_copies:
@@ -359,7 +408,15 @@ def _own_probe(probe):
             "owner-change", lambda _board, event: _copied_at.append(event.selection_time))
         _watching_copies = True
     _copied_at.clear()
-    return _own(probe)
+    now = _server_time()
+    return wanted.is_set() and _own(probe, at=now)
+
+
+def _clear_probe():
+    """On GTK's thread: X11Selection.clear(). Never over a dictation offered
+    since, and with the probe's time the X server refuses over another
+    app's copy made since."""
+    return _held_probe() is not None and _put_back(EMPTY, _owned_at)
 
 
 def _look():
@@ -402,21 +459,21 @@ def _held_probe():
     return _offer.data[_PROBE_TYPE].decode("utf-8")
 
 
-def _ask(selection, request):
+def _ask(selection, request, deadline=None):
     """What request(board, done) hands done() for *selection* ("CLIPBOARD"
     or "PRIMARY"), asked of its owner on GTK's thread without holding it;
-    _UNREADABLE when the owner didn't answer within READ_WAIT_S. Raises
-    TimeoutError when GTK's thread didn't get to it within READ_WAIT_S."""
+    _UNREADABLE when the owner didn't answer within READ_WAIT_S, or by
+    *deadline*. Raises TimeoutError when GTK's thread didn't get to it in
+    that time (_on_gtk)."""
     from gi.repository import Gdk, Gtk
-    from . import gtk_loop
     answered, got = threading.Event(), []
 
     def done(answer):
         got.append(answer)
         answered.set()
-    gtk_loop.call(lambda: request(Gtk.Clipboard.get(Gdk.Atom.intern(selection, False)), done),
-                  timeout=READ_WAIT_S)
-    return got[0] if answered.wait(READ_WAIT_S) else _UNREADABLE
+    _on_gtk(lambda: request(Gtk.Clipboard.get(Gdk.Atom.intern(selection, False)), done),
+            deadline=deadline)
+    return got[0] if answered.wait(time_left(deadline, READ_WAIT_S)) else _UNREADABLE
 
 
 def _request_text(board, done):
@@ -544,12 +601,12 @@ def _put_back(saved, at=None):
     (text in every text type, files in each type they came in), or leave
     the clipboard empty if it was; *at* as for _own(). True if it was."""
     global _offer
-    from gi.repository import Gdk, GdkX11, Gtk
+    from gi.repository import Gdk, Gtk
     if saved is NOTHING:
         return False
     if saved is EMPTY:
         _offer = None
-        now = at or GdkX11.x11_get_server_time(_owner.get_window())
+        now = at or _server_time()
         # False when the X server kept another app's copy: GDK only knows
         # this process's windows, so asking it who owns the clipboard
         # can't tell that from an empty one.

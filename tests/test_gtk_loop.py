@@ -6,6 +6,7 @@ A stand-in loop thread plays GTK's here: a real Gtk.main() thread in the
 test process would drive GTK alongside the tests that build windows."""
 import queue
 import threading
+import time
 
 import pytest
 
@@ -60,6 +61,43 @@ def test_work_the_loop_doesnt_get_to_in_time_is_called_off(monkeypatch):
         gtk_loop.call(lambda: ran.append(1), timeout=0.05)
     queued[0]()
     assert ran == []
+
+
+def test_a_started_call_past_its_limit_is_given_up_on_but_finishes(loop):
+    """A callback held by a slow X server: the caller stops waiting at its
+    limit, and the callback, already under way, still runs to its end."""
+    under_way, release, ran = threading.Event(), threading.Event(), []
+
+    def slow():
+        under_way.set()
+        release.wait(5)
+        ran.append(1)
+    started_at = time.monotonic()
+    with pytest.raises(TimeoutError):
+        gtk_loop.call(slow, timeout=5, finish_within=0.5)
+    assert under_way.is_set() and time.monotonic() - started_at < 2
+    release.set()
+    _wait_until(lambda: ran)
+    assert ran == [1]
+
+
+def test_a_call_with_only_a_limit_is_never_called_off(monkeypatch):
+    """Putting the user's copy back: the caller stops waiting, but the work
+    runs whenever the loop gets to it."""
+    from gi.repository import GLib
+    queued, ran = [], []
+    monkeypatch.setattr(GLib, "idle_add", lambda fn, *a: queued.append(fn))
+    monkeypatch.setattr(gtk_loop, "_thread", threading.Thread())
+    with pytest.raises(TimeoutError):
+        gtk_loop.call(lambda: ran.append(1), finish_within=0.05)
+    queued[0]()
+    assert ran == [1]
+
+
+def _wait_until(done, seconds=5):
+    deadline = time.monotonic() + seconds
+    while not done() and time.monotonic() < deadline:
+        time.sleep(0.01)
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")

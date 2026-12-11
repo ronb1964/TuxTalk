@@ -27,13 +27,13 @@ class FakeClipboard:
         self.password = False
         self.restores = []
 
-    def types(self):
+    def types(self, timeout=1):
         if self.data is None:
             return []
         return ([self.mime] + (["TEXT"] if self.mime.startswith("text/") else [])
                 + (["x-kde-passwordManagerHint"] if self.password else []))
 
-    def read(self, mime):
+    def read(self, mime, timeout=1):
         return self.data
 
     def write(self, data, mime, sensitive=False):
@@ -132,7 +132,7 @@ def test_an_image_on_the_clipboard_comes_back_as_an_image(keeper, board):
 
 def test_text_is_preferred_when_the_clipboard_offers_several_types(monkeypatch):
     monkeypatch.setattr(cb, "_wl_paste_types",
-                        lambda: ["image/png", "text/html", "text/plain;charset=utf-8", "TEXT"])
+                        lambda *_: ["image/png", "text/html", "text/plain;charset=utf-8", "TEXT"])
     assert cb.best_type(cb._wl_paste_types()) == "text/plain;charset=utf-8"
 
 
@@ -143,7 +143,7 @@ def test_a_picture_is_kept_as_png_where_qt_lists_its_own_type_first():
 
 
 def test_a_clipboard_that_cannot_be_read_is_not_touched(keeper, board, monkeypatch):
-    def broken(mime):
+    def broken(mime, *_):
         raise OSError("wl-paste timed out")
     monkeypatch.setattr(cb, "_wl_paste", broken)
     paste(keeper, board, "dictated words")
@@ -160,7 +160,7 @@ def primary(monkeypatch):
         sel["text"] = text
         sel["writes"].append(text)
     monkeypatch.setattr(cb, "read_primary", lambda: sel["text"])
-    monkeypatch.setattr(cb, "_primary_to_keep", lambda: sel["text"])
+    monkeypatch.setattr(cb, "_primary_to_keep", lambda *_: sel["text"])
     monkeypatch.setattr(cb, "_wl_copy_primary", write)
     return sel
 
@@ -230,7 +230,7 @@ def test_a_highlight_that_could_not_be_read_is_not_cleared(keeper, board, primar
 
 def test_the_primary_comes_back_even_when_the_clipboard_cannot(keeper, board, primary,
                                                                  monkeypatch):
-    monkeypatch.setattr(cb, "_read_clipboard", lambda: cb.NOTHING)
+    monkeypatch.setattr(cb, "_read_clipboard", lambda *_: cb.NOTHING)
     paste_with_primary(keeper, board, primary, "dictated words")
     run_pending(keeper)
     assert primary["text"] == "my highlighted words"
@@ -543,7 +543,7 @@ def test_a_password_copied_while_the_clipboard_is_read_goes_back_marked(keeper, 
     put back unmarked, for Klipper to save to disk."""
     read = board.read
 
-    def password_copied_meanwhile(mime):
+    def password_copied_meanwhile(mime, *_):
         board.data, board.password = b"hunter2", True
         return read(mime)
     monkeypatch.setattr(cb, "_wl_paste", password_copied_meanwhile)

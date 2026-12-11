@@ -77,7 +77,7 @@ def test_a_clipboard_that_cant_be_read_after_ctrl_c_says_so_and_comes_back(monke
     board.install(monkeypatch)
     real_paste = cb._wl_paste
 
-    def paste(mime):
+    def paste(mime, *_):
         if board.data == b"the selected text":
             raise OSError("wl-paste exited 1")
         return real_paste(mime)
@@ -758,7 +758,7 @@ def test_a_password_is_restored_marked_sensitive(monkeypatch):
     board = FakeBoard(data=b"hunter2")
     board.install(monkeypatch)
     monkeypatch.setattr(cb, "_wl_paste_types",
-                        lambda: [board.mime, "x-kde-passwordManagerHint"] if board.data == b"hunter2" else [board.mime])
+                        lambda *_: [board.mime, "x-kde-passwordManagerHint"] if board.data == b"hunter2" else [board.mime])
     _, put_back = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     put_back()
     assert board.data == b"hunter2" and board.written_sensitive is True
@@ -768,7 +768,7 @@ def test_copied_files_come_back_as_files(monkeypatch):
     board = FakeBoard(data=b"file:///home/ron/a.txt")
     board.install(monkeypatch)
     types = ["text/plain;charset=utf-8", "text/uri-list", "application/x-kde4-urilist"]
-    monkeypatch.setattr(cb, "_wl_paste_types", lambda: types if board.data.startswith(b"file:") else [board.mime])
+    monkeypatch.setattr(cb, "_wl_paste_types", lambda *_: types if board.data.startswith(b"file:") else [board.mime])
     written = []
     monkeypatch.setattr(cb, "_wl_copy_bytes",
                         lambda data, mime, sensitive=False: written.append(mime) or board.write(data, mime))
@@ -781,7 +781,7 @@ def test_a_copied_whole_line_without_a_selection_is_not_a_selection(monkeypatch)
     """VS Code and JetBrains copy the current line on Ctrl+C with nothing selected."""
     board = FakeBoard(selected="the whole line\n")
     board.install(monkeypatch)
-    monkeypatch.setattr(cb, "_primary_to_keep", lambda: "an older selection")
+    monkeypatch.setattr(cb, "_primary_to_keep", lambda *_: "an older selection")
     text, _ = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     assert text is None
     assert board.data == b"what I copied"          # not the editor's line
@@ -790,7 +790,7 @@ def test_a_copied_whole_line_without_a_selection_is_not_a_selection(monkeypatch)
 def test_a_real_selection_ending_in_a_line_break_is_kept(monkeypatch):
     board = FakeBoard(selected="a selected line\n")
     board.install(monkeypatch)
-    monkeypatch.setattr(cb, "_primary_to_keep", lambda: "a selected line\n")
+    monkeypatch.setattr(cb, "_primary_to_keep", lambda *_: "a selected line\n")
     text, _ = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     assert text == "a selected line\n"
 
@@ -873,7 +873,7 @@ def test_a_window_change_while_the_ai_works_keeps_the_rewrite_safe(edit_env, mon
 def test_an_app_without_primary_selection_keeps_a_line_selection(monkeypatch):
     board = FakeBoard(selected="a triple-clicked line\n")
     board.install(monkeypatch)
-    monkeypatch.setattr(cb, "_primary_to_keep", lambda: None)
+    monkeypatch.setattr(cb, "_primary_to_keep", lambda *_: None)
     text, _ = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     assert text == "a triple-clicked line\n"
 
@@ -1279,7 +1279,7 @@ def test_the_probe_marker_is_not_left_when_the_clipboard_could_not_be_kept(monke
     "tuxtalk-selection-probe-…"."""
     board = FakeBoard(selected=None)
     board.install(monkeypatch)
-    monkeypatch.setattr(cb, "_read_clipboard", lambda: cb.NOTHING)
+    monkeypatch.setattr(cb, "_read_clipboard", lambda *_: cb.NOTHING)
     text, _ = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     assert text is None and board.data is None
 
@@ -1291,8 +1291,8 @@ def test_an_image_copied_during_the_probe_is_left_alone(monkeypatch):
     def copy_an_image():
         board.data, board.mime = b"\x89PNG", "image/png"
         return True
-    monkeypatch.setattr(cb, "_wl_paste", lambda mime: board.data if mime == board.mime else b"")
-    monkeypatch.setattr(cb, "_wl_paste_types", lambda: [board.mime] if board.data is not None else [])
+    monkeypatch.setattr(cb, "_wl_paste", lambda mime, *_: board.data if mime == board.mime else b"")
+    monkeypatch.setattr(cb, "_wl_paste_types", lambda *_: [board.mime] if board.data is not None else [])
     text, _ = cb.copy_selection(copy_an_image, sleep=lambda s: None)
     assert text is None and board.data == b"\x89PNG"
 

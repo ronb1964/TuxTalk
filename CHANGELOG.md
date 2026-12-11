@@ -247,6 +247,10 @@ before 0.15.0, so older entries use that name.
   is left on the clipboard; your earlier copy went back over it.
   The same for a copy made in the instant before TuxTalk puts your earlier
   copy back after any voice edit.
+- A voice edit waits at most three seconds to read your selection, however
+  slowly the app or the X server answers, then says the clipboard couldn't
+  be used and puts back what you had copied. Each slow answer was waited
+  for in turn, which could hold the edit for ten seconds or more.
 - On Sway, TuxTalk types for the keyboard options in Sway's config
   (xkb_options, and the files it includes). With an option such as
   lv3:ralt_alt, which makes Right Alt a plain Alt, characters like @ on a

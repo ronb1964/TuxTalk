@@ -709,10 +709,48 @@ def test_a_copy_made_between_the_look_and_the_put_back_stays(x11_only, monkeypat
         assert text == "the selected words"
         look = x11.X11Selection.text
 
-        def look_then_someone_copies():
-            seen = look()
+        def look_then_someone_copies(deadline=None):
+            seen = look(deadline)
             apps.enter_context(_app_offering({"UTF8_STRING": "copied meanwhile"}))
             return seen
         monkeypatch.setattr(x11.X11Selection, "text", staticmethod(look_then_someone_copies))
         _in_the_service(put_back)
         assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))
+
+
+def test_a_slow_x_server_cant_hold_a_voice_edit_past_its_limit(x11_only, monkeypatch):
+    """Every question to the X server answered, but slowly: asked one after
+    the other, with no limit for the whole, they held the edit for as long
+    as they took. The edit gives up at SELECTION_READ_S, says the clipboard
+    couldn't be used, and the user's copy still comes back."""
+    from tuxtalk import notices, voice_edit
+    for name in ("_ask_owner", "_own_probe", "_look", "_request_text", "_request_probe"):
+        monkeypatch.setattr(x11, name, _slowly(getattr(x11, name)))
+    told = []
+    monkeypatch.setattr(notices, "edit_problem", lambda kind, _beeps: told.append(kind))
+    with contextlib.ExitStack() as apps:
+        def ctrl_c(_claim):
+            apps.enter_context(_app_offering({"UTF8_STRING": "the selected words"}))
+            return True
+        monkeypatch.setattr(keyboard_output, "send_copy_keystroke", ctrl_c)
+
+        def edit():
+            started = time.monotonic()
+            copied = voice_edit._copy_selection(("gedit", None), False, None)
+            return copied, time.monotonic() - started
+        with _app_offering(_TEXT):
+            copied, took = _in_the_service(edit)
+            assert copied is None and told == ["no_clipboard"]
+            assert took < cb.SELECTION_READ_S + 0.5
+            _pump_until(lambda: False, seconds=1)      # GTK's thread catching up
+        assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))
+
+
+def _slowly(step):
+    """*step*, on GTK's thread, after waiting as a slow X server's answer
+    does: a little under READ_WAIT_S, so no one question is given up on."""
+    def slow(*args):
+        time.sleep(x11.READ_WAIT_S * 0.9)
+        return step(*args)
+    return slow
+

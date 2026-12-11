@@ -75,6 +75,14 @@ _NOTHING_COPIED = re.compile("Nothing is copied|No selection")
 PASSWORD_HINT = "x-kde-passwordManagerHint"
 
 
+def time_left(deadline, at_most):
+    """How long one step may wait: *at_most* seconds, or what's left before
+    *deadline* (a time.monotonic() time, or None for none) when that's less."""
+    if deadline is None:
+        return at_most
+    return max(0.0, min(at_most, deadline - time.monotonic()))
+
+
 def _wl_copy_help():
     """What wl-copy --help prints. Raises when it fails: an error's text
     isn't its list of options."""
@@ -130,13 +138,13 @@ def wl_copy_command():
     return ["wl-copy", *flag, "--type", TEXT_TYPES[0]]
 
 
-def _wl_paste_types():
+def _wl_paste_types(timeout=1):
     """The types the clipboard offers now; [] when it is empty. Raises
     OSError when it can't be read: taken for empty, a clipboard restored
     later would be emptied. errors="replace": an app may name a type with
     any bytes, and only text types are looked for."""
     result = subprocess.run(["wl-paste", "--list-types"], capture_output=True, text=True,
-                            errors="replace", timeout=1)
+                            errors="replace", timeout=timeout)
     if result.returncode == 0:
         return [t for t in result.stdout.splitlines() if t.strip()]
     if _NOTHING_COPIED.search(result.stderr):
@@ -144,10 +152,10 @@ def _wl_paste_types():
     raise OSError(f"wl-paste --list-types exited {result.returncode}")
 
 
-def _wl_paste(mime):
+def _wl_paste(mime, timeout=1):
     """The clipboard's contents as *mime*, in bytes. Raises OSError on failure."""
     result = subprocess.run(["wl-paste", "--no-newline", "--type", mime],
-                            capture_output=True, timeout=1)
+                            capture_output=True, timeout=timeout)
     if result.returncode != 0:
         raise OSError(f"wl-paste exited {result.returncode}")
     return result.stdout
@@ -169,9 +177,10 @@ def _wl_copy_sensitive(text):
     subprocess.run(wl_copy_command(), input=text.encode("utf-8"), timeout=3, check=True)
 
 
-def _read_clipboard():
+def _read_clipboard(deadline=None):
     """(bytes, mime, sensitive) of what is on the clipboard now, EMPTY, or
-    NOTHING when it can't be read or is too big to keep.
+    NOTHING when it can't be read, in time for *deadline* too, or is too
+    big to keep.
 
     It always goes back marked sensitive, for clipboard managers to skip:
     the types and the contents come from two wl-paste runs, and a password
@@ -179,11 +188,11 @@ def _read_clipboard():
     before, without a password manager's mark. What the user copied is in
     their clipboard manager's history from when they copied it."""
     try:
-        types = _wl_paste_types()
+        types = _wl_paste_types(time_left(deadline, 1))
         if not types:
             return EMPTY
         mime = best_type(types)
-        data = _wl_paste(mime)
+        data = _wl_paste(mime, time_left(deadline, 1))
         if len(data) > MAX_SAVED_BYTES:
             logger.info("Clipboard contents too large to keep; not restoring them")
             return NOTHING
@@ -502,15 +511,22 @@ def _restore_primary(saved, text):
 
 COPY_WAIT_S = 0.6               # how long an app may take to put its selection on the clipboard
 _COPY_POLL_S = 0.05
+# The longest copy_selection takes to find the selection, whatever the apps
+# and the X server do. Each question to an app may wait a second or two
+# (x11_clipboard.READ_WAIT_S, wl-paste's timeout), and asked one after the
+# other an app with no text to give held a voice edit about ten seconds.
+# Room for the user's copy to be read and a slow app's copy (COPY_WAIT_S).
+SELECTION_READ_S = 3.0
 
 
-def _primary_to_keep():
+def _primary_to_keep(deadline=None):
     """The primary selection (the highlighted text) as text, None when
-    nothing is highlighted, or _UNREADABLE when wl-paste failed: a selection
-    that couldn't be read mustn't be cleared as if it were empty."""
+    nothing is highlighted, or _UNREADABLE when wl-paste failed (or didn't
+    answer by *deadline*): a selection that couldn't be read mustn't be
+    cleared as if it were empty."""
     try:
         result = subprocess.run(["wl-paste", "--primary", "--no-newline"],
-                                capture_output=True, timeout=1)
+                                capture_output=True, timeout=time_left(deadline, 1))
     except (OSError, subprocess.SubprocessError) as e:
         logger.info(f"Couldn't read the primary selection: {e}")
         return _UNREADABLE
@@ -533,14 +549,15 @@ def read_primary():
 _read_failures = FailureNotes()
 
 
-def _read_text():
+def _read_text(deadline=None):
     """The clipboard as text, None when it holds no text, or _UNREADABLE
     when wl-paste failed (an app that took it with its Ctrl+C and doesn't
-    answer): that is no answer about the selection, as on X11."""
+    answer, by *deadline* too): that is no answer about the selection, as
+    on X11."""
     try:
-        types = _wl_paste_types()
+        types = _wl_paste_types(time_left(deadline, 1))
         mime = next((t for t in TEXT_TYPES if t in types), None)
-        text = _wl_paste(mime).decode("utf-8", "replace") if mime else None
+        text = _wl_paste(mime, time_left(deadline, 1)).decode("utf-8", "replace") if mime else None
     except (OSError, subprocess.SubprocessError) as e:
         if _read_failures.failed("read", e):
             logger.info(f"Couldn't read the clipboard: {e}")
@@ -566,7 +583,11 @@ def _line_copied(copied, selections_on_primary, primary):
 
 class WaylandSelection:
     """The Wayland clipboard for copy_selection: wl-copy and wl-paste, the
-    primary selection too. x11_clipboard.X11Selection is X11's."""
+    primary selection too. x11_clipboard.X11Selection is X11's. Each step
+    takes copy_selection's *deadline*: a read (wl-paste, an app answering)
+    waits no longer than it. A write (wl-copy) asks no app anything and
+    takes its own few seconds at most, since one cut short would leave the
+    clipboard empty, not put back late."""
 
     @staticmethod
     def schedule(delay, fn):
@@ -578,48 +599,48 @@ class WaylandSelection:
         return timer.cancel
 
     @staticmethod
-    def read():
+    def read(deadline=None):
         """What the clipboard holds, as WaylandBoard.read() gives it."""
-        return _read_clipboard()
+        return _read_clipboard(deadline)
 
     @staticmethod
-    def offer_probe(marker):
+    def offer_probe(marker, deadline=None):
         """Put *marker* on the clipboard; raises when it can't be."""
         _wl_copy_sensitive(marker)
 
     @staticmethod
-    def text():
+    def text(deadline=None):
         """The clipboard as text, None when it holds none, or _UNREADABLE."""
-        return _read_text()
+        return _read_text(deadline)
 
     @staticmethod
-    def is_empty():
+    def is_empty(deadline=None):
         """Whether nothing at all is on it; False when it can't be read."""
         try:
-            return not _wl_paste_types()
+            return not _wl_paste_types(time_left(deadline, 1))
         except (OSError, subprocess.SubprocessError):
             return False
 
     @staticmethod
-    def clear():
+    def clear(deadline=None):
         """Leave the clipboard empty."""
         _wl_clear()
 
     @staticmethod
-    def write_back(saved):
+    def write_back(saved, deadline=None):
         """Put a read() result back; never raises."""
         _write_back(saved)
 
     @staticmethod
-    def write_back_unanswered(saved):
+    def write_back_unanswered(saved, deadline=None):
         """write_back, over an app that took the clipboard and didn't answer.
         Wayland can't tell whether something was copied after it."""
         _write_back(saved)
 
     @staticmethod
-    def primary():
+    def primary(deadline=None):
         """The highlighted text, None, or _UNREADABLE (_primary_to_keep)."""
-        return _primary_to_keep()
+        return _primary_to_keep(deadline)
 
 
 def _selection_board():
@@ -695,28 +716,33 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     selection (some move the cursor when they do). *selections_on_primary*
     says the app puts every selection on the primary selection, so with
     nothing there nothing was selected. Raises ClipboardUnavailable when the
-    marker can't be put on the clipboard, or the app the clipboard went to
-    doesn't answer. Wayland's clipboard or X11's (_selection_board)."""
+    marker can't be put on the clipboard, the app the clipboard went to
+    doesn't answer, or no selection is found within SELECTION_READ_S: no
+    step that waits for an app or the X server waits past it, and the
+    user's copy then goes back as for an app that doesn't answer. Wayland's
+    clipboard or X11's (_selection_board)."""
     import secrets
     sleep = sleep or time.sleep
     board = _selection_board()
+    deadline = time.monotonic() + SELECTION_READ_S
     _read_failures.worked("read")       # this check logs its own first failure
-    saved = board.read()
+    saved = board.read(deadline=deadline)
     marker = f"tuxtalk-selection-probe-{secrets.token_hex(8)}"
     text = None
 
-    def put_back(also=()):
+    def put_back(also=(), deadline=None):
         """Restore the user's clipboard, unless something newer is on it:
         only the marker, the selection or *also* (a pasted rewrite, or what
         the app copied instead of a selection) may be replaced, or nothing at
-        all. A password goes back marked sensitive, as it came."""
-        current = board.text()
+        all. A password goes back marked sensitive, as it came. *deadline*
+        is copy_selection's own, when it puts the clipboard back itself."""
+        current = board.text(deadline=deadline)
         if current is _UNREADABLE:
             replaceable = False
         elif current is None:
             # No text: empty is safe to fill, but an image the user just
             # copied, or a clipboard that can't be read, is left alone.
-            replaceable = board.is_empty()
+            replaceable = board.is_empty(deadline=deadline)
         else:
             replaceable = current in {s for s in (marker, text, *also) if s is not None}
         if not replaceable:
@@ -727,39 +753,30 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
             # marker mustn't be what their next Ctrl+V pastes.
             if current == marker:
                 try:
-                    board.clear()
+                    board.clear(deadline=deadline)
                 except Exception as e:
                     logger.warning(f"Couldn't clear the clipboard: {e}")
             return
-        board.write_back(saved)
+        board.write_back(saved, deadline=deadline)
 
     try:
-        board.offer_probe(marker)
+        board.offer_probe(marker, deadline=deadline)
     except Exception as e:
         logger.warning(f"Couldn't use the clipboard to read the selection: {e}")
         raise ClipboardUnavailable(str(e)) from e
-    copied = current = None
-    if send_copy():
-        # Counted for the tests' sleep, and timed: on X11 a read of an app's
-        # copy may take up to a second or two of its own.
-        deadline = time.monotonic() + wait
-        for _ in range(int(wait / _COPY_POLL_S) + 1):
-            current = board.text()
-            if current not in (None, _UNREADABLE, marker):
-                copied = current
-                break
-            if time.monotonic() >= deadline:
-                break
-            sleep(_COPY_POLL_S)
-    if current is _UNREADABLE:
-        # The app took the clipboard with its Ctrl+C: the user's copy goes
-        # back over it rather than be lost with it.
-        logger.warning("The app with the clipboard didn't answer; can't tell what's selected")
+    current = _copy_put_there(board, send_copy, marker, wait, deadline, sleep)
+    copied = current if current not in (None, _UNREADABLE, marker) else None
+    if copied is None and (current is _UNREADABLE or time.monotonic() >= deadline):
+        # The app took the clipboard with its Ctrl+C and doesn't answer, or
+        # the time is up: the user's copy goes back over whatever is there
+        # rather than be lost with it.
+        logger.warning("The clipboard didn't answer in time; can't tell what's selected")
         if saved is not NOTHING:
-            board.write_back_unanswered(saved)
-        raise ClipboardUnavailable("the clipboard's owner didn't answer")
+            board.write_back_unanswered(saved, deadline=deadline)
+        raise ClipboardUnavailable("the clipboard's owner didn't answer in time")
     rejected = copied
-    if copied and _line_copied(copied, selections_on_primary, board.primary):
+    if copied and _line_copied(copied, selections_on_primary,
+                               lambda: board.primary(deadline=deadline)):
         logger.info("Ctrl+C copied a whole line with nothing selected; not a selection")
         copied = None
         if on_line_copied is not None:
@@ -767,7 +784,26 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     if not copied:
         # What the app copied instead of a selection (that whole line, or
         # nothing) is on the clipboard now, and may be replaced.
-        put_back(also=(rejected,))
+        put_back(also=(rejected,), deadline=deadline)
         return None, put_back
     text = copied
     return text, put_back
+
+
+def _copy_put_there(board, send_copy, marker, wait, deadline, sleep):
+    """Press the copy (*send_copy*) and wait up to *wait* seconds, and no
+    later than *deadline*, for the app to put its selection on *board*:
+    what board.text() gives once something other than *marker* is there,
+    or when the wait is over; None when the keystroke didn't go out."""
+    if not send_copy():
+        return None
+    current = None
+    until = min(time.monotonic() + wait, deadline)
+    # Counted for the tests' sleep, and timed: on X11 a read of an app's
+    # copy may take up to a second or two of its own.
+    for _ in range(int(wait / _COPY_POLL_S) + 1):
+        current = board.text(deadline=deadline)
+        if current not in (None, _UNREADABLE, marker) or time.monotonic() >= until:
+            break
+        sleep(_COPY_POLL_S)
+    return current

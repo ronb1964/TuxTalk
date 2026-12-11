@@ -66,8 +66,8 @@ class FakeBoard:
     def install(self, monkeypatch):
         monkeypatch.setattr(cb, "_selection_board", lambda: cb.WaylandSelection)
         monkeypatch.setattr(cb, "_wl_paste_types",
-                            lambda: [] if self.data is None else [self.mime])
-        monkeypatch.setattr(cb, "_wl_paste", lambda mime: self.data)
+                            lambda *_: [] if self.data is None else [self.mime])
+        monkeypatch.setattr(cb, "_wl_paste", lambda mime, *_: self.data)
         monkeypatch.setattr(cb, "_wl_copy_bytes", self.write)
         monkeypatch.setattr(cb, "_wl_clear", lambda: self.write(None, None))
         monkeypatch.setattr(cb, "_wl_copy_sensitive", self.write_sensitive)

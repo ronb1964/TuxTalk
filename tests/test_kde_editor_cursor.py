@@ -100,7 +100,7 @@ def kwrite(monkeypatch):
     board = FakeBoard(selected=PARAGRAPH + "\n")
     board.install(monkeypatch)
     world = {"board": board, "primary": None, "keys": []}
-    monkeypatch.setattr(cb, "_primary_to_keep", lambda: world["primary"])
+    monkeypatch.setattr(cb, "_primary_to_keep", lambda *_: world["primary"])
 
     class Backend:
         def press_keys(self, chords, claim=None):
