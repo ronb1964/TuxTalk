@@ -656,9 +656,12 @@ def _selection_board():
 
 
 # The latest voice edit's put back while put_back_later holds it: (when it's
-# due, run it), for put_back_now.
+# due, run it, set once it has finished), for put_back_now.
 _waiting_put_back = None
 _waiting_lock = threading.Lock()
+# How long the quit waits for a put back already under way: its reads wait
+# for an app a second or two at most.
+PUT_BACK_FINISH_S = 2.0
 
 
 def put_back_later(put_back, delay, also):
@@ -666,36 +669,42 @@ def put_back_later(put_back, delay, also):
     passed; on X11 also once the app has read a rewrite pasted meanwhile
     (x11_clipboard.X11Board.schedule), so a slow app isn't handed the
     user's copy instead. Run once, whichever of that and put_back_now
-    comes first."""
+    comes first; it stays put_back_now's to wait for until it has finished."""
     global _waiting_put_back
-    ran = threading.Event()
+    started, done = threading.Event(), threading.Event()
 
     def run():
         global _waiting_put_back
         with _waiting_lock:
-            if ran.is_set():
+            if started.is_set():
                 return
-            ran.set()
-            if _waiting_put_back is not None and _waiting_put_back[1] is run:
-                _waiting_put_back = None
-        put_back(also=also)
+            started.set()
+        try:
+            put_back(also=also)
+        finally:
+            with _waiting_lock:
+                done.set()
+                if _waiting_put_back is not None and _waiting_put_back[1] is run:
+                    _waiting_put_back = None
     with _waiting_lock:
-        _waiting_put_back = (time.monotonic() + delay, run)
+        _waiting_put_back = (time.monotonic() + delay, run, done)
     _selection_board().schedule(delay, run)
 
 
 def put_back_now():
     """Before the service exits: run the latest voice edit's put back if it
     is still waiting, once its delay is up (at most EDIT_RESTORE_DELAY_S
-    from now). On X11 the wait for a pasted rewrite's read is a thread that
-    ends with the service, and the user's copy only outlives TuxTalk if the
-    clipboard manager is handed it after this (keep_copy_at_quit)."""
+    from now), or let it finish if its thread has started it. On X11 that
+    thread ends with the service, and the user's copy only outlives TuxTalk
+    if the clipboard manager is handed it after this (keep_copy_at_quit)."""
     with _waiting_lock:
         waiting = _waiting_put_back
     if waiting is not None:
-        due, run = waiting
+        due, run, done = waiting
         time.sleep(max(0.0, due - time.monotonic()))
         run()
+        if not done.wait(PUT_BACK_FINISH_S):
+            logger.warning("The clipboard was still being put back when TuxTalk quit")
 
 
 class ClipboardUnavailable(Exception):

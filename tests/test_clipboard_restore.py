@@ -7,6 +7,7 @@ copied comes back after the paste. X11: test_x11_clipboard.py.
 """
 import os
 import subprocess
+import threading
 import time
 
 import pytest
@@ -651,3 +652,26 @@ def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch)
     fired[0]()                          # the thread getting there after all
     cb.put_back_now()
     assert put_back == [("the rewrite",)]
+
+
+def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):
+    """The put back's own thread had just started when the user quit: the
+    quit saw nothing waiting and went on, and the thread ended with the
+    service halfway through, the user's copy lost."""
+    began, finish, finished = threading.Event(), threading.Event(), []
+
+    def put_back(also=()):
+        began.set()
+        finish.wait(5)
+        finished.append(also)
+
+    class Board:
+        @staticmethod
+        def schedule(delay, fn):
+            threading.Thread(target=fn, daemon=True).start()
+    monkeypatch.setattr(cb, "_selection_board", lambda: Board)
+    cb.put_back_later(put_back, 0.0, ("the rewrite",))
+    assert began.wait(5)
+    threading.Timer(0.2, finish.set).start()
+    cb.put_back_now()
+    assert finished == [("the rewrite",)]
