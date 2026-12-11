@@ -590,10 +590,9 @@ class UpdatesTab(Tab):
         # Held busy until the update is over: an uninstall closing the window
         # meanwhile would leave a root install running to put TuxTalk back.
         if method == "pkexec_package":
-            self.win.set_busy(True)
-            update_ui.run_package_update(self._current_release, install_type,
-                                         self._restart_after_package_update,
-                                         done=lambda: self.win.set_busy(False))
+            self._held_while(lambda done: update_ui.run_package_update(
+                self._current_release, install_type, self._restart_after_package_update,
+                done=done))
             return
         url = self._current_release.get("appimage_url")
         if not url:
@@ -612,10 +611,20 @@ class UpdatesTab(Tab):
         # As the question promised: the restart would lose what isn't saved.
         if not self.win.save_before_restart():
             return
+        self._held_while(lambda done: update_ui.run_appimage_update(
+            self._current_release, update_ui.restart_via_tray, parent=self.window,
+            failed=self._show_update_failed, done=done))
+
+    def _held_while(self, start):
+        """Hold Preferences busy and call *start(done)*, which starts work
+        that calls done() once it's over. An error before it got going lets
+        the window go again: it would stay greyed out for good."""
         self.win.set_busy(True)
-        update_ui.run_appimage_update(self._current_release, update_ui.restart_via_tray,
-                                      parent=self.window, failed=self._show_update_failed,
-                                      done=lambda: self.win.set_busy(False))
+        try:
+            start(lambda: self.win.set_busy(False))
+        except Exception:
+            self.win.set_busy(False)
+            raise
 
     def _show_update_failed(self, message):
         """Say in Update Status that the update didn't go in, and why."""
@@ -650,6 +659,6 @@ class UpdatesTab(Tab):
                 "<span color='#4CAF50'>Extension updated!</span>\n"
                 "Log out and log back in to activate the new version.")
 
-        self.win.set_busy(True)
-        run_with_progress(self.window, "Updating Extension", "Downloading extension...",
-                          extension_helper.download_and_install_extension, finish)
+        self._held_while(lambda _done: run_with_progress(
+            self.window, "Updating Extension", "Downloading extension...",
+            extension_helper.download_and_install_extension, finish))

@@ -9,8 +9,8 @@ for it (a tickbox's or button's own words, or the label tied to the control
 with set_mnemonic_widget, which is also what a screen reader names it by),
 under the headings it sits below (its tab, section title, folds and
 subheading), with what explains it: its tooltip, its label's and those
-of the boxes around it, a dropdown's entries, a fold's summary. prefs_search_box shows the matches
-and goes to the one picked.
+of the boxes around it, a dropdown's entries, a fold's summary.
+prefs_search_box shows the matches and goes to the one picked.
 """
 from typing import NamedTuple
 

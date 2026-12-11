@@ -379,8 +379,7 @@ class AdvancedTab(Tab):
         that's said."""
         turning_on = check.get_active()
         if turning_on and a11y_switch.allow():
-            show_message(self.win.window, Gtk.MessageType.INFO, startup_notices.A11Y_ON_TITLE,
-                         startup_notices.a11y_on_body())
+            startup_notices.show_a11y_on(self.win.window)
             return
         outcome = None if turning_on else a11y_switch.decline()
         if outcome == "handed over":

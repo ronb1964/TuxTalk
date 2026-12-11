@@ -78,10 +78,12 @@ you said).
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which
     app you're in: without it every dictation starts with a capital and ends with a
     period. Not installed yet? <b>Preferences → Advanced → Show system check →
-    Install Extension</b>. Installed but off? Turn it on in the Extensions app. Then log
-    out and back in. Chrome and the apps built on it need closing and opening
-    once if they were open when it went on; other apps may too. With two or more
-    Chrome windows open it may not know which one you're in, and then types as before.
+    Install Extension</b>. Installed but off? Turn it on in the Extensions app.
+    Stopped working after a GNOME upgrade? Uninstall Extension and Install Extension
+    in the same place, or Check for Updates. Then log out and back in. Chrome and the
+    apps built on it need closing and opening once if they were open when it went on;
+    other apps may too. With two or more Chrome windows open it may not know which one
+    you're in, and then types as before.
   • TuxTalk asks once before it turns accessibility on, and it stays on until you
     turn it off: <b>Preferences → Advanced → Fine-tuning → Accessibility</b>.
   • Anywhere else it types as before, with a capital and a period; a terminal keeps

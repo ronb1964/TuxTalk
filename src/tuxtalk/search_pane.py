@@ -15,6 +15,17 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 # How long what a search went to stays lit: Help's card, Preferences' setting.
 FOUND_MS = 2500
+# Under the count when a search found nothing.
+NOTHING_FOUND_TIP = "Try a shorter word, or another name for it."
+
+
+def count_line(found, query, noun):
+    """The line over the results, which a screen reader hears with the box:
+    "3 results for 'labs'", "1 setting for 'quotes'", or "No results for
+    'zzz'", *noun* being what a result is."""
+    if not found:
+        return f"No {noun}s for '{query}'"
+    return f"{len(found)} {noun}{'' if len(found) == 1 else 's'} for '{query}'"
 
 
 def focus_on_ctrl_f(window, box):

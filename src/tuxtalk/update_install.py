@@ -181,8 +181,11 @@ def package_install_argv(install_type: str,
         if which("dnf"):
             return ["dnf", "install", "-y"]
         if which("zypper"):
-            # The SHA256 check vouches for the download. The .rpm is signed
-            # since 0.28; the flag is for the unsigned ones before it.
+            # The SHA256 check vouches for the download. The .rpm is signed,
+            # but its key is rarely imported, and non-interactive zypper may
+            # refuse a package signed by a key it doesn't know: the flag is
+            # kept for that until the openSUSE VM's package_update check
+            # shows it isn't needed.
             return ["env", f"ZYPP_LOCK_TIMEOUT={LOCK_WAIT_S}", "zypper", "--non-interactive",
                     "install", "--allow-unsigned-rpm"]
         if which("rpm"):
@@ -238,10 +241,11 @@ def _remove_package(package_path: str) -> None:
         pass
 
 
-def _finish_in_background(proc, package_path: str) -> None:
+def _finish_in_background(proc, package_path: str, exited: Callable[[], None]) -> None:
     """Wait for an installer that outlived PACKAGE_INSTALL_TIMEOUT_S on a
-    background thread, then delete its package. If TuxTalk exits first the
-    installer is unaffected, and the next update download sweeps the package."""
+    background thread, then delete its package and call *exited*. If TuxTalk
+    exits first the installer is unaffected, and the next update download
+    sweeps the package."""
 
     def wait():
         try:
@@ -250,15 +254,34 @@ def _finish_in_background(proc, package_path: str) -> None:
         except Exception as e:
             logger.warning(f"Background package install: {e}")
         _remove_package(package_path)
+        exited()
 
     threading.Thread(target=wait, name="package-install", daemon=True).start()
 
 
-def install_package_update(download: Downloaded, install_type: str) -> Tuple[bool, str]:
+def install_package_update(download: Downloaded, install_type: str,
+                           exited: Callable[[], None] = lambda: None) -> Tuple[bool, str]:
     """Install a downloaded .rpm/.deb as root via pkexec (PolicyKit prompts for
     the password), the copy root checked against *download*'s SHA256
     (_ROOT_INSTALL_SCRIPT). Returns (success, message). Does NOT restart
-    TuxTalk. The package file is deleted once the installer is done with it."""
+    TuxTalk. The package file is deleted once the installer is done with it.
+    *exited* is called once no installer started here runs any more: before
+    this returns, or, for one that outlived PACKAGE_INSTALL_TIMEOUT_S, from
+    the thread left waiting for it (a window held until then)."""
+    outlived = []           # the installer, when it outlived the wait
+    try:
+        return _install_as_root(download, install_type, outlived.append)
+    finally:
+        if outlived:
+            _finish_in_background(outlived[0], download.path, exited)
+        else:
+            exited()
+
+
+def _install_as_root(download: Downloaded, install_type: str,
+                     outlived: Callable[[subprocess.Popen], None]) -> Tuple[bool, str]:
+    """install_package_update's work. An installer still running after
+    PACKAGE_INSTALL_TIMEOUT_S is handed to *outlived*, and keeps its package."""
     import tempfile
     package_path = download.path
     manager = package_install_argv(install_type)
@@ -297,7 +320,7 @@ def install_package_update(download: Downloaded, install_type: str) -> Tuple[boo
             logger.warning(
                 f"Package install still running after {PACKAGE_INSTALL_TIMEOUT_S}s; "
                 f"leaving it to finish")
-            _finish_in_background(proc, package_path)
+            outlived(proc)
             return (False, "The installer is taking longer than expected — your system "
                            "may be waiting on another package operation. It will keep "
                            "running in the background; check again in a few minutes.")

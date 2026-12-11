@@ -8,7 +8,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import cards, commands_cards, help_pages, word_search
+from . import cards, commands_cards, help_pages, search_pane, word_search
 from .help_text import COMMANDS_TITLE
 
 # How much of a card's text a result shows: enough to tell two "How it
@@ -19,9 +19,7 @@ _LEAD_CHARS = 60
 
 def count_line(found, query):
     """The line over the results: 3 results for 'labs', or none."""
-    if not found:
-        return f"No results for '{query}'"
-    return f"{len(found)} result{'' if len(found) == 1 else 's'} for '{query}'"
+    return search_pane.count_line(found, query, "result")
 
 
 def snippet(text, query):
@@ -81,6 +79,6 @@ def page(found, query, on_pick):
     count = f'<span size="x-large"><b>{cards.escape(count_line(found, query))}</b></span>'
     children = [cards.heading(count, "tt-page-title")]
     if not found:
-        children.append(cards.paragraph("Try a shorter word, or another name for it."))
+        children.append(cards.paragraph(search_pane.NOTHING_FOUND_TIP))
     buttons = [_result(entry, query, on_pick) for entry in found]
     return cards.page(children + buttons), buttons

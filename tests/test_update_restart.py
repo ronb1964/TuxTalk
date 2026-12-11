@@ -746,6 +746,60 @@ def test_an_uninstall_cant_close_preferences_while_a_package_update_runs(prefs_u
     assert win.window.get_sensitive() and not win._busy
 
 
+def test_preferences_stays_held_while_a_slow_installer_runs_on(prefs_update, monkeypatch,
+                                                              idle_queue, tmp_path):
+    """After five minutes the update window gives up waiting and the installer
+    runs on as root: an uninstall that closed Preferences then could have that
+    installer put TuxTalk back after it was removed."""
+    import subprocess
+    import threading
+    from tuxtalk import update_ui
+    package = _package(tmp_path)
+    finish = threading.Event()
+    told = []
+
+    class SlowProc:
+        stdin = io.BytesIO()     # takes the root install script
+        returncode = None
+
+        def wait(self, timeout=None):
+            if timeout is not None:
+                raise subprocess.TimeoutExpired(cmd="pkexec", timeout=timeout)
+            finish.wait(5)
+            self.returncode = 0
+            return 0
+
+    monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
+    monkeypatch.setattr(update_install, "get_package_asset",
+                        lambda release, kind: ("https://x/t.deb", "t.deb"))
+    monkeypatch.setattr(update_install, "download_update", lambda *a, **k: _checked(package))
+    monkeypatch.setattr(update_install, "package_install_argv", lambda t: ["dpkg", "-i"])
+    monkeypatch.setattr(update_install.subprocess, "Popen", lambda *a, **k: SlowProc())
+    monkeypatch.setattr(update_ui, "_error", told.append)
+    win = prefs_update.win
+    prefs_update._on_download_update_clicked(None)
+    idle_queue(lambda: told)                            # "taking longer than expected"
+    assert win.on_window_close(None, None) is True      # the uninstall's close waits
+    assert win._busy
+    finish.set()                                        # the installer is done
+    idle_queue(lambda: not win._busy)
+    assert win.window.get_sensitive()
+
+
+def test_an_update_that_fails_to_start_lets_preferences_go(prefs_update, monkeypatch):
+    """Preferences greys out while an update runs: an error starting it left
+    the window greyed out until it was closed some other way."""
+    from tuxtalk import update_ui
+    monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
+
+    def broken(*a, **k):
+        raise RuntimeError("no display")
+    monkeypatch.setattr(update_ui, "run_package_update", broken)
+    with pytest.raises(RuntimeError):
+        prefs_update._on_download_update_clicked(None)
+    assert prefs_update.win.window.get_sensitive() and not prefs_update.win._busy
+
+
 @pytest.mark.parametrize("installed", [True, False])
 def test_preferences_is_held_while_its_appimage_update_runs(prefs_update, monkeypatch,
                                                             idle_queue, installed):
@@ -1094,7 +1148,7 @@ def test_an_unexpected_install_error_closes_the_update_window_and_says_why(monke
     monkeypatch.setattr(update_ui.update_install, "download_update",
                         lambda *a, **k: update_install.Downloaded("/tmp/t.deb", "a" * 64, 7))
 
-    def broken_install(path, kind):
+    def broken_install(path, kind, exited):
         raise OSError("no space left")
     monkeypatch.setattr(update_ui.update_install, "install_package_update", broken_install)
     progress_in_place(monkeypatch)

@@ -69,7 +69,9 @@ def clear_log(log_dir: Path = None) -> bool:
         logging.getLogger(__name__).warning(f"Couldn't clear the log: {e}")
         cleared = False
     # Nothing holds the others open, so they can simply be removed.
-    for name in (name for name in LOG_NAMES if name != LOG_FILE_NAME):
+    for name in LOG_NAMES:
+        if name == LOG_FILE_NAME:
+            continue
         try:
             (d / name).unlink(missing_ok=True)
         except OSError as e:

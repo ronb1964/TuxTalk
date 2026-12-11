@@ -7,9 +7,6 @@
  * low as 1.2:1. The mix keeps even a black accent above 4.5:1 (WCAG AA) on
  * every background accent text sits on here, #1e1e1e to #303030; half and
  * half left navy at 3.8:1 on a selected tab's #2d2d2d.
- * They were hardcoded to a slate blue (#5a8fb8), which looked wrong on any
- * desktop not using a blue accent — on KDE Breeze with a green accent, every
- * highlight in this window disagreed with the rest of the system.
  *
  * Every selector below is scoped to .talktype-prefs. That is required, not
  * cosmetic: this sheet must be installed screen-wide to reach child widgets

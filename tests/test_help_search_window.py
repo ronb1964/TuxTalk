@@ -1,7 +1,10 @@
 """Help's search box: typing shows the matching cards, each naming its tab,
 under a line saying how many; picking one opens its tab at that card."""
+import os
+import time
+
 import pytest
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, GLib, Gtk
 from gtk_text import widgets
 
 from tuxtalk import config, help_dialog, help_search
@@ -105,10 +108,6 @@ def test_search_reads_the_new_text_after_help_is_rewritten(help_window, monkeypa
 def test_open_help_follows_the_command_language_when_it_is_saved(help_window, monkeypatch):
     """Changed in Preferences while Help was open, its Commands tab stayed
     in English until Help was opened again."""
-    import os
-    import time
-    from gi.repository import GLib
-
     def commands_tab():
         notebook = _one(help_window, Gtk.Notebook)
         return " ".join(_texts(notebook.get_nth_page(help_dialog._page_of(notebook, "Commands"))))
