@@ -119,8 +119,10 @@ def _act(what: str, do: Callable[[], bool | None], ongoing) -> bool | None:
 
 def typed_as_words(raw: str) -> str:
     """*raw* without the "literal" before a voice command: "literal new tab"
-    types "new tab", as "literal press enter" types "press enter". Anything
+    types "new tab", as "literal press enter" types "press enter", and
+    "literal seven" "seven" while numbers or the mouse grid show. Anything
     else, or with voice commands off, unchanged."""
     return command_phrases.literal_words(raw, navigation=live.voice_navigation,
                                          actions=live.open_apps, grid=mouse_grid.showing(),
+                                         numbers=click_by_name.showing(),
                                          lang=live.command_language)

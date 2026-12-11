@@ -596,6 +596,18 @@ def test_another_dictation_takes_the_numbers_down(monkeypatch):
     assert hidden == []
 
 
+def test_literal_and_a_number_types_the_number_while_numbers_show(monkeypatch):
+    """As "literal five" does with the mouse grid up: "literal seven" was
+    typed as "literal seven"."""
+    from tuxtalk import live_settings as live
+    from tuxtalk import mouse_grid
+    monkeypatch.setattr(live, "open_apps", True)
+    monkeypatch.setattr(live, "voice_navigation", False)
+    monkeypatch.setattr(mouse_grid, "showing", lambda: False)
+    monkeypatch.setattr(click_by_name, "showing", lambda: True)
+    assert voice_actions.typed_as_words("Literal seven.") == "seven."
+
+
 # --- where the numbers go ---------------------------------------------------------------------
 
 def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
