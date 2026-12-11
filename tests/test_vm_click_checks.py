@@ -134,6 +134,7 @@ def said(monkeypatch):
                                  sleep=lambda s: now.__setitem__(0, now[0] + s))
     monkeypatch.setattr(clicks, "time", fake)
     monkeypatch.setitem(clicks._until.__globals__, "time", fake)
+    monkeypatch.setitem(clicks._buttons.__wrapped__.__globals__, "time", fake)
     return logs
 
 

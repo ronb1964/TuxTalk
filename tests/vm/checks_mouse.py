@@ -205,18 +205,19 @@ def _mouse_on(run):
 
 
 @contextlib.contextmanager
-def _buttons(run):
-    """The buttons window open, in front and with no presses for the block,
+def _buttons(run, name=BUTTONS_FILE, title=BUTTONS, mode="buttons"):
+    """A window of guest/sink.py's buttons (*mode*, called *title*, its
+    presses in *name*) open, in front and with no presses for the block,
     then closed: the next check's click in the middle of the screen must not
     land on it."""
-    run.sink_ready(name=BUTTONS_FILE, title=BUTTONS, fresh=True, mode="buttons")
-    # sink_ready's click in the middle pressed E.
-    run.vm.ssh(f"kill -USR1 $(cat ~/{REMOTE}/{BUTTONS_FILE}.txt.pid)")
+    run.sink_ready(name=name, title=title, fresh=True, mode=mode)
+    # sink_ready's click in the middle pressed a button; USR1 forgets it.
+    run.vm.ssh(f"kill -USR1 $(cat ~/{REMOTE}/{name}.txt.pid)")
     time.sleep(0.5)
     try:
         yield
     finally:
-        run.close_sink(BUTTONS_FILE)
+        run.close_sink(name)
 
 
 def _presses(run):

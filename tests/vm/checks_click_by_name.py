@@ -14,15 +14,13 @@ tell which window has the focus, is skipped until the extension is there
 (checks_extension.AGAIN). What the VMs can't judge is Ron's: real apps,
 web pages, and how it feels.
 """
-import contextlib
 import re
 import time
 
-from checks_mouse import _mouse_on, _step
+from checks_mouse import _buttons, _mouse_on, _step
 from checks_open_apps import apps_seen
 from checks_voice_actions import _until
 from harness import Outcome, check
-from vmlib import REMOTE
 
 SECTION = "Mouse by voice"
 NAMED = "TT Named"
@@ -41,19 +39,9 @@ FILE_MANAGERS = {"kde": ("dolphin", ("pkill", "-x", "dolphin")),
 FOLDER = "Recipes"
 
 
-@contextlib.contextmanager
 def _named_window(run):
-    """The named buttons window open, in front and with no presses for the
-    block, then closed: the next check's click in the middle of the screen
-    must not land on it."""
-    run.sink_ready(name=NAMED_FILE, title=NAMED, fresh=True, mode="named")
-    # sink_ready's click in the middle pressed a button.
-    run.vm.ssh(f"kill -USR1 $(cat ~/{REMOTE}/{NAMED_FILE}.txt.pid)")
-    time.sleep(0.5)
-    try:
-        yield
-    finally:
-        run.close_sink(NAMED_FILE)
+    """The named buttons window open for the block, with no presses yet."""
+    return _buttons(run, NAMED_FILE, NAMED, "named")
 
 
 def _pressed(run):
