@@ -653,7 +653,7 @@ def test_a_file_is_cleaned_in_the_languages_of_the_settings_it_was_transcribed_w
 ])
 def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, heard, typed):
     """With German and English on the auto-detect list, the settings alone
-    can't tell which a file is in: Whisper says, piece by piece."""
+    can't tell which a file is in: Whisper says which language it heard."""
     import numpy as np
     from gi.repository import GLib
     from tuxtalk import config
@@ -681,6 +681,37 @@ def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, heard
     win._work("/meeting.mp3")
     win.clean_check.set_active(True)
     assert [p.text for p in win._shown()] == [typed]
+
+
+def test_each_piece_of_a_file_is_cleaned_in_its_own_language(win, monkeypatch):
+    """One German piece in an English file kept every English "um"."""
+    import numpy as np
+    from gi.repository import GLib
+    from tuxtalk import config
+    from tuxtalk.language_limit import Heard
+
+    class Engine:
+        describe = "Small on the processor"
+
+        def __init__(self, cfg):
+            pass
+
+        def reload_words(self):
+            pass
+
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(
+        model="small", device="cpu", auto_languages="en,de"))
+    monkeypatch.setattr(ft, "decode",
+                        lambda path: ft.Sound(np.zeros(ft.SAMPLE_RATE, dtype=np.float32)))
+    monkeypatch.setattr(ft, "load_engine", Engine)
+    monkeypatch.setattr(ft, "transcribe", lambda audio, engine, progress, stopped: [
+        ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
+        ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))])
+    monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: fn(*args))
+    win._work("/meeting.mp3")
+    win.clean_check.set_active(True)
+    assert [p.text for p in win._shown()] == ["So, we meet on Monday.",
+                                              "Wir treffen uns um 14 Uhr."]
 
 
 def test_the_window_shows_and_keeps_what_was_done_before_the_engine_failed(win, monkeypatch):

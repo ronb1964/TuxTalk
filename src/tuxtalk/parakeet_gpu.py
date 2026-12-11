@@ -28,7 +28,7 @@ import time
 import numpy as np
 
 from . import engine_process
-from .file_transcribe import cut_points
+from .audio_pieces import cut_points
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
 from .parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words

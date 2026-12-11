@@ -99,7 +99,8 @@ elsewhere ("this one", "one of them"), as fractions do. A decimal can start
 with "point" ("fix it for point two six, please" becomes .26, "it's point zero six" .06)
 after words like for, to, up, at or is, or starting a phrase, when the number ends the
 phrase or "percent" follows. Elsewhere "point" stays a word, as in "at that point five people left", and so
-does "point five" alone.
+does "point five" alone. Numbers are read in your usual language; with a Whisper model,
+in the language Whisper heard you speak.
 {examples_numbers}
 
 ### Email and web addresses

@@ -8,23 +8,22 @@ TYPED = "I deployed it with cooper netties yesterday. "
 
 
 def _found(typed, before, after=""):
-    """(heard, meant) of the one fix found, a list of them for several, or None."""
-    found = [(fix.heard, fix.meant) for fix in cw.find_corrections(typed, before, after)]
-    return None if not found else found[0] if len(found) == 1 else found
+    """(heard, meant) of each fix found, in order."""
+    return [(fix.heard, fix.meant) for fix in cw.find_corrections(typed, before, after)]
 
 
 def test_a_retyped_name_is_noticed():
-    assert _found(TYPED, "Notes. I deployed it with Kubernetes yesterday. ") == (
-        "cooper netties", "Kubernetes")
+    assert _found(TYPED, "Notes. I deployed it with Kubernetes yesterday. ") == [
+        ("cooper netties", "Kubernetes")]
 
 
 def test_the_cursor_can_be_anywhere_in_the_text():
-    assert _found(TYPED, "Notes. I deployed it with Kuber", "netes yesterday. More.") == (
-        "cooper netties", "Kubernetes")
+    assert _found(TYPED, "Notes. I deployed it with Kuber", "netes yesterday. More.") == [
+        ("cooper netties", "Kubernetes")]
 
 
 def test_an_unchanged_dictation_offers_nothing():
-    assert _found(TYPED, "Notes. " + TYPED) is None
+    assert _found(TYPED, "Notes. " + TYPED) == []
 
 
 @pytest.mark.parametrize("now", [
@@ -34,7 +33,7 @@ def test_an_unchanged_dictation_offers_nothing():
     "Something else entirely.",                            # gone
 ])
 def test_edits_that_arent_a_misheard_name_offer_nothing(now):
-    assert _found(TYPED, now) is None
+    assert _found(TYPED, now) == []
 
 
 def test_two_names_fixed_in_one_dictation_are_both_noticed():
@@ -47,7 +46,7 @@ def test_two_names_fixed_in_one_dictation_are_both_noticed():
 
 def test_an_edit_beside_a_fixed_name_leaves_only_the_name():
     assert _found("We use cooper netties on big servers daily.",
-                  "We use Kubernetes on large servers daily.") == ("cooper netties", "Kubernetes")
+                  "We use Kubernetes on large servers daily.") == [("cooper netties", "Kubernetes")]
 
 
 LONG = ("this morning we tried cooper netties first and then hyper land second and after "
@@ -59,21 +58,21 @@ def test_up_to_three_fixes_are_noticed_and_four_is_a_rewrite():
     three = three.replace("jelly fin", "Jellyfin")
     assert [meant for _heard, meant in _found(LONG, three)] == [
         "Kubernetes", "Hyprland", "Jellyfin"]
-    assert _found(LONG, three.replace("pod man", "Podman")) is None
+    assert _found(LONG, three.replace("pod man", "Podman")) == []
 
 
 def test_a_name_given_its_capital_is_noticed():
     """Parakeet wrote "jellyfin": the capital alone is the fix to remember."""
     assert _found("I set up jellyfin on the server today.",
-                  "I set up Jellyfin on the server today.") == ("jellyfin", "Jellyfin")
-    assert _found(TYPED, TYPED.replace("cooper netties", "Cooper Netties")) == (
-        "cooper netties", "Cooper Netties")
+                  "I set up Jellyfin on the server today.") == [("jellyfin", "Jellyfin")]
+    assert _found(TYPED, TYPED.replace("cooper netties", "Cooper Netties")) == [
+        ("cooper netties", "Cooper Netties")]
 
 
 def test_an_everyday_word_given_a_capital_is_no_fix():
     """An app's own sentence capitals, or a capital put in by hand."""
     assert _found("Then it said the build went on.",
-                  "Then it said The build went on.") is None
+                  "Then it said The build went on.") == []
 
 
 @pytest.mark.parametrize("typed, now", [
@@ -92,21 +91,21 @@ def test_an_everyday_word_given_a_capital_is_no_fix():
      "I installed the large Jellyfin server today."),
 ])
 def test_ordinary_edits_near_a_name_or_a_capital_offer_nothing(typed, now):
-    assert _found(typed, now) is None
+    assert _found(typed, now) == []
 
 
 @pytest.mark.parametrize("typed, now, fix", [
     # The word after is across a full stop: the one before is taken.
     ("We set up MB. Then it worked fine for us.", "We set up Emby. Then it worked fine for us.",
-     ("up mb", "up Emby")),
+     [("up mb", "up Emby")]),
     # A quote between counts as a mark too: "said mb" never matches 'said "MB"'.
-    ('He said "MB" was the one to use.', 'He said "Emby" was the one to use.', None),
+    ('He said "MB" was the one to use.', 'He said "Emby" was the one to use.', []),
     # And a dash: "on box" never matches "on \u2014 box", so "the on" is taken.
     ("I like the on \u2014 box model a lot.", "I like the Onn \u2014 box model a lot.",
-     ("the on", "the Onn")),
+     [("the on", "the Onn")]),
     # Every word heard means anything: "on the" alone would rewrite every "on the".
     ("I like the on the box model a lot.", "I like the Onn box model a lot.",
-     ("on the box", "Onn box")),
+     [("on the box", "Onn box")]),
 ])
 def test_the_word_taken_into_a_fix_is_joined_to_it(typed, now, fix):
     """A word across a mark ("MB. Then") made a phrase that never matches."""
@@ -116,28 +115,28 @@ def test_the_word_taken_into_a_fix_is_joined_to_it(typed, now, fix):
 def test_an_abbreviation_is_offered_with_the_word_after_it():
     """"MB" fixed to "Emby" alone would turn every "500 MB" into "500 Emby"."""
     assert _found("I set up MB on the server today.",
-                  "I set up Emby on the server today.") == ("mb on", "Emby on")
+                  "I set up Emby on the server today.") == [("mb on", "Emby on")]
 
 
 def test_a_single_everyday_word_is_offered_with_the_word_beside_it():
     """As a fix, "on" -> "Onn" would rewrite every "on", so nothing was
     offered for the brand: "on box" -> "Onn box" changes only that."""
     assert _found("I tried the on box as an assistant.",
-                  "I tried the Onn box as an assistant.") == ("on box", "Onn box")
+                  "I tried the Onn box as an assistant.") == [("on box", "Onn box")]
     assert _found("I deployed it with copper yesterday.",
-                  "I deployed it with Kubernetes yesterday.") == (
-        "copper yesterday", "Kubernetes yesterday")
+                  "I deployed it with Kubernetes yesterday.") == [
+        ("copper yesterday", "Kubernetes yesterday")]
 
 
 def test_one_word_heard_for_a_name_is_noticed():
-    assert _found("Open the hyperland settings.", "Open the Hyprland settings.") == (
-        "hyperland", "Hyprland")
+    assert _found("Open the hyperland settings.", "Open the Hyprland settings.") == [
+        ("hyperland", "Hyprland")]
 
 
 def test_the_punctuation_around_the_words_isnt_part_of_the_fix():
-    assert _found("Ask cooper netties.", "Ask Kubernetes.") is None     # too little left
-    assert _found("Then ask cooper netties, please.", "Then ask Kubernetes, please.") == (
-        "cooper netties", "Kubernetes")
+    assert _found("Ask cooper netties.", "Ask Kubernetes.") == []     # too little left
+    assert _found("Then ask cooper netties, please.", "Then ask Kubernetes, please.") == [
+        ("cooper netties", "Kubernetes")]
 
 
 # --- a name fixed at either end of the dictation ----------------------------------------
@@ -180,14 +179,36 @@ def test_without_the_text_beside_it_an_end_stays_unknown():
 
 
 def test_the_text_beside_the_dictation_changed_is_no_fix_of_it():
-    assert _found_at_ends(END_TYPED, "Memo. Send the report to cooper netties.", " Bye.",
+    assert _found_at_ends(END_TYPED, "Memo. Send the report to Kubernetes.", " Bye.",
                           ("Notes. ", " Bye.")) == []
+
+
+def test_words_typed_after_a_name_fixed_at_the_end_arent_part_of_the_fix():
+    """"remember that" turned every later "cooper netties" into
+    "Kubernetes Thanks"."""
+    for thanks in (" Thanks", " Thanks."):
+        assert cw.find_corrections(END_TYPED, "Hi Bob. Send the report to Kubernetes." + thanks,
+                                   "", ("Hi Bob. ", ""), to_end=True) == [
+            cw.Correction("cooper netties", "Kubernetes")]
+
+
+def test_words_typed_after_the_dictation_dont_hide_a_name_fixed_inside_it():
+    assert cw.find_corrections("Send the report to cooper netties today.",
+                               "Hi Bob. Send the report to Kubernetes today. Thanks", "",
+                               ("Hi Bob. ", ""), to_end=True) == [
+        cw.Correction("cooper netties", "Kubernetes")]
+
+
+def test_a_fix_never_runs_into_a_sentence_the_dictation_didnt_end():
+    """At the start, "Hi." typed before the name isn't part of it."""
+    assert _found_at_ends("Cooper netties is down again.", "Notes. Hi. Kubernetes is down again.",
+                          "", ("Notes. ", "")) == []
 
 
 def test_more_than_three_words_changed_is_an_edit():
     assert _found("We met with the one and only cooper netties team today.",
                   "We met with the Kubernetes Platform Infrastructure Engineering team today."
-                  ) is None
+                  ) == []
 
 
 # --- when a recording starts ---------------------------------------------------------------
@@ -242,6 +263,18 @@ def test_nothing_is_offered_when_dictating_in_german_only(watch):
     watch.settings.language, watch.settings.language_mode = "de", "manual"
     cw.check_last_dictation()
     assert watch.offered == []
+
+
+def test_a_name_fixed_at_the_end_with_words_typed_after_it_is_offered_alone(watch,
+                                                                            monkeypatch):
+    from tuxtalk import last_dictation
+    from tuxtalk import recording_state as rs
+    message = rs.Message(shown=END_TYPED, edges=("Hi Bob. ", ""))
+    monkeypatch.setattr(rs.state, "last_message", message)
+    monkeypatch.setattr(last_dictation, "on_screen", lambda: END_TYPED)
+    watch.text["now"] = "Hi Bob. Send the report to Kubernetes. Thanks"
+    cw.check_last_dictation()
+    assert watch.offered == [[cw.Correction("cooper netties", "Kubernetes")]]
 
 
 def test_a_declined_fix_isnt_offered_again(watch):
@@ -312,7 +345,7 @@ def test_no_answer_asks_again_next_time(note):
 def test_a_name_keeps_its_own_marks():
     """"C#" was offered as "C": every mark at a word's ends was taken off."""
     assert _found("I wrote the app in see sharp last year.",
-                  "I wrote the app in C# last year.") == ("see sharp", "C#")
+                  "I wrote the app in C# last year.") == [("see sharp", "C#")]
 
 
 def test_the_declined_list_is_this_users_alone(watch, tmp_path):

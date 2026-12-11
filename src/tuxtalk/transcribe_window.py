@@ -100,8 +100,10 @@ def _languages_now():
 
 
 def _languages_of(pieces, cfg):
-    """The languages a transcript is in, for its cleanup: those Whisper heard
-    its pieces in, else the settings' guess (Parakeet doesn't say)."""
+    """The languages a transcript is in, for the cleanup of a piece whose
+    own language isn't known (file_transcribe.cleaned), and kept with it
+    for when it's opened again: those Whisper heard its pieces in, else the
+    settings' guess (Parakeet doesn't say)."""
     return heard_in(p.text for p in pieces) or possible_languages(cfg, cfg.language)
 
 
@@ -150,7 +152,7 @@ class TranscribeWindow:
         self.engine = None            # loaded on the first file, kept for the next
         self.engine_key = None        # the settings it was loaded with (engine_settings)
         self.pieces = []
-        self.languages = frozenset()  # the pieces' possible languages (settings), for cleanup
+        self.languages = frozenset()  # the transcript's languages (_languages_of), for cleanup
         self.path = None
         self.busy = False
         # The text was saved to a file, so closing or a new file loses

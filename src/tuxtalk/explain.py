@@ -80,10 +80,16 @@ def _never_path():
 
 
 def _never_again():
+    """The kinds ticked "Don't explain this again"; none when the file isn't
+    there yet, or can't be read, which is said: the tick didn't stick."""
     try:
         with open(_never_path()) as f:
             return set(json.load(f).get("never", []))
-    except (OSError, ValueError, AttributeError, TypeError):
+    except FileNotFoundError:
+        return set()
+    except (OSError, ValueError, AttributeError, TypeError) as e:
+        logger.warning(f"Could not read the explained kinds ({type(e).__name__}); "
+                       "explaining them again")
         return set()
 
 
@@ -94,7 +100,7 @@ def never_again(kind):
         with open(_never_path(), "w") as f:
             json.dump({"never": sorted(kinds)}, f)
     except OSError as e:
-        logger.debug(f"Could not save the explained kinds: {e}")
+        logger.warning(f"Could not save the explained kinds: {e}")
 
 
 def reset():
@@ -104,7 +110,7 @@ def reset():
     except FileNotFoundError:
         pass
     except OSError as e:
-        logger.debug(f"Could not reset the explained kinds: {e}")
+        logger.warning(f"Could not reset the explained kinds: {e}")
 
 
 def should_explain(kind) -> bool:

@@ -143,7 +143,6 @@ def test_settings_start_and_stop_the_engine(monkeypatch):
 def test_the_ai_waits_at_startup_until_asked(monkeypatch):
     """The service applies its settings before the speech model loads: the
     AI engine starts only when start_ai says the speech model is in."""
-    from tuxtalk import ai_download
     from tuxtalk.config import Settings
     events = []
 
@@ -162,7 +161,6 @@ def test_the_ai_waits_at_startup_until_asked(monkeypatch):
     assert live.ai_engine is None and events == []
     live.start_ai()
     assert events == ["start"] and live.ai_engine is not None
-    live.ai_engine = None
 
 
 # --- "Actually" with no comma -----------------------------------------------

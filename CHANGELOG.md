@@ -5,14 +5,20 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
-- With Period at the end set to Never, a dictation that ends with a
-  snippet in quotes (typed exactly as written, like "Thanks.") keeps the
-  snippet's own full stop.
+- German voice commands: "wörtlich" with a pause after it ("wörtlich,
+  Komma") types the word "Komma", as "literal, comma" does in English;
+  the pause's comma made it the mark.
 
-- With a Whisper model, Remove "um" and the capitals follow the language
-  Whisper heard, not a guess from your settings. Set up for English and
-  German, an English "um" now goes and a German "um 14 Uhr" stays, and an
-  English sentence gets English capitals; Transcribe a File does the same.
+- With Period at the end set to Never, a dictation that ends with a
+  snippet in quotes (typed exactly as written, like "Thanks." or
+  "(Thanks.)") keeps the snippet's own full stop.
+
+- With a Whisper model, Remove "um", numbers as digits and the capitals
+  follow the language Whisper heard, not a guess from your settings. Set up
+  for English and German, an English "um" now goes and a German "um 14 Uhr"
+  stays, German numbers are read as German ("um 14 30" stays a time, where
+  it became 1430), and an English sentence gets English capitals;
+  Transcribe a File does the same with "um".
   Parakeet doesn't say which language it heard, so it goes by your settings
   as before.
 
@@ -119,8 +125,9 @@ before 0.15.0, so older entries use that name.
 
 - Numbers as digits: two numbers in a row are no longer joined into a
   "year" outside English, nor in English below 1300, so "um elf
-  fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty"
-  or "twelve fifty" no longer type 1130 and 1250. German times after um,
+  fünfundvierzig" types "um 11:45", not "um 1145", and "eleven thirty",
+  "twelve fifty" or "eleven oh five" no longer type 1130, 1250 and 1105.
+  German times after um,
   ab, bis or gegen and Spanish ones after a las get a colon, as English
   ones after at do.
 

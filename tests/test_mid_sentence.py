@@ -55,8 +55,9 @@ def test_a_name_keeps_its_capital():
 ])
 def test_the_dictation_s_language_decides_what_carries_on_small(monkeypatch, language, said,
                                                                  typed):
-    """Through the pipeline. German carries on small as before: most words
-    after "und" aren't nouns (a noun still loses its capital there)."""
+    """Through the pipeline. German carries on small where the first word is
+    never a noun ("Dann"); a noun keeps its capital
+    (test_a_german_noun_keeps_its_capital_carrying_on)."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(pipeline, "_continues_sentence", lambda: True)
     monkeypatch.setattr(live, "ai_engine", None)

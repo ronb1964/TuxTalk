@@ -41,6 +41,8 @@ READ_MARGIN, MAX_READ = 200, 2000
 _WORD = re.compile(r"\S+")
 # A word without the quotes, brackets and sentence marks around it, so a
 # name's own marks stay: "C#", "C++".
+# A word ending a sentence: its mark, and any quote or bracket closing after it.
+_SENTENCE_END = re.compile(r"[.!?\u2026][\"'\u201d\u2019)\]}]*$")
 _EDGES = re.compile(r"^[\"'\u201c\u201d\u2018\u2019(\[{\u00bf\u00a1]*(.*?)"
                     r"[\"'\u201c\u201d\u2018\u2019)\]}.,;:!?\u2026]*$", re.DOTALL)
 _checked = None          # the last dictation's Message, once it has been looked at
@@ -158,15 +160,25 @@ def find_corrections(typed, before, after, edges=None, from_start=False,
     capitals alone fixes (_capital_only)."""
     if " ".join(typed.split()) in " ".join((before + after).split()):
         return []
-    lead, trail = _anchors(edges)
-    dictation = lead + _words(typed) + trail
     around = ([_START] if from_start else []) + _words(before + after) + (
         [_END] if to_end else [])
+    lead, trail = _anchors(edges)
+    fixes = _corrections(lead + _words(typed) + trail, around, len(lead), len(trail))
+    if not fixes and (lead or trail):
+        # Text typed beside the dictation since then is an insert next to an
+        # anchor, which hides a fix inside it from the anchored match.
+        fixes = _corrections(_words(typed), around, 0, 0)
+    return fixes
+
+
+def _corrections(dictation, around, lead, trail) -> list[Correction]:
+    """find_corrections's work, for *dictation* with its first *lead* and
+    last *trail* words the anchors beside it."""
     runs = _replaced_runs(dictation, around)
     if runs is None:
         runs = _replaced_runs(dictation, around, case=True) or []
         runs = [run for run in runs if _capital_only(dictation, around, run)]
-    if not runs or _edited(dictation, runs, len(lead), len(trail)):
+    if not runs or _edited(dictation, runs, lead, trail):
         return []
     fixes = (_as_correction(dictation, around, run) for run in runs)
     return [fix for fix in fixes if fix is not None]
@@ -211,11 +223,31 @@ def _edited(typed, runs, lead, trail) -> bool:
             or any(i2 - i1 > MAX_WORDS or j2 - j1 > MAX_WORDS for (i1, i2), (j1, j2) in runs))
 
 
+def _within_a_sentence(typed, around, run):
+    """*run* with its typed-over side ending at the sentence end the heard
+    side ends with: words typed after a dictation's last word sit next to
+    the run when the end anchor matched, and "cooper netties." fixed to
+    "Kubernetes. Thanks" means "Kubernetes". None when that side runs across
+    a sentence end the heard side doesn't have."""
+    (i1, i2), (j1, j2) = run
+    heard_end = _SENTENCE_END.search(typed[i2 - 1].raw)
+    for j in range(j1, j2 - 1):
+        meant_end = _SENTENCE_END.search(around[j].raw)
+        if meant_end:
+            if heard_end is None or meant_end.group() != heard_end.group():
+                return None
+            return (i1, i2), (j1, j + 1)
+    return run
+
+
 def _as_correction(typed, around, run) -> Correction | None:
     """The Correction *run* (as _replaced_runs gives it) makes, or None when
     it's an edit rather than a misheard name."""
     from .vocabulary import is_risky
     from .word_cases import is_everyday
+    run = _within_a_sentence(typed, around, run)
+    if run is None:
+        return None
     (i1, i2), (j1, j2) = run
     # Only everyday words typed in is an edit, not a misheard name: asked of
     # what was typed, before a word beside it ("big" to "large" before a
@@ -311,7 +343,7 @@ def _check_last_dictation():
     fixes = [fix for fix in corrections_now(message) or [] if worth_offering(fix)]
     if not fixes:
         return
-    logger.info(f"The last dictation was corrected by hand ({len(fixes)} words); offering "
+    logger.info(f"The last dictation was corrected by hand ({len(fixes)} fixes); offering "
                 "to remember the fixes")
     from . import remember_note
     remember_note.offer(fixes)

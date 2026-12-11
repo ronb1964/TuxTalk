@@ -71,9 +71,12 @@ class Heard(str):
 def heard_in(texts) -> frozenset[str]:
     """The languages Whisper heard *texts* in (Heard): better than
     possible_languages' guess for the text rules, as auto-detect picks for
-    each. Empty where none says (Parakeet, or text from elsewhere)."""
+    each. Empty where none says (Parakeet, or text from elsewhere). Only the
+    pickers' languages: faster-whisper names any of its 99, and a short
+    English "Okay" heard as Welsh would take Welsh's rules, its names'
+    capitals lost."""
     return frozenset(language for text in texts
-                     if (language := getattr(text, "language", None)))
+                     if (language := getattr(text, "language", None)) in KNOWN)
 
 
 # whisper.cpp names the language it heard in full ("german").

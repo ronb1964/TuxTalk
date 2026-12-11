@@ -167,6 +167,8 @@ def test_the_ai_starts_once_the_speech_model_holds_its_graphics_memory(service_m
     """The AI's engine sizes itself to the graphics memory free when it
     starts: started first, it left a 4 GB card no room for Parakeet (#62)."""
     started = service_main()
+    assert "applies the settings" not in started      # that would start the AI at once
+    assert started.index("applies the settings, AI held") < started.index("loads the speech model")
     assert started.index("loads the speech model") < started.index("starts the AI")
 
 

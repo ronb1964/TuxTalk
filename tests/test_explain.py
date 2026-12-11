@@ -74,11 +74,20 @@ def test_the_window_has_the_title_text_tickbox_and_got_it():
         dialog.destroy()
 
 
-def test_a_broken_file_means_explain_again(tmp_path, monkeypatch):
+def test_a_broken_file_means_explain_again_and_the_log_says_why(tmp_path, monkeypatch, caplog):
+    """A tick that didn't stick was logged only below what the log keeps."""
     p = tmp_path / "explained.json"
     p.write_text("{not json")
     monkeypatch.setattr(explain, "_never_path", lambda: str(p))
     assert explain.should_explain("nothing_said")
+    assert "Could not read the explained kinds" in caplog.text
+
+
+def test_a_tick_that_cant_be_saved_is_logged(tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr(explain, "_never_path", lambda: str(tmp_path / "gone" / "explained.json"))
+    explain.never_again("terminal")
+    assert "Could not save the explained kinds" in caplog.text
+    assert "Could not read" not in caplog.text            # no file yet is no problem
 
 
 def test_show_tips_again_brings_everything_back(problems):
