@@ -1097,13 +1097,23 @@ def _screen_locked(run, session):
     return _locked(run, session) == "yes"
 
 
-def _new_screenshots(run, marker):
-    """The screenshot files made in the home folder since *marker* was touched
-    (Spectacle and GNOME both name theirs Screenshot...)."""
-    out = run.vm.ssh(f"find ~ -maxdepth 4 -type f -newer {marker} -iname 'screenshot*' "
+def _screenshots(run, newer=None):
+    """The screenshot files in the home folder (Spectacle and GNOME both
+    name theirs Screenshot...), only those changed since the file *newer*
+    was touched when it's given."""
+    since = f"-newer {newer} " if newer else ""
+    out = run.vm.ssh(f"find ~ -maxdepth 4 -type f {since}-iname 'screenshot*' "
                      "\\( -iname '*.png' -o -iname '*.jpg' \\) -not -path '*/.*' "
                      "2>/dev/null", check=False)
-    return [line for line in out.stdout.splitlines() if line]
+    return {line for line in out.stdout.splitlines() if line}
+
+
+def _new_screenshots(run, marker, before):
+    """The screenshot files a check made: changed since *marker* was touched
+    and not among *before*, those there when it started. Only these are
+    removed afterwards: a picture of the VM's own, from a run with --as-is,
+    is never one of them, even when something touches it meanwhile."""
+    return sorted(_screenshots(run, marker) - before)
 
 
 def screenshot_settled(log):
@@ -1151,7 +1161,7 @@ def _pictures_from(run, phrase_id, shot_name):
     report's screenshot); the pictures are removed again."""
     marker = f"~/{REMOTE}/shot.marker"
     folder_existed = not run.vm.ssh(f"test -d {SCREENSHOTS}/Screenshots", check=False).returncode
-    files = []
+    files, before = [], _screenshots(run)
     try:
         run.vm.ssh(f"touch {marker}")
         _typed, _heard, mark = run.say(phrase_id, wait=False)
@@ -1164,14 +1174,14 @@ def _pictures_from(run, phrase_id, shot_name):
             # for the checks after this one; Escape closes it.
             run.vm.tap("esc")
         time.sleep(2)       # a file still being written
-        files = _new_screenshots(run, marker)
+        files = _new_screenshots(run, marker, before)
         log, shot = run.log_since(mark), run.shot(shot_name)
         sizes = [run.vm.ssh(f"stat -c %s {shlex.quote(f)}", check=False).stdout.strip()
                  for f in files]
         dimensions = [_png_size(run, f) for f in files]
     finally:
         # One last look, so a picture saved late is removed too.
-        for file in {*files, *_new_screenshots(run, marker)}:
+        for file in {*files, *_new_screenshots(run, marker, before)}:
             run.vm.ssh(f"rm -f {shlex.quote(file)}", check=False)
         if not folder_existed:
             run.vm.ssh(f"rmdir {SCREENSHOTS}/Screenshots", check=False)
@@ -1238,7 +1248,7 @@ def _window_picker(run):
     with _open_apps_on(run):
         _allow_screenshots(run)
         run.sink_ready(fresh=True)
-        marker = f"~/{REMOTE}/shot.marker"
+        marker, before = f"~/{REMOTE}/shot.marker", _screenshots(run)
         run.vm.ssh(f"touch {marker}")
         cancelled, shot = None, None
         try:
@@ -1249,11 +1259,11 @@ def _window_picker(run):
             shot = run.shot("window-picker")
             run.vm.tap("esc")
             cancelled = _until(15, lambda: "of the window (cancelled" in run.log_since(mark))
-            files, log = _new_screenshots(run, marker), run.log_since(mark)
+            files, log = _new_screenshots(run, marker, before), run.log_since(mark)
         finally:
             if not cancelled:
                 run.vm.tap("esc")       # a picker still open would hold the keyboard
-            for file in _new_screenshots(run, marker):
+            for file in _new_screenshots(run, marker, before):
                 run.vm.ssh(f"rm -f {shlex.quote(file)}", check=False)
             run.vm.ssh(f"rm -f {marker}", check=False)
     if bad := _not_a_command(run, "take_window_screenshot", log, heard_in(log)):

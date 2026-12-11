@@ -104,6 +104,47 @@ def test_an_unconfirmed_screenshot_is_waited_for(log, settled):
     assert desktop.screenshot_settled(log) is settled
 
 
+class ScreenshotFolder:
+    """The VM's home folder as the screenshot check's ssh commands see it:
+    *old* pictures there before, *touched* ones of them changed while the
+    check runs, and "take a screenshot" saving *saved*."""
+
+    OLD = "/home/ron/Pictures/Screenshot-2026-01-01.png"
+    NEW = "/home/ron/Pictures/Screenshots/Screenshot-now.png"
+
+    def __init__(self):
+        self.files, self.touched, self.removed = {self.OLD}, set(), []
+
+    def ssh(self, command, check=True):
+        out = ""
+        if command.startswith("find ~"):
+            since = self.touched | ({self.NEW} & self.files)
+            out = "\n".join(sorted(since if "-newer" in command else self.files))
+        elif command.startswith("rm -f /"):
+            self.removed.append(command.split()[-1])
+            self.files.discard(command.split()[-1])
+        elif command.startswith("stat"):
+            out = "120"
+        return types.SimpleNamespace(stdout=out, returncode=0)
+
+    def say(self, _phrase_id, wait=True):
+        self.files.add(self.NEW)
+        self.touched.add(self.OLD)
+        return "", "", 0
+
+
+def test_only_the_picture_the_check_took_is_counted_and_removed(clock):
+    """Every screenshot changed since the check began was removed: with
+    --as-is, a picture of the VM's own that something touched meanwhile
+    went too, and counted as a second screenshot."""
+    folder = ScreenshotFolder()
+    run = types.SimpleNamespace(vm=folder, say=folder.say, log_since=lambda _mark: SAVED,
+                                shot=lambda name: name)
+    files, _sizes, _dims, _log, _shot = desktop._pictures_from(run, "take_screenshot", "shot")
+    assert files == [folder.NEW]
+    assert folder.removed == [folder.NEW] and folder.OLD in folder.files
+
+
 @pytest.mark.parametrize("answer, absent", [
     ("('done',)\n", False),
     ("Error: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: no such method\n", True),
