@@ -123,6 +123,17 @@ def test_restore_window_on_hyprland_takes_back_a_window_maximized_and_full_scree
                                    'mode = "fullscreen", action = "unset" })')
 
 
+def test_maximize_window_on_hyprland_maximizes_one_showing_full_screen_with_both_bits(
+        hyprland, actions_on):
+    """3 (maximized and full screen) shows full screen: "maximize window"
+    makes it maximized, as Hyprland's own toggle does, not nothing."""
+    hyprland.lua = False
+    hyprland.window("0xa1", "mpv", 0, fullscreen=3)
+    hyprland.active = "0xa1"
+    assert window_actions.run(WindowRequest("maximize"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ["fullscreen 1"]
+
+
 def test_switch_to_firefox_on_hyprland_focuses_its_window(hyprland, apps, actions_on):
     hyprland.window("0xa1", "firefox", 1, workspace={"id": 4})
     request = WindowRequest("switch", OpenRequest("firefox"))

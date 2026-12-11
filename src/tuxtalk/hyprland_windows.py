@@ -28,8 +28,9 @@ import os
 from .command_phrases import DESKTOP_STEPS, FRONT_WINDOW_ACTIONS, numbered_desktop_after
 from .compositor_ipc import hyprland_request, hyprland_text
 
-# j/clients' "fullscreen": 0 none, 1 maximized, 2 full screen; each one's
-# mode in Lua and in the old words' toggle.
+# j/clients' "fullscreen", a set of bits: 1 maximized, 2 full screen, 3 both
+# (older Hyprlands), which shows full screen; each bit's mode in Lua and in
+# the old words' toggle.
 _MAXIMIZED, _FULL_SCREEN = 1, 2
 _MODES = {_MAXIMIZED: ("maximized", "fullscreen 1"), _FULL_SCREEN: ("fullscreen", "fullscreen 0")}
 # What a tiling compositor has no way to do; the snaps go with them.
@@ -101,7 +102,9 @@ def _focus(client: dict) -> None:
 def _set_maximized(client: dict, maximized: bool) -> None:
     """Maximize *client*, which has the focus, or put it back from maximized
     or full screen. Hyprland's fullscreen is a set of those two bits, so a
-    window can be both (3); full screen is the one taken back first."""
+    window can be both (3); full screen is the one taken back first. Such a
+    window shows full screen, so it isn't maximized yet: maximizing it is
+    what the old words' toggle does too, going by what shows."""
     state = client.get("fullscreen") or 0
     if (state == _MAXIMIZED) if maximized else not state:
         return
