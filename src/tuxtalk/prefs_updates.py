@@ -16,7 +16,8 @@ from .logger import setup_logger
 from .message_box import show_message
 from .prefs_tab import Tab, dropdown, section_title, subheading
 from .progress_window import run_with_progress
-from .ui_style import WARNING_AMBER, follow_links
+from .ui_style import WARNING_AMBER
+from .web_links import follow_links
 
 logger = setup_logger(__name__)
 

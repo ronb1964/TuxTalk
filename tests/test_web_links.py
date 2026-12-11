@@ -4,13 +4,18 @@ starts apps (app_launcher.open_uri, with launch_env's clean environment).
 GTK's own opening handed a browser that wasn't running yet TuxTalk's
 PYTHONHOME, GI_TYPELIB_PATH and AppImage library folders. The browser is
 never really started here: app_launcher.open_uri is replaced, and it says
-the page opened, so GTK's own handler never runs either.
+the page opened. A link no handler of TuxTalk's takes would reach GTK's own
+handler, written in C where no Python stand-in reaches, and open the real
+browser: every link emitted here gets a last handler that stops it, and
+the test fails if that one ran.
 """
+import re
+
 import pytest
 from gi.repository import Gtk
 
 from gtk_text import widgets
-from tuxtalk import app_launcher, message_box, ui_style
+from tuxtalk import app_launcher, message_box, web_links
 
 PAGE = "https://github.com/ronb1964/TuxTalk/discussions"
 
@@ -24,24 +29,33 @@ def opened(monkeypatch):
     return handed
 
 
+def _follow(widget, *args):
+    """Emit *widget*'s activate-link; True when a handler of TuxTalk's took
+    it. A last handler, connected after theirs, stops GTK's own."""
+    fell_through = []
+    widget.connect("activate-link", lambda _w, *_a: fell_through.append(True) or True)
+    taken = widget.emit("activate-link", *args)
+    return taken and not fell_through
+
+
 def test_a_link_in_a_labels_text_opens_through_tuxtalks_launcher(opened):
     label = Gtk.Label()
     label.set_markup(f'Leave a note on <a href="{PAGE}">Discussions</a>.')
-    ui_style.follow_links(label)
-    assert label.emit("activate-link", PAGE) is True
+    web_links.follow_links(label)
+    assert _follow(label, PAGE)
     assert opened == [PAGE]
 
 
 def test_a_link_button_opens_through_tuxtalks_launcher(opened):
     button = Gtk.LinkButton.new_with_label(PAGE, "Send feedback")
-    ui_style.follow_links(button)
-    assert button.emit("activate-link") is True
+    web_links.follow_links(button)
+    assert _follow(button)
     assert opened == [PAGE]
 
 
 @pytest.mark.parametrize("uri", ["mailto:someone@example.com", "file:///tmp/notes.txt"])
 def test_anything_but_a_web_page_is_left_to_gtk(opened, uri):
-    assert ui_style.open_web_page(uri) is False
+    assert web_links.open_web_page(uri) is False
     assert opened == []
 
 
@@ -49,13 +63,12 @@ def test_the_flatpak_leaves_links_to_its_portal(opened, monkeypatch):
     """The portal opens links outside the sandbox, with the desktop's own
     environment."""
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
-    assert ui_style.open_web_page(PAGE) is False
+    assert web_links.open_web_page(PAGE) is False
     assert opened == []
 
 
 def _web_links(window):
     """(widget, address) for every web link in *window*."""
-    import re
     for widget in widgets(window):
         if isinstance(widget, Gtk.LinkButton):
             yield widget, widget.get_uri()
@@ -69,7 +82,7 @@ def _follow_every_link(window, opened):
     assert links
     for widget, address in links:
         args = () if isinstance(widget, Gtk.LinkButton) else (address,)
-        assert widget.emit("activate-link", *args) is True, address
+        assert _follow(widget, *args), address
     assert opened == [address for _widget, address in links]
 
 

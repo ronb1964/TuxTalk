@@ -14,7 +14,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk
 
-from .ui_style import follow_links
+from .web_links import follow_links
 
 
 def message_dialog(closable=True, **kwargs):
@@ -42,8 +42,7 @@ def message_dialog(closable=True, **kwargs):
 
 
 def close_on_escape(window):
-    """Escape closes *window* at once, as it does a dialog: Help, Fix a Word,
-    Report a Problem and Voice Commands all close the same way."""
+    """Escape closes *window* at once, as it does a dialog."""
     def on_key(_window, event):
         if event.keyval != Gdk.KEY_Escape:
             return False

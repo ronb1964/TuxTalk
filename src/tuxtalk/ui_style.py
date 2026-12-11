@@ -4,7 +4,6 @@ Preferences, the dictation service's floating labels):
 - stylesheets on the screen (add_screen_css), the dropdowns' and Preferences'
   own look, the desktop's accent colour;
 - the floating labels' painting and click-through windows;
-- web links opened the way TuxTalk opens apps;
 - the emoji font, and prepare_windows() that loads it and turns on the
   window fitting (window_fit.py);
 - the Fold button.
@@ -66,10 +65,8 @@ colorswatch.dark overlay {
 }
 """
 
-# Style properties resolve from the widget's own context, and a provider added
-# to a window's context does NOT reach that window's children (verified: a child
-# combo still read False). It has to go on the screen, so guard against stacking
-# a fresh provider every time a dialog opens.
+# Set once apply_dropdown_list_style has run in this process: its realize
+# hook must be added only once (add_screen_css already puts a sheet on once).
 _installed = False
 
 
@@ -247,7 +244,6 @@ def _on_widget_realize(widget, *_args):
 # window's children at all, so every selector in it is scoped to this class:
 # it styles these windows and no other. Keep the two in step.
 STYLE_CLASS = "talktype-prefs"
-_tuxtalk_style_installed = False
 
 
 def use_tuxtalk_style(window):
@@ -255,18 +251,14 @@ def use_tuxtalk_style(window):
     Help have: the stylesheet goes on the screen once per process, and
     *window* carries the class its selectors match. A sheet that can't be
     read leaves the theme's look, logged."""
-    global _tuxtalk_style_installed
-    if not _tuxtalk_style_installed:
-        provider = Gtk.CssProvider()
-        try:
-            provider.load_from_path(os.path.join(os.path.dirname(__file__), "prefs_style.css"))
-        except GLib.Error as e:
-            logger.warning(f"Couldn't load TuxTalk's stylesheet: {e}")
-            return
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
-                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        _tuxtalk_style_installed = True
-    window.get_style_context().add_class(STYLE_CLASS)
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "prefs_style.css"), "rb") as sheet:
+            css = sheet.read()
+    except OSError as e:
+        logger.warning(f"Couldn't read TuxTalk's stylesheet: {e}")
+        return
+    if add_screen_css(css):
+        window.get_style_context().add_class(STYLE_CLASS)
 
 
 # The keys that scroll a page while something on it has the focus. A
@@ -304,28 +296,6 @@ def selectable_text(label):
 # For a theme that names no accent: a plain green, the same in the recording
 # indicator and in Preferences' preview of it.
 FALLBACK_ACCENT = (0x4c / 255, 0xaf / 255, 0x50 / 255)
-
-
-def open_web_page(uri) -> bool:
-    """Open *uri* in the user's browser if it's a web page, started as
-    TuxTalk starts apps (app_launcher.open_uri). GTK's own opening started a
-    browser that wasn't running yet with TuxTalk's Python settings and
-    library folders. An activate-link handler's answer: False for anything
-    else, or when it couldn't open (GTK then opens it its own way), and in
-    the Flatpak, whose portal opens links with the desktop's environment."""
-    if os.environ.get("FLATPAK_ID") or not uri.startswith(("https://", "http://")):
-        return False
-    from . import app_launcher
-    return app_launcher.open_uri(uri)
-
-
-def follow_links(widget):
-    """Open the web links of *widget*, a Gtk.LinkButton or a Gtk.Label with
-    links in its markup, with open_web_page."""
-    if isinstance(widget, Gtk.LinkButton):
-        widget.connect("activate-link", lambda button: open_web_page(button.get_uri()))
-    elif isinstance(widget, Gtk.Label):
-        widget.connect("activate-link", lambda _label, uri: open_web_page(uri))
 
 
 def desktop_accent_rgb():

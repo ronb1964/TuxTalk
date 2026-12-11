@@ -15,7 +15,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
-from . import help_text, message_box, ui_style, window_fit
+from . import help_text, message_box, ui_style, web_links, window_fit
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
 
@@ -41,9 +41,9 @@ def _open_report(_widget):
 
 def _on_link(label, uri):
     """Help's Report a problem link opens its window; any other link is a
-    web page (ui_style.open_web_page)."""
+    web page (web_links.open_web_page)."""
     if uri != REPORT_LINK:
-        return ui_style.open_web_page(uri)
+        return web_links.open_web_page(uri)
     _open_report(label)
     return True
 
@@ -259,7 +259,7 @@ def _buttons(window):
     feedback on its own; this is only for people who go looking."""
     feedback_link = Gtk.LinkButton.new_with_label(
         FEEDBACK_URL, "Questions or feedback? Leave a note on TuxTalk Discussions")
-    ui_style.follow_links(feedback_link)
+    web_links.follow_links(feedback_link)
     feedback_link.set_halign(Gtk.Align.START)
     feedback_link.set_margin_top(6)
     close_button = Gtk.Button(label="Close")

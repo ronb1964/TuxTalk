@@ -238,6 +238,8 @@ def test_opening_an_issue_copies_the_report_and_opens_the_form(window, monkeypat
     copied, opened = [], []
     monkeypatch.setattr(win, "_copy", lambda: copied.append(win._text()) or True)
     monkeypatch.setattr(app_launcher, "open_uri", lambda uri: opened.append(uri) or True)
+    monkeypatch.setattr(Gtk, "show_uri_on_window",
+                        lambda *a: pytest.fail("the form went to GTK's opener"))
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     win._on_issue(None)
     assert copied == ["the report"]
@@ -260,7 +262,10 @@ def test_help_problems_opens_it(monkeypatch):
                 for child in widget.get_children():
                     yield from labels(child)
         problems = next(l for l in labels(dialog) if help_dialog.REPORT_LINK in l.get_label())
+        fell_through = []       # GTK's own handler would hand the link to the desktop
+        problems.connect("activate-link", lambda _w, _uri: fell_through.append(True) or True)
         assert problems.emit("activate-link", help_dialog.REPORT_LINK) is True
+        assert fell_through == []
         assert opened == [True]
     finally:
         dialog.destroy()

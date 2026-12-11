@@ -13,7 +13,8 @@ from . import extension_helper
 from .config import saved_hold_key
 from .logger import setup_logger
 from .message_box import show_message
-from .ui_style import follow_links, more_below_bar
+from .ui_style import more_below_bar
+from .web_links import follow_links
 
 logger = setup_logger(__name__)
 

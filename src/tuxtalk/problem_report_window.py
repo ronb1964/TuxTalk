@@ -9,9 +9,10 @@ import threading
 import time
 import urllib.parse
 
-from gi.repository import Gdk, GLib, Gtk
+from gi.repository import GLib, Gtk
 
-from . import ui_style
+from . import web_links
+from .ui_style import WARNING_AMBER
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,6 @@ class ReportWindow:
         the window shows meanwhile."""
         from .message_box import close_on_escape
         from .problem_report import fact, layout_text
-        from .ui_style import WARNING_AMBER
         self.window = Gtk.Window(title="Report a Problem")
         close_on_escape(self.window)
         # Not transient for Help: on KWin 6.7.5 closing this window as one
@@ -159,8 +159,7 @@ class ReportWindow:
             return
         url = issue_url()
         try:
-            if not ui_style.open_web_page(url):
-                Gtk.show_uri_on_window(self.window, url, Gdk.CURRENT_TIME)
+            web_links.show_web_page(url, self.window)
         except GLib.Error as e:
             logger.warning(f"Could not open the bug form ({e.message}); URL: {url}")
             self.status.set_text(f"The report is copied, but the browser didn't open. Go to {url}")

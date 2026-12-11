@@ -9,16 +9,14 @@ how this TuxTalk was installed is installation.
 
 import json
 import logging
-import os
 import re
-import subprocess
 import threading
 import urllib.request
 import urllib.error
 from pathlib import Path
 from typing import Optional, Tuple
 
-from . import gnome_extensions, launch_env
+from . import gnome_extensions
 from .extension_helper import EXTENSION_UUID
 
 logger = logging.getLogger(__name__)
@@ -342,11 +340,13 @@ def check_for_updates() -> dict:
 
 
 def open_release_page(url: str):
-    """Open release page in browser."""
+    """Open the release page in the browser (web_links.show_web_page)."""
+    from gi.repository import GLib
+    from .web_links import show_web_page
     try:
-        subprocess.run(["xdg-open", url], check=True, env=launch_env.clean(os.environ))
-    except Exception as e:
-        logger.error(f"Could not open release page: {e}")
+        show_web_page(url)
+    except GLib.Error as e:
+        logger.error(f"Could not open the release page {url}: {e.message}")
 
 
 def should_check_today(last_check: str) -> bool:
