@@ -124,9 +124,9 @@ before 0.15.0, so older entries use that name.
   Updates tab: an uninstall could close it halfway, and the update's
   install, already asking as root, then put TuxTalk back.
 
-- Uninstalling deletes TuxTalk's log even when you keep your settings:
-  with "Log transcribed text" on, it holds what you dictated, and it
-  stayed behind with nothing said.
+- Uninstalling deletes TuxTalk's log even when you keep your settings, and
+  its question says so: with "Log transcribed text" on, it holds what you
+  dictated, and it stayed behind with nothing said.
 
 - Turning "Log transcribed text" on said your words stay in the log until
   you turn it off. Turning it off only stops new ones; what's logged stays
@@ -193,6 +193,7 @@ before 0.15.0, so older entries use that name.
   GNOME extension on, which tells it which app you're in; without it a
   note says so. In German, "klick auf Speichern" and "Nummern anzeigen".
   Works in a password field too, where nothing is typed: "click Sign in".
+  The Labs tickbox's label and tooltip name it.
 
 - Say "remember that" after retyping a name TuxTalk got wrong, and it's
   remembered as Fix a Word would: hold the dictation key, say only "remember

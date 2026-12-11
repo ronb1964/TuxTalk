@@ -620,7 +620,7 @@ class AdvancedTab(Tab):
         hold = self.config.get("hotkey") or "F8"      # the key Help names too
         check = Gtk.CheckButton(
             label="Apps, windows, keys and the mouse by voice: \u201copen Firefox\u201d, "
-                  "\u201cnew tab\u201d, \u201cmouse grid\u201d")
+                  "\u201cnew tab\u201d, \u201cclick Save\u201d, \u201cmouse grid\u201d")
         check.set_active(bool(self.config.get("open_apps", False)))
         check.set_tooltip_text(
             f"Hold {hold}, say a command, let go: it happens and nothing is typed.\n\n"
@@ -657,6 +657,8 @@ class AdvancedTab(Tab):
             "\u2022 \u201clock screen\u201d, \u201ctake a screenshot\u201d, "
             "\u201cwhat can I say\u201d\n"
             "\u2022 \u201ctake a screenshot of this window\u201d\n"
+            "\u2022 \u201cclick Save\u201d: presses what\u2019s called that in the window;\n"
+            "  \u201cshow numbers\u201d numbers everything that can be clicked\n"
             "\u2022 \u201cmouse grid\u201d, then a number and \u201cclick\u201d: "
             "click with your voice;\n"
             "  \u201cleft 3\u201d, \u201cup\u201d\u2026 move the dot\n"
@@ -669,6 +671,8 @@ class AdvancedTab(Tab):
             "Inside a longer sentence the words are typed as usual.\n"
             "One word alone (copy, pause, next) is typed as a word.\n"
             "Said in a hands-free or Type at pause recording, it ends the recording.\n"
+            "On GNOME the window commands and clicking need TuxTalk\u2019s extension;\n"
+            "Hyprland and Sway have no minimize, snapping or show desktop.\n"
             "More in Help, on the Writing page.")
         check.connect("toggled", lambda c: self.update_config("open_apps", c.get_active()))
         check.set_margin_start(LABS_INDENT)

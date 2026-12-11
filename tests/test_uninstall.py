@@ -99,6 +99,17 @@ def test_the_log_goes_even_when_the_settings_stay(home):
     assert sorted(p.name for p in config.iterdir()) == ["config.toml", "custom_words.txt"]
 
 
+def test_the_question_says_the_log_goes_even_when_the_settings_stay(home):
+    """The settings tickbox says they stay; the log, which can hold what was
+    dictated, goes either way, and the question has to say so."""
+    (home / ".config/tuxtalk/tuxtalk.log").write_text("2026-12-10 - Transcribed: my dictation")
+    assert "its log, which can hold what you dictated" in uninstall.confirm_text(_find(home), 0)
+
+
+def test_with_no_log_the_question_doesnt_name_one(home):
+    assert "its log" not in uninstall.confirm_text(_find(home), 0)
+
+
 def test_a_talktype_log_in_the_old_settings_folder_goes_too(home):
     old = home / ".config/talktype"
     old.mkdir()

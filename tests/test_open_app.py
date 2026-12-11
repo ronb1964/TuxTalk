@@ -385,7 +385,7 @@ def test_a_recording_started_in_the_same_tick_keeps_going(desktop, recording_on,
 # --- Preferences ---------------------------------------------------------------------------
 
 OPEN_APPS_LABEL = ("Apps, windows, keys and the mouse by voice: “open Firefox”, “new tab”, "
-                   "“mouse grid”")
+                   "“click Save”, “mouse grid”")
 
 
 def _labs_boxes(window):
@@ -423,6 +423,15 @@ def test_the_labs_box_names_the_mouse(prefs_window):
     assert "“mouse grid”, then a number and “click”" in tip
     assert "“left 3”, “up”" in tip and "move the dot" in tip
     assert "go to youtube.com" in tip
+
+
+def test_the_labs_box_names_clicking_by_name(prefs_window):
+    """Clicking by name is part of this tickbox; its label and tooltip said
+    nothing of it, so nobody would know to tick it for that."""
+    box = _labs_boxes(prefs_window())[OPEN_APPS_LABEL]
+    assert "“click Save”" in box.get_label()
+    tip = box.get_tooltip_text()
+    assert "“click Save”: presses what’s called that" in tip and "“show numbers”" in tip
 
 
 def test_the_tooltip_names_the_users_own_key(prefs_window):

@@ -749,6 +749,9 @@ def confirm_text(plan, size):
                                         ("the GNOME extension", plan.extension)) if there]
     if desktop:
         lines.append(_and(desktop))
+    if plan.logs:
+        # Gone even when the settings stay; the tickbox below says they stay.
+        lines.append("its log, which can hold what you dictated")
     return "\n".join(f"•  {line}" for line in lines)
 
 
