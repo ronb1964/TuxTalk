@@ -393,6 +393,10 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     ("Non posso venire domani.", "Posso venire domani."),
     ("Não posso ir amanhã.", "Posso ir amanhã."),
     ("Er hat keineswegs recht.", "Er hat recht."),
+    ("Ik heb niets gezien.", "Ik heb alles gezien."),
+    ("Aucun client n'a payé.", "Un client a payé."),
+    ("Nessuno è venuto.", "Tutti sono venuti."),
+    ("Ninguém veio à reunião.", "Todos vieram à reunião."),
     # Made "feel free", it says the same, but another "not" still counts.
     ("Don't hesitate to call me. Don't pay him.", "Feel free to call me. Pay him."),
 ])
