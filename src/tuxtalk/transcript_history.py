@@ -29,9 +29,10 @@ SET_ASIDE_PATTERN = r"\.corrupt-\d{8}-\d{6}(?:-\d+)?"
 
 
 class Kept:
-    """One transcript kept for next time. *languages*: those it was
-    transcribed in (language_limit.possible_languages), for its cleanup;
-    empty for one kept before they were."""
+    """One transcript kept for next time. *languages*: those it may be in
+    by the settings it was transcribed with (language_limit.possible_languages),
+    for the cleanup of a piece without its own language heard; empty for one
+    kept before they were."""
     def __init__(self, path, pieces, total, when, languages=frozenset()):
         self.path, self.pieces, self.total, self.when = path, pieces, total, when
         self.languages = languages
