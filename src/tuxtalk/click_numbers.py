@@ -4,7 +4,7 @@ that one (click_by_name).
 
 Each number is a small label floating over the window, drawn by the
 dictation service through X11 (XWayland) as a popup, like remember_note: it
-never takes the keyboard, so the app keeps it. Without an X display there are
+never takes the keyboard, so the app keeps it, nor a click. Without an X display there are
 no numbers: GTK 3 would make each label an ordinary window that takes the
 focus. A label goes at its target's top-left corner, from where the app says
 the target is in its window and where the desktop says the window is; where
@@ -143,31 +143,13 @@ def _to_screen(window_box):
 
 
 def _label(text):
-    """A small floating label showing *text*, not yet placed."""
-    import gi
-    gi.require_version("Gtk", "3.0")
+    """A small floating label showing *text*, not yet placed. Clicks go
+    through it: it sits on its target's corner, which a real click may aim at."""
     from gi.repository import Gtk
-    from .ui_style import LABEL_FILL, LABEL_TEXT, NEWS_EDGE, never_focused, rounded_box
-    win = Gtk.Window(type=Gtk.WindowType.POPUP)
-    win.set_app_paintable(True)
-    visual = win.get_screen().get_rgba_visual()
-    if visual is not None:
-        win.set_visual(visual)
-    never_focused(win)
-    win.set_keep_above(True)
-
-    def draw(widget, cr):
-        rounded_box(cr, widget.get_allocated_width(), widget.get_allocated_height(), 5)
-        cr.set_source_rgba(*LABEL_FILL)
-        cr.fill_preserve()
-        cr.set_source_rgba(*NEWS_EDGE)
-        cr.set_line_width(1.5)
-        cr.stroke()
-        return False
-    win.connect("draw", draw)
-    colour = "#" + "".join(f"{round(c * 255):02x}" for c in LABEL_TEXT[:3])
+    from .ui_style import LABEL_TEXT_HEX, boxed_popup
+    win = boxed_popup(5, takes_clicks=False)
     label = Gtk.Label()
-    label.set_markup(f'<span foreground="{colour}" weight="bold">'
+    label.set_markup(f'<span foreground="{LABEL_TEXT_HEX}" weight="bold">'
                      f'{GLib.markup_escape_text(text)}</span>')
     for side in ("start", "end", "top", "bottom"):
         getattr(label, f"set_margin_{side}")(_PAD)

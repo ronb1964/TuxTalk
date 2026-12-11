@@ -46,6 +46,20 @@ POPUPS = {
 }
 
 
+def test_a_real_click_goes_through_a_click_number(monkeypatch):
+    """A number sits on its target's top-left corner: a click aimed there
+    landed on the number instead of the button."""
+    shapes = []
+    monkeypatch.setattr(Gtk.Widget, "input_shape_combine_region",
+                        lambda widget, region: shapes.append(region))
+    win = click_numbers._label("3")
+    try:
+        win.realize()
+        assert len(shapes) == 1 and shapes[0] is not None and shapes[0].is_empty()
+    finally:
+        win.destroy()
+
+
 @pytest.mark.parametrize("build", POPUPS.values(), ids=POPUPS.keys())
 def test_the_popup_never_takes_the_keyboard(build):
     win = build()
