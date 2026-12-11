@@ -97,9 +97,13 @@ class ConfigNotLoadedError(Exception):
 
 def load_toml_file(path: str) -> dict:
     """Load a TOML file and return its data as a dict. Raises OSError if it
-    can't be read, or a parse error if the content is not TOML."""
-    file_mode = "rb" if _USE_TOMLLIB else "r"
-    with open(path, file_mode) as f:
+    can't be read, or a parse error if the content is not TOML. The toml
+    fallback (Python 3.10, the AppImage's) reads text: UTF-8, as
+    write_text_atomic writes it, not the locale's encoding."""
+    if _USE_TOMLLIB:
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    with open(path, encoding="utf-8") as f:
         return tomllib.load(f)
 
 

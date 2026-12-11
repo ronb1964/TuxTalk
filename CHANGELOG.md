@@ -387,9 +387,10 @@ before 0.15.0, so older entries use that name.
   ones ticked before: the file was emptied before the new list was written.
 
 - On a computer whose language setting isn't UTF-8, TuxTalk's files are
-  saved in UTF-8, as it reads them: a custom word, a voice command or a
-  kept transcript with a letter like ü or é failed to save, or came back
-  damaged.
+  saved and read in UTF-8: a custom word, a voice command or a kept
+  transcript with a letter like ü or é failed to save, or came back
+  damaged. The same goes for the backup folder you picked and the menu
+  and login launchers when your home folder's name has such a letter.
 
 ## [0.27.0] - 2026-12-08
 

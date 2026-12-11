@@ -180,7 +180,7 @@ def _enabled_entry():
     """The start-at-login entry's lines when it's in place and on, else None.
     Turning it off leaves a Hidden=true stub (set_autostart)."""
     try:
-        with open(_autostart_desktop_path()) as f:
+        with open(_autostart_desktop_path(), encoding="utf-8") as f:
             lines = [line.strip() for line in f]
     except OSError:
         return None
@@ -343,7 +343,7 @@ def refresh_autostart_comment() -> bool:
     from . import config
     path = _autostart_desktop_path()
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines(keepends=True)
     except OSError:
         return False
@@ -357,7 +357,7 @@ def refresh_autostart_comment() -> bool:
         return False
     try:
         tmp = path + ".tmp"
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             f.writelines(lines)
         os.replace(tmp, path)
     except OSError as e:

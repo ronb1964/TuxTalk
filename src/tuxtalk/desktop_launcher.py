@@ -166,7 +166,7 @@ def add_launcher_actions() -> bool:
     try:
         if installation.get_install_type(pkg_query=lambda: "package") != "appimage":
             return False        # packages ship their launcher with the shortcuts
-        with open(DESKTOP_FILE_PATH) as f:
+        with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:
             text = f.read()
         lines = text.splitlines()
         if _HIDDEN_ENTRY_MARK in text or any(l.startswith("Actions=") for l in lines):
@@ -182,7 +182,7 @@ def add_launcher_actions() -> bool:
         actions = desktop_actions(program).split("\n", 1)
         new_lines = lines[:main_end] + [actions[0]] + lines[main_end:]
         tmp = DESKTOP_FILE_PATH + ".tmp"
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             f.write("\n".join(new_lines).rstrip("\n") + "\n" + actions[1])
         os.replace(tmp, DESKTOP_FILE_PATH)
         threading.Thread(target=menu_cache.refresh_menu_cache, daemon=True).start()
@@ -209,7 +209,7 @@ def repair_stale_launcher() -> bool:
             or installation.get_install_type(pkg_query=lambda: "package") != "appimage"):
         return False
     try:
-        with open(DESKTOP_FILE_PATH) as f:
+        with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:
             text = f.read()
     except OSError:
         return False            # no launcher yet
@@ -229,7 +229,7 @@ def repair_stale_launcher() -> bool:
 def desktop_launcher_exists() -> bool:
     """True when the menu launcher exists (the hidden entry doesn't count)."""
     try:
-        with open(DESKTOP_FILE_PATH) as f:
+        with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:
             return _HIDDEN_ENTRY_MARK not in f.read()
     except OSError:
         return False
@@ -240,7 +240,7 @@ def launcher_starts_nothing() -> bool:
     left by an AppImage since deleted, or by a venv since moved."""
     from .autostart import program_missing
     try:
-        with open(DESKTOP_FILE_PATH) as f:
+        with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:
             lines = f.read().splitlines()
     except OSError:
         return False            # no launcher
@@ -290,7 +290,7 @@ def create_hidden_desktop_entry() -> bool:
         os.makedirs(os.path.dirname(DESKTOP_FILE_PATH), exist_ok=True)
         exec_path = desktop_exec_program(running)
         tmp = DESKTOP_FILE_PATH + ".tmp"
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             f.write("[Desktop Entry]\n"
                     "Name=TuxTalk\n"
                     f"Exec={exec_path}\n"

@@ -227,7 +227,7 @@ def _refresh_renamed_entries(home):
         if not os.path.isfile(path):
             continue
         try:
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 text = f.read()
             out = []
             for line in text.splitlines(keepends=True):
@@ -242,7 +242,7 @@ def _refresh_renamed_entries(home):
             new_text = "".join(out)
             if new_text != text:
                 tmp = path + ".tmp"
-                with open(tmp, "w") as f:
+                with open(tmp, "w", encoding="utf-8") as f:
                     f.write(new_text)
                 os.replace(tmp, path)
                 done.append(f"updated {folder}/tuxtalk.desktop for the TuxTalk AppImage and icon")
@@ -290,10 +290,10 @@ def adopt_old_install(home=None, dev=False, running_appimage=None):
             continue
         try:
             if not os.path.exists(new):
-                with open(old) as f:
+                with open(old, encoding="utf-8") as f:
                     text = _rewrite_entry(f.read(), dev)
                 tmp = new + ".tmp"
-                with open(tmp, "w") as f:
+                with open(tmp, "w", encoding="utf-8") as f:
                     f.write(text)
                 os.replace(tmp, new)
                 done.append(f"moved {folder}/talktype{suffix}.desktop to tuxtalk{suffix}.desktop")
