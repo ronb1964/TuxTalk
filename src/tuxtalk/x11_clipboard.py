@@ -33,6 +33,8 @@ _offer = None                       # what it offers now, or None
 _owned_at = None                    # the X server's time when it took the clipboard
 _dictation_read = threading.Event()     # set when an app reads the latest dictation
 _dictation_at = float("-inf")       # time.monotonic() of the latest dictation offered
+_NO_READ_DUE = threading.Event()    # X11Board.schedule's read, with no dictation on offer
+_NO_READ_DUE.set()
 
 # The owner of the user's copy is another app, answering through the X
 # server; GTK waits up to 30 s for one that doesn't. So the copy is asked for
@@ -215,11 +217,15 @@ class X11Board:
 
     @staticmethod
     def schedule(delay, fn):
-        """Run *fn* on a thread of its own once an app has read the latest
-        dictation and *delay* has passed, or after RESTORE_CAP_S; returns
+        """Run *fn* on a thread of its own once *delay* has passed and an
+        app has read the dictation on offer, or after RESTORE_CAP_S; returns
         its cancel(). The service answers the paste itself, so a slow app
-        isn't handed the user's copy instead of the dictation."""
-        read, cancelled, pasted_at = _dictation_read, threading.Event(), time.monotonic()
+        isn't handed the user's copy instead of the dictation. With no
+        dictation on offer (a voice edit's rewrite typed, not pasted), after
+        *delay* alone: no read is coming to wait for."""
+        offer = _offer
+        read = offer.read if offer is not None and offer.read is not None else _NO_READ_DUE
+        cancelled, pasted_at = threading.Event(), time.monotonic()
 
         def wait():
             if _wait_for_read(read, pasted_at, delay, cancelled):
@@ -267,11 +273,17 @@ class X11Selection:
         """The clipboard as text: the probe while this process still offers
         it, asked of nobody, so polling it is quick; once an app has copied,
         that app's text, None when it holds none, _UNREADABLE when it (or
-        GTK's thread) didn't answer in time."""
+        GTK's thread) didn't answer in time. A clipboard manager set to keep
+        every type (CopyQ can be) may take the probe over: its copy is the
+        probe still, so it's asked for when there's no text, or the user's
+        copy would never go back over it."""
         from . import gtk_loop
         try:
             held = gtk_loop.call(_held_probe, timeout=READ_WAIT_S)
-            return held if held is not None else _ask("CLIPBOARD", _request_text)
+            if held is not None:
+                return held
+            text = _ask("CLIPBOARD", _request_text)
+            return _ask("CLIPBOARD", _request_probe) if text is None else text
         except TimeoutError:
             return _UNREADABLE
 
@@ -342,6 +354,15 @@ def _ask(selection, request):
 def _request_text(board, done):
     """For _ask: the selection as text, None when it holds none."""
     board.request_text(lambda _board, text: done(text))
+
+
+def _request_probe(board, done):
+    """For _ask: the probe's text as another owner offers it, else None."""
+    from gi.repository import Gdk
+
+    def got(_board, answer):
+        done(answer.get_data().decode("utf-8", "replace") if answer.get_length() >= 0 else None)
+    board.request_contents(Gdk.Atom.intern(_PROBE_TYPE, False), got)
 
 
 def _request_types(board, done):

@@ -35,7 +35,8 @@ board = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
 hint = board.wait_for_contents(Gdk.Atom.intern("x-kde-passwordManagerHint", False))
 print(repr((board.wait_for_text(), hint and hint.get_data())), flush=True)
 """
-# An app that offers argv[1] (a JSON object of type: text) until its input closes.
+# An app that offers argv[1] (a JSON object of type: text) on the selection
+# argv[2] (CLIPBOARD, or PRIMARY for highlighted text) until its input closes.
 _OFFER_AND_STAY = """
 import json, signal, sys
 import gi
@@ -43,18 +44,17 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GdkX11, GLib, Gtk
 offer = json.loads(sys.argv[1])
+selection = Gdk.Atom.intern(sys.argv[2], False)
 owner = Gtk.Invisible()
 for info, name in enumerate(offer):
-    Gtk.selection_add_target(owner, Gdk.SELECTION_CLIPBOARD, Gdk.Atom.intern(name, False), info)
+    Gtk.selection_add_target(owner, selection, Gdk.Atom.intern(name, False), info)
 owner.connect("selection-get", lambda _w, data, _i, _t: data.set(
     data.get_target(), 8, offer[data.get_target().name()].encode()))
-Gtk.selection_owner_set(owner, Gdk.SELECTION_CLIPBOARD,
-                        GdkX11.x11_get_server_time(owner.get_window()))
+Gtk.selection_owner_set(owner, selection, GdkX11.x11_get_server_time(owner.get_window()))
 
 # The same app copies again on SIGUSR1: the same owner, a new copy.
 def copy_again():
-    Gtk.selection_owner_set(owner, Gdk.SELECTION_CLIPBOARD,
-                            GdkX11.x11_get_server_time(owner.get_window()))
+    Gtk.selection_owner_set(owner, selection, GdkX11.x11_get_server_time(owner.get_window()))
     print("again", flush=True)
     return True
 GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, copy_again)
@@ -109,9 +109,10 @@ def _what_it_read(reader):
 
 
 @contextlib.contextmanager
-def _app_offering(offer):
-    """Another app that has copied *offer* (type: text) and keeps it."""
-    app = subprocess.Popen([sys.executable, "-c", _OFFER_AND_STAY, json.dumps(offer)],
+def _app_offering(offer, selection="CLIPBOARD"):
+    """Another app that has copied *offer* (type: text) and keeps it, or
+    highlighted it with *selection* PRIMARY."""
+    app = subprocess.Popen([sys.executable, "-c", _OFFER_AND_STAY, json.dumps(offer), selection],
                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=_X11_ENV,
                            encoding="utf-8")
     try:
@@ -614,3 +615,58 @@ def test_the_probe_is_no_text_for_a_clipboard_manager_to_keep(x11_only):
     _in_the_service(lambda: x11.X11Selection.offer_probe("tuxtalk-selection-probe-1"))
     assert _in_the_service(x11.X11Selection.text) == "tuxtalk-selection-probe-1"
     assert _what_it_read(_start_reading()) == repr((None, b"secret"))
+
+
+def test_a_rewrite_typed_not_pasted_gets_the_copy_back_without_waiting_for_a_paste(board):
+    """No dictation on offer: no app will read one, and the restore waited
+    the full RESTORE_CAP_S for it, which a quit in that time skipped."""
+    ran = threading.Event()
+    x11.X11Board.schedule(0.05, ran.set)
+    assert ran.wait(x11.RESTORE_CAP_S / 2)
+
+
+def test_a_probe_a_clipboard_manager_took_over_is_still_the_probe(x11_only):
+    """CopyQ set to keep every type takes the probe over as it's offered:
+    its copy has no text, and the user's copy never went back over it."""
+    with contextlib.ExitStack() as apps:
+        def manager_takes_the_probe():
+            marker = x11._offer.data[x11._PROBE_TYPE].decode()
+            apps.enter_context(_app_offering({x11._PROBE_TYPE: marker}))
+            return True
+        with _app_offering(_TEXT):
+            text, _put_back = _in_the_service(
+                lambda: cb.copy_selection(manager_takes_the_probe, wait=0.3))
+        assert text is None
+    assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))
+
+
+def test_a_picture_on_the_clipboard_comes_back_after_a_voice_edit(x11_only):
+    from gi.repository import Gdk, Gtk
+    with contextlib.ExitStack() as apps:
+        def ctrl_c():
+            apps.enter_context(_app_offering({"UTF8_STRING": "the selected words"}))
+            return True
+        with _app_offering({"image/png": "\x89PNG not really"}):
+            text, put_back = _in_the_service(lambda: cb.copy_selection(ctrl_c, wait=3))
+        assert text == "the selected words"
+        _in_the_service(put_back)
+    got = []
+    Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).request_contents(
+        Gdk.Atom.intern("image/png", False), lambda _board, data: got.append(data.get_data()))
+    _pump_until(lambda: got)
+    assert got == ["\x89PNG not really".encode()]
+
+
+def test_a_whole_line_an_editor_copies_with_nothing_selected_is_no_selection(x11_only):
+    """VS Code and Kate copy the line the cursor is on when nothing is
+    selected; what's highlighted is something else, so it's no selection,
+    and the user's copy comes back over the line."""
+    with contextlib.ExitStack() as apps:
+        def ctrl_c():
+            apps.enter_context(_app_offering({"UTF8_STRING": "the whole line\n"}))
+            return True
+        with _app_offering({"UTF8_STRING": "an older selection"}, "PRIMARY"), \
+                _app_offering(_TEXT):
+            text, _put_back = _in_the_service(lambda: cb.copy_selection(ctrl_c, wait=3))
+        assert text is None
+    assert _what_it_read(_start_reading()) == repr(("Grüße, what I copied", None))

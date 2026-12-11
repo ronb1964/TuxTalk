@@ -233,6 +233,11 @@ before 0.15.0, so older entries use that name.
 - An uninstall that closes Preferences takes its window away at once; on
   a rare timing it stayed on screen, frozen, and the uninstall stopped
   with "Preferences is still open".
+- On X11, voice editing puts back what you had copied when a clipboard
+  manager set to keep every kind of copy (CopyQ can be) took over TuxTalk's
+  own short-lived copy; it was left lost. A rewrite typed rather than
+  pasted gets your copy back after a second, not two, so quitting right
+  after it no longer loses the copy.
 
 ## [0.27.0] - 2026-12-08
 
