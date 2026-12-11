@@ -343,5 +343,5 @@ say = "Show numbers."
 [hide_numbers]
 say = "Hide numbers."
 
-[click_documents]
-say = "Click documents."
+[click_recipes]
+say = "Click recipes."
