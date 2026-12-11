@@ -373,8 +373,11 @@ def write_text_atomic(path: str, text: str | bytes, keep_backup: bool = True,
                                     suffix=".tmp")
     try:
         # Bytes as they are: a file put back after a failed restore
-        # (settings_backup) needn't be valid UTF-8.
-        with os.fdopen(fd, "wb" if isinstance(text, bytes) else "w") as f:
+        # (settings_backup) needn't be valid UTF-8. Text is UTF-8 whatever the
+        # locale's encoding, as the readers open it: written in Latin-1 or
+        # ASCII, a word like "Grüße" failed to save or read back damaged.
+        binary = isinstance(text, bytes)
+        with os.fdopen(fd, "wb" if binary else "w", encoding=None if binary else "utf-8") as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())

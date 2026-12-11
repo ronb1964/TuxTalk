@@ -84,7 +84,7 @@ def _never_again():
     there yet, or can't be read or isn't a list of kinds, which is said: the
     tick didn't stick."""
     try:
-        with open(_never_path()) as f:
+        with open(_never_path(), encoding="utf-8") as f:
             kinds = json.load(f).get("never", [])
         if not (isinstance(kinds, list) and all(isinstance(k, str) for k in kinds)):
             raise ValueError("not a list of kinds")

@@ -367,6 +367,11 @@ before 0.15.0, so older entries use that name.
 - Ticking "Don't explain this again" on a full disk no longer loses the
   ones ticked before: the file was emptied before the new list was written.
 
+- On a computer whose language setting isn't UTF-8, TuxTalk's files are
+  saved in UTF-8, as it reads them: a custom word, a voice command or a
+  kept transcript with a letter like ü or é failed to save, or came back
+  damaged.
+
 ## [0.27.0] - 2026-12-08
 
 - Voice commands in Spanish, a first try: set Voice commands in to Español

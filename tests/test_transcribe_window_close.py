@@ -412,6 +412,22 @@ def test_the_one_kept_before_the_list_comes_along(win, tmp_path):
     assert not old.exists() and (tmp_path / "recent-transcripts.json").exists()
 
 
+def test_a_transcript_in_any_language_is_kept_whatever_the_locales_encoding(win, monkeypatch):
+    """With a locale that isn't UTF-8, the list was written in the locale's
+    encoding and read back as UTF-8: "Grüße" failed to save, or came back
+    damaged. Here the locale's encoding is plain ASCII."""
+    real_fdopen = os.fdopen
+
+    def ascii_locale(fd, mode="r", *args, **kwargs):
+        if "b" not in mode:
+            kwargs["encoding"] = kwargs.get("encoding") or "ascii"
+        return real_fdopen(fd, mode, *args, **kwargs)
+    monkeypatch.setattr(os, "fdopen", ascii_locale)
+    assert history.remember("/videos/grüße.mov", [ft.Piece(0, 1, "Viele Grüße, ça va ?")], 1.0)
+    [kept] = history.recent()
+    assert kept.path == "/videos/grüße.mov" and kept.pieces[0].text == "Viele Grüße, ça va ?"
+
+
 # --- Remove ums and repeats ---------------------------------------------------
 
 def test_the_tick_box_cleans_what_is_shown_and_saved(win, monkeypatch, tmp_path):
