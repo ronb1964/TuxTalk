@@ -1,0 +1,59 @@
+"""A whole dictation run through the pipeline as the service runs it
+(pipeline.transcribe_and_inject), with what it types recorded and the text
+around the cursor made up, for the tests of how a dictation ends up typed.
+A test module makes its fixture of fake_desktop."""
+import numpy as np
+
+from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, keyboard_output,
+                     pipeline, screen_message)
+from tuxtalk import live_settings as live
+from tuxtalk import recording_state as rs
+
+
+def fake_desktop(monkeypatch):
+    """What's typed, the window class, and the text around the cursor the
+    app reports (*around*, None: the app doesn't say); *reads* counts the
+    questions. English is the usual language, whatever the computer's."""
+    seen = {"typed": [], "around": None, "reads": 0, "class": None}
+
+    class Keyboard:
+        def typeable(self, text):
+            return text
+
+        def type_text(self, text):
+            seen["typed"].append(text)
+            return True
+
+        def backspaces(self, count):
+            seen["typed"].append(("backspace", count))
+            return True
+
+    def read(cancelled=lambda: False):
+        seen["reads"] += 1
+        seen["cancelled"] = cancelled
+        return seen["around"]
+
+    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
+    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: None)
+    monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
+    monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])
+    monkeypatch.setattr(focused_window, "text_around_cursor", read)
+    monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
+    monkeypatch.setattr(live, "usage_stats", False, raising=False)
+    monkeypatch.setattr(live, "words", [], raising=False)
+    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "en")
+    return seen
+
+
+def dictate(monkeypatch, said, language=None, chunk_role=None, auto_period=True):
+    """*said*, as the engine heard it, transcribed and typed as one second of
+    recording; *auto_period* False for Period at the end: As heard or Never."""
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: said)
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False, language=language,
+                                   auto_period=auto_period, chunk_role=chunk_role,
+                                   message=rs.state.current.message)

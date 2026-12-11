@@ -3,11 +3,10 @@ the cursor where the app says what's there (pipeline._read_cursor and
 _fit_to_cursor), and typed as always where it doesn't."""
 import types
 
-import numpy as np
 import pytest
+from typing_rig import dictate, fake_desktop
 
-from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, keyboard_output,
-                     pipeline, screen_message)
+from tuxtalk import delivery, focused_window, keyboard_output, pipeline
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk import word_cases
@@ -16,49 +15,7 @@ from tuxtalk.sentence_fit import WINDOW
 
 @pytest.fixture
 def desktop(monkeypatch):
-    """What's typed, the window class, and the text around the cursor the
-    app reports (*around*, None: the app doesn't say); *reads* counts the
-    questions."""
-    seen = {"typed": [], "around": None, "reads": 0, "class": None}
-
-    class Keyboard:
-        def typeable(self, text):
-            return text
-
-        def type_text(self, text):
-            seen["typed"].append(text)
-            return True
-
-        def backspaces(self, count):
-            seen["typed"].append(("backspace", count))
-            return True
-
-    def read(cancelled=lambda: False):
-        seen["reads"] += 1
-        seen["cancelled"] = cancelled
-        return seen["around"]
-
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
-    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: None)
-    monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
-    monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])
-    monkeypatch.setattr(focused_window, "text_around_cursor", read)
-    monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
-    monkeypatch.setattr(live, "usage_stats", False, raising=False)
-    monkeypatch.setattr(live, "words", [], raising=False)
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "en")
-    return seen
-
-
-def dictate(monkeypatch, said, language=None, chunk_role=None):
-    monkeypatch.setattr(engine, "transcribe", lambda audio, language: said)
-    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
-    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
-                                   smart_quotes=False, notify_on=False, language=language,
-                                   chunk_role=chunk_role, message=rs.state.current.message)
+    return fake_desktop(monkeypatch)
 
 
 def test_a_word_said_into_the_middle_of_a_sentence_joins_it(desktop, monkeypatch):
@@ -265,11 +222,7 @@ def test_with_period_at_the_end_never_a_dictation_ends_without_one(desktop, monk
                                                                     heard, typed):
     """A full stop said is still typed, and a question mark stays."""
     monkeypatch.setattr(live, "no_final_period", True)
-    monkeypatch.setattr(engine, "transcribe", lambda audio, language: heard)
-    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
-    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
-                                   smart_quotes=False, notify_on=False, auto_period=False,
-                                   message=rs.state.current.message)
+    dictate(monkeypatch, heard, auto_period=False)
     assert desktop["typed"] == [typed]
 
 
@@ -284,6 +237,16 @@ def test_the_text_on_either_side_is_kept_with_the_dictation(desktop, monkeypatch
     told from the text beyond (correction_watch)."""
     desktop["around"] = ("Notes. ", " Bye.")
     dictate(monkeypatch, "Send it to cooper netties.")
+    assert rs.state.current.message.edges == ("Notes. ", " Bye.")
+
+
+def test_type_at_pause_keeps_the_text_beside_its_first_phrase(desktop, monkeypatch):
+    """The dictation starts where its first phrase went: the text beside a
+    later one is the dictation's own."""
+    cursor_reads(monkeypatch, ("Notes. ", " Bye."), ("Notes. Send it", " Bye."),
+                 ("Notes. Send it to cooper netties", " Bye."))
+    dictate(monkeypatch, "Send it.", chunk_role="middle")
+    dictate(monkeypatch, "To cooper netties.", chunk_role="last")
     assert rs.state.current.message.edges == ("Notes. ", " Bye.")
 
 
