@@ -114,6 +114,9 @@ before 0.15.0, so older entries use that name.
 - Uninstalling deletes TuxTalk's log even when you keep your settings:
   with "Log transcribed text" on, it holds what you dictated, and it
   stayed behind with nothing said.
+- Turning "Log transcribed text" on said your words stay in the log until
+  you turn it off. Turning it off only stops new ones; what's logged stays
+  until Clear log now, and the message, its tooltip and Help now say so.
 
 - A dictation starting with a word or number that begins with a dot
   (".NET", ".env", ".25 percent") is no longer taken for a full stop said
