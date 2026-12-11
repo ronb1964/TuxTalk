@@ -16,6 +16,15 @@ before 0.15.0, so older entries use that name.
   finds "löschen"). A screen reader names the Your Words and Snippets
   lists by their titles.
 
+- Ctrl+Alt+O opens Preferences from any window, with the keyboard in its
+  search box, so you can start typing what you're looking for. With
+  Preferences already open behind other windows, it brings it to the front
+  (the tray's Preferences… does that now too, the keyboard back in the
+  box). Pick another key, or None, in Preferences → General → More
+  shortcuts. It isn't Ctrl+Alt+S because KDE Connect uses that for its SMS
+  window. Each desktop holds it back from the app you're in, as it does
+  F8.
+
 - "The word" before a punctuation word stays in the text: "I don't like
   the word comma" types just that, where it typed "I don't like comma."
   "literal comma" still types the word alone. The same in German ("das

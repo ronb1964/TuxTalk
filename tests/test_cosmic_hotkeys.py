@@ -26,10 +26,10 @@ USERS_OWN = """{
 """
 
 
-def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False):
+def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False, prefs=""):
     return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
                                  voice_commands_hotkey=vc, paste_last_hotkey="",
-                                 voice_editing=voice_editing)
+                                 preferences_hotkey=prefs, voice_editing=voice_editing)
 
 
 @pytest.fixture
@@ -66,6 +66,11 @@ def test_the_dictation_keys_become_cosmic_shortcuts(cosmic):
     assert text.startswith("{\n") and text.endswith("}\n")
     assert '(modifiers: [], key: "F8", description: Some("' + ch.DESCRIPTION + '")): ' \
            'Spawn("true"),' in text
+
+
+def test_the_preferences_key_becomes_a_cosmic_shortcut_too(cosmic):
+    ch.claim(_cfg(vc="", prefs="Ctrl+Alt+O"))
+    assert _held(_custom()) == [((), "f8"), ((), "f9"), (("Alt", "Ctrl"), "o")]
 
 
 def test_voice_editing_holds_shift_with_the_key_too(cosmic):

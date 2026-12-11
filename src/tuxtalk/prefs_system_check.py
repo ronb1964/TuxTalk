@@ -560,12 +560,12 @@ class SystemCheck(Tab):
         return [self.config.get(key, "") or "" for key in HOTKEY_KEYS]
 
     def _shortcuts_the_helper_refuses(self):
-        """The Voice Commands / Paste Last shortcuts (only a hand-edited
-        setting can be one) that the hotkey helper won't report."""
+        """The More shortcuts (only a hand-edited setting can be one) that
+        the hotkey helper won't report."""
         from .hotkey_helper_client import refused_shortcut
+        from .settings_schema import SHORTCUT_KEYS
         config = self.config
-        return [value for value in (config.get(key, "") or ""
-                                    for key in ("voice_commands_hotkey", "paste_last_hotkey"))
+        return [value for value in (config.get(key, "") or "" for key in SHORTCUT_KEYS)
                 if refused_shortcut(value)]
 
     def _leave_input_group(self, button):

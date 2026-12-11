@@ -1,7 +1,8 @@
 """The dictation service's side of its D-Bus link to the tray: telling it
 when recording starts and stops and when a hotkey is pressed, and asking it
-to show the voice commands or to restart the service (a microphone stuck in
-the audio system). The tray re-sends these to the GNOME extension.
+to show the voice commands or Preferences, or to restart the service (a
+microphone stuck in the audio system). The tray re-sends these to the GNOME
+extension.
 Every call has a short time limit: a busy or missing tray must never hold
 up a dictation."""
 from . import focused_window
@@ -58,3 +59,8 @@ def restart_service():
 def show_voice_commands():
     """Tell the tray to show the voice commands quick reference."""
     call("ShowVoiceCommands", what="show voice commands via D-Bus")
+
+
+def open_preferences():
+    """Tell the tray to open Preferences, or bring an open one to the front."""
+    call("OpenPreferences", what="open Preferences via D-Bus")

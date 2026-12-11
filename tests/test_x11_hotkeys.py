@@ -27,15 +27,16 @@ pytestmark = pytest.mark.skipif(not (shutil.which("Xvfb") and _XTST),
 
 # evdev codes as X keycodes (evdev + 8)
 _F6, _F7, _F8, _F9 = 64 + 8, 65 + 8, 66 + 8, 67 + 8
-_CTRL, _ALT, _V, _Q = 29 + 8, 56 + 8, 47 + 8, 16 + 8
+_CTRL, _ALT, _V, _Q, _O = 29 + 8, 56 + 8, 47 + 8, 16 + 8, 24 + 8
 _NUM_LOCK = 16
 _CW_EVENT_MASK = 1 << 11
 _KEY_PRESS = 2
 
 
-def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V"):
+def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", prefs=""):
     return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
-                                 voice_commands_hotkey=vc, paste_last_hotkey="")
+                                 voice_commands_hotkey=vc, paste_last_hotkey="",
+                                 preferences_hotkey=prefs)
 
 
 @pytest.fixture
@@ -168,6 +169,12 @@ def test_dictation_keys_no_longer_reach_the_app(app):
     assert app.keys_received() == [_CTRL, _ALT]
     press(_F7)
     assert app.keys_received() == [_F7]      # other keys still arrive
+
+
+def test_the_preferences_key_no_longer_reaches_the_app(app):
+    assert xh.claim(_cfg(prefs="Ctrl+Alt+O"))
+    press(_CTRL, _ALT, _O)
+    assert app.keys_received() == [_CTRL, _ALT]
 
 
 def test_typing_reaches_the_app_while_the_toggle_key_is_still_down(app):

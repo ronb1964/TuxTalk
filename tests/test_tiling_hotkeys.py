@@ -19,10 +19,10 @@ THE_THREE = [(0, "F8"), (0, "F9"), (12, "v")]      # F8, F9 and Ctrl+Alt+V
 SWAY_THREE = ["Ctrl+Mod1+v", "F8", "F9"]
 
 
-def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False):
+def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False, prefs=""):
     return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
                                  voice_commands_hotkey=vc, paste_last_hotkey="",
-                                 voice_editing=voice_editing)
+                                 preferences_hotkey=prefs, voice_editing=voice_editing)
 
 
 @pytest.fixture(autouse=True)
@@ -47,6 +47,11 @@ def _soon(condition):
 def test_the_dictation_keys_become_hyprland_binds(hyprland):
     assert th.claim(_cfg()) is True
     assert hyprland.held() == THE_THREE
+
+
+def test_the_preferences_key_becomes_a_hyprland_bind_too(hyprland):
+    th.claim(_cfg(vc="", prefs="Ctrl+Alt+O"))
+    assert hyprland.held() == [(0, "F8"), (0, "F9"), (12, "o")]
 
 
 def test_left_ctrl_space_is_held_on_hyprland(hyprland):
@@ -127,6 +132,11 @@ def _ours(sway):
 def test_the_dictation_keys_become_sway_bindings(sway):
     assert th.claim(_cfg()) is True
     assert _ours(sway) == SWAY_THREE
+
+
+def test_the_preferences_key_becomes_a_sway_binding_too(sway):
+    th.claim(_cfg(vc="", prefs="Ctrl+Alt+O"))
+    assert _ours(sway) == ["Ctrl+Mod1+o", "F8", "F9"]
 
 
 def test_left_ctrl_space_is_held_on_sway(sway):

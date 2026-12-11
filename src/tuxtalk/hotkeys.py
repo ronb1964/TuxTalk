@@ -322,7 +322,7 @@ def _start_hold_recording(hold_key, held_modifiers, devices, cfg, input_device_i
 
 
 def _handle_key_event(event, hold_key, toggle_key, voice_cmds_combo, held_modifiers,
-                      devices, cfg, input_device_idx, paste_last_combo=None):
+                      devices, cfg, input_device_idx, paste_last_combo=None, prefs_combo=None):
     """Handle a single keyboard event. Both hold (F8) and toggle (F9) are always active.
 
     Grabbed devices are tracked in module state (see keyboard_grab), not
@@ -334,8 +334,8 @@ def _handle_key_event(event, hold_key, toggle_key, voice_cmds_combo, held_modifi
         modifier_hotkeys.guard_alt_tap()
     modifier_hotkeys.note_compose_key(event, (hold_key, toggle_key), held_modifiers)
 
-    if _on_test_or_combo(event, hold_key, toggle_key, voice_cmds_combo, paste_last_combo,
-                         held_modifiers, devices, cfg):
+    if _on_test_or_combo(event, hold_key, toggle_key, (voice_cmds_combo, prefs_combo),
+                         paste_last_combo, held_modifiers, devices, cfg):
         return
     if toggle_key and _toggle_tap_holds_send(event, toggle_key, held_modifiers):
         send_countdown.key_pressed(toggle_key)
@@ -372,16 +372,17 @@ def _on_esc(cfg) -> None:
         click_by_name.hide("Esc")
 
 
-def _on_test_or_combo(event, hold_key, toggle_key, voice_cmds_combo, paste_last_combo,
+def _on_test_or_combo(event, hold_key, toggle_key, window_combos, paste_last_combo,
                       held_modifiers, devices, cfg) -> bool:
     """The hotkey test (presses reported to Preferences instead of
-    recording) and the two combos; True when *event* was theirs."""
+    recording) and the combos (*window_combos*: the cheat sheet's and
+    Preferences'); True when *event* was theirs."""
     if event.value == 1 and _hotkey_test_active():
         _report_test_press(event.code, hold_key, toggle_key)
         return True
     return (_on_paste_last(event, paste_last_combo, held_modifiers, devices, cfg,
                            (hold_key, toggle_key))
-            or _on_voice_commands_combo(event, voice_cmds_combo, held_modifiers, devices))
+            or _on_window_combo(event, *window_combos, held_modifiers, devices))
 
 
 def _stop_recording(cfg) -> None:
@@ -427,24 +428,27 @@ def _on_paste_last(event, combo, held_modifiers, devices, cfg, dictation_keys) -
     return False
 
 
-def _on_voice_commands_combo(event, combo, held_modifiers, devices) -> bool:
-    """The Voice Commands combo (e.g. Ctrl+Shift+H) opens the cheat sheet;
-    True when *event* was its. Not while recording: its brief grab ends by
-    releasing every grab, which would also drop the ones a hold recording
-    depends on."""
-    if not combo or event.value != 1 or rs.state.is_recording:
+def _on_window_combo(event, voice_cmds_combo, prefs_combo, held_modifiers, devices) -> bool:
+    """The combos that open a window through the tray: the Voice Commands
+    one (Ctrl+Alt+V) opens the cheat sheet, the Preferences one (Ctrl+Alt+O)
+    opens Preferences or brings it to the front. True when *event* was one
+    of them. Not while recording: the brief grab ends by releasing every
+    grab, which would also drop the ones a hold recording depends on."""
+    if event.value != 1 or rs.state.is_recording:
         return False
-    required_mods, main_key = combo
-    if event.code != main_key or not check_modifiers_held(required_mods, held_modifiers):
-        return False
-    # Briefly grab the keyboards (not the pointer) to stop the keypress
-    # leaking into the focused app. The same tracked grabs as recording,
-    # released even when the tray call fails, so it can't strand them. The
-    # modifiers are balanced too: a stuck Ctrl in the desktop would be far
-    # worse than a stuck F8.
-    with keyboard_grab.hidden_briefly(devices, {main_key, *held_modifiers}):
-        tray_link.show_voice_commands()
-    return True
+    for combo, show in ((voice_cmds_combo, tray_link.show_voice_commands),
+                        (prefs_combo, tray_link.open_preferences)):
+        if (combo and event.code == combo[1]
+                and check_modifiers_held(combo[0], held_modifiers)):
+            # Briefly grab the keyboards (not the pointer) to stop the
+            # keypress leaking into the focused app. The same tracked grabs
+            # as recording, released even when the tray call fails, so it
+            # can't strand them. The modifiers are balanced too: a stuck Ctrl
+            # in the desktop would be far worse than a stuck F8.
+            with keyboard_grab.hidden_briefly(devices, {combo[1], *held_modifiers}):
+                show()
+            return True
+    return False
 
 
 def _on_hold_key(event, hold_key, held_modifiers, devices, cfg, input_device_idx) -> None:
@@ -538,14 +542,16 @@ def _edit_cancelled_for_shift(devices, cfg) -> bool:
     return True
 
 
-def _helper_watch(devices, hold_key, toggle_key, voice_cmds_combo, paste_last_combo):
+def _helper_watch(devices, hold_key, toggle_key, voice_cmds_combo, paste_last_combo,
+                  prefs_combo=None):
     """Tell the hotkey helper, when it stands in for the keyboards, which keys
-    to report: the dictation keys, Esc, and the two combos."""
+    to report: the dictation keys, Esc, and the three combos."""
     for dev in devices:
         if hasattr(dev, "watch"):
             from .hotkey_helper_client import refused_combo, watch_specs
             for what, combo in (("Voice Commands", voice_cmds_combo),
-                                ("Paste Last Dictation", paste_last_combo)):
+                                ("Paste Last Dictation", paste_last_combo),
+                                ("Open Preferences", prefs_combo)):
                 why = combo and refused_combo(*combo)
                 if why:
                     logger.warning(f"The {what} shortcut won't work with the hotkey helper "
@@ -557,7 +563,8 @@ def _helper_watch(devices, hold_key, toggle_key, voice_cmds_combo, paste_last_co
                       for code in (hold_key, toggle_key)]
             letters = {code: combo.letters for code, combo in combos.items() if combo}
             dev.watch(watch_specs(*usable, ecodes.KEY_ESC,
-                                  (voice_cmds_combo, paste_last_combo), letters))
+                                  (voice_cmds_combo, paste_last_combo, prefs_combo),
+                                  letters))
 
 
 def run(cfg: Settings, input_device_idx, keyboards=None):
@@ -681,6 +688,8 @@ def _keys_to_watch(cfg: Settings, devices):
         notices.warn_no_keyboard(for_user)
     if keys.voice_cmds_combo:
         logger.info(f"Voice Commands hotkey: {keys.vc_hotkey_str}")
+    if keys.prefs_combo:
+        logger.info(f"Preferences hotkey: {cfg.preferences_hotkey}")
     return keys
 
 
@@ -844,18 +853,19 @@ def _follow_combos(cfg: Settings, devices, keys: "hotkey_keys.Hotkeys", level3) 
     (_use_combos), and tell the hotkey helper and the modifier-key check."""
     _use_combos(cfg, keys.combos, level3)
     _helper_watch(devices, keys.hold_key, keys.toggle_key, keys.voice_cmds_combo,
-                  keys.paste_last_combo)
+                  keys.paste_last_combo, keys.prefs_combo)
     modifier_hotkeys.note(devices, keys.hold_key, keys.toggle_key,
                           *_combo_presses.held_with(keys.hold_key),
                           *_combo_presses.held_with(keys.toggle_key))
 
 
 def _on_shortcuts(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, cfg) -> None:
-    """Paste Last Dictation's and the cheat sheet's combos for *event*, a
-    key the combo dictation keys didn't pass on (combo_keys.Presses)."""
+    """Paste Last Dictation's, the cheat sheet's and Preferences' combos for
+    *event*, a key the combo dictation keys didn't pass on (combo_keys.Presses)."""
     if not _on_paste_last(event, keys.paste_last_combo, held_modifiers, devices, cfg,
                           (keys.hold_key, keys.toggle_key)):
-        _on_voice_commands_combo(event, keys.voice_cmds_combo, held_modifiers, devices)
+        _on_window_combo(event, keys.voice_cmds_combo, keys.prefs_combo, held_modifiers,
+                         devices)
 
 
 def _on_key_event(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, cfg: Settings,
@@ -886,7 +896,8 @@ def _on_key_event(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, c
             svc.last_activity = now
         _handle_key_event(key_event, keys.hold_key, keys.toggle_key, keys.voice_cmds_combo,
                           held_modifiers, devices, cfg, svc.input_device_idx,
-                          paste_last_combo=keys.paste_last_combo)
+                          paste_last_combo=keys.paste_last_combo,
+                          prefs_combo=keys.prefs_combo)
 
 
 def _read_key_events(devices, keys: "hotkey_keys.Hotkeys", held_modifiers, cfg: Settings, svc,

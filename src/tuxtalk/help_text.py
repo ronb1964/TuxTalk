@@ -67,15 +67,16 @@ def install_facts():
 
 
 def _keys(is_flatpak):
-    """(hold, toggle, paste) as Help names them: the keys in the settings, so
-    Help never says F8 to someone who picked F6. On the Flatpak the desktop
-    assigns the two dictation keys and there is no Paste Last shortcut."""
+    """(hold, toggle, paste, preferences) as Help names them: the keys in the
+    settings, so Help never says F8 to someone who picked F6. On the Flatpak
+    the desktop assigns the two dictation keys and there are no Paste Last
+    or Preferences shortcuts."""
     if is_flatpak:
-        return "your Hold-to-talk key", "your Toggle key", ""
+        return "your Hold-to-talk key", "your Toggle key", "", ""
     from .config import load_config, saved_hold_key
     cfg = load_config()
     return (saved_hold_key(), cfg.toggle_hotkey or "F9",
-            getattr(cfg, "paste_last_hotkey", ""))
+            getattr(cfg, "paste_last_hotkey", ""), getattr(cfg, "preferences_hotkey", ""))
 
 
 def _no_hotkey_tips(is_flatpak, keys_where):
@@ -189,7 +190,7 @@ def _values():
     f = install_facts()
     is_flatpak = f["is_flatpak"]
     keys = _keys(is_flatpak)
-    hold, toggle, paste_key = (GLib.markup_escape_text(k) for k in keys)
+    hold, toggle, paste_key, prefs_key = (GLib.markup_escape_text(k) for k in keys)
 
     # --- format-aware phrasing --------------------------------------------------
     keys_where = ("your desktop's <b>System Settings → Keyboard → Shortcuts</b> "
@@ -255,6 +256,8 @@ def _values():
                  "typed again. " if paste_key else "")
     paste_line = (f"<b>{paste_key}</b> types your last dictation again, and\n    "
                   if paste_key else "")
+    prefs_open = (f" <b>{prefs_key}</b> opens Preferences\n  from any window, the keyboard "
+                  "already in the box." if prefs_key else "")
     key_choice_tip = _key_choice_tip(is_flatpak, keys_where)
 
     # The Flatpak's shortcuts portal never hears Esc.
@@ -270,7 +273,8 @@ def _values():
 
     return {"hold": hold, "toggle": toggle, "paste_tip": paste_tip, "esc_tip": esc_tip,
             "ctrl_space_line": _ctrl_space_line(keys),
-            "paste_line": paste_line, "key_choice_tip": key_choice_tip,
+            "paste_line": paste_line, "prefs_open": prefs_open,
+            "key_choice_tip": key_choice_tip,
             "mouse_tip": _mouse_tip(hold, is_flatpak),
             "shortcut_line": shortcut_line, "typing_para": typing_para,
             "clipboard_privacy": _clipboard_privacy(is_flatpak),

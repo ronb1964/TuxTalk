@@ -171,6 +171,8 @@ class Settings:
     voice_commands_hotkey: str = "Ctrl+Alt+V"  # hotkey combo to open voice commands quick reference
     # hotkey combo that types the last dictation again ("" = off)
     paste_last_hotkey: str = "Ctrl+Alt+P"
+    # hotkey combo that opens Preferences, or brings it to the front ("" = off)
+    preferences_hotkey: str = "Ctrl+Alt+O"
     auto_check_updates: bool = True      # automatically check for updates on startup (once per day)
     last_update_check: str = ""          # ISO timestamp of last update check
     # "auto" (detect language) or "manual" (use `language`); UI state for prefs
@@ -544,6 +546,7 @@ LIVE_APPLIED_KEYS = {
     "toggle_hotkey",
     "voice_commands_hotkey",
     "paste_last_hotkey",
+    "preferences_hotkey",
     "mode",
     "key_delay",
     "indicator_position",
@@ -613,6 +616,8 @@ LIVE_APPLIED_KEYS = {
 
 
 HOTKEY_KEYS = ("hotkey", "toggle_hotkey")
+# The More shortcuts: combos that do one thing each, never dictate.
+SHORTCUT_KEYS = ("voice_commands_hotkey", "paste_last_hotkey", "preferences_hotkey")
 
 
 def unapplied_hotkeys(shown: dict, saved: dict) -> list:

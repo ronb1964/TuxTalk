@@ -35,6 +35,12 @@ PASTE_LAST_KEYS = [
     ("Ctrl+Alt+P", "Ctrl+Alt+P (recommended)"),
     ("Ctrl+Super+P", "Ctrl+Super+P"),
 ]
+# Not Ctrl+Alt+S: KDE Connect opens its SMS window with it.
+PREFERENCES_KEYS = [
+    ("", "None (disabled)"),
+    ("Ctrl+Alt+O", "Ctrl+Alt+O (recommended)"),
+    ("Ctrl+Super+O", "Ctrl+Super+O"),
+]
 
 # What the hold and toggle dropdowns show for a blank key (_apply_hotkey_fallbacks).
 _KEY_SHOWN_WHEN_BLANK = {"hotkey": "F8", "toggle_hotkey": "F9"}
@@ -86,10 +92,11 @@ def hotkey_change_message(cfg, changed, refused, apps=None, unheard=(), others=(
 
 def _kde_clashes(cfg, changed, refused, apps):
     """[(our name for the key, the app or None)] for the changed dictation keys
-    KDE already uses."""
+    and shortcuts KDE already uses."""
     # KDE reports keys in Qt's spelling (Super is "Meta"): map back to ours.
     from .hotkey_claims import qt_key_sequence
-    all_keys = ("hotkey", "toggle_hotkey", "voice_commands_hotkey", "paste_last_hotkey")
+    from .settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
+    all_keys = (*HOTKEY_KEYS, *SHORTCUT_KEYS)
     if not changed & set(all_keys):
         return []
     ours = {qt_key_sequence(cfg.get(k)): cfg.get(k) for k in all_keys if cfg.get(k)}
@@ -290,10 +297,10 @@ class GeneralTab(Tab):
         return row
 
     def _build_shortcuts(self, grid, row):
-        """The More shortcuts fold: the commands cheat sheet and Paste Last
-        Dictation. Both work out of the box, so they stay folded and the
-        section shows only the keys people dictate with. Returns the next
-        free row."""
+        """The More shortcuts fold: the commands cheat sheet, Paste Last
+        Dictation and Open Preferences. They work out of the box, so they stay
+        folded and the section shows only the keys people dictate with.
+        Returns the next free row."""
         self.shortcuts_fold = fold(grid, row, "Show more shortcuts",
                                              "Hide more shortcuts")
         shortcuts = self.shortcuts_fold.content
@@ -318,6 +325,16 @@ class GeneralTab(Tab):
         shortcuts.attach(label, 0, 1, 1, 1)
         self.pl_hotkey_combo = self._shortcut_combo(label, PASTE_LAST_KEYS, "paste_last_hotkey")
         shortcuts.attach(self.pl_hotkey_combo, 1, 1, 1, 1)
+
+        label = Gtk.Label(label="Open Preferences:", xalign=0)
+        label.set_tooltip_text(
+            "Press this key combo to open Preferences, ready to type in its search box.\n"
+            "With Preferences open behind other windows, it brings it to the front.\n"
+            "Leave set to 'None' to turn it off.")
+        shortcuts.attach(label, 0, 2, 1, 1)
+        self.prefs_hotkey_combo = self._shortcut_combo(label, PREFERENCES_KEYS,
+                                                       "preferences_hotkey")
+        shortcuts.attach(self.prefs_hotkey_combo, 1, 2, 1, 1)
         self._update_shortcuts_summary()
         return row + 1
 
@@ -485,12 +502,13 @@ class GeneralTab(Tab):
         combo.set_active_id(picked or shown)
 
     def _update_shortcuts_summary(self):
-        """The two keys beside the More shortcuts button, as they are now."""
+        """The keys beside the More shortcuts button, as they are now."""
         def key(combo):
             return combo.get_active_id() or "off"
         self.shortcuts_fold.set_summary(GLib.markup_escape_text(
             f"cheat sheet {key(self.vc_hotkey_combo)}"
-            f" · paste last {key(self.pl_hotkey_combo)}"))
+            f" · paste last {key(self.pl_hotkey_combo)}"
+            f" · Preferences {key(self.prefs_hotkey_combo)}"))
 
     def _on_auto_timeout_toggled(self, checkbox):
         """Show or hide the minutes with the Power Saving tickbox."""
@@ -513,8 +531,8 @@ class GeneralTab(Tab):
         """After OK or Apply with a changed hotkey: offer the hotkey test,
         and say so if KDE already uses the key. True when it asked, so Apply
         doesn't also say "Settings applied"."""
-        from .settings_schema import HOTKEY_KEYS
-        if not set(changed) & {*HOTKEY_KEYS, "voice_commands_hotkey", "paste_last_hotkey"}:
+        from .settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
+        if not set(changed) & {*HOTKEY_KEYS, *SHORTCUT_KEYS}:
             return False
         from .kwin_hotkeys import app_shortcuts_since
         from .secure_input import unheard_keys

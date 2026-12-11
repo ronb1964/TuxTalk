@@ -409,6 +409,7 @@ remapper, for instance). Log out and back in afterwards.
 | **F8** | Hold to record, release to transcribe (hold-to-talk) |
 | **F9** | Press once to start, press again to stop (tap-to-toggle) |
 | **Ctrl+Alt+P** | Types your last dictation again, wherever your cursor is |
+| **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
 No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on Hyprland that needs its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
@@ -445,7 +446,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Fix a Word.** Teach it a name or term it keeps getting wrong. Or just say "fix that word" right after a dictation.
 - **Learns from your fixes.** Retype a name it got wrong and say "remember that", or start your next dictation and a small note asks whether to remember it. Nothing is saved unless you say so, and up to three names fixed in one dictation are remembered together. In apps that let TuxTalk read the text around the cursor, in English for now.
 - **Help you can search.** Type in Help, or press Ctrl+F, and every card and voice command that matches shows up with the tab it's on; click one to go there.
-- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is, like Advanced → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it.
+- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is, like Advanced → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it. Ctrl+Alt+O opens Preferences from any window with the keyboard already in that box.
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
 - **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10. If the engine fails partway, what it had done is kept, and it tells you when part of a file's sound was damaged.
 - **Pauses your music and videos** while you talk, and starts back up only what it paused.

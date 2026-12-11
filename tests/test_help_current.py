@@ -222,7 +222,7 @@ def test_labs_intro_lists_opening_apps(monkeypatch):
 def _terminals(monkeypatch, hold, toggle="F9"):
     """The Terminals section's text, with *hold* and *toggle* as the saved keys."""
     from tuxtalk import help_text
-    monkeypatch.setattr(help_text, "_keys", lambda _flatpak: (hold, toggle, ""))
+    monkeypatch.setattr(help_text, "_keys", lambda _flatpak: (hold, toggle, "", ""))
     return next(text for title, text in help_text.tabs() if "Terminals" in title)
 
 

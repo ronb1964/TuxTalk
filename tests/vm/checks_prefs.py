@@ -128,7 +128,7 @@ def prefs_folds(run):
     texts = run.vm.ui("texts", PREFS) or []
     if find(run, "button", "Show more shortcuts") is None:
         problems.append("no “Show more shortcuts” button")
-    elif "cheat sheet Ctrl+Alt+V · paste last Ctrl+Alt+P" not in texts:
+    elif "cheat sheet Ctrl+Alt+V · paste last Ctrl+Alt+P · Preferences Ctrl+Alt+O" not in texts:
         problems.append("the shortcut keys aren't beside “Show more shortcuts”")
     if find(run, "button", "Change model, device or language") is None:
         problems.append("no “Change model, device or language” button")
@@ -300,5 +300,57 @@ def prefs_model_switch(run):
     outcome = verdict(problems, "Parakeet to small and back: Preferences stayed open and the "
                                 "Language list kept “Several languages…”; small again, then "
                                 "Cancel kept Parakeet")
+    outcome.screenshot = shot
+    return outcome
+
+
+@check("Preferences", "prefs_key",
+       "Ctrl+Alt+O opens Preferences, the keyboard in its search box, and brings it forward")
+def prefs_key(run):
+    """Pressed in the test window, the key opens Preferences and types
+    nothing there; pressed again with the test window clicked in front, it
+    brings Preferences back in front, the keyboard in the search box both
+    times. The tray says which it did in the log."""
+    def search_focused():
+        found = run.vm.ui("find", "text|entry", "Search Preferences", PREFS, timeout=3)
+        return found is not None and "focused" in found["states"]
+
+    def prefs_in_front():
+        return any(w["title"] == PREFS and "active" in w["states"]
+                   for w in run.vm.ui("windows") or [])
+
+    # The last check's Cancel lets go of the pidfile a moment before its
+    # Preferences exits (prefs_model_switch).
+    run.vm.ssh("timeout 10 sh -c 'while pgrep -f [t]uxtalk.prefs >/dev/null; do sleep 0.3; done'",
+               check=False)
+    run.sink_ready(fresh=True)
+    mark = run.log_mark()
+    run.vm.tap("ctrl", "alt", "o")
+    if run.vm.ui("find", "page tab", "General", PREFS, timeout=30) is None:
+        return Outcome("fail", "Ctrl+Alt+O didn't open Preferences",
+                       screenshot=run.shot("prefs-key"))
+    problems = []
+    try:
+        time.sleep(1)
+        if not search_focused():
+            problems.append("opened, the keyboard wasn't in the search box")
+        run.sink_ready()                      # the test window clicked in front
+        run.vm.tap("ctrl", "alt", "o")
+        if run.wait_log(mark, "Preferences already open; brought it to the front",
+                        timeout=10) is None:
+            problems.append("the tray never said it brought Preferences to the front")
+        time.sleep(1.5)
+        if not prefs_in_front():
+            problems.append("pressed again, Preferences didn't come to the front")
+        elif not search_focused():
+            problems.append("brought forward, the keyboard wasn't in the search box")
+        shot = run.shot("prefs-key")
+    finally:
+        run.vm.ui("click", "button", "Cancel", PREFS, timeout=5)
+    if run.sink_text():
+        problems.append(f"the test window got {run.sink_text()!r}")
+    outcome = verdict(problems, "Ctrl+Alt+O opened Preferences with the keyboard in the search "
+                                "box; pressed again it came back in front, the keyboard in the "
+                                "box; nothing typed into the test window")
     outcome.screenshot = shot
     return outcome

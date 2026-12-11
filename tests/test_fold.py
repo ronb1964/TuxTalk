@@ -66,14 +66,18 @@ def _prefs(config):
 
 def test_more_shortcuts_shows_the_keys_beside_its_button():
     w = _prefs({})
-    w.vc_hotkey_combo, w.pl_hotkey_combo = Gtk.ComboBoxText(), Gtk.ComboBoxText()
-    for combo, key in ((w.vc_hotkey_combo, "Ctrl+Alt+V"), (w.pl_hotkey_combo, "Ctrl+Alt+P")):
+    w.vc_hotkey_combo, w.pl_hotkey_combo, w.prefs_hotkey_combo = (
+        Gtk.ComboBoxText(), Gtk.ComboBoxText(), Gtk.ComboBoxText())
+    for combo, key in ((w.vc_hotkey_combo, "Ctrl+Alt+V"), (w.pl_hotkey_combo, "Ctrl+Alt+P"),
+                       (w.prefs_hotkey_combo, "Ctrl+Alt+O")):
         combo.append("", "None (disabled)")
         combo.append(key, key)
     w.vc_hotkey_combo.set_active_id("")
     w.pl_hotkey_combo.set_active_id("Ctrl+Alt+P")
+    w.prefs_hotkey_combo.set_active_id("Ctrl+Alt+O")
     GeneralTab._update_shortcuts_summary(w)
-    assert w.shortcuts_fold.summary.get_text() == "cheat sheet off · paste last Ctrl+Alt+P"
+    assert w.shortcuts_fold.summary.get_text() == (
+        "cheat sheet off · paste last Ctrl+Alt+P · Preferences Ctrl+Alt+O")
 
 
 def test_fine_position_says_how_far_the_indicator_moved():

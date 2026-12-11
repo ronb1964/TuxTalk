@@ -483,11 +483,14 @@ class PreferencesWindow:
         return False
 
     def bring_to_front(self, tab=None):
-        """Show this window in front of the others (another "open" happened)."""
+        """Show this window in front of the others (another "open" happened),
+        the keyboard in the search box as when it opened: the Preferences
+        shortcut is pressed to find a setting."""
         if tab:
             self.select_tab(tab)
         from .raise_window import raise_window
         raise_window(self.window)
+        self.search.box.grab_focus()
 
     def update_config(self, key, value):
         """Change a setting in the window; Apply or OK saves it (and only

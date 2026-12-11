@@ -110,6 +110,7 @@ def keys_to_claim(cfg):
         ("toggle", "tap to start and stop", getattr(cfg, "toggle_hotkey", "")),
         ("voice-commands", "voice commands", getattr(cfg, "voice_commands_hotkey", "")),
         ("paste-last", "paste last dictation", getattr(cfg, "paste_last_hotkey", "")),
+        ("preferences", "open Preferences", getattr(cfg, "preferences_hotkey", "")),
     )
     if getattr(cfg, "voice_editing", False):
         roles += tuple((f"edit-{role}", "voice edit", f"Shift+{name}")

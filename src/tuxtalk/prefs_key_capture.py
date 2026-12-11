@@ -59,7 +59,8 @@ def refusal_for(name: str, other: str, config, typing_mods=None) -> str | None:
     typing_modifiers; read here when None). The layout is asked only for a
     combo: the desktop can take seconds to answer, and GTK waits."""
     shortcuts = (("cheat sheet", config.get("voice_commands_hotkey") or ""),
-                 ("paste last dictation", config.get("paste_last_hotkey") or ""))
+                 ("paste last dictation", config.get("paste_last_hotkey") or ""),
+                 ("Preferences", config.get("preferences_hotkey") or ""))
     if typing_mods is None:
         typing_mods = typing_modifiers() if "+" in name else frozenset()
     return dictation_keys.refusal(name, other, bool(config.get("voice_editing")),

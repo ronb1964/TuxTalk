@@ -126,6 +126,8 @@ class Hotkeys(NamedTuple):
     voice_cmds_combo: tuple | None
     voice_cmds_main_key: int | None
     paste_last_combo: tuple | None = None
+    # The combo that opens Preferences (config preferences_hotkey).
+    prefs_combo: tuple | None = None
     # The dictation keys that are combos (Alt+D), as combo_keys.ComboKey.
     combos: tuple = ()
 
@@ -143,10 +145,11 @@ class Hotkeys(NamedTuple):
             voice_cmds_combo=voice_cmds_combo,
             voice_cmds_main_key=voice_cmds_combo[1] if voice_cmds_combo else None,
             paste_last_combo=parse_hotkey_combo(getattr(cfg, "paste_last_hotkey", "")),
+            prefs_combo=parse_hotkey_combo(getattr(cfg, "preferences_hotkey", "")),
             combos=tuple(combo for combo in map(parse, filter(None, names)) if combo),
         )
 
     def watched(self) -> tuple:
         """The keys whose presses count as using TuxTalk (for Power Saving)."""
         return (self.hold_key, self.toggle_key, ecodes.KEY_ESC, self.voice_cmds_main_key,
-                self.paste_last_combo[1] if self.paste_last_combo else None)
+                *(combo[1] for combo in (self.paste_last_combo, self.prefs_combo) if combo))

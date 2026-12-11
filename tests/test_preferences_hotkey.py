@@ -1,0 +1,219 @@
+"""Open Preferences: a key combination (Ctrl+Alt+O by default) that opens
+Preferences from any window, or brings an open one to the front, with the
+keyboard in its search box. Not Ctrl+Alt+S: KDE Connect opens its SMS
+window with that.
+
+The service hears the combo below the desktop and asks the tray, as the
+Voice Commands combo does; each desktop holds it back from the focused app
+like the other shortcuts (each desktop's own test file pins its part).
+"""
+from types import SimpleNamespace
+
+import pytest
+from evdev import ecodes
+
+from conftest import KeyEvent
+from tuxtalk import config, gnome_hotkeys, hotkey_keys, hotkeys, keyboard_grab, kwin_hotkeys
+from tuxtalk import recording_state as rs
+from tuxtalk import tray_link
+from tuxtalk.hotkey_helper_client import watch_specs
+
+O = ecodes.KEY_O
+CTRL, ALT = ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT
+COMBO = ({"CTRL", "ALT"}, O)
+
+
+@pytest.fixture
+def tray(monkeypatch):
+    """The tray calls and the keyboard grab, recorded."""
+    seen = {"opened": 0, "cheat_sheet": 0, "hidden": []}
+    monkeypatch.setattr(tray_link, "open_preferences",
+                        lambda: seen.__setitem__("opened", seen["opened"] + 1))
+    monkeypatch.setattr(tray_link, "show_voice_commands",
+                        lambda: seen.__setitem__("cheat_sheet", seen["cheat_sheet"] + 1))
+    monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding",
+                        lambda devs, codes: seen["hidden"].append(set(codes)))
+    monkeypatch.setattr(keyboard_grab, "release_all", lambda **_k: None)
+    monkeypatch.setattr(rs.state, "is_recording", False)
+    monkeypatch.setattr(rs.state, "paste_last", None, raising=False)
+    return seen
+
+
+def send(code, value, held, combo=COMBO, cheat_sheet=None):
+    """Deliver one key event the way the main loop does: modifier state first."""
+    if code in (CTRL, ALT):
+        (held.add if value else held.discard)(code)
+    hotkeys._handle_key_event(KeyEvent(code, value), ecodes.KEY_F8, None, cheat_sheet,
+                              held, [], SimpleNamespace(), 0, prefs_combo=combo)
+
+
+def press_combo(held, **kwargs):
+    for code in (CTRL, ALT, O):
+        send(code, 1, held, **kwargs)
+
+
+# --- the key -------------------------------------------------------------------------
+
+def test_the_combo_opens_preferences_and_hides_its_keys_from_the_app(tray):
+    press_combo(set())
+    assert tray["opened"] == 1
+    assert tray["hidden"] == [{O, CTRL, ALT}]
+
+
+def test_o_alone_or_with_one_modifier_is_left_to_the_app(tray):
+    held = set()
+    send(O, 1, held)
+    send(CTRL, 1, held)
+    send(O, 1, held)
+    assert tray["opened"] == 0 and tray["hidden"] == []
+
+
+def test_not_while_recording(tray, monkeypatch):
+    """Its brief grab ends by letting go of every grab, a hold recording's too."""
+    monkeypatch.setattr(rs.state, "is_recording", True)
+    press_combo(set())
+    assert tray["opened"] == 0 and tray["hidden"] == []
+
+
+def test_turned_off_it_does_nothing(tray):
+    press_combo(set(), combo=None)
+    assert tray["opened"] == 0
+
+
+def test_the_cheat_sheet_combo_still_opens_the_cheat_sheet(tray):
+    held = set()
+    for code in (CTRL, ALT, ecodes.KEY_V):
+        send(code, 1, held, cheat_sheet=({"CTRL", "ALT"}, ecodes.KEY_V))
+    assert tray["cheat_sheet"] == 1 and tray["opened"] == 0
+
+
+def test_after_a_combo_dictation_key_passes_it_on_too(tray):
+    """With Super+P dictating, a key the combo dictation keys didn't pass on
+    goes to the shortcuts directly (hotkeys._on_shortcuts)."""
+    keys = hotkey_keys.Hotkeys.from_settings(config.Settings(hotkey="F8", toggle_hotkey="F9"))
+    hotkeys._on_shortcuts(KeyEvent(O, 1), keys, {CTRL, ALT}, [], SimpleNamespace())
+    assert tray["opened"] == 1
+
+
+def test_the_tray_is_asked_through_its_open_preferences(monkeypatch):
+    """The same D-Bus call as tuxtalk --open preferences: the tray opens
+    Preferences, or brings an open one to the front (tray.open_preferences)."""
+    calls = []
+    monkeypatch.setattr(tray_link, "call", lambda method, *a, **k: calls.append(method))
+    tray_link.open_preferences()
+    assert calls == ["OpenPreferences"]
+
+
+# --- the setting --------------------------------------------------------------------
+
+def test_on_by_default():
+    assert config.Settings().preferences_hotkey == "Ctrl+Alt+O"
+
+
+def test_the_service_reads_the_setting_and_counts_it_as_use():
+    keys = hotkey_keys.Hotkeys.from_settings(config.Settings(
+        hotkey="F8", toggle_hotkey="F9", preferences_hotkey="Ctrl+Super+O"))
+    assert keys.prefs_combo == ({"CTRL", "SUPER"}, O)
+    assert O in keys.watched()          # Power Saving counts it as using TuxTalk
+    off = hotkey_keys.Hotkeys.from_settings(config.Settings(
+        hotkey="F8", toggle_hotkey="F9", preferences_hotkey=""))
+    assert off.prefs_combo is None and O not in off.watched()
+
+
+def test_the_hotkey_helper_is_asked_to_report_it():
+    asked = []
+    hotkeys._helper_watch([SimpleNamespace(watch=asked.extend)], ecodes.KEY_F8, None,
+                          None, None, COMBO)
+    assert watch_specs(None, None, None, [COMBO])[0] in asked
+
+
+def test_kde_holds_it_back_from_the_focused_app():
+    cfg = config.Settings(hotkey="F8", toggle_hotkey="F9")
+    assert any("preferences" in name and key == "Ctrl+Alt+O"
+               for name, _what, key in kwin_hotkeys.wanted_shortcuts(cfg))
+
+
+def test_the_gnome_extension_is_sent_it():
+    cfg = config.Settings(hotkey="F8", toggle_hotkey="F9")
+    assert "<Control><Alt>o" in gnome_hotkeys.accelerators(cfg)
+
+
+def test_kde_already_using_it_is_said_after_a_change():
+    """KDE Connect's Ctrl+Alt+S is why the default isn't S: an app's launch
+    shortcut on the key picked is named, as for the other shortcuts."""
+    from tuxtalk.prefs_general import hotkey_change_message
+    cfg = {"hotkey": "F8", "toggle_hotkey": "F9", "preferences_hotkey": "Ctrl+Alt+S"}
+    title, text, offer_test, clash = hotkey_change_message(
+        cfg, {"preferences_hotkey"}, ["Ctrl+Alt+S"], {"Ctrl+Alt+S": "KDE Connect SMS"})
+    assert title == "Ctrl+Alt+S also opens KDE Connect SMS"
+    assert "KDE opens KDE Connect SMS with Ctrl+Alt+S" in text
+    assert clash and not offer_test
+
+
+def test_a_dictation_key_on_it_is_refused():
+    """The shortcut answers first, so the dictation key would never dictate."""
+    from tuxtalk.prefs_key_capture import refusal_for
+    why = refusal_for("Ctrl+Alt+O", "F9", {"preferences_hotkey": "Ctrl+Alt+O"},
+                      typing_mods=frozenset())
+    assert why == "Ctrl+Alt+O is your Preferences shortcut, and it would answer first."
+
+
+def test_preferences_offers_it(prefs_window):
+    from gi.repository import Gtk
+    from gtk_text import beside, find
+    window = prefs_window()
+    keys = beside(find(window.window, Gtk.Label, "Open Preferences:"))
+    assert keys.get_active_id() == "Ctrl+Alt+O"
+    keys.set_active_id("Ctrl+Super+O")
+    assert window.config["preferences_hotkey"] == "Ctrl+Super+O"
+    keys.set_active_id("")
+    assert window.config["preferences_hotkey"] == ""
+
+
+def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
+    from gi.repository import Gtk
+    from gtk_text import beside, find
+    window = prefs_window(preferences_hotkey="Ctrl+Shift+O")
+    keys = beside(find(window.window, Gtk.Label, "Open Preferences:"))
+    assert keys.get_active_id() == "Ctrl+Shift+O"
+    keys.set_active_id("")
+    assert window.config["preferences_hotkey"] == ""
+
+
+# --- Preferences already open -----------------------------------------------------
+
+def test_brought_to_the_front_the_keyboard_is_in_the_search_box(prefs_window, monkeypatch):
+    """Pressed while Preferences is open behind other windows (or after
+    tabbing away from the box): it's there to find a setting."""
+    from tuxtalk import raise_window
+    raised = []
+    monkeypatch.setattr(raise_window, "raise_window", raised.append)
+    window = prefs_window()
+    window.general_tab.prefs_hotkey_combo.grab_focus()
+    assert window.window.get_focus() != window.search.box
+    window.bring_to_front()
+    assert raised == [window.window]
+    assert window.window.get_focus() == window.search.box
+
+
+# --- Help ----------------------------------------------------------------------------
+
+def _start_here(monkeypatch, flatpak=False, **settings):
+    from tuxtalk import help_text
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(**settings))
+    if flatpak:
+        monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    else:
+        monkeypatch.delenv("FLATPAK_ID", raising=False)
+    return next(text for title, text in help_text.tabs() if "Start" in title)
+
+
+def test_help_names_the_key_from_the_settings(monkeypatch):
+    assert "<b>Ctrl+Alt+O</b> opens Preferences" in _start_here(monkeypatch)
+    text = _start_here(monkeypatch, preferences_hotkey="Ctrl+Super+O")
+    assert "<b>Ctrl+Super+O</b> opens Preferences" in text and "Ctrl+Alt+O" not in text
+
+
+def test_help_leaves_it_out_when_off_or_on_the_flatpak(monkeypatch):
+    assert "opens Preferences\n" not in _start_here(monkeypatch, preferences_hotkey="")
+    assert "opens Preferences\n" not in _start_here(monkeypatch, flatpak=True)
