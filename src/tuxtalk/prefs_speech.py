@@ -475,7 +475,8 @@ class SpeechSection(Tab):
         looked = self._recommendation_or_say()
         if looked is None:
             return
-        model, device = looked[1].model, looked[1].device
+        _hw, recommended = looked
+        model, device = recommended.model, recommended.device
         if device == "vulkan":
             with self.win.busy():           # as CUDA's download
                 if not ensure_files(self.window, model, confirm=True):
@@ -501,7 +502,7 @@ class SpeechSection(Tab):
         looked = self._recommendation_or_say()
         if looked is None:
             return
-        hw = looked[0]
+        hw, _recommended = looked
         slower = self._shown_language().vulkan_slower
         dialog = Gtk.Dialog(title="What works with what", transient_for=self.window, modal=True)
         dialog.add_button("Close", Gtk.ResponseType.CLOSE)
