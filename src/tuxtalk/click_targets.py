@@ -35,7 +35,7 @@ _SELECTION = "org.a11y.atspi.Selection"
 # and the word a target of that role is shown as.
 _PRESSED = {43: "button", 62: "button", 88: "link", 35: "menu item",
             8: "menu item", 45: "menu item", 37: "tab", 7: "check box", 44: "radio button",
-            11: "dropdown"}
+            11: "dropdown", 33: "menu"}
 # Entries of lists, trees and grids, and icons on a desktop: their only
 # action selects or scrolls (Qt's "Toggle", GTK 4's "listitem.scroll-to").
 _ENTRIES = {32, 56, 91, 26}
@@ -141,9 +141,10 @@ def _press_action(asker, node, role) -> int | None:
     """The index of *node*'s action that presses it, or None."""
     names = [action[0].lower() for action in asker.call(node, _ACTION, "GetActions")[0]]
     found = _pressing(names, role)
-    if found is None and names and not any(n.strip(";") for n in names):
-        # Firefox answers GetActions with ";;" for every name, while asked
-        # one at a time it says "press": its toolbar was left out entirely.
+    if found is None and names:
+        # Firefox answers GetActions with the key binding in every field
+        # (";;", "<Alt>F;"), while asked one at a time it says "press" or
+        # "click": its toolbar and menu bar were left out entirely.
         names = [asker.call(node, _ACTION, "GetName", GLib.Variant("(i)", (index,)))[0].lower()
                  for index in range(len(names))]
         found = _pressing(names, role)

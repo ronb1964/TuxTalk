@@ -12,7 +12,7 @@ from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, cl
 from tuxtalk.click_phrases import ClickRequest, NumbersRequest
 
 # AtspiRole numbers, as click_targets reads them.
-BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, LABEL = 43, 88, 37, 7, 32, 56, 29
+BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, LABEL, MENU = 43, 88, 37, 7, 32, 56, 29, 33
 
 
 # --- which name is meant --------------------------------------------------------------------
@@ -251,6 +251,24 @@ def test_firefoxs_toolbar_buttons_are_found_though_it_lists_their_actions_as_sem
     monkeypatch.setattr(window, "call", firefox)
     assert click_by_name.act(ClickRequest(name="new tab"), beeps_on=True) is True
     assert _pressed(window) == [(new_tab, "DoAction", (0,))]
+
+
+def test_firefoxs_menu_bar_menus_are_found(window, monkeypatch):
+    """Its menus' GetActions name their key binding ("<Alt>F;"): File, Edit
+    and the rest got no number."""
+    file_menu = window.add(MENU, "File", ["click"])
+    answer = window.call
+
+    def firefox(node, interface, method, args=None):
+        if method == "GetActions":
+            return ([("<Alt>F;", "<Alt>F;", "<Alt>F;") for _ in window.nodes[node]["actions"]],)
+        if method == "GetName":
+            window.calls.append((node, method, args.unpack()))
+            return (window.nodes[node]["actions"][args.unpack()[0]],)
+        return answer(node, interface, method, args)
+    monkeypatch.setattr(window, "call", firefox)
+    assert click_by_name.act(ClickRequest(name="file"), beeps_on=True) is True
+    assert _pressed(window) == [(file_menu, "DoAction", (0,))]
 
 
 def test_a_button_that_opens_a_dialog_is_clicked_though_it_answers_late(window, monkeypatch):
