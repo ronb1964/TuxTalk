@@ -900,14 +900,15 @@ def test_a_package_update_installs_nothing_after_quit(monkeypatch):
 
 
 def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monkeypatch):
-    """CLOSE reaches the window's own close (which asks about changes not
-    applied), and is handled before the pidfile tells anyone where to send it."""
+    """CLOSE reaches the window's close on request (which asks about changes
+    not applied), and is handled before the pidfile tells anyone where to
+    send it."""
     import dbus.mainloop.glib
     from tuxtalk import desktop_identity, prefs, prefs_ipc, ui_style
     handlers, steps = {}, []
 
     class Window:
-        def on_window_close(self, widget, event):
+        def close_on_request(self):
             steps.append("asks and closes")
 
     def handle(priority, sig, fn, *args):

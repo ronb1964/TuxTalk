@@ -223,6 +223,9 @@ before 0.15.0, so older entries use that name.
   so in a message box, as one that works does, so a screen reader reads it
   out; before, only the small line beside the button changed. A cancelled
   password prompt still just says so on that line.
+- An uninstall that closes Preferences takes its window away at once; on
+  a rare timing it stayed on screen, frozen, and the uninstall stopped
+  with "Preferences is still open".
 
 ## [0.27.0] - 2026-12-08
 

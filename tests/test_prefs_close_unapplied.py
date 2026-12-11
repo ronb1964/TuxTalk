@@ -51,6 +51,21 @@ def test_keep_editing_leaves_the_window_open():
     assert calls == ["asked"]
 
 
+@pytest.mark.parametrize("unapplied, answer, gone", [
+    (False, None, True), (True, "discard", True), (True, "keep", False), (True, "apply", False)])
+def test_an_uninstalls_close_request_takes_the_window_away(unapplied, answer, gone):
+    """GTK destroys a window after delete-event only for a real click: one
+    closed on request stayed on screen, frozen, and the uninstall stopped
+    with "Preferences is still open". Kept, it stays (Apply closes on its
+    own once it has saved)."""
+    w, calls = _window(unapplied=unapplied, answer=answer)
+    w.on_window_close = lambda widget, event: prefs.PreferencesWindow.on_window_close(
+        w, widget, event)
+    w.window = SimpleNamespace(destroy=lambda: calls.append("destroyed"))
+    prefs.PreferencesWindow.close_on_request(w)
+    assert ("destroyed" in calls) is gone
+
+
 def _changes(config_at_open, config, commands_same=True, owed=()):
     w = SimpleNamespace(
         _config_at_open=config_at_open, config=config, _restart_owed=set(owed),

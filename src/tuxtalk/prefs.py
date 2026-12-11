@@ -651,6 +651,16 @@ class PreferencesWindow:
         Gtk.main_quit()
         return False
 
+    def close_on_request(self):
+        """An uninstall about to go ahead (prefs_ipc.CLOSE): closed as the
+        title bar's close does, so changes not applied are asked about, not
+        lost. A close that goes ahead destroys the window here, which GTK
+        does after delete-event only for a real click: left on screen, a
+        process still finishing a restart lived on with it frozen, and the
+        uninstall counted it as Preferences still open."""
+        if not self.on_window_close(None, None):
+            self.window.destroy()
+
     def has_unapplied_changes(self):
         """True when closing now would lose something: a setting changed since
         the last Apply, or an edited snippet. One saved whose restart failed
@@ -912,10 +922,8 @@ def main():
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, prefs_ipc.FRONT, _on_front_request, None)
 
     def _on_close_request(*_args):
-        # An uninstall about to go ahead: closed as the title bar's close
-        # does, so changes not applied are asked about, not lost.
         if window_holder:
-            window_holder[0].on_window_close(None, None)
+            window_holder[0].close_on_request()
         return True
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, prefs_ipc.CLOSE, _on_close_request, None)
 
