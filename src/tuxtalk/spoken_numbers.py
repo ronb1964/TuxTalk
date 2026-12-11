@@ -88,6 +88,9 @@ _MINUTES = r"([0-5]\d|oh " + _DIGIT + ")"
 # An hour of 1-12, "one" to "nine" too.
 _HOUR = r"(1[0-2]|[1-9]|" + "|".join(_SMALL_WORDS) + ")"
 # "at 7 30", "by 11 oh 5", "at one oh five": an hour and its minutes after a time word.
+# "to" ends a range ("from nine to one oh five"), so "go to one oh nine", a
+# room read out, is written 1:09 too: told apart, the ranges came out half
+# converted ("from 9 to 1 oh 5"), the worse of the two.
 _RE_TIME_AFTER_WORD = re.compile(
     r"\b(at|by|until|till|from|before|after|around|about|to)\s+" + _HOUR + " "
     + _MINUTES + r"\b", re.IGNORECASE)
@@ -151,17 +154,6 @@ def _two_digits(minutes: str) -> str:
     """_MINUTES as a clock writes them: "oh 5" and "oh five" are "05"."""
     return "0" + _as_digits(minutes.split()[-1]) if minutes.lower().startswith("oh") \
         else minutes
-
-
-def _time_after_word(m: re.Match) -> str:
-    """A _RE_TIME_AFTER_WORD match as a clock time ("at 7:30"). After "to",
-    an hour still a word with "oh" minutes is a number read out, not a time:
-    "go to one oh nine" is room 109, where "from nine to five thirty" ends
-    at 5:30."""
-    word, hour, minutes = m.groups()
-    if word.lower() == "to" and not hour.isdigit() and minutes.lower().startswith("oh"):
-        return m.group()
-    return f"{word} {_as_digits(hour)}:{_two_digits(minutes)}"
 
 
 def _point_digits(m: re.Match) -> str:
@@ -412,7 +404,9 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         logger.warning(f"Couldn't convert numbers to digits: {error_without_words(e)}")
 
     if english:
-        text = _RE_TIME_AFTER_WORD.sub(_time_after_word, text)
+        text = _RE_TIME_AFTER_WORD.sub(
+            lambda m: f"{m.group(1)} {_as_digits(m.group(2))}:{_two_digits(m.group(3))}",
+            text)
         text = _RE_TIME_BEFORE_AMPM.sub(
             lambda m: f"{_as_digits(m.group(1))}:{_two_digits(m.group(2))}", text)
         text = format_times(text)
