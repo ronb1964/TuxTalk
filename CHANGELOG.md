@@ -92,6 +92,11 @@ before 0.15.0, so older entries use that name.
   before GNOME had loaded the extension, both icons showed; turned off in
   the Extensions app, neither did. Thanks to Thomas (#66).
 
+- On GNOME with XDG_DATA_HOME set to a folder of your own, TuxTalk's
+  extension is installed there, where GNOME looks for it. It went into
+  ~/.local/share all the same, where GNOME never loaded it, and TuxTalk
+  went on saying it wasn't installed.
+
 - The window and desktop commands work on Hyprland and Sway: "close
   Firefox", "switch to Firefox", "maximize window" (full screen on Sway),
   "switch to desktop three", "next desktop", "move window to desktop two",

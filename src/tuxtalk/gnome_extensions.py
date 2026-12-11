@@ -10,15 +10,21 @@ import ast
 import os
 import subprocess
 
-from .desktop_detect import data_dirs
+from .desktop_detect import data_dirs, data_home
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
 
 def get_extension_dir() -> str:
-    """The folder this user's GNOME Shell extensions are installed in."""
-    return os.path.join(os.path.expanduser('~'), '.local', 'share', 'gnome-shell', 'extensions')
+    """The folder this user's GNOME Shell extensions are installed in, in
+    their data folder ($XDG_DATA_HOME, else ~/.local/share), where GNOME
+    Shell looks for them."""
+    return _extensions_in(data_home())
+
+
+def _extensions_in(data_folder: str) -> str:
+    return os.path.join(data_folder, 'gnome-shell', 'extensions')
 
 
 def extension_folder(uuid: str) -> str:
@@ -34,11 +40,10 @@ def is_extension_installed(uuid: str) -> bool:
 
 def is_installed_anywhere(uuid: str) -> bool:
     """Whether the extension *uuid* is installed for this user or for
-    everyone (a distribution's package puts it in /usr/share): where TuxTalk
-    installs it, and wherever GNOME Shell looks (XDG_DATA_HOME first)."""
-    folders = [get_extension_dir()] + [os.path.join(d, 'gnome-shell', 'extensions')
-                                       for d in data_dirs()]
-    return any(os.path.isfile(os.path.join(f, uuid, 'metadata.json')) for f in folders)
+    everyone (a distribution's package puts it in /usr/share): wherever
+    GNOME Shell looks, the user's own folder (get_extension_dir) first."""
+    return any(os.path.isfile(os.path.join(_extensions_in(d), uuid, 'metadata.json'))
+               for d in data_dirs())
 
 
 def is_extension_enabled(uuid: str) -> bool:

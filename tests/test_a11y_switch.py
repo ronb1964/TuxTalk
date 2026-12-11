@@ -267,6 +267,22 @@ def test_the_system_extension_folder_counts_as_installed(monkeypatch, tmp_path, 
     assert gnome_extensions.is_installed_anywhere(uuid)
 
 
+def test_with_xdg_data_home_set_the_extension_is_installed_where_gnome_looks(monkeypatch,
+                                                                            tmp_path):
+    """GNOME Shell reads the user's extensions from $XDG_DATA_HOME; TuxTalk
+    installed into ~/.local/share all the same and then didn't own the
+    copy it found, so Install Extension wrote one GNOME never loads."""
+    from tuxtalk import extension_helper, gnome_extensions
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data-home"))
+    uuid = extension_helper.EXTENSION_UUID
+    folder = tmp_path / "data-home" / "gnome-shell" / "extensions" / uuid
+    assert gnome_extensions.extension_folder(uuid) == str(folder)
+    folder.mkdir(parents=True)
+    (folder / "metadata.json").write_text("{}")
+    assert gnome_extensions.is_extension_installed(uuid)
+
+
 def test_an_extension_that_failed_to_load_is_called_not_working(gnome_notices):
     """After a GNOME upgrade it stays on the user's list but doesn't run:
     taken for on, nothing was said and the sentence was never fitted."""
