@@ -55,6 +55,23 @@ def test_a_kind_said_after_the_name_narrows_it_down():
     assert click_match.matches("the save button", ["Save", "Save"], ["link", "button"]) == [1]
 
 
+def test_a_kind_said_finds_the_start_of_a_name_another_kind_has_whole():
+    """A link called Save hid the "Save As" button: "click Save button"
+    found nothing."""
+    assert click_match.matches("save button", ["Save", "Save As…"], ["link", "button"]) == [1]
+
+
+@pytest.mark.parametrize("said, kind", [("the yes radio button", "radio button"),
+                                        ("the yes check box", "check box"),
+                                        ("yes toggle button", "button"),
+                                        ("yes menu item", "menu item"),
+                                        ("yes menu", "menu"), ("yes menu", "menu item")])
+def test_a_kind_of_two_words_is_said_after_the_name_too(said, kind):
+    """"click the Remember me check box", "click the File menu" (a menu
+    bar's menu)."""
+    assert click_match.matches(said, ["Yes", "Yes"], ["link", kind]) == [1]
+
+
 def test_a_name_that_holds_the_kind_word_is_still_that_name():
     """Firefox's "Close tab" button isn't any tab called Close."""
     assert click_match.matches("close tab", ["Close tab", "Close"], ["button", "tab"]) == [0]
