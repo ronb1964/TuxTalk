@@ -4,9 +4,6 @@ reads the hotkeys (hotkeys.py) and runs each dictation through the pipeline
 command-line toggle when no tray runs, and main(); the tick both input
 backends run each pass is service_tick.py's."""
 import os
-# CRITICAL: Disable HuggingFace XET downloads BEFORE any imports
-# XET bypasses tqdm_class progress tracking, breaking our download progress UI
-os.environ["HF_HUB_DISABLE_XET"] = "1"
 
 # Before any engine loads: makes TuxTalk's CUDA download findable.
 from .cuda_preload import preload_cuda_libraries

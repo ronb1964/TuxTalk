@@ -11,6 +11,12 @@ import os  # noqa: E402
 
 __version__ = "0.27.0"
 
+# Here, as the package is imported before any module of it and so before
+# huggingface_hub, which reads its settings once, on import: its XET
+# transfer bypasses tqdm_class, so the download windows' progress bars
+# would never move. launch_env keeps it out of the apps TuxTalk starts.
+os.environ["HF_HUB_DISABLE_XET"] = "1"
+
 # Where the AppImage (and the .deb/.rpm made from it) keeps its own PortAudio:
 # <root>/usr/src/tuxtalk/ -> <root>/usr/lib/portaudio/. In a dev checkout or
 # the Flatpak this folder doesn't exist and nothing changes.

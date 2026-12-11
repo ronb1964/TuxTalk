@@ -4,9 +4,6 @@ make, and the process's start (main). The menu itself is tray_menu.py's,
 starting and stopping the service tray_service.py's."""
 import os
 import signal
-# CRITICAL: Disable HuggingFace XET downloads BEFORE any imports
-# XET bypasses tqdm_class progress tracking, breaking our download progress UI
-os.environ["HF_HUB_DISABLE_XET"] = "1"
 
 import gi
 gi.require_version("Gtk", "3.0")

@@ -1,10 +1,6 @@
 """Downloading and loading the speech models (Whisper and Parakeet), with progress UI."""
 import os
 
-# Must be set before huggingface_hub is imported anywhere: XET downloads bypass
-# tqdm_class, so the progress bars would never move.
-os.environ["HF_HUB_DISABLE_XET"] = "1"
-
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk

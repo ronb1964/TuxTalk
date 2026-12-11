@@ -113,3 +113,17 @@ def test_the_release_page_opens_with_the_clean_environment(monkeypatch):
     cmd, kw = started[0]
     assert cmd == ["xdg-open", "https://example.org/r"]
     assert "PYTHONHOME" not in kw["env"]
+
+
+def test_every_tuxtalk_process_turns_off_huggingfaces_xet_downloads():
+    """XET skips the progress callback, so a model's download window would
+    sit at 0 % to the end. Set on the package's import, so it's there before
+    huggingface_hub reads it, in the tray, the service and Preferences alike."""
+    import os
+    import sys
+    env = {k: v for k, v in os.environ.items() if k != "HF_HUB_DISABLE_XET"}
+    out = subprocess.run(
+        [sys.executable, "-c", "import tuxtalk.download_utils, huggingface_hub.constants as c;"
+                               " print(c.HF_HUB_DISABLE_XET)"],
+        env=env, capture_output=True, text=True, timeout=60)
+    assert out.stdout.strip() == "True", out.stderr
