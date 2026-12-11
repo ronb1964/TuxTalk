@@ -126,6 +126,19 @@ def test_a_hyprland_conf_seen_first_when_giving_back_is_no_failure(hyprland):
     assert th.release() is True and len(hyprland.evals) == 1
 
 
+def test_a_failed_hyprland_lua_still_lets_the_keys_be_given_back(hyprland, caplog):
+    """Only "no Lua here" stops TuxTalk asking. A Lua error after some binds
+    were made, taken for it, left F8 kept from every app with dictation off."""
+    th.claim(_cfg())
+    hyprland.lua_error = '[string "eval"]:1: attempt to call a nil value'
+    with caplog.at_level(logging.WARNING, logger="tuxtalk"):
+        assert th.claim(_cfg(hotkey="F7")) is False
+    assert "attempt to call a nil value" in caplog.text
+    hyprland.lua_error = None
+    assert th.release() is True
+    assert hyprland.held() == []
+
+
 def test_the_flatpak_leaves_hyprland_alone(hyprland, monkeypatch):
     """Its keys come from the desktop's portal."""
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")

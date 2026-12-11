@@ -75,6 +75,11 @@ _follower = None            # the thread following config reloads
 _no_lua = False             # Hyprland refused Lua: nothing can be held in this session
 
 
+# Hyprland's answers to an eval when it can't take Lua: a hyprland.conf, or
+# a Hyprland from before eval (src/ipc/s1/Commands.cpp evalRequest, S1.cpp).
+_NO_LUA_REPLIES = ("eval is only supported with the lua config manager", "unknown request")
+
+
 class _NoLua(RuntimeError):
     """Hyprland refused TuxTalk's Lua: its config is a hyprland.conf."""
 
@@ -123,8 +128,8 @@ def _hyprland_ours():
 
 def _hyprland_hold(keys):
     """Hold *keys* (_keys) with Hyprland binds in place of the ones TuxTalk
-    held before; the keys held now, as Hyprland spells them. Raises
-    RuntimeError when Hyprland refuses (a hyprland.conf: no Lua), OSError
+    held before; the keys held now, as Hyprland spells them. Raises _NoLua
+    when Hyprland takes no Lua, RuntimeError when the Lua fails, OSError
     when it can't be reached."""
     _ours, theirs = _hyprland_ours() if keys else ([], [])
     taken = {(b.get("modmask", 0), (b.get("key") or "").casefold()) for b in theirs}
@@ -141,8 +146,10 @@ def _hyprland_hold(keys):
         lua.append(f"table.insert({_LUA_TABLE}, hl.bind({json.dumps(spelled)}, "
                    f"function() end, {{ description = {json.dumps(DESCRIPTION)} }}))")
     reply = hyprland_text(_signature(), f"eval {'; '.join(lua)}".encode())
-    if reply != "ok":
+    if reply in _NO_LUA_REPLIES:
         raise _NoLua(reply)
+    if reply != "ok":
+        raise RuntimeError(f"Hyprland's Lua failed: {reply}")
     made = len(_hyprland_ours()[0]) if held else 0
     if made != len(held):
         raise RuntimeError(f"Hyprland made {made} of the {len(held)} binds asked for")

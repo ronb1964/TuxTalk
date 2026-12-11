@@ -111,7 +111,8 @@ class FakeHyprland(_Server):
     An eval runs TuxTalk's own Lua as Hyprland would: the binds it made
     before are removed and the new ones made, each with its modmask and key
     read from its key string as Hyprland reads it. With *lua_config* False
-    (a hyprland.conf), eval is refused, as Hyprland refuses it."""
+    (a hyprland.conf), eval is refused, as Hyprland refuses it; with
+    *lua_error* set, the Lua runs and then fails with that message."""
 
     def __init__(self, path):
         super().__init__(path, lambda conn: conn.recv(65536))
@@ -123,6 +124,7 @@ class FakeHyprland(_Server):
         self.lua_config = True
         self.binds = []         # j/binds; the user's, and those an eval made ("ours")
         self.evals = []
+        self.lua_error = None
 
     def window(self, address, cls, history, **more):
         """Add a window of class *cls*; *history* 0 is the one used last."""
@@ -175,7 +177,7 @@ class FakeHyprland(_Server):
             self.binds = [b for b in self.binds if not b["ours"]]
         for keys, description in _LUA_BIND.findall(lua):
             self.bind(keys, description, ours=True)
-        return b"ok"
+        return self.lua_error.encode() if self.lua_error else b"ok"
 
     def stop(self):
         super().stop()
