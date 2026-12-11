@@ -110,8 +110,8 @@ def watch_state(uuid: str, on_change):
         logger.info(f"Not watching the GNOME extension's state: {e.message}")
         return
     bus.signal_subscribe("org.gnome.Shell", "org.gnome.Shell.Extensions",
-                                "ExtensionStateChanged", "/org/gnome/Shell", None,
-                                Gio.DBusSignalFlags.NONE, state_handler(uuid, on_change), None)
+                         "ExtensionStateChanged", "/org/gnome/Shell", None,
+                         Gio.DBusSignalFlags.NONE, state_handler(uuid, on_change), None)
 
 
 def read_enabled_extensions(timeout=10):
