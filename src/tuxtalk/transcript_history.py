@@ -102,7 +102,8 @@ def _heard(pieces, languages):
     if not (isinstance(languages, list) and len(languages) == len(texts)
             and all(code is None or code in KNOWN for code in languages)):
         return texts
-    return [Heard(text, code) if code else text for text, code in zip(texts, languages, strict=True)]
+    return [Heard(text, code) if code else text
+            for text, code in zip(texts, languages, strict=True)]
 
 
 def _languages(value):
