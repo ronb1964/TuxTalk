@@ -15,6 +15,7 @@ import re
 import time
 
 from .file_transcribe import Piece
+from .language_limit import KNOWN, Heard
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -79,7 +80,9 @@ def _entry(data):
     too far off to show, a time no file reaches), each of which broke Earlier
     Transcripts or saving the subtitles."""
     try:
-        pieces = [Piece(_seconds(a), _seconds(b), str(t)) for a, b, t in data["pieces"]]
+        texts = _heard(data["pieces"], data.get("heard"))
+        pieces = [Piece(_seconds(a), _seconds(b), text)
+                  for (a, b, _t), text in zip(data["pieces"], texts, strict=True)]
         path, when = data.get("path"), _number(data.get("when", 0))
         time.localtime(when)            # a date Earlier Transcripts can show
         if not pieces or (path is not None and not isinstance(path, str)):
@@ -88,6 +91,18 @@ def _entry(data):
                     _languages(data.get("languages")))
     except (KeyError, TypeError, ValueError, OverflowError, OSError):
         return None
+
+
+def _heard(pieces, languages):
+    """Each saved piece's text, as the Heard it was transcribed as when
+    *languages*, the entry's list of what Whisper heard each piece in, says
+    (file_transcribe.cleaned cleans each piece in its own language); plain
+    text for one saved before that list, or a list that doesn't fit."""
+    texts = [str(t) for _a, _b, t in pieces]
+    if not (isinstance(languages, list) and len(languages) == len(texts)
+            and all(code is None or code in KNOWN for code in languages)):
+        return texts
+    return [Heard(text, code) if code else text for text, code in zip(texts, languages, strict=True)]
 
 
 def _languages(value):
@@ -199,7 +214,11 @@ def _write(entries):
     tmp = f"{target}.tmp"
     data = [{"path": e.path, "total": e.total, "when": e.when,
              "languages": sorted(e.languages),
-             "pieces": [[p.start, p.end, p.text] for p in e.pieces]} for e in entries]
+             "pieces": [[p.start, p.end, str(p.text)] for p in e.pieces],
+             # Beside the pieces, not in them: an older TuxTalk reads each
+             # piece as three values, and skips a key it doesn't know.
+             "heard": [getattr(p.text, "language", None) for p in e.pieces]}
+            for e in entries]
     try:
         os.makedirs(os.path.dirname(target), exist_ok=True)
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)

@@ -18,7 +18,8 @@ before 0.15.0, so older entries use that name.
   for English and German, an English "um" now goes and a German "um 14 Uhr"
   stays, German numbers are read as German ("um 14 30" stays a time, where
   it became 1430), and an English sentence gets English capitals;
-  Transcribe a File does the same with "um".
+  Transcribe a File does the same with "um", each piece of a file in its
+  own language, also when you open it again from Earlier Transcripts.
   Parakeet doesn't say which language it heard, so it goes by your settings
   as before.
 

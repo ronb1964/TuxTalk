@@ -757,6 +757,32 @@ def test_a_kept_transcript_reopened_keeps_the_languages_it_was_made_in(win, monk
     assert [p.text for p in win._shown()] == ["Wir treffen uns um 14 Uhr."]
 
 
+def test_a_kept_transcript_reopened_cleans_each_piece_in_its_own_language(win, monkeypatch):
+    """Saved, each piece lost the language Whisper heard it in: reopened, an
+    English and German transcript was cleaned as both, so the English "um"
+    stayed."""
+    from tuxtalk import transcribe_window as tw
+    from tuxtalk.language_limit import Heard
+    win._on_done([ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
+                  ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))],
+                 9.0, 1.0, False, frozenset({"en", "de"}))
+    monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"en"}))
+    win.show_kept(history.recent()[0])
+    win.clean_check.set_active(True)
+    assert [p.text for p in win._shown()] == ["So, we meet on Monday.",
+                                              "Wir treffen uns um 14 Uhr."]
+
+
+@pytest.mark.parametrize("heard", [["en"], ["xx", "de"], "de", None])
+def test_a_kept_transcript_whose_heard_list_doesnt_fit_reads_as_plain_text(win, tmp_path,
+                                                                             heard):
+    (tmp_path / "recent-transcripts.json").write_text(json.dumps(
+        [{"path": "/a.mp3", "total": 9, "when": 1.0, "languages": ["en"], "heard": heard,
+          "pieces": [[0, 5, "One."], [5, 9, "Two."]]}]))
+    [entry] = history.recent()
+    assert [getattr(p.text, "language", None) for p in entry.pieces] == [None, None]
+
+
 def test_one_kept_before_languages_were_saved_is_cleaned_by_the_settings(win, monkeypatch):
     from tuxtalk import transcribe_window as tw
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
