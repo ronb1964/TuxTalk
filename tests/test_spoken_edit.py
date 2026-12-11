@@ -107,18 +107,37 @@ def test_a_dictation_that_cant_be_selected_can_still_be_undone(editing, monkeypa
     assert rs.state.last_inserted_text == "We meet at three. "
 
 
-@pytest.mark.parametrize("keys_went_out", [False, True])
-def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(editing, monkeypatch,
-                                                                     keys_went_out):
+@pytest.mark.parametrize("keys_went_out, refused_on_second_claim", [
+    (False, False), (True, False), (False, True)])
+def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(
+        editing, monkeypatch, keys_went_out, refused_on_second_claim):
     """The window changed right before the keys that select the dictation,
     so none went out: it was forgotten all the same, and "undo that"
-    couldn't reach it. Keys that stopped partway did change what's there."""
+    couldn't reach it. The same when the claim, made once, is made again
+    after a wait for a held key and refused then. Keys that stopped partway
+    did change what's there."""
+    from tuxtalk import virtual_keyboard
     pressed, edits, problems = editing
-    monkeypatch.setattr(voice_edit, "_only_into", lambda *where: lambda: (lambda: None))
+    claims = []
+
+    def only_into(*where):
+        def claim():
+            claims.append(1)
+            if refused_on_second_claim and len(claims) == 2:
+                raise virtual_keyboard.GaveUp("moved")
+            return lambda: None
+        return claim
+    monkeypatch.setattr(voice_edit, "_only_into", only_into)
 
     def press_keys(chords, claim=None):
         if keys_went_out:
+            claim()()
+        if refused_on_second_claim:     # as virtual_keyboard._ready_for_key does
             claim()
+            try:
+                claim()()
+            except virtual_keyboard.GaveUp:
+                return False
         return False
     monkeypatch.setattr(keyboard_output, "output_backend",
                         lambda: types.SimpleNamespace(press_keys=press_keys))
