@@ -184,6 +184,8 @@ _CSS = b"""
         font-size: 9pt;
     }
 """
+
+
 def _status_markup(text, color, max_lines=4):
     """Pango markup for a status label: escaped, and at most *max_lines* lines.
 
@@ -900,9 +902,14 @@ class WelcomeDialog:
             else:
                 self._on_set_it_up(None)    # what's left: PortAudio, then OK
         elif isinstance(outcome, Exception):
-            self._say_it_failed("Typing Setup Didn't Work", f"Error: {outcome}")
+            self._say_it_failed(self._fix_failed_title(), f"Error: {outcome}")
         elif not outcome["typing_set_up"] and not outcome["cancelled"]:
-            self._say_it_failed("Typing Setup Didn't Work", "\n".join(outcome["results"]))
+            self._say_it_failed(self._fix_failed_title(), "\n".join(outcome["results"]))
+
+    def _fix_failed_title(self):
+        """The failure box's title: the button said Update Helper or Fix Typing."""
+        return ("The Hotkey Helper Wasn't Updated" if self.outdated_helper is not None
+                else "Typing Setup Didn't Work")
 
     def _report_fix_typing(self, button, outcome):
         """Show the result of Fix Typing (GTK thread)."""

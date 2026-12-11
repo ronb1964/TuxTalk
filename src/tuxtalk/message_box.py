@@ -1,11 +1,9 @@
-"""Message boxes, and the keys TuxTalk's windows share.
+"""Message boxes, and Escape closing a window.
 
 show_message() is the one way to ask or tell the user something in a box;
 message_dialog() builds the box in the desktop's own window frame, for the
-few that need more than show_message gives. Escape closes a window
-(close_on_escape), Ctrl+F goes to its search box (focus_on_ctrl_f), and Up
-and Down step between the box and its results (step_through_results), the
-same in each window that has them.
+few that need more than show_message gives. close_on_escape() makes Escape
+close a window as it does a dialog. (A search box's keys are search_pane's.)
 """
 
 import gi
@@ -14,7 +12,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk
 
-from .ui_style import follow_links
+from .web_links import follow_links
 
 
 def message_dialog(closable=True, **kwargs):
@@ -42,42 +40,13 @@ def message_dialog(closable=True, **kwargs):
 
 
 def close_on_escape(window):
-    """Escape closes *window* at once, as it does a dialog: Help, Fix a Word,
-    Report a Problem and Voice Commands all close the same way."""
+    """Escape closes *window* at once, as it does a dialog."""
     def on_key(_window, event):
         if event.keyval != Gdk.KEY_Escape:
             return False
         window.destroy()
         return True
     window.connect("key-press-event", on_key)
-
-
-def focus_on_ctrl_f(window, box):
-    """Ctrl+F in *window* puts the keyboard in its search *box*: an
-    accelerator, so it works on a Cyrillic or Greek layout too."""
-    keys = Gtk.AccelGroup()
-    keys.connect(Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK, 0,
-                 lambda *_args: box.grab_focus() or True)
-    window.add_accel_group(keys)
-
-
-def step_through_results(window, box, buttons, down):
-    """Move the keyboard one step Down (*down*) or Up between *window*'s
-    search *box* and its result *buttons*, as Help and Preferences do; False
-    when the key isn't for that (no results, the keyboard elsewhere)."""
-    if window.get_focus() is box:
-        if down and buttons:
-            buttons[0].grab_focus()
-            return True
-        return False
-    at = next((n for n, button in enumerate(buttons) if button.has_focus()), None)
-    if at is None:
-        return False
-    if down:
-        buttons[min(at + 1, len(buttons) - 1)].grab_focus()
-    else:
-        (buttons[at - 1] if at else box).grab_focus()
-    return True
 
 
 def show_message(parent, kind, title, text="", buttons=Gtk.ButtonsType.OK,

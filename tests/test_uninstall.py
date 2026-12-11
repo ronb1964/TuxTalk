@@ -99,6 +99,58 @@ def test_the_log_goes_even_when_the_settings_stay(home):
     assert sorted(p.name for p in config.iterdir()) == ["config.toml", "custom_words.txt"]
 
 
+def test_a_talktype_log_in_the_old_settings_folder_goes_too(home):
+    old = home / ".config/talktype"
+    old.mkdir()
+    (old / "talktype.log").write_text("2026-10-01 - Transcribed: an old dictation")
+    (old / "config.toml").write_text("")
+    uninstall.remove_files(_find(home), delete_personal=False, delete_shared=False)
+    assert [p.name for p in old.iterdir()] == ["config.toml"]
+
+
+def test_a_log_that_is_a_link_never_deletes_what_it_leads_to(home):
+    elsewhere = home / "Documents/notes.txt"
+    elsewhere.write_text("someone's notes")
+    (home / ".config/tuxtalk/tuxtalk.log").symlink_to(elsewhere)
+    uninstall.remove_files(_find(home), delete_personal=False, delete_shared=False)
+    assert elsewhere.read_text() == "someone's notes"
+
+
+def test_a_big_log_isnt_counted_as_downloaded_engines_and_models(home):
+    """The question's "engines, libraries and models it downloaded" line
+    appeared, or grew, from the logs alone, which aren't in that folder."""
+    data = home / ".local/share/TuxTalk"
+    for folder in ("cuda", "whisper-vulkan", "parakeet-ultra", "ai-engine", "kwin"):
+        shutil.rmtree(data / folder)
+    (home / ".config/tuxtalk/tuxtalk.log").write_bytes(b"x" * 3_000_000)
+    plan = _find(home)
+    assert "downloaded" not in uninstall.confirm_text(plan, uninstall.disk_size(plan.downloads))
+    uninstall.remove_files(plan, delete_personal=False, delete_shared=False)
+    assert not (home / ".config/tuxtalk/tuxtalk.log").exists()
+
+
+def test_logging_stops_before_the_log_goes_when_the_settings_stay(home, monkeypatch):
+    """A log line written into the deleted file raised (Python 3.10 reopens
+    it outside the handler's own error handling)."""
+    log = home / ".config/tuxtalk/tuxtalk.log"
+    log.write_text("2026-12-10 - Transcribed: my dictation")
+    stopped = []
+    monkeypatch.setattr(uninstall, "stop_tuxtalk", lambda plan, shut_down: None)
+    monkeypatch.setattr(uninstall, "undo_desktop_changes", lambda plan: [])
+    monkeypatch.setattr(uninstall.installation, "get_running_appimage_path", lambda: None)
+    plan, found = _find(home), uninstall.find
+    environ = {"XDG_RUNTIME_DIR": str(home.parent / "run")}
+    monkeypatch.setattr(uninstall, "find", lambda home, kind, appimage=None: found(
+        home, kind, environ=environ))
+    monkeypatch.setattr(uninstall, "stop_file_logging", lambda: stopped.append(log.exists()))
+    monkeypatch.setattr(uninstall, "_wait_for", lambda work: work())
+    monkeypatch.setattr(uninstall, "_refresh_menus", lambda: None)
+    result = types.SimpleNamespace(not_removed=[])
+    uninstall._remove_the_rest(plan, False, False, None, result)
+    assert stopped == [True]
+    assert not log.exists() and (home / ".config/tuxtalk/config.toml").exists()
+
+
 def test_shared_models_go_when_asked_but_only_ones_tuxtalk_downloads(home):
     """The Hugging Face cache is shared: a faster-whisper model TuxTalk never
     downloads is another app's (review of 0.17). One an older config could
@@ -923,7 +975,7 @@ uninstall.undo_desktop_changes(plan)
 uninstall.stop_file_logging()
 uninstall.remove_files(plan, True, False)
 uninstall._refresh_menus()
-from tuxtalk import app_launcher  # as the closing message's links (ui_style.open_web_page)
+from tuxtalk import app_launcher  # as the closing message's links (web_links.open_web_page)
 print(",".join(Gone.missed))
 """
 

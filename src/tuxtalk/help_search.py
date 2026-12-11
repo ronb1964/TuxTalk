@@ -108,9 +108,4 @@ def _rank(entry, query):
 def search(entries, query):
     """The *entries* answering *query*, best first (_rank), each rank in
     Help's order. Case, spacing, accents and filler words don't count."""
-    query = word_search.parse(query)
-    if query is None:
-        return []
-    ranked = [(rank, n) for n, entry in enumerate(entries)
-              if (rank := _rank(entry, query)) is not None]
-    return [entries[n] for _rank_of_entry, n in sorted(ranked)]
+    return word_search.search(entries, query, _rank)

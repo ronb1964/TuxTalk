@@ -75,8 +75,8 @@ def _keys(is_flatpak):
         return "your Hold-to-talk key", "your Toggle key", "", ""
     from .config import load_config, saved_hold_key
     cfg = load_config()
-    return (saved_hold_key(), cfg.toggle_hotkey or "F9",
-            getattr(cfg, "paste_last_hotkey", ""), getattr(cfg, "preferences_hotkey", ""))
+    return (saved_hold_key(), cfg.toggle_hotkey or "F9", cfg.paste_last_hotkey,
+            cfg.preferences_hotkey)
 
 
 def _no_hotkey_tips(is_flatpak, keys_where):
@@ -260,27 +260,9 @@ def _values():
             "   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
             "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.")
 
-    paste_tip = (f"Press <b>{paste_key}</b> in the right window and your last dictation is "
-                 "typed again. " if paste_key else "")
-    paste_line = (f"<b>{paste_key}</b> types your last dictation again, and\n    "
-                  if paste_key else "")
-    key_choice_tip = _key_choice_tip(is_flatpak, keys_where)
-
-    # The Flatpak's shortcuts portal never hears Esc.
-    esc_tip = "" if is_flatpak else (
-        "### Changed your mind as you let go\n"
-        f"Press <b>Esc</b> right after you let go of <b>{hold}</b>: nothing more is typed,\n"
-        "and nothing is sent after it. Esc can only stop what hasn't happened yet: on a\n"
-        "fast graphics card a short dictation is usually in before you can reach it.\n"
-        "A line already going in finishes, and with Type at pause the phrases typed\n"
-        f"before stay where they are. To take back the last one, hold <b>{hold}</b>, say\n"
-        "<b>delete last sentence</b>, let go (after a line cut short, your app's own\n"
-        "Ctrl+Z).\n\n")
-
-    return {"hold": hold, "toggle": toggle, "paste_tip": paste_tip, "esc_tip": esc_tip,
+    return {"hold": hold, "toggle": toggle, **_key_lines(hold, paste_key, prefs_key, is_flatpak),
             "ctrl_space_line": _ctrl_space_line(keys),
-            "paste_line": paste_line, "prefs_open": _prefs_open(prefs_key),
-            "key_choice_tip": key_choice_tip,
+            "key_choice_tip": _key_choice_tip(is_flatpak, keys_where),
             "mouse_tip": _mouse_tip(hold, is_flatpak),
             "shortcut_line": shortcut_line, "typing_para": typing_para,
             "clipboard_privacy": _clipboard_privacy(is_flatpak),
@@ -291,6 +273,28 @@ def _values():
             "FEEDBACK_URL": FEEDBACK_URL, "ISSUES_URL": ISSUES_URL, "REPORT_LINK": REPORT_LINK,
             "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT,
             "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **_ai_values(), **examples()}
+
+
+def _key_lines(hold, paste_key, prefs_key, is_flatpak):
+    """The lines that name a key of the user's, or are left out without it:
+    Paste Last's and the Preferences shortcut's, and Esc's (the Flatpak's
+    shortcuts portal never hears Esc). The keys come markup-escaped."""
+    esc_tip = "" if is_flatpak else (
+        "### Changed your mind as you let go\n"
+        f"Press <b>Esc</b> right after you let go of <b>{hold}</b>: nothing more is typed,\n"
+        "and nothing is sent after it. Esc can only stop what hasn't happened yet: on a\n"
+        "fast graphics card a short dictation is usually in before you can reach it.\n"
+        "A line already going in finishes, and with Type at pause the phrases typed\n"
+        f"before stay where they are. To take back the last one, hold <b>{hold}</b>, say\n"
+        "<b>delete last sentence</b>, let go (after a line cut short, your app's own\n"
+        "Ctrl+Z).\n\n")
+    return {
+        "paste_tip": (f"Press <b>{paste_key}</b> in the right window and your last dictation "
+                      "is typed again. " if paste_key else ""),
+        "paste_line": (f"<b>{paste_key}</b> types your last dictation again, and\n    "
+                       if paste_key else ""),
+        "prefs_open": _prefs_open(prefs_key),
+        "esc_tip": esc_tip}
 
 
 def _ai_values():

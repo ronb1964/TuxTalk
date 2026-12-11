@@ -9,17 +9,12 @@ and Preferences' CUDA download window built on it.
 import threading
 import gi
 gi.require_version('Gtk', '3.0')
-gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
+from tuxtalk.logger import setup_logger
 from tuxtalk.ui_style import add_screen_css
 
-try:
-    from tuxtalk.logger import setup_logger
-    logger = setup_logger(__name__)
-except ImportError:
-    import logging
-    logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 # The names the downloads are shown and reported under: run()'s results are
@@ -73,6 +68,8 @@ _CSS = b"""
         border-radius: 4px;
     }
 """
+
+
 class DownloadTask:
     """Represents a single download task with progress tracking."""
 

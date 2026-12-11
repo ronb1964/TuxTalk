@@ -374,6 +374,20 @@ class SpeechSection(Tab):
         hw = recommend.detect_hardware(shown)
         return hw, recommend.recommend(recommend.effective_language(shown), hw)
 
+    def _recommendation_or_say(self):
+        """_recommendation(), or None once it's said that the look at the
+        hardware failed (an lspci that timed out): a click that did nothing
+        left its reason in stderr only."""
+        try:
+            return self._recommendation()
+        except Exception as e:
+            logger.warning(f"Could not work out the recommended setup: {e}")
+            show_message(self.window, Gtk.MessageType.ERROR,
+                         "Couldn't look at this computer's hardware",
+                         "TuxTalk couldn't check the graphics card just now. Try again in a "
+                         "moment.")
+            return None
+
     def _shown_language(self):
         """The language settings as this window shows them, for recommend.py."""
         from types import SimpleNamespace
@@ -405,7 +419,9 @@ class SpeechSection(Tab):
         if rec is None:
             row.hide()
             return
-        row.show()
+        # show_all: after a first look that failed before the window's own
+        # show_all(), the label inside was never shown either.
+        row.show_all()
         if model == rec.model and device == rec.device:
             label.set_markup('<span color="#6db896">✓ You\'re on the recommended setup '
                              f'({GLib.markup_escape_text(rec.title)})</span>')
@@ -456,8 +472,10 @@ class SpeechSection(Tab):
         Apply puts it in effect, like any other choice."""
         from . import recommend
         from .vulkan_setup_dialogs import ensure_files, run_speed_check
-        _hw, rec = self._recommendation()
-        model, device = rec.model, rec.device
+        looked = self._recommendation_or_say()
+        if looked is None:
+            return
+        model, device = looked[1].model, looked[1].device
         if device == "vulkan":
             with self.win.busy():           # as CUDA's download
                 if not ensure_files(self.window, model, confirm=True):
@@ -480,7 +498,10 @@ class SpeechSection(Tab):
         """Which models run on the processor, Vulkan and CUDA, and which of
         those apply to this computer. Explains only; changes nothing."""
         from . import recommend
-        hw, _rec = self._recommendation()
+        looked = self._recommendation_or_say()
+        if looked is None:
+            return
+        hw = looked[0]
         slower = self._shown_language().vulkan_slower
         dialog = Gtk.Dialog(title="What works with what", transient_for=self.window, modal=True)
         dialog.add_button("Close", Gtk.ResponseType.CLOSE)

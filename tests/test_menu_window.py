@@ -480,16 +480,16 @@ def test_fix_typing_success_updates_the_status_lines(message_boxes):
     """After Fix Typing worked, the ❌ "needed" line above the button stayed
     (Silverblue VM, 2026-10-16)."""
     from tuxtalk import welcome_dialog
-    uinput = Gtk.Label()
+    step_status = Gtk.Label()
     me = types.SimpleNamespace(
         dialog=None, typing_set_up=False, restart_needed=False, needs_typing_setup=True,
         update_for_lights_only=False,
-        typing_status_label=Gtk.Label(), _typing_step_status=uinput)
+        typing_status_label=Gtk.Label(), _typing_step_status=step_status)
     button = Gtk.Button()
     welcome_dialog.WelcomeDialog._report_fix_typing(me, button, {
         "results": [], "typing_set_up": True, "needs_restart": False,
         "sees_no_keyboard": False})
-    assert uinput.get_text() == "✅ Input device permissions OK"
+    assert step_status.get_text() == "✅ Input device permissions OK"
 
 
 def test_escape_closes_the_menu_window():

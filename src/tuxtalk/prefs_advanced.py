@@ -13,7 +13,7 @@ from .prefs_system_check import SystemCheck
 from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
                         subheading, tip_label)
 from .prefs_type_at_pause import TypeAtPause
-from .ui_style import follow_links
+from .web_links import follow_links
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -483,8 +483,8 @@ class AdvancedTab(Tab):
             "log.\n"
             "Turn this on only when troubleshooting a dictation problem: it saves the full text "
             "of\n"
-            "everything you dictate to TuxTalk's log file on disk, in plain text, until you turn "
-            "it off."
+            "everything you dictate to TuxTalk's log file on disk, in plain text. Turning it "
+            "off\nstops that; what's logged stays until you click Clear log now."
         )
         self.log_transcripts_check.connect("toggled", self._on_log_transcripts_toggled)
         fine.attach(self.log_transcripts_check, 0, frow, 2, 1)
@@ -909,8 +909,8 @@ class AdvancedTab(Tab):
         response = show_message(
             self.window, Gtk.MessageType.WARNING, "Log all transcribed text?",
             "This saves the full text of EVERYTHING you dictate to TuxTalk's log "
-            "file on disk, in plain text, and keeps it there until you turn this "
-            "setting back off.\n\n"
+            "file on disk, in plain text. Turning this off stops future logging; "
+            "what's already logged stays until you click Clear log now, below it.\n\n"
             "Only enable it if you are troubleshooting a dictation problem.",
             [("Cancel", Gtk.ResponseType.CANCEL),
              ("Yes, log everything I dictate", Gtk.ResponseType.OK)],

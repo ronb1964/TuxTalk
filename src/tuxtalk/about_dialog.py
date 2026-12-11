@@ -9,7 +9,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import app_icon, notes_text  # noqa: E402
-from .ui_style import follow_links  # noqa: E402
+from .web_links import follow_links  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)

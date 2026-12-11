@@ -1,14 +1,17 @@
 """The .deb and the .rpm install the same tree, staged by one shared script
-(packaging/stage-from-appimage.sh) from the release AppImage.
+(packaging/stage-from-appimage.sh) from the release AppImage; the .rpm is
+signed, and publish-dnf-repo.sh writes the dnf repository's signed index.
 
 These run the real build scripts on a stand-in AppImage in a copy of the
 project, with stand-ins for fpm and rpmbuild that record the tree they were
-handed, so what each package would install is checked, not the scripts' text.
+handed, and for the signing tools, so what each package would install is
+checked, not the scripts' text.
 """
 import hashlib
 import itertools
 import os
 import pathlib
+import re
 import shutil
 import stat
 import subprocess
@@ -62,19 +65,46 @@ for last; do :; done
 echo signed >> "$last"
 """
 
-# gpg: has the signing key's private half unless TUXTALK_NO_KEY is set.
-FAKE_GPG = """#!/bin/sh
-[ -z "$TUXTALK_NO_KEY" ]
+# gpg: has the signing key's private half unless TUXTALK_NO_KEY is set, and
+# writes what it's asked to (--output): a signature, a dearmored key.
+FAKE_GPG = """#!/bin/bash
+[ -z "$TUXTALK_NO_KEY" ] || exit 2
+while [ $# -gt 0 ]; do
+    [ "$1" = --output ] && { echo gpg-made > "$2"; shift; }
+    shift
+done
+exit 0
 """
 
-# rpmkeys: a package checks out once the stand-in rpmsign has signed it.
+# rpmkeys: records each call; a package checks out once the stand-in rpmsign
+# has signed it, unless TUXTALK_BAD_SIGNATURE says its signature is wrong.
 FAKE_RPMKEYS = """#!/bin/bash
+echo "$*" >> "$RECORD/rpmkeys-calls"
 case " $* " in
     *" --checksig "*) for last; do :; done
-                      grep -q '^signed$' "$last" && echo "$last: digests signatures OK" ;;
+                      [ -z "$TUXTALK_BAD_SIGNATURE" ] && grep -q '^signed$' "$last" &&
+                          echo "$last: digests signatures OK" ;;
 esac
 exit 0
 """
+
+# createrepo_c: records its arguments and writes an index into the folder.
+FAKE_CREATEREPO = """#!/bin/bash
+printf '%s\\0' "$@" > "$RECORD/createrepo-args"
+for last; do :; done
+mkdir -p "$last/repodata"
+echo index > "$last/repodata/repomd.xml"
+"""
+
+# gpgv: the index's signature checks out unless TUXTALK_BAD_INDEX_SIGNATURE.
+FAKE_GPGV = """#!/bin/sh
+echo "$*" > "$RECORD/gpgv-args"
+[ -z "$TUXTALK_BAD_INDEX_SIGNATURE" ]
+"""
+
+# The key the .rpm is signed with, as the build scripts name it.
+SIGNING_KEY = re.search(r"^RPM_SIGNING_KEY=(\w+)$",
+                        (ROOT / "packaging/rpm-signing.sh").read_text(), re.M).group(1)
 
 
 @pytest.fixture
@@ -83,7 +113,7 @@ def project(tmp_path):
     rpmbuild and signing tools: (the project folder, its environment, the record)."""
     copy = tmp_path / "project"
     copy.mkdir()
-    for name in ("build-deb.sh", "build-rpm.sh", "pyproject.toml",
+    for name in ("build-deb.sh", "build-rpm.sh", "publish-dnf-repo.sh", "pyproject.toml",
                  "io.github.ronb1964.TuxTalk.desktop", "io.github.ronb1964.TuxTalk.png"):
         shutil.copy2(ROOT / name, copy / name)
     shutil.copytree(ROOT / "packaging", copy / "packaging")
@@ -102,11 +132,15 @@ def project(tmp_path):
     (home_bin / "rpmsign").write_text(FAKE_RPMSIGN)
     (home_bin / "gpg").write_text(FAKE_GPG)
     (home_bin / "rpmkeys").write_text(FAKE_RPMKEYS)
+    (home_bin / "createrepo_c").write_text(FAKE_CREATEREPO)
+    (home_bin / "gpgv").write_text(FAKE_GPGV)
     for tool in home_bin.iterdir():
         tool.chmod(0o755)
     record = tmp_path / "record"
     record.mkdir()
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path / "home"), "RECORD": str(record)}
+    # The stand-ins first: no test may reach the real signing tools and key.
+    env = {"PATH": f"{home_bin}:/usr/bin:/bin", "HOME": str(tmp_path / "home"),
+           "RECORD": str(record)}
     return copy, env, record
 
 
@@ -263,8 +297,12 @@ def test_the_rpm_is_signed_with_the_tuxtalk_key(project):
     assert _build(project, "build-rpm.sh").returncode == 0
     args = (project[2] / "rpmsign-args").read_text().split("\0")
     assert "--addsign" in args
-    assert "_gpg_name 7FC03E3847D0B22A8DA8E46B7ECD85C5B5AD1597" in args
+    assert f"_gpg_name {SIGNING_KEY}" in args
     assert (project[0] / f"tuxtalk-{VERSION}-1.x86_64.rpm").read_text().endswith("signed\n")
+    # Checked against the published key alone, in a database of its own.
+    import_call, check_call = (project[2] / "rpmkeys-calls").read_text().splitlines()
+    assert "--dbpath" in import_call and "--dbpath" in check_call
+    assert import_call.endswith("--import " + str(project[0] / "docs/rpm/RPM-GPG-KEY-tuxtalk"))
 
 
 def test_without_the_signing_key_no_rpm_is_built(project):
@@ -273,8 +311,62 @@ def test_without_the_signing_key_no_rpm_is_built(project):
     assert not list(project[0].glob("*.rpm"))
 
 
-def test_an_rpm_that_fails_to_sign_is_removed_not_left_unsigned(project):
-    built = _build(project, "build-rpm.sh", TUXTALK_SIGN_FAILS="1")
+@pytest.mark.parametrize("failure", ["TUXTALK_SIGN_FAILS", "TUXTALK_BAD_SIGNATURE"])
+def test_an_rpm_that_isnt_signed_right_is_removed_not_left_unsigned(project, failure):
+    """Signing that fails, or a signature that doesn't check out against the
+    published key: no .rpm is left to upload, and no checksum for one."""
+    built = _build(project, "build-rpm.sh", **{failure: "1"})
     assert built.returncode != 0 and "couldn't be signed" in built.stderr
     assert not list(project[0].glob("*.rpm"))
     assert not (project[0] / "SHA256SUMS.txt").exists()
+
+
+# --- publish-dnf-repo.sh: the dnf repository's index ----------------------------
+
+RELEASE = f"https://github.com/ronb1964/TuxTalk/releases/download/v{VERSION}/"
+
+
+@pytest.fixture
+def built_rpm(project):
+    """The project with its .rpm built and signed, and an index already
+    published for an earlier version (docs/rpm/repodata)."""
+    assert _build(project, "build-rpm.sh").returncode == 0
+    old = project[0] / "docs/rpm/repodata"
+    old.mkdir()
+    (old / "repomd.xml").write_text("the earlier version's index")
+    return project
+
+
+def _index(project):
+    return (project[0] / "docs/rpm/repodata/repomd.xml").read_text()
+
+
+def test_the_index_points_at_the_release_and_is_signed(built_rpm):
+    published = _build(built_rpm, "publish-dnf-repo.sh")
+    assert published.returncode == 0, published.stderr
+    args = (built_rpm[2] / "createrepo-args").read_text().split("\0")
+    assert args[args.index("--baseurl") + 1] == RELEASE
+    assert "--general-compress-type=gz" in args     # older dnf and zypper can't read zstd
+    assert _index(built_rpm) == "index\n"
+    assert (built_rpm[0] / "docs/rpm/repodata/repomd.xml.asc").is_file()
+    assert "--keyring" in (built_rpm[2] / "gpgv-args").read_text()
+
+
+@pytest.mark.parametrize("why, how", [
+    ("an unsigned rpm", {"TUXTALK_BAD_SIGNATURE": "1"}),
+    ("an index whose signature doesn't check out", {"TUXTALK_BAD_INDEX_SIGNATURE": "1"}),
+])
+def test_a_bad_signature_leaves_the_published_index_alone(built_rpm, why, how):
+    published = _build(built_rpm, "publish-dnf-repo.sh", **how)
+    assert published.returncode != 0, why
+    assert _index(built_rpm) == "the earlier version's index"
+
+
+def test_an_rpm_built_again_since_its_checksum_isnt_indexed(built_rpm):
+    """The release uploads the .rpm SHA256SUMS.txt lists: an index made from
+    another build names a checksum dnf would refuse."""
+    rpm = built_rpm[0] / f"tuxtalk-{VERSION}-1.x86_64.rpm"
+    rpm.write_text("rebuilt\n" + rpm.read_text())
+    published = _build(built_rpm, "publish-dnf-repo.sh")
+    assert published.returncode != 0 and "SHA256SUMS.txt" in published.stderr
+    assert _index(built_rpm) == "the earlier version's index"

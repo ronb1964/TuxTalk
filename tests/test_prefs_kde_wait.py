@@ -13,6 +13,7 @@ from tuxtalk.prefs_general import GeneralTab
 def _tab(window):
     """The General tab of the stand-in *window*, whose busy() is the real one."""
     window.busy = lambda: PreferencesWindow.busy(window)
+    window.set_busy = lambda on: PreferencesWindow.set_busy(window, on)
     tab = SimpleNamespace(win=window, window=window.window)
     tab._while_drawn = lambda finished, seconds: GeneralTab._while_drawn(tab, finished, seconds)
     return tab

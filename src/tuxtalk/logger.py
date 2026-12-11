@@ -10,10 +10,12 @@ from pathlib import Path
 # The log file in the config folder.
 LOG_FILE_NAME = "tuxtalk.log"
 
-# The log names from before the rename to TuxTalk. The rename migration moves
-# the whole config folder, so these can sit next to the new log, holding old
-# dictations.
-_LEGACY_LOG_NAMES = ("talktype.log", "talktype.log.old")
+# Every name a log in the config folder can have: the log and the .old it
+# rolls over to, and the same from before the rename to TuxTalk (the rename
+# migration moves the whole config folder, so those can sit next to the new
+# log, holding old dictations).
+LOG_NAMES = tuple(name + copy for name in (LOG_FILE_NAME, "talktype.log")
+                  for copy in ("", ".old"))
 
 # Roll the log over once it passes this size (checked at process startup).
 _MAX_LOG_BYTES = 5 * 1024 * 1024
@@ -66,8 +68,8 @@ def clear_log(log_dir: Path = None) -> bool:
     except OSError as e:
         logging.getLogger(__name__).warning(f"Couldn't clear the log: {e}")
         cleared = False
-    # Nothing holds these open, so they can simply be removed.
-    for name in (LOG_FILE_NAME + ".old",) + _LEGACY_LOG_NAMES:
+    # Nothing holds the others open, so they can simply be removed.
+    for name in (name for name in LOG_NAMES if name != LOG_FILE_NAME):
         try:
             (d / name).unlink(missing_ok=True)
         except OSError as e:
@@ -175,7 +177,7 @@ class _PrivateLogHandler(logging.handlers.WatchedFileHandler):
 
 def _make_private(log_dir: Path) -> None:
     """Make the logs an earlier version left 0644 this user's only."""
-    for name in (LOG_FILE_NAME, LOG_FILE_NAME + ".old") + _LEGACY_LOG_NAMES:
+    for name in LOG_NAMES:
         try:
             os.chmod(log_dir / name, 0o600)
         except FileNotFoundError:
@@ -224,11 +226,11 @@ def _shared_handler() -> logging.Handler:
 
 
 def stop_file_logging() -> None:
-    """Write no more to the log file in this process. Uninstalling with the
-    settings deletes the log's folder, and the WatchedFileHandler would then
-    raise on the next line: Python 3.10 reopens a removed file outside the
-    handler's own error handling, and here the folder is gone too. Loggers
-    set up afterwards get a handler that drops the lines."""
+    """Write no more to the log file in this process. Uninstalling deletes
+    the log (and with the settings its folder), and the WatchedFileHandler
+    would then raise on the next line: Python 3.10 reopens a removed file
+    outside the handler's own error handling, and the folder may be gone
+    too. Loggers set up afterwards get a handler that drops the lines."""
     global _handler
     if _handler is None:
         return

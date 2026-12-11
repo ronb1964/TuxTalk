@@ -26,7 +26,8 @@ REQUIRED_IN_GIT = [
     "packaging/checksums.sh",  # sourced by the three step 10 scripts
     "packaging/pinned-download.sh",  # sourced by container-build.sh
     "packaging/collect-licenses.sh",  # run by container-build.sh
-    "packaging/stage-from-appimage.sh",  # sourced by build-deb.sh and build-rpm.sh
+    "packaging/stage-from-appimage.sh",  # sourced by build-deb.sh, build-rpm.sh and
+                                         # publish-dnf-repo.sh
     "packaging/before-remove.sh",  # handed to fpm by build-deb.sh and build-rpm.sh
     "vulkan-engine-container.sh",  # run by build-vulkan-engine.sh (the Vulkan engine)
     "fresh-start-for-testing.sh",  # step 6
@@ -46,23 +47,20 @@ def test_release_toolchain_is_tracked(path):
     )
 
 
-def test_build_script_calls_nothing_that_is_missing_from_git():
-    """Catches a new dependency being added and left untracked."""
+# A script another one runs: "bash x.sh", "source x.sh" or ". x.sh", with
+# /build/ (the project inside the build container), $PROJECT_DIR/ or ./ in
+# front, and "./x.sh" anywhere, all from the project root.
+_RUNS = re.compile(r'(?:\bbash|\bsource|^\s*\.)\s+"?(?:\$\{?PROJECT_DIR\}?/|/build/|\./)?'
+                   r'([\w./-]+\.(?:sh|py))|(?<![\w/.])\./([\w-]+\.(?:sh|py))', re.M)
+
+
+@pytest.mark.parametrize("script", ["build-release.sh", "container-build.sh", "build-deb.sh",
+                                    "build-rpm.sh", "publish-dnf-repo.sh",
+                                    "package-extension.sh"])
+def test_build_script_calls_nothing_that_is_missing_from_git(script):
+    """Catches a new dependency being added and left untracked, or not
+    added at all."""
     tracked = tracked_files()
-    missing = []
-
-    for script in ("build-release.sh", "container-build.sh"):
-        script_path = ROOT / script
-        if not script_path.exists():
-            continue
-        text = script_path.read_text()
-        # Files referenced as /build/<name> inside the container, and as
-        # ./<name> or bare <name>.sh / <name>.py from the project root.
-        for name in re.findall(r"/build/([A-Za-z0-9_.-]+\.(?:sh|py))", text):
-            if (ROOT / name).exists() and name not in tracked:
-                missing.append(f"{script} -> {name}")
-
-    assert not missing, (
-        "the build calls files that exist locally but are not in git:\n  "
-        + "\n  ".join(missing)
-    )
+    called = {sourced or run for sourced, run in _RUNS.findall((ROOT / script).read_text())}
+    missing = sorted(name for name in called if name not in tracked)
+    assert not missing, f"{script} runs files that aren't in git: {missing}"

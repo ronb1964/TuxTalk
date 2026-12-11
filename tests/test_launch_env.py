@@ -105,14 +105,15 @@ def test_the_callers_environment_is_not_changed():
     assert original == {"PYTHONPATH": "/x", "HOME": "/home/u"}
 
 
-def test_the_release_page_opens_with_the_clean_environment(monkeypatch):
-    monkeypatch.setenv("PYTHONHOME", "/tmp/.mount_X/usr")
-    started = []
-    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: started.append((cmd, kw)))
+def test_the_release_page_opens_as_tuxtalk_starts_apps(monkeypatch):
+    """app_launcher.open_uri, which starts the browser with this clean
+    environment, as every other link in TuxTalk's windows."""
+    from tuxtalk import app_launcher
+    opened = []
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    monkeypatch.setattr(app_launcher, "open_uri", lambda uri: opened.append(uri) or True)
     update_checker.open_release_page("https://example.org/r")
-    cmd, kw = started[0]
-    assert cmd == ["xdg-open", "https://example.org/r"]
-    assert "PYTHONHOME" not in kw["env"]
+    assert opened == ["https://example.org/r"]
 
 
 def test_every_tuxtalk_process_turns_off_huggingfaces_xet_downloads():

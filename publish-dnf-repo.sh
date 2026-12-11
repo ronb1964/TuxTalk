@@ -12,7 +12,7 @@
 # Run it after ./build-rpm.sh, and commit and push docs/rpm only once the
 # GitHub release is up: until then the index would point at a missing file.
 #
-# Requires: createrepo_c, and the signing key (packaging/rpm-signing.sh).
+# Requires: createrepo_c, gpgv, and the signing key (packaging/rpm-signing.sh).
 
 set -e
 
@@ -23,7 +23,7 @@ cd "$PROJECT_DIR"
 source "$PROJECT_DIR/packaging/stage-from-appimage.sh"
 # shellcheck source=packaging/rpm-signing.sh
 source "$PROJECT_DIR/packaging/rpm-signing.sh"
-require_signing_key createrepo_c rpmkeys
+require_signing_key createrepo_c rpmkeys gpgv
 
 VERSION=$(project_version "$PROJECT_DIR")
 RPM_BASENAME="tuxtalk-${VERSION}-1.x86_64.rpm"
@@ -39,6 +39,12 @@ if ! check_rpm_signed "$RPM_BASENAME" "$PUBLIC_KEY"; then
     echo "❌ $RPM_BASENAME isn't signed with the TuxTalk key. Run ./build-rpm.sh again." >&2
     exit 1
 fi
+# The index records the package's checksum, so it must be the very file the
+# release uploads with SHA256SUMS.txt: an .rpm built again since differs.
+if ! grep -qxF "$(sha256sum "$RPM_BASENAME")" SHA256SUMS.txt 2>/dev/null; then
+    echo "❌ $RPM_BASENAME isn't the one SHA256SUMS.txt lists. Run ./build-rpm.sh again." >&2
+    exit 1
+fi
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -48,6 +54,13 @@ cp "$RPM_BASENAME" "$WORK/"
 createrepo_c --quiet --general-compress-type=gz --baseurl "$RELEASE_URL" "$WORK"
 gpg --batch --yes --local-user "$RPM_SIGNING_KEY" --armor --detach-sign \
     --output "$WORK/repodata/repomd.xml.asc" "$WORK/repodata/repomd.xml"
+# Checked against the published key alone, as dnf will check it.
+gpg --batch --yes --dearmor --output "$WORK/key.gpg" "$PUBLIC_KEY"
+if ! gpgv --keyring "$WORK/key.gpg" "$WORK/repodata/repomd.xml.asc" \
+        "$WORK/repodata/repomd.xml" 2>/dev/null; then
+    echo "❌ The index's signature doesn't check out against $PUBLIC_KEY." >&2
+    exit 1
+fi
 
 rm -rf "$REPO/repodata"
 mv "$WORK/repodata" "$REPO/repodata"

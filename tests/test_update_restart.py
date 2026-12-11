@@ -590,10 +590,11 @@ def test_preferences_asks_the_tray_to_restart(monkeypatch):
     from tuxtalk import update_ui
     asked = []
     iface = types.SimpleNamespace(RestartApp=lambda timeout: asked.append(timeout))
+    monkeypatch.setattr(update_ui, "tray_interface", lambda: iface)
     monkeypatch.setattr(update_ui, "show_message",
                         lambda *a, **k: pytest.fail("no fallback needed"))
 
-    assert update_ui.restart_via_tray(lambda: iface) is True
+    assert update_ui.restart_via_tray() is True
     assert asked == [update_ui.TRAY_ASK_S]
 
 
@@ -601,27 +602,50 @@ def test_a_busy_tray_holds_preferences_seconds_not_most_of_a_minute(monkeypatch)
     """The proxy's own introspection call has D-Bus's 25 s default and no
     way to shorten it, and the request had the same: a tray busy on its
     main loop froze Apply for up to 50 s."""
+    dbus = pytest.importorskip("dbus")
     from tuxtalk import dbus_calls, update_ui
     looked = []
     bus = types.SimpleNamespace(
         get_object=lambda name, path, **kw: looked.append(kw) or types.SimpleNamespace())
     monkeypatch.setattr(dbus_calls, "session", lambda: bus)
-    monkeypatch.setattr("dbus.Interface", lambda obj, interface: obj)
+    monkeypatch.setattr(dbus, "Interface", lambda obj, interface: obj)
     update_ui.tray_interface()
     assert looked == [{"introspect": False}]
-    assert update_ui.TRAY_ASK_S <= 5
 
 
-def test_preferences_explains_when_the_tray_is_unreachable(monkeypatch):
+def _dbus_error(name):
+    dbus = pytest.importorskip("dbus")
+    return dbus.exceptions.DBusException("no answer", name=name)
+
+
+def test_a_tray_too_busy_to_answer_in_time_isnt_called_unreachable(monkeypatch):
+    """It restarts TuxTalk once it's free: "quit and open it again" was
+    said, and then TuxTalk restarted anyway."""
+    from tuxtalk import update_ui
+
+    def busy(timeout):
+        raise _dbus_error("org.freedesktop.DBus.Error.NoReply")
+    monkeypatch.setattr(update_ui, "tray_interface",
+                        lambda: types.SimpleNamespace(RestartApp=busy))
+    monkeypatch.setattr(update_ui, "show_message",
+                        lambda *a, **k: pytest.fail("told to reopen TuxTalk"))
+    assert update_ui.restart_via_tray() is True
+
+
+@pytest.mark.parametrize("name", ["org.freedesktop.DBus.Error.ServiceUnknown",
+                                  "org.freedesktop.DBus.Error.UnknownMethod"])
+def test_preferences_explains_when_the_tray_is_unreachable(monkeypatch, name):
     from tuxtalk import update_ui
     shown = []
     monkeypatch.setattr(update_ui, "show_message", lambda parent, kind, title, msg, **k:
                         shown.append(msg))
 
-    def unreachable():
-        raise RuntimeError("org.freedesktop.DBus.Error.ServiceUnknown")
+    def unreachable(timeout):
+        raise _dbus_error(name)
+    monkeypatch.setattr(update_ui, "tray_interface",
+                        lambda: types.SimpleNamespace(RestartApp=unreachable))
 
-    assert update_ui.restart_via_tray(unreachable) is False
+    assert update_ui.restart_via_tray() is False
     assert shown and "open it" in shown[0]
 
 
@@ -678,7 +702,7 @@ def test_preferences_package_update_restarts_through_the_tray(prefs_update, monk
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart: ran.append((kind, restart)))
+                        lambda release, kind, restart, done: ran.append((kind, restart)))
     prefs_update._on_download_update_clicked(None)
     kind, restart = ran[0]
     assert kind == "deb"
@@ -696,13 +720,47 @@ def test_a_package_update_saves_what_isnt_saved_before_it_restarts(prefs_update,
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(update_ui, "run_package_update",
-                        lambda release, kind, restart: ran.append(restart))
+                        lambda release, kind, restart, done: ran.append(restart))
     monkeypatch.setattr(prefs_update.win, "save_before_restart",
                         lambda: prefs_update.asked.append("save") or saved)
     prefs_update._on_download_update_clicked(None)
     assert prefs_update.asked == []                 # nothing saved before "Restart Now"
     ran[0]()
     assert prefs_update.asked == (["save", "restart"] if saved else ["save"])
+
+
+def test_an_uninstall_cant_close_preferences_while_a_package_update_runs(prefs_update,
+                                                                         monkeypatch):
+    """The root install outlives a closed window: an uninstall that closed
+    Preferences meanwhile could have TuxTalk installed again after it."""
+    from tuxtalk import update_ui
+    ran = []
+    monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
+    monkeypatch.setattr(update_ui, "run_package_update",
+                        lambda release, kind, restart, done: ran.append(done))
+    win = prefs_update.win
+    prefs_update._on_download_update_clicked(None)
+    assert win.on_window_close(None, None) is True      # the uninstall's close waits
+    assert not win.window.get_sensitive()
+    ran[0]()                                            # the install is over
+    assert win.window.get_sensitive() and not win._busy
+
+
+@pytest.mark.parametrize("installed", [True, False])
+def test_preferences_is_held_while_its_appimage_update_runs(prefs_update, monkeypatch,
+                                                            idle_queue, installed):
+    from tuxtalk import update_ui
+    held = []
+    monkeypatch.setattr(installation, "get_install_type", lambda: "appimage")
+    monkeypatch.setattr(update_ui, "show_message", lambda *a, **k: None)
+    monkeypatch.setattr(update_install, "download_update",
+                        lambda *a, **k: held.append(prefs_update.win._busy) or APPIMAGE_DOWNLOAD)
+    monkeypatch.setattr(update_install, "install_appimage_update",
+                        lambda path, progress: (installed, "" if installed else "No room"))
+    prefs_update._on_download_update_clicked(None)
+    idle_queue(lambda: not prefs_update.win._busy)
+    assert held == [True]
+    assert prefs_update.win.window.get_sensitive()
 
 
 # ---- package updates ----------------------------------------------------

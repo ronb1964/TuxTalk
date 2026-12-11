@@ -314,14 +314,15 @@ def _update_buttons(dialog, method, release):
 
 
 def run_appimage_update(release, restart, *, parent=None, failed=None,
-                        quitting=lambda: False, run_install=None):
+                        quitting=lambda: False, run_install=None, done=lambda: None):
     """Download *release*'s AppImage (checked against the release's
     SHA256SUMS.txt) and install it, behind a progress
     window over *parent* (None: from the tray) that can't be closed
     meanwhile; then *restart()* onto it, or say why it didn't go in, also to
     *failed(message)*. Nothing is installed once *quitting()*, and nothing
     said. *run_install(install)* runs the install: the tray's lets a Quit
-    wait for an install under way. Only for a release with an AppImage."""
+    wait for an install under way. *done()* runs first when it's over,
+    whatever the outcome. Only for a release with an AppImage."""
     def work(progress):
         """On its own thread: the download, then the install; (installed, why not)."""
         said = [""]
@@ -343,6 +344,7 @@ def run_appimage_update(release, restart, *, parent=None, failed=None,
         return run_install(install) if run_install else install()
 
     def finish(result):
+        done()
         success, message = result or (False, UNEXPECTED)
         logger.info(f"AppImage update: installed={success}, {message}")
         if success:
@@ -364,7 +366,8 @@ def _set_margins(widget, value):
     widget.set_margin_bottom(value)
 
 
-def run_package_update(release, install_type, restart=None, *, quitting=lambda: False):
+def run_package_update(release, install_type, restart=None, *, quitting=lambda: False,
+                       done=lambda: None):
     """Download + pkexec-install the .rpm/.deb for `install_type`, then offer to
     restart. Shows its own progress and result dialogs. Call from the GTK thread.
 
@@ -373,9 +376,11 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     restart_via_tray, which asks the tray to do the same. If None, the dialog
     tells the user to reopen TuxTalk instead. *quitting* says when TuxTalk
     began quitting meanwhile: then nothing is installed after the download,
-    and no result is shown (an install already started finishes)."""
+    and no result is shown (an install already started finishes). *done()*
+    runs first when it's over, whatever the outcome."""
     url, filename = update_install.get_package_asset(release, install_type)
     if not url:
+        done()
         _error("This release has no package for your install type.\n"
                "Please update from the GitHub release page.")
         return
@@ -405,6 +410,7 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
             return False, f"The update failed: {e}\n\nPlease try again or update from GitHub."
 
     def finish(result):
+        done()
         if quitting():
             return
         success, message = result
@@ -449,6 +455,22 @@ def _installed_restart_prompt(restart=None):
 # loop, so a slower answer is a tray busy with something else, and the
 # window would otherwise freeze for D-Bus's default 25 s.
 TRAY_ASK_S = 5
+# The tray didn't answer within TRAY_ASK_S: the request is already in its
+# queue and runs once its main loop is free.
+_NO_REPLY = "org.freedesktop.DBus.Error.NoReply"
+
+
+def ask_tray(method) -> None:
+    """Call the running tray's *method* (RestartApp, RestartIfOn), waiting
+    at most TRAY_ASK_S. A tray too busy to answer in time still does it, so
+    that counts as asked (said "quit and open it again", then it restarted
+    anyway). Raises when the tray can't be reached or lacks the method."""
+    try:
+        getattr(tray_interface(), method)(timeout=TRAY_ASK_S)
+    except Exception as e:
+        if getattr(e, "get_dbus_name", lambda: None)() != _NO_REPLY:
+            raise
+        logger.info(f"The tray is busy: its {method} runs once it's free")
 
 
 def tray_interface():
@@ -463,7 +485,7 @@ def tray_interface():
                           DBUS_INTERFACE)
 
 
-def restart_via_tray(get_interface=None) -> bool:
+def restart_via_tray() -> bool:
     """Ask the running tray to restart TuxTalk into a just-installed update.
 
     Preferences is a separate process started by the tray, so it can't
@@ -471,10 +493,10 @@ def restart_via_tray(get_interface=None) -> bool:
     still holding the single-instance lock and exit, and the old dictation
     service would keep running. The tray's restart_app stops the service,
     quits (closing Preferences too) and starts the new copy.
-    get_interface is injectable for testing. Returns True when the tray took
-    the request; otherwise the user is told to reopen TuxTalk."""
+    Returns True when the tray took the request; otherwise the user is told
+    to reopen TuxTalk."""
     try:
-        (get_interface or tray_interface)().RestartApp(timeout=TRAY_ASK_S)
+        ask_tray("RestartApp")
         return True
     except Exception as e:
         logger.warning(f"Could not ask the tray to restart: {e}")

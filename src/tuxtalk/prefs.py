@@ -26,7 +26,7 @@ from .message_box import show_message
 from .prefs_advanced import AdvancedTab
 from .prefs_audio import AudioTab
 from .prefs_general import GeneralTab
-from .prefs_search_box import SearchBox
+from .prefs_search_box import search_box
 from .prefs_stats import StatsTab
 from .prefs_updates import UpdatesTab
 from .prefs_words import WordsTab
@@ -328,7 +328,7 @@ class PreferencesWindow:
         vbox.pack_start(title, False, False, 0)
 
         # Above the tabs: a setting known by name may be on any of them.
-        self.search = SearchBox(self.window, self._build_tabs())
+        self.search = search_box(self.window, self._build_tabs())
         vbox.pack_start(self.search.box, False, False, 0)
         vbox.pack_start(self.search.stack, True, True, 0)
 
@@ -486,8 +486,10 @@ class PreferencesWindow:
     def bring_to_front(self, tab=None):
         """Show this window in front of the others (another "open" happened),
         the keyboard in the search box as when it opened: the Preferences
-        shortcut is pressed to find a setting."""
+        shortcut is pressed to find a setting. A *tab* asked for (Your Stats,
+        Check for Updates) replaces search results on show."""
         if tab:
+            self.search.clear()
             self.select_tab(tab)
         from .raise_window import raise_window
         raise_window(self.window)
@@ -553,13 +555,18 @@ class PreferencesWindow:
         """The window can't be used, its close button included, while code
         inside Apply runs the main loop (KDE's wait): a second Apply, OK or
         Cancel would otherwise run inside the first."""
-        self.window.set_sensitive(False)
-        self._busy = True
+        self.set_busy(True)
         try:
             yield
         finally:
-            self._busy = False
-            self.window.set_sensitive(True)
+            self.set_busy(False)
+
+    def set_busy(self, on):
+        """Hold the window as busy() does, or let it go, for work whose end
+        comes later in a callback: an update downloading and installing on
+        its own thread, which an uninstall must not close the window under."""
+        self._busy = on
+        self.window.set_sensitive(not on)
 
     def _apply_launch_at_login(self, before):
         """Create or turn off the autostart entry, as onboarding does
@@ -762,7 +769,7 @@ class PreferencesWindow:
             return True
         if single_instance.held_elsewhere(tray_instance.TRAY_LOCK):
             try:
-                update_ui.tray_interface().RestartIfOn(timeout=update_ui.TRAY_ASK_S)
+                update_ui.ask_tray("RestartIfOn")
                 return True
             except Exception as e:
                 logger.warning(f"Could not ask the tray to restart dictation: {e}")

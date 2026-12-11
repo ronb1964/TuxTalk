@@ -117,6 +117,16 @@ def test_enter_on_the_offer_means_not_now(disk, monkeypatch, message_boxes):
     assert offers._offer_parakeet_update("vulkan") is False
 
 
+def test_the_offer_leaves_the_keyboard_in_the_window_being_dictated_into(disk,
+                                                                          message_boxes):
+    """Words dictated as the offer comes up must not land in the box, nor a
+    space press Download."""
+    message_boxes.answer = offers.Gtk.ResponseType.CANCEL
+    offers._offer_parakeet_update("vulkan")
+    [box] = message_boxes.shown
+    assert box.takes_focus is False
+
+
 @pytest.fixture
 def prefs_row(monkeypatch):
     """Preferences' Update Parakeet row with only what it needs."""

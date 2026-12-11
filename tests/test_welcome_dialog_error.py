@@ -1,4 +1,6 @@
-"""An error while building the welcome dialog must not hang onboarding.
+"""The tray's start around first-run setup: an error in the welcome dialog,
+or the welcome closed unfinished, or a bug in the start itself, must not
+hang onboarding or leave TuxTalk without dictation, and says what happened.
 
 show_welcome_dialog runs a nested Gtk.main() that only the welcome dialog's
 callback quits. An exception there would leave the loop running for good:

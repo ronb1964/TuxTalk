@@ -10,8 +10,9 @@ import logging
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk
+from gi.repository import Gtk
 
+from .message_box import close_on_escape
 from .ui_style import add_screen_css
 
 logger = logging.getLogger(__name__)
@@ -48,14 +49,6 @@ def _footer(win):
     close_btn.connect("clicked", lambda _b: win.destroy())
     footer.pack_start(close_btn, False, False, 0)
     return footer, close_btn
-
-
-def _close_on_escape(win, event):
-    """Escape closes the guide, as it does a dialog."""
-    if event.keyval == Gdk.KEY_Escape:
-        win.destroy()
-        return True
-    return False
 
 
 def show_notification_help_window(parent=None):
@@ -126,7 +119,7 @@ def show_notification_help_window(parent=None):
         outer.pack_start(footer, False, False, 0)
 
         win.add(outer)
-        win.connect("key-press-event", _close_on_escape)
+        close_on_escape(win)
 
         def _on_destroy(*_a):
             global _window

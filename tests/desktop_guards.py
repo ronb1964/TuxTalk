@@ -187,6 +187,8 @@ def _no_real_services(monkeypatch):
 
 # Programs that play sound. TuxTalk's audio ducking runs paplay.
 _SOUND_PLAYERS = {"paplay", "aplay", "pw-play", "pw-cat", "canberra-gtk-play", "ffplay", "mpv"}
+# Programs that open a page or file in the user's own apps.
+_OPENERS = {"xdg-open", "gio", "kde-open", "kde-open5", "gnome-open"}
 
 
 def _no_sound_on_the_speakers():
@@ -200,7 +202,8 @@ def _no_sound_on_the_speakers():
     _StreamBase; recording streams still open. Starting a sound player is
     refused too, by the program's name where it comes first; one started
     through a shell or env still finds no sound server (the environment set
-    at the top of this file)."""
+    at the top of this file). Programs that open pages in the user's apps
+    (_OPENERS) are refused the same way."""
     import subprocess
     import sounddevice
     open_stream = sounddevice._StreamBase.__init__
@@ -215,8 +218,11 @@ def _no_sound_on_the_speakers():
 
     def refuse_players(self, args, *rest, **kwargs):
         first = args[0] if isinstance(args, (list, tuple)) and args else str(args).split(" ")[0]
-        if os.path.basename(str(first)) in _SOUND_PLAYERS:
+        name = os.path.basename(str(first))
+        if name in _SOUND_PLAYERS:
             raise RuntimeError(f"tests must not play sound: {first}")
+        if name in _OPENERS:
+            raise RuntimeError(f"tests must not open real pages: {first}")
         start_program(self, args, *rest, **kwargs)
     subprocess.Popen.__init__ = refuse_players
 
@@ -264,8 +270,10 @@ def _no_real_sound(request, monkeypatch, _dictation_state_put_back):
 
 @pytest.fixture(autouse=True)
 def _no_real_browser(monkeypatch):
-    """No test may start a real app or open a page in the user's browser (a
-    link handler did both): one that gets here fails; fake app_launcher.open_uri."""
+    """Starting a real app or opening a page through these Python calls
+    fails the test (a link handler did both); fake app_launcher.open_uri.
+    GTK's own link handler, in C, isn't reached from here: a test that emits
+    activate-link connects a last handler of its own (test_web_links)."""
     from gi.repository import Gio, Gtk
     def _refuse(*_args, **_kwargs):
         raise AssertionError("tests must not start real apps or open real pages")

@@ -7,6 +7,7 @@ working") not counting, and a few everyday names for what TuxTalk calls by
 another (CPU for "the processor"). rank() says how well one place answers a
 search: the words in its heading first, then anywhere in it.
 """
+import functools
 import re
 import unicodedata
 from typing import NamedTuple
@@ -53,8 +54,10 @@ class _PlainLetters(dict):
 _PLAIN_LETTERS = _PlainLetters()
 
 
+@functools.lru_cache(maxsize=4096)
 def _plain(text):
-    """*text* without accents, as long as it was."""
+    """*text* without accents, as long as it was. Kept: each search ranks
+    the same texts of Help and Preferences again."""
     return text if text.isascii() else text.translate(_PLAIN_LETTERS)
 
 
@@ -104,6 +107,17 @@ def rank(heading, rest, query, labs=False):
     if query.phrase.search(rest) or found == len(query.words):
         return 2
     return 3 + len(query.words) - found if found else None
+
+
+def search(items, query, rank_of):
+    """The *items* answering *query*, best first by *rank_of*(item, parsed
+    query), rank()'s answer for that item; each rank in the items' order."""
+    query = parse(query)
+    if query is None:
+        return []
+    ranked = [(rank_of_item, n) for n, item in enumerate(items)
+              if (rank_of_item := rank_of(item, query)) is not None]
+    return [items[n] for _rank, n in sorted(ranked)]
 
 
 def first_match(text, query):

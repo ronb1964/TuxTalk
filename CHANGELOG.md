@@ -118,10 +118,16 @@ before 0.15.0, so older entries use that name.
 - Preferences waits while the AI downloads, as it does for the speech
   models: an uninstall or a second Apply can no longer close or change it
   halfway through.
+- Preferences also waits while an update downloads and installs from its
+  Updates tab: an uninstall could close it halfway, and the update's
+  install, already asking as root, then put TuxTalk back.
 
 - Uninstalling deletes TuxTalk's log even when you keep your settings:
   with "Log transcribed text" on, it holds what you dictated, and it
   stayed behind with nothing said.
+- Turning "Log transcribed text" on said your words stay in the log until
+  you turn it off. Turning it off only stops new ones; what's logged stays
+  until Clear log now, and the message, its tooltip and Help now say so.
 
 - A dictation starting with a word or number that begins with a dot
   (".NET", ".env", ".25 percent") is no longer taken for a full stop said
@@ -163,9 +169,9 @@ before 0.15.0, so older entries use that name.
   work because its GNOME extension is off, which is how it knows which app
   you're in there: in the message after turning accessibility on, once at
   a start for those who turned it on before, in Help and in the
-  accessibility box's tooltip. With it off, every dictation started with a
-  capital and ended with a period, and nothing said why. Thanks to Thomas
-  (#66).
+  accessibility box's tooltip, and where to install it when it isn't
+  installed. With it off, every dictation started with a capital and ended
+  with a period, and nothing said why. Thanks to Thomas (#66).
 
 - Click what you see (TuxTalk Labs, with the apps, windows, keys and mouse
   commands): "click Save" presses the button, link, tab or menu item called
@@ -242,17 +248,25 @@ before 0.15.0, so older entries use that name.
   indicator's timer no longer jumps with the clock either.
 - Preferences waits at most a few seconds for a busy tray when Apply
   restarts dictation or an update restarts TuxTalk; it could freeze for
-  up to 50 seconds.
+  up to 50 seconds. The tray still does the restart once it's free.
 - In Preferences → Speech, one failed look at the computer's hardware no
   longer hides the recommended setup for as long as the window stays open,
-  and the bold setup line above it keeps following the dropdowns.
+  and the bold setup line above it keeps following the dropdowns. Use
+  Recommended and "What works with what?" say when the look fails, where
+  the click did nothing.
 - On the welcome screen, a Fix Typing or PortAudio install that fails says
   so in a message box, as one that works does, so a screen reader reads it
   out; before, only the small line beside the button changed. A cancelled
   password prompt still just says so on that line.
+- On the welcome screen, an Update Helper that fails is titled "The Hotkey
+  Helper Wasn't Updated", not "Typing Setup Didn't Work".
 - An uninstall that closes Preferences takes its window away at once; on
   a rare timing it stayed on screen, frozen, and the uninstall stopped
   with "Preferences is still open".
+- The offers to update the hotkey helper or download Parakeet Ultra, which
+  come up by themselves soon after TuxTalk starts, leave the keyboard in
+  the window you're dictating into: the words went into the offer, and a
+  space could press its Update or Download button.
 - On X11, voice editing puts back what you had copied when a clipboard
   manager set to keep every kind of copy (CopyQ can be) took over TuxTalk's
   own short-lived copy; it was left lost. A rewrite typed rather than

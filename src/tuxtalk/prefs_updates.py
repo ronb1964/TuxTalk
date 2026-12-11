@@ -16,7 +16,8 @@ from .logger import setup_logger
 from .message_box import show_message
 from .prefs_tab import Tab, dropdown, section_title, subheading
 from .progress_window import run_with_progress
-from .ui_style import WARNING_AMBER, follow_links
+from .ui_style import WARNING_AMBER
+from .web_links import follow_links
 
 logger = setup_logger(__name__)
 
@@ -586,9 +587,13 @@ class UpdatesTab(Tab):
         if method == "manual":
             update_checker.open_release_page(self._current_release.get("html_url", ""))
             return
+        # Held busy until the update is over: an uninstall closing the window
+        # meanwhile would leave a root install running to put TuxTalk back.
         if method == "pkexec_package":
+            self.win.set_busy(True)
             update_ui.run_package_update(self._current_release, install_type,
-                                         self._restart_after_package_update)
+                                         self._restart_after_package_update,
+                                         done=lambda: self.win.set_busy(False))
             return
         url = self._current_release.get("appimage_url")
         if not url:
@@ -607,9 +612,10 @@ class UpdatesTab(Tab):
         # As the question promised: the restart would lose what isn't saved.
         if not self.win.save_before_restart():
             return
-        from . import update_ui
+        self.win.set_busy(True)
         update_ui.run_appimage_update(self._current_release, update_ui.restart_via_tray,
-                                      parent=self.window, failed=self._show_update_failed)
+                                      parent=self.window, failed=self._show_update_failed,
+                                      done=lambda: self.win.set_busy(False))
 
     def _show_update_failed(self, message):
         """Say in Update Status that the update didn't go in, and why."""
@@ -630,6 +636,7 @@ class UpdatesTab(Tab):
         from . import extension_helper
 
         def finish(success):
+            self.win.set_busy(False)
             if not success:
                 show_message(self.window, Gtk.MessageType.ERROR, "Update Failed",
                              "Failed to update the GNOME extension.\n"
@@ -643,5 +650,6 @@ class UpdatesTab(Tab):
                 "<span color='#4CAF50'>Extension updated!</span>\n"
                 "Log out and log back in to activate the new version.")
 
+        self.win.set_busy(True)
         run_with_progress(self.window, "Updating Extension", "Downloading extension...",
                           extension_helper.download_and_install_extension, finish)

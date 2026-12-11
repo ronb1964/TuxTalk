@@ -140,7 +140,8 @@ def page(children):
 
 
 def scroll_to(page, widget, above, settle_ms):
-    """Scroll *page* (from page()) so *widget* sits *above* pixels below its
+    """Scroll *page*, a ScrolledWindow around a column of widgets (Help's
+    page(), a Preferences tab), so *widget* sits *above* pixels below its
     top. A page just shown isn't laid out yet, and its scrolling would stop
     short: it's scrolled again as it grows, for *settle_ms*; after that the
     person scrolls where they like."""
