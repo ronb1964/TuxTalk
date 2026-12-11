@@ -63,11 +63,12 @@ def matches(said: str, names: list[str], kinds: list[str] | None = None) -> list
         return found
     # "the Save button": the name without the kind word, among those of
     # that kind only, so a link called Save doesn't hide a "Save As"
-    # button, nor is a link "Save button help" clicked for it; unless
-    # something is called that whole (a "Close tab" button).
+    # button; unless something is called that whole (a "Close tab"
+    # button). With nothing of that kind, the words are a name after all:
+    # "new tab" is Chrome's "Open a new tab" button.
     name, wanted = split
     of_kind = [i for i, kind in enumerate(kinds) if kind in wanted]
-    return [of_kind[i] for i in _best(name, [names[i] for i in of_kind])]
+    return [of_kind[i] for i in _best(name, [names[i] for i in of_kind])] or found
 
 
 def _kind_said(spoken: list[str]):
