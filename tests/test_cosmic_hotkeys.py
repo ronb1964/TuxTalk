@@ -10,6 +10,7 @@ import types
 
 import pytest
 
+from desktop_fakes import hotkey_settings as _cfg
 from tuxtalk import cosmic_hotkeys as ch
 
 # Written by COSMIC Settings -> Keyboard -> Custom shortcuts, laid out as it
@@ -24,12 +25,6 @@ USERS_OWN = """{
     ): Spawn("cosmic-term"),
 }
 """
-
-
-def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False, prefs=""):
-    return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
-                                 voice_commands_hotkey=vc, paste_last_hotkey="",
-                                 preferences_hotkey=prefs, voice_editing=voice_editing)
 
 
 @pytest.fixture

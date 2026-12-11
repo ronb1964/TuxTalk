@@ -14,10 +14,10 @@ import subprocess
 import sys
 import threading
 import time
-import types
 
 import pytest
 
+from desktop_fakes import hotkey_settings as _cfg
 from tuxtalk import xcb_ctypes
 from tuxtalk import x11_hotkeys as xh
 
@@ -31,12 +31,6 @@ _CTRL, _ALT, _V, _Q, _O = 29 + 8, 56 + 8, 47 + 8, 16 + 8, 24 + 8
 _NUM_LOCK = 16
 _CW_EVENT_MASK = 1 << 11
 _KEY_PRESS = 2
-
-
-def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", prefs=""):
-    return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
-                                 voice_commands_hotkey=vc, paste_last_hotkey="",
-                                 preferences_hotkey=prefs)
 
 
 @pytest.fixture

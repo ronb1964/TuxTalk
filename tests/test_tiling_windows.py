@@ -13,6 +13,7 @@ import logging
 import pytest
 
 from conftest import CHAT_WINDOW
+from desktop_fakes import set_desktop
 from tuxtalk import app_finder, app_focus, desktop_actions, window_actions
 from tuxtalk.app_commands import OpenRequest
 from tuxtalk.app_finder import AppEntry
@@ -305,5 +306,12 @@ def test_snap_on_sway_says_it_cant(sway, actions_on):
 
 def test_i3_on_x11_is_asked_as_an_x11_window_manager(monkeypatch):
     """i3 has an IPC socket too, but its windows are X11's."""
+    set_desktop(monkeypatch, "i3", "x11")
+    monkeypatch.delenv("SWAYSOCK", raising=False)
+    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
     monkeypatch.setenv("I3SOCK", "/nonexistent/i3.sock")
-    assert app_focus.tiling_compositor() is None
+    asked = []
+    monkeypatch.setattr(app_focus.x11_activate, "activate",
+                        lambda desktop_file, names: asked.append(desktop_file) or True)
+    assert app_focus.bring_forward(FIREFOX, 1.0, False) is True
+    assert asked == ["firefox"]

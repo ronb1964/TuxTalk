@@ -11,6 +11,7 @@ import shutil
 import struct
 import subprocess
 import threading
+import types
 
 import pytest
 from gi.repository import Gio, GLib
@@ -25,6 +26,14 @@ def set_desktop(monkeypatch, desktop, session):
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", desktop)
     monkeypatch.setenv("XDG_SESSION_TYPE", session)
     monkeypatch.delenv("DESKTOP_SESSION", raising=False)
+
+
+def hotkey_settings(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False, prefs=""):
+    """The settings a desktop's hold-back reads: the dictation keys, the
+    cheat sheet's and Preferences' combos, and voice editing."""
+    return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
+                                 voice_commands_hotkey=vc, paste_last_hotkey="",
+                                 preferences_hotkey=prefs, voice_editing=voice_editing)
 
 
 @pytest.fixture

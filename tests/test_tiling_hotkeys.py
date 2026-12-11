@@ -9,20 +9,14 @@ key from the app is checked on the Hyprland and Sway VMs.
 import logging
 import os
 import time
-import types
 
 import pytest
 
+from desktop_fakes import hotkey_settings as _cfg
 from tuxtalk import service_launcher, tiling_hotkeys as th
 
 THE_THREE = [(0, "F8"), (0, "F9"), (12, "v")]      # F8, F9 and Ctrl+Alt+V
 SWAY_THREE = ["Ctrl+Mod1+v", "F8", "F9"]
-
-
-def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V", voice_editing=False, prefs=""):
-    return types.SimpleNamespace(hotkey=hotkey, toggle_hotkey=toggle,
-                                 voice_commands_hotkey=vc, paste_last_hotkey="",
-                                 preferences_hotkey=prefs, voice_editing=voice_editing)
 
 
 @pytest.fixture(autouse=True)

@@ -173,10 +173,11 @@ def test_finish_capture_returns_none_when_too_short(monkeypatch):
 
 def test_a_clock_change_during_a_press_doesnt_make_a_dictation_a_tap(monkeypatch):
     """The computer's clock set back an hour (NTP) while the key is held: the
-    hold is still timed as it was held, not as minus an hour."""
-    import types as _types
-    clock = {"wall": 5000.0, "steady": 100.0}
-    monkeypatch.setattr(recording, "time", _types.SimpleNamespace(
+    hold is still timed as it was held, not as minus an hour. Both clocks
+    start at the same reading, so a hold timed by the wall clock would be
+    minus an hour long and come out a tap."""
+    clock = {"wall": 5000.0, "steady": 5000.0}
+    monkeypatch.setattr(recording, "time", types.SimpleNamespace(
         time=lambda: clock["wall"], monotonic=lambda: clock["steady"]))
     cancelled = []
     monkeypatch.setattr(recording, "cancel_recording", lambda *a, **k: cancelled.append(a))
