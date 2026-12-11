@@ -28,14 +28,20 @@ def _quiet(seconds):
 
 # --- cutting --------------------------------------------------------------------------
 
+def _cuts(audio):
+    """Transcribe a File's pieces of *audio*."""
+    from tuxtalk.audio_pieces import cut_points
+    return cut_points(audio, SR, ft.MIN_PIECE_S, ft.MAX_PIECE_S)
+
+
 def test_a_short_file_is_one_piece():
     audio = _speech(12)
-    assert ft.cut_points(audio) == [(0, len(audio))]
+    assert _cuts(audio) == [(0, len(audio))]
 
 
 def test_pieces_cover_the_file_and_are_never_longer_than_30_seconds():
     audio = np.concatenate([_speech(7, i) if i % 2 == 0 else _quiet(1.5) for i in range(40)])
-    cuts = ft.cut_points(audio)
+    cuts = _cuts(audio)
     assert cuts[0][0] == 0 and cuts[-1][1] == len(audio)
     assert all(a[1] == b[0] for a, b in itertools.pairwise(cuts))         # no gaps, no overlap
     assert all((end - start) / SR <= ft.MAX_PIECE_S for start, end in cuts)
@@ -45,7 +51,7 @@ def test_pieces_cover_the_file_and_are_never_longer_than_30_seconds():
 def test_a_cut_lands_in_the_long_pause_not_a_short_one():
     # 18 s talk, a comma's 0.15 s pause, 3 s talk, then a sentence's 1.2 s pause.
     audio = np.concatenate([_speech(18), _quiet(0.15), _speech(3, 1), _quiet(1.2), _speech(20, 2)])
-    first_cut = ft.cut_points(audio)[0][1] / SR
+    first_cut = _cuts(audio)[0][1] / SR
     assert 21.15 < first_cut < 22.35
 
 
@@ -66,7 +72,7 @@ def test_quiet_pieces_are_skipped_and_progress_reaches_the_end():
     audio = np.concatenate([_speech(25), _quiet(1), _quiet(29), _quiet(1), _speech(20, 3)])
     seen, engine = [], FakeEngine()
     pieces = ft.transcribe(audio, engine, progress=lambda done, total: seen.append((done, total)))
-    assert len(pieces) == engine.calls < len(ft.cut_points(audio))   # one piece never ran
+    assert len(pieces) == engine.calls < len(_cuts(audio))   # one piece never ran
     assert all(loudest > 0 for loudest in engine.loudest)             # and it was the silent one
     assert seen[-1][0] == pytest.approx(len(audio) / SR)
 
@@ -390,7 +396,7 @@ def test_a_soft_pause_in_steady_noise_still_wins_over_the_window_edges():
     rng = np.random.default_rng(5)
     audio = rng.uniform(-0.3, 0.3, 45 * SR).astype(np.float32)
     audio[int(22.6 * SR):int(23.4 * SR)] *= 0.8
-    first_cut = ft.cut_points(audio)[0][1] / SR
+    first_cut = _cuts(audio)[0][1] / SR
     assert 22.5 < first_cut < 23.5
 
 

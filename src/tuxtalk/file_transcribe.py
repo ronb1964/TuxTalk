@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .audio_pieces import cut_points
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -133,33 +134,6 @@ def _silence_since(last_end, frame):
     if last_end is None or frame.time is None or frame.time <= last_end:
         return np.zeros(0, dtype=np.int16)
     return np.zeros(int(round((frame.time - last_end) * SAMPLE_RATE)), dtype=np.int16)
-
-
-def cut_points(audio, sample_rate=SAMPLE_RATE, min_s=MIN_PIECE_S, max_s=MAX_PIECE_S):
-    """(start, end) sample indexes of the pieces, end exclusive. Each piece
-    is at most *max_s* long and ends in the quietest half second between
-    *min_s* and *max_s*; the last one takes whatever is left.
-
-    Half a second, not the single quietest moment: a comma's short pause can
-    be as quiet as the gap between two sentences, and cutting there splits a
-    sentence. Averaged over half a second, the longer gap wins."""
-    frame = sample_rate // 20
-    smooth = np.ones(9) / 9           # nine 50 ms frames
-    pieces, start, n = [], 0, len(audio)
-    while n - start > max_s * sample_rate:
-        lo, hi = start + min_s * sample_rate, start + max_s * sample_rate
-        frames = (hi - lo) // frame
-        energy = np.square(audio[lo:lo + frames * frame].reshape(frames, frame)).mean(axis=1)
-        # Divided by the same average of ones: "same" pads the ends with
-        # zeros, which would make the window's edges look quieter than they are.
-        energy = (np.convolve(energy, smooth, mode="same")
-                  / np.convolve(np.ones_like(energy), smooth, mode="same"))
-        cut = lo + int(np.argmin(energy)) * frame + frame // 2
-        pieces.append((start, cut))
-        start = cut
-    if n > start:
-        pieces.append((start, n))
-    return pieces
 
 
 # --- the engine ---------------------------------------------------------------------------
@@ -324,7 +298,7 @@ def transcribe(audio, engine, progress=None, cancelled=None):
     StoppedPartway with them; before any, its own error."""
     total = len(audio) / SAMPLE_RATE
     pieces = []
-    for start, end in cut_points(audio):
+    for start, end in cut_points(audio, SAMPLE_RATE, MIN_PIECE_S, MAX_PIECE_S):
         if cancelled and cancelled():
             break
         chunk = audio[start:end]
