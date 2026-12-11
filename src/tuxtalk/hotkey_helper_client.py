@@ -124,6 +124,9 @@ class HelperKeyboard:
         self.asked = deque()
         # The helper said OK to the last HIDE, and no UNHIDE went since.
         self.hidden = False
+        # Its "listen-only" refusal is in the log since it connected: it
+        # comes at each hide, 30 a second while a key remapper repeats a key.
+        self.said_listen_only = False
         self._lock = threading.RLock()
         # Stands in for the socket in select() while disconnected: never readable.
         self._idle_r, self._idle_w = os.pipe()
@@ -157,6 +160,7 @@ class HelperKeyboard:
         self.sock, self.inbuf = sock, rest
         self.asked.clear()
         self.hidden = False
+        self.said_listen_only = False
         if self.specs:
             self._send("WATCH " + " ".join(self.specs))
         return True
@@ -269,11 +273,18 @@ class HelperKeyboard:
             # An UNHIDE sent since has undone it already.
             self.hidden = ok and named and all(a.command != "UNHIDE" for a in self.asked)
         if not ok and args[:1] == ["listen-only"]:
-            # A remapper's keyboard (kanata), never held: its keys reach the
-            # desktop as they are, as that setup means them to.
-            logger.info(f"Hotkey helper didn't hide the key: {' '.join(args)}")
+            self._listen_only(args)
         elif not ok:
             logger.warning(f"Hotkey helper refused {asked.command}: {' '.join(args)}")
+
+    def _listen_only(self, args):
+        """A remapper's keyboard (kanata), never held: its keys reach the
+        desktop as they are, as that setup means them to. Not a fault, and
+        said in the log once while connected."""
+        if not self.said_listen_only:
+            self.said_listen_only = True
+            logger.info(f"Hotkey helper didn't hide the key: {' '.join(args)}"
+                        " (said once while connected)")
 
     # -- what hotkeys.run calls -------------------------------------------------
 

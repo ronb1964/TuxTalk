@@ -417,6 +417,20 @@ def test_a_remappers_keyboard_not_held_isnt_logged_as_a_fault(tmp_path, caplog):
     client.close()
 
 
+def test_a_remappers_keyboard_not_held_is_logged_once_not_at_each_repeat(tmp_path, caplog):
+    """A key remapper repeating a held dictation key asks for a hide about
+    30 times a second, and each was refused in the log."""
+    import logging
+    from collections import deque
+    client = HelperKeyboard(str(tmp_path / "helper.sock"))
+    with caplog.at_level(logging.INFO):
+        for _ in range(30):
+            client.asked = deque([Asked("HIDE")])
+            client._handle(["ERR", "listen-only", "keyboard"])
+    assert caplog.text.count("didn't hide") == 1
+    client.close()
+
+
 def test_only_a_hide_the_helper_said_ok_to_ends_a_compose(tmp_path, monkeypatch):
     """A remapper's key (kanata) is never hidden: Compose pressed again would
     come back through the remapper as the dictation key, so its compose is

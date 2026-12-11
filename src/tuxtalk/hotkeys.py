@@ -515,8 +515,13 @@ def _pressed_again(hold_key, held_modifiers, devices) -> bool:
     # That release was the remapper's, not the key let go while starting.
     rec.released_while_starting = False
     send_countdown.key_pressed(hold_key)
+    if not rec.pressed_again:
+        rec.pressed_again = True
+        logger.info("Dictation key down again before its dictation stopped (a key remapper's"
+                    " repeat?): it goes on, the keyboards held again without a log line each")
     if not keyboard_grab.grabbed_devices:   # a Right Ctrl hides itself
-        _hide_hold_key(hold_key, held_modifiers, devices)
+        with keyboard_grab.quietly():
+            _hide_hold_key(hold_key, held_modifiers, devices)
     return True
 
 

@@ -113,6 +113,19 @@ def test_a_key_held_through_a_remapper_makes_one_dictation_that_is_typed(hold):
     assert not rs.state.is_recording
 
 
+def test_a_key_held_through_a_remapper_writes_a_few_log_lines_not_one_per_repeat(hold, caplog):
+    # Each repeat lets go of the keyboards and grabs them again: logged,
+    # three seconds held wrote some 180 lines into a problem report.
+    import logging
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
+        remapper_holds_f8(hold, 3.0)
+        hold.at(3.0 + REPRESS_S)
+    assert hold.outcomes == ["typed"]
+    grab_lines = [r for r in caplog.records if "rabbed device" in r.getMessage()]
+    assert 0 < len(grab_lines) <= 4, [r.getMessage() for r in grab_lines]
+    assert len(caplog.records) <= 10
+
+
 def test_the_remappers_quick_releases_dont_stop_the_dictation_meanwhile(hold):
     hold.at(0, 1, 0)
     hold.at(0.2)                # before the kernel's first repeat

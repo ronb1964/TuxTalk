@@ -53,6 +53,11 @@ _injected_pending: list = []   # [(device path, code, value, sent at, expiry tim
 # Why each keyboard last refused a grab, by its path (grab_all_devices).
 _refused: dict = {}
 
+# Set inside quietly(); those of grabbed_devices it took, whose release
+# isn't logged either.
+_quiet = False
+_quiet_grabs: list = []
+
 
 def inject_key(dev, code: int, value: int) -> bool:
     """Send a key event through *dev* and remember to skip it when it comes back."""
@@ -114,7 +119,7 @@ def grab_keyboards_hiding(devices, codes) -> None:
     """
     keyboards, held, shown = _let_up_for_desktop(devices, set(codes) | MODIFIER_CODES)
     hid = {code for _dev, code in held}
-    if also := hid - set(codes):
+    if (also := hid - set(codes)) and not _quiet:
         # A stuck Shift or Ctrl can then be told from one TuxTalk never saw.
         names = ", ".join(sorted(ecodes.KEY[code] for code in also))
         logger.info(f"Also hid from the desktop, held down as the keyboard was grabbed: {names}")
@@ -166,6 +171,19 @@ def _let_up_for_desktop(devices, codes):
     return keyboards, held, shown
 
 
+@contextlib.contextmanager
+def quietly():
+    """Leave the grabs taken inside, and their releases, out of the log: a
+    key remapper's repeats of a held dictation key let go of the keyboards
+    and grab them again about 30 times a second (hotkeys._pressed_again)."""
+    global _quiet
+    _quiet = True
+    try:
+        yield
+    finally:
+        _quiet = False
+
+
 def grab_all_devices(devices) -> None:
     """Take an exclusive grab on each device, tracking the ones that succeed.
 
@@ -181,7 +199,10 @@ def grab_all_devices(devices) -> None:
             dev.grab()
             grabbed_devices.append(dev)
             _refused.pop(which, None)
-            logger.info(f"Grabbed device: {name}")
+            if _quiet:
+                _quiet_grabs.append(dev)
+            else:
+                logger.info(f"Grabbed device: {name}")
         except Exception as e:
             if _refused.get(which) != str(e):
                 _refused[which] = str(e)
@@ -201,10 +222,13 @@ def release_all(give_ctrl_back=True) -> None:
     global grabbed_devices
     ctrl_hidden = give_ctrl_back and modifier_hotkeys.hidden(ctrl_kept.CODE)
     released, grabbed_devices = grabbed_devices, []
+    quiet = list(_quiet_grabs)
+    _quiet_grabs.clear()
     for dev in released:
         try:
             dev.ungrab()
-            logger.info(f"Ungrabbed device: {getattr(dev, 'name', dev)}")
+            if not any(dev is q for q in quiet):
+                logger.info(f"Ungrabbed device: {getattr(dev, 'name', dev)}")
         except Exception as e:
             logger.warning(f"Could not ungrab {getattr(dev, 'name', dev)}: {e}")
     modifier_hotkeys.note_hidden(())

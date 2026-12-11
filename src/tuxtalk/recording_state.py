@@ -122,6 +122,9 @@ class Recording:
     # the key to come down again (hotkeys.REPRESS_S): the hold is timed to
     # here, not to the stop.
     let_go_at: float | None = None
+    # Its hold key came down again before it stopped, as a key remapper's
+    # repeats do (hotkeys._pressed_again): said in the log once.
+    pressed_again: bool = False
     # Raw int16 blocks since it began, or since Type at pause's last cut.
     frames: list = field(default_factory=list, repr=False)
     # Samples heard since it began, and where (seconds in) the microphone
