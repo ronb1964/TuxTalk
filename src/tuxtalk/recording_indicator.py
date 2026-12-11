@@ -171,9 +171,12 @@ class RecordingIndicator(Gtk.Window):
         self.spectrum = None   # band magnitudes for bars
         # The audio thread publishes the sound above; the hide clears it on
         # GTK's thread. Once hidden, a block still arriving is dropped
-        # (_ended), or the next recording would start with this one's wave.
+        # (_ended), or the next recording would start with this one's wave;
+        # so is one from an earlier recording (_generation, which each start
+        # counts up) that its audio thread hands over late.
         self._sound_lock = threading.Lock()
         self._ended = False
+        self._generation = 0
         self._radial_gain = LevelGain()   # learns this mic's range for the radial
         # And for the orb, from its levels: public, since a GNOME Shell
         # indicator falling back to this window hands over what it learned.
@@ -183,7 +186,6 @@ class RecordingIndicator(Gtk.Window):
         # accent change is picked up by the next dictation.
         self._color_cache = None
 
-        # Position configuration
         self.position = position.lower()
         self.offset_x = offset_x
         self.offset_y = offset_y
@@ -202,7 +204,6 @@ class RecordingIndicator(Gtk.Window):
 
         ui_style.click_through(self)
 
-        # Animation state
         self.start_time = time.monotonic()
         self.pulse_phase = 0.0  # For pulsing animation
         self.base_size = int(15 * self.scale)  # Base orb radius (scaled)
@@ -210,7 +211,6 @@ class RecordingIndicator(Gtk.Window):
         self.is_recording = False
         self.audio_level = 0.0  # Real-time audio level (0-1)
 
-        # Drawing area
         self.drawing_area = Gtk.DrawingArea()
         self.drawing_area.connect('draw', self.on_draw)
         self.add(self.drawing_area)
@@ -256,7 +256,6 @@ class RecordingIndicator(Gtk.Window):
                 self.move(window_x, window_y)
                 self.show_all()
 
-                # Start animation
                 self._color_cache = None
                 self.start_time = time.monotonic()
                 if self.animation_timeout_id is None:
@@ -311,8 +310,9 @@ class RecordingIndicator(Gtk.Window):
 
         GLib.idle_add(_do_hide)
 
-    def start_recording(self):
-        """Start recording mode.
+    def start_recording(self) -> int:
+        """Start recording mode; returns this recording's generation, for
+        its audio to hand set_waveform and set_spectrum.
 
         Queued on the GTK loop like show and hide: set straight away from the
         recording thread, a hide still pending from the previous dictation
@@ -324,7 +324,16 @@ class RecordingIndicator(Gtk.Window):
 
         with self._sound_lock:
             self._ended = False
+            self._generation += 1
+            generation = self._generation
         GLib.idle_add(_do_start)
+        return generation
+
+    def _stale(self, generation) -> bool:
+        """Whether a block of sound is too late to show: the indicator is
+        hidden, or it is from an earlier recording than *generation* says
+        (None: from whatever recording is under way). Under _sound_lock."""
+        return self._ended or generation not in (None, self._generation)
 
     def stop_recording(self):
         """Stop recording mode"""
@@ -397,15 +406,16 @@ class RecordingIndicator(Gtk.Window):
         self.audio_level = max(0.0, min(1.0, level))
         self.orb_gain.follow(self.audio_level, time.monotonic())
 
-    def set_waveform(self, samples):
+    def set_waveform(self, samples, generation=None):
         """Append the latest audio block to a rolling window and expose that as
         the waveform, so the display is independent of the driver's block size.
+        *generation*: the recording's, as start_recording gave it.
 
         The Flatpak's bundled PortAudio delivers uniform 384-frame blocks
         ~115x/sec and the system PortAudio smaller, varied blocks ~193x/sec, so
         drawing only the latest block would look different on each."""
         with self._sound_lock:
-            if self._ended:
+            if self._stale(generation):
                 return
             if self.style == "radial":
                 self._radial_gain.update(samples, time.monotonic())
@@ -415,10 +425,11 @@ class RecordingIndicator(Gtk.Window):
                 del self._wave_history[:excess]
             self.waveform = self._wave_history
 
-    def set_spectrum(self, bands):
-        """Latest band magnitudes (0..1), for the bars style."""
+    def set_spectrum(self, bands, generation=None):
+        """Latest band magnitudes (0..1), for the bars style; *generation*
+        as set_waveform's."""
         with self._sound_lock:
-            if not self._ended:
+            if not self._stale(generation):
                 self.spectrum = bands
 
     def _resolved_colors(self):
