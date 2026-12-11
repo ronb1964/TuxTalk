@@ -13,9 +13,10 @@ from gi.repository import GLib, Gtk, Pango
 from . import installation, source_install
 from .desktop_detect import is_gnome
 from .logger import setup_logger
+from .message_box import show_message
 from .prefs_tab import Tab, dropdown, section_title, subheading
 from .progress_window import run_with_progress
-from .ui_style import WARNING_AMBER, follow_links, show_message
+from .ui_style import WARNING_AMBER, follow_links
 
 logger = setup_logger(__name__)
 

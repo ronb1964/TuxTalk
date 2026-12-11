@@ -137,7 +137,7 @@ def _show_already_running(older_talktype):
     """Tell the user why no second tray appears; started from a menu, nothing
     else would show."""
     from gi.repository import Gtk
-    from .ui_style import show_message
+    from .message_box import show_message
     heading, body = already_running_message(older_talktype)
     logger.info(f"Not starting: {heading}")
     try:

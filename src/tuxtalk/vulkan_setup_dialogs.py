@@ -11,7 +11,7 @@ import threading
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
-from .ui_style import show_message
+from .message_box import show_message
 
 from . import whisper_vulkan as wv
 from .download_utils import failure_reason

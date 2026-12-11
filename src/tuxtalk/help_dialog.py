@@ -15,7 +15,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
-from . import help_text, ui_style, window_fit
+from . import help_text, message_box, ui_style, window_fit
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
 
@@ -135,7 +135,7 @@ class _Help:
         self.results, self.buttons, self.matches, self.query = None, [], [], ""
         self.write(sections)
         window.connect("key-press-event", self._on_key)
-        ui_style.focus_on_ctrl_f(window, self.box)
+        message_box.focus_on_ctrl_f(window, self.box)
 
     def write(self, sections):
         """Write the tabs, and what the search box searches, from *sections*
@@ -218,7 +218,7 @@ class _Help:
         if event.keyval == Gdk.KEY_Escape and not in_box:
             return self._escape()
         if event.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
-            return ui_style.step_through_results(self.window, self.box, self.buttons,
+            return message_box.step_through_results(self.window, self.box, self.buttons,
                                                  event.keyval == Gdk.KEY_Down)
         modified = event.state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)
         typed = chr(Gdk.keyval_to_unicode(event.keyval))

@@ -149,7 +149,7 @@ def build_dialog(kind):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from .ui_style import message_dialog
+    from .message_box import message_dialog
 
     title, text = EXPLANATIONS[kind]
     dialog = message_dialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,

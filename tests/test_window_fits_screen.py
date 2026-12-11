@@ -11,7 +11,7 @@ import pytest
 
 from gi.repository import GObject, Gtk
 
-from tuxtalk import ui_style, window_fit
+from tuxtalk import message_box, ui_style, window_fit
 
 USABLE = 600                   # three quarters of an 800 px screen
 CAP = USABLE - window_fit._TITLE_BAR
@@ -113,7 +113,7 @@ def test_scrolling_areas_side_by_side_both_give_up_height():
 
 
 def test_a_message_with_a_lot_of_text_fits_too():
-    dialog = ui_style.message_dialog(message_type=Gtk.MessageType.INFO,
+    dialog = message_box.message_dialog(message_type=Gtk.MessageType.INFO,
                                      buttons=Gtk.ButtonsType.OK, text="Uninstall TuxTalk?")
     dialog.format_secondary_text("A line that goes on.\n" * 80)
     dialog.get_content_area().show_all()

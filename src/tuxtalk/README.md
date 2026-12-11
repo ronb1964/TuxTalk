@@ -40,9 +40,10 @@ is for.
   search; `word_search.py` is the matching Preferences' search shares), and
   `problem_report_window.py` (Report a Problem).
 - **What every window shares:** `ui_style.py` (stylesheets, the dropdowns'
-  look, the floating labels' painting, web links, the emoji font, message
-  boxes and the Fold button), with `window_fit.py` (each window fitted to the
-  screen, its content scrolled when it's taller).
+  look, the floating labels' painting, web links, the emoji font and the Fold
+  button), with `window_fit.py` (each window fitted to the screen, its content
+  scrolled when it's taller) and `message_box.py` (message boxes, and Escape,
+  Ctrl+F and the arrow keys in a search).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common words that are never a name,

@@ -13,7 +13,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
 from . import cards, prefs_search, word_search
-from .ui_style import focus_on_ctrl_f, step_through_results
+from .message_box import focus_on_ctrl_f, step_through_results
 
 # How long a setting gone to stays lit (prefs_style.css's .prefs-found), as
 # long as Help's found card.

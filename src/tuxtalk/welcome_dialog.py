@@ -19,7 +19,8 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
 from . import config, extension_helper
-from .ui_style import WARNING_AMBER, Fold, add_screen_css, more_below_bar, show_message
+from .message_box import show_message
+from .ui_style import WARNING_AMBER, Fold, add_screen_css, more_below_bar
 
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)

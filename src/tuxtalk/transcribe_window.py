@@ -593,7 +593,7 @@ class TranscribeWindow:
     def _ask(self, title, text, buttons):
         """A question over the window; the response of the button clicked.
         *buttons*: (label, response) pairs, the last one the default."""
-        from .ui_style import show_message
+        from .message_box import show_message
         return show_message(self.window, Gtk.MessageType.QUESTION, title, text, buttons,
                             default=buttons[-1][1])
 

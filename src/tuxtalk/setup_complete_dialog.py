@@ -12,7 +12,8 @@ from gi.repository import GLib, Gtk
 from . import extension_helper
 from .config import saved_hold_key
 from .logger import setup_logger
-from .ui_style import follow_links, more_below_bar, show_message
+from .message_box import show_message
+from .ui_style import follow_links, more_below_bar
 
 logger = setup_logger(__name__)
 

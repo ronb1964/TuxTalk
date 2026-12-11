@@ -330,9 +330,9 @@ def test_the_cuda_download_says_why_it_failed_once(monkeypatch):
 
 
 def test_a_cuda_failure_the_window_couldnt_explain_says_where_to_try_again(monkeypatch):
-    from tuxtalk import download_progress_dialog as dpd, ui_style
+    from tuxtalk import download_progress_dialog as dpd, message_box
     said = []
-    monkeypatch.setattr(ui_style, "show_message",
+    monkeypatch.setattr(message_box, "show_message",
                         lambda parent, kind, title, text, **k: said.append((title, text)))
     dpd._say_how_the_cuda_download_went(None, False, None)
     assert said[0][0] == "Download Failed"

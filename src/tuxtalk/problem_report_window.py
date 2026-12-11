@@ -52,8 +52,9 @@ class ReportWindow:
         """Open the window and gather the report on a thread of its own:
         asking the graphics card and the hotkey helper takes a moment, and
         the window shows meanwhile."""
+        from .message_box import close_on_escape
         from .problem_report import fact, layout_text
-        from .ui_style import WARNING_AMBER, close_on_escape
+        from .ui_style import WARNING_AMBER
         self.window = Gtk.Window(title="Report a Problem")
         close_on_escape(self.window)
         # Not transient for Help: on KWin 6.7.5 closing this window as one

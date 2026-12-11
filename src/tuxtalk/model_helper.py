@@ -4,7 +4,7 @@ import os
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
-from .ui_style import show_message
+from .message_box import show_message
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
 from .logger import setup_logger
 from .recommend import model_title

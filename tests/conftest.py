@@ -1207,12 +1207,12 @@ class _MessageBox:
 
 @pytest.fixture
 def message_boxes(monkeypatch):
-    """ui_style.show_message's boxes without a window. Each answers
+    """message_box.show_message's boxes without a window. Each answers
     .answer (a Gtk.ResponseType, or a function of the box), and .shown keeps
     every box in order: its title, text, buttons, default and so on."""
-    from tuxtalk import ui_style
+    from tuxtalk import message_box
     boxes = types.SimpleNamespace(shown=[], answer=None)
-    monkeypatch.setattr(ui_style, "message_dialog", lambda **k: _MessageBox(boxes, **k))
+    monkeypatch.setattr(message_box, "message_dialog", lambda **k: _MessageBox(boxes, **k))
     return boxes
 
 

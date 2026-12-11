@@ -20,7 +20,8 @@ from . import vocabulary
 from .config import ConfigNotLoadedError
 from .history import get_entries, preview
 from .logger import setup_logger
-from .ui_style import WARNING_AMBER, close_on_escape, show_message
+from .message_box import close_on_escape, show_message
+from .ui_style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 

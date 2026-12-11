@@ -46,7 +46,7 @@ def test_prefs_says_cancelled_instead_of_setup_failed(monkeypatch):
     from tuxtalk import prefs_system_check as P
 
     dialogs = []
-    monkeypatch.setattr("tuxtalk.ui_style.message_dialog", lambda **k: dialogs.append(k))
+    monkeypatch.setattr("tuxtalk.message_box.message_dialog", lambda **k: dialogs.append(k))
     monkeypatch.setattr(pkexec_runner.subprocess, "run", _fake_run(127, NOT_AUTHORIZED))
     _, message = uinput_helper.install_udev_rule_with_pkexec()
 

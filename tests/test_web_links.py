@@ -10,7 +10,7 @@ import pytest
 from gi.repository import Gtk
 
 from gtk_text import widgets
-from tuxtalk import app_launcher, ui_style
+from tuxtalk import app_launcher, message_box, ui_style
 
 PAGE = "https://github.com/ronb1964/TuxTalk/discussions"
 
@@ -98,7 +98,7 @@ def test_a_message_with_a_link_opens_it_through_tuxtalks_launcher(opened, monkey
         shown.append(dialog)
         return Gtk.ResponseType.OK
     monkeypatch.setattr(Gtk.Dialog, "run", run)
-    ui_style.show_message(None, Gtk.MessageType.INFO, "TuxTalk is uninstalled",
+    message_box.show_message(None, Gtk.MessageType.INFO, "TuxTalk is uninstalled",
                           f'If TuxTalk didn\'t work out for you, <a href="{PAGE}">tell us '
                           "why</a>.", markup=True)
     assert shown

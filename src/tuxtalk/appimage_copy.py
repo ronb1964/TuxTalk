@@ -155,7 +155,7 @@ def reboot_system() -> bool:
 def reboot_when_copied(parent, button) -> None:
     """Restart computer now, once the copy is done: *button* (the one
     clicked) says so meanwhile; *parent* is the window messages go over."""
-    from .ui_style import show_message
+    from .message_box import show_message
     label = button.get_label()
     if copying():
         button.set_label("Finishing install…")

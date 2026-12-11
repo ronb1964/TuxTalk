@@ -12,8 +12,8 @@ from gi.repository import GLib, Gtk
 
 from .hotkey_test_dialog import show_hotkey_test_dialog
 from .logger import setup_logger
+from .message_box import show_message
 from .setup_complete_dialog import show_setup_complete_dialog
-from .ui_style import show_message
 from .welcome_dialog import show_welcome_dialog
 
 logger = setup_logger(__name__)

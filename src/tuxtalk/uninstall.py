@@ -52,7 +52,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
 # the package is gone.
 from . import app_launcher, dbus_calls  # noqa: E402, F401
 from .logger import LOG_FILE_NAME, setup_logger, stop_file_logging  # noqa: E402
-from .ui_style import message_dialog, show_message  # noqa: E402
+from .message_box import message_dialog, show_message  # noqa: E402
 
 logger = setup_logger(__name__)
 

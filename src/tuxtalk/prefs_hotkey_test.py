@@ -18,7 +18,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from .logger import setup_logger
-from .ui_style import show_message
+from .message_box import show_message
 
 logger = setup_logger(__name__)
 

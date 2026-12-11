@@ -10,10 +10,11 @@ from gi.repository import GLib, Gtk
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .desktop_detect import is_gnome, is_x11_session
 from .logger import setup_logger
+from .message_box import show_message
 from .prefs_tab import Tab, fold, subheading
 from .progress_window import run_with_progress
 from .uinput_helper import FIX_TYPING_LABEL
-from .ui_style import WARNING_AMBER, show_message
+from .ui_style import WARNING_AMBER
 from .whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)

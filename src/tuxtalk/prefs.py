@@ -22,6 +22,7 @@ from gi.repository import Gtk, Gdk, GLib
 from . import config, prefs_ipc, ui_style
 from .config import ConfigNotLoadedError, rewrite_config
 from .logger import setup_logger
+from .message_box import show_message
 from .prefs_advanced import AdvancedTab
 from .prefs_audio import AudioTab
 from .prefs_general import GeneralTab
@@ -30,7 +31,6 @@ from .prefs_stats import StatsTab
 from .prefs_updates import UpdatesTab
 from .prefs_words import WordsTab
 from .settings_schema import changed_keys, merge_changed_keys
-from .ui_style import show_message
 
 logger = setup_logger(__name__)
 

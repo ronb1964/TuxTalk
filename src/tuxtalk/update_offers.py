@@ -104,7 +104,7 @@ def helper_update_text(running, reason) -> str:
 
 def _ask_helper_update(running, reason) -> bool:
     """The question; True for Update Helper."""
-    from .ui_style import show_message
+    from .message_box import show_message
     answer = show_message(
         None, Gtk.MessageType.QUESTION, "TuxTalk's hotkey helper needs an update",
         helper_update_text(running, reason),
@@ -158,8 +158,8 @@ def _offer_parakeet_update(device):
     """Ask, then download. True when Parakeet Ultra arrived, False when the
     user said no or cancelled, None when the download failed (ask again on
     the next start)."""
+    from .message_box import show_message
     from .model_helper import download_parakeet_update, parakeet_update_size
-    from .ui_style import show_message
     size_text = parakeet_update_size(device)
     # It comes up by itself while people may be typing: an Enter meant for
     # their own window must not start a 670 MB download.

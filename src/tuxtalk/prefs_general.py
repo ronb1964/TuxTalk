@@ -12,12 +12,13 @@ from gi.repository import GLib, Gtk
 from .dictation_keys import HOTKEY_CHOICES
 from .hotkey_labels import dropdown_entries, hands_free_label
 from .logger import setup_logger
+from .message_box import message_dialog, show_message
 from .prefs_hotkey_test import run_hotkey_test
 from .prefs_speech import SpeechSection
 from .prefs_system_check import UPDATE_HELPER_LABEL
 from .prefs_tab import (Tab, dropdown, fold, scroll_into_view, section_header, section_title,
                         tip_label)
-from .ui_style import WARNING_AMBER, message_dialog, one_column, show_message
+from .ui_style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
 

@@ -5,8 +5,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import stats as stats_module
+from .message_box import show_message
 from .prefs_tab import Tab, section_title, subheading
-from .ui_style import show_message
 
 _PERIODS = [("today", "Today"), ("week", "Last 7 days"), ("all", "All time")]
 _ROWS = [("words", "Words"), ("dictations", "Dictations"),

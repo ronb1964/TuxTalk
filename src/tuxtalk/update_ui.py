@@ -13,7 +13,7 @@ import threading
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # noqa: E402
-from .ui_style import message_dialog, show_message  # noqa: E402
+from .message_box import message_dialog, show_message  # noqa: E402
 
 from . import installation, notes_text, source_install, update_checker, update_install  # noqa: E402
 from .progress_window import run_with_progress  # noqa: E402

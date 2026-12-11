@@ -8,10 +8,10 @@ import sounddevice as sd
 
 from . import mic_volume
 from .logger import setup_logger
+from .message_box import show_message
 from .mic_test import MicTest
 from .prefs_indicator import IndicatorSettings
 from .prefs_tab import Tab, dropdown, section_header, section_title, tip_label
-from .ui_style import show_message
 
 logger = setup_logger(__name__)
 

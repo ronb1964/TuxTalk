@@ -12,7 +12,7 @@ from gi.repository import Gtk, GLib
 
 from . import cards, commands_cards, commands_reference, ui_style, window_fit
 from .logger import setup_logger
-from .ui_style import close_on_escape
+from .message_box import close_on_escape
 
 logger = setup_logger(__name__)
 

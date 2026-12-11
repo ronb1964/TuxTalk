@@ -9,8 +9,9 @@ from . import config
 from .config import (ConfigNotLoadedError, load_custom_commands, merge_custom_command_edits,
                      save_custom_commands)
 from .logger import setup_logger
+from .message_box import show_message
 from .prefs_tab import Tab, section_title
-from .ui_style import WARNING_AMBER, show_message
+from .ui_style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 

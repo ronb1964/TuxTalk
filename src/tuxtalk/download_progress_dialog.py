@@ -491,7 +491,7 @@ def _say_how_the_cuda_download_went(parent, success, on_success_callback):
     is the caller's job (Preferences applies it, so the service restarts
     onto it), after the message so its question doesn't come before
     "Downloaded!"."""
-    from tuxtalk.ui_style import show_message
+    from tuxtalk.message_box import show_message
     if not success:
         show_message(parent, Gtk.MessageType.ERROR, "Download Failed",
                      "Could not download CUDA libraries.\n\nYou can try again later: choose "

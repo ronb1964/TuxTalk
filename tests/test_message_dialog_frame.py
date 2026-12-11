@@ -2,7 +2,7 @@
 
 Gtk.MessageDialog installs an empty titlebar of its own, so GTK draws the
 frame and the desktop never does. On KDE that frame has square corners while
-every other TuxTalk window gets KDE's rounded one. ui_style.message_dialog()
+every other TuxTalk window gets KDE's rounded one. message_box.message_dialog()
 removes that titlebar.
 """
 import pathlib
@@ -21,7 +21,7 @@ def Gtk():
 
 
 def test_the_desktop_draws_the_frame(Gtk):
-    from tuxtalk.ui_style import message_dialog
+    from tuxtalk.message_box import message_dialog
     dialog = message_dialog(message_type=Gtk.MessageType.INFO,
                             buttons=Gtk.ButtonsType.OK, text="You're Up to Date!")
     assert isinstance(dialog, Gtk.MessageDialog)
@@ -33,7 +33,7 @@ def test_the_desktop_draws_the_frame(Gtk):
 def test_a_self_closing_box_has_no_close_button(Gtk):
     """'Checking for Updates...' style boxes close themselves when the work
     is done. Closing one early isn't something to invite with an X."""
-    from tuxtalk.ui_style import message_dialog
+    from tuxtalk.message_box import message_dialog
     dialog = message_dialog(closable=False, buttons=Gtk.ButtonsType.NONE, text="Working...")
     assert not dialog.get_deletable()
 
@@ -42,7 +42,7 @@ def test_a_question_that_adds_its_own_buttons_keeps_its_close_button(Gtk):
     """No buttons at construction does not mean "self-closing": most
     questions pass buttons=NONE and add theirs afterwards, and they keep the
     X that every other dialog has."""
-    from tuxtalk.ui_style import message_dialog
+    from tuxtalk.message_box import message_dialog
     dialog = message_dialog(buttons=Gtk.ButtonsType.NONE, text="Replace it?")
     dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
     dialog.add_button("Replace", Gtk.ResponseType.OK)
@@ -96,7 +96,7 @@ def test_installing_an_update_has_no_close_button(Gtk, monkeypatch):
 
 
 def test_an_explicit_title_is_kept(Gtk):
-    from tuxtalk.ui_style import message_dialog
+    from tuxtalk.message_box import message_dialog
     assert message_dialog(title="Fix a Word", text="x").get_title() == "Fix a Word"
 
 
@@ -104,7 +104,7 @@ def test_no_module_builds_a_message_dialog_directly():
     """One stock Gtk.MessageDialog anywhere brings the square box back."""
     offenders = [
         f"{path.name}:{n}"
-        for path in SRC.rglob("*.py") if path.name != "ui_style.py"
+        for path in SRC.rglob("*.py") if path.name != "message_box.py"
         for n, line in enumerate(path.read_text().splitlines(), 1)
         if re.search(r"\bGtk\.MessageDialog\(", line)
     ]
@@ -133,7 +133,7 @@ def _answered(Gtk, monkeypatch, response):
 
 
 def test_a_question_has_its_buttons_in_order_and_enter_gives_its_default(Gtk, monkeypatch):
-    from tuxtalk.ui_style import show_message
+    from tuxtalk.message_box import show_message
     modal = []
     shown = _answered(Gtk, monkeypatch, Gtk.ResponseType.CANCEL)
     answering = Gtk.Dialog.run
@@ -150,7 +150,7 @@ def test_a_question_has_its_buttons_in_order_and_enter_gives_its_default(Gtk, mo
 
 
 def test_a_button_that_deletes_or_reboots_is_drawn_as_a_warning(Gtk, monkeypatch):
-    from tuxtalk.ui_style import show_message
+    from tuxtalk.message_box import show_message
     shown = _answered(Gtk, monkeypatch, Gtk.ResponseType.CANCEL)
     show_message(None, Gtk.MessageType.WARNING, "Clear the log?", "",
                  [("Cancel", Gtk.ResponseType.CANCEL), ("Clear log", Gtk.ResponseType.OK)],
@@ -161,7 +161,7 @@ def test_a_button_that_deletes_or_reboots_is_drawn_as_a_warning(Gtk, monkeypatch
 def test_markup_is_drawn_and_plain_text_is_shown_as_typed(Gtk, monkeypatch):
     """A file name or a dictated word can hold & or <: plain text must never
     be read as markup."""
-    from tuxtalk.ui_style import show_message
+    from tuxtalk.message_box import show_message
     shown = _answered(Gtk, monkeypatch, Gtk.ResponseType.OK)
     show_message(None, Gtk.MessageType.INFO, "Saved", "Tom & <Jerry>.txt")
     show_message(None, Gtk.MessageType.INFO, "Updated", "<b>v0.19</b>", markup=True)
@@ -170,7 +170,7 @@ def test_markup_is_drawn_and_plain_text_is_shown_as_typed(Gtk, monkeypatch):
 
 
 def test_a_box_from_the_tray_opens_over_the_other_windows(Gtk, monkeypatch):
-    from tuxtalk.ui_style import show_message
+    from tuxtalk.message_box import show_message
     centred, above = [], []
     monkeypatch.setattr(Gtk.Window, "set_position", lambda box, pos: centred.append(pos))
     monkeypatch.setattr(Gtk.Window, "set_keep_above", lambda box, on: above.append(on))
@@ -184,7 +184,7 @@ def test_a_box_from_the_tray_opens_over_the_other_windows(Gtk, monkeypatch):
 def test_a_box_that_doesnt_wait_closes_itself_when_answered(Gtk, monkeypatch):
     """From the tray: the menu and its other windows (the menu window where
     there's no tray) keep working while it's open."""
-    from tuxtalk.ui_style import show_message
+    from tuxtalk.message_box import show_message
     monkeypatch.setattr(Gtk.Dialog, "run", lambda box: pytest.fail("waited"))
     assert show_message(None, Gtk.MessageType.ERROR, "Update Failed", "No network.",
                         wait=False) is None

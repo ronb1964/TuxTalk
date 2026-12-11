@@ -8,11 +8,12 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import a11y_switch, startup_notices
+from .message_box import show_message
 from .prefs_system_check import SystemCheck
 from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
                         subheading, tip_label)
 from .prefs_type_at_pause import TypeAtPause
-from .ui_style import follow_links, show_message
+from .ui_style import follow_links
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).

@@ -16,7 +16,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 from gi.repository import AyatanaAppIndicator3 as AppIndicator3  # noqa: E402
 
 from .logger import setup_logger  # noqa: E402
-from .ui_style import show_message  # noqa: E402
+from .message_box import show_message  # noqa: E402
 
 logger = setup_logger(__name__)
 
