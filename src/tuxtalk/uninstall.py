@@ -51,7 +51,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
 # closing message's links (ui_style.open_web_page) app_launcher, both after
 # the package is gone.
 from . import app_launcher, dbus_calls  # noqa: E402, F401
-from .logger import LOG_FILE_NAME, setup_logger, stop_file_logging  # noqa: E402
+from .logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -74,7 +74,7 @@ ENGINE_FOLDERS = ("whisper-vulkan", "ai-engine", "parakeet-ultra", "cuda")
 CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "backups",
                 "config.toml.lock",
                 "kde-hotkeys.json", "explained.json", ".launchers-renamed",
-                rename_migration.NOTICE_FILE, LOG_FILE_NAME, "talktype.log",
+                rename_migration.NOTICE_FILE, *LOG_NAMES,
                 a11y_switch.FILE_NAME, a11y_switch.EXTENSION_TOLD_FILE,
                 *ai_download.OFFERED_FILES.values(),
                 correction_watch.DECLINED_FILE)
@@ -102,16 +102,15 @@ def _saved(*names):
 # exactly those: config.toml.before-my-holiday is someone else's. Saves keep
 # a .bak of the settings, snippets and Your Words; a damaged config.toml is
 # kept as .corrupt-<time> (config._recover_damaged_config); the Words tab
-# kept custom_words.txt as it was (vocabulary.adopt_fixes); the log rolls
-# over to .old.
+# kept custom_words.txt as it was (vocabulary.adopt_fixes). The log's .old
+# is one of LOG_NAMES.
 _CONFIG_COPIES = _copies(
     *_saved("config.toml", "custom_commands.toml", custom_words.FILE_NAME,
             a11y_switch.FILE_NAME),
     *(re.escape(name) + r"\.bak"
       for name in ("config.toml", "custom_commands.toml", custom_words.FILE_NAME)),
     r"config\.toml\.corrupt-\d{8}-\d{6}",
-    re.escape(custom_words.FILE_NAME) + r"\.before-words-tab",
-    *(re.escape(name) + r"\.old" for name in (LOG_FILE_NAME, "talktype.log")))
+    re.escape(custom_words.FILE_NAME) + r"\.before-words-tab")
 # Stats save through a temp file of their own (stats._write), the
 # transcripts through their name and .tmp, and a damaged transcript list is
 # kept as .corrupt-<time>, -2 for a second in the same second (transcript_history).
@@ -155,11 +154,6 @@ HF_REPOS = tuple(sorted({_hub_folder(repo) for repo in (
 RUNTIME_FILES = ("talktype-history.json", ".talktype-history-" + "[a-z0-9_]" * 8,
                  "tuxtalk-fix-word-*.json")
 
-# The log and its rolled-over copy, by both names: gone even when the
-# settings stay, since with "Log transcribed text" on they hold what was
-# dictated, and no TuxTalk is left to clear them.
-LOG_FILES = tuple(name + copy for name in (LOG_FILE_NAME, "talktype.log") for copy in ("", ".old"))
-
 ICON_SIZES = ("256x256", "128x128", "64x64", "48x48", "32x32")
 
 # The packages, by how TuxTalk was installed. A system install's is the one
@@ -183,6 +177,7 @@ class Plan:
     home: Path
     install_type: str
     downloads: list = field(default_factory=list)     # always removed
+    logs: list = field(default_factory=list)          # always removed, not counted as downloads
     shared: list = field(default_factory=list)        # in the Hugging Face cache: only when asked
     leftovers: list = field(default_factory=list)     # launchers, autostart, program
     personal: list = field(default_factory=list)      # removed only when asked
@@ -347,10 +342,12 @@ def _sort_data(plan, data_dir):
 
 
 def _log_files(home, config_dir):
-    """The logs (LOG_FILES) in the settings folder, by both its names; files
+    """The logs (logger.LOG_NAMES) in the settings folder, by both its names:
+    gone even when the settings stay, since with "Log transcribed text" on
+    they hold what was dictated, and no TuxTalk is left to clear them. Files
     only, never what a link leads to."""
     return [folder / name for folder in (config_dir, home / ".config" / "talktype")
-            for name in LOG_FILES
+            for name in LOG_NAMES
             if os.path.isfile(folder / name) and not (folder / name).is_symlink()]
 
 
@@ -411,7 +408,7 @@ def find(home, install_type, environ=os.environ, appimage=None, *,
             plan.leftovers.append(path)
     plan.folders = _folders_to_empty(home, config_dir, data_dir)
     _sort_data(plan, data_dir)
-    plan.downloads += _log_files(home, config_dir)
+    plan.logs = _log_files(home, config_dir)
 
     plan.runtime = _runtime_files(Path(single_instance.session_runtime_dir(environ)))
 
@@ -548,7 +545,7 @@ def remove_files(plan, delete_personal, delete_shared):
     """Delete the files the plan lists, and return those it couldn't. Only
     files: the desktop's own settings are undone by undo_desktop_changes()
     first."""
-    paths = plan.downloads + plan.leftovers + plan.runtime
+    paths = plan.downloads + plan.logs + plan.leftovers + plan.runtime
     if delete_shared:
         paths += plan.shared
     if delete_personal:
