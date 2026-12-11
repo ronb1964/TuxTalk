@@ -80,10 +80,14 @@ def test_each_listed_phrase_is_recognised(kind, phrase, monkeypatch):
         assert not _done_in_code(phrase) and voice_edit_rules.formatting(phrase) is None
 
 
-GERMAN = [(c.kind, phrase, c.german_result or c.result) for s in commands_reference.SECTIONS
-          for c in s.commands for phrase in c.german]
-SPANISH = [(c.kind, phrase, c.spanish_result or c.result) for s in commands_reference.SECTIONS
-           for c in s.commands for phrase in c.spanish]
+def _own_phrases(lang):
+    """(kind, phrase, what its row shows) for each phrase listed in command
+    language *lang*."""
+    return [(c.kind, phrase, c.result_in(lang)) for s in commands_reference.SECTIONS
+            for c in s.commands for phrase in c.said_in(lang)]
+
+
+GERMAN, SPANISH = _own_phrases("de"), _own_phrases("es")
 
 
 @pytest.mark.parametrize("kind,phrase,result", GERMAN)
@@ -150,8 +154,12 @@ def test_each_german_phrase_listed_works_with_german_commands_on(kind, phrase, r
         assert typed == f"Apfel, {word} Birne."
 
 
-@pytest.mark.parametrize("command", [c for s in commands_reference.SECTIONS for c in s.commands
-                                     if c.kind == "literal" and c.german])
+def _literal_rows(lang):
+    return [c for s in commands_reference.SECTIONS for c in s.commands
+            if c.kind == "literal" and c.said_in(lang)]
+
+
+@pytest.mark.parametrize("command", _literal_rows("de"))
 def test_with_german_on_a_literal_row_shows_what_its_english_ways_type(command):
     """German on, a row shows "wörtlich Punkt" beside "literal period": each
     types its own word, and the row says which."""
@@ -159,7 +167,18 @@ def test_with_german_on_a_literal_row_shows_what_its_english_ways_type(command):
         word = re.sub(r"^(literal|the word) ", "", phrase)
         assert normalize.normalize_text(f"Apfel, {phrase} Birne", lang="de") == (
             f"Apfel, {word} Birne.")
-        assert f'"{word}"' in command.german_result
+        assert f'"{word}"' in command.result_in("de")
+
+
+@pytest.mark.parametrize("command", _literal_rows("es"))
+def test_with_spanish_on_a_literal_row_shows_what_its_english_ways_type(command):
+    """Spanish on, a row shows "literal punto" beside "literal period": each
+    types its own word, and the row says which."""
+    for phrase in command.said:
+        word = re.sub(r"^(literal|the word) ", "", phrase)
+        assert normalize.normalize_text(f"Escribe {phrase} aquí", lang="es") == (
+            f"Escribe {word} aquí.")
+        assert f'"{word}"' in command.result_in("es")
 
 
 # What each exact edit listed makes of _EDITED: done in code, not by the AI.
@@ -498,7 +517,7 @@ def test_every_edit_done_in_code_has_a_german_phrase_listed():
     """German's list shows each exact edit too: every rule some German
     phrase listed is read as."""
     said = [voice_edit_rules._norm(p) for s in commands_reference.SECTIONS
-            for c in s.commands if c.kind == "exact" for p in c.german]
+            for c in s.commands if c.kind == "exact" for p in c.said_in("de")]
     listed = [german_edits.to_english(p) or (f"remove the word {german_edits.word_to_remove(p)}"
                                              if german_edits.word_to_remove(p) else None)
               for p in said]
@@ -516,7 +535,8 @@ def test_every_command_has_its_german_or_says_why_not():
     it, or what it shows then (or its section's note) says why there's none:
     20 rows had neither and nobody noticed until the list was read in German."""
     bare = [c.said[0] for s in commands_reference.SECTIONS for c in s.commands
-            if c.said and not c.german and "English only" not in c.german_result + s.note]
+            if c.said and not c.said_in("de")
+            and "English only" not in c.result_in("de") + s.note]
     assert bare == []
 
 
@@ -534,6 +554,24 @@ def test_every_spoken_mark_is_listed():
     missing = [pattern.pattern for pattern, _mark in rules
                if not any(pattern.search(f"apple {p} banana") for p in listed)]
     assert missing == []
+
+
+def test_every_spanish_mark_and_key_is_listed():
+    """With voice commands in Spanish, each Spanish phrase normalize turns
+    into a mark or a break is shown on the Spanish list, and so is a way to
+    press each key Spanish presses at the end: one added to the code
+    without a row fails here."""
+    def listed(kind):
+        return [p for s in commands_reference.SECTIONS for c in s.commands if c.kind == kind
+                for p in c.said_in("es")]
+    rules = normalize._SPANISH_QUOTES + normalize._SPANISH_TO_ENGLISH
+    missing = [pattern.pattern for pattern, _english in rules
+               if not any(pattern.fullmatch(p) for p in listed("inline"))]
+    assert missing == []
+    keys = {key_commands.split_key_command(f"Hasta mañana, {p}", "es")[1]
+            for p in listed("key")}
+    assert keys == {"ENTER", "TAB"}
+    assert all(key_commands._SPANISH_TRAILING.search(p) for p in listed("key"))
 
 
 def test_each_section_is_in_one_of_the_groups():

@@ -69,14 +69,7 @@ def command_language() -> str:
 def _phrases(command, lang: str) -> tuple:
     """The ways to say *command* shown: in German or Spanish (*lang*), that
     language's first; a German- or Spanish-only command shows only then."""
-    own = {"de": command.german, "es": command.spanish}.get(lang, ())
-    return (*own, *command.said)
-
-
-def _result(command, lang: str) -> str:
-    """What *command* does, as said in *lang*."""
-    own = {"de": command.german_result, "es": command.spanish_result}.get(lang, "")
-    return own or command.result
+    return (*command.said_in(lang), *command.said)
 
 
 def _row(command, say_width, lang):
@@ -92,7 +85,7 @@ def _row(command, say_width, lang):
     say.set_valign(Gtk.Align.START)
     say_width.add_widget(say)
     does = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-    does.pack_start(cards.label(_result(command, lang), "tt-does"), False, False, 0)
+    does.pack_start(cards.label(command.result_in(lang), "tt-does"), False, False, 0)
     if command.note:
         does.pack_start(cards.label(command.note, "tt-note"), False, False, 0)
     row = Gtk.Box(spacing=16)
@@ -105,7 +98,7 @@ def _row(command, say_width, lang):
 def spoken(section, lang="en"):
     """What a screen reader says on *section*'s card: each command, what it
     does, and the notes, the text the card shows."""
-    lines = [f"{', '.join(_phrases(c, lang))}: {cards.plain(_result(c, lang))}"
+    lines = [f"{', '.join(_phrases(c, lang))}: {cards.plain(c.result_in(lang))}"
              + (f". {cards.plain(c.note)}" if c.note else "") for c in section.commands
              if _phrases(c, lang)]
     if section.note:

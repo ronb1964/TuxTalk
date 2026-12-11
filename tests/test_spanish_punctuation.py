@@ -131,7 +131,7 @@ def test_la_palabra_types_every_mark_phrase_the_list_shows():
     typed the mark."""
     from tuxtalk.commands_reference import SECTIONS
     phrases = [phrase for section in SECTIONS for command in section.commands
-               for phrase in command.spanish
+               for phrase in command.said_in("es")
                if not phrase.startswith(("literal", "pulsa", "presiona"))]
     assert phrases
     for phrase in phrases:
