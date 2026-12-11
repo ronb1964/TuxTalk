@@ -1067,7 +1067,9 @@ def test_delete_this_presses_delete(edit_env, keys_sent, monkeypatch):
 ])
 def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sent, monkeypatch,
                                                               said, focused):
-    """Select A, say "delete this", then select B while it's heard: B was deleted."""
+    """Select A, say "delete this", then select B while it's heard: B was
+    deleted. The notice says nothing was changed: there is no AI rewrite
+    waiting in Recent Dictations, as a rewrite's notice says."""
     where = (focused, ("tray", "{doc}"))
     monkeypatch.setattr(focused_window, "look", lambda: where)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
@@ -1077,9 +1079,10 @@ def test_other_text_selected_while_it_was_heard_is_left_alone(edit_env, keys_sen
         return said
     monkeypatch.setattr(speech_engine, "transcribe", heard_then_reselected)
     run_edit(where=where)
-    from tuxtalk import edit_notices
     assert keys_sent == []
-    assert edit_env["notices"] == [edit_notices.NOTICES["selection_changed"]]
+    assert len(edit_env["notices"]) == 1
+    assert "nothing was changed" in edit_env["notices"][0]
+    assert "Recent Dictations" not in edit_env["notices"][0]
 
 
 def test_esc_while_the_instruction_is_heard_deletes_nothing(edit_env, keys_sent, monkeypatch):

@@ -138,7 +138,8 @@ def _delete_selection(selected, focused_class, window, beeps_on, message) -> boo
     if focus_moved(focused_class, window):
         notices.edit_problem("focus_moved", beeps_on)
         return False
-    if not _selection_unchanged(selected, (focused_class, window), beeps_on):
+    if not _selection_unchanged(selected, (focused_class, window), beeps_on,
+                                "keys_selection_changed"):
         return False
     if not keyboard_output.send_keys([(111, 1), (111, 0)], what="delete",     # KEY_DELETE
                                      claim=_only_into(focused_class, window)):
@@ -162,7 +163,8 @@ def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -
     if focus_moved(focused_class, window):
         notices.edit_problem("focus_moved", beeps_on)
         return False
-    if not _selection_unchanged(selected, (focused_class, window), beeps_on):
+    if not _selection_unchanged(selected, (focused_class, window), beeps_on,
+                                "keys_selection_changed"):
         return False
     claim = _only_into(focused_class, window)
     if not all(keyboard_output.send_format_shortcut(kind, claim) for kind in fmt):
@@ -291,18 +293,20 @@ def _selection_now(where):
     return selected
 
 
-def _selection_unchanged(selected, where, beeps_on) -> bool:
+def _selection_unchanged(selected, where, beeps_on, changed="selection_changed") -> bool:
     """Whether *selected* is exactly what's selected in *where* now, the
-    user told when it isn't. Hearing the instruction and the AI's rewrite
-    take seconds, in which other text can be selected: a key or a rewrite
-    would then change that, and a case or an indent changed meanwhile would
-    be undone by a rewrite."""
+    user told when it isn't (with notice *changed*: a rewrite's, or
+    "keys_selection_changed" for Delete and formatting, which have no
+    rewrite to keep). Hearing the instruction and the AI's rewrite take
+    seconds, in which other text can be selected: a key or a rewrite would
+    then change that, and a case or an indent changed meanwhile would be
+    undone by a rewrite."""
     now = _selection_now(where)
     if now == selected:
         return True
     logger.info("Voice edit: the selection changed meanwhile, or couldn't be read again; "
                 "left alone")
-    notices.edit_problem("no_clipboard" if now is None else "selection_changed", beeps_on)
+    notices.edit_problem("no_clipboard" if now is None else changed, beeps_on)
     return False
 
 
