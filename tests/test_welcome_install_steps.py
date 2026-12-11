@@ -38,6 +38,20 @@ def test_a_failed_fix_is_reported_and_can_be_retried(dialog, monkeypatch):
     assert "udevadm not found" in warned[0][1]
 
 
+@pytest.mark.parametrize("helper, title", [(None, "Typing Setup Didn't Work"),
+                                           ("1.4", "The Hotkey Helper Wasn't Updated")])
+def test_a_fix_that_raised_is_said_in_a_box_named_for_its_button(dialog, monkeypatch, helper,
+                                                                 title):
+    """Update Helper's failure was titled "Typing Setup Didn't Work"."""
+    warned = []
+    monkeypatch.setattr(wd, "show_message",
+                        lambda parent, kind, title, text="", **k: warned.append((title, text)))
+    dialog.outdated_helper = helper
+    dialog._finish_fix_typing(dialog.fix_typing_button, RuntimeError("pkexec vanished"))
+    [(said_title, text)] = warned
+    assert said_title == title and text.startswith("Error: pkexec vanished")
+
+
 def test_a_cancelled_password_prompt_needs_no_box(dialog, monkeypatch):
     warned = []
     monkeypatch.setattr(wd, "show_message", lambda *a, **k: warned.append(a))
@@ -63,6 +77,7 @@ def test_a_cancelled_fix_says_so(monkeypatch):
                         lambda: (False, "Authentication was cancelled.", True))
     result = wd._fix_typing_steps()
     assert not result["typing_set_up"] and not result["needs_restart"]
+    assert result["cancelled"] is True
     assert "cancelled" in result["results"][0]
 
 
@@ -142,7 +157,7 @@ def test_installs_run_one_at_a_time(dialog, monkeypatch):
 # finished onboarding without it, and the hotkey and typing never worked.
 
 @pytest.fixture
-def needs_uinput(welcome_screen, monkeypatch, message_boxes):
+def needs_typing_setup(welcome_screen, monkeypatch, message_boxes):
     """The typing step to do; its message boxes answer .boxes.answer (OK),
     and .responses keeps how the screen ended."""
     d = welcome_screen(typing_ok=False)
@@ -158,8 +173,8 @@ def _fix_outcome(ok):
             "cancelled": not ok, "needs_restart": False, "sees_no_keyboard": False}
 
 
-def test_set_it_up_runs_the_typing_fix_first(needs_uinput, monkeypatch):
-    d = needs_uinput
+def test_set_it_up_runs_the_typing_fix_first(needs_typing_setup, monkeypatch):
+    d = needs_typing_setup
     ran = []
     monkeypatch.setattr(d, "_on_fix_typing_clicked",
                         lambda button: ran.append(1) or d._finish_fix_typing(button, _fix_outcome(True)))
@@ -168,8 +183,8 @@ def test_set_it_up_runs_the_typing_fix_first(needs_uinput, monkeypatch):
     assert d.responses == [Gtk.ResponseType.OK]
 
 
-def test_a_cancelled_fix_warns_and_can_go_back(needs_uinput, monkeypatch):
-    d = needs_uinput
+def test_a_cancelled_fix_warns_and_can_go_back(needs_typing_setup, monkeypatch):
+    d = needs_typing_setup
     d.boxes.answer = Gtk.ResponseType.CANCEL     # "Go back"
     monkeypatch.setattr(d, "_on_fix_typing_clicked",
                         lambda button: d._finish_fix_typing(button, _fix_outcome(False)))
@@ -178,8 +193,8 @@ def test_a_cancelled_fix_warns_and_can_go_back(needs_uinput, monkeypatch):
     assert any("won't work" in box.title + box.text for box in d.boxes.shown)
 
 
-def test_a_cancelled_fix_can_still_continue(needs_uinput, monkeypatch):
-    d = needs_uinput
+def test_a_cancelled_fix_can_still_continue(needs_typing_setup, monkeypatch):
+    d = needs_typing_setup
     d.boxes.answer = Gtk.ResponseType.OK         # "Continue anyway"
     monkeypatch.setattr(d, "_on_fix_typing_clicked",
                         lambda button: d._finish_fix_typing(button, _fix_outcome(False)))
