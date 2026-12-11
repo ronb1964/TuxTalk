@@ -8,7 +8,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import cards, commands_cards, help_pages, help_search
+from . import cards, commands_cards, help_pages, word_search
 from .help_text import COMMANDS_TITLE
 
 # How much of a card's text a result shows: enough to tell two "How it
@@ -26,10 +26,10 @@ def count_line(found, query):
 
 def snippet(text, query):
     """A line of *text* to show under a result: its start, or from just
-    before the first place *query* matches (help_search.first_match) when
+    before the first place *query* matches (word_search.first_match) when
     that's further in."""
     text = " ".join(text.split())
-    at = (help_search.first_match(text, query) or (0, 0))[0]
+    at = (word_search.first_match(text, query) or (0, 0))[0]
     start = 0 if at < _SNIPPET_CHARS - _LEAD_CHARS else text.rfind(" ", 0, at - _LEAD_CHARS) + 1
     end = text.find(" ", start + _SNIPPET_CHARS)
     shown = text[start:] if end < 0 else text[start:end]
@@ -60,7 +60,7 @@ def _result(entry, query, on_pick):
     head.pack_end(cards.tag(entry.tab, f"On Help's {entry.tab} tab"), False, False, 0)
     card = cards.card_box(head)
     line = snippet(entry.text, query)
-    text = cards.label(help_search.highlight(line, query), "tt-card-text")
+    text = cards.label(word_search.highlight(line, query), "tt-card-text")
     text.get_style_context().add_class("tt-card-row")
     card.pack_start(text, False, False, 0)
     button = Gtk.Button()

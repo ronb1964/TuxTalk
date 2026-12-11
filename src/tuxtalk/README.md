@@ -13,7 +13,8 @@ is for.
 - **Preferences:** `prefs.py`, with one `prefs_*.py` file per tab or part
   (`prefs_general.py`, `prefs_speech.py`, `prefs_audio.py`, `prefs_advanced.py`,
   `prefs_words.py`, `prefs_updates.py` and the rest); `prefs_tab.py` holds what
-  the tabs share.
+  the tabs share, and `prefs_search.py` (the settings read from the window) with
+  `prefs_search_box.py` (the box above the tabs) searches them.
 - **Hotkeys and the hotkey helper:** `hotkeys.py`, with `hotkey_helper.py` (the
   helper that reads the keyboards), `hotkey_helper_client.py`,
   `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space),
@@ -35,7 +36,8 @@ is for.
   `web_commands.py`, `mouse_grid.py`, `voice_edit.py` and others).
 - **Help:** `help_dialog.py`, with `help/*.txt` (what it says, a file a
   page), `help_text.py` (fills them in for this computer), `help_pages.py`
-  and `cards.py` (the card look), and
+  and `cards.py` (the card look), `help_search.py` and `help_results.py` (its
+  search; `word_search.py` is the matching Preferences' search shares), and
   `problem_report_window.py` (Report a Problem).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,

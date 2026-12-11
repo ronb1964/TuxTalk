@@ -5,6 +5,17 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Preferences has a search box above the tabs. Type a setting's name or
+  any word about it ("quotes", "clipboard", "login") and the settings that
+  match show up with where each one is, like Advanced → Fine-tuning →
+  Inserting text. Pick one with a click, or the arrow keys and Enter, and
+  Preferences opens its tab, opens the fold it's in, puts the keyboard on
+  it and lights it up for a moment. Ctrl+F gets to the box, Esc empties
+  it. It reads the window itself, so a new setting is found without anyone
+  adding it to a list. Help's search now ignores accents too ("loschen"
+  finds "löschen"). A screen reader names the Your Words and Snippets
+  lists by their titles.
+
 - "The word" before a punctuation word stays in the text: "I don't like
   the word comma" types just that, where it typed "I don't like comma."
   "literal comma" still types the word alone. The same in German ("das

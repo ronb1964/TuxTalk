@@ -397,6 +397,14 @@ window.talktype-prefs, dialog.talktype-prefs {
     box-shadow: 0 0 0 1px #8ab4f8;
 }
 
+/* The setting Preferences' search went to (prefs_search_box), lit a
+   moment: its label and control, or a fold's button and summary. */
+.talktype-prefs .prefs-found {
+    background-color: alpha(#8ab4f8, 0.12);
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px #8ab4f8;
+}
+
 /* Help's search results are buttons holding a card: the card is all there
    is to see, outlined (above) under the pointer and the keyboard. The card
    a result goes to is outlined a moment too (tt-found). */

@@ -14,6 +14,7 @@ from .logger import setup_logger
 from .prefs_audio import AudioTab
 from .prefs_advanced import AdvancedTab
 from .prefs_general import GeneralTab
+from .prefs_search_box import SearchBox
 from .prefs_stats import StatsTab
 from .prefs_updates import UpdatesTab
 from .prefs_words import WordsTab
@@ -311,7 +312,7 @@ class PreferencesWindow:
         return True
 
     def create_ui(self):
-        """The title, the tabs, the version and the button row."""
+        """The title, the search box, the tabs, the version and the button row."""
         main_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
         # Each tab scrolls on its own (_scrollable_tab).
@@ -325,7 +326,10 @@ class PreferencesWindow:
         title.set_markup("<big><b>TuxTalk Preferences</b></big>")
         vbox.pack_start(title, False, False, 0)
 
-        vbox.pack_start(self._build_tabs(), True, True, 0)
+        # Above the tabs: a setting known by name may be on any of them.
+        self.search = SearchBox(self.window, self._build_tabs())
+        vbox.pack_start(self.search.box, False, False, 0)
+        vbox.pack_start(self.search.stack, True, True, 0)
 
         from . import __version__
         version_label = Gtk.Label()

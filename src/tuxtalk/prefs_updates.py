@@ -137,7 +137,8 @@ class UpdatesTab(Tab):
                              f"update went wrong."), False, False, 0)
         row = _indented(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10))
         self.earlier_combo = dropdown(Gtk.ComboBoxText())
-        # Named by the heading above it, for a screen reader.
+        # Named by the heading above it, for a screen reader and the search.
+        heading.set_mnemonic_widget(self.earlier_combo)
         self.earlier_combo.get_accessible().set_name("Earlier settings")
         row.pack_start(self.earlier_combo, False, False, 0)
         self.restore_btn = Gtk.Button(label="Restore")

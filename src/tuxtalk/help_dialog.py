@@ -135,11 +135,7 @@ class _Help:
         self.results, self.buttons, self.matches, self.query = None, [], [], ""
         self.write(sections)
         window.connect("key-press-event", self._on_key)
-        # An accelerator, so Ctrl+F works on a Cyrillic or Greek layout too.
-        keys = Gtk.AccelGroup()
-        keys.connect(Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK, 0,
-                     lambda *_args: self.box.grab_focus() or True)
-        window.add_accel_group(keys)
+        ui_style.focus_on_ctrl_f(window, self.box)
 
     def write(self, sections):
         """Write the tabs, and what the search box searches, from *sections*
@@ -214,23 +210,6 @@ class _Help:
             self.window.destroy()
         return True
 
-    def _move(self, down):
-        """Up and Down between the box and the results, one at a time;
-        False when the key isn't for that (no results, focus elsewhere)."""
-        if self.window.get_focus() is self.box:
-            if down and self.buttons:
-                self.buttons[0].grab_focus()
-                return True
-            return False
-        at = next((n for n, button in enumerate(self.buttons) if button.has_focus()), None)
-        if at is None:
-            return False
-        if down:
-            self.buttons[min(at + 1, len(self.buttons) - 1)].grab_focus()
-        else:
-            (self.buttons[at - 1] if at else self.box).grab_focus()
-        return True
-
     def _on_key(self, _window, event):
         """Keys before the widget with the focus has them: Esc outside the
         box (in it, the box's stop-search), the arrows through the results,
@@ -239,7 +218,8 @@ class _Help:
         if event.keyval == Gdk.KEY_Escape and not in_box:
             return self._escape()
         if event.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
-            return self._move(event.keyval == Gdk.KEY_Down)
+            return ui_style.step_through_results(self.window, self.box, self.buttons,
+                                                 event.keyval == Gdk.KEY_Down)
         modified = event.state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)
         typed = chr(Gdk.keyval_to_unicode(event.keyval))
         if not modified and not in_box and typed.isprintable() and not typed.isspace():

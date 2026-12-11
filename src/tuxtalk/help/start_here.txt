@@ -57,3 +57,8 @@ down instead (Discord calls, games), do both, or leave them alone.
 • <b>Search Help</b>: type in the box at the top of this window (or press Ctrl+F) to
   find anything Help shows: a card, a voice command, a line of text, TuxTalk Labs
   features too.
+• <b>Search Preferences</b>: not sure which tab a setting is on? Type in the box at
+  the top of Preferences (or press Ctrl+F there): a setting's name or any word about
+  it, like "quotes" or "clipboard". Pick one from the list with a click, or the arrow
+  keys and Enter, and Preferences opens its tab and fold and lights it up. Esc
+  empties the box.

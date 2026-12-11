@@ -445,6 +445,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Fix a Word.** Teach it a name or term it keeps getting wrong. Or just say "fix that word" right after a dictation.
 - **Learns from your fixes.** Retype a name it got wrong and say "remember that", or start your next dictation and a small note asks whether to remember it. Nothing is saved unless you say so, and up to three names fixed in one dictation are remembered together. In apps that let TuxTalk read the text around the cursor, in English for now.
 - **Help you can search.** Type in Help, or press Ctrl+F, and every card and voice command that matches shows up with the tab it's on; click one to go there.
+- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is, like Advanced → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it.
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
 - **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10. If the engine fails partway, what it had done is kept, and it tells you when part of a file's sound was damaged.
 - **Pauses your music and videos** while you talk, and starts back up only what it paused.

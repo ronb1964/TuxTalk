@@ -65,12 +65,6 @@ def test_a_blank_search_finds_nothing(entries):
     assert help_search.search(entries, "   ") == []
 
 
-def test_the_match_is_marked_and_the_text_stays_safe_markup():
-    assert help_search.highlight("Ctrl & <Alt>", "&") == "Ctrl <b>&amp;</b> &lt;Alt&gt;"
-    assert help_search.highlight("Live Text", "live") == "<b>Live</b> Text"
-    assert help_search.highlight("No match", "zzz") == "No match"
-
-
 def _card(entries, tab, title):
     return next(e for e in entries if e.tab == tab and e.title == title)
 
@@ -157,12 +151,6 @@ def test_cards_with_all_the_words_come_before_cards_with_some(entries):
 
 def test_a_plural_finds_what_the_singular_does(entries):
     assert help_search.search(entries, "gpus") == help_search.search(entries, "gpu")
-
-
-def test_the_match_is_found_where_a_word_starts_with_other_names_too():
-    assert help_search.first_match("Not again: the processor", "cpu") == (15, 24)
-    assert help_search.first_match("explain the AI", "ai") == (12, 14)
-    assert help_search.first_match("nothing here", "cpu") is None
 
 
 def test_uninstalling_says_the_shared_models_go_only_when_their_box_is_ticked(entries):

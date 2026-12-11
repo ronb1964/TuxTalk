@@ -745,6 +745,34 @@ def close_on_escape(window):
     window.connect("key-press-event", on_key)
 
 
+def focus_on_ctrl_f(window, box):
+    """Ctrl+F in *window* puts the keyboard in its search *box*: an
+    accelerator, so it works on a Cyrillic or Greek layout too."""
+    keys = Gtk.AccelGroup()
+    keys.connect(Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK, 0,
+                 lambda *_args: box.grab_focus() or True)
+    window.add_accel_group(keys)
+
+
+def step_through_results(window, box, buttons, down):
+    """Move the keyboard one step Down (*down*) or Up between *window*'s
+    search *box* and its result *buttons*, as Help and Preferences do; False
+    when the key isn't for that (no results, the keyboard elsewhere)."""
+    if window.get_focus() is box:
+        if down and buttons:
+            buttons[0].grab_focus()
+            return True
+        return False
+    at = next((n for n, button in enumerate(buttons) if button.has_focus()), None)
+    if at is None:
+        return False
+    if down:
+        buttons[min(at + 1, len(buttons) - 1)].grab_focus()
+    else:
+        (buttons[at - 1] if at else box).grab_focus()
+    return True
+
+
 def show_message(parent, kind, title, text="", buttons=Gtk.ButtonsType.OK,
                  keep_above=False, *, default=None, destructive=None, markup=False,
                  wait=True, take_focus=True):
@@ -831,6 +859,13 @@ class Fold(Gtk.Box):
         self.pack_start(self.header, False, False, 0)
         self.pack_start(self.revealer, False, False, 0)
         self.set_summary("")
+
+    @property
+    def title(self):
+        """What the fold holds, as its open button names it: "Fine-tuning"
+        for "Hide fine-tuning"."""
+        hide = self._labels[1].removeprefix("Hide ")
+        return hide[:1].upper() + hide[1:]
 
     def is_open(self):
         return self.revealer.get_reveal_child()

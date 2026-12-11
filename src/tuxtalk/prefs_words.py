@@ -16,13 +16,15 @@ logger = setup_logger(__name__)
 
 
 def _section(vbox, title, text):
-    """A section's title, with the line under it that says what it's for."""
+    """A section's title, with the line under it that says what it's for;
+    returns the title."""
     header = section_title(title)
     header.set_margin_bottom(0)     # the box spaces its rows already
     vbox.pack_start(header, False, False, 0)
     desc = Gtk.Label(label=text, xalign=0)
     desc.set_line_wrap(True)
     vbox.pack_start(desc, False, False, 0)
+    return header
 
 
 def _table(vbox, store, height):
@@ -115,7 +117,7 @@ class WordsTab(Tab):
     def _build_words(self, vbox):
         """Your Words: saved as soon as a word is saved or removed, like Fix a
         Word, which adds to this list from the tray too."""
-        _section(vbox, "Your Words",
+        title = _section(vbox, "Your Words",
                  "Names and terms TuxTalk spells your way. Add what it hears them as, "
                  "and it fixes those too.")
         self.words_store = Gtk.ListStore(str, str)      # word, its mishearings
@@ -123,6 +125,7 @@ class WordsTab(Tab):
         # on screen, too late for the opening height (_fit_to_screen), so a
         # list sized by its rows opened squeezed. About six words; then it scrolls.
         self.words_tree = _table(vbox, self.words_store, 190)
+        title.set_mnemonic_widget(self.words_tree)     # what a screen reader names the list by
         for i, (title, expand) in enumerate((("Spelled", False),
                                              ("Also fixes when it hears", True))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=i)
@@ -159,7 +162,7 @@ class WordsTab(Tab):
 
     def _build_snippets(self, vbox):
         """The snippets: edited in place, saved with Apply or OK."""
-        _section(vbox, "Snippets",
+        title = _section(vbox, "Snippets",
                  'Say a short phrase and TuxTalk types the full text. For example, '
                  'say "my email" and it types user@example.com.')
         # Shown while custom_commands.toml can't be read (_show_read_problem).
@@ -170,6 +173,7 @@ class WordsTab(Tab):
         vbox.pack_start(self.read_problem, False, False, 0)
         self.commands_store = Gtk.ListStore(str, str)   # phrase, replacement
         self.commands_tree = _table(vbox, self.commands_store, 140)   # about four snippets
+        title.set_mnemonic_widget(self.commands_tree)
         # The hints are drawn only in an empty cell, never stored, so a row
         # added and left untouched saves nothing.
         for column_idx, (title, hint, edited, width) in enumerate((

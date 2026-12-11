@@ -1,0 +1,204 @@
+"""Preferences' search box: a setting known by name is found whichever tab
+or fold it's in, and picking it opens its tab and folds, puts the keyboard
+on it and lights it, so it's plain what was found."""
+import gi
+import pytest
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+from gtk_text import is_shown, widgets  # noqa: E402
+from tuxtalk import prefs_search  # noqa: E402
+from tuxtalk.prefs_search_box import count_line  # noqa: E402
+from tuxtalk.ui_style import Fold  # noqa: E402
+
+# What a person changes or presses in Preferences.
+_CONTROLS = (Gtk.Button, Gtk.ComboBox, Gtk.SpinButton, Gtk.Scale, Gtk.Switch, Gtk.Entry,
+             Gtk.TextView, Gtk.TreeView)
+
+
+def _search(window, text):
+    """Type *text* in the box; the matches it shows."""
+    window.search.box.set_text(text)
+    window.search.box.emit("search-changed")    # GTK waits a moment while typing goes on
+    return window.search.matches
+
+
+def _tab(window):
+    notebook = window.notebook
+    return notebook.get_tab_label_text(notebook.get_nth_page(notebook.get_current_page()))
+
+
+def _has_keyboard(window, control):
+    """Whether the keyboard is on *control*: a dropdown passes it to its button."""
+    focus = window.window.get_focus()
+    return focus is not None and (focus == control or focus.is_ancestor(control))
+
+
+def _key(window, keyval, state=0):
+    event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+    event.keyval, event.state, event.window = keyval, state, window.window.get_window()
+    return window.window.emit("key-press-event", event)
+
+
+def _inside_a_control(widget):
+    parent = widget.get_parent()
+    while parent is not None:
+        if isinstance(parent, _CONTROLS):
+            return True
+        parent = parent.get_parent()
+    return False
+
+
+def _shown_controls(window):
+    """Every control on every tab a person can see, every fold open, as
+    (tab, control): read with gtk_text's walk, not the search's own."""
+    notebook = window.notebook
+    for number in range(notebook.get_n_pages()):
+        notebook.set_current_page(number)
+        page = notebook.get_nth_page(number)
+        for fold in [w for w in widgets(page) if isinstance(w, Fold)]:
+            fold.set_open(True)
+        for widget in widgets(page):
+            if (isinstance(widget, _CONTROLS) and is_shown(widget)
+                    and not _inside_a_control(widget)):
+                yield notebook.get_tab_label_text(page), widget
+
+
+def _describe(widget):
+    words = widget.get_label() if isinstance(widget, Gtk.Button) else ""
+    return f"{type(widget).__name__} {words or widget.get_tooltip_text() or ''}"[:80]
+
+
+@pytest.mark.parametrize("settings", [{}, {"chunked_dictation": True}])
+def test_every_setting_preferences_shows_can_be_searched(prefs_window, settings):
+    """Each control a person can see, folds opened, is found by searching
+    the name the window shows for it. A new one with no words beside it (or
+    in a container the search doesn't read) fails here, not in use."""
+    window = prefs_window(**settings)
+    index = prefs_search.index(window.notebook)
+    missing = []
+    for tab, control in _shown_controls(window):
+        setting = next((s for s in index if s.control == control), None)
+        if setting is None:
+            missing.append(f"{tab}: {_describe(control)} (no name the search can read)")
+        elif not (prefs_search.can_show(setting, window.notebook)
+                  and setting in prefs_search.search(index, setting.name)):
+            missing.append(f"{tab}: {setting.name} (not found by its name)")
+    assert not missing, "Preferences shows settings its search can't find:\n" + "\n".join(
+        missing)
+
+
+def test_a_search_opens_the_tab_and_fold_and_puts_the_keyboard_on_the_setting(prefs_window):
+    window = prefs_window()
+    found = _search(window, "smart quotes")
+    assert found[0].name == "Use smart quotes (“ ”)"
+    assert found[0].where == ("Advanced", "Fine-tuning", "Formatting")
+
+    window.search.buttons[0].clicked()
+
+    control = found[0].control
+    assert _tab(window) == "Advanced"
+    assert all(fold.is_open() for fold in found[0].folds)
+    assert _has_keyboard(window, control)
+    assert control.get_style_context().has_class("prefs-found")
+    assert window.search.box.get_text() == ""
+    assert window.search.stack.get_visible_child_name() == "tabs"
+
+
+def test_words_in_any_order_case_and_accents_dont_count(prefs_window):
+    window = prefs_window()
+    expected = _search(window, "smart quotes")[0]
+    assert _search(window, "QUOTES Smart")[0] == expected
+    assert _search(window, "quötes smärt")[0] == expected
+
+
+def test_enter_in_the_box_goes_to_the_first_match(prefs_window):
+    window = prefs_window()
+    window.search.box.set_text("hold hotkey")
+    window.search.box.emit("activate")      # before search-changed: Enter can be quicker
+    assert _tab(window) == "General"
+    assert _has_keyboard(window, window.general_tab.hotkey_combo)
+    assert window.general_tab.hotkey_label.get_style_context().has_class("prefs-found")
+
+
+def test_a_fold_is_found_by_its_name_and_opened(prefs_window):
+    window = prefs_window()
+    found = _search(window, "more shortcuts")
+    assert found[0].name == "More shortcuts" and found[0].where == ("General",)
+    window.search.go_to(found[0])
+    assert window.general_tab.shortcuts_fold.is_open()
+
+
+def test_a_dropdowns_entries_find_it(prefs_window):
+    window = prefs_window()
+    assert "Numbers" in [s.name for s in _search(window, "digits")]
+
+
+@pytest.mark.parametrize("query, name", [
+    ("quotes", "Use smart quotes (“ ”)"),
+    ("clipboard", "Text Injection"),
+    ("login", "Launch TuxTalk at login"),
+])
+def test_the_words_help_suggests_find_their_setting(prefs_window, query, name):
+    """Help's Start Here tells people to try these."""
+    assert name in [s.name for s in _search(prefs_window(), query)]
+
+
+def test_the_window_opens_with_the_keyboard_in_the_box(prefs_window):
+    window = prefs_window()
+    assert window.window.get_focus() == window.search.box
+
+
+def test_nothing_found_says_so(prefs_window):
+    window = prefs_window()
+    assert _search(window, "zebra xylophone") == []
+    shown = [w.get_text() for w in widgets(window.search.stack.get_visible_child())
+             if isinstance(w, Gtk.Label)]
+    assert count_line([], "zebra xylophone") in shown
+    window.search.box.emit("activate")
+    assert _tab(window) == "General"
+
+
+def test_a_row_hidden_until_it_applies_isnt_offered(prefs_window):
+    """Download & Install shows only once an update is found: going there
+    before then would light nothing."""
+    window = prefs_window()
+    assert "Download & Install" not in [s.name for s in _search(window, "download install")]
+
+
+def test_escape_clears_the_search_and_brings_the_tabs_back(prefs_window):
+    window = prefs_window()
+    _search(window, "beeps")
+    window.search.box.emit("stop-search")       # Esc in the box
+    assert window.search.box.get_text() == ""
+    assert window.search.stack.get_visible_child_name() == "tabs"
+
+
+def test_the_arrows_move_through_the_results_and_escape_comes_back(prefs_window):
+    window = prefs_window()
+    _search(window, "hotkey")
+    window.search.box.grab_focus()
+    assert _key(window, Gdk.KEY_Down)
+    assert window.window.get_focus() == window.search.buttons[0]
+    assert _key(window, Gdk.KEY_Escape)
+    assert window.window.get_focus() == window.search.box
+    assert window.search.stack.get_visible_child_name() == "tabs"
+
+
+def test_ctrl_f_puts_the_keyboard_in_the_box(prefs_window):
+    window = prefs_window()
+    window.general_tab.hotkey_combo.grab_focus()
+    assert Gtk.accel_groups_activate(window.window, Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK)
+    assert window.window.get_focus() == window.search.box
+
+
+def test_the_box_and_each_result_have_a_name_a_screen_reader_says(prefs_window):
+    window = prefs_window()
+    assert window.search.box.get_accessible().get_name() == "Search Preferences"
+    found = _search(window, "smart quotes")
+    assert (window.search.buttons[0].get_accessible().get_name()
+            == "Use smart quotes (“ ”), Advanced, Fine-tuning, Formatting")
+    assert (window.search.box.get_accessible().get_description()
+            == count_line(found, "smart quotes"))
