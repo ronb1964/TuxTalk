@@ -108,7 +108,7 @@ def _saved(*names):
 # is one of LOG_NAMES.
 _CONFIG_COPIES = _copies(
     *_saved("config.toml", "custom_commands.toml", custom_words.FILE_NAME,
-            a11y_switch.FILE_NAME),
+            a11y_switch.FILE_NAME, "explained.json"),
     *(re.escape(name) + r"\.bak"
       for name in ("config.toml", "custom_commands.toml", custom_words.FILE_NAME)),
     r"config\.toml\.corrupt-\d{8}-\d{6}",

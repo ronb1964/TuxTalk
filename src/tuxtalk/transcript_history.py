@@ -144,7 +144,7 @@ def _read_kept():
     try:
         entries = _read_list(target)
     except FileNotFoundError:
-        return _kept_before_the_list(target), _FINE
+        return _kept_before_the_list(), _FINE
     except (ValueError, PermissionError) as e:
         _report(f"The list of kept transcripts can't be read: {e}")
         return [], _DAMAGED
@@ -159,7 +159,7 @@ def _read_kept():
     return kept[:MAX_RECENT], _FINE
 
 
-def _kept_before_the_list(target):
+def _kept_before_the_list():
     """The one transcript kept before there was a list, which comes along once."""
     old = _old_last_path()
     try:

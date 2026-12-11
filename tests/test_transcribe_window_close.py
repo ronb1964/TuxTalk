@@ -376,6 +376,21 @@ def test_a_clear_that_cant_see_the_copies_says_so_and_keeps_the_list(win, tmp_pa
     assert [e.path for e in history.recent()] == ["/videos/good.mov"]
 
 
+def test_a_clear_that_fails_says_so_in_the_window(win, tmp_path, monkeypatch):
+    """Clear This List that couldn't delete a copy showed nothing at all, so
+    the transcripts looked cleared when they weren't."""
+    win.path = "/videos/private.mov"
+    done(win, "Private.", kept_for_next_time=True)
+
+    def stuck(name):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(history.os, "remove", stuck)
+    win.answer = Gtk.ResponseType.ACCEPT
+    win._on_clear_earlier()
+    assert win.status.get_text().startswith("Couldn't clear all the earlier transcripts")
+    assert win.remembered and [e.path for e in history.recent()] == ["/videos/private.mov"]
+
+
 def test_a_damaged_transcript_an_older_tuxtalk_kept_isnt_deleted(win, tmp_path):
     damaged = ('{"path": "/videos/hour.mov", "total": "damaged", '
                '"pieces": [[0, 3600, "An hour of talk."]]}')

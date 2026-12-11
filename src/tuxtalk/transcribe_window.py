@@ -540,6 +540,9 @@ class TranscribeWindow:
         if history.forget_all():
             self.remembered = False     # what's shown is now only here
             self.status.set_text("Earlier transcripts cleared.")
+        else:
+            self.status.set_text("Couldn't clear all the earlier transcripts. "
+                                 "TuxTalk's log says why.")
         self._refresh_earlier()
 
     def _on_failed(self, message):
