@@ -6,8 +6,8 @@ before 0.15.0, so older entries use that name.
 ## [Unreleased]
 
 - With Period at the end set to Never, a dictation that ends with a
-  snippet in quotes (typed exactly as written, like "Thanks.") keeps the
-  snippet's own full stop.
+  snippet in quotes (typed exactly as written, like "Thanks." or
+  "(Thanks.)") keeps the snippet's own full stop.
 
 - With a Whisper model, Remove "um", numbers as digits and the capitals
   follow the language Whisper heard, not a guess from your settings. Set up

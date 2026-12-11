@@ -127,12 +127,12 @@ def _said_last_stop(heard: str, lang: str) -> bool:
 def _snippet_last_stop(heard: str, snippets, words) -> bool:
     """Whether *heard* ends with a snippet (*snippets*, Your Words *words*)
     typed exactly as written whose text ends with a full stop of its own
-    ("Thanks."): the user's, not the speech model's."""
+    ("Thanks.", "(Thanks.)"): the user's, not the speech model's."""
     if not snippets:
         return False
     replaced, protected = custom_commands.apply(heard, snippets, words)
     end = replaced.rstrip().rstrip(".!?,").rstrip()
-    return any(end.endswith(placeholder) and literal.rstrip().endswith(".")
+    return any(end.endswith(placeholder) and ends_with_full_stop(literal)
                for placeholder, literal in protected.items())
 
 

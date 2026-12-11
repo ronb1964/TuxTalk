@@ -92,7 +92,7 @@ def test_the_dropdown_sets_both_settings():
     assert changes == [("auto_period", False), ("no_final_period", False)]
 
 
-SIGN_OFF = {"sign off": '"Thanks."', "best wishes": "Best wishes"}
+SIGN_OFF = {"sign off": '"Thanks."', "best wishes": "Best wishes", "aside": '"(Thanks.)"'}
 
 
 @pytest.mark.parametrize(("typed", "heard", "left"), [
@@ -100,6 +100,7 @@ SIGN_OFF = {"sign off": '"Thanks."', "best wishes": "Best wishes"}
     ("See you then. Thanks. ", "See you then sign off", "See you then. Thanks. "),
     ("See you then. Best wishes. ", "See you then. Best wishes.", "See you then. Best wishes "),
     ("Sign off is at five. ", "Sign off is at five.", "Sign off is at five "),
+    ("See you then. (Thanks.) ", "See you then. Aside.", "See you then. (Thanks.) "),
 ])
 def test_never_keeps_the_full_stop_of_a_snippet_typed_as_written(typed, heard, left):
     """A snippet in quotes is typed exactly as written, its own full stop
