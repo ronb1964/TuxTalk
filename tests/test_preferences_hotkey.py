@@ -110,14 +110,47 @@ def test_on_by_default():
     assert config.Settings().preferences_hotkey == "Ctrl+Alt+O"
 
 
-def test_the_service_reads_the_setting_and_counts_it_as_use():
+def test_the_service_reads_the_setting():
     keys = hotkey_keys.Hotkeys.from_settings(config.Settings(
         hotkey="F8", toggle_hotkey="F9", preferences_hotkey="Ctrl+Super+O"))
     assert keys.prefs_combo == ({"CTRL", "SUPER"}, O)
-    assert O in keys.watched()          # Power Saving counts it as using TuxTalk
     off = hotkey_keys.Hotkeys.from_settings(config.Settings(
         hotkey="F8", toggle_hotkey="F9", preferences_hotkey=""))
-    assert off.prefs_combo is None and O not in off.watched()
+    assert off.prefs_combo is None
+
+
+def _activity_after(presses, recording=False):
+    """When Power Saving last saw TuxTalk used, after *presses* ((code,
+    value) pairs) read from the keyboard at time 5.0; 0.0 for never."""
+    cfg = config.Settings(hotkey="F8", toggle_hotkey="F9")
+    keys = hotkey_keys.Hotkeys.from_settings(cfg)
+    svc, held = SimpleNamespace(last_activity=0.0, input_device_idx=0), set()
+    rs.state.is_recording = recording
+    for code, value in presses:
+        hotkeys._on_key_event(KeyEvent(code, value), keys, held, [], cfg, svc, 5.0)
+    return svc.last_activity
+
+
+def test_typing_the_letter_o_in_an_app_lets_power_saving_rest_the_model(tray):
+    """Read from the keyboards themselves, every key typed anywhere comes by:
+    a plain O, pressed, held or let go, isn't someone using TuxTalk."""
+    assert _activity_after([(O, 1), (O, 2), (O, 0)]) == 0.0
+    assert _activity_after([(ALT, 1), (O, 1), (O, 0), (ALT, 0)]) == 0.0    # Alt+O: a menu
+
+
+def test_the_open_preferences_combo_counts_as_using_tuxtalk(tray):
+    assert _activity_after([(CTRL, 1), (ALT, 1), (O, 1)]) == 5.0
+
+
+def test_esc_counts_only_with_a_recording_to_cancel(tray, monkeypatch):
+    monkeypatch.setattr(hotkeys.recording, "cancel_recording", lambda *a, **k: None)
+    assert _activity_after([(ecodes.KEY_ESC, 1)]) == 0.0           # an app's dialog
+    assert _activity_after([(ecodes.KEY_ESC, 1)], recording=True) == 5.0
+
+
+def test_a_dictation_key_counts_as_using_tuxtalk(tray, monkeypatch):
+    monkeypatch.setattr(hotkeys, "_on_hold_key", lambda *a: None)
+    assert _activity_after([(ecodes.KEY_F8, 0)]) == 5.0     # idle counts from key-up
 
 
 def test_the_hotkey_helper_is_asked_to_report_it():

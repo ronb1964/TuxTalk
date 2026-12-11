@@ -149,7 +149,20 @@ class Hotkeys(NamedTuple):
             combos=tuple(combo for combo in map(parse, filter(None, names)) if combo),
         )
 
-    def watched(self) -> tuple:
-        """The keys whose presses count as using TuxTalk (for Power Saving)."""
-        return (self.hold_key, self.toggle_key, ecodes.KEY_ESC, self.voice_cmds_main_key,
-                *(combo[1] for combo in (self.paste_last_combo, self.prefs_combo) if combo))
+    def used(self, event, held_modifiers: set, cancellable: bool) -> bool:
+        """Whether key *event* is someone using TuxTalk, which keeps the model
+        loaded under Power Saving: a dictation key going down, repeating or
+        coming up; a shortcut's key pressed with its modifiers held (*held_modifiers*);
+        Esc pressed while there is a recording to cancel (*cancellable*).
+        Read from the keyboards themselves, every key typed in any app comes
+        by: an "o" typed in an editor, or an Esc closing an app's dialog,
+        isn't a use."""
+        if event.code in (self.hold_key, self.toggle_key):
+            return True
+        if event.value != 1:
+            return False
+        if event.code == ecodes.KEY_ESC:
+            return cancellable
+        return any(combo and event.code == combo[1]
+                   and check_modifiers_held(combo[0], held_modifiers)
+                   for combo in (self.voice_cmds_combo, self.paste_last_combo, self.prefs_combo))

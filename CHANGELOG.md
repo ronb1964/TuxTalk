@@ -256,6 +256,11 @@ before 0.15.0, so older entries use that name.
   lv3:ralt_alt, which makes Right Alt a plain Alt, characters like @ on a
   Swiss or German keyboard were typed with Right Alt as AltGr, and came out
   as an Alt shortcut in the app instead.
+- Power Saving rests the speech model after its time again for people
+  who type a lot: every V, P or O typed in any app, and every Esc, counted
+  as using TuxTalk, because they are the last keys of its shortcuts. Now
+  only the shortcut itself counts (Ctrl+Alt+V and the others, with their
+  modifiers held), and Esc only when there is a recording to cancel.
 
 ## [0.27.0] - 2026-12-08
 

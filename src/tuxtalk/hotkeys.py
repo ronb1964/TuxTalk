@@ -889,10 +889,11 @@ def _on_key_event(event, keys: "hotkey_keys.Hotkeys", held_modifiers, devices, c
         # the end of TuxTalk's own shortcuts: Ctrl+Alt+P with Super+P dictating.
         _on_shortcuts(event, keys, held_modifiers, devices, cfg)
     for key_event in passed:
-        # Any hotkey counts as activity, whether or not the auto-timeout is
-        # on now: it can be switched on later, and must then count from the
+        # A hotkey counts as activity whether or not the auto-timeout is on
+        # now: it can be switched on later, and must then count from the
         # last real use.
-        if key_event.code in keys.watched():
+        if keys.used(key_event, held_modifiers,
+                     rs.state.is_recording or rs.state.current.message.finishing):
             svc.last_activity = now
         _handle_key_event(key_event, keys.hold_key, keys.toggle_key, keys.voice_cmds_combo,
                           held_modifiers, devices, cfg, svc.input_device_idx,
