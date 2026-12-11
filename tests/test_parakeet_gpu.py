@@ -5,6 +5,7 @@ and was checked by hand on an RTX 4070 Super. These tests run a stand-in
 helper that speaks the same protocol, so the start-up, transcription, crash
 and fallback paths are all exercised through a real process and real pipes.
 """
+import hashlib
 import io
 import sys
 import textwrap
@@ -18,6 +19,7 @@ from tuxtalk import parakeet_gpu_worker as worker
 
 # A stand-in helper. Behaviour is picked by its first argument:
 #   ok      answers "<n> samples" for each request
+#   digest  answers "<n>:<the samples' sha256>" for each request
 #   refuse  reports an error instead of becoming ready
 #   refuse_loud  prints the engine's reason to stderr, then reports an error
 #   crash   exits with an engine error before becoming ready
@@ -29,7 +31,7 @@ from tuxtalk import parakeet_gpu_worker as worker
 #   half    becomes ready, then freezes halfway through its first reply
 #   deaf    becomes ready, then stops reading its requests
 FAKE_WORKER = textwrap.dedent("""
-    import json, struct, sys
+    import hashlib, json, struct, sys
     mode = sys.argv[1]
     out, inp = sys.stdout.buffer, sys.stdin.buffer
     def reply(obj):
@@ -64,7 +66,10 @@ FAKE_WORKER = textwrap.dedent("""
             alphabets = json.loads(inp.read(size))
             reply({"held": None if mode == "old" else 100 * len(alphabets)})
             continue
-        inp.read(n * 4)
+        samples = inp.read(n * 4)
+        if mode == "digest":
+            reply({"text": f" {n}:{hashlib.sha256(samples).hexdigest()} "})
+            continue
         if mode == "half":
             out.write(b'{"text": "par'); out.flush()
             import time; time.sleep(60)
@@ -113,15 +118,19 @@ def test_a_long_dictation_reaches_the_helper_in_pieces_and_comes_back_whole(fake
     rng = np.random.default_rng(0)
     speech = (rng.standard_normal(16000 * 300) * 0.1).astype(np.float32)
     speech[16000 * 75:16000 * 76] = 0         # the pause after a sentence
-    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("ok"))
+    model = parakeet_gpu.ParakeetGpuModel(0, command=fake("digest"))
     try:
         text = model.recognize(speech)
     finally:
         model.close()
-    sent = [int(word) for word in text.split() if word.isdigit()]
-    assert len(sent) > 1 and sum(sent) == len(speech)
-    assert max(sent) <= parakeet_gpu.MAX_PIECE_S * 16000
-    assert 75 * 16000 <= sent[0] <= 76 * 16000
+    sent = [(int(n), digest) for n, digest in (word.split(":") for word in text.split())]
+    assert len(sent) > 1 and sum(n for n, _digest in sent) == len(speech)
+    assert max(n for n, _digest in sent) <= parakeet_gpu.MAX_PIECE_S * 16000
+    assert 75 * 16000 <= sent[0][0] <= 76 * 16000
+    start = 0
+    for n, digest in sent:
+        assert hashlib.sha256(speech[start:start + n].astype("<f4").tobytes()).hexdigest() == digest
+        start += n
 
 
 def test_a_helper_that_cannot_start_says_why(fake):
