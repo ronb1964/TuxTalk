@@ -160,8 +160,9 @@ def _folder_shown(run, before, names):
     if any(w["title"].startswith(FOLDER) for w in windows.values()):
         return "opened"
     for pid, index in windows:
+        # The app too: without a process id, ui.py would look in every app's window.
         item = run.vm.ui("find", "list item|table cell|icon|tree item", f"~{FOLDER}",
-                         timeout=2, pid=pid, index=index)
+                         timeout=2, app=windows[pid, index]["app"], pid=pid, index=index)
         if item and "selected" in item["states"]:
             return "selected"
     return None

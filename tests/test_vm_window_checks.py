@@ -7,6 +7,8 @@ AT-SPI, so "no window appeared" while one had; a click in the middle of the
 screen typed into the test window instead of an editor opened beside it;
 and the checks skipped on GNOME "until the extension" never ran again.
 """
+import types
+
 import pytest
 from conftest import import_vm_tool
 
@@ -304,6 +306,22 @@ def test_two_processes_of_one_app_are_told_apart_by_their_process_id(monkeypatch
     monkeypatch.setattr(ui, "PID", 200)
     assert [win for _app, win in ui.windows()] == [second]
     assert ui.pid_of(desktop.kids[0]) == 100
+
+
+def test_a_browser_is_judged_by_its_own_window_not_another_process_of_it():
+    """Firefox started while one runs can be a second process with its own
+    window 0: looked up by app and index alone, the other one's title
+    counted as where the command went."""
+    other = {"app": "Firefox", "pid": 100, "index": 0, "title": "example - Mozilla Firefox"}
+    forward = {"app": "Firefox", "pid": 200, "index": 0, "title": "New Tab - Mozilla Firefox"}
+
+    def ui(what, *_args, timeout=20, app=None, pid=None, index=None):
+        if what != "windows":
+            return None         # no address bar to read
+        return [w for w in (other, forward) if app in (None, w["app"])
+                and pid in (None, w["pid"]) and index in (None, w["index"])]
+    run = types.SimpleNamespace(vm=types.SimpleNamespace(ui=ui))
+    assert not actions._browser_shows(run, forward, "example", stale=set())
 
 
 class _SinkRun:

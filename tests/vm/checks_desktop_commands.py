@@ -336,18 +336,19 @@ def _tiling_centre(run):
     try:
         bad, saw = _centre_floating(run)
     except Exception as error:
-        _tile_again(run, f"; the check had stopped on: {error}")
+        _tile_again(run, f"; the check had stopped on: {error}", error)
         raise
     _tile_again(run, f"; the check had found: {bad.detail}" if bad else "")
     return bad, saw
 
 
-def _tile_again(run, found):
+def _tile_again(run, found, cause=None):
     """The test window tiled again after the centring check, else Abort,
-    saying why and what the check had *found*."""
+    saying why and what the check had *found*, the error that stopped it
+    (*cause*) as its cause."""
     if refused := tiling.float_window(run, SINK, False):
         raise Abort(f"the test window couldn't be tiled again, so the later checks "
-                    f"would click beside it: {refused}{found}")
+                    f"would click beside it: {refused}{found}") from cause
 
 
 def _centre_floating(run):

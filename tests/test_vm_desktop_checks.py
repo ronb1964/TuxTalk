@@ -505,6 +505,7 @@ def test_a_centring_check_stopped_midway_keeps_its_own_error(
         desktop._tiling_centre(types.SimpleNamespace())
     if raised is desktop.Abort:
         assert "connection lost" in str(stopped.value) and tiled == [False]
+        assert stopped.value.__cause__ is stopped_by
 
 
 def test_sway_refusing_workspace_one_stops_the_run_saying_why(no_waiting):

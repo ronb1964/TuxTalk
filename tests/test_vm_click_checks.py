@@ -113,11 +113,16 @@ class FakeVM:
     def session_background(self, _name, *_command):
         self.files = [self.files_window]
 
-    def ui(self, what, *args, timeout=20, pid=None, index=None):
+    def ui(self, what, *args, timeout=20, app=None, pid=None, index=None):
+        """ui.py: "windows", or a search in the windows of *index* that
+        *app* and *pid* narrow it to, as ui.py does, every app's without."""
         if what == "windows":
             return self.windows if self.answers else None
-        self.searched.append(pid)
-        found = args[1] == f"~{clicks.FOLDER}" and pid == self.selected_in
+        looked = [w for w in self.windows if w["index"] == index
+                  and app in (None, w["app"]) and pid in (None, w["pid"])]
+        self.searched.extend(w["pid"] for w in looked)
+        found = args[1] == f"~{clicks.FOLDER}" and any(
+            w["pid"] == self.selected_in for w in looked)
         return {"states": ["selected"]} if found else None
 
 
@@ -283,6 +288,18 @@ def test_a_file_manager_already_running_is_left_alone(said, tags, app):
     assert outcome.status == "skip" and "already running" in outcome.detail
     assert run.vm.windows == [theirs] and run.vm.session_calls == []
     assert not any(c.startswith("pkill") or "mkdir" in c for c in run.vm.ssh_calls)
+
+
+def test_a_window_without_a_process_id_is_searched_in_its_own_app_alone(said):
+    """With the file manager's process id unreadable, the search for Recipes
+    went without --pid, in every app's window of that index: one selected
+    in another app passed the check."""
+    said["click_recipes"] = CLICKED
+    run = FakeRun(windows=[{"app": "Notes", "pid": 50, "index": 0, "title": "Notes"}],
+                  selected_in=50)
+    run.vm.files_window["pid"] = None
+    outcome = clicks.click_folder_by_name(run)
+    assert outcome.status == "fail" and "neither opened nor selected" in outcome.detail
 
 
 def test_another_window_opening_meanwhile_isnt_the_file_manager_staying_open(said):
