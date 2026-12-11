@@ -407,7 +407,7 @@ def test_a_short_tap_of_the_hold_key_that_holds_the_send_says_so_aloud_once(
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(rs.state.current, "held_send", True)
     monkeypatch.setattr(rs.state.current, "silence", None)
-    monkeypatch.setattr(rs.state.current, "press_t0", time.time())
+    monkeypatch.setattr(rs.state.current, "press_t0", time.monotonic())
     assert recording.finish_capture(rs.state.current, False, notify_on) is None
     assert notices == [send_countdown.HELD_NOTICE] and notifications() == [HELD_TITLE]
 

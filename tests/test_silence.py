@@ -370,7 +370,7 @@ def test_a_word_kept_with_the_start_beep_is_transcribed(monkeypatch):
     stopped_after, nothing_said = _goes_quiet()
     assert stopped_after is not None and not nothing_said
     monkeypatch.setattr(recording, "stop_stream_safely", lambda rec: None)
-    rs.state.current.press_t0 = time.time() - 5
+    rs.state.current.press_t0 = time.monotonic() - 5
     frames, rate = recording.finish_capture(rs.state.current, False, False)
     assert rate == SR
     assert b"".join(frames).startswith(word.tobytes())
@@ -393,7 +393,7 @@ def _slow_start_beep(monkeypatch):
 
     def wait_until_played(limit=beeps.WAIT_LIMIT_S, *, over=None):
         time.sleep(0.5)
-        waits.append((over, time.time()))
+        waits.append((over, time.monotonic()))
         return True
     monkeypatch.setattr(beeps, "wait_until_played", wait_until_played)
     return waits
@@ -463,7 +463,7 @@ def test_the_silent_tail_is_trimmed_and_speech_is_kept(monkeypatch):
     rs.state.current.frames = speech_blocks + silent_blocks
     rs.state.is_recording = True
     rs.state.current.message.cancelled = False
-    rs.state.current.press_t0 = time.time() - 5   # held well past MIN_HOLD_MS
+    rs.state.current.press_t0 = time.monotonic() - 5   # held well past MIN_HOLD_MS
     frames, _ = recording.finish_capture(rs.state.current, False, False)
     kept_s = sum(len(f) // 2 for f in frames) / SR
     # 1 s of speech, maybe-speech a little past it, and 0.7 s kept.

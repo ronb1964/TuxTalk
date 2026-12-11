@@ -26,7 +26,7 @@ def test_finish_capture_snapshots_frames_surviving_next_recording(monkeypatch):
     monkeypatch.setattr(recording, "indicator", None)
 
     rs.state.current.frames = [b"hello-audio"]
-    rs.state.current.press_t0 = time.time() - 1.0  # held well past MIN_HOLD_MS
+    rs.state.current.press_t0 = time.monotonic() - 1.0  # held well past MIN_HOLD_MS
     rs.state.is_recording = True
     rs.state.current.message.cancelled = False
 
@@ -79,7 +79,7 @@ def _block(data):
 
 
 def _held_long_enough():
-    rs.state.current.press_t0 = time.time() - 1.0
+    rs.state.current.press_t0 = time.monotonic() - 1.0
 
 
 def test_a_stream_that_didnt_stop_never_feeds_the_next_recording(streams):
@@ -166,9 +166,25 @@ def test_hands_free_finishing_a_recording_never_stops_the_next_one(streams, monk
 
 def test_finish_capture_returns_none_when_too_short(monkeypatch):
     monkeypatch.setattr(recording, "cancel_recording", lambda *a, **k: None)
-    rs.state.current.press_t0 = time.time()  # ~0 ms held -> below MIN_HOLD_MS
+    rs.state.current.press_t0 = time.monotonic()  # ~0 ms held -> below MIN_HOLD_MS
     rs.state.is_recording = True
     assert recording.finish_capture(rs.state.current, beeps_on=False, notify_on=False) is None
+
+
+def test_a_clock_change_during_a_press_doesnt_make_a_dictation_a_tap(monkeypatch):
+    """The computer's clock set back an hour (NTP) while the key is held: the
+    hold is still timed as it was held, not as minus an hour."""
+    import types as _types
+    clock = {"wall": 5000.0, "steady": 100.0}
+    monkeypatch.setattr(recording, "time", _types.SimpleNamespace(
+        time=lambda: clock["wall"], monotonic=lambda: clock["steady"]))
+    cancelled = []
+    monkeypatch.setattr(recording, "cancel_recording", lambda *a, **k: cancelled.append(a))
+    rs.state.current.press_t0 = recording.time.monotonic()
+    clock["wall"] -= 3600
+    clock["steady"] += 1.0                       # held a second
+    assert recording._dropped_as_a_tap(rs.state.current, False, False) is False
+    assert cancelled == []
 
 
 def test_stop_recording_composes_finish_then_inject(monkeypatch):

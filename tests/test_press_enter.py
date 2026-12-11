@@ -483,7 +483,7 @@ def test_a_tap_too_short_to_dictate_says_not_sent(countdown, monkeypatch):
     monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(rs.state.current, "held_send", True)
     monkeypatch.setattr(rs.state.current, "silence", None)
-    monkeypatch.setattr(rs.state.current, "press_t0", time.time())
+    monkeypatch.setattr(rs.state.current, "press_t0", time.monotonic())
     assert recording.finish_capture(rs.state.current, False, False) is None
     assert reasons == [send_countdown.HELD_NOTICE]
     assert labels == [send_countdown.HELD_NOTICE]
@@ -620,7 +620,7 @@ def test_a_short_tap_types_the_space_when_released(countdown, monkeypatch):
     monkeypatch.setattr(rs.state.current, "held_send", send_countdown.hold(announce=False))
     monkeypatch.setattr(rs.state.current, "silence", None)
     monkeypatch.setattr(rs.state.current, "chunks_submitted", 0)
-    monkeypatch.setattr(rs.state.current, "press_t0", time.time())
+    monkeypatch.setattr(rs.state.current, "press_t0", time.monotonic())
     assert recording.finish_capture(rs.state.current, False, False) is None
     assert TYPED == [" "] and reasons == [send_countdown.HELD_NOTICE]
 

@@ -254,7 +254,7 @@ def next_recording(samplerate=16000):
     from tuxtalk import send_countdown, type_at_pause
     serial, _ = send_countdown.recording_begins()
     rec = rs.state.current = rs.Recording(rs.Message(serial=serial),
-                                          press_t0=time.time() - 10, samplerate=samplerate)
+                                          press_t0=time.monotonic() - 10, samplerate=samplerate)
     type_at_pause.arm_chunker(rec)
     return rec
 

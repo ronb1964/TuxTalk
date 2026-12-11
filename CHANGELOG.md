@@ -202,6 +202,9 @@ before 0.15.0, so older entries use that name.
 - A letter before a number counting days, weeks or times stays apart:
   "plan B two weeks later" typed "plan B2 weeks later". "F eight" is still
   F8.
+- The computer's clock being set while you hold the dictation key (an
+  internet time update) no longer makes a dictation a tap, or a tap a
+  dictation: the hold is timed by a clock that never jumps.
 
 ## [0.27.0] - 2026-12-08
 

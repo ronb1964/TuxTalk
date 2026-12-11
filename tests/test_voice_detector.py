@@ -244,7 +244,7 @@ def test_without_the_model_a_double_tap_records_on(no_model, recording_now, monk
     """Hands-free can't hear the speaker finish: the recording goes on until
     the next tap, not stopped by the second tap of the double-tap."""
     monkeypatch.setattr(live_settings, "auto_stop_seconds", 2.0)
-    recording_now.toggle_started_at = recording.time.time()
+    recording_now.toggle_started_at = recording.time.monotonic()
     assert recording.toggle_pressed_while_recording(False)
     assert recording_now.silence is None
 

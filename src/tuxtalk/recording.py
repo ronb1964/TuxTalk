@@ -457,7 +457,7 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     serial, held = send_countdown.recording_begins()
     rec = rs.state.current = rs.Recording(
         rs.Message(serial=serial), edit_mode=edit_mode,
-        held_send=held or held_send, press_t0=time.time(), started_at=time.monotonic())
+        held_send=held or held_send, press_t0=time.monotonic(), started_at=time.monotonic())
     # Set before the stream starts — _sd_callback drops frames unless it's set.
     rs.state.is_recording = True
     if mic_stream.stuck():
@@ -502,8 +502,8 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     # this thread, so a tap made during a slow start still counts (#21).
     if from_toggle and rec.start_beep is not None:
         beeps.wait_until_played(over=rec.start_beep)
-    rec.toggle_started_at = time.time() if from_toggle else None
-    logger.info(f"Recording started in {time.time() - rec.press_t0:.2f}s")
+    rec.toggle_started_at = time.monotonic() if from_toggle else None
+    logger.info(f"Recording started in {time.monotonic() - rec.press_t0:.2f}s")
     return rec
 
 
@@ -569,7 +569,7 @@ def toggle_pressed_while_recording(beeps_on: bool) -> bool:
     rec = rs.state.current
     started = rec.toggle_started_at
     if (live.auto_stop_seconds <= 0 or started is None or rec.silence is not None
-            or time.time() - started > DOUBLE_TAP_S):
+            or time.monotonic() - started > DOUBLE_TAP_S):
         return False
     try:
         detector = silence.SilenceDetector(live.auto_stop_seconds, rec.samplerate)
@@ -664,7 +664,7 @@ def _dropped_as_silent(rec, beeps_on: bool, notify_on: bool) -> bool:
 def _dropped_as_a_tap(rec, beeps_on: bool, notify_on: bool) -> bool:
     """A press too short to be a dictation: cancel *rec*. A tap that held a
     pending send leaves that text unsent, as it is."""
-    held_ms = int((time.time() - (rec.press_t0 or time.time())) * 1000)
+    held_ms = int((time.monotonic() - (rec.press_t0 or time.monotonic())) * 1000)
     if rec.held_send and send_countdown.owes_space() and not rec.chunks_submitted:
         # The hotkey that held the send is up now; a tap leaves the text as
         # it is, a dictation goes after this space. On the dictation worker,

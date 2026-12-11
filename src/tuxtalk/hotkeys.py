@@ -317,7 +317,7 @@ def _start_hold_recording(hold_key, held_modifiers, devices, cfg, input_device_i
         # tap; after a slower one it could have been a short word, so the
         # hold time decides.
         rec.released_while_starting = (
-            time.time() - rec.press_t0 < 2 * recording.MIN_HOLD_MS / 1000
+            time.monotonic() - rec.press_t0 < 2 * recording.MIN_HOLD_MS / 1000
             and keyboard_grab.wait_for_keys_up(devices, {hold_key}, 0))
 
 

@@ -113,7 +113,8 @@ class Recording:
     # Its press held a pending send, so a tap too short to be a dictation
     # says "Not sent" rather than "Cancelled".
     held_send: bool = False
-    # When its key went down (time.time()), for the shortest hold.
+    # When its key went down (time.monotonic(), as a clock change mustn't
+    # turn a tap into a dictation), for the shortest hold.
     press_t0: float | None = None
     # Raw int16 blocks since it began, or since Type at pause's last cut.
     frames: list = field(default_factory=list, repr=False)
