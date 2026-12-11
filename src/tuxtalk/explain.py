@@ -81,13 +81,17 @@ def _never_path():
 
 def _never_again():
     """The kinds ticked "Don't explain this again"; none when the file isn't
-    there yet, or can't be read, which is said: the tick didn't stick."""
+    there yet, or can't be read or isn't a list of kinds, which is said: the
+    tick didn't stick."""
     try:
         with open(_never_path()) as f:
-            return set(json.load(f).get("never", []))
+            kinds = json.load(f).get("never", [])
+        if not (isinstance(kinds, list) and all(isinstance(k, str) for k in kinds)):
+            raise ValueError("not a list of kinds")
+        return set(kinds)
     except FileNotFoundError:
         return set()
-    except (OSError, ValueError, AttributeError, TypeError) as e:
+    except (OSError, ValueError, AttributeError) as e:
         logger.warning(f"Could not read the explained kinds ({type(e).__name__}); "
                        "explaining them again")
         return set()

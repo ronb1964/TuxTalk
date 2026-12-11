@@ -83,6 +83,20 @@ def test_a_broken_file_means_explain_again_and_the_log_says_why(tmp_path, monkey
     assert "Could not read the explained kinds" in caplog.text
 
 
+@pytest.mark.parametrize("saved", ['{"never": [1]}', '{"never": "nav_terminal"}',
+                                   '{"never": [["nav_terminal"]]}'])
+def test_a_file_of_the_wrong_shape_is_ticked_again_not_emptied(tmp_path, monkeypatch, caplog,
+                                                                 saved):
+    """A number among the kinds made the next tick fail after the file was
+    already emptied, without a word in the log."""
+    p = tmp_path / "explained.json"
+    p.write_text(saved)
+    monkeypatch.setattr(explain, "_never_path", lambda: str(p))
+    explain.never_again("terminal")
+    assert "Could not read the explained kinds" in caplog.text
+    assert not explain.should_explain("terminal")
+
+
 def test_a_tick_that_cant_be_saved_is_logged(tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(explain, "_never_path", lambda: str(tmp_path / "gone" / "explained.json"))
     explain.never_again("terminal")
