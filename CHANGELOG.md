@@ -97,6 +97,9 @@ before 0.15.0, so older entries use that name.
   ~/.local/share all the same, where GNOME never loaded it, and TuxTalk
   went on saying it wasn't installed.
 
+- Installing TuxTalk's GNOME extension no longer says it failed when GNOME
+  turned it on at once but its settings couldn't be read just then.
+
 - The window and desktop commands work on Hyprland and Sway: "close
   Firefox", "switch to Firefox", "maximize window" (full screen on Sway),
   "switch to desktop three", "next desktop", "move window to desktop two",

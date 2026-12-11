@@ -11,9 +11,13 @@ import os
 import subprocess
 
 from .desktop_detect import data_dirs, data_home
-from .logger import setup_logger
+from .logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
+
+# The list of extensions is read at every paste on GNOME (clipboard): each
+# way a read of a key fails is logged once.
+_failures = FailureNotes()
 
 
 def get_extension_dir() -> str:
@@ -145,25 +149,28 @@ def user_extensions_disabled(timeout=2):
 
 def _gsettings_get(key, timeout):
     """org.gnome.shell *key* as gsettings prints it, or None when it can't
-    be read within *timeout* seconds, which is logged."""
+    be read within *timeout* seconds, which is logged the first time it
+    fails that way (_failures)."""
     try:
         result = subprocess.run(
             ['gsettings', 'get', 'org.gnome.shell', key],
             capture_output=True, text=True, errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
-        logger.info(f"GNOME's {key} wasn't read: gsettings took over {timeout} s")
-        return None
+        problem = f"gsettings took over {timeout} s"
     except FileNotFoundError:
-        logger.info(f"GNOME's {key} wasn't read: there is no gsettings here")
-        return None
+        problem = "there is no gsettings here"
     except OSError as e:        # a gsettings that can't be run (PermissionError)
-        logger.warning(f"Could not read GNOME's {key}: {e}")
-        return None
-    if result.returncode != 0:
+        problem = str(e)
+    else:
+        if result.returncode == 0:
+            if _failures.worked(key):
+                logger.info(f"GNOME's {key} can be read again")
+            return result.stdout.strip()
         # The Flatpak's runtime has no org.gnome.shell schema.
-        logger.info(f"Could not read GNOME's {key}: {result.stderr.strip()}")
-        return None
-    return result.stdout.strip()
+        problem = result.stderr.strip()
+    if _failures.failed(key, problem):
+        logger.info(f"Could not read GNOME's {key}: {problem}")
+    return None
 
 
 def state_handler(uuid: str, on_change):
@@ -318,8 +325,9 @@ def enable_extension(uuid: str) -> bool:
 
     # An earlier uninstall's "disable" may have left it on disabled-extensions,
     # where GNOME won't start it, whatever enabled-extensions says; a list
-    # that can't be read may hold it too.
-    if not forget_extension(uuid):
+    # that can't be read may hold it too. A live enable that worked has
+    # taken it off that list already.
+    if not forget_extension(uuid) and not live_enabled:
         return False
 
     # Success if it is enabled now, or will be on the next shell start.

@@ -10,10 +10,18 @@ which the shell reads on its next start.
 import os
 import types
 
+import pytest
 
 from tuxtalk import gnome_extensions as ge
+from tuxtalk.logger import FailureNotes
 
 UUID = "talktype@ronb1964.github.io"
+
+
+@pytest.fixture(autouse=True)
+def no_failures_yet(monkeypatch):
+    """Each test starts with no failed read noted, so its own is logged."""
+    monkeypatch.setattr(ge, "_failures", FailureNotes())
 
 
 def _fake_run(*, enable_rc, get_out, set_rc=0, get_rc=0, disabled_set_rc=0):
@@ -197,6 +205,35 @@ def test_enable_fails_when_the_disabled_list_cant_be_read(monkeypatch, caplog):
     with caplog.at_level("INFO", logger="tuxtalk"):
         assert ge.enable_extension(UUID) is False
     assert "Could not read GNOME's disabled-extensions: dconf is busy" in caplog.text
+
+
+def test_a_live_enable_that_worked_isnt_failed_by_an_unreadable_disabled_list(monkeypatch):
+    """GNOME Shell's own enable takes it off disabled-extensions: a busy
+    dconf then made the install say it failed with the extension running."""
+    run, _ = _fake_run(enable_rc=0, get_out=f"['{UUID}']")
+
+    def unreadable_disabled_list(argv, **kwargs):
+        if argv[:2] == ["gsettings", "get"] and argv[3] == "disabled-extensions":
+            return types.SimpleNamespace(returncode=1, stdout="", stderr="dconf is busy")
+        return run(argv, **kwargs)
+    monkeypatch.setattr(ge.subprocess, "run", unreadable_disabled_list)
+    assert ge.enable_extension(UUID) is True
+
+
+def test_a_list_read_at_every_paste_is_logged_once_while_it_fails(monkeypatch, caplog):
+    """On GNOME the list of extensions is read at every paste: a dconf that
+    stays busy wrote the same line each time."""
+    answer = types.SimpleNamespace(returncode=1, stdout="", stderr="dconf is busy")
+    monkeypatch.setattr(ge.subprocess, "run", lambda argv, **k: answer)
+    with caplog.at_level("INFO", logger="tuxtalk"):
+        for _ in range(3):
+            assert ge.read_enabled_extensions(timeout=1) is None
+        answer.returncode, answer.stdout = 0, "@as []"
+        assert ge.read_enabled_extensions(timeout=1) == []
+        answer.returncode = 1
+        assert ge.read_enabled_extensions(timeout=1) is None
+    assert caplog.text.count("Could not read GNOME's enabled-extensions: dconf is busy") == 2
+    assert "GNOME's enabled-extensions can be read again" in caplog.text
 
 
 def test_a_list_gsettings_prints_oddly_is_left_alone_and_logged(monkeypatch, caplog):
