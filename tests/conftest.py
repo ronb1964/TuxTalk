@@ -289,6 +289,16 @@ def _dictation_work_runs_at_once(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _hold_key_release_stops_at_once(monkeypatch):
+    """A hold key's release stops its dictation at once, as the tests that
+    drive single key events expect; the wait for a key remapper's re-press
+    has tests of its own (test_key_remapper_hold.py), with the real times."""
+    monkeypatch.setattr(hotkeys, "REPRESS_S", 0)
+    monkeypatch.setattr(hotkeys, "FIRST_REPEAT_S", 0)
+    monkeypatch.setattr(hotkeys, "_let_go", None)
+
+
+@pytest.fixture(autouse=True)
 def _no_voice_edit_put_back_waiting(monkeypatch):
     """A voice edit's put back a test left waiting would run in a later
     test's quit (clipboard.put_back_now), on that test's clipboard."""

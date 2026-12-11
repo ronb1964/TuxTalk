@@ -668,7 +668,8 @@ def _dropped_as_silent(rec, beeps_on: bool, notify_on: bool) -> bool:
 def _dropped_as_a_tap(rec, beeps_on: bool, notify_on: bool) -> bool:
     """A press too short to be a dictation: cancel *rec*. A tap that held a
     pending send leaves that text unsent, as it is."""
-    held_ms = int((time.monotonic() - (rec.press_t0 or time.monotonic())) * 1000)
+    end = rec.let_go_at or time.monotonic()
+    held_ms = int((end - (rec.press_t0 or end)) * 1000)
     if rec.held_send and send_countdown.owes_space() and not rec.chunks_submitted:
         # The hotkey that held the send is up now; a tap leaves the text as
         # it is, a dictation goes after this space. On the dictation worker,

@@ -186,6 +186,22 @@ PASTE_LAST_EXPIRY_S = 5.0
 # How long the end of a Shift+toggle edit waits for Shift to be let go.
 EDIT_SHIFT_WAIT_S = 2.0
 
+# A hold key's release stops its dictation once the key hasn't come down
+# again within this long (seconds). A key remapper can repeat a held key as
+# a press and a release each time the kernel repeats it, about every 33 ms
+# (xremap does for a key its keymap remaps), and a person doesn't let go
+# and press the same key again this fast to start a new dictation.
+REPRESS_S = 0.1
+# Nor sooner than this after the press (seconds): such a remapper sends the
+# first press and release together, and its first repeat comes after the
+# kernel's repeat delay, 0.25 s unless changed. A tap that waits for it is
+# still timed to its release (recording._dropped_as_a_tap).
+FIRST_REPEAT_S = 0.35
+
+# (the recording, Shift shown) of a hold dictation whose key came up, until
+# it stops (_stop_after_let_go) or the key comes down again (_pressed_again).
+_let_go = None
+
 
 def _held_shift(held_modifiers) -> set:
     """The Shift keys among *held_modifiers*: Shift + the dictation key starts
@@ -285,6 +301,22 @@ def _toggle_tap_holds_send(event, toggle_key, held_modifiers) -> bool:
             and send_countdown.hold(announce=True))
 
 
+def _hide_hold_key(hold_key, held_modifiers, devices) -> set:
+    """Grab the keyboards, hiding the hold key from the desktop, and with it
+    a combo's modifiers and the Shift of a voice edit; that Shift is
+    returned."""
+    shift = _edit_shift(held_modifiers, hold_key)
+    # A combo's modifiers held with it (Left Ctrl of Left Ctrl+Space, Alt of
+    # Alt+D) are hidden too, so what Type at pause types isn't shortcuts.
+    pair = _combo_presses.held_with(hold_key) & set(held_modifiers)
+    if ecodes.KEY_LEFTCTRL in pair:
+        ctrl_kept.let_go()      # a Ctrl given back after the last hold is hidden too
+    keyboard_grab.grab_keyboards_hiding(devices, {hold_key, *pair, *shift})
+    _combo_presses.modifier_hidden(
+        {code for code in pair if modifier_hotkeys.hidden_by_own_grab(code)})
+    return shift
+
+
 def _start_hold_recording(hold_key, held_modifiers, devices, cfg, input_device_idx) -> None:
     """The hold key went down: hold a send counting down, then hide the key
     (with Left Ctrl for Left Ctrl+Space, and Shift for voice editing) from
@@ -298,15 +330,7 @@ def _start_hold_recording(hold_key, held_modifiers, devices, cfg, input_device_i
     arrive as Ctrl+Shift+C."""
     send_countdown.key_pressed(hold_key)
     held = send_countdown.hold(announce=False)
-    shift = _edit_shift(held_modifiers, hold_key)
-    # A combo's modifiers held with it (Left Ctrl of Left Ctrl+Space, Alt of
-    # Alt+D) are hidden too, so what Type at pause types isn't shortcuts.
-    pair = _combo_presses.held_with(hold_key) & set(held_modifiers)
-    if ecodes.KEY_LEFTCTRL in pair:
-        ctrl_kept.let_go()      # a Ctrl given back after the last hold is hidden too
-    keyboard_grab.grab_keyboards_hiding(devices, {hold_key, *pair, *shift})
-    _combo_presses.modifier_hidden(
-        {code for code in pair if modifier_hotkeys.hidden_by_own_grab(code)})
+    shift = _hide_hold_key(hold_key, held_modifiers, devices)
     rec = recording.start_recording(cfg.beeps, cfg.notify, input_device_idx,
                                     edit_mode=bool(shift), held_send=held)
     if rec is not None and rec.held_send:
@@ -454,26 +478,87 @@ def _on_window_combo(event, voice_cmds_combo, prefs_combo, held_modifiers, devic
 def _on_hold_key(event, hold_key, held_modifiers, devices, cfg, input_device_idx) -> None:
     """Hold-to-talk: the hold key down records, let go stops and types. A
     release stops only the recording its own press saw (rs.state.hold_stops),
-    so letting go of Alt+F8 doesn't end a recording F9 started."""
+    so letting go of Alt+F8 doesn't end a recording F9 started; it stops
+    once the key stays up (_stop_after_let_go). An auto-repeat (value 2)
+    is the key still held: nothing to do."""
+    global _let_go
     if event.value == 0:
         _dictation_key_up(hold_key)
         stops, rs.state.hold_stops = rs.state.hold_stops, None
         if rs.state.is_recording and stops is rs.state.current:
             # Asked while the grab is held: letting go forgets what it hid.
-            shift_shown = rs.state.current.edit_mode and modifier_hotkeys.shift_shown()
-            # Let go of the keyboards before typing, so the user's own keys
-            # reach the app again
+            shift_shown = stops.edit_mode and modifier_hotkeys.shift_shown()
+            # Let go of the keyboards at once, so the user's own keys reach
+            # the app again, even while the stop waits.
             keyboard_grab.release_all()
-            if shift_shown and _edit_cancelled_for_shift(devices, cfg):
-                return
-            _stop_recording(cfg)
+            stops.let_go_at = time.monotonic()
+            _let_go = (stops, shift_shown)
+            _stop_after_let_go(devices, cfg)
     elif event.value == 1:
         rs.state.hold_stops = None
         if _someone_elses_shortcut(held_modifiers, hold_key):
             return
-        if not rs.state.is_recording:
+        if not _pressed_again(hold_key, held_modifiers, devices) and not rs.state.is_recording:
             _start_hold_recording(hold_key, held_modifiers, devices, cfg, input_device_idx)
         rs.state.hold_stops = rs.state.current
+
+
+def _pressed_again(hold_key, held_modifiers, devices) -> bool:
+    """The hold key came down again before its dictation stopped
+    (REPRESS_S): True, and that dictation goes on, the key hidden again.
+    The hold's length is still timed from the first press."""
+    global _let_go
+    if _let_go is None or not _still_recording(_let_go[0]):
+        return False
+    rec, _let_go = _let_go[0], None
+    rec.let_go_at = None
+    # That release was the remapper's, not the key let go while starting.
+    rec.released_while_starting = False
+    send_countdown.key_pressed(hold_key)
+    if not keyboard_grab.grabbed_devices:   # a Right Ctrl hides itself
+        _hide_hold_key(hold_key, held_modifiers, devices)
+    return True
+
+
+def _still_recording(rec) -> bool:
+    """Whether *rec* is the recording running now."""
+    return rs.state.is_recording and rec is rs.state.current
+
+
+def _stop_after_let_go(devices, cfg) -> None:
+    """Stop the hold dictation whose key came up (_let_go), once that key
+    hasn't come down again in time: REPRESS_S after the release, and not
+    before FIRST_REPEAT_S after the press. Called on each pass of the
+    hotkey loop, and at the release itself."""
+    global _let_go
+    if _let_go is None:
+        return
+    rec, shift_shown = _let_go
+    if _still_recording(rec) and time.monotonic() < _stop_due(rec):
+        return
+    _let_go = None
+    if not _still_recording(rec):
+        return      # ended meanwhile: Esc, the toggle key, the auto-timeout
+    try:
+        if not (shift_shown and _edit_cancelled_for_shift(devices, cfg)):
+            _stop_recording(cfg)
+    except Exception as e:
+        # As in _act_on: from the hotkey loop itself, nothing else would
+        # catch it, and the service would end.
+        logger.error(f"Error stopping the dictation: {e}", exc_info=True)
+
+
+def _stop_due(rec) -> float:
+    """When (time.monotonic()) a hold dictation whose key came up stops."""
+    return max(rec.let_go_at + REPRESS_S, (rec.press_t0 or 0) + FIRST_REPEAT_S)
+
+
+def _input_wait() -> float:
+    """How long the hotkey loop may wait for a key event: no longer than
+    until a let-go dictation is due to stop."""
+    if _let_go is None:
+        return INPUT_WAIT_S
+    return min(INPUT_WAIT_S, max(0.0, _stop_due(_let_go[0]) - time.monotonic()))
 
 
 def _dictation_key_up(key) -> None:
@@ -623,6 +708,7 @@ def run(cfg: Settings, input_device_idx, keyboards=None):
         keys = _recheck_layout(level3_watch, cfg, devices, keys, current_time, held_modifiers)
 
         dead_devices = _read_key_events(devices, keys, held_modifiers, cfg, svc, current_time)
+        _stop_after_let_go(devices, cfg)
         if dead_devices:
             # Their modifiers' key-ups can't come now, and a Ctrl left held
             # here would stop F8 dictating (_someone_elses_shortcut).
@@ -910,7 +996,7 @@ def _read_key_events(devices, keys: "hotkey_keys.Hotkeys", held_modifiers, cfg: 
                      now: float) -> list:
     """Act on the key events waiting on *devices*; the devices that failed."""
     dead_devices = []
-    for dev in keyboard_devices.devices_with_events(devices, INPUT_WAIT_S):
+    for dev in keyboard_devices.devices_with_events(devices, _input_wait()):
         try:
             for event in dev.read():
                 if event.type != ecodes.EV_KEY:

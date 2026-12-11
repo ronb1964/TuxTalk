@@ -118,6 +118,10 @@ class Recording:
     # hold's length is timed from, for the shortest hold, and how soon its
     # first block came (recording._came_at_the_start).
     press_t0: float | None = None
+    # When its hold key came up (time.monotonic()) while the stop waits for
+    # the key to come down again (hotkeys.REPRESS_S): the hold is timed to
+    # here, not to the stop.
+    let_go_at: float | None = None
     # Raw int16 blocks since it began, or since Type at pause's last cut.
     frames: list = field(default_factory=list, repr=False)
     # Samples heard since it began, and where (seconds in) the microphone
