@@ -27,8 +27,6 @@ logger = setup_logger(__name__)
 # How long a look through the window, or a press, may take: a big web page
 # answers in a few tenths of a second.
 LOOK_S = 2.0
-
-
 # How often the window with the focus is asked about while numbers show.
 FOCUS_CHECK_S = 0.5
 

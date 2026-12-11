@@ -213,9 +213,9 @@ NOTES = {
         "instead."),
 }
 
-# Slips while finding a way around the mouse grid, which stays up: the beep
-# and the label over the window say it, and a notification each time would
-# cover the zoomed view and fill the history.
+# Slips while picking a spot in the mouse grid or a click number, which
+# stay up: the beep and the label over the window say it, and a
+# notification each time would cover the zoomed view and fill the history.
 _GRID_SLIPS = frozenset({"no_cell", "say_a_number", "nudge_needs_a_number", "smallest",
                         "no_number"})
 
