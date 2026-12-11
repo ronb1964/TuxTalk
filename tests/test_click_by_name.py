@@ -608,9 +608,9 @@ def test_a_folder_isnt_clicked_when_the_focus_moves_while_its_spot_is_worked_out
     assert clicked == [] and window.seen["said"] == ["focus_moved"]
 
 
-def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
-    """The numbers stay up half a minute: after a scroll the folder was
-    clicked where it had been, and after a resize at the old scale."""
+def _numbered_folder_moved(window, monkeypatch, box):
+    """A folder numbered, then scrolled to *box* and its window resized
+    (the app counting half the screen's pixels); what the pointer clicked."""
     from tuxtalk import mouse_grid, window_geometry
     clicked = []
     folder = window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
@@ -619,10 +619,73 @@ def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
     monkeypatch.setattr(window_geometry, "active_window_frame",
                         lambda: window_geometry.Rect(0, 0, 800, 600))
     _numbers_up(window, monkeypatch)
-    window.nodes[folder]["box"] = (10, 320, 80, 30)                 # scrolled down
-    window.nodes[window.window]["box"] = (0, 0, 400, 300)           # the app counts half
+    window.nodes[folder]["box"] = box
+    window.nodes[window.window]["box"] = (0, 0, 400, 300)
+    return clicked
+
+
+def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
+    """The numbers stay up half a minute: after a scroll the folder was
+    clicked where it had been, and after a resize at the old scale."""
+    clicked = _numbered_folder_moved(window, monkeypatch, (10, 120, 80, 30))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
-    assert clicked == [(100, 670)]
+    assert clicked == [(100, 270)]
+
+
+def test_a_folder_whose_middle_is_outside_its_window_is_selected_not_clicked(window,
+                                                                              monkeypatch):
+    """Scrolled half off the window, or read just before it shrank: its
+    middle is over whatever is past the window's edge, and the pointer
+    clicked that."""
+    clicked = _numbered_folder_moved(window, monkeypatch, (10, 290, 80, 30))
+    assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
+    assert clicked == []
+    assert _pressed(window) == [(window.window, "SelectChild", (0,))]
+    assert window.seen["keys"] == [[((), "ENTER")]]
+
+
+def test_a_folder_isnt_clicked_when_the_focus_cant_be_told_right_before_the_click(
+        window, monkeypatch):
+    """The last look timed out (the tray slow to answer): that isn't "the
+    same window", as another window under the pointer would get the click."""
+    looks = iter([KATE, KATE, KATE])
+    monkeypatch.setattr(focused_window, "look", lambda *a: next(looks, (None, None)))
+    monkeypatch.setattr(click_by_name, "say_focus_unknown",
+                        lambda beeps_on: window.seen["said"].append("focus_unknown"))
+    clicked = _entry_clicked_with_the_pointer(window, monkeypatch, lambda: None)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is False
+    assert clicked == [] and window.seen["said"] == ["focus_unknown"]
+
+
+def test_a_folder_isnt_clicked_when_another_window_had_the_focus_as_its_frame_was_read(
+        window, monkeypatch):
+    """An Alt+Tab and back while the spot was worked out: the frame read was
+    the other window's, and the focus back by the check before the click."""
+    from tuxtalk import mouse_grid
+    focus = [KATE]
+    monkeypatch.setattr(focused_window, "look", lambda *a: focus[0])
+    _entry_clicked_with_the_pointer(window, monkeypatch, lambda: focus.__setitem__(0, DOLPHIN))
+    clicked = []
+
+    def click_at(spot, beeps_on, wanted):
+        focus[0] = KATE                     # back by the time the pointer is placed
+        if wanted():
+            clicked.append(spot)
+        return bool(clicked)
+    monkeypatch.setattr(mouse_grid, "click_at", click_at)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is False
+    assert clicked == [] and window.seen["said"] == ["focus_moved"]
+
+
+def test_where_windows_cant_be_told_apart_a_folder_is_selected_not_clicked(window,
+                                                                          monkeypatch):
+    """COSMIC names only the app: nothing could say the pointer's click
+    still goes into the window the folder was found in."""
+    cosmic_files = ("com.system76.CosmicFiles", None)
+    monkeypatch.setattr(focused_window, "look", lambda *a: cosmic_files)
+    clicked = _entry_clicked_with_the_pointer(window, monkeypatch, lambda: None)
+    assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
+    assert clicked == [] and _pressed(window) == [(window.window, "SelectChild", (0,))]
 
 
 def test_a_number_whose_target_doesnt_answer_presses_nothing(window, monkeypatch):

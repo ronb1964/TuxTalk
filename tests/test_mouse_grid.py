@@ -1081,7 +1081,7 @@ def test_a_grid_that_closes_on_a_refusal_still_notifies(rig):
     assert rig.notified == ["Can't place the pointer exactly on this screen setup"]
 
 
-def WANTED():
+def _always_wanted():
     """click_at's question before the press: here always yes."""
     return True
 
@@ -1090,12 +1090,29 @@ def test_a_spot_clicked_by_name_is_placed_and_checked_like_a_grid_click(rig):
     """A folder said by name (click_by_name): the grid's windows, drawing
     nothing (a grid flashing up looked like a mistake), are there while the
     pointer is placed, then go, and the spot is clicked."""
-    assert mouse_grid.click_at((960, 540), True, WANTED) is True
+    assert mouse_grid.click_at((960, 540), True, _always_wanted) is True
     assert rig.windows[0].seen is False
     assert rig.sent_before_the_click() == (16384, 16384)
     assert rig.buttons() == LEFT_CLICK
     assert not mouse_grid.showing() and not rig.windows[0].showing
     assert rig.beeps == []          # click_by_name beeps once it's done
+
+
+def test_a_spot_clicked_by_name_is_asked_about_once_before_the_pointer_goes_back(rig):
+    """The question (which window has the focus) can take a second and a
+    half: asked between putting the pointer back on the spot and the
+    press, a nudge of the real mouse meanwhile put the click off the spot."""
+    asked = []
+
+    def wanted():
+        asked.append(len(rig.pointer.events))
+        return True
+    assert mouse_grid.click_at((960, 540), True, wanted) is True
+    assert len(asked) == 1
+    moved_after = [ev for ev in rig.pointer.events[asked[0]:rig._first_press()]
+                   if ev[0] in (e.ABS_X, e.ABS_Y)]
+    assert moved_after
+    assert rig.sent_before_the_click() == (16384, 16384)
 
 
 def test_a_spot_clicked_by_name_needs_no_desktop_zoom_and_shows_no_grid(rig, caplog,
@@ -1104,7 +1121,7 @@ def test_a_spot_clicked_by_name_needs_no_desktop_zoom_and_shows_no_grid(rig, cap
     the log read as if a grid had been asked for."""
     monkeypatch.setattr(desktop_zoom, "find", lambda: pytest.fail("the zoom was looked up"))
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
-        assert mouse_grid.click_at((960, 540), True, WANTED) is True
+        assert mouse_grid.click_at((960, 540), True, _always_wanted) is True
     assert "Mouse grid: shown" not in caplog.text
 
 
@@ -1113,7 +1130,7 @@ def test_a_spot_clicked_by_name_where_no_grid_can_show_is_left_to_the_caller(rig
     """X without compositing said "The mouse grid needs see-through windows
     here" for a folder said by name: the caller selects it instead."""
     rig.refused = refused
-    assert mouse_grid.click_at((960, 540), True, WANTED) is None
+    assert mouse_grid.click_at((960, 540), True, _always_wanted) is None
     assert rig.notes == [] and rig.buttons() == [] and rig.landings() == []
 
 
@@ -1121,7 +1138,7 @@ def test_a_spot_clicked_by_name_isnt_clicked_when_the_pointer_never_shows(rig, m
     """The grid never sees the pointer arrive: nothing is clicked, as for
     the grid's own clicks."""
     monkeypatch.setattr(mouse_grid, "_move_and_see", lambda session, fraction: None)
-    assert mouse_grid.click_at((960, 540), True, WANTED) is False
+    assert mouse_grid.click_at((960, 540), True, _always_wanted) is False
     assert rig.buttons() == [] and not mouse_grid.showing()
 
 

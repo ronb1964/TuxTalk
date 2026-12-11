@@ -180,13 +180,19 @@ def _again(asker, target, box):
 def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     """Press *target* in the window *where* (its box *box*, as
     click_targets.window_box): by its own action, or, for an entry of a list
-    or grid, a click on its middle with the mouse grid's checked pointer;
-    where that spot isn't known, or the pointer can't be checked (X without
-    compositing), it's selected in its list and Enter pressed, which opens
-    it where the list has the keyboard (GNOME Files).
-    Nothing is pressed once Esc has cancelled the dictation or another
-    window has the focus, asked first and again right before the press:
-    the look, the pointer's checks and the bus can each take seconds."""
+    or grid, a click on its middle with the mouse grid's checked pointer
+    (_click_entry); where that can't be done, it's selected in its list and
+    Enter pressed, which opens it where the list has the keyboard (GNOME
+    Files). Nothing is pressed once Esc has cancelled the dictation or
+    another window has the focus, asked first and again right before the
+    press: the look, the pointer's checks and the bus can each take seconds."""
+    clicked = _click_entry(target, where, box, beeps_on) if target.action is None else None
+    if clicked is not None:
+        if clicked:
+            logger.info("Clicked by name: an entry, with the pointer")
+            beeps.beep(beeps_on, *beeps.READY_BEEP)
+        return clicked
+
     def wanted():
         return window_actions.still_wanted("click by name", where, True, beeps_on)
     if not wanted():
@@ -194,15 +200,6 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     # A press can put the cursor in other text (another tab's page), so
     # "delete the last sentence" must not erase from it.
     delivery.forget_typed()
-    spot = gtk_loop.call(click_numbers.middle, target, box) if target.action is None else None
-    # None: the pointer can't be checked here, and the entry is selected instead.
-    clicked = None if spot is None else mouse_grid.click_at(spot, beeps_on, wanted)
-    if clicked is False:
-        return False
-    if clicked:
-        logger.info("Clicked by name: an entry, with the pointer")
-        beeps.beep(beeps_on, *beeps.READY_BEEP)
-        return True
     pressed = atspi_helper.on_bus(
         "Click", LOOK_S,
         lambda asker: click_targets.press(asker, target) if wanted() else "cancelled")
@@ -216,6 +213,48 @@ def _press(target, where, box, beeps_on: bool, said: str) -> bool:
     logger.info(f"Clicked by name: a {target.kind}")
     beeps.beep(beeps_on, *beeps.READY_BEEP)
     return True
+
+
+def _click_entry(target, where, box, beeps_on: bool) -> bool | None:
+    """Click the entry *target* on its middle with the mouse grid's checked
+    pointer: True when clicked, False when not (said why); None, with
+    nothing done, where its spot isn't known or isn't inside its window (a
+    part scrolled off, a resize meanwhile), the pointer can't be checked
+    (X without compositing), or the desktop doesn't tell windows apart, so
+    it's selected instead. The spot comes from the frame of whichever
+    window has the focus, so *where* must be known to have it right before
+    and after the frame is read, and right before the pointer goes onto
+    the spot (_still_in)."""
+    if not focused_window.told_apart(where):
+        logger.info("Click by name: windows can't be told apart here; the entry is selected")
+        return None
+    if not _still_in(where, beeps_on):
+        return False
+    spot = gtk_loop.call(click_numbers.middle, target, box)
+    if spot is None:
+        return None
+    if not _still_in(where, beeps_on):
+        return False
+    return mouse_grid.click_at(spot, beeps_on, lambda: _still_in(where, beeps_on))
+
+
+def _still_in(where, beeps_on: bool) -> bool:
+    """Whether the pointer may still click in the window *where*: no Esc,
+    and the window with the focus known to be *where*; says why not. Unlike
+    window_actions.still_wanted, a look that can't tell (the tray slow to
+    answer) is a no: a click goes to whatever window is under the pointer."""
+    if keyboard_output.esc_stopped("done (click by name)"):
+        return False
+    same = focused_window.same_window(where, focused_window.look())
+    if same:
+        return True
+    if same is False:
+        logger.info("Click by name not done: another window has the focus")
+        notices.edit_problem("focus_moved", beeps_on)
+    else:
+        logger.info("Click by name not done: couldn't tell the window still has the focus")
+        say_focus_unknown(beeps_on)
+    return False
 
 
 def _not_done(why, beeps_on: bool, said: str) -> None:
