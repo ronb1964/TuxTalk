@@ -36,10 +36,8 @@ big ways. Roughly in order:
 
 - [ ] Importable packs of snippets, like a "Linux developer" pack that turns "why do tool" into ydotool and "dee bus" into D-Bus, so people don't have to build their list from scratch. Could grow into a library people send in by pull request.
 - [~] Per-app profiles, picked by the window you're typing into (cleanup on or off, paste mode, maybe a different model). Window class only. TuxTalk won't read the screen or take screenshots. Started: terminals get no capital or closing period, and code editors no closing period. Full profiles aren't done.
-- [ ] Choose your own dictation keys, combos like Alt+D included, with a warning when the desktop or a common app already uses that key. Today it's F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space, which leaves a left hand few choices.
 - [ ] Language quick switch in the tray menu. The setting exists, but only in Preferences.
 - [ ] Ignore background noise that gets transcribed as a word or two (a confidence threshold).
-- [~] Some kind of signal when a dictation heard nothing at all. A silent microphone already says "No sound from the microphone", and hands-free mode beeps and stops when you say nothing, but a hold-to-talk that heard sound and no words just types nothing.
 - [ ] Spoken templates, like "compose email" putting in an email layout.
 - [ ] "Make this bold" and the other formatting commands in plain text boxes too, as Markdown (`**word**` in a GitHub comment or a text editor). Today they press the app's own Ctrl+B, which only word processors have ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)).
 - [ ] Keep both AI models on disk and switch between them, so trying the bigger one doesn't mean deleting the smaller one first ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)), and delete either one, or both, from Preferences to free the space, with each one's size shown. Today turning the AI off leaves it on disk, and only Uninstall removes it.
@@ -63,7 +61,6 @@ big ways. Roughly in order:
 
 ## Safety and context
 
-- [ ] An option to need a modifier with the dictation key (Ctrl+F8, say) so it can't be set off by accident.
 - [ ] A tray item to pause dictation for a while without stopping the service.
 - [ ] Only listen on certain workspaces.
 
@@ -72,13 +69,13 @@ big ways. Roughly in order:
 - [ ] Native toggle in GNOME's Quick Settings.
 - [ ] Search from the Activities overview.
 - [ ] Publish the extension on extensions.gnome.org. Right now TuxTalk installs it on first run.
-- [~] Put the recording indicator where you're typing. With TuxTalk Labs' "indicator follows the window" it shows up near the bottom of that window. Following the text cursor itself would need help from each app, and most don't offer it.
+- [~] Put the recording indicator where you're typing. It already shows in the window you're dictating into (on by default). Following the text cursor itself would need help from each app, and most don't offer it.
 
 ## First run
 
 - [ ] A typing test at the end of setup that checks text really lands in another window. There's a hotkey test, not a typing one.
 - [ ] A short summary of the computer at setup: graphics card, processor, memory, free space, and what's recommended for it. TuxTalk shares the computer with a browser and everything else, so a recommendation always leaves room to spare.
-- [ ] Check free space and memory before the big downloads, and say plainly what won't fit and why. The AI and the graphics card engine don't check free space yet.
+- [~] Check free space and memory before the big downloads, and say plainly what won't fit and why. Free space is checked before every download since 0.27; memory isn't checked before a download yet.
 - [ ] A "What this computer can do" place in Preferences: each optional feature shows it fits, or why not, with a hint like "with 8 GB of memory you could use the AI".
 - [ ] A plain warning, once, when the computer's memory is nearly full while you dictate.
 - [ ] Published system requirements, measured on a small computer: one for plain dictation and one for the AI features.
@@ -100,10 +97,10 @@ For people who can't use their hands or would rather not. Someone helps set it u
 
 ## Decided against
 
-- The Snap Store. It won't connect the keyboard permission TuxTalk types with by itself, so everyone would have to type a command after installing before dictation worked. The AppImage works after setup with no commands. Same for a Fedora COPR build for now: the AppImage bundles libraries Fedora's rules don't allow, and a clean build is days of work.
+- The Snap Store. It won't connect the keyboard permission TuxTalk types with by itself, so everyone would have to type a command after installing before dictation worked. The AppImage works after setup with no commands. Same for a Fedora COPR build for now: the AppImage bundles libraries Fedora's rules don't allow, and a clean build is days of work. Since 0.28 the .rpm is signed, and TuxTalk has its own dnf repository instead.
 
 ## Known limitations
 
 These are accepted for now rather than bugs waiting on a fix.
 
-- After "undo that", carrying on the sentence lowercases its first letter. That's right for ordinary words and wrong for names ("Ron" turns into "ron"). Whisper capitalises names and sentence starts the same way, so I can't tell the two apart. "I" and acronyms like NASA are handled.
+- After "undo that", carrying on the sentence lowercases its first letter. In English a name keeps its capital ("Ron" stays "Ron"), and "I" and acronyms like NASA are handled. Dictating without English, TuxTalk can't tell a name from an ordinary word, so a name there can lose its capital (German nouns keep theirs either way).
