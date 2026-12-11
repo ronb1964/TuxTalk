@@ -543,8 +543,12 @@ def _sway_options(board):
     an input block, and the last of them stands: Sway merges each "input *"
     line into every input config it holds, and each "input type:keyboard"
     into the keyboards' own (sway/config/input.c, store_input_config), so
-    whichever of the three it looks up holds the latest value. Not seen:
-    options set at run time with swaymsg, or in an xkb_file."""
+    whichever of the three it looks up holds the latest value. Not quite at
+    login: Sway reads its config before it knows which devices are
+    keyboards, so until it reloads, a keyboard with an identifier line of
+    its own takes no type:keyboard line at all, even a later one. Only the
+    keyboard standing in before TuxTalk's own is made can have one. Not
+    seen: options set at run time with swaymsg, or in an xkb_file."""
     targets = (board.get("identifier"), "type:keyboard", "*")
     found = [value for target, name, value in _sway_input_settings()
              if name == "xkb_options" and target in targets]

@@ -657,8 +657,6 @@ def test_sway_options_come_from_its_config(sway, config, options):
     "input * xkb_options compose:rctrl\ninput type:keyboard xkb_options lv3:ralt_alt\n",
     "input type:keyboard xkb_options compose:rctrl\n"
     'input "1:1:AT_Translated_Set_2_keyboard" xkb_options lv3:ralt_alt\n',
-    'input "1:1:AT_Translated_Set_2_keyboard" xkb_options compose:rctrl\n'
-    "input type:keyboard xkb_options lv3:ralt_alt\n",
     "input * {\n    xkb_options compose:rctrl\n}\ninput type:keyboard {\n"
     "    xkb_layout ch\n}\ninput * xkb_options lv3:ralt_alt\n",
 ])
