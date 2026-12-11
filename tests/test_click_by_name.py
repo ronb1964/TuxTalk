@@ -903,7 +903,8 @@ def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
     monkeypatch.setattr(window_geometry, "frame_of", lambda where: frame)
     save = click_targets.Target("Save", "button", (":a", "/1"), 0, (10, 20, 80, 30))
     unknown = click_targets.Target("Open", "button", (":a", "/2"), 0, None)
-    assert click_numbers._spots([save, unknown], (0, 0, 800, 600)) == [(120, 50 + 60 + 40), None]
+    assert click_numbers._spots([save, unknown], (0, 0, 800, 600), KATE) == [
+        (120, 50 + 60 + 40), None]
     assert click_numbers.middle(save, (0, 0, 800, 600), KATE) == (100 + 50 * 2, 50 + 60 + 35 * 2)
     assert click_numbers.middle(unknown, (0, 0, 800, 600), KATE) is None
 
@@ -932,6 +933,16 @@ def test_a_spot_is_only_worked_out_from_a_frame_told_as_the_windows_own(frame_to
     assert click_numbers.middle(SAVE, (0, 0, 800, 600), KATE) == (150, 85)
 
 
+def test_numbers_go_up_only_by_the_windows_own_frame(frame_told):
+    """A quick switch to Dolphin as the labels were placed put them by
+    Dolphin's frame, beside other controls than their numbers'."""
+    from tuxtalk import window_geometry
+    frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 8)     # Dolphin's
+    assert click_numbers._spots([SAVE], (0, 0, 800, 600), KATE) == [None]
+    frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 7)     # Kate's
+    assert click_numbers._spots([SAVE], (0, 0, 800, 600), KATE) != [None]
+
+
 def test_a_folder_isnt_clicked_by_another_windows_frame_with_the_focus_back(
         window, monkeypatch, frame_told):
     """Every look says Kate; the one frame told while the spot was worked
@@ -951,10 +962,10 @@ def test_a_number_goes_at_its_button_when_the_app_counts_from_inside_its_window(
     """Firefox on Wayland says its window starts 45 pixels in, past its
     shadow, and its widgets with it: the "2" went 45 pixels below "New Tab"."""
     from tuxtalk import window_geometry
-    monkeypatch.setattr(window_geometry, "active_window_frame",
-                        lambda: window_geometry.Rect(45, 45, 1988, 1394))
+    monkeypatch.setattr(window_geometry, "frame_of",
+                        lambda where: window_geometry.Rect(45, 45, 1988, 1394))
     new_tab = click_targets.Target("New Tab", "button", (":a", "/1"), 0, (54, 185, 155, 32))
-    assert click_numbers._spots([new_tab], (45, 45, 1988, 1394)) == [(54, 185)]
+    assert click_numbers._spots([new_tab], (45, 45, 1988, 1394), KATE) == [(54, 185)]
 
 
 FIREFOX = ("firefox", ("compositor", 1))

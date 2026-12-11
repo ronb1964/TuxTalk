@@ -30,7 +30,8 @@ _labels = []        # the labels on screen
 # What the numbers on screen are for, None with none up, set as one so
 # number() never reads half of an old set: (click_targets.Target by
 # number - 1, focused_window.look() of the window they're for, that
-# window's box as the app counts it, click_targets.window_box).
+# window's box as the app counts it (click_targets.window_box), and that
+# window on the accessibility bus).
 _up = None
 _timer = None
 _shown = 0          # how many times numbers were put up, so a watch knows its own
@@ -68,7 +69,7 @@ def show(targets, window_box, where, window) -> bool:
         logger.info("Click numbers not shown: no X display, so the labels would take "
                     "the keyboard")
         return False
-    spots = _spots(targets, window_box)
+    spots = _spots(targets, window_box, where)
     for n, (target, spot) in enumerate(zip(targets, spots, strict=True), 1):
         text = str(n) if spot is not None else f"{n}  {target.name or target.kind}"
         _labels.append(_label(text))
@@ -109,10 +110,12 @@ def _timed_out() -> bool:
     return False
 
 
-def _spots(targets, window_box):
+def _spots(targets, window_box, where):
     """Where each target's label goes on the screen, its top-left corner, or
-    None for each where that isn't known (_to_screen)."""
-    place = _to_screen(window_geometry.active_window_frame(), window_box)
+    None for each where that isn't known (_to_screen). Only by *where*'s own
+    frame (window_geometry.frame_of): a quick switch to another window as
+    it's read put the labels by the wrong controls."""
+    place = _to_screen(window_geometry.frame_of(where), window_box)
     return [None if place is None or t.box is None else place(t.box[0], t.box[1])
             for t in targets]
 
