@@ -19,7 +19,7 @@ import re
 import time
 
 from checks_mouse import _buttons, _mouse_on, _step
-from checks_open_apps import apps_seen
+from checks_open_apps import apps_seen, window_of
 from checks_voice_actions import _until
 from harness import Outcome, check
 
@@ -32,9 +32,13 @@ SHOWN = re.compile(r"Click numbers: (\d+) shown")
 # The window holds four buttons; anything else the desktop draws in it may be
 # numbered too.
 BUTTONS = 4
-# Each desktop's file manager, and its own way to quit, run in the session;
-# Dolphin has none from the command line, so it's ended.
-FILE_MANAGERS = {"kde": ("dolphin", None), "gnome": ("nautilus", ("nautilus", "-q"))}
+# Each desktop's file manager: its program, its own way to quit, run in the
+# session (Dolphin has none from the command line, so it's ended), and the
+# names its windows' application may have on the accessibility bus. Another
+# app's window opening meanwhile, a notification say, is never taken for it.
+FILE_MANAGERS = {"kde": ("dolphin", None, ("dolphin", "org.kde.dolphin")),
+                 "gnome": ("nautilus", ("nautilus", "-q"),
+                           ("nautilus", "org.gnome.Nautilus", "Files"))}
 # Made in the home folder for the check. No sidebar or Places entry has
 # this name: two things called the same are numbered, not clicked.
 FOLDER = "Recipes"
@@ -129,50 +133,53 @@ def click_show_numbers(run):
 
 
 def _windows(run):
-    """The windows the accessibility bus shows, each (app, index): title,
-    or None when it didn't answer, which is not the same as no windows."""
+    """The windows the accessibility bus shows, each (process id, index):
+    its ui.py entry, or None when the bus didn't answer, which is not the
+    same as no windows. Not by app name: a second process of the same app
+    (Dolphin started while one runs) has its own window 0 too."""
     found = run.vm.ui("windows")
-    return None if found is None else {(w["app"], w["index"]): w["title"] for w in found}
+    return None if found is None else {(w["pid"], w["index"]): w for w in found}
 
 
-def _new_windows(run, before):
-    """The windows that weren't in *before*, or None when the bus didn't answer."""
+def _file_manager_windows(run, before, names):
+    """The windows that weren't in *before* of the app called one of
+    *names*, the file manager's, or None when the bus didn't answer. Not by
+    title: another window called Home neither hides the file manager's nor,
+    appearing meanwhile, counts as one."""
     now = _windows(run)
-    return None if now is None else {key: t for key, t in now.items() if key not in before}
+    return None if now is None else {key: w for key, w in now.items()
+                                     if key not in before and window_of(w["app"], names)}
 
 
-def _file_manager_windows(run, before, apps):
-    """The new windows of *apps*, the file manager's, or None when unknown.
-    By app and index, not title: another window called Home neither hides
-    the file manager's nor, appearing meanwhile, counts as one."""
-    new = _new_windows(run, before)
-    return None if new is None else {key: t for key, t in new.items() if key[0] in apps}
-
-
-def _folder_shown(run, before, apps):
+def _folder_shown(run, before, names):
     """Whether the file manager opened the folder (one of its windows titled
     with its name) or selected it in its list, where GNOME Files calls it
-    "Recipes. Folder"."""
-    titles = (_file_manager_windows(run, before, apps) or {}).values()
-    if any(t.startswith(FOLDER) for t in titles):
+    "Recipes. Folder". Only its own windows are looked in: a Recipes
+    selected in another app is not the click's."""
+    windows = _file_manager_windows(run, before, names) or {}
+    if any(w["title"].startswith(FOLDER) for w in windows.values()):
         return "opened"
-    item = run.vm.ui("find", "list item|table cell|icon|tree item", f"~{FOLDER}", timeout=2)
-    return "selected" if item and "selected" in item["states"] else None
+    for pid, index in windows:
+        item = run.vm.ui("find", "list item|table cell|icon|tree item", f"~{FOLDER}",
+                         timeout=2, pid=pid, index=index)
+        if item and "selected" in item["states"]:
+            return "selected"
+    return None
 
 
-def _quit_file_manager(run, program, quit_it, before, apps):
+def _quit_file_manager(run, program, quit_it, before, names):
     """Quit *program* in the session, with its own quit where it has one,
     killed when that isn't enough: a window left in front would take the
-    next check's clicks. Whether its windows went, as the accessibility bus
-    says: a bus that doesn't answer isn't taken for no windows."""
+    next check's clicks. Its windows left as the accessibility bus says
+    afterwards: {} when they went, None when the bus didn't answer."""
     def gone():
-        return _file_manager_windows(run, before, apps) == {}
+        return _file_manager_windows(run, before, names) == {}
     if quit_it:
         run.vm.session(*quit_it, check=False)
         if _until(10, gone):
-            return True
+            return {}
     run.vm.ssh(f"pkill -x {program}", check=False)
-    return bool(_until(10, gone))
+    return {} if _until(10, gone) else _file_manager_windows(run, before, names)
 
 
 def _make_folder(run):
@@ -192,42 +199,43 @@ def _make_folder(run):
 def click_folder_by_name(run):
     if why := run.window_blind():
         return Outcome("skip", why)
-    program, quit_it = next(v for k, v in FILE_MANAGERS.items() if k in run.vm.spec.tags)
+    manager = next(v for k, v in FILE_MANAGERS.items() if k in run.vm.spec.tags)
     if why := _make_folder(run):
         return Outcome("skip", why)
     try:
         with _mouse_on(run), apps_seen(run):
-            return _click_in_file_manager(run, program, quit_it)
+            return _click_in_file_manager(run, *manager)
     finally:
         run.vm.ssh(f"rmdir ~/{FOLDER}", check=False)
 
 
-def _click_in_file_manager(run, program, quit_it):
+def _click_in_file_manager(run, program, quit_it, names):
     """click_folder_by_name with its folder made: *program* opened at the
     home folder, "click recipes" said, and *program* quit again."""
     before = _windows(run)
     if before is None:
         return Outcome("fail", "the accessibility bus didn't say which windows were open")
-    apps = set()
     run.vm.session_background("file-manager", program, run.vm.home)
     try:
-        opened = _until(30, lambda: _new_windows(run, before))
-        if not opened:
+        if not _until(30, lambda: _file_manager_windows(run, before, names)):
             return Outcome("fail", f"{program} didn't open", screenshot=run.shot("no-files"))
-        apps = {app for app, _index in opened}
         time.sleep(2)
         _log, bad = _step(run, "click_recipes", CLICKED)
-        done = None if bad else _until(5, lambda: _folder_shown(run, before, apps))
+        done = None if bad else _until(5, lambda: _folder_shown(run, before, names))
         shot = run.shot("click-recipes")
     finally:
-        closed = _quit_file_manager(run, program, quit_it, before, apps)
+        left = _quit_file_manager(run, program, quit_it, before, names)
     if bad:
         bad.screenshot = shot
         return bad
     if not done:
         return Outcome("fail", f"TuxTalk clicked, but {program} neither opened nor selected "
                        f"{FOLDER}", screenshot=shot)
-    if not closed:
+    if left is None:
+        return Outcome("fail", f"“click recipes” {done} the folder, but whether {program}'s "
+                       "window closed after quitting it couldn't be read: the accessibility "
+                       "bus stopped answering", screenshot=shot)
+    if left:
         return Outcome("fail", f"“click recipes” {done} the folder, but {program}'s window "
                        "stayed open after quitting it", screenshot=shot)
     return Outcome("pass", f"{program}: “click recipes” {done} the folder", screenshot=shot)

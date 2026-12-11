@@ -269,6 +269,43 @@ def test_a_button_is_pressed_by_its_toolkits_own_action_name(actions, done):
     assert button.done == done
 
 
+class _Node:
+    """An AT-SPI application or window: its name, process id and children."""
+
+    def __init__(self, name, pid=None, children=()):
+        self.name, self.pid, self.kids = name, pid, list(children)
+
+    def get_name(self):
+        return self.name
+
+    def get_process_id(self):
+        return self.pid
+
+    def get_child_count(self):
+        return len(self.kids)
+
+    def get_child_at_index(self, i):
+        return self.kids[i]
+
+    def get_index_in_parent(self):
+        return 0
+
+
+def test_two_processes_of_one_app_are_told_apart_by_their_process_id(monkeypatch):
+    """Dolphin started while one runs can be a second process called
+    dolphin, with its own window 0: only its process id tells them apart."""
+    ui = _guest_ui()
+    first, second = _Node("Downloads"), _Node("Home")
+    desktop = _Node("desktop", children=[_Node("dolphin", 100, [first]),
+                                         _Node("dolphin", 200, [second])])
+    monkeypatch.setattr(ui.Atspi, "get_desktop", lambda _i: desktop)
+    monkeypatch.setattr(ui, "APP", "dolphin")
+    monkeypatch.setattr(ui, "INDEX", 0)
+    monkeypatch.setattr(ui, "PID", 200)
+    assert [win for _app, win in ui.windows()] == [second]
+    assert ui.pid_of(desktop.kids[0]) == 100
+
+
 class _SinkRun:
     """A stand-in for harness.Run: an empty test window, and the commands sent."""
 

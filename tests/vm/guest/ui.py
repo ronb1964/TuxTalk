@@ -6,8 +6,8 @@ python3 inside the desktop session (session-run.sh). Prints JSON.
 
   ui.py windows                      every app's top-level windows, with their
                                      states, size and position on screen
-                                     (width, height; x, y) and index among the
-                                     app's windows
+                                     (width, height; x, y), index among the
+                                     app's windows and the app's process id
   ui.py dump [WINDOW]                the widget tree, for writing new checks
   ui.py find ROLE NAME [WINDOW]      wait for a widget, print it
   ui.py click ROLE NAME [WINDOW]     wait for a widget and press it
@@ -27,7 +27,9 @@ language list of a dropdown that only shows in Manual mode). --app NAME:
 only that application's windows, matched as NAME is (an editor's save
 question, never another app's button of the same name). --index N: only
 that application's window number N (the windows command's "index"): one
-window whatever its title becomes as a page loads. They are options,
+window whatever its title becomes as a page loads. --pid N: only the
+application of process N (two processes of one app have the same name and
+each its own window 0). They are options,
 not environment variables, because session-run.sh starts the program with
 the desktop's environment only.
 """
@@ -44,6 +46,7 @@ TIMEOUT = 20.0
 HIDDEN_TOO = False
 APP = None
 INDEX = None
+PID = None
 PRESS_ACTIONS = ("click", "press", "activate", "toggle")
 ITEM_ROLES = ("menu item", "check menu item", "radio menu item", "list item", "table cell")
 
@@ -105,10 +108,18 @@ def children(obj):
             yield child
 
 
+def pid_of(app):
+    """The process id of the application *app*, None when it's gone."""
+    try:
+        return app.get_process_id()
+    except gi.repository.GLib.Error:
+        return None
+
+
 def windows():
     desktop = Atspi.get_desktop(0)
     for app in children(desktop):
-        if not matches(APP, app.get_name()):
+        if not matches(APP, app.get_name()) or (PID is not None and pid_of(app) != PID):
             continue
         for win in children(app):
             if INDEX is None or win.get_index_in_parent() == INDEX:
@@ -160,7 +171,7 @@ def press(obj):
 
 
 def main(argv):
-    global TIMEOUT, HIDDEN_TOO, APP, INDEX
+    global TIMEOUT, HIDDEN_TOO, APP, INDEX, PID
     while argv and argv[0].startswith("--"):
         if argv[0] == "--timeout":
             TIMEOUT, argv = float(argv[1]), argv[2:]
@@ -168,6 +179,8 @@ def main(argv):
             APP, argv = argv[1], argv[2:]
         elif argv[0] == "--index":
             INDEX, argv = int(argv[1]), argv[2:]
+        elif argv[0] == "--pid":
+            PID, argv = int(argv[1]), argv[2:]
         elif argv[0] == "--hidden":
             HIDDEN_TOO, argv = True, argv[1:]
         else:
@@ -181,7 +194,7 @@ def main(argv):
             out.append({"app": app.get_name(), "title": win.get_name(), "states": states(win),
                         "size": list(box[2:]) if box else None,
                         "position": list(box[:2]) if box else None,
-                        "index": win.get_index_in_parent()})
+                        "index": win.get_index_in_parent(), "pid": pid_of(app)})
     elif command == "dump":
         out = []
         for _app, win in windows():

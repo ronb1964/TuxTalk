@@ -69,20 +69,24 @@ def test_the_count_of_numbers_shown_is_the_last_the_log_gives():
     assert clicks.numbers_shown("INFO - Click numbers not shown: no X display") is None
 
 
-FILES = {"app": "Files", "index": 0, "title": "Home"}
-
-
 class FakeVM:
     """A VM whose file manager opens a window called Home when started,
     which a quit in the session closes if *quits*, and pkill if *killable*.
     *windows* are open before; *folder_there*: ~/Recipes or a bookmark to
-    it already is."""
+    it already is; *selected_in*: the process whose list has Recipes
+    selected after the click (the file manager's by default)."""
 
-    def __init__(self, tags, quits=True, killable=True, windows=(), folder_there=False):
+    PID = 300
+
+    def __init__(self, tags, quits=True, killable=True, windows=(), folder_there=False,
+                 selected_in=PID):
         self.spec = types.SimpleNamespace(tags=tags)
         self.home, self.quits, self.killable = "/home/ron", quits, killable
         self.others, self.files, self.folder_there = list(windows), [], folder_there
         self.session_calls, self.ssh_calls, self.answers = [], [], True
+        self.selected_in, self.searched = selected_in, []
+        app = "dolphin" if "kde" in tags else "org.gnome.Nautilus"
+        self.files_window = {"app": app, "pid": self.PID, "index": 0, "title": "Home"}
 
     @property
     def windows(self):
@@ -101,12 +105,14 @@ class FakeVM:
             self.files = []
 
     def session_background(self, _name, *_command):
-        self.files = [FILES]
+        self.files = [self.files_window]
 
-    def ui(self, what, *args, timeout=20):
+    def ui(self, what, *args, timeout=20, pid=None, index=None):
         if what == "windows":
             return self.windows if self.answers else None
-        return {"states": ["selected"]} if args[1] == f"~{clicks.FOLDER}" else None
+        self.searched.append(pid)
+        found = args[1] == f"~{clicks.FOLDER}" and pid == self.selected_in
+        return {"states": ["selected"]} if found else None
 
 
 class FakeRun:
@@ -223,8 +229,47 @@ def test_the_folder_the_check_made_is_removed(said):
 
 def test_a_window_called_home_already_open_doesnt_hide_the_file_managers(said):
     said["click_recipes"] = CLICKED
-    run = FakeRun(windows=[{"app": "Notes", "index": 0, "title": "Home"}])
+    run = FakeRun(windows=[{"app": "Notes", "pid": 50, "index": 0, "title": "Home"}])
     assert clicks.click_folder_by_name(run).status == "pass"
+
+
+def test_another_apps_window_opening_first_isnt_taken_for_the_file_manager(said):
+    """A notification showing before Dolphin's window was taken for the
+    file manager's: the check then waited for the notification to close."""
+    said["click_recipes"] = CLICKED
+    run = FakeRun()
+    vm, start_files, windows_of = run.vm, run.vm.session_background, run.vm.ui
+
+    def a_notification_first(*_command):
+        vm.others.append({"app": "plasmashell", "pid": 60, "index": 3, "title": "Note"})
+
+    def ui(what, *args, **where):
+        if what == "windows" and vm.others and not vm.files:
+            start_files("file-manager")     # its window comes a moment later
+            return list(vm.others)
+        return windows_of(what, *args, **where)
+    vm.session_background, vm.ui = a_notification_first, ui
+    outcome = clicks.click_folder_by_name(run)
+    assert outcome.status == "pass", outcome.detail
+
+
+def test_recipes_selected_in_another_app_isnt_the_file_managers(said):
+    said["click_recipes"] = CLICKED
+    run = FakeRun(windows=[{"app": "Notes", "pid": 50, "index": 0, "title": "Notes"}],
+                  selected_in=50)
+    outcome = clicks.click_folder_by_name(run)
+    assert outcome.status == "fail" and "neither opened nor selected" in outcome.detail
+    assert set(run.vm.searched) == {FakeVM.PID}
+
+
+def test_a_second_dolphin_process_has_its_own_window_zero(said):
+    """`dolphin ~` started while a Dolphin runs can be a process of its own,
+    whose first window is index 0 too: keyed by app and index, it was taken
+    for the window already open, and the file manager "didn't open"."""
+    said["click_recipes"] = CLICKED
+    run = FakeRun(windows=[{"app": "dolphin", "pid": 100, "index": 0, "title": "Downloads"}])
+    outcome = clicks.click_folder_by_name(run)
+    assert outcome.status == "pass", outcome.detail
 
 
 def test_another_window_opening_meanwhile_isnt_the_file_manager_staying_open(said):
@@ -234,7 +279,7 @@ def test_another_window_opening_meanwhile_isnt_the_file_manager_staying_open(sai
 
     def quit_and_a_note_opens(*command, check=True):
         quit_files(*command, check=check)
-        run.vm.others.append({"app": "Notes", "index": 0, "title": "Note"})
+        run.vm.others.append({"app": "Notes", "pid": 50, "index": 0, "title": "Note"})
     run.vm.session = quit_and_a_note_opens
     assert clicks.click_folder_by_name(run).status == "pass"
 
@@ -247,4 +292,4 @@ def test_an_accessibility_bus_that_stops_answering_isnt_taken_for_the_window_gon
         run.vm.answers = False
     run.vm.session = quit_and_the_bus_fails
     outcome = clicks.click_folder_by_name(run)
-    assert outcome.status == "fail" and "stayed open" in outcome.detail
+    assert outcome.status == "fail" and "couldn't be read" in outcome.detail
