@@ -56,7 +56,7 @@ import shutil
 import subprocess
 import unicodedata
 
-from . import compositor_ipc, desktop_detect, running_programs
+from . import compositor_ipc, desktop_detect, running_programs, sway_config, virtual_keyboard
 from .key_commands import US_LETTER_KEYS
 from .logger import FailureNotes, setup_logger
 
@@ -535,39 +535,55 @@ def _sway_inputs():
 
 
 # "input <identifier> ...", the identifier quoted or not.
-_SWAY_INPUT = re.compile(r'input\s+("[^"]*"|\S+)\s*(.*)$')
+_SWAY_INPUT = re.compile(r"""input\s+("[^"]*"|'[^']*'|\S+)\s*(.*)$""")
 
 
 def _sway_options(board):
     """The XKB options Sway's config gives the keyboard *board* (its
-    GET_INPUTS entry), or None when it sets none. Each "xkb_options" for
-    this keyboard's identifier, type:keyboard or * counts, on an input line
-    or in an input block, and the last one wins, as Sway merges them. Not
-    seen: options set at run time with swaymsg, or in an xkb_file."""
-    applies = {board.get("identifier"), "type:keyboard", "*"}
-    options, block = None, None
+    GET_INPUTS entry), or None when it sets none. An "xkb_options" for this
+    keyboard's identifier, type:keyboard or * counts, on an input line or in
+    an input block. The last one for each of them stands, and the most
+    specific of them wins wherever it is in the config, as sway-input(5)
+    says: the identifier, then type:keyboard, then *. Not seen: options set
+    at run time with swaymsg, or in an xkb_file."""
+    options = {target: value for target, name, value in _sway_input_settings()
+               if name == "xkb_options"}
+    return next((options[target] for target in (board.get("identifier"), "type:keyboard", "*")
+                 if target in options), None)
+
+
+def _sway_input_settings():
+    """(selector, setting, value) for each setting on an input line or in an
+    input block of Sway's config, in order, quotes taken off:
+    ("type:keyboard", "xkb_options", "lv3:ralt_alt")."""
+    block = None
     for line in _sway_config_lines():
         if block is not None:
             if line == "}":
                 block = None
-            elif block in applies and line.split(None, 1)[0] == "xkb_options":
-                options = line.split(None, 1)[1] if " " in line else ""
+            else:
+                yield (block, *_sway_setting(line))
             continue
         found = _SWAY_INPUT.match(line)
-        if not found:
-            continue
-        target, rest = found.group(1).strip('"'), found.group(2)
-        if rest == "{":
-            block = target
-        elif target in applies and rest.split(None, 1)[:1] == ["xkb_options"]:
-            options = rest.split(None, 1)[1] if " " in rest else ""
-    return options.strip('"') if options is not None else None
+        if found and found.group(2):
+            target, rest = found.group(1).strip("\"'"), found.group(2)
+            if rest == "{":
+                block = target
+            else:
+                yield (target, *_sway_setting(rest))
+
+
+def _sway_setting(text):
+    """(name, value) of a setting written "name value", with a space or a
+    tab between and the value quoted or not; "" for no value."""
+    name, *value = text.split(None, 1)
+    return name, value[0].strip("\"'") if value else ""
 
 
 def _sway_config_lines():
     """Sway's config, each line without its comment or indent, empty ones left out."""
     lines = (raw.split("#", 1)[0].strip()
-             for raw in compositor_ipc.sway_config(_sway_socket()).splitlines())
+             for raw in sway_config.read(_sway_socket()).splitlines())
     return [line for line in lines if line]
 
 
@@ -623,7 +639,13 @@ def _layout_from_description(description):
 
 
 def _sway_layout():
-    board = next((i for i in _sway_inputs() if i.get("type") == "keyboard"), None)
+    """Sway's (layout, variant, options) for TuxTalk's own keyboard. Sway
+    gives each keyboard a keymap of its own, and reads the keys TuxTalk
+    presses with its keyboard's; the first keyboard stands in for it before
+    the dictation service has made it."""
+    keyboards = [i for i in _sway_inputs() if i.get("type") == "keyboard"]
+    board = next((k for k in keyboards if k.get("name") == virtual_keyboard.NAME),
+                 keyboards[0] if keyboards else None)
     if not board:
         return None
     names = board.get("xkb_layout_names") or []

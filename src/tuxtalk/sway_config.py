@@ -1,0 +1,79 @@
+"""Sway's config as Sway read it: the text it gives over its IPC socket
+(GET_CONFIG), each file it includes put in at its include line, and the
+$variables filled in. keyboard_layout reads the keyboard options from it,
+tiling_hotkeys the keys the user binds.
+
+Sway runs an include where it stands, so a line after the include overrides
+what the included file set, and it finds a relative path from the folder of
+the file that includes it (it changes to that folder first). The config Sway
+started with is taken to be in the user's Sway folder, where Sway looks for
+it first; one given with sway -c elsewhere has its relative includes missed.
+"""
+import glob
+import os
+import re
+
+from . import desktop_detect
+from .compositor_ipc import I3_GET_CONFIG, i3_request
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
+
+_SET = re.compile(r"^[ \t]*set[ \t]+(\$\S+)[ \t]+(.*?)[ \t]*$")
+_INCLUDE = re.compile(r"^[ \t]*include[ \t]+(.+?)[ \t]*$")
+_MOST_FILES = 50        # a config including itself, or a glob gone wide
+
+
+def read_optional(path) -> str:
+    """The text of the file at *path*; "" when there is none, or when it
+    can't be read, which is logged."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
+    except (OSError, UnicodeDecodeError) as e:
+        logger.info(f"Could not read {path}: {e}")
+        return ""
+
+
+def _with_variables(text, variables):
+    """*text* with *variables* ({"$mod": "Mod4"}) filled in, the longest
+    names first, so $mod doesn't eat into $modkey."""
+    for name in sorted(variables, key=len, reverse=True):
+        text = text.replace(name, variables[name])
+    return text
+
+
+def _expanded(text, folder, variables, included) -> list:
+    """*text*'s lines with each include replaced by the lines of the files
+    it names, found from *folder*. *variables* gathers the $variables set so
+    far, which an include's path may use; *included* the files read."""
+    lines = []
+    for line in text.splitlines():
+        setting = _SET.match(line)
+        if setting:
+            variables[setting.group(1)] = setting.group(2)
+        include = _INCLUDE.match(line)
+        if not include:
+            lines.append(line)
+            continue
+        pattern = _with_variables(include.group(1), variables).strip("'\"")
+        pattern = os.path.expanduser(os.path.expandvars(pattern))
+        for path in sorted(glob.glob(os.path.join(folder, pattern))):
+            real = os.path.realpath(path)
+            if real not in included and len(included) < _MOST_FILES:
+                included.add(real)
+                lines += _expanded(read_optional(path), os.path.dirname(real), variables,
+                                   included)
+    return lines
+
+
+def read(path) -> str:
+    """The config of the Sway on the IPC socket at *path* as it loaded it,
+    with the files it includes in place and the $variables filled in.
+    Raises OSError when Sway can't be asked."""
+    variables = {}
+    lines = _expanded(i3_request(path, I3_GET_CONFIG).get("config", ""),
+                      os.path.join(desktop_detect.config_home(), "sway"), variables, set())
+    return _with_variables("\n".join(lines), variables)

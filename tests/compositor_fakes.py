@@ -30,11 +30,14 @@ def short_dir():
 class _Server:
     """A stand-in compositor answering every connection on *path* with
     handle(request bytes) -> reply bytes, read by *read*(conn), until stop().
-    A connection kept() after its reply stays open for events (send_event)."""
+    A connection kept() after its reply stays open for events (send_event).
+    A request it can't answer is kept in *errors*, which the fixtures check,
+    and its connection closed: the server goes on serving."""
 
     def __init__(self, path, read):
         self.read = read
         self.listeners = []
+        self.errors = []
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.bind(str(path))
         self.sock.listen(8)
@@ -46,8 +49,13 @@ class _Server:
                 conn, _ = self.sock.accept()
             except OSError:         # stop() closed the socket
                 return
-            request = self.read(conn)
-            conn.sendall(self.handle(request))
+            try:
+                request = self.read(conn)
+                conn.sendall(self.handle(request))
+            except Exception as e:     # a request the fake doesn't know: the test fails on it
+                self.errors.append(repr(e))
+                conn.close()
+                continue
             if self.kept(request):
                 self.listeners.append(conn)
             else:
@@ -64,6 +72,8 @@ class _Server:
             conn.sendall(data)
 
     def stop(self):
+        # Closing alone doesn't wake a thread waiting in accept() on Linux.
+        self.sock.shutdown(socket.SHUT_RDWR)
         self.sock.close()
         for conn in self.listeners:
             conn.close()
@@ -186,6 +196,7 @@ def hyprland(monkeypatch, short_dir):
     fake = FakeHyprland(f"{folder}/.socket.sock")
     yield fake
     fake.stop()
+    assert fake.errors == [] and fake.events.errors == []
 
 
 # --- Sway ----------------------------------------------------------------------------
@@ -211,10 +222,13 @@ def _i3_message(kind, reply):
 
 class FakeSway(_Server):
     """Sway's i3 IPC: GET_TREE from its windows, GET_WORKSPACES,
-    GET_OUTPUTS, GET_CONFIG (*config*) and GET_INPUTS (*inputs*), and each RUN_COMMAND recorded and
-    answered as done. bindsym and unbindsym change *bindings* as Sway's
-    would: one binding per key combo, and unbinding one that isn't there
-    fails. Subscribers hear a reload."""
+    GET_OUTPUTS, GET_CONFIG (*config*) and GET_INPUTS (*inputs*), and each
+    RUN_COMMAND recorded and answered as done. bindsym and unbindsym change
+    the bindings of the mode the user is in (*mode*), or of the one named
+    first ("mode default bindsym ..."), as Sway's would: one binding per key
+    combo, and unbinding one that isn't there fails. *bindings* are the
+    default mode's. A reload makes them the config's bindsym lines again,
+    and subscribers hear it."""
 
     def __init__(self, path):
         super().__init__(path, _read_i3)
@@ -225,7 +239,9 @@ class FakeSway(_Server):
         self.refuse = False
         self.config = ""
         self.inputs = []
-        self.bindings = {}          # key combo -> command
+        self.bindings = {}          # key combo -> command, in the default mode
+        self.modes = {"default": self.bindings}
+        self.mode = "default"
 
     def handle(self, request):
         kind, payload = request
@@ -244,11 +260,14 @@ class FakeSway(_Server):
 
     def _run(self, command):
         words = command.split()
+        bindings = self.modes[self.mode]
+        if words[0] == "mode":
+            bindings, words = self.modes.setdefault(words[1], {}), words[2:]
         if words[0] == "bindsym":
             combo, *rest = [w for w in words[1:] if not w.startswith("--")]
-            self.bindings[combo] = " ".join(rest)
+            bindings[combo] = " ".join(rest)
         elif words[0] == "unbindsym":
-            if self.bindings.pop(words[1], None) is None:
+            if bindings.pop(words[1], None) is None:
                 return {"success": False, "error": f"Could not find binding `{words[1]}`"}
         return {"success": True}
 
@@ -256,9 +275,15 @@ class FakeSway(_Server):
         return request[0] == _SUBSCRIBE
 
     def reload(self):
-        """Reload the config: every binding made at run time goes, and
+        """Reload the config: every binding made at run time goes, the
+        config's own (its top-level bindsym lines) are made again, and
         subscribers to workspace events hear "reload"."""
-        self.bindings.clear()
+        for mode in self.modes.values():
+            mode.clear()
+        self.mode = "default"
+        for line in self.config.splitlines():
+            if line.split()[:1] == ["bindsym"]:
+                self._run(line)
         self.send_event(_i3_message(_WORKSPACE_EVENT, {"change": "reload", "current": None}))
 
     def _tree(self):
@@ -273,8 +298,10 @@ class FakeSway(_Server):
 def sway(monkeypatch, short_dir):
     set_desktop(monkeypatch, "sway", "wayland")
     monkeypatch.setenv("XDG_RUNTIME_DIR", short_dir)
+    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
     path = f"{short_dir}/sway.sock"
     monkeypatch.setenv("SWAYSOCK", path)
     fake = FakeSway(path)
     yield fake
     fake.stop()
+    assert fake.errors == []

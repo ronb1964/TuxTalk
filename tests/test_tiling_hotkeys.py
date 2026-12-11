@@ -164,6 +164,31 @@ def test_a_key_bound_in_a_file_the_sway_config_includes_stays_theirs(sway, tmp_p
     assert _ours(sway) == ["F8", "F9"]
 
 
+def test_a_file_included_from_an_included_file_is_found_beside_it(sway, tmp_path,
+                                                                 monkeypatch):
+    """Sway finds a relative include from the folder of the file naming it."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    keys = tmp_path / "sway" / "config.d" / "keys"
+    keys.mkdir(parents=True)
+    (tmp_path / "sway" / "config.d" / "main").write_text("include keys/*\n")
+    (keys / "screenshots").write_text("bindsym F9 exec grim\n")
+    sway.config = "include config.d/main\n"
+    th.claim(_cfg())
+    assert _ours(sway) == ["Ctrl+Mod1+v", "F8"]
+
+
+def test_the_keys_go_to_sways_default_mode_whatever_mode_is_on(sway):
+    """Bound while the user is in Sway's resize mode, they would be bound
+    there, and F8 would type into the app again once back in the default
+    mode; giving them back from there would fail and leave them held."""
+    sway.modes["resize"] = {}
+    sway.mode = "resize"
+    th.claim(_cfg())
+    assert _ours(sway) == SWAY_THREE and sway.modes["resize"] == {}
+    th.release()
+    assert sway.bindings == {}
+
+
 def test_stopping_dictation_gives_the_keys_back_on_sway(sway):
     sway.bindings["Mod4+Return"] = "exec foot"
     th.claim(_cfg())
@@ -200,7 +225,7 @@ def test_giving_back_never_removes_a_binding_the_user_has_since_made_on_sway(swa
     sway.config = "bindsym F8 exec mine\n"
     sway.reload()
     assert _soon(lambda: _ours(sway) == ["Ctrl+Mod1+v", "F9"])
-    sway.bindings["F8"] = "exec mine"           # what the reload made of the config
+    assert sway.bindings["F8"] == "exec mine"
     th.release()
     assert sway.bindings == {"F8": "exec mine"}
 

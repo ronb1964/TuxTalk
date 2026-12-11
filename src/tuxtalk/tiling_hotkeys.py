@@ -13,9 +13,11 @@ things on (compositor_ipc):
             back removes exactly those. A hyprland.conf takes no Lua, and from
             0.57 nothing else makes a bind while Hyprland runs: there the keys
             aren't held.
-  Sway      bindsym <key> nop, and unbindsym to give it back. Sway can't list
-            its bindings, so the keys held are noted in a file in the session's
-            runtime folder, for whichever TuxTalk process gives them back.
+  Sway      bindsym <key> nop, and unbindsym to give it back, both in its
+            default mode: a binding made while the user is in another mode
+            (resize) would go there. Sway can't list its bindings, so the keys
+            held are noted in a file in the session's runtime folder, for
+            whichever TuxTalk process gives them back.
 
 A key the user already binds is left to them: taking it would turn their
 binding off, and on Sway giving it back would remove theirs until the next
@@ -38,11 +40,12 @@ import json
 import os
 import threading
 
-from .compositor_ipc import (I3_RUN_COMMAND, hyprland_events, hyprland_request,
-                             hyprland_text, i3_events, i3_request, sway_config)
+from .compositor_ipc import (hyprland_events, hyprland_request, hyprland_text, i3_events,
+                             sway_command)
 from .hotkey_claims import keys_to_claim, keysym
 from .logger import setup_logger
 from .single_instance import runtime_dir
+from . import sway_config
 
 logger = setup_logger(__name__)
 
@@ -142,18 +145,6 @@ def _hyprland_hold(keys):
 
 # --- Sway ----------------------------------------------------------------------------
 
-def _sway_ask(kind, payload=b""):
-    return i3_request(os.environ["SWAYSOCK"], kind, payload)
-
-
-def _read(path) -> str:
-    try:
-        with open(path, encoding="utf-8") as f:
-            return f.read()
-    except (OSError, UnicodeDecodeError):
-        return ""
-
-
 def _sway_combo(word):
     """(frozenset of modifiers, key) for a key combination as Sway writes
     it ("$mod+Shift+F8" filled in: "Mod4+Shift+F8"), else None."""
@@ -163,10 +154,9 @@ def _sway_combo(word):
 
 
 def _sway_run(command):
-    """Have Sway run *command*; RuntimeError, with its reason, when it can't."""
-    for result in _sway_ask(I3_RUN_COMMAND, command.encode()):
-        if not result.get("success"):
-            raise RuntimeError(f"Sway refused {command!r}: {result.get('error', '')}")
+    """Have Sway run *command* in its default mode. Raises RuntimeError, with
+    Sway's reason, when it refuses."""
+    sway_command(os.environ["SWAYSOCK"], f"mode default {command}")
 
 
 def _sway_held_path():
@@ -187,14 +177,15 @@ def _sway_hold(keys):
     """Hold *keys* (_keys) with Sway bindings in place of the ones TuxTalk
     held before; the keys held now, as Sway spells them. Raises
     RuntimeError when Sway refuses one, OSError when it can't be reached."""
-    taken = {_sway_combo(word) for word in sway_config(os.environ["SWAYSOCK"]).split()}
-    for before in _read(_sway_held_path()).split():
+    taken = {_sway_combo(word) for word in sway_config.read(os.environ["SWAYSOCK"]).split()}
+    for before in sway_config.read_optional(_sway_held_path()).split():
         if _sway_combo(before) in taken:
             continue        # the user's own now: a reload replaced ours with it
         try:
             _sway_run(f"unbindsym {before}")
-        except RuntimeError:
-            pass            # a reload took it already
+        except RuntimeError as e:
+            logger.info(f"Could not give {before} back to Sway (a config reload takes "
+                        f"TuxTalk's bindings): {e}")
     held = []
     try:
         for mods, sym in keys:

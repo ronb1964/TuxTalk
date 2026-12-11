@@ -23,8 +23,8 @@ import json
 import os
 
 from .command_phrases import DESKTOP_STEPS, FRONT_WINDOW_ACTIONS, numbered_desktop_after
-from .compositor_ipc import (I3_GET_OUTPUTS, I3_GET_TREE, I3_GET_WORKSPACES, I3_RUN_COMMAND,
-                             i3_request)
+from .compositor_ipc import (I3_GET_OUTPUTS, I3_GET_TREE, I3_GET_WORKSPACES, i3_request,
+                             sway_command)
 
 # What a tiling compositor has no way to do; the snaps go with them.
 _NOT_HERE = ("show desktop", "overview")
@@ -36,12 +36,7 @@ def _ask(kind: int, payload: bytes = b""):
 
 
 def _run(command: str) -> None:
-    """Have Sway run *command*. Raises RuntimeError, with Sway's reason,
-    when it refuses."""
-    refused = [r.get("error", "") for r in _ask(I3_RUN_COMMAND, command.encode())
-               if not r.get("success")]
-    if refused:
-        raise RuntimeError(f"Sway refused {command!r}: {'; '.join(refused)}")
+    sway_command(os.environ["SWAYSOCK"], command)
 
 
 def _on(window: dict, command: str) -> None:

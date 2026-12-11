@@ -39,6 +39,9 @@ xkb.xkb_compose_state_feed.argtypes = [P, C.c_uint32]
 xkb.xkb_compose_state_get_status.argtypes = [P]
 xkb.xkb_compose_state_get_utf8.argtypes = [P, C.c_char_p, C.c_size_t]
 xkb.xkb_compose_state_reset.argtypes = [P]
+for _unref in ("xkb_context_unref", "xkb_keymap_unref", "xkb_state_unref",
+               "xkb_compose_table_unref", "xkb_compose_state_unref"):
+    getattr(xkb, _unref).argtypes = [P]
 COMPOSED, CANCELLED, COMPOSING = 2, 3, 1
 
 
@@ -48,9 +51,22 @@ def replay(planner, tokens):
     ctx = xkb.xkb_context_new(0)
     names = kl._RuleNames(b"evdev", b"pc105", planner.layout.encode(), planner.variant.encode(),
                           None if planner.options is None else planner.options.encode())
-    state = xkb.xkb_state_new(xkb.xkb_keymap_new_from_names(ctx, C.byref(names), 0))
+    keymap = xkb.xkb_keymap_new_from_names(ctx, C.byref(names), 0)
+    state = xkb.xkb_state_new(keymap)
     table = xkb.xkb_compose_table_new_from_locale(ctx, b"en_US.UTF-8", 0)
     compose = xkb.xkb_compose_state_new(table, 0)
+    try:
+        return _typed(state, compose, tokens)
+    finally:
+        xkb.xkb_compose_state_unref(compose)
+        xkb.xkb_compose_table_unref(table)
+        xkb.xkb_state_unref(state)
+        xkb.xkb_keymap_unref(keymap)
+        xkb.xkb_context_unref(ctx)
+
+
+def _typed(state, compose, tokens):
+    """replay()'s text, from its keyboard *state* and dead-key *compose* state."""
     buf = C.create_string_buffer(32)
     out = ""
     for code, pressed in tokens:
@@ -598,10 +614,21 @@ _SWAY_KEYBOARD = {"type": "keyboard", "identifier": "1:1:AT_Translated_Set_2_key
                   "xkb_layout_names": ["English (US)", "German (Switzerland)"]}
 
 
-def test_sway_reports_the_active_layout_by_its_description(sway, monkeypatch):
-    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
+def test_sway_reports_the_active_layout_by_its_description(sway):
     sway.inputs = [{"type": "pointer"}, _SWAY_KEYBOARD]
     assert kl.active_layout() == ("ch", "", None)   # no options set: XKB's defaults
+
+
+def test_sway_types_for_tuxtalks_own_keyboard(sway):
+    """Sway gives each keyboard its own keymap, and reads TuxTalk's keys with
+    its keyboard's: a layout set for the laptop's keyboard alone isn't it."""
+    sway.config = ('input "1:1:AT_Translated_Set_2_keyboard" xkb_options compose:ralt\n'
+                   "input type:keyboard xkb_options lv3:ralt_alt\n")
+    own = {"type": "keyboard", "name": "TuxTalk virtual keyboard",
+           "identifier": "0:0:TuxTalk_virtual_keyboard", "xkb_active_layout_index": 0,
+           "xkb_layout_names": ["German"]}
+    sway.inputs = [{**_SWAY_KEYBOARD, "xkb_active_layout_index": 0}, own]
+    assert kl.active_layout() == ("de", "", "lv3:ralt_alt")
 
 
 @pytest.mark.parametrize("config, options", [
@@ -609,28 +636,56 @@ def test_sway_reports_the_active_layout_by_its_description(sway, monkeypatch):
     ("input * {\n    xkb_layout us,ch\n    xkb_options caps:escape,lv3:ralt_alt  # mine\n}\n",
      "caps:escape,lv3:ralt_alt"),
     ('input "1:1:AT_Translated_Set_2_keyboard" xkb_options compose:ralt\n', "compose:ralt"),
-    ("input type:keyboard xkb_options caps:escape\ninput * xkb_options lv3:ralt_alt\n",
-     "lv3:ralt_alt"),                                # the later one, as Sway merges them
     ("input type:touchpad xkb_options lv3:ralt_alt\n", None),   # not a keyboard's
     ("set $opts lv3:ralt_alt\ninput type:keyboard xkb_options $opts\n", "lv3:ralt_alt"),
+    ("input type:keyboard xkb_options\tlv3:ralt_alt\n", "lv3:ralt_alt"),       # a tab
+    ("input type:keyboard xkb_options 'caps:escape,lv3:ralt_alt'\n", "caps:escape,lv3:ralt_alt"),
+    ("input '1:1:AT_Translated_Set_2_keyboard' xkb_options compose:ralt\n", "compose:ralt"),
+    ("input * xkb_options caps:escape\ninput * xkb_options lv3:ralt_alt\n", "lv3:ralt_alt"),
 ])
-def test_sway_options_come_from_its_config(sway, monkeypatch, config, options):
+def test_sway_options_come_from_its_config(sway, config, options):
     """Sway's GET_INPUTS has no options: with lv3:ralt_alt in its config,
     Right Alt is Alt, and "@" planned as AltGr+Q came out as Alt+Q, an app
     shortcut, on a Swiss keyboard."""
-    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
     sway.inputs = [_SWAY_KEYBOARD]
     sway.config = config
     assert kl.active_layout() == ("ch", "", options)
 
 
+@pytest.mark.parametrize("config", [
+    "input type:keyboard xkb_options lv3:ralt_alt\ninput * xkb_options compose:rctrl\n",
+    "input * xkb_options compose:rctrl\ninput type:keyboard xkb_options lv3:ralt_alt\n",
+    "input type:keyboard xkb_options compose:rctrl\n"
+    'input "1:1:AT_Translated_Set_2_keyboard" xkb_options lv3:ralt_alt\n',
+    'input "1:1:AT_Translated_Set_2_keyboard" xkb_options lv3:ralt_alt\n'
+    "input type:keyboard xkb_options compose:rctrl\n",
+])
+def test_the_most_specific_sway_options_win_wherever_they_are(sway, config):
+    """As sway-input(5) says: the keyboard's identifier, then type:keyboard,
+    then *. Taking the later line instead typed "@" on a German keyboard
+    as AltGr+Q with Right Alt made a plain Alt: an app's Alt+Q shortcut."""
+    sway.inputs = [_SWAY_KEYBOARD]
+    sway.config = config
+    assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
+
+
 def test_sway_options_from_an_included_file(sway, monkeypatch, tmp_path):
-    monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     (tmp_path / "sway").mkdir()
     (tmp_path / "sway" / "keyboard").write_text("input * xkb_options lv3:ralt_alt\n")
     sway.inputs = [_SWAY_KEYBOARD]
     sway.config = "include keyboard\n"
+    assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
+
+
+def test_a_sway_line_after_an_include_overrides_the_included_file(sway, monkeypatch, tmp_path):
+    """Sway reads an included file where the include stands, not after the
+    whole config."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    (tmp_path / "sway").mkdir()
+    (tmp_path / "sway" / "keyboard").write_text("input * xkb_options compose:rctrl\n")
+    sway.inputs = [_SWAY_KEYBOARD]
+    sway.config = "include keyboard\ninput * xkb_options lv3:ralt_alt\n"
     assert kl.active_layout() == ("ch", "", "lv3:ralt_alt")
 
 
