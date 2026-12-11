@@ -327,15 +327,24 @@ def _tiling_centre(run):
     tiled = _refused_with(run, "centre_window", "only_floating")
     if tiled.status != "pass":
         return tiled, None
-    bad = None
+    # Not a finally: an Abort raised there would replace a Ctrl+C. An
+    # error of the harness's still tiles the window again, and stays the
+    # Abort's cause.
     try:
         bad, saw = _centre_floating(run)
-    finally:
-        if refused := tiling.float_window(run, SINK, False):
-            found = f"; the check had found: {bad.detail}" if bad else ""
-            raise Abort(f"the test window couldn't be tiled again, so the later checks "
-                        f"would click beside it: {refused}{found}")
+    except Exception as error:
+        _tile_again(run, f"; the check had stopped on: {error}")
+        raise
+    _tile_again(run, f"; the check had found: {bad.detail}" if bad else "")
     return bad, saw
+
+
+def _tile_again(run, found):
+    """The test window tiled again after the centring check, else Abort,
+    saying why and what the check had *found*."""
+    if refused := tiling.float_window(run, SINK, False):
+        raise Abort(f"the test window couldn't be tiled again, so the later checks "
+                    f"would click beside it: {refused}{found}")
 
 
 def _centre_floating(run):

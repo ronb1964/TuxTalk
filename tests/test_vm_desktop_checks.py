@@ -454,3 +454,32 @@ def test_a_window_that_cant_be_tiled_again_stops_the_run(monkeypatch, centred):
         desktop._tiling_centre(types.SimpleNamespace())
     if centred[0]:
         assert centred[0].detail in str(stopped.value)
+
+
+@pytest.mark.parametrize("stopped_by, retiled, raised", [
+    (KeyboardInterrupt, False, KeyboardInterrupt),
+    (RuntimeError("ssh: connection lost"), False, desktop.Abort),
+    (RuntimeError("ssh: connection lost"), True, RuntimeError),
+])
+def test_a_centring_check_stopped_midway_keeps_its_own_error(
+        monkeypatch, stopped_by, retiled, raised):
+    """The Abort for a window left floating was raised inside a finally and
+    replaced whatever had stopped the check, a Ctrl+C too. Now Ctrl+C stays
+    Ctrl+C, and a harness error still tiles the window again, the Abort
+    saying what stopped the check."""
+    tiled = []
+
+    def centre(_run):
+        raise stopped_by
+
+    def float_window(_run, _title, floating):
+        tiled.append(floating)
+        return None if retiled else "settiled: no"
+    monkeypatch.setattr(desktop, "_refused_with",
+                        lambda *_a: desktop.Outcome("pass", "said so"))
+    monkeypatch.setattr(desktop, "_centre_floating", centre)
+    monkeypatch.setattr(tiling, "float_window", float_window)
+    with pytest.raises(raised) as stopped:
+        desktop._tiling_centre(types.SimpleNamespace())
+    if raised is desktop.Abort:
+        assert "connection lost" in str(stopped.value) and tiled == [False]
