@@ -71,6 +71,7 @@ def test_spanish_words_are_words_with_english_commands():
     ("Para seguir pulsa intro y espera", "Para seguir pulsa intro y espera", ""),
     ("Escribe la palabra pulsa intro", "Escribe la palabra pulsa intro", ""),
     ("Escribe literal pulsa intro", "Escribe pulsa intro", ""),
+    ("Literal, pulsa intro.", "pulsa intro.", ""),
     ("See you, press enter", "See you", "ENTER"),       # English still works
 ])
 def test_pulsa_intro_presses_enter_at_the_end(said, kept, key):

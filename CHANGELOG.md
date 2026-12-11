@@ -49,7 +49,10 @@ before 0.15.0, so older entries use that name.
   "literal comma" still types the word alone. The same in German ("das
   Wort Komma") and Spanish ("la palabra coma", and now "literal coma" for
   the word alone). Help explains both, with examples. A short pause after
-  "literal" no longer stops it working.
+  "literal" no longer stops it working, before a voice command too:
+  "literal, press enter" types the words, where it pressed Enter (which
+  can send a chat message), and "literal, new tab" no longer opens a tab.
+  The same for "wörtlich" and Spanish "literal".
 
 - Help and the Voice Commands window follow a change of Voice commands in
   (or the keys) while they're open; before, they showed the old language
