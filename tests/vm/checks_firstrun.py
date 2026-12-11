@@ -234,8 +234,9 @@ def _menu_window(run, mark):
     *mark* says why. Closed with Esc whenever it's found, the log right or
     not: left open, every later check's click lands on it. (What's wrong
     or None, the screenshot)."""
-    said_why = "No system tray and no extension running" in run.log_since(mark)
     menu = run.vm.ui("find", "frame", "TuxTalk", timeout=10)
+    # Read once the window has had its time: the line comes as it opens.
+    said_why = "No system tray and no extension running" in run.log_since(mark)
     shot = run.shot("menu-window")
     if menu is not None:
         run.vm.tap("esc")

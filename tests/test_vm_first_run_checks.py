@@ -32,6 +32,17 @@ def test_the_menu_window_is_closed_whether_or_not_the_log_says_why(log, problem)
     assert run.vm.taps == ["esc"] and not run.vm.menu_open
 
 
+def test_the_log_is_read_after_waiting_for_the_menu_window():
+    """The log was read before the wait for the window, so a line written as
+    it opened was missed and the check failed though all was well."""
+    log = []
+    run = no_tray_run("", menu_open=True)
+    run.log_since = lambda _mark: "".join(log)
+    shown = run.vm.ui
+    run.vm.ui = lambda *args, timeout=20: (log.append(WHY), shown(*args, timeout=timeout))[1]
+    assert firstrun._menu_window(run, 0) == (None, "menu-window")
+
+
 def test_no_menu_window_is_a_problem_and_nothing_is_pressed():
     run = no_tray_run(WHY, menu_open=False)
     assert firstrun._menu_window(run, 0)[0] == "menu window found: False; the log says why: True"
