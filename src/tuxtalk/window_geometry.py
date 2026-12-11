@@ -17,6 +17,10 @@ window's rectangle into GDK's monitor of the same name.
 import os
 from collections import namedtuple
 
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
+
 Rect = namedtuple("Rect", "x y w h")
 
 _DBUS_TIMEOUT_S = 0.3     # the tray answers from a cache in a millisecond
@@ -134,14 +138,27 @@ def _x11_active_frame():
         return None
     import gi
     gi.require_version("Gdk", "3.0")
-    gi.require_version("GdkX11", "3.0")
-    from gi.repository import Gdk, GdkX11  # noqa: F401  (GdkX11 gives the window its xid)
+    from gi.repository import Gdk
     screen = Gdk.Screen.get_default()
     window = screen.get_active_window() if screen is not None else None
     if window is None:
         return None
     g = window.get_frame_extents()
-    return Rect(g.x, g.y, g.width, g.height), window.get_xid()
+    return Rect(g.x, g.y, g.width, g.height), _xid(window)
+
+
+def _xid(window):
+    """*window*'s X11 id, or None where GdkX11's typelib isn't there: the
+    frame still places things, but a click by name then selects instead of
+    clicking, as it can't tell whose frame it is."""
+    try:
+        import gi
+        gi.require_version("GdkX11", "3.0")
+        from gi.repository import GdkX11  # noqa: F401  (gives Gdk windows get_xid)
+    except (ImportError, ValueError) as e:
+        logger.info(f"No GdkX11, so the active window's X11 id is unknown: {e}")
+        return None
+    return window.get_xid()
 
 
 _ASK = object()          # active_window_rect(): look the window up now
