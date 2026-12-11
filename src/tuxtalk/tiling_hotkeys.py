@@ -186,22 +186,44 @@ def _sway_note_held(held):
         os.unlink(path)
 
 
+def _sway_taken(strict):
+    """The key combinations (_sway_combo) Sway's config binds (sway_config.read)."""
+    return {_sway_combo(word)
+            for word in sway_config.read(os.environ["SWAYSOCK"], strict=strict).split()}
+
+
+def _sway_give_back():
+    """Unbind the keys TuxTalk noted it holds (_sway_note_held). Its note is
+    what's held, so a config read only spares a key a reload made the
+    user's again, and is read leniently: an include made unreadable since
+    the claim must not leave TuxTalk's F8 bound after it quits. Raises
+    OSError when Sway can't be reached."""
+    before = sway_config.read_optional(_sway_held_path()).split()
+    if not before:
+        return
+    taken = _sway_taken(strict=False)
+    for spelled in before:
+        if _sway_combo(spelled) in taken:
+            continue        # the user's own now: a reload replaced ours with it
+        try:
+            _sway_run(f"unbindsym {spelled}")
+        except RuntimeError as e:
+            logger.info(f"Could not give {spelled} back to Sway (a config reload takes "
+                        f"TuxTalk's bindings): {e}")
+    _sway_note_held([])
+
+
 def _sway_hold(keys):
     """Hold *keys* (_keys) with Sway bindings in place of the ones TuxTalk
     held before; the keys held now, as Sway spells them. Raises
     RuntimeError when Sway refuses one, OSError when it can't be reached or
     a file its config includes can't be read, ValueError when it includes
-    more than are read (sway_config.read)."""
-    taken = {_sway_combo(word)
-             for word in sway_config.read(os.environ["SWAYSOCK"], strict=True).split()}
-    for before in sway_config.read_optional(_sway_held_path()).split():
-        if _sway_combo(before) in taken:
-            continue        # the user's own now: a reload replaced ours with it
-        try:
-            _sway_run(f"unbindsym {before}")
-        except RuntimeError as e:
-            logger.info(f"Could not give {before} back to Sway (a config reload takes "
-                        f"TuxTalk's bindings): {e}")
+    more than are read (sway_config.read): the keys held before are given
+    back all the same."""
+    _sway_give_back()
+    if not keys:
+        return []
+    taken = _sway_taken(strict=True)
     held = []
     try:
         for mods, sym in keys:

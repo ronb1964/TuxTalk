@@ -14,9 +14,10 @@ in that order. Which config Sway started with (sway -c, ~/.sway/config, the
 user's Sway folder...) comes from its GET_VERSION answer; the user's Sway
 folder stands in when that has none.
 
-A hotkey claim reads it strictly: a key bound in an included file that
-couldn't be read, or past the most files read, would be taken from the user
-and then unbound. The keyboard's options are read from whatever could be.
+A hotkey claim reads it strictly: a key bound in an included file, or a
+folder of them, that couldn't be read, or past the most files read, would be
+taken from the user and then unbound. The keyboard's options, and the check
+that a key TuxTalk gives back isn't the user's again, read whatever could be.
 """
 import functools
 import glob
@@ -33,6 +34,7 @@ logger = setup_logger(__name__)
 _SET = re.compile(r"^[ \t]*set[ \t]+(\$\S+)[ \t]+(.*?)[ \t]*$")
 _INCLUDE = re.compile(r"^[ \t]*include[ \t]+(.+?)[ \t]*$")
 _MOST_FILES = 50        # a config including itself, or a glob gone wide
+_GLOB_MAGIC = re.compile(r"[*?[]")
 
 # The config file each Sway started with, by its socket's path: read() runs
 # before every typed chunk, and a running Sway never changes it.
@@ -45,17 +47,20 @@ class TooManyFiles(ValueError):
 
 def read_optional(path, strict=False) -> str:
     """The text of the file at *path*; "" when there is none. One that
-    can't be read, or isn't UTF-8, is logged and read as "", or with
-    *strict* raises OSError."""
+    can't be read, or isn't UTF-8, is logged once and read as "". With
+    *strict* both raise OSError: a file found by an include's glob that is
+    gone by the time it's opened may have held a binding."""
     try:
         with open(path, encoding="utf-8") as f:
             return f.read()
-    except FileNotFoundError:
+    except FileNotFoundError as e:
+        if strict:
+            raise OSError(f"Could not read {path}: {e}") from e
         return ""
     except (OSError, UnicodeDecodeError) as e:
         if strict:
             raise OSError(f"Could not read {path}: {e}") from e
-        logger.info(f"Could not read {path}: {e}")
+        _note_once(f"Could not read {path}: {e}")
         return ""
 
 
@@ -91,7 +96,7 @@ def _expand(text, folder, variables, included, lines, strict) -> None:
         if not include:
             lines.append(line)
             continue
-        for path in _included_paths(include.group(1), folder):
+        for path in _included_paths(include.group(1), folder, strict):
             real = os.path.realpath(path)
             if real in included:
                 continue
@@ -103,11 +108,30 @@ def _expand(text, folder, variables, included, lines, strict) -> None:
                     lines, strict)
 
 
-def _included_paths(paths, folder) -> list:
+def _check_folder(pattern) -> None:
+    """Raise OSError when the folder *pattern* (a path, a glob in its last
+    parts) looks in can't be listed: glob() then finds nothing, as for a
+    folder that isn't there, and a key bound in a file inside would be
+    taken from the user. No folder at all is fine: Sway reads nothing
+    from it either."""
+    folder = os.path.dirname(pattern)
+    while _GLOB_MAGIC.search(folder):
+        folder = os.path.dirname(folder)
+    try:
+        os.listdir(folder or ".")
+    except (FileNotFoundError, NotADirectoryError):
+        return
+    except OSError as e:
+        raise OSError(f"Could not read the folder {folder}: {e}") from e
+
+
+def _included_paths(paths, folder, strict=False) -> list:
     """The files an include of *paths* ("keys/common 'my keys'") reads, in
     order: each path split off as a shell would, ~ and $VARIABLES of the
     environment filled in, and its glob expanded from *folder*. None of
-    them when the quotes don't close, as Sway's wordexp refuses that."""
+    them when the quotes don't close, as Sway's wordexp refuses that.
+    With *strict*, a folder looked in that can't be listed raises OSError
+    (_check_folder)."""
     try:
         words = shlex.split(paths)
     except ValueError:
@@ -115,8 +139,10 @@ def _included_paths(paths, folder) -> list:
         return []
     found = []
     for word in words:
-        pattern = os.path.expanduser(os.path.expandvars(word))
-        found += sorted(glob.glob(os.path.join(folder, pattern)))
+        pattern = os.path.join(folder, os.path.expanduser(os.path.expandvars(word)))
+        if strict:
+            _check_folder(pattern)
+        found += sorted(glob.glob(pattern))
     return found
 
 
