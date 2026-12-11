@@ -125,7 +125,10 @@ before 0.15.0, so older entries use that name.
 
 - Preferences also waits while an update downloads and installs from its
   Updates tab: an uninstall could close it halfway, and the update's
-  install, already asking as root, then put TuxTalk back.
+  install, already asking as root, then put TuxTalk back. When a .deb or
+  .rpm install takes over five minutes, its message says Preferences stays
+  locked until it's done. The tooltip of "Check automatically when TuxTalk
+  starts" no longer says the Updates tab opens: a window of its own does.
 
 - Uninstalling deletes TuxTalk's log even when you keep your settings, and
   its question says so: with "Log transcribed text" on, it holds what you
