@@ -184,6 +184,8 @@ _CSS = b"""
         font-size: 9pt;
     }
 """
+
+
 def _status_markup(text, color, max_lines=4):
     """Pango markup for a status label: escaped, and at most *max_lines* lines.
 
