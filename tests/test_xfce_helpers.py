@@ -291,6 +291,9 @@ def test_debians_firefox_script_leads_to_firefox_esr(xdg, tmp_path):
     helper(xdg["sysdata"], "firefox", "%B;", "firefox;firefox-gtk2;org.mozilla.firefox;")
     menu = [LAUNCHER, MenuApp("firefox-esr.desktop", f"{esr} %u"), LIBREWOLF]
     assert app_finder._app_behind_xfce_launcher(WEB, menu) == "firefox-esr.desktop"
+    # A Firefox of the user's own diverted to firefox.real runs instead.
+    program(xdg["bin"] / "firefox.real")
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
 
 
 def test_open_files_is_thunar_not_its_bulk_rename(xdg):
@@ -468,13 +471,34 @@ def test_the_distros_firefox_isnt_a_firefox_of_its_own_elsewhere(xdg, tmp_path):
 
 
 def test_a_wrapper_that_hands_over_another_way_is_still_found_by_name(xdg, tmp_path):
-    """A script whose hand-over can't be read (flags, a variable) may run
-    the program the entry runs: its name still finds the one entry."""
+    """A script whose hand-over can't be read (a variable) may run the
+    program the entry runs: its name still finds the one entry."""
     arch = program(tmp_path / "usr/lib/firefox/firefox")
-    program(xdg["bin"] / "firefox", f'exec {arch} --some-flag "$@"\n')
+    program(xdg["bin"] / "firefox", 'exec "$FIREFOX" "$@"\n')
     picked(xdg, str(xdg["bin"] / "firefox"))
     assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) \
         == "firefox.desktop"
+
+
+def test_a_wrapper_that_adds_a_profile_isnt_plain_firefox(xdg, tmp_path):
+    """"exec firefox -P Work" is another profile: a web search went to the
+    plain Firefox entry, in the wrong profile."""
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    program(xdg["bin"] / "firefox", f'exec {arch} -P Work "$@"\n')
+    picked(xdg, str(xdg["bin"] / "firefox"))
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) == WEB
+
+
+def test_a_wrapper_whose_last_exec_may_not_run_isnt_followed_to_it(xdg, tmp_path):
+    """An earlier exec inside an if may be the one that runs: the script
+    led only to its last one, Arch's Firefox, over the work one."""
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    work = program(tmp_path / "opt/work/firefox")
+    program(xdg["bin"] / "firefox",
+            f'if [ -n "$WORK" ]; then\n    exec {work} "$@"\nfi\nexec {arch} "$@"\n')
+    picked(xdg, str(xdg["bin"] / "firefox"))
+    menu = [LAUNCHER, MenuApp("work.desktop", f"{work} %u"), firefox_at(arch)]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
 
 
 def test_a_personal_wrapper_earlier_in_path_is_followed_to_the_distros_program(
