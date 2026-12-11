@@ -356,6 +356,9 @@ before 0.15.0, so older entries use that name.
   before it replaces the last one, so a power cut right after a transcript
   can't leave the transcripts kept an empty file.
 
+- Ticking "Don't explain this again" on a full disk no longer loses the
+  ones ticked before: the file was emptied before the new list was written.
+
 ## [0.27.0] - 2026-12-08
 
 - Voice commands in Spanish, a first try: set Voice commands in to Español
