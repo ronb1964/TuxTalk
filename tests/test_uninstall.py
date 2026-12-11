@@ -351,7 +351,8 @@ def test_every_file_tuxtalk_writes_in_its_folders_goes_with_them(home):
                  "recent-transcripts.json.corrupt-20261111-093000-2",
                  "last-transcript.json",
                  ".hotkey_test_mode", "remote_desktop_token", "remote_desktop_token.k3j_9x0a.tmp",
-                 "gnome-keybindings-backup.json.0a1b2c3d.tmp"):
+                 "gnome-keybindings-backup.json.0a1b2c3d.tmp", "zoom-to-restore-kde.json",
+                 "zoom-to-restore-gnome.json.a1b2c3d4.tmp"):
         (data / name).write_text("")
     (data / "updates").mkdir()
     uninstall.remove_files(_find(home), delete_personal=True, delete_shared=False)

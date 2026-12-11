@@ -42,8 +42,9 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys,  # noqa: E402
-               custom_words, desktop_detect, extension_helper, gnome_extensions, gnome_keybindings,
-               installation, kwin_hotkeys, menu_cache, model_helper, parakeet_engine,
+               custom_words, desktop_detect, desktop_zoom, extension_helper, gnome_extensions,
+               gnome_keybindings, installation, kwin_hotkeys, menu_cache, model_helper,
+               parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
                tray_instance, uinput_helper, update_install, whisper_vulkan,
@@ -122,7 +123,10 @@ _PERSONAL_COPIES = _copies(r"\.stats-[a-z0-9_]{8}",
                            re.escape(transcript_history.RECENT_FILE) + r"\.tmp",
                            re.escape(transcript_history.RECENT_FILE)
                            + transcript_history.SET_ASIDE_PATTERN)
-_DOWNLOADED_COPIES = _copies(*_saved("remote_desktop_token", gnome_keybindings.BACKUP_NAME))
+# The zoom a mouse grid left to undo, one file a desktop, while it waits.
+_ZOOM_RESTORE = re.escape(desktop_zoom.RESTORE_FILE).replace(r"\{\}", "[a-z]+")
+_DOWNLOADED_COPIES = _copies(*_saved("remote_desktop_token", gnome_keybindings.BACKUP_NAME),
+                             _ZOOM_RESTORE, _ZOOM_RESTORE + config.ATOMIC_TEMP)
 # (names, copies) for each kind of file, for _known.
 _CONFIG = ((CONFIG_NAMES, _CONFIG_COPIES),)
 _PERSONAL = ((PERSONAL_DATA, _PERSONAL_COPIES),)
