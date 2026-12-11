@@ -187,8 +187,9 @@ def test_quit_returns_at_once_and_leaves_once_the_service_has_gone(slow_service)
 
 
 def test_the_desktop_gets_its_hotkeys_back_off_gtks_thread(monkeypatch):
-    """After every stop the tray hands KWin and COSMIC the hotkeys back. On
-    GTK's thread the menu froze while KWin took its time to answer."""
+    """After every stop the tray hands KWin, COSMIC, Hyprland and Sway the
+    hotkeys back. On GTK's thread the menu froze while KWin took its time to
+    answer."""
     on = []
     monkeypatch.setattr(service_launcher, "release_desktop_hotkeys",
                         lambda: on.append(threading.current_thread()))
@@ -200,7 +201,7 @@ def test_the_desktop_gets_its_hotkeys_back_off_gtks_thread(monkeypatch):
 
 def test_a_service_started_before_the_release_keeps_its_hotkeys(monkeypatch):
     """Dictation off, then on again before the release thread ran: handing
-    KWin or COSMIC the keys back then undid the new service's claim, and F8
+    the desktop the keys back then undid the new service's claim, and F8
     typed stray characters in terminals until the next start."""
     released = []
     monkeypatch.setattr(service_launcher, "release_desktop_hotkeys",
