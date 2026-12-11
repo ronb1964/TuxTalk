@@ -3,7 +3,7 @@ voice" tickbox): "click apple" presses the button called Apple, "click
 cherry" with two called Cherry numbers just those two and "number two"
 presses the second, "show numbers" numbers everything in the window and
 "hide numbers" takes them down, and in KDE's and GNOME's file manager
-"click documents" clicks the folder. Only a real desktop's accessibility
+"click recipes" clicks the folder of that name. Only a real desktop's accessibility
 bus can say what a window holds and whether a press reached it.
 
 The buttons are guest/sink.py's "named" window, which logs each press
@@ -14,15 +14,13 @@ tell which window has the focus, is skipped until the extension is there
 (checks_extension.AGAIN). What the VMs can't judge is Ron's: real apps,
 web pages, and how it feels.
 """
-import contextlib
 import re
 import time
 
-from checks_mouse import _mouse_on, _step
+from checks_mouse import _buttons, _mouse_on, _step
 from checks_open_apps import apps_seen
 from checks_voice_actions import _until
 from harness import Outcome, check
-from vmlib import REMOTE
 
 SECTION = "Mouse by voice"
 NAMED = "TT Named"
@@ -33,24 +31,17 @@ SHOWN = re.compile(r"Click numbers: (\d+) shown")
 # The window holds four buttons; anything else the desktop draws in it may be
 # numbered too.
 BUTTONS = 4
-# Each desktop's file manager, and the command that quits it.
-FILE_MANAGERS = {"kde": ("dolphin", "pkill -x dolphin"), "gnome": ("nautilus", "nautilus -q")}
-FOLDER = "Documents"
+# Each desktop's file manager, and its own way to quit, run in the session.
+FILE_MANAGERS = {"kde": ("dolphin", ("pkill", "-x", "dolphin")),
+                 "gnome": ("nautilus", ("nautilus", "-q"))}
+# Made in the home folder for the check. No sidebar or Places entry has
+# this name: two things called the same are numbered, not clicked.
+FOLDER = "Recipes"
 
 
-@contextlib.contextmanager
 def _named_window(run):
-    """The named buttons window open, in front and with no presses for the
-    block, then closed: the next check's click in the middle of the screen
-    must not land on it."""
-    run.sink_ready(name=NAMED_FILE, title=NAMED, fresh=True, mode="named")
-    # sink_ready's click in the middle pressed a button.
-    run.vm.ssh(f"kill -USR1 $(cat ~/{REMOTE}/{NAMED_FILE}.txt.pid)")
-    time.sleep(0.5)
-    try:
-        yield
-    finally:
-        run.close_sink(NAMED_FILE)
+    """The named buttons window open for the block, with no presses yet."""
+    return _buttons(run, NAMED_FILE, NAMED, "named")
 
 
 def _pressed(run):
@@ -131,17 +122,33 @@ def click_show_numbers(run):
                    "pressed", screenshot=shot)
 
 
+def _titles(run):
+    """The titles of the windows the accessibility bus shows."""
+    return {w["title"] for w in run.vm.ui("windows") or []}
+
+
 def _folder_shown(run, before):
     """Whether the file manager opened the folder (a new window title
-    starting with its name) or selected it in its list."""
-    titles = {w["title"] for w in run.vm.ui("windows") or []}
-    if any(t.startswith(FOLDER) for t in titles - before):
+    starting with its name) or selected it in its list, where GNOME Files
+    calls it "Recipes. Folder"."""
+    if any(t.startswith(FOLDER) for t in _titles(run) - before):
         return "opened"
-    item = run.vm.ui("find", "list item|table cell|icon|tree item", FOLDER, timeout=2)
+    item = run.vm.ui("find", "list item|table cell|icon|tree item", f"~{FOLDER}", timeout=2)
     return "selected" if item and "selected" in item["states"] else None
 
 
-@check(SECTION, "click_folder_by_name", "“click documents” clicks the folder in the file manager",
+def _quit_file_manager(run, program, quit_it, before):
+    """Quit *program* in the session, killed when its own quit isn't
+    enough: a window left in front would take the next check's clicks.
+    Whether its windows went."""
+    run.vm.session(*quit_it, check=False)
+    if _until(10, lambda: not _titles(run) - before):
+        return True
+    run.vm.ssh(f"pkill -x {program}", check=False)
+    return bool(_until(10, lambda: not _titles(run) - before))
+
+
+@check(SECTION, "click_folder_by_name", "“click recipes” clicks the folder in the file manager",
        desktops=tuple(FILE_MANAGERS))
 def click_folder_by_name(run):
     if why := run.window_blind():
@@ -149,22 +156,25 @@ def click_folder_by_name(run):
     program, quit_it = next(v for k, v in FILE_MANAGERS.items() if k in run.vm.spec.tags)
     with _mouse_on(run), apps_seen(run):
         run.vm.ssh(f"mkdir -p ~/{FOLDER}")
-        before = {w["title"] for w in run.vm.ui("windows") or []}
+        before = _titles(run)
         run.vm.session_background("file-manager", program, run.vm.home)
         try:
-            if not _until(30, lambda: {w["title"] for w in run.vm.ui("windows") or []} - before):
+            if not _until(30, lambda: _titles(run) - before):
                 return Outcome("fail", f"{program} didn't open", screenshot=run.shot("no-files"))
             time.sleep(2)
-            _log, bad = _step(run, "click_documents", CLICKED)
+            _log, bad = _step(run, "click_recipes", CLICKED)
             done = None if bad else _until(5, lambda: _folder_shown(run, before))
-            shot = run.shot("click-documents")
+            shot = run.shot("click-recipes")
         finally:
-            run.vm.ssh(quit_it, check=False)
-            time.sleep(1)
+            closed = _quit_file_manager(run, program, quit_it, before)
+            run.vm.ssh(f"rmdir ~/{FOLDER}", check=False)
     if bad:
         bad.screenshot = shot
         return bad
     if not done:
         return Outcome("fail", f"TuxTalk clicked, but {program} neither opened nor selected "
                        f"{FOLDER}", screenshot=shot)
-    return Outcome("pass", f"{program}: “click documents” {done} the folder", screenshot=shot)
+    if not closed:
+        return Outcome("fail", f"“click recipes” {done} the folder, but {program}'s window "
+                       "stayed open after quitting it", screenshot=shot)
+    return Outcome("pass", f"{program}: “click recipes” {done} the folder", screenshot=shot)

@@ -303,6 +303,11 @@ class Run:
         return self.vm.session(*shlex.split(DBUS + method), check=False)
 
 
+def session_output(run, *command):
+    """The standard output of *command* run inside the desktop session."""
+    return run.vm.session(*command, check=False).stdout
+
+
 def heard_in(log):
     """What the engine heard, from the log (log_transcripts must be on)."""
     found = re.findall(r"Raw transcription \([^)]*\): (.*)", log)

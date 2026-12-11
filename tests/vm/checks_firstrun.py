@@ -229,6 +229,21 @@ def _question_texts(run):
     return []
 
 
+def _menu_window(run, mark):
+    """With no tray, the menu window opens by itself and the log since
+    *mark* says why. Closed with Esc whenever it's found, the log right or
+    not: left open, every later check's click lands on it. (What's wrong
+    or None, the screenshot)."""
+    said_why = "No system tray and no extension running" in run.log_since(mark)
+    menu = run.vm.ui("find", "frame", "TuxTalk", timeout=10)
+    shot = run.shot("menu-window")
+    if menu is not None:
+        run.vm.tap("esc")
+    if menu is not None and said_why:
+        return None, shot
+    return f"menu window found: {menu is not None}; the log says why: {said_why}", shot
+
+
 @check("First run", "ready", "Start Using TuxTalk, then the menu window (no tray)")
 def ready(run):
     if run.vm.ui("find", "button", "Start Using TuxTalk!", timeout=120) is None:
@@ -260,15 +275,12 @@ def ready(run):
                 else "no accessibility question: the desktop's switch is on already")
     seen = f"Dictation service ready; {question}"
     if not run.vm.spec.tray:
-        log = run.log_since(mark)
-        menu = run.vm.ui("find", "frame", "TuxTalk", timeout=10)
-        shot = run.shot("menu-window")
-        if "No system tray and no extension running" in log and menu is not None:
-            run.vm.tap("esc")   # close it, so the test windows get the clicks
+        problem, shot = _menu_window(run, mark)
+        if problem:
+            problems.append(problem)
+        else:
             seen = ("Menu window opened by itself (log: “No system tray and no extension "
                     f"running”); {question}")
-        else:
-            problems.append(f"menu window found: {menu is not None}")
     if problems:
         return Outcome("fail", "; ".join(problems), screenshot=problem_shot or shot)
     return Outcome("pass", seen, screenshot=shot)

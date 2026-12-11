@@ -13,9 +13,9 @@ and never the absence of one. A desktop that can't do a command says so
 with a note in the log: COSMIC can't place windows or switch desktops,
 Hyprland and Sway can't snap a window, show the desktop or open an overview
 and centre only a floating window, X11 desktops have no overview, a
-one-screen VM has no other screen. Those are checked as the note, and GNOME without the TuxTalk extension (which can't
-tell which window has the focus) is skipped until the extension is there
-(checks_extension.AGAIN). What the VM can't judge is Ron's part: how the
+one-screen VM has no other screen. Those are checked as the note, and
+GNOME without the TuxTalk extension (which can't tell which window has the
+focus) is skipped until the extension is there (checks_extension.AGAIN). What the VM can't judge is Ron's part: how the
 commands feel on his own desktop and screens.
 """
 import contextlib
@@ -33,7 +33,7 @@ from checks_type_at_pause import PAUSE_S
 from checks_voice_actions import (
     _action_blocker, _kwin_windows, _no_editor, _not_a_command, _open_apps_on, _sink,
     _sink_state, _until, _wayland)
-from harness import Abort, Outcome, check, heard_in
+from harness import Abort, Outcome, check, heard_in, session_output
 from tiling import TILING
 from vmlib import REMOTE
 
@@ -184,11 +184,6 @@ def _refused_with(run, phrase_id, note):
                    "nothing was typed", screenshot=shot)
 
 
-def _session_tool(run, *command):
-    """The standard output of *command* run inside the desktop session."""
-    return run.vm.session(*command, check=False).stdout
-
-
 # --- where windows are -------------------------------------------------------
 
 
@@ -330,29 +325,39 @@ def _tiling_centre(run):
     tiled = _refused_with(run, "centre_window", "only_floating")
     if tiled.status != "pass":
         return tiled, None
-    spec = run.vm.spec
     try:
-        tiling.float_window(run, SINK, True)
-        kept = _tiling_box(run)
-        if kept is None or _centred(kept, spec):
-            return Outcome("fail", f"the test window couldn't be made to float in a corner "
-                           f"for the check: {kept}"), None
-        log, heard = _said(run, "centre_window", "Voice command: center")
-        if bad := _not_a_command(run, "centre_window", log, heard):
-            return bad, None
-        box = _until(8, lambda: (b := _tiling_box(run)) and _centred(b, spec) and b)
-        typed = run.sink_text().strip()
-        shot = run.shot("centre-floating")
-        same = box and abs(box.width - kept.width) <= 0.05 * kept.width \
-            and abs(box.height - kept.height) <= 0.05 * kept.height
-        if "Voice command: center" not in log or not same or typed:
-            return Outcome("fail", f"“centre window” on the floating window: it was {kept} "
-                           f"and is now {_tiling_box(run)}; typed {typed[:40]!r}",
-                           typed=typed, screenshot=shot), None
-        return None, (f"center: tiled, it said only a floating window can be; floating, it "
-                      f"went from {kept.x}, {kept.y} to {box.x}, {box.y} at the same size")
+        bad, saw = _centre_floating(run)
     finally:
-        tiling.float_window(run, SINK, False)
+        refused = tiling.float_window(run, SINK, False)
+    if refused and not bad:
+        bad = Outcome("fail", f"the test window couldn't be tiled again: {refused}")
+    return bad, saw
+
+
+def _centre_floating(run):
+    """"centre window" on the test window made to float in a corner: in the
+    middle at the same size. (Outcome that stops the check or None, what it
+    saw)."""
+    spec = run.vm.spec
+    refused = tiling.float_window(run, SINK, True)
+    kept = _tiling_box(run)
+    if kept is None or _centred(kept, spec):
+        return Outcome("fail", f"the test window couldn't be made to float in a corner "
+                       f"for the check: {kept}; {refused or 'every command was taken'}"), None
+    log, heard = _said(run, "centre_window", "Voice command: center")
+    if bad := _not_a_command(run, "centre_window", log, heard):
+        return bad, None
+    box = _until(8, lambda: (b := _tiling_box(run)) and _centred(b, spec) and b)
+    typed = run.sink_text().strip()
+    shot = run.shot("centre-floating")
+    same = box and abs(box.width - kept.width) <= 0.05 * kept.width \
+        and abs(box.height - kept.height) <= 0.05 * kept.height
+    if "Voice command: center" not in log or not same or typed:
+        return Outcome("fail", f"“centre window” on the floating window: it was {kept} "
+                       f"and is now {_tiling_box(run)}; typed {typed[:40]!r}",
+                       typed=typed, screenshot=shot), None
+    return None, (f"center: tiled, it said only a floating window can be; floating, it "
+                  f"went from {kept.x}, {kept.y} to {box.x}, {box.y} at the same size")
 
 
 # --- the desktop itself: show it, switch desktops --------------------------------
@@ -365,12 +370,12 @@ UUID = r"\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}?"
 
 def _kwin_call(run, path, method, *args):
     """KWin's answer to *method* of *path*, as gdbus prints it."""
-    return _session_tool(run, *GDBUS_KWIN, path, "--method", method, *args)
+    return session_output(run, *GDBUS_KWIN, path, "--method", method, *args)
 
 
 def _x11_root(run, atom):
     """The number xprop reads from the X root window's *atom*, None when not."""
-    return parse_numbers(_session_tool(run, "xprop", "-root", atom), r"=\s*(\d+)")
+    return parse_numbers(session_output(run, "xprop", "-root", atom), r"=\s*(\d+)")
 
 
 def _windows_hidden(run):
@@ -525,7 +530,7 @@ def _back_to_first_desktop(run):
         return
     _said(run, "go_to_desktop_one", "Voice command: desktop 1")
     if _current_desktop(run) not in (None, 1):
-        _session_tool(run, "sh", "-c", "wmctrl -s 0 || xdotool set_desktop 0")
+        session_output(run, "sh", "-c", "wmctrl -s 0 || xdotool set_desktop 0")
         time.sleep(1)
         if _current_desktop(run) not in (None, 1):
             raise Abort("the first desktop could not be brought back (no wmctrl or xdotool "
@@ -535,7 +540,7 @@ def _back_to_first_desktop(run):
 def _gnome_desktop_command(run, action, number):
     """The TuxTalk extension's answer to DesktopCommand(*action*, *number*),
     asked directly, as TuxTalk asks it."""
-    return _session_tool(run, "gdbus", "call", "--session", "--dest", "org.gnome.Shell",
+    return session_output(run, "gdbus", "call", "--session", "--dest", "org.gnome.Shell",
                          "--object-path", "/io/github/ronb1964/TuxTalk/Extension",
                          "--method", "io.github.ronb1964.TuxTalk.Extension.DesktopCommand",
                          action, str(number))
@@ -580,7 +585,7 @@ def _sink_desktop(run):
     if "x11" in tags:
         script = ('for id in $(xprop -root _NET_CLIENT_LIST | grep -o "0x[0-9a-fA-F]*"); do '
                   'xprop -id "$id" _NET_WM_NAME _NET_WM_DESKTOP; done')
-        return parse_x11_desktops(_session_tool(run, "sh", "-c", script)).get(SINK)
+        return parse_x11_desktops(session_output(run, "sh", "-c", script)).get(SINK)
     return None
 
 
@@ -731,7 +736,7 @@ def _overview_state(run):
         answer = _kwin_call(run, "/Effects", "org.freedesktop.DBus.Properties.Get",
                             "org.kde.kwin.Effects", "activeEffects")
     else:
-        answer = _session_tool(run, "gdbus", "call", "--session", "--dest", "org.gnome.Shell",
+        answer = session_output(run, "gdbus", "call", "--session", "--dest", "org.gnome.Shell",
                                "--object-path", "/org/gnome/Shell", "--method",
                                "org.freedesktop.DBus.Properties.Get", "org.gnome.Shell",
                                "OverviewActive")
@@ -961,7 +966,7 @@ def _fake_player(run, status):
 
 def _player_status(run):
     """"Playing" or "Paused", as the pretend player says."""
-    out = _session_tool(run, *PLAYER_BUS, "org.freedesktop.DBus.Properties.Get",
+    out = session_output(run, *PLAYER_BUS, "org.freedesktop.DBus.Properties.Get",
                         "org.mpris.MediaPlayer2.Player", "PlaybackStatus")
     found = re.search(r"'(\w+)'", out)
     return found[1] if found else None
@@ -1024,7 +1029,7 @@ def _pause_music_at_a_pause(run):
 
 @check(SECTION, "music_commands", "“pause music”, “play music” and “next track” reach the player")
 def music_commands(run):
-    names = _session_tool(run, "gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
+    names = session_output(run, "gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
                           "--object-path", "/org/freedesktop/DBus", "--method",
                           "org.freedesktop.DBus.ListNames")
     if others := sorted(set(re.findall(r"org\.mpris\.MediaPlayer2\.[\w.-]+", names))):
@@ -1069,7 +1074,7 @@ def _session_id(run):
     row of list-sessions: it sorts the ids as text, so the ssh session the
     command runs in ("17") can come before the desktop's ("4"), and its
     LockedHint is never "yes"."""
-    sid = _session_tool(run, "printenv", "XDG_SESSION_ID").strip()
+    sid = session_output(run, "printenv", "XDG_SESSION_ID").strip()
     return sid or run.vm.ssh("loginctl show-user $(id -un) -p Display --value",
                              check=False).stdout.strip()
 
@@ -1084,7 +1089,7 @@ def _screen_locked(run, session):
     """Whether the lock screen is up: logind's LockedHint, or on Cinnamon,
     whose locker never sets it, the screensaver's own answer."""
     if "cinnamon" in run.vm.spec.tags:
-        return "(true,)" in _session_tool(run, *CINNAMON_SCREENSAVER)
+        return "(true,)" in session_output(run, *CINNAMON_SCREENSAVER)
     return _locked(run, session) == "yes"
 
 
@@ -1122,7 +1127,7 @@ def _allow_screenshots(run):
     took "Pause." and kept the test window from the front), and nothing
     in the VM can click it. Whether the question shows is Ron's check."""
     table, permission_id, app = SCREENSHOT_PERMISSION
-    _session_tool(run, *PERMISSION_STORE, "org.freedesktop.impl.portal.PermissionStore."
+    session_output(run, *PERMISSION_STORE, "org.freedesktop.impl.portal.PermissionStore."
                   "SetPermission", table, "true", permission_id, repr(app), "['yes']")
 
 
@@ -1387,9 +1392,9 @@ def _unlock(run, session):
         for command in ("loginctl unlock-session", "sudo -n loginctl unlock-session"):
             run.vm.ssh(f"{command} {session}", check=False)
         if "cinnamon" in run.vm.spec.tags:
-            _session_tool(run, *CINNAMON_UNLOCK)
+            session_output(run, *CINNAMON_UNLOCK)
         elif "gnome" in run.vm.spec.tags:
-            _session_tool(run, *GNOME_UNLOCK)
+            session_output(run, *GNOME_UNLOCK)
         time.sleep(5)      # a lock that landed late is undone by this
         run.vm.click_centre()
         if _until(10, lambda: _locked(run, session) == "no"

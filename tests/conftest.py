@@ -241,7 +241,7 @@ def _no_real_speech_model(monkeypatch):
     """Start each test with a stand-in speech model. Starting a recording
     loads the real one when none is in memory (Power Saving, _wake_model):
     seconds on a computer that has it, a 670 MB download in CI, where the
-    suite ran into its 20-minute limit (2026-10-18). Tests of the loading
+    suite ran into its 20-minute limit. Tests of the loading
     itself set engine.model to None. Nor what an earlier test's start or
     failed wake left (engine.built_from, engine._wake_failed)."""
     monkeypatch.setattr(engine, "model", object())
@@ -419,7 +419,8 @@ def _started_by_this_test_run(pid):
 @pytest.fixture(autouse=True)
 def _no_signals_to_a_real_tuxtalk(monkeypatch):
     """No test may stop or kill a TuxTalk that is really running: a test that
-    reached stop_dictation_service once killed Ron's dev service mid-dictation.
+    reached stop_dictation_service once killed a developer's own running
+    service mid-dictation.
     Processes the tests started themselves can still be signalled."""
     real_kill = os.kill
 
@@ -474,7 +475,7 @@ class FakeKeyboard:
     a keyboard that breaks partway would."""
 
     # python-evdev leaves it None when the user can't read /dev/input, as
-    # with the hotkey helper installed (the service died over it, 2026-10-20).
+    # with the hotkey helper installed (the service once died over it).
     device = None
 
     def __init__(self):

@@ -39,7 +39,7 @@ class FakeGsettings:
 
 
 @pytest.fixture
-def gnome(monkeypatch, tmp_path):
+def wm_keys(monkeypatch, tmp_path):
     fake = FakeGsettings({"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"})
     monkeypatch.setattr(G.subprocess, "run", fake.run)
     monkeypatch.setattr(G.subprocess, "check_output", fake.check_output)
@@ -49,73 +49,73 @@ def gnome(monkeypatch, tmp_path):
     return fake
 
 
-def test_the_originals_are_saved_before_they_are_cleared(gnome):
+def test_the_originals_are_saved_before_they_are_cleared(wm_keys):
     saved = G.disable_for_hotkey_test()
     assert saved == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
-    assert json.loads(gnome.backup.read_text()) == saved
-    assert gnome.values == {"begin-resize": "[]", "begin-move": "[]"}
+    assert json.loads(wm_keys.backup.read_text()) == saved
+    assert wm_keys.values == {"begin-resize": "[]", "begin-move": "[]"}
 
 
-def test_restore_puts_both_back_and_removes_the_backup(gnome):
+def test_restore_puts_both_back_and_removes_the_backup(wm_keys):
     saved = G.disable_for_hotkey_test()
     G.restore(saved)
-    assert gnome.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
-    assert not gnome.backup.exists()
+    assert wm_keys.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
+    assert not wm_keys.backup.exists()
 
 
-def test_a_killed_test_is_repaired_at_the_next_start(gnome):
+def test_a_killed_test_is_repaired_at_the_next_start(wm_keys):
     G.disable_for_hotkey_test()          # ...and the process dies here
     G.restore_left_over()
-    assert gnome.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
-    assert not gnome.backup.exists()
+    assert wm_keys.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
+    assert not wm_keys.backup.exists()
 
 
-def test_a_second_test_after_a_crash_keeps_the_real_values(gnome):
+def test_a_second_test_after_a_crash_keeps_the_real_values(wm_keys):
     """Reading the bindings again would only find the cleared ones."""
     G.disable_for_hotkey_test()          # crash, then onboarding runs again
     saved = G.disable_for_hotkey_test()
     assert saved["begin-resize"] == "['<Alt>F8']"
 
 
-def test_a_restore_that_failed_again_keeps_the_real_values(gnome):
+def test_a_restore_that_failed_again_keeps_the_real_values(wm_keys):
     """A left-over backup that can't be put back yet: reading the bindings
     then finds them cleared, and saving that over the backup lost Alt+F8 and
     Alt+F7 for good. The test leaves them alone instead."""
     G.disable_for_hotkey_test()                 # a test that never gave them back
-    gnome.fail_keys = {"begin-move"}             # and the next restore fails
+    wm_keys.fail_keys = {"begin-move"}             # and the next restore fails
     assert G.disable_for_hotkey_test() is None
-    assert json.loads(gnome.backup.read_text()) == {
+    assert json.loads(wm_keys.backup.read_text()) == {
         "begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
-    gnome.fail_keys = set()
+    wm_keys.fail_keys = set()
     assert G.restore_left_over()
-    assert gnome.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
+    assert wm_keys.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
 
 
-def test_restore_still_tries_the_second_binding_if_the_first_fails(gnome):
+def test_restore_still_tries_the_second_binding_if_the_first_fails(wm_keys):
     saved = G.disable_for_hotkey_test()
-    gnome.fail_keys = {"begin-resize"}
+    wm_keys.fail_keys = {"begin-resize"}
     G.restore(saved)                     # must not raise
-    assert gnome.values["begin-move"] == "['<Alt>F7']"
-    assert gnome.backup.exists()         # retried at the next start
+    assert wm_keys.values["begin-move"] == "['<Alt>F7']"
+    assert wm_keys.backup.exists()         # retried at the next start
 
 
-def test_restore_skips_values_that_were_never_captured(gnome):
+def test_restore_skips_values_that_were_never_captured(wm_keys):
     G.restore(None)
-    assert gnome.sets == []
+    assert wm_keys.sets == []
 
 
-def test_other_desktops_are_left_alone(gnome, monkeypatch):
+def test_other_desktops_are_left_alone(wm_keys, monkeypatch):
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
     assert G.disable_for_hotkey_test() is None
-    assert gnome.sets == [] and not gnome.backup.exists()
+    assert wm_keys.sets == [] and not wm_keys.backup.exists()
 
 
-def test_nothing_is_cleared_when_the_backup_cannot_be_written(gnome, monkeypatch, tmp_path):
+def test_nothing_is_cleared_when_the_backup_cannot_be_written(wm_keys, monkeypatch, tmp_path):
     blocker = tmp_path / "file"
     blocker.write_text("")
     monkeypatch.setattr(G, "_backup_path", lambda: str(blocker / G.BACKUP_NAME))
     assert G.disable_for_hotkey_test() is None
-    assert gnome.sets == []
+    assert wm_keys.sets == []
 
 
 def test_the_hotkey_test_gives_the_keys_back_after_an_error(monkeypatch):
@@ -145,15 +145,15 @@ def test_the_tray_repairs_left_over_bindings_at_start(tray_main):
     assert "restores GNOME keybindings" in tray_main()
 
 
-def test_the_backup_is_written_whole_or_not_at_all(gnome, monkeypatch):
+def test_the_backup_is_written_whole_or_not_at_all(wm_keys, monkeypatch):
     """Cut off halfway (a full disk), a backup that can't be read back kept
     every later hotkey test from clearing the bindings."""
     def full_disk(*args, **kwargs):
         raise OSError(28, "No space left on device")
     monkeypatch.setattr("tuxtalk.config.write_text_atomic", full_disk)
     assert G.disable_for_hotkey_test() is None
-    assert not gnome.backup.exists()
-    assert gnome.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
+    assert not wm_keys.backup.exists()
+    assert wm_keys.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
 
 
 def test_a_key_gnome_refuses_is_logged_with_its_reason(monkeypatch):

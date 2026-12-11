@@ -174,8 +174,12 @@ python3 -u run.py test silverblue --appimage ~/AppImages/TuxTalk-v0.17.0-x86_64.
 
 ## What isn't automated yet
 
-The GPU (no graphics card in a VM), KDE-only checks until the fedora44-KDE VM
-is prepared, the AI features (a 1.1 GB download), Transcribe a File and Backup
-(the desktop's file dialog), the no-systemd fallback, and real apps (the run
-pauses a pretend MPRIS player, `guest/fake_player.py`, and turns down a test
-tone). The report lists them under "Still Ron's to check".
+The GPU (no graphics card in a VM), KDE's shortcut questions (F6 and Emoji
+Selector), its volume applet and everyday use of Konsole and KWrite (the KDE
+VMs run every other check, a dictation into each of those two among them),
+the AI's "edit that"
+and select and move by voice (self-corrections and voice editing run, with
+the AI engine and model copied in from this computer), Transcribe a File and
+Backup (the desktop's file dialog), the no-systemd fallback, and real apps
+(the run pauses a pretend MPRIS player, `guest/fake_player.py`, and turns
+down a test tone). The report lists them under "Still Ron's to check".

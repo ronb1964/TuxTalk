@@ -52,8 +52,8 @@ VMS = {v.key: v for v in (
            ["gnome-terminal", "--maximize", "--wait", "--"], "cinnamon"),
     VMSpec("kde", "fedora44-KDE", "192.168.122.227", 1920, 1080, ("kde",),
            ["konsole", "-e"], "plasmashell"),
-    # Zorin's own taskbar and AppIndicator extension on GNOME 46 (the Zorin
-    # forum user who couldn't reach TuxTalk 0.15.1, 2026-10).
+    # Zorin's own taskbar and AppIndicator extension on GNOME 46, where a
+    # user couldn't reach TuxTalk's menu.
     VMSpec("zorin", "ZorinOS18", "192.168.122.88", 1280, 800, ("gnome",),
            ["gnome-terminal", "--wait", "--"], "gnome-shell"),
     # COSMIC (System76's own desktop, Pop's default since 24.04). cosmic-term
@@ -173,10 +173,17 @@ class VM:
             if time.monotonic() > deadline:
                 raise TimeoutError(f"{self.spec.key}: the desktop never started")
             time.sleep(3)
-        if self.spec.shell not in shells:
-            raise RuntimeError(f"{self.spec.key}: the VM runs {', '.join(sorted(shells))}, "
-                               f"not {self.spec.shell}")
+        self.expect_desktop(shells)
         time.sleep(10)   # the shell is up before its panel and audio are
+
+    def expect_desktop(self, shells=None):
+        """Raises unless this VM's desktop is the one running (*shells*, as
+        running_shells gives them, else asked now)."""
+        shells = self.running_shells() if shells is None else shells
+        if self.spec.shell not in shells:
+            raise RuntimeError(f"{self.spec.key}: the VM runs "
+                               f"{', '.join(sorted(shells)) or 'no desktop'}, "
+                               f"not {self.spec.shell}")
 
     # ssh
 
