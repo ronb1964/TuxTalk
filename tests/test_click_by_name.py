@@ -72,6 +72,11 @@ def test_a_kind_of_two_words_is_said_after_the_name_too(said, kind):
     assert click_match.matches(said, ["Yes", "Yes"], ["link", kind]) == [1]
 
 
+def test_a_kind_said_never_finds_another_kind_whose_name_starts_with_the_words():
+    """Only a link "Save button documentation": "click Save button" clicked it."""
+    assert click_match.matches("save button", ["Save button documentation"], ["link"]) == []
+
+
 def test_a_name_that_holds_the_kind_word_is_still_that_name():
     """Firefox's "Close tab" button isn't any tab called Close."""
     assert click_match.matches("close tab", ["Close tab", "Close"], ["button", "tab"]) == [0]
