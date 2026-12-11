@@ -101,8 +101,9 @@ elsewhere ("this one", "one of them"), as fractions do. A decimal can start
 with "point" ("fix it for point two six, please" becomes .26, "it's point zero six" .06)
 after words like for, to, up, at or is, or starting a phrase, when the number ends the
 phrase or "percent" follows. Elsewhere "point" stays a word, as in "at that point five people left", and so
-does "point five" alone. Numbers are read in your usual language; with a Whisper model,
-in the language Whisper heard you speak.
+does "point five" alone. Numbers are read in the language you dictate in when TuxTalk
+can tell which: the one Whisper heard you speak, the one you picked, or the only one on
+your list of languages. Otherwise they're read in your usual language.
 {examples_numbers}
 
 ### Email and web addresses
