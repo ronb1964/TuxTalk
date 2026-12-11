@@ -329,8 +329,9 @@ def is_older(running):
 # Raised only when a feature or fix everyone needs comes with a newer
 # helper, since TuxTalk then asks at every start to update it. A fix only
 # some computers need asks there alone (missed_keyboard_reason,
-# lock_lights_reason); the rest of a newer helper is offered in System
-# check without asking.
+# lock_lights_reason), and one for what dictation leaves behind asks with
+# the dictation keys working (stuck_shift_reason); the rest of a newer
+# helper is offered in System check without asking.
 NEEDED_HELPER_VERSION = "1.11"
 
 # The first helpers that read a keyboard the ones before skipped without a
@@ -340,6 +341,9 @@ KEYBOARDS_ALSO_MICE_SINCE = "1.13"
 # The first helper that puts the lock lights back after letting go of the
 # keyboards (issue #34).
 LOCK_LIGHTS_SINCE = "1.16"
+# The first helper that tells the desktop a Ctrl, Alt, Shift or Super held
+# as it takes the keyboards went up (#68).
+MODIFIERS_LET_UP_SINCE = "1.18"
 # Why to update a helper before 1.13 on a computer with one: not certain,
 # since a Logitech mouse is one too.
 ALSO_MICE_REASON = ("A keyboard or mouse here is both at once, as Logitech's are, and the "
@@ -382,6 +386,18 @@ def lock_lights_reason(running):
             "Lock off after each dictation")
 
 
+def stuck_shift_reason(running):
+    """Why to update the running helper (version *running*) on any desktop,
+    in one sentence without a full stop, or None. Every helper before
+    MODIFIERS_LET_UP_SINCE leaves a Shift (or Ctrl, Alt, Super) pressed a
+    moment after the dictation key held for the desktop, which never sees
+    it come up: what's typed next comes out in capitals (#68)."""
+    if running is None or _version(running) >= _version(MODIFIERS_LET_UP_SINCE):
+        return None
+    return ("With the hotkey helper on this computer, a Shift held as you start a dictation "
+            "can stay stuck, so what you type next comes out in capitals")
+
+
 def outdated_reason(running):
     """Why the running helper (version *running*) needs updating, in one
     sentence without a full stop, for the screens that offer it besides
@@ -404,13 +420,16 @@ def needs_update(running, keys=()):
 def update_reason(running):
     """Why TuxTalk asks to update the running helper (version *running*),
     at start or on first run's screen: "keys" when this TuxTalk or a saved
-    dictation key needs a newer one (needs_update), "lights" when it only
-    turns Num Lock off on KDE Plasma (lock_lights_reason), else None. Both
-    read the settings or /dev/input: ask once a screen."""
+    dictation key needs a newer one (needs_update), "lights" when it turns
+    Num Lock off on KDE Plasma (lock_lights_reason), "shift" when it only
+    lets a Shift stick (stuck_shift_reason), else None. The first two read
+    the settings or /dev/input: ask once a screen."""
     if needs_update(running, saved_keys()):
         return "keys"
     if lock_lights_reason(running):
         return "lights"
+    if stuck_shift_reason(running):
+        return "shift"
     return None
 
 

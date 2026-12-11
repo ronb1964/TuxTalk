@@ -58,12 +58,18 @@ _READY = "✓ Ready"
 
 def _newer_helper_offer(running, versions):
     """The sentence offering the helper this TuxTalk brings to one running
-    *running*, which works: on KDE Plasma what the question at start says
-    (secure_input.lock_lights_reason), elsewhere that it's up to them."""
+    *running*, which works: what the question at start says it fixes
+    (secure_input.lock_lights_reason, stuck_shift_reason), else that it's
+    up to them."""
     from . import secure_input
-    lights = secure_input.lock_lights_reason(running)
-    why = (f". {GLib.markup_escape_text(lights)}; updating it fixes that" if lights
-           else "; updating it is up to you")
+    fixes = [GLib.markup_escape_text(reason) for reason in (
+        secure_input.lock_lights_reason(running), secure_input.stuck_shift_reason(running))
+        if reason]
+    if not fixes:
+        why = "; updating it is up to you"
+    else:
+        why = "".join(f". {fix}" for fix in fixes)
+        why += "; updating it fixes that" if len(fixes) == 1 else "; updating it fixes both"
     return f". A newer hotkey helper comes with this TuxTalk {versions}{why}"
 
 

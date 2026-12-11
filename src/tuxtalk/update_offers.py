@@ -2,7 +2,8 @@
 for this computer (once, a notification), and the offers of what it brings
 that the computer doesn't have yet: a hotkey helper new enough for this
 TuxTalk (asked at every start until it's updated: without it the dictation
-keys can stop working, or on KDE Plasma Num Lock goes off) and Parakeet
+keys can stop working, a Shift can stick, or on KDE Plasma Num Lock goes
+off) and Parakeet
 Ultra (asked once). At most one offer a start, so two never stack.
 
 They come up while people may be typing, so they leave the keyboard where
@@ -54,9 +55,9 @@ def _offer_in_turn(restart) -> bool:
 
 def offer_helper_update() -> bool:
     """While the installed hotkey helper is older than the one this TuxTalk
-    or a dictation key set needs, or turns Num Lock off on KDE Plasma
-    (secure_input.update_reason), ask to update it, at every start until it
-    is. True when it asked. One only older than the helper this TuxTalk
+    or a dictation key set needs, lets a Shift stick, or turns Num Lock off
+    on KDE Plasma (secure_input.update_reason), ask to update it, at every
+    start until it is. True when it asked. One only older than the helper this TuxTalk
     brings, with nothing wrong here, is left to System check, which offers
     it without asking. The Flatpak has no helper to update."""
     try:
@@ -92,6 +93,8 @@ def helper_update_text(running, reason) -> str:
     elif reason == "lights":
         lights = secure_input.lock_lights_reason(running)
         why = f". {lights}, so the number pad can stop typing numbers until it's updated."
+    elif reason == "shift":
+        why = f". {secure_input.stuck_shift_reason(running)}, until it's updated."
     elif keys:
         names = listed(keys)
         can_t = "can't be a dictation key" if len(keys) == 1 else "can't be dictation keys"

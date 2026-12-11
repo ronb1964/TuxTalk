@@ -258,6 +258,17 @@ def test_on_kde_system_check_says_why_the_start_asks_for_the_update(monkeypatch)
     assert P._typing_state([])[3] is True        # the keys work: it doesn't open itself
 
 
+def test_system_check_says_the_update_keeps_a_shift_from_sticking(monkeypatch):
+    """#68: the question at start asks for 1.18 because 1.17 lets a Shift
+    stick; System check called that update "up to you"."""
+    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "xfce")
+    P, prefs = _typing_prefs(monkeypatch, running="1.17")
+    markup = prefs.typing_status_label.markup
+    assert "Shift" in markup and "capitals" in markup and "up to you" not in markup
+    assert prefs.fix_typing_button.label == P.UPDATE_HELPER_LABEL
+    assert P._typing_state([])[3] is True        # the keys work: it doesn't open itself
+
+
 def test_a_helper_too_old_for_a_dictation_key_set_is_a_warning(monkeypatch):
     """Left Ctrl+Space with helper 1.13, which doesn't report it: System
     check said "✓ Ready" and stayed closed while the key did nothing."""
@@ -451,12 +462,14 @@ def test_a_helper_too_old_for_any_keyboard_says_what_is_certain(monkeypatch):
     ("1.13", "gnome", [CTRL_SPACE, "F9"], "keys"),  # a saved key it can't report
     ("1.13", "kde", [CTRL_SPACE, "F9"], "keys"),    # the keys come first
     ("1.15", "kde", ["F8", "F9"], "lights"),        # Num Lock on KDE, issue #34
-    ("1.15", "gnome", ["F8", "F9"], None),          # System check offers it there
+    ("1.15", "gnome", ["F8", "F9"], "shift"),       # no Num Lock there; a stuck Shift, #68
+    ("1.17", "kde", ["F8", "F9"], "shift"),         # anywhere before 1.18
     (hotkey_helper.VERSION, "kde", [CTRL_SPACE], None),
     (None, "kde", ["F8"], None)])                   # no helper answering
 def test_why_the_helper_is_asked_about_at_start(monkeypatch, running, desktop, keys, reason):
     """One answer for the question at start and first run's screen: the
-    keys before Num Lock, so the offer says what stops dictation first."""
+    keys before Num Lock before a stuck Shift, so the offer says what stops
+    dictation first."""
     monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: desktop)
     monkeypatch.setattr(si, "saved_keys", lambda: keys)
     assert si.update_reason(running) == reason

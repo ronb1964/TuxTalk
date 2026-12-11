@@ -78,7 +78,8 @@ def test_one_offer_a_start(helper):
 
 @pytest.mark.parametrize("running, installed, flatpak", [
     (hotkey_helper.VERSION, True, False),     # up to date
-    (secure_input.NEEDED_HELPER_VERSION, True, False),  # older than this one brings, not needed
+    # Nothing wrong with it here: a newer one is System check's to offer.
+    (secure_input.MODIFIERS_LET_UP_SINCE, True, False),
     (None, True, False),            # not running: System check says why
     ("1.4", False, False),          # the input group, no helper
     ("1.4", True, True),            # the Flatpak can't install one
@@ -172,29 +173,47 @@ def test_a_helper_too_old_for_a_read_only_keyboard_here_is_asked_about(helper, m
     assert asked == ["1.11"]                    # 1.12 reads it: nothing to ask
 
 
-@pytest.mark.parametrize("desktop, asks", [("kde", True), ("gnome", False)])
+@pytest.mark.parametrize("desktop, lights", [("kde", True), ("gnome", False)])
 def test_a_helper_that_turns_num_lock_off_is_asked_about_on_kde(helper, monkeypatch,
-                                                               desktop, asks):
+                                                               desktop, lights):
     """Issue #34: on KDE Plasma every helper before 1.16 turns the lock
     lights off after each dictation, and the desktop can follow them (the
     number pad stops typing numbers). Elsewhere only the light was seen to
-    go, so System check offers it without asking."""
+    go, so the question there is about the Shift it lets stick (#68)."""
     asked, updates, restarts, answer, parakeet = helper
     monkeypatch.setattr(secure_input, "running_version", lambda: "1.15")
     monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: desktop)
     _saved(monkeypatch, "F8")
     answer["update"] = False
     offers._offer_in_turn(restarts.append)
-    assert asked == (["1.15"] if asks else [])
-    assert parakeet == ([] if asks else [restarts.append])     # one offer a start
-    if asks:
-        for running in ("1.15", "1.13"):    # 1.13 can't report Ctrl+Space, unused here
-            assert secure_input.update_reason(running) == "lights"
-            text = offers.helper_update_text(running, "lights")
-            assert "Num Lock" in text and "number pad" in text and "Ctrl+Space" not in text
-    monkeypatch.setattr(secure_input, "running_version", lambda: secure_input.LOCK_LIGHTS_SINCE)
+    assert asked == ["1.15"] and parakeet == []     # one offer a start
+    for running in ("1.15", "1.13"):    # 1.13 can't report Ctrl+Space, unused here
+        reason = secure_input.update_reason(running)
+        assert reason == ("lights" if lights else "shift")
+        text = offers.helper_update_text(running, reason)
+        assert ("Num Lock" in text and "number pad" in text) is lights
+        assert "Ctrl+Space" not in text
+    # 1.16 puts the lights back: what's left to ask about is the Shift.
+    assert secure_input.update_reason(secure_input.LOCK_LIGHTS_SINCE) == "shift"
+
+
+def test_a_helper_that_lets_a_shift_stick_is_asked_about_on_any_desktop(helper, monkeypatch):
+    """#68: every helper before 1.18 leaves a Shift pressed a moment after
+    the dictation key held for the desktop, and what's typed next comes out
+    in capitals. The keys work, so nothing asked before, and System check
+    called the update "up to you"."""
+    asked, updates, restarts, answer, parakeet = helper
+    monkeypatch.setattr(secure_input, "running_version", lambda: "1.17")
+    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "xfce")
+    _saved(monkeypatch, "F8")
+    answer["update"] = False
     offers._offer_in_turn(restarts.append)
-    assert asked == (["1.15"] if asks else [])  # 1.16 puts the lights back: nothing to ask
+    assert asked == ["1.17"]
+    text = offers.helper_update_text("1.17", "shift")
+    assert "Shift" in text and "capitals" in text and "Num Lock" not in text
+    monkeypatch.setattr(secure_input, "running_version", lambda: secure_input.MODIFIERS_LET_UP_SINCE)
+    offers._offer_in_turn(restarts.append)
+    assert asked == ["1.17"]                    # 1.18 lets it up: nothing to ask
 
 
 def _saved(monkeypatch, hold, toggle="F9"):
@@ -202,16 +221,18 @@ def _saved(monkeypatch, hold, toggle="F9"):
                         lambda: types.SimpleNamespace(hotkey=hold, toggle_hotkey=toggle))
 
 
-@pytest.mark.parametrize("hold, asks", [(CTRL_SPACE, True), ("F8", False)])
+@pytest.mark.parametrize("hold, reason", [(CTRL_SPACE, "keys"), ("F8", "shift")])
 def test_a_saved_key_the_helper_cant_report_is_asked_about_at_start(helper, monkeypatch,
-                                                                    hold, asks):
+                                                                    hold, reason):
     """Left Ctrl+Space saved with helper 1.13 running (Not Now when it was
-    picked, or a backup loaded): holding it did nothing, and nothing asked."""
+    picked, or a backup loaded): holding it did nothing, and nothing asked.
+    With F8 the question is only for the Shift 1.13 lets stick."""
     asked, *_ = helper
     monkeypatch.setattr(secure_input, "running_version", lambda: "1.13")
+    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "gnome")
     _saved(monkeypatch, hold)
-    assert offers.offer_helper_update() is asks
-    assert asked == (["1.13"] if asks else [])
+    assert offers.offer_helper_update() is True
+    assert asked == ["1.13"] and secure_input.update_reason("1.13") == reason
 
 
 @pytest.mark.parametrize("toggle, outdated", [(CTRL_SPACE, ("1.13", "keys")), ("F9", None)])
@@ -234,3 +255,13 @@ def test_first_run_on_kde_offers_the_helper_that_keeps_num_lock_on(helper, monke
     if offered:
         text = welcome_dialog._helper_update_explanation("1.15", "lights", lights_only=True)
         assert "so Num Lock stays on" in text and "dictation keys work" not in text
+
+
+def test_first_run_leaves_the_stuck_shift_update_to_the_question_at_start(helper, monkeypatch):
+    """Its screen's words are for the keys, typing and Num Lock: offered
+    there, helper 1.17 was "required" for TuxTalk to type at all."""
+    monkeypatch.setattr(secure_input, "running_version", lambda: "1.17")
+    monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "gnome")
+    _saved(monkeypatch, "F8")
+    assert secure_input.update_reason("1.17") == "shift"
+    assert welcome_dialog.outdated_helper() is None

@@ -54,13 +54,15 @@ def outdated_helper():
     Plasma one that can turn Num Lock off ("lights"; secure_input.update_reason),
     else None. Fix Typing installs the new one, so first run, which asks
     nothing at start, offers it there rather than leave it to the question
-    at the next start."""
+    at the next start. One that only lets a Shift stick ("shift") is left
+    to that question, which says so: this screen's words are for the keys,
+    typing and Num Lock."""
     from . import secure_input
     if os.environ.get("FLATPAK_ID") or not secure_input.is_installed():
         return None
     running = secure_input.running_version()
     reason = secure_input.update_reason(running)
-    return (running, reason) if reason else None
+    return (running, reason) if reason in ("keys", "lights") else None
 
 
 def _helper_update_explanation(running, reason, lights_only):
