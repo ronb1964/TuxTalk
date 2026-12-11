@@ -8,8 +8,8 @@ control a person can change or press, named by the words the window shows
 for it (a tickbox's or button's own words, or the label tied to the control
 with set_mnemonic_widget, which is also what a screen reader names it by),
 under the headings it sits below (its tab, section title, folds and
-subheading), with what explains it: its tooltip and its label's, a
-dropdown's entries, a fold's summary. prefs_search_box shows the matches
+subheading), with what explains it: its tooltip, its label's and those
+of the boxes around it, a dropdown's entries, a fold's summary. prefs_search_box shows the matches
 and goes to the one picked.
 """
 from typing import NamedTuple
@@ -98,10 +98,18 @@ def _name(control, label):
     return " ".join(text.split()).rstrip(":").strip()
 
 
+def _around(widget):
+    """*widget* and the boxes around it, up to its tab."""
+    while widget is not None and not isinstance(widget, Gtk.Notebook):
+        yield widget
+        widget = widget.get_parent()
+
+
 def _words(control, label):
-    """The words that explain *control*: its tooltip and its label's, and a
-    dropdown's entries ("digits" finds Numbers)."""
-    words = [w.get_tooltip_text() or "" for w in (control, label) if w is not None]
+    """The words that explain *control*: its tooltip and its label's, a box's
+    around it (one tooltip on a row explains all of it, as Hands-free's
+    does), and a dropdown's entries ("digits" finds Numbers)."""
+    words = [w.get_tooltip_text() or "" for w in (*_around(control), label) if w is not None]
     if isinstance(control, Gtk.ComboBoxText):
         words += [row[0] or "" for row in control.get_model()]
     return " ".join(words)

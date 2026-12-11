@@ -71,6 +71,22 @@ def _light(widgets):
     GLib.timeout_add(_FOUND_MS, unlight)
 
 
+def _keyboard_target(control):
+    """Where the keyboard goes for *control*: itself, or for one greyed out
+    until a tickbox before it in its row is ticked (Hands-free's seconds,
+    Send's delay), that tickbox, which can take it; None for neither."""
+    if control.is_sensitive():
+        return control
+    child, parent = control, control.get_parent()
+    while isinstance(parent, Gtk.Box):
+        siblings = parent.get_children()
+        for sibling in reversed(siblings[:siblings.index(child)]):
+            if isinstance(sibling, Gtk.CheckButton) and sibling.is_sensitive():
+                return sibling
+        child, parent = parent, parent.get_parent()
+    return None
+
+
 class SearchBox:
     """The search box of the Preferences *window* and the results it shows in
     place of *notebook*: put .box above .stack, which holds the notebook."""
@@ -144,13 +160,14 @@ class SearchBox:
 
     def go_to(self, setting):
         """Show *setting*: its tab, its folds opened, scrolled into view once
-        they've slid open, the keyboard on it and it lit; the box empties."""
+        they've slid open, the keyboard on it (or on the tickbox that turns
+        it on, while it's greyed out) and it lit; the box empties."""
         self.clear()
         self.notebook.set_current_page(setting.page)
         opening = [fold for fold in setting.folds if not fold.is_open()]
         for fold in opening:
             fold.set_open(True)
-        setting.control.grab_focus()
+        (_keyboard_target(setting.control) or self.box).grab_focus()
         _light(setting.lit)
         page = self.notebook.get_nth_page(setting.page)
 

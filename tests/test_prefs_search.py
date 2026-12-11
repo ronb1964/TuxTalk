@@ -107,6 +107,29 @@ def test_a_search_opens_the_tab_and_fold_and_puts_the_keyboard_on_the_setting(pr
     assert window.search.stack.get_visible_child_name() == "tabs"
 
 
+@pytest.mark.parametrize("name, tickbox", [
+    ("seconds of silence", lambda w: "for hands-free" in w.get_label()),
+    ("Send", lambda w: w.get_label().startswith("Send each dictation")),
+])
+def test_a_greyed_out_setting_puts_the_keyboard_on_the_tickbox_that_turns_it_on(
+        prefs_window, name, tickbox):
+    """A greyed-out control can't take the keyboard: it stayed wherever it
+    was, and Space then pressed something else."""
+    window = prefs_window()
+    [setting] = [s for s in prefs_search.index(window.notebook) if s.name == name]
+    assert not setting.control.is_sensitive()
+    window.search.go_to(setting)
+    focus = window.window.get_focus()
+    assert isinstance(focus, Gtk.CheckButton) and tickbox(focus)
+
+
+def test_a_rows_explanation_finds_the_settings_in_it(prefs_window):
+    """Hands-free's tooltip is on its row: "talking" found neither its
+    tickbox nor its seconds."""
+    names = [s.name for s in _search(prefs_window(), "stop talking")]
+    assert "seconds of silence" in names and any("hands-free" in n for n in names)
+
+
 def test_words_in_any_order_case_and_accents_dont_count(prefs_window):
     window = prefs_window()
     expected = _search(window, "smart quotes")[0]
