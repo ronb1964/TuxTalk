@@ -123,7 +123,8 @@ def _uninstall_text(is_flatpak):
             "TuxTalk turned it on. It may ask for your password once. The speech and\n"
             "AI models sit in a download folder other apps share: they go only if you tick\n"
             "that box too. Your settings and Your Words stay unless you tick theirs, so\n"
-            "installing again picks up where you left off.\n"
+            "installing again picks up where you left off. TuxTalk's log goes either way,\n"
+            "since it can hold what you dictated.\n"
             f"If TuxTalk won't open, <tt>{command} --uninstall</tt>\n"
             "in a terminal does the same.")
 
@@ -253,6 +254,8 @@ def _values():
             "   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
             "     package and installs it through your system package manager (you'll be\n"
             "     asked for your password once), then offers to restart.\n"
+            "   – <b>Fedora / RHEL with TuxTalk's dnf repository:</b> <tt>sudo dnf upgrade</tt>\n"
+            "     brings it with your other updates; \"Download &amp; Install\" works too.\n"
             "   – <b>AppImage:</b> click \"Download &amp; Install\". It swaps in the new version\n"
             "     and restarts automatically.\n"
             "   – <b>From source:</b> Check for Updates shows the command that installs the\n"

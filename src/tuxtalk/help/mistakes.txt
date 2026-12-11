@@ -8,11 +8,11 @@
     click Always fix this. From then on it's fixed in every dictation, with any
     speech model. Handy for names, brands and technical terms, like
     "bamboo studio" → BambuStudio.
-  • Or just fix it by hand: retype the wrong word in the app, then hold
-    <b>{hold}</b>, say only <b>remember that</b>, let go. TuxTalk sees what you
-    changed in your last dictation and remembers it as Fix a Word would, up to
-    three names fixed in one dictation. If it sees nothing you fixed, the words are
-    typed as you said them.
+  • Or just fix it by hand: retype the wrong word in the app, then, in that same
+    window, hold <b>{hold}</b>, say only <b>remember that</b> (with voice commands in
+    German, <b>merk dir das</b>), let go. TuxTalk sees what you changed in your last
+    dictation and remembers it as Fix a Word would, up to three names fixed in one
+    dictation. If it sees nothing you fixed, the words are typed as you said them.
   • If you go on dictating instead, a small note asks <i>Remember “Kubernetes”
     when you say “cooper netties”?</i> Click Remember, or once you've finished
     that dictation, hold <b>{hold}</b>, say only <b>remember that</b>, let go.
@@ -20,8 +20,8 @@
     left alone, it goes 10 seconds after your dictation ends and asks the next
     time you fix it.
   • Both work in apps that let TuxTalk read the text around the cursor, when
-    you dictate in English, and only for a name or a term, not an everyday word.
-    A name you fix at the very start or end of a dictation counts too.
+    English is among the languages you dictate in, and only for a name or a term,
+    not an everyday word. A name you fix at the very start or end of a dictation counts too.
     Giving a name its capital counts too ("jellyfin" to "Jellyfin").
     When what it misheard is an everyday word ("on" for the brand Onn) or an
     abbreviation ("MB" for Emby), it offers the word beside it too ("on box"

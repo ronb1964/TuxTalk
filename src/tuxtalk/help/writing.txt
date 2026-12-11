@@ -425,6 +425,8 @@ menu item called that in the window you're in, as if you clicked it.
     VS Code and Discord show almost nothing: use the mouse grid there.
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which app
     you're in. Without it a note says so, and the mouse grid still works.
+  • On Wayland desktops the numbers need X (XWayland), which most have. Without it
+    <b>click</b> and a name still work.
   • In German: <b>klick auf Speichern</b> (or <b>auf Speichern klicken</b>), <b>Nummern
     anzeigen</b>.
 
@@ -451,8 +453,8 @@ Hold <b>{hold}</b>, say <b>mouse grid</b>, let go. Numbers 1 to 9 appear over th
   • A second screen carries on the numbers from 10. <b>cancel</b> closes the grid, and so
     does <b>Esc</b>, a minute of waiting, a click, or anything else you dictate.
   • With no grid showing, <b>left click</b>, <b>right click</b>, <b>double click</b> and
-    <b>middle click</b> click where the pointer already is. A bare number or <b>click</b>
-    is typed as a word then. <b>literal mouse grid</b> and <b>literal left click</b> type
+    <b>middle click</b> click where the pointer already is. With no click numbers showing
+    either, a bare number or <b>click</b> is typed as a word. <b>literal mouse grid</b> and <b>literal left click</b> type
     the words; while a grid shows, <b>literal five</b> and <b>literal click</b> do too.
   • If TuxTalk can't put the pointer exactly there, nothing is clicked and a note says
     so. On Wayland desktops the grid needs X (XWayland), which most have, and on X11
@@ -481,9 +483,9 @@ Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE it is saved in
 Pictures/Screenshots; elsewhere, where your desktop keeps them. GNOME may ask once.
 
 Hold <b>{hold}</b>, say <b>take a screenshot of this window</b>, let go. Just the window
-you're working in is saved. On GNOME and Pop!_OS your desktop's screenshot tool opens
+you're working in is saved. On GNOME and COSMIC your desktop's screenshot tool opens
 instead: choose Window in it (on GNOME, press W), click the window, then press Enter.
-Where a desktop can't take just one window, a note says so.
+Where a desktop can't take just one window, like Hyprland and Sway, a note says so.
 
 In a hands-free or Type at pause recording, the recording indicator may show in either
 picture.

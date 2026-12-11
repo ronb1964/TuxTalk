@@ -221,9 +221,10 @@ SECTIONS = (
                 _literal("period", ".", de="Punkt", es="punto"),
                 _literal("comma", ",", de="Komma", es="coma"),
                 _literal("press tab", "a tab character", de=("Tab drücken", "the Tab key")),
-                _literal("new line", "a line break", de="neue Zeile"),
-                _literal("question mark", "?", de="Fragezeichen"),
-                _literal("exclamation point", "!", de="Ausrufezeichen"),
+                _literal("new line", "a line break", de="neue Zeile", es="nueva línea"),
+                _literal("question mark", "?", de="Fragezeichen", es="signo de interrogación"),
+                _literal("exclamation point", "!", de="Ausrufezeichen",
+                         es="signo de exclamación"),
             )),
     Section("Undo", FIXING, commands=(
         _command(("delete last word", "undo last word", "remove last word"),
@@ -255,8 +256,10 @@ SECTIONS = (
         _command(("remember that", "remember those", "remember that word"),
                  "remember the names you fixed by hand in your last dictation, as Fix a Word "
                  "would", "remember",
-                 "Say it on its own, after retyping the word in the app. English dictation only "
-                 "for now", de=("merk dir das", "merke dir das")),
+                 "Say it on its own, in the same window, after retyping the word there. It "
+                 "works where TuxTalk can read the text around the cursor, as fitting a "
+                 "dictation into the sentence does, and for now only with English among the "
+                 "languages you dictate in", de=("merk dir das", "merke dir das")),
     )),
     Section("Changing Your Mind", FIXING,
             note="Needs <b>Fix self-corrections with AI</b> turned on in Preferences → "
@@ -362,7 +365,9 @@ SECTIONS = (
         _command(("move window to the other screen",),
                  "moves it to your other screen (with two or more)", "action",
                  de=("Fenster auf den anderen Bildschirm",)),
-    )),
+    ), note="On GNOME these need TuxTalk's GNOME extension. Hyprland and Sway have no "
+            "minimize or snapping; maximize fills the screen (on Sway, full screen), and "
+            "center needs a floating window. COSMIC says they can't be done there."),
     Section("Clicking by Name", APPS, labs=LABS_ACTIONS, commands=(
         _command(("click Save", "click on Open", "click the save button"),
                  "presses the button, link, tab or menu item called that in the window "
@@ -375,8 +380,12 @@ SECTIONS = (
                  de=("Nummern ausblenden",)),
     ), note="Two things with the same name each get a number: say the one you want. "
             "It works where apps tell the desktop's accessibility system what's in them "
-            "(KDE and GNOME apps, Firefox, Chrome); if nothing is called what you said, "
-            "the words are typed."),
+            "(KDE and GNOME apps, Firefox, Chrome), with Preferences → Advanced → "
+            "Fine-tuning → Turn on the desktop's accessibility; apps like Claude Desktop, "
+            "VS Code and Discord show almost nothing, so use the mouse grid there. On GNOME "
+            "it needs TuxTalk's GNOME extension, and on Wayland the numbers need XWayland "
+            "(without it, \"click\" and a name still work). If nothing is called what you "
+            "said, the words are typed."),
     Section("The Mouse", APPS, labs=LABS_ACTIONS, commands=(
         _command(("mouse grid", "show grid"),
                  "numbers each part of the screen (a second screen carries on from 10)",
@@ -401,7 +410,8 @@ SECTIONS = (
     ), note="Where the desktop's own zoom can be used (KDE, GNOME, Cinnamon) it zooms "
             "in about three times on the part you say, and goes back after the click. "
             "The pointer hides while the grid shows; a dot marks the spot. "
-            "With no grid showing, a bare number or <b>click</b> is typed as a word. "
+            "With no grid or click numbers showing, a bare number or <b>click</b> is typed "
+            "as a word. "
             "The grid closes by itself after a minute, a click, Esc, or anything else "
             "you dictate. If the pointer can't be put exactly there, nothing is clicked."),
     Section("Desktops", APPS, labs=LABS_ACTIONS, commands=(
@@ -416,7 +426,9 @@ SECTIONS = (
                   "move window to the previous desktop"),
                  "sends the window you're in there", "action",
                  de=("Fenster auf Desktop zwei",)),
-    )),
+    ), note="On GNOME these need TuxTalk's GNOME extension. X11 desktops have all but show "
+            "all windows. On Hyprland and Sway a desktop is a numbered workspace, and there's "
+            "no show desktop or show all windows. COSMIC says they can't be done there."),
     Section("Tabs and Pages", KEYS, labs=LABS_ACTIONS, commands=(
         _command(("new tab", "close tab", "next tab", "previous tab", "reopen tab"),
                  "in a browser or any app with tabs", "action",
@@ -465,8 +477,9 @@ SECTIONS = (
                  "action", de=("Bildschirmfoto machen",)),
         _command(("take a screenshot of this window", "screenshot this window",
                   "screenshot the window", "take a window screenshot"),
-                 "just the window you're in (GNOME and Pop!_OS: pick it in the screenshot "
-                 "tool)", "action", de=("Bildschirmfoto von diesem Fenster",)),
+                 "just the window you're in (GNOME and COSMIC: pick it in the screenshot "
+                 "tool; not on Hyprland or Sway)", "action",
+                 de=("Bildschirmfoto von diesem Fenster",)),
         _command(("what can I say", "show the voice commands"), "opens this list", "action",
                  de=("was kann ich sagen",)),
     )),

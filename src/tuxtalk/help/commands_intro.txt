@@ -3,9 +3,9 @@
 There are two kinds:
 • <b>Inside what you say</b>: punctuation and formatting, said as you talk. Hold your
   dictation key and say "see you tomorrow comma bring snacks period".
-• <b>On their own</b>: <b>delete last sentence</b>, <b>edit that</b>…, <b>fix that word</b>. Say
-  them right after the dictation they're about, as a dictation by themselves: hold
-  your dictation key, say only the command, let go.
+• <b>On their own</b>: <b>delete last sentence</b>, <b>edit that</b>…, <b>fix that word</b>,
+  <b>remember that</b>. Say them right after the dictation they're about, as a dictation
+  by themselves: hold your dictation key, say only the command, let go.
 
 The commands are English words, whatever language you dictate in, and most can be
 said in German too: Preferences → General → Change model, device or language, then set
