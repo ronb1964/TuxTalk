@@ -139,14 +139,18 @@ class DictationTray(ServiceLifecycle, Presets):
         from . import desktop_detect, extension_helper, gnome_extensions
         if os.environ.get('DEV_MODE') == '1' or not desktop_detect.is_gnome():
             return
-        self._extension_watch = gnome_extensions.watch_state(
-            extension_helper.EXTENSION_UUID, self._on_extension_state)
+        gnome_extensions.watch_state(extension_helper.EXTENSION_UUID, self._on_extension_state)
 
     def _on_extension_state(self, running: bool):
-        """The extension now runs (*running*) or doesn't: one menu either way."""
+        """The extension now runs (*running*) or doesn't: one menu either way.
+        Not shown while quitting or uninstalling, which turns the extension
+        off: the icon would come back with a working menu mid-uninstall.
+        _resume_after_uninstall shows it if the uninstall doesn't go ahead."""
         if running != self._should_show_tray:
             return
         self._should_show_tray = not running
+        if self._quitting:
+            return
         self.indicator.set_status(AppIndicator3.IndicatorStatus.PASSIVE if running
                                   else AppIndicator3.IndicatorStatus.ACTIVE)
         logger.info("GTK tray " + ("hidden: the GNOME extension is on now" if running

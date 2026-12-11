@@ -97,10 +97,10 @@ def state_handler(uuid: str, on_change):
 
 def watch_state(uuid: str, on_change):
     """Call *on_change* with whether *uuid* runs whenever GNOME Shell turns
-    it on or off, on the calling thread's main loop; the subscription, or
-    None when there's no session bus. Shell loads extensions at login
-    alongside the apps that start then, and the user can switch one in the
-    Extensions app at any time: a single look at start can be stale."""
+    it on or off, on the calling thread's main loop, for the life of the
+    process. Shell loads extensions at login alongside the apps that start
+    then, and the user can switch one in the Extensions app at any time: a
+    single look at start can be stale."""
     import gi
     gi.require_version("Gio", "2.0")
     from gi.repository import Gio, GLib
@@ -108,8 +108,8 @@ def watch_state(uuid: str, on_change):
         bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     except GLib.Error as e:
         logger.info(f"Not watching the GNOME extension's state: {e.message}")
-        return None
-    return bus.signal_subscribe("org.gnome.Shell", "org.gnome.Shell.Extensions",
+        return
+    bus.signal_subscribe("org.gnome.Shell", "org.gnome.Shell.Extensions",
                                 "ExtensionStateChanged", "/org/gnome/Shell", None,
                                 Gio.DBusSignalFlags.NONE, state_handler(uuid, on_change), None)
 

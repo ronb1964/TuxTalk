@@ -43,9 +43,9 @@ def test_another_extension_changing_is_ignored():
     assert _heard("appindicatorsupport@rgcjonas.gmail.com", state=1.0) == []
 
 
-def _tray(showing):
+def _tray(showing, quitting=False):
     statuses = []
-    return types.SimpleNamespace(_should_show_tray=showing,
+    return types.SimpleNamespace(_should_show_tray=showing, _quitting=quitting,
                                  indicator=types.SimpleNamespace(set_status=statuses.append)), \
         statuses
 
@@ -66,3 +66,12 @@ def test_a_state_it_already_shows_changes_nothing():
     tray, statuses = _tray(showing=False)
     DictationTray._on_extension_state(tray, True)
     assert statuses == []
+
+
+def test_the_icon_stays_hidden_while_an_uninstall_turns_the_extension_off():
+    """Uninstalling turns the extension off; the icon coming back then would
+    offer a working menu mid-uninstall. Kept in mind for an uninstall that's
+    cancelled (_resume_after_uninstall)."""
+    tray, statuses = _tray(showing=False, quitting=True)
+    DictationTray._on_extension_state(tray, False)
+    assert statuses == [] and tray._should_show_tray
