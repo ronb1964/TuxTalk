@@ -102,6 +102,11 @@ def click_by_name_numbers(run):
 @check(SECTION, "click_show_numbers",
        "“show numbers” numbers everything in the window, “hide numbers” takes them down")
 def click_show_numbers(run):
+    """No number is said here: they go in the order the app lists its
+    widgets, and what the desktop draws in the window (GNOME's title bar,
+    with its Close) can come before the four buttons, so no number is sure
+    to be a known button. A number pressing what it names is checked by
+    click_by_name_numbers, through the same numbers."""
     if why := run.window_blind():
         return Outcome("skip", why)
     with _mouse_on(run), apps_seen(run), _named_window(run):
