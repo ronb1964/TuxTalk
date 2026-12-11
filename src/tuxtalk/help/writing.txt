@@ -185,8 +185,9 @@ Change text by saying how you want it changed.
 1. Turn it on once: <b>Preferences → Advanced → TuxTalk Labs → Voice editing</b>. The first
    time, it downloads the AI ({AI_SIZE_TEXT}), unless self-corrections already did.
 2. Select some text in any app: a sentence, a paragraph, a list.
-3. Hold <b>Shift</b> together with your dictation key (<b>Shift+{hold}</b>) and say what you
-   want. Let go of the keys when you're done talking.
+3. Hold <b>Shift</b>, then press your dictation key with it (<b>Shift+{hold}</b>), and say
+   what you want. Let go of the keys when you're done talking. Shift goes down first: pressed
+   a moment after the key, it's a dictation.
    (Or tap <b>Shift+{toggle}</b> to start, say it, and tap <b>Shift+{toggle}</b> again to finish.)
    A dictation key that already has Shift in it (like Ctrl+Shift+K) can't take another:
    say <b>edit that</b> instead, as below.

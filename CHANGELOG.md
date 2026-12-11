@@ -5,6 +5,16 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A Shift pressed a moment after the dictation key, as when Shift and
+  Right Ctrl go down together for a voice edit, no longer stays held for
+  the desktop once it's let go. The desktop saw Shift go down before
+  TuxTalk took the keyboard, but never saw it come up, so everything typed
+  next came out in capitals until Shift was pressed again. TuxTalk now
+  tells the desktop that any Ctrl, Alt, Shift or Super held then went up,
+  as it does for the dictation key. Help now says Shift goes down first
+  for a voice edit: pressed after the key, it's a dictation. Thanks to
+  Andy (sxe, #68).
+
 - German voice commands: "wörtlich" with a pause after it ("wörtlich,
   Komma") types the word "Komma", as "literal, comma" does in English;
   the pause's comma made it the mark.

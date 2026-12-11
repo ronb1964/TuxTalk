@@ -20,6 +20,13 @@ the key comes up. The service's own read loop hears both injected events
 and skips them (is_own_injected_event), or the injected release would end
 the recording it just started.
 
+Every other modifier down on a keyboard being grabbed is balanced the same
+way. One pressed after the hotkey but before the grab (Right Shift a moment
+after a Right Ctrl dictation key, meant as a voice edit) went down for the
+desktop; let go while grabbed, its release never reached it, and the desktop
+held Shift until it was pressed again: the dictation came out in capitals
+(Discussion #68).
+
 Everything here runs on the input thread.
 """
 import contextlib
@@ -29,7 +36,7 @@ from evdev import ecodes
 
 from . import ctrl_kept, keyboard_devices, modifier_hotkeys
 from . import recording_state as rs
-from .hotkey_keys import keys_down
+from .hotkey_keys import MODIFIER_CODES, keys_down
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -93,7 +100,8 @@ def _undo_down_again(dev, code) -> None:
 
 
 def grab_keyboards_hiding(devices, codes) -> None:
-    """Grab the keyboards without leaving the desktop believing *codes* are held.
+    """Grab the keyboards without leaving the desktop believing *codes* are held,
+    or any other modifier (see the top).
 
     Only keys the kernel still reports as down are balanced: if one was already
     released (a very fast tap), the desktop saw that release and nothing is owed.
@@ -101,7 +109,35 @@ def grab_keyboards_hiding(devices, codes) -> None:
     so with kanata running, or on a Logitech one, the hotkey still reaches the
     focused app.
     """
-    keyboards, shown = [], set()    # shown: keys the desktop may still see down
+    keyboards, held, shown = _let_up_for_desktop(devices, set(codes) | MODIFIER_CODES)
+    hid = {code for _dev, code in held}
+    if also := hid - set(codes):
+        # A stuck Shift or Ctrl can then be told from one TuxTalk never saw.
+        names = ", ".join(sorted(ecodes.KEY[code] for code in also))
+        logger.info(f"Also hid from the desktop, held down as the keyboard was grabbed: {names}")
+    grab_all_devices(keyboards)
+    # Mark the keys down again. With the grab in place only we see this, and it
+    # lets the kernel pass us the real release when the key comes up. On a
+    # device the grab failed on, the desktop sees it too, but then it also sees
+    # the real release, so it stays balanced either way.
+    for dev, code in held:
+        inject_key(dev, code, 1)
+        if dev not in grabbed_devices:
+            shown.add(code)
+    # Caught down and held here; the hotkey helper says so itself once it has.
+    # Before note_hidden: typing let go on by it must find the compose its own.
+    modifier_hotkeys.note_compose_hidden({code for dev, code in held if dev in grabbed_devices
+                                          and not hasattr(dev, "held_now")},
+                                         modifier_hotkeys.compose_press())
+    modifier_hotkeys.note_hidden((set(codes) | hid) - shown,
+                                 [d for d in devices if d in grabbed_devices])
+
+
+def _let_up_for_desktop(devices, codes):
+    """Tell the desktop that those of *codes* down on *devices* went up,
+    before they're grabbed: (the keyboards to grab, [(keyboard, code)] for
+    each release sent, the codes the desktop may still see down)."""
+    keyboards, shown = [], set()
     for dev in devices:
         mouse_too = keyboard_devices.keyboard_is_mouse_too(dev)
         if mouse_too is None:
@@ -124,21 +160,7 @@ def grab_keyboards_hiding(devices, codes) -> None:
                 held.append((dev, code))
             else:
                 shown.add(code)
-    grab_all_devices(keyboards)
-    # Mark the keys down again. With the grab in place only we see this, and it
-    # lets the kernel pass us the real release when the key comes up. On a
-    # device the grab failed on, the desktop sees it too, but then it also sees
-    # the real release, so it stays balanced either way.
-    for dev, code in held:
-        inject_key(dev, code, 1)
-        if dev not in grabbed_devices:
-            shown.add(code)
-    # Caught down and held here; the hotkey helper says so itself once it has.
-    # Before note_hidden: typing let go on by it must find the compose its own.
-    modifier_hotkeys.note_compose_hidden({code for dev, code in held if dev in grabbed_devices
-                                          and not hasattr(dev, "held_now")},
-                                         modifier_hotkeys.compose_press())
-    modifier_hotkeys.note_hidden(set(codes) - shown, [d for d in devices if d in grabbed_devices])
+    return keyboards, held, shown
 
 
 def grab_all_devices(devices) -> None:
