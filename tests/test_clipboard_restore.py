@@ -633,3 +633,21 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
         for _ in range(5):
             assert cb._read_text() is cb._UNREADABLE
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
+
+
+def test_quitting_right_after_a_voice_edit_still_puts_the_copy_back(monkeypatch):
+    """On X11 the wait for a pasted rewrite's read is a thread that ends
+    with the service: a quit inside it lost the user's copy. The quit runs
+    the put back itself, once, as soon as its delay is up."""
+    class Board:
+        @staticmethod
+        def schedule(delay, fn):
+            fired.append(fn)            # held: the service quits first
+    fired, put_back = [], []
+    monkeypatch.setattr(cb, "_selection_board", lambda: Board)
+    cb.put_back_later(lambda also=(): put_back.append(also), 0.01, ("the rewrite",))
+    cb.put_back_now()
+    assert put_back == [("the rewrite",)]
+    fired[0]()                          # the thread getting there after all
+    cb.put_back_now()
+    assert put_back == [("the rewrite",)]

@@ -286,6 +286,14 @@ def _dictation_work_runs_at_once(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_voice_edit_put_back_waiting(monkeypatch):
+    """A voice edit's put back a test left waiting would run in a later
+    test's quit (clipboard.put_back_now), on that test's clipboard."""
+    from tuxtalk import clipboard
+    monkeypatch.setattr(clipboard, "_waiting_put_back", None)
+
+
+@pytest.fixture(autouse=True)
 def _no_followed_default_mic(monkeypatch):
     """Start each test without a tracked System Default mic. A test that runs
     the real _pick_input_device("") records the user's PipeWire default, and

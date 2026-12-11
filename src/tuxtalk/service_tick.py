@@ -6,6 +6,7 @@ picks up settings changed in Preferences without a restart."""
 import time
 
 from . import (
+    clipboard,
     dictation_worker,
     engine,
     hotkey_keys,
@@ -221,10 +222,12 @@ def _quit(cfg, svc: ServiceState) -> None:
 
 def _leave_the_clipboard() -> None:
     """Before the service exits: let the app read a dictation just pasted on
-    X11, put the user's copy back if that is still pending, and hand it to
-    the clipboard manager to keep. Bounded: about two seconds for each."""
+    X11, put the user's copy back if that is still pending (after a paste,
+    or a voice edit), and hand it to the clipboard manager to keep.
+    Bounded: about two seconds for each."""
     x11_clipboard.wait_for_paste()
     keyboard_output.restore_clipboard_now()
+    clipboard.put_back_now()
     x11_clipboard.keep_copy_at_quit()
 
 
