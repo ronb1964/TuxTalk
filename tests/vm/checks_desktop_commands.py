@@ -762,19 +762,59 @@ def _output(run):
     if _has(run, "wpctl"):
         return parse_output_volume(
             run.vm.ssh("wpctl get-volume @DEFAULT_AUDIO_SINK@", check=False).stdout)
+    return _pactl_output(run, "@DEFAULT_SINK@")
+
+
+def _pactl_output(run, sink):
+    """(percent, muted) of *sink* as pactl reads it, None when it can't."""
     return parse_output_volume(
-        run.vm.ssh("pactl get-sink-volume @DEFAULT_SINK@", check=False).stdout,
-        run.vm.ssh("pactl get-sink-mute @DEFAULT_SINK@", check=False).stdout)
+        run.vm.ssh(f"pactl get-sink-volume {shlex.quote(sink)}", check=False).stdout,
+        run.vm.ssh(f"pactl get-sink-mute {shlex.quote(sink)}", check=False).stdout)
 
 
-def _set_output(run, percent, muted):
-    """Set the default output's volume and mute."""
-    if _has(run, "wpctl"):
-        run.vm.ssh(f"wpctl set-volume @DEFAULT_AUDIO_SINK@ {percent / 100:.2f} && "
-                   f"wpctl set-mute @DEFAULT_AUDIO_SINK@ {int(muted)}", check=False)
-    else:
-        run.vm.ssh(f"pactl set-sink-volume @DEFAULT_SINK@ {percent}% && "
-                   f"pactl set-sink-mute @DEFAULT_SINK@ {int(muted)}", check=False)
+def _sinks(run):
+    """(the default output's name, the outputs there are by id and name), as
+    pactl says; their states (running, suspended) left out, which change
+    with every sound."""
+    default = run.vm.ssh("pactl get-default-sink", check=False).stdout.strip()
+    listed = run.vm.ssh("pactl list short sinks", check=False).stdout.splitlines()
+    return default, tuple(" ".join(line.split()[:2]) for line in listed)
+
+
+def _settled_sink(run):
+    """The default output's name once the sound server has stopped changing
+    its outputs (the same at two reads a second or two apart), "" when it
+    never did in 15 s. On Debian a 50% set right after TuxTalk's service
+    restarted often didn't stick for 10 s: most likely the service's start,
+    which asks the sound card for its devices, has the sound server bring
+    the output back, at the volume it last recorded for it."""
+    seen = []
+
+    def steady():
+        time.sleep(1)
+        seen.append(_sinks(run))
+        return len(seen) > 1 and seen[-1] == seen[-2] and seen[-1][0]
+    return _until(15, steady) or ""
+
+
+def _set_output(run, percent, muted, sink="@DEFAULT_SINK@"):
+    """Set an output's volume and mute through pactl: the sound server's own
+    record of the output, which it restores it from, where wpctl's set
+    was put back on Debian."""
+    sink = shlex.quote(sink)
+    run.vm.ssh(f"pactl set-sink-volume {sink} {percent}% && "
+               f"pactl set-sink-mute {sink} {int(muted)}", check=False)
+
+
+def _holds(run, percent, muted, reads=3):
+    """Whether the default output reads *percent* and *muted* each time,
+    half a second apart: a set put back a moment later isn't one."""
+    for read in range(reads):
+        if read:
+            time.sleep(0.5)
+        if not _close_to(run, percent, muted):
+            return False
+    return True
 
 
 @contextlib.contextmanager
@@ -786,11 +826,13 @@ def _output_restored(run):
         yield False
         return
     try:
-        # Set again until it's read back: right after TuxTalk's service
-        # restarts for a setting, a set could miss, and "volume down" from
-        # Debian's 40% then gave 35%, a fail that was the check's.
-        if not _until(10, lambda: _set_output(run, 50, False) or _close_to(run, 50, False)):
-            raise RuntimeError(f"the output stayed at {_output(run)}, not the 50% the check needs")
+        sink = _settled_sink(run)
+        if not sink or not _until(10, lambda: _set_output(run, 50, False, sink)
+                                  or _holds(run, 50, False)):
+            raise RuntimeError(
+                f"the output stayed at {_output(run)} (pactl: {_pactl_output(run, sink)}), "
+                f"not the 50% the check needs; the default output is {sink or 'unsettled'}, "
+                f"the outputs {'; '.join(_sinks(run)[1])}")
         yield True
     finally:
         _set_output(run, *start)

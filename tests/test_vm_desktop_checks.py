@@ -2,6 +2,8 @@
 (xprop, wpctl, pactl, the sound server's streams). A misread answer would
 pass or fail a check for the wrong reason, so each reading is pinned here.
 """
+import re
+import types
 from collections import namedtuple
 
 import pytest
@@ -197,3 +199,70 @@ def test_a_lock_screen_that_never_goes_down_is_reported(lock_screen_vm):
     assert desktop._unlock(vm, "3") is False
     assert vm.unlocks == desktop.UNLOCK_TRIES
     assert vm.session_calls == []
+
+
+class SoundServer:
+    """The VM's sound server as the volume checks' ssh commands see it: one
+    output at Debian's 40%, whose next *put_back* sets go back to 40% a
+    moment later, after one read (as when it brought the output back after
+    TuxTalk's start), its outputs still changing for the first *changing*
+    lists."""
+
+    def __init__(self, put_back=0, changing=0):
+        self.level, self.muted, self.put_back, self.changing = 40, False, put_back, changing
+        self.sets, self.pending, self.reads = [], False, 0
+
+    def ssh(self, command, check=True):
+        out = ""
+        if command.startswith("command -v"):
+            out = "/usr/bin/wpctl"
+        elif command.startswith("wpctl get-volume"):
+            self.reads += 1
+            if self.pending and self.reads == 2:
+                self.level, self.pending = 40, False
+            out = f"Volume: {self.level / 100:.2f}{' [MUTED]' if self.muted else ''}\n"
+        elif command == "pactl get-default-sink":
+            out = "alsa_output.pci\n"
+        elif command == "pactl list short sinks":
+            self.changing -= 1
+            ids = "51" if self.changing >= 0 and self.changing % 2 else "52"
+            out = f"{ids}\talsa_output.pci\tPipeWire\ts16le 2ch 48000Hz\tSUSPENDED\n"
+        elif command.startswith("pactl set-sink-volume"):
+            self.sets.append(command)
+            self.level = int(re.search(r"(\d+)%", command)[1])
+            self.muted = command.endswith(" 1")
+            self.pending, self.reads = self.put_back > 0, 0
+            self.put_back -= self.pending
+        return types.SimpleNamespace(stdout=out, returncode=0)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The checks' waits pass at once."""
+    import time
+    now = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    return now
+
+
+def _volume_setup(server):
+    run = types.SimpleNamespace(vm=server)
+    with desktop._output_restored(run) as ready:
+        during = server.level
+    return ready, during
+
+
+def test_the_volume_checks_start_at_50_once_the_output_holds_it(clock):
+    server = SoundServer(put_back=2, changing=3)
+    ready, during = _volume_setup(server)
+    assert ready and during == 50
+    assert server.level == 40       # put back afterwards
+    # Set by the output's name, once its outputs stopped changing.
+    assert all("alsa_output.pci" in command for command in server.sets[:-1])
+
+
+def test_an_output_that_never_holds_50_says_what_the_sound_server_reports(clock):
+    server = SoundServer(put_back=1000)
+    with pytest.raises(RuntimeError, match=r"stayed at \(40, False\).*alsa_output\.pci"):
+        _volume_setup(server)
