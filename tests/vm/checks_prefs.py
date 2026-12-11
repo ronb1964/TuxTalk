@@ -188,7 +188,8 @@ def prefs_audio_defaults(run):
                              "microphone")
 
 
-@check("Preferences", "prefs_mic_test", "Preferences mic test records and replays")
+@check("Preferences", "prefs_mic_test",
+       "Preferences mic test records, and Replay is offered afterwards")
 def prefs_mic_test(run):
     run.vm.ui("click", "button", "Start Recording", PREFS, check=True)
     time.sleep(0.5)
@@ -334,6 +335,9 @@ def prefs_key(run):
         time.sleep(1)
         if not search_focused():
             problems.append("opened, the keyboard wasn't in the search box")
+        # Read before sink_ready, which empties the test window.
+        if typed := run.sink_text():
+            problems.append(f"the first press typed {typed!r} into the test window")
         run.sink_ready()                      # the test window clicked in front
         run.vm.tap("ctrl", "alt", "o")
         if run.wait_log(mark, "Preferences already open; brought it to the front",
@@ -347,8 +351,8 @@ def prefs_key(run):
         shot = run.shot("prefs-key")
     finally:
         run.vm.ui("click", "button", "Cancel", PREFS, timeout=5)
-    if run.sink_text():
-        problems.append(f"the test window got {run.sink_text()!r}")
+    if typed := run.sink_text():
+        problems.append(f"the second press typed {typed!r} into the test window")
     outcome = verdict(problems, "Ctrl+Alt+O opened Preferences with the keyboard in the search "
                                 "box; pressed again it came back in front, the keyboard in the "
                                 "box; nothing typed into the test window")
