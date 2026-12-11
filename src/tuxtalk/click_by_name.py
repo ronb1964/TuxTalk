@@ -18,7 +18,7 @@ from . import (atspi_helper, beeps, click_match, click_numbers, click_targets, d
                focused_window, gtk_loop, keyboard_output, mouse_grid, notices,
                window_actions)
 from .click_phrases import NumbersRequest
-from .command_notices import say
+from .command_notices import say, say_focus_unknown
 from .logger import setup_logger
 from .mouse_phrases import MAX_NUMBER
 
@@ -80,6 +80,8 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
     """"click *name*": press the one thing called that, or number them when
     there are several; None when nothing is, or the window doesn't say."""
     where = focused_window.look()
+    if _focus_unknown(where, beeps_on):
+        return False
     found = _look()
     if found is None:
         logger.info("Click by name: the window doesn't tell what's in it; typed as words")
@@ -100,6 +102,8 @@ def _click_named(name: str, beeps_on: bool) -> bool | None:
 def _number_all(beeps_on: bool) -> bool:
     """"show numbers": a number beside everything that can be clicked."""
     where = focused_window.look()
+    if _focus_unknown(where, beeps_on):
+        return False
     found = _look()
     if found is None:
         say("cant_see_buttons", beeps_on)
@@ -109,6 +113,16 @@ def _number_all(beeps_on: bool) -> bool:
         say("nothing_to_number", beeps_on)
         return False
     return _put_up(targets[:MAX_NUMBER], box, where, beeps_on)
+
+
+def _focus_unknown(where, beeps_on: bool) -> bool:
+    """Whether the desktop didn't say which app has the focus (GNOME
+    without TuxTalk's extension), the look *where* has no class: said so,
+    as blaming the window, or typing "click Save" as words, would be wrong."""
+    if where[0] is not None or focused_window.is_own(where):
+        return False
+    say_focus_unknown(beeps_on)
+    return True
 
 
 def _put_up(targets, box, where, beeps_on: bool) -> bool:

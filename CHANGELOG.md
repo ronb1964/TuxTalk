@@ -168,7 +168,9 @@ before 0.15.0, so older entries use that name.
   clicked: say the number; Esc, "hide numbers" or clicking into another
   window takes them down. A folder or file in a list is clicked with the
   pointer, checked on the spot first, with nothing flashing up. If nothing is
-  called what you said, the words are typed. In German, "klick auf
+  called what you said, the words are typed. On GNOME it needs TuxTalk's
+  GNOME extension on, which tells it which app you're in; without it a
+  note says so. In German, "klick auf
   Speichern" and "Nummern anzeigen". Works in a password field too, where
   nothing is typed: "click Sign in".
 

@@ -420,6 +420,8 @@ menu item called that in the window you're in, as if you clicked it.
     <b>Preferences → Advanced → Fine-tuning → Turn on the desktop's accessibility</b>, and
     an app opened before it was turned on needs opening again. Apps like Claude Desktop,
     VS Code and Discord show almost nothing: use the mouse grid there.
+  • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which app
+    you're in. Without it a note says so, and the mouse grid still works.
   • In German: <b>klick auf Speichern</b> (or <b>auf Speichern klicken</b>), <b>Nummern
     anzeigen</b>.
 

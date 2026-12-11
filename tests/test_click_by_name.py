@@ -562,6 +562,19 @@ def test_a_window_that_doesnt_say_whats_in_it_types_the_words(window, monkeypatc
     assert click_by_name.act(ClickRequest(name="save"), beeps_on=True) is None
 
 
+@pytest.mark.parametrize("request_", [ClickRequest(name="save"), NumbersRequest("show")])
+def test_where_the_desktop_doesnt_say_which_app_has_the_focus_it_says_so(window, monkeypatch,
+                                                                          request_):
+    """GNOME without TuxTalk's extension: "click Save" was typed as words,
+    and "show numbers" blamed the app for not telling what's in it."""
+    told = []
+    window.add(BUTTON, "Save", ["click"])
+    monkeypatch.setattr(focused_window, "look", lambda *a: (None, None))
+    monkeypatch.setattr(click_by_name, "say_focus_unknown", told.append)
+    assert click_by_name.act(request_, beeps_on=True) is False
+    assert told == [True] and _pressed(window) == [] and window.seen["said"] == []
+
+
 def test_show_numbers_numbers_everything_that_can_be_clicked(window):
     window.add(BUTTON, "", ["click"])           # no name: a number still reaches it
     window.add(LINK, "Docs", ["jump"])
