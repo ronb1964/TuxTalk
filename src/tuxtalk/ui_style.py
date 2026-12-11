@@ -89,10 +89,12 @@ _sheets_on_screen = set()
 def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION) -> bool:
     """Put the stylesheet *css* on the default screen, once per process for
     each sheet. On the screen, as a provider on a window's own style context
-    never reaches the widgets inside it; each sheet scopes its rules with a
-    class of its own. False when there is no screen (a headless run) or the
-    sheet didn't load (logged): the window then opens in the theme's look
-    rather than not at all."""
+    never reaches the widgets inside it. A sheet's rules reach every window
+    of the process, so most scope theirs with a class of their own; the
+    tray menu's doesn't, and styles every menu in the tray's process. False
+    when there is no screen (a headless run) or the sheet didn't load
+    (logged): the window then opens in the theme's look rather than not at
+    all."""
     if css in _sheets_on_screen:
         return True
     screen = Gdk.Screen.get_default()

@@ -6,15 +6,14 @@ hotkey on to the focused app too, and a terminal prints a "~". Each desktop
 has its own way to hold a key back: a KWin script on KDE (kwin_hotkeys), the
 GNOME extension (gnome_hotkeys), COSMIC's custom shortcuts (cosmic_hotkeys),
 key bindings on Hyprland and Sway (tiling_hotkeys) and an X grab elsewhere
-on X11 (x11_hotkeys). Which keys are claimed is
-decided once, here, so the desktops can't drift apart: F-keys, Scroll Lock,
-modifier combos and Left Ctrl+Space, never a bare letter or a bare Space.
-A desktop shortcut can't tell the two Ctrl keys apart, so Right Ctrl+Space
-is held back from the app as well while dictation is on. Keys are named the way Qt names
-them ("Shift+F8", "ScrollLock", "Meta+F9"), which KDE reads as they are and
-the others turn into their own syntax, the key by its X keysym (keysym);
-qt_key_code gives the number KDE
-reports a key in, for kwin_hotkeys alone.
+on X11 (x11_hotkeys). Which keys are claimed is decided once, here, so the
+desktops can't drift apart: F-keys, Scroll Lock, modifier combos and Left
+Ctrl+Space, never a bare letter or a bare Space. A desktop shortcut can't
+tell the two Ctrl keys apart, so Right Ctrl+Space is held back from the app
+as well while dictation is on. Keys are named the way Qt names them
+("Shift+F8", "ScrollLock", "Meta+F9"), which KDE reads as they are and the
+others turn into their own syntax, the key by its X keysym (keysym);
+qt_key_code gives the number KDE reports a key in, for kwin_hotkeys alone.
 """
 
 # TuxTalk's modifier names -> Qt's.

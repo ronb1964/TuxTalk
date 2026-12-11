@@ -5,7 +5,6 @@ whenever the dictation history changes. A click goes to the tray's action."""
 import gi
 
 gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import tray_presets  # noqa: E402
@@ -15,7 +14,8 @@ from .ui_style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
 
-# CSS styling for the tray popup menu (solid dark background for readability)
+# The tray menu's look (a solid dark background, for readability). Unscoped:
+# it reaches every menu the tray's process shows, a dropdown's list included.
 _MENU_CSS = b"""
 menu {
     background-color: #2d2d2d;

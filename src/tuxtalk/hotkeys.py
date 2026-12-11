@@ -1,9 +1,9 @@
 """The hotkeys, read from the keyboards themselves (evdev) or from the
 installed hotkey helper: hold to dictate, tap to toggle, a double-tap for
-hands-free, Shift for a voice edit, Esc to cancel, and the Voice Commands
-and Paste Last Dictation combos. run() is the input loop; each pass it also
-runs the service's shared tick (service_tick.tick), and keyboards that come
-and go are picked up while no recording runs."""
+hands-free, Shift for a voice edit, Esc to cancel, and the Voice Commands,
+Paste Last Dictation and Open Preferences combos. run() is the input loop;
+each pass it also runs the service's shared tick (service_tick.tick), and
+keyboards that come and go are picked up while no recording runs."""
 import atexit
 import os
 import sys
