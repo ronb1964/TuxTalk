@@ -165,6 +165,20 @@ def test_one_to_nine_stay_words(text, expected):
     assert to_digits(text, "en", small_as_words=True) == expected
 
 
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, expected", [
+    ("the call is at eleven oh five", "the call is at 11:05"),
+    ("the call is at one oh five", "the call is at 1:05"),
+    ("call me at eleven oh two", "call me at 11:02"),
+    ("lunch is two oh five pm", "lunch is 2:05 PM"),
+    ("built in nineteen oh five", "built in 1905"),
+])
+def test_oh_five_is_a_time_whichever_way_numbers_are_written(text, expected, small_as_words):
+    """With "Digits from 10 up" the "five" of "oh five" stayed a word ("at 11
+    oh five"), and "one" and "two" always did ("at 1 oh 5", "at 11 oh two")."""
+    assert to_digits(text, "en", small_as_words=small_as_words) == expected
+
+
 @pytest.mark.parametrize("text, expected", [
     # Parakeet Ultra writes some small counts as digits itself (Ron's 0.17 test).
     ("I have 3 cats and 25 chickens.", "I have three cats and 25 chickens."),

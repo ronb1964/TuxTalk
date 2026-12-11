@@ -48,6 +48,20 @@ def test_dont_explain_again_is_kept(problems):
     assert problems["windows"] == [] and problems["labels"] and problems["notices"] == []
 
 
+def test_a_tick_that_cant_be_saved_keeps_the_earlier_ones(problems, monkeypatch, caplog):
+    """The file was emptied before it was written: a disk that failed
+    part-way lost every "Don't explain this again" ticked before."""
+    import os
+
+    def no_sync(fd):
+        raise OSError(28, "No space left on device")
+    explain.never_again("nav_terminal")
+    monkeypatch.setattr(os, "fsync", no_sync)
+    explain.never_again("nothing_said")
+    assert not explain.should_explain("nav_terminal") and explain.should_explain("nothing_said")
+    assert "Could not save the explained kinds" in caplog.text
+
+
 def test_a_real_error_keeps_the_notification(problems):
     notices.edit_problem("shortcut_failed", False)
     assert problems["windows"] == [] and problems["notices"]
@@ -98,8 +112,13 @@ def test_a_file_of_the_wrong_shape_is_ticked_again_not_emptied(tmp_path, monkeyp
 
 
 def test_a_tick_that_cant_be_saved_is_logged(tmp_path, monkeypatch, caplog):
-    monkeypatch.setattr(explain, "_never_path", lambda: str(tmp_path / "gone" / "explained.json"))
-    explain.never_again("terminal")
+    locked = tmp_path / "read-only"
+    locked.mkdir(mode=0o500)
+    monkeypatch.setattr(explain, "_never_path", lambda: str(locked / "explained.json"))
+    try:
+        explain.never_again("terminal")
+    finally:
+        locked.chmod(0o700)
     assert "Could not save the explained kinds" in caplog.text
     assert "Could not read" not in caplog.text            # no file yet is no problem
 

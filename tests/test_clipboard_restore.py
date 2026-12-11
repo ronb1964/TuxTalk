@@ -769,6 +769,52 @@ def test_two_quick_voice_edits_put_back_the_copy_not_the_first_rewrite(monkeypat
     assert board.data == b"what I copied"
 
 
+def test_a_voice_edit_waits_out_the_last_edits_delay_before_its_copy(monkeypatch):
+    """The next edit ran the last one's put back at once: a slow app
+    (LibreOffice, or any app on X11) that hadn't yet read the rewrite pasted
+    then pasted the user's copy instead. It runs once the delay is up."""
+    board = FakeBoard(selected="second selection")
+    board.install(monkeypatch)
+    clock, put_back_at = [0.0], []
+    monkeypatch.setattr(cb, "time", types.SimpleNamespace(
+        monotonic=lambda: clock[0], sleep=lambda s: clock.__setitem__(0, clock[0] + s)))
+    monkeypatch.setattr(cb.WaylandSelection, "schedule", staticmethod(lambda delay, fn: None))
+    cb.put_back_later(lambda also=(): put_back_at.append(clock[0]), 1.0, ("first rewrite",))
+    clock[0] = 0.25                     # the next edit starts a quarter second on
+    cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    assert put_back_at == [1.0]
+
+
+def test_a_voice_edit_isnt_started_while_the_last_ones_copy_is_still_going_back(monkeypatch):
+    """The last edit's put back was still inside its write when the next
+    edit gave up waiting for it: the next edit saved the last rewrite as
+    the user's copy, and the late write landed over its probe. The next
+    edit is refused instead (the notice says the clipboard couldn't be
+    used), the clipboard left to the put back under way."""
+    board = FakeBoard(selected="second selection")
+    board.install(monkeypatch)
+    monkeypatch.setattr(cb, "PUT_BACK_FINISH_S", 0.05)
+    began, finish = threading.Event(), threading.Event()
+
+    def put_back(also=()):
+        began.set()
+        finish.wait(5)                  # wl-copy not done yet
+
+    class Board(cb.WaylandSelection):
+        @staticmethod
+        def schedule(delay, fn):
+            threading.Thread(target=fn, daemon=True).start()
+    monkeypatch.setattr(cb, "_selection_board", lambda: Board)
+    cb.put_back_later(put_back, 0.0, ("first rewrite",))
+    assert began.wait(5)
+    try:
+        with pytest.raises(cb.ClipboardUnavailable):
+            cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+        assert board.sensitive_writes == []     # no probe offered
+    finally:
+        finish.set()
+
+
 def test_quitting_while_the_copy_is_going_back_waits_for_it(monkeypatch):
     """The put back's own thread had just started when the user quit: the
     quit saw nothing waiting and went on, and the thread ended with the

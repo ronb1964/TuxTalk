@@ -90,8 +90,9 @@ def resume_media_players():
 CHANNELS = 1
 
 
-def feed_indicator(indicator, indata, spectrum_processor):
-    """Feed the recording indicator the data its active style needs.
+def feed_indicator(indicator, indata, spectrum_processor, generation=None):
+    """Feed the recording indicator the data its active style needs, from
+    the recording whose *generation* its start_recording gave.
 
     The RMS level is always cheap and drives the orb and the color brightness.
     Raw samples (waveform, radial) and the FFT spectrum (bars) are computed
@@ -103,9 +104,10 @@ def feed_indicator(indicator, indata, spectrum_processor):
 
     style = getattr(indicator, "style", "orb")
     if style in ("waveform", "radial"):
-        indicator.set_waveform(audio.astype(np.float32) / 32768.0)
+        indicator.set_waveform(audio.astype(np.float32) / 32768.0, generation)
     elif style == "bars" and spectrum_processor is not None:
-        indicator.set_spectrum(spectrum_processor.process(audio.astype(np.float32) / 32768.0))
+        indicator.set_spectrum(spectrum_processor.process(audio.astype(np.float32) / 32768.0),
+                               generation)
 
 
 def pick_input_device(mic_substring: str | None):
@@ -306,7 +308,7 @@ def _sd_callback(rec, indata, frames_count, time_info, status):
 
     # Feed the recording indicator whatever its active style needs.
     if indicator:
-        feed_indicator(indicator, indata, spectrum_processor)
+        feed_indicator(indicator, indata, spectrum_processor, rec.indicator_generation)
 
 
 # What each detector _heard feeds is for, in its log line.
@@ -494,7 +496,7 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     if indicator:
         try:
             indicator.show_at_position()
-            indicator.start_recording()
+            rec.indicator_generation = indicator.start_recording()
         except Exception as e:
             logger.error(f"Failed to show recording indicator: {e}", exc_info=True)
 

@@ -664,9 +664,11 @@ def _selection_board():
 _waiting_put_back = None
 _waiting_lock = threading.Lock()
 # How long the quit, or the next voice edit, waits for a put back already
-# under way on its own thread before going on without it. Most take a
-# moment; one held up by an app that doesn't answer (each read gives up
-# after a second on Wayland, about twice READ_WAIT_S on X11) may not.
+# under way on its own thread. Most take a moment; one held up may not: on
+# Wayland each read gives up on an app after a second, and wl-copy after a
+# few; on X11 getting onto GTK's thread is given up on after READ_WAIT_S and
+# the owner's answer after READ_WAIT_S more, but a callback GTK's thread has
+# started runs to its end, which a slow X server can hold up.
 PUT_BACK_FINISH_S = 2.0
 
 
@@ -708,16 +710,20 @@ def put_back_now():
 
 def _finish_waiting_put_back(after_its_delay):
     """Run the latest voice edit's put back if it's still waiting (once its
-    delay is up, *after_its_delay*), and wait for it to finish."""
+    delay is up, *after_its_delay*), and wait for it to finish, up to
+    PUT_BACK_FINISH_S. Whether it has: False while it is still under way."""
     with _waiting_lock:
         waiting = _waiting_put_back
-    if waiting is not None:
-        due, run, done = waiting
-        if after_its_delay:
-            time.sleep(max(0.0, due - time.monotonic()))
-        run()
-        if not done.wait(PUT_BACK_FINISH_S):
-            logger.warning("The last voice edit's clipboard was still being put back")
+    if waiting is None:
+        return True
+    due, run, done = waiting
+    if after_its_delay:
+        time.sleep(max(0.0, due - time.monotonic()))
+    run()
+    if not done.wait(PUT_BACK_FINISH_S):
+        logger.warning("The last voice edit's clipboard was still being put back")
+        return False
+    return True
 
 
 class ClipboardUnavailable(Exception):
@@ -741,16 +747,21 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
     selection (some move the cursor when they do). *selections_on_primary*
     says the app puts every selection on the primary selection, so with
     nothing there nothing was selected. Raises ClipboardUnavailable when the
-    marker can't be put on the clipboard, the app the clipboard went to
-    doesn't answer, or the clipboard can't be read within SELECTION_READ_S:
-    no step that waits for an app or the X server waits past it, and the
-    user's copy then goes back as for an app that doesn't answer. Wayland's
-    clipboard or X11's (_selection_board)."""
+    edit before's clipboard is still being put back, the marker can't be
+    put on the clipboard, the app the clipboard went to doesn't answer, or
+    the clipboard can't be read within SELECTION_READ_S: no step that waits
+    for an app or the X server waits past it, and the user's copy then goes
+    back as for an app that doesn't answer. Wayland's clipboard or X11's
+    (_selection_board)."""
     import secrets
     sleep = sleep or time.sleep
-    # The edit before's put back, if still waiting, goes first: else its
-    # rewrite would be saved here as the user's copy, and the copy lost.
-    _finish_waiting_put_back(after_its_delay=False)
+    # The edit before's put back goes first, once its delay is up (a slow
+    # app may not have read the rewrite pasted yet): else its rewrite would
+    # be saved here as the user's copy, and the copy lost. One still under
+    # way could land over this edit's probe, so this edit waits for another
+    # go rather than share the clipboard with it.
+    if not _finish_waiting_put_back(after_its_delay=True):
+        raise ClipboardUnavailable("the last voice edit's clipboard is still being put back")
     board = _selection_board()
     deadline = time.monotonic() + SELECTION_READ_S
     _read_failures.worked("read")       # this check logs its own first failure
@@ -793,21 +804,10 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
         logger.warning(f"Couldn't use the clipboard to read the selection: {e}")
         raise ClipboardUnavailable(str(e)) from e
     current, had_its_wait = _copy_put_there(board, send_copy, marker, wait, deadline, sleep)
+    why = _no_answer(current, marker, had_its_wait, deadline)
+    if why:
+        _give_up_unanswered(board, saved, current == marker, put_back, deadline, why)
     copied = current if current not in (None, _UNREADABLE, marker) else None
-    if (current is _UNREADABLE or (current is None and time.monotonic() >= deadline)
-            or (current == marker and not had_its_wait)):
-        # The app took the clipboard with its Ctrl+C and doesn't answer, or
-        # the time is up with no answer either way: the user's copy goes
-        # back over whatever is there rather than be lost with it. The probe
-        # still there is only an answer (nothing selected) once the app has
-        # had its whole wait: a slow app's copy may yet land over it.
-        logger.warning("The clipboard didn't answer in time; can't tell what's selected")
-        if saved is not NOTHING:
-            board.write_back_unanswered(saved, deadline=deadline)
-        elif current == marker:
-            # Nothing to put back, but the probe mustn't be the next Ctrl+V.
-            put_back(deadline=_time_to_read(deadline))
-        raise ClipboardUnavailable("the clipboard's owner didn't answer in time")
     rejected = copied
     if copied and _line_copied(copied, selections_on_primary,
                                lambda: board.primary(deadline=deadline)):
@@ -822,6 +822,33 @@ def copy_selection(send_copy, wait=COPY_WAIT_S, sleep=None, on_line_copied=None,
         return None, put_back
     text = copied
     return text, put_back
+
+
+def _no_answer(current, marker, had_its_wait, deadline):
+    """Why *current*, what the clipboard held after the copy, says nothing
+    about the selection, or None when it does: the app took the clipboard
+    with its Ctrl+C and doesn't answer, or the time is up with no answer
+    either way. The probe (*marker*) still there is only an answer (nothing
+    selected) once the app has had its whole wait: a slow app's copy may
+    yet land over it."""
+    if current is _UNREADABLE or (current is None and time.monotonic() >= deadline):
+        return "the clipboard didn't answer in time"
+    if current == marker and not had_its_wait:
+        return "too little time was left for the app to copy"
+    return None
+
+
+def _give_up_unanswered(board, saved, probe_there, put_back, deadline, why):
+    """For copy_selection when the clipboard gave no answer (*why*): the
+    user's copy *saved* goes back over whatever is there rather than be lost
+    with it; with none kept, the probe (when *probe_there*) mustn't be the
+    next Ctrl+V. Raises ClipboardUnavailable."""
+    logger.warning(f"Can't tell what's selected: {why}")
+    if saved is not NOTHING:
+        board.write_back_unanswered(saved, deadline=deadline)
+    elif probe_there:
+        put_back(deadline=_time_to_read(deadline))
+    raise ClipboardUnavailable(why)
 
 
 def _time_to_read(deadline):

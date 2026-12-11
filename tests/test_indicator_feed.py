@@ -13,10 +13,10 @@ class StubInd:
     def set_audio_level(self, v):
         self.level = v
 
-    def set_waveform(self, s):
-        self.waveform = s
+    def set_waveform(self, s, generation=None):
+        self.waveform, self.generation = s, generation
 
-    def set_spectrum(self, b):
+    def set_spectrum(self, b, generation=None):
         self.spectrum = b
 
 
@@ -55,3 +55,17 @@ def test_bars_without_a_processor_does_not_crash(app):
     ind = StubInd("bars")
     recording.feed_indicator(ind, _samples(), None)   # no processor available
     assert ind.level is not None                  # still fed the level
+
+
+def test_each_recordings_sound_says_which_recording_it_is(app, monkeypatch):
+    """What lets the indicator drop a block an earlier recording's audio
+    thread hands over late, once the next recording has started."""
+    from conftest import next_recording
+    from tuxtalk import recording_state as rs
+    ind = StubInd("waveform")
+    monkeypatch.setattr(recording, "indicator", ind)
+    monkeypatch.setattr(rs.state, "is_recording", True)
+    rec = next_recording()
+    rec.indicator_generation = 7
+    recording._sd_callback(rec, _samples().reshape(-1, 1), 512, None, None)
+    assert ind.generation == 7

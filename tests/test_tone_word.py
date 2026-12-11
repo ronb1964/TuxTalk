@@ -295,6 +295,10 @@ def test_a_rewrite_that_changes_a_number_or_the_meaning_is_not_used(before, afte
     ("The part isn't available.", "Unfortunately, the part is unavailable."),
     ("Ich kann morgen nicht kommen.", "Leider kann ich morgen nicht kommen."),
     ("Das geht nicht.", "Das ist leider nicht möglich."),
+    ("Je ne peux pas venir demain.", "Malheureusement, je ne peux pas venir demain."),
+    ("Ik kan morgen niet komen.", "Helaas kan ik morgen niet komen."),
+    # English's "non-" is no "not": the rewrite can drop it.
+    ("The non-profit will not pay.", "Unfortunately, the charity will not pay."),
 ])
 def test_a_fair_rewrite_is_still_used(before, after):
     assert restyle_keeps_facts(before, after)
@@ -384,6 +388,11 @@ def test_a_tone_on_text_already_typed_gets_the_same_check(answer, kept, monkeypa
     ("Ich kann nicht kommen.", "Ich kann kommen."),
     ("Wir haben keine Zeit.", "Wir haben Zeit."),
     ("Nunca pagaré la factura.", "Pagaré la factura."),
+    ("Je ne peux pas venir demain.", "Je peux venir demain."),
+    ("Ik kan morgen niet komen.", "Ik kan morgen komen."),
+    ("Non posso venire domani.", "Posso venire domani."),
+    ("Não posso ir amanhã.", "Posso ir amanhã."),
+    ("Er hat keineswegs recht.", "Er hat recht."),
     # Made "feel free", it says the same, but another "not" still counts.
     ("Don't hesitate to call me. Don't pay him.", "Feel free to call me. Pay him."),
 ])

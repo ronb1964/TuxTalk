@@ -162,8 +162,8 @@ before 0.15.0, so older entries use that name.
 - A tone rewrite that adds a "not", or drops one of several ("I can't come
   and I won't pay" made "... and I will pay"), is no longer typed: your
   words are typed as you said them, as when every "not" was dropped.
-  German and Spanish ones count too: "Ich kann nicht kommen" made more
-  formal as "Ich kann kommen" was typed.
+  German, Spanish, French, Italian, Portuguese and Dutch ones count too:
+  "Ich kann nicht kommen" made more formal as "Ich kann kommen" was typed.
 
 - German voice editing: "die Punkte entfernen" keeps the period of every day
   in a date span ("3./4. Mai", "3. bis 5. Mai"), not only the last one's.
@@ -356,6 +356,16 @@ before 0.15.0, so older entries use that name.
   modifiers held), and Esc only when there is a recording to cancel.
   That holds with a dictation key on the same letter too: with Super+P
   dictating, Ctrl+Alt+P counts as using TuxTalk; it didn't.
+
+- Transcribe a File's Earlier Transcripts offers Clear This List even when
+  the transcripts kept can't be read (the list was damaged, or only a
+  damaged copy set aside is left), so they can still be deleted from the
+  window; it had nothing to offer then. The list is also saved to the disk
+  before it replaces the last one, so a power cut right after a transcript
+  can't leave the transcripts kept an empty file.
+
+- Ticking "Don't explain this again" on a full disk no longer loses the
+  ones ticked before: the file was emptied before the new list was written.
 
 ## [0.27.0] - 2026-12-08
 

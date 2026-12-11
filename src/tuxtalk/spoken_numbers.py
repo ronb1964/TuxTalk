@@ -79,15 +79,21 @@ _BEFORE_A_DECIMAL = frozenset({
 # Three or more digits read out one at a time: a zip code, a PIN, a phone
 # number. text2num gives "08 6 2 0" for "zero eight six two zero".
 _RE_DIGIT_RUN = re.compile(r"(?<![\d.,:])\b(?:0\d|\d)(?: \d\b){2,}(?![.,:]?\d)")
-# An hour's minutes as English says them: "30", or "oh 5" for :05.
-_MINUTES = r"([0-5]\d|oh \d)"
-# "at 7 30", "by 11 oh 5": an hour of 1-12 and its minutes after a time word.
+_SMALL_WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+# A digit, or one to nine as a word: text2num leaves those below 10 words
+# with "Digits from 10 up", and "one" and "two" always (_one_and_two's).
+_DIGIT = r"(?:\d|" + "|".join(_SMALL_WORDS) + ")"
+# An hour's minutes as English says them: "30", or "oh 5" or "oh five" for :05.
+_MINUTES = r"([0-5]\d|oh " + _DIGIT + ")"
+# An hour of 1-12, "one" to "nine" too.
+_HOUR = r"(1[0-2]|[1-9]|" + "|".join(_SMALL_WORDS) + ")"
+# "at 7 30", "by 11 oh 5", "at one oh five": an hour and its minutes after a time word.
 _RE_TIME_AFTER_WORD = re.compile(
-    r"\b(at|by|until|till|from|before|after|around|about|to)\s+(1[0-2]|[1-9]) "
+    r"\b(at|by|until|till|from|before|after|around|about|to)\s+" + _HOUR + " "
     + _MINUTES + r"\b", re.IGNORECASE)
 # "7 15 pm", "12 oh 5 pm": an hour and minutes right before am/pm.
 _RE_TIME_BEFORE_AMPM = re.compile(
-    r"\b(1[0-2]|[1-9]) " + _MINUTES + r"(?=\s*[ap]\.?\s*m\b\.?)", re.IGNORECASE)
+    r"\b" + _HOUR + " " + _MINUTES + r"(?=\s*[ap]\.?\s*m\b\.?)", re.IGNORECASE)
 # "19 84", "20 25": the two halves of a spoken year, in English, the
 # language that says years this way. Only centuries people say (1300s to
 # 2000s), so an hour and its minutes ("10 30", "11 45") or a price
@@ -101,14 +107,13 @@ _RE_TIME_AFTER_WORD_ELSEWHERE = {
 }
 # "19 oh 5": nineteen oh five, in the centuries _RE_YEAR takes, so "eleven
 # oh five" is never the year 1105.
-_RE_YEAR_OH = re.compile(r"\b(1[3-9]|20) oh (\d)\b", re.IGNORECASE)
+_RE_YEAR_OH = re.compile(r"\b(1[3-9]|20) oh (" + _DIGIT + r")\b", re.IGNORECASE)
 
 # A lone digit 1-9 before a lowercase word: a count Parakeet Ultra wrote as a
 # digit ("3 cats"), which "Digits from 10 up" writes as a word.
 _RE_SMALL_DIGIT = re.compile(r"(?<![\w.,:$€£#+\-/])([1-9])(?=\s+([a-z][\w'-]*))")
 _RE_RANGE_AFTER = re.compile(r"\s+(?:to|and|or|through|out of|x|by)\s+\d")
 _RE_RANGE_BEFORE = re.compile(r"\d\s+(?:to|and|or|through|out of|x|by)$")
-_SMALL_WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 # Words that put a number on something rather than count it ("page 3").
 _LABELS = frozenset({
     "page", "pages", "chapter", "step", "version", "level", "number", "no", "room", "row",
@@ -137,9 +142,15 @@ _UNITS = frozenset({
 })
 
 
+def _as_digits(number: str) -> str:
+    """*number* in digits: "5" stays "5", a word from "one" to "nine" is its digit."""
+    return number if number.isdigit() else str(_SMALL_WORDS.index(number.lower()) + 1)
+
+
 def _two_digits(minutes: str) -> str:
-    """_MINUTES as a clock writes them: "oh 5" is "05"."""
-    return "0" + minutes[-1] if len(minutes) > 2 else minutes
+    """_MINUTES as a clock writes them: "oh 5" and "oh five" are "05"."""
+    return "0" + _as_digits(minutes.split()[-1]) if minutes.lower().startswith("oh") \
+        else minutes
 
 
 def _point_digits(m: re.Match) -> str:
@@ -391,11 +402,12 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
 
     if english:
         text = _RE_TIME_AFTER_WORD.sub(
-            lambda m: f"{m.group(1)} {m.group(2)}:{_two_digits(m.group(3))}", text)
+            lambda m: f"{m.group(1)} {_as_digits(m.group(2))}:{_two_digits(m.group(3))}",
+            text)
         text = _RE_TIME_BEFORE_AMPM.sub(
-            lambda m: f"{m.group(1)}:{_two_digits(m.group(2))}", text)
+            lambda m: f"{_as_digits(m.group(1))}:{_two_digits(m.group(2))}", text)
         text = format_times(text)
-        text = _RE_YEAR_OH.sub(lambda m: f"{m.group(1)}0{m.group(2)}", text)
+        text = _RE_YEAR_OH.sub(lambda m: f"{m.group(1)}0{_as_digits(m.group(2))}", text)
         text = _RE_YEAR.sub(lambda m: m.group(1) + m.group(2), text)
         text = _RE_POINT_DIGITS.sub(_point_digits, text)
     elif lang in _RE_TIME_AFTER_WORD_ELSEWHERE:

@@ -821,7 +821,11 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
         # Made again after a wait for a held key, and may refuse then: only
         # its take means the keys go out.
         take = _only_into(*where)()
-        return lambda: (take(), claimed.append(True))
+
+        def take_and_note():
+            take()
+            claimed.append(True)
+        return take_and_note
     try:
         selected = plan is not None and keyboard_output.output_backend().press_keys(
             plan.chords, claim=claim)

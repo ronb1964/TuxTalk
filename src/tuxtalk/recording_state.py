@@ -158,6 +158,9 @@ class Recording:
     # that took under 2 * MIN_HOLD_MS: a tap, though the start made it read
     # as a longer hold.
     released_while_starting: bool = False
+    # The recording indicator's number for it (its start_recording's), so a
+    # block its audio callback hands over late isn't shown in the next one.
+    indicator_generation: int | None = None
 
 
 @dataclass

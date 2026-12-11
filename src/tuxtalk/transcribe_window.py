@@ -86,8 +86,9 @@ def _brought_forward(wait_s):
 
 _CLEAN_TIP = (
     "Takes out um, uh and words said twice, like \u201cthe the\u201d.\n"
-    "Set up for German or Portuguese, a plain \u201cum\u201d stays: "
-    "it\u2019s a word there.\n"
+    "Where a plain \u201cum\u201d is a word, in German or Portuguese, it stays: with\n"
+    "Whisper where it hears one of those, with Parakeet when one is among your\n"
+    "dictation languages.\n"
     "Untick it to see it exactly as it was heard. Copy and the saves use what's shown.")
 
 
@@ -518,13 +519,16 @@ class TranscribeWindow:
             item = Gtk.MenuItem(label=f"{entry.name}  ·  {_when(entry.when)}")
             item.connect("activate", lambda _i, e=entry: self._open_kept(e))
             menu.append(item)
+        # A list that can't be read still holds private text: it can be cleared.
+        kept = bool(entries) or history.anything_kept()
         if entries:
             menu.append(Gtk.SeparatorMenuItem())
+        if kept:
             clear = Gtk.MenuItem(label="Clear This List…")
             clear.connect("activate", lambda _i: self._on_clear_earlier())
             menu.append(clear)
         menu.show_all()
-        self.earlier_btn.set_sensitive(not self.busy and bool(entries))
+        self.earlier_btn.set_sensitive(not self.busy and kept)
 
     def _on_clear_earlier(self):
         if self._ask("Clear earlier transcripts?",

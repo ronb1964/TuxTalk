@@ -94,3 +94,21 @@ def test_a_block_arriving_after_the_hide_doesnt_open_the_next_recording(indicato
     assert not indicator.waveform and not indicator.spectrum
     indicator.set_waveform([0.1] * 100)          # the new recording's own sound
     assert len(indicator.waveform) == 100
+
+
+def test_a_block_from_the_last_recording_handed_over_late_isnt_shown(indicator):
+    """The last recording's audio thread, held up before it fed the
+    indicator, went on after the next recording had started: its old block
+    was drawn in the new one."""
+    from gi.repository import Gtk
+    last = indicator.start_recording()
+    indicator.hide_indicator()
+    current = indicator.start_recording()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    indicator.set_waveform([0.9] * 200, last)    # the last recording's, late
+    indicator.set_spectrum([0.9] * 24, last)
+    assert not indicator.waveform and not indicator.spectrum
+    indicator.set_waveform([0.1] * 100, current)
+    indicator.set_spectrum([0.1] * 24, current)
+    assert len(indicator.waveform) == 100 and indicator.spectrum == [0.1] * 24

@@ -37,6 +37,7 @@ class _Ind:
         self.style = "orb"
         self._sound_lock = threading.Lock()
         self._ended = False
+        self._generation = 0
 
     def hide(self):
         pass

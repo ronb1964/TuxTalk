@@ -308,8 +308,11 @@ class ShellIndicator:
             return [min(1.0, value * sensitivity) for value in self._spectrum]
         return []
 
-    def start_recording(self):
+    def start_recording(self) -> int:
+        """Start recording mode; returns this showing's number, for the
+        recording's audio to hand set_waveform and set_spectrum."""
         GLib.idle_add(self._do_start, self._session)
+        return self._session
 
     def _do_start(self, session: int) -> bool:
         if self._visible and session == self._session:
@@ -349,8 +352,12 @@ class ShellIndicator:
         else:
             self._orb_gain.follow(self._level, time.monotonic())
 
-    def set_waveform(self, samples):
+    def set_waveform(self, samples, generation=None):
+        """Show the latest audio block; one from an earlier showing than
+        *generation* says (start_recording's), handed over late, is dropped."""
         with self._audio_lock:
+            if generation not in (None, self._session):
+                return
             if (fallback := self._fallback) is not None:
                 fallback.set_waveform(samples)
                 return
@@ -359,7 +366,10 @@ class ShellIndicator:
             self._wave_history.extend(samples)
             del self._wave_history[:-1024]
 
-    def set_spectrum(self, bands):
+    def set_spectrum(self, bands, generation=None):
+        """The latest band magnitudes, as set_waveform's block."""
+        if generation not in (None, self._session):
+            return
         self._spectrum = [float(v) for v in bands]
         if (fallback := self._fallback) is not None:
             fallback.set_spectrum(bands)

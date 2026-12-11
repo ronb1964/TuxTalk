@@ -98,11 +98,12 @@ def _never_again():
 
 
 def never_again(kind):
-    """Remember that *kind* needs no more explaining (the tickbox)."""
+    """Remember that *kind* needs no more explaining (the tickbox). Saved
+    whole or not at all: a full disk mustn't lose the earlier ticks."""
+    from .config import write_text_atomic
     kinds = _never_again() | {kind}
     try:
-        with open(_never_path(), "w") as f:
-            json.dump({"never": sorted(kinds)}, f)
+        write_text_atomic(_never_path(), json.dumps({"never": sorted(kinds)}), keep_backup=False)
     except OSError as e:
         logger.warning(f"Could not save the explained kinds: {e}")
 
