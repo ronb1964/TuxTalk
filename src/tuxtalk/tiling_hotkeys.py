@@ -41,12 +41,12 @@ import json
 import os
 import threading
 
+from . import sway_config
 from .compositor_ipc import (hyprland_events, hyprland_request, hyprland_text, i3_events,
                              sway_command)
 from .hotkey_claims import keys_to_claim, keysym
 from .logger import setup_logger
 from .single_instance import runtime_dir
-from . import sway_config
 
 logger = setup_logger(__name__)
 
@@ -313,6 +313,8 @@ def _hold_after_reloads(compositor) -> None:
                 if _wanted is not None:
                     logger.info(f"{_NAMES[compositor]} reloaded its config, which drops "
                                 "TuxTalk's key bindings: holding the hotkeys again")
+                    if compositor == "sway":
+                        _sway_note_held([])     # gone with the reload: none to give back
                     _hold_wanted(compositor)
     except (OSError, ValueError) as e:
         logger.info(f"Stopped following {_NAMES[compositor]}'s config reloads: {e}")

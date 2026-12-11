@@ -234,7 +234,7 @@ def test_the_helper_is_asked_for_space_only_under_left_ctrl(tmp_path):
     """A helper older than 1.14 refuses "L:57" and reports nothing for it:
     the key waits for the update, never falling back to plain Space."""
     kb = helper(tmp_path)
-    hotkeys._helper_watch([kb], SPACE, F9, None, None)
+    hotkeys._helper_watch([kb], SPACE, F9, None, None, None)
     assert "L:57" in kb.specs and "57" not in kb.specs
 
 

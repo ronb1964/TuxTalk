@@ -543,7 +543,7 @@ def _edit_cancelled_for_shift(devices, cfg) -> bool:
 
 
 def _helper_watch(devices, hold_key, toggle_key, voice_cmds_combo, paste_last_combo,
-                  prefs_combo=None):
+                  prefs_combo):
     """Tell the hotkey helper, when it stands in for the keyboards, which keys
     to report: the dictation keys, Esc, and the three combos."""
     for dev in devices:

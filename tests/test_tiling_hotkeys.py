@@ -247,11 +247,15 @@ def test_a_changed_hotkey_replaces_the_old_one_on_sway(sway):
     assert _ours(sway) == ["Ctrl+Mod1+v", "F7", "F9"]
 
 
-def test_a_sway_reload_holds_the_keys_again(sway):
+def test_a_sway_reload_holds_the_keys_again(sway, caplog):
+    """Without asking Sway to give back the keys the reload already took,
+    each of which only logged a failure."""
     th.claim(_cfg())
     assert _soon(lambda: sway.listeners)
-    sway.reload()
-    assert _soon(lambda: _ours(sway) == SWAY_THREE)
+    with caplog.at_level(logging.INFO, logger="tuxtalk"):
+        sway.reload()
+        assert _soon(lambda: _ours(sway) == SWAY_THREE)
+    assert "Could not give" not in caplog.text
 
 
 def test_a_sway_reload_holds_the_keys_claimed_not_settings_changed_since(sway):

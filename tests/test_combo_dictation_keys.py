@@ -188,7 +188,7 @@ def test_the_helper_isnt_asked_for_a_combo_that_types_on_this_layout(monkeypatch
     presses.use((ALT_D,), {LALT})
     monkeypatch.setattr(hotkeys, "_combo_presses", presses)
     asked = []
-    hotkeys._helper_watch([SimpleNamespace(watch=asked.extend)], D, None, None, None)
+    hotkeys._helper_watch([SimpleNamespace(watch=asked.extend)], D, None, None, None, None)
     assert f"A:{D}" not in asked and str(D) not in asked
 
 
