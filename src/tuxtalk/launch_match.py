@@ -5,7 +5,9 @@ The same program, by its name or the file it leads to (google-chrome-stable
 is google-chrome), with the same arguments, settings and options: never
 another profile ("-P Work"), a private window, a web app (--app-id),
 Thunar's Bulk Rename, another Flatpak branch, or a shell in the app's
-sandbox. A Flatpak is known by its app id, also when it's run through
+sandbox. Launcher scripts are read to the program they hand over to; two
+programs known that way are the same only at the same file, whatever
+their names. A Flatpak is known by its app id, also when it's run through
 Flatpak's exports/bin. When two entries can't be told apart, or nothing is
 sure, there's no answer: starting the wrong browser is worse than none.
 """
@@ -27,18 +29,39 @@ _FILLED_IN = re.compile(r"%[a-zA-Z]|@@u?")
 # Set in a Snap's entry for Ubuntu's old window matching: it runs the same.
 _SNAP_HINT = "BAMF_DESKTOP_FILE_HINT"
 _SYSTEM_FLATPAK = "/var/lib/flatpak"
+# Where the system's other Flatpak installations are named (--installation=name).
+_FLATPAK_INSTALLATIONS = "/etc/flatpak/installations.d"
 # flatpak run's options that pick which installed copy runs.
 _SELECTORS = ("--branch", "--arch", "--installation")
-# Its options that take a value, as --branch=stable or --branch stable.
-_VALUE_OPTIONS = {*_SELECTORS, "--command", "--env"}
+# Its options that take a value, as --branch=stable or --branch stable
+# (flatpak run --help, 1.18): another one written with a space would have
+# its value taken for the app id.
+_VALUE_OPTIONS = {*_SELECTORS, "--command", "--env", "--cwd", "--runtime", "--runtime-version",
+                  "--commit", "--runtime-commit", "--parent-pid", "--instance-id-fd",
+                  "--app-path", "--app-fd", "--usr-path", "--usr-fd", "--bind-fd",
+                  "--ro-bind-fd", "--env-fd", "--unset-env", "--share", "--unshare",
+                  "--share-if", "--socket", "--nosocket", "--socket-if", "--device",
+                  "--nodevice", "--device-if", "--allow", "--disallow", "--allow-if",
+                  "--filesystem", "--nofilesystem", "--own-name", "--talk-name",
+                  "--no-talk-name", "--system-own-name", "--system-talk-name",
+                  "--system-no-talk-name", "--a11y-own-name", "--add-policy",
+                  "--remove-policy", "--usb", "--nousb", "--usb-list", "--usb-list-file",
+                  "--persist"}
 # Where a distro's own programs are: a command there may be a wrapper of the
 # file an entry runs (Arch's /usr/bin/firefox runs /usr/lib/firefox/firefox),
 # so its name is enough. A path anywhere else ("/opt/work/firefox") is a
 # pick of its own, and only that very file is the same program.
-_SYSTEM_BIN_DIRS = frozenset({"/usr/bin", "/bin", "/usr/local/bin"})
-# A launcher script's hand-over to the real program, and how long one can be.
+_SYSTEM_BIN_DIRS = frozenset({"/usr/bin", "/bin", "/usr/local/bin", "/usr/sbin", "/sbin",
+                              "/usr/local/sbin", "/usr/games", "/usr/local/games"})
+# A launcher script's hand-over to the real program, how long one can be, and
+# how many are followed (a personal ~/.local/bin/firefox running Arch's
+# /usr/bin/firefox, which runs /usr/lib/firefox/firefox).
 _EXEC_LINE = re.compile(r'exec\s+"?([\w./+-]+)"?\s+"\$@"')
 _WRAPPER_MAX_BYTES = 4096
+_WRAPPER_HOPS = 4
+# Debian's sensible-browser runs $BROWSER, else on a display x-www-browser
+# (the browser picked with update-alternatives); read, never run.
+_SENSIBLE_BROWSER = "sensible-browser"
 
 
 def program_name(commandline):
@@ -82,6 +105,10 @@ class Launch(NamedTuple):
     env: frozenset          # (name, value) of its own settings, the last given of each
     path: str = ""          # the file it runs, installed the usual way and found
     pinned: bool = False    # a path outside _SYSTEM_BIN_DIRS: only that file is it
+    # *path* is the program itself, not a launcher script that runs another
+    # program in a way that can't be read: two such paths that differ are
+    # two programs, whatever their names.
+    sure: bool = False
     command: str = ""       # a Flatpak's: --command, else its app's own
     selectors: frozenset = frozenset()  # a Flatpak's --branch and the like
     options: tuple = ()     # its other options (--clear-env), in order: these must agree
@@ -112,6 +139,8 @@ def same_start(entry: Launch, wanted: Launch) -> bool:
     whose command can't be known is no one's: nothing is sure to be it."""
     if wanted.pinned and not (wanted.path and entry.path == wanted.path):
         return False
+    if wanted.sure and entry.sure and entry.path != wanted.path:
+        return False        # /usr/bin/firefox leading to Arch's, not /opt/personal/firefox
     if wanted.install == "flatpak" and not wanted.command:
         return False
     return bool(entry.names & wanted.names) and entry.args == wanted.args \
@@ -147,6 +176,7 @@ def what_starts(commandline):
         words = words[1:]
     if install == "snap":
         env.pop(_SNAP_HINT, None)
+        words = _snap_run(words)
     if not words:
         return None
     if install == "flatpak":
@@ -157,42 +187,84 @@ def what_starts(commandline):
 def _program_start(words, install, env):
     """The Launch of a program that isn't run by "flatpak run"; one in
     Flatpak's exports/bin is the Flatpak of that app id."""
+    if not (words := _sensible_browser(words)):
+        return None
     found = shutil.which(words[0])
     if found and f"{os.sep}exports{os.sep}bin{os.sep}" in found:
         return _exported_flatpak(found, words[1:], env)
-    names, path, pinned = {os.path.basename(words[0])}, "", False
+    names, path, pinned, sure = {os.path.basename(words[0])}, "", False, False
     if not install:
-        path = os.path.realpath(found) if found else ""
-        if path and os.path.dirname(path) in _SYSTEM_BIN_DIRS:
-            path = _wrapper_target(path) or path
+        path, sure = _followed(os.path.realpath(found)) if found else ("", False)
         if path:
             names.add(os.path.basename(path))
         pinned = os.sep in words[0] and (
             not path or os.path.dirname(os.path.abspath(words[0])) not in _SYSTEM_BIN_DIRS)
     return Launch(install, frozenset(names), _args(words[1:]), frozenset(env.items()),
-                  path, pinned)
+                  path, pinned, sure)
+
+
+def _snap_run(words):
+    """*words* of "snap run firefox %u" as Snap's own entry writes them
+    ("/snap/bin/firefox %u"); [] for "snap run" with options (--shell is a
+    shell in the snap, not the app); any other words as they are."""
+    if os.path.basename(words[0]) != "snap" or words[1:2] != ["run"]:
+        return words
+    if len(words) < 3 or words[2].startswith("-"):
+        return []
+    return words[2:]
+
+
+def _sensible_browser(words):
+    """*words* of a sensible-browser command as the browser it picks: on a
+    display, x-www-browser (Debian's alternative for it). [] when $BROWSER
+    picks, which any command can be, or there's no display (a terminal
+    browser); any other command's words as they are."""
+    if os.path.basename(words[0]) != _SENSIBLE_BROWSER:
+        return words
+    if os.environ.get("BROWSER") or not os.environ.get("DISPLAY") \
+            or os.environ.get("GNOME_DESKTOP_SESSION_ID"):
+        return []
+    return ["x-www-browser", *words[1:]]
+
+
+def _followed(path):
+    """The file *path* runs, and whether that's sure: launcher scripts
+    followed through their hand-over to the real program (_wrapper_target),
+    a few deep. Not sure where a script hands over some other way, or to a
+    Snap (whose file is snap itself, as every Snap's is): the program it
+    runs is then known only by its name."""
+    for _hop in range(_WRAPPER_HOPS):
+        script, target = _wrapper_target(path)
+        if not script:
+            return path, True
+        if not target:
+            return path, False
+        path = target
+    return path, False
 
 
 def _wrapper_target(path):
-    """The file a distro's launcher script at *path* hands over to, read,
-    never run: its last line "exec <program> "$@"" (Debian's /usr/bin/firefox
-    ends "exec firefox-esr "$@"", Arch's "exec /usr/lib/firefox/firefox
-    "$@""). None for anything else, and for a Snap's, whose file is snap
-    itself, as every Snap's is."""
+    """(whether the file at *path* is a script, the file it hands over to or
+    ""), read, never run: a short script's last "exec <program> "$@""
+    (Debian's /usr/bin/firefox ends "exec firefox-esr "$@"", Arch's "exec
+    /usr/lib/firefox/firefox "$@""). A file that can't be read counts as a
+    script that can't be followed."""
     try:
         with open(path, "rb") as f:
             head = f.read(_WRAPPER_MAX_BYTES)
     except OSError as exc:
         log.info("Couldn't read %s: %s", path, exc)
-        return None
-    if not head.startswith(b"#!") or len(head) >= _WRAPPER_MAX_BYTES:
-        return None
+        return True, ""
+    if not head.startswith(b"#!"):
+        return False, ""
+    if len(head) >= _WRAPPER_MAX_BYTES:
+        return True, ""
     lines = head.decode("utf-8", "replace").splitlines()
     targets = [m.group(1) for line in lines if (m := _EXEC_LINE.fullmatch(line.strip()))]
     found = shutil.which(targets[-1]) if targets else None
     if not found or install_kind(found) == "snap":
-        return None
-    return os.path.realpath(found)
+        return True, ""
+    return True, os.path.realpath(found)
 
 
 def _exported_flatpak(found, args, env):
@@ -215,7 +287,7 @@ def _flatpak_start(words, env):
     selectors = {(n, v) for n, v in options if n in _SELECTORS}
     # In order: "--share=network --unshare=network" ends with no network.
     others = tuple((n, v) for n, v in options
-                   if n not in _VALUE_OPTIONS and n != "--file-forwarding")
+                   if n not in (*_SELECTORS, "--command", "--env", "--file-forwarding"))
     return Launch("flatpak", frozenset({after_run[at]}), _args(after_run[at + 1:]),
                   frozenset(env.items()),
                   command=_in_app(named.get("--command") or _flatpak_default_command(
@@ -232,7 +304,7 @@ def _in_app(command: str) -> str:
 
 def _flatpak_options(after_run):
     """The options before the app id in *after_run*, as (name, value) pairs
-    (--user is ("--installation", "user"), --system and the default
+    (--user and -u are ("--installation", "user"), --system and the default
     installation "system"), and where the app id is."""
     options, at = [], 0
     while at < len(after_run) and after_run[at].startswith("-"):
@@ -240,6 +312,8 @@ def _flatpak_options(after_run):
         if not eq and name in _VALUE_OPTIONS and at + 1 < len(after_run):
             at += 1
             value = after_run[at]
+        if name == "-u":
+            name = "--user"
         if name in ("--user", "--system"):
             name, value = "--installation", name[2:]
         if name == "--installation" and value == "default":
@@ -253,11 +327,13 @@ def _flatpak_default_command(app: str, selectors: dict) -> str:
     """The command Flatpak runs for *app* when none is named, from the
     metadata of the copy *selectors* pick (--installation, --branch,
     --arch); with none, the user's copy first, as Flatpak looks. "" when
-    it can't be known: another installation, an --arch with no --branch,
-    or a file that can't be read."""
+    it can't be known: an installation installations.d doesn't name, an
+    --arch with no --branch, or a file that can't be read."""
     installation = selectors.get("--installation")
     roots = {"user": [os.path.join(data_home(), "flatpak")], "system": [_SYSTEM_FLATPAK],
-             None: [os.path.join(data_home(), "flatpak"), _SYSTEM_FLATPAK]}.get(installation, [])
+             None: [os.path.join(data_home(), "flatpak"), _SYSTEM_FLATPAK]}.get(installation)
+    if roots is None:
+        roots = [path] if (path := _named_installation(installation)) else []
     if "--branch" in selectors:
         deployment = [selectors.get("--arch") or os.uname().machine, selectors["--branch"]]
     elif "--arch" in selectors:
@@ -276,6 +352,27 @@ def _flatpak_default_command(app: str, selectors: dict) -> str:
             log.info("Couldn't read %s: %s", path, exc)
             return ""
         return parser.get("Application", "command", fallback="")
+    return ""
+
+
+def _named_installation(name: str) -> str:
+    """The folder of the system's Flatpak installation *name*, from
+    installations.d ([Installation "name"] Path=...), or "" if none says."""
+    try:
+        files = sorted(os.listdir(_FLATPAK_INSTALLATIONS))
+    except OSError:
+        return ""           # most systems have no folder: only the default installation
+    for file in files:
+        parser = configparser.ConfigParser(interpolation=None, strict=False)
+        path = os.path.join(_FLATPAK_INSTALLATIONS, file)
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                parser.read_file(f)
+        except (OSError, configparser.Error) as exc:
+            log.info("Couldn't read %s: %s", path, exc)
+            continue
+        if folder := parser.get(f'Installation "{name}"', "Path", fallback=""):
+            return folder
     return ""
 
 

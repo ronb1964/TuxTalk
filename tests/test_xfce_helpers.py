@@ -411,3 +411,181 @@ def test_a_web_search_waits_for_the_browser_xfce_starts(xdg, monkeypatch):
     browser = web_commands._default_browser()
     assert browser.entry.app_id == "librewolf.desktop"
     assert "librewolf" in browser.classes
+
+
+def test_a_web_search_goes_into_the_browser_xfce_starts(xdg, monkeypatch):
+    """The whole search, not only the browser it picks: from a text editor,
+    LibreWolf (Xfce's pick) is brought forward and the words go into its new
+    tab once its window has the focus."""
+    from conftest import FakeClock
+    from tuxtalk import app_focus, focused_window, keyboard_output, web_commands
+    from tuxtalk.command_phrases import SearchRequest
+    menu = [MenuEntry(WEB, "xfce-open --launch WebBrowser %u"),
+            MenuEntry("librewolf.desktop", "/usr/lib/librewolf/librewolf %u")]
+    picked(xdg, "{bin}/librewolf")
+    monkeypatch.setattr(app_finder, "_desktop_apps", lambda: menu)
+    monkeypatch.setattr(app_finder, "_kde_terminal", lambda: "")
+    monkeypatch.setattr(app_finder, "_desktop_defaults", lambda: {"browser": WEB})
+    monkeypatch.setattr(web_commands, "time", FakeClock())
+    looks, raised, typed = [("mousepad", ("x11", "1"))], [], []
+
+    def focus_running(entry, *_args, **_kwargs):
+        raised.append(entry.app_id)
+        looks[:] = [("librewolf", ("x11", "2"))]
+        return True
+    monkeypatch.setattr(app_focus, "focus_running", focus_running)
+    monkeypatch.setattr(focused_window, "look", lambda *_a, **_k: looks[0])
+    monkeypatch.setattr(keyboard_output, "type_text", lambda text: typed.append(text) or True)
+    assert web_commands.search(SearchRequest("cheap tires"), looks[0], False) is True
+    assert raised == ["librewolf.desktop"]
+    assert "".join(typed) == "cheap tires"
+
+
+def program(path, script=""):
+    """A program at *path*: a launcher script with *script* after its #!
+    line, or else a compiled program (not a script); its path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(f"#!/bin/sh\n{script}".encode() if script else b"\x7fELF\x02\x01\x01")
+    os.chmod(path, 0o755)
+    return str(path)
+
+
+def firefox_at(path):
+    """Firefox's menu entry, running the program at *path*."""
+    return MenuApp("firefox.desktop", f"{path} %u")
+
+
+def test_the_distros_firefox_isnt_a_firefox_of_its_own_elsewhere(xdg, tmp_path):
+    """Arch's /usr/bin/firefox runs /usr/lib/firefox/firefox: with only a
+    Firefox unpacked in /opt in the menu, a search went to it by name."""
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    program(xdg["bin"] / "firefox", f'exec {arch} "$@"\n')
+    personal = MenuApp("personal.desktop", f"{program(tmp_path / 'opt/personal/firefox')} %u")
+    picked(xdg, str(xdg["bin"] / "firefox"))
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, personal]) == WEB
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, personal, firefox_at(arch)]) \
+        == "firefox.desktop"
+
+
+def test_a_wrapper_that_hands_over_another_way_is_still_found_by_name(xdg, tmp_path):
+    """A script whose hand-over can't be read (flags, a variable) may run
+    the program the entry runs: its name still finds the one entry."""
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    program(xdg["bin"] / "firefox", f'exec {arch} --some-flag "$@"\n')
+    picked(xdg, str(xdg["bin"] / "firefox"))
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, firefox_at(arch)]) \
+        == "firefox.desktop"
+
+
+def test_a_personal_wrapper_earlier_in_path_is_followed_to_the_distros_program(
+        xdg, tmp_path, monkeypatch):
+    """~/.local/bin/firefox runs /usr/bin/firefox, which runs Arch's
+    /usr/lib/firefox/firefox: both scripts are read through to it."""
+    arch = program(tmp_path / "usr/lib/firefox/firefox")
+    program(xdg["bin"] / "firefox", f'exec {arch} "$@"\n')
+    local = tmp_path / "home/.local/bin"
+    program(local / "firefox", f'exec {xdg["bin"] / "firefox"} "$@"\n')
+    monkeypatch.setenv("PATH", f"{local}:{xdg['bin']}")
+    picked(xdg, "firefox")
+    personal = MenuApp("personal.desktop", f"{program(tmp_path / 'opt/firefox/firefox')} %u")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, personal]) == WEB
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, personal, firefox_at(arch)]) \
+        == "firefox.desktop"
+
+
+def test_debians_sensible_browser_is_the_browser_its_alternative_picks(xdg, tmp_path,
+                                                                       monkeypatch):
+    """Debian's helper runs sensible-browser, which runs x-www-browser on a
+    display: /etc/alternatives' link to Firefox ESR."""
+    esr = program(tmp_path / "usr/lib/firefox-esr/firefox-esr")
+    program(xdg["bin"] / "sensible-browser", 'Try "$@"\n')
+    (xdg["bin"] / "x-www-browser").symlink_to(esr)
+    monkeypatch.setenv("DISPLAY", ":0")
+    monkeypatch.delenv("BROWSER", raising=False)
+    monkeypatch.delenv("GNOME_DESKTOP_SESSION_ID", raising=False)
+    picked(xdg, "sensible-browser")
+    menu = [LAUNCHER, MenuApp("firefox-esr.desktop", f"{esr} %u"), LIBREWOLF]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "firefox-esr.desktop"
+    monkeypatch.setenv("BROWSER", "librewolf")      # its own pick: anything at all
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+def test_snap_run_is_the_snaps_own_entry(xdg):
+    picked(xdg, "snap run firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX, FIREFOX_SNAP]) \
+        == "firefox_firefox.desktop"
+    picked(xdg, "snap run --shell firefox")                       # a shell in the snap
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX_SNAP]) == WEB
+
+
+@pytest.mark.parametrize("option", ["--cwd /tmp", "--filesystem home", "-u", "--persist .x"])
+def test_flatpak_run_options_with_a_space_dont_hide_the_app_id(xdg, option):
+    """--cwd /tmp: /tmp was taken for the app id, so nothing was found."""
+    write(xdg["data"], "flatpak/app/org.mozilla.firefox/current/active/metadata",
+          "[Application]\ncommand=firefox\n")
+    picked(xdg, f"flatpak run {option} org.mozilla.firefox")
+    same = MenuApp("same.desktop", f"flatpak run {option} --command=firefox "
+                                   "org.mozilla.firefox @@u %u @@")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX, same]) == "same.desktop"
+
+
+def test_a_named_flatpak_installation_is_read_where_installations_d_says(
+        xdg, tmp_path, monkeypatch):
+    extra = tmp_path / "extra-flatpak"
+    write(extra, "app/org.mozilla.firefox/current/active/metadata",
+          "[Application]\ncommand=firefox\n")
+    conf = tmp_path / "installations.d"
+    write(conf, "extra.conf", f'[Installation "extra"]\nPath={extra}\n')
+    monkeypatch.setattr(launch_match, "_FLATPAK_INSTALLATIONS", str(conf))
+    picked(xdg, "flatpak run --installation=extra org.mozilla.firefox")
+    menu = [LAUNCHER, MenuApp("extra.desktop", "flatpak run --installation=extra "
+                                               "--command=firefox org.mozilla.firefox")]
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "extra.desktop"
+    picked(xdg, "flatpak run --installation=other org.mozilla.firefox")    # named nowhere
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+def test_each_flatpak_branch_and_arch_is_read_from_its_own_metadata(xdg):
+    """A beta whose command is firefox-beta isn't the stable copy's firefox."""
+    arch = os.uname().machine
+    write(xdg["flatpak"], f"app/org.mozilla.firefox/{arch}/beta/active/metadata",
+          "[Application]\ncommand=firefox-beta\n")
+    write(xdg["flatpak"], "app/org.mozilla.firefox/aarch64/stable/active/metadata",
+          "[Application]\ncommand=firefox-arm\n")
+    menu = [LAUNCHER,
+            MenuApp("beta.desktop", "flatpak run --branch=beta --command=firefox-beta "
+                                    "org.mozilla.firefox"),
+            MenuApp("stable.desktop", "flatpak run --branch=stable --command=firefox "
+                                      "org.mozilla.firefox")]
+    picked(xdg, "flatpak run --branch=beta org.mozilla.firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "beta.desktop"
+    picked(xdg, "flatpak run --branch=stable org.mozilla.firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == "stable.desktop"
+    picked(xdg, "flatpak run --arch=aarch64 --branch=stable org.mozilla.firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, menu) == WEB
+
+
+def test_a_flatpak_whose_metadata_cant_be_read_is_no_ones(xdg):
+    """Its command can't be known: no entry is sure to be it."""
+    metadata = xdg["flatpak"] / "app/org.mozilla.firefox/current/active/metadata"
+    metadata.unlink()
+    metadata.mkdir()        # there, but reading it fails
+    picked(xdg, "flatpak run org.mozilla.firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX_FLATPAK]) == WEB
+
+
+def test_the_users_exported_flatpak_comes_before_the_systems(xdg, tmp_path, monkeypatch):
+    """Both installations export org.mozilla.firefox: Flatpak runs the
+    user's, whose own command here is firefox-user."""
+    write(xdg["data"], "flatpak/app/org.mozilla.firefox/current/active/metadata",
+          "[Application]\ncommand=firefox-user\n")
+    user_exports = xdg["data"] / "flatpak/exports/bin"
+    system_exports = xdg["flatpak"] / "exports/bin"
+    for exports in (user_exports, system_exports):
+        installed_at(exports / "org.mozilla.firefox")
+    monkeypatch.setenv("PATH", f"{xdg['bin']}:{user_exports}:{system_exports}")
+    write(xdg["sysconfig"], "xfce4/helpers.rc", "WebBrowser=firefox\n")
+    helper(xdg["sysdata"], "firefox", "%B;", "firefox;org.mozilla.firefox;")
+    user = MenuApp("user.desktop", "flatpak run --command=firefox-user org.mozilla.firefox")
+    assert app_finder._app_behind_xfce_launcher(WEB, [LAUNCHER, FIREFOX_FLATPAK, user]) \
+        == "user.desktop"

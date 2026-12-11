@@ -5,6 +5,14 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- On Xfce, a web search and "open the browser" find the browser you
+  picked in Default Applications in more setups: Debian's "Debian
+  Sensible Browser" choice (the browser update-alternatives picks), a
+  "snap run" command, a launcher script of your own in ~/.local/bin, a
+  Flatpak run with options such as --cwd, or from a Flatpak installation
+  of its own. A Firefox of your own in /opt is no longer taken for the
+  distro's Firefox just because they share a name.
+
 - Preferences has a search box above the tabs. Type a setting's name or
   any word about it ("quotes", "clipboard", "login") and the settings that
   match show up with where each one is, like Advanced → Fine-tuning →
