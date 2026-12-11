@@ -191,8 +191,9 @@ _SOUND_PLAYERS = {"paplay", "aplay", "pw-play", "pw-cat", "canberra-gtk-play", "
 _OPENERS = {"xdg-open", "gio", "kde-open", "kde-open5", "gnome-open"}
 
 
-def _no_sound_on_the_speakers():
-    """No test may play sound on the user's speakers, for the whole run.
+def _no_players_or_openers():
+    """No test may play sound on the user's speakers or open a page in the
+    user's apps, for the whole run.
 
     Installed once, as the suite loads this module, and never undone. A fixture's patch
     is put back when its test ends, while a beep the test asked for can still
@@ -201,8 +202,8 @@ def _no_sound_on_the_speakers():
     play(), which opens an OutputStream) is refused where they all start, in
     _StreamBase; recording streams still open. Starting a sound player is
     refused too, by the program's name where it comes first; one started
-    through a shell or env still finds no sound server (the environment set
-    at the top of this file). Programs that open pages in the user's apps
+    through a shell or env still finds no sound server (the environment
+    conftest.py sets at its top). Programs that open pages in the user's apps
     (_OPENERS) are refused the same way."""
     import subprocess
     import sounddevice
@@ -227,7 +228,7 @@ def _no_sound_on_the_speakers():
     subprocess.Popen.__init__ = refuse_players
 
 
-_no_sound_on_the_speakers()
+_no_players_or_openers()
 
 
 def _play_to_nobody(samples, rate, device, called_off=None):
