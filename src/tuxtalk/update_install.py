@@ -181,13 +181,13 @@ def package_install_argv(install_type: str,
         if which("dnf"):
             return ["dnf", "install", "-y"]
         if which("zypper"):
-            # The SHA256 check vouches for the download. The .rpm is signed,
-            # but its key is rarely imported, and non-interactive zypper may
-            # refuse a package signed by a key it doesn't know: the flag is
-            # kept for that until the openSUSE VM's package_update check
-            # shows it isn't needed.
+            # The SHA256 check vouches for the download, as it does for dnf,
+            # which installs a downloaded .rpm without its key imported. The
+            # .rpm is signed, but zypper refuses a package signed by a key it
+            # doesn't know (NOKEY, in the openSUSE VM) unless told to go on;
+            # --allow-unsigned-rpm takes a package from before the signing.
             return ["env", f"ZYPP_LOCK_TIMEOUT={LOCK_WAIT_S}", "zypper", "--non-interactive",
-                    "install", "--allow-unsigned-rpm"]
+                    "--no-gpg-checks", "install", "--allow-unsigned-rpm"]
         if which("rpm"):
             return ["rpm", "-U"]
     elif install_type == "deb":
