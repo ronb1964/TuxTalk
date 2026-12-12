@@ -29,3 +29,15 @@ def test_once_delete_may_have_gone_out_the_dictation_before_is_forgotten(
     monkeypatch.setattr(keyboard_output, "send_keys", _sending(result))
     assert voice_edit._press_delete("org.kde.kwrite", None) is pressed
     assert (rs.state.last_inserted_text == "") is forgotten
+
+
+def test_a_delete_stopped_after_its_press_is_forgotten_through_the_real_sender(monkeypatch):
+    """The keyboard failing after Delete went down: send_keys must pass that
+    on (raise_if_partial), not answer as if nothing went out."""
+    def send(events, delay_ms, before_press, claim):
+        raise virtual_keyboard.StoppedPartway("delete")
+    monkeypatch.setattr(virtual_keyboard, "send", send)
+    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", lambda destination: None)
+    monkeypatch.setattr(rs.state, "last_inserted_text", " We finished early.")
+    assert voice_edit._press_delete("org.kde.kwrite", None) is False
+    assert rs.state.last_inserted_text == ""
