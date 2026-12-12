@@ -128,9 +128,9 @@ before 0.15.0, so older entries use that name.
 - Dictating into the middle of a sentence with German among your
   languages: a word German seldom or never writes as a noun goes small, so
   "und dann" no longer comes out "und Dann", and a word selected and said
-  again no longer "ganz Gut funktioniert"; a noun, or a word that's often
-  one, keeps its capital ("das Haus", "der Morgen"), and so does "alles
-  Gute" or "etwas Neues"; a name or noun that's usually a small word
+  again no longer "ganz Gut funktioniert"; most nouns, and words that are
+  often one, keep their capitals ("das Haus", "der Morgen"), as do "alles
+  Gute" and "etwas Neues"; a name or noun that's usually a small word
   ("Herr Lange", "das Gut") goes small, and Your Words keeps it. TuxTalk
   knows which words are almost always small from how German is written,
   with word counts from Leipzig University's Wortschatz collection. With

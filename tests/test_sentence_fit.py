@@ -68,8 +68,9 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
     ("das ", "Haus", "Haus"),                       # a noun keeps its capital
     ("der ", "Morgen", "Morgen"),                   # both, and often the noun: kept
     ("alles ", "Gute zum Geburtstag", "Gute zum Geburtstag"),   # made a noun
-    ("etwas ", "Neues", "Neues"),
+    ("etwas ", "Schönes", "Schönes"),
     ("alles ", "Andere", "andere"),                 # small all the same
+    ("ich mache alles ", "Leise", "leise"),
     ("Meine Frau ", "Sagt immer", "sagt immer"),
     ("das ", "Gut gehört mir", "gut gehört mir"),   # a noun seldom: goes small (the cost)
     ("Herr ", "Lange kommt", "lange kommt"),        # a surname that's a word: Your Words

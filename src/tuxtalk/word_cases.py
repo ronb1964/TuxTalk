@@ -146,7 +146,7 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     the list can't tell) every other word loses its capital. With *nouns*
     (one that may be German, whose nouns have capitals) only a word that is
     seldom or never a noun loses it: German's ("gut", not "Morgen"; *before*,
-    the text in front of it, can say it's a noun or a name all the same,
+    the text in front of it, can say it's a noun all the same,
     _small_in_german), and English's too with *english*."""
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
