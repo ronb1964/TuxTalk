@@ -8,7 +8,7 @@ import json
 import time
 
 from checks_firstrun import WELCOME, texts
-from harness import Outcome, check
+from harness import LOG, Outcome, check
 from vmlib import REMOTE
 
 SECTION = "Uninstall"
@@ -165,10 +165,11 @@ def uninstall_keep(run):
         problems.append(f"downloads left in ~/.local/share/TuxTalk: {now['data']}")
     if "config.toml" not in now["config"]:
         problems.append("the settings were deleted, though the box was unticked")
-    if "Uninstalled TuxTalk" not in run.log_since(mark):
-        problems.append("the log doesn't say “Uninstalled TuxTalk”")
+    # The log goes too, settings kept or not: it can hold what was dictated.
+    if run.vm.ssh(f"ls {LOG} {LOG}.old 2>/dev/null", check=False).stdout.strip():
+        problems.append("the log was kept")
     detail = "; ".join(problems) or ("One password prompt; helper, rules, AppImage, downloads, "
-                                     "launcher, autostart and extension gone; settings and "
+                                     "launcher, autostart, extension and log gone; settings and "
                                      "shared models kept. "
                                      "Message: " + " ".join(words[1:])[:200])
     return Outcome("fail" if problems else "pass", detail, screenshot=shot)

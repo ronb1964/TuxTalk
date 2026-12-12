@@ -103,9 +103,12 @@ def password_prompt(run):
     run.vm.tap("esc")
     time.sleep(3)
     # COSMIC's prompt ignores Escape. Ending the pkexec it serves closes the
-    # prompt on any desktop, and TuxTalk sees a cancelled password.
+    # prompt on any desktop; TuxTalk can't tell that from a failure, so its
+    # failure box comes up (a real cancel never shows it): closed here.
     run.vm.ssh("sudo -n pkill -x pkexec", check=False)
     time.sleep(2)
+    if run.vm.ui("find", "label", "Typing Setup Didn't Work", timeout=3) is not None:
+        run.vm.ui("click", "button", "OK", "Warning", check=True)
     if prompts == 1 and pkexecs == 1:
         return Outcome("manual", "The desktop's password prompt appeared once (cancelled here: "
                        "nobody types a password in a VM). Typing the real password is Ron's "
@@ -220,17 +223,6 @@ def setup_complete(run):
                    "and no model picker", screenshot=shot)
 
 
-def _question_texts(run):
-    """Every text of the window asking the accessibility question, and of
-    no other: the menu window, titled TuxTalk too, may be open beside it."""
-    for window in run.vm.ui("windows") or []:
-        if window["title"] == "TuxTalk":
-            said = texts(run, "TuxTalk", pid=window["pid"], index=window["index"])
-            if A11Y_QUESTION in said:
-                return said
-    return []
-
-
 def _menu_window(run, mark):
     """With no tray, the menu window opens by itself and the log since
     *mark* says why. Closed with Esc whenever it's found, the log right or
@@ -262,13 +254,9 @@ def ready(run):
     asked = run.vm.ui("find", "label", A11Y_QUESTION, timeout=30) is not None
     # A problem is kept until the end: the menu window must still be closed
     # below, or every later check's click lands on it.
+    # On GNOME without the extension, that fitting needs it is said in the
+    # "Turned on" message after a yes (#66, tests/test_a11y_switch.py), not here.
     problems, problem_shot = [], None
-    if asked and run.window_blind() and "GNOME extension" not in " ".join(_question_texts(run)):
-        # GNOME without the extension yet: the question must say fitting
-        # needs it, or turning accessibility on seems to do nothing (#66).
-        problems.append("the accessibility question doesn't say that on GNOME fitting needs "
-                        "TuxTalk's extension")
-        problem_shot = run.shot("a11y-question-no-extension-note")
     if asked:
         run.vm.ui("click", "button", "Not Now", check=True)
     elif not a11y_on(run):
