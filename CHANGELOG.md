@@ -325,15 +325,16 @@ before 0.15.0, so older entries use that name.
   a pause's comma). A full stop said before the closing bracket stays.
   English, German and Spanish. Thanks to hmsgde (#68).
 
-- A Tab said right beside a bracket stays: "new line press tab close
-  brace" typed a line break and "}", the Tab lost; now the "}" is indented.
+- A Tab said right beside a bracket or before a mark stays: "new line press
+  tab close brace" typed a line break and "}", the Tab lost; now the "}" is
+  indented.
   Thanks to hmsgde (#68).
 
 - "Select the last paragraph" is in the German Voice Commands list ("den
   letzten Absatz markieren"; "markiere letzten Absatz" works too) and in
   Help, which also says that right after a voice edit, what you just said
   is the rewrite: the command selects the AI's new text, or its last
-  paragraph when it wrote more than one. Thanks to hmsgde (#68).
+  paragraph (from its last line break on) when it wrote more than one. Thanks to hmsgde (#68).
 
 - After a voice edit's "delete this" on text you selected yourself, "select
   that" or "delete last word" no longer counts back over the dictation

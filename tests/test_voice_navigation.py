@@ -433,3 +433,30 @@ def test_delete_everything_elsewhere_still_selects_all_and_deletes(dictation):
     dictation["backend"].select_all_delete = lambda: cleared.append(1) or True
     assert voice_commands.handle_undo("delete everything", False, False) is True
     assert cleared == [1] and dictation["pressed"] == []
+
+
+@pytest.mark.parametrize("said, language", [
+    ("select the last paragraph", "en"),
+    ("Markiere letzten Absatz.", "de"),
+])
+@pytest.mark.parametrize("rewrite, last", [
+    ("Linux is a free system. It is well known.", "Linux is a free system. It is well known."),
+    ("Linux is a free system.\nIt is well known.", "It is well known."),
+])
+def test_the_last_paragraph_after_a_voice_edit_is_the_rewrites(dictation, monkeypatch, said,
+                                                               language, rewrite, last):
+    """#68: right after a voice edit, "select the last paragraph" selects the
+    rewrite's last paragraph, pasted over a selection that a select command
+    made (which forgot the dictation before it)."""
+    from tuxtalk import voice_edit
+    monkeypatch.setattr(live, "command_language", language)
+    monkeypatch.setattr(focused_window, "is_password", lambda budget=None: False)
+    monkeypatch.setattr(keyboard_output, "paste_text", lambda text: True)
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(rs.state, "last_inserted_text", "")
+    monkeypatch.setattr(rs.state, "nav_context", None)
+    assert voice_edit._type_rewrite(rewrite, "auto", rs.state.current.message, False,
+                                    None) == "ok"
+    assert voice_commands.handle_navigation(said, False) is True
+    assert dictation["pressed"] == [[((S,), "LEFT")] * len(last)]
+    assert dictation["problems"] == []

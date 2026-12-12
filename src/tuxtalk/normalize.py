@@ -225,9 +225,11 @@ def _said_mark(mark: str):
 # period or comma after an opening one, a comma before a closing one, which
 # stayed inside the brackets ("In (. Fünf)"). A full stop said or written
 # before a closing bracket stays: a sentence can end inside brackets. A dot
-# that starts something is no pause: ".5", ".NET", "...".
+# that starts something is no pause: ".5", ".NET", "...". The space taken
+# around marks is any but a Tab: a said Tab ("press tab") stays.
+_SPACE = r"[^\S\t]"
 _PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
-_PAUSE_BEFORE_CLOSE = r"[, ]*"
+_PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
 
 _MULTI_WORD_REPLACEMENTS = [
     # A spoken "comma" is still a word here, so a comma written just before
@@ -612,16 +614,16 @@ def _colon_after_dash(m: re.Match) -> str:
 
 
 _PUNCTUATION_TIDY = [
-    # Spaces inside brackets go; a said Tab ("press tab") stays.
-    (re.compile(r"(\(|\[|\{)[^\S\t]+"), r"\1"),
-    (re.compile(r"[^\S\t]+(\)|\]|\})"), r"\1"),
-    (re.compile(r"(\u201c)\s+"), r"\1"),
-    (re.compile(r"\s+(\u201d)"), r"\1"),
+    # Spaces inside brackets and quotes go; a said Tab stays (_SPACE).
+    (re.compile(rf"(\(|\[|\{{){_SPACE}+"), r"\1"),
+    (re.compile(rf"{_SPACE}+(\)|\]|\}})"), r"\1"),
+    (re.compile(rf"(\u201c){_SPACE}+"), r"\1"),
+    (re.compile(rf"{_SPACE}+(\u201d)"), r"\1"),
     (re.compile(r"\u201c\s*,+"), "\u201c"),
     (re.compile(r",+\s*\u201d"), "\u201d"),
     # No space before a mark, but before a word that starts with a dot
     # (".NET", ".env", ".5"). The em dash's spaces are _RE_EM_DASH_SPACE's.
-    (re.compile(r"\s+([,;:?!…]|\.(?!\w))"), r"\1"),
+    (re.compile(rf"{_SPACE}+([,;:?!…]|\.(?!\w))"), r"\1"),
     # One mark where the engine and the speaker each wrote one.
     (re.compile(r"[,;:]\s*([.?!…])"), r"\1"),
     (re.compile(r"([!?])\s*\."), r"\1"),

@@ -1369,12 +1369,17 @@ def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
 
 
 @pytest.mark.parametrize("said, typed", [
-    ("new line press tab close brace", "\n\t}"),
-    ("press tab close brace", "\t}"),
-    ("open brace press tab name close brace", "{\tName}"),
+    ("new line press tab close brace", LINE_BREAK + "\t}."),
+    ("press tab close brace", "\t}."),
+    ("open brace press tab name close brace", "{\tName}."),
 ])
 def test_a_said_tab_beside_a_bracket_is_kept(said, typed):
     """#68: the tidying of spaces inside brackets took a said Tab too
     ("new line press tab close brace" typed a line break and "}")."""
-    assert normalize_text(said, uncapitalise=word_cases.lowercased).replace(
-        "\xa7SHIFT_ENTER\xa7", "\n").rstrip(".") == typed
+    assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed
+
+
+@pytest.mark.parametrize("said", ["five, close bracket", "five,\nclose bracket",
+                                  "five,\u00a0close bracket", "five,\u202fclose bracket"])
+def test_any_space_but_a_tab_still_takes_the_pause_comma_before_a_closing_bracket(said):
+    assert normalize_text(said, uncapitalise=word_cases.lowercased) == "Five]."

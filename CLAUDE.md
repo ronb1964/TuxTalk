@@ -63,12 +63,12 @@ for the next release just to ship sooner. What keeps the full battery (Steps
    goes in, and the full battery runs once.
 3. **After the freeze.** A tiny, contained fix (one function, no shared
    path such as delivery, the hotkey loop or the engine) gets its own test,
-   both reviews of its diff and the text check of its words (Step 1b/1c,
+   both reviews of its touched files read in full and the text check of its words (Step 1b/1c,
    which the gate needs), a rebuild, and a short VM smoke run (one VM per
    package kind: the app starts and dictates) instead of all ten. A fix in
    a core part runs everything again. A new, non-urgent report that comes
    in after the freeze goes to the next release, as it came in after the
-   freeze, never to save time.
+   freeze, never to save time; Ron hears of it, and may still pull it in.
 4. **Our miss.** An item that was known before the freeze and should have
    gone in, but was skipped on our side, goes into this release with the
    whole battery again (Ron, 2026-12-12: "if they should be in this
