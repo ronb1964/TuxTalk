@@ -224,8 +224,9 @@ def _said_mark(mark: str):
 # A pause beside a said bracket is written as the engine's own mark: a
 # period or comma after an opening one, a comma before a closing one, which
 # stayed inside the brackets ("In (. Fünf)"). A full stop said or written
-# before a closing bracket stays: a sentence can end inside brackets.
-_PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|[,.])?"
+# before a closing bracket stays: a sentence can end inside brackets. A dot
+# that starts something is no pause: ".5", ".NET", "...".
+_PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
 _PAUSE_BEFORE_CLOSE = r"[,\s]*"
 
 _MULTI_WORD_REPLACEMENTS = [

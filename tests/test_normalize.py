@@ -1354,6 +1354,11 @@ def test_a_quotation_that_ends_a_question_gets_no_full_stop_too():
     ("Bring it open parenthesis. John close parenthesis today", "Bring it (John) today."),
     # A period said before the closing bracket ends a sentence inside it.
     ("Bring it open parenthesis today full stop close parenthesis", "Bring it (today.)"),
+    # A dot that starts something isn't a pause: a decimal, a name, an ellipsis.
+    ("See open parenthesis.5 close parenthesis", "See (.5)."),
+    ("See open parenthesis.NET close parenthesis", "See (.NET)."),
+    ("See open parenthesis... close parenthesis", "See (…)"),
+    ("open bracket... five close bracket", "[… Five]."),
 ])
 def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     """A pause after "open bracket" is written as a period or comma there,

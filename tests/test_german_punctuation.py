@@ -41,6 +41,8 @@ def test_german_spoken_marks_become_marks(said, typed):
     ("Liste eckige Klammer auf. eins, eckige Klammer zu", "Liste [eins]."),
     # A full stop said inside the brackets is the user's own: it stays.
     ("Klammer auf siehe oben Punkt Klammer zu", "(Siehe oben.)"),
+    # A dot that starts something isn't a pause.
+    ("Siehe Klammer auf.5 Klammer zu", "Siehe (.5)."),
 ])
 def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     """A pause after "Klammer auf" is written as a period or comma there,
