@@ -23,6 +23,7 @@ from checks_open_apps import (
     _apps, _nothing_to_open, _open_apps_on, _processes, _running, _windows, apps_seen,
     opened_by_voice)
 import voices
+import tiling
 from harness import Outcome, check, heard_in, squash
 from vmlib import REMOTE
 
@@ -394,6 +395,8 @@ def _area(window):
 def minimize_maximize(run):
     if why := _action_blocker(run):
         return Outcome("skip", why)
+    if tiling.kind(run):
+        return _tiling_sizes(run)
     with _open_apps_on(run):
         run.sink_ready(fresh=True)      # the test window opens maximised
         if not _area(_sink(run)):
@@ -417,6 +420,32 @@ def minimize_maximize(run):
         if misheard := _unheard(run, mark, "minimize_window"):
             return misheard
         return _minimized(run, mark, steps)
+
+
+def _tiling_sizes(run):
+    """minimize_maximize on Hyprland and Sway: a lone tiled window fills the
+    screen already, so what's measured is the compositor's own record of
+    maximized or full screen, and "minimize window" must say it can't."""
+    with _open_apps_on(run):
+        run.sink_ready(fresh=True)
+        tiling.leave_fullscreen(run, "TT Sink")
+        steps = []
+        for phrase, wanted in (("maximize_window", True), ("restore_window", False)):
+            mark = _command(run, phrase, "Voice command: ", fresh=False)
+            if misheard := _unheard(run, mark, phrase):
+                return misheard
+            if _until(8, lambda wanted=wanted: tiling.fullscreen(run, "TT Sink") is wanted) is None:
+                return Outcome("fail", f"“{phrase}”: the compositor says the window is "
+                               f"{'not ' if wanted else ''}maximized",
+                               screenshot=run.shot(f"size-{phrase}"))
+            steps.append(f"{phrase.split('_')[0]}: {'maximized' if wanted else 'tiled'}")
+        mark = _command(run, "minimize_window", "Voice command", fresh=False)
+        if misheard := _unheard(run, mark, "minimize_window"):
+            return misheard
+        if run.wait_log(mark, "cant_size_here", timeout=10) is None:
+            return Outcome("fail", "“minimize window” didn't say this desktop can't do it",
+                           screenshot=run.shot("size-minimize_window"))
+        return Outcome("pass", "; ".join(steps) + "; minimize: said it can't here (tiled)")
 
 
 def _sink_state(window):

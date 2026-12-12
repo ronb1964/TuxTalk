@@ -1373,10 +1373,17 @@ def restore_by_name(run):
         log, heard = _said(run, "minimize_text_editor", "Voice command: minimize")
         if bad := _not_a_command(run, "minimize_text_editor", log, heard):
             return bad
-        gone = _until(8, lambda: _editor_state(run, app, program) not in SHOWING)
-        state = _editor_state(run, app, program)
+        if tiling.kind(run):
+            # No minimizing on a tiling desktop: it must say so.
+            if "cant_size_here" not in log:
+                return Outcome("fail", "“minimize the text editor” didn't say this desktop "
+                               "can't do it", screenshot=run.shot("minimize-editor"))
+            state = "not minimized: this desktop can't, and TuxTalk said so"
+        else:
+            gone = _until(8, lambda: _editor_state(run, app, program) not in SHOWING)
+            state = _editor_state(run, app, program)
         shot = run.shot("minimize-editor")
-        if "Voice command: minimize" not in log or not gone:
+        if not tiling.kind(run) and ("Voice command: minimize" not in log or not gone):
             return Outcome("fail", f"“minimize the text editor”: the editor is {state or 'shown'}",
                            screenshot=shot)
         if state == "unfocused" and not _wayland(run):
@@ -1390,7 +1397,7 @@ def restore_by_name(run):
         if "Voice command: restore" not in log or not back:
             return Outcome("fail", f"“restore the text editor”: the editor is "
                            f"{_editor_state(run, app, program)}", screenshot=shot)
-        return Outcome("pass", f"Minimized ({state}), then shown with the focus again",
+        return Outcome("pass", f"Minimize: {state}; then shown with the focus again",
                        screenshot=shot)
 
 

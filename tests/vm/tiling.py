@@ -73,6 +73,31 @@ def window_place(run, title):
     return (rect["x"], rect["y"], rect["width"], rect["height"]) if rect else None
 
 
+def fullscreen(run, title):
+    """Whether the window *title* is maximized or full screen as the
+    compositor reports it (Hyprland's fullscreen bits, Sway's
+    fullscreen_mode), or None when it isn't found."""
+    found = answer(run, "windows")
+    if kind(run) == "hyprland":
+        client = next((c for c in found or () if c.get("title") == title), None)
+        return bool(client.get("fullscreen")) if client else None
+    node = next((n for _w, n in sway_windows(found or {}) if n.get("name") == title), None)
+    return bool(node.get("fullscreen_mode")) if node else None
+
+
+def leave_fullscreen(run, title):
+    """The window *title* neither maximized nor full screen, by the
+    compositor's own command (the test window opens maximized): a window in
+    either can't be floated, resized or moved on Hyprland."""
+    if kind(run) == "sway":
+        run.vm.session("swaymsg", f'[title="^{title}$"] fullscreen disable', check=False)
+    else:
+        for mode in ("fullscreen", "maximized"):
+            _dispatch(run, f'hl.dsp.window.fullscreen({{ window = "title:^{title}$", '
+                           f'mode = "{mode}", action = "unset" }})', "fullscreenstate 0 0")
+    time.sleep(0.5)
+
+
 def _refusal(done):
     """What a compositor command that wasn't taken said: its answer and its
     error output, with its exit status when that isn't 0."""
@@ -117,6 +142,8 @@ def float_window(run, title, floating):
         done = run.vm.session("swaymsg", f'[title="^{title}$"] {what}', check=False)
         time.sleep(0.5)
         return None if done.returncode == 0 else f"swaymsg: {_refusal(done)}"
+    if floating:
+        leave_fullscreen(run, title)
     window = f'window = "title:^{title}$"'
     old_window = f"title:^{title}$"
     steps = ([(f'hl.dsp.window.float({{ {window}, action = "enable" }})',
