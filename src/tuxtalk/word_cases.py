@@ -25,11 +25,12 @@ articles, conjunctions, prepositions, adverbs and verb forms
 (_GERMAN_NEVER_NOUNS), or of English ones where the dictation may be
 English. So "und Hand" and "der Morgen" keep their capitals, "ganz Gut"
 and "und Dann" go small. A word on the German list keeps its capital where
-the word before plainly makes it a noun or a name: "alles Gute", "etwas
-Neues", "Herr Lange". After "der", "die" or "das" it doesn't: those are as
-often pronouns before a verb ("dass das funktioniert"), so "der Nächste"
-and "das Gut" go small too, and so does a surname that's also a common
-word said with no title ("ask Groß"): Your Words keeps it. Which rule a
+the word before plainly makes it a noun: "alles Gute", "etwas Neues". The
+app gives a few characters before the cursor (sentence_fit.WINDOW), so
+that word is all there is to go on: "der", "die" and "das" are as often
+pronouns before a verb ("dass das funktioniert"), and "Frau" as often a
+wife as a title, so "der Nächste", "das Gut" and a surname that's also a
+common word ("Herr Lange") go small too: Your Words keeps such a word. Which rule a
 word gets is the caller's to say (pipeline._capitals).
 """
 import functools
@@ -91,15 +92,10 @@ _GERMAN_NEVER_NOUNS = frozenset((
     "mag",
 ))
 # Before a German adjective made a noun, by its ending: "alles Gute",
-# "etwas Neues", "nichts Gutes". Not "alles andere", "etwas anderes",
-# written small all the same.
+# "etwas Neues", "nichts Gutes". Not "alles andere", "etwas anderes" nor an
+# adverb ending so ("alles lange geplant"), written small all the same.
 _NOUN_ENDING_AFTER = {"alles": "e", "etwas": "es", "nichts": "es", "viel": "es", "wenig": "es"}
-_SMALL_ALL_THE_SAME = frozenset(("andere", "anderes", "alleine", "gerne", "lange"))
-# Before a German name: what comes next keeps its capital ("Herr Lange"),
-# unless the title is a plain noun after an article ("meine Frau sagt").
-_GERMAN_TITLES = frozenset(("herr", "herrn", "frau", "familie"))
-_BEFORE_A_PLAIN_NOUN = re.compile(r"d(?:er|ie|as|en|em|es)|(?:k|m|d|s)?ein(?:e[mnrs]?)?|"
-                                  r"(?:ihr|unser|eur|dies|jed)(?:e[mnrs]?)?|euer")
+_SMALL_ALL_THE_SAME = frozenset(("andere", "anderes", "alleine", "gerne", "lange", "leise"))
 
 # English words that are never nouns and aren't German nouns either, for a
 # dictation that may be English or German ("and Then" goes small, while
@@ -170,17 +166,15 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
 
 def _small_in_german(key: str, before: str) -> bool:
     """Whether German writes *key* (a word in small letters) small after
-    *before*: never a noun, or seldom one and not made a noun or a name by
-    the word before it ("alles Gute", "Herr Lange")."""
+    *before*: never a noun, or seldom one and not made a noun by the word
+    before it ("alles Gute", "etwas Neues")."""
     if key in _GERMAN_NEVER_NOUNS:
         return True
     if key not in _german_lowercase_words():
         return False
-    # The last two words only: *before* can be a whole document.
-    words = [w.lower() for w in re.findall(WORD, before[-40:])[-2:]]
-    before_previous, previous = ([""] * 2 + words)[-2:]
-    if previous in _GERMAN_TITLES:
-        return bool(_BEFORE_A_PLAIN_NOUN.fullmatch(before_previous))
+    # The end only: *before* can be a whole document.
+    words = re.findall(WORD, before[-40:])
+    previous = words[-1].lower() if words else ""
     ending = _NOUN_ENDING_AFTER.get(previous)
     return not (ending and key.endswith(ending) and key not in _SMALL_ALL_THE_SAME)
 

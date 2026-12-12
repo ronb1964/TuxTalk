@@ -4,7 +4,7 @@ import pytest
 
 import functools
 
-from tuxtalk.sentence_fit import capitalised_nouns, dictation_languages, fit, fit_end
+from tuxtalk.sentence_fit import WINDOW, capitalised_nouns, dictation_languages, fit, fit_end
 from tuxtalk.word_cases import lowercased
 
 # The rule an English dictation gets (pipeline._capitals).
@@ -58,7 +58,7 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
 
 
 @pytest.mark.parametrize("before, said, typed", [
-    ("ganz ", "Gut", "gut"),                        # Andy's "ganz Gut funktioniert" (#71)
+    ("ganz ", "Gut", "gut"),                        # a word said again (#71)
     ("die ", "Nächste Woche", "nächste Woche"),     # an adjective before its noun
     ("Wir sehen uns die ", "Nächste", "nächste"),   # said again before " Woche"
     ("Ich weiß nicht, ", "Warum", "warum"),         # a clause after a comma
@@ -70,22 +70,20 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
     ("alles ", "Gute zum Geburtstag", "Gute zum Geburtstag"),   # made a noun
     ("etwas ", "Neues", "Neues"),
     ("alles ", "Andere", "andere"),                 # small all the same
-    ("Herr ", "Lange kommt", "Lange kommt"),        # a name after a title
-    ("Sehr geehrte Frau ", "Neu", "Neu"),
-    ("(Herr ", "Lange", "Lange"),
-    ("Meine Frau ", "Sagt immer", "sagt immer"),    # a title that's a plain noun
-    ("die Familie ", "Kommt morgen", "kommt morgen"),
-    ("einfach Frau ", "Lange fragen", "Lange fragen"),
+    ("Meine Frau ", "Sagt immer", "sagt immer"),
+    ("das ", "Gut gehört mir", "gut gehört mir"),   # a noun seldom: goes small (the cost)
+    ("Herr ", "Lange kommt", "lange kommt"),        # a surname that's a word: Your Words
     ("ich habe alles ", "Lange geplant", "lange geplant"),
     ("Thanks, ", "John will call", "John will call"),
 ])
 def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typed):
     """Words said into a German sentence: the capital the engine gave the
     first goes when German writes it small nine times in ten and the word
-    before doesn't make it a noun or a name (pipeline._capitals' rule where
-    German and English may be dictated)."""
+    before doesn't make it a noun (pipeline._capitals' rule where German and
+    English may be dictated), given only what the app gives before the
+    cursor."""
     german = functools.partial(lowercased, nouns=True)
-    assert fit(said, before, " jetzt", german) == typed
+    assert fit(said, before[-WINDOW:], " jetzt", german) == typed
 
 
 def test_no_space_goes_after_an_opening_bracket():

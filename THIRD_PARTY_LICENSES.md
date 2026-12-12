@@ -88,12 +88,13 @@ it.
 - **Leipzig Corpora Collection** (CC BY 4.0), from
   https://wortschatz.uni-leipzig.de/en/download (deu_mixed-typical_2011_1M):
   German words written small at least nine times in ten inside a sentence,
-  as `tuxtalk/words/de-lowercase.txt.gz` (`packaging/build-german-cases.py`).
-  Where German may be dictated, a word fitted into a sentence, or carrying
-  one on, loses the capital the speech engine gave it only for a sentence
-  start when the word is on it, unless the word before makes it a noun or a
-  name ("alles Gute", "Herr Lange"); after a said comma German keeps every
-  capital. Only the words are shipped, no sentences. The credit is next to it, `tuxtalk/words/LICENSE-de`.
+  as `tuxtalk/words/de-lowercase.txt.gz`
+  (`packaging/build-german-cases.py`). Where German may be dictated, a word
+  fitted into a sentence, or carrying one on, loses the capital the speech
+  engine gave it only for a sentence start when the word is on it, unless
+  the word before makes it a noun ("alles Gute"); after a said comma German
+  keeps every capital. Only the words are shipped, no sentences. The credit
+  is next to it, `tuxtalk/words/LICENSE-de`.
 
 ## Models
 
