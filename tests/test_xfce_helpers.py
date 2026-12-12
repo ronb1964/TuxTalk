@@ -137,7 +137,10 @@ class MenuApp:
 
 
 LAUNCHER = MenuApp(WEB, "xfce-open --launch WebBrowser %u")
-FIREFOX = MenuApp("firefox.desktop", "/usr/lib/firefox/firefox %u")
+# A distribution's Firefox at a path no test machine has: the real
+# /usr/lib/firefox/firefox (GitHub's Ubuntu runners have it) is one file,
+# which tells it from the firefox the test installs.
+FIREFOX = MenuApp("firefox.desktop", "/usr/lib/firefox-for-tests/firefox %u")
 FIREFOX_FLATPAK = MenuApp("org.mozilla.firefox.desktop",
                           "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=firefox "
                           "--file-forwarding org.mozilla.firefox @@u %u @@")
