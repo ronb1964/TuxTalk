@@ -130,11 +130,11 @@ before 0.15.0, so older entries use that name.
   "und dann" no longer comes out "und Dann", and a word selected and said
   again no longer "ganz Gut funktioniert"; a noun, or a word that's often
   one, keeps its capital ("das Haus", "der Morgen"), and so does "alles
-  Gute", "etwas Neues" or a name after "Herr" or "Frau". TuxTalk knows which words are almost always small from how
-  German is written, with word counts from Leipzig University's Wortschatz
-  collection. With English
-  among your languages too, "very much" fitted after "Thank you" no longer
-  comes out "Thank you Very much". Thanks to Thomas (#66) and Andy (sxe,
+  Gute", "etwas Neues" or a name after "Herr" or "Frau". TuxTalk knows
+  which words are almost always small from how German is written, with
+  word counts from Leipzig University's Wortschatz collection. With
+  English among your languages too, "very much" fitted after "Thank you"
+  no longer comes out "Thank you Very much". Thanks to Thomas (#66) and Andy (sxe,
   #71).
 
 - A model name written by hand in config.toml with capitals ("Large-v3")

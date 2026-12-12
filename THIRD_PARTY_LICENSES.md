@@ -91,9 +91,9 @@ it.
   as `tuxtalk/words/de-lowercase.txt.gz` (`packaging/build-german-cases.py`).
   Where German may be dictated, a word fitted into a sentence, or carrying
   one on, loses the capital the speech engine gave it only for a sentence
-  start when the word is on it (after a said comma German keeps every
-  capital). Only the words are
-  shipped, no sentences. The credit is next to it, `tuxtalk/words/LICENSE-de`.
+  start when the word is on it, unless the word before makes it a noun or a
+  name ("alles Gute", "Herr Lange"); after a said comma German keeps every
+  capital. Only the words are shipped, no sentences. The credit is next to it, `tuxtalk/words/LICENSE-de`.
 
 ## Models
 
