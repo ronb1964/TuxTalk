@@ -181,13 +181,11 @@ def package_install_argv(install_type: str,
         if which("dnf"):
             return ["dnf", "install", "-y"]
         if which("zypper"):
-            # The SHA256 check vouches for the download, as it does for dnf,
-            # which installs a downloaded .rpm without its key imported. The
-            # .rpm is signed, but zypper refuses a package signed by a key it
-            # doesn't know (NOKEY, in the openSUSE VM) unless told to go on;
-            # --allow-unsigned-rpm takes a package from before the signing.
+            # zypper refuses a package signed by a key it doesn't know, so
+            # root adds TuxTalk's first (_key_to_import). --allow-unsigned-rpm
+            # takes a package from before the signing.
             return ["env", f"ZYPP_LOCK_TIMEOUT={LOCK_WAIT_S}", "zypper", "--non-interactive",
-                    "--no-gpg-checks", "install", "--allow-unsigned-rpm"]
+                    "install", "--allow-unsigned-rpm"]
         if which("rpm"):
             return ["rpm", "-U"]
     elif install_type == "deb":
@@ -200,8 +198,23 @@ def package_install_argv(install_type: str,
     return None
 
 
-# Run as root by bash, with the downloaded package, its SHA256 and size and the
-# package manager's command as arguments. The package waits in the user's own
+# TuxTalk's .rpm signing key (packaging/rpm-signing.sh), the same file as
+# docs/rpm/RPM-GPG-KEY-tuxtalk, which the README tells openSUSE users to import.
+# On an .rpm install it's under /opt/talktype, which only root can change.
+RPM_KEY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "RPM-GPG-KEY-tuxtalk")
+
+
+def _key_to_import(manager) -> str:
+    """The signing key root adds before installing, or "-" for none. zypper
+    refuses a package signed by a key it doesn't know (NOKEY, seen in the
+    openSUSE VM), so TuxTalk's own is added, with signatures still checked;
+    dnf installs a downloaded .rpm without it."""
+    return RPM_KEY_FILE if "zypper" in manager else "-"
+
+
+# Run as root by bash, with the downloaded package, its SHA256 and size, the
+# signing key to add ("-" for none) and the package manager's command as
+# arguments. The package waits in the user's own
 # updates folder, where any program running as the user could swap it after
 # TuxTalk checked it; so it's copied into a folder only root can write to,
 # checked again there, and that copy is what's installed. The copy reads a
@@ -209,8 +222,8 @@ def package_install_argv(install_type: str,
 # never ends) and no more than the download's size. The folder opens to others
 # only once the copy is checked, as apt hands a local package to its _apt user.
 _ROOT_INSTALL_SCRIPT = r"""set -eu
-package=$1 sha256=$2 size=$3
-shift 3
+package=$1 sha256=$2 size=$3 key=$4
+shift 4
 folder=$(mktemp -d /var/tmp/tuxtalk-update.XXXXXXXX)
 trap 'rm -rf "$folder"' EXIT
 copy=$folder/$(basename "$package")
@@ -219,6 +232,10 @@ if ! dd if="$package" of="$copy" iflag=nofollow,nonblock,count_bytes count="$siz
         || ! echo "$sha256  $copy" | sha256sum --check --status; then
     echo "The update changed after TuxTalk checked it, so it wasn't installed." >&2
     exit 3
+fi
+if [ "$key" != - ] && ! rpm -q gpg-pubkey-b5ad1597 >/dev/null 2>&1; then
+    dd if="$key" of="$folder/key" iflag=nofollow,nonblock,count_bytes count=65536 status=none
+    rpm --import "$folder/key"
 fi
 chmod 755 "$folder"
 "$@" "$copy" </dev/null
@@ -288,7 +305,7 @@ def _install_as_root(download: Downloaded, install_type: str,
     if not manager:
         return (False, "No supported package manager was found to install the update.")
     argv = ["pkexec", "/bin/bash", "-s", "--", package_path, download.sha256,
-            str(download.size), *manager]
+            str(download.size), _key_to_import(manager), *manager]
     # The installer writes to an unnamed file rather than a pipe: a pipe closes
     # when TuxTalk exits, and the installer's next write would then kill it
     # part-way through the transaction. The file disappears once both close it.

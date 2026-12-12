@@ -129,16 +129,8 @@ def test_install_argv_rpm_prefers_dnf():
 def test_install_argv_rpm_falls_back_to_zypper():
     which = lambda c: "/usr/bin/zypper" if c == "zypper" else None
     argv = package_install_argv("rpm", which=which)
-    assert argv == ["env", "ZYPP_LOCK_TIMEOUT=120", "zypper", "--non-interactive",
-                    "--no-gpg-checks", "install", "--allow-unsigned-rpm"]
-
-
-def test_zypper_installs_a_signed_update_whose_key_isnt_imported():
-    # In the openSUSE VM zypper refused 0.28's signed .rpm with NOKEY, so the
-    # update failed. --no-gpg-checks is zypper's own option: after "install"
-    # zypper rejects it as unknown.
-    argv = package_install_argv("rpm", which=lambda c: "/usr/bin/zypper" if c == "zypper" else None)
-    assert argv.index("--no-gpg-checks") < argv.index("install")
+    assert argv == ["env", "ZYPP_LOCK_TIMEOUT=120", "zypper", "--non-interactive", "install",
+                    "--allow-unsigned-rpm"]
 
 
 def test_install_argv_deb_prefers_apt():

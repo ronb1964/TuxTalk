@@ -200,9 +200,10 @@ before 0.15.0, so older entries use that name.
   7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597. openSUSE's zypper
   can't use the repository, as it won't fetch a package from another site
   than its index, so there the .rpm is installed as before, after importing
-  the key. Check for Updates installs the signed .rpm on openSUSE with or
-  without the key imported, checked against the release's SHA256 sums as
-  before. Thanks to Sean (#65).
+  the key. There, Check for Updates adds TuxTalk's key first when it isn't
+  imported yet, since zypper refuses a package signed by a key it doesn't
+  know, and then installs it with its signature checked. Thanks to Sean
+  (#65).
 
 - German: carrying on a sentence your last dictation left unfinished keeps
   a noun's capital ("und Hand aufs Herz", not "und hand aufs Herz"); only a

@@ -996,9 +996,10 @@ def test_the_installer_output_does_not_go_through_a_pipe(tmp_path, monkeypatch):
 
     assert seen["stdout"] not in (subprocess.PIPE, None)
     assert seen["stderr"] == subprocess.STDOUT
-    # Root's script on stdin: the package, its checked SHA256 and size, then dpkg.
+    # Root's script on stdin: the package, its checked SHA256 and size, no key
+    # to add, then dpkg.
     assert seen["argv"] == ["pkexec", "/bin/bash", "-s", "--", str(package), download.sha256,
-                            "7", "dpkg", "-i"]
+                            "7", "-", "dpkg", "-i"]
 
 
 def test_a_failed_install_reports_the_installer_last_lines(tmp_path, monkeypatch):

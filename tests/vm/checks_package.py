@@ -69,9 +69,14 @@ def guest_kind(run):
 
 
 def as_root(run, path, sha256, size, manager):
-    """Root's install script as Download & Install sends it, through sudo:
+    """Root's install script as Download & Install sends it, through sudo,
+    with TuxTalk's signing key put beside the package when zypper needs it:
     (exit code, what it printed)."""
-    args = " ".join(shlex.quote(a) for a in [path, sha256, str(size), *manager])
+    key = update_install._key_to_import(manager)
+    if key != "-":
+        run.vm.put(Path(key), f"{UPDATES}/RPM-GPG-KEY-tuxtalk")
+        key = f"/home/ron/{UPDATES}/RPM-GPG-KEY-tuxtalk"
+    args = " ".join(shlex.quote(a) for a in [path, sha256, str(size), key, *manager])
     result = run.vm.ssh(f"sudo /bin/bash -s -- {args}", input=update_install._ROOT_INSTALL_SCRIPT,
                         check=False, timeout=900)
     return result.returncode, (result.stdout + result.stderr).strip()
@@ -113,6 +118,9 @@ def package_update(run):
     version = installed_version(run, kind)
     if code != 0 or not version:
         problems.append(f"{' '.join(manager)} didn't install it ({code}): {said[-400:]}")
+    if update_install._key_to_import(manager) != "-" and run.vm.ssh(
+            "rpm -q gpg-pubkey-b5ad1597", check=False).returncode != 0:
+        problems.append("TuxTalk's signing key wasn't added for zypper")
     left = run.vm.ssh(LEFT_IN_VAR_TMP, check=False).stdout.strip()
     if left not in ("", "0"):
         problems.append(f"{left} copy folder(s) left in /var/tmp")
