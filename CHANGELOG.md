@@ -203,9 +203,12 @@ before 0.15.0, so older entries use that name.
   the key. There, Check for Updates adds TuxTalk's key first when it isn't
   imported yet, since zypper refuses a package signed by a key it doesn't
   know, and then installs it with its signature checked. Thanks to Sean
-  (#65). Known issue: updating from 0.27 or earlier on openSUSE runs the
+  (#65).
+
+- Known issue: updating to 0.28 from 0.27 or earlier on openSUSE runs the
   old version's updater, which can't add the key, so Download & Install
-  stops once with "public key is not available". Run
+  stops once with "public key is not available", unless you imported
+  TuxTalk's key already. Run
   `sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk`, then
   Check for Updates again.
 
