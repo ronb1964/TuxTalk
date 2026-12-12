@@ -85,6 +85,13 @@ it.
   word is on it. First names were left off with the US
   Social Security Administration's baby names (public domain), which aren't
   shipped. The license is next to it, `tuxtalk/words/LICENSE`.
+- **Leipzig Corpora Collection** (CC BY 4.0), from
+  https://wortschatz.uni-leipzig.de/en/download (deu_mixed-typical_2011_1M):
+  German words written small at least nine times in ten inside a sentence,
+  as `tuxtalk/words/de-lowercase.txt.gz` (`packaging/build-german-cases.py`).
+  Where German may be dictated, a capital the speech engine gave a word only
+  for a sentence start goes when the word is on it. Only the words are
+  shipped, no sentences. The credit is next to it, `tuxtalk/words/LICENSE-de`.
 
 ## Models
 

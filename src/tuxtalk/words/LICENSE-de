@@ -1,0 +1,11 @@
+de-lowercase.txt.gz is made by packaging/build-german-cases.py from
+deu_mixed-typical_2011_1M-sentences.txt, of the Leipzig Corpora Collection
+(Deutscher Wortschatz, Leipzig University,
+https://wortschatz.uni-leipzig.de/en/download), under the Creative
+Commons Attribution 4.0 licence (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). Only the words and
+whether they're written small were taken; no sentence is shipped.
+
+D. Goldhahn, T. Eckart and U. Quasthoff: Building Large Monolingual
+Dictionaries at the Leipzig Corpora Collection: From 100 to 200
+Languages. In: Proceedings of LREC 2012.

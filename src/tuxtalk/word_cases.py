@@ -16,12 +16,16 @@ kept: about 72,000 words.
 
 The list is English only. Where it can't tell (english=False), a capital
 goes unless the word plainly isn't a sentence start: I, an acronym, one of
-Your Words. Where nouns have capitals (German), only a word that is never a
-noun loses it, from a short list of German pronouns, articles, conjunctions,
-prepositions, adverbs and verb forms (_GERMAN_NEVER_NOUNS), and of English
-ones where the dictation may be English, so "und Hand" keeps its noun's
-capital and "und Dann" goes small. Which rule a word gets is the caller's to
-say (pipeline._capitals).
+Your Words. Where nouns have capitals (German), only a word that is seldom
+or never a noun loses it: one German writers put small at least nine times
+in ten inside a sentence (words/de-lowercase.txt.gz, built by
+packaging/build-german-cases.py from the Leipzig Corpora Collection: "gut",
+"nächste", about 11,000 words), one of a short list of German pronouns,
+articles, conjunctions, prepositions, adverbs and verb forms
+(_GERMAN_NEVER_NOUNS), or of English ones where the dictation may be
+English. So "und Hand" and "und Morgen" keep their capitals, "ganz Gut"
+and "und Dann" go small. Which rule a word gets is the caller's to say
+(pipeline._capitals).
 """
 import functools
 import gzip
@@ -35,6 +39,7 @@ from .word_spelling import starts_with_word
 logger = setup_logger(__name__)
 
 _LIST = Path(__file__).parent / "words" / "en-lowercase.txt.gz"
+_GERMAN_LIST = _LIST.with_name("de-lowercase.txt.gz")
 _CURLY_APOSTROPHE = "’"
 # A word as dictated: letters first, then letters, digits, apostrophes and
 # hyphens, so "Check-in" is one word for Your Words and "Don't" one word.
@@ -86,13 +91,22 @@ _ENGLISH_NEVER_NOUNS = frozenset((
 ))
 
 
+def _read(path: Path, language: str) -> frozenset:
+    try:
+        return frozenset(gzip.decompress(path.read_bytes()).decode("utf-8").split())
+    except (OSError, EOFError, zlib.error, UnicodeDecodeError) as exc:
+        logger.warning(f"Couldn't read the {language} word list ({exc}); capitals stay")
+        return frozenset()
+
+
 @functools.cache
 def _lowercase_words() -> frozenset:
-    try:
-        return frozenset(gzip.decompress(_LIST.read_bytes()).decode("utf-8").split())
-    except (OSError, EOFError, zlib.error, UnicodeDecodeError) as exc:
-        logger.warning(f"Couldn't read the English word list ({exc}); capitals stay")
-        return frozenset()
+    return _read(_LIST, "English")
+
+
+@functools.cache
+def _german_lowercase_words() -> frozenset:
+    return _read(_GERMAN_LIST, "German")
 
 
 def is_everyday(word: str) -> bool:
@@ -114,7 +128,8 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     Without *english* (a dictation that may be in another language, where
     the list can't tell) every other word loses its capital. With *nouns*
     (one that may be German, whose nouns have capitals) only a word that is
-    never a noun loses it: German's, and English's too with *english*."""
+    seldom or never a noun loses it: German's ("gut", not "Morgen"), and
+    English's too with *english*."""
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
@@ -122,7 +137,8 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     if key == "i" or key.startswith("i'") or starts_with_word(context, your_words):
         return word
     if nouns:
-        never_noun = key in _GERMAN_NEVER_NOUNS or english and key in _ENGLISH_NEVER_NOUNS
+        never_noun = key in _GERMAN_NEVER_NOUNS or key in _german_lowercase_words() \
+            or english and key in _ENGLISH_NEVER_NOUNS
         return word[0].lower() + word[1:] if never_noun else word
     if english and key not in _lowercase_words() \
             and key.split("-", 1)[0] not in _lowercase_words():

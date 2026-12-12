@@ -57,6 +57,21 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
     assert fit("Hund. ", "der große", "", None) == " Hund. "
 
 
+@pytest.mark.parametrize("english", [True, False])
+@pytest.mark.parametrize("before, said, typed", [
+    ("ganz ", "Gut", "gut"),            # Andy's "ganz Gut funktioniert" (#71)
+    ("die ", "Nächste", "nächste"),
+    ("das ", "Haus", "Haus"),           # a noun keeps its capital
+    ("bis ", "Morgen", "Morgen"),       # both, and often the noun: kept
+])
+def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typed, english):
+    """A word said again into a German sentence: the capital the engine gave
+    it goes when German writes it small nine times in ten (pipeline._capitals'
+    rule where German may be dictated)."""
+    german = functools.partial(lowercased, english=english, nouns=True)
+    assert fit(said, before, " funktioniert", german) == typed
+
+
 def test_no_space_goes_after_an_opening_bracket():
     assert fit("Very. ", "the (", "", ENGLISH) == "very. "
 

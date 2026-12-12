@@ -343,6 +343,16 @@ before 0.15.0, so older entries use that name.
   right after dictating, and "delete last word" says there's nothing to
   undo, as after a select or move.
 
+- German words said into the middle of a sentence lose the capital the
+  speech engine gave them when German seldom writes them as nouns: a word
+  selected and said again came back as "ganz Gut funktioniert", now "ganz
+  gut funktioniert". TuxTalk only took the capital off words that can never
+  be nouns, and "gut" can be (das Gut). It now knows, from how German is
+  written, which words are almost always small ("gut", "nächste",
+  "einfach"); a noun, or a word that's often one ("Haus", "Morgen"), keeps
+  its capital. The word counts come from Leipzig University's Wortschatz
+  collection. Thanks to Andy (sxe, #71).
+
 - A letter before a number counting days, weeks or times stays apart:
   "plan B two weeks later" typed "plan B2 weeks later". "F eight" is still
   F8.

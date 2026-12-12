@@ -38,6 +38,8 @@ mkdir -p "$LIC/noto-color-emoji"
 cp "$PROJECT/src/tuxtalk/fonts/LICENSE" "$LIC/noto-color-emoji/LICENSE"
 mkdir -p "$LIC/scowl"
 cp "$PROJECT/src/tuxtalk/words/LICENSE" "$LIC/scowl/LICENSE"
+mkdir -p "$LIC/leipzig-corpora"
+cp "$PROJECT/src/tuxtalk/words/LICENSE-de" "$LIC/leipzig-corpora/LICENSE"
 mkdir -p "$LIC/silero-vad"
 cp "$PROJECT/src/tuxtalk/models/LICENSE" "$LIC/silero-vad/LICENSE"
 

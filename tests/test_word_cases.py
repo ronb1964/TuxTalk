@@ -122,16 +122,31 @@ def test_i_and_an_acronym_keep_their_capital(first, english):
     assert word_cases.lowercased(first, english=english) == first
 
 
-def test_a_damaged_list_keeps_every_capital(tmp_path, monkeypatch):
+@pytest.mark.parametrize("attr, words, word, nouns", [
+    ("_LIST", "_lowercase_words", "Bring", False),
+    ("_GERMAN_LIST", "_german_lowercase_words", "Gut", True),
+])
+def test_a_damaged_list_keeps_every_capital(tmp_path, monkeypatch, attr, words, word, nouns):
     """A broken file must not stop dictation: the capitals stay, as before."""
-    damaged = tmp_path / "en-lowercase.txt.gz"
-    damaged.write_bytes(gzip.compress(b"bring\n")[:12] + b"\xff" * 20)
-    monkeypatch.setattr(word_cases, "_LIST", damaged)
-    word_cases._lowercase_words.cache_clear()
+    damaged = tmp_path / "list.txt.gz"
+    damaged.write_bytes(gzip.compress(word.lower().encode() + b"\n")[:12] + b"\xff" * 20)
+    monkeypatch.setattr(word_cases, attr, damaged)
+    getattr(word_cases, words).cache_clear()
     try:
-        assert word_cases.lowercased("Bring") == "Bring"
+        assert word_cases.lowercased(word, nouns=nouns) == word
     finally:
-        word_cases._lowercase_words.cache_clear()
+        getattr(word_cases, words).cache_clear()
+
+
+def test_the_german_list_ships_with_words_seldom_a_noun():
+    """The German list comes with TuxTalk (words/de-lowercase.txt.gz): words
+    German puts small inside a sentence, never a noun nor the formal "Sie"."""
+    word_cases._german_lowercase_words.cache_clear()
+    words = word_cases._german_lowercase_words()
+    assert len(words) > 10_000
+    assert {"gut", "nächste", "einfach", "schön", "weiter", "ganz"} <= words
+    assert not {"haus", "morgen", "leben", "essen", "mal", "recht", "sie", "ihnen", "ihr",
+                "u"} & words
 
 
 def test_the_list_ships_with_everyday_words_and_no_names():
