@@ -50,6 +50,31 @@ worktrees and notes that name it still work; don't delete the link.
 
 **You MUST follow this exact sequence. No skipping steps. No exceptions.**
 
+### The release rhythm: build, freeze, then only small fixes
+Ron, 2026-12-12: there is no release schedule, so a known bug is never left
+for the next release just to ship sooner. What keeps the full battery (Steps
+1b to 4b) from running again and again is the order of the work:
+1. **Building.** Fix and add freely. Each fix gets its own targeted test at
+   once (the suite's test for it, and in dev where it shows).
+2. **Freeze.** Before the freeze, gather every known item meant for this
+   release: CODE_HEALTH rows "open, X.Y", the issues and Discussions read
+   for new reports, and each report's every point (ask Ron about any point
+   with no release set). Then Ron says the release is ready: nothing new
+   goes in, and the full battery runs once.
+3. **After the freeze.** A tiny, contained fix (one function, no shared
+   path such as delivery, the hotkey loop or the engine) gets its own test,
+   both reviews of its diff and the text check of its words (Step 1b/1c,
+   which the gate needs), a rebuild, and a short VM smoke run (one VM per
+   package kind: the app starts and dictates) instead of all ten. A fix in
+   a core part runs everything again. A new, non-urgent report that comes
+   in after the freeze goes to the next release, as it came in after the
+   freeze, never to save time.
+4. **Our miss.** An item that was known before the freeze and should have
+   gone in, but was skipped on our side, goes into this release with the
+   whole battery again (Ron, 2026-12-12: "if they should be in this
+   release, then let's put them in"). 0.28's two #68 points (row 175 b, c)
+   were the first.
+
 ### Step 1: Code Changes
 - Make and test code changes in `/home/ron/Projects/TuxTalk/src/`
 - NEVER edit files in `.claude/worktrees/` — Ron's dev version runs from the main project
