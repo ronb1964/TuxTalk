@@ -71,6 +71,11 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
     ("etwas ", "Neues", "Neues"),
     ("alles ", "Andere", "andere"),                 # small all the same
     ("Herr ", "Lange kommt", "Lange kommt"),        # a name after a title
+    ("Sehr geehrte Frau ", "Neu", "Neu"),
+    ("(Herr ", "Lange", "Lange"),
+    ("Meine Frau ", "Sagt immer", "sagt immer"),    # a title that's a plain noun
+    ("die Familie ", "Kommt morgen", "kommt morgen"),
+    ("ich habe alles ", "Lange geplant", "lange geplant"),
     ("Thanks, ", "John will call", "John will call"),
 ])
 def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typed):

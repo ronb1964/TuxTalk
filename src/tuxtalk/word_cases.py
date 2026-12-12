@@ -94,9 +94,12 @@ _GERMAN_NEVER_NOUNS = frozenset((
 # "etwas Neues", "nichts Gutes". Not "alles andere", "etwas anderes",
 # written small all the same.
 _NOUN_ENDING_AFTER = {"alles": "e", "etwas": "es", "nichts": "es", "viel": "es", "wenig": "es"}
-_SMALL_ALL_THE_SAME = frozenset(("andere", "anderes"))
-# Before a German name: what comes next keeps its capital ("Herr Lange").
+_SMALL_ALL_THE_SAME = frozenset(("andere", "anderes", "alleine", "gerne", "lange"))
+# Before a German name: what comes next keeps its capital ("Herr Lange"),
+# unless the title is a plain noun after an article ("meine Frau sagt").
 _GERMAN_TITLES = frozenset(("herr", "herrn", "frau", "familie"))
+_BEFORE_A_PLAIN_NOUN = re.compile(r"(?:d(?:er|ie|as|en|em|es)|(?:k|m|d|s)?ein\w*|ihr\w*|"
+                                  r"unser\w*|eu(?:er|r)\w*|dies\w*|jede\w*)")
 
 # English words that are never nouns and aren't German nouns either, for a
 # dictation that may be English or German ("and Then" goes small, while
@@ -173,11 +176,10 @@ def _small_in_german(key: str, before: str) -> bool:
         return True
     if key not in _german_lowercase_words():
         return False
-    # The last word only: *before* can be a whole document.
-    previous = before[-40:].rsplit(None, 1)[-1:]
-    previous = previous[0].lower() if previous else ""
+    # The last two words only: *before* can be a whole document.
+    *article, previous = ["", ""] + [w.lower() for w in re.findall(WORD, before[-40:])[-2:]]
     if previous in _GERMAN_TITLES:
-        return False
+        return bool(_BEFORE_A_PLAIN_NOUN.fullmatch(article[-1]))
     ending = _NOUN_ENDING_AFTER.get(previous)
     return not (ending and key.endswith(ending) and key not in _SMALL_ALL_THE_SAME)
 
