@@ -902,8 +902,7 @@ def test_an_app_without_primary_selection_keeps_a_line_selection(monkeypatch):
 
 
 def test_a_copied_link_stays_text(monkeypatch):
-    """A browser offers a link as text/uri-list and text; only a file manager's
-    copy is files."""
+    """A browser offers a link as text/uri-list and text; a file manager's copy is files."""
     assert cb.best_type(["text/uri-list", "text/plain;charset=utf-8"]) == "text/plain;charset=utf-8"
     assert cb.best_type(["text/uri-list", "x-special/gnome-copied-files", "text/plain"]) == "text/uri-list"
 
@@ -1077,22 +1076,13 @@ def test_a_none_answer_is_no_answer(engine, monkeypatch, answer):
     assert len(engine.sent) == 1
 
 
-def test_delete_this_presses_delete(edit_env, keys_sent, monkeypatch):
-    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Delete this.")
-    run_edit()
-    assert keys_sent == [[(111, 1), (111, 0)]]
-    assert edit_env["typed"] == [] and edit_env["engine"].asked == [] and edit_env["notices"] == []
-
-
-def test_after_delete_this_the_dictation_before_is_forgotten(edit_env, keys_sent, monkeypatch):
-    """Text selected with the mouse, then "delete this": "select that" or
-    "delete last word" next must not count back over the dictation before,
-    which may be what was deleted, from wherever the cursor is now."""
+def test_delete_this_presses_delete_and_forgets_the_dictation(edit_env, keys_sent, monkeypatch):
+    """What undo and "select that" count back over may be what went."""
     monkeypatch.setattr(rs.state, "last_inserted_text", " We finished early.")
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Delete this.")
     run_edit()
-    assert keys_sent == [[(111, 1), (111, 0)]]
-    assert rs.state.last_inserted_text == ""
+    assert keys_sent == [[(111, 1), (111, 0)]] and rs.state.last_inserted_text == ""
+    assert edit_env["typed"] == edit_env["engine"].asked == edit_env["notices"] == []
 
 
 @pytest.mark.parametrize("said, focused", [
