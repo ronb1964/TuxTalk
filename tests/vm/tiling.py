@@ -73,29 +73,50 @@ def window_place(run, title):
     return (rect["x"], rect["y"], rect["width"], rect["height"]) if rect else None
 
 
-def fullscreen(run, title):
-    """Whether the window *title* is maximized or full screen as the
-    compositor reports it (Hyprland's fullscreen bits, Sway's
-    fullscreen_mode), or None when it isn't found."""
+def window_mode(run, title):
+    """The window *title*'s state as the compositor reports it, or None when
+    it isn't found: Hyprland's fullscreen bits (0 tiled, 1 maximized, 2 full
+    screen, 3 both) or Sway's fullscreen_mode (0, or 1 full screen)."""
     found = answer(run, "windows")
     if kind(run) == "hyprland":
         client = next((c for c in found or () if c.get("title") == title), None)
-        return bool(client.get("fullscreen")) if client else None
+        return int(client.get("fullscreen") or 0) if client else None
     node = next((n for _w, n in sway_windows(found or {}) if n.get("name") == title), None)
-    return bool(node.get("fullscreen_mode")) if node else None
+    return int(node.get("fullscreen_mode") or 0) if node else None
 
 
 def leave_fullscreen(run, title):
     """The window *title* neither maximized nor full screen, by the
     compositor's own command (the test window opens maximized): a window in
-    either can't be floated, resized or moved on Hyprland."""
+    either can't be floated, resized or moved on Hyprland. None when it
+    left, else why not."""
     if kind(run) == "sway":
-        run.vm.session("swaymsg", f'[title="^{title}$"] fullscreen disable', check=False)
+        done = run.vm.session("swaymsg", f'[title="^{title}$"] fullscreen disable',
+                              check=False)
+        refused = _refusal(done) if done.returncode else None
     else:
-        for mode in ("fullscreen", "maximized"):
-            _dispatch(run, f'hl.dsp.window.fullscreen({{ window = "title:^{title}$", '
-                           f'mode = "{mode}", action = "unset" }})', "fullscreenstate 0 0")
+        refused = "; ".join(
+            why for mode in ("fullscreen", "maximized")
+            if (why := _dispatch(run, f'hl.dsp.window.fullscreen({{ window = "title:^{title}$", '
+                                      f'mode = "{mode}", action = "unset" }})',
+                                 "fullscreenstate 0 0")))
     time.sleep(0.5)
+    if (mode := window_mode(run, title)) == 0:
+        return None
+    return f"still in mode {mode} ({refused or 'the command was taken'})"
+
+
+def focus(run, title):
+    """The keyboard focus on the window *title*, by the compositor's own
+    command: None when it was taken, else why not."""
+    if kind(run) == "sway":
+        done = run.vm.session("swaymsg", f'[title="^{title}$"] focus', check=False)
+        refused = _refusal(done) if done.returncode else None
+    else:
+        refused = _dispatch(run, f'hl.dsp.focus({{ window = "title:^{title}$" }})',
+                            f"focuswindow title:^{title}$")
+    time.sleep(0.5)
+    return refused
 
 
 def _refusal(done):
@@ -142,8 +163,8 @@ def float_window(run, title, floating):
         done = run.vm.session("swaymsg", f'[title="^{title}$"] {what}', check=False)
         time.sleep(0.5)
         return None if done.returncode == 0 else f"swaymsg: {_refusal(done)}"
-    if floating:
-        leave_fullscreen(run, title)
+    if floating and (stuck := leave_fullscreen(run, title)):
+        return f"couldn't leave full screen first: {stuck}"
     window = f'window = "title:^{title}$"'
     old_window = f"title:^{title}$"
     steps = ([(f'hl.dsp.window.float({{ {window}, action = "enable" }})',

@@ -1386,6 +1386,12 @@ def restore_by_name(run):
         if not tiling.kind(run) and ("Voice command: minimize" not in log or not gone):
             return Outcome("fail", f"“minimize the text editor”: the editor is {state or 'shown'}",
                            screenshot=shot)
+        # On a tiling desktop it was never minimized, so it's put behind the
+        # test window first, or the restore below would find it in front already.
+        if tiling.kind(run) and ((refused := tiling.focus(run, SINK))
+                                 or _editor_state(run, app, program) != "unfocused"):
+            return Outcome("error", "the editor couldn't be put behind the test window "
+                           f"for the restore: {refused or _editor_state(run, app, program)}")
         if state == "unfocused" and not _wayland(run):
             return Outcome("fail", "the editor lost the focus but doesn't say it is minimized, "
                            "which only a Wayland session can't tell it", screenshot=shot)
@@ -1394,7 +1400,7 @@ def restore_by_name(run):
             return bad
         back = _until(10, lambda: _editor_state(run, app, program) in (None, "shown (KWin)"))
         shot = run.shot("restore-editor")
-        if "Voice command: restore" not in log or not back:
+        if "Voice command: restore" not in log or "not done" in log or not back:
             return Outcome("fail", f"“restore the text editor”: the editor is "
                            f"{_editor_state(run, app, program)}", screenshot=shot)
         return Outcome("pass", f"Minimize: {state}; then shown with the focus again",

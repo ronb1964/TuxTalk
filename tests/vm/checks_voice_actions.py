@@ -428,17 +428,21 @@ def _tiling_sizes(run):
     maximized or full screen, and "minimize window" must say it can't."""
     with _open_apps_on(run):
         run.sink_ready(fresh=True)
-        tiling.leave_fullscreen(run, "TT Sink")
+        if stuck := tiling.leave_fullscreen(run, "TT Sink"):
+            return Outcome("error", f"the test window couldn't be tiled for the check: {stuck}")
         steps = []
-        for phrase, wanted in (("maximize_window", True), ("restore_window", False)):
+        # TuxTalk's maximize is Hyprland's maximized mode (1, bar and gaps
+        # kept), and Sway's full screen (1); restore is 0 on both.
+        for phrase, wanted in (("maximize_window", 1), ("restore_window", 0)):
             mark = _command(run, phrase, "Voice command: ", fresh=False)
             if misheard := _unheard(run, mark, phrase):
                 return misheard
-            if _until(8, lambda wanted=wanted: tiling.fullscreen(run, "TT Sink") is wanted) is None:
-                return Outcome("fail", f"“{phrase}”: the compositor says the window is "
-                               f"{'not ' if wanted else ''}maximized",
+            if _until(8, lambda wanted=wanted: tiling.window_mode(run, "TT Sink") == wanted
+                      or None) is None:
+                return Outcome("fail", f"“{phrase}”: the compositor says the window's mode is "
+                               f"{tiling.window_mode(run, 'TT Sink')}, not {wanted}",
                                screenshot=run.shot(f"size-{phrase}"))
-            steps.append(f"{phrase.split('_')[0]}: {'maximized' if wanted else 'tiled'}")
+            steps.append(f"{phrase.split('_')[0]}: mode {wanted}")
         mark = _command(run, "minimize_window", "Voice command", fresh=False)
         if misheard := _unheard(run, mark, "minimize_window"):
             return misheard
