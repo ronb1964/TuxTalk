@@ -319,10 +319,11 @@ before 0.15.0, so older entries use that name.
 
 - A pause after a spoken opening bracket no longer leaves a stray period or
   comma inside it: "In Klammer auf, fünf Klammer zu" typed "In (, fünf)",
-  and "see open bracket, five close bracket" "see [. 5]"; now "(fünf)" and
-  "[5]", with no capital the pause gave the next word. A full stop said
-  before the closing bracket stays. English, German and Spanish. Thanks to
-  hmsgde (#68).
+  and "see open bracket. Five close bracket" "See [. Five]"; now "(fünf)"
+  and "[five]" ("[5]" with numbers as digits), without the capital the
+  pause gave the next word (outside German, where a capital stays, as after
+  a pause's comma). A full stop said before the closing bracket stays.
+  English, German and Spanish. Thanks to hmsgde (#68).
 
 - A letter before a number counting days, weeks or times stays apart:
   "plan B two weeks later" typed "plan B2 weeks later". "F eight" is still
