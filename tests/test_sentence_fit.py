@@ -75,6 +75,7 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
     ("(Herr ", "Lange", "Lange"),
     ("Meine Frau ", "Sagt immer", "sagt immer"),    # a title that's a plain noun
     ("die Familie ", "Kommt morgen", "kommt morgen"),
+    ("einfach Frau ", "Lange fragen", "Lange fragen"),
     ("ich habe alles ", "Lange geplant", "lange geplant"),
     ("Thanks, ", "John will call", "John will call"),
 ])
