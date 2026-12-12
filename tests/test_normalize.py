@@ -2,7 +2,7 @@
 the same words left alone where they are ordinary English."""
 import pytest
 
-from tuxtalk import live_settings as live
+from tuxtalk import live_settings as live, word_cases
 from tuxtalk.normalize import LINE_BREAK, normalize_text
 
 def test_basic_punct():
@@ -1343,3 +1343,19 @@ def test_a_straight_quote_after_a_question_closes_it(said, typed):
 def test_a_quotation_that_ends_a_question_gets_no_full_stop_too():
     assert normalize_text("He said, open quote, How are you? Close quote.") == (
         "He said, “How are you?”")
+
+
+@pytest.mark.parametrize("said, typed", [
+    # The capital the engine gave the word after its period goes with it.
+    ("See open bracket. Five close bracket for an example.", "See [five] for an example."),
+    ("See open parenthesis, five, close parenthesis for an example.",
+     "See (five) for an example."),
+    ("Ask open brace, name, close brace", "Ask {name}."),
+    ("Bring it open parenthesis. John close parenthesis today", "Bring it (John) today."),
+    # A period said before the closing bracket ends a sentence inside it.
+    ("Bring it open parenthesis today full stop close parenthesis", "Bring it (today.)"),
+])
+def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
+    """A pause after "open bracket" is written as a period or comma there,
+    which stayed inside the bracket: "[. 5]"; quotes already lost it."""
+    assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed

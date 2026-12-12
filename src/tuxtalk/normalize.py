@@ -212,6 +212,22 @@ _ENGINE_PERIOD = r"(?:(?<=[^\W\d_])(?<!\.[^\W\d_])\.\s+)?"
 # --- _spoken_marks_to_symbols: phrases, first ---
 _EN_NEW_LINE = r"(?:new\s*line|return|line\s+break)"
 _EN_NEW_PARAGRAPH = r"(?:new\s+paragraph|paragraph\s+break)"
+def _said_mark(mark: str):
+    """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD
+    or _PAUSE_AFTER_OPEN: the engine's period it took leaves _RESTORED, so
+    the capital it gave the next word can go (_uncapitalise_after_restored)."""
+    def replace(m):
+        return mark + (_RESTORED if m["stop"] else "")
+    return replace
+
+
+# A pause beside a said bracket is written as the engine's own mark: a
+# period or comma after an opening one, a comma before a closing one, which
+# stayed inside the brackets ("In (. Fünf)"). A full stop said or written
+# before a closing bracket stays: a sentence can end inside brackets.
+_PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|[,.])?"
+_PAUSE_BEFORE_CLOSE = r"[,\s]*"
+
 _MULTI_WORD_REPLACEMENTS = [
     # A spoken "comma" is still a word here, so a comma written just before
     # the command is the engine's pause and goes, as it does for paragraphs.
@@ -236,12 +252,12 @@ _MULTI_WORD_REPLACEMENTS = [
     # typed "done. , it is".
     (re.compile(r"\bfull\s*stop\b[.,]?", re.IGNORECASE), "."),
     (re.compile(r"\bdot\s+dot\s+dot\b|\bellipsis\b", re.IGNORECASE), "…"),
-    (re.compile(r"\bopen\s+parenthesis\b", re.IGNORECASE), "("),
-    (re.compile(r"\bclose\s+parenthesis\b", re.IGNORECASE), ")"),
-    (re.compile(r"\bopen\s+bracket\b", re.IGNORECASE), "["),
-    (re.compile(r"\bclose\s+bracket\b", re.IGNORECASE), "]"),
-    (re.compile(r"\bopen\s+brace\b", re.IGNORECASE), "{"),
-    (re.compile(r"\bclose\s+brace\b", re.IGNORECASE), "}"),
+    (re.compile(r"\bopen\s+parenthesis\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("(")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bclose\s+parenthesis\b", re.IGNORECASE), ")"),
+    (re.compile(r"\bopen\s+bracket\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("[")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bclose\s+bracket\b", re.IGNORECASE), "]"),
+    (re.compile(r"\bopen\s+brace\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("{")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bclose\s+brace\b", re.IGNORECASE), "}"),
 ]
 
 # A pause after a spoken mark is often written as the engine's own mark
@@ -262,13 +278,6 @@ _ENGINE_MARK_AFTER = r"(?:" + _ENGINE_MARK + r")?"
 # next ("comma. Comma and then") is still read.
 _ENGINE_MARK_THEN_WORD = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|" + _ENGINE_MARK + r")?"
 _RESTORED = "\ue000"       # a private-use character: never in dictated text
-
-
-def _said_mark(mark: str):
-    """The replacement for a said *mark* matched with _ENGINE_MARK_THEN_WORD."""
-    def replace(m):
-        return mark + (_RESTORED if m["stop"] else "")
-    return replace
 
 
 # --- _spoken_marks_to_symbols: single words ---
@@ -461,12 +470,14 @@ _GERMAN_MARKS = [
     (re.compile(_ENGINE_PERIOD + rf"\b{_DE_EXCLAIM}\b", re.IGNORECASE),
      "!"),
     (re.compile(_ENGINE_PERIOD + rf"\b{_DE_QUESTION}\b", re.IGNORECASE), "?"),
-    (re.compile(r"\bgeschweifte\s+klammer\s+auf\b", re.IGNORECASE), "{"),
-    (re.compile(r"\bgeschweifte\s+klammer\s+zu\b", re.IGNORECASE), "}"),
-    (re.compile(r"\beckige\s+klammer\s+auf\b", re.IGNORECASE), "["),
-    (re.compile(r"\beckige\s+klammer\s+zu\b", re.IGNORECASE), "]"),
-    (re.compile(r"\bklammer\s+auf\b", re.IGNORECASE), "("),
-    (re.compile(r"\bklammer\s+zu\b", re.IGNORECASE), ")"),
+    (re.compile(r"\bgeschweifte\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
+     _said_mark("{")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bgeschweifte\s+klammer\s+zu\b", re.IGNORECASE), "}"),
+    (re.compile(r"\beckige\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
+     _said_mark("[")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\beckige\s+klammer\s+zu\b", re.IGNORECASE), "]"),
+    (re.compile(r"\bklammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE), _said_mark("(")),
+    (re.compile(_PAUSE_BEFORE_CLOSE + r"\bklammer\s+zu\b", re.IGNORECASE), ")"),
     (re.compile(r"\b(?:komma|beistrich)\b" + _ENGINE_MARK_THEN_WORD.format(own=","),
                 re.IGNORECASE), _said_mark(",")),
     (re.compile(r"\b(?:semikolon|strichpunkt)\b" + _ENGINE_MARK_THEN_WORD.format(own=";"),

@@ -35,6 +35,20 @@ def test_german_spoken_marks_become_marks(said, typed):
 
 
 @pytest.mark.parametrize("said, typed", [
+    ("In Klammer auf. Fünf Klammer zu sehen Sie ein Beispiel.", "In (Fünf) sehen Sie ein Beispiel."),
+    ("In Klammer auf, fünf, Klammer zu, sehen Sie ein Beispiel.",
+     "In (fünf), sehen Sie ein Beispiel."),
+    ("Liste eckige Klammer auf. eins, eckige Klammer zu", "Liste [eins]."),
+    # A full stop said inside the brackets is the user's own: it stays.
+    ("Klammer auf siehe oben Punkt Klammer zu", "(Siehe oben.)"),
+])
+def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
+    """A pause after "Klammer auf" is written as a period or comma there,
+    which stayed inside the bracket: "In (. Fünf)" (#68)."""
+    assert normalize_text(said, lang="de") == typed
+
+
+@pytest.mark.parametrize("said, typed", [
     ("Das bringt es auf den Punkt.", "Das bringt es auf den Punkt."),
     ("Komm endlich zum Punkt", "Komm endlich zum Punkt."),
     ("Das ist ein wichtiger Punkt", "Das ist ein wichtiger Punkt."),
