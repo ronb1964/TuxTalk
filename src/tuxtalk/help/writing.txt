@@ -330,8 +330,9 @@ These work <b>right after you dictate</b>, on what you just said.
   • <b>select the last sentence</b>  •  <b>select the last word</b>
   • <b>select the last 3 words</b>  •  <b>select the last paragraph</b>
 
-  Right after a voice edit, what you just said is the rewrite: <b>select the last
-  paragraph</b> selects its last paragraph, all of it when it's one.
+  Right after a voice edit that rewrites the text, what you just said is the rewrite:
+  <b>select the last paragraph</b> selects its last paragraph, or all of it when it's
+  a single paragraph.
 
   For any other text, use the commands below (<b>select the previous 3 words</b>,
   <b>select the line</b>) or the mouse.

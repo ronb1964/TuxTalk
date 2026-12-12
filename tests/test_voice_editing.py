@@ -1084,6 +1084,17 @@ def test_delete_this_presses_delete(edit_env, keys_sent, monkeypatch):
     assert edit_env["typed"] == [] and edit_env["engine"].asked == [] and edit_env["notices"] == []
 
 
+def test_after_delete_this_the_dictation_before_is_forgotten(edit_env, keys_sent, monkeypatch):
+    """Text selected with the mouse, then "delete this": "select that" or
+    "delete last word" next must not count back over the dictation before,
+    which may be what was deleted, from wherever the cursor is now."""
+    monkeypatch.setattr(rs.state, "last_inserted_text", " We finished early.")
+    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "Delete this.")
+    run_edit()
+    assert keys_sent == [[(111, 1), (111, 0)]]
+    assert rs.state.last_inserted_text == ""
+
+
 @pytest.mark.parametrize("said, focused", [
     ("Delete this.", "org.kde.kwrite"),
     ("Make this bold.", "libreoffice-writer"),

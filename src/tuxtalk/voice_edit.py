@@ -146,6 +146,8 @@ def _delete_selection(selected, focused_class, window, beeps_on, message) -> boo
         _not_pressed(focused_class, window, beeps_on, message)
         return False
     logger.info("Voice edit: deleted the selection")
+    # The text undo and "select that" count back over may be what went.
+    delivery.forget_typed()
     beeps.beep(beeps_on, *READY_BEEP)
     return True
 
