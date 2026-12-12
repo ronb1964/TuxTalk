@@ -106,7 +106,7 @@
           <li>The .rpm is signed, and Fedora and RHEL get a dnf repository, so TuxTalk updates with everything else. Thanks to Sean</li>
           <li>A Shift pressed just after the dictation key no longer stays stuck for the desktop. Thanks to Andy</li>
           <li>Hold-to-talk works with a key remapper like xremap, and MangoHud no longer crashes the graphics card's speed check. Thanks to Joffrey</li>
-          <li>On GNOME, TuxTalk shows one menu. Fitting into a sentence no longer gives "Thank you Very much" with German among your languages, or "ganz Gut" for "ganz gut". Thanks to Thomas and Andy</li>
+          <li>On GNOME, TuxTalk shows one menu. Fitting into a sentence no longer gives "Thank you Very much" with English and German among your languages, or "ganz Gut" for "ganz gut". Thanks to Thomas and Andy</li>
           <li>On a 4 GB graphics card, the speech model loads before the AI and long Parakeet dictations go in pieces, so they fit. Thanks to Andy</li>
           <li>Voice edits put back what you had copied in more cases, and a tone rewrite that flips a "not" is refused</li>
         </ul>

@@ -79,6 +79,13 @@ def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typ
     assert fit(said, before, " jetzt", german) == typed
 
 
+def test_in_german_the_noun_after_the_cursor_counts_too():
+    """One word said again between an article and its noun (#71's case)."""
+    german = functools.partial(lowercased, nouns=True)
+    assert fit("Nächste", "Wir sehen uns die ", " Woche.", german) == "nächste"
+    assert fit("Nächste", "Der ", ", bitte.", german) == "Nächste"
+
+
 def test_no_space_goes_after_an_opening_bracket():
     assert fit("Very. ", "the (", "", ENGLISH) == "very. "
 

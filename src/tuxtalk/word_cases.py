@@ -147,7 +147,7 @@ def is_everyday(word: str) -> bool:
 
 
 def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
-               nouns: bool = False, before: str = "") -> str:
+               nouns: bool = False, before: str = "", after: str = "") -> str:
     """*word* without its first capital when that capital can only be a
     sentence start's ("Bring" is "bring", "Don’t" is "don’t", "Well-known" is
     "well-known"); else as it is: "I" and "I'm", "NASA", the start of one of
@@ -157,9 +157,10 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     Without *english* (a dictation that may be in another language, where
     the list can't tell) every other word loses its capital. With *nouns*
     (one that may be German, whose nouns have capitals) only a word that is
-    seldom or never a noun loses it: German's ("gut", not "Morgen"; *before*,
-    the text in front of it, can say it's a noun or a name all the same,
-    _small_in_german), and English's too with *english*."""
+    seldom or never a noun loses it: German's ("gut", not "Morgen"; *before*
+    and *after*, the text on either side of the dictation, can say it's a
+    noun or a name all the same, _small_in_german), and English's too with
+    *english*."""
     if not word[:1].isupper() or word[1:] != word[1:].lower():
         return word
     key = word.lower().replace(_CURLY_APOSTROPHE, "'")
@@ -167,7 +168,7 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     if key == "i" or key.startswith("i'") or starts_with_word(context, your_words):
         return word
     if nouns:
-        small = _small_in_german(key, before, context) \
+        small = _small_in_german(key, before, text or word, after) \
             or english and key in _ENGLISH_NEVER_NOUNS
         return word[0].lower() + word[1:] if small else word
     if english and key not in _lowercase_words() \
@@ -176,9 +177,9 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     return word[0].lower() + word[1:]
 
 
-def _small_in_german(key: str, before: str, text: str) -> bool:
+def _small_in_german(key: str, before: str, text: str, after: str) -> bool:
     """Whether German writes *key* (a word in small letters, *text* the words
-    from it on) small after *before*: never a noun, or seldom one and not
+    from it on, *after* the field's after them) small after *before*: never a noun, or seldom one and not
     made one here, by an article with no noun after it ("der Nächste bitte",
     but "die nächste Woche") or a title before a name ("Herr Lange")."""
     if key in _GERMAN_NEVER_NOUNS:
@@ -190,16 +191,17 @@ def _small_in_german(key: str, before: str, text: str) -> bool:
     if previous in _GERMAN_TITLES:
         return False
     if previous in _GERMAN_ARTICLES and key not in _SMALL_AFTER_ARTICLES:
-        following = re.findall(WORD, text)[1:2]
+        following = re.findall(WORD, text)[1:2] or re.findall(WORD, after)[:1]
         return bool(following) and following[0][:1].isupper()
     return True
 
 
-def first_lowercased(text: str, uncapitalise, before: str = "") -> str:
+def first_lowercased(text: str, uncapitalise, before: str = "", after: str = "") -> str:
     """*text* with its first word given to *uncapitalise* (lowercased, set up
-    by the caller), carrying on a sentence after *before* where that's known;
-    as it is without a rule."""
+    by the caller), carrying on a sentence between *before* and *after*
+    where they're known; as it is without a rule."""
     if not uncapitalise:
         return text
     m = _FIRST_WORD.match(text)
-    return uncapitalise(m[0], text=text, before=before) + text[m.end():] if m else text
+    return uncapitalise(m[0], text=text, before=before, after=after) + text[m.end():] \
+        if m else text

@@ -81,7 +81,7 @@ def fit(text: str, before: str, after: str, uncapitalise=None) -> str:
     own_sentence = _starts_sentence(before) or _breaks_inside(text.rstrip())
     # A full stop said on its own was put there by the user, text after it or not.
     said_stop = text.rstrip(_BLANKS) == "."
-    return _fit_end(_fit_start(text, before, uncapitalise), after, own_sentence,
+    return _fit_end(_fit_start(text, before, uncapitalise, after), after, own_sentence,
                     keep_stop=said_stop)
 
 
@@ -111,7 +111,7 @@ def starts_with_said_mark(text: str) -> bool:
     return text[:1] in tuple(MARKS) and not text[1:2].isalnum()
 
 
-def _fit_start(text, before, uncapitalise):
+def _fit_start(text, before, uncapitalise, after=""):
     """The start of *text* after *before*: carried on in lowercase in the
     middle of a sentence, with a space in front where one is missing.
     Punctuation said on its own and a line break go in as they are."""
@@ -120,7 +120,7 @@ def _fit_start(text, before, uncapitalise):
             or visible[-1] in _LINE_BREAKS:
         return text     # joins as it is, or a new line: a new sentence, as always
     if not _starts_sentence(before):
-        text = first_lowercased(text, uncapitalise, before)
+        text = first_lowercased(text, uncapitalise, before, after)
     if before[-1] in _BLANKS or _opens(before):
         return text
     return " " + text
