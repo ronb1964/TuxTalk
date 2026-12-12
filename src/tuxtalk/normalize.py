@@ -227,7 +227,7 @@ def _said_mark(mark: str):
 # before a closing bracket stays: a sentence can end inside brackets. A dot
 # that starts something is no pause: ".5", ".NET", "...".
 _PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
-_PAUSE_BEFORE_CLOSE = r"[,\s]*"
+_PAUSE_BEFORE_CLOSE = r"[, ]*"
 
 _MULTI_WORD_REPLACEMENTS = [
     # A spoken "comma" is still a word here, so a comma written just before
@@ -612,8 +612,9 @@ def _colon_after_dash(m: re.Match) -> str:
 
 
 _PUNCTUATION_TIDY = [
-    (re.compile(r"(\(|\[|\{)\s+"), r"\1"),
-    (re.compile(r"\s+(\)|\]|\})"), r"\1"),
+    # Spaces inside brackets go; a said Tab ("press tab") stays.
+    (re.compile(r"(\(|\[|\{)[^\S\t]+"), r"\1"),
+    (re.compile(r"[^\S\t]+(\)|\]|\})"), r"\1"),
     (re.compile(r"(\u201c)\s+"), r"\1"),
     (re.compile(r"\s+(\u201d)"), r"\1"),
     (re.compile(r"\u201c\s*,+"), "\u201c"),

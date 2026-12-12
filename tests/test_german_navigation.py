@@ -3,7 +3,11 @@ last as most say it ("den letzten Satz markieren") or first ("markiere den
 letzten Satz"), and the same keys as the English command."""
 import pytest
 
+from tuxtalk import delivery, focused_window, keyboard_output, voice_commands
+from tuxtalk import live_settings as live
+from tuxtalk import recording_state as rs
 from tuxtalk import voice_navigation as nav
+from tests.test_voice_navigation import dictation  # noqa: F401  (the fixture)
 
 
 @pytest.mark.parametrize("german, english", [
@@ -11,6 +15,8 @@ from tuxtalk import voice_navigation as nav
     ("Markiere das", "select that"),
     ("Den letzten Satz markieren.", "select the last sentence"),
     ("markiere den letzten Satz", "select the last sentence"),
+    ("Markiere letzten Absatz.", "select the last paragraph"),
+    ("Den letzten Absatz markieren", "select the last paragraph"),
     ("Die letzten drei Wörter markieren", "select the last three words"),
     ("die letzten 3 Wörter markieren", "select the last 3 words"),
     ("Alles markieren", "select all"),
@@ -54,3 +60,20 @@ def test_english_still_works_with_german_commands_on():
 
 def test_german_waits_for_german_commands():
     assert nav.parse("den letzten Satz markieren") is None
+
+
+def test_the_last_paragraph_after_a_voice_edit_is_the_rewrite(dictation, monkeypatch):
+    """#68: "Markiere letzten Absatz" right after a voice edit selects the
+    AI's rewrite, pasted over a selection a select command had made (which
+    forgot the dictation before it)."""
+    monkeypatch.setattr(live, "command_language", "de")
+    monkeypatch.setattr(focused_window, "is_password", lambda budget=None: False)
+    monkeypatch.setattr(keyboard_output, "paste_text", lambda text: True)
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("paste", "test"))
+    monkeypatch.setattr(rs.state, "last_inserted_text", "")
+    monkeypatch.setattr(rs.state, "nav_context", None)
+    rewrite = "Linux ist ein freies Betriebssystem. Es ist bekannt."
+    assert delivery.inject_text(rewrite, "auto", one_block=True) == "ok"
+    assert voice_commands.handle_navigation("Markiere letzten Absatz.", False) is True
+    assert dictation["pressed"] == [[(("SHIFT",), "LEFT")] * len(rewrite)]
+    assert dictation["problems"] == []

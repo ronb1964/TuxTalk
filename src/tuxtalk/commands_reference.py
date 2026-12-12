@@ -306,7 +306,7 @@ SECTIONS = (
         _command(("select that", "select the last sentence", "select the last 3 words",
                   "select the last paragraph"), "select what you just said", "select",
                  de=("das markieren", "den letzten Satz markieren",
-                     "die letzten drei Wörter markieren")),
+                     "die letzten drei Wörter markieren", "den letzten Absatz markieren")),
         _command(("select all", "select the line", "select the next word",
                   "select the previous 2 words", "select the next line",
                   "select the previous line"), "select on the screen", "select",

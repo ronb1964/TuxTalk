@@ -1366,3 +1366,15 @@ def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     """A pause after "open bracket" is written as a period or comma there,
     which stayed inside the bracket: "[. 5]"; quotes already lost it."""
     assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("new line press tab close brace", "\n\t}"),
+    ("press tab close brace", "\t}"),
+    ("open brace press tab name close brace", "{\tName}"),
+])
+def test_a_said_tab_beside_a_bracket_is_kept(said, typed):
+    """#68: the tidying of spaces inside brackets took a said Tab too
+    ("new line press tab close brace" typed a line break and "}")."""
+    assert normalize_text(said, uncapitalise=word_cases.lowercased).replace(
+        "\xa7SHIFT_ENTER\xa7", "\n").rstrip(".") == typed
