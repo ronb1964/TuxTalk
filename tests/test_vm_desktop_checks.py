@@ -399,13 +399,17 @@ def test_a_floating_window_is_placed_by_the_tiling_compositors_answer(monkeypatc
 
 class Hyprland:
     """hyprctl in the session: "ok" to a dispatch in Lua if *lua*, to one in
-    the old words (a hyprland.conf before 0.57) if *old_words*."""
+    the old words (a hyprland.conf before 0.57) if *old_words*; its window
+    list holds the test window, tiled."""
 
     def __init__(self, lua, old_words):
         self.lua, self.old_words, self.sent = lua, old_words, []
         self.spec = types.SimpleNamespace(tags=("hyprland",))
 
     def session(self, *command, check=True):
+        if command[-1] == "clients":
+            return types.SimpleNamespace(stdout='[{"title": "TT Sink", "fullscreen": 0}]',
+                                         stderr="", returncode=0)
         dispatch = command[-1]
         self.sent.append(dispatch)
         taken = self.lua if dispatch.startswith("hl.dsp.") else self.old_words
@@ -419,7 +423,8 @@ def no_waiting(monkeypatch):
 
 
 @pytest.mark.parametrize("floating, old_words", [
-    (True, ["setfloating title:^TT Sink$", "resizewindowpixel exact 800 600,title:^TT Sink$",
+    (True, ["fullscreenstate 0 0", "fullscreenstate 0 0", "setfloating title:^TT Sink$",
+            "resizewindowpixel exact 800 600,title:^TT Sink$",
             "movewindowpixel exact 0 0,title:^TT Sink$"]),
     (False, ["settiled title:^TT Sink$"]),
 ])
@@ -436,7 +441,8 @@ def test_with_a_hyprland_conf_the_window_floats_and_tiles_in_the_old_words(
 def test_with_lua_the_old_words_are_never_sent(no_waiting):
     vm = Hyprland(lua=True, old_words=False)
     assert tiling.float_window(types.SimpleNamespace(vm=vm), "TT Sink", True) is None
-    assert all(sent.startswith("hl.dsp.") for sent in vm.sent) and len(vm.sent) == 3
+    # Full screen and maximized left first, then float, resize and move.
+    assert all(sent.startswith("hl.dsp.") for sent in vm.sent) and len(vm.sent) == 5
 
 
 def test_a_float_refused_both_ways_says_what_hyprland_answered(no_waiting):

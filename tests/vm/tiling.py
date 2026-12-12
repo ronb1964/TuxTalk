@@ -179,3 +179,12 @@ def float_window(run, title, floating):
     refused = [why for lua, old_words in steps if (why := _dispatch(run, lua, old_words))]
     time.sleep(0.5)
     return "; ".join(refused) or None
+
+
+def tile_again(run, title, found, cause=None):
+    """The window *title* tiled again after the centring check, else Abort,
+    saying why and what the check had *found*, the error that stopped it
+    (*cause*) as its cause: the later checks click the middle of the screen."""
+    if refused := float_window(run, title, False):
+        raise Abort(f"the test window couldn't be tiled again, so the later checks "
+                    f"would click beside it: {refused}{found}") from cause

@@ -336,19 +336,10 @@ def _tiling_centre(run):
     try:
         bad, saw = _centre_floating(run)
     except Exception as error:
-        _tile_again(run, f"; the check had stopped on: {error}", error)
+        tiling.tile_again(run, SINK, f"; the check had stopped on: {error}", error)
         raise
-    _tile_again(run, f"; the check had found: {bad.detail}" if bad else "")
+    tiling.tile_again(run, SINK, f"; the check had found: {bad.detail}" if bad else "")
     return bad, saw
-
-
-def _tile_again(run, found, cause=None):
-    """The test window tiled again after the centring check, else Abort,
-    saying why and what the check had *found*, the error that stopped it
-    (*cause*) as its cause."""
-    if refused := tiling.float_window(run, SINK, False):
-        raise Abort(f"the test window couldn't be tiled again, so the later checks "
-                    f"would click beside it: {refused}{found}") from cause
 
 
 def _centre_floating(run):
@@ -1374,24 +1365,23 @@ def restore_by_name(run):
         if bad := _not_a_command(run, "minimize_text_editor", log, heard):
             return bad
         if tiling.kind(run):
-            # No minimizing on a tiling desktop: it must say so.
+            # No minimizing there: it must say so. Then the editor goes behind
+            # the test window, or the restore below would find it in front.
             if "cant_size_here" not in log:
                 return Outcome("fail", "“minimize the text editor” didn't say this desktop "
                                "can't do it", screenshot=run.shot("minimize-editor"))
+            if (refused := tiling.focus(run, SINK)) or \
+                    (state := _editor_state(run, app, program)) != "unfocused":
+                return Outcome("error", "the editor couldn't be put behind the test window "
+                               f"for the restore: {refused or state}")
             state = "not minimized: this desktop can't, and TuxTalk said so"
         else:
             gone = _until(8, lambda: _editor_state(run, app, program) not in SHOWING)
             state = _editor_state(run, app, program)
+            if "Voice command: minimize" not in log or not gone:
+                return Outcome("fail", f"“minimize the text editor”: the editor is "
+                               f"{state or 'shown'}", screenshot=run.shot("minimize-editor"))
         shot = run.shot("minimize-editor")
-        if not tiling.kind(run) and ("Voice command: minimize" not in log or not gone):
-            return Outcome("fail", f"“minimize the text editor”: the editor is {state or 'shown'}",
-                           screenshot=shot)
-        # On a tiling desktop it was never minimized, so it's put behind the
-        # test window first, or the restore below would find it in front already.
-        if tiling.kind(run) and ((refused := tiling.focus(run, SINK))
-                                 or _editor_state(run, app, program) != "unfocused"):
-            return Outcome("error", "the editor couldn't be put behind the test window "
-                           f"for the restore: {refused or _editor_state(run, app, program)}")
         if state == "unfocused" and not _wayland(run):
             return Outcome("fail", "the editor lost the focus but doesn't say it is minimized, "
                            "which only a Wayland session can't tell it", screenshot=shot)
