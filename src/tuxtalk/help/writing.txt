@@ -93,8 +93,8 @@ you said).
     its plain text.
   • In German, where nouns have capitals, the first word keeps its capital unless
     German seldom or never writes it as a noun ("und dann", "ganz gut", but "und
-    Hand", "das Haus"). After an article it stays a noun when no noun follows ("der
-    Nächste bitte"), and after "Herr" or "Frau" a name ("Herr Lange"); add a name
+    Hand", "das Haus"). It stays a noun after "alles" or "etwas" ("alles Gute",
+    "etwas Neues"), and a name after "Herr" or "Frau" ("Herr Lange"); add a name
     that's also a word to Your Words to keep its capital everywhere. With English
     and German both among your languages, an English word like "very" or "so" goes
     small too.

@@ -60,30 +60,26 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
 @pytest.mark.parametrize("before, said, typed", [
     ("ganz ", "Gut", "gut"),                        # Andy's "ganz Gut funktioniert" (#71)
     ("die ", "Nächste Woche", "nächste Woche"),     # an adjective before its noun
+    ("Wir sehen uns die ", "Nächste", "nächste"),   # said again before " Woche"
     ("Ich weiß nicht, ", "Warum", "warum"),         # a clause after a comma
+    ("dass das ", "Funktioniert", "funktioniert"),  # "das" a pronoun before a verb
+    ("alles ", "Klar", "klar"),
+    ("viel ", "Besser", "besser"),
     ("das ", "Haus", "Haus"),                       # a noun keeps its capital
     ("der ", "Morgen", "Morgen"),                   # both, and often the noun: kept
-    ("das ", "Gut gehört mir", "Gut gehört mir"),   # made a noun by its article
-    ("der ", "Nächste bitte", "Nächste bitte"),
-    ("alles ", "Gute zum Geburtstag", "Gute zum Geburtstag"),
-    ("die ", "Beiden kommen", "beiden kommen"),     # small after an article all the same
+    ("alles ", "Gute zum Geburtstag", "Gute zum Geburtstag"),   # made a noun
+    ("etwas ", "Neues", "Neues"),
+    ("alles ", "Andere", "andere"),                 # small all the same
     ("Herr ", "Lange kommt", "Lange kommt"),        # a name after a title
     ("Thanks, ", "John will call", "John will call"),
 ])
 def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typed):
     """Words said into a German sentence: the capital the engine gave the
-    first goes when German writes it small nine times in ten and the words
-    around it don't make it a noun or a name (pipeline._capitals' rule where
+    first goes when German writes it small nine times in ten and the word
+    before doesn't make it a noun or a name (pipeline._capitals' rule where
     German and English may be dictated)."""
     german = functools.partial(lowercased, nouns=True)
     assert fit(said, before, " jetzt", german) == typed
-
-
-def test_in_german_the_noun_after_the_cursor_counts_too():
-    """One word said again between an article and its noun (#71's case)."""
-    german = functools.partial(lowercased, nouns=True)
-    assert fit("Nächste", "Wir sehen uns die ", " Woche.", german) == "nächste"
-    assert fit("Nächste", "Der ", ", bitte.", german) == "Nächste"
 
 
 def test_no_space_goes_after_an_opening_bracket():
