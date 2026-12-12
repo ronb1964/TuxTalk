@@ -73,8 +73,9 @@ def fit(text: str, before: str, after: str, uncapitalise=None) -> str:
     *after*, the text on either side of the cursor ("" at the start or end
     of the field). *uncapitalise* (word_cases.lowercased, set up for the
     dictation's languages and Your Words: where nouns have capitals, it
-    takes only a word's that is never a noun) answers whether its first
-    word's capital may go mid-sentence; None keeps every capital."""
+    takes only a word's that is seldom or never a noun, given *before*)
+    answers whether its first word's capital may go mid-sentence; None keeps
+    every capital."""
     if not text:
         return text
     own_sentence = _starts_sentence(before) or _breaks_inside(text.rstrip())
@@ -119,7 +120,7 @@ def _fit_start(text, before, uncapitalise):
             or visible[-1] in _LINE_BREAKS:
         return text     # joins as it is, or a new line: a new sentence, as always
     if not _starts_sentence(before):
-        text = first_lowercased(text, uncapitalise)
+        text = first_lowercased(text, uncapitalise, before)
     if before[-1] in _BLANKS or _opens(before):
         return text
     return " " + text
@@ -199,5 +200,5 @@ def dictation_languages(language, auto_languages, usual_language: str) -> set[st
 def capitalised_nouns(languages: set[str]) -> bool:
     """Whether any of *languages* (dictation_languages) capitalises its nouns,
     so a dictation that may be in it loses a capital only on a word that is
-    never a noun (word_cases.lowercased's *nouns*)."""
+    seldom or never a noun (word_cases.lowercased's *nouns*)."""
     return bool(languages & _NOUN_CAPITALS)

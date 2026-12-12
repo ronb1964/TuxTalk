@@ -140,7 +140,8 @@ def test_a_damaged_list_keeps_every_capital(tmp_path, monkeypatch, attr, words, 
 
 def test_the_german_list_ships_with_words_seldom_a_noun():
     """The German list comes with TuxTalk (words/de-lowercase.txt.gz): words
-    German puts small inside a sentence, never a noun nor the formal "Sie"."""
+    German puts small inside a sentence ("gut"), never a noun as often as not
+    ("Morgen") nor the formal "Sie"."""
     word_cases._german_lowercase_words.cache_clear()
     words = word_cases._german_lowercase_words()
     assert len(words) > 10_000

@@ -69,7 +69,7 @@ for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
 Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at
 the text on either side of the cursor and fits them in: no capital in the middle of a
 sentence (Your Words keep theirs, in English a name, "Thanks, John will call", and in
-German a word that's often a noun, so "das Haus" keeps its capital and "ganz gut" doesn't), a space
+German a noun: "das Haus" keeps its capital, "ganz Gut" becomes "ganz gut"), a space
 where one is missing, and no period when more text follows (unless the period is all
 you said).
   • It works in apps that tell TuxTalk that text: GTK apps (most GNOME, Cinnamon
@@ -91,9 +91,13 @@ you said).
     turn it off: <b>Preferences → Advanced → Fine-tuning → Accessibility</b>.
   • Anywhere else it types as before, with a capital and a period; a terminal keeps
     its plain text.
-  • In German, where nouns have capitals, the first word keeps its capital unless it
-    can never be a noun ("und dann", but "und Hand"). With German among several
-    languages, an English word like "very" or "so" goes small too.
+  • In German, where nouns have capitals, the first word keeps its capital unless
+    German seldom or never writes it as a noun ("und dann", "ganz gut", but "und
+    Hand", "das Haus"). After an article it stays a noun when no noun follows ("der
+    Nächste bitte"), and after "Herr" or "Frau" a name ("Herr Lange"); add a name
+    that's also a word to Your Words to keep its capital everywhere. With English
+    and German both among your languages, an English word like "very" or "so" goes
+    small too.
 
 ### Numbers
 <b>Preferences → Advanced → Numbers</b>: as the speech model writes them, as digits

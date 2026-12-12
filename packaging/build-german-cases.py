@@ -14,8 +14,14 @@ one after a colon, a quote or a bracket, where a capital is anyone's):
     most capitals left on such a word are a headline's or a title's)
   * it was seen small at least MIN_SMALL times, so a rare word can't get on
     by chance
-  * it's longer than one letter, and isn't the formal "Sie" or one of its
-    forms ("Ihnen", "Ihr"), whose capitals are the polite form
+  * it's longer than one letter, has no digit ("m2"), and isn't the formal
+    "Sie" or one of its forms ("Ihnen", "Ihr"), whose capitals are the
+    polite form
+
+A curly apostrophe counts as a straight one ("gibt’s" is "gibt's"), as
+word_cases looks words up. The collection's sentences are short, so few
+open a clause after a comma: "warum" and "obwohl" are in word_cases' own
+list instead.
 
 The list errs towards keeping a capital: a word left off only keeps the
 capital it had before. Run it again on a newer collection:
@@ -29,6 +35,7 @@ line, after a number and a tab. The collection isn't shipped, only the list.
 """
 import argparse
 import gzip
+import itertools
 import pathlib
 import re
 from collections import Counter
@@ -55,9 +62,10 @@ def count(sentences: pathlib.Path) -> tuple[Counter, Counter]:
     with sentences.open(encoding="utf-8") as lines:
         for line in lines:
             tokens = TOKEN.findall(line.partition("\t")[2])
-            for before, word in zip(tokens, tokens[1:]):
+            for before, word in itertools.pairwise(tokens):
                 if before in CAPITAL_AFTER or not word[0].isalpha():
                     continue
+                word = word.replace("’", "'")
                 if word.islower():
                     small[word] += 1
                 elif word[0].isupper() and word[1:].islower():
@@ -69,10 +77,12 @@ def words(small: Counter, capital: Counter) -> list[str]:
     """The words written small often enough to lose a sentence start's capital."""
     return sorted(w for w, n in small.items()
                   if n >= MIN_SMALL and n / (n + capital[w]) >= SMALL_SHARE
-                  and len(w) > 1 and w not in FORMAL)
+                  and len(w) > 1 and not any(c.isdigit() for c in w) and w not in FORMAL)
 
 
 def main():
+    """Count the words of the sentences file given, then write the list and
+    the credit Leipzig's licence asks for next to it."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--sentences", type=pathlib.Path, required=True,
                         help="a Leipzig Corpora Collection *-sentences.txt file")

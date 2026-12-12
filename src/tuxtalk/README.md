@@ -48,7 +48,8 @@ is for.
   window) and `plain_words.py` (a list put as a sentence says it).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
-  `word_cases.py` for common words that are never a name,
+  `word_cases.py` for common English words that are never a name and German
+  ones seldom a noun,
   `custom_commands.py` for snippets), the AI correction check
   (`correction_safety.py`), voice editing's exact rules (`voice_edit_rules.py`),
   Parakeet's lean toward Your Words (`parakeet_bias.py`) and its hold to your

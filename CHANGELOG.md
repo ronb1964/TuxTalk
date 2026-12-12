@@ -126,10 +126,17 @@ before 0.15.0, so older entries use that name.
   Phanlock (#60).
 
 - Dictating into the middle of a sentence with German among your
-  languages: a word that is never a noun goes small, so "very much" fitted
-  after "Thank you" no longer comes out "Thank you Very much", and "und
-  dann" no longer "und Dann"; a noun keeps its capital. Thanks to Thomas
-  (#66).
+  languages: a word German seldom or never writes as a noun goes small, so
+  "und dann" no longer comes out "und Dann", and a word selected and said
+  again no longer "ganz Gut funktioniert"; a noun, or a word that's often
+  one, keeps its capital ("das Haus", "der Morgen"), and so does a word
+  made a noun by its article ("der Nächste bitte") or a name after "Herr"
+  or "Frau". TuxTalk knows which words are almost always small from how
+  German is written, with word counts from Leipzig University's Wortschatz
+  collection. With English
+  among your languages too, "very much" fitted after "Thank you" no longer
+  comes out "Thank you Very much". Thanks to Thomas (#66) and Andy (sxe,
+  #71).
 
 - A model name written by hand in config.toml with capitals ("Large-v3")
   is read as meant; it was reset to Parakeet.
@@ -214,7 +221,8 @@ before 0.15.0, so older entries use that name.
 
 - German: carrying on a sentence your last dictation left unfinished keeps
   a noun's capital ("und Hand aufs Herz", not "und hand aufs Herz"); only a
-  word that is never a noun, like "dann", "und" or "ich", goes small.
+  word German seldom or never writes as a noun, like "dann", "und" or
+  "gut", goes small.
 
 - On GNOME, TuxTalk says when fitting a dictation into the sentence can't
   work because its GNOME extension is off, which is how it knows which app
@@ -342,16 +350,6 @@ before 0.15.0, so older entries use that name.
   before from wherever the cursor is now: "select that" says it works only
   right after dictating, and "delete last word" says there's nothing to
   undo, as after a select or move.
-
-- German words said into the middle of a sentence lose the capital the
-  speech engine gave them when German seldom writes them as nouns: a word
-  selected and said again came back as "ganz Gut funktioniert", now "ganz
-  gut funktioniert". TuxTalk only took the capital off words that can never
-  be nouns, and "gut" can be (das Gut). It now knows, from how German is
-  written, which words are almost always small ("gut", "nächste",
-  "einfach"); a noun, or a word that's often one ("Haus", "Morgen"), keeps
-  its capital. The word counts come from Leipzig University's Wortschatz
-  collection. Thanks to Andy (sxe, #71).
 
 - A letter before a number counting days, weeks or times stays apart:
   "plan B two weeks later" typed "plan B2 weeks later". "F eight" is still

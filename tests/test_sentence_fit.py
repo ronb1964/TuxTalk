@@ -57,19 +57,26 @@ def test_a_language_that_capitalises_nouns_keeps_the_capital():
     assert fit("Hund. ", "der große", "", None) == " Hund. "
 
 
-@pytest.mark.parametrize("english", [True, False])
 @pytest.mark.parametrize("before, said, typed", [
-    ("ganz ", "Gut", "gut"),            # Andy's "ganz Gut funktioniert" (#71)
-    ("die ", "Nächste", "nächste"),
-    ("das ", "Haus", "Haus"),           # a noun keeps its capital
-    ("bis ", "Morgen", "Morgen"),       # both, and often the noun: kept
+    ("ganz ", "Gut", "gut"),                        # Andy's "ganz Gut funktioniert" (#71)
+    ("die ", "Nächste Woche", "nächste Woche"),     # an adjective before its noun
+    ("Ich weiß nicht, ", "Warum", "warum"),         # a clause after a comma
+    ("das ", "Haus", "Haus"),                       # a noun keeps its capital
+    ("der ", "Morgen", "Morgen"),                   # both, and often the noun: kept
+    ("das ", "Gut gehört mir", "Gut gehört mir"),   # made a noun by its article
+    ("der ", "Nächste bitte", "Nächste bitte"),
+    ("alles ", "Gute zum Geburtstag", "Gute zum Geburtstag"),
+    ("die ", "Beiden kommen", "beiden kommen"),     # small after an article all the same
+    ("Herr ", "Lange kommt", "Lange kommt"),        # a name after a title
+    ("Thanks, ", "John will call", "John will call"),
 ])
-def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typed, english):
-    """A word said again into a German sentence: the capital the engine gave
-    it goes when German writes it small nine times in ten (pipeline._capitals'
-    rule where German may be dictated)."""
-    german = functools.partial(lowercased, english=english, nouns=True)
-    assert fit(said, before, " funktioniert", german) == typed
+def test_in_german_only_a_word_seldom_a_noun_loses_the_capital(before, said, typed):
+    """Words said into a German sentence: the capital the engine gave the
+    first goes when German writes it small nine times in ten and the words
+    around it don't make it a noun or a name (pipeline._capitals' rule where
+    German and English may be dictated)."""
+    german = functools.partial(lowercased, nouns=True)
+    assert fit(said, before, " jetzt", german) == typed
 
 
 def test_no_space_goes_after_an_opening_bracket():
