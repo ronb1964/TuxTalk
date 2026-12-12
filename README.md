@@ -232,6 +232,10 @@ sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk
 sudo zypper install ./tuxtalk-*.x86_64.rpm
 ```
 
+Updating to 0.28 from inside TuxTalk 0.27 or earlier on openSUSE stops once
+with "public key is not available": run the `rpm --import` line above, then
+Check for Updates again. From 0.28 on, TuxTalk adds the key itself.
+
 Both packages install to `/opt/talktype` (the folder kept its old name so
 upgrades from TalkType replace files in place), add a `tuxtalk` command and an
 Applications menu entry, and pull in the few system libraries they need.

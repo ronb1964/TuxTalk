@@ -26,16 +26,17 @@ def test_only_zypper_gets_the_key():
     assert update_install._key_to_import(["apt", "install", "-y"]) == "-"
 
 
-def _run_root_script(tmp_path, key, key_known):
-    """The script with a stand-in rpm (rpm -q answers *key_known*) and a
-    package manager that records the file it gets: (exit code, rpm's calls,
-    whether the package manager ran)."""
+def _run_root_script(tmp_path, key, key_known, import_works=True):
+    """The script with a stand-in rpm (rpm -q answers *key_known*, --import
+    *import_works*) and a package manager that records it ran: (exit code,
+    rpm's calls, whether the package manager ran)."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     calls = tmp_path / "rpm-calls"
     (bin_dir / "rpm").write_text(
         f'#!/bin/sh\necho "$@" >> {calls}\n'
-        f'[ "$1" = -q ] && exit {0 if key_known else 1}\nexit 0\n')
+        f'[ "$1" = -q ] && exit {0 if key_known else 1}\n'
+        f'exit {0 if import_works else 1}\n')
     (bin_dir / "rpm").chmod(0o755)
     installed = tmp_path / "installed"
     package = tmp_path / "tuxtalk.rpm"
@@ -69,3 +70,9 @@ def test_root_leaves_a_key_already_there_alone(tmp_path):
 def test_dnf_and_apt_updates_add_no_key(tmp_path):
     code, rpm_calls, installed = _run_root_script(tmp_path, "-", key_known=False)
     assert code == 0 and installed and rpm_calls == []
+
+
+def test_a_key_that_wont_import_stops_the_update_before_zypper(tmp_path):
+    code, rpm_calls, installed = _run_root_script(tmp_path, update_install.RPM_KEY_FILE,
+                                                  key_known=False, import_works=False)
+    assert code != 0 and not installed
