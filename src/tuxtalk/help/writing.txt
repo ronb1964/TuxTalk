@@ -362,8 +362,8 @@ These work <b>right after you dictate</b>, on what you just said.
   • The commands around the cursor press the usual keys (Home, End, Ctrl+arrows), so
     they do what those keys do in each app.
   • It doesn't work in a terminal, where those keys mean other things.
-  • After a select or move, <b>delete last word</b> won't run, since the cursor is
-    somewhere else now. Use Ctrl+Z in the app instead.
+  • After a select or move, or a voice edit's <b>delete this</b>, <b>delete last word</b>
+    won't run, since the cursor is somewhere else now. Use Ctrl+Z in the app instead.
 
 ## 🧪 Apps, Windows, Keys and the Mouse by Voice
 Open apps, close or switch windows, snap and move them, press everyday keys, change
