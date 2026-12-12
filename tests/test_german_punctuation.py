@@ -43,6 +43,7 @@ def test_german_spoken_marks_become_marks(said, typed):
     ("Klammer auf siehe oben Punkt Klammer zu", "(Siehe oben.)"),
     # A dot that starts something isn't a pause.
     ("Siehe Klammer auf.5 Klammer zu", "Siehe (.5)."),
+    ("Siehe eckige Klammer auf.env eckige Klammer zu", "Siehe [.env]."),
 ])
 def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     """A pause after "Klammer auf" is written as a period or comma there,

@@ -1054,8 +1054,8 @@ def _dot_between(prev: str, prev2: str, after: str) -> bool:
         return True     # a decimal, a price, a version
     if prev.isalpha() and not prev2.isalpha() and nxt.isalpha() and nxt2 == ".":
         return True     # single letters with dots: e.g., U.S., a.m.
-    # .NET, .env, .5, and in a path or brackets: ~/.config, (.env)
-    return (not prev or prev.isspace() or prev in "/~(") and nxt.isalnum()
+    # .NET, .env, .5, and in a path or brackets: ~/.config, (.env), [.5]
+    return (not prev or prev.isspace() or prev in "/~([{") and nxt.isalnum()
 
 
 def _dot_binds(s: str, i: int) -> bool:

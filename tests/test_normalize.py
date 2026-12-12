@@ -1359,6 +1359,8 @@ def test_a_quotation_that_ends_a_question_gets_no_full_stop_too():
     ("See open parenthesis.NET close parenthesis", "See (.NET)."),
     ("See open parenthesis... close parenthesis", "See (…)"),
     ("open bracket... five close bracket", "[… Five]."),
+    ("See open bracket.5 close bracket", "See [.5]."),
+    ("See open brace.NET close brace", "See {.NET}."),
 ])
 def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
     """A pause after "open bracket" is written as a period or comma there,
