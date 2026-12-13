@@ -1,7 +1,7 @@
 """The tray's menu: TrayMenu builds it in the order the GNOME extension's
 menu has too, owns its widgets, shows on them whether dictation is on, what
-runs and which Performance preset is in use, and refills Recent Dictations
-whenever the dictation history changes. A click goes to the tray's action."""
+runs and which Performance preset is in use, and puts up a new Recent
+Dictations item whenever the dictation history changes. A click goes to the tray's action."""
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -58,7 +58,7 @@ class TrayMenu:
         self.service_toggle = None
         self.engine_item = None
         self.history_item = None        # Recent Dictations, replaced on each change
-        self.history_menu = None
+        self._history_pending = False   # a replacement is queued (refresh_history_soon)
         self.preset_radios = {}         # a preset's id -> its radio item
         self.preset_custom = None
         self._presets_shown = None      # (settings, dot) the presets were last synced for
@@ -233,15 +233,16 @@ class TrayMenu:
     # ----- Recent Dictations -----
 
     def _history_submenu(self):
-        """The Recent Dictations item, its submenu filled from history.py."""
-        self.history_menu = Gtk.Menu()
-        self.fill_history(self.history_menu)
+        """A new Recent Dictations item, its submenu filled from history.py,
+        kept as the menu's history_item."""
+        submenu = Gtk.Menu()
+        self.fill_history(submenu)
         self.history_item = Gtk.MenuItem(label="Recent Dictations")
-        self.history_item.set_submenu(self.history_menu)
+        self.history_item.set_submenu(submenu)
         return self.history_item
 
     def _watch_history(self):
-        """Refill Recent Dictations whenever the dictation service updates
+        """Show the new Recent Dictations whenever the dictation service updates
         the history file, watched with a GIO file monitor (inotify; the file
         lives on tmpfs, see history.py). The monitor, or None."""
         from gi.repository import Gio
@@ -249,33 +250,41 @@ class TrayMenu:
         try:
             monitor = Gio.File.new_for_path(history_path()).monitor_file(
                 Gio.FileMonitorFlags.NONE, None)
-            monitor.connect("changed", lambda *_: GLib.idle_add(self.refresh_history))
+            monitor.connect("changed", lambda *_: self.refresh_history_soon())
             return monitor
         except Exception as e:
             logger.warning(f"Could not watch dictation history: {e}")
             return None
+
+    def refresh_history_soon(self):
+        """refresh_history once GTK is idle, from any thread. One save of
+        the list reaches the monitor as several events (the new file
+        replaces the old one): they make one new item, not one each, so an
+        open menu isn't redrawn over and over."""
+        if not self._history_pending:
+            self._history_pending = True
+            GLib.idle_add(self.refresh_history)
 
     def refresh_history(self):
         """Show the dictation history as it is now, with a new Recent
         Dictations item in the old one's place rather than the old submenu
         refilled. AppIndicator reports every change as one to the menu's top
         level, and KDE reloads only the top level's own items then: a submenu
-        refilled in place kept its old entries there, and a click on one,
-        Clear History included, went to an item that no longer exists."""
+        changed in place stays as it was there, and its clicks, Clear
+        History's too, go to items that no longer exist."""
+        self._history_pending = False
         old = self.history_item
         position = self.widget.get_children().index(old)
-        self.widget.insert(self._history_submenu(), position)
-        self.history_item.show_all()
+        new = self._history_submenu()
+        self.widget.insert(new, position)
+        new.show_all()
         old.destroy()
         return False  # one-shot when scheduled through GLib.idle_add
 
     def fill_history(self, menu):
-        """Fill *menu* with the recent dictations: the tray's submenu, and the
-        menu window's popup (menu_window.py)."""
+        """Fill the new, empty *menu* with the recent dictations: the tray's
+        submenu, and the menu window's popup (menu_window.py)."""
         from .history import get_entries, preview
-
-        for child in menu.get_children():
-            menu.remove(child)
 
         entries = get_entries()
         if not entries:
@@ -336,7 +345,7 @@ class TrayMenu:
         clear may wait for another change to the list, so it runs on a
         thread of its own and the menu is redrawn once it's done."""
         from .history import clear_in_background
-        clear_in_background(then=lambda: GLib.idle_add(self.refresh_history))
+        clear_in_background(then=self.refresh_history_soon)
 
 
 def copy_dictation(text):

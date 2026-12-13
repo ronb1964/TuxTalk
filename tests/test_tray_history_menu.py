@@ -41,10 +41,39 @@ def test_a_new_dictation_brings_a_new_recent_dictations_item(tray_with_history):
     assert "Second dictation." in labels and "Clear History" in labels
 
 
-def test_clear_history_leaves_a_new_item_saying_none(tray_with_history):
+def _drain():
+    """Run what's queued for GTK's idle time, as the main loop would."""
+    from gi.repository import GLib
+    context = GLib.MainContext.default()
+    while context.pending():
+        context.iteration(False)
+
+
+def test_clicking_clear_history_leaves_a_new_item_saying_none(tray_with_history, monkeypatch):
     menu, entries = tray_with_history
+
+    def clear_now(then):
+        entries.clear()
+        then()
+    monkeypatch.setattr(history, "clear_in_background", clear_now)
     old_item = menu.history_item
-    entries.clear()
-    menu.refresh_history()
+    clear = [i for i in old_item.get_submenu().get_children() if i.get_label() == "Clear History"]
+    clear[0].activate()
+    _drain()
     assert menu.history_item is not old_item
     assert _labels(menu.history_item.get_submenu()) == ["No dictations yet"]
+
+
+def test_one_save_of_the_list_makes_one_new_item(tray_with_history, monkeypatch):
+    """A save reaches the file monitor as several events (deleted, created,
+    done): an open menu would flicker if each made a new item."""
+    menu, entries = tray_with_history
+    made = []
+    build = menu._history_submenu
+    monkeypatch.setattr(menu, "_history_submenu", lambda: made.append(1) or build())
+    entries.insert(0, "Second dictation.")
+    for _ in range(3):
+        menu.refresh_history_soon()
+    _drain()
+    assert len(made) == 1
+    assert "Second dictation." in _labels(menu.history_item.get_submenu())

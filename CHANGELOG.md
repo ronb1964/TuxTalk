@@ -5,11 +5,10 @@ before 0.15.0, so older entries use that name.
 
 ## [0.28.0] - 2026-12-11
 
-- On KDE Plasma, Clear History in the tray's Recent Dictations works again
-  after a dictation. Plasma kept showing the list as it was when you first
-  opened it, so the newest dictations were missing and a click on Clear
-  History, or on an entry to copy it, went to a menu item that was no longer
-  there and did nothing. The list is now always the current one. Thanks to
+- On KDE Plasma, Clear History in the tray's Recent Dictations now works
+  after a dictation. Plasma kept its own copy of the list from when you
+  first opened it, so a click on Clear History, or on an entry to copy it,
+  went to a menu item that was no longer there and did nothing. Thanks to
   Raffinade (#72).
 
 - A Shift pressed a moment after the dictation key, as when Shift and
