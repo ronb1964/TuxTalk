@@ -57,6 +57,7 @@ class TrayMenu:
         self.widget = None
         self.service_toggle = None
         self.engine_item = None
+        self.history_item = None        # Recent Dictations, replaced on each change
         self.history_menu = None
         self.preset_radios = {}         # a preset's id -> its radio item
         self.preset_custom = None
@@ -234,10 +235,10 @@ class TrayMenu:
     def _history_submenu(self):
         """The Recent Dictations item, its submenu filled from history.py."""
         self.history_menu = Gtk.Menu()
-        item = Gtk.MenuItem(label="Recent Dictations")
-        item.set_submenu(self.history_menu)
-        self.refresh_history()
-        return item
+        self.fill_history(self.history_menu)
+        self.history_item = Gtk.MenuItem(label="Recent Dictations")
+        self.history_item.set_submenu(self.history_menu)
+        return self.history_item
 
     def _watch_history(self):
         """Refill Recent Dictations whenever the dictation service updates
@@ -255,8 +256,17 @@ class TrayMenu:
             return None
 
     def refresh_history(self):
-        """Refill the Recent Dictations submenu from history.py."""
-        self.fill_history(self.history_menu)
+        """Show the dictation history as it is now, with a new Recent
+        Dictations item in the old one's place rather than the old submenu
+        refilled. AppIndicator reports every change as one to the menu's top
+        level, and KDE reloads only the top level's own items then: a submenu
+        refilled in place kept its old entries there, and a click on one,
+        Clear History included, went to an item that no longer exists."""
+        old = self.history_item
+        position = self.widget.get_children().index(old)
+        self.widget.insert(self._history_submenu(), position)
+        self.history_item.show_all()
+        old.destroy()
         return False  # one-shot when scheduled through GLib.idle_add
 
     def fill_history(self, menu):
