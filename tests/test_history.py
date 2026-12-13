@@ -353,7 +353,7 @@ def test_clear_history_from_the_tray_waits_off_gtks_thread(monkeypatch):
     ran_on = []
     monkeypatch.setattr(history, "clear",
                         lambda: ran_on.append(threading.current_thread()) or True)
-    TrayMenu._clear_history(SimpleNamespace(refresh_history=lambda: False))
+    TrayMenu._clear_history(SimpleNamespace(refresh_history_soon=lambda: None))
     assert _until(lambda: ran_on) and ran_on[0] is not threading.main_thread()
 
 
