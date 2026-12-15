@@ -81,24 +81,32 @@ class Target(NamedTuple):
 
 def collect(asker, window, frame) -> list[Target]:
     """The targets in *window* that are on screen, in the order the app
-    gives them; *frame* is its window_box."""
+    gives them; *frame* is its window_box. Entries outside the window come
+    after the rest, as room is left: Dolphin says the files scrolled out of
+    sight are showing, and in a big folder they filled MAX_TARGETS before
+    Places was reached; a dropdown's options can hang past a small window."""
     try:
         # What Orca asks first: Chromium and Electron then build the tree.
         asker.call(window, _ACCESSIBLE, "GetRelationSet")
     except GLib.Error as e:
         logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
-    targets, lists = [], {}
+    targets, outside, lists = [], [], {}
     try:
         for node in _candidates(asker, window):
-            target = _target(asker, node, lists, frame)
-            if target is not None:
-                targets.append(target)
-                if len(targets) >= MAX_TARGETS:
-                    break
+            target = _target(asker, node, lists)
+            if target is None:
+                continue
+            if target.kind == "entry" and _outside(target.box, frame):
+                outside.append(target)
+                continue
+            targets.append(target)
+            if len(targets) >= MAX_TARGETS:
+                break
     except atspi_helper.OutOfTime:
         # A page too big to read in the time: what was found still works.
         logger.info(f"Click targets: out of time, {len(targets)} found")
-        return targets
+        return targets + outside[:MAX_TARGETS - len(targets)]
+    targets += outside[:MAX_TARGETS - len(targets)]
     try:
         return _without_headings(asker, frame, targets)
     except (atspi_helper.OutOfTime, GLib.Error) as e:
@@ -210,20 +218,16 @@ def _walk(asker, node, depth=0):
             yield from _walk(asker, child, depth + 1)
 
 
-def _target(asker, node, lists: dict, frame) -> Target | None:
+def _target(asker, node, lists: dict) -> Target | None:
     """The Target *node* is, or None when it can't be pressed or has no
-    room on the screen (a menu's hidden items say they're showing too), or
-    is an entry outside the window's *frame* (Dolphin says the files
-    scrolled out of sight are showing). *lists* is _in_a_list's, kept for
-    one look."""
+    room on the screen (a menu's hidden items say they're showing too).
+    *lists* is _in_a_list's, kept for one look."""
     try:
         role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
         if role not in _PRESSED and role not in _ENTRIES:
             return None
         box = _box(asker, node)
         if box is not None and (box[2] <= 0 or box[3] <= 0):
-            return None
-        if role in _ENTRIES and _outside(box, frame):
             return None
         name = asker.call(node, _PROPERTIES, "Get",
                           GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]

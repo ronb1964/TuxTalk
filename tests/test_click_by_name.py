@@ -273,8 +273,8 @@ def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     found = click_targets._target
     calls = []
 
-    def found_then_gone(asker, node, lists, frame):
-        target = found(asker, node, lists, frame)
+    def found_then_gone(asker, node, lists):
+        target = found(asker, node, lists)
         calls.append(node)
         if len(calls) == 3:     # Home closes before it's asked about its heading
             fake.nodes[home]["closed"] = True
@@ -293,9 +293,20 @@ def test_places_is_reached_past_a_big_folders_files_out_of_sight():
         fake.add(LIST_ITEM, f"file {n}", ["Toggle"], box=(180, 60 + 30 * n, 600, 30))
     fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 72, 163, 30))
     names = [t.name for t in _collect(fake)]
-    assert "Home" in names
-    # The files in the window, the one half in it at its bottom edge too, and Home.
-    assert len(names) == 1 + (600 - 60 + 29) // 30
+    # The files in the window, the one half in it at its bottom edge too,
+    # and Home, then as many of the rest as there's room for.
+    in_window = (600 - 60 + 29) // 30
+    assert names[:in_window + 1] == [f"file {n}" for n in range(in_window)] + ["Home"]
+    assert len(names) == click_targets.MAX_TARGETS
+
+
+def test_a_dropdowns_options_past_a_small_windows_edge_are_kept():
+    """A Qt dropdown's list hangs below its window, told in the window's
+    own coordinates."""
+    fake = FakeWindow()
+    fake.add(LIST_ITEM, "Monospace", ["Toggle"], box=(20, 590, 200, 30))
+    fake.add(LIST_ITEM, "Serif", ["Toggle"], box=(20, 620, 200, 30))
+    assert [t.name for t in _collect(fake)] == ["Monospace", "Serif"]
 
 
 def test_an_open_folder_of_a_tree_keeps_its_box():
