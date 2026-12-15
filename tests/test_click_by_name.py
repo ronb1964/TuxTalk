@@ -263,6 +263,20 @@ def test_an_entry_with_a_heading_above_it_is_clicked_on_its_own_row():
     assert click_targets.located(fake, targets[0]).box is None
 
 
+def test_a_closed_dropdowns_options_over_places_dont_keep_its_heading():
+    """Dolphin says its closed filter dropdown's options are showing, wider
+    than Places and over Home's heading: Home kept it, and "click Home"
+    hit the line between the heading and Home."""
+    fake = FakeWindow()
+    for n, name in enumerate(["Plain Text", "Glob Pattern", "Regular Expression"]):
+        fake.add(LIST_ITEM, name, ["Toggle"], box=(0, 30 * n, 640, 30))
+    fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
+    fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+    fake.add(LIST_ITEM, "Documents", ["Toggle"], box=(5, 132, 163, 30))
+    home = [t for t in _collect(fake) if t.name == "Home"]
+    assert [t.box for t in home] == [(5, 72, 163, 30)]
+
+
 def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     """The look for headings asks the bus again: out of time, or with an
     entry gone meanwhile, "click Save" found already was typed as words."""

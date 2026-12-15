@@ -168,10 +168,12 @@ def _row_height(box, entries, inside) -> int | None:
 
 def _holds_a_heading(box, row, entries) -> bool:
     """Whether *box* is a row tall with room for a heading above it, and
-    no other entry that overlaps it across starts inside it."""
+    no other entry within its width starts inside it. Only within: Dolphin
+    says a closed filter dropdown's options, wider than Places, are showing
+    over it."""
     x, y, width, height = box
     return height >= _TALLER_THAN_A_ROW * row and not any(
-        b is not box and b[0] < x + width and x < b[0] + b[2] and y < b[1] < y + height
+        b is not box and x <= b[0] and b[0] + b[2] <= x + width and y < b[1] < y + height
         for b in entries)
 
 
