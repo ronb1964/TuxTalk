@@ -23,6 +23,7 @@ from typing import NamedTuple
 from gi.repository import Gio, GLib
 
 from . import atspi_helper
+from .window_geometry import overlap
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -78,9 +79,9 @@ class Target(NamedTuple):
     cut_above: int = 0
 
 
-def collect(asker, window) -> list[Target]:
+def collect(asker, window, frame) -> list[Target]:
     """The targets in *window* that are on screen, in the order the app
-    gives them."""
+    gives them; *frame* is its window_box."""
     try:
         # What Orca asks first: Chromium and Electron then build the tree.
         asker.call(window, _ACCESSIBLE, "GetRelationSet")
@@ -88,7 +89,6 @@ def collect(asker, window) -> list[Target]:
         logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
     targets, lists = [], {}
     try:
-        frame = window_box(asker, window)
         for node in _candidates(asker, window):
             target = _target(asker, node, lists, frame)
             if target is not None:
@@ -147,9 +147,7 @@ def _inside(window):
 def _outside(box, frame) -> bool:
     """Whether *box* and the window's *frame* are both told and don't
     overlap."""
-    return box is not None and frame is not None and not (
-        box[0] < frame[0] + frame[2] and frame[0] < box[0] + box[2]
-        and box[1] < frame[1] + frame[3] and frame[1] < box[1] + box[3])
+    return box is not None and frame is not None and overlap(box, frame) is None
 
 
 def _row_height(box, entries, inside) -> int | None:
@@ -215,21 +213,20 @@ def _walk(asker, node, depth=0):
 def _target(asker, node, lists: dict, frame) -> Target | None:
     """The Target *node* is, or None when it can't be pressed or has no
     room on the screen (a menu's hidden items say they're showing too), or
-    is an entry outside the window's *frame*: Dolphin says every file of a
-    folder is showing, scrolled out of sight too, and in a big one they
-    filled MAX_TARGETS before Places was reached. *lists* is _in_a_list's,
-    kept for one look."""
+    is an entry outside the window's *frame* (Dolphin says the files
+    scrolled out of sight are showing). *lists* is _in_a_list's, kept for
+    one look."""
     try:
         role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
         if role not in _PRESSED and role not in _ENTRIES:
             return None
-        name = asker.call(node, _PROPERTIES, "Get",
-                          GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]
         box = _box(asker, node)
         if box is not None and (box[2] <= 0 or box[3] <= 0):
             return None
         if role in _ENTRIES and _outside(box, frame):
             return None
+        name = asker.call(node, _PROPERTIES, "Get",
+                          GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]
         if role in _ENTRIES:
             return Target(name.strip(), "entry", node, None, box) if _in_a_list(
                 asker, node, lists) else None

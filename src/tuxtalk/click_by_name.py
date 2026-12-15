@@ -73,8 +73,8 @@ def _look(where):
         window = asker.focused_window(lambda: focused_window.app_of(where))
         if window is None:
             return None
-        return (window, click_targets.window_box(asker, window),
-                click_targets.collect(asker, window))
+        box = click_targets.window_box(asker, window)
+        return window, box, click_targets.collect(asker, window, box)
     return atspi_helper.on_bus("Click by name", LOOK_S, look)
 
 

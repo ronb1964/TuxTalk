@@ -167,6 +167,8 @@ class FakeWindow:
     def call(self, node, interface, method, args=None, slow=False):
         self.calls.append((node, method, args.unpack() if args is not None else None))
         n = self.nodes[node]
+        if n.get("closed"):
+            raise GLib.Error("the widget is gone")
         if method == "GetRelationSet":
             return ([],)
         if method == "GetMatches":
@@ -211,8 +213,13 @@ class FakeWindow:
         return self.toolkit_name
 
 
+def _collect(fake):
+    """What a look finds in *fake*'s window, its box as the window told it."""
+    return click_targets.collect(fake, fake.window, fake.nodes[fake.window]["box"])
+
+
 def _found(fake):
-    return [(t.name, t.kind, t.action) for t in click_targets.collect(fake, fake.window)]
+    return [(t.name, t.kind, t.action) for t in _collect(fake)]
 
 
 def test_each_toolkits_press_action_is_found():
@@ -246,7 +253,7 @@ def test_an_entry_with_a_heading_above_it_is_clicked_on_its_own_row():
     home = fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
     fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
     fake.add(LIST_ITEM, "Music", ["Toggle"], box=(180, 60, 600, 30))     # the folder view
-    targets = click_targets.collect(fake, fake.window)
+    targets = _collect(fake)
     assert [t.box for t in targets] == [(5, 72, 163, 30), (5, 102, 163, 30),
                                         (180, 60, 600, 30)]
     fake.nodes[home]["box"] = (5, 142, 163, 60)              # scrolled 100 down
@@ -260,14 +267,20 @@ def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     entry gone meanwhile, "click Save" found already was typed as words."""
     fake = FakeWindow()
     fake.add(BUTTON, "Save", ["click"])
-    fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
+    home = fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
     fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
 
-    def gone(*args):
-        raise GLib.Error("the entry is gone")
+    found = click_targets._target
+    calls = []
 
-    monkeypatch.setattr(click_targets, "_row_height", gone)
-    assert [t.name for t in click_targets.collect(fake, fake.window)] == [
+    def found_then_gone(asker, node, lists, frame):
+        target = found(asker, node, lists, frame)
+        calls.append(node)
+        if len(calls) == 3:     # Home closes before it's asked about its heading
+            fake.nodes[home]["closed"] = True
+        return target
+    monkeypatch.setattr(click_targets, "_target", found_then_gone)
+    assert [t.name for t in _collect(fake)] == [
         "Save", "Home", "Desktop"]
 
 
@@ -279,9 +292,10 @@ def test_places_is_reached_past_a_big_folders_files_out_of_sight():
     for n in range(click_targets.MAX_TARGETS + 50):
         fake.add(LIST_ITEM, f"file {n}", ["Toggle"], box=(180, 60 + 30 * n, 600, 30))
     fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 72, 163, 30))
-    names = [t.name for t in click_targets.collect(fake, fake.window)]
+    names = [t.name for t in _collect(fake)]
     assert "Home" in names
-    assert len(names) == 1 + (600 - 60) // 30           # the files in the window, and Home
+    # The files in the window, the one half in it at its bottom edge too, and Home.
+    assert len(names) == 1 + (600 - 60 + 29) // 30
 
 
 def test_an_open_folder_of_a_tree_keeps_its_box():
@@ -291,7 +305,7 @@ def test_an_open_folder_of_a_tree_keeps_its_box():
     fake = FakeWindow()
     fake.add(TREE_ITEM, "src", ["Toggle"], box=(5, 0, 200, 60))
     fake.add(TREE_ITEM, "tests", ["Toggle"], box=(5, 60, 200, 30))
-    assert [t.box for t in click_targets.collect(fake, fake.window)] == [
+    assert [t.box for t in _collect(fake)] == [
         (5, 0, 200, 60), (5, 60, 200, 30)]
 
 
@@ -301,7 +315,7 @@ def test_a_row_half_scrolled_off_doesnt_cut_the_rest():
     fake = FakeWindow()
     fake.add(LIST_ITEM, "Music", ["Toggle"], box=(5, 540, 163, 30))
     fake.add(LIST_ITEM, "Videos", ["Toggle"], box=(5, 570, 163, 40))
-    assert [t.box for t in click_targets.collect(fake, fake.window)] == [
+    assert [t.box for t in _collect(fake)] == [
         (5, 540, 163, 30), (5, 570, 163, 40)]
 
 
@@ -369,7 +383,7 @@ def test_a_big_web_page_is_asked_once_with_the_time_left():
     fake.add(BUTTON, "Save", ["click"])
     bus = FakeBus(fake, matches_ms=400)
     asker = atspi_helper.Asker(bus, time.monotonic() + click_by_name.LOOK_S)
-    assert [t.name for t in click_targets.collect(asker, fake.window)] == ["Save"]
+    assert [t.name for t in click_targets.collect(asker, fake.window, None)] == ["Save"]
     assert "GetChildren" not in bus.calls
 
 
@@ -380,7 +394,7 @@ def test_a_page_that_doesnt_answer_in_time_isnt_walked_too():
     bus = FakeBus(fake, matches_ms=10_000)
     asker = atspi_helper.Asker(bus, time.monotonic() + 0.05)
     with pytest.raises(GLib.Error):
-        click_targets.collect(asker, fake.window)
+        click_targets.collect(asker, fake.window, None)
     assert "GetChildren" not in bus.calls
 
 
@@ -609,7 +623,7 @@ def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeyp
     assert click_by_name.act(ClickRequest(name="close"), beeps_on=True) is True
     assert _pressed(window) == []
     assert window.seen["numbered"] == [(["Close", "Close"], (0, 0, 800, 600), KATE)]
-    targets = click_targets.collect(window, window.window)
+    targets = _collect(window)
     monkeypatch.setattr(click_numbers, "number",
                         lambda n: (targets[n - 1], KATE, (0, 0, 800, 600), window.window))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
@@ -620,7 +634,7 @@ def test_two_things_with_the_name_are_numbered_and_one_is_picked(window, monkeyp
 
 def _numbers_up(window, monkeypatch):
     """The numbers as "show numbers" put them up in *window*."""
-    targets = click_targets.collect(window, window.window)
+    targets = _collect(window)
     monkeypatch.setattr(click_numbers, "number",
                         lambda n: (targets[n - 1], KATE, (0, 0, 800, 600), window.window))
     monkeypatch.setattr(click_numbers, "showing", lambda: True)
@@ -792,8 +806,8 @@ def _focus_away_while_looking(window, monkeypatch, away, away_window):
     window.focus_of = active
     collect = click_targets.collect
 
-    def collect_then_back(asker, found_in):
-        found = collect(asker, found_in)
+    def collect_then_back(asker, found_in, frame):
+        found = collect(asker, found_in, frame)
         focus[0] = KATE
         return found
     monkeypatch.setattr(click_targets, "collect", collect_then_back)
