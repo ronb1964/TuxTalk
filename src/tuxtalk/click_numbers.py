@@ -120,23 +120,27 @@ def _spots(targets, window_box, where):
             for t in targets]
 
 
-def middle(target, window_box, where):
-    """The middle of *target* on the screen, where TuxTalk's own windows are
-    drawn, or None when that isn't known, or isn't inside its window (an
-    entry partly scrolled off, or read before a resize): a click there
-    would land on something else. Where a folder is clicked. The window's
-    frame must be told as that of *where*, the look the target was found in
-    (window_geometry.frame_of): with the focus away and back while it was
-    read, the other window's frame put the click at its place."""
+def entry_spot(target, window_box, where):
+    """Where on the screen to click the entry *target*, where TuxTalk's own
+    windows are drawn: across its middle, and three quarters of the way
+    down, as an entry's box can hold a heading drawn above its own row
+    (Dolphin's Places counts "Places" as part of Home, so Home's middle is
+    the line between them and a click there misses). On an icon in a grid
+    it lands on the name under it, still the entry. None when the spot isn't
+    known, or isn't inside its window (an entry partly scrolled off, or
+    read before a resize): a click there would land on something else. The
+    window's frame must be told as that of *where*, the look the target was
+    found in (window_geometry.frame_of): with the focus away and back while
+    it was read, the other window's frame put the click at its place."""
     place = _to_screen(window_geometry.frame_of(where), window_box)
     if place is None or target.box is None:
         return None
     x, y, width, height = target.box
-    middle_x, middle_y = x + width / 2, y + height / 2
+    spot_x, spot_y = x + width / 2, y + height * 3 / 4
     left, top, window_width, window_height = window_box
-    if not (left <= middle_x < left + window_width and top <= middle_y < top + window_height):
+    if not (left <= spot_x < left + window_width and top <= spot_y < top + window_height):
         return None
-    return place(middle_x, middle_y)
+    return place(spot_x, spot_y)
 
 
 def _to_screen(frame, window_box):
