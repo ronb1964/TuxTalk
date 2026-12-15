@@ -916,12 +916,23 @@ def test_an_entry_with_a_heading_above_its_row_is_clicked_on_its_row(monkeypatch
     from tuxtalk import window_geometry
     monkeypatch.setattr(window_geometry, "frame_of",
                         lambda where: window_geometry.Rect(0, 0, 1127, 898))
-    home = click_targets.Target("Home", "list item", (":a", "/1"), 0, (5, 42, 163, 60))
-    desktop = click_targets.Target("Desktop", "list item", (":a", "/2"), 0, (5, 102, 163, 30))
+    home = click_targets.Target("Home", "entry", (":a", "/1"), None, (5, 42, 163, 60))
+    desktop = click_targets.Target("Desktop", "entry", (":a", "/2"), None, (5, 102, 163, 30))
     _, home_y = click_numbers.entry_spot(home, (0, 0, 1127, 898), KATE)
     _, desktop_y = click_numbers.entry_spot(desktop, (0, 0, 1127, 898), KATE)
     assert 72 < home_y < 102            # Home's own row, under the heading
     assert 102 < desktop_y < 132
+
+
+def test_a_tile_of_a_grid_is_clicked_on_its_middle(monkeypatch):
+    """A folder in an icon view: a tall tile, its icon in the middle and a
+    short name near the top of the space under it, where a click three
+    quarters down can be on nothing."""
+    from tuxtalk import window_geometry
+    monkeypatch.setattr(window_geometry, "frame_of",
+                        lambda where: window_geometry.Rect(0, 0, 800, 600))
+    tile = click_targets.Target("Music", "entry", (":a", "/1"), None, (200, 100, 96, 120))
+    assert click_numbers.entry_spot(tile, (0, 0, 800, 600), KATE) == (248, 160)
 
 
 @pytest.fixture

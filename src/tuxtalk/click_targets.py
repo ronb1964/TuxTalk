@@ -11,7 +11,8 @@ its list is given the focus and selects it, and the caller presses Enter,
 as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
 folders. Nothing here moves the pointer. Where
 each one is, in the window's own coordinates, is read to put a number
-beside it, and for click_by_name to click an entry on its middle.
+beside it, and for click_by_name to click an entry
+(click_numbers.entry_spot).
 
 Apps say what they hold only with the desktop's accessibility switch on when
 they started (a11y_switch); Chromium and Electron build their tree only once

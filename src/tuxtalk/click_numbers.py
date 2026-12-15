@@ -122,21 +122,23 @@ def _spots(targets, window_box, where):
 
 def entry_spot(target, window_box, where):
     """Where on the screen to click the entry *target*, where TuxTalk's own
-    windows are drawn: across its middle, and three quarters of the way
-    down, as an entry's box can hold a heading drawn above its own row
-    (Dolphin's Places counts "Places" as part of Home, so Home's middle is
-    the line between them and a click there misses). On an icon in a grid
-    it lands on the name under it, still the entry. None when the spot isn't
-    known, or isn't inside its window (an entry partly scrolled off, or
-    read before a resize): a click there would land on something else. The
-    window's frame must be told as that of *where*, the look the target was
-    found in (window_geometry.frame_of): with the focus away and back while
-    it was read, the other window's frame put the click at its place."""
+    windows are drawn: its middle, but on a row of a list (twice as wide as
+    tall, or wider) three quarters of the way down, as a row's box can hold
+    a heading drawn above it: Dolphin's Places counts "Places" as part of
+    Home, so Home's middle is the line between them and a click there
+    missed. A tile of a grid keeps its middle, on its icon. None when the
+    spot isn't known, or isn't inside its window (an entry partly scrolled
+    off, or read before a resize): a click there would land on something
+    else. The window's frame must be told as that of *where*, the look the
+    target was found in (window_geometry.frame_of): with the focus away and
+    back while it was read, the other window's frame put the click at its
+    place."""
     place = _to_screen(window_geometry.frame_of(where), window_box)
     if place is None or target.box is None:
         return None
     x, y, width, height = target.box
-    spot_x, spot_y = x + width / 2, y + height * 3 / 4
+    spot_x = x + width / 2
+    spot_y = y + height * 3 / 4 if width >= 2 * height else y + height / 2
     left, top, window_width, window_height = window_box
     if not (left <= spot_x < left + window_width and top <= spot_y < top + window_height):
         return None
