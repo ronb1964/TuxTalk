@@ -252,18 +252,19 @@ def is_password(budget: float | None = None) -> bool:
             or _password_prompt_has_focus())
 
 
-def text_around_cursor(cancelled=lambda: False) -> tuple[str, str] | None:
-    """Wait while a dictation modifier is down, then read the few characters
-    on either side of the cursor in the app with the focus
-    (atspi_helper.text_around_cursor); None when that can't be told, or
-    when *cancelled* says the dictation was cancelled meanwhile. While the key is down
-    the user may still be changing the text (modifier_hotkeys.wait_until_let_go),
-    and typing waits for it anyway."""
+def text_around_cursor(cancelled=lambda: False, chars: int | None = None) \
+        -> tuple[str, str] | None:
+    """Wait while a dictation modifier is down, then read *chars* characters
+    (sentence_fit.WINDOW unless given) on either side of the cursor in the
+    app with the focus (atspi_helper.text_around_cursor); None when that
+    can't be told, or when *cancelled* says the dictation was cancelled
+    meanwhile. While the key is down the user may still be changing the text
+    (modifier_hotkeys.wait_until_let_go), and typing waits for it anyway."""
     from . import atspi_helper, modifier_hotkeys, sentence_fit
     modifier_hotkeys.wait_until_let_go(cancelled)
     if cancelled():
         return None
-    return atspi_helper.text_around_cursor(sentence_fit.WINDOW, focused_app=focused_app)
+    return atspi_helper.text_around_cursor(chars or sentence_fit.WINDOW, focused_app=focused_app)
 
 
 def wake_text_reading() -> None:

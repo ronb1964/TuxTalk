@@ -12,4 +12,5 @@ def job(language=None):
     return pipeline._Job(beeps_on=False, smart_quotes=True, notify_on=False, language=language,
                          auto_space=False, auto_period=True, injection_mode="type",
                          chunk_role=None, message=rs.Message(), languages=languages,
-                         capitals=pipeline._capitals(languages))
+                         capitals=pipeline._capitals(languages),
+                         context_languages=pipeline._context_languages(language, languages))

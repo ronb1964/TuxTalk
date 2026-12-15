@@ -27,6 +27,7 @@ from . import (
     send_countdown,
     sentence_fit,
     silence,
+    text_language,
     type_at_pause,
     voice_actions,
     voice_commands,
@@ -139,6 +140,19 @@ def _languages(language: str | None) -> frozenset[str]:
     return possible_languages(live.settings, language)
 
 
+def _context_languages(language: str | None, languages: frozenset[str]) -> frozenset[str]:
+    """English and German, those of them the text at the cursor may pick for
+    the first word's rules (text_language): the ones the user dictates in
+    (*language*, else the auto-detect list), or with neither set both, when
+    the dictation may be in either (*languages*, from the settings), so a
+    Danish user's "der" can't take their text for German."""
+    from .language_limit import chosen_languages
+    chosen = chosen_languages(live.settings, language)
+    if chosen is None:
+        chosen = text_language.LANGUAGES if languages & text_language.LANGUAGES else frozenset()
+    return chosen & text_language.LANGUAGES
+
+
 def _capitals(languages: frozenset[str]) -> _Capitals:
     """_Capitals for a dictation that may be in *languages*, with Your Words
     as they are now: taken once, when its work starts, so a setting changed
@@ -155,7 +169,8 @@ def _capitals(languages: frozenset[str]) -> _Capitals:
 class _Job(NamedTuple):
     """One dictation's (or Type at pause phrase's) settings, as they were
     when its work was queued or, for *languages* and *capitals*, started,
-    then heard (_in_the_language_heard)."""
+    then heard (_in_the_language_heard). *context_languages*: those the
+    text at the cursor may pick for the first word's capital (_fitting_rule)."""
     beeps_on: bool
     smart_quotes: bool
     notify_on: bool
@@ -167,6 +182,7 @@ class _Job(NamedTuple):
     message: rs.Message
     languages: frozenset[str]
     capitals: _Capitals
+    context_languages: frozenset[str]
 
 
 class _Words(NamedTuple):
@@ -200,7 +216,8 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     this one's Enter may go."""
     languages = _languages(language)
     job = _Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
-               injection_mode, chunk_role, message, languages, _capitals(languages))
+               injection_mode, chunk_role, message, languages, _capitals(languages),
+               _context_languages(language, languages))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
     try:
@@ -262,7 +279,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> N
         return
     around = _read_cursor(job)
     if not job.message.has_words:
-        job.message.edges = around
+        job.message.edges = _edges(around)
     words = _shape_text(raw, said, key, job)
     if words is None:
         return
@@ -328,7 +345,8 @@ def _read_cursor(job: _Job) -> tuple[str, str] | None:
     if (_after_a_phrase(job) and job.chunk_role != "last") \
             or app_kind(focused_window.acts_as(focused_window.window_class())) == "terminal":
         return None
-    around = focused_window.text_around_cursor(lambda: job.message.cancelled)
+    around = focused_window.text_around_cursor(lambda: job.message.cancelled,
+                                               chars=text_language.CHARS)
     if around is not None and not _after_a_phrase(job):
         rs.state.continue_mid_sentence = False
     return around
@@ -345,12 +363,34 @@ def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> 
     """*words* fitted into the sentence at the cursor (sentence_fit), *around*
     it; as they are when the app didn't say. Where the dictation may be in a
     language that capitalises its nouns, only a first word that is seldom or
-    never a noun loses its capital (_capitals)."""
+    never a noun loses its capital (_fitting_rule)."""
     if around is None:
         return words
     if _after_a_phrase(job):
         return words._replace(text=sentence_fit.fit_end(words.text, around[1]))
-    return words._replace(text=sentence_fit.fit(words.text, *around, job.capitals.fitting))
+    return words._replace(text=sentence_fit.fit(words.text, *around, _fitting_rule(around, job)))
+
+
+def _fitting_rule(around: tuple[str, str], job: _Job):
+    """The rule for the first word's capital of a dictation going between
+    *around*: that of the language the text is plainly in, English or
+    German (text_language), where it may be (_context_languages); else the
+    dictation's own (_capitals). A word or two said on their own can't tell
+    the engine their language ("ganz" heard as English, "very" as German),
+    and Parakeet never says, but the sentence they go into can."""
+    context = text_language.of(*around)
+    if context in job.context_languages:
+        return _capitals(frozenset({context})).fitting
+    return job.capitals.fitting
+
+
+def _edges(around: tuple[str, str] | None) -> tuple[str, str] | None:
+    """*around*, the text read on either side of the cursor, cut to the few
+    characters correction_watch finds a dictation's ends by
+    (sentence_fit.WINDOW); None when unknown."""
+    if around is None:
+        return None
+    return around[0][-sentence_fit.WINDOW:], around[1][:sentence_fit.WINDOW]
 
 
 def _final_period_as_set(words: _Words, job: _Job) -> str:

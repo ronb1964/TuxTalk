@@ -5,6 +5,16 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- A word or two put into the middle of a sentence now loses its capital by
+  the language of that sentence, English or German. On its own a word
+  doesn't tell the speech model its language: Whisper heard "ganz" as
+  English now and then, and Parakeet never says, so TuxTalk went by the
+  settings and gave "ganz gut" or "thank you very much" a capital. With
+  English and German both possible, only a short list of English words
+  went small, so most English words kept theirs. Now the text around the
+  cursor decides, between the languages you dictate in. Thanks to sxe and
+  ETH1166 (#71).
+
 - An AppImage installed with appimg now stays appimg's. TuxTalk used to
   copy itself into ~/AppImages on first run and then rewrite the menu
   entry appimg had made, which dropped TuxTalk from `appimg list` and left

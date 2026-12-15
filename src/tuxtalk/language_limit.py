@@ -45,6 +45,16 @@ def parse(setting):
     return tuple(codes)
 
 
+def chosen_languages(cfg, language) -> frozenset[str] | None:
+    """The languages ("en", "de") the user said a dictation by *cfg* is in:
+    *language*, its own (None or "": auto-detect's), else *cfg*'s auto-detect
+    list; None where auto-detect may pick any language."""
+    from .language_codes import locale_language
+    if language:
+        return frozenset({locale_language(language)})
+    return frozenset(parse(getattr(cfg, "auto_languages", ""))) or None
+
+
 def possible_languages(cfg, language) -> frozenset[str]:
     """The languages ("en", "de") a dictation by *cfg* may be in: *language*,
     its own (None or "": auto-detect's), else *cfg*'s auto-detect list, else

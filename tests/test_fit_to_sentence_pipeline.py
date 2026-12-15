@@ -124,7 +124,8 @@ def cursor_reads(monkeypatch, *texts):
     """The app's text around the cursor at each read, *texts* (before,
     after) cut to the few characters a real read gets."""
     reads = iter([(before[-WINDOW:], after[:WINDOW]) for before, after in texts])
-    monkeypatch.setattr(focused_window, "text_around_cursor", lambda cancelled: next(reads))
+    monkeypatch.setattr(focused_window, "text_around_cursor",
+                        lambda cancelled, chars=None: next(reads))
 
 
 @pytest.mark.parametrize("after, end", [
@@ -200,7 +201,7 @@ def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
     stay too."""
     reads = []
 
-    def read_then_cancel(cancelled=lambda: False):
+    def read_then_cancel(cancelled=lambda: False, chars=None):
         reads.append(True)
         if len(reads) > 1:              # the join's own read, after the fit's
             rs.state.current.message.cancelled = True
@@ -313,3 +314,64 @@ def test_english_whisper_heard_takes_englishs_capitals(english_or_german, monkey
     english_or_german["typed"].clear()
     dictate(monkeypatch, Heard("Hand.", "en"))
     assert english_or_german["typed"] == ["hand"]
+
+
+def test_a_german_word_put_into_german_text_goes_small_set_up_in_english(desktop, monkeypatch):
+    """Issue #71: Parakeet doesn't say what it heard and the settings say
+    English, whose rules kept "Ganz"; the German sentence it went into says
+    German."""
+    desktop["around"] = ("Okay, das hat ja schon ", " gut funktioniert. Hier also der nächste")
+    dictate(monkeypatch, "Ganz.")
+    assert desktop["typed"] == ["ganz"]
+
+
+def test_an_english_word_put_into_english_text_goes_small_set_up_in_german(desktop, monkeypatch):
+    """Issue #71: a German desktop, auto-detect, and "very" put into an
+    English sentence kept German's capital."""
+    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "de")
+    desktop["around"] = ("Thank you ", " much for your support.")
+    dictate(monkeypatch, "Very.")
+    assert desktop["typed"] == ["very"]
+
+
+def test_one_word_whisper_heard_wrong_follows_the_text_it_goes_into(desktop, monkeypatch):
+    """With English and German ticked, a lone "ganz" heard as English took
+    English's rules and kept its capital."""
+    from tuxtalk.language_limit import Heard
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    desktop["around"] = ("Okay, das hat ja schon ", " gut funktioniert.")
+    dictate(monkeypatch, Heard("Ganz.", "en"))
+    assert desktop["typed"] == ["ganz"]
+
+
+def test_any_english_word_goes_small_in_english_text_with_german_ticked(desktop, monkeypatch):
+    """With German possible only a short list of English words went small:
+    "Happy" kept its capital in an English sentence."""
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    desktop["around"] = ("I am really ", " with the results that we got.")
+    dictate(monkeypatch, "Happy.")
+    assert desktop["typed"] == ["happy"]
+
+
+def test_a_german_noun_in_german_text_keeps_its_capital_with_english_ticked(desktop, monkeypatch):
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    desktop["around"] = ("Ich habe mir die ", " verletzt, aber das ist nicht schlimm.")
+    dictate(monkeypatch, "Hand.")
+    assert desktop["typed"] == ["Hand"]
+
+
+def test_the_text_picks_only_a_language_the_user_dictates_in(desktop, monkeypatch):
+    """German picked alone: English text around the cursor doesn't bring
+    English's rules, so a word that may be a German noun keeps its capital."""
+    desktop["around"] = ("Thank you ", " much for your support.")
+    dictate(monkeypatch, "Hund.", language="de")
+    assert desktop["typed"] == ["Hund"]
+
+
+def test_only_the_few_characters_beside_the_dictation_are_kept_for_corrections(desktop,
+                                                                             monkeypatch):
+    """The longer read the language needs isn't what correction_watch finds
+    the dictation's ends by."""
+    desktop["around"] = ("We went to the shop and then ", " home again after that.")
+    dictate(monkeypatch, "Walked.")
+    assert rs.state.current.message.edges == ("nd then ", " home ag")

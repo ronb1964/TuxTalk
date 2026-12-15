@@ -25,13 +25,13 @@ articles, conjunctions, prepositions, adverbs and verb forms
 (_GERMAN_NEVER_NOUNS), or of English ones where the dictation may be
 English. So "und Hand" and "der Morgen" keep their capitals, "ganz Gut"
 and "und Dann" go small. A word on the German list keeps its capital where
-the word before plainly makes it a noun: "alles Gute", "etwas Neues". The
-app gives a few characters before the cursor (sentence_fit.WINDOW), so
-that word is all there is to go on: "der", "die" and "das" are as often
-pronouns before a verb ("dass das funktioniert"), and "Frau" as often a
-wife as a title, so "der Nächste", "das Gut" and a surname that's also a
-common word ("Herr Lange") go small too: Your Words keeps such a word. Which rule a
-word gets is the caller's to say (pipeline._capitals).
+the word before plainly makes it a noun: "alles Gute", "etwas Neues".
+Only that one word is looked at, and it says little: "der", "die" and
+"das" are as often pronouns before a verb ("dass das funktioniert"), and
+"Frau" as often a wife as a title, so "der Nächste", "das Gut" and a
+surname that's also a common word ("Herr Lange") go small too: Your Words
+keeps such a word. Which rule a word gets is the caller's to say
+(pipeline._capitals, and pipeline._fitting_rule by the text around it).
 """
 import functools
 import gzip
