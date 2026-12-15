@@ -38,6 +38,6 @@ pkgbase = tuxtalk
 	conflicts = talktype-appimage
 	conflicts = talktype
 	source = tuxtalk-0.28.0.tar.gz::https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.28.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = bf67ebf2209aca964c6c8013eebd3ee027ea978ab3d80771e3dd538efbfc0717
 
 pkgname = tuxtalk
