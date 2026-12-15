@@ -266,9 +266,22 @@ def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     def gone(*args):
         raise GLib.Error("the entry is gone")
 
-    monkeypatch.setattr(click_targets, "window_box", gone)
+    monkeypatch.setattr(click_targets, "_row_height", gone)
     assert [t.name for t in click_targets.collect(fake, fake.window)] == [
         "Save", "Home", "Desktop"]
+
+
+def test_places_is_reached_past_a_big_folders_files_out_of_sight():
+    """Dolphin says every file of a folder is showing, those scrolled out of
+    sight too: in a big one they filled the targets' limit, Places came
+    after it, and "click Home" typed the words."""
+    fake = FakeWindow()
+    for n in range(click_targets.MAX_TARGETS + 50):
+        fake.add(LIST_ITEM, f"file {n}", ["Toggle"], box=(180, 60 + 30 * n, 600, 30))
+    fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 72, 163, 30))
+    names = [t.name for t in click_targets.collect(fake, fake.window)]
+    assert "Home" in names
+    assert len(names) == 1 + (600 - 60) // 30           # the files in the window, and Home
 
 
 def test_an_open_folder_of_a_tree_keeps_its_box():

@@ -88,8 +88,9 @@ def collect(asker, window) -> list[Target]:
         logger.debug(f"Click targets: the window's relations weren't told ({e.message})")
     targets, lists = [], {}
     try:
+        frame = window_box(asker, window)
         for node in _candidates(asker, window):
-            target = _target(asker, node, lists)
+            target = _target(asker, node, lists, frame)
             if target is not None:
                 targets.append(target)
                 if len(targets) >= MAX_TARGETS:
@@ -99,14 +100,14 @@ def collect(asker, window) -> list[Target]:
         logger.info(f"Click targets: out of time, {len(targets)} found")
         return targets
     try:
-        return _without_headings(asker, window, targets)
+        return _without_headings(asker, frame, targets)
     except (atspi_helper.OutOfTime, GLib.Error) as e:
         # What was found still works, a heading left in a box or not.
         logger.info(f"Click targets: headings not looked for ({type(e).__name__})")
         return targets
 
 
-def _without_headings(asker, window, targets: list[Target]) -> list[Target]:
+def _without_headings(asker, frame, targets: list[Target]) -> list[Target]:
     """*targets*, an entry's box cut down to its own row where the app
     counts a heading above it in it: Dolphin's Places counts "Places" as
     part of Home, so Home's middle, where it's clicked and numbered, was the
@@ -114,9 +115,10 @@ def _without_headings(asker, window, targets: list[Target]) -> list[Target]:
     list, not of a tree (an open folder's box holds its subfolders, some
     of them not targets) or a grid, at least _TALLER_THAN_A_ROW times as tall as the
     shortest one in its column, and with no other entry starting inside it
-    in that column. The shortest is taken of those wholly in the window,
-    as a row half scrolled off can be told as only the part that shows."""
-    inside = _inside(window_box(asker, window))
+    in that column. The shortest is taken of those wholly in the window
+    (its *frame*), as a row half scrolled off can be told as only the part
+    that shows."""
+    inside = _inside(frame)
     entries = [t.box for t in targets if t.kind == "entry" and t.box is not None]
     kept = []
     for target in targets:
@@ -140,6 +142,14 @@ def _inside(window):
             window[0] <= box[0] and box[0] + box[2] <= window[0] + window[2]
             and window[1] <= box[1] and box[1] + box[3] <= window[1] + window[3])
     return inside
+
+
+def _outside(box, frame) -> bool:
+    """Whether *box* and the window's *frame* are both told and don't
+    overlap."""
+    return box is not None and frame is not None and not (
+        box[0] < frame[0] + frame[2] and frame[0] < box[0] + box[2]
+        and box[1] < frame[1] + frame[3] and frame[1] < box[1] + box[3])
 
 
 def _row_height(box, entries, inside) -> int | None:
@@ -202,10 +212,13 @@ def _walk(asker, node, depth=0):
             yield from _walk(asker, child, depth + 1)
 
 
-def _target(asker, node, lists: dict) -> Target | None:
+def _target(asker, node, lists: dict, frame) -> Target | None:
     """The Target *node* is, or None when it can't be pressed or has no
-    room on the screen (a menu's hidden items say they're showing too).
-    *lists* is _in_a_list's, kept for one look."""
+    room on the screen (a menu's hidden items say they're showing too), or
+    is an entry outside the window's *frame*: Dolphin says every file of a
+    folder is showing, scrolled out of sight too, and in a big one they
+    filled MAX_TARGETS before Places was reached. *lists* is _in_a_list's,
+    kept for one look."""
     try:
         role = asker.call(node, _ACCESSIBLE, "GetRole")[0]
         if role not in _PRESSED and role not in _ENTRIES:
@@ -214,6 +227,8 @@ def _target(asker, node, lists: dict) -> Target | None:
                           GLib.Variant("(ss)", (_ACCESSIBLE, "Name")))[0]
         box = _box(asker, node)
         if box is not None and (box[2] <= 0 or box[3] <= 0):
+            return None
+        if role in _ENTRIES and _outside(box, frame):
             return None
         if role in _ENTRIES:
             return Target(name.strip(), "entry", node, None, box) if _in_a_list(
