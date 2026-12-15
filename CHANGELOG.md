@@ -3,6 +3,18 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
+## [Unreleased]
+
+- openSUSE: Check for Updates adds TuxTalk's signing key every time before
+  zypper installs the .rpm, rather than first asking rpm whether it has it.
+  rpm 6 names a key by its whole fingerprint, so that question never found
+  it there; adding a key rpm already has changes nothing. Checked on Leap
+  15.6, Leap 16.0 and Tumbleweed. Updating from 0.27 or earlier still stops
+  once with "public key is not available", whichever version it updates to,
+  since that's the old version's updater: run
+  `sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk`, then
+  Check for Updates again.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

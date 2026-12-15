@@ -415,6 +415,18 @@ Using TuxTalk on Arch? A [vote on the AUR page](https://aur.archlinux.org/packag
 AUR votes only move when asked for — the package sat at zero from December
 2025 to at least August 2026 while still being installed regularly.
 
+**ALWAYS carry the openSUSE key line in the release notes, right after the
+opening paragraph.** TuxTalk 0.27 and earlier show the release notes in
+their update window, and their updater can't add the .rpm signing key (0.28
+was the first signed .rpm), so on openSUSE their Download & Install stops
+with "public key is not available" whichever version it updates to. No
+release can change their old updater; the notes they read before clicking
+are the one place to reach them. Use this line verbatim:
+
+```
+On openSUSE with TuxTalk 0.27 or earlier? Run `sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk` before Download & Install, or it stops with "public key is not available". From 0.28 on, TuxTalk adds the key itself.
+```
+
 ### Step 12: Tell People (every release, the same day)
 
 Before uploading Parakeet or Vulkan engine files, telling people about a

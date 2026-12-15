@@ -118,8 +118,9 @@ def package_update(run):
     version = installed_version(run, kind)
     if code != 0 or not version:
         problems.append(f"{' '.join(manager)} didn't install it ({code}): {said[-400:]}")
+    # rpm 4 names the key gpg-pubkey-b5ad1597-<date>, rpm 6 by its whole fingerprint.
     if update_install._key_to_import(manager) != "-" and run.vm.ssh(
-            "rpm -q gpg-pubkey-b5ad1597", check=False).returncode != 0:
+            "rpm -qa 'gpg-pubkey*' | grep -qi b5ad1597-", check=False).returncode != 0:
         problems.append("TuxTalk's signing key wasn't added for zypper")
     left = run.vm.ssh(LEFT_IN_VAR_TMP, check=False).stdout.strip()
     if left not in ("", "0"):

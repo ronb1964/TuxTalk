@@ -14,7 +14,8 @@ in Obsidian "TalkType/Where TuxTalk is posted": start from its "Owed right
 now" list, and update it with what went where (and the per-release log,
 "TalkType/<version> release outreach").
 
-1. **GitHub:** the release notes with the AUR line, and the Discussions →
+1. **GitHub:** the release notes with the openSUSE key line and the AUR line
+   (CLAUDE.md Step 11), and the Discussions →
    Announcements post (Step 11).
 2. **AUR:** bump `tuxtalk-appimage` and `tuxtalk` (`aur/`, memory "Publishing to
    the AUR"). tuxtalk-appimage publishes from aur-repo-tuxtalk/ and tuxtalk

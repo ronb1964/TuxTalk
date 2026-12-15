@@ -208,7 +208,10 @@ def _key_to_import(manager) -> str:
     """The signing key root adds before installing, or "-" for none. zypper
     refuses a package signed by a key it doesn't know (NOKEY, seen in the
     openSUSE VM), so TuxTalk's own is added, with signatures still checked;
-    dnf installs a downloaded .rpm without it."""
+    dnf installs a downloaded .rpm without it. It's added every time: adding
+    a key rpm has already is a no-op (rpm 4.14, 4.20 and 6.0), and rpm 6
+    names an imported key by its whole fingerprint, so asking for it by its
+    short id would never find it."""
     return RPM_KEY_FILE if "zypper" in manager else "-"
 
 
@@ -233,7 +236,7 @@ if ! dd if="$package" of="$copy" iflag=nofollow,nonblock,count_bytes count="$siz
     echo "The update changed after TuxTalk checked it, so it wasn't installed." >&2
     exit 3
 fi
-if [ "$key" != - ] && ! rpm -q gpg-pubkey-b5ad1597 >/dev/null 2>&1; then
+if [ "$key" != - ]; then
     dd if="$key" of="$folder/key" iflag=nofollow,nonblock,count_bytes count=65536 status=none
     rpm --import "$folder/key"
 fi

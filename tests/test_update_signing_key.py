@@ -26,16 +26,15 @@ def test_only_zypper_gets_the_key():
     assert update_install._key_to_import(["apt", "install", "-y"]) == "-"
 
 
-def _run_root_script(tmp_path, key, key_known, import_works=True):
-    """The script with a stand-in rpm (rpm -q answers *key_known*, --import
-    *import_works*) and a package manager that records it ran: (exit code,
-    rpm's calls, whether the package manager ran)."""
+def _run_root_script(tmp_path, key, import_works=True):
+    """The script with a stand-in rpm (--import answers *import_works*) and a
+    package manager that records it ran: (exit code, rpm's calls, whether the
+    package manager ran)."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     calls = tmp_path / "rpm-calls"
     (bin_dir / "rpm").write_text(
         f'#!/bin/sh\necho "$@" >> {calls}\n'
-        f'[ "$1" = -q ] && exit {0 if key_known else 1}\n'
         f'exit {0 if import_works else 1}\n')
     (bin_dir / "rpm").chmod(0o755)
     installed = tmp_path / "installed"
@@ -52,27 +51,19 @@ def _run_root_script(tmp_path, key, key_known, import_works=True):
     return result.returncode, [line for line in said if line], installed.exists()
 
 
-def test_root_adds_the_key_when_zypper_doesnt_know_it(tmp_path):
-    code, rpm_calls, installed = _run_root_script(tmp_path, update_install.RPM_KEY_FILE,
-                                                  key_known=False)
+def test_root_adds_the_key_before_zypper_runs(tmp_path):
+    code, rpm_calls, installed = _run_root_script(tmp_path, update_install.RPM_KEY_FILE)
     assert code == 0 and installed
-    assert rpm_calls[0] == "-q gpg-pubkey-b5ad1597"
-    assert rpm_calls[1].startswith("--import ") and rpm_calls[1].endswith("/key")
-
-
-def test_root_leaves_a_key_already_there_alone(tmp_path):
-    code, rpm_calls, installed = _run_root_script(tmp_path, update_install.RPM_KEY_FILE,
-                                                  key_known=True)
-    assert code == 0 and installed
-    assert rpm_calls == ["-q gpg-pubkey-b5ad1597"]
+    assert len(rpm_calls) == 1
+    assert rpm_calls[0].startswith("--import ") and rpm_calls[0].endswith("/key")
 
 
 def test_dnf_and_apt_updates_add_no_key(tmp_path):
-    code, rpm_calls, installed = _run_root_script(tmp_path, "-", key_known=False)
+    code, rpm_calls, installed = _run_root_script(tmp_path, "-")
     assert code == 0 and installed and rpm_calls == []
 
 
 def test_a_key_that_wont_import_stops_the_update_before_zypper(tmp_path):
     code, rpm_calls, installed = _run_root_script(tmp_path, update_install.RPM_KEY_FILE,
-                                                  key_known=False, import_works=False)
+                                                  import_works=False)
     assert code != 0 and not installed
