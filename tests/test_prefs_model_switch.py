@@ -75,6 +75,15 @@ def test_several_languages_is_offered_with_every_model(monkeypatch, model):
     w.window.destroy()
 
 
+def test_several_languages_comes_right_under_detect_automatically(monkeypatch):
+    """At the bottom, below 35 languages, someone who dictates in two never
+    saw it and thought only one could be picked (issue #71)."""
+    w = _build(monkeypatch, "small", "vulkan")
+    entries = [row[1] for row in _speech(w).language.combo.get_model()]
+    assert entries[:2] == ["auto", "several"]
+    w.window.destroy()
+
+
 def test_a_new_several_languages_label_doesnt_reopen_the_picker(monkeypatch):
     """Relabelling the selected "Several: ..." entry fires "changed"; while it
     does, the Language handler must see a refill, not a new pick (Codex

@@ -3,7 +3,7 @@ commands are said in.
 
 The Language dropdown stands for three settings (language_mode, language,
 auto_languages), which keep their meaning, so older configs and backups read
-the same. Its last entry, Several languages, holds auto-detect to a list
+the same. Its second entry, Several languages, holds auto-detect to a list
 ticked in a window of its own: the Whisper models pick only from it, and
 Parakeet keeps to its languages' alphabets.
 """
@@ -118,10 +118,12 @@ class LanguageRow(Tab):
         try:
             self.combo.remove_all()
             self.combo.append("auto", "Detect automatically")
-            for code, _name in recommend.LANGUAGES:
-                self.combo.append(code, recommend.language_label(code))
+            # Under auto-detect, not below 35 languages, where people who
+            # speak two never saw it (issue #71).
             self.combo.append(SEVERAL_LANGUAGES,
                               several_languages_label(self.config.get("auto_languages", "")))
+            for code, _name in recommend.LANGUAGES:
+                self.combo.append(code, recommend.language_label(code))
             if not self.combo.set_active_id(self.choice):
                 # A hand-edited code the list doesn't have: show it rather than
                 # pretend it's another language.

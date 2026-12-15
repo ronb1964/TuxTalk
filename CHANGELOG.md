@@ -15,6 +15,10 @@ before 0.15.0, so older entries use that name.
   cursor decides, between the languages you dictate in. Thanks to sxe and
   ETH1166 (#71).
 
+- Several languages is now right under Detect automatically in the
+  Language list, not at the bottom below 35 languages, where people who
+  dictate in two never saw it. Thanks to sxe (#71).
+
 - An AppImage installed with appimg now stays appimg's. TuxTalk used to
   copy itself into ~/AppImages on first run and then rewrite the menu
   entry appimg had made, which dropped TuxTalk from `appimg list` and left
