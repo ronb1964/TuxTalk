@@ -277,6 +277,19 @@ def test_a_closed_dropdowns_options_over_places_dont_keep_its_heading():
     assert [t.box for t in home] == [(5, 72, 163, 30)]
 
 
+def test_a_tall_entry_with_another_starting_inside_it_keeps_its_box():
+    """Two entries of a list told overlapping hold no heading between them:
+    cut, the first was clicked on the second's row."""
+    fake = FakeWindow()
+    for inside in [(5, 72, 163, 30), (80, 80, 200, 30), (0, 80, 100, 30)]:
+        fake = FakeWindow()
+        fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
+        fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+        fake.add(LIST_ITEM, "Documents", ["Toggle"], box=(5, 132, 163, 30))
+        fake.add(LIST_ITEM, "Music", ["Toggle"], box=inside)
+        assert [t.box for t in _collect(fake)][0] == (5, 42, 163, 60), inside
+
+
 def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     """The look for headings asks the bus again: out of time, or with an
     entry gone meanwhile, "click Save" found already was typed as words."""
