@@ -123,9 +123,7 @@ def _without_headings(asker, frame, targets: list[Target]) -> list[Target]:
     list, not of a tree (an open folder's box holds its subfolders, some
     of them not targets) or a grid, at least _TALLER_THAN_A_ROW times as tall as the
     shortest one in its column, and with no other entry starting inside it
-    in that column. The shortest is taken of those wholly in the window
-    (its *frame*), as a row half scrolled off can be told as only the part
-    that shows."""
+    in that column (_row_height)."""
     inside = _inside(frame)
     entries = [t.box for t in targets if t.kind == "entry" and t.box is not None]
     kept = []
@@ -159,10 +157,13 @@ def _outside(box, frame) -> bool:
 
 
 def _row_height(box, entries, inside) -> int | None:
-    """The height of the shortest entry of *entries* in *box*'s column (the
-    same left edge and width) that lies wholly in the window, or None."""
-    rows = [b[3] for b in entries if b[0] == box[0] and b[2] == box[2] and inside(b)]
-    return min(rows) if rows else None
+    """The height of a row in *box*'s column (the same left edge and width):
+    the least that two or more of *entries* wholly in the window have, as a
+    row cut off by its list's edge can be told as only the part that shows.
+    None when no two have one height."""
+    heights = [b[3] for b in entries if b[0] == box[0] and b[2] == box[2] and inside(b)]
+    shared = [h for h in set(heights) if heights.count(h) > 1]
+    return min(shared) if shared else None
 
 
 def _holds_a_heading(box, row, entries) -> bool:

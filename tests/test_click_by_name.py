@@ -252,10 +252,11 @@ def test_an_entry_with_a_heading_above_it_is_clicked_on_its_own_row():
     fake = FakeWindow()
     home = fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
     fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+    fake.add(LIST_ITEM, "Documents", ["Toggle"], box=(5, 132, 163, 30))
     fake.add(LIST_ITEM, "Music", ["Toggle"], box=(180, 60, 600, 30))     # the folder view
     targets = _collect(fake)
     assert [t.box for t in targets] == [(5, 72, 163, 30), (5, 102, 163, 30),
-                                        (180, 60, 600, 30)]
+                                        (5, 132, 163, 30), (180, 60, 600, 30)]
     fake.nodes[home]["box"] = (5, 142, 163, 60)              # scrolled 100 down
     assert click_targets.located(fake, targets[0]).box == (5, 172, 163, 30)
     fake.nodes[home]["box"] = (5, 142, 163, 90)              # its heading grew
@@ -269,6 +270,7 @@ def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
     fake.add(BUTTON, "Save", ["click"])
     home = fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
     fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+    fake.add(LIST_ITEM, "Documents", ["Toggle"], box=(5, 132, 163, 30))
 
     found = click_targets._target
     calls = []
@@ -281,7 +283,7 @@ def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
         return target
     monkeypatch.setattr(click_targets, "_target", found_then_gone)
     assert [t.name for t in _collect(fake)] == [
-        "Save", "Home", "Desktop"]
+        "Save", "Home", "Desktop", "Documents"]
 
 
 def test_places_is_reached_past_a_big_folders_files_out_of_sight():
@@ -321,13 +323,16 @@ def test_an_open_folder_of_a_tree_keeps_its_box():
 
 
 def test_a_row_half_scrolled_off_doesnt_cut_the_rest():
-    """A row told as only the part that shows, at the window's bottom edge:
-    taken for the height of a row, it cut every whole one."""
+    """A row told as only the part that shows, at the window's bottom edge
+    or a list's: taken for the height of a row, it cut every whole one, and
+    a click on the one above it went to it."""
     fake = FakeWindow()
     fake.add(LIST_ITEM, "Music", ["Toggle"], box=(5, 540, 163, 30))
     fake.add(LIST_ITEM, "Videos", ["Toggle"], box=(5, 570, 163, 40))
+    fake.add(LIST_ITEM, "Pictures", ["Toggle"], box=(300, 100, 163, 30))
+    fake.add(LIST_ITEM, "Trash", ["Toggle"], box=(300, 130, 163, 1))
     assert [t.box for t in _collect(fake)] == [
-        (5, 540, 163, 30), (5, 570, 163, 40)]
+        (5, 540, 163, 30), (5, 570, 163, 40), (300, 100, 163, 30), (300, 130, 163, 1)]
 
 
 def test_a_web_pages_list_items_and_table_cells_arent_numbered():
