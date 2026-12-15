@@ -171,7 +171,7 @@ def _again(asker, target, box, window):
     """(*target*, the *box* of the app's *window* it was found in) as they
     are now, or None when it no longer says it's on screen, or doesn't
     answer: the numbers stay up half a minute, and a real click meanwhile
-    can have closed what one is beside. An entry, clicked by the pointer, is
+    can have closed what one is beside. An entry, clicked on its middle, is
     placed afresh, by its own window: a scroll or a resize moves it, and
     the window with the focus for a moment may be another."""
     if not click_targets.showing(asker, target):
@@ -185,7 +185,7 @@ def _press(target, window, where, box, beeps_on: bool, said: str) -> bool:
     """Press *target*, found in the app's *window*, in the window *where*
     (its box *box*, as click_targets.window_box), once *window* is known to
     be *where*'s (_found_in_focus): by its own action, or, for an entry of a list
-    or grid, a click on it with the mouse grid's checked pointer
+    or grid, a click on its middle with the mouse grid's checked pointer
     (_click_entry); where that can't be done, it's selected in its list and
     Enter pressed, which opens it where the list has the keyboard (GNOME
     Files). Nothing is pressed once Esc has cancelled the dictation or
@@ -237,13 +237,13 @@ def _found_in_focus(window, where, beeps_on: bool) -> bool:
 
 
 def _click_entry(target, where, box, beeps_on: bool) -> bool | None:
-    """Click the entry *target* with the mouse grid's checked
+    """Click the entry *target* on its middle with the mouse grid's checked
     pointer: True when clicked, False when not (said why); None, with
     nothing done, where its spot isn't known or isn't inside its window (a
     part scrolled off, a resize meanwhile), the pointer can't be checked
     (X without compositing), or the desktop doesn't tell windows apart, so
     it's selected instead. The spot comes from a frame told as *where*'s
-    (click_numbers.entry_spot), and *where* must be known to have the focus
+    (click_numbers.middle), and *where* must be known to have the focus
     right before and after it is read, and right before the pointer goes
     onto the spot (_still_in)."""
     if not focused_window.told_apart(where):
@@ -251,7 +251,7 @@ def _click_entry(target, where, box, beeps_on: bool) -> bool | None:
         return None
     if not _still_in(where, beeps_on):
         return False
-    spot = gtk_loop.call(click_numbers.entry_spot, target, box, where)
+    spot = gtk_loop.call(click_numbers.middle, target, box, where)
     if spot is None:
         return None
     if not _still_in(where, beeps_on):

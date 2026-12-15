@@ -22,6 +22,7 @@ DOLPHIN = ("org.kde.dolphin", ("compositor", 8))
 
 # AtspiRole numbers, as click_targets reads them.
 BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, MENU = 43, 88, 37, 7, 32, 56, 33
+TREE_ITEM = 91
 
 
 # --- which name is meant --------------------------------------------------------------------
@@ -235,6 +236,33 @@ def test_a_list_entry_is_pressed_by_the_focus_and_enter():
     fake.add(LIST_ITEM, "Documents", ["Toggle"])
     fake.add(TABLE_CELL, "Music. Folder", ["listitem.scroll-to"])
     assert _found(fake) == [("Documents", "entry", None), ("Music. Folder", "entry", None)]
+
+
+def test_an_entry_with_a_heading_above_it_is_clicked_on_its_own_row():
+    """Dolphin's Places counts its "Places" heading as part of Home: Home's
+    middle was the line between them, and "click Home" missed. Home is
+    now placed by its own row, also when read again for a number."""
+    fake = FakeWindow()
+    home = fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
+    fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+    targets = click_targets.collect(fake, fake.window)
+    assert [t.box for t in targets] == [(5, 72, 163, 30), (5, 102, 163, 30)]
+    fake.nodes[home]["box"] = (5, 142, 163, 60)              # scrolled 100 down
+    assert click_targets.located(fake, targets[0]).box == (5, 172, 163, 30)
+
+
+def test_an_open_folder_of_a_tree_and_a_grids_tiles_keep_their_boxes():
+    """An open folder's box holds its subfolders below its own row, so the
+    bottom of it is another entry; a grid's tiles are all as tall."""
+    fake = FakeWindow()
+    fake.add(TREE_ITEM, "src", ["Toggle"], box=(5, 0, 200, 60))
+    fake.add(TREE_ITEM, "tuxtalk", ["Toggle"], box=(25, 30, 180, 30))
+    fake.add(TREE_ITEM, "tests", ["Toggle"], box=(5, 60, 200, 30))
+    fake.add(LIST_ITEM, "Music", ["Toggle"], box=(300, 0, 96, 120))
+    fake.add(LIST_ITEM, "Videos", ["Toggle"], box=(300, 120, 96, 120))
+    assert [t.box for t in click_targets.collect(fake, fake.window)] == [
+        (5, 0, 200, 60), (25, 30, 180, 30), (5, 60, 200, 30), (300, 0, 96, 120),
+        (300, 120, 96, 120)]
 
 
 def test_a_web_pages_list_items_and_table_cells_arent_numbered():
@@ -465,13 +493,13 @@ def _answer_or_none(work, fake):
         return None
 
 
-def test_a_folder_is_clicked_with_the_grids_checked_pointer(window, monkeypatch):
+def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window, monkeypatch):
     """Neither Dolphin's nor GNOME Files' entries have an action that opens
     them, nor take the focus themselves."""
     from tuxtalk import mouse_grid
     clicked = []
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
-    monkeypatch.setattr(click_numbers, "entry_spot", lambda target, size, where: (300, 200))
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: (300, 200))
     monkeypatch.setattr(mouse_grid, "click_at",
                         lambda spot, beeps_on, wanted: clicked.append(spot) or True)
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
@@ -483,7 +511,7 @@ def test_where_the_pointer_cant_be_checked_a_folder_is_selected_and_enter_presse
     """X without compositing: the grid's windows can't be put up to see
     where the pointer lands."""
     from tuxtalk import mouse_grid
-    monkeypatch.setattr(click_numbers, "entry_spot", lambda target, size, where: (300, 200))
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: (300, 200))
     monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on, wanted: None)
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
@@ -495,7 +523,7 @@ def test_where_a_folders_spot_isnt_known_it_is_selected_and_enter_pressed(window
     """Where the desktop doesn't say where the window is, or the entry
     doesn't say where it is in it, there's no spot to click: its list,
     given the focus, selects the entry, and Enter opens it."""
-    monkeypatch.setattr(click_numbers, "entry_spot", lambda target, size, where: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     window.add(TABLE_CELL, "Music. Folder", ["listitem.scroll-to"])
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is True
@@ -512,7 +540,7 @@ def test_a_qt_entry_saying_its_focused_isnt_taken_for_the_keyboard(window, monke
     keyboard or not: Enter went to whatever else had it. GTK 4 says its
     toolkit is "GTK", GTK 3 "gtk": a GTK 3 file manager's folder was never
     opened."""
-    monkeypatch.setattr(click_numbers, "entry_spot", lambda target, size, where: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     window.takes_focus, window.toolkit_name = False, toolkit
     entry = window.add(TABLE_CELL, "Documents. Folder", ["Toggle"])
     window.focused.add(entry)
@@ -525,7 +553,7 @@ def test_enter_goes_to_a_selected_folder_only_where_its_list_has_the_keyboard(
         window, monkeypatch, has_the_keyboard):
     """A list that won't take the focus may not have it: Enter would then
     press whatever has it, another window's button even."""
-    monkeypatch.setattr(click_numbers, "entry_spot", lambda target, size, where: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     window.takes_focus = False
     if has_the_keyboard:
         window.focused.add(window.window)       # GNOME Files: its view has it already
@@ -596,13 +624,13 @@ def test_nothing_is_pressed_when_the_focus_moves_while_the_bus_is_asked(window, 
 
 
 def _entry_clicked_with_the_pointer(window, monkeypatch, while_placing):
-    """A folder clicked with the pointer, *while_placing*() run as the spot is
+    """A folder clicked on its middle, *while_placing*() run as the spot is
     worked out; what the pointer clicked, as mouse_grid.click_at does: only
     where *wanted*() still says so right before the press."""
     from tuxtalk import mouse_grid
     clicked = []
 
-    def entry_spot(target, size, where):
+    def middle(target, size, where):
         while_placing()
         return (300, 200)
 
@@ -612,7 +640,7 @@ def _entry_clicked_with_the_pointer(window, monkeypatch, while_placing):
         clicked.append(spot)
         return True
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
-    monkeypatch.setattr(click_numbers, "entry_spot", entry_spot)
+    monkeypatch.setattr(click_numbers, "middle", middle)
     monkeypatch.setattr(mouse_grid, "click_at", click_at)
     return clicked
 
@@ -649,13 +677,13 @@ def test_a_numbered_folder_is_clicked_where_it_is_now(window, monkeypatch):
     clicked where it had been, and after a resize at the old scale."""
     clicked = _numbered_folder_moved(window, monkeypatch, (10, 120, 80, 30))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
-    assert clicked == [(100, 285)]
+    assert clicked == [(100, 270)]
 
 
-def test_a_folder_whose_spot_is_outside_its_window_is_selected_not_clicked(window,
-                                                                            monkeypatch):
+def test_a_folder_whose_middle_is_outside_its_window_is_selected_not_clicked(window,
+                                                                              monkeypatch):
     """Scrolled half off the window, or read just before it shrank: its
-    spot is over whatever is past the window's edge, and the pointer
+    middle is over whatever is past the window's edge, and the pointer
     clicked that."""
     clicked = _numbered_folder_moved(window, monkeypatch, (10, 290, 80, 30))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
@@ -768,7 +796,7 @@ def test_a_numbered_folder_is_placed_by_its_own_window_with_the_focus_away_a_mom
     monkeypatch.setattr(click_targets, "located",
                         lambda asker, t: focus.__setitem__(0, KATE) or located(asker, t))
     assert click_by_name.act(ClickRequest(number=1), beeps_on=True) is True
-    assert clicked == [(100, 285)]
+    assert clicked == [(100, 270)]
 
 
 def test_where_windows_cant_be_told_apart_a_folder_is_selected_not_clicked(window,
@@ -813,7 +841,7 @@ def test_enter_on_a_selected_folder_counts_only_when_it_went_in(window, monkeypa
                                                                  sent, done, said):
     """Enter refused because the focus moved, or stopped by Esc, isn't a
     click: no ready beep, and a Type at pause recording goes on."""
-    monkeypatch.setattr(click_numbers, "entry_spot", lambda target, size, where: None)
+    monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: None)
     monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: sent)
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     assert click_by_name.act(ClickRequest(name="documents"), beeps_on=True) is done
@@ -904,35 +932,8 @@ def test_a_number_goes_at_its_button_below_the_title_bar(monkeypatch):
     unknown = click_targets.Target("Open", "button", (":a", "/2"), 0, None)
     assert click_numbers._spots([save, unknown], (0, 0, 800, 600), KATE) == [
         (120, 50 + 60 + 40), None]
-    assert click_numbers.entry_spot(save, (0, 0, 800, 600), KATE) == (100 + 50 * 2, 50 + 60 + 42.5 * 2)
-    assert click_numbers.entry_spot(unknown, (0, 0, 800, 600), KATE) is None
-
-
-def test_an_entry_with_a_heading_above_its_row_is_clicked_on_its_row(monkeypatch):
-    """Dolphin's Places gives Home a box twice as tall as the rest, the
-    "Places" heading above its row included: its middle was the line
-    between them, and "click Home" missed. Each entry is clicked on its
-    own row, at the places Dolphin tells for them."""
-    from tuxtalk import window_geometry
-    monkeypatch.setattr(window_geometry, "frame_of",
-                        lambda where: window_geometry.Rect(0, 0, 1127, 898))
-    home = click_targets.Target("Home", "entry", (":a", "/1"), None, (5, 42, 163, 60))
-    desktop = click_targets.Target("Desktop", "entry", (":a", "/2"), None, (5, 102, 163, 30))
-    _, home_y = click_numbers.entry_spot(home, (0, 0, 1127, 898), KATE)
-    _, desktop_y = click_numbers.entry_spot(desktop, (0, 0, 1127, 898), KATE)
-    assert 72 < home_y < 102            # Home's own row, under the heading
-    assert 102 < desktop_y < 132
-
-
-def test_a_tile_of_a_grid_is_clicked_on_its_middle(monkeypatch):
-    """A folder in an icon view: a tall tile, its icon in the middle and a
-    short name near the top of the space under it, where a click three
-    quarters down can be on nothing."""
-    from tuxtalk import window_geometry
-    monkeypatch.setattr(window_geometry, "frame_of",
-                        lambda where: window_geometry.Rect(0, 0, 800, 600))
-    tile = click_targets.Target("Music", "entry", (":a", "/1"), None, (200, 100, 96, 120))
-    assert click_numbers.entry_spot(tile, (0, 0, 800, 600), KATE) == (248, 160)
+    assert click_numbers.middle(save, (0, 0, 800, 600), KATE) == (100 + 50 * 2, 50 + 60 + 35 * 2)
+    assert click_numbers.middle(unknown, (0, 0, 800, 600), KATE) is None
 
 
 @pytest.fixture
@@ -954,9 +955,9 @@ def test_a_spot_is_only_worked_out_from_a_frame_told_as_the_windows_own(frame_to
     the folder in Kate was clicked at Dolphin's place."""
     from tuxtalk import window_geometry
     frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 8)     # Dolphin's
-    assert click_numbers.entry_spot(SAVE, (0, 0, 800, 600), KATE) is None
+    assert click_numbers.middle(SAVE, (0, 0, 800, 600), KATE) is None
     frame_told["frame"] = (window_geometry.Rect(100, 50, 800, 600), 7)     # Kate's
-    assert click_numbers.entry_spot(SAVE, (0, 0, 800, 600), KATE) == (150, 92)
+    assert click_numbers.middle(SAVE, (0, 0, 800, 600), KATE) == (150, 85)
 
 
 def test_numbers_go_up_only_by_the_windows_own_frame(frame_told):

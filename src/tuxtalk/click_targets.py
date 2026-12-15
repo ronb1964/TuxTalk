@@ -11,8 +11,7 @@ its list is given the focus and selects it, and the caller presses Enter,
 as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
 folders. Nothing here moves the pointer. Where
 each one is, in the window's own coordinates, is read to put a number
-beside it, and for click_by_name to click an entry
-(click_numbers.entry_spot).
+beside it, and for click_by_name to click an entry on its middle.
 
 Apps say what they hold only with the desktop's accessibility switch on when
 they started (a11y_switch); Chromium and Electron build their tree only once
@@ -62,13 +61,16 @@ class Target(NamedTuple):
     none), its *kind* ("button", "link", "entry", ...), its accessible
     *node*, the index of the *action* that presses it (None for an entry,
     pressed by the focus and Enter) and its *box*, (x, y, width, height)
-    in the window's coordinates, None when not told."""
+    in the window's coordinates, None when not told. *heading* is the
+    height of a heading the app counts in an entry's box, drawn above the
+    entry's own row and left out of *box* (_without_headings)."""
 
     name: str
     kind: str
     node: tuple
     action: int | None
     box: tuple | None
+    heading: int = 0
 
 
 def collect(asker, window) -> list[Target]:
@@ -90,7 +92,29 @@ def collect(asker, window) -> list[Target]:
     except atspi_helper.OutOfTime:
         # A page too big to read in the time: what was found still works.
         logger.info(f"Click targets: out of time, {len(targets)} found")
-    return targets
+    return _without_headings(targets)
+
+
+def _without_headings(targets: list[Target]) -> list[Target]:
+    """*targets*, each entry's box cut down to its own row where it's taller
+    than the other entries in its column and holds no other one: Dolphin's
+    Places counts its "Places" heading as part of Home, so Home's middle,
+    where it's clicked and numbered, was the line between the two and a
+    click there missed. An open folder of a tree holds its subfolders and
+    keeps its box; so does a tile of a grid, as tall as the rest."""
+    entries = [t.box for t in targets if t.kind == "entry" and t.box is not None]
+    kept = []
+    for target in targets:
+        box = target.box
+        if target.kind == "entry" and box is not None:
+            x, y, width, height = box
+            row = min(b[3] for b in entries if b[0] == x and b[2] == width)
+            holds_another = any(y < b[1] < y + height for b in entries)
+            if height >= 1.5 * row and not holds_another:
+                target = target._replace(box=(x, y + height - row, width, row),
+                                         heading=height - row)
+        kept.append(target)
+    return kept
 
 
 def _candidates(asker, window):
@@ -226,8 +250,13 @@ def showing(asker, target: Target) -> bool:
 
 def located(asker, target: Target) -> Target:
     """*target* with where it is read again (None when not told): a scroll
-    or a resize since it was found moves it."""
-    return target._replace(box=_box(asker, target.node))
+    or a resize since it was found moves it. A heading left out of its box
+    when it was found is left out again."""
+    box = _box(asker, target.node)
+    if box is not None and 0 < target.heading < box[3]:
+        x, y, width, height = box
+        box = (x, y + target.heading, width, height - target.heading)
+    return target._replace(box=box)
 
 
 def press(asker, target: Target) -> bool:
