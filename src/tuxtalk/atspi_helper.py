@@ -43,6 +43,14 @@ CALL_TIMEOUT_MS = 100
 # before typing; whether anything is selected, before a voice edit): a
 # little longer than a line's recheck, as it walks to the widget first.
 CONTEXT_BUDGET_S = 0.1
+# The read a dictation is fitted by (focused_window.text_around_cursor): with
+# no answer in time it's typed with a capital, a period and a space. A web
+# page's box needs a walk to the paragraph the cursor is in, a dozen calls
+# or more, and 0.1 s for all of them is tight on a slower computer, where a
+# word said again came out capitalised one try and not the next (issue
+# #71). An app that never answers holds a dictation up this long, after the
+# seconds it took to hear it.
+FIT_BUDGET_S = 0.4
 # The wake-up question when a recording starts (wake): on a thread of its
 # own, nothing waits for it.
 WAKE_BUDGET_S = 1.0
@@ -281,8 +289,13 @@ def _ask_focused_text(what, budget, focused_app, read):
         bus = _a11y_bus(deadline)
         widget = None if bus is None else _focused_widget(bus, focused_app, deadline)
         return None if widget is None else read(bus, widget, deadline)
-    except (OutOfTime, GLib.Error) as e:
-        logger.debug(f"{what}: no answer ({type(e).__name__})")
+    # At info: what's typed then takes no notice of the text there, and only
+    # the log can say why. Neither message holds any of the text.
+    except OutOfTime:
+        logger.info(f"{what}: no answer in {budget * 1000:.0f} ms")
+        return None
+    except GLib.Error as e:
+        logger.info(f"{what}: no answer ({e.message})")
         return None
     except Exception as e:
         # An answer in a shape nobody expected: things go on as they always did.

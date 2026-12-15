@@ -346,8 +346,10 @@ def _read_cursor(job: _Job) -> tuple[str, str] | None:
             or app_kind(focused_window.acts_as(focused_window.window_class())) == "terminal":
         return None
     around = focused_window.text_around_cursor(lambda: job.message.cancelled,
-                                               chars=text_language.CHARS)
-    if around is not None and not _after_a_phrase(job):
+                                               for_dictation=True)
+    if around is None:
+        logger.info("The app didn't say what's around the cursor: typed as heard")
+    elif not _after_a_phrase(job):
         rs.state.continue_mid_sentence = False
     return around
 
@@ -380,6 +382,7 @@ def _fitting_rule(around: tuple[str, str], job: _Job):
     and Parakeet never says, but the sentence they go into can."""
     context = text_language.of(*around)
     if context in job.context_languages:
+        logger.info(f"Capitals: {context}, the language of the text at the cursor")
         return _capitals(frozenset({context})).fitting
     return job.capitals.fitting
 

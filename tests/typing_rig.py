@@ -28,7 +28,7 @@ def fake_desktop(monkeypatch):
             seen["typed"].append(("backspace", count))
             return True
 
-    def read(cancelled=lambda: False, chars=None):
+    def read(cancelled=lambda: False, for_dictation=False):
         seen["reads"] += 1
         seen["cancelled"] = cancelled
         return seen["around"]

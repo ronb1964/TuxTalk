@@ -1,6 +1,7 @@
 """A whole dictation, transcribed and typed, fitted into the sentence at
 the cursor where the app says what's there (pipeline._read_cursor and
 _fit_to_cursor), and typed as always where it doesn't."""
+import re
 import types
 
 import pytest
@@ -125,7 +126,7 @@ def cursor_reads(monkeypatch, *texts):
     after) cut to the few characters a real read gets."""
     reads = iter([(before[-WINDOW:], after[:WINDOW]) for before, after in texts])
     monkeypatch.setattr(focused_window, "text_around_cursor",
-                        lambda cancelled, chars=None: next(reads))
+                        lambda cancelled, for_dictation=False: next(reads))
 
 
 @pytest.mark.parametrize("after, end", [
@@ -201,7 +202,7 @@ def test_esc_while_the_text_before_is_read_erases_nothing(desktop, monkeypatch):
     stay too."""
     reads = []
 
-    def read_then_cancel(cancelled=lambda: False, chars=None):
+    def read_then_cancel(cancelled=lambda: False, for_dictation=False):
         reads.append(True)
         if len(reads) > 1:              # the join's own read, after the fit's
             rs.state.current.message.cancelled = True
@@ -375,3 +376,38 @@ def test_only_the_few_characters_beside_the_dictation_are_kept_for_corrections(d
     desktop["around"] = ("We went to the shop and then ", " home again after that.")
     dictate(monkeypatch, "Walked.")
     assert rs.state.current.message.edges == ("nd then ", " home ag")
+
+
+ANDYS_GERMAN = ("Okay, das hat ja schon ganz gut funktioniert. Hier also der nächste Text. "
+                "Etwas länger und wieder sehr unförmlich.")
+ANDYS_ENGLISH = "I am really happy with how this turned out, and it works well for me."
+
+
+def said_again(sentence, word):
+    """The text either side of *word* in *sentence* once it's selected, as
+    the app reads it: what's typed replaces the selection."""
+    at = re.search(rf"(?<= ){word}\b", sentence).start()
+    return sentence[:at], sentence[at + len(word):]
+
+
+@pytest.mark.parametrize("sentence, word", [
+    *[(ANDYS_GERMAN, w) for w in ("schon", "ganz", "gut", "funktioniert", "also", "nächste",
+                                  "länger", "wieder", "sehr")],
+    *[(ANDYS_ENGLISH, w) for w in ("really", "happy", "with", "how", "turned", "works", "well")],
+])
+def test_a_word_selected_and_said_again_fits_with_english_and_german_ticked(desktop, monkeypatch,
+                                                                         sentence, word):
+    """Issue #71's setup: Parakeet, which doesn't say what it heard, with
+    English and German both ticked. Each word, selected and said again,
+    comes back small, with no period and no extra space."""
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    desktop["around"] = said_again(sentence, word)
+    dictate(monkeypatch, word.capitalize() + ".")
+    assert desktop["typed"] == [word]
+
+
+@pytest.mark.parametrize("word", ["schon", "ganz", "funktioniert", "nächste", "wieder"])
+def test_a_german_word_said_again_fits_with_german_picked(desktop, monkeypatch, word):
+    desktop["around"] = said_again(ANDYS_GERMAN, word)
+    dictate(monkeypatch, word.capitalize() + ".", language="de")
+    assert desktop["typed"] == [word]

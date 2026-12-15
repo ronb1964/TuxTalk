@@ -2,6 +2,8 @@
 accessibility bus (atspi_helper.text_around_cursor), so a dictation can fit
 the sentence it goes into. Whenever that can't be told, quickly and about
 the app with the focus, the answer is None and typing goes on as always."""
+import logging
+
 import pytest
 from conftest import FakeClock
 from gi.repository import Gio, GLib
@@ -200,6 +202,29 @@ def test_an_app_that_doesnt_answer_in_time_says_nothing(bus):
     started = atspi_helper.time.monotonic()
     assert around() is None
     assert atspi_helper.time.monotonic() - started <= atspi_helper.CONTEXT_BUDGET_S
+
+
+def test_an_app_that_doesnt_answer_in_time_is_named_in_the_log(bus, caplog):
+    """Then the dictation is typed with a capital, a period and a space, and
+    only the log can say why (issue #71)."""
+    bus.app("gedit", "the big dog", caret=7, hang=True)
+    with caplog.at_level(logging.INFO, logger=atspi_helper.__name__):
+        around()
+    assert "Text around the cursor: no answer" in caplog.text
+
+
+def test_a_dictation_reads_enough_to_tell_its_language_and_waits_longer(monkeypatch):
+    """A word or two said into a sentence takes the sentence's language
+    (text_language); on a slow computer Firefox's answer took over 0.1 s now
+    and then, and the word came out with a capital."""
+    from tuxtalk import focused_window, modifier_hotkeys, text_language
+    asked = []
+    monkeypatch.setattr(modifier_hotkeys, "wait_until_let_go", lambda cancelled: None)
+    monkeypatch.setattr(atspi_helper, "text_around_cursor",
+                        lambda chars, budget=None, focused_app=None: asked.append((chars, budget)))
+    focused_window.text_around_cursor(for_dictation=True)
+    assert asked == [(text_language.CHARS, atspi_helper.FIT_BUDGET_S)]
+    assert atspi_helper.FIT_BUDGET_S >= 0.3
 
 
 def test_no_accessibility_bus_says_nothing(monkeypatch):

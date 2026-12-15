@@ -37,7 +37,7 @@ def kwrite(monkeypatch, keyboard):
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: texts.pop(0))
     monkeypatch.setattr(focused_window, "look", lambda *a, **k: WINDOW)
     monkeypatch.setattr(focused_window, "window_class", lambda: WINDOW[0])
-    monkeypatch.setattr(focused_window, "text_around_cursor", lambda cancelled=None, chars=None: None)
+    monkeypatch.setattr(focused_window, "text_around_cursor", lambda cancelled=None, for_dictation=False: None)
     monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr("tuxtalk.keyboard_layout.input_method_in_use", lambda: False)
     monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)

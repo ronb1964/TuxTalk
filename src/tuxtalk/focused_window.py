@@ -252,19 +252,24 @@ def is_password(budget: float | None = None) -> bool:
             or _password_prompt_has_focus())
 
 
-def text_around_cursor(cancelled=lambda: False, chars: int | None = None) \
+def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
         -> tuple[str, str] | None:
-    """Wait while a dictation modifier is down, then read *chars* characters
-    (sentence_fit.WINDOW unless given) on either side of the cursor in the
-    app with the focus (atspi_helper.text_around_cursor); None when that
-    can't be told, or when *cancelled* says the dictation was cancelled
-    meanwhile. While the key is down the user may still be changing the text
+    """Wait while a dictation modifier is down, then read the few characters
+    (sentence_fit.WINDOW) on either side of the cursor in the app with the
+    focus (atspi_helper.text_around_cursor); *for_dictation*, the read a
+    dictation is fitted by, takes enough to tell its language
+    (text_language.CHARS) and longer to answer (atspi_helper.FIT_BUDGET_S).
+    None when that can't be told, or when *cancelled* says the dictation was
+    cancelled meanwhile. While the key is down the user may still be changing the text
     (modifier_hotkeys.wait_until_let_go), and typing waits for it anyway."""
-    from . import atspi_helper, modifier_hotkeys, sentence_fit
+    from . import atspi_helper, modifier_hotkeys, sentence_fit, text_language
     modifier_hotkeys.wait_until_let_go(cancelled)
     if cancelled():
         return None
-    return atspi_helper.text_around_cursor(chars or sentence_fit.WINDOW, focused_app=focused_app)
+    if for_dictation:
+        return atspi_helper.text_around_cursor(text_language.CHARS, atspi_helper.FIT_BUDGET_S,
+                                               focused_app=focused_app)
+    return atspi_helper.text_around_cursor(sentence_fit.WINDOW, focused_app=focused_app)
 
 
 def wake_text_reading() -> None:

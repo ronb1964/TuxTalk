@@ -15,6 +15,14 @@ before 0.15.0, so older entries use that name.
   cursor decides, between the languages you dictate in. Thanks to sxe and
   ETH1166 (#71).
 
+- A dictation waits up to 0.4 seconds, not 0.1, for the app to say
+  what's around the cursor, and the log says when it didn't. Without an
+  answer the words go in as they always did, with a capital, a period and
+  a space, which on a slower computer happened to a word said again one try
+  and not the next. The Language setting's tooltip and Help now say what
+  it does with Parakeet, which works out the language by itself: it tells
+  TuxTalk which languages' rules to use. Thanks to sxe (#71).
+
 - Several languages is now right under Detect automatically in the
   Language list, not at the bottom below 35 languages, where people who
   dictate in two never saw it. Thanks to sxe (#71).

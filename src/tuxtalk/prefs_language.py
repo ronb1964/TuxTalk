@@ -21,7 +21,10 @@ LANGUAGE_TIP = ("The language you speak.\n"
                 "Detect automatically works for most people. Picking your language\n"
                 "makes it a little faster, and it never takes you for another one.\n"
                 "Several languages: Whisper picks only from the ones you tick,\n"
-                "Parakeet keeps to their alphabets.")
+                "Parakeet keeps to their alphabets.\n"
+                "Parakeet always works out the language itself, so with it this\n"
+                "mostly tells TuxTalk which languages' rules to use for capitals\n"
+                "and numbers.")
 
 
 def language_choice(config):
