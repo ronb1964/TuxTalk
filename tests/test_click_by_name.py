@@ -245,24 +245,35 @@ def test_an_entry_with_a_heading_above_it_is_clicked_on_its_own_row():
     fake = FakeWindow()
     home = fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
     fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+    fake.add(LIST_ITEM, "Music", ["Toggle"], box=(180, 60, 600, 30))     # the folder view
     targets = click_targets.collect(fake, fake.window)
-    assert [t.box for t in targets] == [(5, 72, 163, 30), (5, 102, 163, 30)]
+    assert [t.box for t in targets] == [(5, 72, 163, 30), (5, 102, 163, 30),
+                                        (180, 60, 600, 30)]
     fake.nodes[home]["box"] = (5, 142, 163, 60)              # scrolled 100 down
     assert click_targets.located(fake, targets[0]).box == (5, 172, 163, 30)
+    fake.nodes[home]["box"] = (5, 142, 163, 90)              # its heading grew
+    assert click_targets.located(fake, targets[0]).box is None
 
 
-def test_an_open_folder_of_a_tree_and_a_grids_tiles_keep_their_boxes():
-    """An open folder's box holds its subfolders below its own row, so the
-    bottom of it is another entry; a grid's tiles are all as tall."""
+def test_an_open_folder_of_a_tree_keeps_its_box():
+    """An open folder's box holds its subfolders below its own row: cut to
+    its bottom, "click src" clicked its last subfolder. Some trees (a web
+    page's) don't give those as targets, and nothing else tells."""
     fake = FakeWindow()
     fake.add(TREE_ITEM, "src", ["Toggle"], box=(5, 0, 200, 60))
-    fake.add(TREE_ITEM, "tuxtalk", ["Toggle"], box=(25, 30, 180, 30))
     fake.add(TREE_ITEM, "tests", ["Toggle"], box=(5, 60, 200, 30))
-    fake.add(LIST_ITEM, "Music", ["Toggle"], box=(300, 0, 96, 120))
-    fake.add(LIST_ITEM, "Videos", ["Toggle"], box=(300, 120, 96, 120))
     assert [t.box for t in click_targets.collect(fake, fake.window)] == [
-        (5, 0, 200, 60), (25, 30, 180, 30), (5, 60, 200, 30), (300, 0, 96, 120),
-        (300, 120, 96, 120)]
+        (5, 0, 200, 60), (5, 60, 200, 30)]
+
+
+def test_a_row_half_scrolled_off_doesnt_cut_the_rest():
+    """A row told as only the part that shows, at the window's bottom edge:
+    taken for the height of a row, it cut every whole one."""
+    fake = FakeWindow()
+    fake.add(LIST_ITEM, "Music", ["Toggle"], box=(5, 540, 163, 30))
+    fake.add(LIST_ITEM, "Videos", ["Toggle"], box=(5, 570, 163, 40))
+    assert [t.box for t in click_targets.collect(fake, fake.window)] == [
+        (5, 540, 163, 30), (5, 570, 163, 40)]
 
 
 def test_a_web_pages_list_items_and_table_cells_arent_numbered():

@@ -11,7 +11,8 @@ its list is given the focus and selects it, and the caller presses Enter,
 as from the keyboard. Tried in the VMs on Dolphin's Places and GNOME Files'
 folders. Nothing here moves the pointer. Where
 each one is, in the window's own coordinates, is read to put a number
-beside it, and for click_by_name to click an entry on its middle.
+beside it, and for click_by_name to click an entry on the middle of its
+own row (_without_headings).
 
 Apps say what they hold only with the desktop's accessibility switch on when
 they started (a11y_switch); Chromium and Electron build their tree only once
@@ -48,6 +49,10 @@ _PRESS_ACTIONS = ("click", "press", "activate", "jump", "switch", "open")
 # its click; an entry's "Toggle" (Qt) only selects it, so it's not taken there.
 _TOGGLE = "toggle"
 _TOGGLED = {7, 62}
+_LIST_ITEM = 32
+# An entry this many rows tall, or taller, holds more than its own row: a
+# heading is at least half a row, and rows of one list differ by less.
+_TALLER_THAN_A_ROW = 1.5
 _STATE_FOCUSED = 12
 _STATE_SHOWING = 25
 _WINDOW_COORDS = 1          # AtspiCoordType: relative to the window
@@ -61,16 +66,16 @@ class Target(NamedTuple):
     none), its *kind* ("button", "link", "entry", ...), its accessible
     *node*, the index of the *action* that presses it (None for an entry,
     pressed by the focus and Enter) and its *box*, (x, y, width, height)
-    in the window's coordinates, None when not told. *heading* is the
-    height of a heading the app counts in an entry's box, drawn above the
-    entry's own row and left out of *box* (_without_headings)."""
+    in the window's coordinates, None when not told. *cut_above* is the
+    height cut off the top of an entry's box as told, to leave its own row
+    (_without_headings)."""
 
     name: str
     kind: str
     node: tuple
     action: int | None
     box: tuple | None
-    heading: int = 0
+    cut_above: int = 0
 
 
 def collect(asker, window) -> list[Target]:
@@ -92,29 +97,59 @@ def collect(asker, window) -> list[Target]:
     except atspi_helper.OutOfTime:
         # A page too big to read in the time: what was found still works.
         logger.info(f"Click targets: out of time, {len(targets)} found")
-    return _without_headings(targets)
+    return _without_headings(asker, window, targets)
 
 
-def _without_headings(targets: list[Target]) -> list[Target]:
-    """*targets*, each entry's box cut down to its own row where it's taller
-    than the other entries in its column and holds no other one: Dolphin's
-    Places counts its "Places" heading as part of Home, so Home's middle,
-    where it's clicked and numbered, was the line between the two and a
-    click there missed. An open folder of a tree holds its subfolders and
-    keeps its box; so does a tile of a grid, as tall as the rest."""
+def _without_headings(asker, window, targets: list[Target]) -> list[Target]:
+    """*targets*, an entry's box cut down to its own row where the app
+    counts a heading above it in it: Dolphin's Places counts "Places" as
+    part of Home, so Home's middle, where it's clicked and numbered, was the
+    line between the two and a click there missed. That is an entry of a
+    list, not of a tree (an open folder's box holds its subfolders, some
+    of them not targets) or a grid, at least _TALLER_THAN_A_ROW times as tall as the
+    shortest one in its column, and with no other entry starting inside it
+    in that column. The shortest is taken of those wholly in the window,
+    as a row half scrolled off can be told as only the part that shows."""
+    inside = _inside(window_box(asker, window))
     entries = [t.box for t in targets if t.kind == "entry" and t.box is not None]
     kept = []
     for target in targets:
         box = target.box
         if target.kind == "entry" and box is not None:
-            x, y, width, height = box
-            row = min(b[3] for b in entries if b[0] == x and b[2] == width)
-            holds_another = any(y < b[1] < y + height for b in entries)
-            if height >= 1.5 * row and not holds_another:
+            row = _row_height(box, entries, inside)
+            if row is not None and _holds_a_heading(box, row, entries) and asker.call(
+                    target.node, _ACCESSIBLE, "GetRole")[0] == _LIST_ITEM:
+                x, y, width, height = box
                 target = target._replace(box=(x, y + height - row, width, row),
-                                         heading=height - row)
+                                         cut_above=height - row)
         kept.append(target)
     return kept
+
+
+def _inside(window):
+    """Whether a box lies wholly in *window*, (x, y, width, height); none
+    does when the window's place isn't told."""
+    def inside(box):
+        return window is not None and (
+            window[0] <= box[0] and box[0] + box[2] <= window[0] + window[2]
+            and window[1] <= box[1] and box[1] + box[3] <= window[1] + window[3])
+    return inside
+
+
+def _row_height(box, entries, inside) -> int | None:
+    """The height of the shortest entry of *entries* in *box*'s column (the
+    same left edge and width) that lies wholly in the window, or None."""
+    rows = [b[3] for b in entries if b[0] == box[0] and b[2] == box[2] and inside(b)]
+    return min(rows) if rows else None
+
+
+def _holds_a_heading(box, row, entries) -> bool:
+    """Whether *box* is a row tall with room for a heading above it, and
+    no other entry that overlaps it across starts inside it."""
+    x, y, width, height = box
+    return height >= _TALLER_THAN_A_ROW * row and not any(
+        b is not box and b[0] < x + width and x < b[0] + b[2] and y < b[1] < y + height
+        for b in entries)
 
 
 def _candidates(asker, window):
@@ -250,12 +285,14 @@ def showing(asker, target: Target) -> bool:
 
 def located(asker, target: Target) -> Target:
     """*target* with where it is read again (None when not told): a scroll
-    or a resize since it was found moves it. A heading left out of its box
-    when it was found is left out again."""
+    or a resize since it was found moves it. What was cut off its top
+    when it was found is cut off again (_without_headings), and where its
+    height changed since, its row isn't known (None)."""
     box = _box(asker, target.node)
-    if box is not None and 0 < target.heading < box[3]:
+    if box is not None and target.cut_above:
         x, y, width, height = box
-        box = (x, y + target.heading, width, height - target.heading)
+        row = height - target.cut_above
+        box = (x, y + target.cut_above, width, row) if row == target.box[3] else None
     return target._replace(box=box)
 
 
