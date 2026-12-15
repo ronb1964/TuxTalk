@@ -62,3 +62,16 @@ def test_no_notification_service_is_not_an_error(monkeypatch):
         raise RuntimeError("org.freedesktop.Notifications was not provided")
     monkeypatch.setattr(notify, "_send", broken)
     notify.notify("TuxTalk", "nobody to show it")   # no error
+
+
+def test_a_notice_that_cant_be_shown_doesnt_log_what_was_said(monkeypatch, caplog):
+    """A failed "click ..." is titled with the words said; on a desktop with
+    no notification service the title went into the log."""
+    def no_service(title, body):
+        raise RuntimeError("no notification service")
+
+    monkeypatch.setattr(notify, "_send", no_service)
+    with caplog.at_level("INFO"):
+        notify.notify('Couldn\'t click "private medical records"', "")
+    assert "private medical records" not in caplog.text
+    assert "no notification service" in caplog.text

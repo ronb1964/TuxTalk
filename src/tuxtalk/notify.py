@@ -40,4 +40,5 @@ def notify(title: str, body: str) -> None:
     try:
         _send(title, body)
     except Exception as e:
-        logger.info(f"Notification not shown ({title}): {e}")
+        # Not the title: some quote what was said ("Couldn't click ...").
+        logger.info(f"Notification not shown: {e}")
