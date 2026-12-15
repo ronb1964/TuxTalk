@@ -97,7 +97,13 @@ def collect(asker, window) -> list[Target]:
     except atspi_helper.OutOfTime:
         # A page too big to read in the time: what was found still works.
         logger.info(f"Click targets: out of time, {len(targets)} found")
-    return _without_headings(asker, window, targets)
+        return targets
+    try:
+        return _without_headings(asker, window, targets)
+    except (atspi_helper.OutOfTime, GLib.Error) as e:
+        # What was found still works, a heading left in a box or not.
+        logger.info(f"Click targets: headings not looked for ({type(e).__name__})")
+        return targets
 
 
 def _without_headings(asker, window, targets: list[Target]) -> list[Target]:

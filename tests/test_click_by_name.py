@@ -255,6 +255,22 @@ def test_an_entry_with_a_heading_above_it_is_clicked_on_its_own_row():
     assert click_targets.located(fake, targets[0]).box is None
 
 
+def test_targets_found_are_kept_when_headings_cant_be_looked_for(monkeypatch):
+    """The look for headings asks the bus again: out of time, or with an
+    entry gone meanwhile, "click Save" found already was typed as words."""
+    fake = FakeWindow()
+    fake.add(BUTTON, "Save", ["click"])
+    fake.add(LIST_ITEM, "Home", ["Toggle"], box=(5, 42, 163, 60))
+    fake.add(LIST_ITEM, "Desktop", ["Toggle"], box=(5, 102, 163, 30))
+
+    def gone(*args):
+        raise GLib.Error("the entry is gone")
+
+    monkeypatch.setattr(click_targets, "window_box", gone)
+    assert [t.name for t in click_targets.collect(fake, fake.window)] == [
+        "Save", "Home", "Desktop"]
+
+
 def test_an_open_folder_of_a_tree_keeps_its_box():
     """An open folder's box holds its subfolders below its own row: cut to
     its bottom, "click src" clicked its last subfolder. Some trees (a web
