@@ -10,9 +10,10 @@ From 0.25 on, each release gets one bigger feature, plus fixes and a few small t
 
 German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. Next:
 
-1. A history you can search, kept on disk, only if you turn it on.
-2. Live text out of TuxTalk Labs.
-3. Wake words (see Dictation).
+1. Wake words: "Hey TuxTalk" (or "Okay Tux") starts dictation with no key, with TuxTalk's own sound and background noise kept out (see Dictation).
+2. A history you can search, kept on disk, only if you turn it on.
+3. Formatting mode, in TuxTalk Labs: the AI turns a spoken list into a list, drops repeated words and splits a long dictation into paragraphs, never in a terminal ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)).
+4. Live text out of TuxTalk Labs.
 
 Small ones that can ride along with any release: translating what you say into English, and help for quiet or whispered speech.
 
@@ -35,7 +36,9 @@ big ways. Roughly in order:
 ## Dictation
 
 - [ ] Importable packs of snippets, like a "Linux developer" pack that turns "why do tool" into ydotool and "dee bus" into D-Bus, so people don't have to build their list from scratch. Could grow into a library people send in by pull request.
-- [~] Per-app profiles, picked by the window you're typing into (cleanup on or off, paste mode, maybe a different model). Window class only. TuxTalk won't read the screen or take screenshots. Started: terminals get no capital or closing period, and code editors no closing period. Full profiles aren't done.
+- [~] Per-app profiles, picked by the window you're typing into: the tone word applied by itself (casual in a chat app, a proper email in a mail app, plain in a terminal), plus cleanup on or off, paste mode, maybe a different model. Changeable or off per app. Window class only. TuxTalk won't read the screen or take screenshots. Started: terminals get no capital or closing period, and code editors no closing period. Full profiles aren't done.
+- [ ] "Try that again": TuxTalk keeps the sound of the last dictation in memory for a minute or two, and "try that again" hears it again with the bigger model (Whisper Large when you dictate with Parakeet), replacing what it typed. If the speech engine stops partway through a dictation, the words are typed once it's back instead of being lost. Nothing is written to disk.
+- [ ] Hooks for developers: a setting that hands each dictation to a program of your choice instead of typing it, a prompt mode for terminals running AI coding tools (full sentences with punctuation, then Enter), and, with history on, a way for an AI assistant to read your recent dictations if you allow it. Start, stop and toggle are already on the command line.
 - [ ] Language quick switch in the tray menu. The setting exists, but only in Preferences.
 - [ ] Ignore background noise that gets transcribed as a word or two (a confidence threshold).
 - [ ] Spoken templates, like "compose email" putting in an email layout.
@@ -73,7 +76,7 @@ big ways. Roughly in order:
 
 ## First run
 
-- [ ] A typing test at the end of setup that checks text really lands in another window. There's a hotkey test, not a typing one.
+- [ ] A short practice at the end of setup, and any time from Help: say a sentence, "new paragraph", "three, no wait, four", fix a word, each checked in a practice box, so people find more than the basics. It doubles as the check that text really lands in another window (there's a hotkey test, not a typing one). Skippable, never shown twice.
 - [ ] A short summary of the computer at setup: graphics card, processor, memory, free space, and what's recommended for it. TuxTalk shares the computer with a browser and everything else, so a recommendation always leaves room to spare.
 - [~] Check free space and memory before the big downloads, and say plainly what won't fit and why. Free space is checked before every download since 0.27; memory isn't checked before a download yet.
 - [ ] A "What this computer can do" place in Preferences: each optional feature shows it fits, or why not, with a hint like "with 8 GB of memory you could use the AI".
@@ -86,6 +89,7 @@ For people who can't use their hands or would rather not. Someone helps set it u
 
 - [ ] One choice of how you'll use your computer (keyboard and mouse, mostly voice, voice only) that turns the right things on together, instead of a dozen settings.
 - [~] Click by saying what's on the button ("click Save"), and "show numbers" to put a number on every button and link when a name isn't enough. The mouse grid stays for things that aren't buttons. In TuxTalk Labs since 0.28; it comes out of Labs once people have tried it.
+- [ ] Voice shortcuts: one phrase that does several steps, built in Preferences from plain steps (open an app, type text, press keys, wait, run a command), like "send it" for Ctrl+Enter or "start my day" opening mail and the calendar. Snippets today only type text.
 - [ ] Scrolling that keeps going until you say stop, in the window you're working in.
 - [ ] Answer every TuxTalk question by voice ("yes", "not now"), with the buttons still there, no time limit, and nothing done if nobody answers.
 - [ ] TuxTalk saying its messages and questions out loud, and "read that back" for your last dictation or the selected text, in a natural voice that runs well on older computers too. Not a screen reader: Orca does that.
