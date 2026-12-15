@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 from typing import Optional, Tuple
 
-from . import __version__, installation, menu_cache, source_install
+from . import __version__, appimg, installation, menu_cache, source_install
 from .app_icon import user_icon_file
 from .autostart import desktop_exec_program
 from .logger import setup_logger
@@ -109,18 +109,22 @@ def point_at_running_appimage(running: str) -> None:
 
 def _launcher_program() -> Optional[str]:
     """What the menu entry of this install starts: a source install's own
-    `tuxtalk` command (None when pip's script isn't there), else the AppImage
-    in ~/AppImages."""
+    `tuxtalk` command (None when pip's script isn't there), else the
+    installed AppImage."""
     if installation.get_install_type(pkg_query=lambda: "package") == "source":
         return source_install.command()
-    return installation.APPIMAGE_PATH
+    return installation.installed_appimage_path()
 
 
 def create_desktop_launcher(exec_path: Optional[str] = None) -> Tuple[bool, str]:
     """Write the Applications-menu launcher for this install's program: the
     AppImage in ~/AppImages or a source install's `tuxtalk` command, or
     *exec_path*: the running AppImage, when the copy there failed.
-    (success, message for the user)."""
+    (success, message for the user). An entry appimg wrote is appimg's
+    record of its install, and stays as it is."""
+    if appimg.is_managed_entry(DESKTOP_FILE_PATH):
+        logger.info("No menu launcher written: the one there is appimg's")
+        return (False, "TuxTalk's menu entry belongs to appimg, which installed it.")
     try:
         exec_path = exec_path or _launcher_program()
         if not exec_path:
@@ -159,17 +163,24 @@ Terminal=false
 # Marks the hidden entry below, so first run still writes the real launcher.
 _HIDDEN_ENTRY_MARK = "X-TuxTalk-Hidden-Entry=true"
 
+def _not_for_actions(lines) -> bool:
+    """Whether add_launcher_actions leaves the launcher with *lines* as it
+    is: the hidden entry, appimg's, or one that has its shortcuts."""
+    return (_HIDDEN_ENTRY_MARK in lines or appimg.MANAGED_LINE in lines
+            or any(line.startswith("Actions=") for line in lines))
+
+
 def add_launcher_actions() -> bool:
     """Give a menu launcher written before 0.16 the right-click shortcuts
     (desktop_actions). Only a self-managed AppImage's own launcher is
-    touched, and only once (it then has an Actions= line). True if changed."""
+    touched (not appimg's), and only once (it then has an Actions= line).
+    True if changed."""
     try:
         if installation.get_install_type(pkg_query=lambda: "package") != "appimage":
             return False        # packages ship their launcher with the shortcuts
         with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:
-            text = f.read()
-        lines = text.splitlines()
-        if _HIDDEN_ENTRY_MARK in text or any(l.startswith("Actions=") for l in lines):
+            lines = f.read().splitlines()
+        if _not_for_actions(lines):
             return False
         exec_line = next((l for l in lines if l.startswith("Exec=")), None)
         if exec_line is None:
@@ -196,17 +207,19 @@ def add_launcher_actions() -> bool:
 
 
 def repair_stale_launcher() -> bool:
-    """Point the menu launcher at the AppImage in ~/AppImages once it's
-    there. When first run's copy failed, the launcher was pointed at the
-    AppImage running then (point_at_running_appimage), usually in
-    Downloads; a later update puts the copy in place, but the menu kept
-    starting the old download. Only a self-managed AppImage's own launcher,
+    """Point the menu launcher at the installed AppImage once it's there.
+    When first run's copy failed, the launcher was pointed at the AppImage
+    running then (point_at_running_appimage), usually in Downloads; a later
+    update puts the copy in place, but the menu kept starting the old
+    download. Only a self-managed AppImage's own launcher (never appimg's),
     and only one that starts another TuxTalk AppImage or a program that
     isn't there (a source install's venv since deleted). True if rewritten."""
     from . import config
     from .autostart import program_missing, stale_appimage_target
-    if (config.DEV_MODE or not os.path.isfile(installation.APPIMAGE_PATH)
-            or installation.get_install_type(pkg_query=lambda: "package") != "appimage"):
+    if (config.DEV_MODE
+            or installation.get_install_type(pkg_query=lambda: "package") != "appimage"
+            or not os.path.isfile(installation.installed_appimage_path())
+            or appimg.is_managed_entry(DESKTOP_FILE_PATH)):
         return False
     try:
         with open(DESKTOP_FILE_PATH, encoding="utf-8") as f:

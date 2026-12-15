@@ -2,7 +2,8 @@
 once-a-day check, the Update Available window, and the two ways an update
 goes in, shared with Preferences → Updates & Backup so both behave the same.
 
-A self-managed AppImage is downloaded and swapped in place. A package
+A self-managed AppImage is downloaded and swapped in place; one appimg
+installed is updated through appimg, which keeps it. A package
 (.rpm/.deb) install gets the release's package, installed as root via pkexec
 (the desktop's PolicyKit password prompt) so it goes through the system
 package manager: dependencies resolved, package database kept correct.
@@ -15,7 +16,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
 
-from . import installation, notes_text, source_install, update_checker, update_install  # noqa: E402
+from . import (appimg, installation, notes_text, source_install, update_checker,  # noqa: E402
+               update_install)
 from .progress_window import run_with_progress  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -36,7 +38,8 @@ def get_update_guidance(install_type: str, latest_version: str, *,
     """
     v = latest_version
     aur_package = owner() if install_type == "system" else None
-    if install_type == "appimage":
+    appimg_entry = appimg.running_entry() if install_type == "appimage" else None
+    if install_type == "appimage" and not appimg_entry:
         return {"update_method": "appimage_swap", "can_auto_update": True,
                 "message": f"TuxTalk {v} is available.", "command": None}
     if install_type in ("rpm", "deb"):
@@ -45,7 +48,13 @@ def get_update_guidance(install_type: str, latest_version: str, *,
                             f"install it for you — your system will ask for your "
                             f"password to complete the install."),
                 "command": None}
-    if install_type == "aur":
+    if appimg_entry:
+        # Installed in TuxTalk's own place, the update would leave appimg's
+        # copy behind, untracked.
+        cmd = appimg.update_command(appimg_entry)
+        msg = (f"TuxTalk {v} is available. You installed it with appimg, so "
+               f"update it with appimg:")
+    elif install_type == "aur":
         cmd = "yay -S tuxtalk-appimage   # or: paru -S tuxtalk-appimage"
         msg = (f"TuxTalk {v} is available. You installed from the AUR — "
                f"update with your AUR helper:")

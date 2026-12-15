@@ -162,7 +162,7 @@ def test_an_unquoted_path_with_a_space_is_repaired(spaced_env, where):
 def test_the_exec_line_reads_back_what_was_written(path):
     """Read back wrongly, an entry already right would be rewritten at
     every start."""
-    assert autostart._exec_program(autostart.desktop_exec_program(path)) == (path, True)
+    assert autostart.exec_program(autostart.desktop_exec_program(path)) == (path, True)
 
 
 def test_an_unquoted_spaced_path_is_repaired_after_its_file_is_gone(spaced_env):

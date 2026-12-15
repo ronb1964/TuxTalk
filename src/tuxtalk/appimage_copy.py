@@ -30,16 +30,21 @@ def put_in_place():
     source install, the menu launcher alone, for the venv's own command. A
     package's launcher, the AUR's included, is the package manager's: a copy
     of the AUR's AppImage would override it and never be updated by pacman.
+    An AppImage appimg installed stays where appimg keeps it, with appimg's
+    menu entry (appimg.py): neither is made.
     Returns whether TuxTalk is (or will be) in ~/AppImages and whether a
     launcher was made, for the Ready screen. A source install's launcher
     that starts a program no longer there is replaced."""
-    from . import installation
+    from . import appimg, installation
     from .desktop_launcher import (create_desktop_launcher, desktop_launcher_exists,
                                    launcher_starts_nothing)
     installed = launcher_created = False
     copy_from = None
     try:
         install_type = installation.get_install_type()
+        if install_type == "appimage" and appimg.running_entry():
+            logger.info("appimg installed this AppImage: no copy or launcher of TuxTalk's own")
+            install_type = None         # nothing of the install is TuxTalk's to make
         if install_type == "appimage":
             installed, current_path = installation.running_appimage_location()
             if not installed and current_path:

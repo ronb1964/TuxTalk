@@ -60,12 +60,13 @@ def get_launch_command(prefer_installed_appimage: bool = False) -> str | None:
     resort). See the module docstring for why the packaged launcher must win
     over a bare-Python invocation.
 
-    From an AppImage, the installed copy (~/AppImages/TuxTalk.AppImage) wins
-    over the file actually running, which on first run is usually the one in
-    ~/Downloads, so cleaning up Downloads can't silently stop TuxTalk starting
-    at login. Setup copies the AppImage in
-    the background, so it passes *prefer_installed_appimage* rather than
-    relying on the copy having finished.
+    From an AppImage, the installed copy (~/AppImages/TuxTalk.AppImage, or
+    appimg's file when appimg installed it) wins over the file actually
+    running, which on first run is usually the one in ~/Downloads, so
+    cleaning up Downloads can't silently stop TuxTalk starting at login.
+    Setup copies the AppImage in the background, so it passes
+    *prefer_installed_appimage* rather than relying on the copy having
+    finished.
 
     A path comes back quoted for the Exec line (desktop_exec_program): a
     home folder with a space would otherwise start nothing at login.
@@ -118,8 +119,9 @@ def _appimage_command(prefer_installed_appimage):
     appimage_path = installation.get_running_appimage_path()
     if (install_type == "appimage" and appimage_path and os.path.isfile(appimage_path)
             and os.access(appimage_path, os.X_OK)):
-        if prefer_installed_appimage or os.path.isfile(installation.APPIMAGE_PATH):
-            return desktop_exec_program(installation.APPIMAGE_PATH)
+        installed = installation.installed_appimage_path()
+        if prefer_installed_appimage or os.path.isfile(installed):
+            return desktop_exec_program(installed)
         return desktop_exec_program(appimage_path)
 
     # Inside an AppImage mount but APPIMAGE unset: find the AppImage on disk.
@@ -367,7 +369,7 @@ def refresh_autostart_comment() -> bool:
     return True
 
 
-def _exec_program(exec_cmd):
+def exec_program(exec_cmd):
     """(the program an Exec= value runs, whether the desktop can run it as
     written), reading back what desktop_exec_program writes. An AppImage
     path with a space that isn't quoted (written before 0.19) can't be run,
@@ -395,13 +397,15 @@ def _exec_program(exec_cmd):
 
 def stale_appimage_target(exec_cmd):
     """The TuxTalk AppImage the Exec= value *exec_cmd* starts, when that
-    isn't the installed copy in ~/AppImages (or can't be run as written);
-    None when it starts the installed copy, or something else."""
-    target, runnable = _exec_program(exec_cmd)
+    isn't the installed copy (installation.installed_appimage_path) or
+    can't be run as written; None when it starts the installed copy, or
+    something else."""
+    target, runnable = exec_program(exec_cmd)
     name = os.path.basename(target).lower()
     if not (name.endswith(".appimage") and ("tuxtalk" in name or "talktype" in name)):
         return None
-    if runnable and os.path.realpath(target) == os.path.realpath(installation.APPIMAGE_PATH):
+    installed = installation.installed_appimage_path()
+    if runnable and os.path.realpath(target) == os.path.realpath(installed):
         return None
     return target
 
@@ -411,7 +415,7 @@ def program_missing(exec_cmd) -> bool:
     path that isn't a program, or a name not on PATH. An entry with no
     program says nothing either way, so it counts as there."""
     import shutil
-    program, _ = _exec_program(exec_cmd)
+    program, _ = exec_program(exec_cmd)
     if not program:
         return False
     if "/" in program:
@@ -435,7 +439,8 @@ def repair_stale_appimage_autostart() -> bool:
     from . import config
     if installation.get_install_type() != "appimage":
         return False
-    if config.DEV_MODE or not os.path.isfile(installation.APPIMAGE_PATH):
+    installed = installation.installed_appimage_path()
+    if config.DEV_MODE or not os.path.isfile(installed):
         return False
     lines = _enabled_entry()
     if lines is None:
@@ -446,7 +451,7 @@ def repair_stale_appimage_autostart() -> bool:
         return False
     if set_autostart(True, prefer_installed_appimage=True):
         logger.info(f"Repaired launch at login: it pointed at {target}, "
-                    f"now {installation.APPIMAGE_PATH}")
+                    f"now {installed}")
         return True
     return False
 

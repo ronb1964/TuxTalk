@@ -155,6 +155,16 @@ def system_package() -> Optional[str]:
     return _owning_package(os.path.realpath(__file__))
 
 
+def installed_appimage_path() -> str:
+    """The AppImage that launch at login and the menu start: the copy in
+    ~/AppImages, or the running AppImage when appimg installed it (appimg
+    keeps its own copy, and the menu entry is appimg's)."""
+    from . import appimg
+    if appimg.running_entry():
+        return get_running_appimage_path() or APPIMAGE_PATH
+    return APPIMAGE_PATH
+
+
 def running_appimage_location() -> Tuple[bool, Optional[str]]:
     """(whether the running AppImage is the copy in ~/AppImages, its path),
     or (False, None) when TuxTalk isn't running from an AppImage. It only

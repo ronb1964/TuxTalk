@@ -5,6 +5,14 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- An AppImage installed with appimg now stays appimg's. TuxTalk used to
+  copy itself into ~/AppImages on first run and then rewrite the menu
+  entry appimg had made, which dropped TuxTalk from `appimg list` and left
+  appimg's copy behind with nothing keeping track of it. Now TuxTalk makes
+  no copy and no menu entry of its own, never rewrites appimg's, starts at
+  login from appimg's copy, and Check for Updates shows the appimg command
+  instead of installing the update itself. Thanks to ackalker (#76).
+
 - openSUSE: Check for Updates adds TuxTalk's signing key every time before
   zypper installs the .rpm, rather than first asking rpm whether it has it.
   rpm 6 names a key by its whole fingerprint, so that question never found

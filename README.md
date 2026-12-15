@@ -254,6 +254,8 @@ chmod +x TuxTalk-v*.AppImage
 
 The AppImage includes everything needed - just download and run!
 
+On first run TuxTalk copies itself to `~/AppImages/TuxTalk.AppImage` and adds itself to your Applications menu. Installed with [appimg](https://github.com/MrGilfy/appimg) instead, it stays where appimg put it, keeps appimg's menu entry, and updates with `appimg update tuxtalk` (Check for Updates shows you the command).
+
 > **Note:** The AppImage doesn't need libfuse2 anymore. It does need `fusermount`, which nearly every desktop already has. If it won't start, install the `fuse3` package:
 > - **Fedora/RHEL**: `sudo dnf install fuse3`
 > - **Ubuntu/Debian**: `sudo apt install fuse3`

@@ -62,6 +62,8 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     if method == "pkexec_package":
         return ("Check for Updates installs the new .deb or .rpm through your package "
                 "manager, with your password.")
+    if install_type == "appimage" and method == "manual":
+        return "Installed with appimg: update TuxTalk with appimg update."
     if install_type == "system":
         pkg = owner()
         if pkg:
