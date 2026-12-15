@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://tuxtalk.app/"><b>Website</b></a> &nbsp;&bull;&nbsp;
   <a href="#installation">Install</a> &nbsp;&bull;&nbsp;
-  <a href="#new-in-027">New in 0.27</a> &nbsp;&bull;&nbsp;
+  <a href="#new-in-028">New in 0.28</a> &nbsp;&bull;&nbsp;
   <a href="#what-it-does">What it does</a> &nbsp;&bull;&nbsp;
   <a href="#all-the-features">All the features</a> &nbsp;&bull;&nbsp;
   <a href="#how-its-made">How it's made</a> &nbsp;&bull;&nbsp;
@@ -46,19 +46,21 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ---
 
-## New in 0.27
+## New in 0.28
 
-**It learns from the fixes you make.** When TuxTalk gets a name wrong and you retype it ("cooper netties" to "Kubernetes"), a small note asks the next time you dictate whether to remember it. Say yes and it's saved the same way Fix a Word saves it, say no and it won't ask about that one again. It only looks at names and terms, not everyday edits, it never takes the keyboard, and it keeps nothing of what you dictated. English only for now, and you can turn it off in Preferences, Words.
+**Find any setting by typing.** Preferences has a search box above the tabs now. Type a setting's name or any word about it ("quotes", "clipboard", "login") and it shows where that setting lives. Pick one and Preferences opens the right tab and fold and lights it up for a moment. Ctrl+Alt+O opens Preferences from anywhere with the keyboard already in the box.
 
-**Voice commands in Spanish, a first try.** Set Voice commands in to Español and the punctuation, new line and new paragraph, ¿ and ¡, quotes, brackets and "pulsa intro" all work. I wrote them without a Spanish speaker, so if something sounds wrong, [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60) is the place to say so.
+**Click what you see.** With the apps, windows, keys and mouse commands on in TuxTalk Labs, say "click Save" and TuxTalk presses the button, link, tab or menu item with that name in the window you're in. It works in KDE and GNOME apps, Firefox, Chrome and web pages. Two things with the same name get a number each, and "show numbers" numbers everything you can click, so you just say the number.
 
-**A smaller AI for smaller computers.** The 3 GB model pushed an 8 GB laptop into swap. On a computer with less than 12 GB of memory TuxTalk now uses the older, smaller Qwen2.5-1.5B by itself, and Preferences, Advanced, Fine-tuning, AI model lets you pick either one (Thomas, [#63](https://github.com/ronb1964/TuxTalk/discussions/63)).
+**"Remember that".** Retype a name TuxTalk got wrong, then hold the key and say "remember that", and it's saved the way Fix a Word saves it. No mouse, and no waiting for the next dictation. Up to three names fixed in one dictation are offered together now too.
 
-**No more Russian letters for an English address.** Parakeet picks the language on its own, and "www.youtube.com" said by itself could come out in Cyrillic. Now it sticks to the alphabets of the languages you dictate in, and a "www" address comes out whole (Petros and sxe, [#61](https://github.com/ronb1964/TuxTalk/issues/61)).
+**Hyprland and Sway get the window commands.** "Close Firefox", "switch to Firefox", "next desktop", "move window to desktop two" and the rest work there now, F8 no longer leaks into a terminal as "^[[19~", and sending each dictation automatically works again on Hyprland (Phanlock, [#60](https://github.com/ronb1964/TuxTalk/discussions/60)).
 
-**Transcribe a File keeps what it did.** If the speech engine fails partway through a long file, you get the transcript up to that point instead of losing all of it, and a damaged bit of sound is reported instead of a plain "Done".
+**A dnf repository for Fedora.** The .rpm is signed now. Add https://tuxtalk.app/rpm/tuxtalk.repo once, and TuxTalk updates along with the rest of your system (Sean, [#65](https://github.com/ronb1964/TuxTalk/discussions/65)).
 
-Plus typing into LibreOffice no longer scrambles on a slower computer (duckenfeld, [#57](https://github.com/ronb1964/TuxTalk/issues/57)), when Parakeet stops on the graphics card the notice tells you how to get it back (sxe, [#62](https://github.com/ronb1964/TuxTalk/issues/62)), the tone word works in more sentences, Preferences' headings stand out from the settings under them, and a lot of small punctuation fixes in English and German. The [changelog](CHANGELOG.md) has the rest.
+**Easier on a small graphics card.** With the AI on, the speech model loads first so it doesn't get squeezed out, and a long dictation goes to the card in pieces, so a 5 minute one no longer runs a 4 GB card out of memory (sxe, [#62](https://github.com/ronb1964/TuxTalk/issues/62)).
+
+Plus German capitals in the middle of a sentence are a lot smarter ("und dann" stays small, "das Haus" keeps its capital), thanks to Thomas and sxe ([#66](https://github.com/ronb1964/TuxTalk/issues/66), [#71](https://github.com/ronb1964/TuxTalk/issues/71)). Shift pressed a moment late no longer stays stuck down, and brackets and Tab come out right after a pause (sxe and hmsgde, [#68](https://github.com/ronb1964/TuxTalk/discussions/68)). Clear History works on KDE (Raffinade, [#72](https://github.com/ronb1964/TuxTalk/issues/72)), and GNOME shows just one TuxTalk menu. The [changelog](CHANGELOG.md) has the rest.
 
 ---
 
