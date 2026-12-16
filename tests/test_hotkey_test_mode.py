@@ -109,7 +109,7 @@ def test_signal_handlers_are_installed_before_anything_slow(monkeypatch):
 
     def first_slow_step():
         assert signal.getsignal(signal.SIGUSR1) == app._handle_sigusr1
-        assert signal.getsignal(signal.SIGUSR2) == signal.SIG_IGN
+        assert signal.getsignal(signal.SIGUSR2) == app._handle_sigusr2
         raise Stop
 
     from tuxtalk import desktop_identity

@@ -14,7 +14,8 @@ after the request, where it locks when asked. That can't rule out a
 screensaver started by hand with --disable-locking, nor a session bus
 whose policy refuses Lock while the screen blanks for idleness at that
 moment. Programs are run with a timeout and no shell; the wait is on the
-dictation worker, never GTK's thread."""
+dictation worker, never GTK's thread. Wake words ask here whether the
+screen is locked (screen_locked), to stop listening while it is."""
 import grp
 import os
 import subprocess
@@ -26,9 +27,11 @@ from gi.repository import Gio, GLib
 
 from . import beeps, command_notices, desktop_detect, screenshot, tray_link
 from .command_phrases import SystemRequest
-from .logger import setup_logger
+from .logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
+# screen_locked's question, asked every few seconds: its failure is logged once.
+_lock_notes = FailureNotes()
 
 LOCK_CHECK_S = 3.0      # how long the locker gets to say it locked
 _LOCK_LOOK_EVERY_S = 0.5
@@ -124,21 +127,45 @@ def session_id() -> str:
     return os.environ.get("XDG_SESSION_ID") or "auto"
 
 
-def locked(session: str) -> bool | None:
-    """Whether logind says *session* is locked; None when it can't tell."""
+def locked(session: str, quiet: bool = False) -> bool | None:
+    """Whether logind says *session* is locked; None when it can't tell,
+    which is logged unless *quiet* (asked every few seconds)."""
+    say = logger.debug if quiet else logger.warning
     cmd = ["loginctl", "show-session", session, "-p", "LockedHint", "--value"]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, errors="replace",
                                 timeout=_QUERY_TIMEOUT_S)
     except (OSError, subprocess.SubprocessError) as e:
-        logger.warning(f"loginctl show-session failed: {e}")
+        say(f"loginctl show-session failed: {e}")
         return None
     answer = result.stdout.strip()
     if result.returncode != 0 or answer not in ("yes", "no"):
-        logger.warning(f"loginctl show-session gave no LockedHint (exit code "
-                       f"{result.returncode}, {result.stderr.strip() or answer!r})")
+        say(f"loginctl show-session gave no LockedHint (exit code "
+            f"{result.returncode}, {result.stderr.strip() or answer!r})")
         return None
     return answer == "yes"
+
+
+def screen_locked() -> bool:
+    """Whether the screen is locked now, as far as the desktop says: on
+    Cinnamon, MATE and Xfce their screensaver is on (also when it only
+    blanked the screen), elsewhere logind's LockedHint. False when nothing
+    can tell: swaylock and hyprlock tell no one. Wake words ask every few
+    seconds, so a failure stays out of the log."""
+    saver = _SCREENSAVERS.get(desktop_detect.get_desktop_environment())
+    if saver is not None:
+        try:
+            if _screensaver_on(_session_bus(), saver, quiet=True):
+                return True
+        except GLib.Error:
+            pass        # no session bus: logind may still know
+    answer = locked(session_id(), quiet=True)
+    if answer is None and _lock_notes.failed("logind", "no answer"):
+        logger.info("Can't tell whether the screen is locked (logind doesn't say); "
+                    "taken as unlocked")
+    elif answer is not None and _lock_notes.worked("logind"):
+        logger.info("logind says whether the screen is locked again")
+    return bool(answer)
 
 
 def _ask_to_lock(session: str) -> bool:
@@ -155,9 +182,11 @@ def _ask_to_lock(session: str) -> bool:
     return True
 
 
-def _screensaver_on(bus: Gio.DBusConnection, saver: _Screensaver) -> bool | None:
+def _screensaver_on(bus: Gio.DBusConnection, saver: _Screensaver,
+                    quiet: bool = False) -> bool | None:
     """Whether the screensaver *saver* is on (GetActive); None when it can't
-    be asked: it isn't running, or didn't answer in time. Never started for
+    be asked (logged unless *quiet*): it isn't running, or didn't answer in
+    time. Never started for
     the question: installed beside another locker (an Xfce with
     light-locker), a second screensaver would run for the rest of the
     session."""
@@ -166,7 +195,8 @@ def _screensaver_on(bus: Gio.DBusConnection, saver: _Screensaver) -> bool | None
             saver.name, saver.path, saver.name, "GetActive", None, GLib.VariantType("(b)"),
             Gio.DBusCallFlags.NO_AUTO_START, _QUERY_TIMEOUT_S * 1000, None)
     except GLib.Error as e:
-        logger.info(f"{saver.name} can't be asked whether it is on: {e.message}")
+        (logger.debug if quiet else logger.info)(
+            f"{saver.name} can't be asked whether it is on: {e.message}")
         return None
     return bool(reply.unpack()[0])
 

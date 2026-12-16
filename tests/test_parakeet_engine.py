@@ -110,7 +110,7 @@ def test_parakeet_is_on_the_graphics_chip_only_once_its_vulkan_files_are_there(m
     from tuxtalk.dbus_service import TuxTalkDBusService
     svc = TuxTalkDBusService.__new__(TuxTalkDBusService)
     svc.app = SimpleNamespace(config=SimpleNamespace(model="parakeet-v3", device="cuda"))
-    svc.running_engine, svc.claimed_hotkeys = None, []
+    svc.running_engine, svc.claimed_hotkeys, svc.wake_state = None, [], "off"
     assert svc.GetStatus()["device"] == "cpu"
 
 

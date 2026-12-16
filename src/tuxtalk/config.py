@@ -57,9 +57,11 @@ def _data_home():
 CONFIG_PATH = os.path.join(_config_home(), CONFIG_DIR, "config.toml")
 
 
-def has_battery(power_dir="/sys/class/power_supply") -> bool:
-    """Whether this computer runs on a battery (a laptop). A wireless mouse's
-    or keyboard's battery doesn't count: the kernel marks those scope=Device."""
+def has_battery(power_dir="/sys/class/power_supply", discharging: bool = False) -> bool:
+    """Whether this computer runs on a battery (a laptop), or with
+    *discharging* whether its battery is running it right now (unplugged).
+    A wireless mouse's or keyboard's battery doesn't count: the kernel marks
+    those scope=Device."""
     try:
         names = os.listdir(power_dir)
     except OSError:
@@ -71,6 +73,7 @@ def has_battery(power_dir="/sys/class/power_supply") -> bool:
         except OSError:
             return ""
     return any(read(name, "type") == "Battery" and read(name, "scope") != "Device"
+               and (not discharging or read(name, "status") == "Discharging")
                for name in names)
 
 

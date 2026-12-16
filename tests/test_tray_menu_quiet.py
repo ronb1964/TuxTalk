@@ -21,8 +21,11 @@ def polled_tray(monkeypatch):
     t.indicator = types.SimpleNamespace(set_icon_full=lambda *a: t.icons.append(a[0]))
     t.dbus_service = None
     t._last_service_state = False
+    t._icon_shown = None
     t.menu = tray_menu.TrayMenu(t)
     t.update_menu_display(False)
+    t.update_icon_status(False)
+    t.icons.clear()             # the icon it starts with
     yield t
     t.menu.widget.destroy()
 

@@ -57,7 +57,10 @@ is for.
   (`ai_cleanup.py`, handed the server that runs it), the spoken commands
   (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `app_commands.py`,
   `mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
-  detection (`silence.py`, `chunking.py`, `voice_detector.py`), long audio cut at
+  detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's
+  phrases and judge (`wake_words.py`; `wake_spotter.py` runs its two listeners,
+  `wake_pauses.py` says when it waits, `wake_listener.py` ties them to the
+  service and the tray), long audio cut at
   its quiet moments for the engines (`audio_pieces.py`) and the
   settings' fields and the values each accepts (`settings_schema.py`;
   `config.py` reads and saves the file), among others: BRAIN in

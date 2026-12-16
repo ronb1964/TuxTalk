@@ -1,8 +1,9 @@
 """The dictation service's tick, which both input backends run each pass:
 the hotkey loop (hotkeys.run) and the Flatpak's portal loop
-(input_backends). It takes the start and stop requests the tray, D-Bus or
-the portal made, lets the speech model rest when Power Saving is on, and
-picks up settings changed in Preferences without a restart."""
+(input_backends). It takes the start and stop requests the tray, D-Bus,
+the portal or the wake word listener made, lets the speech model rest when
+Power Saving is on, and picks up settings changed in Preferences without a
+restart."""
 import time
 
 from . import (
@@ -18,6 +19,7 @@ from . import (
     recording,
     settings_schema,
     virtual_pointer,
+    wake_listener,
     x11_clipboard,
 )
 from . import live_settings as live
@@ -94,6 +96,10 @@ class ServiceState:
         # Counted from 0 when the service said it was ready (app.main): one
         # sent while the model loaded was dropped there, one sent since counts.
         self.toggles_seen = 0
+        # The microphone the wake word listens on, following a switched
+        # desktop default as each recording does (FOLLOW_DEFAULT_S).
+        self.wake_device = input_device_idx
+        self.wake_device_at = 0.0
 
     def refresh_input_device(self) -> None:
         """Re-resolve the mic if its configured name changed.
@@ -113,6 +119,7 @@ class ServiceState:
             logger.warning(f"Could not resolve microphone {mic!r}, keeping current: {e}")
         # Either way, do not retry the same name every second.
         self._resolved_mic = mic
+        self.wake_device_at = 0.0       # the wake word follows at once
 
     @property
     def timeout_enabled(self) -> bool:
@@ -147,12 +154,15 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
     now = time.time()
     _take_toggle(svc)
     _take_start_request(cfg, svc, now)
+    _take_wake(cfg, svc, now)
     _take_stop_request(cfg, svc, now)
     _end_recording_a_command_cancelled()
     live_text.tick(now)
     # Not mid-dictation, nor with one waiting to be typed; idle counts from key-up.
+    # Nor while the wake word listens: its dictation would wait on the model.
     if (svc.timeout_enabled and not rs.state.is_recording and engine.model is not None
             and dictation_worker.idle()
+            and wake_listener.state() != wake_listener.LISTENING
             and now - svc.last_activity > svc.timeout_seconds):
         engine.rest(svc.timeout_minutes)
     # Nor while a dictation is typed: a reload can stop the AI engine a
@@ -188,6 +198,28 @@ def _take_start_request(cfg, svc: ServiceState, now: float) -> None:
         recording.start_recording(cfg.beeps, cfg.notify, svc.input_device_idx,
                                   from_toggle=from_toggle)
         svc.last_activity = now
+
+
+# How often the wake word asks the desktop for its default microphone: it
+# runs wpctl, so not each pass.
+FOLLOW_DEFAULT_S = 3.0
+
+
+def _take_wake(cfg, svc: ServiceState, now: float) -> None:
+    """Hand the wake word listener its settings, and start a hands-free
+    dictation if it heard the wake phrase. One heard as a recording began
+    some other way is dropped: the user is dictating already."""
+    if not (getattr(cfg, "wake_words", False) or wake_listener.listener.settings.on):
+        return          # off, and the listener knows it
+    if wake_listener.listener.settings.on and now - svc.wake_device_at >= FOLLOW_DEFAULT_S:
+        svc.wake_device_at = now
+        svc.wake_device = recording.follow_system_default(svc.input_device_idx)
+    if not wake_listener.tick(cfg, svc.wake_device) or rs.state.is_recording:
+        return
+    rec = recording.start_recording(cfg.beeps, cfg.notify, svc.input_device_idx)
+    if rec is not None:
+        recording.stop_when_quiet(rec, cfg.auto_stop_seconds)
+    svc.last_activity = now
 
 
 # How long quitting waits for the dictation worker: a long dictation on the

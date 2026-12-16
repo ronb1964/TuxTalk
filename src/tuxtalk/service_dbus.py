@@ -7,6 +7,7 @@ import os
 import signal
 
 from . import recording_state as rs
+from . import wake_listener
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -51,6 +52,10 @@ class AppInstance:
             self._stop_event.set()
         else:
             self._start_event.set()
+
+    def toggle_wake_mute(self):
+        """Pause the wake word or resume it, as the tray's SIGUSR2 does."""
+        wake_listener.mutes_asked += 1
 
     def control(self, action):
         """tuxtalk --toggle/--start/--stop with no tray running."""

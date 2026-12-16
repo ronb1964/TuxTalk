@@ -175,6 +175,7 @@ def test_dbus_exposes_presets_and_the_active_one():
     from tuxtalk.dbus_service import TuxTalkDBusService
     svc = TuxTalkDBusService.__new__(TuxTalkDBusService)
     svc.running_engine = None
+    svc.wake_state = "off"
     svc.claimed_hotkeys = []
     svc.app = types.SimpleNamespace(
         get_presets=lambda: [("recommended", "Recommended for this computer", "x")],

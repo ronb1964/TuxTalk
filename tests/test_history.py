@@ -139,13 +139,15 @@ def test_dictation_is_recorded_before_it_is_typed(monkeypatch):
 
 
 def test_the_tray_places_recent_dictations_first(tray_menu):
-    """CLAUDE.md menu order: the on/off switch, then Recent Dictations, Fix a
-    Word, Transcribe a File. Restart Service sits at the end, with Help and
+    """CLAUDE.md menu order: the on/off switch, the wake word's item
+    (hidden unless it's on), then Recent Dictations, Fix a Word, Transcribe
+    a File. Restart Service sits at the end, with Help and
     Check for Updates (0.16 simplicity review). The GNOME menu matches it
     item for item (test_gnome_extension)."""
     items = [item.get_label() or "---" for item in tray_menu.get_children()]
-    assert items[:5] == ["Turn Dictation On", "Recent Dictations", "Fix a Word...",
-                         "Transcribe a File...", "---"]        # off until the status comes
+    assert items[:6] == ["Turn Dictation On", "Pause Wake Word", "Recent Dictations",
+                         "Fix a Word...", "Transcribe a File...", "---"]
+    # Dictation reads Off until the status comes.
     assert items[-4:] == ["Check for Updates...", "Restart Service", "---", "Quit TuxTalk"]
 
 

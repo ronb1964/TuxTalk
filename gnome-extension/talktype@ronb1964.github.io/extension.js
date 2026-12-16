@@ -32,6 +32,7 @@ const TuxTalkIface = `
 
     <!-- Actions -->
     <method name="StartService"/>
+    <method name="ToggleWakeMute"/>
     <method name="StopService"/>
     <method name="RestartService"/>
     <method name="SetFocusedWindow">
@@ -75,6 +76,9 @@ const TuxTalkIface = `
     </signal>
     <signal name="HotkeysChanged">
       <arg type="as" name="accelerators"/>
+    </signal>
+    <signal name="WakeStateChanged">
+      <arg type="s" name="wake_state"/>
     </signal>
     <signal name="ModelChanged">
       <arg type="s" name="model_name"/>
@@ -393,6 +397,19 @@ const AppFocus = {
     },
 };
 
+// The wake word item's words for a wake state, named for what a click does,
+// with what it's doing now; null with wake words off. The same words as the
+// tray's (tray_items.wake_item_label).
+function wakeItemLabel(wakeState) {
+    if (wakeState === 'off')
+        return null;
+    if (wakeState === 'muted')
+        return 'Resume Wake Word (paused)';
+    if (wakeState === 'listening')
+        return 'Pause Wake Word (listening)';
+    return `Pause Wake Word (waiting: ${wakeState})`;
+}
+
 // Panel indicator for TuxTalk
 const TuxTalkIndicator = GObject.registerClass(
 class TuxTalkIndicator extends PanelMenu.Button {
@@ -412,6 +429,9 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._currentPreset = 'custom';
         // What runs, in the tray's words (GetStatus 'engine').
         this._engineText = '';
+        // What the wake word listener does (GetStatus 'wake', WakeStateChanged):
+        // 'off', 'listening', or why it waits.
+        this._wakeState = 'off';
         // Only watch_name sets this: true while TuxTalk owns its bus name.
         this._dbusAvailable = false;
         this._proxy = null;
@@ -497,6 +517,12 @@ class TuxTalkIndicator extends PanelMenu.Button {
                 this._updateButton();
                 this._updateMenu();  // Update menu when service state changes
                 this._syncHotkeyGrabs();
+            }));
+
+            this._signalIds.push(this._proxy.connectSignal('WakeStateChanged', (proxy, sender, [wakeState]) => {
+                this._wakeState = wakeState;
+                this._updateButton();
+                this._updateMenu();
             }));
 
             this._signalIds.push(this._proxy.connectSignal('HotkeysChanged', (proxy, sender, [accelerators]) => {
@@ -672,6 +698,10 @@ class TuxTalkIndicator extends PanelMenu.Button {
                 this._proxy?.StopServiceRemote();
         });
         this.menu.addMenuItem(this._serviceItem);
+        // Shown only with wake words on (_updateMenu).
+        this._wakeItem = this.menu.addAction('Pause Wake Word',
+            () => this._proxy?.ToggleWakeMuteRemote());
+        this._wakeItem.visible = false;
 
         // Recent dictations. Refilled each time the panel menu opens, since
         // the list changes after every dictation. Mirrors the tray submenu.
@@ -865,6 +895,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
             // The tray works out which preset is active (recommend.match_preset).
             this._currentPreset = status.preset ? status.preset.deep_unpack() : 'custom';
             this._engineText = status.engine ? status.engine.deep_unpack() : '';
+            // Absent from a TuxTalk older than 0.29, which has no wake word.
+            this._wakeState = status.wake ? status.wake.deep_unpack() : 'off';
             // Absent from a TuxTalk older than 0.14.1, which grabs nothing.
             this._hotkeys = status.hotkeys ? status.hotkeys.deep_unpack() : [];
 
@@ -948,13 +980,20 @@ class TuxTalkIndicator extends PanelMenu.Button {
         // opacity). Recording: red (stylesheet.css). With TuxTalk not running
         // the button is hidden.
         const off = !this._isServiceRunning;
-        this._icon.icon_name = off ? 'microphone-sensitivity-muted-symbolic'
-            : 'audio-input-microphone-symbolic';
+        // A quieter microphone while the wake word waits, as the tray's.
+        const waiting = !off && !['off', 'listening'].includes(this._wakeState);
+        if (off)
+            this._icon.icon_name = 'microphone-sensitivity-muted-symbolic';
+        else
+            this._icon.icon_name = waiting ? 'microphone-sensitivity-low-symbolic'
+                : 'audio-input-microphone-symbolic';
         this._icon.opacity = off ? 128 : 255;
         this._icon.style_class = this._isRecording
             ? 'system-status-icon tuxtalk-recording' : 'system-status-icon';
         if (this._isRecording)
             this.accessible_name = 'TuxTalk, recording';
+        else if (waiting)
+            this.accessible_name = 'TuxTalk, dictation on, wake word waiting';
         else
             this.accessible_name = off ? 'TuxTalk, dictation off' : 'TuxTalk, dictation on';
     }
@@ -963,6 +1002,11 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._updatingToggle = true;      // not a click (the 'toggled' handler)
         this._serviceItem.setToggleState(this._isServiceRunning);
         this._updatingToggle = false;
+
+        const wakeLabel = this._isServiceRunning ? wakeItemLabel(this._wakeState) : null;
+        this._wakeItem.visible = wakeLabel !== null;
+        if (wakeLabel !== null)
+            this._wakeItem.label.text = wakeLabel;
 
         // Disable menu items if D-Bus is unavailable
         this._serviceItem.setSensitive(this._dbusAvailable);

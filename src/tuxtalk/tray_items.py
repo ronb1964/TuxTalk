@@ -1,5 +1,6 @@
-"""Pieces of the tray's menu: the Dictation on/off item, and the icon-name
-lookup and the relabelling the menu's items share."""
+"""Pieces of the tray's menu: the Dictation on/off item, the wake word
+item's words, and the icon-name lookup and the relabelling the menu's items
+share."""
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -19,6 +20,20 @@ def relabel(item, label):
     sent every change, even to the same words."""
     if item.get_label() != label:
         item.set_label(label)
+
+
+def wake_item_label(wake_state):
+    """The wake word item's words for *wake_state* (wake_listener.state),
+    named for what a click does, as the Dictation item is, with what it's
+    doing now; None when wake words are off. The GNOME extension's
+    wakeItemLabel says the same."""
+    if wake_state == "off":
+        return None
+    if wake_state == "muted":
+        return "Resume Wake Word (paused)"
+    if wake_state == "listening":
+        return "Pause Wake Word (listening)"
+    return f"Pause Wake Word (waiting: {wake_state})"
 
 
 class DictationItem(Gtk.ImageMenuItem):

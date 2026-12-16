@@ -100,6 +100,12 @@ def qt_key_code(sequence):
     return code
 
 
+def wake_mute_hotkey(cfg) -> str:
+    """The wake word's pause key in *cfg*, or "" while wake words are off:
+    then it does nothing, so it isn't kept from apps either."""
+    return getattr(cfg, "wake_mute_hotkey", "") if getattr(cfg, "wake_words", False) else ""
+
+
 def keys_to_claim(cfg):
     """[(role, what it does, Qt key)] for the hotkeys in *cfg* a desktop can
     hold back, each key once. With voice editing on, Shift and a dictation
@@ -110,6 +116,7 @@ def keys_to_claim(cfg):
         ("voice-commands", "voice commands", getattr(cfg, "voice_commands_hotkey", "")),
         ("paste-last", "paste last dictation", getattr(cfg, "paste_last_hotkey", "")),
         ("preferences", "open Preferences", getattr(cfg, "preferences_hotkey", "")),
+        ("wake-mute", "pause the wake word", wake_mute_hotkey(cfg)),
     )
     if getattr(cfg, "voice_editing", False):
         roles += tuple((f"edit-{role}", "voice edit", f"Shift+{name}")

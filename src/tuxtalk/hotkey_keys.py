@@ -10,6 +10,7 @@ from typing import NamedTuple
 from evdev import ecodes
 
 from .dictation_keys import HOTKEY_CHOICES
+from .hotkey_claims import wake_mute_hotkey
 
 # The dictation keys by upper-case name ("RIGHT CTRL"), as evdev codes: the
 # dropdowns' and F13-F24, which Preferences takes pressed (dictation_keys).
@@ -127,6 +128,9 @@ class Hotkeys(NamedTuple):
     paste_last_combo: tuple | None = None
     # The combo that opens Preferences (config preferences_hotkey).
     prefs_combo: tuple | None = None
+    # The combo that pauses the wake word or resumes it (config
+    # wake_mute_hotkey), only while wake words are on: off, it's left to apps.
+    wake_mute_combo: tuple | None = None
     # The dictation keys that are combos (Alt+D), as combo_keys.ComboKey.
     combos: tuple = ()
 
@@ -144,6 +148,7 @@ class Hotkeys(NamedTuple):
             voice_cmds_combo=voice_cmds_combo,
             paste_last_combo=parse_hotkey_combo(getattr(cfg, "paste_last_hotkey", "")),
             prefs_combo=parse_hotkey_combo(getattr(cfg, "preferences_hotkey", "")),
+            wake_mute_combo=parse_hotkey_combo(wake_mute_hotkey(cfg)),
             combos=tuple(combo for combo in map(parse, filter(None, names)) if combo),
         )
 
@@ -163,4 +168,5 @@ class Hotkeys(NamedTuple):
             return cancellable
         return any(combo and event.code == combo[1]
                    and check_modifiers_held(combo[0], held_modifiers)
-                   for combo in (self.voice_cmds_combo, self.paste_last_combo, self.prefs_combo))
+                   for combo in (self.voice_cmds_combo, self.paste_last_combo, self.prefs_combo,
+                                 self.wake_mute_combo))

@@ -115,6 +115,7 @@ class DictationTray(ServiceLifecycle, Presets):
         # answer: from two, a service that started in between would leave
         # the icon on "Stopped" until its next change.
         self._last_service_state = self.is_service_running()
+        self._icon_shown = None     # (icon, words) last given the indicator
         self.update_icon_status(self._last_service_state)
         self._applying_preset = False   # a Performance preset's setup is running
         self.menu = TrayMenu(self)
@@ -257,12 +258,20 @@ class DictationTray(ServiceLifecycle, Presets):
         from .service_launcher import is_service_pid
         return is_service_pid(pid)
 
-    def update_icon_status(self, is_running):
-        """The icon for the service's state: running or stopped."""
-        if is_running:
-            self.indicator.set_icon_full("microphone-sensitivity-high", "TuxTalk: Active")
+    def update_icon_status(self, is_running, wake_state="off"):
+        """The icon for the service's state: running or stopped, and with
+        wake words on, a quieter microphone while they wait (paused, on
+        battery, sound playing). Set only when it changes: the status poll
+        calls this every second, and the desktop is sent every change."""
+        if not is_running:
+            icon = ("microphone-sensitivity-muted", "TuxTalk: Stopped")
+        elif wake_state not in ("off", "listening"):
+            icon = ("microphone-sensitivity-low", "TuxTalk: Active, wake word waiting")
         else:
-            self.indicator.set_icon_full("microphone-sensitivity-muted", "TuxTalk: Stopped")
+            icon = ("microphone-sensitivity-high", "TuxTalk: Active")
+        if icon != self._icon_shown:
+            self._icon_shown = icon
+            self.indicator.set_icon_full(*icon)
 
     def _emit_service_state_after_check(self):
         """Send the service's real state to the GNOME extension.
@@ -299,9 +308,10 @@ class DictationTray(ServiceLifecycle, Presets):
         old_state = self._last_service_state
         new_state = self.is_service_running()
         self.update_menu_display(is_running=new_state)
+        self.update_icon_status(new_state, self.dbus_service.wake_state
+                                if new_state and self.dbus_service else "off")
         if new_state != old_state:
             logger.info(f"Service state changed: {old_state} -> {new_state}")
-            self.update_icon_status(is_running=new_state)
             if not new_state:
                 self._ready_pid = None
                 # Normal stops release the hotkeys themselves; a crash or a
@@ -311,6 +321,7 @@ class DictationTray(ServiceLifecycle, Presets):
                     self.dbus_service.clear_claimed_hotkeys()
                     self.dbus_service.clear_running_engine()
                     self.dbus_service.clear_recording_state()
+                    self.dbus_service.clear_wake_state()
             if self.dbus_service:
                 try:
                     self.dbus_service.emit_service_state(new_state)
@@ -327,7 +338,8 @@ class DictationTray(ServiceLifecycle, Presets):
         if is_running is None:
             is_running = self.is_service_running()
         running = self.dbus_service.running_engine if is_running and self.dbus_service else None
-        self.menu.show_state(is_running, running)
+        wake = self.dbus_service.wake_state if is_running and self.dbus_service else "off"
+        self.menu.show_state(is_running, running, wake)
 
     def refresh_menu(self):
         """Rebuild the tray menu (after onboarding has changed the setup)."""
@@ -394,12 +406,21 @@ class DictationTray(ServiceLifecycle, Presets):
             self._signal_toggle(pid)
 
     @staticmethod
-    def _signal_toggle(pid):
-        """One toggle for the service: SIGUSR1 (app._handle_sigusr1)."""
+    def _signal_toggle(pid, sig=signal.SIGUSR1):
+        """One toggle for the service: SIGUSR1 starts or stops a recording
+        (app._handle_sigusr1), SIGUSR2 pauses or resumes the wake word."""
         try:
-            os.kill(pid, signal.SIGUSR1)
+            os.kill(pid, sig)
         except (ProcessLookupError, PermissionError) as e:
             logger.warning(f"Could not reach the dictation service: {e}")
+
+    def toggle_wake_mute(self, _widget=None):
+        """Pause the wake word or resume it, in a service that's ready."""
+        pid = self._ready_service_pid()
+        if pid is None:
+            logger.info("Wake word pause ignored: the dictation service isn't ready")
+            return
+        self._signal_toggle(pid, signal.SIGUSR2)
 
     def _release_desktop_hotkeys(self):
         """Give the hotkeys back to the desktop if no service is holding them,

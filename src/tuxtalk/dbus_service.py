@@ -103,6 +103,9 @@ class TuxTalkDBusService(dbus.service.Object):
         self.claimed_hotkeys = []
         # (model, device) the running service really loaded; None until it says.
         self.running_engine = None
+        # What the wake word listener said it's doing (wake_listener.state):
+        # "off", "listening", or why it waits.
+        self.wake_state = "off"
 
         # Set up D-Bus main loop
         dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
@@ -227,6 +230,7 @@ class TuxTalkDBusService(dbus.service.Object):
 
         current = getattr(self.app, "current_preset", None)
         status['preset'] = str(current() if current else "custom")
+        status['wake'] = self.wake_state
 
         return status
 
@@ -236,6 +240,11 @@ class TuxTalkDBusService(dbus.service.Object):
     def StartRecording(self):
         """Start recording (hold mode)"""
         self._dispatch('start_recording')
+
+    @dbus.service.method(DBUS_INTERFACE)
+    def ToggleWakeMute(self):
+        """Pause the wake word, or resume it (the menus' wake word item)."""
+        self._dispatch('toggle_wake_mute')
 
     @dbus.service.method(DBUS_INTERFACE)
     def StopRecording(self):
@@ -498,6 +507,20 @@ class TuxTalkDBusService(dbus.service.Object):
         logger.info(f"D-Bus: service is running {model} on {device}")
         self.ModelChanged(str(model))   # the extension re-reads GetStatus on this
 
+    @dbus.service.method(DBUS_INTERFACE, in_signature='s')
+    def NotifyWakeState(self, wake_state):
+        """Called by the dictation service when the wake word listener starts
+        or stops listening (wake_listener.state); the menus show it."""
+        self.wake_state = str(wake_state)
+        logger.debug(f"D-Bus: NotifyWakeState: {self.wake_state}")
+        self.WakeStateChanged(self.wake_state)
+
+    def clear_wake_state(self):
+        """The service stopped, so nothing listens for the wake word."""
+        if self.wake_state != "off":
+            self.wake_state = "off"
+            self.WakeStateChanged("off")
+
     def clear_recording_state(self):
         """The service stopped, so nothing is recording. A killed or crashed
         service never reports that itself, and the extension's icon would
@@ -577,6 +600,11 @@ class TuxTalkDBusService(dbus.service.Object):
     @dbus.service.signal(DBUS_INTERFACE, signature='b')
     def ServiceStateChanged(self, is_running: bool):
         """Emitted when service state changes"""
+        pass
+
+    @dbus.service.signal(DBUS_INTERFACE, signature='s')
+    def WakeStateChanged(self, wake_state: str):
+        """The wake word listener's state changed (NotifyWakeState)."""
         pass
 
     @dbus.service.signal(DBUS_INTERFACE, signature='s')

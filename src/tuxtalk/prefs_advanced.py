@@ -1,6 +1,6 @@
 """Preferences, Advanced tab: the Text options, Fine-tuning, the System check
 (prefs_system_check.py) and TuxTalk Labs (Type at pause in
-prefs_type_at_pause.py)."""
+prefs_type_at_pause.py, the wake word in prefs_wake_words.py)."""
 import os
 
 import gi
@@ -13,6 +13,7 @@ from .prefs_system_check import SystemCheck
 from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
                         subheading, tip_label)
 from .prefs_type_at_pause import TypeAtPause
+from .prefs_wake_words import WakeWords
 from .web_links import follow_links
 
 # Period at the end: one question over two settings, so old configs keep
@@ -528,6 +529,7 @@ class AdvancedTab(Tab):
         row = self._labs_open_apps(grid, row)
         self.type_at_pause = TypeAtPause(self.win)
         row = self.type_at_pause.build(grid, row)
+        row = WakeWords(self.win).build(grid, row)
 
         self._labs_links(grid, row)
 

@@ -58,12 +58,13 @@ def test_the_tray_clears_recording_when_the_service_stops(monkeypatch):
     svc = make_service(app)
     svc.claimed_hotkeys = []
     svc.running_engine = None
+    svc.wake_state = "off"
     svc.HotkeysChanged = lambda keys: None
     svc.ServiceStateChanged = lambda on: None
     t = types.SimpleNamespace(
         _last_service_state=True, dbus_service=svc,
         is_service_running=lambda: False,
-        update_icon_status=lambda is_running=None: None,
+        update_icon_status=lambda is_running=None, wake_state="off": None,
         update_menu_display=lambda is_running=None: None,
         _release_desktop_hotkeys=lambda: None,
     )

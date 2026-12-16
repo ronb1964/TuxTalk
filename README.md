@@ -149,7 +149,7 @@ You can copy the text or save it as a text file, or as subtitles for the video. 
 
 ### Try what's coming next
 
-TuxTalk Labs is at the bottom of Preferences, Advanced. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter") and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
+TuxTalk Labs is at the bottom of Preferences, Advanced. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter"), running your apps, windows and mouse by voice, and starting a dictation by saying "Hey TuxTalk". They're off until you turn them on, and there's a link right there to tell me how they're working for you.
 
 </td>
 </tr>
@@ -436,6 +436,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Your choice of speech model.** NVIDIA's Parakeet is the default: fast on any processor, for English and 24 European languages. OpenAI's Whisper covers 99 languages, from Tiny up to Large-v3. Not sure which? **What works with what?** in Preferences lays it out.
 - **Only these languages.** Tick the languages you actually speak and Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own no longer comes out in Russian letters for someone who speaks English. Speak Russian, Ukrainian, Bulgarian or Greek as well? Tick it too, or what you say in it can come out in Latin letters.
 - **Any graphics card.** NVIDIA, AMD or Intel through Vulkan, a 22 MB download. On NVIDIA you can use CUDA instead. TuxTalk times your graphics chip against your processor first and only uses it if it's really faster. With more than one card, you pick which one.
+- **Wake word (Labs).** Say "Hey TuxTalk", wait for the beep, and dictate with no key; stop talking and it's typed. It's all heard on your computer, it waits on battery, with the screen locked and during a call, and Ctrl+Alt+W pauses it. Not in the Flatpak.
 - **See the words while you talk (Labs).** A box by the recording indicator shows what you've said so far, on a graphics card. Or pick Type at pause instead, and each phrase is typed as soon as you pause.
 - **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Advanced, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
 - **Voice commands.** "comma", "period", "new paragraph", "undo last word", "delete last three sentences" and more. See the full list below.

@@ -20,6 +20,6 @@ def test_both_menus_end_the_presets_with_the_same_custom_item(tray_menu):
         const tux = t.tuxtalkStarts();
         t.openMenu(button);
         tux.answer('GetPresets', [['light', 'Lightest', 'small']]);
-        t.report(t.labels(button.menu.items[6].menu).at(-1));
+        t.report(t.labels(button.menu.items[7].menu).at(-1));
     """)
     assert gnome == CUSTOM_LABEL

@@ -108,7 +108,6 @@ def test_a_search_opens_the_tab_and_fold_and_puts_the_keyboard_on_the_setting(pr
 
 
 @pytest.mark.parametrize("name, tickbox", [
-    ("seconds of silence", lambda w: "for hands-free" in w.get_label()),
     ("Send", lambda w: w.get_label().startswith("Send each dictation")),
 ])
 def test_a_greyed_out_setting_puts_the_keyboard_on_the_tickbox_that_turns_it_on(

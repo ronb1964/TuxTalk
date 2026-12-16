@@ -48,6 +48,7 @@ def svc(monkeypatch):
     s = TuxTalkDBusService.__new__(TuxTalkDBusService)    # no real bus
     s.app = types.SimpleNamespace(config=types.SimpleNamespace(model="parakeet-v3", device="vulkan"))
     s.running_engine = None
+    s.wake_state = "off"
     s.claimed_hotkeys = []
     s.changed = []
     s.ModelChanged = lambda m: s.changed.append(m)
@@ -212,7 +213,7 @@ def test_the_dictation_services_status_doesnt_load_the_tray():
         "s = TuxTalkDBusService.__new__(TuxTalkDBusService)\n"
         "s.app = types.SimpleNamespace(config=types.SimpleNamespace(model='small', device='cpu'),\n"
         "                              current_preset=lambda: 'custom')\n"
-        "s.running_engine, s.claimed_hotkeys = None, []\n"
+        "s.running_engine, s.claimed_hotkeys, s.wake_state = None, [], 'off'\n"
         "assert s.GetStatus()['engine'] == 'Whisper Small on the processor'\n"
         "assert 'tuxtalk.tray' not in sys.modules, 'the tray was imported'\n")
     ran = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,

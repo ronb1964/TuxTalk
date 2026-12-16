@@ -92,7 +92,7 @@ def load() -> bool:
     return True
 
 
-class _Resampler:
+class Resampler:
     """Linear resampling to 16 kHz as blocks arrive, carrying the position
     from one block to the next, so a 44.1 kHz microphone's blocks join up
     without a click or a drift where each one ends."""
@@ -134,7 +134,7 @@ class VoiceDetector:
         self._session = _model()
         self.sample_rate = int(sample_rate)
         self._resampler = (None if self.sample_rate == SAMPLE_RATE
-                           else _Resampler(self.sample_rate))
+                           else Resampler(self.sample_rate))
         self._state = np.zeros((2, 1, 128), np.float32)
         self._context = np.zeros((1, _CONTEXT), np.float32)
         self._pending = np.zeros(0, np.float32)

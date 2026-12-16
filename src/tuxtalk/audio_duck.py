@@ -31,6 +31,9 @@ restarted) isn't found again.
 Like media_pause, all the work runs on one background thread, which alone
 touches what was turned down, the restore at exit included: duck() is
 called while every keyboard is grabbed and must never wait on pactl.
+
+Wake words ask here too who is playing sound or recording a microphone
+(list_streams, list_recorders), to wait for them.
 """
 import json
 import os
@@ -127,6 +130,35 @@ def list_streams(run=subprocess.run):
         except (KeyError, TypeError, ValueError):
             continue
     return found
+
+
+def list_recorders(run=subprocess.run):
+    """The pids of the apps recording a microphone now (a call, a voice
+    message), 0 where unknown. Recordings of what plays (a screen recorder's
+    desktop sound) and volume meters' peak readings aren't anyone talking, so
+    they don't count. Wake words pause for these (wake_pauses.py)."""
+    out = _pactl("-f", "json", "list", "source-outputs", run=run)
+    try:
+        recorders = json.loads(out) if out else []
+    except ValueError:
+        return []
+    clients = None
+    pids = []
+    for r in recorders:
+        try:
+            props = r.get("properties", {})
+            if (props.get("stream.capture.sink") == "true" or r.get("corked")
+                    or "peak detect" in (props.get("media.name") or "").lower()):
+                continue
+            pid = int(props.get("application.process.id") or 0)
+            if not pid and r.get("client") not in (None, ""):
+                if clients is None:
+                    clients = _client_pids(run)
+                pid = clients.get(int(r["client"]), 0)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        pids.append(pid)
+    return pids
 
 
 def _set_volume(index, volumes, run=subprocess.run):

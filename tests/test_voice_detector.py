@@ -121,8 +121,8 @@ def test_a_microphone_at_another_rate_keeps_time_in_any_block_size(rate, block):
     samples at 16 kHz: the detector's time ran ahead of the microphone's,
     and after a few minutes a cut fell inside the next word."""
     audio = np.sin(np.arange(rate * 10) / 37.0).astype(np.float32)
-    whole = voice_detector._Resampler(rate).feed(audio)
-    resampler = voice_detector._Resampler(rate)
+    whole = voice_detector.Resampler(rate).feed(audio)
+    resampler = voice_detector.Resampler(rate)
     if block == 0:                                  # an empty block first, then the rest
         pieces = [resampler.feed(audio[:0]), resampler.feed(audio)]
     else:

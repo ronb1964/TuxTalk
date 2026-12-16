@@ -434,6 +434,18 @@ case "$_EXPAT_STATUS:$_EXPAT_CHECK" in
     *) echo "❌ ERROR: Python can't use the bundled libexpat: $_EXPAT_CHECK"; exit 1 ;;
 esac
 
+# The wake word's spotters must load from the bundle: sherpa-onnx's compiled
+# part and its own onnxruntime, and the two models in src/tuxtalk/models/wake.
+_WAKE_STATUS=0
+_WAKE_CHECK=$(PYTHONHOME=AppDir/usr LD_LIBRARY_PATH=AppDir/usr/lib \
+    PYTHONPATH="AppDir/usr/src:AppDir/usr/lib/python${PYTHON_VERSION}/site-packages" \
+    AppDir/usr/bin/python3 -c "from tuxtalk import wake_spotter
+print(len(wake_spotter.both('hey_tuxtalk')))" 2>&1) || _WAKE_STATUS=$?
+case "$_WAKE_STATUS:$_WAKE_CHECK" in
+    "0:2") echo "   ✅ Wake word spotters load" ;;
+    *) echo "❌ ERROR: the wake word's spotters don't load: $_WAKE_CHECK"; exit 1 ;;
+esac
+
 # NOTE: GNOME extension is NOT bundled - it's downloaded from GitHub releases during onboarding
 # This allows users to update the extension independently of the AppImage
 

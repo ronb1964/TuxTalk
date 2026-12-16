@@ -5,6 +5,19 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- New in TuxTalk Labs: the wake word. Say "Hey TuxTalk", wait for the beep,
+  and dictate with no key; stop talking and it's typed, as with hands-free.
+  It's heard on your computer by two small listeners (sherpa-onnx keyword
+  spotting, about 2% of one processor core while it waits) and only when
+  someone is talking. In tests with an hour and a half of TV news, a talk
+  show and a podcast it never started by itself. "Okay Tux" can be picked
+  instead, and Strict asks both listeners to agree. It waits on battery,
+  with the screen locked (Sway, Hyprland and COSMIC may not say so), while
+  another app uses the microphone and, unless you untick it, while another
+  app plays sound. Ctrl+Alt+W or Pause Wake
+  Word in the TuxTalk menu pauses it, and the menu and icon show whether
+  it's listening. Off unless you turn it on; not in the Flatpak.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

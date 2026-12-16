@@ -14,7 +14,7 @@ import sys
 import threading
 
 from . import (desktop_zoom, engine, gtk_loop, keyboard_output, recording, single_instance,
-               tray_link, virtual_keyboard, voice_detector)
+               tray_link, virtual_keyboard, voice_detector, wake_listener)
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands
@@ -63,6 +63,12 @@ def _handle_sigusr1(signum, frame):
     recording.toggles_asked += 1
 
 
+def _handle_sigusr2(signum, frame):
+    """SIGUSR2 = pause the wake word or resume it: the tray's menu item.
+    Counted like SIGUSR1; the service tick toggles it."""
+    wake_listener.mutes_asked += 1
+
+
 def _handle_sigterm(signum, frame):
     """SIGTERM (Quit, Restart Service, an update): the input loop's next
     pass (service_tick._quit) finishes what's being typed, then the process
@@ -87,15 +93,14 @@ def _handle_sigterm(signum, frame):
 
 
 def _install_signal_handlers():
-    """Handle SIGUSR1 and SIGTERM, and ignore SIGUSR2, from the very start:
-    unhandled, the first two end the process, and the tray and Preferences
-    can send them while the model is still loading (an older Preferences
-    sent SIGUSR2 for hotkey test mode). Ctrl+C and a terminal hanging up
+    """Handle SIGUSR1, SIGUSR2 and SIGTERM from the very start: unhandled,
+    they end the process, and the tray and Preferences can send them while
+    the model is still loading. Ctrl+C and a terminal hanging up
     (SIGINT, SIGHUP: the tray's terminal reaches its service too) quit as
     SIGTERM does, typing what's held. SIGALRM gets its default action and
     is unblocked, whatever this process inherited: it is the quit's deadline."""
     signal.signal(signal.SIGUSR1, _handle_sigusr1)
-    signal.signal(signal.SIGUSR2, signal.SIG_IGN)
+    signal.signal(signal.SIGUSR2, _handle_sigusr2)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, _handle_sigterm)
     signal.signal(signal.SIGALRM, signal.SIG_DFL)

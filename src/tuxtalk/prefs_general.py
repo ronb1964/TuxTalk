@@ -42,6 +42,11 @@ PREFERENCES_KEYS = [
     ("Ctrl+Alt+O", "Ctrl+Alt+O (recommended)"),
     ("Ctrl+Super+O", "Ctrl+Super+O"),
 ]
+WAKE_MUTE_KEYS = [
+    ("", "None (disabled)"),
+    ("Ctrl+Alt+W", "Ctrl+Alt+W (recommended)"),
+    ("Ctrl+Super+W", "Ctrl+Super+W"),
+]
 
 # What the hold and toggle dropdowns show for a blank key (_apply_hotkey_fallbacks).
 _KEY_SHOWN_WHEN_BLANK = {"hotkey": "F8", "toggle_hotkey": "F9"}
@@ -237,10 +242,10 @@ class GeneralTab(Tab):
                              lower=0.5, upper=10.0, step_increment=0.5)
         spin = Gtk.SpinButton(adjustment=adj, digits=1)
         spin.connect("scroll-event", lambda *a: True)  # no accidental scroll changes
-        spin.set_sensitive(check.get_active())
-        check.connect("toggled", lambda x: (
-            self.update_config("auto_stop_silence", x.get_active()),
-            spin.set_sensitive(x.get_active())))
+        # Always editable: the wake word's dictations (Labs) stop after the
+        # same silence, with double-tap off too.
+        check.connect("toggled", lambda x: self.update_config("auto_stop_silence",
+                                                              x.get_active()))
         spin.connect("value-changed",
                      lambda x: self.update_config("auto_stop_seconds", round(x.get_value(), 1)))
         seconds = Gtk.Label(label="seconds of silence")
@@ -255,7 +260,8 @@ class GeneralTab(Tab):
             "A single tap is still a plain on/off toggle that runs until you tap\n"
             "again, however long you pause. Hands-free waits until you have actually\n"
             "started talking, and a pause shorter than this setting does not stop it.\n"
-            "Hold-to-talk is not affected.")
+            "Hold-to-talk is not affected. A dictation the wake word starts (TuxTalk\n"
+            "Labs) stops after the same silence.")
         # Indented under the toggle key's row, which it belongs to.
         box.set_margin_start(28)
         return box
@@ -299,9 +305,9 @@ class GeneralTab(Tab):
 
     def _build_shortcuts(self, grid, row):
         """The More shortcuts fold: the commands cheat sheet, Paste Last
-        Dictation and Open Preferences. They work out of the box, so they stay
-        folded and the section shows only the keys people dictate with.
-        Returns the next free row."""
+        Dictation, Open Preferences and the wake word's pause key. They work
+        out of the box, so they stay folded and the section shows only the
+        keys people dictate with. Returns the next free row."""
         self.shortcuts_fold = fold(grid, row, "Show more shortcuts",
                                              "Hide more shortcuts")
         shortcuts = self.shortcuts_fold.content
@@ -336,6 +342,21 @@ class GeneralTab(Tab):
         self.prefs_hotkey_combo = self._shortcut_combo(label, PREFERENCES_KEYS,
                                                        "preferences_hotkey")
         shortcuts.attach(self.prefs_hotkey_combo, 1, 2, 1, 1)
+
+        # Wake words (TuxTalk Labs): kept from apps only while they're on.
+        label = Gtk.Label(label="Pause wake word:", xalign=0)
+        label.set_tooltip_text(
+            "With the wake word on (Advanced, TuxTalk Labs), press this key combo to stop\n"
+            "listening for it, and again to listen again. The tray menu does the same.\n"
+            "With the wake word off the combo does nothing and stays the apps'.\n"
+            "Leave set to 'None' to turn it off.")
+        shortcuts.attach(label, 0, 3, 1, 1)
+        self.wake_mute_combo = self._shortcut_combo(label, WAKE_MUTE_KEYS,
+                                                    "wake_mute_hotkey")
+        shortcuts.attach(self.wake_mute_combo, 1, 3, 1, 1)
+        if os.environ.get("FLATPAK_ID"):        # no wake word there (no Labs)
+            for widget in (label, self.wake_mute_combo):
+                widget.set_no_show_all(True)
         self._update_shortcuts_summary()
         return row + 1
 
@@ -506,10 +527,12 @@ class GeneralTab(Tab):
         """The keys beside the More shortcuts button, as they are now."""
         def key(combo):
             return combo.get_active_id() or "off"
+        wake = ("" if os.environ.get("FLATPAK_ID")      # no wake word there
+                else f" · wake word {key(self.wake_mute_combo)}")
         self.shortcuts_fold.set_summary(GLib.markup_escape_text(
             f"cheat sheet {key(self.vc_hotkey_combo)}"
             f" · paste last {key(self.pl_hotkey_combo)}"
-            f" · Preferences {key(self.prefs_hotkey_combo)}"))
+            f" · Preferences {key(self.prefs_hotkey_combo)}{wake}"))
 
     def _on_auto_timeout_toggled(self, checkbox):
         """Show or hide the minutes with the Power Saving tickbox."""

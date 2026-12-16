@@ -28,6 +28,7 @@ from . import (
     silence,
     tray_link,
     type_at_pause,
+    wake_listener,
 )
 from . import live_settings as live
 from . import microphones
@@ -483,6 +484,9 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
         return None
     except Exception as first_error:
         logger.warning(f"Microphone {input_device_idx} failed ({first_error}); re-resolving")
+        # A microphone that opens for one stream at a time (ALSA hw:) may
+        # still be the wake word's: tried again once it has let go.
+        wake_listener.listener.make_way()
         if not _open_on_second_try(rec, beeps_on, notify_on, input_device_idx):
             return None
 
@@ -575,18 +579,41 @@ def toggle_pressed_while_recording(beeps_on: bool) -> bool:
     if (live.auto_stop_seconds <= 0 or started is None or rec.silence is not None
             or time.monotonic() - started > DOUBLE_TAP_S):
         return False
-    try:
-        detector = silence.SilenceDetector(live.auto_stop_seconds, rec.samplerate)
-    except Unavailable:
+    if not _stops_when_quiet(rec, live.auto_stop_seconds):
         # Can't hear the speaker finish: it records on until the next tap.
         logger.info("Double-tap: hands-free can't stop by itself without the voice detector; "
                     "tap again to stop")
         return True
-    if silence.has_a_word(frames_f32(list(rec.frames)), rec.samplerate):
-        detector.heard_speech()
-    rec.silence = detector
     logger.info("Double-tap: this recording will stop by itself when you go quiet")
     beeps.beep(beeps_on, *HANDS_FREE_BEEP)
+    return True
+
+
+def stop_when_quiet(rec, seconds: float) -> None:
+    """Make recording *rec*, a dictation the wake phrase started, end by
+    itself once the speaker goes quiet for *seconds*, or with nothing typed
+    when nothing is said (SilenceDetector.NOTHING_SAID_S). Without the voice
+    detector it records on until the key ends it."""
+    if not _stops_when_quiet(rec, seconds):
+        logger.info("Wake words: this dictation can't stop by itself without the voice "
+                    "detector; press the key to stop it")
+
+
+def _stops_when_quiet(rec, seconds: float) -> bool:
+    """Give recording *rec*, already under way, hands-free's detector: it
+    asks for a stop after *seconds* of quiet once speech was heard. A word
+    already recorded counts, as the detector hears only what comes after
+    (a reply said quickly while the start ran: the beep, a notification).
+    False without the voice detector."""
+    try:
+        detector = silence.SilenceDetector(seconds, rec.samplerate)
+    except Unavailable:
+        return False
+    # Hearing first, then looking back: a word arriving while the frames
+    # are read is heard by one or the other.
+    rec.silence = detector
+    if silence.has_a_word(frames_f32(list(rec.frames)), rec.samplerate):
+        detector.heard_speech()
     return True
 
 

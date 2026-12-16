@@ -238,6 +238,19 @@ def test_the_helper_is_asked_for_space_only_under_left_ctrl(tmp_path):
     assert "L:57" in kb.specs and "57" not in kb.specs
 
 
+def test_too_many_shortcuts_for_the_helper_drop_the_last_not_every_key(tmp_path):
+    """The helper refuses a whole WATCH over its limit and then reports no
+    key, F8 included: Left Ctrl+Space with the three shortcuts and the wake
+    word's pause key is one too many, so the pause key is left out."""
+    from tuxtalk.hotkey_helper import MAX_COMBOS
+    kb = helper(tmp_path)
+    shortcut = ({"CTRL", "ALT"}, ecodes.KEY_H)
+    hotkeys._helper_watch([kb], SPACE, F9, shortcut, ({"CTRL", "ALT"}, ecodes.KEY_V),
+                          ({"CTRL", "ALT"}, ecodes.KEY_P), ({"CTRL", "ALT"}, ecodes.KEY_W))
+    assert "L:57" in kb.specs and sum(":" in spec for spec in kb.specs) == MAX_COMBOS
+    assert f"CA:{ecodes.KEY_W}" not in kb.specs
+
+
 # --- what typing waits for -----------------------------------------------------------
 
 @pytest.fixture

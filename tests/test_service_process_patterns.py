@@ -13,7 +13,7 @@ else, above all not the tray.
 The rule compares whole arguments, not substrings. pkill/pgrep -f match a regex
 against the joined command line, so a shell running
 `bash -c "pgrep -f tuxtalk.app"` would pass for the service and be sent SIGUSR1
-by the tray or SIGUSR2 by the Preferences hotkey test. Both signals kill a
+by the tray, or SIGUSR2 by its wake word item. Both signals kill a
 process that doesn't handle them.
 """
 

@@ -9,7 +9,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import tray_presets  # noqa: E402
 from .logger import setup_logger  # noqa: E402
-from .tray_items import DictationItem, relabel, themed_icon  # noqa: E402
+from .tray_items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
 from .ui_style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -71,6 +71,9 @@ class TrayMenu:
         tray = self.tray
         menu = Gtk.Menu()
         self.service_toggle = DictationItem(tray.toggle_service)
+        # Shown only with wake words on (show_state).
+        self.wake_item = Gtk.MenuItem(label="Pause Wake Word")
+        self.wake_item.connect("activate", tray.toggle_wake_mute)
         self.engine_item = Gtk.MenuItem(label="Loading the speech model...")
         self.engine_item.set_sensitive(False)
 
@@ -106,6 +109,7 @@ class TrayMenu:
         # Assemble in exact same order as GNOME extension
         for item in [
             self.service_toggle,
+            self.wake_item,
             history_item,
             fix_word_item,
             transcribe_item,
@@ -120,12 +124,14 @@ class TrayMenu:
         ]:
             menu.append(item)
         menu.show_all()
+        self.wake_item.hide()
         self._presets_shown = None      # new radio items: none is synced yet
         self.widget = menu
         return menu
 
-    def show_state(self, is_running, running_engine=None):
-        """Show whether dictation is on (*is_running*), what runs
+    def show_state(self, is_running, running_engine=None, wake_state="off"):
+        """Show whether dictation is on (*is_running*), what the wake word
+        listener does (*wake_state*, wake_listener.state), what runs
         (*running_engine*, as the service reported it) and which preset is in
         use. Only what changed is touched: the tray's status poll calls this
         every second, and the desktop is sent each widget change (dbusmenu).
@@ -135,6 +141,11 @@ class TrayMenu:
         # started, and one that fails to start must be shown off again.
         if self.service_toggle.get_active() != is_running:
             self.service_toggle.set_active(is_running)
+        wake_label = wake_item_label(wake_state)
+        if wake_label:
+            relabel(self.wake_item, wake_label)
+        if self.wake_item.get_visible() != bool(wake_label):
+            self.wake_item.set_visible(bool(wake_label))
         try:
             from .config import load_config
             from .recommend import engine_line
