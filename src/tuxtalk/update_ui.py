@@ -37,7 +37,9 @@ def get_update_guidance(install_type: str, latest_version: str, *,
       message: user-facing text. command: copy-paste command for manual.
     """
     v = latest_version
-    aur_package = owner() if install_type == "system" else None
+    # A package pacman owns: from the AUR, mostly, but a repository's or
+    # the user's own PKGBUILD's are owned the same way.
+    pacman_package = owner() if install_type == "system" else None
     appimg_entry = appimg.running_entry() if install_type == "appimage" else None
     if install_type == "appimage" and not appimg_entry:
         return {"update_method": "appimage_swap", "can_auto_update": True,
@@ -73,12 +75,13 @@ def get_update_guidance(install_type: str, latest_version: str, *,
         cmd = None
         msg = (f"TuxTalk {v} is available. Quit TuxTalk, update it the way you "
                f"installed it, then open TuxTalk again.")
-    elif aur_package:
+    elif pacman_package:
         # Like a source install, the update replaces the files a running
         # TuxTalk still imports from.
-        cmd = f"yay -S {aur_package}   # or: paru -S {aur_package}"
-        msg = (f"TuxTalk {v} is available. You installed it from the AUR. "
-               f"Quit TuxTalk, run this in a terminal, then open TuxTalk again:")
+        cmd = f"yay -S {pacman_package}   # or: paru -S {pacman_package}"
+        msg = (f"TuxTalk {v} is available. Quit TuxTalk, update its {pacman_package} "
+               f"package, then open TuxTalk again. Installed from the AUR, run this "
+               f"in a terminal:")
     elif install_type == "dev":
         cmd = "git pull   # in your TuxTalk project folder"
         msg = (f"TuxTalk {v} is available. You're running the development "

@@ -260,8 +260,9 @@ def _values():
             "   – <b>AppImage:</b> click \"Download &amp; Install\". It swaps in the new version\n"
             "     and restarts automatically. One installed with appimg updates through\n"
             "     appimg instead: Check for Updates shows the command.\n"
-            "   – <b>From source:</b> Check for Updates shows the command that installs the\n"
-            "     new version.\n"
+            "   – <b>From source:</b> in a venv as the README sets up, Check for Updates\n"
+            "     shows the command that installs the new version; installed with pip\n"
+            "     outside a venv, update it the way you installed it.\n"
             "   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
             "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.")
 

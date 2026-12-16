@@ -249,8 +249,9 @@ def test_a_system_install_from_the_aur_is_told_its_aur_helper_command_and_to_qui
     service, which load some of them only when first used."""
     g = get_update_guidance("system", "0.21.0", owner=lambda: "tuxtalk")
     assert g["command"] == "yay -S tuxtalk   # or: paru -S tuxtalk"
-    assert g["message"] == ("TuxTalk 0.21.0 is available. You installed it from the AUR. "
-                            "Quit TuxTalk, run this in a terminal, then open TuxTalk again:")
+    assert g["message"] == ("TuxTalk 0.21.0 is available. Quit TuxTalk, update its tuxtalk "
+                            "package, then open TuxTalk again. Installed from the AUR, "
+                            "run this in a terminal:")
 
 
 def test_a_system_install_with_no_known_owner_is_sent_to_its_package_manager():

@@ -181,6 +181,11 @@ before 0.15.0, so older entries use that name.
   the quotation you opened earlier in the recording, as "close quote"
   already did, instead of typing the words.
 
+- Check for Updates no longer tells a TuxTalk package pacman installed
+  that it came from the AUR (a repository or your own PKGBUILD looks the
+  same), and Help says a pip install outside a venv updates the way you
+  installed it, as Check for Updates already did.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works
