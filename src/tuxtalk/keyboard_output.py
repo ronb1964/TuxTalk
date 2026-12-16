@@ -573,12 +573,15 @@ def _type_with_wtype(text: str) -> bool:
         logger.error(f"wtype timed out after {WTYPE_TIMEOUT_S}s; killed the process")
         raise virtual_keyboard.StoppedPartway("wtype timed out") from None
     if proc.returncode != 0:
-        message = (err or b"").decode("utf-8", "replace").strip()
-        logger.error(f"wtype exited with {proc.returncode}: {message}")
+        message = (err or b"").decode("utf-8", "replace").lower()
         # A desktop without the virtual-keyboard protocol (GNOME), or no
         # connection or seat, stops it before the first key; any other
-        # failure may come after some.
-        if any(before_keys in message.lower() for before_keys in _WTYPE_BEFORE_KEYS):
+        # failure may come after some. Only those known reasons are logged:
+        # the rest of what it says may quote a dictated character.
+        before = next((said for said in _WTYPE_BEFORE_KEYS if said in message), None)
+        logger.error(f"wtype exited with {proc.returncode}"
+                     + (f": {before}" if before else ""))
+        if before:
             return False
         raise virtual_keyboard.StoppedPartway(f"wtype exited with {proc.returncode}")
     this_thread.sends += 1      # as send_keys counts: a stop after it is partway

@@ -688,6 +688,25 @@ def test_a_failed_wtype_says_whether_it_may_have_typed(monkeypatch, stderr, part
         assert keyboard_output.type_text_raw("hello") is False
 
 
+def test_what_a_failed_wtype_says_about_a_letter_stays_out_of_the_log(monkeypatch, caplog):
+    """wtype's own error may quote the dictated character it stopped at."""
+    from tuxtalk import virtual_keyboard
+    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype")
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
+
+    class Failed:
+        returncode = 1
+
+        def communicate(self, input=None, timeout=None):
+            return b"", b"Unable to map character 'Zebulon'"
+    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: Failed())
+    caplog.set_level("ERROR")
+    with pytest.raises(virtual_keyboard.StoppedPartway):
+        keyboard_output.type_text_raw("Zebulon")
+    assert "wtype exited with 1" in caplog.text and "Zebulon" not in caplog.text
+
+
 def test_no_clipboard_turned_on_mid_dictation_holds_for_it(monkeypatch, wayland):
     """The dictation was queued with Auto; No Clipboard came on while it was
     transcribed (release review, Codex): it's typed, not pasted."""
