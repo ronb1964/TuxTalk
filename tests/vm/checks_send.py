@@ -228,7 +228,9 @@ def duck_audio(run):
         run.sink_ready()
         run.vm.ssh(f"setsid -f timeout 25 pw-play ~/{REMOTE}/tone.wav > /dev/null 2>&1 < /dev/null")
         time.sleep(1.5)
-        _t, _h, mark = run.say("basic", wait=False)
+        # Once the tone plays and before the key goes down, as say() does.
+        mark = run.log_mark()
+        run.say("basic", wait=False)
         time.sleep(0.2)
         log = run.wait_log(mark, " sound(s) back", timeout=30) or run.log_since(mark)
         run.vm.ssh("pkill -x pw-play", check=False)
@@ -239,7 +241,10 @@ def duck_audio(run):
     back = re.search(r"Put [1-9]\d* sound\(s\) back", log)
     if down and back:
         return Outcome("pass", f"Log: “{down.group()}”, then “{back.group()}”")
-    return Outcome("fail", f"turned down: {bool(down)}; put back: {bool(back)}")
+    # The check's own log lines about sounds, to see why when it recurs.
+    seen = [line for line in log.splitlines() if "sound" in line.lower()]
+    return Outcome("fail", f"turned down: {bool(down)}; put back: {bool(back)}; log: "
+                   + (" | ".join(seen[-6:]) or "nothing about sounds"))
 
 
 def _player(run, status):
