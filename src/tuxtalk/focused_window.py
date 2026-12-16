@@ -336,8 +336,10 @@ def _polkit_prompt_waiting() -> bool | None:
             if not entry.name.isdigit():
                 continue
             try:
-                with open(f"{_PROC}/{entry.name}/comm") as f:
-                    if f.read().strip() != "polkit-agent-he":   # comm keeps 15 characters
+                # Bytes: comm keeps 15 of them, which can end inside a
+                # character, and any process can name itself.
+                with open(f"{_PROC}/{entry.name}/comm", "rb") as f:
+                    if f.read().strip() != b"polkit-agent-he":
                         continue
             except OSError:
                 continue    # a process that ended meanwhile
@@ -367,7 +369,7 @@ def _socket_client(pid) -> int | None:
     desktop agent, pkexec's text fallback connects as root itself: then the
     user is pkexec's real one."""
     try:
-        with open(f"{_PROC}/{pid}/cgroup") as f:
+        with open(f"{_PROC}/{pid}/cgroup", errors="replace") as f:
             match = _SOCKET_CLIENT.search(f.read())
     except OSError as e:
         logger.debug(f"Password field check: no service name for process {pid}: {e}")

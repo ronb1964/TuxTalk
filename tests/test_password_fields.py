@@ -407,6 +407,15 @@ def test_a_waiting_prompt_is_seen_by_its_helper_process(tmp_path, monkeypatch, h
     assert REAL_PROMPT_WAITING() is waiting
 
 
+def test_a_process_name_cut_inside_a_character_is_read_past(tmp_path, monkeypatch):
+    """comm keeps 15 bytes, which can end halfway through a character: read
+    as text, it raised, and every dictation failed while that process ran."""
+    _proc(tmp_path, (77, "bash", os.getuid()))
+    (tmp_path / "77" / "comm").write_bytes("abcdefghijklmn\u00e9".encode()[:15] + b"\n")
+    monkeypatch.setattr(focused_window, "_PROC", str(tmp_path))
+    assert REAL_PROMPT_WAITING() is False
+
+
 def test_no_helper_running_is_no_prompt(tmp_path, monkeypatch):
     _proc(tmp_path, (77, "bash", os.getuid()))
     monkeypatch.setattr(focused_window, "_PROC", str(tmp_path))
