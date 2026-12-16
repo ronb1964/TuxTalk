@@ -136,3 +136,25 @@ def test_the_magnifier_is_read_from_gsettings_and_must_come_back_as_it_was():
     assert mouse.magnifier_problem((True, 2.0), (True, 3.0), (True, 2.0)) is None
     # A GNOME or Cinnamon VM whose gsettings gave no answer can't pass.
     assert "couldn't read" in mouse.magnifier_problem(None, (True, 3.0), None)
+
+
+def _desktop(zoom=1.0):
+    """A screen with a gradient and shapes, as small and grey as the check
+    reads it, zoomed *zoom* times about its middle."""
+    from PIL import Image, ImageDraw
+    screen = Image.new("L", (1920, 1080))
+    draw = ImageDraw.Draw(screen)
+    for x in range(0, 1920, 8):
+        draw.line([(x, 0), (x, 1080)], fill=40 + x * 160 // 1920)
+    for n in range(12):
+        draw.rectangle([n * 150, 200 + n * 50, n * 150 + 90, 300 + n * 50], fill=230)
+    width, height = round(1920 / zoom), round(1080 / zoom)
+    left, top = (1920 - width) // 2, (1080 - height) // 2
+    return screen.crop((left, top, left + width, top + height)).resize((160, 90))
+
+
+def test_kdes_zoom_put_back_is_seen_on_the_screen():
+    """KDE's zoom level can't be read: a zoom left on, even one 1.2x step,
+    shows as a screen that differs from before the grid."""
+    assert mouse.kde_put_back_problem(_desktop(), _desktop()) is None
+    assert "wasn't put back" in mouse.kde_put_back_problem(_desktop(), _desktop(1.2))

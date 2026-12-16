@@ -14,11 +14,13 @@ import contextlib
 import json
 import re
 import runpy
+import tempfile
 import time
 from collections import namedtuple
 from pathlib import Path
 
 import voices
+from PIL import Image
 from desktop_readings import say_command
 from harness import Outcome, check, squash
 from vmlib import REMOTE
@@ -168,6 +170,31 @@ def parse_magnifier(enabled, factor):
         return enabled.strip() == "true", float(factor.strip().split()[-1])
     except (ValueError, IndexError):
         return None
+
+
+# KDE's zoom can't be read, so the screen is compared before the grid and
+# after the click: put back, little differs (the clock, the tray icon, the
+# pointer); left at even one 1.2x step, a fifth or more does (KDE VM's
+# plain wallpaper). A pixel counts as changed past this much in grey.
+PUT_BACK_MAX_CHANGE = 0.05
+_GREY_STEP = 24
+
+
+def screen_change(before, after):
+    """The share of the pixels of *before* that differ clearly in *after*
+    (grey images of one size, _screen_now's)."""
+    pairs = list(zip(before.tobytes(), after.tobytes(), strict=True))
+    return sum(abs(a - b) > _GREY_STEP for a, b in pairs) / len(pairs)
+
+
+def kde_put_back_problem(before, after):
+    """What is wrong with the screen after the click, against *before* the
+    grid, on KDE: None when the zoom was put back."""
+    changed = screen_change(before, after)
+    if changed > PUT_BACK_MAX_CHANGE:
+        return (f"{changed:.0%} of the screen differs from before the grid: KDE's zoom "
+                "wasn't put back")
+    return None
 
 
 def magnifier_problem(before, during, after):
@@ -326,6 +353,13 @@ def _magnifier(run):
                            get(f"{schema}.magnifier", "mag-factor"))
 
 
+def _screen_now(run):
+    """The VM's screen now, small and grey, for screen_change."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = run.vm.screenshot(Path(folder) / "screen.jpg")
+        return Image.open(path).convert("L").resize((160, 90))
+
+
 @check(SECTION, "mouse_grid_desktop_zoom",
        "The desktop zooms in on the part chosen and is put back after the click")
 def mouse_grid_desktop_zoom(run):
@@ -343,10 +377,14 @@ def mouse_grid_desktop_zoom(run):
         # Taken here, after the settings change: a "Desktop zoom:" line of
         # the service's start mustn't end the wait before the zoom.
         marks.append(run.log_mark())
+        screens = [_screen_now(run)] if desktop == "kde" else []
         bad, saw, shot = _grid_click(
             run, ["mouse_seven", "mouse_three", "mouse_click"],
             "Mouse grid: clicked the middle of cell 3, level 3,", ("left", "G"),
             (5 / 18, 13 / 18), "mouse-desktop-zoom", while_zoomed=read_while_zoomed)
+        if screens and not bad:
+            time.sleep(1)
+            screens.append(_screen_now(run))
     if bad:
         return bad
     log = run.log_since(marks[0])
@@ -358,6 +396,8 @@ def mouse_grid_desktop_zoom(run):
     time.sleep(1)
     if readable and (problem := magnifier_problem(before, during[0], _magnifier(run))):
         return Outcome("fail", problem, screenshot=shot)
+    if screens and (problem := kde_put_back_problem(*screens)):
+        return Outcome("fail", problem, screenshot=run.shot("mouse-desktop-zoom-after"))
     return Outcome("pass", f"The desktop zoomed in {ZOOM_FACTOR:g}x and was put back; {saw}",
                    screenshot=shot)
 
