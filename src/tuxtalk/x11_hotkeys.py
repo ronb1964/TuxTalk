@@ -131,11 +131,11 @@ def claim(cfg) -> bool:
         cookies = []
         for _role, _what, key in keys_to_claim(cfg):
             keycode, mask = x_grab(key)
-            cookies.append((key, [lib.xcb_grab_key_checked(
+            cookies.append((key, keycode, mask, [lib.xcb_grab_key_checked(
                 conn, 0, root, mask | lock, keycode, _GRAB_MODE_ASYNC, _GRAB_MODE_ASYNC)
                 for lock in _LOCK_VARIANTS]))
         held = []
-        for key, key_cookies in cookies:
+        for key, keycode, mask, key_cookies in cookies:
             errors = [lib.xcb_request_check(conn, c) for c in key_cookies]
             codes = {e.contents.error_code for e in errors if e}
             for e in errors:
@@ -143,7 +143,13 @@ def claim(cfg) -> bool:
                     free(e)
             if not codes:
                 held.append(key)
-            elif codes == {_BAD_ACCESS}:
+                continue
+            # Held with some lock keys and not others, the key would leak or
+            # not by Caps and Num Lock: let go of it, as the warning says.
+            for lock, error in zip(_LOCK_VARIANTS, errors, strict=True):
+                if not error:
+                    lib.xcb_ungrab_key(conn, keycode, root, mask | lock)
+            if codes == {_BAD_ACCESS}:
                 logger.warning(f"Another program already takes {key} (a desktop shortcut, "
                                f"most likely), so pressing {key} will do that as well as "
                                f"dictating")

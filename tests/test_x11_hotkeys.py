@@ -228,6 +228,15 @@ def test_a_key_another_program_took_is_named_in_the_log(app, caplog):
     assert "F9" not in caplog.text
 
 
+def test_a_key_taken_only_with_num_lock_is_let_go_of_entirely(app):
+    """Held back with Num Lock off and not on, F8 reached the app or not by
+    a light on the keyboard, while the log said it wasn't held."""
+    app.lib.xcb_grab_key_checked(app.conn, 0, app.root, _NUM_LOCK, _F8, 1, 1)
+    app.lib.xcb_flush(app.conn)
+    xh.claim(_cfg())
+    assert app.try_grab(_F8)
+
+
 @pytest.mark.parametrize("session,desktop,claims", [
     ("x11", "X-Cinnamon", True), ("x11", "XFCE", True), ("x11", "MATE", True),
     ("x11", "KDE", False),                   # the KWin script does it there
