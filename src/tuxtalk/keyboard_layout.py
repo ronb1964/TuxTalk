@@ -794,6 +794,12 @@ def _desktop_layout():
     return None
 
 
+# The longest active_layout() can wait on the desktop: KDE's four questions
+# (two D-Bus calls, two kreadconfig runs) of up to 2 s each, the most of any
+# desktop.
+ACTIVE_LAYOUT_BUDGET_S = 8
+
+
 def active_layout():
     """(layout, variant, XKB options) of the keyboard in use, or None if unknown.
     Asked before every typed chunk, so a failure is logged once (_failures)."""

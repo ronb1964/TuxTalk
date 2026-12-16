@@ -17,7 +17,7 @@ def desktop(monkeypatch):
     def set_up(running=(), gsettings=None, fcitx5=None, gnome=False, xkb=None):
         answers = gsettings or {}
         monkeypatch.setattr(csc.running_programs, "is_running", lambda name: name in running)
-        monkeypatch.setattr(csc, "gsettings", lambda *args: answers.get(args[1], ""))
+        monkeypatch.setattr(csc.gsettings, "read", lambda *args: answers.get(args[1], ""))
         monkeypatch.setattr(csc, "_fcitx5_config", lambda: fcitx5)
         monkeypatch.setattr(csc, "_xkb_options", lambda: xkb)
         monkeypatch.setattr(desktop_detect, "get_desktop_environment",
@@ -69,6 +69,28 @@ def test_only_a_running_input_method_with_ctrl_space_counts(desktop):
 def test_gsettings_failing_is_no_clash_and_no_error(desktop):
     desktop(running=["ibus-daemon"], gnome=True)
     assert csc.clashes() == []
+
+
+def test_ibus_on_gnome_is_no_clash(desktop):
+    """GNOME drives IBus itself and ignores IBus's own trigger keys; its
+    own input-source shortcut is what counts there."""
+    desktop(running=["ibus-daemon"], gnome=True, gsettings={
+        "org.freedesktop.ibus.general.hotkey": "['<Control>space']"})
+    assert csc.clashes() == []
+
+
+def test_a_ctrl_space_shortcut_made_in_gnome_settings_counts(desktop, monkeypatch):
+    custom = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
+    answers = {
+        ("get", "org.gnome.settings-daemon.plugins.media-keys", "custom-keybindings"):
+            f"['{custom}']",
+        ("list-recursively",
+         f"org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:{custom}"):
+            "x binding '<Primary>space'\nx name 'Launcher'",
+    }
+    desktop(gnome=True)
+    monkeypatch.setattr(csc.gsettings, "read", lambda *args: answers.get(args, ""))
+    assert csc.clashes() == [csc.GNOME]
 
 
 def test_gnome_counts_only_on_gnome_with_a_ctrl_space_binding(desktop):

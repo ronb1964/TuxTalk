@@ -335,6 +335,9 @@ before 0.15.0, so older entries use that name.
   user at the screen, and the keys work once you're back.
 - The question asking to update an old hotkey helper names only your own
   dictation keys, not ones you don't use.
+- Picking Left Ctrl+Space on GNOME warns about a Ctrl+Space shortcut you made in
+  GNOME Settings too, and no longer warns about IBus there, which GNOME
+  switches itself.
 
 ## [0.28.0] - 2026-12-11
 

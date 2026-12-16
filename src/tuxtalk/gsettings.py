@@ -1,11 +1,25 @@
-"""Writing one of GNOME's settings through the gsettings command, for the
-extension lists (gnome_extensions) and the window keybindings the hotkey
-test clears (gnome_keybindings)."""
+"""Reading and writing GNOME's settings through the gsettings command: its
+shortcuts (gnome_shortcuts) and IBus's, the extension lists
+(gnome_extensions) and the window keybindings the hotkey test clears
+(gnome_keybindings)."""
 import subprocess
 
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
+
+READ_TIMEOUT_S = 2
+
+
+def read(*args: str) -> str:
+    """What `gsettings` prints for *args*; "" when it can't say (no gsettings,
+    an unknown schema, too slow)."""
+    try:
+        return subprocess.run(["gsettings", *args], capture_output=True, text=True,
+                              errors="replace", timeout=READ_TIMEOUT_S, check=True).stdout
+    except (OSError, subprocess.SubprocessError) as e:
+        logger.info(f"gsettings {' '.join(args)} gave no answer: {e}")
+        return ""
 
 
 def set_value(schema: str, key: str, value: str, timeout: float = 10) -> bool:

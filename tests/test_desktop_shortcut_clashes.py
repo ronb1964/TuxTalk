@@ -3,7 +3,7 @@ for a shortcut of its own (CODE_HEALTH 105): only KDE's verdict and the
 Ctrl+Space list were said, so Alt+D picked on GNOME did both jobs unsaid."""
 import pytest
 
-from tuxtalk import cosmic_hotkeys, desktop_detect
+from tuxtalk import cosmic_hotkeys, desktop_detect, gnome_shortcuts
 from tuxtalk import desktop_shortcut_clashes as dsc
 
 LISTING = """org.gnome.desktop.wm.keybindings panel-run-dialog ['<Alt>F2']
@@ -14,10 +14,11 @@ org.gnome.desktop.wm.keybindings minimize @as []"""
 
 
 def test_gnomes_accelerators_are_read_as_modifiers_and_a_key():
-    found = dsc.gnome_bindings(LISTING)
+    found = gnome_shortcuts.bindings(LISTING)
     assert found[(frozenset({"Ctrl", "Alt"}), "t")] == "terminal"
     assert found[(frozenset({"Super"}), "m")] == "toggle-message-tray"
     assert found[(frozenset({"Alt"}), "f2")] == "panel-run-dialog"
+    assert (frozenset({"Super"}), "e") in gnome_shortcuts.bindings("x home ['<Mod4>e']")
 
 
 @pytest.fixture
@@ -29,7 +30,7 @@ def on(monkeypatch):
 
 def test_a_key_gnome_binds_is_named_with_its_setting(on, monkeypatch):
     on("gnome")
-    monkeypatch.setattr(dsc, "gsettings",
+    monkeypatch.setattr(gnome_shortcuts.gsettings, "read",
                         lambda *args: LISTING if args[0] == "list-recursively" else "@as []")
     found = dsc.clashes(["Ctrl+Alt+T", "Alt+D"])
     assert [(c.key, c.setting) for c in found] == [("Ctrl+Alt+T", "terminal")]
@@ -45,7 +46,7 @@ def test_a_key_cosmic_binds_is_named(on, monkeypatch):
 
 def test_elsewhere_nothing_is_looked_up(on, monkeypatch):
     on("kde")
-    monkeypatch.setattr(dsc, "gsettings", lambda *args: pytest.fail("asked gsettings"))
+    monkeypatch.setattr(gnome_shortcuts.gsettings, "read", lambda *args: pytest.fail("asked gsettings"))
     assert dsc.clashes(["Alt+D"]) == []
 
 
@@ -61,12 +62,12 @@ def test_a_shortcut_made_in_gnome_settings_is_found_by_its_name(on, monkeypatch)
          f"org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:{custom}"):
             "x binding '<Alt>d'\nx command 'firefox'\nx name 'Browser'",
     }
-    monkeypatch.setattr(dsc, "gsettings", lambda *args: answers.get(args, ""))
+    monkeypatch.setattr(gnome_shortcuts.gsettings, "read", lambda *args: answers.get(args, ""))
     assert [(c.key, c.setting) for c in dsc.clashes(["Alt+D"])] == [("Alt+D", "Browser")]
 
 
 def test_left_ctrl_space_is_left_to_its_own_list(on, monkeypatch):
     """ctrl_space_clashes already names GNOME's Ctrl+Space: said twice before."""
     on("gnome")
-    monkeypatch.setattr(dsc, "gsettings", lambda *args: pytest.fail("asked gsettings"))
+    monkeypatch.setattr(gnome_shortcuts.gsettings, "read", lambda *args: pytest.fail("asked gsettings"))
     assert dsc.clashes(["Left Ctrl+Space"]) == []

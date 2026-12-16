@@ -12,10 +12,9 @@ covers them.
 import logging
 import os
 import re
-import subprocess
 from dataclasses import dataclass
 
-from . import desktop_detect, keyboard_layout, running_programs
+from . import desktop_detect, gnome_shortcuts, gsettings, keyboard_layout, running_programs
 from .i18n import tr
 
 logger = logging.getLogger(__name__)
@@ -94,17 +93,11 @@ KEYBOARD_OPTIONS = {
         tr("Your keyboard options make Left Ctrl act as Hyper")),
 }
 
-# GNOME's shortcut schemas that could hold Ctrl+Space.
-GNOME_SCHEMAS = (
-    "org.gnome.desktop.wm.keybindings",
-    "org.gnome.shell.keybindings",
-    "org.gnome.settings-daemon.plugins.media-keys",
-    "org.gnome.mutter.keybindings",
-)
-
-GSETTINGS_TIMEOUT_S = 2
-# The longest clashes() can take: IBus's one lookup and one per GNOME schema.
-LOOKUP_BUDGET_S = GSETTINGS_TIMEOUT_S * (1 + len(GNOME_SCHEMAS))
+# The longest clashes() can take: IBus's one lookup, GNOME's shortcuts and
+# the keyboard layout's own questions.
+LOOKUP_BUDGET_S = (gsettings.READ_TIMEOUT_S + gnome_shortcuts.LOOKUP_BUDGET_S
+                   + keyboard_layout.ACTIVE_LAYOUT_BUDGET_S)
+_CTRL_SPACE = (frozenset({"Ctrl"}), "space")
 
 # Ctrl+Space as GTK accelerators write it, and no other key with it.
 _CTRL_SPACE_ACCEL = re.compile(r"'<(?:Control|Primary|Ctrl)>space'", re.IGNORECASE)
@@ -132,26 +125,10 @@ def fcitx5_triggers_ctrl_space(config_text: str | None) -> bool:
     return not section_seen or "control+space" in keys
 
 
-def gnome_bindings_ctrl_space(listing: str) -> bool:
-    """Whether a `gsettings list-recursively` listing binds Ctrl+Space."""
-    return bool(_CTRL_SPACE_ACCEL.search(listing))
-
-
 def keyboard_options_clash(options: str | None) -> Clash | None:
     """What a comma-separated XKB options string does to Left Ctrl+Space, or None."""
     return next((KEYBOARD_OPTIONS[o] for o in (options or "").split(",")
                  if o in KEYBOARD_OPTIONS), None)
-
-
-def gsettings(*args: str) -> str:
-    """What `gsettings` prints for *args*; "" when it can't say (no gsettings,
-    an unknown schema, too slow)."""
-    try:
-        return subprocess.run(["gsettings", *args], capture_output=True, text=True,
-                              errors="replace", timeout=GSETTINGS_TIMEOUT_S, check=True).stdout
-    except (OSError, subprocess.SubprocessError) as e:
-        logger.info(f"gsettings {' '.join(args)} gave no answer: {e}")
-        return ""
 
 
 def fcitx5_config_path() -> str:
@@ -177,13 +154,14 @@ def _xkb_options() -> str | None:
 def clashes() -> list[Clash]:
     """Everything running or set that also takes Ctrl+Space."""
     found = []
-    if running_programs.is_running("ibus-daemon") and ibus_triggers_ctrl_space(
-            gsettings("get", "org.freedesktop.ibus.general.hotkey", "triggers")):
+    gnome = desktop_detect.get_desktop_environment() == "gnome"
+    # GNOME drives IBus itself and ignores IBus's own trigger keys.
+    if not gnome and running_programs.is_running("ibus-daemon") and ibus_triggers_ctrl_space(
+            gsettings.read("get", "org.freedesktop.ibus.general.hotkey", "triggers")):
         found.append(IBUS)
     if running_programs.is_running("fcitx5") and fcitx5_triggers_ctrl_space(_fcitx5_config()):
         found.append(FCITX5)
-    if desktop_detect.get_desktop_environment() == "gnome" and gnome_bindings_ctrl_space(
-            "\n".join(gsettings("list-recursively", schema) for schema in GNOME_SCHEMAS)):
+    if gnome and _CTRL_SPACE in gnome_shortcuts.taken():
         found.append(GNOME)
     options = keyboard_options_clash(_xkb_options())
     if options:
