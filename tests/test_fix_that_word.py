@@ -378,7 +378,6 @@ def test_fixing_in_the_text_uses_the_users_speed_and_waits_for_the_last_keys(mon
     monkeypatch.setattr(fw, "_FixWordDialog", Dialog)
     monkeypatch.setattr(fw.Gtk, "main", lambda: None)
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(key_delay=20))
-    monkeypatch.setattr(keyboard_output, "key_delay_ms", keyboard_output.key_delay_ms)
     monkeypatch.setattr(fw, "fix_in_text", lambda *a: True)
     waits = []
     monkeypatch.setattr(fw.time, "sleep", waits.append)

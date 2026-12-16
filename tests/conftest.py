@@ -236,6 +236,17 @@ def _dictation_state_put_back():
         setattr(live, name, value)
 
 
+_START_KEY_DELAY_MS = keyboard_output.key_delay_ms
+
+
+@pytest.fixture(autouse=True)
+def _key_delay_put_back(monkeypatch):
+    """Each test starts at the key delay typing starts with. Reloading the
+    settings sets it (service_tick, fix_word_dialog), so one test that
+    reloaded key_delay = 12 made typing in every later test six times slower."""
+    monkeypatch.setattr(keyboard_output, "key_delay_ms", _START_KEY_DELAY_MS)
+
+
 @pytest.fixture(autouse=True)
 def _no_real_speech_model(monkeypatch):
     """Start each test with a stand-in speech model. Starting a recording
@@ -844,7 +855,6 @@ def service_main(monkeypatch):
     for name in ("indicator", "spectrum_processor"):
         monkeypatch.setattr(recording, name, getattr(recording, name))
     monkeypatch.setattr(gtk_loop, "_thread", gtk_loop._thread)
-    monkeypatch.setattr(keyboard_output, "key_delay_ms", keyboard_output.key_delay_ms)
     for name in ("log_transcripts", "usage_stats", "restore_clipboard", "pause_media",
                  "duck_audio", "paste_last_hotkey", "commands", "words"):
         monkeypatch.setattr(live, name, getattr(live, name))
