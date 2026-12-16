@@ -306,18 +306,22 @@ def _heard(rec, which: str, detector, indata) -> bool:
     """Feed *indata* to *detector*, recording *rec*'s "chunker" (Type at
     pause; under chunk_lock) or "silence" (hands-free), read once by the
     caller: hands-free's can be taken away meanwhile (_dropped_as_silent).
-    What feed() answered. One that fails is dropped and the recording goes
-    on without it, until the key ends it: sounddevice ends the stream on any
-    error in its callback, and everything said after it would be lost.
-    Logged here, once, since the detector goes with it."""
+    What feed() answered. One that fails is dropped, never the stream:
+    sounddevice ends it on any error in its callback, and what was said
+    would be lost. Type at pause's recording goes on until the key ends it;
+    hands-free's stops there and is typed (True), as when the speaker goes
+    quiet, so it can't record on for good with nobody there. Logged here,
+    once, since the detector goes with it."""
     try:
         return detector.feed(indata)
     except Exception as e:
         if getattr(rec, which) is detector:
             setattr(rec, which, None)
-        logger.error(f"{_DETECTOR_NAMES[which]} stopped listening to this recording, which goes "
-                     f"on until the key ends it: {error_without_words(e)}")
-        return False
+        stops = which == "silence"
+        logger.error(f"{_DETECTOR_NAMES[which]} stopped listening to this recording, which "
+                     f"{'stops here' if stops else 'goes on until the key ends it'}: "
+                     f"{error_without_words(e)}")
+        return stops
 
 
 def open_input_stream(rec, device_idx) -> None:

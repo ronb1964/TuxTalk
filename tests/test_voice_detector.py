@@ -174,6 +174,17 @@ def test_a_failing_detector_doesnt_end_the_recording(recording_now, which, caplo
     assert len([r for r in caplog.records if "stopped listening" in r.message]) == 1
 
 
+@pytest.mark.parametrize("which, stops", [("chunker", False), ("silence", True)])
+def test_hands_free_stops_when_its_detector_fails_and_type_at_pause_goes_on(
+        recording_now, which, stops):
+    """Hands-free with no detector would record on until a tap nobody may
+    be there to give: it stops, and what was said is typed, as when the
+    speaker goes quiet. Type at pause's recording is held by the key."""
+    setattr(recording_now, which, _Broken())
+    _hear(recording_now)
+    assert bool(recording_now.went_quiet) is stops
+
+
 def test_hands_free_taken_away_while_a_block_is_judged_logs_no_failure(recording_now, caplog):
     """A recording found silent (_dropped_as_silent) loses its hands-free on
     another thread: read twice, the second read found nothing to feed, and
