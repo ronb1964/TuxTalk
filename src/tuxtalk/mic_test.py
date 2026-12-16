@@ -17,11 +17,12 @@ import numpy as np  # noqa: E402
 import sounddevice as sd  # noqa: E402
 
 from . import beeps, mic_stream, silence  # noqa: E402
+from .i18n import tr
 from .logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
 
-NOISY_ROOM_TIP = "⚠️ Your room is noisy: a headset, or the mic closer to your mouth, will help"
+NOISY_ROOM_TIP = tr("⚠️ Your room is noisy: a headset, or the mic closer to your mouth, will help")
 
 
 class SegmentedVUMeter(Gtk.DrawingArea):
@@ -178,14 +179,15 @@ class MicTest:
         self._reopen = MicReopen()
         self._replaying = None
         self.meter = SegmentedVUMeter(num_segments=20)
-        self.status = Gtk.Label(label="Click 'Start Recording' and speak to test your mic levels")
-        self.start_btn = Gtk.Button(label="● Start Recording")
-        self.stop_btn = Gtk.Button(label="■ Stop Recording")
-        self.replay_btn = Gtk.Button(label="▶ Replay")
+        self.status = Gtk.Label(
+            label=tr("Click 'Start Recording' and speak to test your mic levels"))
+        self.start_btn = Gtk.Button(label="● " + tr("Start Recording"))
+        self.stop_btn = Gtk.Button(label="■ " + tr("Stop Recording"))
+        self.replay_btn = Gtk.Button(label="▶ " + tr("Replay"))
         # Without the symbols, which a screen reader reads out ("black circle").
-        for button, name in ((self.start_btn, "Start Recording"),
-                             (self.stop_btn, "Stop Recording"),
-                             (self.replay_btn, "Replay the test recording")):
+        for button, name in ((self.start_btn, tr("Start Recording")),
+                             (self.stop_btn, tr("Stop Recording")),
+                             (self.replay_btn, tr("Replay the test recording"))):
             button.get_accessible().set_name(name)
 
     @property
@@ -196,13 +198,13 @@ class MicTest:
     def build(self, box):
         """Add the meter, the grade and the buttons to *box*, a vertical Gtk.Box."""
         level_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
-        level_label = Gtk.Label(label="Input Level:")
+        level_label = Gtk.Label(label=tr("Input Level:"))
         level_label.set_mnemonic_widget(self.meter)     # what a screen reader names it by
         level_box.pack_start(level_label, False, False, 0)
         self.meter.set_hexpand(True)
         self.meter.set_tooltip_text(
-            "Green = safe levels, Yellow = getting loud, Red = too loud!\n"
-            "Aim to stay mostly in the green with occasional yellow peaks."
+            tr("Green = safe levels, Yellow = getting loud, Red = too loud!\n"
+               "Aim to stay mostly in the green with occasional yellow peaks.")
         )
         level_box.pack_start(self.meter, True, True, 0)
         box.pack_start(level_box, False, False, 0)
@@ -270,10 +272,10 @@ class MicTest:
                 self._reopen.closing = mic_stream.close(stream, wait=False)  # not started
             self._ready()
             logger.warning(f"The microphone test couldn't record: {e}")
-            self._show_error("Recording failed!", str(e))
+            self._show_error(tr("Recording failed!"), str(e))
             return
         take.stream = stream
-        self.status.set_text("🎤 Recording... speak normally")
+        self.status.set_text(tr("🎤 Recording... speak normally"))
         self._set_grade_style(None)
 
     def stop(self, _button=None):
@@ -318,24 +320,24 @@ class MicTest:
         is too quiet, a peak over 0.95 clips, and an average under 0.20 is
         quiet. With speech in it, say too when the room is noisy for it."""
         if not take.levels:
-            self.status.set_text("No audio detected")
+            self.status.set_text(tr("No audio detected"))
             self._set_grade_style("level-too-quiet")
             return
         speaking = [level for level in take.levels if level > 0.08]
         speaking_avg = sum(speaking) / len(speaking) if speaking else 0
         if len(speaking) < 5:
-            text, grade = ("⚠️ Too quiet - speak louder or move closer to the mic",
+            text, grade = (tr("⚠️ Too quiet - speak louder or move closer to the mic"),
                            "level-too-quiet")
         elif take.peak > 0.95:
-            text, grade = "⚠️ Too loud - reduce volume to avoid distortion", "level-too-loud"
+            text, grade = tr("⚠️ Too loud - reduce volume to avoid distortion"), "level-too-loud"
         elif speaking_avg < 0.20:
-            text, grade = ("⚠️ A bit quiet - try speaking louder for best results",
+            text, grade = (tr("⚠️ A bit quiet - try speaking louder for best results"),
                            "level-too-quiet")
         else:
-            text, grade = "✓ Good levels - should transcribe well!", "level-good"
+            text, grade = tr("✓ Good levels - should transcribe well!"), "level-good"
         if len(speaking) >= 5 and self._noisy():
             if grade == "level-good":
-                text, grade = "✓ Good levels", "level-noisy"
+                text, grade = tr("✓ Good levels"), "level-noisy"
             text += "\n" + NOISY_ROOM_TIP
         self.status.set_text(text)
         self._set_grade_style(grade)
@@ -365,7 +367,7 @@ class MicTest:
         beeps.play(louder, self._rate, called_off=replay, finished=lambda error: GLib.idle_add(
             self._replay_over, replay, error))
         GLib.timeout_add(int(self.replay_limit(len(louder)) * 1000), self._replay_over, replay,
-                         "the sound output isn't answering")
+                         tr("the sound output isn't answering"))
 
     def replay_limit(self, samples):
         """Seconds a replay of *samples* may take: its length, the longest a
@@ -384,7 +386,7 @@ class MicTest:
         if not (self.recording or self._reopen.waiting):
             self._ready()
         if error:
-            self._show_error("Playback failed!", error)
+            self._show_error(tr("Playback failed!"), error)
         return False
 
     def _ready(self):

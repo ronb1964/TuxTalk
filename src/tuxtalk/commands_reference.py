@@ -28,12 +28,13 @@ processor's own shortcut),
 from types import MappingProxyType
 from typing import NamedTuple
 
+from .i18n import tr
 from .normalize import LITERAL_REPLACEMENTS
 
 # The TuxTalk Labs tickboxes (Preferences → Labs) that turn commands on.
-LABS_EDIT = "Voice editing"
-LABS_SELECT = "Select and move by voice"
-LABS_ACTIONS = "Apps, windows, keys and the mouse by voice"
+LABS_EDIT = tr("Voice editing")
+LABS_SELECT = tr("Select and move by voice")
+LABS_ACTIONS = tr("Apps, windows, keys and the mouse by voice")
 
 
 class Ways(NamedTuple):

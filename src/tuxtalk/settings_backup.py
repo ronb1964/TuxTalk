@@ -27,7 +27,9 @@ import zlib
 from dataclasses import dataclass
 
 from . import config, stats
+from .i18n import tr
 from .logger import setup_logger
+from .plain_words import date_said
 
 logger = setup_logger(__name__)
 
@@ -44,7 +46,7 @@ _WORDS = "custom_words.txt"          # Your Words (custom_words.py)
 _STATS = "stats.json"
 # The settings files a computer may not have yet, in words.
 _OPTIONAL = (_COMMANDS, _WORDS)
-_OPTIONAL_WORDS = {_COMMANDS: "snippets and voice commands", _WORDS: "Your Words"}
+_OPTIONAL_WORDS = {_COMMANDS: tr("snippets and voice commands"), _WORDS: tr("Your Words")}
 _COPY_NAME = re.compile(r"^settings-(\d{8}-\d{6})\.zip$")
 _DEVICE_LINE = re.compile(r'^device\s*=.*$', re.MULTILINE)
 _DEVICE_NAMES = {"cuda": "CUDA", "vulkan": "Vulkan"}
@@ -111,13 +113,10 @@ def when_label(when, now=None, twenty_four=None):
         twenty_four = _uses_24_hour_clock()
     clock = f"{when:%H:%M}" if twenty_four else f"{when:%-I:%M %p}"
     if when.date() == now.date():
-        return f"Today {clock}"
+        return tr("Today {clock}").format(clock=clock)
     if when.date() == now.date() - datetime.timedelta(days=1):
-        return f"Yesterday {clock}"
-    # English month names whatever the region: %b would give "Okt 2" next to
-    # the English "Today" on a German computer, and TuxTalk is in English.
-    month = ("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split()[when.month - 1]
-    return f"{month} {when.day}, {when.year}, {clock}"
+        return tr("Yesterday {clock}").format(clock=clock)
+    return tr("{date}, {clock}").format(date=date_said(when.date(), short=True), clock=clock)
 
 
 def suggested_name():
@@ -250,7 +249,7 @@ def write_backup(path):
     """Save the settings, commands and stats to the backup file *path*."""
     files = _current_files(with_stats=True)
     if _SETTINGS not in files:
-        raise BackupError("There are no settings to back up yet.")
+        raise BackupError(tr("There are no settings to back up yet."))
     _write_zip(path, files)
     try:
         os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
@@ -267,10 +266,11 @@ def read_backup(path):
         with zipfile.ZipFile(path) as z:
             names = set(z.namelist())
             if MANIFEST not in names:
-                raise BackupError("This file isn't a TuxTalk settings backup.")
+                raise BackupError(tr("This file isn't a TuxTalk settings backup."))
             wanted = [n for n in (MANIFEST, _SETTINGS, _COMMANDS, _WORDS, _STATS) if n in names]
             if any(z.getinfo(n).file_size > _MAX_MEMBER_BYTES for n in wanted):
-                raise BackupError("This file is far too big to be a TuxTalk settings backup.")
+                raise BackupError(
+                    tr("This file is far too big to be a TuxTalk settings backup."))
             manifest = json.loads(z.read(MANIFEST))
             files = {n: z.read(n) for n in wanted if n != MANIFEST}
     except BackupError:
@@ -280,7 +280,8 @@ def read_backup(path):
         # surfaces as many types (zlib.error, EOFError, RuntimeError for an
         # encrypted member, NotImplementedError for an unknown compression).
         raise BackupError(
-            f"This file isn't a TuxTalk settings backup, or it's damaged ({e}).") from e
+            tr("This file isn't a TuxTalk settings backup, or it's damaged ({error}).").format(
+                error=e)) from e
     return _checked(manifest, files)
 
 
@@ -288,20 +289,22 @@ def _checked(manifest, files):
     """The Backup read_backup read, as *manifest* and *files*. Raises
     BackupError when it isn't one of ours, or its settings are damaged."""
     if not isinstance(manifest, dict) or manifest.get("app") not in _OUR_APP_NAMES:
-        raise BackupError("This file isn't a TuxTalk settings backup.")
+        raise BackupError(tr("This file isn't a TuxTalk settings backup."))
     if _SETTINGS not in files:
-        raise BackupError("This backup has no settings in it.")
+        raise BackupError(tr("This backup has no settings in it."))
     for name in (_SETTINGS, _COMMANDS):
         if name in files:
             try:
                 _parse_toml(files[name].decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
-                raise BackupError(f"The settings in this backup are damaged ({name}).")
+                raise BackupError(
+                    tr("The settings in this backup are damaged ({file}).").format(file=name))
     if _WORDS in files:
         try:
             files[_WORDS].decode("utf-8")
         except UnicodeDecodeError:
-            raise BackupError(f"The settings in this backup are damaged ({_WORDS}).")
+            raise BackupError(
+                tr("The settings in this backup are damaged ({file}).").format(file=_WORDS))
     absent = manifest.get("absent")
     absent = tuple(name for name in _OPTIONAL if name not in files
                    and isinstance(absent, list) and name in absent)
@@ -310,18 +313,23 @@ def _checked(manifest, files):
 
 
 def _lacks(device):
-    """None when this computer can use *device* (CPU always can), else why
-    not, as the end of a sentence: with an NVIDIA card, a speech library
-    built without CUDA; else the missing card, whatever the library. Each
-    is asked once: nvidia-smi and the library's check take a moment."""
+    """None when this computer can use *device* (CPU always can), else the
+    note saying why not, with the {device} wanted and the one {kept} to fill
+    in: with an NVIDIA card, a speech library built without CUDA; else the
+    missing card, whatever the library. Each is asked once: nvidia-smi and
+    the library's check take a moment."""
+    no_card = tr("The backup uses {device}, which this computer doesn't have, so the Device "
+                 "stays on {kept}.")
     if device == "cuda":
         from .cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
         if not detect_nvidia_gpu():
-            return "this computer doesn't have"
-        return None if ctranslate2_has_cuda() else "the speech library installed here can't use"
+            return no_card
+        return None if ctranslate2_has_cuda() else tr(
+            "The backup uses {device}, which the speech library installed here can't use, so "
+            "the Device stays on {kept}.")
     if device == "vulkan":
         from . import whisper_vulkan
-        return None if whisper_vulkan.is_offered() else "this computer doesn't have"
+        return None if whisper_vulkan.is_offered() else no_card
     return None
 
 
@@ -344,8 +352,7 @@ def _fit_device(text, notes):
     if keep == wanted or _lacks(keep) is not None:
         keep = "cpu"
     name = _DEVICE_NAMES.get(wanted, wanted)
-    notes.append(f"The backup uses {name}, which {lacks}, so the "
-                 f"Device stays on {_DEVICE_NAMES.get(keep, 'CPU')}.")
+    notes.append(lacks.format(device=name, kept=_DEVICE_NAMES.get(keep, "CPU")))
     return _DEVICE_LINE.sub(f'device = "{keep}"', text, count=1)
 
 
@@ -363,12 +370,12 @@ def _merge_stats(data, notes):
         # turn the whole restore into an error. The stats file itself is
         # untouched, so this note must not suggest resetting it.
         logger.warning(f"Could not add the backup's stats: {e}")
-        notes.append("The backup's usage stats couldn't be saved, so your current "
-                     "stats were left as they are.")
+        notes.append(tr("The backup's usage stats couldn't be saved, so your current "
+                        "stats were left as they are."))
         return
     if not merged:
-        notes.append("Your usage stats couldn't be read, so the backup's stats weren't "
-                     "added to them. Reset Stats on the Stats tab starts them fresh.")
+        notes.append(tr("Your usage stats couldn't be read, so the backup's stats weren't "
+                        "added to them. Reset Stats on the Stats tab starts them fresh."))
 
 
 class _HalfRestored(BackupError):
@@ -393,8 +400,8 @@ def _write_each(writes):
     try:
         before = {path: _read_bytes(path) for path, _ in writes}
     except OSError as e:
-        raise BackupError("Your current settings couldn't be read, so nothing was "
-                          f"changed ({e}).") from e
+        raise BackupError(tr("Your current settings couldn't be read, so nothing was "
+                             "changed ({error}).").format(error=e)) from e
     written = []
     try:
         for path, text in writes:
@@ -407,11 +414,12 @@ def _write_each(writes):
         stuck = [path for path in reversed(written) if not _put_back(path, before[path])]
         if stuck:
             raise _HalfRestored(
-                f"The backup couldn't be loaded ({e}), and {len(stuck)} of your settings files "
-                "couldn't be put back either. The copy saved just before is under Earlier "
-                "settings: restore it once there's room.") from e
-        raise BackupError("The backup couldn't be loaded, so your settings are as they "
-                          f"were ({e}).") from e
+                tr("The backup couldn't be loaded ({error}), and {count} of your settings "
+                   "files couldn't be put back either. The copy saved just before is under "
+                   "Earlier settings: restore it once there's room.").format(
+                       error=e, count=len(stuck))) from e
+        raise BackupError(tr("The backup couldn't be loaded, so your settings are as they "
+                             "were ({error}).").format(error=e)) from e
 
 
 def _put_back(path, old) -> bool:
@@ -472,12 +480,16 @@ def _removed_here(backup):
 def removal_note(backup, done=False):
     """The sentence saying what restoring *backup* removes here (or, once
     *done*, removed), or ""."""
-    removed = " or ".join(_removed_here(backup))
+    removed = _removed_here(backup)
     if not removed:
         return ""
-    return (f"This backup has no {removed}, so the ones on this computer "
-            f"{'were' if done else 'are'} removed. Earlier settings, on the "
-            "System tab, can bring them back.")
+    items = tr("{first} or {last}").format(first=removed[0], last=removed[-1]) \
+        if len(removed) == 2 else removed[0]
+    note = tr("This backup has no {items}, so the ones on this computer were removed. Earlier "
+              "settings, on the System tab, can bring them back.") if done else tr(
+        "This backup has no {items}, so the ones on this computer are removed. Earlier "
+        "settings, on the System tab, can bring them back.")
+    return note.format(items=items)
 
 
 def _writes(backup, settings_text):
@@ -525,8 +537,8 @@ def restore(backup):
             config.write_text_atomic(_pending_path(), os.path.basename(undo),
                                      keep_backup=False)
     except Exception as e:
-        raise BackupError("Your current settings couldn't be saved as a copy first, "
-                          f"so nothing was changed ({e}).") from e
+        raise BackupError(tr("Your current settings couldn't be saved as a copy first, "
+                             "so nothing was changed ({error}).").format(error=e)) from e
     writes = _writes(backup, _fit_device(backup.files[_SETTINGS].decode("utf-8"), notes))
     removing = removal_note(backup, done=True)
     try:

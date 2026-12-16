@@ -4,27 +4,30 @@ hands-free tickbox's words."""
 
 from . import secure_input
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
+from .i18n import tr
+from .plain_words import listed
 
 # What else a key does, named in the hotkey dropdowns so nobody picks one
 # blind: dictating with F5 also reloads the page in a browser. Right Ctrl or
 # Right Alt held down for a shortcut (Right Ctrl+C) starts or stops a
 # dictation instead, so it can't be both.
 HOTKEY_CLASHES = {
-    "F1": "opens Help in many apps",
-    "F5": "reloads the page in browsers",
-    "F11": "full screen in browsers",
-    "F12": "developer tools in browsers",
-    "Right Ctrl": "stops working as Ctrl",
-    "Right Alt": "stops working as Alt",
-    CTRL_SPACE: "Ctrl+Space stops working in apps while dictation is on",
+    "F1": tr("opens Help in many apps"),
+    "F5": tr("reloads the page in browsers"),
+    "F11": tr("full screen in browsers"),
+    "F12": tr("developer tools in browsers"),
+    "Right Ctrl": tr("stops working as Ctrl"),
+    "Right Alt": tr("stops working as Alt"),
+    CTRL_SPACE: tr("Ctrl+Space stops working in apps while dictation is on"),
 }
 
 
 def hands_free_label(toggle_key):
     """The hands-free tickbox's words, naming the toggle key: "Double-tap F9
     for hands-free"."""
-    key = toggle_key or "the toggle key"
-    return f"Double-tap {key} for hands-free"
+    if not toggle_key:
+        return tr("Double-tap the toggle key for hands-free")
+    return tr("Double-tap {key} for hands-free").format(key=toggle_key)
 
 
 def hotkey_label(key, altgr_types=None, compose=False, password=False):
@@ -36,13 +39,13 @@ def hotkey_label(key, altgr_types=None, compose=False, password=False):
     the password once, to update the helper."""
     clash = HOTKEY_CLASHES.get(key)
     if key == "Right Alt" and altgr_types is not None:
-        clash = "your AltGr key"
-        if altgr_types:
-            clash += f": stops typing {' and '.join(altgr_types)}"
+        clash = (tr("your AltGr key: stops typing {characters}").format(
+                     characters=listed(altgr_types))
+                 if altgr_types else tr("your AltGr key"))
     elif compose:
-        clash = "your Compose key: stops working as Compose"
+        clash = tr("your Compose key: stops working as Compose")
     if clash and password:
-        clash += "; asks for your password once"
+        clash += tr("; asks for your password once")
     return f"{key} ({clash})" if clash else key
 
 

@@ -10,6 +10,7 @@ import sounddevice as sd
 
 from . import mic_stream
 from .chunk_meter import PauseTest, level_to_fraction
+from .i18n import tr
 from .mic_test import MicReopen, SegmentedVUMeter
 from .logger import setup_logger
 from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
@@ -17,30 +18,30 @@ from .voice_detector import Unavailable
 
 logger = setup_logger(__name__)
 
-DETECTOR_MISSING = ("The test can't run: TuxTalk's voice detector didn't load, so Type at "
-                    "pause can't hear pauses either. The log says why.")
-DETECTOR_FAILED = ("The test stopped: TuxTalk's voice detector failed while it listened. "
-                   "The log says why.")
+DETECTOR_MISSING = (tr("The test can't run: TuxTalk's voice detector didn't load, so Type at "
+                       "pause can't hear pauses either. The log says why."))
+DETECTOR_FAILED = (tr("The test stopped: TuxTalk's voice detector failed while it listened. "
+                      "The log says why."))
 
 # What happens while you talk: id -> (label, chunked_dictation, live_text,
 # the line under the dropdown). One choice over the two settings: with both
 # on, the box showed each phrase and then emptied as it was typed.
 WHILE_TALKING = {
-    "nothing": ("Nothing extra", False, False,
-                "Your words are typed when you let go."),
-    "box": ("Show the words in a box", False, True,
-            "A box by the recording indicator shows what you've said so far. Your "
-            "words are typed when you let go. Needs the speech model on a graphics card."),
-    "pause": ("Type each phrase when you pause", True, False,
-              "Each phrase is typed as soon as you pause. Nothing typed is changed "
-              "afterwards. Works on the processor too."),
+    "nothing": (tr("Nothing extra"), False, False,
+                tr("Your words are typed when you let go.")),
+    "box": (tr("Show the words in a box"), False, True,
+            tr("A box by the recording indicator shows what you've said so far. Your "
+               "words are typed when you let go. Needs the speech model on a graphics card.")),
+    "pause": (tr("Type each phrase when you pause"), True, False,
+              tr("Each phrase is typed as soon as you pause. Nothing typed is changed "
+                 "afterwards. Works on the processor too.")),
 }
 
 # The box's line when the speech model runs on the processor (Device), where
 # the box never opens: picked anyway, it would look broken.
-BOX_ON_PROCESSOR = ("Your speech model runs on the processor, so the box won't open: it "
-                    "needs the model on a graphics card (Dictation → Change model or "
-                    "device).")
+BOX_ON_PROCESSOR = (tr("Your speech model runs on the processor, so the box won't open: it "
+                       "needs the model on a graphics card (Dictation → Change model or "
+                       "device)."))
 
 
 def while_talking(config):
@@ -106,7 +107,7 @@ class TypeAtPause(Tab):
 
         # Several settings, so a fold with their values beside its button (one
         # setting would sit by its tickbox, like Power Saving's minutes).
-        self.tap_fold = fold(grid, row, "Adjust Type at pause", "Hide Type at pause")
+        self.tap_fold = fold(grid, row, tr("Adjust Type at pause"), tr("Hide Type at pause"))
         self.tap_fold.set_no_show_all(True)     # shown only with Type at pause
         # Hiding the settings hides the test's meter, so the test stops.
         self.tap_fold.button.connect(
@@ -136,11 +137,11 @@ class TypeAtPause(Tab):
             combo.append(cid, clabel)
         combo.set_active_id(while_talking(self.config))
         label = tip_label(
-            "While you talk",
-            "Show the words in a box: see what you've said so far, then it's all\n"
-            "typed when you let go.\n"
-            "Type each phrase when you pause: each phrase goes into the app as you\n"
-            "go. Whether a pause ends a sentence is decided once the next words are heard.")
+            tr("While you talk"),
+            tr("Show the words in a box: see what you've said so far, then it's all\n"
+               "typed when you let go.\n"
+               "Type each phrase when you pause: each phrase goes into the app as you\n"
+               "go. Whether a pause ends a sentence is decided once the next words are heard."))
         row = setting(grid, row, label, WHILE_TALKING[combo.get_active_id()][3], combo)
         # The line under the setting says what the choice picked does
         # (show_choice keeps it up to date).
@@ -171,14 +172,14 @@ class TypeAtPause(Tab):
         row of *fine*."""
         r = 0
         self.tap_context_check = Gtk.CheckButton(
-            label="Punctuation from context: decide the mark at a pause by hearing "
-                  "both sides (slower on a weak graphics chip)")
+            label=tr("Punctuation from context: decide the mark at a pause by hearing "
+                     "both sides (slower on a weak graphics chip)"))
         self.tap_context_check.get_child().set_line_wrap(True)
         self.tap_context_check.set_active(bool(self.config.get("chunk_context_marks", True)))
         fine.attach(self.tap_context_check, 0, r, 2, 1)
         r += 1
 
-        pause_label = Gtk.Label(label="Pause length:", xalign=0)
+        pause_label = Gtk.Label(label=tr("Pause length:"), xalign=0)
         fine.attach(pause_label, 0, r, 1, 1)
         self.tap_pause_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=float(self.config.get("chunk_pause_seconds", 0.8)),
@@ -188,8 +189,8 @@ class TypeAtPause(Tab):
         self.tap_pause_spin.connect("scroll-event", lambda *a: True)
         pause_label.set_mnemonic_widget(self.tap_pause_spin)
         self.tap_pause_spin.set_tooltip_text(
-            "How long you stay quiet before the phrase so far is typed.\n"
-            "It's always kept shorter than the hands-free stop.")
+            tr("How long you stay quiet before the phrase so far is typed.\n"
+               "It's always kept shorter than the hands-free stop."))
         pause_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         pause_box.pack_start(self.tap_pause_spin, False, False, 0)
         pause_box.pack_start(Gtk.Label(label="s"), False, False, 0)
@@ -199,11 +200,11 @@ class TypeAtPause(Tab):
     def _build_test(self, fine, r):
         """The Test button, its meter and the line under it that says what
         it heard, at row *r* of *fine*."""
-        self.tap_test_btn = Gtk.Button(label="Test")
+        self.tap_test_btn = Gtk.Button(label=tr("Test"))
         self.tap_test_btn.set_tooltip_text(
-            "Try the pause length without typing anything. Talk, and stop now and\n"
-            "then: the bar moves with your voice and flashes green wherever a phrase\n"
-            "would be typed. It uses the microphone from the Sound tab.")
+            tr("Try the pause length without typing anything. Talk, and stop now and\n"
+               "then: the bar moves with your voice and flashes green wherever a phrase\n"
+               "would be typed. It uses the microphone from the Sound tab."))
         self.tap_meter = PauseMeter(num_segments=20)
         self._pause_reopen = MicReopen()
         test_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -213,8 +214,8 @@ class TypeAtPause(Tab):
         r += 1
 
         self.tap_status = Gtk.Label(
-            label="Press Test, then talk and stop now and then. A green flash means a "
-                  "phrase would be typed.",
+            label=tr("Press Test, then talk and stop now and then. A green flash means a "
+                     "phrase would be typed."),
             xalign=0)
         self.tap_status.set_line_wrap(True)
         self.tap_status.set_opacity(0.7)
@@ -222,10 +223,10 @@ class TypeAtPause(Tab):
 
     def _tap_update_summary(self):
         """The values beside the Adjust Type at pause button, as they are now."""
-        context = "on" if self.tap_context_check.get_active() else "off"
-        self.tap_fold.set_summary(
-            f"pause {self.tap_pause_spin.get_value():.1f} s"
-            f" \u00b7 punctuation from context {context}")
+        pause = tr("pause {seconds} s").format(seconds=f"{self.tap_pause_spin.get_value():.1f}")
+        context = (tr("punctuation from context on") if self.tap_context_check.get_active()
+                   else tr("punctuation from context off"))
+        self.tap_fold.set_summary(f"{pause} \u00b7 {context}")
 
     def show_choice(self):
         """Say under the dropdown what the choice does, also to a screen
@@ -288,11 +289,11 @@ class TypeAtPause(Tab):
             if stream is not None:      # opened but not started: free the mic
                 self._pause_reopen.closing = mic_stream.close(stream, wait=False)
             logger.warning(f"Type at pause's test couldn't open the microphone: {e}")
-            self.tap_status.set_text(f"Couldn't open the microphone: {e}")
+            self.tap_status.set_text(tr("Couldn't open the microphone:") + f" {e}")
             return
         self._pause_test_stream = stream
-        self.tap_test_btn.set_label("Stop")
-        self.tap_status.set_text("Listening\u2026 talk, then pause.")
+        self.tap_test_btn.set_label(tr("Stop"))
+        self.tap_status.set_text(tr("Listening\u2026 talk, then pause."))
 
     def _tap_show(self, test):
         """Draw *test*'s latest snapshot, unless it was stopped since (GTK thread)."""
@@ -326,6 +327,6 @@ class TypeAtPause(Tab):
         elif stream is not None:
             self._pause_reopen.closing = mic_stream.close(stream, wait=False)
         self._pause_reopen.call_off()
-        self.tap_test_btn.set_label("Test")
+        self.tap_test_btn.set_label(tr("Test"))
         self.tap_test_btn.set_sensitive(True)
         self.tap_meter.show_snapshot(0.0)

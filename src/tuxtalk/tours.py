@@ -18,6 +18,7 @@ from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from . import help_text, ui_style  # noqa: E402
 from .config import load_config  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -121,19 +122,20 @@ class TourWindow:
             box.pack_start(widget, False, False, 0)
         if tour.needs and not getattr(load_config(), tour.needs, False):
             needs = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
-            needs.set_markup(f'<span color="#FF9800">Turn on <b>{tour.where}</b> first, '
-                             f'then Apply.</span>')
+            needs.set_markup('<span color="#FF9800">' + tr(
+                "Turn on <b>{where}</b> first, then Apply.").format(where=tour.where)
+                + '</span>')
             box.pack_start(needs, False, False, 0)
         self.practice = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
-        self.practice.get_accessible().set_name("Practice box")
+        self.practice.get_accessible().set_name(tr("Practice box"))
         self.practice.get_buffer().connect("changed", self._on_typed)
         scroll = Gtk.ScrolledWindow(min_content_height=110)
         scroll.add(self.practice)
-        frame = Gtk.Frame(label="Practice box")
+        frame = Gtk.Frame(label=tr("Practice box"))
         frame.add(scroll)
         box.pack_start(frame, True, True, 0)
         self.worked = Gtk.Label(xalign=0)
-        self.worked.set_markup('<span color="#4CAF50"><b>✓ That worked.</b></span>')
+        self.worked.set_markup('<span color="#4CAF50"><b>' + tr("✓ That worked.") + '</b></span>')
         self.worked.set_no_show_all(True)
         box.pack_start(self.worked, False, False, 0)
         box.pack_start(self._buttons(), False, False, 0)
@@ -143,13 +145,13 @@ class TourWindow:
     def _buttons(self):
         """Close at the left; Back and Next (Done on the last step) at the right."""
         row = Gtk.Box(spacing=8)
-        close = Gtk.Button(label="Close")
+        close = Gtk.Button(label=tr("Close"))
         close.connect("clicked", lambda _b: self.window.destroy())
         row.pack_start(close, False, False, 0)
         self.next = Gtk.Button()
         self.next.connect("clicked", lambda _b: self._move(1))
         row.pack_end(self.next, False, False, 0)
-        self.back = Gtk.Button(label="Back")
+        self.back = Gtk.Button(label=tr("Back"))
         self.back.connect("clicked", lambda _b: self._move(-1))
         row.pack_end(self.back, False, False, 0)
         return row
@@ -166,11 +168,12 @@ class TourWindow:
     def _show_step(self):
         """Show the step at .at, from what the practice box holds now."""
         steps = len(self.tour.steps)
-        self.count.set_text(f"{self.tour.title}, step {self.at + 1} of {steps}")
+        self.count.set_text(tr("{tour}, step {number} of {count}").format(
+            tour=self.tour.title, number=self.at + 1, count=steps))
         self.heading.set_text(self.step.title)
         self.text.set_markup(self.step.text)
         self.back.set_sensitive(self.at > 0)
-        self.next.set_label("Done" if self.at == steps - 1 else "Next")
+        self.next.set_label(tr("Done") if self.at == steps - 1 else tr("Next"))
         self.next.get_style_context().remove_class("suggested-action")
         self.worked.hide()
         self.before = self._text()
@@ -201,9 +204,9 @@ class TourWindow:
 def show_me(name, what):
     """A Show me button opening the tour *name*, for the setting *what*
     (said to a screen reader with it)."""
-    button = Gtk.Button(label="Show me")
-    button.set_tooltip_text("A short practice run, with a box to try it in")
-    button.get_accessible().set_name(f"Show me {what}")
+    button = Gtk.Button(label=tr("Show me"))
+    button.set_tooltip_text(tr("A short practice run, with a box to try it in"))
+    button.get_accessible().set_name(tr("Show me {what}").format(what=what))
     button.connect("clicked", lambda _b: show(name))
     return button
 

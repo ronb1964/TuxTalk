@@ -5,12 +5,14 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import stats as stats_module
+from .i18n import tr
 from .message_box import show_message
+from .plain_words import date_said
 from .prefs_tab import Page, Tab, subheading
 
-_PERIODS = [("today", "Today"), ("week", "Last 7 days"), ("all", "All time")]
-_ROWS = [("words", "Words"), ("dictations", "Dictations"),
-         ("seconds", "Time dictating"), ("saved", "Time saved *")]
+_PERIODS = [("today", tr("Today")), ("week", tr("Last 7 days")), ("all", tr("All time"))]
+_ROWS = [("words", tr("Words")), ("dictations", tr("Dictations")),
+         ("seconds", tr("Time dictating")), ("saved", tr("Time saved *"))]
 
 
 class StatsTab(Tab):
@@ -22,7 +24,7 @@ class StatsTab(Tab):
         # Tight spacing: the whole page fits the window without scrolling.
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7, hexpand=True)
         page = Page()
-        page.card("Your Dictation Stats", "📊").attach(vbox, 0, 0, 1, 1)
+        page.card(tr("Your Dictation Stats"), "📊").attach(vbox, 0, 0, 1, 1)
         self.subtitle = Gtk.Label(xalign=0)
         self.subtitle.set_line_wrap(True)
         vbox.pack_start(self.subtitle, False, False, 0)
@@ -52,7 +54,7 @@ class StatsTab(Tab):
     def _build_chart(self, vbox):
         """Words per day for the last two weeks, the speed line and the
         footnote on time saved."""
-        vbox.pack_start(subheading("Words per day, last 2 weeks"), False, False, 0)
+        vbox.pack_start(subheading(tr("Words per day, last 2 weeks")), False, False, 0)
         self.chart = Gtk.DrawingArea()
         self.chart.set_size_request(-1, 105)
         self.chart.connect("draw", self._draw_chart)
@@ -78,7 +80,7 @@ class StatsTab(Tab):
         # it takes only a whole number between MIN and MAX.
         speed_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         speed_row.set_margin_top(4)
-        speed_label = Gtk.Label(label="Your typing speed:")
+        speed_label = Gtk.Label(label=tr("Your typing speed:"))
         speed_row.pack_start(speed_label, False, False, 0)
         self.typing_wpm_spin = Gtk.SpinButton.new_with_range(
             stats_module.MIN_TYPING_WPM, stats_module.MAX_TYPING_WPM, 1)
@@ -88,33 +90,33 @@ class StatsTab(Tab):
         self.typing_wpm_spin.set_value(
             stats_module.clamp_typing_wpm(self.config.get("typing_wpm", stats_module.TYPING_WPM)))
         self.typing_wpm_spin.set_tooltip_text(
-            "Most people type 35 to 45 words a minute. A free online typing test "
-            "will tell you yours. Used only to work out time saved.")
+            tr("Most people type 35 to 45 words a minute. A free online typing test "
+               "will tell you yours. Used only to work out time saved."))
         self.typing_wpm_spin.connect("value-changed", self._on_typing_wpm_changed)
         speed_row.pack_start(self.typing_wpm_spin, False, False, 0)
-        speed_row.pack_start(Gtk.Label(label="words a minute"), False, False, 0)
+        speed_row.pack_start(Gtk.Label(label=tr("words a minute")), False, False, 0)
         vbox.pack_start(speed_row, False, False, 0)
 
         vbox.pack_start(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL), False, False, 4)
 
         controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        keep = Gtk.CheckButton(label="Keep usage stats")
+        keep = Gtk.CheckButton(label=tr("Keep usage stats"))
         keep.set_active(bool(self.config.get("usage_stats", True)))
         keep.set_tooltip_text(
-            "Count words, dictations and speaking time per day. Turning this off "
-            "stops counting; the stats you already have stay until you reset them.")
+            tr("Count words, dictations and speaking time per day. Turning this off "
+               "stops counting; the stats you already have stay until you reset them."))
         keep.connect("toggled", lambda c: self.update_config("usage_stats", c.get_active()))
         controls.pack_start(keep, False, False, 0)
-        reset_btn = Gtk.Button(label="Reset Stats...")
-        reset_btn.set_tooltip_text("Delete all usage stats and start counting from zero")
+        reset_btn = Gtk.Button(label=tr("Reset Stats..."))
+        reset_btn.set_tooltip_text(tr("Delete all usage stats and start counting from zero"))
         reset_btn.connect("clicked", self._on_reset)
         controls.pack_end(reset_btn, False, False, 0)
         vbox.pack_start(controls, False, False, 0)
 
         privacy = Gtk.Label(xalign=0)
         privacy.set_line_wrap(True)
-        privacy.set_text("Only these numbers are kept, on this computer. "
-                         "TuxTalk never saves what you said.")
+        privacy.set_text(tr("Only these numbers are kept, on this computer. "
+                            "TuxTalk never saves what you said."))
         vbox.pack_start(privacy, False, False, 0)
 
     def refresh(self):
@@ -130,27 +132,30 @@ class StatsTab(Tab):
 
         if stats_module.is_damaged():
             self.subtitle.set_text(
-                "Your stats file couldn't be read, so nothing is being counted. "
-                "Reset Stats below starts it fresh.")
+                tr("Your stats file couldn't be read, so nothing is being counted. "
+                   "Reset Stats below starts it fresh."))
         elif data["first_day"] is None:
             self.subtitle.set_text(
-                "Nothing counted yet. Dictate something and your stats show up here.")
+                tr("Nothing counted yet. Dictate something and your stats show up here."))
         else:
-            since = data["first_day"].strftime("%B %-d, %Y")
+            since = date_said(data["first_day"])
             streak = data["streak"]
-            streak_text = (f" You've dictated {streak} days in a row." if streak >= 2 else "")
-            self.subtitle.set_text(f"Counting since {since}.{streak_text}")
+            text = tr("Counting since {date}.").format(date=since)
+            if streak >= 2:
+                text += " " + tr("You've dictated {count} days in a row.").format(count=streak)
+            self.subtitle.set_text(text)
 
-        self.footnote.set_text(
-            f"* Time saved is how long typing the same words would take at your "
-            f"typing speed ({typing_wpm} words a minute), minus the time you spent dictating.")
+        self.footnote.set_text(tr(
+            "* Time saved is how long typing the same words would take at your typing speed "
+            "({wpm} words a minute), minus the time you spent dictating.").format(wpm=typing_wpm))
 
         if data["wpm"]:
             times = data["wpm"] / typing_wpm
-            compare = (f" That's about {times:.1f} times as fast as you type."
-                       if times >= 1.2 else f" Your typing speed is set to {typing_wpm}.")
-            self.speed.set_text(
-                f"You dictate about {data['wpm']} words a minute, pauses included.{compare}")
+            compare = (tr("That's about {times} times as fast as you type.").format(
+                times=f"{times:.1f}") if times >= 1.2
+                else tr("Your typing speed is set to {wpm}.").format(wpm=typing_wpm))
+            self.speed.set_text(tr("You dictate about {wpm} words a minute, pauses included.")
+                                .format(wpm=data["wpm"]) + " " + compare)
             self.speed.show()
         else:
             self.speed.set_text("")
@@ -213,18 +218,19 @@ class StatsTab(Tab):
         if most:
             cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.6)
             cr.move_to(2, 11)
-            cr.show_text(f"most: {most:,} word{'' if most == 1 else 's'}")
+            cr.show_text(tr("most: 1 word") if most == 1
+                         else tr("most: {count} words").format(count=f"{most:,}"))
         return False
 
     def _on_reset(self, _button):
         """Reset Stats..., after asking: every count goes."""
         answer = show_message(
-            self.window, Gtk.MessageType.WARNING, "Reset your usage stats?",
-            "This deletes every count so far and starts again from zero. It can't be undone.",
-            [("Cancel", Gtk.ResponseType.CANCEL), ("Reset Stats", Gtk.ResponseType.OK)])
+            self.window, Gtk.MessageType.WARNING, tr("Reset your usage stats?"),
+            tr("This deletes every count so far and starts again from zero. It can't be undone."),
+            [(tr("Cancel"), Gtk.ResponseType.CANCEL), (tr("Reset Stats"), Gtk.ResponseType.OK)])
         if answer == Gtk.ResponseType.OK:
             if not stats_module.reset():
-                show_message(self.window, Gtk.MessageType.ERROR, "Your stats couldn't be reset",
-                             "A stats file couldn't be deleted, or a dictation was "
-                             "being counted. Try again; the log says why.")
+                show_message(self.window, Gtk.MessageType.ERROR, tr("Your stats couldn't be reset"),
+                             tr("A stats file couldn't be deleted, or a dictation was "
+                                "being counted. Try again; the log says why."))
             self.refresh()

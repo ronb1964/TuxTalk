@@ -17,6 +17,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: commands_reference.py
+msgid "Voice editing"
+msgstr "Bearbeiten per Stimme"
+
+#: commands_reference.py
+msgid "Select and move by voice"
+msgstr "Markieren und bewegen per Stimme"
+
+#: commands_reference.py
+msgid "Apps, windows, keys and the mouse by voice"
+msgstr "Apps, Fenster, Tasten und Maus per Stimme"
+
 #: download_progress_dialog.py
 msgid "CUDA Libraries"
 msgstr "CUDA-Bibliotheken"
@@ -43,7 +55,8 @@ msgid "Can't stop"
 msgstr "Nicht abbrechbar"
 
 #: download_progress_dialog.py prefs.py prefs_ai.py prefs_key_capture.py
-#: prefs_language.py prefs_text.py setup_complete_dialog.py
+#: prefs_language.py prefs_stats.py prefs_text.py prefs_words.py
+#: setup_complete_dialog.py
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -78,7 +91,7 @@ msgstr "{name} abgebrochen"
 msgid "Complete!"
 msgstr "Fertig!"
 
-#: download_progress_dialog.py prefs_indicator.py
+#: download_progress_dialog.py prefs_indicator.py tours.py
 msgid "Done"
 msgstr "Fertig"
 
@@ -364,6 +377,60 @@ msgstr "<b>„Toggle dictation“</b> - einmal tippen zum Starten, noch einmal z
 msgid "{hotkey} types the newest one again"
 msgstr "{hotkey} tippt das neueste noch einmal"
 
+#: hotkey_labels.py
+msgid "opens Help in many apps"
+msgstr "öffnet in vielen Apps die Hilfe"
+
+#: hotkey_labels.py
+msgid "reloads the page in browsers"
+msgstr "lädt im Browser die Seite neu"
+
+#: hotkey_labels.py
+msgid "full screen in browsers"
+msgstr "Vollbild im Browser"
+
+#: hotkey_labels.py
+msgid "developer tools in browsers"
+msgstr "Entwicklerwerkzeuge im Browser"
+
+#: hotkey_labels.py
+msgid "stops working as Ctrl"
+msgstr "funktioniert nicht mehr als Strg"
+
+#: hotkey_labels.py
+msgid "stops working as Alt"
+msgstr "funktioniert nicht mehr als Alt"
+
+#: hotkey_labels.py
+msgid "Ctrl+Space stops working in apps while dictation is on"
+msgstr "Strg+Leertaste geht in Apps nicht, solange das Diktat an ist"
+
+#: hotkey_labels.py
+msgid "Double-tap the toggle key for hands-free"
+msgstr "Start/Stopp-Taste zweimal tippen für freihändig"
+
+#: hotkey_labels.py
+#, python-brace-format
+msgid "Double-tap {key} for hands-free"
+msgstr "{key} zweimal tippen für freihändig"
+
+#: hotkey_labels.py
+#, python-brace-format
+msgid "your AltGr key: stops typing {characters}"
+msgstr "Ihre AltGr-Taste: tippt nicht mehr {characters}"
+
+#: hotkey_labels.py
+msgid "your AltGr key"
+msgstr "Ihre AltGr-Taste"
+
+#: hotkey_labels.py
+msgid "your Compose key: stops working as Compose"
+msgstr "Ihre Compose-Taste: funktioniert nicht mehr als Compose"
+
+#: hotkey_labels.py
+msgid "; asks for your password once"
+msgstr "; fragt einmal nach Ihrem Passwort"
+
 #: hotkey_test_dialog.py
 msgid "Push-to-talk"
 msgstr "Drücken zum Sprechen"
@@ -479,10 +546,183 @@ msgstr "Diese Taste kann nicht zum Diktieren dienen. Wählen Sie F1 bis F24, Str
 msgid "{key} is already your other hotkey. Pick a different key."
 msgstr "{key} ist schon Ihr anderes Tastenkürzel. Wählen Sie eine andere Taste."
 
+#: mic_test.py
+msgid "⚠️ Your room is noisy: a headset, or the mic closer to your mouth, will help"
+msgstr "⚠️ Ihr Raum ist laut: Ein Headset oder das Mikrofon näher am Mund hilft"
+
+#: mic_test.py
+msgid "Click 'Start Recording' and speak to test your mic levels"
+msgstr "Klicken Sie auf „Aufnahme starten“ und sprechen Sie, um den Mikrofonpegel zu testen"
+
+#: mic_test.py
+msgid "Start Recording"
+msgstr "Aufnahme starten"
+
+#: mic_test.py
+msgid "Stop Recording"
+msgstr "Aufnahme stoppen"
+
+#: mic_test.py
+msgid "Replay"
+msgstr "Wiedergeben"
+
+#: mic_test.py
+msgid "Replay the test recording"
+msgstr "Die Testaufnahme wiedergeben"
+
+#: mic_test.py
+msgid "Input Level:"
+msgstr "Eingangspegel:"
+
+#: mic_test.py
+msgid ""
+"Green = safe levels, Yellow = getting loud, Red = too loud!\n"
+"Aim to stay mostly in the green with occasional yellow peaks."
+msgstr ""
+"Grün = sicherer Pegel, Gelb = wird laut, Rot = zu laut!\n"
+"Bleiben Sie meist im Grünen, mit gelegentlichen gelben Spitzen."
+
+#: mic_test.py
+msgid "Recording failed!"
+msgstr "Aufnahme fehlgeschlagen!"
+
+#: mic_test.py
+msgid "🎤 Recording... speak normally"
+msgstr "🎤 Aufnahme... sprechen Sie normal"
+
+#: mic_test.py
+msgid "No audio detected"
+msgstr "Kein Ton erkannt"
+
+#: mic_test.py
+msgid "⚠️ Too quiet - speak louder or move closer to the mic"
+msgstr "⚠️ Zu leise – sprechen Sie lauter oder gehen Sie näher ans Mikrofon"
+
+#: mic_test.py
+msgid "⚠️ Too loud - reduce volume to avoid distortion"
+msgstr "⚠️ Zu laut – verringern Sie die Lautstärke, um Verzerrung zu vermeiden"
+
+#: mic_test.py
+msgid "⚠️ A bit quiet - try speaking louder for best results"
+msgstr "⚠️ Etwas leise – sprechen Sie lauter für die besten Ergebnisse"
+
+#: mic_test.py
+msgid "✓ Good levels - should transcribe well!"
+msgstr "✓ Guter Pegel – sollte gut erkannt werden!"
+
+#: mic_test.py
+msgid "✓ Good levels"
+msgstr "✓ Guter Pegel"
+
+#: mic_test.py
+msgid "the sound output isn't answering"
+msgstr "die Tonausgabe antwortet nicht"
+
+#: mic_test.py
+msgid "Playback failed!"
+msgstr "Wiedergabe fehlgeschlagen!"
+
 #: plain_words.py
 #, python-brace-format
 msgid "{first} and {last}"
 msgstr "{first} und {last}"
+
+#: plain_words.py
+msgid "Apr"
+msgstr "Apr."
+
+#: plain_words.py
+msgid "Feb"
+msgstr "Feb."
+
+#: plain_words.py
+msgid "Jan"
+msgstr "Jan."
+
+#: plain_words.py
+msgid "Jun"
+msgstr "Juni"
+
+#: plain_words.py
+msgid "Mar"
+msgstr "März"
+
+#: plain_words.py
+msgid "May"
+msgstr "Mai"
+
+#: plain_words.py
+msgid "Aug"
+msgstr "Aug."
+
+#: plain_words.py
+msgid "Dec"
+msgstr "Dez."
+
+#: plain_words.py
+msgid "Jul"
+msgstr "Juli"
+
+#: plain_words.py
+msgid "Nov"
+msgstr "Nov."
+
+#: plain_words.py
+msgid "Oct"
+msgstr "Okt."
+
+#: plain_words.py
+msgid "Sep"
+msgstr "Sep."
+
+#: plain_words.py
+msgid "April"
+msgstr "April"
+
+#: plain_words.py
+msgid "February"
+msgstr "Februar"
+
+#: plain_words.py
+msgid "January"
+msgstr "Januar"
+
+#: plain_words.py
+msgid "March"
+msgstr "März"
+
+#: plain_words.py
+msgid "August"
+msgstr "August"
+
+#: plain_words.py
+msgid "July"
+msgstr "Juli"
+
+#: plain_words.py
+msgid "June"
+msgstr "Juni"
+
+#: plain_words.py
+msgid "October"
+msgstr "Oktober"
+
+#: plain_words.py
+msgid "September"
+msgstr "September"
+
+#: plain_words.py
+msgid "December"
+msgstr "Dezember"
+
+#: plain_words.py
+msgid "November"
+msgstr "November"
+
+#: plain_words.py
+#, python-brace-format
+msgid "{month} {day}, {year}"
+msgstr "{day}. {month} {year}"
 
 #: portaudio_setup.py
 msgid "PortAudio is already installed!"
@@ -549,7 +789,7 @@ msgstr "Ton"
 msgid "Text"
 msgstr "Text"
 
-#: prefs.py
+#: prefs.py prefs_stats.py
 msgid "Words"
 msgstr "Wörter"
 
@@ -1308,7 +1548,7 @@ msgstr ""
 "Das Diktat ist während des Tests pausiert.\n"
 "Schließen Sie dieses Fenster, um fortzufahren."
 
-#: prefs_hotkey_test.py prefs_speech.py
+#: prefs_hotkey_test.py prefs_speech.py tours.py
 msgid "Close"
 msgstr "Schließen"
 
@@ -1610,7 +1850,7 @@ msgstr "Den Computer steuern"
 msgid "Seeing your words as you talk"
 msgstr "Ihre Worte beim Sprechen sehen"
 
-#: prefs_labs.py
+#: prefs_labs.py prefs_wake_words.py
 msgid "Wake word"
 msgstr "Aktivierungswort"
 
@@ -2225,6 +2465,137 @@ msgstr "Wechsel zu CUDA nicht möglich"
 #: prefs_speech.py
 msgid "CUDA is downloaded, but the setting couldn't be saved. Click Apply to try again."
 msgstr "CUDA ist heruntergeladen, aber die Einstellung konnte nicht gespeichert werden. Klicken Sie auf Übernehmen, um es erneut zu versuchen."
+
+#: prefs_stats.py
+msgid "All time"
+msgstr "Insgesamt"
+
+#: prefs_stats.py
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+#: prefs_stats.py
+msgid "Today"
+msgstr "Heute"
+
+#: prefs_stats.py
+msgid "Dictations"
+msgstr "Diktate"
+
+#: prefs_stats.py
+msgid "Time dictating"
+msgstr "Diktierzeit"
+
+#: prefs_stats.py
+msgid "Time saved *"
+msgstr "Gesparte Zeit *"
+
+#: prefs_stats.py
+msgid "Your Dictation Stats"
+msgstr "Ihre Diktat-Statistik"
+
+#: prefs_stats.py
+msgid "Words per day, last 2 weeks"
+msgstr "Wörter pro Tag, letzte 2 Wochen"
+
+#: prefs_stats.py
+msgid "Your typing speed:"
+msgstr "Ihre Tippgeschwindigkeit:"
+
+#: prefs_stats.py
+msgid "Most people type 35 to 45 words a minute. A free online typing test will tell you yours. Used only to work out time saved."
+msgstr "Die meisten tippen 35 bis 45 Wörter pro Minute. Ein kostenloser Tipptest im Internet verrät Ihnen Ihre. Dient nur zur Berechnung der gesparten Zeit."
+
+#: prefs_stats.py
+msgid "words a minute"
+msgstr "Wörter pro Minute"
+
+#: prefs_stats.py
+msgid "Keep usage stats"
+msgstr "Nutzungsstatistik führen"
+
+#: prefs_stats.py
+msgid "Count words, dictations and speaking time per day. Turning this off stops counting; the stats you already have stay until you reset them."
+msgstr "Zählt Wörter, Diktate und Sprechzeit pro Tag. Ausschalten beendet das Zählen; die vorhandene Statistik bleibt, bis Sie sie zurücksetzen."
+
+#: prefs_stats.py
+msgid "Reset Stats..."
+msgstr "Statistik zurücksetzen..."
+
+#: prefs_stats.py
+msgid "Delete all usage stats and start counting from zero"
+msgstr "Die ganze Nutzungsstatistik löschen und bei null neu zählen"
+
+#: prefs_stats.py
+msgid "Only these numbers are kept, on this computer. TuxTalk never saves what you said."
+msgstr "Nur diese Zahlen werden gespeichert, auf diesem Computer. TuxTalk speichert nie, was Sie gesagt haben."
+
+#: prefs_stats.py
+msgid "Your stats file couldn't be read, so nothing is being counted. Reset Stats below starts it fresh."
+msgstr "Ihre Statistikdatei konnte nicht gelesen werden, daher wird nichts gezählt. Statistik zurücksetzen unten fängt neu an."
+
+#: prefs_stats.py
+msgid "Nothing counted yet. Dictate something and your stats show up here."
+msgstr "Noch nichts gezählt. Diktieren Sie etwas, dann erscheint Ihre Statistik hier."
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "Counting since {date}."
+msgstr "Gezählt seit {date}."
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "You've dictated {count} days in a row."
+msgstr "Sie haben {count} Tage hintereinander diktiert."
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "* Time saved is how long typing the same words would take at your typing speed ({wpm} words a minute), minus the time you spent dictating."
+msgstr "* Die gesparte Zeit ist, wie lange das Tippen derselben Wörter in Ihrem Tempo ({wpm} Wörter pro Minute) dauern würde, abzüglich der Zeit, die Sie diktiert haben."
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "That's about {times} times as fast as you type."
+msgstr "Das ist etwa {times}-mal so schnell, wie Sie tippen."
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "Your typing speed is set to {wpm}."
+msgstr "Ihre Tippgeschwindigkeit ist auf {wpm} eingestellt."
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "You dictate about {wpm} words a minute, pauses included."
+msgstr "Sie diktieren etwa {wpm} Wörter pro Minute, Pausen eingerechnet."
+
+#: prefs_stats.py
+msgid "most: 1 word"
+msgstr "höchstens: 1 Wort"
+
+#: prefs_stats.py
+#, python-brace-format
+msgid "most: {count} words"
+msgstr "höchstens: {count} Wörter"
+
+#: prefs_stats.py
+msgid "Reset your usage stats?"
+msgstr "Ihre Nutzungsstatistik zurücksetzen?"
+
+#: prefs_stats.py
+msgid "This deletes every count so far and starts again from zero. It can't be undone."
+msgstr "Damit werden alle bisherigen Zählungen gelöscht und es beginnt bei null. Das lässt sich nicht rückgängig machen."
+
+#: prefs_stats.py
+msgid "Reset Stats"
+msgstr "Statistik zurücksetzen"
+
+#: prefs_stats.py
+msgid "Your stats couldn't be reset"
+msgstr "Ihre Statistik konnte nicht zurückgesetzt werden"
+
+#: prefs_stats.py
+msgid "A stats file couldn't be deleted, or a dictation was being counted. Try again; the log says why."
+msgstr "Eine Statistikdatei konnte nicht gelöscht werden, oder ein Diktat wurde gerade gezählt. Versuchen Sie es erneut; das Protokoll sagt, warum."
 
 #: prefs_system.py
 msgid "Check for Updates installs the new .deb or .rpm through your package manager, with your password."
@@ -3768,6 +4139,468 @@ msgstr "Protokoll gelöscht."
 msgid "Some of the log couldn't be erased."
 msgstr "Ein Teil des Protokolls konnte nicht gelöscht werden."
 
+#: prefs_type_at_pause.py
+msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."
+msgstr "Der Test kann nicht laufen: Die Spracherkennung von TuxTalk wurde nicht geladen, daher hört auch Bei Pause schreiben keine Pausen. Das Protokoll sagt, warum."
+
+#: prefs_type_at_pause.py
+msgid "The test stopped: TuxTalk's voice detector failed while it listened. The log says why."
+msgstr "Der Test wurde beendet: Die Spracherkennung von TuxTalk ist beim Zuhören ausgefallen. Das Protokoll sagt, warum."
+
+#: prefs_type_at_pause.py
+msgid "Nothing extra"
+msgstr "Nichts weiter"
+
+#: prefs_type_at_pause.py
+msgid "Your words are typed when you let go."
+msgstr "Ihre Worte werden geschrieben, wenn Sie loslassen."
+
+#: prefs_type_at_pause.py
+msgid "Show the words in a box"
+msgstr "Die Worte in einem Feld zeigen"
+
+#: prefs_type_at_pause.py
+msgid "A box by the recording indicator shows what you've said so far. Your words are typed when you let go. Needs the speech model on a graphics card."
+msgstr "Ein Feld neben der Aufnahmeanzeige zeigt, was Sie bisher gesagt haben. Ihre Worte werden geschrieben, wenn Sie loslassen. Braucht das Sprachmodell auf einer Grafikkarte."
+
+#: prefs_type_at_pause.py
+msgid "Type each phrase when you pause"
+msgstr "Jeden Satzteil bei einer Pause schreiben"
+
+#: prefs_type_at_pause.py
+msgid "Each phrase is typed as soon as you pause. Nothing typed is changed afterwards. Works on the processor too."
+msgstr "Jeder Satzteil wird geschrieben, sobald Sie eine Pause machen. Geschriebenes wird danach nicht mehr geändert. Läuft auch auf dem Prozessor."
+
+#: prefs_type_at_pause.py
+msgid "Your speech model runs on the processor, so the box won't open: it needs the model on a graphics card (Dictation → Change model or device)."
+msgstr "Ihr Sprachmodell läuft auf dem Prozessor, daher öffnet sich das Feld nicht: Es braucht das Modell auf einer Grafikkarte (Diktat → Modell oder Gerät ändern)."
+
+#: prefs_type_at_pause.py
+msgid "Adjust Type at pause"
+msgstr "Bei Pause schreiben anpassen"
+
+#: prefs_type_at_pause.py
+msgid "Hide Type at pause"
+msgstr "Bei Pause schreiben ausblenden"
+
+#: prefs_type_at_pause.py
+msgid "While you talk"
+msgstr "Während Sie sprechen"
+
+#: prefs_type_at_pause.py
+msgid ""
+"Show the words in a box: see what you've said so far, then it's all\n"
+"typed when you let go.\n"
+"Type each phrase when you pause: each phrase goes into the app as you\n"
+"go. Whether a pause ends a sentence is decided once the next words are heard."
+msgstr ""
+"Die Worte in einem Feld zeigen: Sehen Sie, was Sie bisher gesagt haben, dann wird alles\n"
+"geschrieben, wenn Sie loslassen.\n"
+"Jeden Satzteil bei einer Pause schreiben: Jeder Satzteil kommt gleich in die App.\n"
+"Ob eine Pause einen Satz beendet, wird entschieden, sobald die nächsten Worte zu hören sind."
+
+#: prefs_type_at_pause.py
+msgid "Punctuation from context: decide the mark at a pause by hearing both sides (slower on a weak graphics chip)"
+msgstr "Satzzeichen aus dem Zusammenhang: das Zeichen an einer Pause entscheiden, indem beide Seiten gehört werden (langsamer auf einem schwachen Grafikchip)"
+
+#: prefs_type_at_pause.py
+msgid "Pause length:"
+msgstr "Pausenlänge:"
+
+#: prefs_type_at_pause.py
+msgid ""
+"How long you stay quiet before the phrase so far is typed.\n"
+"It's always kept shorter than the hands-free stop."
+msgstr ""
+"Wie lange Sie still sind, bevor der bisherige Satzteil geschrieben wird.\n"
+"Es bleibt immer kürzer als das Ende von freihändig."
+
+#: prefs_type_at_pause.py
+msgid "Test"
+msgstr "Testen"
+
+#: prefs_type_at_pause.py
+msgid ""
+"Try the pause length without typing anything. Talk, and stop now and\n"
+"then: the bar moves with your voice and flashes green wherever a phrase\n"
+"would be typed. It uses the microphone from the Sound tab."
+msgstr ""
+"Probieren Sie die Pausenlänge aus, ohne etwas zu schreiben. Sprechen Sie und halten Sie\n"
+"ab und zu inne: Der Balken bewegt sich mit Ihrer Stimme und blinkt grün, wo ein Satzteil\n"
+"geschrieben würde. Er nutzt das Mikrofon aus dem Tab Ton."
+
+#: prefs_type_at_pause.py
+msgid "Press Test, then talk and stop now and then. A green flash means a phrase would be typed."
+msgstr "Drücken Sie Testen, sprechen Sie dann und halten Sie ab und zu inne. Ein grünes Blinken heißt, dass ein Satzteil geschrieben würde."
+
+#: prefs_type_at_pause.py
+#, python-brace-format
+msgid "pause {seconds} s"
+msgstr "Pause {seconds} s"
+
+#: prefs_type_at_pause.py
+msgid "punctuation from context on"
+msgstr "Satzzeichen aus dem Zusammenhang an"
+
+#: prefs_type_at_pause.py
+msgid "punctuation from context off"
+msgstr "Satzzeichen aus dem Zusammenhang aus"
+
+#: prefs_type_at_pause.py
+msgid "Couldn't open the microphone:"
+msgstr "Das Mikrofon ließ sich nicht öffnen:"
+
+#: prefs_type_at_pause.py
+msgid "Stop"
+msgstr "Stopp"
+
+#: prefs_type_at_pause.py
+msgid "Listening… talk, then pause."
+msgstr "Hört zu… sprechen Sie, dann eine Pause."
+
+#: prefs_wake_words.py
+msgid "Rarely starts by mistake: few everyday words sound like it."
+msgstr "Startet selten aus Versehen: Wenige Alltagswörter klingen so."
+
+#: prefs_wake_words.py
+msgid "Shorter to say, but it starts by mistake more often, since “okay, tucks” sounds the same."
+msgstr "Kürzer zu sagen, startet aber öfter aus Versehen, weil „okay, tucks“ gleich klingt."
+
+#: prefs_wake_words.py
+msgid "Normal"
+msgstr "Normal"
+
+#: prefs_wake_words.py
+msgid "Strict"
+msgstr "Streng"
+
+#: prefs_wake_words.py
+msgid "Works even with a TV or radio on in the room."
+msgstr "Funktioniert auch, wenn im Raum Fernseher oder Radio laufen."
+
+#: prefs_wake_words.py
+msgid "Starts by mistake even less often, but works best in a quiet room."
+msgstr "Startet noch seltener aus Versehen, klappt aber am besten in einem ruhigen Raum."
+
+#: prefs_wake_words.py
+msgid "Needs sherpa-onnx, which isn't installed: on Arch, install python-sherpa-onnx from the AUR, then restart TuxTalk."
+msgstr "Braucht sherpa-onnx, das nicht installiert ist: Installieren Sie unter Arch python-sherpa-onnx aus dem AUR und starten Sie TuxTalk dann neu."
+
+#: prefs_wake_words.py
+msgid "So a voice in a video, a song or a call can't start a dictation."
+msgstr "Damit eine Stimme in einem Video, einem Lied oder einem Anruf kein Diktat startet."
+
+#: prefs_wake_words.py
+msgid "It also stops listening on battery, while the screen is locked and while another app uses the microphone. To stop it yourself, use Pause Wake Word in the tray menu, or the key under Dictation, More shortcuts."
+msgstr "Es hört auch im Akkubetrieb, bei gesperrtem Bildschirm und während eine andere App das Mikrofon nutzt, nicht zu. Um es selbst anzuhalten, nutzen Sie Aktivierungswort pausieren im Menü des Infobereichs oder die Taste unter Diktat, Mehr Tastenkürzel zeigen."
+
+#: prefs_wake_words.py
+msgid "Start dictating by saying “Hey TuxTalk”"
+msgstr "Mit „Hey TuxTalk“ das Diktat starten"
+
+#: prefs_wake_words.py
+msgid ""
+"Say the wake word, hear the beep, then say what you want typed. Stop talking\n"
+"and it's typed, as with hands-free. Nothing said after the beep: nothing typed.\n"
+"Everything is heard on this computer. While it waits it uses about 2% of one\n"
+"processor core."
+msgstr ""
+"Sagen Sie das Aktivierungswort, warten Sie auf den Ton und sagen Sie dann, was geschrieben werden soll. Hören Sie auf\n"
+"zu sprechen, und es wird geschrieben, wie bei freihändig. Nichts nach dem Ton gesagt: nichts geschrieben.\n"
+"Alles wird auf diesem Computer gehört. Beim Warten braucht es etwa 2 % eines\n"
+"Prozessorkerns."
+
+#: prefs_wake_words.py
+msgid "Hands-free, without touching a key: say it, hear the beep, then say what you want typed."
+msgstr "Freihändig, ohne eine Taste: Sagen Sie es, warten Sie auf den Ton und sagen Sie dann, was geschrieben werden soll."
+
+#: prefs_wake_words.py
+msgid "Adjust wake word"
+msgstr "Aktivierungswort anpassen"
+
+#: prefs_wake_words.py
+msgid "Hide wake word settings"
+msgstr "Einstellungen zum Aktivierungswort ausblenden"
+
+#: prefs_wake_words.py
+msgid "What you say to start dictating."
+msgstr "Was Sie sagen, um das Diktat zu starten."
+
+#: prefs_wake_words.py
+msgid "How strict"
+msgstr "Wie streng"
+
+#: prefs_wake_words.py
+msgid ""
+"Normal starts when either of its two listeners hears the wake word,\n"
+"Strict only when both do."
+msgstr ""
+"Normal startet, wenn einer seiner beiden Zuhörer das Aktivierungswort hört,\n"
+"Streng nur, wenn beide es hören."
+
+#: prefs_wake_words.py
+msgid "Stop listening while music or videos play"
+msgstr "Nicht zuhören, während Musik oder Videos laufen"
+
+#: prefs_wake_words.py
+msgid "Untick it to keep listening over music, if your speakers aren't loud."
+msgstr "Haken Sie es ab, um trotz Musik zuzuhören, wenn Ihre Lautsprecher nicht laut sind."
+
+#: prefs_wake_words.py
+msgid "stops while sound plays"
+msgstr "hört nicht zu, während Ton läuft"
+
+#: prefs_wake_words.py
+msgid "listens over sound"
+msgstr "hört trotz Ton zu"
+
+#: prefs_wake_words.py
+#, python-brace-format
+msgid "Start dictating hands-free by saying “{phrase}”"
+msgstr "Freihändig diktieren mit „{phrase}“"
+
+#: prefs_words.py
+msgid "<small>Click a snippet to edit it. Use \\n in the text for a line break, and wrap it in \"quotes\" to type it exactly as written. Snippets are saved when you click Apply or OK; words are saved right away. Both work from your next dictation.</small>"
+msgstr "<small>Klicken Sie auf einen Textbaustein, um ihn zu bearbeiten. Schreiben Sie \\n für einen Zeilenumbruch, und setzen Sie den Text in \"Anführungszeichen\", damit er genau so geschrieben wird. Textbausteine werden mit Übernehmen oder OK gespeichert, Wörter sofort. Beide wirken ab Ihrem nächsten Diktat.</small>"
+
+#: prefs_words.py settings_backup.py
+msgid "Your Words"
+msgstr "Ihre Wörter"
+
+#: prefs_words.py
+msgid "Names and terms TuxTalk spells your way. Add what it hears them as, and it fixes those too."
+msgstr "Namen und Begriffe, die TuxTalk so schreibt, wie Sie es wollen. Fügen Sie hinzu, was es stattdessen hört, dann korrigiert es auch das."
+
+#: prefs_words.py
+msgid "Spelled"
+msgstr "Geschrieben"
+
+#: prefs_words.py
+msgid "Also fixes when it hears"
+msgstr "Korrigiert auch, wenn es hört"
+
+#: prefs_words.py
+msgid "Add Word"
+msgstr "Wort hinzufügen"
+
+#: prefs_words.py
+msgid "Add a name or term to spell your way"
+msgstr "Einen Namen oder Begriff hinzufügen, den es Ihrer Schreibweise nach schreibt"
+
+#: prefs_words.py
+msgid "Change the selected word or what TuxTalk hears it as"
+msgstr "Das markierte Wort ändern oder was TuxTalk stattdessen hört"
+
+#: prefs_words.py
+msgid "Edit Word..."
+msgstr "Wort bearbeiten..."
+
+#: prefs_words.py
+msgid "Remove Word"
+msgstr "Wort entfernen"
+
+#: prefs_words.py
+msgid "Remove the selected word"
+msgstr "Das markierte Wort entfernen"
+
+#: prefs_words.py tray_menu.py
+msgid "Fix a Word..."
+msgstr "Ein Wort korrigieren..."
+
+#: prefs_words.py
+msgid "Teach TuxTalk a word from one of your recent dictations"
+msgstr "TuxTalk ein Wort aus einem Ihrer letzten Diktate beibringen"
+
+#: prefs_words.py
+msgid "Offer to remember a word I fix by hand after dictating"
+msgstr "Anbieten, ein Wort zu merken, das ich nach dem Diktat von Hand korrigiere"
+
+#: prefs_words.py
+msgid ""
+"Retype a name TuxTalk got wrong (“cooper netties” to “Kubernetes”) and start\n"
+"your next dictation: a small note asks whether to remember it, as Fix a Word\n"
+"would. No word is saved unless you click Remember.\n"
+"Or, after fixing it, hold your dictation key and say “remember that”:\n"
+"that works with this box off too.\n"
+"\n"
+"It reads the text around the cursor, in apps that allow it, as fitting the\n"
+"sentence does. English only for now."
+msgstr ""
+"Tippen Sie einen Namen neu, den TuxTalk falsch geschrieben hat („cooper netties“ zu „Kubernetes“), und starten Sie\n"
+"Ihr nächstes Diktat: Ein kleiner Hinweis fragt, ob er gemerkt werden soll, wie bei\n"
+"Ein Wort korrigieren. Kein Wort wird gespeichert, ohne dass Sie auf Merken klicken.\n"
+"Oder halten Sie nach dem Korrigieren Ihre Diktiertaste und sagen Sie „remember that“:\n"
+"das geht auch, wenn dieses Kästchen aus ist.\n"
+"\n"
+"Es liest den Text um den Cursor, in Apps, die das erlauben, wie das Einpassen\n"
+"in den Satz. Vorerst nur auf Englisch."
+
+#: prefs_words.py
+msgid "Snippets"
+msgstr "Textbausteine"
+
+#: prefs_words.py
+msgid "Say a short phrase and TuxTalk types the full text. For example, say \"my email\" and it types user@example.com."
+msgstr "Sagen Sie einen kurzen Ausdruck, und TuxTalk schreibt den ganzen Text. Sagen Sie zum Beispiel „meine E-Mail“, und es schreibt user@example.com."
+
+#: prefs_words.py
+msgid "You Say"
+msgstr "Sie sagen"
+
+#: prefs_words.py
+msgid "new phrase"
+msgstr "neuer Ausdruck"
+
+#: prefs_words.py
+msgid "TuxTalk Types"
+msgstr "TuxTalk schreibt"
+
+#: prefs_words.py
+msgid "replacement text"
+msgstr "Ersatztext"
+
+#: prefs_words.py
+msgid "Add Snippet"
+msgstr "Textbaustein hinzufügen"
+
+#: prefs_words.py
+msgid "Add a new snippet"
+msgstr "Einen neuen Textbaustein hinzufügen"
+
+#: prefs_words.py
+msgid "Change the selected snippet"
+msgstr "Den markierten Textbaustein ändern"
+
+#: prefs_words.py
+msgid "Edit Snippet..."
+msgstr "Textbaustein bearbeiten..."
+
+#: prefs_words.py
+msgid "Remove Snippet"
+msgstr "Textbaustein entfernen"
+
+#: prefs_words.py
+msgid "Remove the selected snippet"
+msgstr "Den markierten Textbaustein entfernen"
+
+#: prefs_words.py
+msgid "That phrase already fixes a word"
+msgstr "Dieser Ausdruck korrigiert schon ein Wort"
+
+#: prefs_words.py
+#, python-brace-format
+msgid "“{phrase}” is how TuxTalk hears {word}, under Your Words. Change it there, or pick a different phrase."
+msgstr "„{phrase}“ ist, wie TuxTalk {word} hört, unter Ihre Wörter. Ändern Sie es dort, oder wählen Sie einen anderen Ausdruck."
+
+#: prefs_words.py
+msgid "That phrase is already a snippet"
+msgstr "Dieser Ausdruck ist schon ein Textbaustein"
+
+#: prefs_words.py
+#, python-brace-format
+msgid "You already have a snippet for “{phrase}”. Change that one, or pick a different phrase."
+msgstr "Sie haben schon einen Textbaustein für „{phrase}“. Ändern Sie diesen, oder wählen Sie einen anderen Ausdruck."
+
+#: prefs_words.py
+msgid "Pick a snippet first"
+msgstr "Wählen Sie zuerst einen Textbaustein"
+
+#: prefs_words.py
+msgid "Click a snippet in the list, then Edit."
+msgstr "Klicken Sie auf einen Textbaustein in der Liste, dann auf Bearbeiten."
+
+#: prefs_words.py
+msgid "Snippet"
+msgstr "Textbaustein"
+
+#: prefs_words.py
+msgid "Save"
+msgstr "Speichern"
+
+#: prefs_words.py
+msgid "You say"
+msgstr "Sie sagen"
+
+#: prefs_words.py
+msgid "TuxTalk types"
+msgstr "TuxTalk schreibt"
+
+#: prefs_words.py
+msgid "<small>Use \\n in the text for a line break, and wrap it in \"quotes\" to type it exactly as written.</small>"
+msgstr "<small>Schreiben Sie \\n für einen Zeilenumbruch, und setzen Sie den Text in \"Anführungszeichen\", damit er genau so geschrieben wird.</small>"
+
+#: prefs_words.py
+msgid "Type what you'll say"
+msgstr "Tippen Sie, was Sie sagen werden"
+
+#: prefs_words.py
+msgid "A snippet needs a phrase to say."
+msgstr "Ein Textbaustein braucht einen Ausdruck zum Sagen."
+
+#: prefs_words.py
+msgid "Pick a word first"
+msgstr "Wählen Sie zuerst ein Wort"
+
+#: prefs_words.py
+msgid "Click a word in the list, then Edit. Double-clicking it works too."
+msgstr "Klicken Sie auf ein Wort in der Liste, dann auf Bearbeiten. Ein Doppelklick geht auch."
+
+#: prefs_words.py
+#, python-brace-format
+msgid "Remove {word}?"
+msgstr "{word} entfernen?"
+
+#: prefs_words.py
+#, python-brace-format
+msgid "TuxTalk stops spelling it your way, and stops fixing what it hears instead ({phrases})."
+msgstr "TuxTalk schreibt es nicht mehr Ihrer Schreibweise nach und korrigiert nicht mehr, was es stattdessen hört ({phrases})."
+
+#: prefs_words.py
+msgid "TuxTalk stops spelling it your way."
+msgstr "TuxTalk schreibt es nicht mehr Ihrer Schreibweise nach."
+
+#: prefs_words.py
+msgid "That word wasn't removed"
+msgstr "Das Wort wurde nicht entfernt"
+
+#: prefs_words.py
+msgid "Add a Word"
+msgstr "Ein Wort hinzufügen"
+
+#: prefs_words.py
+msgid "Your Word"
+msgstr "Ihr Wort"
+
+#: prefs_words.py
+msgid "What TuxTalk hears instead, <b>one per line</b> (if anything)"
+msgstr "Was TuxTalk stattdessen hört, <b>eines pro Zeile</b> (falls etwas)"
+
+#: prefs_words.py
+msgid "<small>Whisper models are told about your words before they listen. Every model, Parakeet included, fixes them when they come out split up or with the wrong capitals (“tux talk” becomes TuxTalk), and fixes what you list above.</small>"
+msgstr "<small>Whisper-Modelle kennen Ihre Wörter, bevor sie zuhören. Jedes Modell, auch Parakeet, korrigiert sie, wenn sie getrennt oder falsch großgeschrieben herauskommen („tux talk“ wird zu TuxTalk), und korrigiert, was Sie oben angeben.</small>"
+
+#: prefs_words.py
+msgid "That word wasn't saved"
+msgstr "Das Wort wurde nicht gespeichert"
+
+#: prefs_words.py
+msgid "Your snippets file can't be read, so its snippets don't show here and nothing can be saved to it."
+msgstr "Ihre Textbaustein-Datei lässt sich nicht lesen, daher erscheinen ihre Textbausteine hier nicht, und nichts kann darin gespeichert werden."
+
+#: prefs_words.py
+#, python-brace-format
+msgid "Fix or move {path} and they come back."
+msgstr "Reparieren oder verschieben Sie {path}, dann sind sie wieder da."
+
+#: prefs_words.py
+msgid "Your snippets weren't saved"
+msgstr "Ihre Textbausteine wurden nicht gespeichert"
+
+#: prefs_words.py
+#, python-brace-format
+msgid "TuxTalk can't read {path}, and saving over it would delete the snippets in it. Fix or move that file, then click Apply again. Your edits stay here until then."
+msgstr "TuxTalk kann {path} nicht lesen, und Überschreiben würde die Textbausteine darin löschen. Reparieren oder verschieben Sie die Datei und klicken Sie dann erneut auf Übernehmen. Ihre Änderungen bleiben bis dahin hier."
+
 #: recommend.py
 msgid "English"
 msgstr "Englisch"
@@ -4041,6 +4874,104 @@ msgstr "Akku sparen"
 msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
 msgstr "Whisper Tiny auf dem Prozessor, ruht nach 2 Minuten ohne Nutzung"
 
+#: settings_backup.py
+msgid "snippets and voice commands"
+msgstr "Textbausteine und Sprachbefehle"
+
+#: settings_backup.py
+#, python-brace-format
+msgid "Today {clock}"
+msgstr "Heute {clock}"
+
+#: settings_backup.py
+#, python-brace-format
+msgid "Yesterday {clock}"
+msgstr "Gestern {clock}"
+
+#: settings_backup.py
+#, python-brace-format
+msgid "{date}, {clock}"
+msgstr "{date}, {clock}"
+
+#: settings_backup.py
+msgid "There are no settings to back up yet."
+msgstr "Es gibt noch keine Einstellungen zum Sichern."
+
+#: settings_backup.py
+msgid "This file isn't a TuxTalk settings backup."
+msgstr "Diese Datei ist keine Sicherung der TuxTalk-Einstellungen."
+
+#: settings_backup.py
+msgid "This file is far too big to be a TuxTalk settings backup."
+msgstr "Diese Datei ist viel zu groß für eine Sicherung der TuxTalk-Einstellungen."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "This file isn't a TuxTalk settings backup, or it's damaged ({error})."
+msgstr "Diese Datei ist keine Sicherung der TuxTalk-Einstellungen, oder sie ist beschädigt ({error})."
+
+#: settings_backup.py
+msgid "This backup has no settings in it."
+msgstr "Diese Sicherung enthält keine Einstellungen."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "The settings in this backup are damaged ({file})."
+msgstr "Die Einstellungen in dieser Sicherung sind beschädigt ({file})."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "The backup uses {device}, which this computer doesn't have, so the Device stays on {kept}."
+msgstr "Die Sicherung nutzt {device}, das dieser Computer nicht hat, daher bleibt das Gerät auf {kept}."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "The backup uses {device}, which the speech library installed here can't use, so the Device stays on {kept}."
+msgstr "Die Sicherung nutzt {device}, das die hier installierte Sprachbibliothek nicht nutzen kann, daher bleibt das Gerät auf {kept}."
+
+#: settings_backup.py
+msgid "The backup's usage stats couldn't be saved, so your current stats were left as they are."
+msgstr "Die Nutzungsstatistik der Sicherung konnte nicht gespeichert werden, daher bleibt Ihre aktuelle Statistik, wie sie ist."
+
+#: settings_backup.py
+msgid "Your usage stats couldn't be read, so the backup's stats weren't added to them. Reset Stats on the Stats tab starts them fresh."
+msgstr "Ihre Nutzungsstatistik konnte nicht gelesen werden, daher wurde die der Sicherung nicht hinzugefügt. Statistik zurücksetzen im Tab Statistik fängt neu an."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "Your current settings couldn't be read, so nothing was changed ({error})."
+msgstr "Ihre aktuellen Einstellungen konnten nicht gelesen werden, daher wurde nichts geändert ({error})."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
+msgstr "Die Sicherung konnte nicht geladen werden ({error}), und {count} Ihrer Einstellungsdateien konnten auch nicht zurückgelegt werden. Die kurz zuvor gespeicherte Kopie steht unter Frühere Einstellungen: Stellen Sie sie wieder her, sobald Platz ist."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "The backup couldn't be loaded, so your settings are as they were ({error})."
+msgstr "Die Sicherung konnte nicht geladen werden, daher sind Ihre Einstellungen wie zuvor ({error})."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "{first} or {last}"
+msgstr "{first} oder {last}"
+
+#: settings_backup.py
+#, python-brace-format
+msgid "This backup has no {items}, so the ones on this computer were removed. Earlier settings, on the System tab, can bring them back."
+msgstr "Diese Sicherung hat keine {items}, daher wurden die auf diesem Computer entfernt. Frühere Einstellungen im Tab System kann sie zurückholen."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "This backup has no {items}, so the ones on this computer are removed. Earlier settings, on the System tab, can bring them back."
+msgstr "Diese Sicherung hat keine {items}, daher werden die auf diesem Computer entfernt. Frühere Einstellungen im Tab System kann sie zurückholen."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "Your current settings couldn't be saved as a copy first, so nothing was changed ({error})."
+msgstr "Ihre aktuellen Einstellungen konnten nicht zuerst als Kopie gespeichert werden, daher wurde nichts geändert ({error})."
+
 #: setup_complete_dialog.py tray_menu.py
 msgid "Voice Commands..."
 msgstr "Sprachbefehle..."
@@ -4189,6 +5120,45 @@ msgstr ""
 msgid "Next, try a first dictation in a practice box"
 msgstr "Als Nächstes ein erstes Diktat in einem Übungsfeld ausprobieren"
 
+#: tours.py
+#, python-brace-format
+msgid "Turn on <b>{where}</b> first, then Apply."
+msgstr "Schalten Sie zuerst <b>{where}</b> ein, dann Übernehmen."
+
+#: tours.py
+msgid "Practice box"
+msgstr "Übungsfeld"
+
+#: tours.py
+msgid "✓ That worked."
+msgstr "✓ Das hat geklappt."
+
+#: tours.py
+msgid "Back"
+msgstr "Zurück"
+
+#: tours.py
+#, python-brace-format
+msgid "{tour}, step {number} of {count}"
+msgstr "{tour}, Schritt {number} von {count}"
+
+#: tours.py
+msgid "Next"
+msgstr "Weiter"
+
+#: tours.py
+msgid "Show me"
+msgstr "Ausprobieren"
+
+#: tours.py
+msgid "A short practice run, with a box to try it in"
+msgstr "Eine kurze Übung, mit einem Feld zum Ausprobieren"
+
+#: tours.py
+#, python-brace-format
+msgid "Show me {what}"
+msgstr "{what} ausprobieren"
+
 #: tray_items.py
 msgid "Resume Wake Word (paused)"
 msgstr "Aktivierungswort fortsetzen (pausiert)"
@@ -4217,10 +5187,6 @@ msgstr "Aktivierungswort pausieren"
 #: tray_menu.py
 msgid "Loading the speech model..."
 msgstr "Das Sprachmodell wird geladen..."
-
-#: tray_menu.py
-msgid "Fix a Word..."
-msgstr "Ein Wort korrigieren..."
 
 #: tray_menu.py
 msgid "Transcribe a File..."

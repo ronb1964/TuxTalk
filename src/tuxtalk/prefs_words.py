@@ -8,6 +8,7 @@ from gi.repository import GLib, Gtk
 from . import config
 from .config import (ConfigNotLoadedError, load_custom_commands, merge_custom_command_edits,
                      save_custom_commands)
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
 from .prefs_tab import Page, Tab
@@ -102,65 +103,67 @@ class WordsTab(Tab):
         # line, it wraps to two, and the tab grows a scrollbar for the difference.
         tips.set_max_width_chars(90)
         tips.set_markup(
-            '<small>Click a snippet to edit it. Use \\n in the text for a line break, and '
-            'wrap it in "quotes" to type it exactly as written. Snippets are saved '
-            'when you click Apply or OK; words are saved right away. Both work from '
-            'your next dictation.</small>')
+            tr('<small>Click a snippet to edit it. Use \\n in the text for a line break, and '
+               'wrap it in "quotes" to type it exactly as written. Snippets are saved '
+               'when you click Apply or OK; words are saved right away. Both work from '
+               'your next dictation.</small>'))
         snippets.pack_start(tips, False, False, 0)
         return page
 
     def _build_words(self, page):
         """Your Words: saved as soon as a word is saved or removed, like Fix a
         Word, which adds to this list from the tray too."""
-        heading, vbox = _section(page, "Your Words", "📖",
-                           "Names and terms TuxTalk spells your way. Add what it hears them "
-                           "as, and it fixes those too.")
+        heading, vbox = _section(page, tr("Your Words"), "📖",
+                           tr("Names and terms TuxTalk spells your way. Add what it hears them "
+                              "as, and it fixes those too."))
         self.words_store = Gtk.ListStore(str, str)      # word, its mishearings
         # Fixed heights: a tree view measures its rows only once the window is
         # on screen, too late for the opening height (_fit_to_screen), so a
         # list sized by its rows opened squeezed. About six words; then it scrolls.
         self.words_tree = _table(vbox, self.words_store, 190)
         heading.set_mnemonic_widget(self.words_tree)   # what a screen reader names the list by
-        for i, (title, expand) in enumerate((("Spelled", False),
-                                             ("Also fixes when it hears", True))):
+        for i, (title, expand) in enumerate(((tr("Spelled"), False),
+                                             (tr("Also fixes when it hears"), True))):
             column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=i)
             column.set_expand(expand)
             column.set_min_width(150)
             self.words_tree.append_column(column)
         self.words_tree.connect("row-activated", lambda *_: self._on_edit_word(None))
         _buttons(vbox,
-                 ("Add Word", "Add a name or term to spell your way", self._on_add_word, False),
-                 ("Edit Word...", "Change the selected word or what TuxTalk hears it as",
+                 (tr("Add Word"), tr("Add a name or term to spell your way"),
+                  self._on_add_word, False),
+                 (tr("Edit Word..."), tr("Change the selected word or what TuxTalk hears it as"),
                   self._on_edit_word, False),
-                 ("Remove Word", "Remove the selected word", self._on_remove_word, False),
-                 ("Fix a Word...", "Teach TuxTalk a word from one of your recent dictations",
+                 (tr("Remove Word"), tr("Remove the selected word"), self._on_remove_word, False),
+                 (tr("Fix a Word..."),
+                  tr("Teach TuxTalk a word from one of your recent dictations"),
                   self._on_fix_word, True))
         vbox.pack_start(self._offer_to_remember_check(), False, False, 0)
 
     def _offer_to_remember_check(self):
         """The box that turns off the offer to remember a word fixed by hand
         (correction_watch), on by default."""
-        check = Gtk.CheckButton(label="Offer to remember a word I fix by hand after dictating")
+        check = Gtk.CheckButton(label=tr("Offer to remember a word I fix by hand after dictating"))
         check.set_active(bool(self.config.get("offer_to_remember", True)))
         check.connect("toggled", lambda c: self.update_config("offer_to_remember",
                                                               c.get_active()))
         check.set_tooltip_text(
-            "Retype a name TuxTalk got wrong (\u201ccooper netties\u201d to "
-            "\u201cKubernetes\u201d) and start\n"
-            "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
-            "would. No word is saved unless you click Remember.\n"
-            "Or, after fixing it, hold your dictation key and say \u201cremember that\u201d:\n"
-            "that works with this box off too.\n\n"
-            "It reads the text around the cursor, in apps that allow it, as fitting the\n"
-            "sentence does. English only for now.")
+            tr("Retype a name TuxTalk got wrong (\u201ccooper netties\u201d to "
+               "\u201cKubernetes\u201d) and start\n"
+               "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
+               "would. No word is saved unless you click Remember.\n"
+               "Or, after fixing it, hold your dictation key and say \u201cremember that\u201d:\n"
+               "that works with this box off too.\n\n"
+               "It reads the text around the cursor, in apps that allow it, as fitting the\n"
+               "sentence does. English only for now."))
         return check
 
     def _build_snippets(self, page):
         """The snippets: edited in place, saved with Apply or OK. Returns
         their card's box."""
-        heading, vbox = _section(page, "Snippets", "✂️",
-                           'Say a short phrase and TuxTalk types the full text. For example, '
-                           'say "my email" and it types user@example.com.')
+        heading, vbox = _section(page, tr("Snippets"), "✂️",
+                           tr('Say a short phrase and TuxTalk types the full text. For example, '
+                              'say "my email" and it types user@example.com.'))
         # Shown while custom_commands.toml can't be read (_show_read_problem).
         self.read_problem = Gtk.Label(xalign=0)
         self.read_problem.set_line_wrap(True)
@@ -173,8 +176,8 @@ class WordsTab(Tab):
         # The hints are drawn only in an empty cell, never stored, so a row
         # added and left untouched saves nothing.
         for column_idx, (title, hint, edited, width) in enumerate((
-                ("You Say", "new phrase", self._on_phrase_edited, 150),
-                ("TuxTalk Types", "replacement text", self._on_replacement_edited, 200))):
+                (tr("You Say"), tr("new phrase"), self._on_phrase_edited, 150),
+                (tr("TuxTalk Types"), tr("replacement text"), self._on_replacement_edited, 200))):
             renderer = Gtk.CellRendererText()
             renderer.set_property("editable", True)
             renderer.set_property("placeholder-text", hint)
@@ -185,10 +188,10 @@ class WordsTab(Tab):
             column.set_min_width(width)
             self.commands_tree.append_column(column)
         _buttons(vbox,
-                 ("Add Snippet", "Add a new snippet", self._on_add_command, False),
-                 ("Edit Snippet...", "Change the selected snippet", self._on_edit_command,
+                 (tr("Add Snippet"), tr("Add a new snippet"), self._on_add_command, False),
+                 (tr("Edit Snippet..."), tr("Change the selected snippet"), self._on_edit_command,
                   False),
-                 ("Remove Snippet", "Remove the selected snippet", self._on_remove_command,
+                 (tr("Remove Snippet"), tr("Remove the selected snippet"), self._on_remove_command,
                   False))
         return vbox
 
@@ -251,16 +254,18 @@ class WordsTab(Tab):
             return
         for word, phrases in self._word_rows:
             if phrase in phrases:
-                self._warn_once("That phrase already fixes a word",
-                                f"\u201c{phrase}\u201d is how TuxTalk hears {word}, under "
-                                "Your Words. Change it there, or pick a different phrase.")
+                self._warn_once(tr("That phrase already fixes a word"),
+                                tr("\u201c{phrase}\u201d is how TuxTalk hears {word}, under "
+                                   "Your Words. Change it there, or pick a different phrase.")
+                                .format(phrase=phrase, word=word))
                 return
         row_index = int(str(path))
         for i, row in enumerate(self.commands_store):
             if i != row_index and row[0].strip().lower() == phrase:
-                self._warn_once("That phrase is already a snippet",
-                                f"You already have a snippet for \u201c{phrase}\u201d. "
-                                "Change that one, or pick a different phrase.")
+                self._warn_once(tr("That phrase is already a snippet"),
+                                tr("You already have a snippet for \u201c{phrase}\u201d. "
+                                   "Change that one, or pick a different phrase.").format(
+                                       phrase=phrase))
                 return
         self.commands_store[path][0] = phrase
 
@@ -309,21 +314,21 @@ class WordsTab(Tab):
         Edit Snippet... works. Like editing in the list, it's saved with Apply or OK."""
         model, it = self.commands_tree.get_selection().get_selected()
         if it is None:
-            show_message(self.window, Gtk.MessageType.INFO, "Pick a snippet first",
-                         "Click a snippet in the list, then Edit.")
+            show_message(self.window, Gtk.MessageType.INFO, tr("Pick a snippet first"),
+                         tr("Click a snippet in the list, then Edit."))
             return
         path = str(model.get_path(it))
-        dialog = Gtk.Dialog(title="Snippet", transient_for=self.window, modal=True)
-        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Save", Gtk.ResponseType.OK)
+        dialog = Gtk.Dialog(title=tr("Snippet"), transient_for=self.window, modal=True)
+        dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(tr("Save"), Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
         box = dialog.get_content_area()
         for side in ("start", "end", "top", "bottom"):
             getattr(box, f"set_margin_{side}")(16)
         box.set_spacing(8)
         entries = []
-        for label, value, hint in (("You say", model[it][0], "my email"),
-                                   ("TuxTalk types", model[it][1], "user@example.com")):
+        for label, value, hint in ((tr("You say"), model[it][0], "my email"),
+                                   (tr("TuxTalk types"), model[it][1], "user@example.com")):
             entry = Gtk.Entry(text=value)
             _field(box, label, entry)
             entry.set_placeholder_text(hint)
@@ -334,16 +339,16 @@ class WordsTab(Tab):
         note = Gtk.Label(xalign=0)
         note.set_line_wrap(True)
         note.set_max_width_chars(56)
-        note.set_markup('<small>Use \\n in the text for a line break, and wrap it in '
-                        '"quotes" to type it exactly as written.</small>')
+        note.set_markup(tr('<small>Use \\n in the text for a line break, and wrap it in '
+                           '"quotes" to type it exactly as written.</small>'))
         box.pack_start(note, False, False, 0)
         dialog.show_all()
         try:
             while dialog.run() == Gtk.ResponseType.OK:
                 phrase, text = (e.get_text() for e in entries)
                 if not phrase.strip():
-                    show_message(self.window, Gtk.MessageType.WARNING, "Type what you'll say",
-                                 "A snippet needs a phrase to say.")
+                    show_message(self.window, Gtk.MessageType.WARNING, tr("Type what you'll say"),
+                                 tr("A snippet needs a phrase to say."))
                     continue
                 if self._apply_snippet_edit(path, phrase, text):
                     break
@@ -404,8 +409,8 @@ class WordsTab(Tab):
     def _on_edit_word(self, _button):
         row = self._selected_word()
         if row is None:
-            show_message(self.window, Gtk.MessageType.INFO, "Pick a word first",
-                         "Click a word in the list, then Edit. Double-clicking it works too.")
+            show_message(self.window, Gtk.MessageType.INFO, tr("Pick a word first"),
+                         tr("Click a word in the list, then Edit. Double-clicking it works too."))
             return
         self._edit_word_dialog(*row)
 
@@ -417,10 +422,10 @@ class WordsTab(Tab):
             return
         word, phrases = row
         answer = show_message(
-            self.window, Gtk.MessageType.QUESTION, f"Remove {word}?",
-            "TuxTalk stops spelling it your way"
-            + (f", and stops fixing what it hears instead ({', '.join(phrases)})."
-               if phrases else "."),
+            self.window, Gtk.MessageType.QUESTION, tr("Remove {word}?").format(word=word),
+            tr("TuxTalk stops spelling it your way, and stops fixing what it hears instead "
+               "({phrases}).").format(phrases=", ".join(phrases)) if phrases
+            else tr("TuxTalk stops spelling it your way."),
             buttons=Gtk.ButtonsType.YES_NO)
         if answer != Gtk.ResponseType.YES:
             return
@@ -429,17 +434,17 @@ class WordsTab(Tab):
         except Exception as e:
             # The type only: the message can hold the word, kept out of the log.
             logger.warning(f"A word wasn't removed: {type(e).__name__}")
-            show_message(self.window, Gtk.MessageType.ERROR, "That word wasn't removed", str(e))
+            show_message(self.window, Gtk.MessageType.ERROR, tr("That word wasn't removed"), str(e))
         self._on_commands_file_changed()
 
     def _edit_word_dialog(self, old, phrases):
         """Add a word (*old* None) or change one: its spelling and the phrases
         TuxTalk hears instead, one per line. Saved straight away."""
         from . import vocabulary
-        dialog = Gtk.Dialog(title="Your Word" if old else "Add a Word",
+        dialog = Gtk.Dialog(title=tr("Your Word") if old else tr("Add a Word"),
                             transient_for=self.window, modal=True)
-        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Save", Gtk.ResponseType.OK)
+        dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(tr("Save"), Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
         box = dialog.get_content_area()
         for side in ("start", "end", "top", "bottom"):
@@ -447,14 +452,14 @@ class WordsTab(Tab):
         box.set_spacing(8)
 
         entry = Gtk.Entry(text=old or "")
-        _field(box, "Spelled", entry)
+        _field(box, tr("Spelled"), entry)
         entry.set_placeholder_text("TuxTalk")
         entry.set_activates_default(True)
         box.pack_start(entry, False, False, 0)
 
         view = Gtk.TextView()
         heard = _field(box, "", view)
-        heard.set_markup("What TuxTalk hears instead, <b>one per line</b> (if anything)")
+        heard.set_markup(tr("What TuxTalk hears instead, <b>one per line</b> (if anything)"))
         heard.set_margin_top(6)
         view.set_left_margin(6)
         view.get_buffer().set_text("\n".join(phrases))
@@ -470,10 +475,10 @@ class WordsTab(Tab):
         how.set_line_wrap(True)
         how.set_max_width_chars(56)
         how.set_markup(
-            "<small>Whisper models are told about your words before they listen. "
-            "Every model, Parakeet included, fixes them when they come out split up "
-            "or with the wrong capitals (\u201ctux talk\u201d becomes TuxTalk), and "
-            "fixes what you list above.</small>")
+            tr("<small>Whisper models are told about your words before they listen. "
+               "Every model, Parakeet included, fixes them when they come out split up "
+               "or with the wrong capitals (\u201ctux talk\u201d becomes TuxTalk), and "
+               "fixes what you list above.</small>"))
         box.pack_start(how, False, False, 0)
 
         dialog.show_all()
@@ -484,12 +489,12 @@ class WordsTab(Tab):
                 try:
                     vocabulary.save_word(entry.get_text(), lines, old=old)
                 except vocabulary.WordProblem as e:
-                    show_message(self.window, Gtk.MessageType.WARNING, "That word wasn't saved",
+                    show_message(self.window, Gtk.MessageType.WARNING, tr("That word wasn't saved"),
                                  str(e))
                     continue
                 except Exception as e:
                     logger.warning(f"A word wasn't saved: {type(e).__name__}")    # not the word
-                    show_message(self.window, Gtk.MessageType.ERROR, "That word wasn't saved",
+                    show_message(self.window, Gtk.MessageType.ERROR, tr("That word wasn't saved"),
                                  str(e))
                 break
         finally:
@@ -540,9 +545,10 @@ class WordsTab(Tab):
         if unreadable:
             path = GLib.markup_escape_text(config.CUSTOM_COMMANDS_PATH)
             self.read_problem.set_markup(
-                f'<span color="{WARNING_AMBER}" weight="bold">⚠ Your snippets file '
-                f"can't be read, so its snippets don't show here and nothing can be saved "
-                f"to it.</span> Fix or move {path} and they come back.")
+                f'<span color="{WARNING_AMBER}" weight="bold">⚠ '
+                + tr("Your snippets file can't be read, so its snippets don't show here and "
+                     "nothing can be saved to it.") + '</span> '
+                + tr("Fix or move {path} and they come back.").format(path=path))
         self.read_problem.set_visible(unreadable)
 
     def save(self):
@@ -567,15 +573,17 @@ class WordsTab(Tab):
             if not self.changed():
                 return True
             logger.warning("Snippets not saved: custom_commands.toml can't be read")
-            show_message(self.window, Gtk.MessageType.ERROR, "Your snippets weren't saved",
-                         f"TuxTalk can't read {config.CUSTOM_COMMANDS_PATH}, and saving over "
-                         "it would delete the snippets in it. Fix or move that file, then "
-                         "click Apply again. Your edits stay here until then.")
+            show_message(self.window, Gtk.MessageType.ERROR, tr("Your snippets weren't saved"),
+                         tr("TuxTalk can't read {path}, and saving over it would delete the "
+                            "snippets in it. Fix or move that file, then click Apply again. "
+                            "Your edits stay here until then.").format(
+                                path=config.CUSTOM_COMMANDS_PATH))
             return False
         except OSError as e:
             # A full disk or read-only config folder: say so.
             logger.warning(f"Snippets not saved: {e}")
-            show_message(self.window, Gtk.MessageType.ERROR, "Your snippets weren't saved", str(e))
+            show_message(self.window, Gtk.MessageType.ERROR, tr("Your snippets weren't saved"),
+                         str(e))
             return False
         self._fill_commands_store(commands)
         return True

@@ -110,7 +110,7 @@ def test_a_device_this_computer_lacks_keeps_this_computers_device(home, monkeypa
     # The new computer: no NVIDIA card, currently on the processor.
     with open(config.CONFIG_PATH, "w") as f:
         f.write('hotkey = "F12"\ndevice = "cpu"\n')
-    monkeypatch.setattr(sb, "_lacks", lambda device: "this computer doesn't have"
+    monkeypatch.setattr(sb, "_lacks", lambda device: "{device} is missing; kept {kept}"
                         if device == "cuda" else None)
 
     notes = sb.restore(sb.read_backup(str(dest)))

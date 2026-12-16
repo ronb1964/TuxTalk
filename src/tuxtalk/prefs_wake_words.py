@@ -6,27 +6,28 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import wake_spotter
+from .i18n import tr
 from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.
 PHRASE_NOTES = {
-    "hey_tuxtalk": "Rarely starts by mistake: few everyday words sound like it.",
-    "okay_tux": "Shorter to say, but it starts by mistake more often, since "
-                "“okay, tucks” sounds the same.",
+    "hey_tuxtalk": tr("Rarely starts by mistake: few everyday words sound like it."),
+    "okay_tux": tr("Shorter to say, but it starts by mistake more often, since "
+                   "“okay, tucks” sounds the same."),
 }
-SENSITIVITY_LABELS = {NORMAL: "Normal", STRICT: "Strict"}
+SENSITIVITY_LABELS = {NORMAL: tr("Normal"), STRICT: tr("Strict")}
 SENSITIVITY_NOTES = {
-    NORMAL: "Works even with a TV or radio on in the room.",
-    STRICT: "Starts by mistake even less often, but works best in a quiet room.",
+    NORMAL: tr("Works even with a TV or radio on in the room."),
+    STRICT: tr("Starts by mistake even less often, but works best in a quiet room."),
 }
 # Where sherpa-onnx can be missing: a package that leaves it optional (the AUR's).
-NOT_INSTALLED = ("Needs sherpa-onnx, which isn't installed: on Arch, install "
-                 "python-sherpa-onnx from the AUR, then restart TuxTalk.")
-SOUND_NOTE = "So a voice in a video, a song or a call can't start a dictation."
-WHEN_IT_WAITS = ("It also stops listening on battery, while the screen is locked and while "
-                 "another app uses the microphone. To stop it yourself, use Pause Wake Word "
-                 "in the tray menu, or the key under Dictation, More shortcuts.")
+NOT_INSTALLED = (tr("Needs sherpa-onnx, which isn't installed: on Arch, install "
+                    "python-sherpa-onnx from the AUR, then restart TuxTalk."))
+SOUND_NOTE = tr("So a voice in a video, a song or a call can't start a dictation.")
+WHEN_IT_WAITS = (tr("It also stops listening on battery, while the screen is locked and while "
+                    "another app uses the microphone. To stop it yourself, use Pause Wake Word "
+                    "in the tray menu, or the key under Dictation, More shortcuts."))
 
 
 class WakeWords(Tab):
@@ -36,16 +37,16 @@ class WakeWords(Tab):
     def build(self, grid, row):
         """The tickbox and the fold under it at *row* of *grid*; returns
         the next row."""
-        self.check = Gtk.CheckButton(label="Start dictating by saying “Hey TuxTalk”")
+        self.check = Gtk.CheckButton(label=tr("Start dictating by saying “Hey TuxTalk”"))
         self.check.get_child().set_line_wrap(True)
         self.check.set_active(bool(self.config.get("wake_words", False)))
         self.check.set_tooltip_text(
-            "Say the wake word, hear the beep, then say what you want typed. Stop talking\n"
-            "and it's typed, as with hands-free. Nothing said after the beep: nothing typed.\n"
-            "Everything is heard on this computer. While it waits it uses about 2% of one\n"
-            "processor core.")
-        row = setting(grid, row, self.check, "Hands-free, without touching a key: say it, "
-                      "hear the beep, then say what you want typed.")
+            tr("Say the wake word, hear the beep, then say what you want typed. Stop talking\n"
+               "and it's typed, as with hands-free. Nothing said after the beep: nothing typed.\n"
+               "Everything is heard on this computer. While it waits it uses about 2% of one\n"
+               "processor core."))
+        row = setting(grid, row, self.check, tr("Hands-free, without touching a key: say it, "
+                         "hear the beep, then say what you want typed."))
         if not wake_spotter.installed():
             self.check.set_sensitive(self.check.get_active())   # ticked: let it be unticked
             self.check.get_accessible().set_description(NOT_INSTALLED)
@@ -55,7 +56,7 @@ class WakeWords(Tab):
             grid.attach(missing, 0, row, 2, 1)
             row += 1
 
-        self.wake_fold = fold(grid, row, "Adjust wake word", "Hide wake word settings")
+        self.wake_fold = fold(grid, row, tr("Adjust wake word"), tr("Hide wake word settings"))
         self.wake_fold.set_no_show_all(True)     # shown only while ticked
         row += 1
         self._build_settings(self.wake_fold.content)
@@ -70,24 +71,24 @@ class WakeWords(Tab):
         for key, phrase in PHRASES.items():
             self.phrase.append(key, phrase.name)
         self.phrase_note = self._choice_row(
-            fine, 0, "Wake word", self.phrase,
+            fine, 0, tr("Wake word"), self.phrase,
             self.config.get("wake_phrase", DEFAULT_PHRASE), "wake_phrase", PHRASE_NOTES,
-            "What you say to start dictating.")
+            tr("What you say to start dictating."))
 
         self.sensitivity = dropdown(Gtk.ComboBoxText())
         for key, label in SENSITIVITY_LABELS.items():
             self.sensitivity.append(key, label)
         self.sensitivity_note = self._choice_row(
-            fine, 2, "How strict", self.sensitivity,
+            fine, 2, tr("How strict"), self.sensitivity,
             self.config.get("wake_sensitivity", NORMAL), "wake_sensitivity",
             SENSITIVITY_NOTES,
-            "Normal starts when either of its two listeners hears the wake word,\n"
-            "Strict only when both do.")
+            tr("Normal starts when either of its two listeners hears the wake word,\n"
+               "Strict only when both do."))
 
-        self.sound_check = Gtk.CheckButton(label="Stop listening while music or videos play")
+        self.sound_check = Gtk.CheckButton(label=tr("Stop listening while music or videos play"))
         self.sound_check.set_active(bool(self.config.get("wake_pause_for_sound", True)))
         self.sound_check.set_tooltip_text(
-            "Untick it to keep listening over music, if your speakers aren't loud.")
+            tr("Untick it to keep listening over music, if your speakers aren't loud."))
         self.sound_check.get_accessible().set_description(SOUND_NOTE)
         self.sound_check.connect("toggled", lambda c: (
             self.update_config("wake_pause_for_sound", c.get_active()),
@@ -132,11 +133,12 @@ class WakeWords(Tab):
         """The settings beside the Adjust wake word button, as they are now."""
         name = PHRASES[self.phrase.get_active_id() or DEFAULT_PHRASE].name
         how = SENSITIVITY_LABELS[self.sensitivity.get_active_id() or NORMAL]
-        sound = ("stops while sound plays" if self.sound_check.get_active()
-                 else "listens over sound")
+        sound = (tr("stops while sound plays") if self.sound_check.get_active()
+                 else tr("listens over sound"))
         self.wake_fold.set_summary(GLib.markup_escape_text(
             f"“{name}” · {how} · {sound}"))
-        self.check.get_child().set_text(f"Start dictating hands-free by saying “{name}”")
+        self.check.get_child().set_text(
+            tr("Start dictating hands-free by saying “{phrase}”").format(phrase=name))
 
     def _on_toggled(self, check):
         self.update_config("wake_words", check.get_active())
