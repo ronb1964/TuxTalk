@@ -285,10 +285,11 @@ def _no_real_browser(monkeypatch):
     GTK's own link handler, in C, isn't reached from here: a test that emits
     activate-link connects a last handler of its own (test_web_links)."""
     from gi.repository import Gio, Gtk
+    from tuxtalk.app_finder import DesktopAppInfo
     def _refuse(*_args, **_kwargs):
         raise AssertionError("tests must not start real apps or open real pages")
-    for owner, name in ((Gio.DesktopAppInfo, "launch_uris_as_manager"),
-                        (Gio.DesktopAppInfo, "launch_uris_as_manager_with_fds"),
+    for owner, name in ((DesktopAppInfo, "launch_uris_as_manager"),
+                        (DesktopAppInfo, "launch_uris_as_manager_with_fds"),
                         (Gio.AppInfo, "launch_default_for_uri"), (Gtk, "show_uri_on_window")):
         monkeypatch.setattr(owner, name, _refuse)
 

@@ -95,6 +95,12 @@ ignore = ["SIM105"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# PyGObject's own asyncio check, run on each turn of GTK's loop, warns on
+# Python 3.14 thousands of times a test; it hid every new warning.
+filterwarnings = [
+    "ignore:'asyncio.get_event_loop_policy' is deprecated:DeprecationWarning:gi.events",
+    "ignore:'asyncio.AbstractEventLoopPolicy' is deprecated:DeprecationWarning:gi.events",
+]
 
 [build-system]
 requires = ["poetry-core"]
