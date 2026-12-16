@@ -75,8 +75,10 @@ def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | No
     - undo_type: 'word', 'sentence', 'paragraph', or 'everything'
     - count: how many units to remove (always 1 for 'everything')
     """
-    normalized = re.sub(r'[^\w\s]', '', raw_text.lower()).strip()
-    normalized = ' '.join(normalized.split())
+    # Punctuation becomes a space, not nothing: taken out, "1.5", "1-2" and
+    # German's "1,5" read as 15, 12 and 15 words to delete. Split, they're
+    # no count the command takes, so they're typed as said.
+    normalized = ' '.join(re.sub(r'[^\w\s]', ' ', raw_text.lower()).split())
     return (_german_undo(normalized) if lang == "de" else None) or _english_undo(normalized)
 
 
@@ -132,13 +134,10 @@ def single_unit_length(text: str, undo_type: str) -> int:
     text_to_analyze = text.rstrip()
 
     if undo_type == 'word':
-        # Any whitespace ends a word — the buffer stores line breaks as '\n'
-        # (one char = one backspace), so newlines/tabs are boundaries too.
-        last_ws = max(
-            text_to_analyze.rfind(' '),
-            text_to_analyze.rfind('\n'),
-            text_to_analyze.rfind('\t'),
-        )
+        # Any whitespace ends a word: a line break (the buffer stores one as
+        # '\n', one backspace), a tab, a no-break space.
+        last_ws = next((i for i in range(len(text_to_analyze) - 1, -1, -1)
+                        if text_to_analyze[i].isspace()), -1)
         if last_ws == -1:
             return len(text)
         return len(text) - last_ws - 1

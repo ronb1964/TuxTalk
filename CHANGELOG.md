@@ -69,6 +69,11 @@ before 0.15.0, so older entries use that name.
   are kept, where Recent Dictations is, none from a password box TuxTalk
   recognises or a dictation you cancel, and Clear History deletes them.
 
+- "Delete last 1.5 words" no longer deletes 15 words, nor "delete the last
+  1-2 words" 12: a number with a point, comma or dash in it was read without
+  it. It isn't a count now, so the words are typed as said. "Delete last
+  word" also stops at a no-break space, where it took two words.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

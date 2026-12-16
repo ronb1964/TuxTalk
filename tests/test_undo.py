@@ -41,6 +41,19 @@ def test_counted_words_digit_form():
     assert detect_undo_command("delete the last 1 word") == ("word", 1)
 
 
+@pytest.mark.parametrize("said, lang", [
+    ("Delete last 1.5 words.", "en"),
+    ("Delete the last 1-2 words.", "en"),
+    ("Undo last 1,000 words.", "en"),
+    ("Die letzten 1,5 Wörter löschen.", "de"),
+])
+def test_a_number_with_a_point_comma_or_dash_in_it_deletes_nothing(said, lang):
+    """Read without its punctuation, "1.5" was 15 words, "1-2" 12: far more
+    than anyone said, often the whole dictation before. It's no count the
+    command takes, so it's typed as said."""
+    assert detect_undo_command(said, lang) is None
+
+
 def test_counted_sentences():
     assert detect_undo_command("delete last two sentences") == ("sentence", 2)
     assert detect_undo_command("undo last 4 sentences") == ("sentence", 4)
@@ -194,6 +207,12 @@ def test_single_unit_unknown_type():
 def test_word_boundary_at_newline():
     """'hello\\nworld' — last word is 'world' (5 chars), not the whole string."""
     assert single_unit_length("hello\nworld", "word") == 5
+
+
+def test_word_boundary_at_a_no_break_space():
+    """French puts one before "?" and "!", and "10\u00a0km" keeps its unit
+    on the line: deleting the last word took both."""
+    assert single_unit_length("one two\u00a0three", "word") == len("three")
 
 
 def test_word_boundary_at_tab():
