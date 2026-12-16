@@ -10,6 +10,7 @@ import ast
 import os
 import subprocess
 
+from . import gsettings
 from .desktop_detect import data_dirs, data_home
 from .logger import FailureNotes, setup_logger
 
@@ -251,23 +252,10 @@ def _read_extension_list(key, timeout=10):
 
 
 def _write_extension_list(key, uuids: list) -> bool:
-    """Overwrite org.gnome.shell *key* with *uuids*.
-
-    repr() of a list of UUIDs is a valid GVariant array literal (single-quoted),
-    and UUIDs never contain quotes, so no escaping is needed.
-    """
-    try:
-        result = subprocess.run(
-            ['gsettings', 'set', 'org.gnome.shell', key, repr(uuids)],
-            capture_output=True, text=True, errors="replace", timeout=10,
-        )
-    except (subprocess.TimeoutExpired, OSError) as e:
-        logger.warning(f"Could not change GNOME's {key}: {e}")
-        return False
-    if result.returncode != 0:
-        # A key an administrator locked is refused here.
-        logger.warning(f"GNOME refused to change {key}: {result.stderr.strip()}")
-    return result.returncode == 0
+    """Overwrite org.gnome.shell *key* with *uuids*. repr() of a list of
+    UUIDs is a valid GVariant array literal (single-quoted), and UUIDs never
+    contain quotes, so no escaping is needed."""
+    return gsettings.set_value("org.gnome.shell", key, repr(uuids))
 
 
 def forget_extension(uuid: str, keys=("disabled-extensions",)) -> bool:

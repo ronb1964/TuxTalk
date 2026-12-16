@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 
+from . import gsettings
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -29,19 +30,6 @@ def _on_gnome():
     return "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
 
 
-def _set(key, value):
-    """Write one binding; True if gsettings accepted it."""
-    try:
-        result = subprocess.run(["gsettings", "set", SCHEMA, key, value],
-                                capture_output=True, text=True, errors="replace", timeout=5)
-    except (OSError, subprocess.SubprocessError) as e:
-        logger.warning(f"Couldn't set GNOME's {key}: {e}")
-        return False
-    if result.returncode != 0:
-        logger.warning(f"GNOME didn't take {key}: {result.stderr.strip()}")
-    return result.returncode == 0
-
-
 def restore(saved):
     """Put the saved bindings back; never raises (it runs from finally blocks).
     True once they all are.
@@ -55,7 +43,7 @@ def restore(saved):
     for key, value in saved.items():
         if key not in KEYS or not isinstance(value, str):
             continue
-        if _set(key, value):
+        if gsettings.set_value(SCHEMA, key, value, timeout=5):
             logger.info(f"Restored {key} to {value}")
         else:
             all_back = False
@@ -118,6 +106,6 @@ def disable_for_hotkey_test():
         logger.warning(f"Not clearing GNOME keybindings: could not save them ({e})")
         return None
     for key in KEYS:
-        _set(key, "[]")
+        gsettings.set_value(SCHEMA, key, "[]", timeout=5)
     logger.info("Temporarily disabled GNOME begin-resize/begin-move keybindings")
     return saved
