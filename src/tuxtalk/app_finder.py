@@ -18,6 +18,16 @@ import math
 import os
 from dataclasses import dataclass
 
+import gi
+from gi.repository import Gio
+
+try:
+    gi.require_version("GioUnix", "2.0")
+    from gi.repository import GioUnix
+    DesktopAppInfo = GioUnix.DesktopAppInfo
+except (ValueError, ImportError):   # GLib before 2.86 (Ubuntu 22.04's 2.72) has only Gio's
+    DesktopAppInfo = Gio.DesktopAppInfo
+
 from . import launch_match, xfce_helpers
 from .launch_match import install_kind, program_name
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
@@ -309,10 +319,9 @@ def find(request, entries, defaults, strict=False):
 
 def _desktop_apps():
     """The menu's own list: shown entries only (not hidden, other desktops', or
-    with a missing TryExec), as Gio.DesktopAppInfo."""
-    from gi.repository import Gio
+    with a missing TryExec), as DesktopAppInfo."""
     return [a for a in Gio.AppInfo.get_all()
-            if isinstance(a, Gio.DesktopAppInfo) and a.should_show()]
+            if isinstance(a, DesktopAppInfo) and a.should_show()]
 
 
 def installed_apps():
@@ -371,7 +380,6 @@ def default_apps():
 
 def _desktop_defaults():
     """The desktop's own default apps' ids, as GLib reads them (mimeapps.list)."""
-    from gi.repository import Gio
     lookups = {
         "browser": Gio.AppInfo.get_default_for_uri_scheme("https"),
         "email": Gio.AppInfo.get_default_for_uri_scheme("mailto"),

@@ -13,7 +13,7 @@ import re
 from gi.repository import Gio, GLib
 
 from . import launch_env
-from .app_finder import AppEntry
+from .app_finder import AppEntry, DesktopAppInfo
 from .kwin_focus import DBUS_TIMEOUT_S
 
 log = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ _NOT_ALLOWED_IN_UNIT_NAME = re.compile(r"[^A-Za-z0-9_.:]")
 
 def _app_info(app_id: str):
     """The menu entry for a .desktop id, or None when it is gone."""
-    return Gio.DesktopAppInfo.new(app_id)
+    return DesktopAppInfo.new(app_id)
 
 
 class _Systemd:
@@ -97,7 +97,7 @@ def launch_context() -> Gio.AppLaunchContext:
 
 
 def _start(info, app_id: str, uris: list) -> None:
-    """Start the app of *info* (a Gio.DesktopAppInfo) with *uris*, in the
+    """Start the app of *info* (a DesktopAppInfo) with *uris*, in the
     desktop's environment and a scope of its own, its output thrown away:
     the service's own output is TuxTalk's log, not the app's. Raises
     GLib.Error."""
