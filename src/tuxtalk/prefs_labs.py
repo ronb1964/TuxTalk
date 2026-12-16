@@ -131,7 +131,8 @@ class LabsTab(Tab):
         check.set_active(bool(self.config.get("open_apps", False)))
         check.set_tooltip_text(
             f"Hold {hold}, say a command, let go: it happens and nothing is typed.\n"
-            "\u201copen Firefox\u201d, \u201csnap left\u201d, \u201cvolume up\u201d, and many more:\n"
+            "\u201copen Firefox\u201d, \u201csnap left\u201d, \u201cvolume up\u201d, "
+            "and many more:\n"
             "say \u201cwhat can I say\u201d for the list, or see Help's Commands tab.\n\n"
             "Inside a longer sentence the words are typed as usual, and \u201cliteral\u201d\n"
             "before a command types the words instead.")

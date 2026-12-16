@@ -1,10 +1,10 @@
 {
  "counts": {
-  "broad_except": 350,
+  "broad_except": 347,
   "global": 150,
   "import_cycle": 47,
-  "import_inside": 968,
-  "long_function_docstring": 53,
+  "import_inside": 963,
+  "long_function_docstring": 52,
   "long_module_docstring": 11,
   "near_duplicate": 0
  },
@@ -46,9 +46,6 @@
   },
   "word_spelling.py::fix_spelling": {
    "decisions": 28
-  },
-  "x11_hotkeys.py::claim": {
-   "decisions": 16
   }
  },
  "test_files": {

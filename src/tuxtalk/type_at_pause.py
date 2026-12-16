@@ -483,13 +483,7 @@ def end_in_a_pause(message, beeps_on, auto_space, auto_period, injection_mode,
         logger.info("Not finished: the recording was cancelled")
         return
     unfinished_edit = _drop_unfinished_edit(message, beeps_on)
-    if message.held_cue:
-        cue, message.held_cue = message.held_cue, ""
-        if auto_period and cue[-1] not in ".?!":
-            cue += "."
-        # Only where the phrase before it went, as its mark (flush_boundary).
-        delivery.inject_text(cue + (" " if auto_space else ""), injection_mode,
-                             into=rs.state.last_inserted_where, message=message)
+    _type_held_cue(message, auto_period, auto_space, injection_mode)
     # Asked once: two asks could disagree if the focus moved between them.
     enter_sends = live.press_enter_after and not why_no_automatic_enter(
         focused_window.acts_as(focused_window.window_class()))
@@ -512,6 +506,19 @@ def end_in_a_pause(message, beeps_on, auto_space, auto_period, injection_mode,
         rs.state.continue_mid_sentence = True    # what's said next carries it on
     if not unfinished_edit:                   # that one beeped its cancel
         beeps.beep(beeps_on, *READY_BEEP)
+
+
+def _type_held_cue(message, auto_period, auto_space, injection_mode) -> None:
+    """A "no wait" held back at the end of *message*, nothing said after it:
+    typed as said, where the phrase before it went, as its mark
+    (flush_boundary)."""
+    if not message.held_cue:
+        return
+    cue, message.held_cue = message.held_cue, ""
+    if auto_period and cue[-1] not in ".?!":
+        cue += "."
+    delivery.inject_text(cue + (" " if auto_space else ""), injection_mode,
+                         into=rs.state.last_inserted_where, message=message)
 
 
 def _drop_unfinished_edit(message, beeps_on) -> bool:

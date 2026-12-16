@@ -113,6 +113,29 @@ def _end_keyboard_grabs(conn):
         free(event)
 
 
+def _grabbed(lib, conn, root, key, keycode, mask, cookies) -> bool:
+    """Whether the X server holds *key* in every Caps and Num Lock state, the
+    answers to its grab *cookies* read. Held in only some, it would reach
+    the app or not by a lock light: those grabs are let go of, as the
+    warning says."""
+    errors = [lib.xcb_request_check(conn, c) for c in cookies]
+    codes = {e.contents.error_code for e in errors if e}
+    for e in errors:
+        if e:
+            free(e)
+    if not codes:
+        return True
+    for lock, error in zip(_LOCK_VARIANTS, errors, strict=True):
+        if not error:
+            lib.xcb_ungrab_key(conn, keycode, root, mask | lock)
+    if codes == {_BAD_ACCESS}:
+        logger.warning(f"Another program already takes {key} (a desktop shortcut, "
+                       f"most likely), so pressing {key} will do that as well as dictating")
+    else:
+        logger.warning(f"The X server would not hold {key} back: error {sorted(codes)}")
+    return False
+
+
 def claim(cfg) -> bool:
     """Grab *cfg*'s hotkeys, after letting go of any grabbed before. True if
     the X server holds at least one for us."""
@@ -134,27 +157,8 @@ def claim(cfg) -> bool:
             cookies.append((key, keycode, mask, [lib.xcb_grab_key_checked(
                 conn, 0, root, mask | lock, keycode, _GRAB_MODE_ASYNC, _GRAB_MODE_ASYNC)
                 for lock in _LOCK_VARIANTS]))
-        held = []
-        for key, keycode, mask, key_cookies in cookies:
-            errors = [lib.xcb_request_check(conn, c) for c in key_cookies]
-            codes = {e.contents.error_code for e in errors if e}
-            for e in errors:
-                if e:
-                    free(e)
-            if not codes:
-                held.append(key)
-                continue
-            # Held with some lock keys and not others, the key would leak or
-            # not by Caps and Num Lock: let go of it, as the warning says.
-            for lock, error in zip(_LOCK_VARIANTS, errors, strict=True):
-                if not error:
-                    lib.xcb_ungrab_key(conn, keycode, root, mask | lock)
-            if codes == {_BAD_ACCESS}:
-                logger.warning(f"Another program already takes {key} (a desktop shortcut, "
-                               f"most likely), so pressing {key} will do that as well as "
-                               f"dictating")
-            else:
-                logger.warning(f"The X server would not hold {key} back: error {sorted(codes)}")
+        held = [key for key, keycode, mask, key_cookies in cookies
+                if _grabbed(lib, conn, root, key, keycode, mask, key_cookies)]
         lib.xcb_flush(conn)
         if lib.xcb_connection_has_error(conn):
             # A broken connection answers every check with "no error".
