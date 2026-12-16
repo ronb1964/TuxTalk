@@ -63,18 +63,26 @@ for _name in ("XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP",
 # opens: the programs tests start must not inherit it. pytest_configure
 # checks that this display is xvfb-run's.
 os.environ.pop("WAYLAND_DISPLAY", None)
-# A pytest-xdist worker opens a hidden display of its own, as big as
-# xvfb-run's: on one display the workers' windows took the keyboard focus
-# from each other, and a test of where Down moved it failed now and then.
+# A pytest-xdist worker opens a hidden display and a session bus of its
+# own, as xvfb-run's and dbus-run-session's: shared, the workers' windows
+# took the keyboard focus from each other and their tests the same bus
+# names, and a test failed now and then, never alone.
 if os.environ.get("PYTEST_XDIST_WORKER") and "xvfb-run" in os.environ.get("XAUTHORITY", ""):
-    _read, _write = os.pipe()
-    _WORKER_X = subprocess.Popen(
-        ["Xvfb", "-displayfd", str(_write), "-nolisten", "tcp", "-screen", "0", "640x480x24"],
-        pass_fds=(_write,), stderr=subprocess.DEVNULL)
-    os.close(_write)
-    with os.fdopen(_read) as _number:
-        os.environ["DISPLAY"] = f":{_number.readline().strip()}"
-    atexit.register(_WORKER_X.terminate)
+    def _start(command, variable, value):
+        """*command*, which writes where it can be reached to the pipe
+        whose number replaces {fd}; that goes in *variable*."""
+        read, write = os.pipe()
+        server = subprocess.Popen([arg.replace("{fd}", str(write)) for arg in command],
+                                  pass_fds=(write,), stderr=subprocess.DEVNULL)
+        os.close(write)
+        with os.fdopen(read) as answer:
+            os.environ[variable] = value.format(answer.readline().strip())
+        atexit.register(server.terminate)
+    _start(["Xvfb", "-displayfd", "{fd}", "-nolisten", "tcp", "-screen", "0", "640x480x24"],
+           "DISPLAY", ":{}")
+    _start(["dbus-daemon", "--nofork", "--print-address={fd}",
+            f"--config-file={os.path.dirname(__file__)}/dbus-session.conf"],
+           "DBUS_SESSION_BUS_ADDRESS", "{}")
 os.environ["GDK_BACKEND"] = "x11"
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
