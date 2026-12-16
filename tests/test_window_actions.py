@@ -262,7 +262,32 @@ def test_a_named_app_with_nothing_to_know_it_by_never_closes_the_focused_window(
 def test_close_window_on_gnome_asks_the_extension_for_the_focused_one(gnome, fake_extension,
                                                                       actions_on):
     assert window_actions.run(close(), CHAT_WINDOW, False) is True
-    assert fake_extension.window_calls == [("close", "", False)]
+    assert fake_extension.window_calls == [("close", "{5c1d0e2a}")]
+
+
+def test_close_window_on_gnome_closes_nothing_once_another_window_has_the_focus(
+        gnome, fake_extension, actions_on):
+    """The focus moved between TuxTalk's last check and GNOME Shell getting
+    the request (another window of the same app, say): the extension acted
+    on whichever had the focus then, and closed the wrong window."""
+    fake_extension.focused_id = "{another}"
+    assert window_actions.run(close(), CHAT_WINDOW, False) is False
+    assert fake_extension.window_calls == [("close", "{5c1d0e2a}")]
+
+
+@pytest.mark.parametrize("request_, done", [(WindowRequest("minimize"), True),
+                                            (close(), False)])
+def test_an_extension_from_before_logging_out_minimizes_but_closes_nothing(
+        gnome, actions_on, request_, done):
+    """0.28's extension, which GNOME Shell runs until the user logs out,
+    can only act on whatever has the focus when the request arrives."""
+    shell = FakeShell(extension="0.28")
+    try:
+        assert window_actions.run(request_, CHAT_WINDOW, False) is done
+        assert shell.window_calls == ([("minimize", "", False)] if done else [])
+        assert actions_on == ([] if done else ["Log out and back in for this"])
+    finally:
+        shell.stop()
 
 
 def test_close_all_firefox_on_gnome_names_its_menu_entry(gnome, apps, fake_extension,

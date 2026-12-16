@@ -296,6 +296,11 @@ _WINDOW_ACTION = """<method name="WindowAction">
     <arg type="b" direction="in" name="every"/>
     <arg type="b" direction="out" name="acted"/>
   </method>"""
+_FOCUSED_WINDOW_ACTION = """<method name="FocusedWindowAction">
+    <arg type="s" direction="in" name="action"/>
+    <arg type="s" direction="in" name="window_id"/>
+    <arg type="b" direction="out" name="acted"/>
+  </method>"""
 _DESKTOP_COMMAND = """<method name="DesktopCommand">
     <arg type="s" direction="in" name="action"/>
     <arg type="i" direction="in" name="number"/>
@@ -308,8 +313,8 @@ _SET_CLIPBOARD = """<method name="SetClipboard">
 
 
 _EXTENSION_XML = (f'<node><interface name="{app_focus.EXTENSION_INTERFACE}">'
-                  f"{_ACTIVATE_APP}{_WINDOW_ACTION}{_DESKTOP_COMMAND}{_SET_CLIPBOARD}"
-                  "</interface></node>")
+                  f"{_ACTIVATE_APP}{_WINDOW_ACTION}{_FOCUSED_WINDOW_ACTION}{_DESKTOP_COMMAND}"
+                  f"{_SET_CLIPBOARD}</interface></node>")
 # GNOME Shell's own: what it says about an installed extension.
 _SHELL_EXTENSIONS_XML = """<node><interface name="org.gnome.Shell.Extensions">
   <method name="GetExtensionInfo">
@@ -324,18 +329,21 @@ class FakeShell(_BusService):
     extension answers ActivateApp with *answer*, keeping each app id it's
     asked about in *called*, and
     WindowAction with *window_answer*, keeping (action, app_id, every) in
-    *window_calls*, and DesktopCommand with *desktop_answer*, keeping
+    *window_calls*, FocusedWindowAction with whether the window id it's
+    given is *focused_id*, keeping (action, window_id) there too, and DesktopCommand with *desktop_answer*, keeping
     (action, number) in *desktop_calls*; SetClipboard keeps the clipboard
     and the primary selection it was given in *clipboard* and *primary*.
     *extension* "old" is enabled but serves no object, as the 0.21 extension
-    GNOME Shell still runs until the user logs out after an update; False:
-    TuxTalk's extension isn't enabled at all."""
+    GNOME Shell still runs until the user logs out after an update; "0.28"
+    serves all but FocusedWindowAction; False: TuxTalk's extension isn't
+    enabled at all."""
 
     names = (app_focus.GNOME_SHELL,)
 
     def __init__(self, extension=True):
         self.answer = self.window_answer = True
         self.desktop_answer = "done"
+        self.focused_id = "{5c1d0e2a}"      # conftest's CHAT_WINDOW
         self.called, self.window_calls, self.desktop_calls = [], [], []
         self.clipboard = self.primary = None
         self._extension = extension
@@ -343,8 +351,10 @@ class FakeShell(_BusService):
         self._start()
 
     def _register(self, _bus, register):
-        if self._extension is True:
-            interface = Gio.DBusNodeInfo.new_for_xml(_EXTENSION_XML).interfaces[0]
+        if self._extension in (True, "0.28"):
+            xml = (_EXTENSION_XML if self._extension is True
+                   else _EXTENSION_XML.replace(_FOCUSED_WINDOW_ACTION, ""))
+            interface = Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0]
             register(app_focus.EXTENSION_PATH, interface, self._on_call, None, None)
         shell = Gio.DBusNodeInfo.new_for_xml(_SHELL_EXTENSIONS_XML).interfaces[0]
         register("/org/gnome/Shell", shell, self._extension_info(self._enabled), None, None)
@@ -353,6 +363,11 @@ class FakeShell(_BusService):
         if method == "WindowAction":
             self.window_calls.append(parameters.unpack())
             invocation.return_value(GLib.Variant("(b)", (self.window_answer,)))
+            return
+        if method == "FocusedWindowAction":
+            self.window_calls.append(parameters.unpack())
+            answer = parameters.unpack()[1] == self.focused_id
+            invocation.return_value(GLib.Variant("(b)", (answer,)))
             return
         if method == "DesktopCommand":
             self.desktop_calls.append(parameters.unpack())

@@ -184,3 +184,34 @@ def test_an_unknown_action_does_nothing():
                   t.shell.closed]);
     """)
     assert answer == [False, []]
+
+
+def test_the_extension_serves_focused_window_action_where_tuxtalk_asks():
+    (_path, xml), _logs = run(ENABLED + "t.report([served.path, served.xml]);")
+    method = re.search(r'<method name="FocusedWindowAction">(.*?)</method>', xml, re.S).group(1)
+    assert re.findall(r'type="(\w)" direction="(\w+)"', method) == [
+        ("s", "in"), ("s", "in"), ("b", "out")]
+
+
+def test_close_this_closes_only_the_window_it_was_said_in():
+    """The focus can move between TuxTalk's check and the request arriving:
+    a window of the same app switched to must not be the one closed."""
+    (still, moved, closed), _logs = run(ENABLED + FIREFOX + """
+        const still = served.object.FocusedWindowAction('close', '5');
+        t.focus(new t.Window('firefox', 6));
+        t.report([still, served.object.FocusedWindowAction('close', '5'), t.shell.closed]);
+    """)
+    assert (still, moved, closed) == (True, False, [[5, 1234]])
+
+
+def test_focused_window_action_never_closes_the_desktop_or_runs_an_unknown_action():
+    answers, _logs = run(ENABLED + """
+        const desktop = new t.Window('ding', 3);
+        desktop.type = t.Meta.WindowType.DESKTOP;
+        t.focus(desktop);
+        const onDesktop = served.object.FocusedWindowAction('close', '3');
+        t.focus(new t.Window('org.kde.kwrite', 5));
+        t.report([onDesktop, served.object.FocusedWindowAction('constructor', '5'),
+                  t.shell.closed]);
+    """)
+    assert answers == [False, False, []]

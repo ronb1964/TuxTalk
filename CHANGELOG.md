@@ -253,6 +253,10 @@ before 0.15.0, so older entries use that name.
   nothing, as dictation does, and on Plasma's X11 session an edit in Kate
   is no longer refused as if you had switched windows.
 
+- On GNOME, "close window" closes only the window you said it in: switching
+  windows right after saying it could close the one you switched to. After
+  updating, log out and back in once for it.
+
 - Uninstall's "Also delete my settings…" box now names Earlier Transcripts,
   which it deletes too, and a folder of yours in ~/AppImages named like a
   TuxTalk AppImage is no longer deleted with it.

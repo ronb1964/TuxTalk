@@ -20,6 +20,8 @@ worker: each desktop may take up to TIMEOUT_S to answer.
 """
 import os
 
+import dbus
+
 from . import (app_focus, app_match, beeps, command_notices, desktop_detect, focused_window,
                keyboard_output, kwin_windows, notices, tiling_windows, x11_windows)
 from .beeps import READY_BEEP
@@ -171,9 +173,10 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
         return kwin_windows.act(action, desktop_file, names, every, TIMEOUT_S,
                                 heard_in(where, "tray") if entry is None else "")
     if desktop == "gnome":
-        app_id = entry.app_id if entry else ""
-        return bool(app_focus.call_extension("WindowAction", "ssb", (action, app_id, every),
-                                             TIMEOUT_S))
+        if entry is None:
+            return _gnome_focused(action, heard_in(where, "tray"))
+        return bool(app_focus.call_extension("WindowAction", "ssb",
+                                             (action, entry.app_id, every), TIMEOUT_S))
     if desktop_detect.is_x11_session(os.environ):
         return x11_windows.act(action, desktop_file, names, every,
                                heard_in(where, "compositor") if entry is None else None)
@@ -182,6 +185,22 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
         return None
     return tiling_windows.act(tiler, action, desktop_file, names, every,
                               heard_in(where, "compositor") if entry is None else None)
+
+
+def _gnome_focused(action: str, window: str) -> bool:
+    """Do *action* to GNOME's focused window if it is still *window*, the
+    one the command was heard in (the extension's id for it): GNOME Shell
+    acts on whichever has the focus when the request gets there, and a
+    switch just before it would close another window. An extension from
+    before that, loaded until the user logs out, still minimizes and
+    maximizes unbound; close is refused there (refusal: log out)."""
+    try:
+        return bool(app_focus.call_extension("FocusedWindowAction", "ss", (action, window),
+                                             TIMEOUT_S))
+    except dbus.exceptions.DBusException as e:
+        if action == "close" or e.get_dbus_name() not in _NOTHING_THERE:
+            raise
+    return bool(app_focus.call_extension("WindowAction", "ssb", (action, "", False), TIMEOUT_S))
 
 
 def heard_in(where, told_by: str):

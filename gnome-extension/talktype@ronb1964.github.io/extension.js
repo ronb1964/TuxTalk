@@ -116,6 +116,11 @@ const AppFocusIface = `
       <arg type="b" direction="in" name="every"/>
       <arg type="b" direction="out" name="acted"/>
     </method>
+    <method name="FocusedWindowAction">
+      <arg type="s" direction="in" name="action"/>
+      <arg type="s" direction="in" name="window_id"/>
+      <arg type="b" direction="out" name="acted"/>
+    </method>
     <method name="DesktopCommand">
       <arg type="s" direction="in" name="action"/>
       <arg type="i" direction="in" name="number"/>
@@ -413,6 +418,20 @@ const AppFocus = {
         if (action === 'maximize' && appId !== '')
             windows.forEach(w => Main.activateWindow(w));
         return windows.length > 0;
+    },
+
+    // *action* on the focused window, only if it is still *windowId*, the
+    // one the command was heard in (as _pushFocusedWindow reported it):
+    // the focus may have moved between TuxTalk's check and this request,
+    // and "close window" must never close the window switched to.
+    FocusedWindowAction(action, windowId) {
+        if (!Object.hasOwn(WINDOW_ACTIONS, action))
+            return false;
+        const focused = global.display.focus_window;
+        if (!focused || !isAppWindow(focused) || String(focused.get_id()) !== windowId)
+            return false;
+        WINDOW_ACTIONS[action](focused);
+        return true;
     },
 
     // Voice commands that snap or move the focused window, switch workspace
