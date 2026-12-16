@@ -97,13 +97,15 @@ def test_an_opened_apps_messages_go_nowhere(fake_gio, fake_systemd):
 def test_each_launched_app_gets_its_own_scope(fake_gio, fake_systemd):
     assert launch(FIREFOX)
     name, pids = fake_systemd.units[0]
-    assert name == "app-tuxtalk-firefox.desktop-4321.scope" and pids == [fake_gio.pid]
+    assert name == "app-tuxtalk-firefox-4321.scope" and pids == [fake_gio.pid]
 
 
 def test_an_app_id_systemd_would_refuse_is_escaped(fake_systemd):
     own_scope(7, "org.gnome.Calculator Plus/x-y.desktop")
-    assert fake_systemd.units[0][0] == (
-        r"app-tuxtalk-org.gnome.Calculator\x20Plus\x2fx\x2dy.desktop-7.scope")
+    own_scope(8, "org.example.Café€.desktop")
+    assert [name for name, _ in fake_systemd.units] == [
+        r"app-tuxtalk-org.gnome.Calculator\x20Plus\x2fx\x2dy-7.scope",
+        r"app-tuxtalk-org.example.Caf\xc3\xa9\xe2\x82\xac-8.scope"]
 
 
 def test_no_systemd_still_launches(fake_gio, monkeypatch):
@@ -162,8 +164,9 @@ def test_the_scope_is_asked_for_in_the_app_slice(monkeypatch):
     assert (service, path, method) == (
         "org.freedesktop.systemd1", "/org/freedesktop/systemd1", "StartTransientUnit")
     name, mode, properties, aux = args
-    assert name == "app-tuxtalk-firefox.desktop-99.scope" and mode == "fail" and aux == []
+    assert name == "app-tuxtalk-firefox-99.scope" and mode == "fail" and aux == []
     assert dict(properties) == {"PIDs": [99], "Slice": "app.slice"}
+    assert dict(properties)["PIDs"].signature == "u"     # systemd takes uint32 PIDs only
 
 
 @pytest.fixture
@@ -193,7 +196,7 @@ def test_an_address_opens_in_the_default_browser_with_the_clean_environment(
 def test_a_browser_started_for_an_address_gets_its_own_scope(default_browser, fake_gio,
                                                               fake_systemd):
     assert app_launcher.open_uri("https://youtube.com")
-    assert fake_systemd.units == [("app-tuxtalk-firefox.desktop-4321.scope", [fake_gio.pid])]
+    assert fake_systemd.units == [("app-tuxtalk-firefox-4321.scope", [fake_gio.pid])]
 
 
 def test_an_address_gio_refused_is_false_and_kept_out_of_the_log(default_browser, fake_gio,

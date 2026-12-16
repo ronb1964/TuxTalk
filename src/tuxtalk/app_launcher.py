@@ -23,7 +23,8 @@ _SYSTEMD_PATH = "/org/freedesktop/systemd1"
 _SYSTEMD_MANAGER = "org.freedesktop.systemd1.Manager"
 # StartTransientUnit(name, mode, properties a(sv), aux a(sa(sv)))
 _START_UNIT_SIGNATURE = "ssa(sv)a(sa(sv))"
-# Unit names allow only these characters; the rest are written as \xNN.
+# Unit names allow only these characters; the rest are written as \xNN, a
+# byte of their UTF-8 each, as systemd-escape does.
 _NOT_ALLOWED_IN_UNIT_NAME = re.compile(r"[^A-Za-z0-9_.:]")
 
 
@@ -58,8 +59,11 @@ def _systemd():
 
 
 def _unit_name(pid: int, app_id: str) -> str:
-    """app-tuxtalk-<escaped app id>-<pid>.scope, the pid keeping two copies apart."""
-    escaped = _NOT_ALLOWED_IN_UNIT_NAME.sub(lambda m: "\\x%02x" % ord(m.group()), app_id)
+    """app-tuxtalk-<escaped app id>-<pid>.scope, the pid keeping two copies
+    apart; the id without ".desktop", as desktops name their apps' scopes."""
+    escaped = _NOT_ALLOWED_IN_UNIT_NAME.sub(
+        lambda m: "".join(f"\\x{b:02x}" for b in m.group().encode()),
+        app_id.removesuffix(".desktop"))
     return f"app-tuxtalk-{escaped}-{pid}.scope"
 
 
