@@ -759,11 +759,13 @@ def test_a_linked_folders_copies_are_only_the_ones_tuxtalk_writes(home, tmp_path
 
 
 def test_a_folder_named_like_a_tuxtalk_file_is_the_users(home):
-    """A folder named config.toml, or one in backups named like a copy, is
-    no file of TuxTalk's, and a file named cuda no download folder."""
+    """A folder named config.toml, one in backups named like a copy, or one
+    in ~/AppImages named like TuxTalk's (kept unpacked), is no file of
+    TuxTalk's, and a file named cuda no download folder."""
     config, data = home / ".config/tuxtalk", home / ".local/share/TuxTalk"
     (config / "config.toml").unlink()
-    for folder in (config / "config.toml", config / "backups/settings-20261020-090000.zip"):
+    for folder in (config / "config.toml", config / "backups/settings-20261020-090000.zip",
+                   home / "AppImages/TuxTalk-old.AppImage"):
         folder.mkdir(parents=True)
         (folder / "notes.md").write_text("someone else's")
     shutil.rmtree(data / "kwin")
@@ -771,6 +773,7 @@ def test_a_folder_named_like_a_tuxtalk_file_is_the_users(home):
     uninstall.remove_files(_find(home), delete_personal=True, delete_shared=False)
     assert (config / "config.toml/notes.md").exists()
     assert (config / "backups/settings-20261020-090000.zip/notes.md").exists()
+    assert (home / "AppImages/TuxTalk-old.AppImage/notes.md").exists()
     assert (data / "kwin").read_text() == "someone else's"
 
 

@@ -419,8 +419,10 @@ def find(home, install_type, environ=os.environ, appimage=None, *,
     plan.shared = [folder / name for name in HF_REPOS for folder in folders
                    if exists(folder / name)]
 
+    # Files and links only: a folder of the user's own named like one
+    # ("TuxTalk-old.AppImage", kept unpacked) would go whole.
     for path in _program_files(home, install_type, appimage):
-        if exists(path) and path not in plan.leftovers:
+        if (path.is_symlink() or path.is_file()) and path not in plan.leftovers:
             plan.leftovers.append(path)
     plan.folders = _folders_to_empty(home, config_dir, data_dir)
     _sort_data(plan, data_dir)
