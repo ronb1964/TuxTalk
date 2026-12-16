@@ -23,7 +23,7 @@ sending half a sentence can't be taken back (auto_send).
 import re
 
 from .logger import setup_logger
-from .normalize import WOERTLICH
+from .normalize import LITERAL_REPLACEMENTS, WOERTLICH
 
 logger = setup_logger(__name__)
 
@@ -104,6 +104,8 @@ _TRAILING_BY_LANGUAGE = {"en": (_TRAILING,),
                          "fr": (_FRENCH_TRAILING, _english_trailing(_FRENCH_LITERAL))}
 _TAB_NAMES = frozenset({"tab", "tabulator", "tabulador", "tabulation"})
 _WOERTLICH_BEFORE = re.compile(r"\bwörtlich\s*$", re.IGNORECASE)
+# An English "press tab" left as words: normalize makes one mid-sentence a Tab.
+_PRESS_TAB_AT_END = re.compile(r"\bpress,?\s+tab\b(?=[\s.!?,]*$)", re.IGNORECASE)
 
 
 def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
@@ -126,10 +128,13 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
     if match.group("literal"):
         # Typed as words, without "literal", like "literal new line", and
         # with "the words" ("das Wort", "la palabra", "le mot"), which are
-        # part of what was said. A "press tab" keeps it: normalize.py types it as words.
-        if key == "TAB" or not _DROPPED_LITERAL.match(match.group("literal")):
-            return raw, ""
-        return raw[:match.start("literal")] + raw[match.end("literal"):], ""
+        # part of what was said. An English "press tab" is held as words
+        # through normalize, which would make it a Tab, in any language.
+        if _DROPPED_LITERAL.match(match.group("literal")):
+            raw = raw[:match.start("literal")] + raw[match.end("literal"):]
+        if key == "TAB":
+            raw = _PRESS_TAB_AT_END.sub(LITERAL_REPLACEMENTS["press tab"], raw)
+        return raw, ""
     lead = match.group("lead").strip()
     ending = next((c for c in lead if c in ("!?" if key == "TAB" else ".!?")), "")
     return (raw[:match.start()].rstrip(" ,;:") + ending).strip(), key

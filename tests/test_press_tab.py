@@ -34,13 +34,32 @@ from tuxtalk import delivery
     # Not at the end: normalize.py makes a tab character of it.
     ("name press tab address", ("name press tab address", "")),
     ("every tab shows", ("every tab shows", "")),
-    # normalize.py types the words for these.
-    ("Type literal press tab", ("Type literal press tab", "")),
-    ("Type literal press, tab", ("Type literal press, tab", "")),
-    ("Type the word press tab", ("Type the word press tab", "")),
 ])
 def test_split_press_tab(raw, expected):
     assert split_key_command(raw) == expected
+
+
+@pytest.mark.parametrize("lang, said, typed", [
+    ("en", "Type literal press tab", "Type press tab."),
+    ("en", "Type literal press, tab", "Type press tab."),
+    ("en", "Type the word press tab", "Type the word press tab."),
+    # Each language's escape words, before its own command or the English one.
+    ("fr", "littéral press tab", "Press tab."),
+    ("fr", "le mot press tab", "Le mot press tab."),
+    ("es", "las palabras press tab", "Las palabras press tab."),
+    ("fr", "littéral appuie sur tabulation", "Appuie sur tabulation."),
+    ("es", "literal pulsa tabulador", "Pulsa tabulador."),
+])
+def test_an_escaped_tab_command_types_its_words_and_presses_nothing(lang, said, typed):
+    """In French or Spanish the words asked for were lost ("le mot press
+    tab" typed "Le mot."), or the escape word itself was typed."""
+    from tuxtalk.config import Settings
+    from tuxtalk.dictation_text import prepare_text
+    live.apply(Settings(command_language=lang))
+    words, key = split_key_command(said, lang)
+    assert key == ""
+    assert prepare_text(words, True, True, False, ai=False, settings=live,
+                        languages={lang}) == typed
 
 
 def _dictate(monkeypatch, raw, window="brave-browser"):
