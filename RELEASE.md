@@ -206,14 +206,34 @@ Claude can test alone is done. First build the .deb and .rpm from the new
 AppImage (`./build-deb.sh; ./build-rpm.sh`): the last check of a run
 (`package_update`) installs them through Download & Install's root script
 with apt, dnf and zypper, and skips without them. Then run the harness on
-all twelve VMs, two runs side by side (each VM uses 8 GB). Hyprland and Sway
-are two snapshots of the one CachyOS VM, so they go one after the other at
-the end of a run, never in both (run.py refuses a VM another run holds):
+all twelve VMs, four runs side by side (Ron, 2026-12-13 and 2026-12-16).
+Each VM uses 4 cores and 8 GB: four take 32 of the PC's 61 GB, beside the
+desktop's own 15 to 20, and the runs wait far more than they compute (two
+used about 3 of 16 threads). A VM takes 40 to 50 minutes, so the round is
+about 2.5 hours (4.5 with two runs, 3 with three). If the load makes
+checks flaky, go back to three: A "kde suse mint debian", B "ubuntu pop
+kubuntu mate", C "silverblue zorin hyprland sway".
+Hyprland and Sway are two snapshots of the one CachyOS VM, so they go one
+after the other in the same run, never in two (run.py refuses a VM another
+run holds). Start each run as its own systemd user unit, so it outlives a
+Claude Desktop restart, with its log beside the others:
 ```bash
 cd /home/ron/Projects/TuxTalk/tests/vm
-python3 -u run.py test kde suse mint debian hyprland sway --appimage ~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
-python3 -u run.py test silverblue zorin ubuntu pop kubuntu mate --appimage ~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
+AI=~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
+LANES=~/.local/share/talktype-vm-tools/lanes/$(date +%F-%H%M); mkdir -p $LANES
+lane() { systemd-run --user --unit=tt-lane-$1 --same-dir --collect \
+         sh -c "python3 -u run.py test $2 --appimage $AI > $LANES/lane$1.log 2>&1"; }
+lane A "kde suse mint"
+lane B "debian ubuntu pop"
+lane C "kubuntu mate silverblue"
+lane D "zorin hyprland sway"
 ```
+A check that fails in one run but looks like a flake from the load (a
+timing or a reading off by a little) is run again alone, once all the
+runs are done, after the first-run checks that set TuxTalk up:
+`run.py test VM --appimage $AI --only
+welcome,language_list,password_prompt,fix_typing,hotkey_test,downloads,setup_complete,ready,defaults,helper_hotkeys,ultra,CHECK`.
+It counts as a flake only if it passes three times alone; say so in the report.
 - The two ways in without a package file, in the CachyOS VM once Hyprland
   and Sway are done with it: the README's
   From source steps from snapshot tuxtalk-clean (part 1's Task 8 driver,
