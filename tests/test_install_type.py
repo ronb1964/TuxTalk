@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from tuxtalk import installation, source_install
+from tuxtalk import installation
 from tuxtalk.installation import get_install_type
 from tuxtalk.update_install import get_package_asset, package_install_argv
 from tuxtalk.prefs_system import how_it_updates_text
