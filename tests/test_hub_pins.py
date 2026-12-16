@@ -1,6 +1,7 @@
 """Models from Hugging Face come from one commit of each repository and are
 checked against their SHA256 as they arrive, and a model already downloaded
 at that commit is found without downloading it again."""
+import os
 import threading
 
 import huggingface_hub
@@ -106,6 +107,25 @@ def test_a_model_file_is_checked_against_its_checksum(pinned, monkeypatch, arriv
     if not ok:
         assert not list((pinned / "models--org--model" / "blobs").iterdir())
         assert "damaged" in reports[-1]
+
+
+def test_a_damaged_file_that_cant_be_removed_is_never_counted_as_downloaded(
+        pinned, monkeypatch):
+    """Its removal failed (a folder that forbids it) and the owed check was
+    cleared all the same: the damaged file then counted as downloaded and
+    could be loaded."""
+    import hashlib
+    from tuxtalk import download_utils
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fake_hub(pinned, b"tampered", []))
+    real_remove = os.remove
+    monkeypatch.setattr(os, "remove", lambda path: (_ for _ in ()).throw(
+        PermissionError(path)) if "snapshots" in str(path) else real_remove(path))
+    done = M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                          lambda text, percent: None, threading.Event())
+    assert done is False
+    assert download_utils.check_owed(_REPO, "model.gguf")
 
 
 def _in_cache(monkeypatch):

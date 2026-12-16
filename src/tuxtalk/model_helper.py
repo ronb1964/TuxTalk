@@ -423,13 +423,20 @@ def _check_download(repo, filename, path, cancel_event):
             sha.update(chunk)
     if sha.hexdigest() == expected:
         return
-    # The same path twice without symlinks (HF_HUB_DISABLE_SYMLINKS).
-    for gone in dict.fromkeys((path, os.path.realpath(path))):
+    # The snapshot's link and the cache's blob it leads to; the same path
+    # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). A link leading
+    # anywhere but a blobs folder goes alone: what it points at isn't the
+    # cache's to delete.
+    target = os.path.realpath(path)
+    blob = target if os.path.basename(os.path.dirname(target)) == "blobs" else path
+    for gone in dict.fromkeys((path, blob)):
         try:
             os.remove(gone)
         except OSError as e:
             logger.warning(f"Couldn't remove the damaged download {gone}: {e}")
-    set_check_owed(repo, filename, False)
+    # Owed while the damaged file is still there: never loaded, checked again.
+    if not os.path.lexists(path):
+        set_check_owed(repo, filename, False)
     raise ChecksumMismatch(
         tr("{file} arrived damaged (its checksum doesn't match)").format(file=filename))
 
