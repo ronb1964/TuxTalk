@@ -46,6 +46,7 @@ import numpy as np
 from . import engine_process
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
+from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
@@ -499,7 +500,7 @@ def speed_check(model_name, device_index, threads=None, cancel=None):
     the processor, as (graphics, processor). The graphics run is done twice
     and the second one counted: the first pays one-time shader setup.
     Setting *cancel* (a threading.Event) stops it with a RuntimeError."""
-    threads = threads or max(1, (os.cpu_count() or 2) // 2)
+    threads = threads or physical_cores()
     model = model_path(model_name)
     cli = "parakeet-cli" if is_parakeet(model_name) else "whisper-cli"
     gpu_args = ["-dev", str(device_index)]
@@ -614,7 +615,7 @@ class VulkanWhisperModel:
         *device_index*, warmed up. Raises when it doesn't start."""
         self.model_name = model_name
         self.device_index = device_index
-        self.threads = threads or max(1, (os.cpu_count() or 2) // 2)
+        self.threads = threads or physical_cores()
         self._proc = None
         self._port = None
         self._path = ""

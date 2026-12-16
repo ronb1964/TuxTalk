@@ -5,6 +5,22 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Whisper on the processor or an NVIDIA card leaves off the last words of
+  a sentence far less often. A setting meant to stop it repeating itself
+  made it finish early: on test recordings of 10 to 15 seconds, 4 in 40
+  English and 8 in 40 German ones lost their ending, and 0 and 1 without
+  it, with about half the mistakes overall. Transcribe a File had the same
+  setting. What stops it looping stays.
+
+- Speech on the processor is faster: on an 8-core processor Parakeet takes
+  about half as long and Whisper about a third less, with the same words.
+  They ran a thread for each of the processor's threads, so the two threads
+  of each core got in each other's way; now they run one for each core.
+
+- Parakeet on the processor gives memory back after a long dictation.
+  It kept the most memory any one dictation had needed for as long as it
+  ran: about 700 MB more after a single 60-second dictation.
+
 - Picking Type at pause in TuxTalk Labs shows its "Adjust Type at pause"
   button again. Since 0.23 only an empty row appeared, so its pause length,
   punctuation and test couldn't be reached.

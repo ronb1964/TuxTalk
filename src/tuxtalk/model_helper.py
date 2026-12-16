@@ -8,6 +8,7 @@ from .message_box import show_message
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
 from .logger import setup_logger
 from .recommend import model_title
+from .processor_cores import physical_cores
 from .parakeet_engine import (
     PARAKEET_MODEL, cached_model_dir as _parakeet_cached_dir,
     is_parakeet, load_parakeet_model,
@@ -67,13 +68,15 @@ def load_model(model_name, device="cpu", compute_type="int8", device_index=0):
     if is_parakeet(model_name):
         return load_parakeet_model()
     return whisper_model(model_name, device=device, compute_type=compute_type,
-                         device_index=device_index, cpu_threads=os.cpu_count() or 4)
+                         device_index=device_index)
 
 
 def whisper_model(model_name, **options):
     """faster-whisper's WhisperModel for *model_name*, from the commit
-    TuxTalk downloads it at (hub_pins), with *options*."""
+    TuxTalk downloads it at (hub_pins), with *options*. On the processor it
+    runs a thread per core (processor_cores)."""
     from faster_whisper import WhisperModel
+    options.setdefault("cpu_threads", physical_cores())
     return WhisperModel(model_name, revision=_revision(MODEL_REPOS.get(model_name)), **options)
 
 

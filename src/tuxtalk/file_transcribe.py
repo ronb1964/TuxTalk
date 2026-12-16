@@ -25,7 +25,6 @@ timing work alike for all of them:
   nothing else is filtered: unlike a dictation, a video's real "like and
   subscribe" should stay.
 """
-import os
 import re
 from dataclasses import dataclass
 
@@ -166,8 +165,8 @@ class FileEngine:
                                          limit_to=self.limit_to)
             heard = text.language
         else:
-            from .engine import REPETITION_GUARDS
-            options = dict(beam_size=5, vad_filter=False, **REPETITION_GUARDS,
+            from .engine import REPETITION_GUARD
+            options = dict(beam_size=5, vad_filter=False, **REPETITION_GUARD,
                            hotwords=word_spelling.prompt(self.words))
             segments, info = language_limit.whisper_held_to(
                 self.model.transcribe, audio, self.language, self.limit_to, **options)
@@ -255,8 +254,7 @@ def load_engine(cfg):
                                   **common)
         except Exception as e:
             logger.warning(f"File transcription: CUDA not used ({e}); using the processor")
-    model = whisper_model(name, device="cpu", compute_type="int8",
-                          cpu_threads=os.cpu_count() or 4, local_files_only=True)
+    model = whisper_model(name, device="cpu", compute_type="int8", local_files_only=True)
     return FileEngine(model, "whisper", f"{title} on the processor", **common)
 
 

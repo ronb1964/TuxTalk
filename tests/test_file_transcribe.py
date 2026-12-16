@@ -263,9 +263,10 @@ def test_whisper_text_honours_the_language_list():
     assert text.language == "es"        # for the cleanup's "um" (language_limit.heard_in)
 
 
-def test_whisper_on_a_file_has_dictations_guards_against_repeating_itself():
+def test_whisper_on_a_file_has_dictations_guard_against_repeating_itself():
     """Whisper gets stuck repeating one phrase most in a file's 30 s pieces,
-    and Transcribe a File decoded them without dictation's guards."""
+    and Transcribe a File decoded them without dictation's guard. No
+    repetition penalty, which ends sentences early (engine.REPETITION_GUARD)."""
     class Whisper:
         def transcribe(self, audio, language=None, **options):
             self.options = options
@@ -273,8 +274,8 @@ def test_whisper_on_a_file_has_dictations_guards_against_repeating_itself():
             return iter([type("Seg", (), {"text": " hello "})()]), info
     model = Whisper()
     ft.FileEngine(model, "whisper", "Whisper").text(_speech(1))
-    assert model.options["repetition_penalty"] > 1
-    assert model.options["no_repeat_ngram_size"] > 0
+    assert model.options["no_repeat_ngram_size"] == 5
+    assert model.options.get("repetition_penalty", 1) == 1
 
 
 def test_a_model_that_is_not_downloaded_says_so(monkeypatch):

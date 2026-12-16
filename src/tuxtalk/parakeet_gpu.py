@@ -32,6 +32,7 @@ from .audio_pieces import cut_points
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
 from .parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
+from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
@@ -63,7 +64,7 @@ class ParakeetGpuModel:
         processor for good. Raises when the helper doesn't come up."""
         self.device_index = device_index
         self._on_fallback = on_fallback
-        self._threads = threads or max(1, (os.cpu_count() or 2) // 2)
+        self._threads = threads or physical_cores()
         self._command = command
         self._proc = None
         self._output = None         # the helper's messages while it starts (OutputTail)

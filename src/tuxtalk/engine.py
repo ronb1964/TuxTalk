@@ -117,11 +117,13 @@ def _transcribe_parakeet(engine, audio_f32, started, languages):
 
 
 # faster-whisper's decoding options for dictation.
-# Whisper can get stuck repeating one phrase many times in a row. A mild
-# penalty plus n-gram blocking breaks the loop without changing normal
-# decoding. Transcribe a File uses them too: its 30 s pieces are where the
-# loops happen most.
-REPETITION_GUARDS = dict(repetition_penalty=1.1, no_repeat_ngram_size=5)
+# Whisper can get stuck repeating one phrase many times in a row; blocking
+# any run of 5 tokens (a few words) from coming back breaks the loop.
+# Transcribe a File uses it too: its 30 s pieces are where the loops happen
+# most. No repetition_penalty: at 1.1 it made Whisper end a sentence early,
+# so the last words of 1 in 10 English and 1 in 5 German test clips
+# (FLEURS, 10-15 s each) were never typed.
+REPETITION_GUARD = dict(no_repeat_ngram_size=5)
 
 WHISPER_OPTIONS = dict(
     beam_size=5,
@@ -130,7 +132,7 @@ WHISPER_OPTIONS = dict(
     # Word-level timestamps strengthen Whisper's long-form seek logic,
     # preventing dropped words at pause boundaries.
     word_timestamps=True,
-    **REPETITION_GUARDS,
+    **REPETITION_GUARD,
     # vad_filter is off: Silero VAD trims speech onsets at segment
     # boundaries (especially the start of recordings and after sentence
     # pauses), causing leading words to vanish from raw Whisper output.

@@ -6,10 +6,12 @@ own special cases. These tests pin down the places where it genuinely differs
 from Whisper: how "is it downloaded?" is answered and how dictation audio
 reaches it. Where its files come from is tests/test_parakeet_ultra.py.
 """
+import sys
 from types import SimpleNamespace
 
 import numpy as np
 from tuxtalk import engine
+from tuxtalk import parakeet_engine
 from tuxtalk import pipeline
 from tuxtalk import recording_state as rs
 from tuxtalk.beeps import CANCEL_BEEP
@@ -160,3 +162,24 @@ def test_the_log_says_your_words_steered_parakeet_but_not_which_word(caplog):
     logged = " ".join(r.message for r in caplog.records)
     assert "one of your words" in logged
     assert "ClaudeClaw" not in logged
+
+
+def _parakeets_session_options(monkeypatch):
+    """The onnxruntime options Parakeet asks onnx-asr to load the model with."""
+    asked = {}
+
+    def load_model(name, folder, **options):
+        asked.update(options)
+        return object()
+    monkeypatch.setitem(sys.modules, "onnx_asr", SimpleNamespace(load_model=load_model))
+    parakeet_engine.ParakeetModel("/nowhere")
+    return asked["sess_options"]
+
+
+def test_parakeet_on_the_processor_runs_a_thread_per_core(monkeypatch):
+    monkeypatch.setattr(parakeet_engine, "physical_cores", lambda: 6)
+    assert _parakeets_session_options(monkeypatch).intra_op_num_threads == 6
+
+
+def test_parakeet_gives_a_long_dictations_memory_back(monkeypatch):
+    assert _parakeets_session_options(monkeypatch).enable_cpu_mem_arena is False

@@ -25,6 +25,7 @@ is its fallback when it is downloaded too.
 import os
 
 from .logger import setup_logger
+from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
@@ -132,14 +133,24 @@ class ParakeetModel:
     """
 
     def __init__(self, model_dir: str):
+        """Load the int8 model from model_dir on the processor, tuned for
+        speed (a thread per core) and for memory (none held between dictations)."""
         import onnx_asr
+        import onnxruntime  # with onnx_asr: only when Parakeet runs on the processor
         # CPU only. The onnxruntime we ship is the CPU build, and on CPU
         # Parakeet already transcribes a 10 s clip in well under a second.
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = physical_cores()
+        # onnxruntime's memory pool keeps the biggest dictation's working
+        # memory for good: about 700 MB more after one 60 s dictation, every
+        # one after it no faster. Without the pool it's given back each time.
+        options.enable_cpu_mem_arena = False
         self._model = onnx_asr.load_model(
             _ONNX_ASR_MODEL,
             model_dir,
             quantization="int8",
             providers=["CPUExecutionProvider"],
+            sess_options=options,
         )
 
     def recognize(self, audio_f32) -> str:
