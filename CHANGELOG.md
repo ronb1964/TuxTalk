@@ -50,13 +50,14 @@ before 0.15.0, so older entries use that name.
   one of the two went, which changed what was said. Fix self-corrections
   with AI may not take one out either.
 
-- When Whisper can't load on an NVIDIA card only because the card's memory
-  is full (a game or another AI model using it), TuxTalk uses the processor
-  for now and keeps CUDA as your device, so the next start tries the card
-  again. Before, it switched you to the processor for good without saying
-  why, and every dictation after stayed slower. The notice now says the card
-  is out of memory and to choose Restart Service once it's free. Any other
-  CUDA failure still switches to the processor as before.
+- When Whisper can't load on an NVIDIA card because its memory is full (a
+  game or another AI model using it), TuxTalk uses the processor for now
+  and keeps CUDA as your device, so the card is tried again the next time
+  the speech model loads. Before, the processor was saved as your device and
+  the notice didn't say the card was full; now it says to free the card and
+  choose Restart Service, or to pick a smaller model. A model just
+  downloaded that the card can't hold no longer makes TuxTalk switch to
+  another model and say it wasn't downloaded.
 
 - When transcribing fails (the graphics engine stopped, or the card ran out
   of memory), what you said isn't lost any more. TuxTalk keeps the

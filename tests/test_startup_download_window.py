@@ -126,6 +126,25 @@ def test_a_model_that_wont_load_is_explained_in_the_window(monkeypatch, window):
     assert window.reports[-1] == ("Couldn't load the model: unsupported model file", 0)
 
 
+def test_a_model_just_downloaded_that_the_card_cant_hold_is_the_callers_to_handle(
+        monkeypatch, window):
+    """CUDA out of memory loading it: the error goes to engine.build, which
+    loads it on the processor. Read as a failed download, the service swapped
+    the user's model for another one already on disk and said it wasn't
+    downloaded."""
+    def full(*a, device, **k):
+        if device == "cuda":
+            raise RuntimeError("CUDA failed with error out of memory")
+        return "model"
+    monkeypatch.setattr(mh, "make_model_download_func", lambda *a, **k: (
+        lambda report, cancel: True))
+    monkeypatch.setattr(mh, "load_model", full)
+    with pytest.raises(RuntimeError, match="out of memory"):
+        mh.download_model_with_progress("large-v3", device="cuda", show_confirmation=False)
+    assert window.reports[-1] == ("Couldn't load the model: CUDA failed with error out of memory",
+                                  0)
+
+
 @pytest.mark.parametrize("percent", [40, 1])
 def test_a_failure_the_window_couldnt_explain_gets_a_box(monkeypatch, window, percent):
     """At 1 %, scaled to the window's 95 %, progress turned into 0 %, which

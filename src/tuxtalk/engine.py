@@ -567,15 +567,28 @@ def _card_tried(settings):
     return ""
 
 
-def _cuda_failed_notice(picked_card, busy):
-    """The title and text saying CUDA wasn't used. A *busy* card (out of
-    memory) is used again at the next start, so the way back is to free it
-    and restart; after any other failure the device is chosen again. A
-    picked card is named: another card or Automatic may work where it didn't."""
-    if busy:
+def _card_out_of_memory(error) -> bool:
+    """Whether CUDA said the card's memory ran out: "CUDA failed with error
+    out of memory", CUDA_ERROR_OUT_OF_MEMORY, cuBLAS's ALLOC_FAILED. Not the
+    computer's own memory (MemoryError, std::bad_alloc), nor a library that
+    couldn't be loaded ("cannot allocate memory in static TLS block"):
+    freeing the card wouldn't help those."""
+    text = str(error).lower()
+    return ("out of memory" in text or "out_of_memory" in text or "alloc_failed" in text
+            or ("cuda" in text and "failed to allocate" in text))
+
+
+def _cuda_failed_notice(picked_card, card_full):
+    """The title and text saying CUDA wasn't used. A *card_full* (out of
+    memory) is tried again the next time the model loads, so the way back is
+    to free it and restart, or a smaller model when nothing else uses it;
+    after any other failure the device is chosen again. A picked card is
+    named: another card or Automatic may work where it didn't."""
+    if card_full:
         return (f"{picked_card or 'The NVIDIA graphics card'} is out of memory",
                 "TuxTalk is using the processor for now. Close what else uses the card "
-                "(a game, another AI model), then choose Restart Service in the TuxTalk menu.")
+                "(a game, another AI model), then choose Restart Service in the TuxTalk menu. "
+                "If nothing else uses it, pick a smaller model in Preferences.")
     if not picked_card:
         return ("Couldn't use the NVIDIA graphics card",
                 "TuxTalk switched to the processor. Choose the device again in "
@@ -587,10 +600,12 @@ def _cuda_failed_notice(picked_card, busy):
 
 def _cpu_fallback_after_cuda(settings, error):
     """The model on the processor after loading it on CUDA failed with
-    *error*, and the user told why. A card out of memory is busy for now (a
-    game, another model), so the saved device stays and the next start tries
-    the card again; any other failure would come back at every start, so the
-    processor is saved."""
+    *error*, and the user told why. A card out of memory may be free later
+    (a game, another model held it), so the saved device stays and the next
+    load tries the card again; any other failure would come back at every
+    start, so the processor is saved. Out of memory on the processor too,
+    the model won't load at all (ModelWontLoad): build_or_exit tries a
+    smaller one."""
     from .model_helper import BrokenModelFiles, download_model_with_progress, out_of_memory
     logger.error(f"CUDA error: {type(error).__name__}: {error}; falling back to the processor")
     logger.debug("CUDA traceback:", exc_info=error)
@@ -609,6 +624,8 @@ def _cpu_fallback_after_cuda(settings, error):
         raise ModelWontLoad(str(cpu_e)) from cpu_e
     except Exception as cpu_e:
         logger.error(f"CPU fallback failed: {cpu_e}")
+        if out_of_memory(cpu_e):
+            raise ModelWontLoad(f"{settings.model} ran out of memory loading: {cpu_e}") from cpu_e
         raise
     if model is None:
         logger.error("CPU fallback failed: the model was not downloaded")
@@ -616,18 +633,18 @@ def _cpu_fallback_after_cuda(settings, error):
             f"The {settings.model} model was not downloaded (cancelled or failed)")
     logger.info("Model loaded on CPU (fallback from CUDA)")
     _record_engine(settings.model, "cpu")
-    busy = out_of_memory(error)
-    notify_module.notify(*_cuda_failed_notice(_card_tried(settings), busy))
-    if busy:
-        logger.info("The graphics card was out of memory; CUDA is tried again at the next start")
+    card_full = _card_out_of_memory(error)
+    notify_module.notify(*_cuda_failed_notice(_card_tried(settings), card_full))
+    if card_full:
+        logger.info("The graphics card was out of memory; CUDA is tried again at the next load")
     else:
         _save_the_processor()
     return model
 
 
 def _save_the_processor():
-    """Saves device = cpu after a CUDA failure that isn't the card being busy,
-    so each start doesn't try the card again, fail and say so."""
+    """Saves device = cpu after a CUDA failure that isn't the card's memory
+    running out, so each start doesn't try the card again, fail and say so."""
     try:
         from .config import save_changes
         if load_config().device == "cuda":

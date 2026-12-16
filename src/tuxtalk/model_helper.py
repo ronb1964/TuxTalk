@@ -536,7 +536,8 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
     when that is cancelled or fails. *show_confirmation* asks before the
     download, over *parent*. *dialogs* False: this thread mustn't open GTK
     windows (another runs Gtk.main()), so a downloaded model that won't load
-    raises BrokenModelFiles and one that isn't downloaded gives None."""
+    raises BrokenModelFiles and one that isn't downloaded gives None. A load
+    on CUDA that fails raises its error: the caller loads it on the processor."""
     cached = is_model_cached_fast(model_name)
     logger.info(f"Model cache check: {model_name} cached={cached}")
 
@@ -570,9 +571,18 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
     prefer_dark_theme()     # for this window and the ones after it
     if show_confirmation and not _confirm_download(parent, model_name):
         return None
+    return _download_and_load(model_name, cached, parent, {
+        "device": device, "compute_type": compute_type, "device_index": device_index})
+
+
+def _download_and_load(model_name, afresh, parent, load_options):
+    """*model_name* downloaded (*afresh*: over a cached copy that won't load)
+    and loaded with *load_options* in one window over *parent*: the files'
+    progress to 95 %, the load the rest. None when cancelled or failed; a
+    load on CUDA that fails raises its error once the window is closed."""
     from .download_progress_dialog import DownloadTask, run_downloads
     from .download_utils import failure_reason
-    loaded = []
+    loaded, load_failed = [], []
 
     def scaled(report):
         """*report* with the download's percent scaled to 95 %; a reason
@@ -583,16 +593,16 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
         """Fetch the files (afresh when the cached copy won't load), then load
         the model in the same window: the download's progress to 95 %, the
         load for the rest."""
-        if not make_model_download_func(model_name, force=cached)(
+        if not make_model_download_func(model_name, force=afresh)(
                 scaled(report), cancel_event):
             return False
         report("Loading model...", 95)
         try:
-            model = load_model(model_name, device=device, compute_type=compute_type,
-                               device_index=device_index)
+            model = load_model(model_name, **load_options)
         except Exception as e:
-            logger.error(f"Model download failed: {e}")
+            logger.error(f"Model {model_name} downloaded but didn't load: {e}")
             report(f"Couldn't load the model: {e}", 0)
+            load_failed.append(e)
             return False
         if not cancel_event.is_set():
             loaded.append(model)
@@ -607,6 +617,11 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
         logger.info(f"User cancelled model download: {model_name}")
         return None
     if result is None:
+        if load_failed and load_options["device"].lower() == "cuda":
+            # The files are in and the card couldn't take them (out of
+            # memory): "not downloaded" would have the caller swap the
+            # user's model for another one.
+            raise load_failed[0]
         # The window shows a failure's reason and waits for Close: a box only
         # when all it could say was "Failed".
         if failure_reason(*task.last_report) is None:

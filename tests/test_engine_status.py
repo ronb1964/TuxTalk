@@ -151,7 +151,7 @@ def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, 
 
     def download(name, device, **k):
         if device == "cuda":
-            raise RuntimeError("CUDA failed to allocate memory")
+            raise RuntimeError("CUDA driver version is insufficient for CUDA runtime version")
         return f"{name} on {device}"
     monkeypatch.setattr(model_helper, "download_model_with_progress", download)
     engine.build(config.Settings(model="large-v3", device="cuda", graphics_card=picked))
@@ -193,6 +193,43 @@ def test_a_card_out_of_memory_is_tried_again_at_the_next_start(cuda_fails_with):
     assert saved == "cuda"
     assert title == "The NVIDIA graphics card is out of memory"
     assert "Restart Service" in text
+    assert "smaller model" in text      # a model too big for the card fails the same way
+
+
+@pytest.mark.parametrize("error,card_full", [
+    (RuntimeError("CUDA failed with error out of memory"), True),
+    (RuntimeError("CUDA_ERROR_OUT_OF_MEMORY"), True),
+    (RuntimeError("cuBLAS failed with status CUBLAS_STATUS_ALLOC_FAILED"), True),
+    (RuntimeError("CUDA failed to allocate memory"), True),
+    (MemoryError(), False),
+    (RuntimeError("std::bad_alloc"), False),
+    (OSError("libcudart.so.12: cannot allocate memory in static TLS block"), False),
+], ids=["out of memory", "CUDA's code", "cuBLAS", "failed to allocate", "MemoryError",
+        "bad_alloc", "static TLS"])
+def test_only_the_cards_memory_running_out_keeps_cuda(cuda_fails_with, error, card_full):
+    """The computer's own memory, or a library that won't load, isn't fixed
+    by freeing the card: those switch to the processor as any CUDA failure."""
+    (title, text), saved = cuda_fails_with(error)
+    assert (saved == "cuda") is card_full
+    assert ("out of memory" in title) is card_full
+
+
+def test_out_of_memory_on_the_processor_too_tries_a_smaller_model(monkeypatch):
+    """The card full, and the processor fallback out of memory as well:
+    build_or_exit's fallback to a smaller downloaded model, not a stopped
+    service."""
+    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    monkeypatch.setattr(cuda_preload, "picked_card", None)
+    monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
+    monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+
+    def download(name, device, **k):
+        raise RuntimeError("CUDA failed with error out of memory") if device == "cuda" \
+            else MemoryError()
+    monkeypatch.setattr(model_helper, "download_model_with_progress", download)
+    with pytest.raises(engine.ModelWontLoad):
+        engine.build(config.Settings(model="large-v3", device="cuda"))
 
 
 def test_a_card_cuda_cant_use_switches_to_the_processor_for_good(cuda_fails_with):

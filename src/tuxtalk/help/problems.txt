@@ -86,8 +86,9 @@ a ~ or something like ^[[19~ before the words:
     Parakeet can't use it.
   • If the graphics card can't start, TuxTalk uses the processor instead, and the
     menu's line says so, for example "Parakeet on the processor (Vulkan didn't start)".
-    When the card is only out of memory (a game or another AI model is using it), that
-    lasts until TuxTalk starts again: close what uses it, then choose Restart Service.
+    When the card is only out of memory (a game or another AI model is using it), TuxTalk
+    tries it again the next time it loads the speech model: close what uses it, then
+    choose Restart Service. If nothing else uses the card, pick a smaller model.
   • <b>Power Saving</b> (on by default on laptops): after 5 minutes without dictating,
     TuxTalk lets the speech model rest. Your keys keep working; the first dictation
     after a break takes a few seconds longer. Preferences → General → Power Saving.
