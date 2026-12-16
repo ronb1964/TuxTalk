@@ -208,6 +208,10 @@ before 0.15.0, so older entries use that name.
   "minimize window" says only that minimizing can't be done, and a desktop
   restarted since TuxTalk started is reported as not answering.
 
+- "Delete last sentence" after "plan A. 2 items remain." deletes only the
+  last sentence, and in German "z. B." or initials like "J. R. R." are no
+  longer taken for a sentence's end.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

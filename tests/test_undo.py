@@ -255,6 +255,22 @@ def test_abbreviation_ending_a_sentence_is_still_a_boundary():
     assert calculate_undo_length(text, "sentence", 1) == len("It is nice.")
 
 
+def test_a_letter_alone_ends_a_sentence_before_a_number():
+    text = "We went with plan A. 2 items remain."
+    assert calculate_undo_length(text, "sentence", 1) == len("2 items remain.")
+
+
+def test_a_spaced_german_abbreviation_is_not_a_sentence_end():
+    """"z. B. Kuchen": the capital after it is a German noun's."""
+    text = "Das ist gut. Wir essen z. B. Kuchen."
+    assert calculate_undo_length(text, "sentence", 1) == len("Wir essen z. B. Kuchen.")
+
+
+def test_initials_are_not_sentence_ends():
+    text = "I read it. It was by J. R. R. Tolkien."
+    assert calculate_undo_length(text, "sentence", 1) == len("It was by J. R. R. Tolkien.")
+
+
 def test_sentence_undo_still_finds_an_ordinary_boundary():
     text = "First sentence. Second sentence."
     assert calculate_undo_length(text, "sentence", 1) == len("Second sentence.")

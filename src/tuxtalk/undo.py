@@ -201,13 +201,31 @@ def _is_sentence_end(text: str, i: int) -> bool:
     if nxt and not nxt.isspace():
         return False
 
-    # Single-letter abbreviations — U.S., a.m., e.g. Their period can also be
-    # doing double duty as the full stop, which a following capital reveals.
     if prev.isalpha() and (prev2 == '.' or not prev2.isalnum()):
-        following = text[end:].lstrip()
-        return bool(following[:1].isupper())
+        return _ends_after_a_letter(text, i, text[end:].lstrip())
 
     return True
+
+
+# A single letter and its period, as in a spaced abbreviation (German's
+# "z. B.", "d. h.") or initials ("J. R. R. Tolkien"): just before the letter
+# at hand, or the next word.
+_INITIAL_BEFORE = re.compile(r"(?:^|[\s(])[^\W\d_]\.\s+$")
+_INITIAL_AFTER = re.compile(r"[^\W\d_]\.(?:\s|$)")
+
+
+def _ends_after_a_letter(text: str, i: int, following: str) -> bool:
+    """Whether the period at *i*, after a single letter, ends a sentence.
+    In an abbreviation run together (U.S., a.m., e.g.) it may be the full
+    stop as well, which a capital after it shows; in a spaced one (z. B.)
+    or initials it never is, a capital being a German noun or a name; after
+    a letter alone ("Plan A.", "option B.") it is, before a capital or a
+    number ("Plan A. 2 items remain.")."""
+    if text[i - 2:i - 1] == '.':
+        return following[:1].isupper()
+    if _INITIAL_BEFORE.search(text[:i - 1]) or _INITIAL_AFTER.match(following):
+        return False
+    return not following or following[0].isupper() or following[0].isdigit()
 
 
 # Closing marks that belong to the sentence they follow, not to the next one;
