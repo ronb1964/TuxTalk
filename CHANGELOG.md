@@ -275,6 +275,8 @@ before 0.15.0, so older entries use that name.
   after a line's opening brace or bracket, or after a closing brace on a line
   of its own.
 - "press tab dot net" keeps the dot: it typed a Tab and "net".
+- "Open my email" and "open a browser" open your default app, as "open the
+  browser" does.
 
 ## [0.28.0] - 2026-12-11
 

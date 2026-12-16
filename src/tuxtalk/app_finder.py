@@ -262,9 +262,12 @@ def _one_of_each_app(hits, entries, install):
 
 
 def _default_app(request, words, entries, defaults):
-    """The entry of the default app *words* name ("browser", "email"), the
-    copy the request asks for if it names one; None when they name none, or
-    the default isn't installed."""
+    """The entry of the default app *words* name ("browser", "my email"),
+    the copy the request asks for if it names one; None when they name
+    none, or the default isn't installed."""
+    # "open my email", "open a browser": "the" is gone already (_clean).
+    if len(words) > 1 and words[0] in _DETERMINERS:
+        words = words[1:]
     kind = _DEFAULT_WORDS.get(" ".join(words))
     default_id = defaults.get(kind) if kind else None
     match = [e for e in entries if e.app_id == default_id] if default_id else []

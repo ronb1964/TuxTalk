@@ -220,6 +220,13 @@ def test_default_words_go_to_the_default(apps):
         "eu.betterbird.Betterbird.desktop"]
 
 
+@pytest.mark.parametrize("said", ["open my email", "open a browser", "open your browser"])
+def test_my_or_a_before_a_default_word_still_names_the_default(apps, said):
+    """Only "the" was left out, so "open my email" found no app."""
+    defaults = {"email": "eu.betterbird.Betterbird.desktop", "browser": "firefox.desktop"}
+    assert find(parse(said), apps, defaults).kind == "one"
+
+
 def test_a_default_that_is_not_installed_is_ignored(apps):
     found = find(parse("open terminal"), apps, {"terminal": "gone.desktop"})
     assert found.kind == "tie"
