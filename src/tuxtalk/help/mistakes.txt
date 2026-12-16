@@ -67,8 +67,8 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
     by itself, so with it the setting mostly tells TuxTalk which languages'
     rules to use for capitals and numbers: dictate in two, tick both.
   • Dictate a few times in another language before you've set any, and TuxTalk
-    asks once, in a small note: "Do you dictate in English and German?" Yes,
-    use both ticks the two for you. No, and it doesn't ask again.
+    asks in a small note: "Do you dictate in English and German?" Yes, use
+    both ticks the two for you. No, and it doesn't ask again.
   • An address or a short word typed in Russian or Greek letters? Parakeet picks
     the language by itself, but it keeps to the letters of your languages: the
     ones chosen there, else the one picked at setup, else your desktop's. If you

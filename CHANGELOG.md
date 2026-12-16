@@ -130,10 +130,10 @@ before 0.15.0, so older entries use that name.
   the one Parakeet can't write. Thanks to Rumen Petrov (#77).
 
 - Dictate a few times in another language with only one set, and TuxTalk
-  asks once, in a small note like the Remember one: "Do you dictate in
-  English and German?" Yes, use both sets them as Two or more languages; No,
-  and it never asks again. Where the note can't float, a notification says
-  where the setting is.
+  asks in a small note like the Remember one: "Do you dictate in English
+  and German?" Yes, use both sets them as Two or more languages; No, and it
+  never asks again. Left unanswered, it asks once more at most. Where the
+  note can't float, a notification says where the setting is.
 
 - Dictating next to German quotation marks fits the sentence: no space
   goes in after an opening „, and after a quotation that ends a sentence

@@ -102,6 +102,29 @@ def test_what_it_held_back_is_kept_for_the_languages_question(monkeypatch):
     assert model.recognize(None) == "www" and engine.letters_held_back() == ""
 
 
+def test_a_failed_dictation_leaves_nothing_held_for_the_next():
+    """Cyrillic held back from a dictation whose decoding then failed was
+    reported for the next one, English, as if it were Russian."""
+    model = _model()
+    model.set_languages({"en"})
+    decoder = model._held_decoder
+    model._model.recognize = lambda audio, sample_rate: decoder([], None, 0) and 1 / 0
+    with pytest.raises(ZeroDivisionError):
+        model.recognize(None)
+    model._model.recognize = FakeAsr({0: {0: 6.0}, 1: {1: 6.0}}).recognize
+    assert model.recognize(None) == "www" and model.held_back_text == ""
+
+
+def test_after_falling_back_to_the_processor_what_it_held_back_still_counts(monkeypatch):
+    from tuxtalk import parakeet_gpu
+    gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
+    monkeypatch.setattr(engine, "model", gpu)
+    gpu._cpu = None
+    assert engine.letters_held_back() == ""
+    gpu._cpu = types.SimpleNamespace(held_back_text=" Дабдаб")
+    assert engine.letters_held_back() == " Дабдаб"
+
+
 def test_someone_who_dictates_russian_too_keeps_cyrillic():
     model = _model()
     model.set_languages({"en"})

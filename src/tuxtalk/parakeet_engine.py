@@ -157,12 +157,14 @@ class ParakeetModel:
         """Transcribe 16 kHz mono float32 audio and return the text. When
         the alphabet hold changed what it wrote, held_back_text is what it
         held back, its pieces run together; "" otherwise."""
-        text = self._recognize(audio_f32)
         self.held_back_text = ""
         held = getattr(self, "_held_decoder", None)
+        if held is not None:
+            held.held = []         # not a failed dictation's, taken for this one's
+        text = self._recognize(audio_f32)
         if held is None or not held.held:
             return text
-        pieces, held.held = held.held, []
+        pieces = held.held
         if text:
             logger.info("Parakeet started writing in an alphabet your languages don't use; "
                         "kept to theirs")

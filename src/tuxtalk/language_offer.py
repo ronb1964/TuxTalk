@@ -1,12 +1,13 @@
-"""Notice that someone dictates in a second language and ask, once: "Do you
+"""Notice that someone dictates in a second language and ask: "Do you
 dictate in English and German?", with No and Yes, use both. Yes saves the
 two as Two or more languages (auto-detect's list); No, and it never asks
 again; no answer, and the count starts over, twice at most, since the
 buttons can't be reached from the keyboard.
 
-Only while one language is set: a typed dictation of several words heard in
-another counts, once a recording, and OFFER_AFTER of them in the same one
-bring the question. Whisper says the language it heard (language_limit.Heard);
+Only while one language is set, and one the pickers offer (the list saved
+can hold no other): a typed dictation of several words heard in another
+counts, once a recording, and OFFER_AFTER of them in the same one bring the
+question. Whisper says the language it heard (language_limit.Heard);
 Parakeet doesn't, so the letters it wrote, or held back for the user's
 alphabets (engine.letters_held_back), tell Ukrainian, Russian, Bulgarian and
 Greek apart, and its little words English from German (text_language). The
@@ -48,7 +49,7 @@ class _Watch:
 
     def __init__(self):
         self.lock = threading.Lock()
-        self.usual = None        # the one language set when they were counted
+        self.languages = ()      # the languages set when they were counted
         self.heard = Counter()
         self.counted = None      # the serial of the recording last counted
         self.unanswered = 0
@@ -68,17 +69,15 @@ def notice(text, message, held: str = "") -> None:
     if getattr(settings, "two_languages_asked", True):
         return
     languages = language_limit.dictated(settings)
-    if len(languages) != 1:
-        return
-    usual = languages[0]
+    usual = language_limit.offered_code(languages[0]) if len(languages) == 1 else None
     said = held if several_words(held) else text
-    heard = heard_language(said, usual) if several_words(said) else None
-    if heard is None or heard == usual:
-        return
+    heard = heard_language(said, usual) if usual and several_words(said) else None
     with _watch.lock:
-        if _watch.usual != usual:
-            _watch.usual, _watch.heard = usual, Counter()
-        if _watch.counted == message.serial:
+        if _watch.languages != languages:
+            _watch.languages, _watch.heard = languages, Counter()
+        # The limit too: a full disk can keep "don't ask again" from being saved.
+        if (heard in (None, usual) or _watch.counted == message.serial
+                or _watch.unanswered >= UNANSWERED_AT_MOST):
             return
         _watch.counted = message.serial
         _watch.heard[heard] += 1

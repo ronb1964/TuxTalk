@@ -284,6 +284,13 @@ class ParakeetGpuModel:
             if fell_back and self._on_fallback is not None:
                 self._on_fallback()
 
+    @property
+    def held_back_text(self) -> str:
+        """What the processor's copy held back from the last dictation, once
+        this has fallen back to it (ParakeetModel.recognize); the helper on
+        the graphics chip doesn't say."""
+        return getattr(self._cpu, "held_back_text", "")
+
     def set_words(self, words) -> None:
         """Your Words: sent to the helper before the next recording (a
         Vulkan engine with TuxTalk's patch steers Parakeet with them), and

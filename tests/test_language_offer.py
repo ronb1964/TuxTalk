@@ -103,11 +103,27 @@ def test_a_recording_counts_once(offer):
     assert offer.shown == [("en", "de")]
 
 
-def test_the_count_starts_over_when_the_language_set_changes(offer, monkeypatch):
+@pytest.mark.parametrize("meanwhile", [{"dictation_language": "fr"},
+                                       {"language_mode": "auto", "auto_languages": "en,de"}])
+def test_the_count_starts_over_when_the_languages_set_change(offer, monkeypatch, meanwhile):
+    """German ticked with English for a while, then untouched again: the
+    German dictations from before asked at the first one after."""
     for _ in range(2):
         offer.dictate(GERMAN)
-    monkeypatch.setattr(live, "settings", config.Settings(dictation_language="fr"))
+    monkeypatch.setattr(live, "settings", config.Settings(**{"dictation_language": "en",
+                                                            **meanwhile}))
     offer.dictate(GERMAN)
+    monkeypatch.setattr(live, "settings", config.Settings(dictation_language="en"))
+    offer.dictate(GERMAN)
+    assert offer.shown == []
+
+
+def test_a_language_the_pickers_dont_offer_isnt_asked_about(offer, monkeypatch):
+    """Welsh from the desktop: the list saved could hold only English, and
+    auto-detect would then never pick Welsh."""
+    monkeypatch.setattr(live, "settings", config.Settings(dictation_language="cy"))
+    for _ in range(language_offer.OFFER_AFTER):
+        offer.dictate(language_limit.Heard("Have you seen the new place by the harbour?", "en"))
     assert offer.shown == []
 
 
@@ -178,6 +194,17 @@ def test_no_answer_asks_again_later_and_once_more_at_most(offer):
     assert len(offer.shown) == 2
     _note()[1](None)
     assert config.load_config().two_languages_asked is True
+
+
+def test_unanswered_twice_it_stops_even_when_that_cant_be_saved(offer, monkeypatch):
+    def full(**changes):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(config, "save_changes", full)
+    for _ in range(language_offer.UNANSWERED_AT_MOST):
+        language_offer.answer("en", "de", None)
+    for _ in range(language_offer.OFFER_AFTER):
+        offer.dictate(GERMAN)
+    assert offer.shown == []
 
 
 def test_the_question_waits_while_the_remember_note_is_read(offer, monkeypatch):
