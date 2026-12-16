@@ -484,3 +484,13 @@ def test_the_kept_recording_is_readable_by_the_user_alone(monkeypatch, desk):
     [path] = _kept()
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     assert stat.S_IMODE(os.stat(os.path.dirname(path)).st_mode) == 0o700
+
+
+@pytest.mark.parametrize("language", ["en-US", "pt_BR", "../x", "日本"])
+def test_a_hand_edited_language_still_gives_a_recording_tried_and_cleared(desk, language):
+    """A recording named with "en-US" was written, then never found again:
+    never tried, never counted toward the few kept, never cleared."""
+    path = failed_dictations.keep(np.zeros(160, np.float32).tobytes(), language)
+    assert path is not None and os.path.dirname(path) == failed_dictations._folder()
+    assert _kept() == [path]
+    assert failed_dictations.discard_all() and _kept() == []

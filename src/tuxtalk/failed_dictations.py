@@ -124,7 +124,11 @@ def _kept(folder: str) -> list[tuple[int, int, str, str]]:
 
 
 def _name(kept_at: int, tries: int, language: str) -> str:
-    return f"{kept_at}-{tries}-{language or 'auto'}.f32"
+    """The file name _RECORDING reads back. A hand-edited language ("en-US",
+    "pt_BR", or a path) keeps only its leading letters, or is "auto": a name
+    _RECORDING can't read would never be tried, counted or cleared."""
+    code = re.match(r"[a-z]*", (language or "").lower()).group()
+    return f"{kept_at}-{tries}-{code or 'auto'}.f32"
 
 
 def waiting() -> bool:
