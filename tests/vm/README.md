@@ -119,6 +119,23 @@ test user with the shared key, passwordless sudo, auto-login, and turns
 off automatic updates, the screen lock on idle and the upgrade prompts.
 Its seed disc is taken out once the VM has installed and powered off.
 
+### CachyOS: from source and the AUR
+
+`cachyos.py source` and `cachyos.py aur` (the code in `cachyos_source.py`
+and `cachyos_aur.py`, what they share in `cachyos_flow.py`) test the two
+ways onto Arch without a package file, in the CachyOS VM's Plasma session.
+Both build `git archive` of this checkout's HEAD, as the release's tag
+isn't published yet: `source` serves it inside the VM under GitHub's
+names and runs the README's own From source lines in the login shell
+(fish), from snapshot tuxtalk-clean; `aur` puts it beside a copy of
+`aur/tuxtalk/PKGBUILD` with its sha256, and builds that and
+`aur/python-onnx-asr` with `makepkg -si`, from snapshot tuxtalk-aur-deps
+(TuxTalk's Arch dependencies installed). Each then runs first run, a
+dictation, and removal; `aur` also namcap, the AUR wording in Check for
+Updates, and `pacman -Rs`. Name steps after the flow to run only those
+(`cachyos.py aur first_run dictate`). Results and every command's answer
+go in `runs/<date>-cachyos-<version>/`.
+
 ### Hyprland and Sway
 
 `hyprland` and `sway` are the CachyOS VM booted from a snapshot of its own

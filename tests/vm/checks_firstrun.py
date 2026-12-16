@@ -10,6 +10,9 @@ from harness import Abort, Outcome, check
 from vmlib import REMOTE
 
 WELCOME = "Welcome to TuxTalk!"
+# TuxTalk's name on the accessibility bus: its own, or its app id where a
+# package installs it system-wide (the AUR's).
+TUXTALK_APPS = ("tuxtalk", "io.github.ronb1964.TuxTalk")
 A11Y_QUESTION = "Let dictation fit into your sentences?"
 FLAGS = re.compile("[\U0001F1E6-\U0001F1FF]")   # regional-indicator letters make flag emoji
 
@@ -172,7 +175,7 @@ def downloads(run):
     seen_window, seen_bar, shot = False, False, None
     deadline = time.monotonic() + 900
     while time.monotonic() < deadline:
-        titles = [w["title"] for w in run.vm.ui("windows") or [] if w["app"] == "tuxtalk"]
+        titles = [w["title"] for w in run.vm.ui("windows") or [] if w["app"] in TUXTALK_APPS]
         # The processor's copy: "Downloading the speech model"; the graphics
         # card's: "Setting Up Vulkan".
         downloading = [t for t in titles if t.startswith("Downloading") or t == "Setting Up Vulkan"]

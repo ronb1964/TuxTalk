@@ -238,12 +238,12 @@ runs are done, after the first-run checks that set TuxTalk up:
 welcome,language_list,password_prompt,fix_typing,hotkey_test,downloads,setup_complete,ready,defaults,helper_hotkeys,ultra,CHECK`.
 It counts as a flake only if it passes three times alone; say so in the report.
 - The two ways in without a package file, in the CachyOS VM once Hyprland
-  and Sway are done with it: the README's
-  From source steps from snapshot tuxtalk-clean (part 1's Task 8 driver,
-  the archive served inside the VM), and `makepkg` of `aur/python-onnx-asr`
-  and `aur/tuxtalk` from snapshot tuxtalk-aur-deps. The tag doesn't exist
-  yet: `aur/tuxtalk` builds from a test copy whose source is the local
-  `git archive --prefix=TuxTalk-X.X.X/ HEAD`, its sha256 in the copy only.
+  and Sway are done with it (lane D's end): `python3 -u cachyos.py source`,
+  then `python3 -u cachyos.py aur` (tests/vm/README.md). The first runs the
+  README's From source steps from snapshot tuxtalk-clean, the second
+  `makepkg` of `aur/python-onnx-asr` and a test copy of `aur/tuxtalk` from
+  snapshot tuxtalk-aur-deps; both use `git archive` of HEAD, as the tag
+  doesn't exist yet. About an hour together.
   Then the suite on Arch's current library versions
   (`~/.cache/tuxtalk-arch-venv`, `PYTHONPATH=./src` only; CODE_HEALTH row 82 b).
 - Every fail is fixed (back to Step 2) or explained to Ron before Step 5.
