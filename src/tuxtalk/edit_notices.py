@@ -5,7 +5,7 @@ longer explanations for the kinds that are rules rather than errors.
 """
 
 NOTICES = {
-    "not_installed": "Voice editing needs its AI. Turn it on in Preferences, Advanced.",
+    "not_installed": "Voice editing needs its AI. Turn it on in Preferences, Labs.",
     "not_ready": "Voice editing's AI is still starting. Try again in a few seconds.",
     "no_selection": "Select the text to change first. Then hold Shift, press your dictation "
                     "key with it, and say how to change it.",

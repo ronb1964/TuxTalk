@@ -428,7 +428,7 @@ class TranscribeWindow:
                           possible_languages(cfg, cfg.language), sound.damaged, problem)
         except (ft.NotDownloaded, ft.NoSound) as e:
             GLib.idle_add(self._on_failed, str(e) + (
-                " Choose a model in Preferences → General, or dictate once, and it downloads."
+                " Choose a model in Preferences → Dictation, or dictate once, and it downloads."
                 if isinstance(e, ft.NotDownloaded) else ""))
         except Exception as e:
             # The error can quote what was heard: only on screen, never in the log.

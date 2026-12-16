@@ -77,7 +77,7 @@ def warn_no_keyboard(why: str):
 def warn_dictation_key_types(key: str, why: str):
     """Dictation key *key* (Alt+D) won't start dictation: a keyboard option
     makes its modifier type characters (*why*, dictation_keys.types_here)."""
-    notify_module.notify(f"{key} won't start dictation", f"{why} Preferences, General.")
+    notify_module.notify(f"{key} won't start dictation", f"{why} Preferences, Dictation.")
 
 
 def device_name(idx) -> str:

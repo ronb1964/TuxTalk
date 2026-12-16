@@ -9,8 +9,8 @@ before 0.15.0, so older entries use that name.
   what you do (Dictation, Sound, Text, Words, Labs, Stats, System), each
   tab's settings sit in cards with a clear heading, and every setting has a
   short line under it saying what it does. Labs and Language have their
-  own places, the search shows that line too, and Help and the setup and
-  update windows point to the new tabs.
+  own places, the search shows that line too, and Help and TuxTalk's
+  messages point to the new tabs.
 
 - Whisper on the processor or an NVIDIA card leaves off the last words of
   a sentence far less often. A setting meant to stop it repeating itself

@@ -80,7 +80,7 @@ class ReportWindow:
         self.warning.set_line_wrap(True)
         self.warning.set_markup(
             f"<span foreground='{WARNING_AMBER}'><b>TuxTalk's log had some of what you "
-            "dictated in it</b>, from when logging it was on (Preferences → Advanced → "
+            "dictated in it</b>, from when logging it was on (Preferences → Text → "
             "Fine-tuning). It's left out of this report.</span>")
         box.pack_start(self.warning, False, False, 0)
 

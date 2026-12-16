@@ -185,8 +185,8 @@ def _show_now(usual, heard, report):
         if notify_module.notify(
                 f"Do you dictate in {language_name(heard)} too?",
                 f"To have TuxTalk listen for {language_name(usual)} and "
-                f"{language_name(heard)}, pick Two or more languages under Language in "
-                "Preferences → General."):
+                f"{language_name(heard)}, pick Two or more languages under I speak in "
+                "Preferences → Dictation → Language."):
             _save(two_languages_asked=True)
         return False
     _note.show(*_build(usual, heard, Gtk), report)

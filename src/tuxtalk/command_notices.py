@@ -189,7 +189,7 @@ NOTES = {
     "pointer_failed": (
         "The mouse didn't work this time",
         "TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps "
-        "happening, open Preferences, Advanced, Show system check."),
+        "happening, open Preferences, System, Show system check."),
     # Clicking by name (click_by_name).
     "cant_see_buttons": (
         "Can't see this window's buttons",

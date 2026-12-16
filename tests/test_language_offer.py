@@ -238,7 +238,7 @@ def test_where_it_cant_float_a_notification_says_where_the_setting_is(offer, mon
     language_offer._show_now("en", "de", None)
     assert told == [("Do you dictate in German too?",
                      "To have TuxTalk listen for English and German, pick Two or more "
-                     "languages under Language in Preferences → General.")]
+                     "languages under I speak in Preferences → Dictation → Language.")]
     assert config.load_config().two_languages_asked is True
 
 

@@ -106,7 +106,7 @@ chunk_pause_seconds = 0.0
 # language here.
 settings = None
 
-# Type at pause fine-tuning (Preferences → Advanced → TuxTalk Labs).
+# Type at pause fine-tuning (Preferences → Labs).
 chunk_context_marks = True
 
 

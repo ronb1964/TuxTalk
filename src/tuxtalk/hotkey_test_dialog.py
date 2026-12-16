@@ -127,7 +127,7 @@ def _reading_notice(keyboards, keys):
         which = "keys from that keyboard don't reach"
     else:
         which = "some of these keys may not reach"
-    return (f"{reason}, so {which} TuxTalk yet. Preferences, Advanced, Show system check, "
+    return (f"{reason}, so {which} TuxTalk yet. Preferences, System, Show system check, "
             "Update Hotkey Helper updates it.", uncertain)
 
 

@@ -99,7 +99,7 @@ def test_a_system_with_no_input_group_is_sent_to_report_a_problem(monkeypatch):
     assert "Help → Problems → Report a Problem" in msg
 
 
-SYSTEM_CHECK = "Open Preferences → Advanced → System check."
+SYSTEM_CHECK = "Open Preferences → System → System check."
 
 
 def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True):
@@ -136,7 +136,7 @@ def test_a_service_that_cant_read_the_keyboard_tells_the_user(monkeypatch, hold_
     (title, body), = _service_start(monkeypatch, [], hold_key)
     assert title == "TuxTalk can't read your keyboard"
     assert body.startswith(f"{hold_key} won't start dictation yet.")
-    assert "Preferences → Advanced → System check → Fix Typing Permissions" in body
+    assert "Preferences → System → System check → Fix Typing Permissions" in body
     assert "no restart" in body
 
 

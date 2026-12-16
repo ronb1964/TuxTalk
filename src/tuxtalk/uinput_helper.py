@@ -140,7 +140,7 @@ def _through_input_group(path) -> bool:
     return helper_may(st.st_mode & ~0o007, st.st_gid, group_only, gid, READ | WRITE)
 
 
-SYSTEM_CHECK_PATH = "Preferences → Advanced → System check"
+SYSTEM_CHECK_PATH = "Preferences → System → System check"
 # System check's button (prefs_system_check), named by every notice that sends people there.
 FIX_TYPING_LABEL = "Fix Typing Permissions"
 FIX_TYPING_PATH = f"{SYSTEM_CHECK_PATH} → {FIX_TYPING_LABEL}"
