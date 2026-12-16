@@ -557,6 +557,26 @@ def test_an_installed_helper_is_updated_even_when_its_check_fails(monkeypatch):
     assert si.fix_permissions() == (True, "", False) and ran == ["helper"]
 
 
+@pytest.mark.parametrize("systemd, helper", [(True, True), (False, False)])
+def test_every_screen_promises_what_fix_typing_does(monkeypatch, systemd, helper):
+    """An installed helper whose check failed is updated, and the screens say
+    so (no restart, no input group); stale helper files on a system without
+    systemd get the input group, and the screens say that."""
+    ran = []
+    monkeypatch.setattr(si, "can_install", lambda: (False, "Python didn't answer"))
+    monkeypatch.setattr(si, "is_installed", lambda: True)
+    real_isdir = si.os.path.isdir
+    monkeypatch.setattr(si.os.path, "isdir", lambda p: systemd if p == "/run/systemd/system"
+                        else real_isdir(p))
+    monkeypatch.setattr(si, "install_with_pkexec", lambda: ran.append("helper") or (True, ""))
+    monkeypatch.setattr("tuxtalk.uinput_helper.install_udev_rule_with_pkexec",
+                        lambda: ran.append("group") or (True, ""))
+    _ok, _message, restart = si.fix_permissions()
+    assert ran == ["helper" if helper else "group"] and restart is not helper
+    assert si.fix_description()[1] is not helper
+    assert (si.fallback_note() is None) is helper
+
+
 @pytest.mark.parametrize("key, heard", [
     ("Alt+D", False), ("alt+d", False),     # 1.16 refuses a letter under one modifier
     ("Alt+F8", True), ("Ctrl+F13", True),   # every helper reports F-keys whatever is held

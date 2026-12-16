@@ -297,6 +297,15 @@ def is_installed():
     return os.path.exists(UNIT_PATH) and os.path.exists(HELPER_PATH)
 
 
+def fix_uses_helper() -> bool:
+    """Whether Fix Typing installs or updates the helper here, rather than
+    setting up the "input" group: where it can run, or where one is already
+    installed on a systemd system (its check failing now, a Python slow to
+    answer, doesn't undo the fact that it runs). Every screen that describes
+    the fix asks this, so what it promises is what the button does."""
+    return can_install()[0] or (is_installed() and os.path.isdir("/run/systemd/system"))
+
+
 def helper_hello():
     """The running helper's hello as (version, keyboards it reads), each None
     when it doesn't say; None when no helper answers."""
@@ -535,14 +544,10 @@ def fix_permissions():
     """The permission fix behind first-run's Fix Typing and Preferences' Fix
     Typing Permissions: the hotkey helper where this system can run it, the
     "input" group where it can't. Returns (ok, message, needs_restart)."""
-    usable, why = can_install()
-    # A helper already installed is updated, never swapped for the group:
-    # its check failing now (a Python slow to answer) doesn't undo the fact
-    # that it runs here, and the old helper would stay with its bugs.
-    if usable or is_installed():
+    if fix_uses_helper():
         ok, message = install_with_pkexec()
         return ok, message, False
-    logger.info(f"Hotkey helper not used ({why}); using the input group instead")
+    logger.info(f"Hotkey helper not used ({can_install()[1]}); using the input group instead")
     from .uinput_helper import install_udev_rule_with_pkexec
     ok, message = install_udev_rule_with_pkexec()
     return ok, message, ok
@@ -551,7 +556,7 @@ def fix_permissions():
 def fix_description():
     """What the fix will do, one line each, for the screens that offer it.
     The second item is whether a restart follows."""
-    if can_install()[0]:
+    if fix_uses_helper():
         return ([
             tr("Installs TuxTalk's hotkey helper, the only program that reads the keyboard. "
                "It tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and "
@@ -573,12 +578,11 @@ def fallback_note():
     neither)."""
     if os.environ.get("FLATPAK_ID"):
         return None
-    usable, why = can_install()
-    if usable:
+    if fix_uses_helper():
         return None
     return tr("TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the 'input' "
               "group instead. That lets programs you run read the keyboard, which is how most "
-              "Linux key tools work.").format(why=why)
+              "Linux key tools work.").format(why=can_install()[1])
 
 
 def install_with_pkexec(leave_group=False):

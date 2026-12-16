@@ -183,7 +183,7 @@ def _no_access_state(hotkeys_ok):
     # help; say so rather than offer a fallback.
     # The same choice Fix Typing makes (secure_input.fix_permissions): the
     # hotkey helper works at once, only the 'input' group needs a restart.
-    if secure_input.can_install()[0]:
+    if secure_input.fix_uses_helper():
         state = (tr("TuxTalk can't type until you run Fix Typing") if hotkeys_ok
                  else tr("The dictation key won't work until you run Fix Typing"))
     else:

@@ -343,6 +343,8 @@ before 0.15.0, so older entries use that name.
   you said them in, even if a click moved the focus while they ran.
 - The mouse grid closes when a screen is plugged in or unplugged, rather than clicking
   where the old layout's cell was.
+- Fix Typing's description and System check say what the button really does when an
+  installed hotkey helper is slow to answer its check: update the helper, no restart.
 
 ## [0.28.0] - 2026-12-11
 

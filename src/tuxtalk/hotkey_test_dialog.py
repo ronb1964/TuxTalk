@@ -109,7 +109,7 @@ def _hotkey_test_notice(service_can_read):
     if uinput_helper.input_group_pending_restart():
         return tr("TuxTalk can't read the keyboard yet. These keys will work "
                   "once you restart your computer to finish the typing setup.")
-    if secure_input.can_install()[0]:
+    if secure_input.fix_uses_helper():
         # The hotkey helper: its hotkeys work as soon as it's installed.
         return tr("TuxTalk can't read the keyboard yet. Open {where} and these keys "
                   "will work.").format(where=uinput_helper.FIX_TYPING_PATH)

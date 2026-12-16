@@ -291,8 +291,8 @@ def typing_blocked_reason():
     if not (check_uinput_readable() and check_uinput_writable()):
         if input_group_pending_restart():
             return TYPING_RESTART_PENDING
-        from .secure_input import can_install
-        return TYPING_NO_PERMISSION if can_install()[0] else TYPING_NO_PERMISSION_RESTART
+        from .secure_input import fix_uses_helper
+        return TYPING_NO_PERMISSION if fix_uses_helper() else TYPING_NO_PERMISSION_RESTART
     return None
 
 
@@ -302,8 +302,8 @@ def input_access_advice() -> str:
     notice at start. evdev's list_devices() skips the nodes this user can't
     open, rather than raising, so without this the service looks healthy
     while ignoring every key."""
-    from .secure_input import can_install
-    if can_install()[0]:
+    from .secure_input import fix_uses_helper
+    if fix_uses_helper():
         return tr("Open {where}: it installs TuxTalk's hotkey helper, with no restart.").format(
             where=FIX_TYPING_PATH)
     try:
