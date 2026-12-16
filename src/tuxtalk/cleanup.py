@@ -26,13 +26,16 @@ _FILLER = r"(?:u+m+|u+h+m*|erm|ä+h+m*|ö+h+m*)"
 # in German, an article after a relative pronoun ("die Frau, die die Zeitung
 # liest", "das Kind, das das Buch hat") and "ob sie sie kennt"; in French, the
 # reflexive verbs ("nous nous sommes vus", "vous vous trompez") and the "si si"
-# that insists on a yes, said in Spanish and Italian too. The AI's corrections
+# that insists on a yes, said in Spanish and Italian too; Dutch's "dat dat"
+# as English's "that that", and "was was" ("what it was was", German's "Ich
+# weiß nicht, was was kostet"). Not Portuguese's "o que que": Spanish
+# stumbles on its "que" far more often. The AI's corrections
 # are held to the same list (correction_safety). It holds whatever the
 # language, which can't always be told: a stutter on Spanish's "si" (if) or
 # an English "SI SI" stays as said, which beats taking out a word meant twice.
 LEGIT_DOUBLES = {"that", "had", "is", "do", "very", "so", "bye", "no", "yeah", "ha", "really",
                  "far", "long", "die", "das", "der", "den", "dem", "sie",
-                 "nous", "vous", "si", "sí", "sì"}
+                 "nous", "vous", "si", "sí", "sì", "dat", "was"}
 
 # Numbers are read out digit by digit ("five five five", "4 4 7 1"), so a
 # repeated number is a phone number or PIN, never a stutter. The AI's

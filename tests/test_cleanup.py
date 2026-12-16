@@ -31,6 +31,9 @@ CLEANED = [
 
 LEFT_ALONE = [
     "I know that that is true.",
+    "Ik weet dat dat waar is.",
+    "Ich weiß nicht, was was kostet.",
+    "What it was was a mistake.",
     "She had had enough.",
     "Hmm, not sure about that.",
     "Umbrella sales are up.",
