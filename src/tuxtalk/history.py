@@ -113,9 +113,13 @@ def get_entries():
     try:
         with open(path, encoding="utf-8") as f:
             entries = json.load(f)
-        return [e for e in entries if isinstance(e, str)][:MAX_ENTRIES]
     except (OSError, ValueError):
         return []
+    # Valid JSON of another shape (null, a number) reads as none: a
+    # TypeError here would fail every dictation, which saves before typing.
+    if not isinstance(entries, list):
+        return []
+    return [e for e in entries if isinstance(e, str)][:MAX_ENTRIES]
 
 
 def _clean(text):
@@ -169,7 +173,14 @@ def forget(text, put_back=""):
         entries = [e for e in entries if e != text]
         if put_back:
             entries = [put_back] + [e for e in entries if e != put_back]
-        _save(entries)
+        if not _save(entries):
+            # The password may be in it: the whole list goes rather than that.
+            try:
+                os.remove(history_path())
+                logger.warning("Recent Dictations cleared: a refused dictation couldn't "
+                               "be taken out of them alone")
+            except OSError as e:
+                logger.error(f"Recent Dictations: a refused dictation is still in them ({e})")
     _change(make, REMOVAL_WAIT_S, removal=True)
 
 

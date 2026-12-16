@@ -110,6 +110,16 @@ def test_clear_and_missing_or_corrupt_file(runtime_dir):
     assert history.get_entries() == []
 
 
+@pytest.mark.parametrize("content", ["null", "123", '"words"', '{"a": "b"}'])
+def test_a_list_file_of_another_shape_reads_as_none_and_takes_new_ones(runtime_dir, content):
+    """Valid JSON that isn't a list raised, and every dictation failed with
+    it: the list is saved before the words are typed."""
+    (runtime_dir / "talktype-history.json").write_text(content)
+    assert history.get_entries() == []
+    history.add_entry("hello")
+    assert history.get_entries() == ["hello"]
+
+
 def test_preview_is_one_short_line():
     assert history.preview("short") == "short"
     long_text = "word " * 40
@@ -321,6 +331,17 @@ def test_a_refused_phrase_typed_at_a_pause_gives_back_the_entry_before_it():
     history.add_entry("Meet at noon", replaces="Meet at")
     history.forget("Meet at noon", put_back="Meet at")
     assert history.get_entries() == ["Meet at"]
+
+
+def test_a_refused_password_that_cant_be_taken_out_alone_takes_the_list_with_it(
+        runtime_dir, monkeypatch):
+    """The list couldn't be written without it (a full disk): the password
+    stayed the newest entry."""
+    history.add_entry("Older one")
+    history.add_entry("swordfish")
+    monkeypatch.setattr(history, "_save", lambda entries: False)
+    history.forget("swordfish")
+    assert history.get_entries() == []
 
 
 def test_clear_history_clears_though_the_list_stays_held(monkeypatch):
