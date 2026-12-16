@@ -565,23 +565,31 @@ def _card_tried(settings):
     return ""
 
 
-def _cuda_failed_notice(picked_card):
-    """The title and text saying CUDA wasn't used. A picked card is named:
-    a busy one (out of memory) is the likeliest cause, and another card or
-    Automatic may work where it didn't."""
+def _cuda_failed_notice(picked_card, busy):
+    """The title and text saying CUDA wasn't used. A *busy* card (out of
+    memory) is used again at the next start, so the way back is to free it
+    and restart; after any other failure the device is chosen again. A
+    picked card is named: another card or Automatic may work where it didn't."""
+    if busy:
+        return (f"{picked_card or 'The NVIDIA graphics card'} is out of memory",
+                "TuxTalk is using the processor for now. Close what else uses the card "
+                "(a game, another AI model), then choose Restart Service in the TuxTalk menu.")
     if not picked_card:
         return ("Couldn't use the NVIDIA graphics card",
                 "TuxTalk switched to the processor. Choose the device again in "
                 "Preferences to try the graphics card.")
     return (f"Couldn't use {picked_card}",
-            "TuxTalk switched to the processor. The card may be busy: choose the device "
-            "again in Preferences, with another graphics card or Automatic.")
+            "TuxTalk switched to the processor. Choose the device again in Preferences, "
+            "with another graphics card or Automatic.")
 
 
 def _cpu_fallback_after_cuda(settings, error):
     """The model on the processor after loading it on CUDA failed with
-    *error*; the saved device becomes the processor, and the user is told."""
-    from .model_helper import BrokenModelFiles, download_model_with_progress
+    *error*, and the user told why. A card out of memory is busy for now (a
+    game, another model), so the saved device stays and the next start tries
+    the card again; any other failure would come back at every start, so the
+    processor is saved."""
+    from .model_helper import BrokenModelFiles, download_model_with_progress, out_of_memory
     logger.error(f"CUDA error: {type(error).__name__}: {error}; falling back to the processor")
     logger.debug("CUDA traceback:", exc_info=error)
     try:
@@ -606,13 +614,22 @@ def _cpu_fallback_after_cuda(settings, error):
             f"The {settings.model} model was not downloaded (cancelled or failed)")
     logger.info("Model loaded on CPU (fallback from CUDA)")
     _record_engine(settings.model, "cpu")
-    notify_module.notify(*_cuda_failed_notice(_card_tried(settings)))
-    # Saved, so future service restarts don't try CUDA again and crash in a loop.
+    busy = out_of_memory(error)
+    notify_module.notify(*_cuda_failed_notice(_card_tried(settings), busy))
+    if busy:
+        logger.info("The graphics card was out of memory; CUDA is tried again at the next start")
+    else:
+        _save_the_processor()
+    return model
+
+
+def _save_the_processor():
+    """Saves device = cpu after a CUDA failure that isn't the card being busy,
+    so each start doesn't try the card again, fail and say so."""
     try:
         from .config import save_changes
         if load_config().device == "cuda":
             save_changes(device="cpu")
-            logger.info("Updated config: device=cpu (CUDA unavailable, preventing a crash loop)")
+            logger.info("Updated config: device=cpu (CUDA failed to load)")
     except Exception as e:
         logger.warning(f"Could not persist device=cpu after CUDA fallback: {e}")
-    return model

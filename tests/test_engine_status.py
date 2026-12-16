@@ -136,9 +136,9 @@ def test_whisper_on_cuda_loads_on_the_card_picked_in_preferences(monkeypatch):
 ], ids=["the picked card", "a saved card that wasn't there", "automatic"])
 def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, found_at_start,
                                                            title, advice):
-    """A picked card that's busy (out of memory) fails to load: naming it, and
-    that another card or Automatic can be chosen, says where to look. A saved
-    card CUDA wasn't pointed at isn't the one that failed."""
+    """A picked card that fails to load is named, with the advice that
+    another card or Automatic can be chosen. A saved card CUDA wasn't
+    pointed at isn't the one that failed."""
     from tuxtalk import config, cuda_helper, cuda_preload, graphics_cards, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", (picked, 1) if found_at_start else None)
     monkeypatch.setattr(engine, "_running_engine", None)
@@ -157,6 +157,51 @@ def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, 
     engine.build(config.Settings(model="large-v3", device="cuda", graphics_card=picked))
     assert notices[0][0] == title
     assert advice in notices[0][1]
+
+
+@pytest.fixture
+def cuda_fails_with(monkeypatch):
+    """Loads large-v3 on CUDA from a saved config that asks for CUDA, the
+    load failing with the error given; returns the notice shown and the
+    device saved afterwards."""
+    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    monkeypatch.setattr(cuda_preload, "picked_card", None)
+    monkeypatch.setattr(engine, "_running_engine", None)
+    monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
+    monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
+    notices = []
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    config.save_changes(model="large-v3", device="cuda")
+
+    def load(error):
+        def download(name, device, **k):
+            if device == "cuda":
+                raise error
+            return f"{name} on {device}"
+        monkeypatch.setattr(model_helper, "download_model_with_progress", download)
+        engine.build(config.load_config())
+        assert engine._running_engine == ("large-v3", "cpu")
+        return notices[0], config.load_config().device
+    return load
+
+
+def test_a_card_out_of_memory_is_tried_again_at_the_next_start(cuda_fails_with):
+    """A game or another model filling the card is a passing problem: the
+    processor is used for this run only, and the notice says how to get the
+    card back, instead of the slower processor being saved for good."""
+    (title, text), saved = cuda_fails_with(RuntimeError("CUDA failed with error out of memory"))
+    assert saved == "cuda"
+    assert title == "The NVIDIA graphics card is out of memory"
+    assert "Restart Service" in text
+
+
+def test_a_card_cuda_cant_use_switches_to_the_processor_for_good(cuda_fails_with):
+    """Any other failure would come back at every start, so the processor is
+    saved, and Preferences is where to try the card again."""
+    (title, text), saved = cuda_fails_with(RuntimeError("CUDA driver version is insufficient"))
+    assert saved == "cpu"
+    assert title == "Couldn't use the NVIDIA graphics card"
+    assert "Preferences" in text
 
 
 def test_the_service_tells_the_tray_once_the_model_is_loaded(service_main):

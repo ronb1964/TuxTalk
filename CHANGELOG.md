@@ -23,6 +23,14 @@ before 0.15.0, so older entries use that name.
   one of the two went, which changed what was said. Fix self-corrections
   with AI may not take one out either.
 
+- When Whisper can't load on an NVIDIA card only because the card's memory
+  is full (a game or another AI model using it), TuxTalk uses the processor
+  for now and keeps CUDA as your device, so the next start tries the card
+  again. Before, it switched you to the processor for good without saying
+  why, and every dictation after stayed slower. The notice now says the card
+  is out of memory and to choose Restart Service once it's free. Any other
+  CUDA failure still switches to the processor as before.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as
