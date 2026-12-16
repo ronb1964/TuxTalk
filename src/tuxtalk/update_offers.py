@@ -84,8 +84,8 @@ def helper_update_text(running, reason) -> str:
     asked about for *reason* (secure_input.update_reason)."""
     from . import secure_input
     from .hotkey_helper import VERSION
-    # Its own keys too: a combo like Alt+D needs a newer helper than F8 does.
-    keys = [key for key in dict.fromkeys([*secure_input.KEYS_SINCE, *secure_input.saved_keys()])
+    # Only this person's own keys: one they don't use says nothing to them.
+    keys = [key for key in dict.fromkeys(secure_input.saved_keys())
             if key and not secure_input.hears_key(running, key)]
     if missed := secure_input.missed_keyboard_reason(running):
         why = tr("{reason}, so your dictation keys may not work until it's updated.").format(
@@ -102,6 +102,8 @@ def helper_update_text(running, reason) -> str:
                   "version's fixes.") if len(keys) == 1
                else tr("Until it's updated, {keys} can't be dictation keys, and it misses "
                        "this version's fixes.")).format(keys=listed(keys))
+    elif reason == "keys":
+        why = secure_input.outdated_reason(running) + "."
     else:
         why = tr("The new one has fixes the one you have doesn't get.")
     return (tr("The hotkey helper is the small background service that reads your dictation "

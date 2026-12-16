@@ -333,6 +333,8 @@ before 0.15.0, so older entries use that name.
 - A TuxTalk that starts while another user's session is in front (a switch of
   users) no longer says the hotkey helper isn't answering: it answers only the
   user at the screen, and the keys work once you're back.
+- The question asking to update an old hotkey helper names only your own
+  dictation keys, not ones you don't use.
 
 ## [0.28.0] - 2026-12-11
 

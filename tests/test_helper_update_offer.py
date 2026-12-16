@@ -95,13 +95,23 @@ def test_no_offer_without_an_older_helper_to_update(helper, monkeypatch, running
     assert asked == [] and parakeet == [restarts.append]
 
 
-def test_the_offer_says_what_the_helper_does_and_what_doesn_t_work_yet():
+def test_the_offer_says_what_the_helper_does_and_which_of_your_keys_dont_work_yet(
+        monkeypatch):
+    _saved(monkeypatch, "Right Ctrl", CTRL_SPACE)
     text = offers.helper_update_text("1.4", "keys")
     assert "reads your dictation keys" in text and "1.4" in text
-    assert "Right Ctrl, Right Alt and Left Ctrl+Space can't be dictation keys" in text
+    assert "Right Ctrl and Left Ctrl+Space can't be dictation keys" in text
     assert "Right Ctrl" not in offers.helper_update_text("1.5", "keys")
     assert "Left Ctrl+Space can't be a dictation key" in offers.helper_update_text("1.10",
                                                                                    "keys")
+
+
+def test_the_offer_names_no_key_the_user_doesnt_use(monkeypatch):
+    """A helper too old for this TuxTalk led with "Left Ctrl+Space can't be
+    a dictation key" to someone holding F8."""
+    _saved(monkeypatch, "F8")
+    text = offers.helper_update_text("1.10", "keys")
+    assert "Ctrl" not in text and "too old for this TuxTalk" in text
 
 
 def test_not_now_is_the_default_button(monkeypatch):

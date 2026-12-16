@@ -464,6 +464,7 @@ def test_a_helper_too_old_for_any_keyboard_says_what_is_certain(monkeypatch):
                         lambda: ["/dev/input/event5"])
     assert si.missed_keyboard_reason("1.4") is None and si.needs_update("1.4")
     assert "too old" in si.outdated_reason("1.4")
+    monkeypatch.setattr(si, "saved_keys", lambda: ["Right Ctrl", "F9"])
     assert "Right Ctrl" in update_offers.helper_update_text("1.4", "keys")
 
 
