@@ -80,6 +80,44 @@ def test_centre_keeps_the_size():
     assert answer == ["done", [[5, 560, 256]]]
 
 
+def test_a_maximized_window_is_centred_at_its_restored_size():
+    """Mutter ignores a move of a maximized window: "centre window" answered
+    done and left it filling the screen (Zorin VM). Unmaximized, it's
+    centred again once its restored size arrives."""
+    answer, _logs = run(ENABLED + FOCUSED + """
+        kwrite.frame = {x: 0, y: 32, width: 1920, height: 1048};
+        const said = ask('center');
+        kwrite.frame = {x: 100, y: 100, width: 600, height: 400};
+        kwrite.emit('size-changed');
+        kwrite.frame = {x: 100, y: 100, width: 300, height: 200};
+        kwrite.emit('size-changed');       // a later resize of the person's own
+        t.report([said, t.shell.unmaximized, t.shell.placed, t.shell.timeouts.length]);
+    """)
+    assert answer == ["done", [[5, 3]], [[5, 0, 32], [5, 660, 356]], 0]
+
+
+def test_a_window_that_wasnt_maximized_is_left_alone_after_the_wait():
+    """No new size comes: once the wait is over, a resize doesn't move it."""
+    answer, _logs = run(ENABLED + FOCUSED + """
+        ask('center');
+        t.shell.timeouts.splice(0).forEach(timeout => timeout.callback());
+        kwrite.frame = {x: 100, y: 100, width: 300, height: 200};
+        kwrite.emit('size-changed');
+        t.report(t.shell.placed);
+    """)
+    assert answer == [[5, 560, 256]]
+
+
+def test_turning_the_extension_off_stops_the_wait():
+    answer, _logs = run(ENABLED + FOCUSED + """
+        ask('center');
+        extension.disable();
+        kwrite.emit('size-changed');
+        t.report([t.shell.placed.length, t.shell.timeouts.length]);
+    """)
+    assert answer == [1, 0]
+
+
 def test_snap_moves_the_focused_window_and_no_other():
     answer, _logs = run(ENABLED + FOCUSED + """
         ask('snap left');

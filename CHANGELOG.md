@@ -305,6 +305,8 @@ before 0.15.0, so older entries use that name.
   (Dolphin's filter bar), and "click plain text" no longer picks one you can't see.
 - KDevelop on X11 gets the same care as Kate: line breaks that don't copy
   symbols onto the next line, and no period at the end of code.
+- "Centre window" on GNOME now works on a maximized window: it is restored
+  to its own size and put in the middle, where before nothing moved.
 
 ## [0.28.0] - 2026-12-11
 

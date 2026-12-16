@@ -191,12 +191,49 @@ function snapWindow(w, place) {
     return 'done';
 }
 
+// How long a centred window's new size is waited for: an unmaximized
+// window's comes within a frame or two; one that wasn't maximized gets none.
+const RECENTRE_WAIT_MS = 1000;
+let recentre = null;
+
+// Stop waiting for a centred window's new size.
+function cancelRecentre() {
+    if (!recentre)
+        return;
+    const {w, sized, gone, timeout} = recentre;
+    recentre = null;
+    w.disconnect(sized);
+    w.disconnect(gone);
+    GLib.Source.remove(timeout);
+}
+
+// Put the front window *w* in the middle of its work area at its own size.
+// Mutter ignores a move of a maximized window, so it's unmaximized first,
+// and centred again when its restored size arrives: on Wayland that's once
+// the app has drawn it, after this returns.
 function centerWindow(w) {
-    const area = w.get_work_area_current_monitor();
-    const frame = w.get_frame_rect();
-    w.move_frame(true,
-        area.x + Math.floor((area.width - frame.width) / 2),
-        area.y + Math.floor((area.height - frame.height) / 2));
+    cancelRecentre();
+    const centre = () => {
+        const area = w.get_work_area_current_monitor();
+        const frame = w.get_frame_rect();
+        w.move_frame(true,
+            area.x + Math.floor((area.width - frame.width) / 2),
+            area.y + Math.floor((area.height - frame.height) / 2));
+    };
+    WINDOW_ACTIONS.unmaximize(w);
+    centre();
+    const sized = w.connect('size-changed', () => {
+        cancelRecentre();
+        centre();
+    });
+    const gone = w.connect('unmanaged', cancelRecentre);
+    const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, RECENTRE_WAIT_MS, () => {
+        recentre = null;
+        w.disconnect(sized);
+        w.disconnect(gone);
+        return GLib.SOURCE_REMOVE;
+    });
+    recentre = {w, sized, gone, timeout};
     return 'done';
 }
 
@@ -1097,6 +1134,7 @@ export default class TuxTalkExtension extends Extension {
 
     disable() {
         hiddenByShowDesktop.clear();
+        cancelRecentre();
         if (this._appFocus) {
             this._appFocus.unexport();
             this._appFocus = null;
