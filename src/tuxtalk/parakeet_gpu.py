@@ -29,6 +29,7 @@ import numpy as np
 
 from . import engine_process
 from .audio_pieces import cut_points
+from .i18n import tr
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
 from .parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
@@ -270,8 +271,8 @@ class ParakeetGpuModel:
                                    "the next dictation tries the graphics card again")
                     # The notice is all the user sees, so it says what brings
                     # dictation back: a new service starts the helper afresh.
-                    raise RuntimeError("Parakeet stopped working on the graphics card. Choose "
-                                       "Restart Service in the TuxTalk menu.") from e
+                    raise RuntimeError(tr("Parakeet stopped working on the graphics card. "
+                                          "Choose Restart Service in the TuxTalk menu.")) from e
                 fell_back = True
                 logger.warning("Parakeet moved to the processor for the rest of this session")
                 steer(self._cpu, self._words)

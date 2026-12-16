@@ -367,30 +367,30 @@ msgstr "  • Habla a un ritmo normal, con el micrófono cerca y la habitación 
 
 #: help/problems.txt
 msgid "# When Something's Wrong"
-msgstr ""
+msgstr "# Cuando algo va mal"
 
 #: help/problems.txt
 msgid "### No key works (dictation never starts)"
-msgstr ""
+msgstr "### Ninguna tecla funciona (el dictado nunca empieza)"
 
 #: help/problems.txt
 msgid "{no_hotkey_block}"
-msgstr ""
+msgstr "{no_hotkey_block}"
 
 #: help/problems.txt
 msgid "### \"No sound from the microphone\""
-msgstr ""
+msgstr "### «No llega sonido del micrófono»"
 
 #: help/problems.txt
 msgid ""
 "The microphone sent nothing but silence: it's muted, turned all the way down, or\n"
 "it's the wrong one. Check its mute switch, then <b>Preferences → Sound →\n"
 "Microphone</b> and the test beside it."
-msgstr ""
+msgstr "El micrófono solo envió silencio: está silenciado, al mínimo, o no es el correcto.\nMira su interruptor de silencio y luego <b>Preferencias → Sonido → Micrófono</b> y la\nprueba de al lado."
 
 #: help/problems.txt
 msgid "### \"Microphone isn't answering\""
-msgstr ""
+msgstr "### «El micrófono no responde»"
 
 #: help/problems.txt
 msgid ""
@@ -400,11 +400,11 @@ msgid ""
 "(\"Audio system stopped answering\"), the next press restarts TuxTalk's dictation\n"
 "service, as <b>Restart Service</b> in the TuxTalk menu does, and you press again\n"
 "once it's back; when it can't, the message says to quit TuxTalk and start it again."
-msgstr ""
+msgstr "El micrófono no envió ningún sonido durante unos segundos, así que TuxTalk dejó de\nesperarlo. Desconéctalo y vuelve a conectarlo, o elige otro en\n<b>Preferencias → Sonido → Micrófono</b>. Si el sistema de sonido se queda atascado en él\n(«El sistema de sonido dejó de responder»), la siguiente pulsación reinicia el servicio\nde dictado de TuxTalk, como <b>Reiniciar el servicio</b> en el menú de TuxTalk, y vuelves a\npulsar cuando haya vuelto; cuando no puede, el mensaje dice que cierres TuxTalk y lo\nvuelvas a abrir."
 
 #: help/problems.txt
 msgid "### Nothing gets typed"
-msgstr ""
+msgstr "### No se escribe nada"
 
 #: help/problems.txt
 msgid ""
@@ -417,11 +417,11 @@ msgid ""
 "    dotool, uninstall it and restart the computer. If you do, copy\n"
 "    the file to <tt>/etc/udev/rules.d/</tt> as root (sudo), change its 0620 to 0660 there\n"
 "    and restart."
-msgstr ""
+msgstr "  • Haz clic primero en un cuadro de texto, y dale a la aplicación un momento para tomar\n    el foco.\n  • <b>Preferencias → Sistema → Comprobación del sistema</b> se abre sola cuando hay que\n    arreglar la escritura; su botón lo arregla.\n  • {typing_para}\n  • Con dotool instalado, su regla (<tt>/usr/lib/udev/rules.d/80-dotool.rules</tt>) deja\n    escribir en /dev/uinput pero no leerlo, y TuxTalk necesita las dos cosas. Si no usas\n    dotool, desinstálalo y reinicia el ordenador. Si lo usas, copia el archivo a\n    <tt>/etc/udev/rules.d/</tt> como root (sudo), cambia allí su 0620 por 0660 y reinicia."
 
 #: help/problems.txt
 msgid "### Words typed beside the selected text, not over it"
-msgstr ""
+msgstr "### Las palabras se escriben junto al texto seleccionado, no encima"
 
 #: help/problems.txt
 msgid ""
@@ -429,11 +429,11 @@ msgid ""
 "installed), TuxTalk can't tell which app you're in, and a dictation over selected\n"
 "text can go in beside it. Delete the selection first; voice editing replaces it as it\n"
 "should."
-msgstr ""
+msgstr "En GNOME, hasta que la extensión de TuxTalk esté activada (cierra la sesión y vuelve a\nentrar una vez tras instalarla), TuxTalk no puede saber en qué aplicación estás, y un\ndictado sobre texto seleccionado puede ir al lado. Borra primero la selección; la\nedición por voz la reemplaza como debe."
 
 #: help/problems.txt
 msgid "### A window flashes at each paste (GNOME)"
-msgstr ""
+msgstr "### Una ventana parpadea en cada pegado (GNOME)"
 
 #: help/problems.txt
 msgid ""
@@ -445,11 +445,11 @@ msgid ""
 "  • the extension has just updated: log out and back in once\n"
 "To type instead, with no clipboard and no flash, pick <b>Keystroke Typing (No\n"
 "Clipboard)</b> in Preferences → Text → Fine-tuning → Text Injection."
-msgstr ""
+msgstr "En GNOME, la extensión de TuxTalk pone cada dictado en el portapapeles sin ventana.\nSe pone a la antigua, desde una ventana que parpadea un momento, mientras:\n  • funciona un historial del portapapeles que se salta el texto marcado (GPaste, CopyQ,\n    una extensión de portapapeles como Pano o Clipboard History), para que tus dictados\n    no se queden en él\n  • <b>Devolver lo que había copiado</b> está activado (Preferencias → Texto → Ajustes\n    finos)\n  • la extensión se acaba de actualizar: cierra la sesión y vuelve a entrar una vez\nPara teclear en su lugar, sin portapapeles ni parpadeo, elige <b>Pulsaciones de teclas\n(sin portapapeles)</b> en Preferencias → Texto → Ajustes finos → Inserción del texto."
 
 #: help/problems.txt
 msgid "### A ~ or odd characters before the words"
-msgstr ""
+msgstr "### Un ~ o caracteres raros antes de las palabras"
 
 #: help/problems.txt
 msgid ""
@@ -461,11 +461,11 @@ msgid ""
 "  • On Hyprland this needs a Lua config (hyprland.lua, Hyprland 0.55 and newer). With\n"
 "    a hyprland.conf, pick a key that types nothing, like <b>Scroll Lock</b> or <b>Right Ctrl</b>.\n"
 "  • On GNOME it needs the TuxTalk extension."
-msgstr ""
+msgstr "Mientras el dictado está activado, TuxTalk aparta <b>{hold}</b> de la aplicación en la que\nestás, para que la tecla solo empiece el dictado. Donde no puede, la aplicación recibe\ntambién la tecla, y un terminal muestra un ~ o algo como ^[[19~ antes de las palabras:\n  • Una tecla que tu escritorio ya usa para un atajo suyo se le deja al escritorio. Elige\n    otra en <b>Preferencias → Dictado</b>.\n  • En Hyprland hace falta una configuración Lua (hyprland.lua, Hyprland 0.55 o más\n    reciente). Con un hyprland.conf, elige una tecla que no escriba nada, como\n    <b>Scroll Lock</b> o <b>Right Ctrl</b>.\n  • En GNOME hace falta la extensión de TuxTalk."
 
 #: help/problems.txt
 msgid "### Letters come out wrong"
-msgstr ""
+msgstr "### Las letras salen mal"
 
 #: help/problems.txt
 msgid ""
@@ -490,11 +490,11 @@ msgid ""
 "    with <tt>linux-dev</tt>, leave TuxTalk's out of that list instead.\n"
 "  • In LibreOffice TuxTalk types a little slower by itself: on a slow computer\n"
 "    LibreOffice can put keys that arrive fast in the wrong order."
-msgstr ""
+msgstr "  • Mayúsculas y minúsculas al revés («hOLA»): Bloq Mayús está activado. TuxTalk no puede\n    verlo, así que desactívalo antes de dictar.\n  • Todo lo que se teclea tras un dictado sale en mayúsculas: un Shift pulsado justo\n    después de <b>{hold}</b> se quedó pulsado para el escritorio. Pulsa Shift y suéltalo una\n    vez para liberarlo. Con el ayudante de teclas, actualízalo cuando TuxTalk lo pida, o con\n    <b>Actualizar el asistente de atajos</b> en <b>Preferencias → Sistema → Mostrar\n    comprobación del sistema</b>.\n  • En COSMIC con más de una distribución de teclado, TuxTalk escribe para la primera de\n    los ajustes de COSMIC; con otra activada, las letras salen mal.\n  • En Sway, TuxTalk lee las opciones de teclado (xkb_options, como lv3:ralt_alt) de la\n    configuración de Sway. Una puesta solo con swaymsg mientras Sway funciona no se ve:\n    ponla también en la configuración, o caracteres como @ o € pueden salir mal.\n  • En X11, dos letras cambiadas (y y z en un teclado alemán, a y q en uno francés):\n    TuxTalk le pide la distribución al servidor X con setxkbmap. Instálalo (en Arch es\n    xorg-setxkbmap) y vuelve a dictar.\n  • Con el reasignador de teclas kanata, la escritura de TuxTalk pasa también por las\n    reglas de kanata (las teclas de la fila central pueden convertir letras en Ctrl o\n    Shift). Añade <tt>linux-dev-names-exclude (\"TuxTalk virtual keyboard\")</tt> al defcfg\n    de tu configuración de kanata y reinicia kanata. Si la configuración enumera sus\n    teclados con <tt>linux-dev</tt>, deja en cambio el de TuxTalk fuera de esa lista.\n  • En LibreOffice, TuxTalk escribe solo un poco más despacio: en un ordenador lento,\n    LibreOffice puede desordenar teclas que llegan rápido."
 
 #: help/problems.txt
 msgid "### Too slow"
-msgstr ""
+msgstr "### Demasiado lento"
 
 #: help/problems.txt
 msgid ""
@@ -513,11 +513,11 @@ msgid ""
 "  • <b>Power Saving</b> (on by default on laptops): after 5 minutes without dictating,\n"
 "    TuxTalk lets the speech model rest. Your keys keep working; the first dictation\n"
 "    after a break takes a few seconds longer. Preferences → Dictation → Start-up and power."
-msgstr ""
+msgstr "  • Usa tu tarjeta gráfica: menú de TuxTalk → Rendimiento → Recomendado para este\n    ordenador, o Usar la recomendación en Preferencias → Dictado.\n  • <b>Vulkan (cualquier GPU)</b>: AMD, Intel o NVIDIA, una descarga de {ENGINE_SIZE_TEXT}.\n    Es la única forma de usar Parakeet en la tarjeta gráfica. TuxTalk comprueba que tu\n    tarjeta gráfica es de verdad más rápida que tu procesador antes de cambiar.\n  • <b>CUDA (NVIDIA)</b>: solo NVIDIA, para los modelos Whisper, una descarga de unos\n    {CUDA_SIZE_TEXT}. Parakeet no puede usarlo.\n  • Si la tarjeta gráfica no puede arrancar, TuxTalk usa el procesador en su lugar, y la\n    línea del menú lo dice, por ejemplo «Parakeet en el procesador (Vulkan no arrancó)».\n    Cuando a la tarjeta solo le falta memoria (un juego u otro modelo de IA la está\n    usando), TuxTalk la vuelve a probar la próxima vez que carga el modelo de voz: cierra\n    lo que la usa y elige Reiniciar el servicio. Si nada más usa la tarjeta, elige un\n    modelo más pequeño.\n  • <b>Ahorro de energía</b> (activado de serie en los portátiles): tras 5 minutos sin\n    dictar, TuxTalk deja descansar el modelo de voz. Tus teclas siguen funcionando; el\n    primer dictado tras un descanso tarda unos segundos más. Preferencias → Dictado →\n    Inicio y energía."
 
 #: help/problems.txt
 msgid "### Performance presets (TuxTalk menu → Performance)"
-msgstr ""
+msgstr "### Ajustes de rendimiento (menú de TuxTalk → Rendimiento)"
 
 #: help/problems.txt
 msgid ""
@@ -526,11 +526,11 @@ msgid ""
 "  • <b>Lightest:</b> Whisper Base on the processor, a small download and little work.\n"
 "  • <b>Battery saver:</b> Whisper Tiny on the processor, and the speech model rests\n"
 "    after 2 idle minutes (choosing another preset puts that back)."
-msgstr ""
+msgstr "  • <b>Recomendado para este ordenador:</b> la configuración que TuxTalk elige para tu\n    tarjeta gráfica y tu idioma, normalmente Parakeet en tu tarjeta gráfica.\n  • <b>El más ligero:</b> Whisper Base en el procesador, una descarga pequeña y poco\n    trabajo.\n  • <b>Ahorro de batería:</b> Whisper Tiny en el procesador, y el modelo de voz descansa\n    tras 2 minutos sin uso (elegir otro ajuste lo deshace)."
 
 #: help/problems.txt
 msgid "### Speech models (Preferences → Dictation → Change model or device)"
-msgstr ""
+msgstr "### Modelos de voz (Preferencias → Dictado → Cambiar modelo o dispositivo)"
 
 #: help/problems.txt
 msgid ""
@@ -543,7 +543,7 @@ msgid ""
 "    faster and less accurate as they get smaller. Small is a good start on the processor.\n"
 "  • <b>Whisper medium (1.5 GB)</b> and <b>large-v3 (3.1 GB)</b>: more accurate and slower;\n"
 "    large-v3 wants a graphics card."
-msgstr ""
+msgstr "Los tamaños son la descarga para el procesador; en una tarjeta gráfica (Vulkan) los\nmodelos Whisper ocupan más o menos la mitad.\n  • <b>Parakeet (670 MB)</b>: el motor de NVIDIA. Muy preciso para el inglés y 24 idiomas\n    europeos, y rápido incluso sin tarjeta gráfica. No sirve para chino, japonés, coreano,\n    árabe y otros idiomas no europeos.\n  • <b>Whisper tiny (78 MB)</b>, <b>base (148 MB)</b>, <b>small (486 MB)</b>: 99 idiomas,\n    más rápidos y menos precisos cuanto más pequeños. Small es un buen comienzo en el\n    procesador.\n  • <b>Whisper medium (1.5 GB)</b> y <b>large-v3 (3.1 GB)</b>: más precisos y más lentos;\n    large-v3 pide una tarjeta gráfica."
 
 #: help/problems.txt
 msgid ""
@@ -551,11 +551,11 @@ msgid ""
 "processor, Vulkan and CUDA, and which of those your computer has. With more than one\n"
 "graphics card (graphics built into the processor doesn't count) and Device on CUDA or\n"
 "Vulkan, a <b>Graphics card</b> choice shows under Device: Automatic, or the card to use."
-msgstr ""
+msgstr "<b>¿Qué funciona con qué?</b>, en el mismo sitio, muestra qué modelos funcionan en el\nprocesador, Vulkan y CUDA, y cuáles de ellos tiene tu ordenador. Con más de una tarjeta\ngráfica (la gráfica integrada en el procesador no cuenta) y Dispositivo en CUDA o Vulkan,\naparece una opción <b>Tarjeta gráfica</b> bajo Dispositivo: Automático, o la tarjeta que\nusar."
 
 #: help/problems.txt
 msgid "### Dictation stopped working"
-msgstr ""
+msgstr "### El dictado dejó de funcionar"
 
 #: help/problems.txt
 msgid ""
@@ -574,11 +574,11 @@ msgid ""
 "    If the engine fails on it twice more, it's deleted, and the notice asks you to say\n"
 "    it again. Nothing is kept from a password box TuxTalk recognises, or from a\n"
 "    dictation you cancelled."
-msgstr ""
+msgstr "Elige <b>Reiniciar el servicio</b> en el menú de TuxTalk, o desactiva y vuelve a activar\nel dictado allí. El registro es {log_path}.{kde_notice}\n  • <b>«Parakeet dejó de funcionar en la tarjeta gráfica»:</b> Reiniciar el servicio lo\n    vuelve a arrancar. En una tarjeta de 4 GB o menos, el modelo más pequeño de la IA\n    (Preferencias → Texto → Ajustes finos → Modelo de IA) deja más sitio a Parakeet. Si\n    sigue pasando, por favor <a href=\"{REPORT_LINK}\">infórmalo</a>: el registro dice por\n    qué se negó la tarjeta gráfica.\n  • <b>«Falló la transcripción»:</b> cuando falló el propio motor de voz, TuxTalk guarda la\n    grabación (hasta tres), y el aviso lo dice. Cuando el motor vuelve a funcionar, tras\n    Reiniciar el servicio o tu siguiente dictado, la vuelve a oír mientras no dictas, y sus\n    palabras van a <b>Dictados recientes</b>, debajo del más nuevo, para copiarlas. Nunca se\n    escriben solas: puede que la ventana para la que las dijiste ya no esté. Si el motor\n    vuelve a fallar dos veces con ella, se borra, y el aviso te pide que lo repitas. No se\n    guarda nada de un campo de contraseña que TuxTalk reconoce, ni de un dictado que\n    cancelaste."
 
 #: help/problems.txt
 msgid "### A settings change went wrong"
-msgstr ""
+msgstr "### Un cambio de ajustes salió mal"
 
 #: help/problems.txt
 msgid ""
@@ -587,11 +587,11 @@ msgid ""
 "backups. Restore goes back to one. <b>Save Backup</b> puts your settings, snippets,\n"
 "Your Words and stats in one file, to keep or to load on another computer with\n"
 "<b>Load Backup</b>; the next backup goes to the same folder."
-msgstr ""
+msgstr "<b>Preferencias → Sistema → Ajustes anteriores</b> enumera las copias que TuxTalk guarda\npor su cuenta al arrancar (tus 10 últimos cambios de ajustes) y tus propias copias.\nRestaurar vuelve a una de ellas. <b>Guardar copia</b> pone tus ajustes, fragmentos, Tus\npalabras y estadísticas en un archivo, para guardarlo o cargarlo en otro ordenador con\n<b>Cargar copia</b>; la siguiente copia va a la misma carpeta."
 
 #: help/problems.txt
 msgid "### Updates"
-msgstr ""
+msgstr "### Actualizaciones"
 
 #: help/problems.txt
 msgid ""
@@ -599,11 +599,11 @@ msgid ""
 "  • {update_block}\n"
 "  • <b>Config files:</b> {cfg_dir}\n"
 "  • <b>AI models:</b> {cache_dir}"
-msgstr ""
+msgstr "  • Buscar actualizaciones: el menú de TuxTalk, o Preferencias → Sistema.\n  • {update_block}\n  • <b>Archivos de configuración:</b> {cfg_dir}\n  • <b>Modelos de IA:</b> {cache_dir}"
 
 #: help/problems.txt
 msgid "### Privacy"
-msgstr ""
+msgstr "### Privacidad"
 
 #: help/problems.txt
 msgid ""
@@ -616,11 +616,11 @@ msgid ""
 "report; then it has what you said in a password box too, though nothing was\n"
 "typed there. Turning it off stops that, and <b>Clear log now</b> below it erases what's\n"
 "already there.{clipboard_privacy}"
-msgstr ""
+msgstr "Todo funciona en tu ordenador; nada de lo que dices se envía a ningún sitio. Tus\nestadísticas solo guardan números (palabras, dictados, tiempo), nunca el texto. Dictados\nrecientes guarda tus 20 últimos en la carpeta privada de tu sesión, que solo tú puedes\nleer, normalmente en memoria y vaciada al cerrar la sesión; lo mismo una grabación con la\nque falló el motor de voz, hasta que se vuelve a oír o eliges Borrar el historial. El\nregistro tiene tus palabras solo si activas «Registrar el texto transcrito» (Preferencias\n→ Texto → Ajustes finos), para un informe de error; entonces tiene también lo que dijiste\nen un campo de contraseña, aunque allí no se escribió nada. Desactivarlo lo detiene, y\n<b>Borrar el registro ahora</b> debajo borra lo que ya hay.{clipboard_privacy}"
 
 #: help/problems.txt
 msgid "### Password fields"
-msgstr ""
+msgstr "### Campos de contraseña"
 
 #: help/problems.txt
 msgid ""
@@ -638,19 +638,19 @@ msgid ""
 "    open it may not tell.\n"
 "  • The desktop's own prompt, when an app asks for your admin password, counts too.\n"
 "    A terminal asking for one (sudo) doesn't tell it: there, don't dictate."
-msgstr ""
+msgstr "TuxTalk no escribe en un campo de contraseña que reconoce. Mantén <b>{hold}</b> y habla\nallí, suelta: oyes el pitido grave, «TuxTalk no escribe en campos de contraseña» aparece\nsobre la ventana, y no se escribe ni se guarda nada en Dictados recientes. Escribe las\ncontraseñas con el teclado.\nDecir solo <b>press enter</b> o <b>press tab</b> sigue funcionando allí, para entrar o pasar\nal siguiente, y también los comandos de voz que no escriben nada (un clic, abrir una\naplicación, un comando de ventana).\n  • Suele reconocer un campo de contraseña en las aplicaciones GTK (la mayoría de las de\n    GNOME, Cinnamon y Xfce).\n  • En las aplicaciones de KDE, Firefox, Chrome, Brave y las aplicaciones basadas en\n    Chrome mientras la accesibilidad está activada (un lector de pantalla la activa, o\n    TuxTalk con tu permiso). Chrome y las aplicaciones basadas en él tienen que abrirse\n    después de activarla, y con dos o más de sus ventanas abiertas puede que no lo sepa.\n  • La petición del propio escritorio, cuando una aplicación pide tu contraseña de\n    administrador, también cuenta. Un terminal que pide una (sudo) no se lo dice: allí,\n    no dictes."
 
 #: help/problems.txt
 msgid "### Uninstalling"
-msgstr ""
+msgstr "### Desinstalar"
 
 #: help/problems.txt
 msgid "{uninstall_text}"
-msgstr ""
+msgstr "{uninstall_text}"
 
 #: help/problems.txt
 msgid "### Bug reports and feedback"
-msgstr ""
+msgstr "### Informes de errores y opiniones"
 
 #: help/problems.txt
 msgid ""
@@ -662,7 +662,7 @@ msgid ""
 "  • <b>Questions, ideas, or just how it's working for you:</b>\n"
 "    <a href=\"{FEEDBACK_URL}\">TuxTalk Discussions</a>\n"
 "  • <b>Log file:</b> {log_path}"
-msgstr ""
+msgstr "  • <b>¿Algo no funciona?</b> <a href=\"{REPORT_LINK}\">Informar de un problema</a> reúne lo\n    que ayuda a encontrarlo: tu sistema, tus ajustes y el final del registro de TuxTalk y\n    del de su ayudante de teclas.\n    Primero lo ves todo, luego lo copias, lo guardas o abres con ello una incidencia en\n    GitHub.\n  • <b>Informar de errores:</b> <a href=\"{ISSUES_URL}\">las incidencias de TuxTalk en GitHub</a>\n  • <b>Preguntas, ideas, o simplemente cómo te va:</b>\n    <a href=\"{FEEDBACK_URL}\">TuxTalk Discussions</a>\n  • <b>Archivo de registro:</b> {log_path}"
 
 #: help/start_here.txt
 msgid "# Dictating in Three Steps"
