@@ -230,9 +230,11 @@ def _take_wake(cfg, svc: ServiceState, now: float) -> None:
 
 
 # How long after the last dictation a dictation the engine failed on is heard
-# again, and how often the tick looks for one: a dictation started meanwhile
-# waits for it.
-HEAR_KEPT_AFTER_S = 5.0
+# again, and how often the tick looks for one. Hearing it can't be stopped,
+# and a dictation started meanwhile waits for all of it: a minute's recording
+# on the processor, or two tries where the graphics helper hangs (60 s and
+# more each), so it waits until a pause in dictating is likely a real one.
+HEAR_KEPT_AFTER_S = 60.0
 
 
 def _queue_kept_dictation(cfg, svc: ServiceState, now: float) -> None:

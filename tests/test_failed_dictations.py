@@ -101,6 +101,18 @@ def test_what_the_engine_failed_on_comes_back_once_it_hears_again(monkeypatch, d
     assert desk["typed"][-1] == "The meeting moved to Friday. "
 
 
+def test_a_short_pause_between_dictations_doesnt_hear_it_again(monkeypatch, desk):
+    """Hearing a long kept recording can't be stopped, and the next
+    dictation would wait for it: ten seconds' pause isn't long enough."""
+    service = _Service()
+    _fail_a_dictation(monkeypatch)
+    dictate(monkeypatch, "the meeting moved to Friday")
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "call me back")
+    service.svc.last_activity = service.now
+    service_tick._queue_kept_dictation(service.cfg, service.svc, service.now + 10)
+    assert len(_kept()) == 1 and "Call me back." not in history.get_entries()
+
+
 def test_said_again_since_it_stays_the_newest(monkeypatch, desk):
     """It failed, so it was said again, then something else: the kept one
     coming back with the same words mustn't make the other the newest, for
