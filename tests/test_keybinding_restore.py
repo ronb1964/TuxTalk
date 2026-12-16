@@ -115,8 +115,49 @@ def test_restore_skips_values_that_were_never_captured(wm_keys):
 
 def test_other_desktops_are_left_alone(wm_keys, monkeypatch):
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
+    monkeypatch.setenv("DESKTOP_SESSION", "plasma")
     assert G.disable_for_hotkey_test() is None
     assert wm_keys.sets == [] and not wm_keys.backup.exists()
+
+
+@pytest.mark.parametrize("damaged", ['["oops"]', '{"begin-resize": 5}', "{}",
+                                     '{"begin-resize": "a\\u0000b", "begin-move": "[]"}'])
+def test_a_damaged_backup_is_kept_and_nothing_more_is_cleared(wm_keys, damaged):
+    """A backup that can't give both real bindings back counted as restored
+    and was deleted, so the next test saved the cleared values over them."""
+    wm_keys.backup.write_text(damaged)
+    assert G.restore_left_over() is False
+    assert wm_keys.backup.read_text() == damaged
+    assert G.disable_for_hotkey_test() is None
+    assert ("begin-resize", "[]") not in wm_keys.sets
+
+
+def test_a_damaged_backup_still_puts_back_the_binding_it_has(wm_keys):
+    wm_keys.backup.write_text('{"begin-resize": "[\'<Alt>F8\']", "begin-move": 7}')
+    wm_keys.values["begin-resize"] = "[]"
+    assert G.restore_left_over() is False
+    assert wm_keys.values["begin-resize"] == "['<Alt>F8']" and wm_keys.backup.exists()
+
+
+@pytest.mark.parametrize("desktop, session", [("Budgie:GNOME", "budgie-desktop"),
+                                              ("GNOME-Flashback:GNOME", "gnome-flashback"),
+                                              ("", "gnome")])
+def test_desktops_whose_window_manager_reads_gnomes_keys_are_cleared_too(
+        wm_keys, monkeypatch, desktop, session):
+    """Budgie's and Flashback's window managers act on Alt+F8 as GNOME's
+    does; a GNOME session named only by DESKTOP_SESSION is GNOME too."""
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", desktop)
+    monkeypatch.setenv("DESKTOP_SESSION", session)
+    assert G.disable_for_hotkey_test() is not None
+    assert wm_keys.values == {"begin-resize": "[]", "begin-move": "[]"}
+
+
+def test_a_binding_gnome_wouldnt_clear_is_logged_as_still_set(wm_keys, monkeypatch):
+    said = []
+    monkeypatch.setattr(G.logger, "info", said.append)
+    wm_keys.fail_keys = {"begin-move"}
+    G.disable_for_hotkey_test()
+    assert said[-1] == "Cleared GNOME's begin-resize keybindings for the hotkey test"
 
 
 def test_nothing_is_cleared_when_the_backup_cannot_be_written(wm_keys, monkeypatch, tmp_path):

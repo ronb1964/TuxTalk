@@ -26,8 +26,22 @@ def _backup_path():
     return os.path.join(get_data_dir(), BACKUP_NAME)
 
 
-def _on_gnome():
-    return "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+def _reads_gnome_wm_keys():
+    """Whether this desktop's window manager reads GNOME's keybindings:
+    GNOME's, and Budgie's and GNOME Flashback's too, which desktop_detect
+    keeps out of "gnome" (they run no GNOME Shell) but which name GNOME
+    all the same."""
+    return any("gnome" in os.environ.get(name, "").lower()
+               for name in ("XDG_CURRENT_DESKTOP", "DESKTOP_SESSION"))
+
+
+def _usable(saved) -> dict:
+    """The bindings in *saved* that can be put back: each of KEYS whose
+    value is text gsettings can be given (no NUL)."""
+    if not isinstance(saved, dict):
+        return {}
+    return {key: value for key in KEYS
+            if isinstance(value := saved.get(key), str) and "\0" not in value}
 
 
 def restore(saved):
@@ -35,14 +49,18 @@ def restore(saved):
     True once they all are.
 
     One failed key never skips the other. The backup file is deleted only
-    once every key is back, so a failure is retried at the next start.
+    once every key is back, so a failure is retried at the next start; a
+    backup without both, readable or not, is kept and the hotkey test
+    clears nothing more until the user's real values are known.
     """
-    if not saved:
+    if saved is None:
         return True
-    all_back = True
-    for key, value in saved.items():
-        if key not in KEYS or not isinstance(value, str):
-            continue
+    usable = _usable(saved)
+    all_back = len(usable) == len(KEYS)
+    if not all_back:
+        logger.warning("The GNOME keybinding backup is damaged; it's kept, and only "
+                       f"{sorted(usable) or 'none'} of its bindings put back")
+    for key, value in usable.items():
         if gsettings.set_value(SCHEMA, key, value, timeout=5):
             logger.info(f"Restored {key} to {value}")
         else:
@@ -65,11 +83,9 @@ def restore_left_over():
             saved = json.load(f)
     except FileNotFoundError:
         return True
-    except Exception as e:
+    except (OSError, ValueError) as e:
         logger.warning(f"Unreadable GNOME keybinding backup: {e}")
         return False
-    if not isinstance(saved, dict):
-        return True
     logger.warning("Putting back GNOME's Alt+F8/Alt+F7 bindings left cleared by a "
                    "hotkey test that didn't finish")
     return restore(saved)
@@ -77,7 +93,7 @@ def restore_left_over():
 
 def disable_for_hotkey_test():
     """Clear the bindings on GNOME. Returns what to pass to restore(), or None."""
-    if not _on_gnome():
+    if not _reads_gnome_wm_keys():
         return None
     # A backup left by a run that died holds the real values; reading the
     # bindings now would only find the cleared ones, and saving those over
@@ -105,7 +121,7 @@ def disable_for_hotkey_test():
         # Without the backup a crash would lose them for good; leave them alone.
         logger.warning(f"Not clearing GNOME keybindings: could not save them ({e})")
         return None
-    for key in KEYS:
-        gsettings.set_value(SCHEMA, key, "[]", timeout=5)
-    logger.info("Temporarily disabled GNOME begin-resize/begin-move keybindings")
+    cleared = [key for key in KEYS if gsettings.set_value(SCHEMA, key, "[]", timeout=5)]
+    logger.info(f"Cleared GNOME's {' and '.join(cleared) or 'no'} keybindings for the "
+                "hotkey test")
     return saved
