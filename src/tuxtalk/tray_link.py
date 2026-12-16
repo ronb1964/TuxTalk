@@ -57,8 +57,9 @@ def restart_service():
 
 
 def show_voice_commands():
-    """Tell the tray to show the voice commands quick reference."""
-    call("ShowVoiceCommands", what="show voice commands via D-Bus")
+    """Tell the tray to show the voice commands quick reference: whether it
+    answered."""
+    return call("ShowVoiceCommands", what="show voice commands via D-Bus")
 
 
 def open_preferences():

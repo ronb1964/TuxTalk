@@ -284,9 +284,11 @@ def run(request: SystemRequest, beeps_on: bool) -> bool:
     if request.action == "lock":
         return lock(beeps_on)
     if request.action == "commands":
-        tray_link.show_voice_commands()
-        beeps.beep(beeps_on, *beeps.READY_BEEP)
         logger.info("Voice command: what can I say")
+        if not tray_link.show_voice_commands():
+            command_notices.say("no_commands_window", beeps_on)
+            return False
+        beeps.beep(beeps_on, *beeps.READY_BEEP)
         return True
     if request.action in ("screenshot", "window screenshot"):
         return screenshot.take(beeps_on, window=request.action == "window screenshot")

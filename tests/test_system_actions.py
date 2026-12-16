@@ -136,9 +136,20 @@ def test_a_session_that_cannot_be_asked_is_not_called_locked(kde, monkeypatch):
 
 def test_what_can_i_say_opens_the_voice_commands_window(monkeypatch):
     shown = []
-    monkeypatch.setattr(tray_link, "show_voice_commands", lambda: shown.append(True))
+    monkeypatch.setattr(tray_link, "show_voice_commands", lambda: shown.append(True) or True)
     assert system_actions.run(SystemRequest("commands"), False) is True
     assert shown == [True]
+
+
+def test_what_can_i_say_with_no_tray_to_answer_says_so(monkeypatch):
+    """It gave the ready beep though no window opened."""
+    from tuxtalk import beeps, command_notices
+    played, said = [], []
+    monkeypatch.setattr(tray_link, "show_voice_commands", lambda: False)
+    monkeypatch.setattr(beeps, "beep", lambda on, *tone: played.append(tone))
+    monkeypatch.setattr(command_notices, "say", lambda kind, on, **n: said.append(kind))
+    assert system_actions.run(SystemRequest("commands"), True) is False
+    assert said == ["no_commands_window"] and beeps.READY_BEEP not in played
 
 
 def test_lock_screen_said_alone_types_nothing(actions_on, chat, say, loginctl, kde, monkeypatch):

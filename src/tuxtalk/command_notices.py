@@ -129,6 +129,10 @@ NOTES = {
     "player_no_answer": (
         "The music player didn't answer",
         "TuxTalk asked the player, but it didn't answer in time. Try again in a moment."),
+    "no_commands_window": (
+        "Couldn't show the voice commands",
+        "TuxTalk's tray didn't answer. Open Voice Commands from the TuxTalk menu, or see "
+        "Help, Commands."),
     "lock_failed": (
         "Couldn't lock the screen",
         "The computer didn't take the request to lock. Lock it from your desktop's menu."),
