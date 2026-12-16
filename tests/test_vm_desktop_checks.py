@@ -14,6 +14,7 @@ from tuxtalk import command_phrases
 
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 desktop = import_vm_tool("checks_desktop_commands")
+sound = import_vm_tool("checks_sound_commands")
 readings = import_vm_tool("desktop_readings")
 run = import_vm_tool("run")
 tiling = desktop.tiling
@@ -208,7 +209,7 @@ def test_every_desktop_command_phrase_has_its_entry():
     used = {c.id for c in run.CHECKS if c.section == desktop.SECTION}
     assert used
     assert set(COMMANDS) | {"minimize_text_editor", "restore_text_editor"} <= ids
-    assert {phrase for phrase, _said in desktop.SENTENCES} <= ids
+    assert {phrase for phrase, _said in sound.SENTENCES} <= ids
 
 
 # The phrases the checks say as desktop commands, each worded so the
@@ -229,7 +230,7 @@ def test_each_command_the_checks_say_is_one_tuxtalk_takes(phrase):
     assert command_phrases.parse(said, navigation=False, actions=True) is not None
 
 
-@pytest.mark.parametrize("phrase", [phrase for phrase, _said in desktop.SENTENCES])
+@pytest.mark.parametrize("phrase", [phrase for phrase, _said in sound.SENTENCES])
 def test_each_sentence_the_checks_say_is_typed_as_words(phrase):
     said = voices.load_phrases()[phrase]["say"]
     assert command_phrases.parse(said, navigation=False, actions=True) is None
@@ -334,8 +335,8 @@ def clock(monkeypatch):
     now = [0.0]
     fake = types.SimpleNamespace(monotonic=lambda: now[0],
                                  sleep=lambda s: now.__setitem__(0, now[0] + s))
-    monkeypatch.setattr(desktop, "time", fake)
-    monkeypatch.setitem(desktop._until.__globals__, "time", fake)
+    monkeypatch.setattr(sound, "time", fake)
+    monkeypatch.setitem(sound._until.__globals__, "time", fake)
     return now
 
 
@@ -343,9 +344,9 @@ def _volume_setup(server):
     """(why the volume checks can't run or None, the output a second into
     the block, as the checks read it)."""
     run = types.SimpleNamespace(vm=server)
-    with desktop._output_restored(run) as why_not:
+    with sound._output_restored(run) as why_not:
         server.clock[0] += 1
-        during = desktop._output(run)
+        during = sound._output(run)
     return why_not, during
 
 

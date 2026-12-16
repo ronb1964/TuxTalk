@@ -52,6 +52,7 @@ import checks_open_apps  # noqa: F401
 import checks_package  # noqa: F401
 import checks_prefs  # noqa: F401
 import checks_send  # noqa: F401
+import checks_sound_commands  # noqa: F401
 import checks_type_at_pause  # noqa: F401
 import checks_uninstall  # noqa: F401
 import checks_update  # noqa: F401
