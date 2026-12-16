@@ -16,7 +16,8 @@ import shlex
 import time
 from dataclasses import dataclass, field
 
-from harness import Abort, Outcome, check, squash
+from harness import Abort, Outcome, check
+from voices import squash
 
 SECTION = "Open apps by voice"
 NO_MATCH = "Open command: no app matched; typed as words"

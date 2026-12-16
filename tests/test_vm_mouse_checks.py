@@ -53,9 +53,9 @@ def test_the_aim_must_be_the_cell_centre_of_this_screen():
 
 
 def test_a_number_heard_as_digits_is_the_same_words():
-    assert mouse.same_words("5.", "Five.")
-    assert mouse.same_words("Click 5.", "Click five.")
-    assert not mouse.same_words("Fine.", "Five.")
+    assert voices.same_words("5.", "Five.")
+    assert voices.same_words("Click 5.", "Click five.")
+    assert not voices.same_words("Fine.", "Five.")
 
 
 @pytest.mark.parametrize("phrase_id, grid, expected", [

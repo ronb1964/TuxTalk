@@ -216,8 +216,11 @@ kubuntu mate", C "silverblue zorin hyprland sway".
 Hyprland and Sway are two snapshots of the one CachyOS VM, so they go one
 after the other in the same run, never in two (run.py refuses a VM another
 run holds). Start each run as its own systemd user unit, so it outlives a
-Claude Desktop restart, with its log beside the others:
+Claude Desktop restart, with its log beside the others. First check the
+spoken test phrases on this PC (a few seconds): any it still names, give
+another `tts` spelling in phrases.toml before the round.
 ```bash
+cd /home/ron/Projects/TuxTalk && .venv/bin/python tests/vm/preflight.py --retake
 cd /home/ron/Projects/TuxTalk/tests/vm
 AI=~/AppImages/TuxTalk-vX.X.X-x86_64.AppImage
 LANES=~/.local/share/talktype-vm-tools/lanes/$(date +%F-%H%M); mkdir -p $LANES

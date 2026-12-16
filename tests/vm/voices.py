@@ -5,9 +5,11 @@ computer voice reads the text: piper if its venv is set up (README), else
 espeak-ng. Generated files are cached and remade when the text changes.
 """
 import hashlib
+import re
 import shutil
 import subprocess
 import tomllib
+import unicodedata
 from pathlib import Path
 
 from vmlib import TOOLS
@@ -20,11 +22,37 @@ PIPER = TOOLS / "tts/bin/piper"
 PIPER_VOICES = {"en": TOOLS / "tts/voices/en_US-lessac-medium.onnx",
                 "de": TOOLS / "tts/voices/de_DE-thorsten-medium.onnx"}
 ESPEAK_VOICES = {"en": "en-us", "de": "de", "ru": "ru"}
+NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+                "six": "6", "seven": "7", "eight": "8", "nine": "9"}
 
 
 def load_phrases():
     with open(PHRASES_FILE, "rb") as f:
         return tomllib.load(f)
+
+
+def squash(text):
+    """Letters and digits only, lower case: for telling "the voice was
+    misheard" apart from "TuxTalk typed it wrong"."""
+    text = unicodedata.normalize("NFKC", text or "").lower()
+    return re.sub(r"[\W_]+", "", text)
+
+
+def same_words(heard, said):
+    """Whether Parakeet heard the words played, a number below ten as a
+    word or digits."""
+    def plain(text):
+        words = re.sub(r"[^\w\s]", "", (text or "").lower()).split()
+        return squash("".join(NUMBER_WORDS.get(word, word) for word in words))
+    return plain(heard) == plain(said)
+
+
+def heard_as_played(phrase_id, heard):
+    """Whether *heard* is the words *phrase_id* plays: its "say", or one of
+    its "heard" forms, Parakeet's own way of writing the same words (25
+    for "twenty five"). Anything else is the voice misheard, not TuxTalk."""
+    phrase = load_phrases()[phrase_id]
+    return any(same_words(heard, form) for form in [phrase["say"], *phrase.get("heard", [])])
 
 
 def _speak(text, lang, raw_path):

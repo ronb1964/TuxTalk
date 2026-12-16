@@ -33,7 +33,11 @@ either (none are named `test_*.py`), because they need the VMs.
    `tt_voice` sink, and `tt_quiet_mic` hears nothing at all. Phrases from
    `phrases.toml` play into it while F8 is held. TuxTalk types into
    `guest/sink.py`, a plain window that saves every character to a file,
-   and the harness compares that with what the checklist expects.
+   and the harness compares that with what the checklist expects. Before a
+   round, `.venv/bin/python tests/vm/preflight.py --retake` plays every
+   phrase through Parakeet Ultra on this computer and makes a computer-voice
+   phrase again until it's heard right: a phrase misheard every time tests
+   nothing and turns a check yellow in every report.
 5. **GNOME extension phase.** Without the extension, GNOME can't tell
    TuxTalk which window has the focus or hold F8 back (by design, see
    `gnome_hotkeys.py`), so those checks are skipped at first. On GNOME the run

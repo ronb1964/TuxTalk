@@ -9,6 +9,10 @@
 # commands such as "press enter" are just the words. People read "say".
 # "tts" is the same sentence spelled so the computer voice says it the way a
 # person would (Parakeet heard piper's "git status" as "Get status").
+# "heard" lists Parakeet's own ways of writing the same words ("25" for
+# "twenty five"; a number below ten as a digit always counts): heard so, a
+# wrong result is TuxTalk's to explain, never "misheard". preflight.py
+# checks every phrase against these before a VM round.
 #
 # What TuxTalk should type for each phrase is in the checks
 # (checks_dictation.py), because it depends on the settings each turns on.
@@ -36,19 +40,24 @@ say = "Press enter to continue when the screen turns green."
 [numbers]
 say = "I have three cats and twenty five chickens, meet me at seven thirty on October fifteenth."
 tts = "I have three cats and twenty five chickens, meet me at seven thirty, on October fifteenth."
+heard = ["I have three cats and 25 chickens, meet me at 7:30 on October 15th."]
 
 [letters]
 say = "Let go of F eight, then go to B five A seven, a five minute walk."
 tts = "Let go of F. eight, then go to B. five. A. seven, a five minute walk."
+heard = ["Let go of F8, then go to B5 A7, a five minute walk."]
 
 [vitamin]
 say = "Take vitamin B twelve and sit in row E nine."
+heard = ["Take vitamin B12 and sit in row E9."]
 
 [money]
 say = "That will cost twenty seven dollars and fifty cents."
+heard = ["That will cost $27.50."]
 
 [money_new_line]
 say = "New line, twenty five dollars."
+heard = ["New line, $25."]
 
 [qmark_words]
 say = "That sentence should end with a question mark."
@@ -63,10 +72,12 @@ lang = "de"
 [russian]
 say = "Сегодня хорошая погода, и мы пойдём гулять в парк."
 lang = "ru"
+heard = ["Сегодня хорошая погода, и мы пойдем гулять в парк."]
 
 [german_commands]
 say = "Liebe Anna Komma neue Zeile wie geht es dir Fragezeichen"
 lang = "de"
+heard = ["Liebe Anna, neue Zeile, wie geht es dir? Fragezeichen."]
 
 [your_words]
 say = "I dictate everything with TuxTalk."
@@ -126,6 +137,7 @@ say = "Open the text editor."
 [open_unknown_app]
 say = "Open zorblefnatt."
 tts = "Open zorble fnat."
+heard = ["Open Zorble Fnet.", "Open Zorble Fnat."]
 
 [open_meld]
 say = "Open Meld."
@@ -162,6 +174,7 @@ say = "Go back a page."
 
 [go_to_example]
 say = "Go to example dot com."
+heard = ["Go to example.com."]
 
 [web_search_tires]
 say = "Web search cheap tires."
@@ -325,6 +338,7 @@ say = "Left click."
 [mouse_right_four]
 say = "Right four."
 tts = "Right, four."
+heard = ["Write four.", "Write for.", "Right for."]     # TuxTalk takes these in a grid
 
 # Clicking by name (checks_click_by_name.py), into the "named" test window
 # and the file manager.

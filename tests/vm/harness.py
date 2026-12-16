@@ -8,7 +8,6 @@ import json
 import re
 import shlex
 import time
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -69,13 +68,6 @@ def check(section, check_id, name, desktops=()):
         CHECKS.append(Check(section, check_id, name, func, tuple(desktops)))
         return func
     return register
-
-
-def squash(text):
-    """Letters and digits only, lower case: for telling "the voice was
-    misheard" apart from "TuxTalk typed it wrong"."""
-    text = unicodedata.normalize("NFKC", text or "").lower()
-    return re.sub(r"[\W_]+", "", text)
 
 
 def _toml(value):
@@ -280,8 +272,7 @@ class Run:
         ok = typed_clean == expected if exact else expected in typed_clean
         if ok:
             return Outcome("pass", expected=expected, typed=typed_clean, heard=heard)
-        said = voices.load_phrases()[phrase_id]["say"]
-        if heard is not None and squash(heard) != squash(said):
+        if heard is not None and not voices.heard_as_played(phrase_id, heard):
             return Outcome("misheard", "Parakeet heard different words from the ones played",
                            expected=expected, typed=typed_clean, heard=heard)
         return Outcome("fail", expected=expected, typed=typed_clean, heard=heard)

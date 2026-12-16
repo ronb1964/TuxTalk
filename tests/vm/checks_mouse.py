@@ -22,7 +22,7 @@ from pathlib import Path
 import voices
 from PIL import Image
 from desktop_readings import say_command
-from harness import Outcome, check, squash
+from harness import Outcome, check
 from vmlib import REMOTE
 
 # The model's file alone, by path: importing the tuxtalk package would run
@@ -70,10 +70,6 @@ Press = namedtuple("Press", "button letter x y")
 _PRESS = re.compile(r"(?:(right|middle) )?([A-I]) (-?\d+),(-?\d+)")
 _AIMED = re.compile(r"Mouse grid: (?:clicked|right-clicked|double-clicked|middle-clicked) "
                     r".*? at (-?\d+),(-?\d+)")
-_NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
-                 "six": "6", "seven": "7", "eight": "8", "nine": "9"}
-
-
 def parse_presses(text):
     """The test window's presses, oldest first, from its log file."""
     presses = []
@@ -211,14 +207,6 @@ def magnifier_problem(before, during, after):
     return None
 
 
-def same_words(heard, said):
-    """Whether Parakeet heard the words played, a number as a word or digits."""
-    def plain(text):
-        words = re.sub(r"[^\w\s]", "", (text or "").lower()).split()
-        return squash("".join(_NUMBER_WORDS.get(word, word) for word in words))
-    return plain(heard) == plain(said)
-
-
 # --- what the checks do --------------------------------------------------------
 
 
@@ -265,7 +253,7 @@ def _step(run, phrase_id, line):
     if line in log:
         return log, None
     said = voices.load_phrases()[phrase_id]["say"]
-    if heard is not None and not same_words(heard, said):
+    if heard is not None and not voices.heard_as_played(phrase_id, heard):
         return log, Outcome("misheard", f"the computer voice's “{said}” was heard as "
                             f"“{heard}”", heard=heard)
     seen = [entry.split(" - ")[-1] for entry in log.splitlines()
@@ -458,9 +446,9 @@ def mouse_number_typed(run):
         typed = (typed or "").strip()
         if "Mouse grid" in log:
             return Outcome("fail", "“five” with no grid acted on a grid", typed=typed)
-        if same_words(typed, "five"):
+        if voices.same_words(typed, "five"):
             return Outcome("pass", expected="Five.", typed=typed, heard=heard)
-        if heard is not None and not same_words(heard, "five"):
+        if heard is not None and not voices.same_words(heard, "five"):
             return Outcome("misheard", "Parakeet heard different words from the ones played",
                            typed=typed, heard=heard)
         return Outcome("fail", "“five” wasn't typed", expected="Five.", typed=typed,

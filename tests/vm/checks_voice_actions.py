@@ -24,7 +24,7 @@ from checks_open_apps import (
     opened_by_voice)
 import voices
 import tiling
-from harness import Outcome, check, heard_in, squash
+from harness import Outcome, check, heard_in
 from vmlib import REMOTE
 
 SECTION = "Windows, keys and addresses by voice"
@@ -136,7 +136,7 @@ def _not_a_command(run, phrase_id, log, heard):
         return None
     said = voices.load_phrases()[phrase_id]["say"]
     typed = run.sink_text().strip()
-    if heard is not None and squash(heard) != squash(said):
+    if heard is not None and not voices.heard_as_played(phrase_id, heard):
         return Outcome("misheard", f"the computer voice's “{said}” was heard as another "
                        "sentence", typed=typed, heard=heard)
     return Outcome("fail", f"“{said}” was heard but not taken as a command", typed=typed,
