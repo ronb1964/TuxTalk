@@ -250,6 +250,9 @@ before 0.15.0, so older entries use that name.
 - Updating from TalkType 0.14 or earlier keeps your settings when both the
   old and the new settings folder already had a log in them.
 
+- With your desktop's animations turned off (reduced motion), the welcome
+  screen no longer fades in or pulses its tickbox: it glows, steady.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

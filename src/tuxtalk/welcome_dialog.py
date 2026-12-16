@@ -18,7 +18,7 @@ gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
 from . import config, extension_helper
 from .message_box import show_message
-from .ui_style import WARNING_AMBER, add_screen_css, more_below_bar
+from .ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)
@@ -1161,10 +1161,15 @@ class WelcomeDialog:
 
         # Pulse the checkbox/warning every 50 ms, only when there is one:
         # source_remove below warns "Source ID not found" for a timer that has
-        # already stopped itself.
+        # already stopped itself. With animations off they glow, steady.
         self._pulse_phase = 0
-        pulse_timer = (GLib.timeout_add(50, self._pulse_step)
-                       if self._pulse_targets() else None)
+        pulse_timer = None
+        if self._pulse_targets():
+            if animations_on():
+                pulse_timer = GLib.timeout_add(50, self._pulse_step)
+            else:
+                self._pulse_phase = math.pi / 2     # its brightest, held
+                self._pulse_step()
 
         response = self.dialog.run()
         self._closed = True

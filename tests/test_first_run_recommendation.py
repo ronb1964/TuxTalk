@@ -149,6 +149,27 @@ def test_no_pulse_timer_without_anything_to_pulse(dialog, monkeypatch):
     assert removed == []
 
 
+@pytest.mark.parametrize("animations", [True, False])
+def test_the_extension_tickbox_glows_steady_with_animations_off(welcome_screen, monkeypatch,
+                                                                 animations):
+    """With the desktop's reduced motion on, the tickbox still throbbed 20
+    times a second for as long as the window was open."""
+    window = welcome_screen(gnome=True)
+    assert window.extension_check is not None
+    window.extension_check.set_active(False)        # a ticked box doesn't pulse
+    started = []
+    monkeypatch.setattr(wd, "animations_on", lambda: animations)
+    monkeypatch.setattr(wd.GLib, "timeout_add", lambda *a: started.append(a) or 7)
+    monkeypatch.setattr(wd.GLib, "source_remove", lambda sid: None)
+    monkeypatch.setattr(window.dialog, "run", lambda: Gtk.ResponseType.OK)
+    monkeypatch.setattr(wd, "fade_in", lambda window: None)
+    window.run()
+    pulsing = any(a[1] == window._pulse_step for a in started)
+    assert pulsing is animations
+    if not animations:
+        assert window.extension_check.get_style_context().has_class("pulse-4")
+
+
 def test_the_card_shows_on_a_computer_with_nothing_to_fix(welcome_screen):
     """KDE, AMD or Intel graphics, typing and audio already working: the card
     must not sit inside a section shown only for GNOME, NVIDIA or something

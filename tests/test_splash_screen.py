@@ -20,6 +20,24 @@ def test_the_splash_finds_the_projects_own_icon_from_any_folder(monkeypatch, tmp
     assert candidates[0].endswith(os.path.join("icons", "OFFICIAL_ICON_DO_NOT_CHANGE.svg"))
 
 
+@pytest.fixture(autouse=True)
+def animations(monkeypatch):
+    """The desktop allows animations, whatever the test display says."""
+    monkeypatch.setattr(ss, "animations_on", lambda: True)
+
+
+def test_with_animations_off_the_window_shows_at_once(monkeypatch):
+    """Reduced motion on, the window still faded in over half a second."""
+    monkeypatch.setattr(ss, "animations_on", lambda: False)
+    steps, done = [], []
+    monkeypatch.setattr(ss.GLib, "timeout_add", lambda ms, fn: steps.append(fn))
+    window = Gtk.Window()
+    window.show()
+    ss.fade_in(window, lambda: done.append(True))
+    assert steps == [] and done == [True] and window.get_opacity() == 1.0
+    window.destroy()
+
+
 def test_a_window_closed_while_it_fades_in_stops_the_fade(monkeypatch):
     """The welcome screen closed in its first half second kept getting
     opacity changes, and its "then" ran for a window that was gone."""

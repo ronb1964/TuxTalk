@@ -11,6 +11,7 @@ gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 from . import app_icon
+from .ui_style import animations_on
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -56,10 +57,11 @@ _CSS = ("""
 def fade_in(window, then=None, opacity=0.0):
     """Raise *window*'s opacity to full over about half a second (20 steps
     of 25 ms), then call *then*. A window closed meanwhile (the welcome
-    screen can be, in its first half second) ends the ramp."""
+    screen can be, in its first half second) ends the ramp. With the
+    desktop's animations off it is shown at full opacity at once."""
     if window.get_window() is None:
         return
-    opacity += 0.05
+    opacity = opacity + 0.05 if animations_on() else 1.0
     window.set_opacity(opacity)
     if opacity < 1.0:
         GLib.timeout_add(25, lambda: fade_in(window, then, opacity))

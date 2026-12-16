@@ -426,6 +426,14 @@ def load_emoji_font():
         logger.warning(f"Couldn't load TuxTalk's emoji font from {EMOJI_FONT}")
 
 
+def animations_on() -> bool:
+    """Whether the desktop allows animations (GNOME's and KDE's reduced
+    motion turn them off): a fade or a pulse is shown in its final state
+    when not."""
+    settings = Gtk.Settings.get_default()
+    return settings is None or bool(settings.get_property("gtk-enable-animations"))
+
+
 def prefer_dark_theme():
     """Draw this process's windows dark, from the next one built on: TuxTalk
     is a dark-themed app (the tray's windows, Preferences, onboarding and the
