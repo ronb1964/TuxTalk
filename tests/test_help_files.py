@@ -13,8 +13,9 @@ FOLDER = Path(help_text.__file__).parent / "help"
 
 
 def _named():
-    """Every page the code shows: the tabs, and the Commands tab's examples."""
-    return {name for _title, name in help_text._TABS} | {"commands_examples"}
+    """Every page the code shows: the tabs, the Commands tab's examples and
+    the Show me tours (tours.py)."""
+    return {name for _title, name in help_text._TABS} | {"commands_examples", "tours"}
 
 
 def test_every_tab_has_its_page_and_every_page_is_shown():
@@ -39,7 +40,7 @@ def test_a_page_uses_only_placeholders_help_fills_in(name, flatpak, monkeypatch)
     assert used <= known, f"help/{name}.txt uses {sorted(used - known)}"
 
 
-@pytest.mark.parametrize("name", sorted(_named() - {"commands_examples"}))
+@pytest.mark.parametrize("name", sorted(_named() - {"commands_examples", "tours"}))
 def test_each_page_starts_with_its_title(name):
     """help_outline makes the page's big title from its first "# " line."""
     assert help_text.page(name).startswith("# ")
@@ -67,4 +68,4 @@ def test_the_commands_examples_page_is_filled_in_like_every_page(monkeypatch):
     """The test above checks it against every placeholder, so Help must fill
     them all in: a {hold} there would otherwise keep Help from opening."""
     monkeypatch.setattr(help_text, "page", lambda _name: "Hold <b>{hold}</b>:\n{examples_commands}")
-    assert help_text.commands_examples().startswith("Hold <b>")
+    assert help_text.filled_page("commands_examples").startswith("Hold <b>")

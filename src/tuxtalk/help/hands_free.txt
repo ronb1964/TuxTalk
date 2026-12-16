@@ -6,6 +6,7 @@ double-tap the toggle key, talk, and when you stop talking the recording ends an
 your text is typed. A short high beep confirms the double-tap. Say nothing at all
 for 10 seconds and it stops without typing anything. A single tap stays a plain
 on/off toggle. The seconds box beside it sets how long a pause ends it.
+<a href="tour:hands_free">Show me hands-free</a> in a practice box.
 
 ## 🧪 Type at Pause
 Each phrase is typed as soon as you pause, while you go on talking, instead of

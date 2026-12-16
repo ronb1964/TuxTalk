@@ -15,8 +15,7 @@ from typing import NamedTuple
 
 from . import cards, commands_cards, help_outline, word_search
 from . import commands_reference as ref
-from .help_text import (COMMANDS_TITLE, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_NOTE,
-                        commands_examples)
+from .help_text import COMMANDS_TITLE, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_NOTE, filled_page
 
 
 class Entry(NamedTuple):
@@ -86,7 +85,7 @@ def _command_entries(markup):
                 text += "\n" + _plain(labs)
             yield Entry(COMMANDS_TITLE, group, section.title, "", bool(section.labs), text)
     yield Entry(COMMANDS_TITLE, first, commands_cards.EXAMPLES_TITLE, "", False,
-                _plain(commands_examples()))
+                _plain(filled_page("commands_examples")))
 
 
 def index(sections):

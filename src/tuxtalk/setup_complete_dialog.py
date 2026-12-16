@@ -235,7 +235,7 @@ def _buttons(dialog, needs_restart, model_ready=True):
             # Close this dialog too — leaving it floating above Preferences would
             # sit on top of the window the user just asked for.
             _open_preferences()
-            dialog.response(Gtk.ResponseType.OK)
+            dialog.response(Gtk.ResponseType.APPLY)     # not also the practice run
         # Setup is finished here, so it is safe to send the user to Preferences.
         left = _button("Open Preferences", 150, open_preferences)
         left.set_tooltip_text(
@@ -279,7 +279,9 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     (typing and hotkey permissions changed this run) it asks for a restart
     and offers "Restart computer now"; with *extension_installed*, that the
     GNOME extension works after logging out and in. Without *model_ready*
-    (no speech model downloaded) it says so instead of "ready to use"."""
+    (no speech model downloaded) it says so instead of "ready to use".
+    Returns whether to open Your first dictation (tours.py) once dictation
+    is on: a tickbox, ticked, when dictating can work straight away."""
     from .window_fit import fit_dialog_to_screen
     dialog = Gtk.Dialog(title="TuxTalk - Ready!" if model_ready else "TuxTalk - Setup Complete")
     dialog.set_border_width(0)
@@ -317,6 +319,12 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     scrolled.set_min_content_height(min(natural, text_cap) if text_cap else natural)
 
     content.pack_start(more_below_bar(scrolled), False, False, 0)
+    practice = None
+    if model_ready and not needs_restart:
+        practice = Gtk.CheckButton(label="Next, try a first dictation in a practice box",
+                                   active=True, halign=Gtk.Align.CENTER)
+        practice.set_margin_top(10)
+        content.pack_start(practice, False, False, 0)
     content.pack_start(button_box, False, False, 0)
     # Left to GTK, the focus went to the Discussions link in the scrolling
     # part, and on a short screen the window opened scrolled down to it with
@@ -324,5 +332,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     dialog.set_focus(main_button)
 
     dialog.show_all()
-    dialog.run()
+    answer = dialog.run()
+    wanted = answer == Gtk.ResponseType.OK and practice is not None and practice.get_active()
     dialog.destroy()
+    return wanted

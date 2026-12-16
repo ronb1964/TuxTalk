@@ -9,6 +9,9 @@ Say punctuation as you go: <b>period</b>, <b>comma</b>, <b>question mark</b>,
 <b>new line</b>. Help's Commands tab has them all.
 {examples_basics}
 
+<a href="tour:first_dictation">Try it in a practice box</a>: three short steps, with a box
+for your words.
+
 ### Without holding a key
 Tap <b>{toggle}</b> to start, talk as long as you like, and tap it again to stop.
 The Hands-free section has a way to make it stop by itself when you stop talking.

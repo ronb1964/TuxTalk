@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Show me tours: short practice runs with a box TuxTalk types into, for
+  your first dictation (offered at the end of setup), hands-free and
+  editing by voice, opened from a Show me button beside the setting or
+  from Help.
+
 - Preferences' search understands everyday words ("filler", "bilingual",
   "music"), leaves out settings that match only part of what you typed,
   names each button for what it works on (Remove Word, Change Folder…),

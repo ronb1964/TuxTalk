@@ -15,7 +15,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
-from . import help_text, ui_style, web_links, window_fit
+from . import help_text, tours, ui_style, web_links, window_fit
 from .search_pane import FOUND_MS, SearchPane
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
@@ -40,8 +40,12 @@ def _open_report(_widget):
 
 
 def _on_link(label, uri):
-    """Help's Report a problem link opens its window; any other link is a
-    web page (web_links.open_web_page)."""
+    """Help's Report a problem link opens its window, a "tour:" link its
+    Show me tour (tours.py); any other link is a web page
+    (web_links.open_web_page)."""
+    if uri.startswith(tours.LINK):
+        tours.show(uri.removeprefix(tours.LINK))
+        return True
     if uri != REPORT_LINK:
         return web_links.open_web_page(uri)
     _open_report(label)
@@ -77,7 +81,8 @@ def _add_sections(notebook, sections, found):
             # intro (a test keeps it so).
             commands = help_outline.parse(markup)
             page = commands_cards.all_groups_page(
-                commands.title, commands.parts[0].intro, help_text.commands_examples(), cards_here)
+                commands.title, commands.parts[0].intro,
+                help_text.filled_page("commands_examples"), cards_here)
         else:
             page = help_pages.page(markup, title, _on_link, cards_here)
         found.update({(title, *key): widgets for key, widgets in cards_here.items()})

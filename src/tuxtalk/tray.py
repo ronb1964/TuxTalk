@@ -18,7 +18,7 @@ import threading
 import sys
 import warnings
 from .logger import setup_logger
-from . import menu_cache, startup_notices, tray_instance, ui_style, update_offers, update_ui
+from . import menu_cache, startup_notices, tours, tray_instance, ui_style, update_offers, update_ui
 from .tray_menu import TrayMenu, copy_dictation
 from .tray_presets import Presets
 from .tray_service import ServiceLifecycle
@@ -782,6 +782,9 @@ def _finish_first_run(tray, result):
         # No tray and no extension running yet: without this
         # the user would see no menu at all.
         GLib.timeout_add(2500, tray.show_menu_window_if_no_tray)
+        if result.get("practice"):
+            # Once the service below is listening for the keys.
+            GLib.timeout_add(4000, lambda: tours.show("first_dictation") and False)
         # Once the service below is starting, so nothing waits on its answer,
         # and after KDE's notification help (first_run_setup, at 3 s).
         GLib.timeout_add(6000, startup_notices.offer_a11y_switch_after_setup)

@@ -43,7 +43,7 @@ REPORT_NOTE = ("Gathers what helps find a problem: your system, your settings an
                "TuxTalk's log. You see all of it first, then copy it, save it, or open a "
                "GitHub issue with it.")
 # Help's Commands tab is drawn as cards (commands_cards): its intro here, the
-# cards from commands_reference, then commands_examples().
+# cards from commands_reference, then filled_page("commands_examples").
 COMMANDS_TITLE = "Commands"
 
 
@@ -324,9 +324,10 @@ def page(name: str) -> str:
         return f.read().removesuffix("\n")
 
 
-def commands_examples() -> str:
-    """The Commands tab's examples, under its cards (help_dialog)."""
-    return page("commands_examples").format(**_values())
+def filled_page(name: str) -> str:
+    """help/<*name*>.txt as this computer shows it, its placeholders filled
+    in: the Commands tab's examples (help_dialog), the tours (tours.py)."""
+    return page(name).format(**_values())
 
 
 def examples() -> dict:

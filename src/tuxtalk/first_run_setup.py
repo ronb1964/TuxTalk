@@ -315,7 +315,8 @@ def show_welcome_and_install():
     """Run first-run setup from start to end: the welcome screen, the GNOME
     extension if ticked, the hotkey test, the speech model, the AppImage put
     in place and Setup Complete. The tray's entry point for a first run.
-    Returns WelcomeDialog.run()'s result, or None when it failed."""
+    Returns WelcomeDialog.run()'s result, with "practice" saying whether
+    Setup Complete's practice run was asked for, or None when it failed."""
     result = show_welcome_dialog()
     if result is None:
         return None                 # failed; show_welcome_dialog logged why
@@ -346,7 +347,7 @@ def show_welcome_and_install():
     # Fix Typing on the "input" group path needs a reboot before the hotkeys
     # and typing work (the hotkey helper doesn't): the last screen offers
     # "Restart computer now" rather than a popup earlier in the flow.
-    show_setup_complete_dialog(
+    result["practice"] = show_setup_complete_dialog(
         appimage_installed=appimage_installed,
         launcher_created=launcher_created,
         needs_restart=bool(result.get('needs_restart')),

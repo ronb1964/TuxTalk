@@ -9,7 +9,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import wake_words
+from . import tours, wake_words
 from .dictation_keys import HOTKEY_CHOICES
 from .hotkey_labels import dropdown_entries, hands_free_label
 from .logger import setup_logger
@@ -250,6 +250,7 @@ class DictationTab(Tab):
         box.pack_start(Gtk.Label(label="Stop after"), False, False, 0)
         box.pack_start(spin, False, False, 0)
         box.pack_start(seconds, False, False, 0)
+        box.pack_start(tours.show_me("hands_free", "hands-free"), False, False, 6)
         tip = (
             "Double-tap your toggle key (two quick taps), talk, and when you stop\n"
             "talking the recording ends and your text is typed by itself. A short\n"

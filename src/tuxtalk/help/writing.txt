@@ -205,6 +205,8 @@ Change text by saying how you want it changed.
 4. A moment later the selection is replaced with the rewritten text.
 5. Not what you wanted? Press <b>Ctrl+Z</b> in the app to get your original back.
 
+<a href="tour:voice_editing">Show me voice editing</a> in a practice box.
+
 ### Without the keys: "edit that"
 Right after a dictation, say the change as your next one, all in one go: hold <b>{hold}</b>,
 say <b>edit that, make it shorter</b>, let go. TuxTalk selects what it just typed and

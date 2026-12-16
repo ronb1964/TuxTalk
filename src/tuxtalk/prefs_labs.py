@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import wake_words
+from . import tours, wake_words
 from .commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
 from .prefs_ai import ai_model
 from .prefs_tab import Page, Tab, setting
@@ -79,7 +79,8 @@ class LabsTab(Tab):
             f"{ai_model(self.config).download_size_text} download),\n"
             "on this computer. Simple, clear changes work best.")
         row = setting(grid, 0, check, f"Select some text, hold Shift and {hold}, and say how to "
-                      "change it: \u201cmake it shorter\u201d, \u201cmore formal\u201d.")
+                      "change it: \u201cmake it shorter\u201d, \u201cmore formal\u201d.",
+                      tours.show_me("voice_editing", "voice editing"))
 
         # Select and move by voice (voice_navigation.py): a dictation that
         # is only "select the last sentence" or "go to the end" is done as
