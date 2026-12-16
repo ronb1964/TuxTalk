@@ -95,6 +95,18 @@ def test_off_the_words_are_typed(desktop, monkeypatch, say):
     assert desktop.launched == []
 
 
+def test_an_app_opens_from_a_password_field(desktop, monkeypatch, say):
+    """It types nothing there, so it isn't refused; other words still are."""
+    from tuxtalk import focused_window, notices
+    refused = []
+    monkeypatch.setattr(focused_window, "is_password", lambda: True)
+    monkeypatch.setattr(notices, "password_field_refused", lambda beeps_on: refused.append(1))
+    say("open Firefox")
+    say("open Fireworks Pro")
+    assert desktop.launched == ["firefox.desktop"]
+    assert desktop.chat[2] == [] and refused == [1]
+
+
 def test_the_flatpak_treats_it_as_off(monkeypatch):
     """Its Labs tickbox is hidden there, so a backup from another install
     must not leave it on with no way to turn it off."""

@@ -64,12 +64,17 @@ def _parse(raw: str):
                                  numbers=click_by_name.showing(), lang=live.command_language)
 
 
-def is_click_command(raw: str) -> bool:
-    """Whether the dictation *raw* is a mouse command or a click by name,
-    with the grid and the click numbers as they are now. Those type nothing,
-    so a password field lets them through: a voice user can click out of
-    one, or click "Sign in"."""
-    return isinstance(_parse(raw), (MouseRequest, ClickRequest, NumbersRequest))
+# Commands that type nothing, so a password field lets them through: a voice
+# user can click out of one or click "Sign in", open an app or snap a window.
+# Keys, addresses and searches type, so they stay refused there.
+_TYPES_NOTHING = (OpenRequest, WindowRequest, DesktopRequest, SoundRequest, MusicRequest,
+                  SystemRequest, MouseRequest, ClickRequest, NumbersRequest)
+
+
+def types_nothing(raw: str) -> bool:
+    """Whether the dictation *raw* is a command that types nothing, with the
+    grid and the click numbers as they are now."""
+    return isinstance(_parse(raw), _TYPES_NOTHING)
 
 
 def close_pickers_unless_for_them(raw: str) -> None:

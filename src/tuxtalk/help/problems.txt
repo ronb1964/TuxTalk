@@ -162,7 +162,8 @@ TuxTalk doesn't type into a password box it can recognise. Hold <b>{hold}</b> an
 there, let go: you
 hear the low beep, "TuxTalk doesn't type into password fields" shows over the window,
 and nothing is typed or kept in Recent Dictations. Type passwords on the keyboard.
-Saying only <b>press enter</b> or <b>press tab</b> there still works, to log in or move on.
+Saying only <b>press enter</b> or <b>press tab</b> there still works, to log in or move on,
+and so do voice commands that type nothing (a click, opening an app, a window command).
   • It usually knows a password box in GTK apps (most GNOME, Cinnamon and
     Xfce apps).
   • In KDE apps, Firefox, Chrome, Brave and apps built on Chrome while accessibility

@@ -279,6 +279,8 @@ before 0.15.0, so older entries use that name.
   browser" does.
 - Without the hotkey helper (the older setup), holding the dictation key no
   longer turns Num Lock's light off.
+- In a password box, voice commands that type nothing ("open Firefox", "snap
+  left", "volume up") now work, as clicks already did.
 
 ## [0.28.0] - 2026-12-11
 

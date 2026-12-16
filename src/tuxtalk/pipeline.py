@@ -649,13 +649,13 @@ def _before_the_words(raw: str, audio_f32, job: _Job):
     # never sees them. Only "press enter" or "press tab" on its own still
     # presses the key, there and not where the phrases before went:
     # people type the password by hand, then say it to log in, or move
-    # between the boxes. A mouse command or a click by name types nothing,
-    # so it goes ahead: it may be how a voice user clicks out of the box.
+    # between the boxes. A command that types nothing (a click, "open
+    # Firefox") goes ahead: it may be how a voice user leaves the box.
     in_password = focused_window.is_password()
     if in_password:
         job.message.held_mark, job.message.held_cue = None, ""
         job.message.sentence_audio = []
-        if not key_only and not voice_actions.is_click_command(raw):
+        if not key_only and not voice_actions.types_nothing(raw):
             notices.password_field_refused(job.beeps_on)
             return None, True
 
