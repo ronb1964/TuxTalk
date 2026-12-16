@@ -54,6 +54,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
 # the package is gone.
 from . import app_launcher, dbus_calls  # noqa: E402, F401
 from .home_paths import shell_path, tilde  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
 from .plain_words import listed  # noqa: E402
@@ -685,25 +686,26 @@ def undo_desktop_changes(plan):
         # can still put them back.
         plan.kept.append(plan.home / ".local" / "share" / config.DATA_DIR
                          / gnome_keybindings.BACKUP_NAME)
-        left.append("GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had "
-                    "cleared (TuxTalk couldn't put them back)")
+        left.append(tr("GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had cleared "
+                       "(TuxTalk couldn't put them back)"))
     for name, record in desktop_zoom.restore_left_over():
         # Kept as the keybindings' backup is: TuxTalk again can still put it back.
         plan.kept.append(Path(record))
-        left.append(f"the {name}, which a mouse grid left zoomed in (TuxTalk couldn't put "
-                    "it back)")
+        left.append(tr("the {name}, which a mouse grid left zoomed in (TuxTalk couldn't put it "
+                       "back)").format(name=name))
     if plan.extension or desktop_detect.is_gnome():
         extension_helper.uninstall_extension()
         # Its result can't tell "removed nothing" from "wasn't there".
         folder = Path(gnome_extensions.extension_folder(extension_helper.EXTENSION_UUID))
         if os.path.lexists(folder):
-            left.append(f"the GNOME extension ({tilde(folder, plan.home)})")
+            left.append(tr("the GNOME extension ({folder})").format(
+                folder=tilde(folder, plan.home)))
     if not kwin_hotkeys.forget_our_components():
-        left.append("TuxTalk's entries in KDE's Shortcuts settings")
+        left.append(tr("TuxTalk's entries in KDE's Shortcuts settings"))
     if not cosmic_hotkeys.release():
-        left.append("TuxTalk's entries in COSMIC's custom shortcuts")
+        left.append(tr("TuxTalk's entries in COSMIC's custom shortcuts"))
     if not a11y_switch.give_back():
-        left.append("the desktop's accessibility switch, which TuxTalk turned on")
+        left.append(tr("the desktop's accessibility switch, which TuxTalk turned on"))
     return left
 
 
@@ -735,11 +737,12 @@ def _program_line(plan):
     """The question's line for the program itself, or None when the
     uninstall leaves it (_program_text then says how to remove it)."""
     if plan.install_type == "appimage":
-        return "TuxTalk itself (its AppImage)"
+        return tr("TuxTalk itself (its AppImage)")
     if plan.install_type == "source":
-        return ("TuxTalk itself (installed from its source code)"
+        return (tr("TuxTalk itself (installed from its source code)")
                 if _runs_from_readme_venv(plan) else None)
-    return f"TuxTalk itself (the {plan.package} package)" if plan.package else None
+    return (tr("TuxTalk itself (the {package} package)").format(package=plan.package)
+            if plan.package else None)
 
 
 def _source_venv_line(plan):
@@ -749,29 +752,30 @@ def _source_venv_line(plan):
     venv = plan.home / ".local" / "share" / config.DATA_DIR / source_install.VENV_NAME
     if _runs_from_readme_venv(plan) or venv not in plan.downloads or venv.is_symlink():
         return None
-    return f"TuxTalk installed from its source code, in {tilde(venv, plan.home)}"
+    return tr("TuxTalk installed from its source code, in {folder}").format(
+        folder=tilde(venv, plan.home))
 
 
 def confirm_text(plan, size):
     """The bullet lines of the question: what will go, as found here."""
     lines = [line for line in (_program_line(plan), _source_venv_line(plan)) if line]
     if plan.helper:
-        lines.append("its hotkey helper and the permission to type into other apps")
+        lines.append(tr("its hotkey helper and the permission to type into other apps"))
     elif plan.typing_rule:
-        lines.append("the permission it set up to type into other apps")
+        lines.append(tr("the permission it set up to type into other apps"))
     if size >= 1000 ** 2:       # not just the small files it keeps there
-        lines.append("the engines, libraries and models it downloaded to its own folder "
-                     f"({_size_text(size)})")
+        lines.append(tr("the engines, libraries and models it downloaded to its own folder "
+                        "({size})").format(size=_size_text(size)))
     lines += _other_appimages_line(plan)
     found = {path.parent.name for path in plan.leftovers}
-    desktop = [what for what, there in (("starting at login", "autostart" in found),
-                                        ("its menu entry", "applications" in found),
-                                        ("the GNOME extension", plan.extension)) if there]
+    desktop = [what for what, there in ((tr("starting at login"), "autostart" in found),
+                                        (tr("its menu entry"), "applications" in found),
+                                        (tr("the GNOME extension"), plan.extension)) if there]
     if desktop:
         lines.append(listed(desktop))
     if plan.logs:
         # Gone even when the settings stay; the tickbox below says they stay.
-        lines.append("its log, which can hold what you dictated")
+        lines.append(tr("its log, which can hold what you dictated"))
     return "\n".join(f"•  {line}" for line in lines)
 
 
@@ -785,8 +789,12 @@ def _other_appimages_line(plan):
              and path.suffix == ".AppImage" and path.resolve() != running]
     if not found:
         return []
-    other = "other " if plan.install_type == "appimage" else ""
-    return [f"the {other}TuxTalk AppImage{'s' if len(found) > 1 else ''} in ~/AppImages"]
+    several = len(found) > 1
+    if plan.install_type == "appimage":
+        return [tr("the other TuxTalk AppImages in ~/AppImages") if several
+                else tr("the other TuxTalk AppImage in ~/AppImages")]
+    return [tr("the TuxTalk AppImages in ~/AppImages") if several
+            else tr("the TuxTalk AppImage in ~/AppImages")]
 
 
 def _shared_what(plan):
@@ -796,23 +804,26 @@ def _shared_what(plan):
     ai = {_hub_folder(model.repo) for model in ai_download.MODELS.values()}
     names = {path.name for path in plan.shared}
     if names and names <= ai:
-        return "the AI model", False
-    return ("speech models and the AI model" if names & ai else "speech models"), True
+        return tr("the AI model"), False
+    return (tr("speech models and the AI model") if names & ai else tr("speech models")), True
 
 
 def shared_label(plan):
     """The shared-models box."""
     what, several = _shared_what(plan)
-    return (f"Also delete {what} in the shared download folder "
-            f"(other apps may use {'them' if several else 'it'})")
+    return (tr("Also delete {what} in the shared download folder (other apps may use them)")
+            if several else tr("Also delete {what} in the shared download folder (other apps "
+                               "may use it)")).format(what=what)
 
 
 def shared_text(plan, size):
     """The line under the shared-models box: how big, and where."""
     several = _shared_what(plan)[1]
-    return (f"{_size_text(size)} in {tilde(plan.hub, plan.home)}. Otherwise "
-            f"{'they stay' if several else 'it stays'} there for other apps, or for TuxTalk "
-            "if you install it again.")
+    return (tr("{size} in {folder}. Otherwise they stay there for other apps, or for TuxTalk "
+               "if you install it again.") if several
+            else tr("{size} in {folder}. Otherwise it stays there for other apps, or for "
+                    "TuxTalk if you install it again.")).format(
+        size=_size_text(size), folder=tilde(plan.hub, plan.home))
 
 
 def _wait_for(work):
@@ -846,18 +857,18 @@ def _ask(plan):
     own_size, shared_size = _wait_for(lambda: (disk_size(plan.downloads),
                                                disk_size(plan.shared)))
     dialog = message_dialog(message_type=Gtk.MessageType.QUESTION,
-                            buttons=Gtk.ButtonsType.NONE, text="Uninstall TuxTalk?")
-    text = ("This removes TuxTalk and everything it set up on this computer:\n\n"
+                            buttons=Gtk.ButtonsType.NONE, text=tr("Uninstall TuxTalk?"))
+    text = (tr("This removes TuxTalk and everything it set up on this computer:") + "\n\n"
             + confirm_text(plan, own_size))
     if plan.needs_root:
-        text += "\n\nYou'll be asked for your password once."
+        text += "\n\n" + tr("You'll be asked for your password once.")
     dialog.format_secondary_text(text)
     area = dialog.get_message_area()
 
-    personal = Gtk.CheckButton(label="Also delete my settings, Your Words, snippets and stats")
+    personal = Gtk.CheckButton(label=tr("Also delete my settings, Your Words, snippets and stats"))
     area.pack_start(personal, False, False, 0)
-    area.pack_start(_note("Otherwise they stay, so installing TuxTalk again picks up where "
-                          "you left off. Backups you saved stay either way."), False, False, 0)
+    area.pack_start(_note(tr("Otherwise they stay, so installing TuxTalk again picks up where "
+                             "you left off. Backups you saved stay either way.")), False, False, 0)
 
     shared = None
     if plan.shared:
@@ -867,15 +878,15 @@ def _ask(plan):
 
     group = None
     if plan.input_group:
-        group = Gtk.CheckButton(label="Take me out of the 'input' group")
+        group = Gtk.CheckButton(label=tr("Take me out of the 'input' group"))
         group.set_active(True)
         area.pack_start(group, False, False, 0)
-        area.pack_start(_note("TuxTalk added you to it, which lets programs read the keyboard. "
-                              "Untick it if another program you use needs it, a key remapper "
-                              "for instance."), False, False, 0)
+        area.pack_start(_note(tr("TuxTalk added you to it, which lets programs read the keyboard. "
+                                 "Untick it if another program you use needs it, a key remapper "
+                                 "for instance.")), False, False, 0)
 
-    dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-    button = dialog.add_button("Uninstall", Gtk.ResponseType.OK)
+    dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
+    button = dialog.add_button(tr("Uninstall"), Gtk.ResponseType.OK)
     button.get_style_context().add_class("destructive-action")
     dialog.set_default_response(Gtk.ResponseType.CANCEL)
     dialog.set_position(Gtk.WindowPosition.CENTER)
@@ -901,7 +912,7 @@ def _working_window():
     spinner = Gtk.Spinner()
     spinner.start()
     box.pack_start(spinner, False, False, 0)
-    box.pack_start(Gtk.Label(label="Uninstalling TuxTalk…"), False, False, 0)
+    box.pack_start(Gtk.Label(label=tr("Uninstalling TuxTalk…")), False, False, 0)
     window.add(box)
     window.show_all()
     return window
@@ -912,8 +923,8 @@ def _tell(kind, heading, body, markup=False):
 
 
 # What the root script's NOT_REMOVED lines name, in words.
-ROOT_LEFT = {"helper": f"the hotkey helper ({secure_input.SERVICE})",
-             "rule": "the typing permission in /etc/udev/rules.d"}
+ROOT_LEFT = {"helper": tr("the hotkey helper ({service})").format(service=secure_input.SERVICE),
+             "rule": tr("the typing permission in /etc/udev/rules.d")}
 
 
 def root_result(report, leave_group, package=False):
@@ -923,26 +934,28 @@ def root_result(report, leave_group, package=False):
     result = Result(package_failed=secure_input.PACKAGE_NOT_REMOVED in lines)
     if secure_input.RAN_TOO_LONG in lines:
         # It ran to the end, but what it said was lost.
-        unsure = ["the hotkey helper"]
+        unsure = [tr("the hotkey helper")]
         if package:
-            unsure.append("the program's package")
+            unsure.append(tr("the program's package"))
         if leave_group:
-            unsure.append("your place in the 'input' group")
-        result.not_removed.append(f"maybe {listed(unsure)} (removing "
-                                  f"{'them' if len(unsure) > 1 else 'it'} took too long to "
-                                  "confirm)")
+            unsure.append(tr("your place in the 'input' group"))
+        result.not_removed.append(
+            (tr("maybe {what} (removing them took too long to confirm)") if len(unsure) > 1
+             else tr("maybe {what} (removing it took too long to confirm)")).format(
+                what=listed(unsure)))
         return result
     result.not_removed = [ROOT_LEFT[line.split()[1]] for line in lines
                           if line.startswith(secure_input.NOT_REMOVED + " ")]
     still_in_group = secure_input.STILL_IN_GROUP in lines
     result.left_group = leave_group and not still_in_group
     if leave_group and still_in_group:
-        result.not_removed.append("your place in the 'input' group")
+        result.not_removed.append(tr("your place in the 'input' group"))
     return result
 
 
 def done_heading(result):
-    return "TuxTalk is uninstalled" if result.complete else "TuxTalk couldn't remove everything"
+    return (tr("TuxTalk is uninstalled") if result.complete
+            else tr("TuxTalk couldn't remove everything"))
 
 
 def _venv_elsewhere_text(plan):
@@ -953,9 +966,10 @@ def _venv_elsewhere_text(plan):
     home = str(plan.home)
     venv = shell_path(plan.venv_elsewhere, home)
     pip = source_install.pip_command(str(plan.venv_elsewhere), home)
-    return (f"TuxTalk was installed in <tt>{GLib.markup_escape_text(venv)}</tt>. To finish, "
-            f"remove it with <tt>{GLib.markup_escape_text(pip)} uninstall tuxtalk</tt>, or "
-            "delete that folder if nothing else is in it.")
+    return tr("TuxTalk was installed in <tt>{folder}</tt>. To finish, remove it with "
+              "<tt>{command}</tt>, or delete that folder if nothing else is in it.").format(
+        folder=GLib.markup_escape_text(venv),
+        command=GLib.markup_escape_text(f"{pip} uninstall tuxtalk"))
 
 
 def _remove_command(install_type):
@@ -972,17 +986,17 @@ def _program_text(plan, result):
     outside one may hold other programs."""
     if result.package_failed:
         command = f"{_remove_command(plan.install_type)} {shlex.quote(plan.package)}"
-        return ("The package manager wouldn't remove the program itself (it may be "
-                f"busy with an update). Remove it later with:\n"
+        return (tr("The package manager wouldn't remove the program itself (it may be busy "
+                   "with an update). Remove it later with:") + "\n"
                 f"<tt>{GLib.markup_escape_text(command)}</tt>")
     if plan.install_type == "package":
-        return "Remove the tuxtalk package with your package manager to finish."
+        return tr("Remove the tuxtalk package with your package manager to finish.")
     if plan.install_type == "system" and plan.package is None:
-        return "Remove TuxTalk with the package manager you installed it with to finish."
+        return tr("Remove TuxTalk with the package manager you installed it with to finish.")
     if plan.venv_elsewhere is not None:
         return _venv_elsewhere_text(plan)
     if plan.outside_venv:
-        return "Remove TuxTalk the way you installed it to finish."
+        return tr("Remove TuxTalk the way you installed it to finish.")
     return None
 
 
@@ -992,33 +1006,44 @@ def done_text(plan, delete_personal, delete_shared, result):
     if result.not_removed:
         shown = [GLib.markup_escape_text(item) for item in result.not_removed[:6]]
         if len(result.not_removed) > 6:
-            shown.append(f"and {len(result.not_removed) - 6} more")
-        parts.append("These are still there:\n" + "\n".join(f"•  {item}" for item in shown))
+            shown.append(tr("and {count} more").format(count=len(result.not_removed) - 6))
+        parts.append(tr("These are still there:") + "\n"
+                     + "\n".join(f"•  {item}" for item in shown))
     program = _program_text(plan, result)
     if program:
         parts.append(program)
-    logout = []
-    if plan.extension:
-        logout.append("GNOME shows the extension's menu until then")
-    if result.left_group:
-        logout.append("leaving the 'input' group takes effect then")
+    logout = _logout_text(plan.extension, result.left_group)
     if logout:
-        parts.append("Log out and back in to finish: " + ", and ".join(logout) + ".")
+        parts.append(logout)
     if not delete_personal and (plan.home / ".config" / config.CONFIG_DIR).exists():
-        parts.append("Your settings, Your Words and snippets are kept in "
-                     f"<tt>~/.config/{config.CONFIG_DIR}</tt>.")
+        parts.append(tr("Your settings, Your Words and snippets are kept in "
+                        "<tt>{folder}</tt>.").format(folder=f"~/.config/{config.CONFIG_DIR}"))
     if not delete_shared and plan.shared:
         what, several = _shared_what(plan)
-        where = GLib.markup_escape_text(tilde(plan.hub, plan.home))
-        parts.append(f"{what[0].upper() + what[1:]} in the shared download folder "
-                     f"{'are' if several else 'is'} kept in <tt>{where}</tt>.")
+        kept = (tr("{what} in the shared download folder are kept in <tt>{folder}</tt>.")
+                if several else
+                tr("{what} in the shared download folder is kept in <tt>{folder}</tt>."))
+        parts.append(kept.format(what=what[0].upper() + what[1:],
+                                 folder=GLib.markup_escape_text(tilde(plan.hub, plan.home))))
     if result.not_removed:
-        parts.append(f'Ask in <a href="{FEEDBACK_URL}">Discussions</a> and we\'ll help you '
-                     "remove the rest.")
+        parts.append(tr('Ask in <a href="{url}">Discussions</a> and we\'ll help you remove '
+                        'the rest.').format(url=FEEDBACK_URL))
     else:
-        parts.append(f'If TuxTalk didn\'t work out for you, <a href="{FEEDBACK_URL}">tell us '
-                     "why</a>. It helps.")
+        parts.append(tr('If TuxTalk didn\'t work out for you, <a href="{url}">tell us '
+                        'why</a>. It helps.').format(url=FEEDBACK_URL))
     return "\n\n".join(parts)
+
+
+def _logout_text(extension, left_group):
+    """Why the user should log out and back in, or None when nothing waits for it."""
+    if extension and left_group:
+        return tr("Log out and back in to finish: GNOME shows the extension's menu until "
+                  "then, and leaving the 'input' group takes effect then.")
+    if extension:
+        return tr("Log out and back in to finish: GNOME shows the extension's menu until then.")
+    if left_group:
+        return tr("Log out and back in to finish: leaving the 'input' group takes effect then.")
+    return None
 
 
 def _remove_as_root(plan, leave_group):
@@ -1029,12 +1054,12 @@ def _remove_as_root(plan, leave_group):
     if ok:
         return root_result(message, leave_group, plan.package is not None)
     if message == secure_input.TIMED_OUT:
-        _tell(Gtk.MessageType.ERROR, "TuxTalk couldn't uninstall",
-              "Nothing was removed: the password prompt was open too long. Try Uninstall "
-              "TuxTalk… again.")
+        _tell(Gtk.MessageType.ERROR, tr("TuxTalk couldn't uninstall"),
+              tr("Nothing was removed: the password prompt was open too long. Try Uninstall "
+                 "TuxTalk… again."))
     elif message != "cancelled":
-        _tell(Gtk.MessageType.ERROR, "TuxTalk couldn't uninstall",
-              f"Nothing was removed.\n\n{message}")
+        _tell(Gtk.MessageType.ERROR, tr("TuxTalk couldn't uninstall"),
+              tr("Nothing was removed.") + "\n\n" + message)
     return None
 
 
@@ -1064,9 +1089,9 @@ def run(tray=None):
     program, and the closing message says how to remove that."""
     install_type = installation.get_install_type()
     if install_type in ("dev", "flatpak"):
-        _tell(Gtk.MessageType.INFO, "Not for this copy of TuxTalk",
-              "The development version runs from its source folder, and a Flatpak "
-              "is removed with: flatpak uninstall --delete-data io.github.ronb1964.TuxTalk")
+        _tell(Gtk.MessageType.INFO, tr("Not for this copy of TuxTalk"),
+              tr("The development version runs from its source folder, and a Flatpak "
+                 "is removed with: flatpak uninstall --delete-data io.github.ronb1964.TuxTalk"))
         return False
     plan = find(Path.home(), install_type, appimage=installation.get_running_appimage_path())
     choice = _ask(plan)
@@ -1099,7 +1124,8 @@ def run(tray=None):
             # The program, the helper or the tray may be gone already: going
             # back to a half-stopped TuxTalk would be worse than saying so.
             logger.exception("The uninstall stopped partway")
-            result.not_removed.append(f"some of the rest: the uninstall stopped partway ({e})")
+            result.not_removed.append(
+                tr("some of the rest: the uninstall stopped partway ({error})").format(error=e))
     finally:
         window.destroy()
     left = result.not_removed + (["the package"] if result.package_failed else [])
@@ -1115,14 +1141,14 @@ def _clear_to_go(lock, tray):
     """Whether the uninstall may go ahead: the tray's lock had (*lock* not
     False), and Preferences closed, its changes asked about. Says why not."""
     if lock is False:
-        _tell(Gtk.MessageType.ERROR, "TuxTalk couldn't uninstall",
-              "Nothing was removed: TuxTalk is busy starting or restarting. Quit it "
-              "from its menu, then try again.")
+        _tell(Gtk.MessageType.ERROR, tr("TuxTalk couldn't uninstall"),
+              tr("Nothing was removed: TuxTalk is busy starting or restarting. Quit it "
+                 "from its menu, then try again."))
         return False
     if not _wait_for(_close_preferences) or (tray and tray.preferences_open()):
-        _tell(Gtk.MessageType.INFO, "Uninstall stopped",
-              "Nothing was removed: Preferences is still open. Close it, then try "
-              "Uninstall TuxTalk… again.")
+        _tell(Gtk.MessageType.INFO, tr("Uninstall stopped"),
+              tr("Nothing was removed: Preferences is still open. Close it, then try "
+                 "Uninstall TuxTalk… again."))
         return False
     return True
 
@@ -1172,9 +1198,9 @@ def _remove_root_part(plan, leave_group, tray):
     # whether the user wants one.
     was_running = bool(_our_services()) and (tray is None or tray.dictation_on())
     if not _wait_for(_end_service):
-        _tell(Gtk.MessageType.ERROR, "TuxTalk couldn't uninstall",
-              "Nothing was removed: TuxTalk's dictation service wouldn't stop. "
-              "Restart the computer, then try Uninstall TuxTalk… again.")
+        _tell(Gtk.MessageType.ERROR, tr("TuxTalk couldn't uninstall"),
+              tr("Nothing was removed: TuxTalk's dictation service wouldn't stop. "
+                 "Restart the computer, then try Uninstall TuxTalk… again."))
         _resume(tray, False)
         return None
     if not plan.needs_root:

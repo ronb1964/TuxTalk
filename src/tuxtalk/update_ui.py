@@ -14,6 +14,7 @@ import threading
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
 
 from . import (appimg, installation, notes_text, source_install, update_checker,  # noqa: E402
@@ -22,8 +23,8 @@ from .progress_window import run_with_progress  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
-DOWNLOAD_FAILED = "The download could not be completed"
-UNEXPECTED = "Something TuxTalk didn't expect went wrong; the log has the details."
+DOWNLOAD_FAILED = tr("The download could not be completed")
+UNEXPECTED = tr("Something TuxTalk didn't expect went wrong; the log has the details.")
 
 
 def get_update_guidance(install_type: str, latest_version: str, *,
@@ -43,57 +44,58 @@ def get_update_guidance(install_type: str, latest_version: str, *,
     appimg_entry = appimg.running_entry() if install_type == "appimage" else None
     if install_type == "appimage" and not appimg_entry:
         return {"update_method": "appimage_swap", "can_auto_update": True,
-                "message": f"TuxTalk {v} is available.", "command": None}
+                "message": tr("TuxTalk {version} is available.").format(version=v),
+                "command": None}
     if install_type in ("rpm", "deb"):
         return {"update_method": "pkexec_package", "can_auto_update": True,
-                "message": (f"TuxTalk {v} is available. TuxTalk can download and "
-                            f"install it for you — your system will ask for your "
-                            f"password to complete the install."),
+                "message": tr("TuxTalk {version} is available. TuxTalk can download and install "
+                              "it for you — your system will ask for your password to complete "
+                              "the install.").format(version=v),
                 "command": None}
     if appimg_entry:
         # Installed in TuxTalk's own place, the update would leave appimg's
         # copy behind, untracked.
         cmd = appimg.update_command(appimg_entry)
-        msg = (f"TuxTalk {v} is available. You installed it with appimg, so "
-               f"update it with appimg:")
+        msg = tr("TuxTalk {version} is available. You installed it with appimg, so update it with "
+                 "appimg:").format(version=v)
     elif install_type == "aur":
         cmd = "yay -S tuxtalk-appimage   # or: paru -S tuxtalk-appimage"
-        msg = (f"TuxTalk {v} is available. You installed from the AUR — "
-               f"update with your AUR helper:")
+        msg = tr("TuxTalk {version} is available. You installed from the AUR — update with your "
+                 "AUR helper:").format(version=v)
     elif install_type == "flatpak":
         from .config import APP_ID
         cmd = f"flatpak update {APP_ID}"
-        msg = (f"TuxTalk {v} is available. Update through Flatpak (your software "
-               f"center may also update it automatically):")
+        msg = tr("TuxTalk {version} is available. Update through Flatpak (your software center "
+                 "may also update it automatically):").format(version=v)
     elif install_type == "source" and source_install.in_venv():
         cmd = source_install.update_command(v)
-        msg = (f"TuxTalk {v} is available. You installed it from its source code. "
-               f"Quit TuxTalk, run this in a terminal, then open TuxTalk again:")
+        msg = tr("TuxTalk {version} is available. You installed it from its source code. Quit "
+                 "TuxTalk, run this in a terminal, then open TuxTalk again:").format(version=v)
     elif install_type == "source":
         # pip outside a venv: no pip of this prefix to name, and only the
         # user knows whether it was --user, sudo or something else.
         cmd = None
-        msg = (f"TuxTalk {v} is available. Quit TuxTalk, update it the way you "
-               f"installed it, then open TuxTalk again.")
+        msg = tr("TuxTalk {version} is available. Quit TuxTalk, update it the way you installed "
+                 "it, then open TuxTalk again.").format(version=v)
     elif pacman_package:
         # Like a source install, the update replaces the files a running
         # TuxTalk still imports from.
         cmd = f"yay -S {pacman_package}   # or: paru -S {pacman_package}"
-        msg = (f"TuxTalk {v} is available. Quit TuxTalk, update its {pacman_package} "
-               f"package, then open TuxTalk again. Installed from the AUR, run this "
-               f"in a terminal:")
+        msg = tr("TuxTalk {version} is available. Quit TuxTalk, update its {package} package, "
+                 "then open TuxTalk again. Installed from the AUR, run this in a terminal:").format(
+                     version=v, package=pacman_package)
     elif install_type == "dev":
         cmd = "git pull   # in your TuxTalk project folder"
-        msg = (f"TuxTalk {v} is available. You're running the development "
-               f"version — update with git:")
+        msg = tr("TuxTalk {version} is available. You're running the development version — update "
+                 "with git:").format(version=v)
     elif install_type == "system":      # no package pacman knows owns it
         cmd = None
-        msg = (f"TuxTalk {v} is available. Quit TuxTalk, update it with the package "
-               f"manager you installed it with, then open TuxTalk again.")
+        msg = tr("TuxTalk {version} is available. Quit TuxTalk, update it with the package "
+                 "manager you installed it with, then open TuxTalk again.").format(version=v)
     else:  # 'package' / unknown
         cmd = None
-        msg = (f"TuxTalk {v} is available. Please update using your system's "
-               f"package manager, or download it from the release page.")
+        msg = tr("TuxTalk {version} is available. Please update using your system's package "
+                 "manager, or download it from the release page.").format(version=v)
     return {"update_method": "manual", "can_auto_update": False,
             "message": msg, "command": cmd}
 
@@ -111,8 +113,9 @@ def check_from_menu(show_result, quitting=lambda: False):
     or "Update Check Failed". Nothing once *quitting()*: the check can
     outlast a Quit."""
     progress_dialog = message_dialog(closable=False, message_type=Gtk.MessageType.INFO,
-                                     buttons=Gtk.ButtonsType.NONE, text="Checking for Updates...")
-    progress_dialog.format_secondary_text("Connecting to GitHub...")
+                                     buttons=Gtk.ButtonsType.NONE,
+                                     text=tr("Checking for Updates..."))
+    progress_dialog.format_secondary_text(tr("Connecting to GitHub..."))
     progress_dialog.set_position(Gtk.WindowPosition.CENTER)
     progress_dialog.set_keep_above(True)
     progress_dialog.show_all()
@@ -124,8 +127,8 @@ def check_from_menu(show_result, quitting=lambda: False):
         if result and result.get("success"):
             show_result(result)
         else:
-            _error(result.get("error", "Unknown error") if result else "Unknown error",
-                   title="Update Check Failed")
+            _error(result.get("error", tr("Unknown error")) if result else tr("Unknown error"),
+                   title=tr("Update Check Failed"))
         return False
 
     def check():
@@ -211,8 +214,8 @@ def extension_update_notice():
     """Tell the user a GNOME extension update is out. Check for Updates
     covers only the app, so point to the tab that installs it."""
     from .notify import notify
-    notify("GNOME extension update available",
-           "Open Preferences → System to install it.")
+    notify(tr("GNOME extension update available"),
+           tr("Open Preferences → System to install it."))
     logger.info("Showed extension update notification")
     return False
 
@@ -224,9 +227,10 @@ def show_update_result(result, install_appimage, install_package):
     *install_package(release, install_type)*. GNOME extension updates are
     installed from Preferences → System instead."""
     if not result.get("update_available", False):
-        show_message(None, Gtk.MessageType.INFO, "You're Up to Date!",
-                     f"<b>TuxTalk {result.get('current_version', 'unknown')}</b> is the "
-                     "latest version.", keep_above=True, markup=True, wait=False)
+        show_message(None, Gtk.MessageType.INFO, tr("You're Up to Date!"),
+                     tr("<b>TuxTalk {version}</b> is the latest version.").format(
+                         version=result.get('current_version', '?')),
+                     keep_above=True, markup=True, wait=False)
         return
     release = result.get("release", {})
     # How TuxTalk was installed decides HOW to update: an AppImage is swapped
@@ -240,7 +244,7 @@ def show_update_result(result, install_appimage, install_package):
     # launch, and a modal, always-on-top dialog grabs input and floats over
     # the About/Help/Voice windows so they open hidden behind it. The
     # Preferences window works precisely because it is neither.
-    dialog = Gtk.Dialog(title="Update Available")
+    dialog = Gtk.Dialog(title=tr("Update Available"))
     dialog.set_default_size(450, 350)
     dialog.set_position(Gtk.WindowPosition.CENTER)
     content = dialog.get_content_area()
@@ -254,7 +258,7 @@ def show_update_result(result, install_appimage, install_package):
     if not guidance["can_auto_update"]:
         _how_to_update(content, guidance)
     if release.get("body"):
-        notes_label = Gtk.Label(label="Release Notes:")
+        notes_label = Gtk.Label(label=tr("Release Notes:"))
         notes_label.set_halign(Gtk.Align.START)
         notes_label.set_margin_top(10)
         content.pack_start(notes_label, False, False, 0)
@@ -279,7 +283,7 @@ def show_update_result(result, install_appimage, install_package):
 def _update_heading(content, current, latest):
     """"Update Available!" and the versions, from *current* to *latest*."""
     header = Gtk.Label()
-    header.set_markup("<big><b>Update Available!</b></big>")
+    header.set_markup("<big><b>" + tr("Update Available!") + "</b></big>")
     header.set_halign(Gtk.Align.START)
     content.pack_start(header, False, False, 0)
     version_label = Gtk.Label()
@@ -303,7 +307,7 @@ def _how_to_update(content, guidance):
         cmd_entry.set_editable(False)
         cmd_entry.get_style_context().add_class("monospace")
         # A screen reader names it by this: no label sits beside it.
-        cmd_entry.get_accessible().set_name("Command to update TuxTalk")
+        cmd_entry.get_accessible().set_name(tr("Command to update TuxTalk"))
         content.pack_start(cmd_entry, False, False, 0)
 
 
@@ -312,13 +316,13 @@ def _update_buttons(dialog, method, release):
     take the update itself, which is then the highlighted button: YES swaps
     in the AppImage (appimage_swap), APPLY installs the .rpm/.deb as root
     (pkexec_package). Otherwise (manual) View on GitHub is highlighted."""
-    dialog.add_button("Close", Gtk.ResponseType.CLOSE)
-    view_btn = (dialog.add_button("View on GitHub", Gtk.ResponseType.ACCEPT)
+    dialog.add_button(tr("Close"), Gtk.ResponseType.CLOSE)
+    view_btn = (dialog.add_button(tr("View on GitHub"), Gtk.ResponseType.ACCEPT)
                 if release.get("html_url") else None)
     if method == "appimage_swap" and release.get("appimage_url"):
-        suggested = dialog.add_button("Download & Install", Gtk.ResponseType.YES)
+        suggested = dialog.add_button(tr("Download & Install"), Gtk.ResponseType.YES)
     elif method == "pkexec_package":
-        suggested = dialog.add_button("Download & Install", Gtk.ResponseType.APPLY)
+        suggested = dialog.add_button(tr("Download & Install"), Gtk.ResponseType.APPLY)
     else:
         suggested = view_btn
     if suggested is not None:
@@ -364,11 +368,12 @@ def run_appimage_update(release, restart, *, parent=None, failed=None,
         elif message and not quitting():
             if failed:
                 failed(message)
-            show_message(parent, Gtk.MessageType.ERROR, "Update Failed",
-                         f"{message}\n\nYou can try again or download the update "
-                         "manually from GitHub.", keep_above=parent is None)
+            show_message(parent, Gtk.MessageType.ERROR, tr("Update Failed"),
+                         message + "\n\n" + tr("You can try again or download the update "
+                                                 "manually from GitHub."),
+                         keep_above=parent is None)
 
-    run_with_progress(parent, "Updating TuxTalk", "Starting download...", work, finish)
+    run_with_progress(parent, tr("Updating TuxTalk"), tr("Starting download..."), work, finish)
 
 
 def _set_margins(widget, value):
@@ -396,8 +401,8 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
     url, filename = update_install.get_package_asset(release, install_type)
     if not url:
         done()
-        _error("This release has no package for your install type.\n"
-               "Please update from the GitHub release page.")
+        _error(tr("This release has no package for your install type.\n"
+                  "Please update from the GitHub release page."))
         return
 
     installing = []         # set once the installer starts: it calls done() itself
@@ -419,11 +424,11 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
             downloaded = update_install.download_update(
                 url, filename, reporting, checksums_url=release.get("checksums_url"))
             if not downloaded:
-                return False, (f"{download_failure(said[0])}\n\n"
-                               "Please try again or update from GitHub.")
+                return False, (download_failure(said[0]) + "\n\n"
+                               + tr("Please try again or update from GitHub."))
             if quitting():
-                return False, "TuxTalk quit before the update was installed."
-            progress("Waiting for your password to install…", said[1])
+                return False, tr("TuxTalk quit before the update was installed.")
+            progress(tr("Waiting for your password to install…"), said[1])
             installing.append(True)
             return update_install.install_package_update(downloaded, install_type,
                                                          installer_exited)
@@ -431,7 +436,8 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
             # Caught here to name the error in the box; run_with_progress
             # would hand finish only None.
             logger.exception("Package update failed")
-            return False, f"The update failed: {e}\n\nPlease try again or update from GitHub."
+            return False, (tr("The update failed: {error}").format(error=e) + "\n\n"
+                           + tr("Please try again or update from GitHub."))
 
     def finish(result):
         if not installing:
@@ -442,27 +448,28 @@ def run_package_update(release, install_type, restart=None, *, quitting=lambda: 
         if success:
             _installed_restart_prompt(restart)
         elif holding and installing and not exited:
-            _error(f"{message}\n\n{holding} stays locked until it's done.")
+            _error(message + "\n\n"
+                   + tr("{window} stays locked until it's done.").format(window=holding))
         else:
             _error(message)
 
-    run_with_progress(None, "Updating TuxTalk", "Starting download…", work, finish)
+    run_with_progress(None, tr("Updating TuxTalk"), tr("Starting download…"), work, finish)
 
 
 def _installed_restart_prompt(restart=None):
     """Say the update is installed and offer Restart Now or Later."""
-    done = Gtk.Dialog(title="Update Installed")
+    done = Gtk.Dialog(title=tr("Update Installed"))
     done.set_position(Gtk.WindowPosition.CENTER)
     dc = done.get_content_area()
     _set_margins(dc, 20)
     lbl = Gtk.Label()
-    lbl.set_markup("<b>Update installed!</b>\n"
-                   "Restart TuxTalk to use the new version.")
+    lbl.set_markup(tr("<b>Update installed!</b>\n"
+                      "Restart TuxTalk to use the new version."))
     lbl.set_halign(Gtk.Align.START)
     lbl.set_line_wrap(True)
     dc.pack_start(lbl, False, False, 0)
-    done.add_button("Later", Gtk.ResponseType.CLOSE)
-    rb = done.add_button("Restart Now", Gtk.ResponseType.OK)
+    done.add_button(tr("Later"), Gtk.ResponseType.CLOSE)
+    rb = done.add_button(tr("Restart Now"), Gtk.ResponseType.OK)
     rb.get_style_context().add_class("suggested-action")
 
     def _resp(d, r):
@@ -533,11 +540,13 @@ def restart_via_tray() -> bool:
 
 def _reopen_to_finish():
     """Tell the user to quit and reopen TuxTalk, when it can't restart itself."""
-    show_message(None, Gtk.MessageType.INFO, "Update installed",
-                 "Please quit TuxTalk from the tray icon and open it "
-                 "again to finish updating.", wait=False)
+    show_message(None, Gtk.MessageType.INFO, tr("Update installed"),
+                 tr("Please quit TuxTalk from the tray icon and open it "
+                    "again to finish updating."), wait=False)
 
 
-def _error(message, title="Update Failed"):
-    """*title* and *message* in an error box over the other windows."""
-    show_message(None, Gtk.MessageType.ERROR, title, message, keep_above=True, wait=False)
+def _error(message, title=None):
+    """*title* (Update Failed unless given) and *message* in an error box over
+    the other windows."""
+    show_message(None, Gtk.MessageType.ERROR, title or tr("Update Failed"), message,
+                 keep_above=True, wait=False)

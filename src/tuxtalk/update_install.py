@@ -11,6 +11,7 @@ import threading
 from typing import Callable, NamedTuple, Optional, Tuple
 
 from . import config, installation
+from .i18n import tr
 
 
 logger = logging.getLogger(__name__)
@@ -68,7 +69,7 @@ def download_update(
         dest_path = os.path.join(UPDATE_DIR, filename)
 
         if progress_callback:
-            progress_callback("Starting download...", 0)
+            progress_callback(tr("Starting download..."), 0)
 
         # Every release since 0.5.17 publishes SHA256SUMS.txt, and only one
         # newer than this TuxTalk is offered, so one without it was published
@@ -80,14 +81,15 @@ def download_update(
             logger.error(f"The release publishes no SHA256SUMS.txt; refusing to install "
                          f"{filename} unchecked")
             if progress_callback:
-                progress_callback("This release has no checksums to check the update against", 0)
+                progress_callback(
+                    tr("This release has no checksums to check the update against"), 0)
             return None
         expected_sha256 = fetch_expected_sha256(checksums_url, filename)
         if not expected_sha256:
             logger.error(f"{filename} is not listed in the release's SHA256SUMS.txt — "
                          f"refusing to install an unverified update")
             if progress_callback:
-                progress_callback("Could not verify the update's integrity", 0)
+                progress_callback(tr("Could not verify the update's integrity"), 0)
             return None
         logger.info(f"Verifying download against published sha256 for {filename}")
 
@@ -104,7 +106,8 @@ def download_update(
                 downloaded_mb = downloaded / (1024 * 1024)
                 total_mb = total / (1024 * 1024)
                 progress_callback(
-                    f"Downloading... {downloaded_mb:.1f} / {total_mb:.1f} MB",
+                    tr("Downloading... {done} / {size} MB").format(
+                        done=f"{downloaded_mb:.1f}", size=f"{total_mb:.1f}"),
                     percent
                 )
 
@@ -119,7 +122,7 @@ def download_update(
             return None
 
         if progress_callback:
-            progress_callback("Download complete!", 100)
+            progress_callback(tr("Download complete!"), 100)
 
         # Make AppImage executable
         if filename.endswith(".AppImage"):
@@ -130,7 +133,7 @@ def download_update(
     except Exception as e:
         logger.error(f"Download failed: {e}")
         if progress_callback:
-            progress_callback(f"Download failed: {e}", 0)
+            progress_callback(tr("Download failed: {error}").format(error=e), 0)
         return None
 
 
@@ -290,7 +293,7 @@ def _install_as_root(download: Downloaded, install_type: str,
     package_path = download.path
     manager = package_install_argv(install_type)
     if not manager:
-        return (False, "No supported package manager was found to install the update.")
+        return (False, tr("No supported package manager was found to install the update."))
     argv = ["pkexec", "/bin/bash", "-s", "--", package_path, download.sha256,
             str(download.size), _key_to_import(manager), *manager]
     # The installer writes to an unnamed file rather than a pipe: a pipe closes
@@ -302,8 +305,8 @@ def _install_as_root(download: Downloaded, install_type: str,
                                     stderr=subprocess.STDOUT)
         except FileNotFoundError:
             _remove_package(package_path)
-            return (False, "pkexec (PolicyKit) is not available. Please install the "
-                           "update through your package manager.")
+            return (False, tr("pkexec (PolicyKit) is not available. Please install the "
+                              "update through your package manager."))
 
         try:
             # Small enough for the pipe to hold it whole, so bash reads it all
@@ -325,22 +328,23 @@ def _install_as_root(download: Downloaded, install_type: str,
                 f"Package install still running after {PACKAGE_INSTALL_TIMEOUT_S}s; "
                 f"leaving it to finish")
             outlived(proc)
-            return (False, "The installer is taking longer than expected — your system "
-                           "may be waiting on another package operation. It will keep "
-                           "running in the background; check again in a few minutes.")
+            return (False, tr("The installer is taking longer than expected — your system "
+                              "may be waiting on another package operation. It will keep "
+                              "running in the background; check again in a few minutes."))
         output.seek(0)
         detail = output.read().decode("utf-8", "replace").strip()
     _remove_package(package_path)
     if proc.returncode == 0:
-        return (True, "Update installed. Restart TuxTalk to use the new version.")
+        return (True, tr("Update installed. Restart TuxTalk to use the new version."))
     from .pkexec_runner import was_declined
     if was_declined(proc.returncode, detail):
-        return (False, "Authorization was cancelled — the update was not installed.")
+        return (False, tr("Authorization was cancelled — the update was not installed."))
     if proc.returncode == 127:
-        return (False, "Could not start the installer (authorization failed).")
+        return (False, tr("Could not start the installer (authorization failed)."))
     # The last lines hold the error; apt and dnf print pages of progress first.
     detail = "\n".join(detail.splitlines()[-8:])
-    return (False, f"Install failed: {detail or ('exit code ' + str(proc.returncode))}")
+    return (False, tr("Install failed: {error}").format(
+        error=detail or tr("exit code {code}").format(code=proc.returncode)))
 
 
 def restart_via_launcher(target: Optional[str] = None) -> Tuple[bool, str]:
@@ -360,13 +364,14 @@ def restart_via_launcher(target: Optional[str] = None) -> Tuple[bool, str]:
     if target:
         command = shlex.quote(target)
         if not os.access(target, os.X_OK):
-            return (False, f"{target} is missing or not executable; "
-                           "please restart TuxTalk manually.")
+            return (False, tr("{file} is missing or not executable; please restart TuxTalk "
+                              "manually.").format(file=target))
     else:
         launcher = next((p for p in ("/usr/bin/tuxtalk", "/usr/bin/talktype")
                          if os.path.exists(p)), "/usr/bin/tuxtalk")
         if not os.path.exists(launcher):
-            return (False, f"Launcher not found at {launcher}; please restart TuxTalk manually.")
+            return (False, tr("Launcher not found at {file}; please restart TuxTalk "
+                              "manually.").format(file=launcher))
         command = f"{shlex.quote(launcher)} tray"
     # start_new_session detaches it so it survives this process exiting.
     script = handover_script(os.getpid(), command)
@@ -374,7 +379,7 @@ def restart_via_launcher(target: Optional[str] = None) -> Tuple[bool, str]:
         subprocess.Popen(["/bin/sh", "-c", script],
                          start_new_session=True, close_fds=True)
     except OSError as e:        # the caller shows it and the user restarts by hand
-        return (False, f"Could not start the new instance: {e}")
+        return (False, tr("Could not start the new instance: {error}").format(error=e))
     return (True, "restarting")
 
 
@@ -396,8 +401,8 @@ def _not_enough_space(src: str, dest_dir: str) -> Optional[str]:
         return None
     free = free_space_bytes(dest_dir)
     if needed and free and free < needed + 50 * 1024 * 1024:
-        return (f"Not enough disk space: need ~{needed / (1024 ** 2):.0f} MB "
-                f"free in {dest_dir}")
+        return tr("Not enough disk space: need ~{size} MB free in {folder}").format(
+            size=f"{needed / (1024 ** 2):.0f}", folder=dest_dir)
     return None
 
 
@@ -417,7 +422,7 @@ def _install_appimage_file(src: str, dest: str, sha256: str | None = None) -> No
     # could put the older file last.
     with single_instance.open_lock("appimage-install.lock") as lock:
         if not single_instance.claim(lock, wait_s=INSTALL_WAIT_S):
-            raise OSError("another copy into ~/AppImages didn't finish")
+            raise OSError(tr("another copy into ~/AppImages didn't finish"))
         _copy_into_place(src, dest, sha256)
 
 
@@ -441,7 +446,7 @@ def _copy_into_place(src: str, dest: str, sha256: str | None) -> None:
     try:
         shutil.copy2(src, staging_path)
         if sha256 and file_sha256(staging_path) != sha256.strip().lower():
-            raise ValueError("the update changed after TuxTalk checked it")
+            raise ValueError(tr("the update changed after TuxTalk checked it"))
         os.chmod(staging_path, 0o755)
         os.replace(staging_path, dest)
     except BaseException:
@@ -465,20 +470,19 @@ def install_appimage_update(
     downloaded_path = download.path
     try:
         if progress_callback:
-            progress_callback("Installing update...", 90)
+            progress_callback(tr("Installing update..."), 90)
 
         space_problem = _not_enough_space(downloaded_path, installation.APPIMAGE_DIR)
         if space_problem:
-            msg = f"Could not install the update. {space_problem}"
-            logger.error(msg)
-            return (False, msg)
+            logger.error(f"Could not install the update: {space_problem}")
+            return (False, tr("Could not install the update. {why}").format(why=space_problem))
 
         if progress_callback:
-            progress_callback("Copying to AppImages folder...", 95)
+            progress_callback(tr("Copying to AppImages folder..."), 95)
         _install_appimage_file(downloaded_path, installation.APPIMAGE_PATH, download.sha256)
 
         if progress_callback:
-            progress_callback("Update installed!", 100)
+            progress_callback(tr("Update installed!"), 100)
 
         # Only this download: the folder is shared, and the tray and
         # Preferences may each be downloading an update into it.
@@ -498,11 +502,11 @@ def install_appimage_update(
         except OSError as e:    # only the "updated" notice is lost
             logger.info(f"Couldn't leave the just-updated note: {e}")
 
-        return (True, "Update installed.")
+        return (True, tr("Update installed."))
 
     except Exception as e:
         logger.error(f"Failed to install update: {e}")
-        return (False, f"Failed to install update: {e}")
+        return (False, tr("Failed to install update: {error}").format(error=e))
 
 
 def copy_appimage_to_standard_location() -> Tuple[bool, str]:
@@ -510,7 +514,7 @@ def copy_appimage_to_standard_location() -> Tuple[bool, str]:
     (whether it worked, a message)."""
     current_path = installation.get_running_appimage_path()
     if not current_path:
-        return (False, "Not running from an AppImage.")
+        return (False, tr("Not running from an AppImage."))
 
     try:
         space_problem = _not_enough_space(current_path, installation.APPIMAGE_DIR)
@@ -523,11 +527,11 @@ def copy_appimage_to_standard_location() -> Tuple[bool, str]:
         _install_appimage_file(current_path, installation.APPIMAGE_PATH)
 
         logger.info(f"AppImage copied to {installation.APPIMAGE_PATH}")
-        return (True, f"AppImage installed to:\n{installation.APPIMAGE_PATH}")
+        return (True, tr("AppImage installed to:\n{file}").format(file=installation.APPIMAGE_PATH))
 
     except Exception as e:
         logger.error(f"Failed to copy AppImage: {e}")
-        return (False, f"Failed to copy AppImage: {e}")
+        return (False, tr("Failed to copy AppImage: {error}").format(error=e))
 
 
 def check_just_updated() -> Optional[str]:
