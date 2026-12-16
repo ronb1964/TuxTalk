@@ -14,6 +14,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+from . import whats_new  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .message_box import show_message  # noqa: E402
 
@@ -111,9 +112,10 @@ def handle_old_talktype_flatpak(stop=None, notify=None):
 
 
 def show_after_start(restart_service):
-    """"Update Complete!" if this start follows an update, then the rename
-    notice, never on top of it, then the chosen AI model offered, then the
-    accessibility switch kept on or asked about (offer_a11y_switch_at_start).
+    """What's new or "Update Complete!" if this start follows an update,
+    then the rename notice, never on top of it, then the chosen AI model
+    offered, then the accessibility switch kept on or asked about
+    (offer_a11y_switch_at_start).
     *restart_service* puts the service on a model just downloaded. False,
     for its GLib timer."""
     try:
@@ -333,10 +335,13 @@ def _say_extension_needed_once():
 
 
 def _show_update_complete_once():
-    """"Update Complete!", once, when the updater's marker says this start
-    is the first of a new version (update_install.check_just_updated)."""
+    """What's new in this release, once after an update to it, however it
+    was installed (whats_new); else "Update Complete!", once, when the
+    updater's marker says this start is the first of a new version
+    (update_install.check_just_updated)."""
     from . import __version__, update_install
-    if not update_install.check_just_updated():
+    just_updated = update_install.check_just_updated()     # read once: it's deleted
+    if whats_new.show_once() or not just_updated:
         return
     show_message(None, Gtk.MessageType.INFO, "Update Complete!",
                  f"TuxTalk has been updated to <b>v{__version__}</b>\n\n"

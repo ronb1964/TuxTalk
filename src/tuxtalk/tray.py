@@ -19,6 +19,7 @@ import sys
 import warnings
 from .logger import setup_logger
 from . import menu_cache, startup_notices, tours, tray_instance, ui_style, update_offers, update_ui
+from . import whats_new
 from .tray_menu import TrayMenu, copy_dictation
 from .tray_presets import Presets
 from .tray_service import ServiceLifecycle
@@ -779,6 +780,7 @@ def _finish_first_run(tray, result):
             first_run_marker.mark_first_run_complete()
         except Exception as e:
             logger.error(f"Failed to mark first run complete: {e}")
+        whats_new.mark_seen()       # a new user's first day: hold the key, talk, let go
         # No tray and no extension running yet: without this
         # the user would see no menu at all.
         GLib.timeout_add(2500, tray.show_menu_window_if_no_tray)

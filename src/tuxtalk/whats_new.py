@@ -1,0 +1,153 @@
+"""What's new: once, at the first start after an update, a small window with
+the two or three new things worth trying, each with a button that shows it
+(a Show me tour) or goes there (Preferences on its tab).
+
+Only a release with something listed in NEWS shows it, and only to someone
+who had TuxTalk before: setup marks the version seen, so a new user's first
+day is still hold the key, talk, let go. Which version was last shown is a
+small file beside config.toml.
+"""
+import os
+from typing import NamedTuple
+
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk  # noqa: E402
+
+from . import __version__, config, first_run_marker, tours, ui_style  # noqa: E402
+from .logger import setup_logger  # noqa: E402
+from .service_launcher import launch_preferences  # noqa: E402
+
+logger = setup_logger(__name__)
+
+SEEN_FILE = "whats-new-seen"     # beside config.toml (uninstall.CONFIG_NAMES)
+
+
+class Item(NamedTuple):
+    """One new thing: its *title*, a line on it, and its button: *button*'s
+    words and what it opens, ("tour", a tour's name) or ("preferences", a tab)."""
+    title: str
+    text: str
+    button: str
+    opens: tuple
+
+
+NEWS = {
+    "0.29": (
+        Item("Preferences, sorted by what you do",
+             "Tabs named Dictation, Sound, Text, Words, Labs, Stats and System, and a short "
+             "line under every setting saying what it does. The search understands "
+             "everyday words too, and can pass a search on to Help.",
+             "Open Preferences", ("preferences", "dictation")),
+        Item("Speak two languages?",
+             "Pick “Two or more languages” under I speak, in Preferences → Dictation → "
+             "Language, and TuxTalk listens for each of them.",
+             "Go there", ("preferences", "dictation")),
+        Item("Show me tours",
+             "Short practice runs, with a box to try things in: hands-free, and editing "
+             "by voice. Also in Help.",
+             "Try hands-free", ("tour", "hands_free")),
+    ),
+}
+
+
+def release():
+    """The release running, as NEWS names it: "0.29" for 0.29.2."""
+    return ".".join(__version__.split(".")[:2])
+
+
+def _seen_path():
+    return os.path.join(os.path.dirname(config.CONFIG_PATH), SEEN_FILE)
+
+
+def _seen():
+    """The release whose What's new was last shown (or marked seen), or ""."""
+    try:
+        with open(_seen_path(), encoding="utf-8") as f:
+            return f.read().strip()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def mark_seen():
+    """Remember that this release's What's new needn't show: shown, or
+    TuxTalk set up new with it. A failed write is logged; it shows again."""
+    try:
+        os.makedirs(os.path.dirname(_seen_path()), exist_ok=True)
+        with open(_seen_path(), "w", encoding="utf-8") as f:
+            f.write(release())
+    except OSError as e:
+        logger.warning(f"Could not remember that What's new was shown: {e}")
+
+
+def due():
+    """This release's news, when it hasn't been shown to someone who had
+    TuxTalk before; else ()."""
+    if first_run_marker.is_first_run() or _seen() == release():
+        return ()
+    return NEWS.get(release(), ())
+
+
+def _open(opens):
+    """Do what an item's button says (Item.opens)."""
+    kind, name = opens
+    if kind == "tour":
+        tours.show(name)
+    else:
+        launch_preferences(name)
+
+
+def _item(item):
+    """An item's card: title, line, button."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    title = Gtk.Label(label=item.title, xalign=0)
+    title.get_style_context().add_class("setting-name")
+    text = Gtk.Label(label=item.text, xalign=0, wrap=True, width_chars=50, max_width_chars=58)
+    text.get_style_context().add_class("setting-description")
+    button = Gtk.Button(label=item.button, halign=Gtk.Align.START)
+    button.connect("clicked", lambda _b: _open(item.opens))
+    for widget in (title, text, button):
+        box.pack_start(widget, False, False, 0)
+    frame = Gtk.Frame()
+    frame.set_shadow_type(Gtk.ShadowType.NONE)
+    frame.get_style_context().add_class("prefs-card")
+    frame.add(box)
+    return frame
+
+
+def window(news):
+    """The What's new window for *news* (Items), not yet shown."""
+    win = Gtk.Window(title="What's new in TuxTalk")
+    win.set_position(Gtk.WindowPosition.CENTER)
+    # Wide enough that GTK doesn't size the wrapped lines at their narrowest,
+    # which left the window a third empty.
+    win.set_default_size(500, -1)
+    ui_style.use_tuxtalk_style(win)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    for side in ("top", "bottom", "start", "end"):
+        getattr(box, f"set_margin_{side}")(18)
+    heading = Gtk.Label(label=f"New in TuxTalk {release()}", xalign=0)
+    heading.get_style_context().add_class("section-title")
+    box.pack_start(heading, False, False, 0)
+    for item in news:
+        box.pack_start(_item(item), False, False, 0)
+    close = Gtk.Button(label="Close", halign=Gtk.Align.END)
+    close.connect("clicked", lambda _b: win.destroy())
+    box.pack_start(close, False, False, 0)
+    win.add(box)
+    return win
+
+
+def show_once():
+    """Show this release's What's new if it's due, and remember it was.
+    True when it showed."""
+    news = due()
+    if not news:
+        return False
+    mark_seen()
+    win = window(news)
+    # It can come up mid-dictation: typing must not land in it.
+    win.set_focus_on_map(False)
+    win.show_all()
+    logger.info(f"Showed What's new for {release()}")
+    return True

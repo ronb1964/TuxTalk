@@ -47,7 +47,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
                model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
-               tray_instance, uinput_helper, update_install, whisper_vulkan,
+               tray_instance, uinput_helper, update_install, whats_new, whisper_vulkan,
                ydotoold_leftovers)
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (web_links.open_web_page) app_launcher, both after
@@ -80,7 +80,7 @@ CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "
                 rename_migration.NOTICE_FILE, *LOG_NAMES,
                 a11y_switch.FILE_NAME, startup_notices.EXTENSION_TOLD_FILE,
                 *ai_download.OFFERED_FILES.values(),
-                correction_watch.DECLINED_FILE)
+                correction_watch.DECLINED_FILE, whats_new.SEEN_FILE)
 # Of those names, the ones TuxTalk makes as folders; it writes the rest as
 # files. A folder of the user's named config.toml isn't TuxTalk's. Each of
 # its own folders goes whole, downloads and all; one that is a link (an

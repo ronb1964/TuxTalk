@@ -141,9 +141,10 @@ def test_setup_complete_offers_a_first_dictation_ticked(setup_complete, options,
 
 
 def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch):
-    """After the service starts, which listens for the keys."""
+    """After the service starts, which listens for the keys; and setup marks
+    this release's What's new seen, so a new user isn't shown it."""
     import types
-    from tuxtalk import first_run_marker, menu_cache, startup_notices, tray
+    from tuxtalk import first_run_marker, menu_cache, startup_notices, tray, whats_new
     timers, happened = [], []
 
     def timeout_add(ms, fn, *args):
@@ -156,8 +157,9 @@ def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch)
     monkeypatch.setattr(menu_cache, "refresh_menu_cache", lambda: None)
     monkeypatch.setattr(tray.GLib, "timeout_add", timeout_add)
     monkeypatch.setattr(startup_notices, "offer_a11y_switch", lambda parent=None: None)
+    monkeypatch.setattr(whats_new, "mark_seen", lambda: happened.append("seen"))
     monkeypatch.setattr(tours, "show", lambda name: happened.append(name))
     tray._finish_first_run(fake_tray, {"continue": True, "practice": True})
     for _ms, _n, fn, args in sorted(timers):
         fn(*args)
-    assert happened == ["service", "first_dictation"]
+    assert happened == ["seen", "service", "first_dictation"]
