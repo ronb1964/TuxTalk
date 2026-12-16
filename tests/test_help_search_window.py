@@ -5,6 +5,7 @@ import time
 
 import pytest
 from gi.repository import Gdk, GLib, Gtk
+from gtk_keys import press, search_for, settle
 from gtk_text import widgets
 
 from tuxtalk import config, help_dialog, help_search
@@ -140,14 +141,11 @@ def test_help_brought_forward_shows_the_commands_in_the_language_set_now(help_wi
 def test_the_card_jumped_to_is_near_the_top_and_outlined():
     """On a shown Help: the card a result goes to sits near the top of its
     page, not wherever focusing it scrolled, and is outlined."""
-    from gtk_keys import settle
     window = help_dialog.show_help_dialog()
     try:
         settle()
         parts = help_dialog._open_help
-        parts.search.box.set_text("live text")
-        parts.search.show_matches()
-        settle()
+        search_for(parts.search.box, "live text")
         entry = parts.search.matches[0]
         parts.search.go_to(entry)
         settle()
@@ -164,7 +162,6 @@ def test_the_card_jumped_to_is_near_the_top_and_outlined():
 @pytest.fixture
 def shown_help(monkeypatch):
     """Help as it opens on the hidden test display, for real key presses."""
-    from gtk_keys import settle
     monkeypatch.setattr(config, "load_config", config.Settings)
     window = help_dialog.show_help_dialog()
     settle()
@@ -183,10 +180,9 @@ def _focused_result(window):
 
 
 def test_down_goes_through_the_results_and_up_back_to_the_box(shown_help):
-    from gtk_keys import press
-    stack = _search(shown_help, "labs")
-    results = _results(stack)
     box = _one(shown_help, Gtk.SearchEntry)
+    search_for(box, "labs")
+    results = _results(_one(shown_help, Gtk.Stack))
     box.grab_focus()
     press(shown_help, Gdk.KEY_Down)
     assert _focused_result(shown_help) is results[0]
@@ -198,7 +194,6 @@ def test_down_goes_through_the_results_and_up_back_to_the_box(shown_help):
 
 
 def test_a_letter_typed_on_the_tabs_starts_a_search(shown_help):
-    from gtk_keys import press
     assert isinstance(shown_help.get_focus(), Gtk.Notebook)
     press(shown_help, Gdk.KEY_l)
     box = _one(shown_help, Gtk.SearchEntry)
@@ -206,7 +201,6 @@ def test_a_letter_typed_on_the_tabs_starts_a_search(shown_help):
 
 
 def test_enter_in_the_box_opens_the_first_result(shown_help):
-    from gtk_keys import press
     box = _one(shown_help, Gtk.SearchEntry)
     box.grab_focus()
     box.set_text("uninstall")       # Enter comes before GTK's wait for typing ends
@@ -217,7 +211,6 @@ def test_enter_in_the_box_opens_the_first_result(shown_help):
 
 
 def test_escape_in_the_box_empties_it_then_closes_help(shown_help):
-    from gtk_keys import press
     _search(shown_help, "labs")
     box = _one(shown_help, Gtk.SearchEntry)
     box.grab_focus()
@@ -267,6 +260,5 @@ def test_a_screen_reader_hears_the_count_and_what_each_result_is(help_window):
 
 
 def test_ctrl_f_goes_to_the_search_box(shown_help):
-    from gtk_keys import press
     press(shown_help, Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK)
     assert shown_help.get_focus() is _one(shown_help, Gtk.SearchEntry)

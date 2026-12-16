@@ -1,7 +1,7 @@
-"""Key presses as the keyboard makes them, for tests of what Tab, the arrows
-and Page Down do in a window on the hidden test display: GTK hands each one
-to the widget with the focus, key bindings and focus moves included, which a
-key-press-event emitted on one widget skips."""
+"""Key presses and searches as a person makes them, for tests of what Tab,
+the arrows and Page Down do in a window on the hidden test display: GTK hands
+each key to the widget with the focus, key bindings and focus moves included,
+which a key-press-event emitted on one widget skips."""
 import gi
 
 gi.require_version("Gdk", "3.0")
@@ -27,3 +27,17 @@ def press(window, keyval, state=0):
         event.set_device(seat.get_keyboard())
         Gtk.main_do_event(event)
         settle()
+
+
+def search_for(box, text):
+    """Type *text* in the search entry *box* and wait for its search-changed,
+    which GTK sends a moment after typing stops. One sent by hand leaves
+    GTK's own still to come: it rebuilt the results under a later key press,
+    and nothing had the focus."""
+    assert box.get_text() != text, "the same text sends no search-changed"
+    sent = []
+    handler = box.connect("search-changed", lambda _box: sent.append(True))
+    box.set_text(text)
+    while not sent:
+        Gtk.main_iteration_do(True)
+    box.disconnect(handler)

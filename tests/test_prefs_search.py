@@ -8,6 +8,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
+from gtk_keys import search_for  # noqa: E402
 from gtk_text import is_shown, widgets  # noqa: E402
 from tuxtalk import prefs_search  # noqa: E402
 from tuxtalk.prefs_search_box import count_line  # noqa: E402
@@ -232,7 +233,7 @@ def test_the_result_the_arrows_are_on_is_lit(prefs_window):
     button's focus doesn't show in most themes. One under the pointer is
     only tinted (on the test display the pointer rests on the second)."""
     window = prefs_window()
-    _search(window, "hotkey")
+    search_for(window.search.box, "hotkey")
     window.search.box.grab_focus()
     first, second = window.search.buttons[:2]
     _key(window, Gdk.KEY_Down)
