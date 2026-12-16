@@ -11,6 +11,7 @@ import os
 from dataclasses import dataclass
 
 from . import engine_process
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -172,9 +173,10 @@ def make_engine_download_func():
         engine_dir = _engine_dir()
         recover_cut_off_swaps(engine_dir, (_SERVER_FOLDER,), "ai-engine", "the AI engine")
         if os.access(server_binary(), os.X_OK):
-            progress_callback("Already downloaded", 100)
+            progress_callback(tr("Already downloaded"), 100)
             return True
-        problem = space_problem(engine_dir, LLAMA_SIZE_MB + LLAMA_UNPACKED_MB, "the AI engine")
+        problem = space_problem(engine_dir, LLAMA_SIZE_MB + LLAMA_UNPACKED_MB,
+                                tr("the AI engine"))
         if problem:
             logger.error(problem)
             progress_callback(problem, 0)
@@ -182,7 +184,8 @@ def make_engine_download_func():
 
         def hook(done, total):
             if total:
-                progress_callback("Downloading AI engine...", min(95, int(done * 95 / total)))
+                progress_callback(tr("Downloading AI engine..."),
+                                  min(95, int(done * 95 / total)))
 
         # Inside engine_dir: remove_other_versions clears every other folder
         # beside it, which would take a download under way with it.
@@ -192,9 +195,9 @@ def make_engine_download_func():
                                  report=progress_callback):
                 return False
             try:
-                progress_callback("Unpacking...", 97)
+                progress_callback(tr("Unpacking..."), 97)
                 unpack_tar(archive, folder)
-                with install_turn("ai-engine", "the AI engine"):
+                with install_turn("ai-engine", tr("the AI engine")):
                     # A complete engine at every moment: removed first, a
                     # kill before the move left none.
                     for name in os.listdir(folder):
@@ -208,9 +211,9 @@ def make_engine_download_func():
                     engine_process.remove_other_versions(os.path.dirname(engine_dir), LLAMA_TAG)
             except Exception as e:
                 logger.error(f"Could not unpack the AI engine: {e}")
-                progress_callback("Could not unpack the download", 0)
+                progress_callback(tr("Could not unpack the download"), 0)
                 return False
-        progress_callback("Done", 100)
+        progress_callback(tr("Done"), 100)
         return True
     return download
 

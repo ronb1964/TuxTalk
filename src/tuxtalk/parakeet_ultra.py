@@ -24,6 +24,7 @@ until they take the one-time offer to update (update_offers.maybe_offer_parakeet
 import functools
 import os
 
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -92,7 +93,8 @@ def make_download_func(device):
         done = 0
         for name in todo:
             def hook(got, _total, before=done):
-                progress_callback("Downloading Parakeet...", min(99, (before + got) * 99 // total))
+                progress_callback(tr("Downloading Parakeet..."),
+                                  min(99, (before + got) * 99 // total))
 
             try:
                 with_retries(functools.partial(
@@ -102,10 +104,10 @@ def make_download_func(device):
             except InterruptedError:
                 return False
             except DownloadError as e:
-                progress_callback(f"Download failed: {e}", 0)
+                progress_callback(tr("Download failed: {error}").format(error=e), 0)
                 return False
             done += FILES[name][0]
         logger.info(f"Parakeet Ultra downloaded for {device or 'cpu'}")
-        progress_callback("Done", 100)
+        progress_callback(tr("Done"), 100)
         return True
     return download

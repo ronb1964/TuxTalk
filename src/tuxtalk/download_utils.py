@@ -24,6 +24,7 @@ import time
 import urllib.error
 import urllib.request
 
+from .i18n import tr
 from .logger import FailureNotes
 
 logger = logging.getLogger(__name__)
@@ -103,7 +104,7 @@ def download_file(
     except DownloadError as e:
         logger.error(f"Download failed for {url}: {e}")
         if report is not None:
-            report(f"Download failed: {e}", 0)
+            report(tr("Download failed: {error}").format(error=e), 0)
     return False
 
 
@@ -188,11 +189,12 @@ def _fetch_to_temp(url, dest_path, timeout, cancel_event, progress_hook,
                     if progress_hook:
                         progress_hook(downloaded, total)
             if total and downloaded != total:
-                raise DownloadError(f"the download was cut short ({downloaded} of {total} bytes)")
+                raise DownloadError(tr("the download was cut short ({done} of {size} "
+                                       "bytes)").format(done=downloaded, size=total))
             if expected_sha256 and sha.hexdigest() != expected_sha256.strip().lower():
                 logger.error(f"Checksum mismatch for {url}: expected {expected_sha256}, "
                              f"got {sha.hexdigest()}")
-                raise DownloadError("the file didn't match its checksum")
+                raise DownloadError(tr("the file didn't match its checksum"))
         except BaseException:
             _remove_quiet(tmp_path)
             raise
@@ -349,7 +351,7 @@ def install_turn(name: str, what: str, wait_s: float = 120.0):
     from . import single_instance
     with single_instance.open_lock(f"{name}-install.lock") as lock:
         if not single_instance.claim(lock, wait_s=wait_s):
-            raise OSError(f"another install of {what} didn't finish")
+            raise OSError(tr("another install of {what} didn't finish").format(what=what))
         yield
 
 
@@ -503,8 +505,9 @@ def space_problem(path: str, needed_mb: int, what: str) -> str | None:
     needed = needed_mb * 1.1 * 1024 ** 2
     if not free or free >= needed:
         return None
-    return (f"Not enough disk space: {what} needs about {needed_mb * 1.1:.0f} MB free, "
-            f"only {free / 1024 ** 2:.0f} MB available")
+    return tr("Not enough disk space: {what} needs about {needed} MB free, only {free} MB "
+              "available").format(what=what, needed=f"{needed_mb * 1.1:.0f}",
+                                  free=f"{free / 1024 ** 2:.0f}")
 
 
 def free_space_bytes(path: str) -> int:

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:30-0500\n"
+"POT-Creation-Date: 2026-12-16 14:36-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -72,6 +72,31 @@ msgstr "GitHub-Repository"
 #: about_dialog.py
 msgid "View Full Changelog"
 msgstr "Vollständige Änderungsliste"
+
+#: ai_download.py whisper_vulkan.py
+msgid "Already downloaded"
+msgstr "Bereits heruntergeladen"
+
+#: ai_download.py
+msgid "the AI engine"
+msgstr "die KI-Engine"
+
+#: ai_download.py
+msgid "Downloading AI engine..."
+msgstr "KI-Engine wird heruntergeladen..."
+
+#: ai_download.py whisper_vulkan.py
+msgid "Unpacking..."
+msgstr "Wird entpackt..."
+
+#: ai_download.py whisper_vulkan.py
+msgid "Could not unpack the download"
+msgstr "Der Download ließ sich nicht entpacken"
+
+#: ai_download.py download_progress_dialog.py parakeet_ultra.py
+#: prefs_indicator.py tours.py whisper_vulkan.py
+msgid "Done"
+msgstr "Fertig"
 
 #: command_notices.py
 msgid "Doesn't apply in a terminal"
@@ -536,6 +561,162 @@ msgstr "Markieren und bewegen per Stimme"
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Apps, Fenster, Tasten und Maus per Stimme"
 
+#: ctrl_space_clashes.py
+#, python-brace-format
+msgid "{who} already uses Ctrl+Space"
+msgstr "{who} nutzt Ctrl+Space bereits"
+
+#: ctrl_space_clashes.py
+#, python-brace-format
+msgid "give {who} another shortcut"
+msgstr "geben Sie {who} ein anderes Tastenkürzel"
+
+#: ctrl_space_clashes.py
+#, python-brace-format
+msgid "{who} already uses Ctrl+Space {what}"
+msgstr "{who} nutzt Ctrl+Space bereits, {what}"
+
+#: ctrl_space_clashes.py
+#, python-brace-format
+msgid "{clash}, so pressing Left Ctrl+Space may do that instead of dictating. Pick another key, or {fix} ({where})."
+msgstr "{clash}, daher macht Left Ctrl+Space vielleicht das statt zu diktieren. Wählen Sie eine andere Taste, oder {fix} ({where})."
+
+#: ctrl_space_clashes.py
+msgid "IBus Preferences, Next input method"
+msgstr "IBus-Einstellungen, Nächste Eingabemethode"
+
+#: ctrl_space_clashes.py
+msgid "to switch input methods"
+msgstr "um die Eingabemethode zu wechseln"
+
+#: ctrl_space_clashes.py
+msgid "to turn the input method on and off"
+msgstr "um die Eingabemethode ein- und auszuschalten"
+
+#: ctrl_space_clashes.py
+msgid "Fcitx 5 Configuration, Global Options, Trigger Input Method"
+msgstr "Fcitx-5-Konfiguration, Globale Optionen, Eingabemethode auslösen"
+
+#: ctrl_space_clashes.py
+msgid "to switch the input source"
+msgstr "um die Eingabequelle zu wechseln"
+
+#: ctrl_space_clashes.py desktop_shortcut_clashes.py
+msgid "Settings, Keyboard, View and Customize Shortcuts"
+msgstr "Einstellungen, Tastatur, Tastenkombinationen anzeigen und anpassen"
+
+#: ctrl_space_clashes.py
+msgid "Settings, Keyboard, Keyboard options"
+msgstr "Einstellungen, Tastatur, Tastaturoptionen"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options"
+msgstr "Ihre Tastaturoptionen"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options change Left Ctrl"
+msgstr "Ihre Tastaturoptionen ändern Left Ctrl"
+
+#: ctrl_space_clashes.py
+msgid "change those keyboard options"
+msgstr "ändern Sie diese Tastaturoptionen"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl act as Super"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Super wirken"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl switch the layout"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl das Layout wechseln"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Ctrl+Space switch the layout"
+msgstr "Ihre Tastaturoptionen lassen Ctrl+Space das Layout wechseln"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options use Ctrl+Space"
+msgstr "Ihre Tastaturoptionen nutzen Ctrl+Space"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl start a Compose sequence"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl eine Compose-Folge beginnen"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl act as Caps Lock"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Caps Lock wirken"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl act as Alt"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Alt wirken"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl act as Meta"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Meta wirken"
+
+#: ctrl_space_clashes.py
+msgid "Your keyboard options make Left Ctrl act as Hyper"
+msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Hyper wirken"
+
+#: cuda_download.py
+msgid "the download"
+msgstr "den Download"
+
+#: cuda_download.py
+msgid "the install"
+msgstr "die Installation"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Not enough disk space for {what}: need ~{needed} GB free, only {free} GB available"
+msgstr "Nicht genug Speicherplatz für {what}: ~{needed} GB frei nötig, nur {free} GB verfügbar"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Downloading {package}..."
+msgstr "{package} wird heruntergeladen..."
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Downloading {package}... {percent}%"
+msgstr "{package} wird heruntergeladen... {percent} %"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Download of {package} failed or was corrupted"
+msgstr "Der Download von {package} ist fehlgeschlagen oder beschädigt"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Extracting {file}... ({done}/{count} files)"
+msgstr "{file} wird entpackt... ({done}/{count} Dateien)"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Extracted {file} ({done}/{count})"
+msgstr "{file} entpackt ({done}/{count})"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Not enough disk space to install: need ~{needed} GB free, only {free} GB available"
+msgstr "Nicht genug Speicherplatz zum Installieren: ~{needed} GB frei nötig, nur {free} GB verfügbar"
+
+#: cuda_download.py
+msgid "Extracting CUDA libraries..."
+msgstr "CUDA-Bibliotheken werden entpackt..."
+
+#: cuda_download.py
+msgid "The CUDA download didn't hold every library it needs"
+msgstr "Der CUDA-Download enthielt nicht alle nötigen Bibliotheken"
+
+#: cuda_download.py
+#, python-brace-format
+msgid "Couldn't install CUDA's libraries: {error}"
+msgstr "Die CUDA-Bibliotheken ließen sich nicht installieren: {error}"
+
+#: cuda_download.py
+msgid "CUDA libraries installed successfully!"
+msgstr "CUDA-Bibliotheken installiert!"
+
 #: delivery_notices.py
 msgid "TuxTalk doesn't type into password fields"
 msgstr "TuxTalk tippt nicht in Passwortfelder"
@@ -590,6 +771,90 @@ msgstr "{key} nicht gedrückt: Eine Diktiertaste blieb gedrückt"
 #, python-brace-format
 msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
 msgstr "Strg rechts oder Alt rechts galt seit {seconds} Sekunden als gedrückt, und {key} wäre als Tastenkürzel angekommen. Der Text steht im Feld: Drücken Sie {key} selbst, wenn Sie so weit sind."
+
+#: desktop_shortcut_clashes.py
+#, python-brace-format
+msgid "{desktop} already uses {key}"
+msgstr "{desktop} nutzt {key} bereits"
+
+#: desktop_shortcut_clashes.py
+#, python-brace-format
+msgid "{desktop} already uses {key} for one of its shortcuts ({setting}), so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
+msgstr "{desktop} nutzt {key} bereits für eines seiner Tastenkürzel ({setting}), daher macht ein Druck darauf vielleicht das zusätzlich zum Diktieren. Wählen Sie eine andere Taste, oder ändern Sie das Tastenkürzel unter {where}."
+
+#: desktop_shortcut_clashes.py
+#, python-brace-format
+msgid "{desktop} already uses {key} for one of its shortcuts, so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
+msgstr "{desktop} nutzt {key} bereits für eines seiner Tastenkürzel, daher macht ein Druck darauf vielleicht das zusätzlich zum Diktieren. Wählen Sie eine andere Taste, oder ändern Sie das Tastenkürzel unter {where}."
+
+#: desktop_shortcut_clashes.py
+msgid "COSMIC Settings, Keyboard, Shortcuts"
+msgstr "COSMIC-Einstellungen, Tastatur, Tastenkürzel"
+
+#: dictation_keys.py
+msgid "the Windows key"
+msgstr "die Windows-Taste"
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt or the Windows key with it (Alt+D), or pick a key that doesn't type."
+msgstr "{key} tippt ein Zeichen und kann daher allein keine Diktiertaste sein. Halten Sie Ctrl, Alt oder die Windows-Taste dazu (Alt+D), oder wählen Sie eine Taste, die nichts tippt."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "{key} isn't a key combination TuxTalk knows."
+msgstr "{key} ist keine Tastenkombination, die TuxTalk kennt."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "{key}: a combination ends in a letter or an F-key."
+msgstr "{key}: Eine Kombination endet mit einem Buchstaben oder einer F-Taste."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "Shift alone doesn't make a combination. Hold Ctrl, Alt or the Windows key with {key}, or use {key} on its own."
+msgstr "Shift allein ergibt keine Kombination. Halten Sie Ctrl, Alt oder die Windows-Taste mit {key}, oder nutzen Sie {key} allein."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "{key} types, so it can't be a dictation key. Hold Ctrl, Alt or the Windows key with it."
+msgstr "{key} tippt ein Zeichen und kann daher keine Diktiertaste sein. Halten Sie Ctrl, Alt oder die Windows-Taste dazu."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "On your keyboard layout {key} types characters, so {combo} would start a dictation with each one typed. Pick a combination without {modifier}, or a key on its own."
+msgstr "Auf Ihrem Tastaturlayout tippt {key} Zeichen, daher würde {combo} bei jedem getippten Zeichen ein Diktat starten. Wählen Sie eine Kombination ohne {modifier} oder eine einzelne Taste."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "Your other dictation key, {key}, ends in the same key."
+msgstr "Ihre andere Diktiertaste, {key}, endet mit derselben Taste."
+
+#: dictation_keys.py
+msgid "Right Ctrl and a combination with Ctrl can't be your two dictation keys."
+msgstr "Right Ctrl und eine Kombination mit Ctrl können nicht Ihre beiden Diktiertasten sein."
+
+#: dictation_keys.py
+msgid "Voice editing uses Shift with your dictation key, so the key can't have Shift in it."
+msgstr "Das Bearbeiten per Sprache nutzt Shift mit Ihrer Diktiertaste, daher darf die Taste kein Shift enthalten."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "{key} is your {what} shortcut, and it would answer first."
+msgstr "{key} ist Ihr Tastenkürzel für {what} und würde zuerst reagieren."
+
+#: dictation_keys.py
+#, python-brace-format
+msgid "On this desktop TuxTalk can't keep {key} from your apps, so the app you're in gets it as well each time (Alt+D jumps to a browser's address bar). F8 or Scroll Lock does much less there, at most a ~ in a terminal."
+msgstr "Auf diesem Desktop kann TuxTalk {key} nicht von Ihren Apps fernhalten, daher bekommt die aktive App es jedes Mal mit (Alt+D springt in die Adressleiste eines Browsers). F8 oder Scroll Lock bewirkt dort viel weniger, höchstens ein ~ in einem Terminal."
+
+#: dictation_keys.py
+msgid "Many apps open a menu with Alt and a letter (Alt+F is often File). TuxTalk takes this one over, and can't check which apps use it."
+msgstr "Viele Apps öffnen ein Menü mit Alt und einem Buchstaben (Alt+F ist oft Datei). TuxTalk übernimmt diese Kombination und kann nicht prüfen, welche Apps sie nutzen."
+
+#: dictation_keys.py
+msgid "Apps may use this shortcut for something of their own. TuxTalk takes it over, and can't check which apps use it."
+msgstr "Apps nutzen dieses Tastenkürzel vielleicht für etwas Eigenes. TuxTalk übernimmt es und kann nicht prüfen, welche Apps es nutzen."
 
 #: download_progress_dialog.py
 msgid "CUDA Libraries"
@@ -653,10 +918,6 @@ msgstr "{name} abgebrochen"
 #: download_progress_dialog.py
 msgid "Complete!"
 msgstr "Fertig!"
-
-#: download_progress_dialog.py prefs_indicator.py tours.py
-msgid "Done"
-msgstr "Fertig"
 
 #: download_progress_dialog.py
 #, python-brace-format
@@ -740,6 +1001,30 @@ msgstr ""
 #: download_progress_dialog.py model_helper.py
 msgid "unknown size"
 msgstr "unbekannte Größe"
+
+#: download_utils.py model_helper.py parakeet_ultra.py update_install.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "Download fehlgeschlagen: {error}"
+
+#: download_utils.py
+#, python-brace-format
+msgid "the download was cut short ({done} of {size} bytes)"
+msgstr "der Download brach vorzeitig ab ({done} von {size} Bytes)"
+
+#: download_utils.py
+msgid "the file didn't match its checksum"
+msgstr "die Datei passte nicht zu ihrer Prüfsumme"
+
+#: download_utils.py
+#, python-brace-format
+msgid "another install of {what} didn't finish"
+msgstr "eine andere Installation von {what} war nicht fertig"
+
+#: download_utils.py
+#, python-brace-format
+msgid "Not enough disk space: {what} needs about {needed} MB free, only {free} MB available"
+msgstr "Nicht genug Speicherplatz: {what} braucht etwa {needed} MB frei, nur {free} MB verfügbar"
 
 #: edit_notices.py
 msgid "Voice editing needs its AI. Turn it on in Preferences, Labs."
@@ -1052,6 +1337,10 @@ msgstr "sein Symbol im Systembereich"
 #: extension_helper.py
 msgid "open TuxTalk again from your apps"
 msgstr "TuxTalk erneut aus Ihren Programmen starten"
+
+#: extension_helper.py uninstall.py
+msgid "the GNOME extension"
+msgstr "die GNOME-Erweiterung"
 
 #: extension_helper.py
 msgid "GNOME desktop not detected"
@@ -1552,6 +1841,25 @@ msgstr "Diese Taste kann nicht zum Diktieren dienen. Wählen Sie F1 bis F24, Str
 msgid "{key} is already your other hotkey. Pick a different key."
 msgstr "{key} ist schon Ihr anderes Tastenkürzel. Wählen Sie eine andere Taste."
 
+#: hotkeys.py
+#, python-brace-format
+msgid "{key} won't start dictation yet."
+msgstr "{key} startet das Diktat noch nicht."
+
+#: hotkeys.py
+#, python-brace-format
+msgid "{state}. Open {where}."
+msgstr "{state}. Öffnen Sie {where}."
+
+#: language_limit.py
+msgid "Any language"
+msgstr "Jede Sprache"
+
+#: language_limit.py
+#, python-brace-format
+msgid "{languages} and {count} more"
+msgstr "{languages} und {count} weitere"
+
 #: menu_window.py
 msgid "TuxTalk's GNOME extension is installed. After you log out and back in, TuxTalk's menu is in the top bar."
 msgstr "Die GNOME-Erweiterung von TuxTalk ist installiert. Nach dem Ab- und Wiederanmelden ist das TuxTalk-Menü in der oberen Leiste."
@@ -1708,11 +2016,6 @@ msgstr "die Tonausgabe antwortet nicht"
 msgid "Playback failed!"
 msgstr "Wiedergabe fehlgeschlagen!"
 
-#: model_helper.py update_install.py
-#, python-brace-format
-msgid "Download failed: {error}"
-msgstr "Download fehlgeschlagen: {error}"
-
 #: model_helper.py
 #, python-brace-format
 msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
@@ -1773,7 +2076,12 @@ msgid ""
 "This is a one-time download that will be cached for future use.\n"
 "\n"
 "Continue with download?"
-msgstr "TuxTalk muss das KI-Modell {model} ({size}) für die Spracherkennung herunterladen.\n\nDas ist ein einmaliger Download, der für später zwischengespeichert wird.\n\nDownload fortsetzen?"
+msgstr ""
+"TuxTalk muss das KI-Modell {model} ({size}) für die Spracherkennung herunterladen.\n"
+"\n"
+"Das ist ein einmaliger Download, der für später zwischengespeichert wird.\n"
+"\n"
+"Download fortsetzen?"
 
 #: model_helper.py
 msgid "Downloading the speech model"
@@ -1824,7 +2132,10 @@ msgid ""
 "Could not download the {model} model.\n"
 "\n"
 "Check your internet connection and try again."
-msgstr "Das Modell {model} ließ sich nicht herunterladen.\n\nPrüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+msgstr ""
+"Das Modell {model} ließ sich nicht herunterladen.\n"
+"\n"
+"Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
 
 #: notices.py
 msgid "No sound from the microphone"
@@ -1892,6 +2203,10 @@ msgstr "Das Diktat ist unter Letzte Diktate im TuxTalk-Menü gespeichert: Klicke
 #, python-brace-format
 msgid "Or press {key} to type it again where your cursor is."
 msgstr "Oder drücken Sie {key}, um es dort neu zu tippen, wo Ihr Cursor steht."
+
+#: parakeet_ultra.py
+msgid "Downloading Parakeet..."
+msgstr "Parakeet wird heruntergeladen..."
 
 #: plain_words.py
 #, python-brace-format
@@ -2032,7 +2347,7 @@ msgstr "Die Installation hat zu lange gedauert. Versuchen Sie es erneut oder ins
 msgid "pkexec not found. Please install polkit or install PortAudio manually."
 msgstr "pkexec nicht gefunden. Installieren Sie polkit oder installieren Sie PortAudio selbst."
 
-#: portaudio_setup.py prefs_system.py update_ui.py
+#: portaudio_setup.py prefs_system.py uinput_helper.py update_ui.py
 msgid "Unknown error"
 msgstr "Unbekannter Fehler"
 
@@ -2068,11 +2383,11 @@ msgstr "Labs"
 msgid "Stats"
 msgstr "Statistik"
 
-#: prefs.py
+#: prefs.py uinput_helper.py
 msgid "System"
 msgstr "System"
 
-#: prefs.py
+#: prefs.py uinput_helper.py
 msgid "Help"
 msgstr "Hilfe"
 
@@ -3053,7 +3368,7 @@ msgstr "Befehlsübersicht"
 msgid "paste last dictation"
 msgstr "letztes Diktat einfügen"
 
-#: prefs_key_capture.py prefs_system.py
+#: prefs_key_capture.py prefs_system.py uinput_helper.py
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -4074,7 +4389,7 @@ msgstr "Das Diktat ist nicht neu gestartet"
 msgid "Use Restart Service in the tray menu to start it with the restored settings."
 msgstr "Nutzen Sie Dienst neu starten im Menü des Infobereichs, um es mit den wiederhergestellten Einstellungen zu starten."
 
-#: prefs_system.py
+#: prefs_system.py uinput_helper.py
 msgid "System check"
 msgstr "Systemprüfung"
 
@@ -5856,7 +6171,7 @@ msgstr "Ihre Textbausteine wurden nicht gespeichert"
 msgid "TuxTalk can't read {path}, and saving over it would delete the snippets in it. Fix or move that file, then click Apply again. Your edits stay here until then."
 msgstr "TuxTalk kann {path} nicht lesen, und Überschreiben würde die Textbausteine darin löschen. Reparieren oder verschieben Sie die Datei und klicken Sie dann erneut auf Übernehmen. Ihre Änderungen bleiben bis dahin hier."
 
-#: problem_report_window.py
+#: problem_report_window.py uinput_helper.py
 msgid "Report a Problem"
 msgstr "Ein Problem melden"
 
@@ -7156,6 +7471,125 @@ msgstr "Weiter unten: scrollen Sie, um alles zu sehen"
 msgid "There's more on this page"
 msgstr "Diese Seite hat noch mehr"
 
+#: uinput_helper.py
+msgid "The /dev/uinput device does not exist. The uinput kernel module may not be loaded."
+msgstr "Das Gerät /dev/uinput existiert nicht. Das Kernelmodul uinput ist vielleicht nicht geladen."
+
+#: uinput_helper.py
+msgid "Cannot read /dev/uinput. You need permission to access this device for typing."
+msgstr "/dev/uinput lässt sich nicht lesen. Zum Tippen brauchen Sie Zugriff auf dieses Gerät."
+
+#: uinput_helper.py
+msgid "Cannot write to /dev/uinput. You need write permission for keystroke injection."
+msgstr "In /dev/uinput lässt sich nicht schreiben. Zum Senden von Tasten brauchen Sie Schreibrechte."
+
+#: uinput_helper.py
+msgid "You have full access to /dev/uinput. Typing should work."
+msgstr "Sie haben vollen Zugriff auf /dev/uinput. Tippen sollte funktionieren."
+
+#: uinput_helper.py
+msgid "Fix Typing Permissions"
+msgstr "Tipp-Berechtigungen reparieren"
+
+#: uinput_helper.py
+msgid "Problems"
+msgstr "Probleme"
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "The hotkey helper can't see your keyboard, so the dictation keys can't work. {where} has its log"
+msgstr "Der Tastenkürzel-Helfer sieht Ihre Tastatur nicht, daher können die Diktiertasten nicht funktionieren. {where} enthält sein Protokoll"
+
+#: uinput_helper.py
+msgid "TuxTalk's hotkey helper is installed but isn't answering, so the dictation key won't work. Updating it starts it again"
+msgstr "Der Tastenkürzel-Helfer von TuxTalk ist installiert, antwortet aber nicht, daher funktioniert die Diktiertaste nicht. Ein Update startet ihn neu"
+
+#: uinput_helper.py
+msgid "TuxTalk's hotkey helper reads the hotkeys. Hotkeys should work."
+msgstr "Der Tastenkürzel-Helfer von TuxTalk liest die Tastenkürzel. Sie sollten funktionieren."
+
+#: uinput_helper.py
+msgid "You can read input devices. Hotkeys should work."
+msgstr "Sie können Eingabegeräte lesen. Tastenkürzel sollten funktionieren."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "Cannot read any keyboard under /dev/input, so hotkeys cannot work. {button} sets that up."
+msgstr "Unter /dev/input ist keine Tastatur lesbar, daher können Tastenkürzel nicht funktionieren. {button} richtet das ein."
+
+#: uinput_helper.py
+msgid "Typing and hotkeys both have the access they need."
+msgstr "Tippen und Tastenkürzel haben beide den nötigen Zugriff."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "{first} Also: {second}"
+msgstr "{first} Außerdem: {second}"
+
+#: uinput_helper.py
+msgid "TuxTalk can't type yet: restart your computer to finish the typing setup."
+msgstr "TuxTalk kann noch nicht tippen: Starten Sie den Computer neu, um die Einrichtung abzuschließen."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "TuxTalk doesn't have permission to type. Open {where}."
+msgstr "TuxTalk darf nicht tippen. Öffnen Sie {where}."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "TuxTalk doesn't have permission to type. Open {where}, then restart your computer."
+msgstr "TuxTalk darf nicht tippen. Öffnen Sie {where}, und starten Sie dann den Computer neu."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "Open {where}: it installs TuxTalk's hotkey helper, with no restart."
+msgstr "Öffnen Sie {where}: Das installiert den Tastenkürzel-Helfer von TuxTalk, ohne Neustart."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "Fix Typing can't help on this system, which has no 'input' group. {where} has what's needed to find out why."
+msgstr "Tippen reparieren hilft auf diesem System nicht, da es keine Gruppe „input“ hat. {where} enthält, was nötig ist, um den Grund zu finden."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "You're in the 'input' group, yet the keyboard can't be read, so Fix Typing can't help. {where} has what's needed to find out why."
+msgstr "Sie sind in der Gruppe „input“, trotzdem lässt sich die Tastatur nicht lesen, daher hilft Tippen reparieren nicht. {where} enthält, was nötig ist, um den Grund zu finden."
+
+#: uinput_helper.py
+msgid "Setup already put you in the 'input' group: restart the computer to finish it."
+msgstr "Die Einrichtung hat Sie bereits zur Gruppe „input“ hinzugefügt: Starten Sie den Computer neu, um sie abzuschließen."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid "Open {where}, then restart the computer."
+msgstr "Öffnen Sie {where}, und starten Sie dann den Computer neu."
+
+#: uinput_helper.py
+msgid ""
+"Permissions configured successfully!\n"
+"\n"
+"Restart your computer to apply (logging out is often not enough)."
+msgstr "Berechtigungen eingerichtet!\n\nStarten Sie den Computer neu, damit sie wirken (Abmelden reicht oft nicht)."
+
+#: uinput_helper.py
+msgid "The operation timed out. Please try again."
+msgstr "Der Vorgang hat zu lange gedauert. Bitte versuchen Sie es erneut."
+
+#: uinput_helper.py
+msgid "That took too long to tell whether it worked. Restart your computer; if typing still doesn't work, try again."
+msgstr "Das dauerte zu lange, um zu erkennen, ob es geklappt hat. Starten Sie den Computer neu; wenn das Tippen dann noch nicht geht, versuchen Sie es erneut."
+
+#: uinput_helper.py
+msgid "pkexec not found. Please install polkit to use this feature."
+msgstr "pkexec nicht gefunden. Bitte installieren Sie polkit, um diese Funktion zu nutzen."
+
+#: uinput_helper.py
+#, python-brace-format
+msgid ""
+"Failed to configure permissions:\n"
+"{error}"
+msgstr "Berechtigungen ließen sich nicht einrichten:\n{error}"
+
 #: uninstall.py
 msgid "GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had cleared (TuxTalk couldn't put them back)"
 msgstr "die GNOME-Tastenkürzel Alt+F7 und Alt+F8, die ein Tastenkürzel-Test gelöscht hatte (TuxTalk konnte sie nicht wiederherstellen)"
@@ -7220,10 +7654,6 @@ msgstr "der Start bei der Anmeldung"
 #: uninstall.py
 msgid "its menu entry"
 msgstr "sein Menüeintrag"
-
-#: uninstall.py
-msgid "the GNOME extension"
-msgstr "die GNOME-Erweiterung"
 
 #: uninstall.py
 msgid "its log, which can hold what you dictated"
@@ -7887,7 +8317,17 @@ msgid ""
 "    TuxTalk's long-standing NVIDIA setup.\n"
 "\n"
 "Either is a one-time download."
-msgstr "Es gibt zwei Wege, es einzurichten:\n\n  • Leicht (Vulkan): eine Grafik-Engine mit {engine} plus\n    {model} in ihrem Format ({size}).\n    In unseren Tests etwa so schnell wie CUDA.\n\n  • Voll (CUDA): die CUDA-Bibliotheken von NVIDIA ({cuda}) plus das Modell.\n    TuxTalks bewährte NVIDIA-Einrichtung.\n\nBeides ist ein einmaliger Download."
+msgstr ""
+"Es gibt zwei Wege, es einzurichten:\n"
+"\n"
+"  • Leicht (Vulkan): eine Grafik-Engine mit {engine} plus\n"
+"    {model} in ihrem Format ({size}).\n"
+"    In unseren Tests etwa so schnell wie CUDA.\n"
+"\n"
+"  • Voll (CUDA): die CUDA-Bibliotheken von NVIDIA ({cuda}) plus das Modell.\n"
+"    TuxTalks bewährte NVIDIA-Einrichtung.\n"
+"\n"
+"Beides ist ein einmaliger Download."
 
 #: vulkan_setup_dialogs.py
 msgid "Light (Vulkan)"
@@ -7925,7 +8365,10 @@ msgid ""
 "TuxTalk needs a one-time download: {files}.\n"
 "\n"
 "Afterwards TuxTalk checks whether your graphics chip is really faster than your processor, and only uses it if it is. Everything runs on this computer."
-msgstr "TuxTalk braucht einen einmaligen Download: {files}.\n\nDanach prüft TuxTalk, ob Ihr Grafikchip wirklich schneller als Ihr Prozessor ist, und nutzt ihn nur dann. Alles läuft auf diesem Computer."
+msgstr ""
+"TuxTalk braucht einen einmaligen Download: {files}.\n"
+"\n"
+"Danach prüft TuxTalk, ob Ihr Grafikchip wirklich schneller als Ihr Prozessor ist, und nutzt ihn nur dann. Alles läuft auf diesem Computer."
 
 #: vulkan_setup_dialogs.py
 msgid "Checking Speed"
@@ -7935,13 +8378,17 @@ msgstr "Geschwindigkeit wird geprüft"
 msgid ""
 "Checking how fast your graphics chip is compared to your\n"
 "processor. This can take up to a minute."
-msgstr "Es wird geprüft, wie schnell Ihr Grafikchip im Vergleich zu Ihrem\nProzessor ist. Das kann bis zu einer Minute dauern."
+msgstr ""
+"Es wird geprüft, wie schnell Ihr Grafikchip im Vergleich zu Ihrem\n"
+"Prozessor ist. Das kann bis zu einer Minute dauern."
 
 #: vulkan_setup_dialogs.py
 msgid ""
 "This is taking longer than it should. You can stop it\n"
 "and keep using the processor."
-msgstr "Das dauert länger als es sollte. Sie können es abbrechen\nund weiter den Prozessor nutzen."
+msgstr ""
+"Das dauert länger als es sollte. Sie können es abbrechen\n"
+"und weiter den Prozessor nutzen."
 
 #: vulkan_setup_dialogs.py
 msgid "TuxTalk couldn't find a graphics chip it can use."
@@ -7988,7 +8435,10 @@ msgid ""
 "{model} can't run on your graphics chip through Vulkan.\n"
 "\n"
 "To use your graphics chip, choose Parakeet or a Whisper model (Small, Medium or Large-v3) and then choose Vulkan again."
-msgstr "{model} kann nicht über Vulkan auf Ihrem Grafikchip laufen.\n\nUm Ihren Grafikchip zu nutzen, wählen Sie Parakeet oder ein Whisper-Modell (Small, Medium oder Large-v3) und dann wieder Vulkan."
+msgstr ""
+"{model} kann nicht über Vulkan auf Ihrem Grafikchip laufen.\n"
+"\n"
+"Um Ihren Grafikchip zu nutzen, wählen Sie Parakeet oder ein Whisper-Modell (Small, Medium oder Large-v3) und dann wieder Vulkan."
 
 #: welcome_dialog.py
 msgid "Update the hotkey helper so your dictation keys work."
@@ -8522,3 +8972,29 @@ msgstr "Für {languages}."
 #: welcome_setup_card.py
 msgid "(recommended)"
 msgstr "(empfohlen)"
+
+#: whisper_vulkan.py
+msgid "the graphics engine"
+msgstr "die Grafik-Engine"
+
+#: whisper_vulkan.py
+msgid "Downloading graphics engine..."
+msgstr "Grafik-Engine wird heruntergeladen..."
+
+#: whisper_vulkan.py
+#, python-brace-format
+msgid "Could not put it in place: {error}"
+msgstr "Ließ sich nicht an seinen Platz bringen: {error}"
+
+#: whisper_vulkan.py
+msgid "speed check stopped"
+msgstr "Geschwindigkeitstest abgebrochen"
+
+#: whisper_vulkan.py
+msgid "speed check run took too long"
+msgstr "der Geschwindigkeitstest dauerte zu lange"
+
+#: whisper_vulkan.py
+#, python-brace-format
+msgid "speed check run failed (exit {code})"
+msgstr "der Geschwindigkeitstest ist fehlgeschlagen (Exit-Code {code})"

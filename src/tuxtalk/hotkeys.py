@@ -43,6 +43,7 @@ from .beeps import CANCEL_BEEP
 from .config import Settings
 from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
                           dictation_keycode, keys_down, track_modifier)
+from .i18n import tr
 from .logger import quietly, setup_logger
 from .normalize import LINE_BREAK
 
@@ -847,13 +848,14 @@ def _why_no_hotkey_reaches_us(hold_key: str, devices):
         return _from_system_check(uinput_helper.HELPER_SEES_NO_KEYBOARD)
     advice = uinput_helper.input_access_advice()
     return (f"No readable keyboard found, so the hotkeys can't work. {advice}",
-            f"{hold_key} won't start dictation yet. {advice}")
+            tr("{key} won't start dictation yet.").format(key=hold_key) + " " + advice)
 
 
 def _from_system_check(state: str):
     """(for the log, for the user) from what System check says about the
     hotkey helper, with where that is for the user."""
-    return state, f"{state}. Open {uinput_helper.SYSTEM_CHECK_PATH}."
+    return state, tr("{state}. Open {where}.").format(state=state,
+                                                       where=uinput_helper.SYSTEM_CHECK_PATH)
 
 
 def _log_ctrl_space_clashes(keys: "hotkey_keys.Hotkeys") -> None:

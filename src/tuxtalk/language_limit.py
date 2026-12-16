@@ -25,6 +25,7 @@ Parakeet's alphabets. Whisper says which one it heard (Heard), and that
 is used instead where it does.
 """
 from . import recommend
+from .i18n import tr
 from .logger import setup_logger
 from .plain_words import listed
 from .recommend import LANGUAGES
@@ -126,11 +127,12 @@ def describe(codes, limit=3):
     """How Preferences shows a list: "Any language", "English and Spanish",
     "English, Spanish and French", or "English, Spanish, French and 2 more"."""
     if not codes:
-        return "Any language"
+        return tr("Any language")
     names = [recommend.language_name(c) for c in codes]
     if len(names) <= limit:
         return listed(names)
-    return f"{', '.join(names[:limit])} and {len(names) - limit} more"
+    return tr("{languages} and {count} more").format(languages=", ".join(names[:limit]),
+                                                      count=len(names) - limit)
 
 
 def forced_language(codes):

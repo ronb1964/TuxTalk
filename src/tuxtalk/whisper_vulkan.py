@@ -245,11 +245,11 @@ def make_engine_download_func(model_name=None):
                                      restore_cut_off_swap, space_problem, unpack_tar)
         parent = os.path.dirname(_engine_dir())
         recover_cut_off_swaps(parent, (ENGINE_NAME,), "vulkan-engine",
-                              "the graphics engine")
+                              tr("the graphics engine"))
         if _can_run(_engine_dir(), model_name):
-            progress_callback("Already downloaded", 100)
+            progress_callback(tr("Already downloaded"), 100)
             return True
-        problem = space_problem(parent, ENGINE_NEEDS_MB, "the graphics engine")
+        problem = space_problem(parent, ENGINE_NEEDS_MB, tr("the graphics engine"))
         if problem:
             logger.error(problem)
             progress_callback(problem, 0)
@@ -257,7 +257,8 @@ def make_engine_download_func(model_name=None):
 
         def hook(done, total):
             if total:
-                progress_callback("Downloading graphics engine...", min(95, int(done * 95 / total)))
+                progress_callback(tr("Downloading graphics engine..."),
+                                  min(95, int(done * 95 / total)))
 
         # Before 0.19 the archive was ENGINE_ASSET itself, left behind when unpacking failed.
         with download_area(parent, ENGINE_NAME, old_names=(ENGINE_ASSET,)) as (archive, folder):
@@ -266,14 +267,14 @@ def make_engine_download_func(model_name=None):
                                  report=progress_callback):
                 return False
             try:
-                progress_callback("Unpacking...", 97)
+                progress_callback(tr("Unpacking..."), 97)
                 unpack_tar(archive, folder)
             except Exception as e:
                 logger.error(f"Could not unpack the graphics engine: {e}")
-                progress_callback("Could not unpack the download", 0)
+                progress_callback(tr("Could not unpack the download"), 0)
                 return False
             try:
-                with install_turn("vulkan-engine", "the graphics engine"):
+                with install_turn("vulkan-engine", tr("the graphics engine")):
                     # A complete engine at every moment: removed first, a
                     # kill before the move left none.
                     target, old = _engine_dir(), os.path.join(parent, f".{ENGINE_NAME}.old")
@@ -291,9 +292,9 @@ def make_engine_download_func(model_name=None):
                                                              _build_folder(), previous)
             except Exception as e:      # the install turn didn't come, or a move failed
                 logger.error(f"Could not put the graphics engine in place: {e}")
-                progress_callback(f"Could not put it in place: {e}", 0)
+                progress_callback(tr("Could not put it in place: {error}").format(error=e), 0)
                 return False
-        progress_callback("Done", 100)
+        progress_callback(tr("Done"), 100)
         return True
     return download
 
@@ -453,7 +454,7 @@ def _run_timed(cmd, cancel=None, timeout=300, folder=None):
     run Stop came before isn't started: on a hung driver it may not die.
     *folder* is the engine build it runs from (default: engine_dir)."""
     if cancel is not None and cancel.is_set():
-        raise RuntimeError("speed check stopped")
+        raise RuntimeError(tr("speed check stopped"))
     deadline = time.monotonic() + timeout
     # Through the launcher like the engine itself: the window running the
     # check, killed mid-run, takes the run (a graphics chip and a core) with it.
@@ -469,8 +470,8 @@ def _run_timed(cmd, cancel=None, timeout=300, folder=None):
                 if stopped or time.monotonic() > deadline:
                     proc.kill()
                     proc.communicate()
-                    raise RuntimeError("speed check stopped" if stopped
-                                       else "speed check run took too long") from None
+                    raise RuntimeError(tr("speed check stopped") if stopped
+                                       else tr("speed check run took too long")) from None
 
 
 def _time_one(model, extra_args, threads, cli="whisper-cli", cancel=None):
@@ -481,7 +482,7 @@ def _time_one(model, extra_args, threads, cli="whisper-cli", cancel=None):
          "-t", str(threads), *extra_args], cancel, folder=folder)
     found = _TOTAL_TIME.search(stderr)
     if returncode != 0 or not found:
-        raise RuntimeError(f"speed check run failed (exit {returncode})"
+        raise RuntimeError(tr("speed check run failed (exit {code})").format(code=returncode)
                            + engine_process.launch_failure(returncode))
     seconds = float(found.group(1)) / 1000
     if cli == "parakeet-cli":

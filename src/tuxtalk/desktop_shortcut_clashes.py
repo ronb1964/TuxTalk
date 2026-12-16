@@ -16,6 +16,7 @@ from . import cosmic_hotkeys, desktop_detect
 from .ctrl_space_clashes import GNOME_SCHEMAS, GSETTINGS_TIMEOUT_S, gsettings
 from .dictation_keys import CTRL_SPACE
 from .hotkey_claims import qt_key_sequence
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -48,14 +49,20 @@ class ShortcutClash:
 
     def title(self) -> str:
         """The title of the question Preferences asks."""
-        return f"{self.desktop} already uses {self.key}"
+        return tr("{desktop} already uses {key}").format(desktop=self.desktop, key=self.key)
 
     def paragraph(self) -> str:
         """What Preferences says about it."""
-        which = f" ({self.setting})" if self.setting else ""
-        return (f"{self.desktop} already uses {self.key} for one of its shortcuts{which}, so "
-                "pressing it may do that as well as dictating. Pick another key, or change "
-                f"that shortcut in {self.where}.")
+        if self.setting:
+            text = tr("{desktop} already uses {key} for one of its shortcuts ({setting}), so "
+                      "pressing it may do that as well as dictating. Pick another key, or "
+                      "change that shortcut in {where}.")
+        else:
+            text = tr("{desktop} already uses {key} for one of its shortcuts, so pressing it "
+                      "may do that as well as dictating. Pick another key, or change that "
+                      "shortcut in {where}.")
+        return text.format(desktop=self.desktop, key=self.key, setting=self.setting,
+                           where=self.where)
 
 
 def gnome_bindings(listing: str) -> dict:
@@ -117,10 +124,10 @@ def clashes(names) -> list:
                  **gnome_bindings("\n".join(gsettings("list-recursively", schema)
                                             for schema in GNOME_SCHEMAS))}
         return [ShortcutClash("GNOME", name, taken[binding],
-                              "Settings, Keyboard, View and Customize Shortcuts")
+                              tr("Settings, Keyboard, View and Customize Shortcuts"))
                 for binding, name in bindings.items() if binding in taken]
     if desktop == "cosmic":
         taken = cosmic_hotkeys.others_bindings()
-        return [ShortcutClash("COSMIC", name, "", "COSMIC Settings, Keyboard, Shortcuts")
+        return [ShortcutClash("COSMIC", name, "", tr("COSMIC Settings, Keyboard, Shortcuts"))
                 for binding, name in bindings.items() if binding in taken]
     return []

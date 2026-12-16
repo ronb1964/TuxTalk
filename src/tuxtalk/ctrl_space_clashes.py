@@ -16,6 +16,7 @@ import subprocess
 from dataclasses import dataclass
 
 from . import desktop_detect, keyboard_layout, running_programs
+from .i18n import tr
 
 logger = logging.getLogger(__name__)
 
@@ -35,14 +36,16 @@ class Clash:
 
     def title(self) -> str:
         """The title of the question Preferences asks."""
-        return self.headline or f"{self.who} already uses Ctrl+Space"
+        return self.headline or tr("{who} already uses Ctrl+Space").format(who=self.who)
 
     def paragraph(self) -> str:
         """What Preferences tells someone who picks Left Ctrl+Space."""
-        fix = self.fix or f"give {self.who} another shortcut"
-        return (f"{self.sentence or f'{self.who} already uses Ctrl+Space {self.what}'}, "
-                f"so pressing Left Ctrl+Space may do that instead of dictating. "
-                f"Pick another key, or {fix} ({self.where}).")
+        fix = self.fix or tr("give {who} another shortcut").format(who=self.who)
+        clash = self.sentence or tr("{who} already uses Ctrl+Space {what}").format(
+            who=self.who, what=self.what)
+        return tr("{clash}, so pressing Left Ctrl+Space may do that instead of dictating. "
+                  "Pick another key, or {fix} ({where}).").format(clash=clash, fix=fix,
+                                                                  where=self.where)
 
     def log_line(self) -> str:
         """What the log says about it at the service's start."""
@@ -50,22 +53,23 @@ class Clash:
                 "Left Ctrl+Space may do that instead of dictating")
 
 
-IBUS = Clash("IBus", "to switch input methods", "IBus Preferences, Next input method")
-FCITX5 = Clash("Fcitx 5", "to turn the input method on and off",
-               "Fcitx 5 Configuration, Global Options, Trigger Input Method")
-GNOME = Clash("GNOME", "to switch the input source",
-              "Settings, Keyboard, View and Customize Shortcuts")
+IBUS = Clash("IBus", tr("to switch input methods"), tr("IBus Preferences, Next input method"))
+FCITX5 = Clash("Fcitx 5", tr("to turn the input method on and off"),
+               tr("Fcitx 5 Configuration, Global Options, Trigger Input Method"))
+GNOME = Clash("GNOME", tr("to switch the input source"),
+              tr("Settings, Keyboard, View and Customize Shortcuts"))
 
 
-def _keyboard_options(does: str, headline: str = "Your keyboard options change Left Ctrl"
-                      ) -> Clash:
-    """A clash with the keyboard's XKB options, which *does* says."""
-    return Clash("Your keyboard options", "", "Settings, Keyboard, Keyboard options",
-                 headline=headline, sentence=f"Your keyboard options {does}",
-                 fix="change those keyboard options")
+def _keyboard_options(sentence: str, headline: str = "") -> Clash:
+    """A clash with the keyboard's XKB options, which *sentence* says."""
+    return Clash(tr("Your keyboard options"), "", tr("Settings, Keyboard, Keyboard options"),
+                 headline=headline or tr("Your keyboard options change Left Ctrl"),
+                 sentence=sentence, fix=tr("change those keyboard options"))
 
 
-_LEFT_CTRL_SWITCHES_LAYOUT = _keyboard_options("make Left Ctrl switch the layout")
+_ACTS_AS_SUPER = tr("Your keyboard options make Left Ctrl act as Super")
+_LEFT_CTRL_SWITCHES_LAYOUT = _keyboard_options(
+    tr("Your keyboard options make Left Ctrl switch the layout"))
 
 # The XKB options after which Left Ctrl+Space isn't a plain Ctrl+Space, as
 # xkeyboard-config's symbols define them. Those that need another key with
@@ -73,18 +77,21 @@ _LEFT_CTRL_SWITCHES_LAYOUT = _keyboard_options("make Left Ctrl switch the layout
 # (compose:lctrl-altgr) leave the pair alone, so they aren't here.
 KEYBOARD_OPTIONS = {
     "grp:ctrl_space_toggle": _keyboard_options(
-        "make Ctrl+Space switch the layout", headline="Your keyboard options use Ctrl+Space"),
+        tr("Your keyboard options make Ctrl+Space switch the layout"),
+        headline=tr("Your keyboard options use Ctrl+Space")),
     "grp:lctrl_toggle": _LEFT_CTRL_SWITCHES_LAYOUT,
     "grp:ctrl_select": _LEFT_CTRL_SWITCHES_LAYOUT,
     "ctrl:grouptoggle_capscontrol": _LEFT_CTRL_SWITCHES_LAYOUT,
-    "compose:lctrl": _keyboard_options("make Left Ctrl start a Compose sequence"),
-    "ctrl:swapcaps": _keyboard_options("make Left Ctrl act as Caps Lock"),
-    "ctrl:swap_lalt_lctl": _keyboard_options("make Left Ctrl act as Alt"),
-    "ctrl:swap_lwin_lctl": _keyboard_options("make Left Ctrl act as Super"),
-    "ctrl:swap_lalt_lctl_lwin": _keyboard_options("make Left Ctrl act as Super"),
-    "altwin:ctrl_alt_win": _keyboard_options("make Left Ctrl act as Super"),
-    "ctrl:lctrl_meta": _keyboard_options("make Left Ctrl act as Meta"),
-    "ctrl:hyper_capscontrol": _keyboard_options("make Left Ctrl act as Hyper"),
+    "compose:lctrl": _keyboard_options(
+        tr("Your keyboard options make Left Ctrl start a Compose sequence")),
+    "ctrl:swapcaps": _keyboard_options(tr("Your keyboard options make Left Ctrl act as Caps Lock")),
+    "ctrl:swap_lalt_lctl": _keyboard_options(tr("Your keyboard options make Left Ctrl act as Alt")),
+    "ctrl:swap_lwin_lctl": _keyboard_options(_ACTS_AS_SUPER),
+    "ctrl:swap_lalt_lctl_lwin": _keyboard_options(_ACTS_AS_SUPER),
+    "altwin:ctrl_alt_win": _keyboard_options(_ACTS_AS_SUPER),
+    "ctrl:lctrl_meta": _keyboard_options(tr("Your keyboard options make Left Ctrl act as Meta")),
+    "ctrl:hyper_capscontrol": _keyboard_options(
+        tr("Your keyboard options make Left Ctrl act as Hyper")),
 }
 
 # GNOME's shortcut schemas that could hold Ctrl+Space.

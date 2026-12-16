@@ -14,6 +14,7 @@ import tempfile
 from typing import NamedTuple
 
 from . import cuda_helper, download_utils
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -82,11 +83,12 @@ def _check_space(wheels, temp_dir, cuda_path):
     from .download_utils import free_space_bytes
     total = sum(wheel.size for wheel in wheels)
     need = total + _SPARE_BYTES
-    for path, label in ((temp_dir, "download (temp)"), (cuda_path, "install")):
+    for path, label in ((temp_dir, tr("the download")), (cuda_path, tr("the install"))):
         free = free_space_bytes(path)
         if total and free and free < need:
-            msg = (f"Not enough disk space for {label}: need ~{need / 1024 ** 3:.1f} GB "
-                   f"free, only {free / 1024 ** 3:.1f} GB available")
+            msg = tr("Not enough disk space for {what}: need ~{needed} GB free, only {free} GB "
+                     "available").format(what=label, needed=f"{need / 1024 ** 3:.1f}",
+                                         free=f"{free / 1024 ** 3:.1f}")
             logger.error(f"{msg} (path: {path})")
             raise _Stop(msg)
 
@@ -98,13 +100,15 @@ def _download_wheels(wheels, temp_dir, report, cancel_event):
     for index, wheel in enumerate(wheels):
         pkg_name, filename = wheel.name, wheel.filename
         _check_cancel(cancel_event)
-        report(f"Downloading {pkg_name}...", _DOWNLOAD_SHARE * index // len(wheels))
+        report(tr("Downloading {package}...").format(package=pkg_name),
+               _DOWNLOAD_SHARE * index // len(wheels))
         logger.info(f"Downloading {pkg_name}...")
 
         def progress_hook(done, total, _pkg=pkg_name, _index=index):
             if total > 0:
                 percent = min(100, done / total * 100)
-                report(f"Downloading {_pkg}... {int(percent)}%",
+                report(tr("Downloading {package}... {percent}%").format(package=_pkg,
+                                                                       percent=int(percent)),
                        int(_DOWNLOAD_SHARE * (_index + percent / 100) / len(wheels)))
 
         path = os.path.join(temp_dir, filename)
@@ -112,7 +116,8 @@ def _download_wheels(wheels, temp_dir, report, cancel_event):
                              progress_hook=progress_hook, expected_sha256=wheel.sha256):
             logger.error(f"Failed to download {pkg_name}")
             cancelled = cancel_event and cancel_event.is_set()
-            raise _Stop(None if cancelled else f"Download of {pkg_name} failed or was corrupted")
+            raise _Stop(None if cancelled else tr("Download of {package} failed or was "
+                                                  "corrupted").format(package=pkg_name))
         logger.info(f"Downloaded and verified {filename}")
         paths.append(path)
     return sorted(paths)
@@ -152,9 +157,11 @@ def _unpack_wheel(archive, so_files, report, done, of):
             shutil.copyfileobj(source, dest)
         os.chmod(target, 0o755)
         share = (done + (j + 1) / len(so_files)) / of
-        report(f"Extracting {wheel_file}... ({j+1}/{len(so_files)} files)",
+        report(tr("Extracting {file}... ({done}/{count} files)").format(
+                   file=wheel_file, done=j + 1, count=len(so_files)),
                _DOWNLOAD_SHARE + int(share * _UNPACK_SHARE))
-    report(f"Extracted {wheel_file} ({done+1}/{of})",
+    report(tr("Extracted {file} ({done}/{count})").format(file=wheel_file, done=done + 1,
+                                                          count=of),
            _DOWNLOAD_SHARE + int((done + 1) / of * _UNPACK_SHARE))
 
 
@@ -177,11 +184,12 @@ def _extract_wheels(wheel_paths, lib_path, report, cancel_event):
         need += _SPARE_BYTES
         free = free_space_bytes(lib_path)
         if free and free < need:
-            msg = (f"Not enough disk space to install: need ~{need / 1024 ** 3:.1f} GB "
-                   f"free, only {free / 1024 ** 3:.1f} GB available")
+            msg = tr("Not enough disk space to install: need ~{needed} GB free, only {free} GB "
+                     "available").format(needed=f"{need / 1024 ** 3:.1f}",
+                                         free=f"{free / 1024 ** 3:.1f}")
             logger.error(f"{msg} (path: {lib_path})")
             raise _Stop(msg)
-        report("Extracting CUDA libraries...", _DOWNLOAD_SHARE)
+        report(tr("Extracting CUDA libraries..."), _DOWNLOAD_SHARE)
         for i, (archive, so_files) in enumerate(archives):
             _check_cancel(cancel_event, " during extraction")
             _unpack_wheel(archive, so_files, report, i, len(archives))
@@ -234,7 +242,7 @@ def _install(wheel_paths, cuda_path, report, cancel_event):
             _extract_wheels(wheel_paths, staging, report, cancel_event)
             if not cuda_helper.holds_required_libs(staging):
                 logger.error(f"The CUDA download lacks one of {cuda_helper.REQUIRED_CUDA_LIBS}")
-                raise _Stop("The CUDA download didn't hold every library it needs")
+                raise _Stop(tr("The CUDA download didn't hold every library it needs"))
             _check_cancel(cancel_event, " before the libraries went in")
             lib = os.path.join(cuda_path, "lib")
             download_utils.replace_folder(staging, lib, lib + ".old")
@@ -265,7 +273,7 @@ def download_cuda_libraries(progress_callback=None, cancel_event=None):
         return False
     except Exception as e:
         logger.error(f"Error downloading CUDA libraries: {e}", exc_info=True)
-        report(f"Couldn't install CUDA's libraries: {e}", 0)
+        report(tr("Couldn't install CUDA's libraries: {error}").format(error=e), 0)
         return False
-    report("CUDA libraries installed successfully!", 100)
+    report(tr("CUDA libraries installed successfully!"), 100)
     return True

@@ -20,6 +20,7 @@ import grp
 import pwd
 import shlex
 from . import pkexec_runner
+from .i18n import tr
 from .keyboard_devices import close_devices, is_keyboard_and_mouse, open_new_keyboards
 from .logger import setup_logger
 
@@ -62,15 +63,15 @@ def check_uinput_permission():
     """(has_access, reason): whether TuxTalk's virtual keyboard can type
     through /dev/uinput, and why not in words."""
     if not check_uinput_exists():
-        return (False, "The /dev/uinput device does not exist. "
-                       "The uinput kernel module may not be loaded.")
+        return (False, tr("The /dev/uinput device does not exist. "
+                          "The uinput kernel module may not be loaded."))
     if not check_uinput_readable():
-        return (False, "Cannot read /dev/uinput. "
-                       "You need permission to access this device for typing.")
+        return (False, tr("Cannot read /dev/uinput. "
+                          "You need permission to access this device for typing."))
     if not check_uinput_writable():
-        return (False, "Cannot write to /dev/uinput. "
-                       "You need write permission for keystroke injection.")
-    return (True, "You have full access to /dev/uinput. Typing should work.")
+        return (False, tr("Cannot write to /dev/uinput. "
+                          "You need write permission for keystroke injection."))
+    return (True, tr("You have full access to /dev/uinput. Typing should work."))
 
 
 def _readable_input_devices():
@@ -140,23 +141,23 @@ def _through_input_group(path) -> bool:
     return helper_may(st.st_mode & ~0o007, st.st_gid, group_only, gid, READ | WRITE)
 
 
-SYSTEM_CHECK_PATH = "Preferences → System → System check"
+SYSTEM_CHECK_PATH = " → ".join((tr("Preferences"), tr("System"), tr("System check")))
 # System check's button (prefs_system_check), named by every notice that sends people there.
-FIX_TYPING_LABEL = "Fix Typing Permissions"
+FIX_TYPING_LABEL = tr("Fix Typing Permissions")
 FIX_TYPING_PATH = f"{SYSTEM_CHECK_PATH} → {FIX_TYPING_LABEL}"
-REPORT_A_PROBLEM_PATH = "Help → Problems → Report a Problem"
+REPORT_A_PROBLEM_PATH = " → ".join((tr("Help"), tr("Problems"), tr("Report a Problem")))
 
 # Said by System check, the hotkey test, first run and the notice at start
 # when the hotkey helper answers but reads no keyboard (issue #26). Its
 # journal names each device it left out and why, and Report a Problem
 # includes that.
-HELPER_SEES_NO_KEYBOARD = ("The hotkey helper can't see your keyboard, so the dictation keys "
-                           f"can't work. {REPORT_A_PROBLEM_PATH} has its log")
+HELPER_SEES_NO_KEYBOARD = tr("The hotkey helper can't see your keyboard, so the dictation keys "
+                             "can't work. {where} has its log").format(where=REPORT_A_PROBLEM_PATH)
 # Said by System check and the notice at start. The service keeps trying an
 # installed helper (connect_helper) rather than reading the keyboards
 # itself, and System check's Update starts it again.
-HELPER_NOT_ANSWERING = ("TuxTalk's hotkey helper is installed but isn't answering, so the "
-                        "dictation key won't work. Updating it starts it again")
+HELPER_NOT_ANSWERING = tr("TuxTalk's hotkey helper is installed but isn't answering, so the "
+                          "dictation key won't work. Updating it starts it again")
 
 
 # The default of the checks below that can take an answer a caller has
@@ -193,15 +194,15 @@ def check_input_read_permission(hello=_ASK):
     if hello is not None:
         if hello[1] == 0:           # None: before 1.12 the helper doesn't say
             return (False, f"{HELPER_SEES_NO_KEYBOARD}.")
-        return (True, "TuxTalk's hotkey helper reads the hotkeys. Hotkeys should work.")
+        return (True, tr("TuxTalk's hotkey helper reads the hotkeys. Hotkeys should work."))
     # Scanned once: each scan opens every input node, on GTK's thread.
     readable = _readable_keyboards()
     if helper_expected(socket_path(), readable):
         return (False, f"{HELPER_NOT_ANSWERING}.")
     if readable:
-        return (True, "You can read input devices. Hotkeys should work.")
-    return (False, "Cannot read any keyboard under /dev/input, so hotkeys "
-                   f"cannot work. {FIX_TYPING_LABEL} sets that up.")
+        return (True, tr("You can read input devices. Hotkeys should work."))
+    return (False, tr("Cannot read any keyboard under /dev/input, so hotkeys cannot work. "
+                      "{button} sets that up.").format(button=FIX_TYPING_LABEL))
 
 
 def check_all_device_permissions(hello=_ASK):
@@ -219,9 +220,10 @@ def check_all_device_permissions(hello=_ASK):
     ok_input, input_reason = check_input_read_permission(hello)
 
     if ok_uinput and ok_input:
-        return (True, "Typing and hotkeys both have the access they need.")
+        return (True, tr("Typing and hotkeys both have the access they need."))
     if not ok_uinput and not ok_input:
-        return (False, f"{uinput_reason} Also: {input_reason}")
+        return (False, tr("{first} Also: {second}").format(first=uinput_reason,
+                                                            second=input_reason))
     return (False, uinput_reason if not ok_uinput else input_reason)
 
 
@@ -252,11 +254,12 @@ def check_udev_rule_exists():
 # Why a dictation couldn't be typed, for the "didn't reach the window" notice.
 # A restart is only owed where the fix is the input group: the hotkey
 # helper's typing rule applies at once.
-TYPING_RESTART_PENDING = ("TuxTalk can't type yet: restart your computer to finish "
-                          "the typing setup.")
-TYPING_NO_PERMISSION = f"TuxTalk doesn't have permission to type. Open {FIX_TYPING_PATH}."
-TYPING_NO_PERMISSION_RESTART = (f"TuxTalk doesn't have permission to type. Open "
-                                f"{FIX_TYPING_PATH}, then restart your computer.")
+TYPING_RESTART_PENDING = tr("TuxTalk can't type yet: restart your computer to finish "
+                            "the typing setup.")
+TYPING_NO_PERMISSION = tr("TuxTalk doesn't have permission to type. Open {where}.").format(
+    where=FIX_TYPING_PATH)
+TYPING_NO_PERMISSION_RESTART = tr("TuxTalk doesn't have permission to type. Open {where}, then "
+                                  "restart your computer.").format(where=FIX_TYPING_PATH)
 
 
 def _username():
@@ -301,23 +304,24 @@ def input_access_advice() -> str:
     while ignoring every key."""
     from .secure_input import can_install
     if can_install()[0]:
-        return (f"Open {FIX_TYPING_PATH}: it installs TuxTalk's hotkey helper, "
-                "with no restart.")
+        return tr("Open {where}: it installs TuxTalk's hotkey helper, with no restart.").format(
+            where=FIX_TYPING_PATH)
     try:
         group = grp.getgrnam("input")
     except KeyError:
-        return ("Fix Typing can't help on this system, which has no 'input' group. "
-                f"{REPORT_A_PROBLEM_PATH} has what's needed to find out why.")
+        return tr("Fix Typing can't help on this system, which has no 'input' group. "
+                  "{where} has what's needed to find out why.").format(
+            where=REPORT_A_PROBLEM_PATH)
     if group.gr_gid in os.getgroups():
-        return ("You're in the 'input' group, yet the keyboard can't be read, so Fix "
-                f"Typing can't help. {REPORT_A_PROBLEM_PATH} has what's needed to find "
-                "out why.")
+        return tr("You're in the 'input' group, yet the keyboard can't be read, so Fix "
+                  "Typing can't help. {where} has what's needed to find out why.").format(
+            where=REPORT_A_PROBLEM_PATH)
     if input_group_pending_restart():
         # A new login isn't always enough: a lingering user session keeps
         # the old group list.
-        return ("Setup already put you in the 'input' group: restart the computer "
-                "to finish it.")
-    return f"Open {FIX_TYPING_PATH}, then restart the computer."
+        return tr("Setup already put you in the 'input' group: restart the computer "
+                  "to finish it.")
+    return tr("Open {where}, then restart the computer.").format(where=FIX_TYPING_PATH)
 
 
 def get_fix_script_content():
@@ -376,22 +380,23 @@ def install_udev_rule_with_pkexec():
                                 script=get_fix_script_content())
     if outcome.status == pkexec_runner.DONE:
         logger.info("Udev rule installed successfully")
-        return (True, "Permissions configured successfully!\n\n"
-                      "Restart your computer to apply (logging out is often not enough).")
+        return (True, tr("Permissions configured successfully!\n\nRestart your computer to "
+                         "apply (logging out is often not enough)."))
     if outcome.status == pkexec_runner.DECLINED:
         logger.info("User cancelled pkexec authentication")
+        # Never shown: callers find "cancelled" in it and say so their own way.
         return (False, "Authentication was cancelled.")
     if outcome.status == pkexec_runner.TIMED_OUT:
         logger.error("pkexec timed out")
-        return (False, "The operation timed out. Please try again.")
+        return (False, tr("The operation timed out. Please try again."))
     if outcome.status == pkexec_runner.UNKNOWN:
         logger.warning("The input group setup ran past the time-out as root; "
                        "its result is unknown")
-        return (False, "That took too long to tell whether it worked. Restart your "
-                       "computer; if typing still doesn't work, try again.")
+        return (False, tr("That took too long to tell whether it worked. Restart your "
+                          "computer; if typing still doesn't work, try again."))
     if outcome.status == pkexec_runner.MISSING:
         logger.error("pkexec not found")
-        return (False, "pkexec not found. Please install polkit to use this feature.")
-    error_msg = outcome.detail or "Unknown error"
+        return (False, tr("pkexec not found. Please install polkit to use this feature."))
+    error_msg = outcome.detail or tr("Unknown error")
     logger.error(f"Failed to install udev rule: {error_msg}")
-    return (False, f"Failed to configure permissions:\n{error_msg}")
+    return (False, tr("Failed to configure permissions:\n{error}").format(error=error_msg))

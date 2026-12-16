@@ -11,6 +11,8 @@ for those who asked for it (combo_keys).
 Names are checked as text, so the settings can be checked anywhere; the
 hotkey loop turns them into keyboard codes (hotkey_keys).
 """
+from .i18n import tr
+
 CTRL_SPACE = "Left Ctrl+Space"
 
 # The keys that may be a dictation key on their own: they type nothing.
@@ -44,7 +46,7 @@ _COMBO_KEYS = frozenset({*(chr(c) for c in range(ord("A"), ord("Z") + 1)),
 # The keys of a combo's modifier that keyboard options can make third-level
 # keys (AltGr), typing characters (combo_keys.typing_modifiers). Right Alt
 # is AltGr on most layouts already, so Alt is only Left Alt.
-TYPING_MODIFIER_KEYS = {"Alt": "Left Alt", "Super": "the Windows key", "Ctrl": "Ctrl"}
+TYPING_MODIFIER_KEYS = {"Alt": "Left Alt", "Super": tr("the Windows key"), "Ctrl": "Ctrl"}
 
 
 def canonical(name: str) -> str:
@@ -73,19 +75,20 @@ def problem(name: str) -> str | None:
         return None
     parts = name.split("+")
     if len(parts) == 1:
-        return (f"{name} types, so it can't be a dictation key on its own. Hold Ctrl, Alt "
-                "or the Windows key with it (Alt+D), or pick a key that doesn't type.")
+        return tr("{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt "
+                  "or the Windows key with it (Alt+D), or pick a key that doesn't type.").format(
+            key=name)
     *mods, key = parts
     if any(mod not in MODIFIERS for mod in mods) or len(set(mods)) != len(mods):
-        return f"{name} isn't a key combination TuxTalk knows."
+        return tr("{key} isn't a key combination TuxTalk knows.").format(key=name)
     if key not in _COMBO_KEYS:
-        return f"{name}: a combination ends in a letter or an F-key."
+        return tr("{key}: a combination ends in a letter or an F-key.").format(key=name)
     if not set(mods) & _UNLOCKING and key in SINGLE_KEYS:
-        return (f"Shift alone doesn't make a combination. Hold Ctrl, Alt or the Windows key "
-                f"with {key}, or use {key} on its own.")
+        return tr("Shift alone doesn't make a combination. Hold Ctrl, Alt or the Windows key "
+                  "with {key}, or use {key} on its own.").format(key=key)
     if not set(mods) & _UNLOCKING:
-        return (f"{name} types, so it can't be a dictation key. Hold Ctrl, Alt or the "
-                "Windows key with it.")
+        return tr("{key} types, so it can't be a dictation key. Hold Ctrl, Alt or the "
+                  "Windows key with it.").format(key=name)
     return None
 
 
@@ -106,9 +109,9 @@ def types_here(name: str, typing_mods) -> str | None:
     if not typing:
         return None
     key = TYPING_MODIFIER_KEYS[typing[0]]
-    return (f"On your keyboard layout {key} types characters, so {canonical(name)} would "
-            "start a dictation with each one typed. Pick a combination without "
-            f"{typing[0]}, or a key on its own.")
+    return tr("On your keyboard layout {key} types characters, so {combo} would start a "
+              "dictation with each one typed. Pick a combination without {modifier}, or a key "
+              "on its own.").format(key=key, combo=canonical(name), modifier=typing[0])
 
 
 def refusal(name: str, other: str, voice_editing: bool, typing_mods=frozenset(),
@@ -126,17 +129,18 @@ def refusal(name: str, other: str, voice_editing: bool, typing_mods=frozenset(),
     name = canonical(name)
     mods = name.split("+")[:-1]
     if same_last_key(name, other):
-        return f"Your other dictation key, {other}, ends in the same key."
+        return tr("Your other dictation key, {key}, ends in the same key.").format(key=other)
     other_mods = canonical(other).split("+")[:-1] if other else []
     if "Right Ctrl" in (name, canonical(other)) and "Ctrl" in mods + other_mods:
-        return "Right Ctrl and a combination with Ctrl can't be your two dictation keys."
+        return tr("Right Ctrl and a combination with Ctrl can't be your two dictation keys.")
     if voice_editing and "Shift" in mods:
-        return ("Voice editing uses Shift with your dictation key, so the key can't have "
-                "Shift in it.")
+        return tr("Voice editing uses Shift with your dictation key, so the key can't have "
+                  "Shift in it.")
     for what, shortcut in shortcuts:
         their_mods = canonical(shortcut).split("+")[:-1] if shortcut else []
         if same_last_key(name, shortcut) and set(their_mods) <= set(mods):
-            return f"{canonical(shortcut)} is your {what} shortcut, and it would answer first."
+            return tr("{key} is your {what} shortcut, and it would answer first.").format(
+                key=canonical(shortcut), what=what)
     return types_here(name, typing_mods)
 
 
@@ -149,12 +153,12 @@ def warning(name: str, held_back: bool = True) -> str | None:
     if not mods or name == CTRL_SPACE:
         return None
     if not held_back:
-        return (f"On this desktop TuxTalk can't keep {canonical(name)} from your apps, so the "
-                "app you're in gets it as well each time (Alt+D jumps to a browser's address "
-                "bar). F8 or Scroll Lock does much less there, at most a ~ in a "
-                "terminal.")
+        return tr("On this desktop TuxTalk can't keep {key} from your apps, so the app you're "
+                  "in gets it as well each time (Alt+D jumps to a browser's address bar). F8 "
+                  "or Scroll Lock does much less there, at most a ~ in a terminal.").format(
+            key=canonical(name))
     if mods == ["Alt"]:
-        return ("Many apps open a menu with Alt and a letter (Alt+F is often File). TuxTalk "
-                "takes this one over, and can't check which apps use it.")
-    return ("Apps may use this shortcut for something of their own. TuxTalk takes it over, "
-            "and can't check which apps use it.")
+        return tr("Many apps open a menu with Alt and a letter (Alt+F is often File). TuxTalk "
+                  "takes this one over, and can't check which apps use it.")
+    return tr("Apps may use this shortcut for something of their own. TuxTalk takes it over, "
+              "and can't check which apps use it.")

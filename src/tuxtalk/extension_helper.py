@@ -156,7 +156,7 @@ def _swap_in(source_dir):
     from . import download_utils
     _check_is_extension(source_dir)
     target, old, staging = _swap_paths()
-    with download_utils.install_turn("extension", "the GNOME extension", wait_s=INSTALL_WAIT_S):
+    with download_utils.install_turn("extension", tr("the GNOME extension"), wait_s=INSTALL_WAIT_S):
         # GNOME keeps its menu even if this copy fails.
         download_utils.restore_cut_off_swap(target, old)
         download_utils.remove_tree(staging)
@@ -178,7 +178,7 @@ def recover_cut_off_install():
     if not os.path.lexists(old):
         return
     try:
-        with download_utils.install_turn("extension", "the GNOME extension", wait_s=0):
+        with download_utils.install_turn("extension", tr("the GNOME extension"), wait_s=0):
             download_utils.restore_cut_off_swap(target, old)
     except OSError as e:        # busy, or the lock can't be made: next start
         logger.info(f"The GNOME extension's folder wasn't checked this time: {e}")
