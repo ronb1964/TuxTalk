@@ -77,6 +77,28 @@ def test_a_keyboard_that_failed_is_made_again_next_time(keyboard):
     assert virtual_keyboard.send([(30, 1), (30, 0)]) is True
 
 
+def test_a_keyboard_that_fails_letting_go_after_a_stop_still_says_partway(keyboard):
+    """A wait that gave up with Shift down, then the keyboard failed letting
+    go of it: that OSError went past the caller's StoppedPartway handling,
+    and its notice was never given."""
+    asked = []
+
+    def broken():
+        raise OSError(19, "No such device")
+
+    def before_press(*_):
+        asked.append(1)
+        if len(asked) == 2:
+            def gives_up():
+                keyboard.syn = broken
+                raise virtual_keyboard.GaveUp("key_held")
+            return gives_up
+        return None
+    with pytest.raises(virtual_keyboard.StoppedPartway):
+        virtual_keyboard.send([(42, 1), (30, 1), (30, 0), (42, 0)], before_press=before_press)
+    assert keyboard.closed and virtual_keyboard._device is None
+
+
 def test_keys_left_down_are_let_go(keyboard):
     """A Shift left down on any keyboard capitalises what the user types next."""
     virtual_keyboard.send([(42, 1), (30, 1), (30, 0)])

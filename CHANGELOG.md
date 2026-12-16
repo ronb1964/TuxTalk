@@ -232,6 +232,11 @@ before 0.15.0, so older entries use that name.
   wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key
   is still down, so the words no longer go out as shortcuts.
 
+- If TuxTalk's keyboard fails in the middle of "delete this", it says the
+  selection may or may not be gone instead of telling you to press the
+  keys yourself, and after a "delete everything" that failed partway, undo
+  no longer counts back over text that may already be deleted.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

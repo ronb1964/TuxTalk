@@ -77,11 +77,14 @@ def _clear_text_box(beeps_on, notify_on):
     partway and Esc before the first key look the same."""
     backend = keyboard_output.output_backend()
     where = focused_window.look()
-    if is_terminal_class(focused_window.acts_as(where[0])):
-        cleared = keyboard_output.send_only_into(
-            where, lambda: backend.press_keys([(("CTRL",), "E"), (("CTRL",), "U")]))
-    else:
-        cleared = keyboard_output.send_only_into(where, backend.select_all_delete)
+    try:
+        if is_terminal_class(focused_window.acts_as(where[0])):
+            cleared = keyboard_output.send_only_into(
+                where, lambda: backend.press_keys([(("CTRL",), "E"), (("CTRL",), "U")]))
+        else:
+            cleared = keyboard_output.send_only_into(where, backend.select_all_delete)
+    except virtual_keyboard.StoppedPartway:
+        cleared = False
     if cleared == "cancelled":
         delivery.forget_typed()
         return
@@ -93,7 +96,10 @@ def _clear_text_box(beeps_on, notify_on):
         if notify_on:
             notify_module.notify("Cleared the text box", "")
     else:
-        logger.warning("Could not clear the text box (text injection unavailable)")
+        # Some of the keys may have gone out (Backspace down, its release
+        # lost), so the last dictation may be gone: undo must not count on it.
+        delivery.forget_typed()
+        logger.warning("Could not clear the text box")
         beeps.beep(beeps_on, *CANCEL_BEEP)
         if notify_on:
             notify_module.notify("Couldn't clear the text box", "")

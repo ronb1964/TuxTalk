@@ -215,7 +215,11 @@ def send(events, delay_ms: float = KEY_DELAY_MS, before_press=None, claim=None) 
                 raise StoppedPartway(f"{sent} of {len(events)} key events")
             return False
         except GaveUp as stop:
-            _release(device, down)
+            try:
+                _release(device, down)
+            except OSError as e:
+                logger.error(f"TuxTalk's virtual keyboard failed letting go of keys: {e}")
+                _close_broken(device, down)
             if sent:
                 raise StoppedPartway(f"{sent} of {len(events)} key events", stop.reason) from None
             raise

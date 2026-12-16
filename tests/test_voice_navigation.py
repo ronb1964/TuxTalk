@@ -435,6 +435,19 @@ def test_delete_everything_elsewhere_still_selects_all_and_deletes(dictation):
     assert cleared == [1] and dictation["pressed"] == []
 
 
+def test_delete_everything_stopped_partway_forgets_the_last_dictation(dictation, monkeypatch):
+    """Its Backspace went down and the keyboard failed before the release:
+    the box may be empty, and undo still counted back over the dictation."""
+    from tuxtalk import virtual_keyboard
+
+    def stopped():
+        raise virtual_keyboard.StoppedPartway("delete")
+    dictation["backend"].select_all_delete = stopped
+    monkeypatch.setattr(rs.state, "last_inserted_text", " We finished early.")
+    assert voice_commands.handle_undo("delete everything", False, False) is True
+    assert rs.state.last_inserted_text == ""
+
+
 @pytest.mark.parametrize("said, language", [
     ("select the last paragraph", "en"),
     ("Markiere letzten Absatz.", "de"),

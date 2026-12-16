@@ -142,7 +142,11 @@ def _delete_selection(selected, focused_class, window, beeps_on, message) -> boo
     if not _selection_unchanged(selected, (focused_class, window), beeps_on,
                                 "keys_selection_changed"):
         return False
-    if not _press_delete(focused_class, window):
+    pressed = _press_delete(focused_class, window)
+    if pressed == "partway":
+        notices.edit_problem("delete_partway", beeps_on)
+        return False
+    if not pressed:
         _not_pressed(focused_class, window, beeps_on, message)
         return False
     logger.info("Voice edit: deleted the selection")
@@ -150,18 +154,19 @@ def _delete_selection(selected, focused_class, window, beeps_on, message) -> boo
     return True
 
 
-def _press_delete(focused_class, window) -> bool:
-    """Delete, only into that window: True when it was pressed. Once its
-    press went out (all of it, or the press without the release), the text
-    undo and "select that" count back over may be what went, so it's
-    forgotten; a Delete never sent leaves it."""
+def _press_delete(focused_class, window):
+    """Delete, only into that window: True when it was pressed, "partway"
+    when the keyboard failed after its press went out (the selection may be
+    gone), else False. Once the press went out, the text undo and "select
+    that" count back over may be what went, so it's forgotten; a Delete
+    never sent leaves it."""
     try:
         sent = keyboard_output.send_keys([(111, 1), (111, 0)], what="delete",   # KEY_DELETE
                                          raise_if_partial=True,
                                          claim=_only_into(focused_class, window))
     except virtual_keyboard.StoppedPartway:
         delivery.forget_typed()
-        return False
+        return "partway"
     except virtual_keyboard.GaveUp:
         return False
     if sent:

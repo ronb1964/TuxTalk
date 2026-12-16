@@ -35,6 +35,8 @@ NOTICES = {
     "cant_format": "Voice editing changes the words. It can't change the font, size or color.",
     "shortcut_failed": "TuxTalk couldn't press the keys for that. Try doing it from the "
                        "keyboard yourself.",
+    "delete_partway": "TuxTalk's keyboard stopped while pressing Delete, so the "
+                      "selection may or may not be deleted. Check before going on.",
     "nothing_said": "TuxTalk can only select what you just dictated, right after you "
                     "dictate it. For other text, say \u201cselect the previous 3 words\u201d "
                     "or \u201cselect the line\u201d, or use the mouse.",
@@ -80,6 +82,7 @@ LABELS = {
     "no_shortcuts": "No bold or italics in this app",
     "cant_format": "Can't change font, size or color",
     "shortcut_failed": "Couldn't press the keys",
+    "delete_partway": "Delete stopped partway, check the text",
     "nothing_said": "Works only right after dictating",
     "nav_terminal": "Can't select or move in a terminal",
     "undo_other_window": "Works only right after dictating",
