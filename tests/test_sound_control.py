@@ -128,6 +128,23 @@ def test_pactl_reads_and_mutes_the_output_where_wpctl_is_missing(pactl, tools):
     assert tools.percent == 35
 
 
+@pytest.mark.parametrize("action", ["volume down", "mute"])
+def test_a_wpctl_beside_pulseaudio_hands_over_to_pactl(wpctl, tools, monkeypatch, action):
+    """wpctl installed, PulseAudio the sound server: wpctl fails, and every
+    volume command said the sound system didn't answer."""
+    answer = tools.__call__
+
+    def no_pipewire(cmd, **kw):
+        if cmd[0] == "wpctl":
+            tools.commands.append(list(cmd))
+            return subprocess.CompletedProcess(cmd, 1, "", "Could not connect to PipeWire")
+        return answer(cmd, **kw)
+    monkeypatch.setattr(subprocess, "run", no_pipewire)
+    tools.percent = 40
+    assert sound_control.run(SoundRequest(action), False) is True
+    assert tools.percent == 35 if action == "volume down" else tools.muted
+
+
 @pytest.mark.parametrize("action", ["mute", "unmute"])
 def test_muting_reads_nothing_first(wpctl, tools, action):
     """Only a volume change needs the level: one program less to wait for or fail."""

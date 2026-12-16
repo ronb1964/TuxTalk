@@ -5,7 +5,7 @@ keys change, and never on an app's stream: the per-app levels belong to
 audio_duck, which turns streams down while you dictate and puts them back
 afterwards. Touching a stream here would be undone, or would undo itself, when
 the sounds come back. Runs through wpctl (PipeWire), or pactl where wpctl is
-missing."""
+missing or doesn't answer (installed beside PulseAudio)."""
 import shutil
 
 from . import command_notices, keyboard_output
@@ -31,11 +31,11 @@ def target_percent(current: int, action: str, steps: int) -> int:
     return max(current - STEP_PERCENT * steps, 0)
 
 
-def _tool() -> str:
-    """The sound tool this command uses, looked for each time: wpctl
-    (PipeWire), else pactl, which fails like any missing program when it
-    isn't there."""
-    return "wpctl" if shutil.which("wpctl") else "pactl"
+def _tools() -> tuple:
+    """The sound tools to try, in turn, looked for each time: wpctl
+    (PipeWire) where it's installed, then pactl, which fails like any
+    missing program when it isn't there."""
+    return ("wpctl", "pactl") if shutil.which("wpctl") else ("pactl",)
 
 
 def output_volume(tool: str) -> int | None:
@@ -72,15 +72,16 @@ def run(request: SoundRequest, beeps_on: bool) -> bool:
     sound system didn't answer, said with a note, or Esc came while the
     level was read. "Volume up" also unmutes, as the desktop's volume keys
     do."""
-    action, tool = request.action, _tool()
+    action = request.action
     if action in ("mute", "unmute"):
-        if not _set_mute(tool, action == "mute"):
+        if not any(_set_mute(tool, action == "mute") for tool in _tools()):
             command_notices.say("no_sound_control", beeps_on)
             return False
         logger.info(f"Voice command: {action}")
         command_notices.tell("muted" if action == "mute" else "unmuted", beeps_on)
         return True
-    current = output_volume(tool)
+    tool, current = next(((tool, level) for tool in _tools()
+                          if (level := output_volume(tool)) is not None), (None, None))
     if current is None:
         command_notices.say("no_sound_control", beeps_on)
         return False

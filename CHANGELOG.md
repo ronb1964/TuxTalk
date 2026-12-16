@@ -255,6 +255,8 @@ before 0.15.0, so older entries use that name.
 
 - "What can I say" when the tray doesn't answer says it couldn't show the
   voice commands, instead of beeping as if the window had opened.
+- Volume and mute by voice work on PulseAudio systems that also have
+  wpctl installed: when wpctl can't reach PipeWire, pactl is used.
 
 ## [0.28.0] - 2026-12-11
 
