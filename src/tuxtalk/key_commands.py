@@ -151,19 +151,22 @@ _UNFINISHED = frozenset({
     "and", "but", "or", "because", "the", "a", "an", "if",
     "my", "your", "our", "their", "um", "uh",
 })
+# English ones that are everyday sentence ends in German and French: a
+# separable verb's "an" and "um" ("Ich rufe dich morgen an."), "il y a".
+_ENGLISH_ONLY = frozenset({"a", "an", "um"})
 # German's, with voice commands in German. Not "aber", "oder" or "ein", which
 # end whole sentences ("Ich will aber!", "Du kommst, oder?", "Ich lade dich
 # ein."), nor an article that can be a pronoun ("Ich weiß das.").
-_GERMAN_UNFINISHED = _UNFINISHED | {"und", "weil", "dass", "wenn", "eine", "einen", "des",
-                                     "mein", "dein", "unser", "äh", "ähm"}
+_GERMAN_UNFINISHED = (_UNFINISHED - _ENGLISH_ONLY) | {
+    "und", "weil", "dass", "wenn", "eine", "einen", "des", "mein", "dein", "unser", "äh", "ähm"}
 # Spanish's. Not "o", which ends a question ("¿Vienes o no?" can be cut to
 # "¿Vienes o?") as rarely as "or" does, so it waits for a speaker's word.
 _SPANISH_UNFINISHED = _UNFINISHED | {"y", "pero", "porque", "que", "el", "la", "los", "las",
                                      "un", "una", "de", "mi", "tu", "nuestro", "eh", "em"}
 # French's. Not "ou", "mais" or "si" ("Non mais !", "Mais si !"), nor "un"
 # or "une" ("J'en veux une."), nor "son" or "ton", which are also nouns.
-_FRENCH_UNFINISHED = _UNFINISHED | {"et", "parce", "que", "le", "la", "les", "des", "du", "mon",
-                                     "notre", "votre", "euh", "heu"}
+_FRENCH_UNFINISHED = (_UNFINISHED - _ENGLISH_ONLY) | {
+    "et", "parce", "que", "le", "la", "les", "des", "du", "mon", "notre", "votre", "euh", "heu"}
 _UNFINISHED_BY_LANGUAGE = {"de": _GERMAN_UNFINISHED, "es": _SPANISH_UNFINISHED,
                            "fr": _FRENCH_UNFINISHED}
 

@@ -114,6 +114,7 @@ def test_appuie_sur_entree_presses_enter_at_the_end(said, kept, key):
 def test_a_french_dictation_cut_off_isnt_sent_automatically():
     assert ends_unfinished("Je voudrais aller et", "fr") == "et"
     assert ends_unfinished("J'en veux une", "fr") == ""
+    assert ends_unfinished("Il y en a.", "fr") == ""
 
 
 @pytest.mark.parametrize("said, typed", [

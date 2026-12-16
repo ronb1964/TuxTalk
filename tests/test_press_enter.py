@@ -84,6 +84,9 @@ def test_german_press_enter_and_tab_with_german_commands_on(raw, expected):
     ("Du kommst morgen, oder?", ""),
     ("Ich lade dich ein.", ""),
     ("Ich will aber!", ""),
+    # A separable verb's "an" and "um" end the sentence: not English here.
+    ("Ich rufe dich morgen an.", ""),
+    ("Ich ziehe nächste Woche um.", ""),
 ])
 def test_a_german_dictation_cut_off_holds_the_automatic_enter(text, word):
     from tuxtalk.key_commands import ends_unfinished
