@@ -33,6 +33,7 @@ def _source_home(tmp_path, monkeypatch, venv_parent):
     monkeypatch.setattr(desktop_launcher.menu_cache, "refresh_icon_caches", lambda base: None)
     # First run records start at login in the settings; keep that off the real ones.
     monkeypatch.setattr(config, "load_config", lambda: types.SimpleNamespace(launch_at_login=True))
+    (home / ".local/share/icons").mkdir(parents=True)      # a desktop that has one
     command = prefix / "bin/tuxtalk"
     command.parent.mkdir(parents=True)
     command.write_text("#!/usr/bin/python3\n")
