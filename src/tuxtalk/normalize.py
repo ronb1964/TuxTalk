@@ -1309,6 +1309,15 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     return _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
 
 
+_RE_CURLY_QUOTE = re.compile("[\u201c\u201d\u201e]|\u00ab\u00a0?|\u00a0?\u00bb")
+
+
+def straight_quotes(text: str) -> str:
+    """*text* with Smart quotes off: every curly or French quote straight,
+    without the no-break space French puts inside « »."""
+    return _RE_CURLY_QUOTE.sub('"', text)
+
+
 def plain_for_app(text: str, kind: str) -> str:
     """*text* as a terminal or code editor wants it ("Plain text in terminals
     and code editors"): no period at the very end (the engines add one
@@ -1316,9 +1325,12 @@ def plain_for_app(text: str, kind: str) -> str:
     isn't typed as "Git status.", nor after a spoken line break, which a
     terminal gets as a space ("git status git log"). Periods between
     sentences, an ellipsis, a question mark and an all-caps word ("PATH")
-    stay. Any other *kind* leaves the text as it is."""
+    stay, without the no-break space French puts before ; : ! and ?: a
+    shell or a compiler reads it as no space at all. Any other *kind*
+    leaves the text as it is."""
     if kind not in ("terminal", "code") or not text:
         return text
+    text = text.replace("\u00a0", "")
     body = text.rstrip(" ")
     tail = text[len(body):]
     if body.endswith(".") and not body.endswith(".."):

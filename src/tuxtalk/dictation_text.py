@@ -22,6 +22,7 @@ from .normalize import (
     leading_line_breaks,
     normalize_text,
     plain_for_app,
+    straight_quotes,
     swiss_spelling,
 )
 from .sentence_fit import MARKS, is_abbreviation_stop
@@ -177,19 +178,27 @@ def _carry_on_sentence(text, uncapitalise, continues):
     return carried
 
 
-def _address_on_its_own(processed: str, protected: dict[str, str], settings) -> str | None:
+def _marks_language(settings, heard) -> str:
+    """The language whose spoken commands this dictation's words are read
+    with: Voice commands' own, or English where Whisper heard (*heard*) it
+    in another: with French commands, an English "the point of this"
+    became "the period of this". English commands work in every language."""
+    lang = settings.command_language
+    return "en" if heard and lang not in heard else lang
+
+
+def _address_on_its_own(processed: str, protected: dict[str, str], lang: str) -> str | None:
     """The dictation typed as the address it is, when nothing else was said
     but line breaks before it ("New line, John at gmail dot com"); None
     otherwise. After the snippets, so "my email" said alone is an address on
     its own too; a quoted one is typed exactly as written."""
-    if said := SAID_MARKS.get(settings.command_language):
+    if said := SAID_MARKS.get(lang):
         processed = said.join_addresses(processed)
     breaks, said = "", processed
     if not address_alone(custom_commands.restore_protected(processed, protected)):
-        breaks, said = leading_line_breaks(processed, settings.command_language)
+        breaks, said = leading_line_breaks(processed, lang)
         # Only where the line-break rules agree ("Return to ..." stays words).
-        if not breaks or not normalize_text(
-                processed, lang=settings.command_language).startswith(breaks):
+        if not breaks or not normalize_text(processed, lang=lang).startswith(breaks):
             return None
     literal = custom_commands.restore_protected(said, protected)
     address = address_alone(literal)
@@ -199,14 +208,15 @@ def _address_on_its_own(processed: str, protected: dict[str, str], settings) -> 
     return breaks + address if address else None
 
 
-def _said_alone(processed: str, protected: dict[str, str], settings) -> str | None:
+def _said_alone(processed: str, protected: dict[str, str], settings, lang: str) -> str | None:
     """What a whole dictation of only an address or only a mark types, as
-    it is, with none of the rules for sentences; None for anything else."""
-    address = _address_on_its_own(processed, protected, settings)
+    it is, with none of the rules for sentences (*lang*'s spoken marks);
+    None for anything else."""
+    address = _address_on_its_own(processed, protected, lang)
     if address:
         logger.info(f"Normalized text: {settings.loggable(address)} (an address on its own)")
         return address
-    mark = not protected and _mark_alone(processed, settings.command_language)
+    mark = not protected and _mark_alone(processed, lang)
     if mark:
         logger.info(f"Normalized text: {settings.loggable(mark)} (a mark said on its own)")
         return mark
@@ -217,7 +227,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
                  after_comma=None, carry_on=None, languages=frozenset(),
-                 quote_open: bool = False) -> str:
+                 heard=frozenset(), quote_open: bool = False) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -237,6 +247,9 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     go: after a said comma, and carrying on an unfinished sentence.
     *languages*: those the dictation may be in (language_limit.possible_languages),
     so Remove "um" keeps a plain "um" where it's a word ("um 14 Uhr").
+    *heard*: the language Whisper said it heard the dictation in, empty
+    where it doesn't say; one other than Voice commands' reads the spoken
+    commands in English (_marks_language).
     *quote_open*: an earlier phrase of the recording left a quotation open.
 
     Returns the final text string ready for injection.
@@ -251,7 +264,8 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     if settings.words:
         from .word_spelling import fix_spelling
         processed = fix_spelling(processed, settings.words)
-    alone = whole and _said_alone(processed, protected, settings)
+    lang = _marks_language(settings, heard)
+    alone = whole and _said_alone(processed, protected, settings, lang)
     if alone:
         return alone + (" " if auto_space else "")
 
@@ -260,11 +274,11 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # its own, and append_auto_punct below would never get to decide.
     text = _normalized(
         processed if smart_quotes else processed.replace("\u201c","\"").replace("\u201d","\""),
-        auto_period, settings.command_language, whole, after_comma, quote_open)
+        auto_period, lang, whole, after_comma, quote_open)
     # A lone "open quote" or "close quote" becomes a curly quote inside
     # normalize_text, so the preference is applied to its output as well.
     if not smart_quotes:
-        text = text.replace("\u201c", "\"").replace("\u201d", "\"").replace("\u201e", "\"")
+        text = straight_quotes(text)
 
     # Optional cleanup, while quoted custom-command replacements are still
     # placeholders, so a literal replacement is never "cleaned". Rules first
@@ -300,7 +314,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # added, so "hello new line" leaves no orphan ". " on the next line.
     text = append_auto_punct(text, auto_period, auto_space)
     if whole and settings.no_final_period:
-        text = without_final_period(text, raw, settings.command_language, settings.commands,
+        text = without_final_period(text, raw, lang, settings.commands,
                                     settings.words)
     if app_kind:
         text = plain_for_app(text, app_kind)

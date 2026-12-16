@@ -1108,14 +1108,15 @@ msgstr "La ponctuation, les sauts de ligne, Entrée et Tab peuvent aussi se dire
 
 #: help/writing.txt
 msgid ""
-"French spacing comes with it: a no-break space before ; : ! and ?, and inside « ».\n"
-"The words stay words in an ordinary sentence (\"un point de vue\", \"mettre au point\",\n"
-"\"trois virgule cinq\"), and \"3 virgule 5\" types 3,5. To type one as a word, say\n"
+"French spacing comes with it: a no-break space before ; : ! and ?, and inside « »,\n"
+"but not in a terminal or code editor, and with smart quotes off « » are straight quotes.\n"
+"English that Whisper hears is read with the English commands. The words stay words in an\n"
+"ordinary sentence (\"un point de vue\", \"mettre au point\", \"trois virgule cinq\"), and \"3 virgule 5\" types 3,5. To type one as a word, say\n"
 "<b>literal</b> before it: <b>literal virgule</b> types \"virgule\". <b>le mot</b> before it\n"
 "works too, and then \"le mot\" is typed as well: <b>le mot virgule</b> types \"le mot\n"
 "virgule\". <b>jean arobase gmail point fr</b> types jean@gmail.fr. Every other command is\n"
 "English for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "La typographie française vient avec : une espace insécable avant ; : ! et ?, et à\nl'intérieur des « ». Les mots restent des mots dans une phrase ordinaire (« un point de\nvue », « mettre au point », « trois virgule cinq »), et « 3 virgule 5 » écrit 3,5. Pour en\nécrire un comme un mot, dites <b>literal</b> avant : <b>literal virgule</b> écrit\n« virgule ». <b>le mot</b> avant marche aussi, et « le mot » s'écrit alors aussi : <b>le\nmot virgule</b> écrit « le mot virgule ». <b>jean arobase gmail point fr</b> écrit\njean@gmail.fr. Toutes les autres commandes sont en anglais pour l'instant. Si un mot\nsonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
+msgstr "La typographie française vient avec : une espace insécable avant ; : ! et ?, et à\nl'intérieur des « », sauf dans un terminal ou un éditeur de code, et sans les guillemets typographiques les « » deviennent des guillemets droits. L'anglais que Whisper entend est lu avec les commandes anglaises. Les mots restent des mots dans une phrase ordinaire (« un point de\nvue », « mettre au point », « trois virgule cinq »), et « 3 virgule 5 » écrit 3,5. Pour en\nécrire un comme un mot, dites <b>literal</b> avant : <b>literal virgule</b> écrit\n« virgule ». <b>le mot</b> avant marche aussi, et « le mot » s'écrit alors aussi : <b>le\nmot virgule</b> écrit « le mot virgule ». <b>jean arobase gmail point fr</b> écrit\njean@gmail.fr. Toutes les autres commandes sont en anglais pour l'instant. Si un mot\nsonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
 
 #: help/writing.txt
 msgid "### Into the middle of a sentence"

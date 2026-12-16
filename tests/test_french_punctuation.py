@@ -36,6 +36,13 @@ NBSP = " "
      + "La suite."),
     ("C'est fini point à la ligne la suite", "C'est fini." + LINE_BREAK + "La suite."),
     ("Visitez google point fr", "Visitez google.fr."),
+    # Words that often end a sentence, before the command.
+    ("C'est tout point", "C'est tout."),
+    ("Bon virgule on y va", "Bon, on y va."),
+    ("Quand même point d'exclamation", f"Quand même{NBSP}!"),
+    ("Tu viens avec point d'interrogation", f"Tu viens avec{NBSP}?"),
+    ("Merci pour tout point à la ligne la suite", "Merci pour tout." + LINE_BREAK
+     + "La suite."),
 ])
 def test_french_marks_and_breaks_are_typed(said, typed):
     assert normalize_text(said, lang="fr") == typed
@@ -52,6 +59,12 @@ def test_french_marks_and_breaks_are_typed(said, typed):
     "Il fait trois virgule cinq degrés",          # a decimal said in words
     "Mettez un point final à cette histoire",
     "Une nouvelle ligne de produits",
+    "Un bon point pour toi",
+    "On revient sur le même point",
+    # "a la ligne" is the verb, and "à la ligne" of something isn't a break.
+    "Il a la ligne directe du patron",
+    "Elle est arrivée à la ligne d'arrivée",
+    "Je suis à la ligne trois",
 ])
 def test_everyday_french_keeps_its_words(said):
     assert normalize_text(said, lang="fr") == said + "."
@@ -124,3 +137,36 @@ def test_le_mot_types_every_mark_phrase_the_list_shows():
     for phrase in phrases:
         typed = normalize_text(f"Écris le mot {phrase} ici", lang="fr")
         assert typed.lower() == f"écris le mot {phrase} ici.".lower(), phrase
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("What is the point of this", "What is the point of this."),
+    ("Let me point out the issue", "Let me point out the issue."),
+    ("Is it ready question mark", "Is it ready?"),
+])
+def test_english_whisper_heard_is_read_with_english_commands(said, typed):
+    """Voice commands in Français while dictating in English, as the setting
+    invites: French words like "point" rewrote English sentences."""
+    live.apply(Settings(command_language="fr"))
+    assert prepare_text(said, True, True, False, ai=False, settings=live,
+                        languages={"en"}, heard={"en"}) == typed
+
+
+@pytest.mark.parametrize("kind, said, typed", [
+    ("terminal", "git add point-virgule git commit", "git add; git commit"),
+    ("terminal", "echo ouvrez les guillemets bonjour fermez les guillemets",
+     'echo "bonjour"'),
+    ("code", "def main deux points", "Def main:"),
+])
+def test_a_terminal_or_code_editor_gets_no_french_spaces_or_quotes(kind, said, typed):
+    """The no-break space is invisible, and bash and Python read it as no
+    space at all: "git add ;" ran "add " as git's command."""
+    live.apply(Settings(command_language="fr"))
+    assert prepare_text(said, True, True, False, app_kind=kind, ai=False, settings=live,
+                        languages={"fr"}) == typed
+
+
+def test_french_quotes_are_straight_with_smart_quotes_off():
+    live.apply(Settings(command_language="fr"))
+    assert prepare_text("Il a dit ouvrez les guillemets oui fermez les guillemets", False, True,
+                        False, ai=False, settings=live, languages={"fr"}) == 'Il a dit "oui".'

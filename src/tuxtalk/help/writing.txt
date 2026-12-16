@@ -76,9 +76,10 @@ speaker gave. It's a first try that a French speaker hasn't checked yet:
      <b>appuie sur entrée</b> in them, let go.
 {examples_french}
 
-French spacing comes with it: a no-break space before ; : ! and ?, and inside « ».
-The words stay words in an ordinary sentence ("un point de vue", "mettre au point",
-"trois virgule cinq"), and "3 virgule 5" types 3,5. To type one as a word, say
+French spacing comes with it: a no-break space before ; : ! and ?, and inside « »,
+but not in a terminal or code editor, and with smart quotes off « » are straight quotes.
+English that Whisper hears is read with the English commands. The words stay words in an
+ordinary sentence ("un point de vue", "mettre au point", "trois virgule cinq"), and "3 virgule 5" types 3,5. To type one as a word, say
 <b>literal</b> before it: <b>literal virgule</b> types "virgule". <b>le mot</b> before it
 works too, and then "le mot" is typed as well: <b>le mot virgule</b> types "le mot
 virgule". <b>jean arobase gmail point fr</b> types jean@gmail.fr. Every other command is

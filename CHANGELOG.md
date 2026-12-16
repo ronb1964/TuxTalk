@@ -253,6 +253,11 @@ before 0.15.0, so older entries use that name.
   nothing, as dictation does, and on Plasma's X11 session an edit in Kate
   is no longer refused as if you had switched windows.
 
+- French voice commands: "C'est tout point" ends with a full stop, "Il a
+  la ligne directe" stays a sentence, English that Whisper hears isn't
+  read with the French words ("the point of this"), and a terminal or code
+  editor gets no French spaces or « » (they broke "git add ; git commit").
+
 - On GNOME, "close window" closes only the window you said it in: switching
   windows right after saying it could close the one you switched to. After
   updating, log out and back in once for it.

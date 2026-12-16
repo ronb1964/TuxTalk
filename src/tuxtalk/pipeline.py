@@ -177,7 +177,8 @@ class _Job(NamedTuple):
     """One dictation's (or Type at pause phrase's) settings, as they were
     when its work was queued or, for *languages* and *capitals*, started,
     then heard (_in_the_language_heard). *context_languages*: those the
-    text at the cursor may pick for the first word's capital (_fitting_rule)."""
+    text at the cursor may pick for the first word's capital (_fitting_rule).
+    *heard*: the language Whisper said it heard, empty where it didn't say."""
     beeps_on: bool
     smart_quotes: bool
     notify_on: bool
@@ -190,6 +191,7 @@ class _Job(NamedTuple):
     languages: frozenset[str]
     capitals: _Capitals
     context_languages: frozenset[str]
+    heard: frozenset[str] = frozenset()
 
 
 class _Words(NamedTuple):
@@ -381,10 +383,12 @@ def _words_heard_again(raw, language: str, cfg) -> str:
     words, said = split_key_command(raw or "", live.command_language)
     if not words.strip():
         return ""
-    languages = heard_in([raw]) or _languages(language)
+    heard = heard_in([raw])
+    languages = heard or _languages(language)
     return dictation_text.prepare_text(
         words, cfg.smart_quotes, cfg.auto_period and said != "TAB", cfg.auto_space, ai=False,
-        settings=live, after_comma=_capitals(languages).after_comma, languages=languages)
+        settings=live, after_comma=_capitals(languages).after_comma, languages=languages,
+        heard=heard)
 
 
 def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> bool:
@@ -656,9 +660,9 @@ def _in_the_language_heard(job: _Job, raw: str) -> _Job:
     when nothing limits it. Parakeet doesn't say: the guess stays."""
     heard = heard_in([raw])
     if not heard or heard == job.languages:
-        return job
+        return job._replace(heard=heard)
     logger.info(f"Text rules: {', '.join(sorted(heard))}, the language Whisper heard")
-    return job._replace(languages=heard, capitals=_capitals(heard))
+    return job._replace(languages=heard, capitals=_capitals(heard), heard=heard)
 
 
 def _before_the_words(raw: str, audio_f32, job: _Job):
@@ -801,7 +805,7 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
                                        settings=live, continues=_continues_sentence,
                                        after_comma=job.capitals.after_comma,
                                        carry_on=job.capitals.carrying_on,
-                                       languages=job.languages,
+                                       languages=job.languages, heard=job.heard,
                                        quote_open=job.message.quote_open)
     if job.chunk_role is not None:
         job.message.quote_open = spoken_quotes.left_open(raw, job.message.quote_open)
