@@ -790,8 +790,8 @@ class AdvancedTab(Tab):
             "If what you said ends on a word like \u201cand\u201d or \u201cthe\u201d, it was "
             "probably\n"
             "cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
-            "(COSMIC, GNOME without TuxTalk's extension, Plasma 5.27 on Wayland), nothing\n"
-            "is sent by itself.\n\n"
+            "(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
+            "by itself.\n\n"
             "With this off, end any dictation with \u201cpress enter\u201d to send just that one.")
 
         waits = dropdown(Gtk.ComboBoxText())

@@ -32,6 +32,12 @@ before 0.15.0, so older entries use that name.
   after at, by, until, till, before, after or around, and not when it reads
   as an amount ("sold at 3.15 each", "closed at 2.30", "at 1.30 percent").
 
+- On KDE Plasma 5 (Kubuntu 24.04, Debian 12), window commands work:
+  "close window" no longer says it can't tell which window has the focus,
+  "switch to" and "minimize" find the app's window, saying "open" for an
+  app already open brings it forward instead of starting a second copy,
+  and "move window to the other screen" counts the screens.
+
 - Picking Type at pause in TuxTalk Labs shows its "Adjust Type at pause"
   button again. Since 0.23 only an empty row appeared, so its pause length,
   punctuation and test couldn't be reached.

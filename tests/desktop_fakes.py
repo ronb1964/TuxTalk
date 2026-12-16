@@ -131,6 +131,7 @@ class FakeKWin:
     calls go out on the test's bus as KWin's callDBus sends them. *silent*:
     a KWin that never runs the script. *active*: the index in *windows* of
     the window that has the focus when the script runs (none by default).
+    *plasma5*: KWin as Plasma 5 has it (kwin/workspace.js's plasma5()).
     After a run, *closed*, *minimized* and *maximized* hold each window's
     state."""
 
@@ -142,6 +143,7 @@ class FakeKWin:
         self.methods = []
         self.active = None
         self.screens = 1
+        self.plasma5 = False
         self.activated = None
         self.closed = self.minimized = self.maximized = None
         self._bus = _private_bus()
@@ -158,16 +160,23 @@ class FakeKWin:
 
     def _run(self, script):
         result = run_kwin_script(script, f"""
-            workspace.stackingOrder = [{", ".join(self.windows)}];
-            workspace.screens = Array.from({{length: {self.screens}}},
-                                           (_, i) => ({{name: "DP-" + i}}));
+            const all = [{", ".join(self.windows)}];
             const active = {json.dumps(self.active)};
-            if (active !== null) {{
-                workspace.activeWindow = workspace.stackingOrder[active];
+            const onPlasma5 = {json.dumps(self.plasma5)};
+            if (onPlasma5) {{
+                plasma5(all, {self.screens});
+                workspace.activeClient = active === null ? null : all[active];
+            }} else {{
+                workspace.stackingOrder = all;
+                workspace.screens = Array.from({{length: {self.screens}}},
+                                               (_, i) => ({{name: "DP-" + i}}));
+                if (active !== null) {{
+                    workspace.activeWindow = all[active];
+                }}
             }}
             load();
-            const focused = workspace.activeWindow;
-            const each = field => workspace.stackingOrder.map(w => w[field]);
+            const focused = onPlasma5 ? workspace.activeClient : workspace.activeWindow;
+            const each = field => all.map(w => w[field]);
             report({{calls: dbusCalls, active: focused && focused.internalId,
                      minimized: each("minimized"), closed: each("closed"),
                      maximized: each("maximized")}});

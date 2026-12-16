@@ -80,6 +80,17 @@ def test_kde_picks_the_window_used_last(kde, fake_kwin):
     assert fake_kwin.activated == "{new}"
 
 
+def test_kde_plasma_5_brings_forward_the_topmost_window(kde, fake_kwin):
+    """Plasma 5 (Kubuntu 24.04) doesn't list windows by the stack: the
+    topmost one still comes forward, not the one listed last."""
+    fake_kwin.plasma5 = True
+    fake_kwin.windows = ['makeWindow("org.kde.konsole", "{old}", 0, 0, 800, 600)',
+                         'makeWindow("org.kde.konsole", "{new}", 0, 0, 800, 600)',
+                         'makeWindow("firefox", "{f}", 0, 0, 800, 600)']
+    assert app_focus.focus_running(KONSOLE) is True
+    assert fake_kwin.activated == "{new}"
+
+
 def test_kde_knows_a_window_by_its_menu_entry(kde, fake_kwin):
     """A Flatpak's window: its class is its app id, which KWin also gives
     as the menu entry it belongs to."""

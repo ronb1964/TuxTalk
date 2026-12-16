@@ -8,9 +8,9 @@ quoted-insert, so dictating into a terminal puts nothing on screen while
 TuxTalk reports success.
 
 The provider is a KWin script loaded over D-Bus. It connects to
-workspace.windowActivated and pushes window.resourceClass into the same
-SetFocusedWindow method the GNOME extension calls, so everything downstream
-is unchanged. Checked by hand on a live Plasma 6.7.4 Wayland session, where the
+workspace.windowActivated (clientActivated on Plasma 5) and pushes
+window.resourceClass into the same SetFocusedWindow method the GNOME
+extension calls, so everything downstream is unchanged. Checked by hand on a live Plasma 6.7.4 Wayland session, where the
 cache follows focus from window to window.
 
 Nothing here may be fatal. A missing KWin, a refused D-Bus call or a read-only
@@ -101,6 +101,68 @@ class TestTheScript:
         """)
         assert calls[1:] == [_focus_report("org.kde.konsole", "{3c4d}",
                                            "0,0,1920,1080" + SCREEN)]
+
+    def test_on_plasma_5_it_reports_and_follows_the_focus(self):
+        """Plasma 5's names for the active window and its change. Its windows
+        have no output: the screen's rectangle goes without a name."""
+        calls = run_kwin_script(K.build_script(), f"""
+            const kwrite = {KWRITE}, konsole = {KONSOLE};
+            plasma5([kwrite, konsole]);
+            workspace.activeClient = kwrite;
+            load();
+            activate(konsole);
+            report(dbusCalls);
+        """)
+        assert calls == [_focus_report("kwrite", "{1a2b}", "100,50,800,600||0,0,1920,1080"),
+                         _focus_report("org.kde.konsole", "{3c4d}",
+                                       "0,0,1920,1080||0,0,1920,1080")]
+
+    def test_on_plasma_5_a_drag_is_reported_once_it_ends(self):
+        calls = run_kwin_script(K.build_script(), f"""
+            const kwrite = {KWRITE};
+            plasma5([kwrite]);
+            workspace.activeClient = kwrite;
+            load();
+            kwrite.move = true;
+            for (const x of [110, 120, 130]) {{
+                kwrite.frameGeometry.x = x;
+                kwrite.frameGeometryChanged.emit();
+            }}
+            const during = dbusCalls.length;
+            kwrite.move = false;
+            kwrite.clientFinishUserMovedResized.emit(kwrite);
+            report({{during, calls: dbusCalls}});
+        """)
+        assert calls["during"] == 1     # only the report at load
+        assert [call[4] for call in calls["calls"] if call[3] == "SetFocusedWindowGeometry"] == [
+            "130,50,800,600||0,0,1920,1080"]
+
+    def test_on_plasma_5_with_two_screens_the_frame_goes_without_a_screen(self):
+        """Without a screen's name the frame can't be scaled to the right one:
+        it is taken as it is, as X11 gives it, and stays the window's own, so
+        click numbers still find their window."""
+        calls = run_kwin_script(K.build_script(), f"""
+            const kwrite = {KWRITE};
+            plasma5([kwrite], 2);
+            workspace.activeClient = kwrite;
+            load();
+            report(dbusCalls);
+        """)
+        assert calls == [_focus_report("kwrite", "{1a2b}", "100,50,800,600||0,0,0,0")]
+
+    def test_a_frame_that_cant_be_read_still_reports_the_window(self):
+        """The window's class and id go without it: a report left on the
+        window before could let an automatic Enter into the wrong one."""
+        calls = run_kwin_script(K.build_script(), f"""
+            const kwrite = {KWRITE}, konsole = {KONSOLE};
+            plasma5([kwrite, konsole]);
+            workspace.activeClient = kwrite;
+            load();
+            workspace.clientArea = () => {{ throw new Error("no screen"); }};
+            activate(konsole);
+            report(dbusCalls);
+        """)
+        assert calls[-1] == _focus_report("org.kde.konsole", "{3c4d}", "")
 
     def test_no_window_focused_is_reported_as_none(self):
         calls = run_kwin_script(K.build_script(), """

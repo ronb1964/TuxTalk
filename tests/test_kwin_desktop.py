@@ -87,6 +87,13 @@ def test_two_screens_move_the_window(fake_kde, fake_kwin):
     assert fake_kde.calls[-1] == ("invokeShortcut", "Window to Next Screen")
 
 
+@pytest.mark.parametrize("screens, answer", [(1, "one_screen"), (2, "done")])
+def test_plasma_5_counts_its_screens(fake_kde, fake_kwin, screens, answer):
+    fake_kwin.plasma5 = True
+    fake_kwin.screens = screens
+    assert kwin_desktop.act("to next screen", None, 1.0) == answer
+
+
 def test_the_screens_script_is_taken_out_of_kwin_afterwards(fake_kde, fake_kwin):
     kwin_desktop.act("to next screen", None, 1.0)
     assert fake_kwin.methods[-1] == "unloadScript"

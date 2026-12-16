@@ -2,7 +2,8 @@
 // kwin_activate.py), and the controls a test drives them with: windows,
 // focus moving between them, drags and resizes. Each callDBus a script makes
 // is kept in dbusCalls.
-// Only as much of KWin's scripting API as the script uses, as Plasma 6 has it.
+// Only as much of KWin's scripting API as the script uses, as Plasma 6 has it;
+// plasma5() turns it into Plasma 5's.
 // gnome_extension_js.run_kwin_script puts the script and the test after this.
 
 /** connect, disconnect and emit, as a KWin signal. */
@@ -68,10 +69,42 @@ function makeWindow(resourceClass, internalId, x, y, width, height) {
 const workspace = {activeWindow: null, windowActivated: new Signal(), stackingOrder: [],
                    screens: [{name: 'DP-1'}]};
 
+/** The workspace and *windows* (the bottom of the stack first) as Plasma 5's
+ * KWin has them: its older names, clientList() in an order unlike the stack's,
+ * each window's place in the stack its own, and no output on a window. */
+function plasma5(windows, screens = 1) {
+    for (const name of ['activeWindow', 'stackingOrder', 'screens', 'windowActivated']) {
+        delete workspace[name];
+    }
+    Object.assign(workspace, {
+        activeClient: null, clientActivated: new Signal(), numScreens: screens,
+        clientList: () => [...windows].reverse(),
+        clientArea(area, w) {
+            if (area !== KWin.FullScreenArea || !windows.includes(w)) {
+                throw new Error('clientArea asked for the wrong area or window');
+            }
+            return {x: 0, y: 0, width: 1920, height: 1080};
+        },
+    });
+    windows.forEach((w, i) => {
+        w.stackingOrder = i;
+        w.clientFinishUserMovedResized = w.interactiveMoveResizeFinished;
+        delete w.interactiveMoveResizeFinished;
+        delete w.output;
+    });
+}
+
+const KWin = {FullScreenArea: 4};    // as KWin 5.27 numbers it
+
 /** The user clicks into *window*. */
 function activate(window) {
-    workspace.activeWindow = window;
-    workspace.windowActivated.emit(window);
+    if ('activeClient' in workspace) {
+        workspace.activeClient = window;
+        workspace.clientActivated.emit(window);
+    } else {
+        workspace.activeWindow = window;
+        workspace.windowActivated.emit(window);
+    }
 }
 
 /** KWin loads the script, with whatever window is active now. */

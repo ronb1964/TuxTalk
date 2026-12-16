@@ -114,6 +114,40 @@ def test_kde_restore_brings_back_a_minimized_maximized_window(kde, fake_kwin):
     assert fake_kwin.activated == "{f}"
 
 
+def test_plasma_5_closes_the_window_it_was_heard_in(kde, fake_kwin):
+    fake_kwin.plasma5 = True
+    fake_kwin.windows = [KONSOLE, FIREFOX]
+    fake_kwin.active = 1
+    assert kwin_windows.act("close", "", set(), False, 1.0, window="{k}") is True
+    assert fake_kwin.closed == [True, False]
+
+
+def test_plasma_5_minimize_window_minimizes_the_active_one(kde, fake_kwin):
+    fake_kwin.plasma5 = True
+    fake_kwin.windows = [KONSOLE, FIREFOX]
+    fake_kwin.active = 0
+    assert kwin_windows.act("minimize", "", set(), False, 1.0) is True
+    assert fake_kwin.minimized == [True, False]
+
+
+def test_plasma_5_maximize_by_name_brings_it_forward(kde, fake_kwin):
+    fake_kwin.plasma5 = True
+    fake_kwin.windows = [FIREFOX, KONSOLE]
+    fake_kwin.active = 1
+    assert kwin_windows.act("maximize", "firefox", {"firefox"}, False, 1.0) is True
+    assert fake_kwin.maximized == [[True, True], [False, False]]
+    assert fake_kwin.activated == "{f}"
+
+
+def test_plasma_5_restore_by_name_brings_the_window_back(kde, fake_kwin):
+    fake_kwin.plasma5 = True
+    fake_kwin.windows = [KONSOLE, 'Object.assign(makeWindow("firefox", "{f}", 0, 0, 9, 9),'
+                                  ' {minimized: true})']
+    assert kwin_windows.act("restore", "firefox", {"firefox"}, False, 1.0) is True
+    assert fake_kwin.minimized == [False, False]
+    assert fake_kwin.activated == "{f}"
+
+
 def test_kde_maximize_by_name_brings_it_forward(kde, fake_kwin):
     fake_kwin.windows = [FIREFOX, KONSOLE]
     assert kwin_windows.act("maximize", "firefox", {"firefox"}, False, 1.0) is True

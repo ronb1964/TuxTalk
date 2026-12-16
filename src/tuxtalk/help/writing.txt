@@ -550,7 +550,7 @@ Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>
     still opens it ("Open the maps."); put <b>literal</b> first to type it. Two apps that
     fit equally well (<b>open libre</b>): the cancel beep sounds, a note floats over your
     window naming them, and nothing opens.
-  • Where it works: KDE Plasma 6 has everything. GNOME has it with the TuxTalk extension
+  • Where it works: KDE Plasma 5 and 6 have everything. GNOME has it with the TuxTalk extension
     (log out and back in once after updating). X11 desktops like Cinnamon and Xfce have all but
     <b>show all windows</b>. Hyprland and Sway have the window and desktop commands but
     <b>minimize</b>, snapping, <b>show desktop</b> and <b>show all windows</b>, which a
