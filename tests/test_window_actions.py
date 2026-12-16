@@ -384,6 +384,16 @@ def test_an_app_by_its_full_name_where_windows_cant_be_resized_says_so(
     assert chat[2] == [] and actions_on == [note]
 
 
+@pytest.mark.parametrize("said", ["Restore the files.", "Maximize the music."])
+def test_a_sentence_naming_an_app_where_windows_cant_be_resized_is_typed(
+        actions_on, chat, say, cosmic, apps, nobody_is_asked, said):
+    """COSMIC can't say which windows are open: "Restore the files." is a
+    sentence about files there, typed as 0.28 did, not a note."""
+    apps[:] = [GNOME_FILES, AppEntry("music.desktop", "Music", "Music", "", "music", "")]
+    say(said)
+    assert [text for text, _ in chat[2]] == [said] and actions_on == []
+
+
 # --- switch to ------------------------------------------------------------------------------
 
 

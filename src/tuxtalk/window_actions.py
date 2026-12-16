@@ -19,6 +19,7 @@ app that has none is refused rather than sent on. Run on the dictation
 worker: each desktop may take up to TIMEOUT_S to answer.
 """
 import os
+import re
 
 import dbus
 
@@ -43,6 +44,7 @@ _CANT = {"close": "cant_close_here", "switch": "cant_switch_here",
 # Words people say of other things ("Restore the files.", "Maximize the
 # music."): even a full app name counts only for an app with a window open.
 _ONLY_WHEN_OPEN = frozenset({"minimize", "maximize", "restore"})
+_ARTICLE = re.compile(r"(?:the|my|our|your|a|an|all|some)\s", re.IGNORECASE)
 
 
 def _cant(action: str) -> str:
@@ -65,8 +67,10 @@ def run(request: WindowRequest, where, beeps_on: bool) -> bool | None:
         found = _open_ones(found.partial)
     elif found.kind == "one" and request.action in _ONLY_WHEN_OPEN:
         # The app's full name: where the desktop can't tell whether it is
-        # open, asking it to act says it can't, as "close Firefox" does.
-        found = _open_ones(((found.entry, found.exact),), unknown_is_open=True)
+        # open, asking it to act says it can't, as "close Firefox" does. Not
+        # with an article: "Restore the files." is a sentence, typed there.
+        found = _open_ones(((found.entry, found.exact),),
+                           unknown_is_open=not _ARTICLE.match(request.app.name))
     elif found.kind == "tie" and request.action in _ONLY_WHEN_OPEN:
         # Two apps of one name: only a window naming its own menu entry is
         # each one's, so one's window is never taken for the other's.
