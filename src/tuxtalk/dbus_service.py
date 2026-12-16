@@ -11,6 +11,7 @@ import dbus
 import dbus.service
 import dbus.mainloop.glib
 
+from . import extension_words
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -234,6 +235,10 @@ class TuxTalkDBusService(dbus.service.Object):
         current = getattr(self.app, "current_preset", None)
         status['preset'] = str(current() if current else "custom")
         status['wake'] = self.wake_state
+        # The extension's menu in the desktop's language; nothing in English.
+        words = extension_words.words()
+        if words:
+            status['words'] = dbus.Dictionary(words, signature='ss')
 
         return status
 

@@ -404,7 +404,7 @@ def test_the_extension_words_the_wake_item_as_the_tray_does():
     js = (pathlib.Path(__file__).parent.parent / "gnome-extension"
           / "talktype@ronb1964.github.io" / "extension.js").read_text()
     for words in ("Resume Wake Word (paused)", "Pause Wake Word (listening)",
-                  "Pause Wake Word (waiting: ${wakeState})"):
+                  "Pause Wake Word (waiting: {state})"):
         assert words in js
 
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:36-0500\n"
+"POT-Creation-Date: 2026-12-16 14:41-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1391,6 +1391,157 @@ msgstr "L'extension n'a pas pu être installée ou activée"
 msgid "Installation failed:"
 msgstr "Échec de l'installation :"
 
+#: extension_words.py
+msgid "Dictation on/off"
+msgstr "Dictée activée/désactivée"
+
+#: extension_words.py tray_menu.py
+msgid "Pause Wake Word"
+msgstr "Mettre en pause le mot d'activation"
+
+#: extension_words.py tray_items.py
+msgid "Resume Wake Word (paused)"
+msgstr "Reprendre le mot d'activation (en pause)"
+
+#: extension_words.py tray_items.py
+msgid "Pause Wake Word (listening)"
+msgstr "Mettre en pause le mot d'activation (à l'écoute)"
+
+#: extension_words.py tray_items.py
+#, python-brace-format
+msgid "Pause Wake Word (waiting: {state})"
+msgstr "Mettre en pause le mot d'activation (en attente : {state})"
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Recent Dictations"
+msgstr "Dictées récentes"
+
+#: extension_words.py menu_window.py prefs_words.py tray_menu.py
+msgid "Fix a Word..."
+msgstr "Corriger un mot..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Transcribe a File..."
+msgstr "Transcrire un fichier..."
+
+#: extension_words.py tray_menu.py
+msgid "Loading the speech model..."
+msgstr "Chargement du modèle vocal..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Performance"
+msgstr "Performances"
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Preferences..."
+msgstr "Préférences..."
+
+#: extension_words.py menu_window.py setup_complete_dialog.py tray_menu.py
+msgid "Voice Commands..."
+msgstr "Commandes vocales..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Your Stats..."
+msgstr "Vos statistiques..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Help..."
+msgstr "Aide..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "About TuxTalk..."
+msgstr "À propos de TuxTalk..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Check for Updates..."
+msgstr "Rechercher des mises à jour..."
+
+#: extension_words.py prefs_system_check.py
+msgid "Checking..."
+msgstr "Vérification..."
+
+#: extension_words.py menu_window.py tray_menu.py
+msgid "Restart Service"
+msgstr "Redémarrer le service"
+
+#: extension_words.py menu_window.py tray_menu.py welcome_dialog.py
+msgid "Quit TuxTalk"
+msgstr "Quitter TuxTalk"
+
+#: extension_words.py
+msgid "TuxTalk Not Running"
+msgstr "TuxTalk n'est pas lancé"
+
+#: extension_words.py tray_menu.py
+msgid "No dictations yet"
+msgstr "Aucune dictée pour l'instant"
+
+#: extension_words.py
+msgid "Click one to copy it, then press Ctrl+V"
+msgstr "Cliquez sur une dictée pour la copier, puis appuyez sur Ctrl+V"
+
+#: extension_words.py history.py
+#, python-brace-format
+msgid "{hotkey} types the newest one again"
+msgstr "{hotkey} retape la plus récente"
+
+#: extension_words.py tray_menu.py
+msgid "Clear History"
+msgstr "Effacer l'historique"
+
+#: extension_words.py tray_menu.py
+msgid "Custom (opens Preferences)"
+msgstr "Personnalisé (ouvre les préférences)"
+
+#: extension_words.py
+msgid "Update TuxTalk to use presets"
+msgstr "Mettez TuxTalk à jour pour utiliser les préréglages"
+
+#: extension_words.py
+msgid "Checking for TuxTalk updates"
+msgstr "Recherche de mises à jour de TuxTalk"
+
+#: extension_words.py
+msgid "The result shows in a moment."
+msgstr "Le résultat s'affiche dans un instant."
+
+#: extension_words.py
+msgid "TuxTalk update check failed"
+msgstr "La recherche de mises à jour de TuxTalk a échoué"
+
+#: extension_words.py portaudio_setup.py prefs_system.py uinput_helper.py
+#: update_ui.py
+msgid "Unknown error"
+msgstr "Erreur inconnue"
+
+#: extension_words.py
+msgid "TuxTalk extension update available"
+msgstr "Mise à jour de l'extension TuxTalk disponible"
+
+#: extension_words.py
+msgid "After updating TuxTalk, install it from Preferences → System, then log out and back in."
+msgstr "Après la mise à jour de TuxTalk, installez-la depuis Préférences → Système, puis fermez et rouvrez votre session."
+
+#: extension_words.py
+msgid "Opening Preferences → System to install it."
+msgstr "Ouverture de Préférences → Système pour l'installer."
+
+#: extension_words.py
+msgid "TuxTalk, recording"
+msgstr "TuxTalk, enregistrement en cours"
+
+#: extension_words.py
+msgid "TuxTalk, dictation on, wake word waiting"
+msgstr "TuxTalk, dictée activée, mot d'activation en attente"
+
+#: extension_words.py
+msgid "TuxTalk, dictation off"
+msgstr "TuxTalk, dictée désactivée"
+
+#: extension_words.py
+msgid "TuxTalk, dictation on"
+msgstr "TuxTalk, dictée activée"
+
 #: file_transcribe.py
 #, python-brace-format
 msgid "TuxTalk couldn't read the sound in this file ({error})"
@@ -1667,11 +1818,6 @@ msgstr "<b>« Hold to talk »</b> - maintenez-la pendant que vous parlez"
 msgid "<b>“Toggle dictation”</b> — tap once to start, tap again to stop"
 msgstr "<b>« Toggle dictation »</b> - appuyez une fois pour démarrer, une autre fois pour arrêter"
 
-#: history.py
-#, python-brace-format
-msgid "{hotkey} types the newest one again"
-msgstr "{hotkey} retape la plus récente"
-
 #: hotkey_labels.py
 msgid "opens Help in many apps"
 msgstr "ouvre l'aide dans beaucoup d'applications"
@@ -1875,54 +2021,6 @@ msgstr "Activer ou couper le service de dictée"
 #: menu_window.py prefs.py
 msgid "Dictation"
 msgstr "Dictée"
-
-#: menu_window.py tray_menu.py
-msgid "Recent Dictations"
-msgstr "Dictées récentes"
-
-#: menu_window.py prefs_words.py tray_menu.py
-msgid "Fix a Word..."
-msgstr "Corriger un mot..."
-
-#: menu_window.py tray_menu.py
-msgid "Transcribe a File..."
-msgstr "Transcrire un fichier..."
-
-#: menu_window.py tray_menu.py
-msgid "Performance"
-msgstr "Performances"
-
-#: menu_window.py tray_menu.py
-msgid "Preferences..."
-msgstr "Préférences..."
-
-#: menu_window.py setup_complete_dialog.py tray_menu.py
-msgid "Voice Commands..."
-msgstr "Commandes vocales..."
-
-#: menu_window.py tray_menu.py
-msgid "Your Stats..."
-msgstr "Vos statistiques..."
-
-#: menu_window.py tray_menu.py
-msgid "Help..."
-msgstr "Aide..."
-
-#: menu_window.py tray_menu.py
-msgid "About TuxTalk..."
-msgstr "À propos de TuxTalk..."
-
-#: menu_window.py tray_menu.py
-msgid "Check for Updates..."
-msgstr "Rechercher des mises à jour..."
-
-#: menu_window.py tray_menu.py
-msgid "Restart Service"
-msgstr "Redémarrer le service"
-
-#: menu_window.py tray_menu.py welcome_dialog.py
-msgid "Quit TuxTalk"
-msgstr "Quitter TuxTalk"
 
 #: menu_window.py
 msgid "Add TuxTalk to the Top Bar..."
@@ -2346,10 +2444,6 @@ msgstr "L'installation a pris trop de temps. Réessayez ou installez-le vous-mê
 #: portaudio_setup.py
 msgid "pkexec not found. Please install polkit or install PortAudio manually."
 msgstr "pkexec introuvable. Installez polkit, ou installez PortAudio vous-même."
-
-#: portaudio_setup.py prefs_system.py uinput_helper.py update_ui.py
-msgid "Unknown error"
-msgstr "Erreur inconnue"
 
 #: prefs.py
 msgid "TuxTalk Preferences"
@@ -4681,10 +4775,6 @@ msgstr "Masquer la vérification du système"
 #: prefs_system_check.py
 msgid "Show system check"
 msgstr "Afficher la vérification du système"
-
-#: prefs_system_check.py
-msgid "Checking..."
-msgstr "Vérification..."
 
 #: prefs_system_check.py
 #, python-brace-format
@@ -7407,19 +7497,6 @@ msgid "Don't Save"
 msgstr "Ne pas enregistrer"
 
 #: tray_items.py
-msgid "Resume Wake Word (paused)"
-msgstr "Reprendre le mot d'activation (en pause)"
-
-#: tray_items.py
-msgid "Pause Wake Word (listening)"
-msgstr "Mettre en pause le mot d'activation (à l'écoute)"
-
-#: tray_items.py
-#, python-brace-format
-msgid "Pause Wake Word (waiting: {state})"
-msgstr "Mettre en pause le mot d'activation (en attente : {state})"
-
-#: tray_items.py
 msgid "Turn Dictation On"
 msgstr "Activer la dictée"
 
@@ -7428,32 +7505,12 @@ msgid "Turn Dictation Off"
 msgstr "Désactiver la dictée"
 
 #: tray_menu.py
-msgid "Pause Wake Word"
-msgstr "Mettre en pause le mot d'activation"
-
-#: tray_menu.py
-msgid "Loading the speech model..."
-msgstr "Chargement du modèle vocal..."
-
-#: tray_menu.py
 msgid "Speech model: unknown"
 msgstr "Modèle vocal : inconnu"
 
 #: tray_menu.py
-msgid "Custom (opens Preferences)"
-msgstr "Personnalisé (ouvre les préférences)"
-
-#: tray_menu.py
-msgid "No dictations yet"
-msgstr "Aucune dictée pour l'instant"
-
-#: tray_menu.py
 msgid "Hover to read one, click it to copy, then press Ctrl+V"
 msgstr "Survolez une dictée pour la lire, cliquez pour la copier, puis appuyez sur Ctrl+V"
-
-#: tray_menu.py
-msgid "Clear History"
-msgstr "Effacer l'historique"
 
 #: tray_presets.py
 msgid "To use your graphics card, set the Device to Vulkan in Preferences."
@@ -7569,7 +7626,10 @@ msgid ""
 "Permissions configured successfully!\n"
 "\n"
 "Restart your computer to apply (logging out is often not enough)."
-msgstr "Autorisations configurées !\n\nRedémarrez votre ordinateur pour les appliquer (fermer la session ne suffit souvent pas)."
+msgstr ""
+"Autorisations configurées !\n"
+"\n"
+"Redémarrez votre ordinateur pour les appliquer (fermer la session ne suffit souvent pas)."
 
 #: uinput_helper.py
 msgid "The operation timed out. Please try again."
@@ -7588,7 +7648,9 @@ msgstr "pkexec introuvable. Installez polkit pour utiliser cette fonction."
 msgid ""
 "Failed to configure permissions:\n"
 "{error}"
-msgstr "Échec de la configuration des autorisations :\n{error}"
+msgstr ""
+"Échec de la configuration des autorisations :\n"
+"{error}"
 
 #: uninstall.py
 msgid "GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had cleared (TuxTalk couldn't put them back)"

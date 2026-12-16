@@ -5,7 +5,8 @@ is for.
 
 - **Tray and menus:** `tray.py`, with `tray_menu.py` (the menu), `tray_service.py`
   (starting and stopping the service), `tray_dbus_app.py` and `dbus_service.py`
-  (what the GNOME extension calls), and `menu_window.py` (the menu as a window
+  (what the GNOME extension calls, with `extension_words.py`, its menu's words
+  in the desktop's language), and `menu_window.py` (the menu as a window
   where there is no tray).
 - **Dictation service:** `app.py`, with `pipeline.py` (audio to text in the
   window), `recording.py`, `dictation_worker.py`, `service_tick.py` and

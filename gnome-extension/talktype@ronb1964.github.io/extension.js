@@ -437,16 +437,16 @@ const AppFocus = {
 };
 
 // The wake word item's words for a wake state, named for what a click does,
-// with what it's doing now; null with wake words off. The same words as the
-// tray's (tray_items.wake_item_label).
-function wakeItemLabel(wakeState) {
+// with what it's doing now, in the desktop's language through *t*; null with
+// wake words off. The same words as the tray's (tray_items.wake_item_label).
+function wakeItemLabel(wakeState, t) {
     if (wakeState === 'off')
         return null;
     if (wakeState === 'muted')
-        return 'Resume Wake Word (paused)';
+        return t('Resume Wake Word (paused)');
     if (wakeState === 'listening')
-        return 'Pause Wake Word (listening)';
-    return `Pause Wake Word (waiting: ${wakeState})`;
+        return t('Pause Wake Word (listening)');
+    return t('Pause Wake Word (waiting: {state})').replace('{state}', wakeState);
 }
 
 // Panel indicator for TuxTalk
@@ -471,6 +471,12 @@ class TuxTalkIndicator extends PanelMenu.Button {
         // What the wake word listener does (GetStatus 'wake', WakeStateChanged):
         // 'off', 'listening', or why it waits.
         this._wakeState = 'off';
+        // English text -> the desktop's language, from the tray (GetStatus
+        // 'words', extension_words.py); empty in English or from an older tray.
+        this._words = {};
+        // [item, English text] for the menu's fixed items, relabelled when the
+        // words arrive.
+        this._fixedLabels = [];
         // Only watch_name sets this: true while TuxTalk owns its bus name.
         this._dbusAvailable = false;
         this._proxy = null;
@@ -725,6 +731,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     _buildMenu() {
         // The same items, in the same order, as the tray's menu (tray_menu.py).
         this._serviceItem = new PopupMenu.PopupSwitchMenuItem('Dictation on/off', false);
+        this._fixedLabels.push([this._serviceItem, 'Dictation on/off']);
         this._updatingToggle = false;
         this._serviceItem.connect('toggled', item => {
             // Only a click: from GNOME 47, setToggleState emits 'toggled' too,
@@ -745,6 +752,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         // Recent dictations. Refilled each time the panel menu opens, since
         // the list changes after every dictation. Mirrors the tray submenu.
         this._historySubMenu = new PopupMenu.PopupSubMenuMenuItem('Recent Dictations');
+        this._fixedLabels.push([this._historySubMenu, 'Recent Dictations']);
         this.menu.addMenuItem(this._historySubMenu);
         this.menu.connect('open-state-changed', (_menu, open) => {
             if (open) {
@@ -763,6 +771,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(this._engineItem);
         // Filled from the tray's GetPresets each time the menu opens.
         this._performanceSubMenu = new PopupMenu.PopupSubMenuMenuItem('Performance');
+        this._fixedLabels.push([this._performanceSubMenu, 'Performance']);
         this._presetItems = {};
         this.menu.addMenuItem(this._performanceSubMenu);
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -776,6 +785,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._addRemoteItem('About TuxTalk...', 'ShowAbout');
         this._updatesItem = this.menu.addAction('Check for Updates...',
             () => this._checkForUpdates());
+        this._fixedLabels.push([this._updatesItem, 'Check for Updates...']);
         // For when something's wrong, so it sits with Help.
         this._addRemoteItem('Restart Service', 'RestartService');
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -786,14 +796,33 @@ class TuxTalkIndicator extends PanelMenu.Button {
     // interface. Before the proxy is ready a click does nothing. Without
     // *iconName* (undefined, never null) addAction makes a plain item.
     _addRemoteItem(label, method, iconName) {
-        this.menu.addAction(label, () => this._proxy?.[`${method}Remote`](), iconName);
+        const item = this.menu.addAction(label, () => this._proxy?.[`${method}Remote`](), iconName);
+        this._fixedLabels.push([item, label]);
+    }
+
+    // *text* in the desktop's language, or as written (this._words).
+    _t(text) {
+        return this._words[text] ?? text;
+    }
+
+    // Take the tray's *words* and relabel the fixed items when they changed.
+    _takeWords(words) {
+        if (JSON.stringify(words) === JSON.stringify(this._words))
+            return;
+        this._words = words;
+        // Check for Updates says "Checking..." until its result comes.
+        for (const [item, text] of this._fixedLabels) {
+            if (item !== this._updatesItem || !this._updateTimeoutId)
+                item.label.text = this._t(text);
+        }
     }
 
     _checkForUpdates() {
         if (!this._proxy)
             return;     // nothing would answer
-        Main.notify('Checking for TuxTalk updates', 'The result shows in a moment.');
-        this._updatesItem.label.text = 'Checking...';
+        Main.notify(this._t('Checking for TuxTalk updates'),
+            this._t('The result shows in a moment.'));
+        this._updatesItem.label.text = this._t('Checking...');
         this._updatesItem.setSensitive(false);
 
         // Call D-Bus method - results come via signal
@@ -823,7 +852,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         if (!this._updatesItem) {
             return;
         }
-        this._updatesItem.label.text = 'Check for Updates...';
+        this._updatesItem.label.text = this._t('Check for Updates...');
         this._updatesItem.setSensitive(true);
     }
 
@@ -835,7 +864,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         const [success, , , updateAvailable, , , extUpdate, , error] = params;
 
         if (!success) {
-            Main.notify('TuxTalk update check failed', error || 'Unknown error');
+            Main.notify(this._t('TuxTalk update check failed'), error || this._t('Unknown error'));
             return;
         }
 
@@ -846,11 +875,12 @@ class TuxTalkIndicator extends PanelMenu.Button {
         if (!extUpdate)
             return;
         if (updateAvailable) {
-            Main.notify('TuxTalk extension update available',
-                'After updating TuxTalk, install it from Preferences → System, '
-                + 'then log out and back in.');
+            Main.notify(this._t('TuxTalk extension update available'),
+                this._t('After updating TuxTalk, install it from Preferences → System, '
+                + 'then log out and back in.'));
         } else {
-            Main.notify('TuxTalk extension update available', 'Opening Preferences → System to install it.');
+            Main.notify(this._t('TuxTalk extension update available'),
+                this._t('Opening Preferences → System to install it.'));
             this._proxy?.OpenPreferencesUpdatesRemote();
         }
     }
@@ -868,7 +898,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
         const request = ++this._historyRequest;
         if (!this._proxy) {
             menu.removeAll();
-            menu.addMenuItem(new PopupMenu.PopupMenuItem('TuxTalk Not Running', {reactive: false}));
+            menu.addMenuItem(new PopupMenu.PopupMenuItem(this._t('TuxTalk Not Running'),
+                {reactive: false}));
             return;
         }
         this._proxy.GetRecentDictationsRemote((result, error) => {
@@ -881,11 +912,12 @@ class TuxTalkIndicator extends PanelMenu.Button {
             const entries = result ? result[0] : null;
             if (error || !entries || entries.length === 0) {
                 menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                    error ? 'TuxTalk Not Running' : 'No dictations yet', {reactive: false}));
+                    this._t(error ? 'TuxTalk Not Running' : 'No dictations yet'),
+                    {reactive: false}));
                 return;
             }
             menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                'Click one to copy it, then press Ctrl+V', {reactive: false}));
+                this._t('Click one to copy it, then press Ctrl+V'), {reactive: false}));
             // The Paste Last Dictation hotkey, as in the tray's menu. Placed
             // second when the answer comes; an older tray without the method
             // just leaves it out.
@@ -893,7 +925,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
                 const key = (!err && res) ? res[0] : '';
                 if (key && !this._destroyed && request === this._historyRequest)
                     menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                        `${key} types the newest one again`, {reactive: false}), 1);
+                        this._t('{hotkey} types the newest one again').replace('{hotkey}', key),
+                        {reactive: false}), 1);
             });
             for (const text of entries) {
                 // GNOME cannot nest a submenu inside this one (it unfolds in
@@ -911,7 +944,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
                 menu.addMenuItem(item);
             }
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            menu.addAction('Clear History', () => this._proxy?.ClearRecentDictationsRemote());
+            menu.addAction(this._t('Clear History'),
+                () => this._proxy?.ClearRecentDictationsRemote());
         });
     }
     _updateStatus() {
@@ -938,6 +972,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
             this._wakeState = status.wake ? status.wake.deep_unpack() : 'off';
             // Absent from a TuxTalk older than 0.14.1, which grabs nothing.
             this._hotkeys = status.hotkeys ? status.hotkeys.deep_unpack() : [];
+            // Absent in English, and from a TuxTalk older than 0.29.
+            this._takeWords(status.words ? status.words.deep_unpack() : {});
 
             this._updateButton();
             this._updateMenu();
@@ -994,7 +1030,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
             const presets = result ? result[0] : null;
             if (error || !presets || presets.length === 0) {
                 menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                    'Update TuxTalk to use presets', {reactive: false}));
+                    this._t('Update TuxTalk to use presets'), {reactive: false}));
                 return;
             }
             for (const [id, label, description] of presets) {
@@ -1005,7 +1041,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
             // no preset (status.preset is 'custom'), and opens Preferences,
             // where a custom setup is made.
             menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            this._presetItems['custom'] = menu.addAction('Custom (opens Preferences)',
+            this._presetItems['custom'] = menu.addAction(this._t('Custom (opens Preferences)'),
                 () => this._proxy?.OpenPreferencesRemote());
             this._updatePresetSelection(this._currentPreset);
         });
@@ -1030,11 +1066,12 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._icon.style_class = this._isRecording
             ? 'system-status-icon tuxtalk-recording' : 'system-status-icon';
         if (this._isRecording)
-            this.accessible_name = 'TuxTalk, recording';
+            this.accessible_name = this._t('TuxTalk, recording');
         else if (waiting)
-            this.accessible_name = 'TuxTalk, dictation on, wake word waiting';
+            this.accessible_name = this._t('TuxTalk, dictation on, wake word waiting');
         else
-            this.accessible_name = off ? 'TuxTalk, dictation off' : 'TuxTalk, dictation on';
+            this.accessible_name = this._t(off ? 'TuxTalk, dictation off'
+                : 'TuxTalk, dictation on');
     }
 
     _updateMenu() {
@@ -1042,7 +1079,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._serviceItem.setToggleState(this._isServiceRunning);
         this._updatingToggle = false;
 
-        const wakeLabel = this._isServiceRunning ? wakeItemLabel(this._wakeState) : null;
+        const wakeLabel = this._isServiceRunning
+            ? wakeItemLabel(this._wakeState, text => this._t(text)) : null;
         this._wakeItem.visible = wakeLabel !== null;
         if (wakeLabel !== null)
             this._wakeItem.label.text = wakeLabel;
@@ -1052,9 +1090,10 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._performanceSubMenu.setSensitive(this._dbusAvailable);
 
         if (!this._dbusAvailable) {
-            this._engineItem.label.text = 'TuxTalk Not Running';
+            this._engineItem.label.text = this._t('TuxTalk Not Running');
         } else {
-            this._engineItem.label.text = this._engineText || 'Loading the speech model...';
+            this._engineItem.label.text = this._engineText
+                || this._t('Loading the speech model...');
             this._updatePresetSelection(this._currentPreset);
         }
     }

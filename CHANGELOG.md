@@ -7,8 +7,8 @@ before 0.15.0, so older entries use that name.
 
 - TuxTalk's windows come in French, German and Spanish, following the
   desktop's language, with English where a text has no translation yet.
-  The tray menu, first-run setup, Preferences and TuxTalk's messages are
-  first; the rest follows.
+  Every window and message is translated, the GNOME panel menu too; Help
+  and the Voice Commands list follow.
   Translators can add a language with one file (src/tuxtalk/translations/README.md).
 
 - Voice commands in French, a first try: set Voice commands in to Français
