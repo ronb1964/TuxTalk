@@ -1058,3 +1058,22 @@ def test_a_planner_lets_go_of_libxkbcommons_keymap_once_its_keys_are_known(monke
     assert planner.plan("ä") is not None
     assert sorted(counting.made) == sorted(counting.freed) == ["context", "keymap"]
 
+
+
+def test_switching_among_many_layouts_keeps_only_the_latest_few_planners(monkeypatch):
+    """The cache grew with every layout and option set used in a session;
+    the one used longest ago is built again when it comes back."""
+    built = []
+
+    class Planner:
+        def __init__(self, layout, variant, options):
+            built.append(layout)
+    monkeypatch.setattr(kl, "KeyPlanner", Planner)
+    monkeypatch.setattr(kl, "_planners", {})
+    layouts = [f"l{n}" for n in range(kl._PLANNERS_KEPT + 1)]
+    for layout in ["l0", *layouts[1:], "l1"]:
+        kl.planner_for((layout, "", ""))
+    assert len(kl._planners) == kl._PLANNERS_KEPT
+    assert built == layouts                       # l1 was kept, l0 let go
+    kl.planner_for(("l0", "", ""))
+    assert built[-1] == "l0"

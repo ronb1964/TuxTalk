@@ -314,6 +314,9 @@ class KeyPlanner:
 
 
 _planners = {}
+# Each planner keeps its layout's key table: a user switching among more
+# layouts and options than this rebuilds the one used longest ago.
+_PLANNERS_KEPT = 8
 
 
 def planner_for(names):
@@ -321,18 +324,22 @@ def planner_for(names):
     takes ~20 ms. The options are part of the key: they change the keymap.
     Options libxkbcommon can't build (a custom one whose file is missing)
     are left out rather than losing the layout too."""
-    if names not in _planners:
+    planner = _planners.pop(names, None)
+    if planner is None:
+        if len(_planners) >= _PLANNERS_KEPT:
+            _planners.pop(next(iter(_planners)), None)
         layout, variant, options = names
         try:
-            _planners[names] = KeyPlanner(layout, variant, options)
+            planner = KeyPlanner(layout, variant, options)
         except ValueError as e:
             if options == "":
                 raise
             # "", not None: None would bring back XKB_DEFAULT_OPTIONS, which
             # may hold the broken option itself.
             logger.warning(f"{e}; typing for {layout}({variant}) without options")
-            _planners[names] = KeyPlanner(layout, variant, "")
-    return _planners[names]
+            planner = KeyPlanner(layout, variant, "")
+    _planners[names] = planner                      # now the newest
+    return planner
 
 
 # --- the active layout ---------------------------------------------------------------
