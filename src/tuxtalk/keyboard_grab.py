@@ -31,7 +31,7 @@ Everything here runs on the input thread.
 import contextlib
 import time
 
-from evdev import ecodes
+from evdev import InputDevice, ecodes
 
 from . import ctrl_kept, keyboard_devices, modifier_hotkeys
 from . import recording_state as rs
@@ -210,7 +210,7 @@ def release_all(give_ctrl_back=True) -> None:
     _quiet_grabs.clear()
     for dev in released:
         try:
-            dev.ungrab()
+            _ungrab(dev)
             if not any(dev is q for q in quiet):
                 logger.info(f"Ungrabbed device: {getattr(dev, 'name', dev)}")
         except Exception as e:
@@ -218,6 +218,35 @@ def release_all(give_ctrl_back=True) -> None:
     modifier_hotkeys.note_hidden(())
     if ctrl_hidden:
         ctrl_kept.press_if_held(released)
+
+
+_LOCK_LIGHTS = frozenset({ecodes.LED_NUML, ecodes.LED_CAPSL, ecodes.LED_SCROLLL})
+
+
+def _ungrab(dev) -> None:
+    """Let go of *dev*, a keyboard with its lock lights as they were: the
+    ungrab makes Linux restart the text console's keyboard code on it, which
+    sets the console's lights there (Num Lock off) for the desktop too
+    (issue #34). The hotkey helper does the same for the keyboards it holds."""
+    lit = _lock_lights(dev) if isinstance(dev, InputDevice) else None
+    dev.ungrab()
+    now = None if lit is None else _lock_lights(dev)
+    if now is None or now == lit:
+        return
+    try:
+        for code in sorted(lit ^ now):
+            dev.set_led(code, int(code in lit))
+    except OSError as e:
+        logger.info(f"Couldn't put back the lock lights of {dev.name}: {e}")
+
+
+def _lock_lights(dev):
+    """The lock lights lit on *dev*, or None when the kernel can't say."""
+    try:
+        return _LOCK_LIGHTS & set(dev.leds())
+    except OSError as e:
+        logger.info(f"Couldn't read the lock lights of {dev.name}: {e}")
+        return None
 
 
 @contextlib.contextmanager

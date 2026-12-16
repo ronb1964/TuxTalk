@@ -277,6 +277,8 @@ before 0.15.0, so older entries use that name.
 - "press tab dot net" keeps the dot: it typed a Tab and "net".
 - "Open my email" and "open a browser" open your default app, as "open the
   browser" does.
+- Without the hotkey helper (the older setup), holding the dictation key no
+  longer turns Num Lock's light off.
 
 ## [0.28.0] - 2026-12-11
 

@@ -12,7 +12,7 @@ These tests pin down the invariant that makes that impossible:
 import logging
 import time
 import pytest
-from evdev import ecodes
+from evdev import InputDevice, ecodes
 
 from conftest import KeyEvent
 from tuxtalk import send_countdown
@@ -1252,3 +1252,33 @@ def test_waiting_for_keys_up_isnt_stretched_by_the_clock_set_back(monkeypatch):
     monkeypatch.setattr(keyboard_grab, "keys_down", lambda keyboards: {ecodes.KEY_F8})
     assert keyboard_grab.wait_for_keys_up([object()], [ecodes.KEY_F8], 0.1) is False
     assert now["monotonic"] < 0.2
+
+
+class _EvdevKeyboard(InputDevice):
+    """An evdev keyboard whose ungrab turns Num Lock's light off, as the
+    text console's keyboard code does when a grab ends."""
+
+    def __init__(self, lit):
+        self.name, self.lit, self.written = "Keyboard", set(lit), []
+
+    def ungrab(self):
+        self.lit.discard(ecodes.LED_NUML)
+
+    def leds(self, verbose=False):
+        return sorted(self.lit)
+
+    def set_led(self, code, value):
+        self.written.append((code, value))
+        (self.lit.add if value else self.lit.discard)(code)
+
+    def __del__(self):
+        pass
+
+
+def test_letting_go_of_a_keyboard_keeps_its_lock_lights(monkeypatch):
+    """Without the hotkey helper, every hold turned Num Lock off (issue #34)."""
+    keyboard = _EvdevKeyboard({ecodes.LED_NUML, ecodes.LED_CAPSL})
+    monkeypatch.setattr(keyboard_grab, "grabbed_devices", [keyboard])
+    keyboard_grab.release_all()
+    assert keyboard.lit == {ecodes.LED_NUML, ecodes.LED_CAPSL}
+    assert keyboard.written == [(ecodes.LED_NUML, 1)]
