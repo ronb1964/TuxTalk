@@ -21,7 +21,8 @@ from vmlib import REMOTE, TOOLS, VM, VMSpec
 
 REPO = Path(__file__).resolve().parents[2]
 with open(REPO / "pyproject.toml", "rb") as _pyproject:
-    VERSION = tomllib.load(_pyproject)["tool"]["poetry"]["version"]
+    POETRY = tomllib.load(_pyproject)["tool"]["poetry"]
+VERSION = POETRY["version"]
 FOLDER = TOOLS / "runs" / f"{date.today():%Y-%m-%d}-cachyos-{VERSION}"
 SERVE = FOLDER / "serve"        # what the README's two addresses give
 AUR = FOLDER / "aur"            # the PKGBUILDs, tuxtalk's a test copy
@@ -117,8 +118,10 @@ def prepare():
                                pkgbuild.read_text(), flags=re.M))
     listed = subprocess.run(["git", "-C", str(REPO), "ls-files", "src/tuxtalk"],
                             capture_output=True, text=True, check=True).stdout.split()
+    left_out = tuple(f"{path}/" for path in POETRY["exclude"])
     DATA_FILES.write_text("\n".join(path.removeprefix("src/tuxtalk/") for path in listed
-                                     if not path.endswith(".py")) + "\n")
+                                     if not path.endswith(".py")
+                                     and not path.startswith(left_out)) + "\n")
 
 
 def setup(flow):

@@ -267,7 +267,7 @@ def stop_on_signals():
     """kill and a closed terminal end run.py as Ctrl+C does, through its
     finally blocks: a stopped run powers its VM off instead of leaving it on."""
     def stop(signum, _frame):
-        raise SystemExit(f"run.py: stopped by {signal.Signals(signum).name}")
+        raise SystemExit(f"{Path(sys.argv[0]).name}: stopped by {signal.Signals(signum).name}")
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, stop)
 

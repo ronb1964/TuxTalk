@@ -45,6 +45,8 @@ def test_the_data_files_listed_are_the_ones_the_repo_ships(prepared):
     listed = (prepared / "data-files.txt").read_text().split()
     assert "fonts/tuxtalk-emoji.ttf" in listed
     assert not [name for name in listed if name.endswith(".py")]
+    # pyproject.toml leaves the wake word's models out of the package.
+    assert not [name for name in listed if name.startswith("models/wake/")]
 
 
 def test_the_readme_steps_run_as_written_but_from_the_vm():

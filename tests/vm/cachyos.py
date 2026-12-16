@@ -20,6 +20,7 @@ import traceback
 import cachyos_aur
 import cachyos_source
 from cachyos_flow import CACHY, Flow, prepare
+from run import stop_on_signals
 from vmlib import VMBusy, domains_held
 
 FLOWS = {"source": (cachyos_source, "tuxtalk-clean"), "aur": (cachyos_aur, "tuxtalk-aur-deps")}
@@ -34,21 +35,25 @@ def main(argv):
     if unknown:
         sys.exit(f"no step {', '.join(unknown)} in {argv[0]}; they are: "
                  f"{', '.join(module.STEPS)}")
+    stop_on_signals()
     try:
         with domains_held([CACHY], holder=f"cachyos.py {' '.join(argv)}"):
             prepare()
             flow = Flow(argv[0], snapshot)
-            for step in steps:
-                flow.say(f"#### {step}")
-                try:
-                    module.STEPS[step](flow)
-                except SystemExit:
-                    raise
-                except Exception as error:      # the next step may still tell something
-                    flow.say(traceback.format_exc())
-                    flow.record(step, "error", repr(error),
-                                flow.run.shot(f"{flow.name}-{step}-error"))
-            flow.say("#### done")
+            try:
+                for step in steps:
+                    flow.say(f"#### {step}")
+                    try:
+                        module.STEPS[step](flow)
+                    except SystemExit:
+                        raise
+                    except Exception as error:      # the next step may still tell something
+                        flow.say(traceback.format_exc())
+                        flow.record(step, "error", repr(error),
+                                    flow.run.shot(f"{flow.name}-{step}-error"))
+                flow.say("#### done")
+            finally:
+                flow.vm.power_off()
     except VMBusy as busy:
         sys.exit(f"cachyos.py: {busy}")
 
