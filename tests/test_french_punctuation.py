@@ -170,3 +170,12 @@ def test_french_quotes_are_straight_with_smart_quotes_off():
     live.apply(Settings(command_language="fr"))
     assert prepare_text("Il a dit ouvrez les guillemets oui fermez les guillemets", False, True,
                         False, ai=False, settings=live, languages={"fr"}) == 'Il a dit "oui".'
+
+
+@pytest.mark.parametrize("said, typed", [("Point d'interrogation", "?"),
+                                         ("Point d'exclamation", "!"), ("deux points", ":")])
+def test_a_french_mark_said_on_its_own_types_the_mark(said, typed):
+    """French puts a no-break space before these: said alone, they typed nothing."""
+    live.apply(Settings(command_language="fr"))
+    assert prepare_text(said, True, True, False, ai=False, settings=live,
+                        languages={"fr"}).strip() == typed

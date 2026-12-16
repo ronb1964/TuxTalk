@@ -73,7 +73,7 @@ def _mark_alone(text: str, lang: str) -> str | None:
     if not said[:1].isalpha():
         return None
     probed = normalize_text(f"{_PROBE} {said}", auto_period=False, lang=lang)
-    mark = probed[len(_PROBE):]
+    mark = _after_probe(probed)
     return mark if probed.startswith(_PROBE) and len(mark) == 1 and mark in MARKS else None
 
 
@@ -91,10 +91,17 @@ def _normalized(text: str, auto_period: bool, lang: str, whole: bool,
     # a full stop of its own where a line break is said first ("new line, ...").
     probed = normalize_text(f"{_PROBE} {text}", auto_period=False, lang=lang)
     # A tuple, so an empty rest isn't "in" it as "" is in a string.
-    if probed.startswith(_PROBE) and probed[len(_PROBE):][:1] in tuple(MARKS):
-        return normalize_text(f"{_PROBE} {text}", auto_period=auto_period, lang=lang,
-                              uncapitalise=uncapitalise)[len(_PROBE):]
+    if probed.startswith(_PROBE) and _after_probe(probed)[:1] in tuple(MARKS):
+        return _after_probe(normalize_text(f"{_PROBE} {text}", auto_period=auto_period,
+                                           lang=lang, uncapitalise=uncapitalise))
     return text_alone
+
+
+def _after_probe(probed: str) -> str:
+    """What normalize_text made of the words after _PROBE, without the
+    no-break space French puts before ? ! : and ;, which was the made-up
+    word's: "point d'interrogation" said alone typed nothing."""
+    return probed[len(_PROBE):].lstrip("\u00a0")
 
 
 # What can close a sentence after its full stop: quotes (German closes
