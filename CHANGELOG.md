@@ -266,6 +266,8 @@ before 0.15.0, so older entries use that name.
   the tag shows it.
 - "Open" said in a hands-free or Type at pause recording, for an app that
   then doesn't start, says the recording ended with the command.
+- "Open", "switch to" and "close" find a Chrome web app's window on KDE and
+  X11 desktops, instead of starting another copy.
 
 ## [0.28.0] - 2026-12-11
 

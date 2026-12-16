@@ -269,14 +269,25 @@ def test_x11_never_takes_the_launchers_window_for_the_app(window_manager):
     assert window_manager.activations() == []
 
 
-def test_x11_finds_a_web_app_by_the_class_its_entry_names(window_manager):
-    web_app = window_manager.window("crx_cinhimbnkkaeohfgghhklpknlkffjgod",
-                                    "Google-chrome")
-    web_app_class = window_manager.window("google-chrome",
-                                          "crx_cinhimbnkkaeohfgghhklpknlkffjgod")
-    window_manager.stack([web_app_class, web_app])
+@pytest.mark.parametrize("instance, wm_class", [
+    ("crx_cinhimbnkkaeohfgghhklpknlkffjgod", "Google-chrome"),     # Chrome's own
+    ("google-chrome", "crx_cinhimbnkkaeohfgghhklpknlkffjgod")])
+def test_x11_finds_a_web_app_by_the_class_its_entry_names(window_manager, instance, wm_class):
+    """Chrome puts a web app's "crx_..." in WM_CLASS's instance, and only
+    the class was looked at: "open YouTube Music" started a second one."""
+    browser = window_manager.window("google-chrome", "Google-chrome")
+    web_app = window_manager.window(instance, wm_class)
+    window_manager.stack([web_app, browser])
     assert app_focus.focus_running(YOUTUBE_MUSIC_NAMED) is True
-    assert window_manager.activations() == [(web_app_class, 2)]
+    assert window_manager.activations() == [(web_app, 2)]
+
+
+def test_kde_finds_a_web_app_by_its_instance(kde, fake_kwin):
+    fake_kwin.windows = ['Object.assign(makeWindow("google-chrome", "{w}", 0, 0, 800, 600), '
+                         '{resourceName: "crx_cinhimbnkkaeohfgghhklpknlkffjgod"})',
+                         'makeWindow("google-chrome", "{b}", 0, 0, 800, 600)']
+    assert app_focus.focus_running(YOUTUBE_MUSIC_NAMED) is True
+    assert fake_kwin.activated == "{w}"
 
 
 def test_x11_knows_a_gtk_window_by_its_application_id(window_manager):

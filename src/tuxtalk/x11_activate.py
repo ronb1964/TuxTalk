@@ -19,7 +19,7 @@ import ctypes
 import logging
 import struct
 
-from .compositor_focus import XCB_ATOM_WM_CLASS, parse_wm_class
+from .compositor_focus import XCB_ATOM_WM_CLASS
 from .xcb_ctypes import (free, geometry, get_image, get_property, intern_atom, randr_monitors,
                          x11_root, xcb_lib)
 
@@ -103,10 +103,12 @@ class Display:
         window = struct.unpack_from("=I", raw)[0] if raw and len(raw) >= 4 else 0
         return window or None
 
-    def wm_class(self, window) -> str:
-        """The class part of *window*'s WM_CLASS ("firefox"), "" when unset."""
-        raw = get_property(self._lib, self._conn, window, XCB_ATOM_WM_CLASS)
-        return (parse_wm_class(raw) if raw else None) or ""
+    def wm_classes(self, window) -> set:
+        """Both names in *window*'s WM_CLASS, instance and class, without
+        case: a Chrome web app's own ("crx_...") is its instance, its class
+        is Chrome's."""
+        raw = get_property(self._lib, self._conn, window, XCB_ATOM_WM_CLASS) or b""
+        return {part.decode("utf-8", "replace").casefold() for part in raw.split(b"\0") if part}
 
     def entry_atoms(self) -> list:
         """The atoms of the properties naming a window's menu entry that the
@@ -143,13 +145,12 @@ class Display:
 
     def matching(self, desktop_file: str, names) -> list:
         """The windows that name the menu entry *desktop_file*
-        ("org.x.editor") or whose class, without case, is in *names*
-        (app_focus.window_names): the one used last first, never the
+        ("org.x.editor") or whose class or instance, without case, is in
+        *names* (app_focus.window_names): the one used last first, never the
         desktop's own (app_windows)."""
         wanted, atoms = desktop_file.casefold(), self.entry_atoms()
         return [window for window in self.app_windows(reversed(self.windows()))
-                if wanted in self.entry_ids(window, atoms)
-                or self.wm_class(window).casefold() in names]
+                if wanted in self.entry_ids(window, atoms) or self.wm_classes(window) & names]
 
     def ask_window_manager(self, window: int, message_type: bytes, data: tuple) -> None:
         """Send the window manager the request *message_type* about

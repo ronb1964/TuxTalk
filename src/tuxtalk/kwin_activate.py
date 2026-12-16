@@ -53,9 +53,11 @@ def script_path(name: str) -> str:
 
 # The test every KWin script of ours applies to a window w to know it as the
 # app's: a normal window (not a menu or tooltip) whose menu entry is
-# desktopFile or whose class, lowercased, is in classes.
+# desktopFile or whose class or instance (resourceName: a Chrome web app's
+# "crx_..."), lowercased, is in classes.
 WINDOW_IS_THE_APPS_JS = """w.normalWindow && !w.deleted && (w.desktopFileName === desktopFile
-                    || classes.indexOf(String(w.resourceClass).toLowerCase()) >= 0)"""
+                    || classes.indexOf(String(w.resourceClass).toLowerCase()) >= 0
+                    || classes.indexOf(String(w.resourceName).toLowerCase()) >= 0)"""
 
 
 def build_script(desktop_file: str, classes, reply_to: str) -> str:
