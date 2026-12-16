@@ -46,11 +46,12 @@ def appimages(tmp_path, monkeypatch):
 
 
 def _download(tmp_path, data=b"new version"):
+    """An AppImage update as download_update hands it on, checked."""
     updates = tmp_path / "updates"
     updates.mkdir()
     path = updates / "TuxTalk-v9.9.9-x86_64.AppImage"
     path.write_bytes(data)
-    return str(path)
+    return _checked(path)
 
 
 # ---- installing ---------------------------------------------------------
@@ -77,7 +78,7 @@ def test_an_update_waits_for_the_first_run_copy_to_finish(tmp_path, appimages, m
     copy.start()
     assert copying.wait(10)
     update = threading.Thread(target=update_install._install_appimage_file,
-                              args=(_download(tmp_path), dest))
+                              args=(_download(tmp_path).path, dest))
     update.start()
     update.join(0.5)
     assert update.is_alive()                # waits its turn
@@ -104,7 +105,7 @@ def test_install_puts_the_update_in_place_without_restarting(tmp_path, appimages
     assert (appimages / ".tuxtalk_just_updated").exists()
     assert sorted(p.name for p in appimages.iterdir()) == [
         ".tuxtalk_just_updated", "TuxTalk.AppImage"]
-    assert not os.path.exists(downloaded), "the download was left behind"
+    assert not os.path.exists(downloaded.path), "the download was left behind"
     assert other.exists(), "a download going on in the same folder was deleted"
 
 
@@ -142,6 +143,23 @@ def test_a_copy_cut_off_by_a_kill_is_swept_next_time(tmp_path, appimages):
     assert ok
     assert not stale.exists()
     assert in_progress.exists(), "a copy still being written was deleted"
+
+
+def test_an_appimage_swapped_after_its_check_never_goes_in(tmp_path, appimages):
+    """The download is checked against the release's SHA256, then copied
+    into ~/AppImages a moment later: a file put in its place meanwhile
+    would have gone in unchecked."""
+    dest = appimages / "TuxTalk.AppImage"
+    appimages.mkdir()
+    dest.write_bytes(b"old version")
+    download = _download(tmp_path)
+    pathlib.Path(download.path).write_bytes(b"something else")
+
+    ok, message = update_install.install_appimage_update(download)
+
+    assert not ok and "changed after TuxTalk checked it" in message
+    assert dest.read_bytes() == b"old version"
+    assert [p.name for p in appimages.iterdir()] == ["TuxTalk.AppImage"]
 
 
 def test_install_refuses_when_the_disk_is_too_full(tmp_path, appimages, monkeypatch):
@@ -497,8 +515,8 @@ def test_tray_download_install_restarts_through_restart_app(monkeypatch, idle_qu
     monkeypatch.setattr(update_install, "download_update",
                         lambda *a, **k: APPIMAGE_DOWNLOAD)
     monkeypatch.setattr(update_install, "install_appimage_update",
-                        lambda path, progress: steps.append(
-        ("install", path, threading.current_thread() is threading.main_thread()))
+                        lambda download, progress: steps.append(
+        ("install", download, threading.current_thread() is threading.main_thread()))
         or (installed, "disk full"))
     monkeypatch.setattr(Gtk.Dialog, "run", lambda d: steps.append("error shown"))
     stub = types.SimpleNamespace(restart_app=lambda: steps.append("restart"), _quitting=False)
@@ -506,7 +524,7 @@ def test_tray_download_install_restarts_through_restart_app(monkeypatch, idle_qu
         lambda install: tray.DictationTray._install_not_cut_off(stub, install))
     tray.DictationTray._download_update(stub, {"appimage_url": "https://x/TuxTalk.AppImage"})
     idle_queue(lambda: len(steps) >= 2)
-    install = ("install", "/updates/TuxTalk.AppImage", False)
+    install = ("install", APPIMAGE_DOWNLOAD, False)
     assert steps == [install, "restart" if installed else "error shown"]
 
 
@@ -530,7 +548,7 @@ def test_the_tray_says_why_an_appimage_update_didnt_go_in(monkeypatch, idle_queu
     idle_queue(lambda: told)
     assert told.pop().startswith("Could not verify the update's integrity.")
 
-    def raises(path, progress):
+    def raises(download, progress):
         raise OSError("disk full")
     monkeypatch.setattr(update_install, "download_update",
                         lambda *a, **k: APPIMAGE_DOWNLOAD)
@@ -551,7 +569,7 @@ def test_the_update_bar_never_goes_backwards(monkeypatch, tmp_path):
         for percent in (0, 40, 100):
             progress("Downloading...", percent)
         download.write_bytes(b"x" * 1000)
-        return update_install.Downloaded(str(download), "a" * 64, 7)
+        return _checked(download)
     monkeypatch.setattr(update_install, "download_update", downloads)
     seen = []
     monkeypatch.setattr(update_ui, "run_with_progress",

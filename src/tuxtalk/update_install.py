@@ -410,30 +410,32 @@ def _not_enough_space(src: str, dest_dir: str) -> Optional[str]:
 INSTALL_WAIT_S = 300
 
 
-def _install_appimage_file(src: str, dest: str) -> None:
+def _install_appimage_file(src: str, dest: str, sha256: str | None = None) -> None:
     """Copy src onto dest so that dest is always either the old file or the
-    complete new one. Copies take turns, in the order they began: an update
-    installed while the first-run copy ran was replaced by that older copy
-    when it finished. Raises on failure."""
+    complete new one, and, given its *sha256*, only that file. Copies take
+    turns, in the order they began: an update installed while the first-run
+    copy ran was replaced by that older copy when it finished. Raises on
+    failure."""
     from . import single_instance
     # No private folder for the lock (a hostile /tmp) raises: copying anyway
     # could put the older file last.
     with single_instance.open_lock("appimage-install.lock") as lock:
         if not single_instance.claim(lock, wait_s=INSTALL_WAIT_S):
             raise OSError("another copy into ~/AppImages didn't finish")
-        _copy_into_place(src, dest)
+        _copy_into_place(src, dest, sha256)
 
 
-def _copy_into_place(src: str, dest: str) -> None:
+def _copy_into_place(src: str, dest: str, sha256: str | None) -> None:
     """_install_appimage_file's copy, its lock held. The copy goes to a
     hidden sibling first and is renamed into place: os.replace() unlinks a
     running AppImage rather than writing into it ("Text file busy"), and a
     full disk or a quit part-way through leaves dest untouched; the partial
-    copy is removed."""
+    copy is removed. With *sha256*, the copy must be the file checked at
+    download: one swapped in the folder since never goes in."""
     import glob
     import shutil
     import tempfile
-    from .download_utils import STALE_PARTIAL_S, remove_stale_files
+    from .download_utils import STALE_PARTIAL_S, file_sha256, remove_stale_files
     dest_dir = os.path.dirname(dest)
     os.makedirs(dest_dir, exist_ok=True)
     prefix = f".{os.path.basename(dest)}."
@@ -442,6 +444,8 @@ def _copy_into_place(src: str, dest: str) -> None:
     os.close(fd)
     try:
         shutil.copy2(src, staging_path)
+        if sha256 and file_sha256(staging_path) != sha256.strip().lower():
+            raise ValueError("the update changed after TuxTalk checked it")
         os.chmod(staging_path, 0o755)
         os.replace(staging_path, dest)
     except BaseException:
@@ -453,15 +457,16 @@ def _copy_into_place(src: str, dest: str) -> None:
 
 
 def install_appimage_update(
-    downloaded_path: str,
+    download: Downloaded,
     progress_callback: Optional[Callable[[str, int], None]] = None
 ) -> Tuple[bool, str]:
-    """Put the downloaded AppImage *downloaded_path* in place at
+    """Put the downloaded AppImage *download*, as checked, in place at
     APPIMAGE_PATH (~/AppImages/TuxTalk.AppImage), telling
     *progress_callback(message, percent)* if given. Returns (whether it
     worked, a message). Nothing is restarted: only the tray does that
     cleanly (restart_app stops the dictation service, then starts the new
     copy), so the caller asks it afterwards."""
+    downloaded_path = download.path
     try:
         if progress_callback:
             progress_callback("Installing update...", 90)
@@ -474,7 +479,7 @@ def install_appimage_update(
 
         if progress_callback:
             progress_callback("Copying to AppImages folder...", 95)
-        _install_appimage_file(downloaded_path, installation.APPIMAGE_PATH)
+        _install_appimage_file(downloaded_path, installation.APPIMAGE_PATH, download.sha256)
 
         if progress_callback:
             progress_callback("Update installed!", 100)

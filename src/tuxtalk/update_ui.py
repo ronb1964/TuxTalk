@@ -352,7 +352,7 @@ def run_appimage_update(release, restart, *, parent=None, failed=None,
             return False, None
 
         def install():
-            return update_install.install_appimage_update(downloaded.path, progress)
+            return update_install.install_appimage_update(downloaded, progress)
         return run_install(install) if run_install else install()
 
     def finish(result):

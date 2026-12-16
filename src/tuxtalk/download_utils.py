@@ -199,6 +199,15 @@ def _fetch_to_temp(url, dest_path, timeout, cancel_event, progress_hook,
     return tmp_path
 
 
+def file_sha256(path: str) -> str:
+    """The SHA256 of the file at *path*, in hex."""
+    sha = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(_CHUNK_SIZE), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
+
+
 def _remove_quiet(path: str | None) -> None:
     """Delete *path* if there is one, ignoring errors."""
     if not path:

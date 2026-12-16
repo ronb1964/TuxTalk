@@ -212,6 +212,9 @@ before 0.15.0, so older entries use that name.
   last sentence, and in German "z. B." or initials like "J. R. R." are no
   longer taken for a sentence's end.
 
+- An AppImage update is checked again as it goes into ~/AppImages: a file
+  swapped for the download after its checksum was checked never goes in.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works
