@@ -259,7 +259,7 @@ def ready(run):
     problems, problem_shot = [], None
     if asked:
         run.vm.ui("click", "button", "Not Now", check=True)
-    elif not a11y_on(run):
+    elif a11y_on(run) is False:
         problems.append("the accessibility question never came, with the desktop's switch off")
         problem_shot = run.shot("no-a11y-question")
     question = ("ready with the accessibility question unanswered, then Not Now" if asked

@@ -16,7 +16,7 @@ import shlex
 import time
 from dataclasses import dataclass, field
 
-from harness import Outcome, check, squash
+from harness import Abort, Outcome, check, squash
 
 SECTION = "Open apps by voice"
 NO_MATCH = "Open command: no app matched; typed as words"
@@ -48,15 +48,22 @@ ENTRY_DIRS = ("~/.local/share/applications", "/usr/local/share/applications",
 
 
 def a11y_on(run):
-    """Whether the session's accessibility switch is on."""
-    answer = run.vm.session(*A11Y_SWITCH, "org.freedesktop.DBus.Properties.Get",
-                            "org.a11y.Status", "IsEnabled", check=False).stdout
-    return "true" in answer
+    """Whether the session's accessibility switch is on; None when it can't
+    be read, which is not the same as off."""
+    result = run.vm.session(*A11Y_SWITCH, "org.freedesktop.DBus.Properties.Get",
+                            "org.a11y.Status", "IsEnabled", check=False)
+    return None if result.returncode else "true" in result.stdout
 
 
 def _set_a11y(run, on):
-    run.vm.session(*A11Y_SWITCH, "org.freedesktop.DBus.Properties.Set", "org.a11y.Status",
-                   "IsEnabled", "<true>" if on else "<false>", check=False)
+    """Turn the switch *on* or off; a refusal aborts the check, or a switch
+    that didn't turn on would look like the feature failing."""
+    result = run.vm.session(*A11Y_SWITCH, "org.freedesktop.DBus.Properties.Set",
+                            "org.a11y.Status", "IsEnabled", "<true>" if on else "<false>",
+                            check=False)
+    if result.returncode:
+        raise Abort(f"couldn't turn the accessibility switch {'on' if on else 'off'}: "
+                    f"{result.stderr.strip()}")
 
 
 @contextlib.contextmanager
@@ -67,7 +74,8 @@ def apps_seen(run):
     reader, so their windows never showed. Apps already running that follow
     the switch come in at once, before a check lists the apps it has, so they
     don't look newly opened. Off again afterwards: with the desktop's shell in
-    the tree, a button another check looks for by name could be the shell's."""
+    the tree, a button another check looks for by name could be the shell's;
+    left on when it couldn't be read before."""
     was_on = a11y_on(run)
     if not was_on:
         _set_a11y(run, True)
@@ -75,7 +83,7 @@ def apps_seen(run):
     try:
         yield
     finally:
-        if not was_on:
+        if was_on is False:
             _set_a11y(run, False)
 
 
