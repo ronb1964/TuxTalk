@@ -135,7 +135,7 @@ def prefs_folds(run):
     if find(run, "button", "Change model or device") is None:
         problems.append("no “Change model or device” button")
     run.vm.ui("tab", "Sound", PREFS)
-    run.vm.ui("click", "button", "Customize…", PREFS, check=True)
+    run.vm.ui("click", "button", "Customize the recording indicator", PREFS, check=True)
     indicator = "Recording Indicator"
     if run.vm.ui("find", "button", "Show fine position", indicator, timeout=10) is None:
         problems.append("no “Show fine position” in the Recording Indicator window")
@@ -200,7 +200,7 @@ def prefs_mic_test(run):
     stop = states_of(run, "button", "Stop Recording") or set()
     run.vm.ui("click", "button", "Stop Recording", PREFS)
     time.sleep(1)
-    replay = states_of(run, "button", "Replay") or set()
+    replay = states_of(run, "button", "Replay the test recording") or set()
     shot = run.shot("prefs-mic-test")
     problems = []
     if "sensitive" not in stop:
@@ -221,11 +221,11 @@ def prefs_languages(run):
     if not items:
         problems.append("the Language dropdown doesn't read “Detect automatically”")
     else:
-        languages = [i for i in items if i not in ("Detect automatically", "Several languages…")]
+        languages = [i for i in items if i not in ("Detect automatically", "Two or more languages…")]
         if len(languages) != 35 or "Japanese (日本語)" not in languages:
             problems.append(f"Language lists {len(languages)} languages")
-        if "Several languages…" not in items:
-            problems.append("“Several languages…” isn't offered on Parakeet")
+        if "Two or more languages…" not in items:
+            problems.append("“Two or more languages…” isn't offered on Parakeet")
         if any(FLAGS.search(i) for i in items):
             problems.append("flags in the language list")
     texts = run.vm.ui("texts", PREFS) or []
@@ -242,7 +242,7 @@ def prefs_languages(run):
        "Model: Parakeet to small and back, Preferences stays open; Cancel keeps Parakeet")
 def prefs_model_switch(run):
     """Switching the model and back must keep Preferences open (a model
-    change once crashed it) and keep "Several languages…" in the Language
+    change once crashed it) and keep "Two or more languages…" in the Language
     list, which every model offers."""
     # Preferences is its own process: an uncaught error in a GTK handler goes
     # to the tray's output, not always into the log.
@@ -280,8 +280,8 @@ def prefs_model_switch(run):
                                                       PREFS, timeout=5) or []]
             if not languages:
                 problems.append(f"no Language dropdown after picking {model}")
-            elif "Several languages…" not in languages:
-                problems.append(f"no “Several languages…” after picking {model}")
+            elif "Two or more languages…" not in languages:
+                problems.append(f"no “Two or more languages…” after picking {model}")
         shot = run.shot("prefs-model-switch")
     finally:
         cancelled = not closed and run.vm.ui("click", "button", "Cancel", PREFS, timeout=5)
@@ -300,7 +300,7 @@ def prefs_model_switch(run):
     if errors:
         problems.append(f"in the log: “{errors[0].strip()[:120]}”")
     outcome = verdict(problems, "Parakeet to small and back: Preferences stayed open and the "
-                                "Language list kept “Several languages…”; small again, then "
+                                "Language list kept “Two or more languages…”; small again, then "
                                 "Cancel kept Parakeet")
     outcome.screenshot = shot
     return outcome
