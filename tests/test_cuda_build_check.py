@@ -9,10 +9,8 @@ made with --system-site-packages, may use the distro's CTranslate2 the same
 way. Every other install runs PyPI's CTranslate2, which has CUDA, and is never
 checked.
 """
-import importlib.util
 import os
 import subprocess
-import sys
 from types import SimpleNamespace
 
 try:
@@ -196,41 +194,38 @@ def test_only_a_system_install_is_checked(monkeypatch, kind):
     assert cuda_helper.ctranslate2_has_cuda() is True
 
 
-def _source_venv_finding_ctranslate2_at(monkeypatch, origin):
-    """A source install running from /home/ann/venv whose Python finds
-    CTranslate2 at *origin*."""
+def _source_install_with_ctranslate2_tagged(monkeypatch, tag):
+    """A source install whose Python finds a CTranslate2 installed from a
+    wheel with *tag* (PyPI's say manylinux; a distro's build or pip's own
+    compile say linux_x86_64)."""
     monkeypatch.setattr(installation, "get_install_type", lambda: "source")
-    monkeypatch.setattr(sys, "prefix", "/home/ann/venv")
-    real_find_spec = importlib.util.find_spec
-    monkeypatch.setattr(importlib.util, "find_spec",
-                        lambda name, *a: SimpleNamespace(origin=origin)
-                        if name == "ctranslate2" else real_find_spec(name, *a))
+    wheel = SimpleNamespace(read_text=lambda name: f"Wheel-Version: 1.0\nTag: {tag}\n")
+    monkeypatch.setattr(cuda_helper.metadata, "distribution",
+                        lambda name: wheel if name == "ctranslate2" else None)
 
 
-def test_a_source_install_with_ctranslate2_in_its_venv_is_never_checked(monkeypatch):
-    _source_venv_finding_ctranslate2_at(
-        monkeypatch, "/home/ann/venv/lib/python3.14/site-packages/ctranslate2/__init__.py")
+def test_a_source_install_running_pypis_ctranslate2_is_never_checked(monkeypatch):
+    _source_install_with_ctranslate2_tagged(monkeypatch, "cp314-cp314-manylinux_2_27_x86_64")
     monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", _no_probe)
     assert cuda_helper.ctranslate2_has_cuda() is True
 
 
-def test_a_source_venv_using_the_distros_ctranslate2_is_checked(monkeypatch):
-    """pip keeps the system's CTranslate2 when its version meets the pin, and
+def test_a_source_install_using_the_distros_ctranslate2_is_checked(monkeypatch):
+    """pip keeps the system's CTranslate2 when its version meets the pin, in a
+    venv made with --system-site-packages or installing into /usr/local, and
     the distro may have built it without CUDA."""
-    _source_venv_finding_ctranslate2_at(
-        monkeypatch, "/usr/lib64/python3.14/site-packages/ctranslate2/__init__.py")
+    _source_install_with_ctranslate2_tagged(monkeypatch, "cp314-cp314-linux_x86_64")
     monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", lambda **kw: False)
     assert cuda_helper.ctranslate2_has_cuda() is False
 
 
-def _from_pypi(name):
-    """Whether the installed *name* is PyPI's manylinux wheel rather than a
-    distro's own build (which, for CTranslate2, may lack CUDA)."""
-    from importlib import metadata
-    try:
-        return "manylinux" in (metadata.distribution(name).read_text("WHEEL") or "")
-    except metadata.PackageNotFoundError:
-        return False
+def test_a_source_install_without_ctranslate2_is_checked(monkeypatch):
+    def missing(name):
+        raise cuda_helper.metadata.PackageNotFoundError(name)
+    monkeypatch.setattr(installation, "get_install_type", lambda: "source")
+    monkeypatch.setattr(cuda_helper.metadata, "distribution", missing)
+    monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", lambda **kw: None)
+    assert cuda_helper.ctranslate2_has_cuda() is False
 
 
 def test_the_real_check_finds_cuda_in_pypis_ctranslate2():
@@ -239,7 +234,7 @@ def test_the_real_check_finds_cuda_in_pypis_ctranslate2():
     CTranslate2, perhaps built without CUDA, must still get a clean answer."""
     pytest.importorskip("ctranslate2")
     answer = cuda_helper.probe_ctranslate2_cuda()
-    if not _from_pypi("ctranslate2"):
+    if not cuda_helper.pypis_ctranslate2():
         assert answer in (True, False)
         pytest.skip("not PyPI's CTranslate2, which may be built without CUDA")
     assert answer is True

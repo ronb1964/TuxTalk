@@ -7,6 +7,7 @@ import importlib.util
 import os
 import subprocess
 import sys
+from importlib import metadata
 from typing import Optional
 from . import installation, kept_answers
 from .logger import setup_logger
@@ -86,14 +87,17 @@ def probe_ctranslate2_cuda(run=subprocess.run, python: Optional[str] = None) -> 
     return None
 
 
-def _ctranslate2_outside(prefix: str) -> bool:
-    """Whether the CTranslate2 this Python finds lies outside *prefix*. Found,
-    not imported: importing it would load the speech library into Preferences.
-    None found counts as outside, so the check runs and says there is none."""
-    spec = importlib.util.find_spec("ctranslate2")
-    if spec is None or not spec.origin:
-        return True
-    return not os.path.realpath(spec.origin).startswith(os.path.realpath(prefix) + os.sep)
+def pypis_ctranslate2() -> bool:
+    """Whether the CTranslate2 installed here is PyPI's manylinux wheel,
+    which always has CUDA, rather than a distro's build or one pip compiled
+    here, either of which may lack it. Read from its WHEEL file, found the
+    way an import would find it: importing it would load the speech library
+    into Preferences."""
+    try:
+        wheel = metadata.distribution("ctranslate2").read_text("WHEEL") or ""
+    except metadata.PackageNotFoundError:
+        return False
+    return "manylinux" in wheel
 
 
 # ctranslate2_has_cuda's answer, once there is one to keep, and how many of
@@ -108,19 +112,18 @@ CHECK_TRIES = 2
 def ctranslate2_has_cuda() -> bool:
     """Whether the speech library can run on CUDA here. Asked of a distro
     package's TuxTalk (install type "system"), which may run a CTranslate2
-    the distro built without CUDA, and of a source install whose CTranslate2
-    isn't its own: a venv made with --system-site-packages, as the README's
-    is, keeps the distro's when its version meets the pin. Every other
-    install runs PyPI's, which has CUDA. A clean answer is kept, on disk too
-    until the library changes (kept_answers). A check with none (a hang at a
-    busy login, a crash) counts as no CUDA that time and is tried once more
-    on the next question, so one slow start doesn't hide a working CUDA;
-    a second without one is no CUDA for the rest of the run."""
+    the distro built without CUDA, and of a source install not running
+    PyPI's: a venv made with --system-site-packages, as the README's is,
+    keeps the distro's when its version meets the pin, as does pip into
+    /usr/local. Every other install runs PyPI's. A clean answer is kept, on
+    disk too until the library changes (kept_answers). A check with none (a
+    hang at a busy login, a crash) counts as no CUDA, tried once more at the
+    next question; a second without one is no CUDA for the rest of the run."""
     global _cuda_build, _unanswered
     if _cuda_build is None:
         install_type = installation.get_install_type()
         checked = install_type == "system" or (install_type == "source"
-                                               and _ctranslate2_outside(sys.prefix))
+                                               and not pypis_ctranslate2())
         answer = (kept_answers.remembered("ctranslate2_cuda", _ctranslate2_key(),
                                           probe_ctranslate2_cuda) if checked else True)
         if answer is None:
