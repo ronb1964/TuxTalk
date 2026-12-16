@@ -70,7 +70,7 @@ PERSONAL_DATA = ("stats.json", "stats.json.bak", transcript_history.RECENT_FILE,
 # A source install's venv is the program, gone whether settings stay or not.
 # .show_welcome_on_restart is only in an old TalkType's folder.
 DOWNLOADED_DATA = ("cuda", "ai-engine", "parakeet-ultra", "whisper-vulkan", "kwin", "updates",
-                   source_install.VENV_NAME, ".first_run_done", ".hotkey_test_mode",
+                   "wake-models", source_install.VENV_NAME, ".first_run_done", ".hotkey_test_mode",
                    "remote_desktop_token", gnome_keybindings.BACKUP_NAME, kept_answers.FILE_NAME,
                    ".show_welcome_on_restart")
 # The folders in it whose programs TuxTalk runs, stopped before deleting.
@@ -89,7 +89,7 @@ CONFIG_NAMES = ("config.toml", "custom_commands.toml", custom_words.FILE_NAME, "
 # engine moved to a bigger disk) loses only the link, and the folder it
 # leads to stays, as TuxTalk didn't make it there.
 FOLDER_NAMES = ("cuda", "ai-engine", "parakeet-ultra", "whisper-vulkan", "kwin", "updates",
-                source_install.VENV_NAME, "backups")
+                "wake-models", source_install.VENV_NAME, "backups")
 
 
 def _copies(*patterns):

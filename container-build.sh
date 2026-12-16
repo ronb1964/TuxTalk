@@ -391,8 +391,6 @@ cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
 # Copy TuxTalk source
 echo "   Copying TuxTalk source..."
 cp -r src/tuxtalk AppDir/usr/src/
-# The wake word isn't offered yet (wake_words.OFFERED): its 11 MB of models stay out.
-rm -r AppDir/usr/src/tuxtalk/models/wake
 # Normalize source permissions so no owner-only file (e.g. a 0600 .py) rides into the
 # bundle unreadable. The AppImage's FUSE mount hides this, but a .deb/.rpm built from the
 # same tree installs real files and a 0600 module then fails to import for the user.

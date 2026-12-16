@@ -4,11 +4,8 @@ wake words say they can't listen). Each takes 16 kHz audio as it arrives and
 says when it heard the phrase; together they use about 2% of one processor
 core, measured on an hour of TV audio.
 
-The models ship with TuxTalk in models/wake (int8 encoders and joiners, as
-k2-fsa published them in their kws-models release; Apache-2.0, confirmed by
-their makers for every file in each folder in sherpa-onnx issue #3802):
-"sounds" is their zipformer zh-en 3M and "pieces" their zipformer
-GigaSpeech 3.3M, the newest of each there."""
+The models are downloaded the first time the wake word is turned on
+(wake_models.py says from where)."""
 import ctypes
 import importlib.metadata
 import importlib.util
@@ -22,11 +19,15 @@ from .wake_words import PHRASES, SAMPLE_RATE, SPOTTER_SETTINGS
 
 logger = setup_logger(__name__)
 
-MODELS = os.path.join(os.path.dirname(__file__), "models", "wake")
+FILES = ("tokens.txt", "encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx")
 
 
 class Unavailable(RuntimeError):
     """sherpa-onnx isn't installed, or a model wouldn't load."""
+
+
+class NotDownloaded(Unavailable):
+    """The models aren't downloaded yet: worth asking again later."""
 
 
 def installed() -> bool:
@@ -57,11 +58,13 @@ def _sherpa_onnx():
 class Spotter:
     """One model listening for one phrase."""
 
-    def __init__(self, model: str, phrase: str):
-        """Load *model* ("sounds" or "pieces") listening for *phrase* (a
-        key of PHRASES). Raises Unavailable."""
+    def __init__(self, model: str, phrase: str, where: str):
+        """Load *model* ("sounds" or "pieces"), its FILES in the folder
+        *where*, listening for *phrase* (a key of PHRASES). Raises
+        Unavailable, NotDownloaded while a file isn't there."""
+        if not all(os.path.isfile(os.path.join(where, f)) for f in FILES):
+            raise NotDownloaded(f"the {model} model isn't downloaded")
         sherpa_onnx = _sherpa_onnx()
-        folder = os.path.join(MODELS, model)
         score, threshold = SPOTTER_SETTINGS[model]
         keywords = getattr(PHRASES[phrase], model)
         # sherpa-onnx reads keywords only from a file; it's read once, here.
@@ -70,10 +73,10 @@ class Spotter:
             f.flush()
             try:
                 self._kws = sherpa_onnx.KeywordSpotter(
-                    tokens=os.path.join(folder, "tokens.txt"),
-                    encoder=os.path.join(folder, "encoder.int8.onnx"),
-                    decoder=os.path.join(folder, "decoder.onnx"),
-                    joiner=os.path.join(folder, "joiner.int8.onnx"),
+                    tokens=os.path.join(where, "tokens.txt"),
+                    encoder=os.path.join(where, "encoder.int8.onnx"),
+                    decoder=os.path.join(where, "decoder.onnx"),
+                    joiner=os.path.join(where, "joiner.int8.onnx"),
                     keywords_file=f.name, num_threads=1,
                     keywords_score=score, keywords_threshold=threshold)
             except (RuntimeError, ValueError, AssertionError) as e:
@@ -99,6 +102,7 @@ class Spotter:
         self._stream = self._kws.create_stream()
 
 
-def both(phrase: str) -> list:
-    """Both spotters for *phrase*. Raises Unavailable."""
-    return [Spotter(model, phrase) for model in SPOTTER_SETTINGS]
+def both(phrase: str, folders: dict) -> list:
+    """Both spotters for *phrase*, each model's files in *folders*[model].
+    Raises Unavailable."""
+    return [Spotter(model, phrase, folders[model]) for model in SPOTTER_SETTINGS]

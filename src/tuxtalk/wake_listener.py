@@ -25,8 +25,8 @@ import time
 import numpy as np
 import sounddevice as sd
 
-from . import (dictation_worker, mic_stream, tray_link, voice_detector, wake_pauses, wake_spotter,
-               wake_words)
+from . import (dictation_worker, mic_stream, tray_link, voice_detector, wake_models, wake_pauses,
+               wake_spotter, wake_words)
 from . import recording_state as rs
 from .i18n import tr
 from .logger import error_without_words, setup_logger
@@ -201,9 +201,11 @@ class Listener:
             return self._spotters is not None
         self._spotting = wanted
         try:
-            self._spotters = wake_spotter.both(s.phrase)
+            self._spotters = wake_spotter.both(s.phrase, wake_models.folders())
         except wake_spotter.Unavailable as e:
             self._spotters = None
+            if isinstance(e, wake_spotter.NotDownloaded):
+                self._spotting = None   # asked again once Preferences has fetched them
             if not self._unavailable_said:
                 logger.warning(f"Wake words can't listen: {e}")
                 self._unavailable_said = True

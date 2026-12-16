@@ -5,8 +5,10 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import wake_spotter
+from . import wake_models, wake_spotter
+from .download_progress_dialog import DownloadTask, run_downloads
 from .i18n import tr
+from .message_box import show_message
 from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
@@ -141,8 +143,28 @@ class WakeWords(Tab):
             tr("Start dictating hands-free by saying “{phrase}”").format(phrase=name))
 
     def _on_toggled(self, check):
+        if check.get_active() and wake_models.missing() and not self._download():
+            check.set_active(False)     # toggles again, off
+            return
         self.update_config("wake_words", check.get_active())
         self._show_settings()
+
+    def _download(self) -> bool:
+        """Fetch the wake word's models in the download window; whether
+        they arrived. A failure says so: a cancel needs no message."""
+        with self.win.busy():
+            result = run_downloads(
+                self.window, tr("Downloading the wake word"),
+                tr("One-time download of the two small models it listens with. "
+                   "Everything runs on this computer."),
+                [DownloadTask(tr("Wake word"), f"~{wake_models.DOWNLOAD_MB} MB",
+                              wake_models.make_download_func())],
+                arrived=lambda: not wake_models.missing())
+        if result is None:
+            show_message(self.window, Gtk.MessageType.ERROR,
+                         tr("The wake word download did not finish"),
+                         tr("Check your internet connection and try ticking it again."))
+        return bool(result)
 
     def _show_settings(self):
         """The fold shows only while the tickbox is ticked."""

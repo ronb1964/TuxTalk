@@ -117,7 +117,7 @@ def prepare():
                                pkgbuild.read_text(), flags=re.M))
     listed = subprocess.run(["git", "-C", str(REPO), "ls-files", "src/tuxtalk"],
                             capture_output=True, text=True, check=True).stdout.split()
-    left_out = tuple(f"{path}/" for path in POETRY["exclude"])
+    left_out = tuple(f"{path}/" for path in POETRY.get("exclude", ()))
     DATA_FILES.write_text("\n".join(path.removeprefix("src/tuxtalk/") for path in listed
                                      if not path.endswith(".py")
                                      and not path.startswith(left_out)) + "\n")

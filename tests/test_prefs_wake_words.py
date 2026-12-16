@@ -5,8 +5,17 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
+import pytest  # noqa: E402
+
+from tuxtalk import prefs_wake_words  # noqa: E402
 from tuxtalk.prefs import PreferencesWindow  # noqa: E402
 from tuxtalk.prefs_wake_words import WakeWords  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def downloaded(monkeypatch):
+    """The models are there unless a test says otherwise."""
+    monkeypatch.setattr(prefs_wake_words.wake_models, "missing", lambda: ())
 
 
 def _labs(config):
@@ -75,3 +84,31 @@ def test_without_sherpa_onnx_it_says_what_to_install_and_cant_be_ticked(monkeypa
     assert any("python-sherpa-onnx" in t for t in texts)
     _w, ticked = _labs({"wake_words": True})
     assert ticked.check.get_sensitive()     # so it can be turned off again
+
+
+@pytest.mark.parametrize("result", [False, None])
+def test_ticking_it_downloads_its_models_and_a_download_that_didnt_finish_unticks_it(
+        monkeypatch, result):
+    import contextlib
+    monkeypatch.setattr(prefs_wake_words.wake_models, "missing", lambda: ("sounds",))
+    runs, said = [], []
+    monkeypatch.setattr(prefs_wake_words, "run_downloads",
+                        lambda *a, **kw: runs.append(a) or result)
+    monkeypatch.setattr(prefs_wake_words, "show_message", lambda *a, **kw: said.append(a))
+    w, entry = _labs({})
+    w.busy, w.window = contextlib.nullcontext, None
+    entry.check.set_active(True)
+    assert len(runs) == 1
+    assert not entry.check.get_active() and not entry.wake_fold.get_visible()
+    assert ("wake_words", True) not in w.updates
+    assert bool(said) == (result is None)    # a cancel needs no message
+
+
+def test_once_the_download_arrives_it_stays_ticked(monkeypatch):
+    import contextlib
+    monkeypatch.setattr(prefs_wake_words.wake_models, "missing", lambda: ("sounds",))
+    monkeypatch.setattr(prefs_wake_words, "run_downloads", lambda *a, **kw: True)
+    w, entry = _labs({})
+    w.busy, w.window = contextlib.nullcontext, None
+    entry.check.set_active(True)
+    assert entry.check.get_active() and w.updates == [("wake_words", True)]

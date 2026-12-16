@@ -6,8 +6,6 @@ authors = ["Ron"]
 license = "MIT"
 readme = "README.md"
 packages = [{ include = "tuxtalk", from = "src" }]
-# The wake word isn't offered yet (wake_words.OFFERED): its models stay out.
-exclude = ["src/tuxtalk/models/wake"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.15"  # Dev: 3.14 (Nobara 42), AppImage: 3.10 (Ubuntu 22.04)

@@ -63,13 +63,6 @@ def test_every_phrase_is_spelled_for_both_spotters_and_the_setting_offers_them_a
     assert not Settings().wake_words
 
 
-def test_the_spotters_models_ship_with_tuxtalk():
-    import os
-    for model in wake_words.SPOTTER_SETTINGS:
-        for name in ("tokens.txt", "encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx"):
-            assert os.path.getsize(os.path.join(wake_spotter.MODELS, model, name)) > 0
-
-
 # Pausing.
 
 def _pauses(**answers):
