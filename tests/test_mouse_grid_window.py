@@ -131,6 +131,19 @@ def test_a_real_click_on_the_grid_calls_back(windows):
     assert windows.closes == ["a real mouse click"]
 
 
+def test_showing_the_grid_again_replaces_its_windows(windows):
+    """A new grid (the next "mouse grid") never leaves the old one's windows
+    on the screen, nor watches the screens twice."""
+    grid = Grid([mgw.monitors()[0]])
+    windows.show(grid)
+    first = list(windows._windows)
+    windows.show(grid)
+    assert len(windows._windows) == 1 and windows._windows[0] not in first
+    assert all(w.get_window() is None for w in first)
+    Gdk.Display.get_default().get_default_screen().emit("monitors-changed")
+    assert windows.closes == ["the screens changed"]
+
+
 def test_the_grid_closes_when_the_screens_change(windows):
     """Its cells and the pointer's fit are the old layout's: a click waiting
     for a held dictation key would land off the spot."""

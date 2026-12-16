@@ -98,6 +98,7 @@ def test_close_enough_is_three_pixels():
 
 def test_a_fit_from_one_sent_fraction_is_refused():
     assert Fit.measured(((0.5, 0.2), (0.5, 0.8)), ((300, 100), (900, 900))) is None
+    assert Fit.measured(((0.2, 0.5), (0.8, 0.5)), ((300, 100), (900, 900))) is None
 
 
 def _on_a_monitor(point, monitors):
