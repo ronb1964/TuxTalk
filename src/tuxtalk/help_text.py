@@ -218,20 +218,6 @@ def _values():
             f"<tt>{GLib.markup_escape_text(shortcut_command())}</tt> (or --start, --stop). "
             "It starts TuxTalk if needed and waits until the speech model is loaded.")
 
-    if is_flatpak:
-        typing_para = (
-            "TuxTalk types straight into the focused app through your desktop's secure\n"
-            "    input portal (libei): there's no typing setup to configure, and clipboard\n"
-            "    paste isn't used.")
-    else:
-        typing_para = (
-            "Still nothing in one particular app? <b>Preferences → Text → Fine-tuning →\n"
-            "    Text Injection</b>: Auto pastes (it types on X11); try\n"
-            "    <b>Keystroke Typing</b> or <b>Clipboard Paste</b> there. <b>Keystroke Typing\n"
-            "    (No Clipboard)</b> keeps your dictation off the clipboard: a character your\n"
-            "    keyboard layout can't type (an emoji) then stops that line, and Recent\n"
-            "    Dictations has the whole dictation.")
-
     no_hotkey_block = _no_hotkey_tips(is_flatpak, keys_where)
     uninstall_text = _uninstall_text(is_flatpak)
 
@@ -245,42 +231,60 @@ def _values():
             "or: click the sliders icon on that popup → under <b>Started Remote "
             "Desktop</b> uncheck <b>Show a message in a pop-up</b> → Apply.")
 
-    # Update guidance per install type.
-    if is_flatpak:
-        update_block = (
-            "TuxTalk updates through Flatpak. Run <tt>flatpak update\n"
-            "    io.github.ronb1964.TuxTalk</tt>, or use your software center: the built-in\n"
-            "    \"Check for Updates\" points you at the same command.")
-    else:
-        update_block = (
-            "Updating matches how you installed TuxTalk:\n"
-            "   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
-            "     package and installs it through your system package manager (you'll be\n"
-            "     asked for your password once), then offers to restart.\n"
-            "   – <b>Fedora / RHEL with TuxTalk's dnf repository:</b> <tt>sudo dnf upgrade</tt>\n"
-            "     brings it with your other updates; \"Download &amp; Install\" works too.\n"
-            "   – <b>AppImage:</b> click \"Download &amp; Install\". It swaps in the new version\n"
-            "     and restarts automatically. One installed with appimg updates through\n"
-            "     appimg instead: Check for Updates shows the command.\n"
-            "   – <b>From source:</b> in a venv as the README sets up, Check for Updates\n"
-            "     shows the command that installs the new version; installed with pip\n"
-            "     outside a venv, update it the way you installed it.\n"
-            "   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
-            "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.")
-
     return {"hold": hold, "toggle": toggle, **_key_lines(hold, paste_key, prefs_key, is_flatpak),
             "ctrl_space_line": _ctrl_space_line(keys),
             "key_choice_tip": _key_choice_tip(is_flatpak, keys_where),
             "mouse_tip": _mouse_tip(hold, is_flatpak),
-            "shortcut_line": shortcut_line, "typing_para": typing_para,
+            "shortcut_line": shortcut_line, "typing_para": _typing_para(is_flatpak),
             "clipboard_privacy": _clipboard_privacy(is_flatpak),
             "no_hotkey_block": no_hotkey_block, "kde_notice": kde_notice,
-            "update_block": update_block, "uninstall_text": uninstall_text,
+            "update_block": _update_block(is_flatpak), "uninstall_text": uninstall_text,
             "log_path": f["log_path"],
             "cfg_dir": f["cfg_dir"], "cache_dir": f["cache_dir"],
             "FEEDBACK_URL": FEEDBACK_URL, "ISSUES_URL": ISSUES_URL, "REPORT_LINK": REPORT_LINK,
             "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT,
             "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **_ai_values(), **examples()}
+
+
+def _typing_para(is_flatpak):
+    """Problems' tip for an app that still gets no text: the Flatpak types
+    through the portal and has nothing to choose."""
+    if is_flatpak:
+        return (
+            "TuxTalk types straight into the focused app through your desktop's secure\n"
+            "    input portal (libei): there's no typing setup to configure, and clipboard\n"
+            "    paste isn't used.")
+    return (
+        "Still nothing in one particular app? <b>Preferences → Text → Fine-tuning →\n"
+        "    Text Injection</b>: Auto pastes (it types on X11); try\n"
+        "    <b>Keystroke Typing</b> or <b>Clipboard Paste</b> there. <b>Keystroke Typing\n"
+        "    (No Clipboard)</b> keeps your dictation off the clipboard: a character your\n"
+        "    keyboard layout can't type (an emoji) then stops that line, and Recent\n"
+        "    Dictations has the whole dictation.")
+
+
+def _update_block(is_flatpak):
+    """How this install updates, for Help's update section."""
+    if is_flatpak:
+        return (
+            "TuxTalk updates through Flatpak. Run <tt>flatpak update\n"
+            "    io.github.ronb1964.TuxTalk</tt>, or use your software center: the built-in\n"
+            "    \"Check for Updates\" points you at the same command.")
+    return (
+        "Updating matches how you installed TuxTalk:\n"
+        "   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
+        "     package and installs it through your system package manager (you'll be\n"
+        "     asked for your password once), then offers to restart.\n"
+        "   – <b>Fedora / RHEL with TuxTalk's dnf repository:</b> <tt>sudo dnf upgrade</tt>\n"
+        "     brings it with your other updates; \"Download &amp; Install\" works too.\n"
+        "   – <b>AppImage:</b> click \"Download &amp; Install\". It swaps in the new version\n"
+        "     and restarts automatically. One installed with appimg updates through\n"
+        "     appimg instead: Check for Updates shows the command.\n"
+        "   – <b>From source:</b> in a venv as the README sets up, Check for Updates\n"
+        "     shows the command that installs the new version; installed with pip\n"
+        "     outside a venv, update it the way you installed it.\n"
+        "   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
+        "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.")
 
 
 def _key_lines(hold, paste_key, prefs_key, is_flatpak):
