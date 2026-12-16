@@ -875,7 +875,8 @@ class WelcomeDialog:
         Go Back stays on this screen."""
         answer = show_message(
             self.dialog, Gtk.MessageType.WARNING, title, text,
-            [(tr("Go Back"), Gtk.ResponseType.CANCEL), (tr("Continue Anyway"), Gtk.ResponseType.OK)])
+            [(tr("Go Back"), Gtk.ResponseType.CANCEL),
+             (tr("Continue Anyway"), Gtk.ResponseType.OK)])
         if answer == Gtk.ResponseType.OK:
             self.dialog.response(Gtk.ResponseType.OK)
 
@@ -990,7 +991,8 @@ class WelcomeDialog:
         self.extension_check = Gtk.CheckButton()
         self.extension_check.get_style_context().add_class('welcome-checkbox')
         ext_label = Gtk.Label()
-        ext_label.set_markup(tr('📦 <b>Install GNOME Extension</b> <span size="small">(~10KB)</span>'))
+        ext_label.set_markup(
+            tr('📦 <b>Install GNOME Extension</b> <span size="small">(~10KB)</span>'))
         ext_label.set_halign(Gtk.Align.START)
         self.extension_check.add(ext_label)
         self.extension_check.set_tooltip_text(

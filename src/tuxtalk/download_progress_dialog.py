@@ -9,6 +9,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
+from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui_style import add_screen_css
 
@@ -18,13 +19,13 @@ logger = setup_logger(__name__)
 # The names the downloads are shown and reported under: run()'s results are
 # keyed by them, so a caller looks a result up with these, never a retyped
 # string that would quietly stop matching when a label changes.
-CUDA_TASK = "CUDA Libraries"
-EXTENSION_TASK = "GNOME Extension"
+CUDA_TASK = tr("CUDA Libraries")
+EXTENSION_TASK = tr("GNOME Extension")
 
 
 def model_task(model):
     """The name *model*'s download is shown and reported under."""
-    return f"{model} AI Model"
+    return tr("{model} AI Model").format(model=model)
 
 
 def succeeded(results, name):
@@ -113,7 +114,7 @@ class UnifiedDownloadDialog:
 
     def _build_dialog(self):
         """Build the GTK dialog with progress bars for each task."""
-        self.dialog = Gtk.Dialog(title=self._title or "Setting up TuxTalk")
+        self.dialog = Gtk.Dialog(title=self._title or tr("Setting up TuxTalk"))
         # Height: base 200px + 120px per task + 100px extra if we have a long description
         _extra = 100 if self._description else 0
         self.dialog.set_modal(True)
@@ -135,7 +136,7 @@ class UnifiedDownloadDialog:
         content.set_spacing(15)
 
         # Main title
-        title_text = self._title or "Setting up TuxTalk"
+        title_text = self._title or tr("Setting up TuxTalk")
         title_label = Gtk.Label()
         title_label.set_markup(
             f'<span size="x-large"><b>{GLib.markup_escape_text(title_text)}</b></span>')
@@ -143,7 +144,7 @@ class UnifiedDownloadDialog:
 
         # Description (can be multi-line for user-friendly explanations).
         # It is Pango markup on purpose: callers bold the item names.
-        desc_text = self._description or "Downloading optional components..."
+        desc_text = self._description or tr("Downloading optional components...")
         desc_label = Gtk.Label()
         desc_label.set_markup(f'<span>{desc_text}</span>')
         desc_label.set_opacity(0.8)
@@ -189,23 +190,24 @@ class UnifiedDownloadDialog:
         # Cancel button
         # Work that can't stop says so, rather than a grey Cancel with no
         # reason ("Cancel, dimmed" to a screen reader).
-        cancel_btn = Gtk.Button(label="Cancel" if task.can_stop else "Can't stop")
+        cancel_btn = Gtk.Button(label=tr("Cancel") if task.can_stop else tr("Can't stop"))
         if not task.can_stop:
-            cancel_btn.set_tooltip_text("This takes a moment and can't be stopped partway")
+            cancel_btn.set_tooltip_text(tr("This takes a moment and can't be stopped partway"))
         cancel_btn.set_size_request(80, -1)
         cancel_btn.connect("clicked", lambda w: self._cancel_task(task))
         cancel_btn.set_sensitive(task.can_stop)
         # With several downloads in the window, a screen reader would read
         # only "Cancel" for each: named after its download.
         cancel_btn.get_accessible().set_name(
-            f"Cancel {task.name}" if task.can_stop else f"{task.name} can't be stopped")
+            tr("Cancel {name}").format(name=task.name) if task.can_stop
+            else tr("{name} can't be stopped").format(name=task.name))
         header_box.pack_end(cancel_btn, False, False, 0)
 
         vbox.pack_start(header_box, False, False, 0)
 
         # Status label
         status_label = Gtk.Label()
-        status_label.set_markup('<span size="small">Waiting to start...</span>')
+        status_label.set_markup('<span size="small">' + tr('Waiting to start...') + '</span>')
         status_label.set_halign(Gtk.Align.START)
         status_label.set_xalign(0)
         status_label.set_line_wrap(True)          # a failure's reason can be long
@@ -240,10 +242,12 @@ class UnifiedDownloadDialog:
         task.cancel_event.set()
 
         widgets = self.task_widgets[task]
-        widgets['status'].set_markup('<span size="small" color="#ff6b6b">❌ Cancelled</span>')
+        widgets['status'].set_markup(
+            '<span size="small" color="#ff6b6b">❌ ' + tr('Cancelled') + '</span>')
         widgets['cancel_btn'].set_sensitive(False)
-        widgets['cancel_btn'].set_label("Cancelled")
-        widgets['cancel_btn'].get_accessible().set_name(f"{task.name} cancelled")
+        widgets['cancel_btn'].set_label(tr("Cancelled"))
+        widgets['cancel_btn'].get_accessible().set_name(
+            tr("{name} cancelled").format(name=task.name))
         # Not left to the download: it notices the Cancel only once its
         # request or its wait before a retry returns.
         self._check_all_complete()
@@ -307,17 +311,19 @@ class UnifiedDownloadDialog:
                 pass
             elif success:
                 widgets['status'].set_markup(
-                    '<span size="small" color="#51cf66">✅ Complete!</span>')
+                    '<span size="small" color="#51cf66">✅ ' + tr('Complete!') + '</span>')
                 widgets['progress'].set_fraction(1.0)
                 widgets['progress'].set_text("100%")
-                widgets['cancel_btn'].set_label("Done")
-                widgets['cancel_btn'].get_accessible().set_name(f"{task.name} done")
+                widgets['cancel_btn'].set_label(tr("Done"))
+                widgets['cancel_btn'].get_accessible().set_name(
+                    tr("{name} done").format(name=task.name))
             else:
-                why = failure_reason(*task.last_report) or "Failed"
+                why = failure_reason(*task.last_report) or tr("Failed")
                 widgets['status'].set_markup('<span size="small" color="#ff6b6b">❌ '
                                              f'{GLib.markup_escape_text(why)}</span>')
-                widgets['cancel_btn'].set_label("Failed")
-                widgets['cancel_btn'].get_accessible().set_name(f"{task.name} failed")
+                widgets['cancel_btn'].set_label(tr("Failed"))
+                widgets['cancel_btn'].get_accessible().set_name(
+                    tr("{name} failed").format(name=task.name))
 
             # Check if all tasks are done
             self._check_all_complete()
@@ -432,10 +438,10 @@ def download_chosen_ai_model(parent=None, setting=None) -> bool:
     from . import ai_download
     model = ai_download.chosen_model(setting)
     return run_downloads(
-        parent, f"Downloading {model.name}",
-        "One-time download. Everything runs on this computer, and the other model is "
-        "deleted afterwards.",
-        [DownloadTask("AI model", model.size_text,
+        parent, tr("Downloading {model}").format(model=model.name),
+        tr("One-time download. Everything runs on this computer, and the other model is "
+           "deleted afterwards."),
+        [DownloadTask(tr("AI model"), model.size_text,
                       ai_download.make_model_download_func(setting))],
         arrived=lambda: not ai_download.chosen_model_waiting(setting)) is True
 
@@ -450,8 +456,8 @@ def show_cuda_download_dialog(parent=None, on_success_callback=None):
     from tuxtalk import cuda_download
     task = DownloadTask(CUDA_TASK, f"~{cuda_download.DOWNLOAD_SIZE_TEXT}",
                         cuda_download.download_cuda_libraries)
-    result = run_downloads(parent, "Downloading CUDA Libraries",
-                           "This may take several minutes depending on your connection.",
+    result = run_downloads(parent, tr("Downloading CUDA Libraries"),
+                           tr("This may take several minutes depending on your connection."),
                            [task])
     if result is False:
         # The download notices the Cancel and cleans up by itself.
@@ -473,14 +479,14 @@ def _say_how_the_cuda_download_went(parent, success, on_success_callback):
     "Downloaded!"."""
     from tuxtalk.message_box import show_message
     if not success:
-        show_message(parent, Gtk.MessageType.ERROR, "Download Failed",
-                     "Could not download CUDA libraries.\n\nYou can try again later: choose "
-                     "CUDA under Preferences → Dictation → Change model or device → "
-                     "Device.")
+        show_message(parent, Gtk.MessageType.ERROR, tr("Download Failed"),
+                     tr("Could not download CUDA libraries.\n\nYou can try again later: choose "
+                        "CUDA under Preferences → Dictation → Change model or device → "
+                        "Device."))
         logger.error("CUDA libraries download failed")
         return
-    show_message(parent, Gtk.MessageType.INFO, "CUDA Libraries Downloaded!",
-                 "Your NVIDIA graphics card can now run the Whisper models with CUDA.")
+    show_message(parent, Gtk.MessageType.INFO, tr("CUDA Libraries Downloaded!"),
+                 tr("Your NVIDIA graphics card can now run the Whisper models with CUDA."))
     if on_success_callback:
         try:
             on_success_callback()
@@ -498,20 +504,19 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
     results."""
     # Build default title/description when downloading CUDA + a model together
     if title is None and cuda and model:
-        title = f"Downloading {model} and CUDA"
+        title = tr("Downloading {model} and CUDA").format(model=model)
     if description is None and cuda and model:
         from tuxtalk.cuda_download import DOWNLOAD_SIZE_TEXT as cuda_size
         from tuxtalk.model_helper import MODEL_DISPLAY_SIZES
         model_size = MODEL_DISPLAY_SIZES.get(model, "~3 GB")
-        description = (
-            f"To run {model} on your NVIDIA graphics card with CUDA, TuxTalk needs two things:\n\n"
-            f"  • <b>CUDA GPU Libraries</b> (~{cuda_size}) — unlocks GPU acceleration on "
+        description = tr(
+            "To run {model} on your NVIDIA graphics card with CUDA, TuxTalk needs two things:\n\n"
+            "  • <b>CUDA GPU Libraries</b> (~{cuda_size}) — unlocks GPU acceleration on "
             "your NVIDIA card\n"
-            f"  • <b>{model} AI Model</b> ({model_size}) — the highest-accuracy speech "
+            "  • <b>{model} AI Model</b> ({model_size}) — the highest-accuracy speech "
             "recognition model\n\n"
             "Both are one-time downloads. This may take several minutes depending on "
-            "your connection."
-        )
+            "your connection.").format(model=model, cuda_size=cuda_size, model_size=model_size)
 
     dialog = UnifiedDownloadDialog(parent=parent, title=title, description=description)
 
@@ -526,7 +531,7 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
 
     if model:
         from tuxtalk.model_helper import make_model_download_func, MODEL_DISPLAY_SIZES
-        model_size = MODEL_DISPLAY_SIZES.get(model, "unknown size")
+        model_size = MODEL_DISPLAY_SIZES.get(model, tr("unknown size"))
         task = DownloadTask(
             name=model_task(model),
             size_text=model_size,

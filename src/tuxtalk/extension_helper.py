@@ -13,6 +13,7 @@ import urllib.error
 from typing import Optional, Callable
 
 from . import desktop_detect, gnome_extensions
+from .i18n import tr
 
 logger = logging.getLogger(__name__)
 
@@ -84,10 +85,10 @@ def menu_location() -> str:
     Setup Complete's tips: plain GNOME has no tray, so "the tray icon" sent
     people looking for nothing."""
     if is_extension_enabled():
-        return "its icon in the top bar"
+        return tr("its icon in the top bar")
     if desktop_detect.tray_host_available():
-        return "its tray icon"
-    return "open TuxTalk again from your apps"
+        return tr("its tray icon")
+    return tr("open TuxTalk again from your apps")
 
 
 def get_extension_status() -> dict:
@@ -223,22 +224,22 @@ def install_extension(progress_callback: Optional[Callable] = None) -> bool:
     when it's installed and on, now or from GNOME Shell's next start."""
     report = progress_callback or (lambda message, percent: None)
     if not is_extension_available():
-        report("GNOME desktop not detected", 0)
+        report(tr("GNOME desktop not detected"), 0)
         return False
 
     checkout_path = checkout_extension_path()
     if checkout_path:
         # Kept low: a failed copy falls back to the download, which starts at
         # 10%, and the bar mustn't go backwards.
-        report("Installing the extension...", 5)
+        report(tr("Installing the extension..."), 5)
         # Only a failed copy is worth a download: GNOME refusing to turn it
         # on would refuse the downloaded one too.
         if install_extension_from_local(checkout_path, auto_enable=False):
             if not enable_extension():
                 logger.error("Extension installed, but GNOME wouldn't turn it on")
-                report("GNOME wouldn't turn the extension on", 0)
+                report(tr("GNOME wouldn't turn the extension on"), 0)
                 return False
-            report("Extension installed successfully!", 100)
+            report(tr("Extension installed successfully!"), 100)
             return True
         logger.warning("Couldn't install the checkout's extension; downloading it")
 
@@ -256,19 +257,20 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
 
     report = progress_callback or (lambda message, percent: None)
     if not is_extension_available():
-        report("GNOME desktop not detected", 0)
+        report(tr("GNOME desktop not detected"), 0)
         return False
 
     try:
         with tempfile.TemporaryDirectory() as temp_dir:
             zip_path = os.path.join(temp_dir, 'extension.zip')
 
-            report("Downloading extension...", 10)
+            report(tr("Downloading extension..."), 10)
 
             def download_progress_hook(downloaded, total_size):
                 if total_size > 0:
                     percent = min(90, 10 + int((downloaded / total_size) * 70))
-                    report(f"Downloading... {int((downloaded / total_size) * 100)}%", percent)
+                    report(tr("Downloading... {percent}%").format(
+                        percent=int((downloaded / total_size) * 100)), percent)
 
             # Download extension zip. The timeout keeps a stalled connection
             # from hanging the install dialog forever. The sha256 verifies
@@ -278,7 +280,7 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
                 expected_sha256 = _fetch_extension_sha256()
             except ChecksumUnavailableError as e:
                 logger.error(f"Refusing to install an unverified extension: {e}")
-                report("Could not verify the extension download", 0)
+                report(tr("Could not verify the extension download"), 0)
                 return False
             if not download_file(
                 EXTENSION_DOWNLOAD_URL,
@@ -287,10 +289,10 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
                 progress_hook=download_progress_hook,
                 expected_sha256=expected_sha256,
             ):
-                report("Extension download failed or was corrupted", 0)
+                report(tr("Extension download failed or was corrupted"), 0)
                 return False
 
-            report("Extracting extension...", 85)
+            report(tr("Extracting extension..."), 85)
 
             # Extract zip
             extract_dir = os.path.join(temp_dir, 'extracted')
@@ -304,19 +306,19 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
                 # Maybe it's directly in extract_dir
                 extension_source = extract_dir
 
-            report("Installing and enabling extension...", 90)
+            report(tr("Installing and enabling extension..."), 90)
 
             # Enabling adds it to org.gnome.shell's enabled-extensions, so it
             # stays on across logout/login; install_extension_from_local does it.
             if not install_extension_from_local(extension_source):
-                report("The extension couldn't be installed or turned on", 0)
+                report(tr("The extension couldn't be installed or turned on"), 0)
                 return False
 
-            report("Extension installed successfully!", 100)
+            report(tr("Extension installed successfully!"), 100)
             return True
 
     except Exception as e:
-        report(f"Installation failed: {e}", 0)
+        report(tr("Installation failed:") + f" {e}", 0)
         logger.error(f"Failed to download/install extension: {e}")
         return False
 

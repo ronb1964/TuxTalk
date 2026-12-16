@@ -16,5 +16,5 @@ for lang in "$@"; do
         --input="$template" --output-file="locale/$lang.po"
 done
 for po in locale/*.po; do
-    msgmerge --quiet --update --no-wrap --add-location=file --backup=none "$po" "$template"
+    msgmerge --quiet --update --no-fuzzy-matching --no-wrap --add-location=file --backup=none "$po" "$template"
 done

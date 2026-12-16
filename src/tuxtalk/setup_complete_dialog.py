@@ -11,6 +11,7 @@ from gi.repository import GLib, Gtk
 
 from . import desktop_detect, extension_helper
 from .config import saved_hold_key
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
 from .ui_style import more_below_bar
@@ -19,6 +20,10 @@ from .web_links import follow_links
 logger = setup_logger(__name__)
 
 _WIDTH = 480
+# The marks to say in the tip, in each command language (German has its own tip).
+_SAY_EXAMPLES = {"en": ("period", "comma", "new line"),
+                 "fr": ("point", "virgule", "à la ligne"),
+                 "es": ("punto", "coma", "nueva línea")}
 
 
 def _open_preferences():
@@ -40,33 +45,39 @@ def _ready_tips(is_flatpak):
     keys this user has, where the menu is, and launch at login when on."""
     from .config import load_config
     cfg = load_config()
-    # In German for German voice commands: the rest of TuxTalk is English, so
+    # In German for German voice commands even when the windows are English:
     # this line is how a German speaker learns the commands are theirs too.
-    # Neither "sag" nor "Sagen Sie": "zum Beispiel" suits everyone.
+    # Neither "sag" nor "Sagen Sie": "zum Beispiel" suits everyone. The menu
+    # item is named as the menu shows it.
+    menu_item = GLib.markup_escape_text(tr("Voice Commands...").rstrip("."))
+    lang = getattr(cfg, "command_language", "en")
     tips = (['💡 <span lang="de">Sprachbefehle gehen auch auf Deutsch, zum Beispiel „Komma“, '
              '„neue Zeile“ oder „Enter drücken“. Alle Befehle stehen im TuxTalk-Menü unter '
-             'Voice Commands.</span>']
-            if getattr(cfg, "command_language", "en") == "de"
-            else ['💡 Say "period", "comma" or "new line" as you talk'])
+             f'{menu_item}.</span>']
+            if lang == "de"
+            else ['💡 ' + tr('Say "{0}", "{1}" or "{2}" as you talk').format(
+                *_SAY_EXAMPLES.get(lang, _SAY_EXAMPLES["en"]))])
     if not is_flatpak and getattr(cfg, "toggle_hotkey", ""):
-        tips.append(f"⏯️ Or tap <b>{GLib.markup_escape_text(cfg.toggle_hotkey)}</b> "
-                    "to start, and tap it again to stop")
+        tips.append("⏯️ " + tr("Or tap <b>{key}</b> to start, and tap it again to stop").format(
+            key=GLib.markup_escape_text(cfg.toggle_hotkey)))
     # The portal registers only the two dictation keys, so not on the Flatpak.
     if not is_flatpak and getattr(cfg, "paste_last_hotkey", ""):
-        tips.append("📋 Typed into the wrong window? Press "
-                    f"<b>{GLib.markup_escape_text(cfg.paste_last_hotkey)}</b> to type it again")
+        tips.append("📋 " + tr("Typed into the wrong window? Press <b>{key}</b> to type it again")
+                    .format(key=GLib.markup_escape_text(cfg.paste_last_hotkey)))
     where = GLib.markup_escape_text(extension_helper.menu_location())
     if is_flatpak:
         # The desktop's shortcut settings hold the Flatpak's keys, not TuxTalk.
         tips.append("⚙️ " + GLib.markup_escape_text(desktop_detect.flatpak_hotkey_hint()))
-        tips.append(f"⚙️ Open the TuxTalk menu ({where}) for everything else")
+        tips.append("⚙️ " + tr("Open the TuxTalk menu ({where}) for everything else")
+                    .format(where=where))
     else:
-        tips.append(f"⚙️ Open the TuxTalk menu ({where}) to change these keys and more")
+        tips.append("⚙️ " + tr("Open the TuxTalk menu ({where}) to change these keys and more")
+                    .format(where=where))
     # Onboarding turns on launch at login (appimage_copy._start_at_login) and
     # records it only once its file is written: say so, and where to turn it off.
     if getattr(cfg, "launch_at_login", False):
-        tips.append("🔁 TuxTalk will start automatically when you log in "
-                    "(turn this off in Preferences → Dictation)")
+        tips.append("🔁 " + tr("TuxTalk will start automatically when you log in "
+                              "(turn this off in Preferences → Dictation)"))
     return tips
 
 
@@ -88,9 +99,10 @@ def _install_summary(vbox, appimage_installed, launcher_created):
     install_box.set_margin_top(10)
     if appimage_installed:
         install_box.pack_start(_centered(
-            '<span>📁 Installed to: <b>~/AppImages/TuxTalk.AppImage</b></span>'), False, False, 0)
+            '<span>📁 ' + tr('Installed to: <b>{path}</b>').format(
+                path='~/AppImages/TuxTalk.AppImage') + '</span>'), False, False, 0)
     if launcher_created:
-        install_box.pack_start(_centered('<span>✅ Added to Applications menu</span>'),
+        install_box.pack_start(_centered('<span>✅ ' + tr('Added to Applications menu') + '</span>'),
                                False, False, 0)
     vbox.pack_start(install_box, False, False, 0)
 
@@ -98,16 +110,18 @@ def _install_summary(vbox, appimage_installed, launcher_created):
 def _how_it_works(vbox, is_flatpak):
     """The three steps, naming the hold key the user has."""
     heading = Gtk.Label()
-    heading.set_markup('<b>🚀 How It Works</b>')
+    heading.set_markup('<b>🚀 ' + tr('How It Works') + '</b>')
     heading.set_halign(Gtk.Align.START)
     vbox.pack_start(heading, False, False, 0)
 
     steps_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     steps_box.set_margin_start(5)
     steps_box.set_margin_top(5)
-    hold_step = ("1. Hold your <b>Hold-to-talk</b> key" if is_flatpak
-                 else f"1. Hold <b>{GLib.markup_escape_text(saved_hold_key())}</b>")
-    for step in (hold_step, "2. Talk", "3. Let go: your words are typed where your cursor is"):
+    hold_step = (tr("1. Hold your <b>Hold-to-talk</b> key") if is_flatpak
+                 else tr("1. Hold {key}").format(
+                     key=f"<b>{GLib.markup_escape_text(saved_hold_key())}</b>"))
+    let_go = tr("3. Let go: your words are typed where your cursor is")
+    for step in (hold_step, tr("2. Talk"), let_go):
         step_label = Gtk.Label()
         step_label.set_markup(f'<span>{step}</span>')
         step_label.set_halign(Gtk.Align.START)
@@ -147,14 +161,16 @@ def _notes(vbox, extension_installed):
     # screen is seen once and dismissed, so the ask never interrupts dictation
     # later. The link opens in the user's default browser (follow_links).
     vbox.pack_start(_note(
-        '<span>Once you\'ve tried it out, I\'d love to hear how it\'s '
-        'working for you, good or bad. Leave a note on the '
-        '<a href="https://github.com/ronb1964/TuxTalk/discussions">'
-        'TuxTalk Discussions page</a>.</span>', width=55), False, False, 0)
+        '<span>' + tr('Once you\'ve tried it out, I\'d love to hear how it\'s '
+                      'working for you, good or bad. Leave a note on the '
+                      '<a href="{url}">TuxTalk Discussions page</a>.').format(
+            url="https://github.com/ronb1964/TuxTalk/discussions") + '</span>', width=55),
+        False, False, 0)
     if extension_installed:
         vbox.pack_start(_note(
-            '<span color="#FF9800"><b>Log out and back in</b> to start the '
-            'GNOME extension (TuxTalk in the top bar).</span>'), False, False, 0)
+            '<span color="#FF9800">' + tr('<b>Log out and back in</b> to start the '
+                                         'GNOME extension (TuxTalk in the top bar).')
+            + '</span>'), False, False, 0)
 
 
 def _restart_reminder(vbox):
@@ -167,9 +183,9 @@ def _restart_reminder(vbox):
     vbox.pack_start(restart_sep, False, False, 0)
 
     reminder = _centered(
-        '<span size="medium"><b>⚠️ One last step: restart your computer</b></span>\n'
-        '<span>Typing and hotkeys need a restart to activate. '
-        'Logging out is often not enough.</span>')
+        '<span size="medium"><b>⚠️ ' + tr('One last step: restart your computer')
+        + '</b></span>\n<span>' + tr('Typing and hotkeys need a restart to activate. '
+                                     'Logging out is often not enough.') + '</span>')
     reminder.set_line_wrap(True)
     reminder.set_max_width_chars(50)
     vbox.pack_start(reminder, False, False, 0)
@@ -179,9 +195,10 @@ def _confirm_and_restart(dialog, button):
     """Restart computer now: ask first (a reboot closes everything), mark
     first run done, and reboot once the AppImage copy has finished."""
     resp = show_message(
-        dialog, Gtk.MessageType.QUESTION, "Restart now?",
-        "Save any work in your other apps first — this will close everything.",
-        [("Cancel", Gtk.ResponseType.CANCEL), ("Restart computer now", Gtk.ResponseType.OK)],
+        dialog, Gtk.MessageType.QUESTION, tr("Restart now?"),
+        tr("Save any work in your other apps first — this will close everything."),
+        [(tr("Cancel"), Gtk.ResponseType.CANCEL),
+         (tr("Restart computer now"), Gtk.ResponseType.OK)],
         destructive=Gtk.ResponseType.OK)
     if resp != Gtk.ResponseType.OK:
         return
@@ -200,10 +217,10 @@ def _confirm_and_restart(dialog, button):
         logger.error(f"Could not mark first run complete; aborting reboot: {e}")
         show_message(dialog,
                      Gtk.MessageType.WARNING,
-                     "Couldn't finish setup",
-                     "TuxTalk couldn't save its setup state, so it won't restart "
-                     "automatically. Please restart your computer yourself in a "
-                     "moment to finish.")
+                     tr("Couldn't finish setup"),
+                     tr("TuxTalk couldn't save its setup state, so it won't restart "
+                        "automatically. Please restart your computer yourself in a "
+                        "moment to finish."))
         return
     from tuxtalk import appimage_copy
     appimage_copy.reboot_when_copied(dialog, button)
@@ -232,8 +249,8 @@ def _buttons(dialog, needs_restart, model_ready=True):
         dialog.response(Gtk.ResponseType.OK)
 
     if needs_restart:
-        left = _button("I'll restart later", 150, close)
-        main = _button("Restart computer now", 150,
+        left = _button(tr("I'll restart later"), 150, close)
+        main = _button(tr("Restart computer now"), 150,
                        lambda button: _confirm_and_restart(dialog, button), main=True)
     else:
         def open_preferences(_button):
@@ -242,11 +259,11 @@ def _buttons(dialog, needs_restart, model_ready=True):
             _open_preferences()
             dialog.response(Gtk.ResponseType.APPLY)     # not also the practice run
         # Setup is finished here, so it is safe to send the user to Preferences.
-        left = _button("Open Preferences", 150, open_preferences)
+        left = _button(tr("Open Preferences"), 150, open_preferences)
         left.set_tooltip_text(
-            "Adjust models, hotkeys, punctuation, the recording indicator and more")
+            tr("Adjust models, hotkeys, punctuation, the recording indicator and more"))
         # Without a model there's nothing to start using yet.
-        main = _button("Start Using TuxTalk!" if model_ready else "Continue", 180, close,
+        main = _button(tr("Start Using TuxTalk!") if model_ready else tr("Continue"), 180, close,
                        main=True)
     button_box.pack_start(left, False, False, 0)
     button_box.pack_start(main, False, False, 0)
@@ -289,7 +306,8 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     is on: a tickbox, ticked, when dictating can work straight away."""
     from .window_fit import fit_dialog_to_screen
     ready_now = model_ready and not needs_restart
-    dialog = Gtk.Dialog(title="TuxTalk - Ready!" if ready_now else "TuxTalk - Setup Complete")
+    dialog = Gtk.Dialog(title=tr("TuxTalk - Ready!") if ready_now
+                        else tr("TuxTalk - Setup Complete"))
     dialog.set_border_width(0)
     fit_dialog_to_screen(dialog, _WIDTH, -1)  # auto-height, resizable; capped when realized
     dialog.set_position(Gtk.WindowPosition.CENTER)
@@ -298,13 +316,14 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     content.set_spacing(0)
     scrolled, vbox, text_cap = _text_area(content)
 
-    vbox.pack_start(_centered('<span size="x-large"><b>Setup Complete!</b></span>'),
+    vbox.pack_start(_centered('<span size="x-large"><b>' + tr('Setup Complete!') + '</b></span>'),
                     False, False, 0)
-    ready = ('TuxTalk is ready to use.' if not needs_restart else
-             'TuxTalk is ready to use once your computer restarts.')
+    ready = (tr('TuxTalk is ready to use.') if not needs_restart else
+             tr('TuxTalk is ready to use once your computer restarts.'))
     vbox.pack_start(_centered(ready if model_ready else
-                              '<span color="#FF9800"><b>The speech model isn\'t downloaded '
-                              'yet.</b>\nTuxTalk asks to download it when it starts.</span>',
+                              '<span color="#FF9800">' + tr(
+                                  '<b>The speech model isn\'t downloaded yet.</b>\n'
+                                  'TuxTalk asks to download it when it starts.') + '</span>',
                               top=4), False, False, 0)
     _install_summary(vbox, appimage_installed, launcher_created)
     sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
@@ -329,7 +348,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     content.pack_start(more_below_bar(scrolled), False, False, 0)
     practice = None
     if model_ready and not needs_restart:
-        practice = Gtk.CheckButton(label="Next, try a first dictation in a practice box",
+        practice = Gtk.CheckButton(label=tr("Next, try a first dictation in a practice box"),
                                    active=True, halign=Gtk.Align.CENTER)
         practice.set_margin_top(10)
         content.pack_start(practice, False, False, 0)

@@ -19,6 +19,7 @@ from gi.repository import Gdk, GLib, Gtk
 
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
 from .hotkey_labels import layout_label
+from .i18n import tr
 from .hotkey_test_devices import flush_pending_events, hotkey_test_helper, read_ready
 from .hotkey_test_keys import (captured_key_problem, evdev_key_action, evdev_key_name,
                                gtk_key_name, hotkeys_to_save, loggable_key, service_hears)
@@ -29,12 +30,24 @@ from .ui_style import framed_dialog
 
 logger = setup_logger(__name__)
 
-_TITLES = {"hold": "Push-to-talk", "toggle": "Toggle mode"}
-_CAPTURE_PROMPT = ('<span background="#FFA500" color="white"> Press F1 to F12, Right Ctrl, '
-                   'Right Alt, Scroll Lock or Left Ctrl+Space to set the hotkey... '
-                   '(ESC to cancel) </span>')
-_CAPTURE_WORDS = ("Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space, "
-                  "or Esc to cancel.")
+
+
+def _title(which):
+    """The name of the *which* key ("hold" or "toggle"), as its row shows it."""
+    return tr("Push-to-talk") if which == "hold" else tr("Toggle mode")
+
+
+def _capture_words():
+    """What Change Key asks for, said to a screen reader."""
+    return tr("Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space, "
+              "or Esc to cancel.")
+
+
+def _capture_prompt():
+    """What Change Key asks for, shown while it waits."""
+    return ('<span background="#FFA500" color="white"> '
+            + tr("Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space "
+                 "to set the hotkey... (ESC to cancel)") + ' </span>')
 
 # A GTK key event with Alt (MOD1), Ctrl or Super held is not a dictation key:
 # GNOME delivers Alt+F8 (begin-resize binding) to focused windows, and
@@ -56,19 +69,20 @@ def _gtk_key(event):
                         bool(event.state & Gdk.ModifierType.CONTROL_MASK))
 
 
-def _hotkey_test_row(title, key):
+def _hotkey_test_row(which, key):
     """(row, label, button, status) for one key in the hotkey test: "Push-to-
     talk: F8", a Change Key button a screen reader names by its key, and how
     the key tested."""
     row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     label = Gtk.Label(xalign=0)
-    label.set_markup(f'<b>{title}:</b> {layout_label(key)}')
+    label.set_markup(f'<b>{_title(which)}:</b> {layout_label(key)}')
     label.set_size_request(200, -1)
-    button = Gtk.Button(label="Change Key")
+    button = Gtk.Button(label=tr("Change Key"))
     button.set_size_request(120, -1)
-    button.get_accessible().set_name(f"Change the {title.lower()} key")
+    button.get_accessible().set_name(
+        tr("Change the {name} key").format(name=_title(which).lower()))
     status = Gtk.Label(xalign=0)
-    status.set_markup('<span color="#999999">Not tested</span>')
+    status.set_markup('<span color="#999999">' + tr('Not tested') + '</span>')
     row.pack_start(label, False, False, 0)
     row.pack_start(button, False, False, 0)
     row.pack_start(status, True, True, 0)
@@ -81,8 +95,9 @@ def _key_seen(service_can_read):
     keyboards, or reads them through a hotkey helper too old for the key
     (hotkey_test_keys.service_hears)."""
     if service_can_read:
-        return '<span color="#4CAF50">✓ Working!</span>', "Working"
-    return '<span color="#FF9800">✓ Seen, not active yet</span>', "Seen, not active yet"
+        return '<span color="#4CAF50">✓ ' + tr('Working!') + '</span>', tr("Working")
+    seen = tr("Seen, not active yet")
+    return f'<span color="#FF9800">✓ {seen}</span>', seen
 
 
 def _hotkey_test_notice(service_can_read):
@@ -93,14 +108,14 @@ def _hotkey_test_notice(service_can_read):
     from tuxtalk import uinput_helper
     from tuxtalk import secure_input
     if uinput_helper.input_group_pending_restart():
-        return ("TuxTalk can't read the keyboard yet. These keys will work "
-                "once you restart your computer to finish the typing setup.")
+        return tr("TuxTalk can't read the keyboard yet. These keys will work "
+                  "once you restart your computer to finish the typing setup.")
     if secure_input.can_install()[0]:
         # The hotkey helper: its hotkeys work as soon as it's installed.
-        return (f"TuxTalk can't read the keyboard yet. Open {uinput_helper.FIX_TYPING_PATH} "
-                "and these keys will work.")
-    return (f"TuxTalk can't read the keyboard yet. Open {uinput_helper.FIX_TYPING_PATH}, "
-            "then restart your computer, and these keys will work.")
+        return tr("TuxTalk can't read the keyboard yet. Open {where} and these keys "
+                  "will work.").format(where=uinput_helper.FIX_TYPING_PATH)
+    return tr("TuxTalk can't read the keyboard yet. Open {where}, then restart your "
+              "computer, and these keys will work.").format(where=uinput_helper.FIX_TYPING_PATH)
 
 
 def _reading_notice(keyboards, keys):
@@ -123,13 +138,15 @@ def _reading_notice(keyboards, keys):
     reason = secure_input.outdated_reason(version)
     uncertain = reason == secure_input.ALSO_MICE_REASON
     if uncertain:
-        which = "these keys may not reach"
+        notice = tr("{reason}, so these keys may not reach TuxTalk yet. Preferences, "
+                    "System, Show system check, Update Hotkey Helper updates it.")
     elif secure_input.missed_keyboard_reason(version):
-        which = "keys from that keyboard don't reach"
+        notice = tr("{reason}, so keys from that keyboard don't reach TuxTalk yet. "
+                    "Preferences, System, Show system check, Update Hotkey Helper updates it.")
     else:
-        which = "some of these keys may not reach"
-    return (f"{reason}, so {which} TuxTalk yet. Preferences, System, Show system check, "
-            "Update Hotkey Helper updates it.", uncertain)
+        notice = tr("{reason}, so some of these keys may not reach TuxTalk yet. Preferences, "
+                    "System, Show system check, Update Hotkey Helper updates it.")
+    return notice.format(reason=reason), uncertain
 
 
 def _evdev():
@@ -195,26 +212,27 @@ class HotkeyTestDialog:
         self._heard_by_reader = set()
         self._notice_gone_once_heard = False     # see _reading_notice
         self.rows = {}              # "hold"/"toggle": (label, Change Key button, status)
-        self.status_words = {"hold": "Not tested", "toggle": "Not tested"}
+        self.status_words = {"hold": tr("Not tested"), "toggle": tr("Not tested")}
         self.dialog = self._build()
 
     def _build(self):
         """The window: a row for each key, the status lines and Continue."""
         dialog, content = framed_dialog(
-            "Test Your Hotkeys", (550, 420), "Configure Your Hotkeys",
-            "Test both hotkeys to ensure they work on your system:")
+            tr("Test Your Hotkeys"), (550, 420), tr("Configure Your Hotkeys"),
+            tr("Test both hotkeys to ensure they work on your system:"))
 
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         rows_box.set_margin_top(10)
-        for which, title in _TITLES.items():
-            row, label, button, status = _hotkey_test_row(title, self.keys[which])
+        for which in ("hold", "toggle"):
+            row, label, button, status = _hotkey_test_row(which, self.keys[which])
             button.connect("clicked", self._on_change, which)
             self.rows[which] = (label, button, status)
             rows_box.pack_start(row, False, False, 0)
         content.pack_start(rows_box, False, False, 0)
 
         ready_label = Gtk.Label()
-        ready_label.set_markup('<span>Hold each hotkey, then release to confirm it works</span>')
+        ready_label.set_markup(
+            '<span>' + tr('Hold each hotkey, then release to confirm it works') + '</span>')
         ready_label.set_xalign(0)
         ready_label.set_halign(Gtk.Align.CENTER)
         ready_label.set_margin_top(2)
@@ -228,7 +246,7 @@ class HotkeyTestDialog:
         content.pack_start(self.keyboard_notice, False, False, 0)
 
         self.capture_instruction = Gtk.Label()
-        self.capture_instruction.set_markup(_CAPTURE_PROMPT)
+        self.capture_instruction.set_markup(_capture_prompt())
         self.capture_instruction.set_margin_top(10)
         self.capture_instruction.set_no_show_all(True)
         content.pack_start(self.capture_instruction, False, False, 0)
@@ -239,8 +257,9 @@ class HotkeyTestDialog:
 
         info_label = Gtk.Label()
         info_label.set_markup(
-            '<span><i>💡 Both keys work: hold one to talk, or tap the other to start '
-            'and stop. You can change them anytime in Preferences.</i></span>')
+            '<span><i>💡 ' + tr('Both keys work: hold one to talk, or tap the other to start '
+                               'and stop. You can change them anytime in Preferences.')
+            + '</i></span>')
         info_label.set_line_wrap(True)
         info_label.set_xalign(0)
         info_label.set_margin_top(15)
@@ -248,14 +267,14 @@ class HotkeyTestDialog:
 
         conflict_label = Gtk.Label()
         conflict_label.set_markup(
-            '<span><i>⚠️ If a key doesn\'t respond, it may be used by another '
-            'application.</i></span>')
+            '<span><i>⚠️ ' + tr('If a key doesn\'t respond, it may be used by another '
+                               'application.') + '</i></span>')
         conflict_label.set_line_wrap(True)
         conflict_label.set_xalign(0)
         conflict_label.set_opacity(0.85)
         content.pack_start(conflict_label, False, False, 0)
 
-        continue_button = Gtk.Button(label="Continue")
+        continue_button = Gtk.Button(label=tr("Continue"))
         continue_button.get_style_context().add_class("suggested-action")
         dialog.add_action_widget(continue_button, Gtk.ResponseType.OK)  # keys saved after run()
         return dialog
@@ -264,7 +283,7 @@ class HotkeyTestDialog:
         """Change Key: the next key pressed becomes the *which* key."""
         self.capturing = which
         self.capture_instruction.show()
-        self._announce(which, _CAPTURE_WORDS)
+        self._announce(which, _capture_words())
         for _label, button, _status in self.rows.values():
             button.set_sensitive(False)
 
@@ -272,7 +291,7 @@ class HotkeyTestDialog:
         """Change Key is no longer waiting for a key."""
         which, self.capturing = self.capturing, None
         self.capture_instruction.hide()
-        self.capture_instruction.set_markup(_CAPTURE_PROMPT)
+        self.capture_instruction.set_markup(_capture_prompt())
         for _label, button, _status in self.rows.values():
             button.set_sensitive(True)
         if which is not None:
@@ -333,12 +352,13 @@ class HotkeyTestDialog:
             # Stay in capture mode so the user can press another key.
             self.capture_instruction.set_markup(
                 f'<span background="#E57373" color="white"> '
-                f'{GLib.markup_escape_text(problem)} (ESC to cancel) </span>')
-            self._announce(self.capturing, f"{problem} Press another key, or Esc to cancel.")
+                f'{GLib.markup_escape_text(problem)} {tr("(ESC to cancel)")} </span>')
+            self._announce(self.capturing,
+                           f'{problem} {tr("Press another key, or Esc to cancel.")}')
             return
         self.keys[self.capturing] = keyname
         label = self.rows[self.capturing][0]
-        label.set_markup(f'<b>{_TITLES[self.capturing]}:</b> {layout_label(keyname)}')
+        label.set_markup(f'<b>{_title(self.capturing)}:</b> {layout_label(keyname)}')
         self._show_status(self.capturing, keyname)
         if self._reading_now:
             # A key the helper reading them is too old for brings the notice,

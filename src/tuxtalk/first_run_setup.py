@@ -11,6 +11,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
 from .hotkey_test_dialog import show_hotkey_test_dialog
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
 from .setup_complete_dialog import show_setup_complete_dialog
@@ -73,10 +74,12 @@ def _ask_retry_download(model):
     to use a smaller model."""
     from .recommend import model_title
     answer = show_message(
-        None, Gtk.MessageType.QUESTION, f"Try downloading {model_title(model)} again?",
-        "The download didn't finish, often just a slow moment on the network. "
-        "You can try again, or use a smaller model for now and switch later.",
-        [("Use a Smaller Model", Gtk.ResponseType.NO), ("Try Again", Gtk.ResponseType.YES)],
+        None, Gtk.MessageType.QUESTION,
+        tr("Try downloading {model} again?").format(model=model_title(model)),
+        tr("The download didn't finish, often just a slow moment on the network. "
+           "You can try again, or use a smaller model for now and switch later."),
+        [(tr("Use a Smaller Model"), Gtk.ResponseType.NO),
+         (tr("Try Again"), Gtk.ResponseType.YES)],
         default=Gtk.ResponseType.YES)
     return answer == Gtk.ResponseType.YES
 
@@ -86,10 +89,10 @@ def _tell_using_smaller_model(chosen, used):
     from .recommend import model_title
     show_message(None,
                  Gtk.MessageType.INFO,
-                 f"Using {model_title(used)} for now",
-                 f"{model_title(chosen)} couldn't be downloaded, so TuxTalk will use "
-                 f"{model_title(used)}. To switch later, open Preferences, Dictation and "
-                 "click Use Recommended.")
+                 tr("Using {model} for now").format(model=model_title(used)),
+                 tr("{chosen} couldn't be downloaded, so TuxTalk will use {used}. To switch "
+                    "later, open Preferences, Dictation and click Use Recommended.").format(
+                     chosen=model_title(chosen), used=model_title(used)))
 
 
 def _use(model, device=None):

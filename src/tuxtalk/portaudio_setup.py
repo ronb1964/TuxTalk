@@ -6,6 +6,7 @@ import os
 import shutil
 
 from . import pkexec_runner
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -54,12 +55,12 @@ def install_portaudio_with_pkexec():
     """Install PortAudio with the system's package manager, through pkexec.
     Returns (success, the message the welcome screen shows)."""
     if portaudio_installed():
-        return (True, "PortAudio is already installed!")
+        return (True, tr("PortAudio is already installed!"))
     pm_name, install_cmd = get_portaudio_install_command()
 
     if not pm_name:
-        return (False, "Could not detect your package manager.\n"
-                      "Please install PortAudio manually:\n"
+        return (False, tr("Could not detect your package manager.\n"
+                          "Please install PortAudio manually:") + "\n"
                       "  Ubuntu/Debian: sudo apt install libportaudio2\n"
                       "  Fedora: sudo dnf install portaudio\n"
                       "  Arch: sudo pacman -S portaudio")
@@ -69,24 +70,24 @@ def install_portaudio_with_pkexec():
         outcome = pkexec_runner.run(install_cmd, pkexec_runner.INSTALL_TIMEOUT_S)
     except OSError as e:
         logger.error(f"Error installing PortAudio: {e}")
-        return (False, f"Error: {e}")
+        return (False, tr("Error: {error}").format(error=e))
     if outcome.status in (pkexec_runner.DONE, pkexec_runner.UNKNOWN):
         # Past the time limit the install ran on as root: whether it's there
         # now says how it went.
         if portaudio_installed():
             logger.info("PortAudio installed successfully")
-            return (True, "PortAudio installed successfully!")
-        return (False, "Installation appeared to succeed but PortAudio not found. "
-                       "You may need to restart TuxTalk.")
+            return (True, tr("PortAudio installed successfully!"))
+        return (False, tr("Installation appeared to succeed but PortAudio was not found. "
+                          "You may need to restart TuxTalk."))
     if outcome.status == pkexec_runner.DECLINED:
         logger.info("User cancelled pkexec authentication for PortAudio install")
-        return (False, "Installation was cancelled.")
+        return (False, tr("Installation was cancelled."))
     if outcome.status == pkexec_runner.TIMED_OUT:
         logger.error("PortAudio installation timed out")
-        return (False, "Installation timed out. Please try again or install manually.")
+        return (False, tr("Installation timed out. Please try again or install manually."))
     if outcome.status == pkexec_runner.MISSING:
         logger.error("pkexec not found")
-        return (False, "pkexec not found. Please install polkit or install PortAudio manually.")
-    error_msg = outcome.detail or "Unknown error"
+        return (False, tr("pkexec not found. Please install polkit or install PortAudio manually."))
+    error_msg = outcome.detail or tr("Unknown error")
     logger.error(f"Failed to install PortAudio: {error_msg}")
-    return (False, f"Installation failed:\n{error_msg}")
+    return (False, tr("Installation failed:") + f"\n{error_msg}")

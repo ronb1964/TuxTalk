@@ -14,6 +14,7 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -28,57 +29,59 @@ _DESKTOP_NAMES = {
 }
 _DOWNLOADS_PAGE = "https://github.com/ronb1964/TuxTalk/releases"
 
-# How to set the keys, by desktop: precise steps for KDE and GNOME, generic
-# wording for other portal desktops (e.g. Hyprland).
-_HOW_TO_SET = {
-    "kde": ("To set your keys on KDE Plasma:",
-            "When TuxTalk starts, KDE pops up a <b>“Global Shortcuts "
-            "Requested”</b> window for <b>Hold to talk</b> and "
-            "<b>Toggle dictation</b>. Click the button next to each, press "
-            "the key you want (for example F8, then F9), and confirm.\n"
-            "<i>You can change these any time later in "
-            "System Settings → Keyboard → Shortcuts (under Applications).</i>"),
-    "gnome": ("To set your keys on GNOME:",
-              "When TuxTalk starts, GNOME pops up an <b>Add Keyboard "
-              "Shortcuts</b> window listing <b>Hold to talk</b> and "
-              "<b>Toggle dictation</b>. For each one you want to use:\n"
-              "1. Click the <b>pencil</b> icon on that row.\n"
-              "2. Click <b>Allow</b> on the “inhibit shortcuts” prompt "
-              "(that’s just GNOME letting it capture your key).\n"
-              "3. Press the key you want (for example F8, then F9).\n"
-              "4. Click <b>Add</b> to save.\n"
-              "<i>You can change these any time later in "
-              "Settings → Keyboard → Keyboard Shortcuts.</i>"),
-    "other": ("To set your keys:",
-              "When TuxTalk starts (after you finish these screens), your "
-              "desktop’s global-shortcuts prompt lets you bind <b>Hold to "
-              "talk</b> and <b>Toggle dictation</b> — press the key you want "
-              "for each when it appears.\n"
-              "<i>If no prompt shows, you can assign them later in your "
-              "desktop’s keyboard-shortcut settings, under <b>TuxTalk</b>.</i>"),
-}
 
-# The "type into other apps" consent (the RemoteDesktop portal) differs by
-# desktop, and each has a gotcha worth calling out:
-#  - GNOME defaults its "Allow Remote Interaction" switch to OFF; click
-#    Share without it and dictation types nothing while beeps still play.
-#  - KDE opens a fresh remote-control session per dictation, so it shows a
-#    "Started Remote Desktop" popup EVERY time. "Allow restoring" only
-#    stops the APPROVAL dialog re-asking — the popup is a separate KDE
-#    notification, turned off in System Settings.
-_PERMISSION_NOTE = {
-    "kde": ("💡 The first time you dictate, KDE's <b>Remote Control</b> window "
-            "asks to allow controlling input — check <b>Allow restoring on "
-            "future sessions</b>, then <b>Approve</b> (a one-time OK). KDE also "
-            "shows a small notification after each dictation; the <b>last setup "
-            "screen</b> shows how to turn it off."),
-    "gnome": ("💡 The first time you dictate, GNOME asks to allow typing into "
-              "other apps. Turn <b>on</b> the <b>Allow Remote Interaction</b> "
-              "switch, keep <b>Remember This Selection</b> checked, and click "
-              "<b>Share</b> — just once."),
-    "other": ("💡 The first time you dictate, your desktop will ask permission "
-              "to type into other apps — approve it once."),
-}
+def _how_to_set(kind):
+    """(heading, steps) for setting the keys on a *kind* of desktop
+    (_desktop_kind): precise steps for KDE and GNOME, general words for the
+    other portal desktops (Hyprland)."""
+    if kind == "kde":
+        return (tr("To set your keys on KDE Plasma:"),
+                tr("When TuxTalk starts, KDE pops up a <b>“Global Shortcuts "
+                   "Requested”</b> window for <b>Hold to talk</b> and "
+                   "<b>Toggle dictation</b>. Click the button next to each, press "
+                   "the key you want (for example F8, then F9), and confirm.\n"
+                   "<i>You can change these any time later in "
+                   "System Settings → Keyboard → Shortcuts (under Applications).</i>"))
+    if kind == "gnome":
+        return (tr("To set your keys on GNOME:"),
+                tr("When TuxTalk starts, GNOME pops up an <b>Add Keyboard "
+                   "Shortcuts</b> window listing <b>Hold to talk</b> and "
+                   "<b>Toggle dictation</b>. For each one you want to use:\n"
+                   "1. Click the <b>pencil</b> icon on that row.\n"
+                   "2. Click <b>Allow</b> on the “inhibit shortcuts” prompt "
+                   "(that’s just GNOME letting it capture your key).\n"
+                   "3. Press the key you want (for example F8, then F9).\n"
+                   "4. Click <b>Add</b> to save.\n"
+                   "<i>You can change these any time later in "
+                   "Settings → Keyboard → Keyboard Shortcuts.</i>"))
+    return (tr("To set your keys:"),
+            tr("When TuxTalk starts (after you finish these screens), your "
+               "desktop’s global-shortcuts prompt lets you bind <b>Hold to "
+               "talk</b> and <b>Toggle dictation</b> — press the key you want "
+               "for each when it appears.\n"
+               "<i>If no prompt shows, you can assign them later in your "
+               "desktop’s keyboard-shortcut settings, under <b>TuxTalk</b>.</i>"))
+
+
+def _permission_note(kind):
+    """The "type into other apps" consent (the RemoteDesktop portal) on a
+    *kind* of desktop. GNOME's "Allow Remote Interaction" switch starts off,
+    and sharing without it types nothing while the beeps still play. KDE
+    opens a remote-control session for each dictation, so its popup shows
+    every time: "Allow restoring" only stops the approval asking again."""
+    if kind == "kde":
+        return tr("💡 The first time you dictate, KDE's <b>Remote Control</b> window "
+                  "asks to allow controlling input — check <b>Allow restoring on "
+                  "future sessions</b>, then <b>Approve</b> (a one-time OK). KDE also "
+                  "shows a small notification after each dictation; the <b>last setup "
+                  "screen</b> shows how to turn it off.")
+    if kind == "gnome":
+        return tr("💡 The first time you dictate, GNOME asks to allow typing into "
+                  "other apps. Turn <b>on</b> the <b>Allow Remote Interaction</b> "
+                  "switch, keep <b>Remember This Selection</b> checked, and click "
+                  "<b>Share</b> — just once.")
+    return tr("💡 The first time you dictate, your desktop will ask permission "
+              "to type into other apps — approve it once.")
 
 
 def globalshortcuts_available():
@@ -106,7 +109,7 @@ def shortcut_support():
     """Return (supported: bool, friendly_desktop_name: str) for the hotkey."""
     raw = os.environ.get("XDG_CURRENT_DESKTOP", "")
     base = raw.split(":")[0].upper() if raw else ""
-    name = _DESKTOP_NAMES.get(base, (raw.split(":")[0] or "your desktop"))
+    name = _DESKTOP_NAMES.get(base, (raw.split(":")[0] or tr("your desktop")))
     # Known-unsupported by name (also lets us preview the message via env).
     if base in _NO_GLOBALSHORTCUTS:
         return (False, name)
@@ -161,24 +164,27 @@ def build_unsupported_desktop_section(vbox, desktop_name, dialog):
     pulse = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     pulse.get_style_context().add_class('tt-required')
     pulse.pack_start(_text(
-        f'<span size="large" foreground="#ffffff"><b>🛑 The dictation hotkey '
-        f'won’t work on {esc(desktop_name)}</b></span>', width=54), False, False, 0)
+        '<span size="large" foreground="#ffffff"><b>🛑 '
+        + tr('The dictation hotkey won’t work on {desktop}').format(desktop=esc(desktop_name))
+        + '</b></span>', width=54), False, False, 0)
     pulse.pack_start(_text(
-        '<span size="medium" foreground="#ffffff">TuxTalk’s hotkey relies on '
-        f'your desktop’s <b>global-shortcut</b> system, and <b>{esc(desktop_name)}'
-        '</b> doesn’t provide it. The Flatpak will open, but the Hold-to-talk and '
-        'Toggle keys can’t be registered — so there is no key to press.</span>',
+        '<span size="medium" foreground="#ffffff">'
+        + tr('TuxTalk’s hotkey relies on your desktop’s <b>global-shortcut</b> system, and '
+             '<b>{desktop}</b> doesn’t provide it. The Flatpak will open, but the '
+             'Hold-to-talk and Toggle keys can’t be registered — so there is no key to '
+             'press.').format(desktop=esc(desktop_name)) + '</span>',
         width=54, top=6), False, False, 0)
     box.pack_start(pulse, False, False, 0)
 
     box.pack_start(_text(
-        '<span size="medium" foreground="#ffffff"><b>Good news — another '
-        'TuxTalk package works on your desktop.</b></span> '
-        '<span size="medium">Pick the one for your system; they all use a '
-        'method that works everywhere:</span>', width=56, start=10, top=12), False, False, 0)
+        '<span size="medium" foreground="#ffffff"><b>'
+        + tr('Good news — another TuxTalk package works on your desktop.')
+        + '</b></span> <span size="medium">'
+        + tr('Pick the one for your system; they all use a method that works everywhere:')
+        + '</span>', width=56, start=10, top=12), False, False, 0)
     box.pack_start(_text(
         '<span size="medium">'
-        '• <b>AppImage</b> — runs on any Linux, nothing to install\n'
+        + tr('• <b>AppImage</b> — runs on any Linux, nothing to install') + '\n'
         '• <b>.deb</b> — Debian, Ubuntu, Linux Mint\n'
         '• <b>.rpm</b> — Fedora, openSUSE\n'
         '• <b>AUR</b> — Arch, CachyOS, EndeavourOS'
@@ -187,7 +193,7 @@ def build_unsupported_desktop_section(vbox, desktop_name, dialog):
     btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
     btn_box.set_margin_start(10)
     btn_box.set_margin_top(14)
-    download_btn = Gtk.Button(label="⬇  Open the Downloads Page")
+    download_btn = Gtk.Button(label="⬇  " + tr("Open the Downloads Page"))
     download_btn.get_style_context().add_class("suggested-action")
     download_btn.connect("clicked", lambda _button: _open_downloads_page(dialog))
     btn_box.pack_start(download_btn, False, False, 0)
@@ -223,10 +229,10 @@ def _required_note():
     # the other icons; keep it OUTSIDE the white span or the colour override flattens it.
     must_do = _text(
         '<span size="x-large">⚠️</span>  '
-        '<span size="medium" foreground="#ffffff"><b>You’ll set your key at '
-        'the end: once you finish these setup screens, TuxTalk starts and '
-        'your desktop pops up a window to bind it (about 30 seconds). It '
-        'won’t dictate until you do.</b></span>', width=56)
+        '<span size="medium" foreground="#ffffff"><b>'
+        + tr('You’ll set your key at the end: once you finish these setup screens, TuxTalk '
+             'starts and your desktop pops up a window to bind it (about 30 seconds). It '
+             'won’t dictate until you do.') + '</b></span>', width=56)
     pulse = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
     pulse.get_style_context().add_class('tt-required')
     pulse.pack_start(must_do, False, False, 0)
@@ -247,25 +253,27 @@ def build_shortcut_setup_section(vbox, has_gnome):
     """
     box = _section_box()
     header = Gtk.Label()
-    header.set_markup('<span size="large"><b>🔴 Required: Set Your Dictation Key</b></span>')
+    header.set_markup('<span size="large"><b>🔴 ' + tr('Required: Set Your Dictation Key')
+                      + '</b></span>')
     header.set_halign(Gtk.Align.START)
     box.pack_start(header, False, False, 0)
     pulse = _required_note()
     box.pack_start(pulse, False, False, 0)
 
     box.pack_start(_text(
-        '<span size="medium">Typing into your apps then works automatically — no '
-        'drivers, groups, or reboot needed. You just pick which key(s) start '
-        'dictation. TuxTalk offers <b>two</b>, and you can set either or both:</span>',
+        '<span size="medium">'
+        + tr('Typing into your apps then works automatically — no drivers, groups, or '
+             'reboot needed. You just pick which key(s) start dictation. TuxTalk offers '
+             '<b>two</b>, and you can set either or both:') + '</span>',
         start=10, top=5), False, False, 0)
     box.pack_start(_text(
         '<span size="medium">'
-        '🎤 <b>“Hold to talk”</b> — hold it while you speak (push-to-talk)\n'
-        '🔁 <b>“Toggle dictation”</b> — tap once to start, tap again to stop'
-        '</span>', start=20, top=8), False, False, 0)
+        '🎤 ' + tr('<b>“Hold to talk”</b> — hold it while you speak (push-to-talk)')
+        + '\n🔁 ' + tr('<b>“Toggle dictation”</b> — tap once to start, tap again to stop')
+        + '</span>', start=20, top=8), False, False, 0)
 
     kind = _desktop_kind(has_gnome)
-    how_title, steps = _HOW_TO_SET[kind]
+    how_title, steps = _how_to_set(kind)
     how_label = Gtk.Label()
     how_label.set_markup(f'<span size="medium"><b>{how_title}</b></span>')
     how_label.set_halign(Gtk.Align.START)
@@ -274,7 +282,7 @@ def build_shortcut_setup_section(vbox, has_gnome):
     box.pack_start(how_label, False, False, 0)
     box.pack_start(_text(f'<span size="medium">{steps}</span>', start=20, top=4),
                    False, False, 0)
-    box.pack_start(_text(f'<span size="medium"><i>{_PERMISSION_NOTE[kind]}</i></span>',
+    box.pack_start(_text(f'<span size="medium"><i>{_permission_note(kind)}</i></span>',
                          start=10, top=10), False, False, 0)
 
     _framed(vbox, box)

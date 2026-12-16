@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 12:50-0500\n"
+"POT-Creation-Date: 2026-12-16 13:02-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,10 +17,660 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: download_progress_dialog.py
+msgid "CUDA Libraries"
+msgstr "Bibliotecas CUDA"
+
+#: download_progress_dialog.py
+msgid "GNOME Extension"
+msgstr "Extensión de GNOME"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "{model} AI Model"
+msgstr "Modelo de IA {model}"
+
+#: download_progress_dialog.py
+msgid "Setting up TuxTalk"
+msgstr "Configurando TuxTalk"
+
+#: download_progress_dialog.py
+msgid "Downloading optional components..."
+msgstr "Descargando componentes opcionales..."
+
+#: download_progress_dialog.py
+msgid "Can't stop"
+msgstr "No se puede parar"
+
+#: download_progress_dialog.py setup_complete_dialog.py
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: download_progress_dialog.py
+msgid "This takes a moment and can't be stopped partway"
+msgstr "Tarda un momento y no se puede parar a mitad"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "Cancel {name}"
+msgstr "Cancelar {name}"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "{name} can't be stopped"
+msgstr "{name} no se puede parar"
+
+#: download_progress_dialog.py
+msgid "Waiting to start..."
+msgstr "Esperando para empezar..."
+
+#: download_progress_dialog.py
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "{name} cancelled"
+msgstr "{name} cancelado"
+
+#: download_progress_dialog.py
+msgid "Complete!"
+msgstr "¡Completado!"
+
+#: download_progress_dialog.py
+msgid "Done"
+msgstr "Hecho"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "{name} done"
+msgstr "{name} hecho"
+
+#: download_progress_dialog.py
+msgid "Failed"
+msgstr "Error"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "{name} failed"
+msgstr "Falló {name}"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "Downloading {model}"
+msgstr "Descargando {model}"
+
+#: download_progress_dialog.py
+msgid "One-time download. Everything runs on this computer, and the other model is deleted afterwards."
+msgstr "Descarga única. Todo funciona en este ordenador y el otro modelo se borra después."
+
+#: download_progress_dialog.py
+msgid "AI model"
+msgstr "Modelo de IA"
+
+#: download_progress_dialog.py
+msgid "Downloading CUDA Libraries"
+msgstr "Descargando las bibliotecas CUDA"
+
+#: download_progress_dialog.py
+msgid "This may take several minutes depending on your connection."
+msgstr "Puede tardar varios minutos según tu conexión."
+
+#: download_progress_dialog.py
+msgid "Download Failed"
+msgstr "Falló la descarga"
+
+#: download_progress_dialog.py
+msgid ""
+"Could not download CUDA libraries.\n"
+"\n"
+"You can try again later: choose CUDA under Preferences → Dictation → Change model or device → Device."
+msgstr ""
+"No se pudieron descargar las bibliotecas CUDA.\n"
+"\n"
+"Puedes volver a intentarlo más tarde: elige CUDA en Preferencias → Dictado → Cambiar modelo o dispositivo → Dispositivo."
+
+#: download_progress_dialog.py
+msgid "CUDA Libraries Downloaded!"
+msgstr "¡Bibliotecas CUDA descargadas!"
+
+#: download_progress_dialog.py
+msgid "Your NVIDIA graphics card can now run the Whisper models with CUDA."
+msgstr "Tu tarjeta gráfica NVIDIA ya puede ejecutar los modelos Whisper con CUDA."
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid "Downloading {model} and CUDA"
+msgstr "Descargando {model} y CUDA"
+
+#: download_progress_dialog.py
+#, python-brace-format
+msgid ""
+"To run {model} on your NVIDIA graphics card with CUDA, TuxTalk needs two things:\n"
+"\n"
+"  • <b>CUDA GPU Libraries</b> (~{cuda_size}) — unlocks GPU acceleration on your NVIDIA card\n"
+"  • <b>{model} AI Model</b> ({model_size}) — the highest-accuracy speech recognition model\n"
+"\n"
+"Both are one-time downloads. This may take several minutes depending on your connection."
+msgstr ""
+"Para ejecutar {model} en tu tarjeta gráfica NVIDIA con CUDA, TuxTalk necesita dos cosas:\n"
+"\n"
+"  • <b>Bibliotecas GPU CUDA</b> (~{cuda_size}) - activan la aceleración por GPU en tu tarjeta NVIDIA\n"
+"  • <b>Modelo de IA {model}</b> ({model_size}) - el modelo de reconocimiento de voz más preciso\n"
+"\n"
+"Ambas son descargas únicas. Puede tardar varios minutos según tu conexión."
+
+#: download_progress_dialog.py
+msgid "unknown size"
+msgstr "tamaño desconocido"
+
+#: extension_helper.py
+msgid "its icon in the top bar"
+msgstr "su icono en la barra superior"
+
+#: extension_helper.py
+msgid "its tray icon"
+msgstr "su icono en la bandeja del sistema"
+
+#: extension_helper.py
+msgid "open TuxTalk again from your apps"
+msgstr "vuelve a abrir TuxTalk desde tus aplicaciones"
+
+#: extension_helper.py
+msgid "GNOME desktop not detected"
+msgstr "No se detectó el escritorio GNOME"
+
+#: extension_helper.py
+msgid "Installing the extension..."
+msgstr "Instalando la extensión..."
+
+#: extension_helper.py
+msgid "GNOME wouldn't turn the extension on"
+msgstr "GNOME no quiso activar la extensión"
+
+#: extension_helper.py
+msgid "Extension installed successfully!"
+msgstr "¡Extensión instalada correctamente!"
+
+#: extension_helper.py
+msgid "Downloading extension..."
+msgstr "Descargando la extensión..."
+
+#: extension_helper.py
+#, python-brace-format
+msgid "Downloading... {percent}%"
+msgstr "Descargando... {percent} %"
+
+#: extension_helper.py
+msgid "Could not verify the extension download"
+msgstr "No se pudo verificar la descarga de la extensión"
+
+#: extension_helper.py
+msgid "Extension download failed or was corrupted"
+msgstr "La descarga de la extensión falló o está dañada"
+
+#: extension_helper.py
+msgid "Extracting extension..."
+msgstr "Extrayendo la extensión..."
+
+#: extension_helper.py
+msgid "Installing and enabling extension..."
+msgstr "Instalando y activando la extensión..."
+
+#: extension_helper.py
+msgid "The extension couldn't be installed or turned on"
+msgstr "No se pudo instalar o activar la extensión"
+
+#: extension_helper.py portaudio_setup.py
+msgid "Installation failed:"
+msgstr "Falló la instalación:"
+
+#: first_run_setup.py
+#, python-brace-format
+msgid "Try downloading {model} again?"
+msgstr "¿Volver a intentar descargar {model}?"
+
+#: first_run_setup.py
+msgid "The download didn't finish, often just a slow moment on the network. You can try again, or use a smaller model for now and switch later."
+msgstr "La descarga no terminó, a menudo por un simple momento lento de la red. Puedes volver a intentarlo, o usar un modelo más pequeño por ahora y cambiar más tarde."
+
+#: first_run_setup.py
+msgid "Use a Smaller Model"
+msgstr "Usar un modelo más pequeño"
+
+#: first_run_setup.py
+msgid "Try Again"
+msgstr "Reintentar"
+
+#: first_run_setup.py
+#, python-brace-format
+msgid "Using {model} for now"
+msgstr "Usando {model} por ahora"
+
+#: first_run_setup.py
+#, python-brace-format
+msgid "{chosen} couldn't be downloaded, so TuxTalk will use {used}. To switch later, open Preferences, Dictation and click Use Recommended."
+msgstr "No se pudo descargar {chosen}, así que TuxTalk usará {used}. Para cambiar más tarde, abre Preferencias, Dictado y haz clic en Usar la recomendación."
+
+#: flatpak_welcome.py
+msgid "To set your keys on KDE Plasma:"
+msgstr "Para elegir tus teclas en KDE Plasma:"
+
+#: flatpak_welcome.py
+msgid ""
+"When TuxTalk starts, KDE pops up a <b>“Global Shortcuts Requested”</b> window for <b>Hold to talk</b> and <b>Toggle dictation</b>. Click the button next to each, press the key you want (for example F8, then F9), and confirm.\n"
+"<i>You can change these any time later in System Settings → Keyboard → Shortcuts (under Applications).</i>"
+msgstr ""
+"Cuando TuxTalk se inicia, KDE muestra una ventana <b>«Se han solicitado atajos de teclado globales»</b> para <b>Hold to talk</b> y <b>Toggle dictation</b>. Haz clic en el botón junto a cada uno, pulsa la tecla que quieras (por ejemplo F8 y luego F9) y confirma.\n"
+"<i>Puedes cambiarlas cuando quieras en Preferencias del sistema → Teclado → Accesos rápidos (en Aplicaciones).</i>"
+
+#: flatpak_welcome.py
+msgid "To set your keys on GNOME:"
+msgstr "Para elegir tus teclas en GNOME:"
+
+#: flatpak_welcome.py
+msgid ""
+"When TuxTalk starts, GNOME pops up an <b>Add Keyboard Shortcuts</b> window listing <b>Hold to talk</b> and <b>Toggle dictation</b>. For each one you want to use:\n"
+"1. Click the <b>pencil</b> icon on that row.\n"
+"2. Click <b>Allow</b> on the “inhibit shortcuts” prompt (that’s just GNOME letting it capture your key).\n"
+"3. Press the key you want (for example F8, then F9).\n"
+"4. Click <b>Add</b> to save.\n"
+"<i>You can change these any time later in Settings → Keyboard → Keyboard Shortcuts.</i>"
+msgstr ""
+"Cuando TuxTalk se inicia, GNOME muestra una ventana <b>Añadir atajos del teclado</b> con <b>Hold to talk</b> y <b>Toggle dictation</b>. Para cada uno que quieras usar:\n"
+"1. Haz clic en el icono del <b>lápiz</b> de esa fila.\n"
+"2. Haz clic en <b>Permitir</b> en el aviso de inhibir atajos (es solo GNOME dejándole capturar tu tecla).\n"
+"3. Pulsa la tecla que quieras (por ejemplo F8 y luego F9).\n"
+"4. Haz clic en <b>Añadir</b> para guardar.\n"
+"<i>Puedes cambiarlas cuando quieras en Configuración → Teclado → Atajos del teclado.</i>"
+
+#: flatpak_welcome.py
+msgid "To set your keys:"
+msgstr "Para elegir tus teclas:"
+
+#: flatpak_welcome.py
+msgid ""
+"When TuxTalk starts (after you finish these screens), your desktop’s global-shortcuts prompt lets you bind <b>Hold to talk</b> and <b>Toggle dictation</b> — press the key you want for each when it appears.\n"
+"<i>If no prompt shows, you can assign them later in your desktop’s keyboard-shortcut settings, under <b>TuxTalk</b>.</i>"
+msgstr ""
+"Cuando TuxTalk se inicia (al terminar estas pantallas), el aviso de atajos globales de tu escritorio te deja asignar <b>Hold to talk</b> y <b>Toggle dictation</b>: pulsa la tecla que quieras para cada uno cuando aparezca.\n"
+"<i>Si no aparece ningún aviso, puedes asignarlos más tarde en los ajustes de atajos de teclado de tu escritorio, en <b>TuxTalk</b>.</i>"
+
+#: flatpak_welcome.py
+msgid "💡 The first time you dictate, KDE's <b>Remote Control</b> window asks to allow controlling input — check <b>Allow restoring on future sessions</b>, then <b>Approve</b> (a one-time OK). KDE also shows a small notification after each dictation; the <b>last setup screen</b> shows how to turn it off."
+msgstr "💡 La primera vez que dictes, la ventana <b>Control remoto</b> de KDE pide permiso para controlar la entrada: marca <b>la opción de restaurarlo en futuras sesiones</b> y luego <b>apruébalo</b> (una sola vez). KDE también muestra una pequeña notificación tras cada dictado; la <b>última pantalla de configuración</b> explica cómo quitarla."
+
+#: flatpak_welcome.py
+msgid "💡 The first time you dictate, GNOME asks to allow typing into other apps. Turn <b>on</b> the <b>Allow Remote Interaction</b> switch, keep <b>Remember This Selection</b> checked, and click <b>Share</b> — just once."
+msgstr "💡 La primera vez que dictes, GNOME pide permiso para escribir en otras aplicaciones. <b>Activa</b> el interruptor <b>Permitir la interacción remota</b>, deja marcado <b>Recordar esta decisión</b> y haz clic en <b>Compartir</b>, solo una vez."
+
+#: flatpak_welcome.py
+msgid "💡 The first time you dictate, your desktop will ask permission to type into other apps — approve it once."
+msgstr "💡 La primera vez que dictes, tu escritorio pedirá permiso para escribir en otras aplicaciones: apruébalo una vez."
+
+#: flatpak_welcome.py
+msgid "your desktop"
+msgstr "tu escritorio"
+
+#: flatpak_welcome.py
+#, python-brace-format
+msgid "The dictation hotkey won’t work on {desktop}"
+msgstr "La tecla de dictado no funcionará en {desktop}"
+
+#: flatpak_welcome.py
+#, python-brace-format
+msgid "TuxTalk’s hotkey relies on your desktop’s <b>global-shortcut</b> system, and <b>{desktop}</b> doesn’t provide it. The Flatpak will open, but the Hold-to-talk and Toggle keys can’t be registered — so there is no key to press."
+msgstr "La tecla de TuxTalk depende del sistema de <b>atajos globales</b> de tu escritorio, y <b>{desktop}</b> no lo ofrece. El Flatpak se abrirá, pero las teclas de dictado no se pueden registrar, así que no hay ninguna tecla que pulsar."
+
+#: flatpak_welcome.py
+msgid "Good news — another TuxTalk package works on your desktop."
+msgstr "Buenas noticias: otro paquete de TuxTalk funciona en tu escritorio."
+
+#: flatpak_welcome.py
+msgid "Pick the one for your system; they all use a method that works everywhere:"
+msgstr "Elige el de tu sistema; todos usan un método que funciona en todas partes:"
+
+#: flatpak_welcome.py
+msgid "• <b>AppImage</b> — runs on any Linux, nothing to install"
+msgstr "• <b>AppImage</b>: funciona en cualquier Linux, sin instalar nada"
+
+#: flatpak_welcome.py
+msgid "Open the Downloads Page"
+msgstr "Abrir la página de descargas"
+
+#: flatpak_welcome.py
+msgid "You’ll set your key at the end: once you finish these setup screens, TuxTalk starts and your desktop pops up a window to bind it (about 30 seconds). It won’t dictate until you do."
+msgstr "Elegirás tu tecla al final: al terminar estas pantallas, TuxTalk se inicia y tu escritorio abre una ventana para asignarla (unos 30 segundos). No dictará hasta que lo hagas."
+
+#: flatpak_welcome.py
+msgid "Required: Set Your Dictation Key"
+msgstr "Obligatorio: elige tu tecla de dictado"
+
+#: flatpak_welcome.py
+msgid "Typing into your apps then works automatically — no drivers, groups, or reboot needed. You just pick which key(s) start dictation. TuxTalk offers <b>two</b>, and you can set either or both:"
+msgstr "Escribir en tus aplicaciones funciona entonces solo: sin controladores, grupos ni reinicios. Solo eliges qué tecla o teclas inician el dictado. TuxTalk ofrece <b>dos</b>, y puedes elegir una o las dos:"
+
+#: flatpak_welcome.py
+msgid "<b>“Hold to talk”</b> — hold it while you speak (push-to-talk)"
+msgstr "<b>«Hold to talk»</b>: mantenla pulsada mientras hablas"
+
+#: flatpak_welcome.py
+msgid "<b>“Toggle dictation”</b> — tap once to start, tap again to stop"
+msgstr "<b>«Toggle dictation»</b>: pulsa una vez para empezar y otra para parar"
+
 #: history.py
 #, python-brace-format
 msgid "{hotkey} types the newest one again"
 msgstr "{hotkey} vuelve a escribir el más reciente"
+
+#: hotkey_test_dialog.py
+msgid "Push-to-talk"
+msgstr "Pulsar para hablar"
+
+#: hotkey_test_dialog.py
+msgid "Toggle mode"
+msgstr "Modo alterno"
+
+#: hotkey_test_dialog.py
+msgid "Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space, or Esc to cancel."
+msgstr "Pulsa de F1 a F12, Ctrl derecho, Alt derecho, Bloq Despl o Ctrl izquierdo+Espacio, o Esc para cancelar."
+
+#: hotkey_test_dialog.py
+msgid "Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space to set the hotkey... (ESC to cancel)"
+msgstr "Pulsa de F1 a F12, Ctrl derecho, Alt derecho, Bloq Despl o Ctrl izquierdo+Espacio para elegir la tecla... (Esc para cancelar)"
+
+#: hotkey_test_dialog.py
+msgid "Change Key"
+msgstr "Cambiar tecla"
+
+#: hotkey_test_dialog.py
+#, python-brace-format
+msgid "Change the {name} key"
+msgstr "Cambiar la tecla de «{name}»"
+
+#: hotkey_test_dialog.py
+msgid "Not tested"
+msgstr "Sin probar"
+
+#: hotkey_test_dialog.py
+msgid "Working"
+msgstr "Funciona"
+
+#: hotkey_test_dialog.py
+msgid "Working!"
+msgstr "¡Funciona!"
+
+#: hotkey_test_dialog.py
+msgid "Seen, not active yet"
+msgstr "Detectada, aún no activa"
+
+#: hotkey_test_dialog.py
+msgid "TuxTalk can't read the keyboard yet. These keys will work once you restart your computer to finish the typing setup."
+msgstr "TuxTalk aún no puede leer el teclado. Estas teclas funcionarán cuando reinicies el ordenador para terminar la configuración de la escritura."
+
+#: hotkey_test_dialog.py
+#, python-brace-format
+msgid "TuxTalk can't read the keyboard yet. Open {where} and these keys will work."
+msgstr "TuxTalk aún no puede leer el teclado. Abre {where} y estas teclas funcionarán."
+
+#: hotkey_test_dialog.py
+#, python-brace-format
+msgid "TuxTalk can't read the keyboard yet. Open {where}, then restart your computer, and these keys will work."
+msgstr "TuxTalk aún no puede leer el teclado. Abre {where}, reinicia el ordenador y estas teclas funcionarán."
+
+#: hotkey_test_dialog.py
+#, python-brace-format
+msgid "{reason}, so these keys may not reach TuxTalk yet. Preferences, System, Show system check, Update Hotkey Helper updates it."
+msgstr "{reason}, así que puede que estas teclas aún no lleguen a TuxTalk. Preferencias, Sistema, Mostrar comprobación del sistema, Actualizar el asistente de atajos lo actualiza."
+
+#: hotkey_test_dialog.py
+#, python-brace-format
+msgid "{reason}, so keys from that keyboard don't reach TuxTalk yet. Preferences, System, Show system check, Update Hotkey Helper updates it."
+msgstr "{reason}, así que las teclas de ese teclado aún no llegan a TuxTalk. Preferencias, Sistema, Mostrar comprobación del sistema, Actualizar el asistente de atajos lo actualiza."
+
+#: hotkey_test_dialog.py
+#, python-brace-format
+msgid "{reason}, so some of these keys may not reach TuxTalk yet. Preferences, System, Show system check, Update Hotkey Helper updates it."
+msgstr "{reason}, así que puede que algunas de estas teclas aún no lleguen a TuxTalk. Preferencias, Sistema, Mostrar comprobación del sistema, Actualizar el asistente de atajos lo actualiza."
+
+#: hotkey_test_dialog.py
+msgid "Configure Your Hotkeys"
+msgstr "Configura tus atajos"
+
+#: hotkey_test_dialog.py
+msgid "Test Your Hotkeys"
+msgstr "Prueba tus atajos"
+
+#: hotkey_test_dialog.py
+msgid "Test both hotkeys to ensure they work on your system:"
+msgstr "Prueba los dos atajos para comprobar que funcionan en tu sistema:"
+
+#: hotkey_test_dialog.py
+msgid "Hold each hotkey, then release to confirm it works"
+msgstr "Mantén pulsado cada atajo y suéltalo para comprobar que funciona"
+
+#: hotkey_test_dialog.py
+msgid "Both keys work: hold one to talk, or tap the other to start and stop. You can change them anytime in Preferences."
+msgstr "Las dos teclas funcionan: mantén una para hablar, o pulsa la otra para empezar y parar. Puedes cambiarlas cuando quieras en las preferencias."
+
+#: hotkey_test_dialog.py
+msgid "If a key doesn't respond, it may be used by another application."
+msgstr "Si una tecla no responde, puede que la use otra aplicación."
+
+#: hotkey_test_dialog.py setup_complete_dialog.py
+msgid "Continue"
+msgstr "Continuar"
+
+#: hotkey_test_dialog.py
+msgid "(ESC to cancel)"
+msgstr "(Esc para cancelar)"
+
+#: hotkey_test_dialog.py
+msgid "Press another key, or Esc to cancel."
+msgstr "Pulsa otra tecla, o Esc para cancelar."
+
+#: hotkey_test_keys.py
+msgid "That key can't be used for dictation. Pick F1 to F24, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space."
+msgstr "Esa tecla no se puede usar para dictar. Elige de F1 a F24, Ctrl derecho, Alt derecho, Bloq Despl o Ctrl izquierdo+Espacio."
+
+#: hotkey_test_keys.py
+#, python-brace-format
+msgid "{key} is already your other hotkey. Pick a different key."
+msgstr "{key} ya es tu otro atajo. Elige otra tecla."
+
+#: plain_words.py
+#, python-brace-format
+msgid "{first} and {last}"
+msgstr "{first} y {last}"
+
+#: portaudio_setup.py
+msgid "PortAudio is already installed!"
+msgstr "¡PortAudio ya está instalado!"
+
+#: portaudio_setup.py
+msgid ""
+"Could not detect your package manager.\n"
+"Please install PortAudio manually:"
+msgstr ""
+"No se detectó tu gestor de paquetes.\n"
+"Instala PortAudio a mano:"
+
+#: portaudio_setup.py welcome_dialog.py
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Error: {error}"
+
+#: portaudio_setup.py
+msgid "PortAudio installed successfully!"
+msgstr "¡PortAudio se instaló correctamente!"
+
+#: portaudio_setup.py
+msgid "Installation appeared to succeed but PortAudio was not found. You may need to restart TuxTalk."
+msgstr "La instalación pareció funcionar, pero no se encontró PortAudio. Puede que tengas que reiniciar TuxTalk."
+
+#: portaudio_setup.py
+msgid "Installation was cancelled."
+msgstr "Se canceló la instalación."
+
+#: portaudio_setup.py
+msgid "Installation timed out. Please try again or install manually."
+msgstr "La instalación tardó demasiado. Vuelve a intentarlo o instálalo a mano."
+
+#: portaudio_setup.py
+msgid "pkexec not found. Please install polkit or install PortAudio manually."
+msgstr "No se encontró pkexec. Instala polkit o instala PortAudio a mano."
+
+#: portaudio_setup.py
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+#: setup_complete_dialog.py tray_menu.py
+msgid "Voice Commands..."
+msgstr "Comandos de voz..."
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Say \"{0}\", \"{1}\" or \"{2}\" as you talk"
+msgstr "Di «{0}», «{1}» o «{2}» mientras hablas"
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Or tap <b>{key}</b> to start, and tap it again to stop"
+msgstr "O pulsa <b>{key}</b> para empezar, y otra vez para parar"
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Typed into the wrong window? Press <b>{key}</b> to type it again"
+msgstr "¿Se escribió en la ventana equivocada? Pulsa <b>{key}</b> para escribirlo de nuevo"
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Open the TuxTalk menu ({where}) for everything else"
+msgstr "Abre el menú de TuxTalk ({where}) para todo lo demás"
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Open the TuxTalk menu ({where}) to change these keys and more"
+msgstr "Abre el menú de TuxTalk ({where}) para cambiar estas teclas y más"
+
+#: setup_complete_dialog.py
+msgid "TuxTalk will start automatically when you log in (turn this off in Preferences → Dictation)"
+msgstr "TuxTalk se iniciará solo al iniciar sesión (puedes desactivarlo en Preferencias → Dictado)"
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Installed to: <b>{path}</b>"
+msgstr "Instalado en: <b>{path}</b>"
+
+#: setup_complete_dialog.py
+msgid "Added to Applications menu"
+msgstr "Añadido al menú de aplicaciones"
+
+#: setup_complete_dialog.py
+msgid "How It Works"
+msgstr "Cómo funciona"
+
+#: setup_complete_dialog.py
+msgid "1. Hold your <b>Hold-to-talk</b> key"
+msgstr "1. Mantén pulsada tu tecla de <b>dictado</b>"
+
+#: setup_complete_dialog.py welcome_dialog.py
+#, python-brace-format
+msgid "1. Hold {key}"
+msgstr "1. Mantén pulsada {key}"
+
+#: setup_complete_dialog.py welcome_dialog.py
+msgid "2. Talk"
+msgstr "2. Habla"
+
+#: setup_complete_dialog.py welcome_dialog.py
+msgid "3. Let go: your words are typed where your cursor is"
+msgstr "3. Suelta: tus palabras se escriben donde está el cursor"
+
+#: setup_complete_dialog.py
+#, python-brace-format
+msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Leave a note on the <a href=\"{url}\">TuxTalk Discussions page</a>."
+msgstr "Cuando lo hayas probado, me encantaría saber cómo te funciona, para bien o para mal. Deja un mensaje en la <a href=\"{url}\">página de Discussions de TuxTalk</a> (en inglés)."
+
+#: setup_complete_dialog.py
+msgid "<b>Log out and back in</b> to start the GNOME extension (TuxTalk in the top bar)."
+msgstr "<b>Cierra sesión y vuelve a entrar</b> para iniciar la extensión de GNOME (TuxTalk en la barra superior)."
+
+#: setup_complete_dialog.py
+msgid "One last step: restart your computer"
+msgstr "Un último paso: reinicia el ordenador"
+
+#: setup_complete_dialog.py
+msgid "Typing and hotkeys need a restart to activate. Logging out is often not enough."
+msgstr "La escritura y los atajos necesitan un reinicio para activarse. Cerrar sesión no suele bastar."
+
+#: setup_complete_dialog.py
+msgid "Restart now?"
+msgstr "¿Reiniciar ahora?"
+
+#: setup_complete_dialog.py
+msgid "Save any work in your other apps first — this will close everything."
+msgstr "Guarda antes tu trabajo en las demás aplicaciones: se cerrará todo."
+
+#: setup_complete_dialog.py
+msgid "Restart computer now"
+msgstr "Reiniciar el ordenador ahora"
+
+#: setup_complete_dialog.py
+msgid "Couldn't finish setup"
+msgstr "No se pudo terminar la configuración"
+
+#: setup_complete_dialog.py
+msgid "TuxTalk couldn't save its setup state, so it won't restart automatically. Please restart your computer yourself in a moment to finish."
+msgstr "TuxTalk no pudo guardar el estado de su configuración, así que no reiniciará solo. Reinicia tú el ordenador en un momento para terminar."
+
+#: setup_complete_dialog.py
+msgid "I'll restart later"
+msgstr "Reiniciaré más tarde"
+
+#: setup_complete_dialog.py
+msgid "Open Preferences"
+msgstr "Abrir las preferencias"
+
+#: setup_complete_dialog.py
+msgid "Adjust models, hotkeys, punctuation, the recording indicator and more"
+msgstr "Ajusta los modelos, los atajos, la puntuación, el indicador de grabación y más"
+
+#: setup_complete_dialog.py
+msgid "Start Using TuxTalk!"
+msgstr "¡Empezar a usar TuxTalk!"
+
+#: setup_complete_dialog.py
+msgid "TuxTalk - Ready!"
+msgstr "TuxTalk - ¡Listo!"
+
+#: setup_complete_dialog.py
+msgid "TuxTalk - Setup Complete"
+msgstr "TuxTalk - Configuración completada"
+
+#: setup_complete_dialog.py
+msgid "Setup Complete!"
+msgstr "¡Configuración completada!"
+
+#: setup_complete_dialog.py
+msgid "TuxTalk is ready to use."
+msgstr "TuxTalk está listo para usar."
+
+#: setup_complete_dialog.py
+msgid "TuxTalk is ready to use once your computer restarts."
+msgstr "TuxTalk estará listo cuando reinicies el ordenador."
+
+#: setup_complete_dialog.py
+msgid ""
+"<b>The speech model isn't downloaded yet.</b>\n"
+"TuxTalk asks to download it when it starts."
+msgstr ""
+"<b>El modelo de voz aún no está descargado.</b>\n"
+"TuxTalk te pedirá descargarlo al iniciarse."
+
+#: setup_complete_dialog.py
+msgid "Next, try a first dictation in a practice box"
+msgstr "Después, probar un primer dictado en un cuadro de práctica"
 
 #: tray_items.py
 msgid "Resume Wake Word (paused)"
@@ -66,10 +716,6 @@ msgstr "Reiniciar el servicio"
 #: tray_menu.py
 msgid "Preferences..."
 msgstr "Preferencias..."
-
-#: tray_menu.py
-msgid "Voice Commands..."
-msgstr "Comandos de voz..."
 
 #: tray_menu.py
 msgid "Your Stats..."
@@ -238,19 +884,6 @@ msgstr "<b>{key}</b> (o una tecla que elijas a continuación)"
 
 #: welcome_dialog.py
 #, python-brace-format
-msgid "1. Hold {key}"
-msgstr "1. Mantén pulsada {key}"
-
-#: welcome_dialog.py
-msgid "2. Talk"
-msgstr "2. Habla"
-
-#: welcome_dialog.py
-msgid "3. Let go: your words are typed where your cursor is"
-msgstr "3. Suelta: tus palabras se escriben donde está el cursor"
-
-#: welcome_dialog.py
-#, python-brace-format
 msgid "Settings and Help are in the TuxTalk menu ({where})"
 msgstr "Los ajustes y la ayuda están en el menú de TuxTalk ({where})"
 
@@ -270,7 +903,9 @@ msgstr "⚠️ Se necesita una biblioteca de audio"
 msgid ""
 "<span>TuxTalk needs PortAudio to record audio from your microphone.\n"
 "This library is not installed on your system.</span>"
-msgstr "<span>TuxTalk necesita PortAudio para grabar el sonido de tu micrófono.\nEsta biblioteca no está instalada en tu sistema.</span>"
+msgstr ""
+"<span>TuxTalk necesita PortAudio para grabar el sonido de tu micrófono.\n"
+"Esta biblioteca no está instalada en tu sistema.</span>"
 
 #: welcome_dialog.py
 msgid "❌ <span color=\"#f44336\">PortAudio library not found</span>"
@@ -296,7 +931,9 @@ msgstr "📦 Instalar PortAudio (recomendado)"
 msgid ""
 "Install PortAudio library using your system's package manager.\n"
 "This will prompt for your admin password."
-msgstr "Instala la biblioteca PortAudio con el gestor de paquetes del sistema.\nSe te pedirá la contraseña de administrador."
+msgstr ""
+"Instala la biblioteca PortAudio con el gestor de paquetes del sistema.\n"
+"Se te pedirá la contraseña de administrador."
 
 #: welcome_dialog.py
 msgid "Installing..."
@@ -305,11 +942,6 @@ msgstr "Instalando..."
 #: welcome_dialog.py
 msgid "<span>Installing PortAudio...</span>"
 msgstr "<span>Instalando PortAudio...</span>"
-
-#: welcome_dialog.py
-#, python-brace-format
-msgid "Error: {error}"
-msgstr "Error: {error}"
 
 #: welcome_dialog.py
 msgid "PortAudio Wasn't Installed"
@@ -336,7 +968,10 @@ msgid ""
 "PortAudio has been installed successfully.\n"
 "\n"
 "TuxTalk can now record audio from your microphone for speech recognition."
-msgstr "PortAudio se instaló correctamente.\n\nTuxTalk ya puede grabar el sonido de tu micrófono para el reconocimiento de voz."
+msgstr ""
+"PortAudio se instaló correctamente.\n"
+"\n"
+"TuxTalk ya puede grabar el sonido de tu micrófono para el reconocimiento de voz."
 
 #: welcome_dialog.py
 msgid "<span color=\"#FF9800\">Installation cancelled. You can try again.</span>"
@@ -390,7 +1025,9 @@ msgstr "Arreglar la escritura"
 msgid ""
 "<b>This step is required for TuxTalk to work.</b>\n"
 "Without this setup, dictated text cannot be typed into your applications."
-msgstr "<b>Este paso es necesario para que TuxTalk funcione.</b>\nSin él, el texto dictado no se puede escribir en tus aplicaciones."
+msgstr ""
+"<b>Este paso es necesario para que TuxTalk funcione.</b>\n"
+"Sin él, el texto dictado no se puede escribir en tus aplicaciones."
 
 #: welcome_dialog.py
 msgid "Click \"Fix Typing\" below, then restart your computer."
@@ -404,19 +1041,25 @@ msgstr "Haz clic en «Arreglar la escritura» abajo."
 msgid ""
 "Lets TuxTalk type into your apps and hear its hotkeys.\n"
 "This will prompt for your admin password."
-msgstr "Permite a TuxTalk escribir en tus aplicaciones y oír sus atajos.\nSe te pedirá la contraseña de administrador."
+msgstr ""
+"Permite a TuxTalk escribir en tus aplicaciones y oír sus atajos.\n"
+"Se te pedirá la contraseña de administrador."
 
 #: welcome_dialog.py
 msgid ""
 "<span><i>💡 If you skip this, dictation still works, but Num Lock can go off\n"
 "   after each dictation until the helper is updated.</i></span>"
-msgstr "<span><i>💡 Si te saltas esto, el dictado funciona, pero Bloq Num puede apagarse\n   después de cada dictado hasta que actualices el asistente.</i></span>"
+msgstr ""
+"<span><i>💡 Si te saltas esto, el dictado funciona, pero Bloq Num puede apagarse\n"
+"   después de cada dictado hasta que actualices el asistente.</i></span>"
 
 #: welcome_dialog.py
 msgid ""
 "<span><i>💡 If you skip this, TuxTalk can't type into other apps, but every\n"
 "   dictation is kept in Recent Dictations in the TuxTalk menu to copy and paste.</i></span>"
-msgstr "<span><i>💡 Si te saltas esto, TuxTalk no puede escribir en otras aplicaciones, pero cada\n   dictado se guarda en Dictados recientes del menú de TuxTalk para copiar y pegar.</i></span>"
+msgstr ""
+"<span><i>💡 Si te saltas esto, TuxTalk no puede escribir en otras aplicaciones, pero cada\n"
+"   dictado se guarda en Dictados recientes del menú de TuxTalk para copiar y pegar.</i></span>"
 
 #: welcome_dialog.py
 msgid "Recording isn't set up yet"
@@ -524,9 +1167,8 @@ msgid "✅ Typing permissions OK"
 msgstr "✅ Permisos de escritura correctos"
 
 #: welcome_dialog.py
-#, fuzzy
 msgid "The dictation keys can't work yet"
-msgstr "Todavía no hay dictados"
+msgstr "Las teclas de dictado aún no pueden funcionar"
 
 #: welcome_dialog.py
 msgid "📦 <b>Install GNOME Extension</b> <span size=\"small\">(~10KB)</span>"
@@ -537,13 +1179,18 @@ msgid ""
 "Install native GNOME Shell extension for enhanced integration.\n"
 "Adds TuxTalk's menu to the top bar, and keeps the dictation keys from reaching other apps.\n"
 "Lightweight (~10KB) and requires logging out/in after installation."
-msgstr "Instala una extensión de GNOME Shell para una mejor integración.\nAñade el menú de TuxTalk a la barra superior y evita que las teclas de dictado lleguen a otras aplicaciones.\nLigera (~10 KB); hay que cerrar sesión y volver a entrar tras instalarla."
+msgstr ""
+"Instala una extensión de GNOME Shell para una mejor integración.\n"
+"Añade el menú de TuxTalk a la barra superior y evita que las teclas de dictado lleguen a otras aplicaciones.\n"
+"Ligera (~10 KB); hay que cerrar sesión y volver a entrar tras instalarla."
 
 #: welcome_dialog.py
 msgid ""
 "<b>⚠️ Recommended here: this desktop has no system tray.</b>\n"
 "Without the extension, TuxTalk has no menu on screen. Its menu (Preferences, Transcribe a File and more) then opens only when you start TuxTalk again from your apps."
-msgstr "<b>⚠️ Recomendada aquí: este escritorio no tiene bandeja del sistema.</b>\nSin la extensión, TuxTalk no tiene menú en pantalla. Su menú (Preferencias, Transcribir un archivo y más) solo se abre cuando vuelves a iniciar TuxTalk desde tus aplicaciones."
+msgstr ""
+"<b>⚠️ Recomendada aquí: este escritorio no tiene bandeja del sistema.</b>\n"
+"Sin la extensión, TuxTalk no tiene menú en pantalla. Su menú (Preferencias, Transcribir un archivo y más) solo se abre cuando vuelves a iniciar TuxTalk desde tus aplicaciones."
 
 #: welcome_dialog.py
 msgid "<b>GNOME Desktop Detected!</b>"
@@ -584,3 +1231,85 @@ msgstr "<span><b>Después:</b> probarás tus atajos para comprobar que funcionan
 #: welcome_dialog.py
 msgid "Set it up"
 msgstr "Configurar"
+
+#: welcome_setup_card.py
+msgid "RECOMMENDED FOR YOUR COMPUTER"
+msgstr "RECOMENDADO PARA TU ORDENADOR"
+
+#: welcome_setup_card.py
+msgid "Speak another language too?"
+msgstr "¿Hablas también otro idioma?"
+
+#: welcome_setup_card.py
+msgid "Add another"
+msgstr "Añadir otro"
+
+#: welcome_setup_card.py
+msgid "and"
+msgstr "y"
+
+#: welcome_setup_card.py
+msgid "Pick one…"
+msgstr "Elige uno…"
+
+#: welcome_setup_card.py
+msgid "Another language you dictate in"
+msgstr "Otro idioma en el que dictas"
+
+#: welcome_setup_card.py
+msgid "Remove"
+msgstr "Quitar"
+
+#: welcome_setup_card.py
+msgid "Remove this language"
+msgstr "Quitar este idioma"
+
+#: welcome_setup_card.py
+msgid "Change language, model or graphics card"
+msgstr "Cambiar idioma, modelo o tarjeta gráfica"
+
+#: welcome_setup_card.py
+msgid "Hide language, model and graphics card"
+msgstr "Ocultar idioma, modelo y tarjeta gráfica"
+
+#: welcome_setup_card.py
+msgid "Speech model"
+msgstr "Modelo de voz"
+
+#: welcome_setup_card.py
+msgid "More models (Tiny, Base, Medium) are in Preferences."
+msgstr "Hay más modelos (Tiny, Base, Medium) en las preferencias."
+
+#: welcome_setup_card.py
+msgid "Where it runs"
+msgstr "Dónde se ejecuta"
+
+#: welcome_setup_card.py
+#, python-brace-format
+msgid "Use my graphics card ({gpu})"
+msgstr "Usar mi tarjeta gráfica ({gpu})"
+
+#: welcome_setup_card.py
+msgid "Several times faster. TuxTalk checks it really is faster than your processor before using it."
+msgstr "Varias veces más rápida. TuxTalk comprueba que de verdad es más rápida que tu procesador antes de usarla."
+
+#: welcome_setup_card.py
+msgid "On this computer's processor"
+msgstr "En el procesador de este ordenador"
+
+#: welcome_setup_card.py
+msgid "I _dictate in"
+msgstr "_Dicto en"
+
+#: welcome_setup_card.py
+msgid "(the language you speak)"
+msgstr "(el idioma que hablas)"
+
+#: welcome_setup_card.py
+#, python-brace-format
+msgid "For {languages}."
+msgstr "Para {languages}."
+
+#: welcome_setup_card.py
+msgid "(recommended)"
+msgstr "(recomendado)"

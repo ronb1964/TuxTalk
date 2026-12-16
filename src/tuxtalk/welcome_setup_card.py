@@ -15,6 +15,7 @@ from gi.repository import GLib, Gtk
 
 from . import language_limit, ui_style
 from . import recommend as rec
+from .i18n import tr
 from .plain_words import listed
 
 # Beside the language chosen, up to this many more.
@@ -43,7 +44,7 @@ class SetupCard(Gtk.Box):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         card.get_style_context().add_class("tt-rec-card")
         tag = Gtk.Label(xalign=0)
-        tag.set_markup("RECOMMENDED FOR YOUR COMPUTER")
+        tag.set_markup(tr("RECOMMENDED FOR YOUR COMPUTER"))
         tag.get_style_context().add_class("tt-rec-tag")
         self.title = Gtk.Label(xalign=0)
         self.explanation = Gtk.Label(xalign=0)
@@ -64,12 +65,12 @@ class SetupCard(Gtk.Box):
         self.for_languages = Gtk.Label(xalign=0)
         self.for_languages.set_line_wrap(True)
         line.pack_start(self.for_languages, False, False, 0)
-        self.another = _button("Speak another language too?", self._add_language)
+        self.another = _button(tr("Speak another language too?"), self._add_language)
         line.pack_start(self.another, False, False, 0)
         box.pack_start(line, False, False, 0)
         self.more_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         box.pack_start(self.more_box, False, False, 0)
-        self.add_more = _button("Add another", self._add_language)
+        self.add_more = _button(tr("Add another"), self._add_language)
         self.add_more.set_halign(Gtk.Align.START)
         self.add_more.set_no_show_all(True)
         box.pack_start(self.add_more, False, False, 0)
@@ -78,19 +79,19 @@ class SetupCard(Gtk.Box):
     def _add_language(self, _clicked):
         """One more "and [Pick one…]" row, with Remove."""
         row = Gtk.Box(spacing=8)
-        row.pack_start(Gtk.Label(label="and"), False, False, 0)
+        row.pack_start(Gtk.Label(label=tr("and")), False, False, 0)
         combo = Gtk.ComboBoxText()
-        combo.append("", "Pick one…")
+        combo.append("", tr("Pick one…"))
         for code, _name in rec.LANGUAGES:
             combo.append(code, rec.language_label(code))
         combo.set_active_id("")
         # "and" alone tells a screen reader nothing.
-        combo.get_accessible().set_name("Another language you dictate in")
+        combo.get_accessible().set_name(tr("Another language you dictate in"))
         combo.connect("changed", lambda _c: self.refresh())
         ui_style.forward_combo_scroll(combo)
         row.pack_start(combo, False, False, 0)
-        remove = _button("Remove", lambda _b: self._remove_language(row, combo))
-        remove.get_accessible().set_name("Remove this language")
+        remove = _button(tr("Remove"), lambda _b: self._remove_language(row, combo))
+        remove.get_accessible().set_name(tr("Remove this language"))
         row.pack_start(remove, False, False, 0)
         self.more.append(combo)
         self.more_box.pack_start(row, False, False, 0)
@@ -115,14 +116,14 @@ class SetupCard(Gtk.Box):
         """"Change language, model or graphics card": the language dictated
         in, the model and where it runs."""
         # No summary beside the button: the card above says how it's set.
-        fold = self.options_fold = ui_style.Fold("Change language, model or graphics card",
-                                                 "Hide language, model and graphics card",
+        fold = self.options_fold = ui_style.Fold(tr("Change language, model or graphics card"),
+                                                 tr("Hide language, model and graphics card"),
                                                  on_toggle=self._on_options_toggled)
         other = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         other.pack_start(self._build_language_row(), False, False, 0)
 
         model_header = Gtk.Label(xalign=0)
-        model_header.set_markup("<b>Speech model</b>")
+        model_header.set_markup("<b>" + tr("Speech model") + "</b>")
         other.pack_start(model_header, False, False, 4)
         self.model_radios, self.model_reasons, group = {}, {}, None
         for state in rec.option_states(self.languages(), self.hardware):
@@ -136,22 +137,23 @@ class SetupCard(Gtk.Box):
             self.model_reasons[state.model] = text
             other.pack_start(radio, False, False, 0)
         more = Gtk.Label(xalign=0)
-        more.set_markup('<span><i>More models (Tiny, Base, Medium) are in Preferences.</i></span>')
+        more.set_markup('<span><i>' + tr('More models (Tiny, Base, Medium) are in Preferences.')
+                        + '</i></span>')
         other.pack_start(more, False, False, 0)
 
         where = Gtk.Label(xalign=0)
-        where.set_markup("<b>Where it runs</b>")
+        where.set_markup("<b>" + tr("Where it runs") + "</b>")
         other.pack_start(where, False, False, 4)
         if self.hardware.gpu:
             self.gpu_check = Gtk.CheckButton(
-                label=f"Use my graphics card ({self.hardware.gpu_name})")
+                label=tr("Use my graphics card ({gpu})").format(gpu=self.hardware.gpu_name))
             self.gpu_check.set_active(True)
-            self.gpu_check.set_tooltip_text("Several times faster. TuxTalk checks it really is "
-                                            "faster than your processor before using it.")
+            self.gpu_check.set_tooltip_text(tr("Several times faster. TuxTalk checks it really "
+                                               "is faster than your processor before using it."))
             self.gpu_check.connect("toggled", lambda *_: self.refresh())
             other.pack_start(self.gpu_check, False, False, 0)
         else:
-            other.pack_start(Gtk.Label(label="On this computer's processor", xalign=0),
+            other.pack_start(Gtk.Label(label=tr("On this computer's processor"), xalign=0),
                              False, False, 0)
 
         fold.content.attach(other, 0, 0, 1, 1)
@@ -161,7 +163,7 @@ class SetupCard(Gtk.Box):
         """"I dictate in [English]": the main language, the desktop's to start with."""
         lang_row = Gtk.Box(spacing=8)
         # Tied to the dropdown: a screen reader names it by this, and Alt+D opens it.
-        lang_label = Gtk.Label.new_with_mnemonic("I _dictate in")
+        lang_label = Gtk.Label.new_with_mnemonic(tr("I _dictate in"))
         lang_label.set_xalign(0)
         lang_row.pack_start(lang_label, False, False, 0)
         # The first dropdown a new user ever touches. Without this its popup
@@ -181,7 +183,7 @@ class SetupCard(Gtk.Box):
         lang_row.pack_start(self.lang_combo, False, False, 0)
         # Not the desktop's language: the one spoken into the microphone.
         speak_hint = Gtk.Label(xalign=0)
-        speak_hint.set_markup('<span alpha="70%">(the language you speak)</span>')
+        speak_hint.set_markup('<span alpha="70%">' + tr('(the language you speak)') + '</span>')
         lang_row.pack_start(speak_hint, False, False, 0)
         return lang_row
 
@@ -243,7 +245,8 @@ class SetupCard(Gtk.Box):
         self.title.set_markup(f"<b>{GLib.markup_escape_text(setup.title)}</b>")
         self.explanation.set_text(setup.explanation)
         names = listed([rec.language_name(code) for code in languages])
-        self.for_languages.set_markup(f"For <b>{GLib.markup_escape_text(names)}</b>.")
+        self.for_languages.set_markup(
+            tr("For {languages}.").format(languages=f"<b>{GLib.markup_escape_text(names)}</b>"))
         self.download.set_text(setup.download_text)
         self._syncing = True
         try:
@@ -251,7 +254,7 @@ class SetupCard(Gtk.Box):
                 radio, text = self.model_radios[state.model], self.model_reasons[state.model]
                 radio.set_sensitive(state.available)
                 note = state.description if state.available else state.reason
-                mark = " (recommended)" if state.model == setup.model else ""
+                mark = " " + tr("(recommended)") if state.model == setup.model else ""
                 text.set_markup(f"<b>{state.label}</b>{mark}, {state.size}\n"
                                 f'<span>{GLib.markup_escape_text(note)}</span>')
                 if state.model == setup.model:
