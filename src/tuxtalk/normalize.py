@@ -112,11 +112,15 @@ _ARTICLE = (r"\b(?:a|an|the|another|An|The|Another)"
 # when more of the sentence follows ("remove this comma from it", "that comma
 # is wrong"); at the end of a phrase, or before a word that starts a new
 # clause, it's said for the mark ("is it this question mark", "first do this
-# comma then that", "I'll take that one comma thanks").
-_POINTER = r"\b(?i:this|that|no|one)"
+# comma then that", "I'll take that one comma thanks"). After "one", a
+# number next is a list being counted out ("one comma two comma three"),
+# unless a plural follows it ("one comma two commas").
+_POINTER = r"\b(?i:this|that|no|(?P<one>one))"
 _TALKED_ABOUT = (r"(?=\s+(?!(?i:then|and|but|so|or|thanks|thank|please|i|we|you|he|she|they|"
                  r"it|(?:is|was|are|were|do|does|did|can|could|will|would|should)\s+"
-                 r"(?:that|this|it|he|she|they|we|you|i))\b)\w)")
+                 r"(?:that|this|it|he|she|they|we|you|i))\b)"
+                 r"(?!(?(one)(?i:two|three|four|five|six|seven|eight|nine|ten|\d+)\b"
+                 r"(?!\s+\w+s\b)|(?!)))\w)")
 
 # --- _protect_command_words: command words used as English nouns ---
 # Words like "period", "comma", "return" and "dash" are command triggers

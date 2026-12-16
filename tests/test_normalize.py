@@ -848,6 +848,8 @@ def test_a_mark_talked_about_stays_words(said, typed):
     ("first do this semicolon", "First do this;"),
     ("first do this comma then that", "First do this, then that."),
     ("I'll take that one comma thanks", "I'll take that one, thanks."),
+    ("one comma two comma three", "One, two, three."),
+    ("one comma 20 comma 30", "One, 20, 30."),
     ("is it this question mark", "Is it this?"),
     ("the answer is no full stop", "The answer is no."),
     ("I want that one full stop is that okay", "I want that one. Is that okay."),

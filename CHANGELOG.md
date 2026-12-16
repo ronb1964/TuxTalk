@@ -287,6 +287,8 @@ before 0.15.0, so older entries use that name.
   TuxTalk itself runs without CUDA.
 - A pkexec password prompt with no desktop agent behind it (on openSUSE, say)
   now counts as yours, so nothing is dictated into it.
+- "One comma two comma three" types "One, two, three." again, not "One comma
+  two, three."
 
 ## [0.28.0] - 2026-12-11
 
