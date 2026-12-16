@@ -33,6 +33,12 @@ class Rect(NamedTuple):
     def center(self) -> tuple[float, float]:
         return (self.x + self.width / 2, self.y + self.height / 2)
 
+    def holds(self, point) -> bool:
+        """Whether the point (x, y) is inside: its left and top edges are,
+        its right and bottom ones the next rectangle's."""
+        return (self.x <= point[0] < self.x + self.width
+                and self.y <= point[1] < self.y + self.height)
+
 
 class Cell(NamedTuple):
     """One numbered square of the grid."""

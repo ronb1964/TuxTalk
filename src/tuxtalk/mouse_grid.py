@@ -409,17 +409,11 @@ def _park(session: _Session, view):
     grid closed first and the pointer stayed where the user has it."""
     grid = session.grid
     middle = grid.region.center
-    monitor = next(m for m in grid.monitors if _holds(m, middle))
+    monitor = next(m for m in grid.monitors if m.holds(middle))
     spot = desktop_zoom.parking_spot(grid.region, monitor, grid.bounds, view)
     if not _move_while_showing(session, [session.fit.fraction(spot)]):
         return None
     return spot
-
-
-def _holds(rect, point) -> bool:
-    """Whether the rectangle *rect* holds the screen point *point*."""
-    return (rect.x <= point[0] < rect.x + rect.width
-            and rect.y <= point[1] < rect.y + rect.height)
 
 
 def _zoom_desktop(session: _Session, magnifier, parked) -> None:

@@ -225,9 +225,8 @@ class _MonitorWindow(Gtk.Window):
         self._fixed.show_all()
 
     def _holds(self, rect: Rect) -> bool:
-        cx, cy = rect.center
-        a = self.area
-        return a.x <= cx < a.x + a.width and a.y <= cy < a.y + a.height
+        """Whether *rect*'s middle is on this window's monitor."""
+        return self.area.holds(rect.center)
 
 
 class GridWindows:
