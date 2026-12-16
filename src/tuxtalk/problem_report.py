@@ -158,7 +158,8 @@ def _tuxtalk(cfg):
     lines = [
         f"Version: {__version__}",
         f"Installed as: {fact(get_install_type)}",
-        f"Speech: {fact(lambda: recommend.engine_line(cfg.model, cfg.device))}",
+        # Not engine_line: that is in the windows' language, this is read in English.
+        f"Speech: {fact(lambda: ' on '.join(recommend.engine_status(cfg.model, cfg.device)))}",
         f"Hotkey helper: {fact(_helper_state)}",
         f"Typing: {fact(_typing_state)}",
     ]

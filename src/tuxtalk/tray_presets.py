@@ -1,6 +1,7 @@
 """Performance presets: Recommended, Lightest and Battery saver for this
 computer, and applying one (with the Vulkan setup and downloads it needs), a
 mixin of tray.DictationTray. The menu's radio items are tray_menu.py's."""
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -15,8 +16,8 @@ def preset_notice(model, device, gpu_offered):
     from .recommend import engine_line, engine_status
     text = f"{engine_line(model, device)}."
     if engine_status(model, device)[1].startswith("CPU") and gpu_offered:
-        text += " To use your graphics card, set the Device to Vulkan in Preferences."
-    return text + "\nRestarting service..."
+        text += " " + tr("To use your graphics card, set the Device to Vulkan in Preferences.")
+    return text + "\n" + tr("Restarting service...")
 
 
 def _gpu_offered():

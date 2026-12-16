@@ -25,6 +25,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import GLib, Gtk, Gdk, GObject, PangoCairo
 
 from . import window_fit
+from .i18n import tr
 
 logger = logging.getLogger(__name__)
 
@@ -501,8 +502,7 @@ button.tt-more-below:hover {
 """
 
 
-def more_below_bar(scrolled, label="More below: scroll down to see everything",
-                   tooltip="There's more on this page"):
+def more_below_bar(scrolled, label=None, tooltip=None):
     """Make it obvious that `scrolled` has more to read, and return a
     "▼ More below ▼" bar to pack just above the window's buttons.
 
@@ -512,7 +512,10 @@ def more_below_bar(scrolled, label="More below: scroll down to see everything",
     the scrollbar is always shown, the bottom edge fades while there's more,
     and the bar shows only while there's more. Clicking it scrolls down most
     of a page. It keeps its height when hidden, so nothing jumps around.
+    *label* and *tooltip* replace the bar's own words.
     """
+    label = label or tr("More below: scroll down to see everything")
+    tooltip = tooltip or tr("There's more on this page")
     scrolled.set_overlay_scrolling(False)
     scrolled.get_style_context().add_class("tt-more-scroll")
     add_screen_css(_MORE_BELOW_CSS)

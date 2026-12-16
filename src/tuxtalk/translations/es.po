@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:07-0500\n"
+"POT-Creation-Date: 2026-12-16 13:08-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -524,6 +524,279 @@ msgstr "No se encontró pkexec. Instala polkit o instala PortAudio a mano."
 msgid "Unknown error"
 msgstr "Error desconocido"
 
+#: recommend.py
+msgid "English"
+msgstr "Inglés"
+
+#: recommend.py
+msgid "French"
+msgstr "Francés"
+
+#: recommend.py
+msgid "Spanish"
+msgstr "Español"
+
+#: recommend.py
+msgid "German"
+msgstr "Alemán"
+
+#: recommend.py
+msgid "Italian"
+msgstr "Italiano"
+
+#: recommend.py
+msgid "Portuguese"
+msgstr "Portugués"
+
+#: recommend.py
+msgid "Japanese"
+msgstr "Japonés"
+
+#: recommend.py
+msgid "Korean"
+msgstr "Coreano"
+
+#: recommend.py
+msgid "Russian"
+msgstr "Ruso"
+
+#: recommend.py
+msgid "Arabic"
+msgstr "Árabe"
+
+#: recommend.py
+msgid "Chinese"
+msgstr "Chino"
+
+#: recommend.py
+msgid "Hindi"
+msgstr "Hindi"
+
+#: recommend.py
+msgid "Dutch"
+msgstr "Neerlandés"
+
+#: recommend.py
+msgid "Norwegian"
+msgstr "Noruego"
+
+#: recommend.py
+msgid "Swedish"
+msgstr "Sueco"
+
+#: recommend.py
+msgid "Danish"
+msgstr "Danés"
+
+#: recommend.py
+msgid "Finnish"
+msgstr "Finés"
+
+#: recommend.py
+msgid "Polish"
+msgstr "Polaco"
+
+#: recommend.py
+msgid "Hebrew"
+msgstr "Hebreo"
+
+#: recommend.py
+msgid "Thai"
+msgstr "Tailandés"
+
+#: recommend.py
+msgid "Turkish"
+msgstr "Turco"
+
+#: recommend.py
+msgid "Czech"
+msgstr "Checo"
+
+#: recommend.py
+msgid "Ukrainian"
+msgstr "Ucraniano"
+
+#: recommend.py
+msgid "Vietnamese"
+msgstr "Vietnamita"
+
+#: recommend.py
+msgid "Bulgarian"
+msgstr "Búlgaro"
+
+#: recommend.py
+msgid "Hungarian"
+msgstr "Húngaro"
+
+#: recommend.py
+msgid "Romanian"
+msgstr "Rumano"
+
+#: recommend.py
+msgid "Croatian"
+msgstr "Croata"
+
+#: recommend.py
+msgid "Slovak"
+msgstr "Eslovaco"
+
+#: recommend.py
+msgid "Slovenian"
+msgstr "Esloveno"
+
+#: recommend.py
+msgid "Estonian"
+msgstr "Estonio"
+
+#: recommend.py
+msgid "Latvian"
+msgstr "Letón"
+
+#: recommend.py
+msgid "Lithuanian"
+msgstr "Lituano"
+
+#: recommend.py
+msgid "Greek"
+msgstr "Griego"
+
+#: recommend.py
+msgid "Maltese"
+msgstr "Maltés"
+
+#: recommend.py
+msgid "Very accurate and nearly instant."
+msgstr "Muy preciso y casi instantáneo."
+
+#: recommend.py
+msgid "Very accurate, and fast even without a graphics card."
+msgstr "Muy preciso, y rápido incluso sin tarjeta gráfica."
+
+#: recommend.py
+msgid "Knows 99 languages. Quick on most computers."
+msgstr "Conoce 99 idiomas. Rápido en la mayoría de los ordenadores."
+
+#: recommend.py
+msgid "Whisper's most accurate, and it knows 99 languages."
+msgstr "El más preciso de Whisper, y conoce 99 idiomas."
+
+#: recommend.py
+msgid "NVIDIA graphics card"
+msgstr "tarjeta gráfica NVIDIA"
+
+#: recommend.py
+msgid "AMD graphics"
+msgstr "gráfica AMD"
+
+#: recommend.py
+msgid "Intel graphics"
+msgstr "gráfica Intel"
+
+#: recommend.py
+msgid "graphics card"
+msgstr "tarjeta gráfica"
+
+#: recommend.py
+#, python-brace-format
+msgid "Parakeet doesn't understand {language}, so this uses Whisper."
+msgstr "Parakeet no entiende este idioma: {language}, así que se usa Whisper."
+
+#: recommend.py
+msgid "Large-v3 needs a graphics card, so this uses Whisper Small on the processor."
+msgstr "Large-v3 necesita una tarjeta gráfica, así que se usa Whisper Small en el procesador."
+
+#: recommend.py
+#, python-brace-format
+msgid "About {size}, downloaded once."
+msgstr "Unos {size}, descargados una sola vez."
+
+#: recommend.py
+msgid "Parakeet can't use CUDA"
+msgstr "Parakeet no puede usar CUDA"
+
+#: recommend.py
+#, python-brace-format
+msgid "{engine} didn't start"
+msgstr "{engine} no arrancó"
+
+#: recommend.py
+msgid "the processor"
+msgstr "el procesador"
+
+#: recommend.py
+msgid "the graphics card"
+msgstr "la tarjeta gráfica"
+
+#: recommend.py
+#, python-brace-format
+msgid "{model} on {where}"
+msgstr "{model} en {where}"
+
+#: recommend.py
+#, python-brace-format
+msgid "{model} on this computer's processor"
+msgstr "{model} en el procesador de este ordenador"
+
+#: recommend.py
+#, python-brace-format
+msgid "{model} on your {card} (CUDA)"
+msgstr "{model} en tu {card} (CUDA)"
+
+#: recommend.py
+#, python-brace-format
+msgid "{model} on your {card}"
+msgstr "{model} en tu {card}"
+
+#: recommend.py
+#, python-brace-format
+msgid "about {size}"
+msgstr "unos {size}"
+
+#: recommend.py
+msgid "The most accurate for English and 24 European languages. Fast even without a graphics card."
+msgstr "El más preciso para el inglés y 24 idiomas europeos. Rápido incluso sin tarjeta gráfica."
+
+#: recommend.py
+#, python-brace-format
+msgid "Doesn't understand {language}."
+msgstr "No entiende este idioma: {language}."
+
+#: recommend.py
+msgid "Knows 99 languages. A good choice on an older or slower computer."
+msgstr "Conoce 99 idiomas. Buena opción en un ordenador antiguo o lento."
+
+#: recommend.py
+msgid "Whisper's most accurate, for languages Parakeet doesn't know. Needs a graphics card."
+msgstr "El más preciso de Whisper, para idiomas que Parakeet no conoce. Necesita una tarjeta gráfica."
+
+#: recommend.py
+msgid "Needs the graphics card ticked."
+msgstr "Necesita marcar la tarjeta gráfica."
+
+#: recommend.py
+msgid "Needs a graphics card."
+msgstr "Necesita una tarjeta gráfica."
+
+#: recommend.py
+msgid "Recommended for this computer"
+msgstr "Recomendado para este ordenador"
+
+#: recommend.py
+msgid "Lightest"
+msgstr "El más ligero"
+
+#: recommend.py
+msgid "Whisper Base on the processor: a small download and little work"
+msgstr "Whisper Base en el procesador: una descarga pequeña y poco trabajo"
+
+#: recommend.py
+msgid "Battery saver"
+msgstr "Ahorro de batería"
+
+#: recommend.py
+msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
+msgstr "Whisper Tiny en el procesador, descansa tras 2 minutos sin uso"
+
 #: setup_complete_dialog.py tray_menu.py
 msgid "Voice Commands..."
 msgstr "Comandos de voz..."
@@ -768,6 +1041,22 @@ msgstr "Borrar el historial"
 #: tray_menu.py
 msgid "Copy"
 msgstr "Copiar"
+
+#: tray_presets.py
+msgid "To use your graphics card, set the Device to Vulkan in Preferences."
+msgstr "Para usar tu tarjeta gráfica, pon el dispositivo en Vulkan en las preferencias."
+
+#: tray_presets.py
+msgid "Restarting service..."
+msgstr "Reiniciando el servicio..."
+
+#: ui_style.py
+msgid "More below: scroll down to see everything"
+msgstr "Hay más abajo: desplázate para verlo todo"
+
+#: ui_style.py
+msgid "There's more on this page"
+msgstr "Hay más en esta página"
 
 #: welcome_dialog.py
 msgid "Update the hotkey helper so your dictation keys work."
@@ -1308,7 +1597,7 @@ msgstr "(el idioma que hablas)"
 #: welcome_setup_card.py
 #, python-brace-format
 msgid "For {languages}."
-msgstr "Para {languages}."
+msgstr "Idiomas que dictas: {languages}."
 
 #: welcome_setup_card.py
 msgid "(recommended)"
