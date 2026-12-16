@@ -46,6 +46,7 @@ from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
 from .chunk_text import carry_question, engine_period, hold_back_boundary
+from .i18n import tr
 from .key_commands import auto_send, ends_unfinished, split_key_command
 from .language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
@@ -277,7 +278,7 @@ def _failed(error: Exception, job: _Job, unheard) -> None:
     # beep would sound like it worked.
     beeps.beep(job.beeps_on, *CANCEL_BEEP)
     kept = unheard is not None and _keep_failed(unheard, job)
-    notify_module.notify("Transcription failed", _shortened(str(error), 120)
+    notify_module.notify(tr("Transcription failed"), _shortened(str(error), 120)
                          + (f"\n{failed_dictations.KEPT_NOTE}" if kept else ""))
     if unheard is not None:
         failed_dictations.ready_to_retry.clear()
@@ -315,9 +316,9 @@ def hear_kept_dictation(cfg) -> None:
     if rs.state.is_recording:       # started since the tick looked: it goes first
         return
     if failed_dictations.worn_out():
-        notify_module.notify("A dictation TuxTalk kept is deleted",
-                             "It still couldn't be turned into text when it was tried "
-                             "again. Please say it again.")
+        notify_module.notify(tr("A dictation TuxTalk kept is deleted"),
+                             tr("It still couldn't be turned into text when it was tried "
+                                "again. Please say it again."))
     kept = failed_dictations.next_try()
     if kept is None:
         return
@@ -333,14 +334,14 @@ def hear_kept_dictation(cfg) -> None:
     failed_dictations.ready_to_retry.set()
     if not words:
         failed_dictations.discard(kept.path)
-        notify_module.notify("Nothing to keep from a dictation TuxTalk kept",
-                             "It was heard again and left no words for Recent Dictations, "
-                             "so it's deleted.")
+        notify_module.notify(tr("Nothing to keep from a dictation TuxTalk kept"),
+                             tr("It was heard again and left no words for Recent Dictations, "
+                                "so it's deleted."))
     elif history.add_older(words, lambda: failed_dictations.still_kept(kept.path)):
         failed_dictations.discard(kept.path)
-        notify_module.notify("What you said is in Recent Dictations",
-                             "It couldn't be transcribed before; now it was. Click it in "
-                             "the TuxTalk menu's Recent Dictations to copy it.")
+        notify_module.notify(tr("What you said is in Recent Dictations"),
+                             tr("It couldn't be transcribed before; now it was. Click it in "
+                                "the TuxTalk menu's Recent Dictations to copy it."))
     elif failed_dictations.still_kept(kept.path):
         # Not saved, the list held elsewhere: it waits for the next try, this
         # one handed back, and for a dictation heard first, or the engine
@@ -561,8 +562,8 @@ def _still_wanted(words, job: _Job) -> bool:
         return False
     if words.text and notices.refuse_password_field(job.beeps_on):
         if words.taken_back:
-            notify_module.notify("A correction wasn't typed",
-                                 "The phrase before it was taken back. Check the text.")
+            notify_module.notify(tr("A correction wasn't typed"),
+                                 tr("The phrase before it was taken back. Check the text."))
         return False
     return True
 
@@ -865,7 +866,7 @@ def _tell_done(text: str, job: _Job) -> None:
         return
     beeps.beep(job.beeps_on, *READY_BEEP)
     if job.notify_on:
-        notify_module.notify("Transcribed", _shortened(text, 80))
+        notify_module.notify(tr("Transcribed"), _shortened(text, 80))
 
 
 def _correction_or_held_cue(text: str, job: _Job):

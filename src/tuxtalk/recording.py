@@ -37,6 +37,7 @@ from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
 from .config import load_config
+from .i18n import tr
 from .logger import error_without_words, setup_logger
 from .voice_detector import Unavailable
 
@@ -411,7 +412,8 @@ def _give_up_starting(rec, beeps_on: bool, say_unavailable: bool) -> None:
     keyboard_grab.release_all()
     beeps.beep(beeps_on, *CANCEL_BEEP)
     if say_unavailable:
-        notify_module.notify("Microphone unavailable", "Check that no other app is using it.")
+        notify_module.notify(tr("Microphone unavailable"),
+                             tr("Check that no other app is using it."))
     _leave_held_send_unsent(rec)
 
 
@@ -502,7 +504,7 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     pause_media_players()
     rec.start_beep = beeps.beep(beeps_on, *START_BEEP)
     if notify_on:
-        notify_module.notify("Recording… speak now", "")
+        notify_module.notify(tr("Recording… speak now"), "")
     tray_link.notify_recording_state(True)
     if indicator:
         try:
@@ -520,11 +522,12 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     return rec
 
 
-def cancel_recording(rec, beeps_on: bool, notify_on: bool, reason="Cancelled"):
+def cancel_recording(rec, beeps_on: bool, notify_on: bool, reason=None):
     """End recording *rec*, the current one (this clears is_recording),
     without transcribing it, telling the user *reason*. A send it held stays
     unsent, and that's said (_leave_held_send_unsent): Esc, a tap,
     hands-free hearing nothing."""
+    reason = reason or tr("Cancelled")
     rs.state.is_recording = False
     rec.message.cancelled = True
     _discard_kept(rec.message)
@@ -552,7 +555,7 @@ def cancel_finishing(rec, beeps_on: bool, notify_on: bool) -> None:
     beeps.beep(beeps_on, *CANCEL_BEEP)
     logger.info("Recording cancelled: Esc while it was still being finished")
     if notify_on:
-        notify_module.notify("Cancelled by ESC", "")
+        notify_module.notify(tr("Cancelled by ESC"), "")
 
 
 def _discard_kept(message) -> None:
@@ -704,7 +707,7 @@ def _dropped_as_silent(rec, beeps_on: bool, notify_on: bool) -> bool:
     rec.silence = None
     dead_mic = frames_are_dead_mic(rec.frames, rec.samplerate)
     cancel_recording(rec, beeps_on, notify_on and not dead_mic,
-                     "Nothing heard, so nothing was typed")
+                     tr("Nothing heard, so nothing was typed"))
     if dead_mic:
         notices.warn_silent_mic()
     return True
@@ -726,5 +729,6 @@ def _dropped_as_a_tap(rec, beeps_on: bool, notify_on: bool) -> bool:
     if rec.held_send or send_countdown.held_for(rec.message.serial):
         cancel_recording(rec, beeps_on, False, send_countdown.HELD_NOTICE)
     else:
-        cancel_recording(rec, beeps_on, notify_on, f"Cancelled (held {held_ms} ms)")
+        cancel_recording(rec, beeps_on, notify_on,
+                         tr("Cancelled (held {ms} ms)").format(ms=held_ms))
     return True

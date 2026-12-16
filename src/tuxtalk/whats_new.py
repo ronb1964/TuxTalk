@@ -15,6 +15,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from . import __version__, config, first_run_marker, tours, ui_style  # noqa: E402
+from .i18n import tr
 from .logger import setup_logger  # noqa: E402
 from .service_launcher import launch_preferences  # noqa: E402
 
@@ -34,19 +35,19 @@ class Item(NamedTuple):
 
 NEWS = {
     "0.29": (
-        Item("Preferences, sorted by what you do",
-             "Tabs named Dictation, Sound, Text, Words, Labs, Stats and System, and a short "
-             "line under every setting saying what it does. The search understands "
-             "everyday words too, and can pass a search on to Help.",
-             "Open Preferences", ("preferences", "dictation")),
-        Item("Speak two languages?",
-             "Pick “Two or more languages” under I speak, in Preferences → Dictation → "
-             "Language, and TuxTalk listens for each of them.",
-             "Go there", ("preferences", "dictation")),
-        Item("Show me tours",
-             "Short practice runs, with a box to try things in: hands-free, and editing "
-             "by voice. Also in Help.",
-             "Try hands-free", ("tour", "hands_free")),
+        Item(tr("Preferences, sorted by what you do"),
+             tr("Tabs named Dictation, Sound, Text, Words, Labs, Stats and System, and a short "
+                "line under every setting saying what it does. The search understands "
+                "everyday words too, and can pass a search on to Help."),
+             tr("Open Preferences"), ("preferences", "dictation")),
+        Item(tr("Speak two languages?"),
+             tr("Pick “Two or more languages” under I speak, in Preferences → Dictation → "
+                "Language, and TuxTalk listens for each of them."),
+             tr("Go there"), ("preferences", "dictation")),
+        Item(tr("Show me tours"),
+             tr("Short practice runs, with a box to try things in: hands-free, and editing "
+                "by voice. Also in Help."),
+             tr("Try hands-free"), ("tour", "hands_free")),
     ),
 }
 
@@ -117,7 +118,7 @@ def _item(item):
 
 def window(news):
     """The What's new window for *news* (Items), not yet shown."""
-    win = Gtk.Window(title="What's new in TuxTalk")
+    win = Gtk.Window(title=tr("What's new in TuxTalk"))
     win.set_position(Gtk.WindowPosition.CENTER)
     # Wide enough that GTK doesn't size the wrapped lines at their narrowest,
     # which left the window a third empty.
@@ -126,12 +127,12 @@ def window(news):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     for side in ("top", "bottom", "start", "end"):
         getattr(box, f"set_margin_{side}")(18)
-    heading = Gtk.Label(label=f"New in TuxTalk {release()}", xalign=0)
+    heading = Gtk.Label(label=tr("New in TuxTalk {version}").format(version=release()), xalign=0)
     heading.get_style_context().add_class("section-title")
     box.pack_start(heading, False, False, 0)
     for item in news:
         box.pack_start(_item(item), False, False, 0)
-    close = Gtk.Button(label="Close", halign=Gtk.Align.END)
+    close = Gtk.Button(label=tr("Close"), halign=Gtk.Align.END)
     close.connect("clicked", lambda _b: win.destroy())
     box.pack_start(close, False, False, 0)
     win.add(box)

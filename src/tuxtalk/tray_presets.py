@@ -102,7 +102,7 @@ class Presets:
             from .notify import notify
             logger.info(f"Applied performance preset: {preset.label} "
                         f"({cfg.model} on {cfg.device})")
-            notify(f"Performance: {preset.label}",
+            notify(tr("Performance: {preset}").format(preset=preset.label),
                    preset_notice(cfg.model, cfg.device, _gpu_offered()))
             self.update_menu_display()
             self._emit_model_changed(cfg.model)

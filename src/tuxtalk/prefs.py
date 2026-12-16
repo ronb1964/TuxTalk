@@ -432,7 +432,7 @@ class PreferencesWindow:
         apply_btn = Gtk.Button(label=tr("Apply"))
         apply_btn.connect("clicked", self.on_apply)
 
-        self.ok_btn = Gtk.Button(label="OK")
+        self.ok_btn = Gtk.Button(label=tr("OK"))
         self.ok_btn.connect("clicked", self.on_ok)
         self.ok_btn.set_can_default(True)
 

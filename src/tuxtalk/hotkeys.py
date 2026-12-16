@@ -391,7 +391,7 @@ def _on_esc(cfg) -> None:
     rec = rs.state.current
     if rs.state.is_recording:
         keyboard_grab.release_all()
-        recording.cancel_recording(rec, cfg.beeps, cfg.notify, "Cancelled by ESC")
+        recording.cancel_recording(rec, cfg.beeps, cfg.notify, tr("Cancelled by ESC"))
     elif rec.message.finishing:
         recording.cancel_finishing(rec, cfg.beeps, cfg.notify)
     else:
@@ -641,7 +641,7 @@ def _edit_cancelled_for_shift(devices, cfg) -> bool:
     if keyboard_grab.wait_for_keys_up(devices, SHIFT_CODES, EDIT_SHIFT_WAIT_S):
         return False
     recording.cancel_recording(rs.state.current, cfg.beeps, cfg.notify,
-                               "Voice edit cancelled: let go of Shift to finish it")
+                               tr("Voice edit cancelled: let go of Shift to finish it"))
     return True
 
 

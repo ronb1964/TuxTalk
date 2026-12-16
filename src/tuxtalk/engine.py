@@ -13,6 +13,7 @@ from . import cuda_helper, gtk_loop, hallucinations, silence, tray_link, whisper
 from . import live_settings as live
 from . import notify as notify_module
 from .config import Settings, load_config
+from .i18n import tr
 from .settings_schema import VALID_MODELS
 from .logger import is_quiet, setup_logger
 from .parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
@@ -229,8 +230,8 @@ def wake(fresh: bool = False):
                 logger.error(f"Power saving: the speech model wouldn't load again: {e}",
                              exc_info=not isinstance(e, ModelUnavailable))
                 _wake_failed = True
-                notify_module.notify("The speech model wouldn't load",
-                "Choose Restart Service in the TuxTalk menu, or pick a model in Preferences.")
+                notify_module.notify(tr("The speech model wouldn't load"),
+                tr("Choose Restart Service in the TuxTalk menu, or pick a model in Preferences."))
                 return None
             _wake_failed = False
             notify_tray()
@@ -274,20 +275,20 @@ def guard_large_v3_without_cuda(cfg):
     try:
         if not cuda_helper.ctranslate2_has_cuda():
             why = ("the speech library has no CUDA",
-                   "Large-v3 needs CUDA, which the speech library installed here can't "
-                   "use. With a graphics card, pick Vulkan under Preferences, Dictation, "
-                   "Change model or device, Device to use Large-v3.")
+                   tr("Large-v3 needs CUDA, which the speech library installed here can't "
+                      "use. With a graphics card, pick Vulkan under Preferences, Dictation, "
+                      "Change model or device, Device to use Large-v3."))
         elif not cuda_helper.has_cuda_libraries():
             why = ("CUDA libraries not found",
-                   "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA under "
-                   "Preferences, Dictation, Change model or device, Device to download "
-                   "them and use Large-v3 again.")
+                   tr("Large-v3 needs the CUDA files, which aren't installed. Pick CUDA under "
+                      "Preferences, Dictation, Change model or device, Device to download "
+                      "them and use Large-v3 again."))
         else:
             return
         logger.warning(f"large-v3 selected but {why[0]}; falling back to 'medium' "
                        "to prevent a non-functional state.")
         cfg.model = "medium"
-        notify_module.notify("Using Medium instead of Large-v3", why[1])
+        notify_module.notify(tr("Using Medium instead of Large-v3"), why[1])
     except Exception as e:
         # The model's own load reports a real problem with CUDA.
         logger.info(f"Could not check large-v3's CUDA files: {e}")
@@ -362,18 +363,20 @@ def build_or_exit(settings: Settings):
             logger.warning(f"Dictation service stopping: fallback {fallback} could not load either")
             sys.exit(1)
         if isinstance(e, ModelWontLoad):
-            notify_module.notify(f"Using {model_title(fallback)} for now",
-                                 f"{model_title(wanted)} is downloaded but wouldn't load. "
-                                 "TuxTalk tries it again the next time dictation starts.")
+            notify_module.notify(
+                tr("Using {model} for now").format(model=model_title(fallback)),
+                tr("{model} is downloaded but wouldn't load. TuxTalk tries it again the next "
+                   "time dictation starts.").format(model=model_title(wanted)))
             return model
         try:
             from .config import save_changes
             save_changes(model=fallback)
         except Exception as save_error:
             logger.warning(f"Could not save the fallback model to settings: {save_error}")
-        notify_module.notify(f"Using {model_title(fallback)} for now",
-                             f"{model_title(wanted)} wasn't downloaded. You can choose it again in "
-                             "Preferences.")
+        notify_module.notify(
+            tr("Using {model} for now").format(model=model_title(fallback)),
+            tr("{model} wasn't downloaded. You can choose it again in Preferences.").format(
+                model=model_title(wanted)))
         return model
 
 
@@ -400,9 +403,9 @@ def _build_vulkan_model(settings: Settings):
         whisper_vulkan.update_in_background()
         return model
     logger.warning(f"Vulkan GPU not used for {settings.model}: {reason}; using the processor")
-    notify_module.notify("Couldn't use the graphics card",
-                "TuxTalk is using the processor for now. Choose the device again in "
-                "Preferences to set it up.")
+    notify_module.notify(tr("Couldn't use the graphics card"),
+                tr("TuxTalk is using the processor for now. Choose the device again in "
+                   "Preferences to set it up."))
     return None
 
 
@@ -434,9 +437,9 @@ def _build_parakeet_gpu_model(settings: Settings):
         whisper_vulkan.update_in_background()
         return model
     logger.warning(f"Vulkan GPU not used for Parakeet: {reason}; using the processor")
-    notify_module.notify("Couldn't run Parakeet on the graphics card",
-                "TuxTalk is using the processor for now. Choose the device again in "
-                "Preferences to set it up.")
+    notify_module.notify(tr("Couldn't run Parakeet on the graphics card"),
+                tr("TuxTalk is using the processor for now. Choose the device again in "
+                   "Preferences to set it up."))
     return None
 
 
@@ -564,10 +567,10 @@ def _without_missing_cuda(settings):
     if cuda_helper.has_cuda_libraries():
         return settings
     logger.warning("Device is CUDA but the CUDA libraries are missing; using the processor")
-    notify_module.notify("The CUDA files are missing",
-                         "TuxTalk is using the processor for now. Pick CUDA under "
-                         "Preferences, Dictation, Change model or device, Device to "
-                         "download them again.")
+    notify_module.notify(tr("The CUDA files are missing"),
+                         tr("TuxTalk is using the processor for now. Pick CUDA under "
+                            "Preferences, Dictation, Change model or device, Device to "
+                            "download them again."))
     return Settings(**{**vars(settings), "device": "cpu"})
 
 
@@ -603,17 +606,19 @@ def _cuda_failed_notice(picked_card, card_full):
     again. A picked card is named: another card or Automatic may work where
     it didn't."""
     if card_full:
-        return (f"{picked_card or 'The NVIDIA graphics card'} is out of memory",
-                "TuxTalk is using the processor for now. Close what else uses the card "
-                "(a game, another AI model), then choose Restart Service in the TuxTalk menu. "
-                "If nothing else uses it, pick a smaller model in Preferences.")
+        title = (tr("{card} is out of memory").format(card=picked_card) if picked_card
+                 else tr("The NVIDIA graphics card is out of memory"))
+        return (title,
+                tr("TuxTalk is using the processor for now. Close what else uses the card "
+                   "(a game, another AI model), then choose Restart Service in the TuxTalk menu. "
+                   "If nothing else uses it, pick a smaller model in Preferences."))
     if not picked_card:
-        return ("Couldn't use the NVIDIA graphics card",
-                "TuxTalk switched to the processor. Choose the device again in "
-                "Preferences to try the graphics card.")
-    return (f"Couldn't use {picked_card}",
-            "TuxTalk switched to the processor. Choose the device again in Preferences, "
-            "with another graphics card or Automatic.")
+        return (tr("Couldn't use the NVIDIA graphics card"),
+                tr("TuxTalk switched to the processor. Choose the device again in "
+                   "Preferences to try the graphics card."))
+    return (tr("Couldn't use {card}").format(card=picked_card),
+            tr("TuxTalk switched to the processor. Choose the device again in Preferences, "
+               "with another graphics card or Automatic."))
 
 
 def _cpu_fallback_after_cuda(settings, error):

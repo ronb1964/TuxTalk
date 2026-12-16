@@ -221,7 +221,7 @@ class LanguageRow(Tab):
         dialog = Gtk.Dialog(title=tr("Two or More Languages"), transient_for=self.window,
                             modal=True)
         dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
-        dialog.add_button("OK", Gtk.ResponseType.OK)
+        dialog.add_button(tr("OK"), Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
         box = dialog.get_content_area()
         for side in ("start", "end", "top", "bottom"):

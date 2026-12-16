@@ -13,6 +13,7 @@ from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
+from .i18n import tr
 from .logger import setup_logger
 from .undo import calculate_undo_length, detect_undo_command
 from .window_classes import is_terminal_class
@@ -42,7 +43,7 @@ def handle_undo(raw: str, beeps_on: bool, notify_on: bool) -> bool:
         logger.info("Undo requested but no previous text to undo")
         beeps.beep(beeps_on, *CANCEL_BEEP)
         if notify_on:
-            notify_module.notify("Nothing to undo", "")
+            notify_module.notify(tr("Nothing to undo"), "")
         return True
 
     # Backspacing the last dictation's length in a different window would
@@ -59,7 +60,8 @@ def handle_undo(raw: str, beeps_on: bool, notify_on: bool) -> bool:
     logger.info(f"Undo: deleting {delete_count} characters (last text was "
                 f"{len(rs.state.last_inserted_text)} chars, count={count})")
     if delete_count > 0:
-        _backspace_last(delete_count, label, beeps_on, notify_on, where)
+        done = _UNDID[undo_type][count > 1].format(count=count)
+        _backspace_last(delete_count, done, beeps_on, notify_on, where)
     else:
         logger.info("Nothing to undo for this scope")
         beeps.beep(beeps_on, *CANCEL_BEEP)
@@ -94,7 +96,7 @@ def _clear_text_box(beeps_on, notify_on):
         delivery.forget_typed()
         beeps.beep(beeps_on, *READY_BEEP)
         if notify_on:
-            notify_module.notify("Cleared the text box", "")
+            notify_module.notify(tr("Cleared the text box"), "")
     else:
         # Some of the keys may have gone out (Backspace down, its release
         # lost), so the last dictation may be gone: undo must not count on it.
@@ -102,14 +104,15 @@ def _clear_text_box(beeps_on, notify_on):
         logger.warning("Could not clear the text box")
         beeps.beep(beeps_on, *CANCEL_BEEP)
         if notify_on:
-            notify_module.notify("Couldn't clear the text box", "")
+            notify_module.notify(tr("Couldn't clear the text box"), "")
 
 
-def _backspace_last(delete_count, label, beeps_on, notify_on, where):
+def _backspace_last(delete_count, done, beeps_on, notify_on, where):
     """Delete the last *delete_count* characters of the last dictation in
-    *where*, the window undo was checked in, and shrink the undo buffer only
-    once the deletion is confirmed; otherwise it falls out of step with the
-    document and the next undo backspaces over the user's own text."""
+    *where*, the window undo was checked in, and say *done*. The undo buffer
+    shrinks only once the deletion is confirmed; otherwise it falls out of
+    step with the document and the next undo backspaces over the user's own
+    text."""
     try:
         deleted = keyboard_output.send_only_into(
             where, lambda: keyboard_output.output_backend().backspaces(delete_count))
@@ -124,7 +127,8 @@ def _backspace_last(delete_count, label, beeps_on, notify_on, where):
         rs.state.continue_mid_sentence = False
         beeps.beep(beeps_on, *CANCEL_BEEP)
         if notify_on:
-            notify_module.notify("Undo stopped partway", "Some of the text may still be there.")
+            notify_module.notify(tr("Undo stopped partway"),
+                                 tr("Some of the text may still be there."))
         return
     if deleted == "cancelled":
         return
@@ -135,7 +139,7 @@ def _backspace_last(delete_count, label, beeps_on, notify_on, where):
         logger.error("Undo failed: backspaces were not delivered; buffer left unchanged")
         beeps.beep(beeps_on, *CANCEL_BEEP)
         if notify_on:
-            notify_module.notify("Undo failed", "The text couldn't be deleted.")
+            notify_module.notify(tr("Undo failed"), tr("The text couldn't be deleted."))
         return
     last_dictation.trim_shown(rs.state.last_inserted_text, delete_count)
     if delete_count >= len(rs.state.last_inserted_text):
@@ -151,7 +155,15 @@ def _backspace_last(delete_count, label, beeps_on, notify_on, where):
             rs.state.continue_mid_sentence = False
     beeps.beep(beeps_on, *READY_BEEP)
     if notify_on:
-        notify_module.notify(f"Undid the last {label}", "")
+        notify_module.notify(done, "")
+
+
+# What the notice says after "delete that word", one and several.
+_UNDID = {
+    "word": (tr("Undid the last word"), tr("Undid the last {count} words")),
+    "sentence": (tr("Undid the last sentence"), tr("Undid the last {count} sentences")),
+    "paragraph": (tr("Undid the last paragraph"), tr("Undid the last {count} paragraphs")),
+}
 
 
 # "fix that word": the whole dictation is one of these (normalized: lower case,
@@ -208,7 +220,8 @@ def handle_fix_word(raw: str, beeps_on: bool) -> bool:
         if handoff:
             _remove_handoff(handoff)
         beeps.beep(beeps_on, *CANCEL_BEEP)
-        notify_module.notify("Fix a Word didn't open", "Choose it in the TuxTalk menu instead.")
+        notify_module.notify(tr("Fix a Word didn't open"),
+                             tr("Choose it in the TuxTalk menu instead."))
         return True
     if handoff:
         _remove_when_closed(window, handoff)
@@ -251,7 +264,7 @@ def handle_remember(raw: str, beeps_on: bool) -> bool:
     logger.info("Voice command: remember that")
     fixes = [fix for fix in fixes if vocabulary.existing_fix(fix.heard) != fix.meant]
     if not fixes:
-        screen_message.show_over_active_window("Already remembered", low=True)
+        screen_message.show_over_active_window(tr("Already remembered"), low=True)
         beeps.beep(beeps_on, *CANCEL_BEEP)
         return True
     beeps.beep(beeps_on, *(READY_BEEP if remember_note.answer(fixes, True) else CANCEL_BEEP))

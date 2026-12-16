@@ -18,6 +18,7 @@ import threading
 import sys
 import time
 import warnings
+from .i18n import tr
 from .logger import setup_logger
 from . import menu_cache, startup_notices, tours, tray_instance, ui_style, update_offers, update_ui
 from . import whats_new
@@ -270,11 +271,11 @@ class DictationTray(ServiceLifecycle, Presets):
         battery, sound playing). Set only when it changes: the status poll
         calls this every second, and the desktop is sent every change."""
         if not is_running:
-            icon = ("microphone-sensitivity-muted", "TuxTalk: Stopped")
+            icon = ("microphone-sensitivity-muted", tr("TuxTalk: Stopped"))
         elif wake_state not in ("off", "listening"):
-            icon = ("microphone-sensitivity-low", "TuxTalk: Active, wake word waiting")
+            icon = ("microphone-sensitivity-low", tr("TuxTalk: Active, wake word waiting"))
         else:
-            icon = ("microphone-sensitivity-high", "TuxTalk: Active")
+            icon = ("microphone-sensitivity-high", tr("TuxTalk: Active"))
         if icon != self._icon_shown:
             self._icon_shown = icon
             self.indicator.set_icon_full(*icon)
@@ -783,8 +784,8 @@ def _finish_first_run(tray, result):
     if result is not None and not result.get('continue'):
         logger.info("Welcome closed before setup - quitting; it shows again next launch")
         from .notify import notify
-        notify("TuxTalk setup isn't finished",
-               "Open TuxTalk again to finish setting it up.")
+        notify(tr("TuxTalk setup isn't finished"),
+               tr("Open TuxTalk again to finish setting it up."))
         tray.quit_app(None)
         return
 

@@ -27,6 +27,7 @@ from . import (
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -275,9 +276,9 @@ def _quit(cfg, svc: ServiceState) -> None:
         # between can add a notice, never take a dictation's away.
         if dictation_worker.unfinished() > 1 or not failed_dictations.hearing.is_set():
             from .notify import notify
-            notify("A dictation wasn't typed",
-                   "TuxTalk was quitting and couldn't finish it in time. Say it again once "
-                   "TuxTalk is back.")
+            notify(tr("A dictation wasn't typed"),
+                   tr("TuxTalk was quitting and couldn't finish it in time. Say it again once "
+                      "TuxTalk is back."))
     _leave_the_clipboard()
     mouse_grid.close("quitting")
     virtual_pointer.close()

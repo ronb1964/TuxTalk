@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:41-0500\n"
+"POT-Creation-Date: 2026-12-16 14:47-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -31,8 +31,10 @@ msgstr ""
 msgid "About TuxTalk"
 msgstr "À propos de TuxTalk"
 
-#: about_dialog.py prefs_hotkey_test.py prefs_speech.py
+#: about_dialog.py download_progress_dialog.py help_dialog.py
+#: notification_help.py prefs_hotkey_test.py prefs_speech.py
 #: problem_report_window.py tours.py update_ui.py voice_commands_dialog.py
+#: whats_new.py
 msgid "Close"
 msgstr "Fermer"
 
@@ -717,6 +719,18 @@ msgstr "Impossible d'installer les bibliothèques CUDA : {error}"
 msgid "CUDA libraries installed successfully!"
 msgstr "Bibliothèques CUDA installées !"
 
+#: delivery.py
+msgid "Correction across a pause stopped partway"
+msgstr "La correction après une pause s'est arrêtée en cours de route"
+
+#: delivery.py
+msgid "Fitting the mark stopped partway"
+msgstr "L'ajustement du signe s'est arrêté en cours de route"
+
+#: delivery.py
+msgid "Check the text before it."
+msgstr "Vérifiez le texte qui précède."
+
 #: delivery_notices.py
 msgid "TuxTalk doesn't type into password fields"
 msgstr "TuxTalk ne tape pas dans les champs de mot de passe"
@@ -906,7 +920,7 @@ msgstr "{name} ne peut pas être arrêté"
 msgid "Waiting to start..."
 msgstr "En attente de démarrage..."
 
-#: download_progress_dialog.py
+#: download_progress_dialog.py recording.py
 msgid "Cancelled"
 msgstr "Annulé"
 
@@ -1238,6 +1252,91 @@ msgstr "Ton inchangé, tapé tel que dit"
 msgid "Tone not changed, your text kept"
 msgstr "Ton inchangé, votre texte gardé"
 
+#: engine.py
+msgid "The speech model wouldn't load"
+msgstr "Le modèle vocal n'a pas pu se charger"
+
+#: engine.py
+msgid "Choose Restart Service in the TuxTalk menu, or pick a model in Preferences."
+msgstr "Choisissez Redémarrer le service dans le menu de TuxTalk, ou choisissez un modèle dans les Préférences."
+
+#: engine.py
+msgid "Large-v3 needs CUDA, which the speech library installed here can't use. With a graphics card, pick Vulkan under Preferences, Dictation, Change model or device, Device to use Large-v3."
+msgstr "Large-v3 a besoin de CUDA, que la bibliothèque vocale installée ici ne peut pas utiliser. Avec une carte graphique, choisissez Vulkan dans Préférences, Dictée, Changer de modèle ou d'appareil, Appareil pour utiliser Large-v3."
+
+#: engine.py
+msgid "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA under Preferences, Dictation, Change model or device, Device to download them and use Large-v3 again."
+msgstr "Large-v3 a besoin des fichiers CUDA, qui ne sont pas installés. Choisissez CUDA dans Préférences, Dictée, Changer de modèle ou d'appareil, Appareil pour les télécharger et utiliser de nouveau Large-v3."
+
+#: engine.py
+msgid "Using Medium instead of Large-v3"
+msgstr "Medium utilisé à la place de Large-v3"
+
+#: engine.py first_run_setup.py
+#, python-brace-format
+msgid "Using {model} for now"
+msgstr "{model} utilisé pour l'instant"
+
+#: engine.py
+#, python-brace-format
+msgid "{model} is downloaded but wouldn't load. TuxTalk tries it again the next time dictation starts."
+msgstr "{model} est téléchargé mais n'a pas pu se charger. TuxTalk réessaie au prochain démarrage de la dictée."
+
+#: engine.py
+#, python-brace-format
+msgid "{model} wasn't downloaded. You can choose it again in Preferences."
+msgstr "{model} n'a pas été téléchargé. Vous pouvez le choisir de nouveau dans les Préférences."
+
+#: engine.py
+msgid "Couldn't use the graphics card"
+msgstr "Impossible d'utiliser la carte graphique"
+
+#: engine.py
+msgid "TuxTalk is using the processor for now. Choose the device again in Preferences to set it up."
+msgstr "TuxTalk utilise le processeur pour l'instant. Choisissez de nouveau l'appareil dans les Préférences pour le configurer."
+
+#: engine.py
+msgid "Couldn't run Parakeet on the graphics card"
+msgstr "Impossible de faire tourner Parakeet sur la carte graphique"
+
+#: engine.py
+msgid "The CUDA files are missing"
+msgstr "Les fichiers CUDA sont manquants"
+
+#: engine.py
+msgid "TuxTalk is using the processor for now. Pick CUDA under Preferences, Dictation, Change model or device, Device to download them again."
+msgstr "TuxTalk utilise le processeur pour l'instant. Choisissez CUDA dans Préférences, Dictée, Changer de modèle ou d'appareil, Appareil pour les télécharger de nouveau."
+
+#: engine.py
+#, python-brace-format
+msgid "{card} is out of memory"
+msgstr "{card} n'a plus de mémoire"
+
+#: engine.py
+msgid "The NVIDIA graphics card is out of memory"
+msgstr "La carte graphique NVIDIA n'a plus de mémoire"
+
+#: engine.py
+msgid "TuxTalk is using the processor for now. Close what else uses the card (a game, another AI model), then choose Restart Service in the TuxTalk menu. If nothing else uses it, pick a smaller model in Preferences."
+msgstr "TuxTalk utilise le processeur pour l'instant. Fermez ce qui utilise aussi la carte (un jeu, un autre modèle d'IA), puis choisissez Redémarrer le service dans le menu de TuxTalk. Si rien d'autre ne l'utilise, choisissez un modèle plus petit dans les Préférences."
+
+#: engine.py
+msgid "Couldn't use the NVIDIA graphics card"
+msgstr "Impossible d'utiliser la carte graphique NVIDIA"
+
+#: engine.py
+msgid "TuxTalk switched to the processor. Choose the device again in Preferences to try the graphics card."
+msgstr "TuxTalk est passé au processeur. Choisissez de nouveau l'appareil dans les Préférences pour essayer la carte graphique."
+
+#: engine.py
+#, python-brace-format
+msgid "Couldn't use {card}"
+msgstr "Impossible d'utiliser {card}"
+
+#: engine.py
+msgid "TuxTalk switched to the processor. Choose the device again in Preferences, with another graphics card or Automatic."
+msgstr "TuxTalk est passé au processeur. Choisissez de nouveau l'appareil dans les Préférences, avec une autre carte graphique ou Automatique."
+
 #: explain.py
 msgid "Select works right after you dictate"
 msgstr "La sélection marche juste après la dictée"
@@ -1542,6 +1641,10 @@ msgstr "TuxTalk, dictée désactivée"
 msgid "TuxTalk, dictation on"
 msgstr "TuxTalk, dictée activée"
 
+#: failed_dictations.py
+msgid "What you said is kept: TuxTalk tries it again when it can, and its words go into Recent Dictations, in the TuxTalk menu."
+msgstr "Ce que vous avez dit est conservé : TuxTalk réessaie dès qu'il le peut, et les mots vont dans Dictées récentes, dans le menu de TuxTalk."
+
 #: file_transcribe.py
 #, python-brace-format
 msgid "TuxTalk couldn't read the sound in this file ({error})"
@@ -1587,11 +1690,6 @@ msgstr "Utiliser un modèle plus petit"
 #: first_run_setup.py
 msgid "Try Again"
 msgstr "Réessayer"
-
-#: first_run_setup.py
-#, python-brace-format
-msgid "Using {model} for now"
-msgstr "{model} utilisé pour l'instant"
 
 #: first_run_setup.py
 #, python-brace-format
@@ -1818,6 +1916,38 @@ msgstr "<b>« Hold to talk »</b> - maintenez-la pendant que vous parlez"
 msgid "<b>“Toggle dictation”</b> — tap once to start, tap again to stop"
 msgstr "<b>« Toggle dictation »</b> - appuyez une fois pour démarrer, une autre fois pour arrêter"
 
+#: help_dialog.py
+msgid "Help sections"
+msgstr "Sections de l'aide"
+
+#: help_dialog.py
+msgid "Search Help: a feature, a command, any word"
+msgstr "Rechercher dans l'aide : une fonction, une commande, n'importe quel mot"
+
+#: help_dialog.py
+msgid "Search Help"
+msgstr "Rechercher dans l'aide"
+
+#: help_dialog.py
+msgid "Questions or feedback? Leave a note on TuxTalk Discussions"
+msgstr "Des questions ou des remarques ? Laissez un message dans les Discussions de TuxTalk"
+
+#: help_dialog.py
+msgid "TuxTalk Help"
+msgstr "Aide de TuxTalk"
+
+#: help_dialog.py
+msgid "<big><b>TuxTalk Help</b></big>"
+msgstr "<big><b>Aide de TuxTalk</b></big>"
+
+#: history.py
+msgid "Recent Dictations not cleared"
+msgstr "Dictées récentes non effacées"
+
+#: history.py
+msgid "TuxTalk couldn't delete the list. Try Clear History again."
+msgstr "TuxTalk n'a pas pu supprimer la liste. Réessayez Effacer l'historique."
+
 #: hotkey_labels.py
 msgid "opens Help in many apps"
 msgstr "ouvre l'aide dans beaucoup d'applications"
@@ -1986,6 +2116,14 @@ msgstr "Cette touche ne peut pas servir à la dictée. Choisissez F1 à F24, Ctr
 #, python-brace-format
 msgid "{key} is already your other hotkey. Pick a different key."
 msgstr "{key} est déjà votre autre raccourci. Choisissez une autre touche."
+
+#: hotkeys.py recording.py
+msgid "Cancelled by ESC"
+msgstr "Annulé par Échap"
+
+#: hotkeys.py
+msgid "Voice edit cancelled: let go of Shift to finish it"
+msgstr "Modification vocale annulée : relâchez Shift pour la terminer"
 
 #: hotkeys.py
 #, python-brace-format
@@ -2302,9 +2440,81 @@ msgstr "La dictée est enregistrée dans Dictées récentes, dans le menu de Tux
 msgid "Or press {key} to type it again where your cursor is."
 msgstr "Ou appuyez sur {key} pour la retaper là où est votre curseur."
 
+#: notification_help.py
+msgid "Dictate once — the <b>“Remote control session started”</b> popup appears."
+msgstr "Dictez une fois : la fenêtre <b>« Session de contrôle à distance démarrée »</b> apparaît."
+
+#: notification_help.py
+msgid "Click the <b>sliders / settings icon</b> on that popup (top-right)."
+msgstr "Cliquez sur l'<b>icône de réglages</b> de cette fenêtre (en haut à droite)."
+
+#: notification_help.py
+msgid "In the settings window, find <b>“Started Remote Desktop”</b>."
+msgstr "Dans la fenêtre des réglages, trouvez <b>« Bureau à distance démarré »</b>."
+
+#: notification_help.py
+msgid "Uncheck <b>“Show a message in a pop-up”</b>, then click <b>Apply</b>."
+msgstr "Décochez <b>« Afficher un message dans une fenêtre surgissante »</b>, puis cliquez sur <b>Appliquer</b>."
+
+#: notification_help.py
+msgid "<span size=\"small\">Optional — reopen any time from Preferences.</span>"
+msgstr "<span size=\"small\">Facultatif : rouvrez cette fenêtre à tout moment depuis les Préférences.</span>"
+
+#: notification_help.py
+msgid "Turn Off the Dictation Notification"
+msgstr "Désactiver la notification de dictée"
+
+#: notification_help.py
+msgid "<b>🔔 Turn off the dictation notification</b>"
+msgstr "<b>🔔 Désactiver la notification de dictée</b>"
+
+#: notification_help.py
+msgid "KDE pops a <b>“Remote control session started”</b> notice after every dictation. To switch it off (keep this window open — it stays on top):"
+msgstr "KDE affiche une notification <b>« Session de contrôle à distance démarrée »</b> après chaque dictée. Pour la désactiver (gardez cette fenêtre ouverte, elle reste au premier plan) :"
+
 #: parakeet_ultra.py
 msgid "Downloading Parakeet..."
 msgstr "Téléchargement de Parakeet..."
+
+#: pipeline.py
+msgid "Transcription failed"
+msgstr "La transcription a échoué"
+
+#: pipeline.py
+msgid "A dictation TuxTalk kept is deleted"
+msgstr "Une dictée conservée par TuxTalk a été supprimée"
+
+#: pipeline.py
+msgid "It still couldn't be turned into text when it was tried again. Please say it again."
+msgstr "Elle n'a toujours pas pu être transformée en texte au nouvel essai. Veuillez la redire."
+
+#: pipeline.py
+msgid "Nothing to keep from a dictation TuxTalk kept"
+msgstr "Rien à garder d'une dictée conservée par TuxTalk"
+
+#: pipeline.py
+msgid "It was heard again and left no words for Recent Dictations, so it's deleted."
+msgstr "Elle a été réécoutée sans laisser de mots pour Dictées récentes, elle est donc supprimée."
+
+#: pipeline.py
+msgid "What you said is in Recent Dictations"
+msgstr "Ce que vous avez dit est dans Dictées récentes"
+
+#: pipeline.py
+msgid "It couldn't be transcribed before; now it was. Click it in the TuxTalk menu's Recent Dictations to copy it."
+msgstr "Elle n'avait pas pu être transcrite ; c'est fait. Cliquez dessus dans Dictées récentes, dans le menu de TuxTalk, pour la copier."
+
+#: pipeline.py
+msgid "A correction wasn't typed"
+msgstr "Une correction n'a pas été saisie"
+
+#: pipeline.py
+msgid "The phrase before it was taken back. Check the text."
+msgstr "La phrase précédente a été retirée. Vérifiez le texte."
+
+#: pipeline.py
+msgid "Transcribed"
+msgstr "Transcrit"
 
 #: plain_words.py
 #, python-brace-format
@@ -2492,6 +2702,10 @@ msgstr "Ouvrir l'aide de TuxTalk"
 #: prefs.py
 msgid "Apply"
 msgstr "Appliquer"
+
+#: prefs.py prefs_dictation.py prefs_language.py
+msgid "OK"
+msgstr "OK"
 
 #: prefs.py
 msgid "Start at login wasn't turned on"
@@ -3156,10 +3370,6 @@ msgstr "Tester maintenant"
 #: prefs_dictation.py update_offers.py welcome_dialog.py
 msgid "Update Helper"
 msgstr "Mettre à jour l'assistant"
-
-#: prefs_dictation.py
-msgid "OK"
-msgstr "OK"
 
 #: prefs_graphics_card.py prefs_system_check.py
 msgid "Graphics card"
@@ -6601,6 +6811,27 @@ msgstr "Économie de batterie"
 msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
 msgstr "Whisper Tiny sur le processeur, se met en pause après 2 minutes d'inactivité"
 
+#: recording.py
+msgid "Microphone unavailable"
+msgstr "Microphone indisponible"
+
+#: recording.py
+msgid "Check that no other app is using it."
+msgstr "Vérifiez qu'aucune autre application ne l'utilise."
+
+#: recording.py
+msgid "Recording… speak now"
+msgstr "Enregistrement… parlez maintenant"
+
+#: recording.py
+msgid "Nothing heard, so nothing was typed"
+msgstr "Rien entendu, donc rien n'a été saisi"
+
+#: recording.py
+#, python-brace-format
+msgid "Cancelled (held {ms} ms)"
+msgstr "Annulé (touche tenue {ms} ms)"
+
 #: secure_input.py
 msgid "That took too long. Please try again."
 msgstr "Cela a pris trop de temps. Veuillez réessayer."
@@ -6810,6 +7041,14 @@ msgstr "Le texte est toujours dans le champ. Appuyez sur Entrée quand vous ête
 msgid "Not sent: it ended on “{word}”. Press Enter when you're ready."
 msgstr "Pas envoyé : il se terminait par « {word} ». Appuyez sur Entrée quand vous êtes prêt."
 
+#: service_tick.py
+msgid "A dictation wasn't typed"
+msgstr "Une dictée n'a pas été saisie"
+
+#: service_tick.py
+msgid "TuxTalk was quitting and couldn't finish it in time. Say it again once TuxTalk is back."
+msgstr "TuxTalk se fermait et n'a pas pu la terminer à temps. Redites-la quand TuxTalk sera de retour."
+
 #: settings_backup.py
 msgid "snippets and voice commands"
 msgstr "extraits et commandes vocales"
@@ -7008,7 +7247,7 @@ msgstr "TuxTalk n'a pas pu enregistrer l'état de sa configuration, il ne redém
 msgid "I'll restart later"
 msgstr "Je redémarrerai plus tard"
 
-#: setup_complete_dialog.py
+#: setup_complete_dialog.py whats_new.py
 msgid "Open Preferences"
 msgstr "Ouvrir les préférences"
 
@@ -7496,6 +7735,26 @@ msgstr "Enregistrer d'abord le texte ?"
 msgid "Don't Save"
 msgstr "Ne pas enregistrer"
 
+#: tray.py
+msgid "TuxTalk: Stopped"
+msgstr "TuxTalk : arrêté"
+
+#: tray.py
+msgid "TuxTalk: Active, wake word waiting"
+msgstr "TuxTalk : actif, mot d'activation en attente"
+
+#: tray.py
+msgid "TuxTalk: Active"
+msgstr "TuxTalk : actif"
+
+#: tray.py
+msgid "TuxTalk setup isn't finished"
+msgstr "La configuration de TuxTalk n'est pas terminée"
+
+#: tray.py
+msgid "Open TuxTalk again to finish setting it up."
+msgstr "Rouvrez TuxTalk pour terminer sa configuration."
+
 #: tray_items.py
 msgid "Turn Dictation On"
 msgstr "Activer la dictée"
@@ -7519,6 +7778,11 @@ msgstr "Pour utiliser votre carte graphique, réglez l'appareil sur Vulkan dans 
 #: tray_presets.py
 msgid "Restarting service..."
 msgstr "Redémarrage du service..."
+
+#: tray_presets.py
+#, python-brace-format
+msgid "Performance: {preset}"
+msgstr "Performances : {preset}"
 
 #: ui_style.py
 msgid "More below: scroll down to see everything"
@@ -8324,6 +8588,73 @@ msgstr "Mise à jour installée"
 msgid "Please quit TuxTalk from the tray icon and open it again to finish updating."
 msgstr "Quittez TuxTalk depuis l'icône de la barre d'état et rouvrez-le pour terminer la mise à jour."
 
+#: voice_commands.py
+msgid "Nothing to undo"
+msgstr "Rien à annuler"
+
+#: voice_commands.py
+msgid "Cleared the text box"
+msgstr "Zone de texte vidée"
+
+#: voice_commands.py
+msgid "Couldn't clear the text box"
+msgstr "Impossible de vider la zone de texte"
+
+#: voice_commands.py
+msgid "Undo stopped partway"
+msgstr "L'annulation s'est arrêtée en cours de route"
+
+#: voice_commands.py
+msgid "Some of the text may still be there."
+msgstr "Une partie du texte est peut-être encore là."
+
+#: voice_commands.py
+msgid "The text couldn't be deleted."
+msgstr "Le texte n'a pas pu être supprimé."
+
+#: voice_commands.py
+msgid "Undo failed"
+msgstr "L'annulation a échoué"
+
+#: voice_commands.py
+msgid "Undid the last word"
+msgstr "Dernier mot annulé"
+
+#: voice_commands.py
+#, python-brace-format
+msgid "Undid the last {count} words"
+msgstr "{count} derniers mots annulés"
+
+#: voice_commands.py
+msgid "Undid the last sentence"
+msgstr "Dernière phrase annulée"
+
+#: voice_commands.py
+#, python-brace-format
+msgid "Undid the last {count} sentences"
+msgstr "{count} dernières phrases annulées"
+
+#: voice_commands.py
+msgid "Undid the last paragraph"
+msgstr "Dernier paragraphe annulé"
+
+#: voice_commands.py
+#, python-brace-format
+msgid "Undid the last {count} paragraphs"
+msgstr "{count} derniers paragraphes annulés"
+
+#: voice_commands.py
+msgid "Fix a Word didn't open"
+msgstr "Corriger un mot ne s'est pas ouvert"
+
+#: voice_commands.py
+msgid "Choose it in the TuxTalk menu instead."
+msgstr "Choisissez-le plutôt dans le menu de TuxTalk."
+
+#: voice_commands.py
+msgid "Already remembered"
+msgstr "Déjà retenu"
+
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or German, Spanish or French as well with Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → Language."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi allemands, espagnols ou français avec Commandes vocales en réglé sur Deutsch, Español ou Français dans Préférences → Dictée → Langue."
@@ -9034,6 +9365,47 @@ msgstr "Langues dictées : {languages}."
 #: welcome_setup_card.py
 msgid "(recommended)"
 msgstr "(recommandé)"
+
+#: whats_new.py
+msgid "Preferences, sorted by what you do"
+msgstr "Des Préférences classées selon ce que vous faites"
+
+#: whats_new.py
+msgid "Tabs named Dictation, Sound, Text, Words, Labs, Stats and System, and a short line under every setting saying what it does. The search understands everyday words too, and can pass a search on to Help."
+msgstr "Des onglets nommés Dictée, Son, Texte, Mots, Labs, Statistiques et Système, et une courte ligne sous chaque réglage qui dit ce qu'il fait. La recherche comprend aussi les mots de tous les jours et peut transmettre une recherche à l'aide."
+
+#: whats_new.py
+msgid "Speak two languages?"
+msgstr "Vous parlez deux langues ?"
+
+#: whats_new.py
+msgid "Pick “Two or more languages” under I speak, in Preferences → Dictation → Language, and TuxTalk listens for each of them."
+msgstr "Choisissez « Deux langues ou plus » sous Je parle, dans Préférences → Dictée → Langue, et TuxTalk écoute chacune d'elles."
+
+#: whats_new.py
+msgid "Go there"
+msgstr "Y aller"
+
+#: whats_new.py
+msgid "Show me tours"
+msgstr "Visites guidées"
+
+#: whats_new.py
+msgid "Short practice runs, with a box to try things in: hands-free, and editing by voice. Also in Help."
+msgstr "De courts exercices, avec une zone pour faire des essais : mains libres, et modifier à la voix. Aussi dans l'aide."
+
+#: whats_new.py
+msgid "Try hands-free"
+msgstr "Essayer les mains libres"
+
+#: whats_new.py
+msgid "What's new in TuxTalk"
+msgstr "Nouveautés de TuxTalk"
+
+#: whats_new.py
+#, python-brace-format
+msgid "New in TuxTalk {version}"
+msgstr "Nouveautés de TuxTalk {version}"
 
 #: whisper_vulkan.py
 msgid "the graphics engine"

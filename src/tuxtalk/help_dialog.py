@@ -16,6 +16,7 @@ from gi.repository import GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
 from . import help_text, tours, ui_style, web_links, window_fit
+from .i18n import tr
 from .search_pane import FOUND_MS, SearchPane
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
@@ -125,9 +126,10 @@ class _Help:
         """The parts for *window*, written from *sections* (help_text.tabs())."""
         self.window = window
         self.notebook = Gtk.Notebook()
-        self.notebook.get_accessible().set_name("Help sections")
+        self.notebook.get_accessible().set_name(tr("Help sections"))
         self.search = SearchPane(
-            window, self.notebook, "Search Help: a feature, a command, any word", "Search Help",
+            window, self.notebook, tr("Search Help: a feature, a command, any word"),
+            tr("Search Help"),
             find=lambda query: help_search.search(self.entries, query),
             results_page=help_results.page, count_line=help_results.count_line,
             go_to=self.jump, on_empty_escape=window.destroy)
@@ -205,11 +207,11 @@ def _buttons(window):
     is passive, there whichever section is open: Help never asks for
     feedback on its own; this is only for people who go looking."""
     feedback_link = Gtk.LinkButton.new_with_label(
-        FEEDBACK_URL, "Questions or feedback? Leave a note on TuxTalk Discussions")
+        FEEDBACK_URL, tr("Questions or feedback? Leave a note on TuxTalk Discussions"))
     web_links.follow_links(feedback_link)
     feedback_link.set_halign(Gtk.Align.START)
     feedback_link.set_margin_top(6)
-    close_button = Gtk.Button(label="Close")
+    close_button = Gtk.Button(label=tr("Close"))
     close_button.connect("clicked", lambda w: window.destroy())
     buttons = Gtk.Box()
     buttons.set_margin_top(6)
@@ -230,7 +232,7 @@ def show_help_dialog(tab=None, query=""):
     if _open_help is not None:
         return _bring_forward(tab, query)
 
-    window = Gtk.Window(title="TuxTalk Help")
+    window = Gtk.Window(title=tr("TuxTalk Help"))
     window.set_position(Gtk.WindowPosition.CENTER)
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     for side in ("top", "bottom", "start", "end"):
@@ -239,7 +241,7 @@ def show_help_dialog(tab=None, query=""):
 
     ui_style.use_tuxtalk_style(window)
     title = Gtk.Label()
-    title.set_markup("<big><b>TuxTalk Help</b></big>")
+    title.set_markup(tr("<big><b>TuxTalk Help</b></big>"))
     content.pack_start(title, False, False, 6)
     help_window = _Help(window, help_text.tabs())
     help_window.search.box.set_margin_bottom(6)

@@ -224,8 +224,8 @@ def clear_in_background(then=None):
     def run():
         if not clear():
             from .notify import notify
-            notify("Recent Dictations not cleared",
-                   "TuxTalk couldn't delete the list. Try Clear History again.")
+            notify(tr("Recent Dictations not cleared"),
+                   tr("TuxTalk couldn't delete the list. Try Clear History again."))
         if then is not None:
             then()
     # Not a daemon: quitting the tray meanwhile must not drop the clear.

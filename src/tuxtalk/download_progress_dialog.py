@@ -342,7 +342,7 @@ class UnifiedDownloadDialog:
         if self.dialog is None:
             return
         if any(t.completed and not t.success and not t.cancelled for t in self.tasks):
-            close = self.dialog.add_button("Close", Gtk.ResponseType.OK)
+            close = self.dialog.add_button(tr("Close"), Gtk.ResponseType.OK)
             close.show()
             close.grab_focus()
         elif all(t.cancelled for t in self.tasks):

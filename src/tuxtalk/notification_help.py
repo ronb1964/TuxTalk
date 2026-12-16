@@ -12,6 +12,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+from .i18n import tr
 from .message_box import close_on_escape
 from .ui_style import add_screen_css
 
@@ -28,10 +29,10 @@ _CSS = b"""
 """
 
 _STEPS = [
-    "Dictate once — the <b>“Remote control session started”</b> popup appears.",
-    "Click the <b>sliders / settings icon</b> on that popup (top-right).",
-    "In the settings window, find <b>“Started Remote Desktop”</b>.",
-    "Uncheck <b>“Show a message in a pop-up”</b>, then click <b>Apply</b>.",
+    tr("Dictate once — the <b>“Remote control session started”</b> popup appears."),
+    tr("Click the <b>sliders / settings icon</b> on that popup (top-right)."),
+    tr("In the settings window, find <b>“Started Remote Desktop”</b>."),
+    tr("Uncheck <b>“Show a message in a pop-up”</b>, then click <b>Apply</b>."),
 ]
 
 
@@ -40,11 +41,11 @@ def _footer(win):
     footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     note = Gtk.Label()
     note.set_markup(
-        '<span size="small">Optional — reopen any time from Preferences.</span>')
+        tr('<span size="small">Optional — reopen any time from Preferences.</span>'))
     note.set_halign(Gtk.Align.START)
     note.set_opacity(0.8)
     footer.pack_start(note, True, True, 0)
-    close_btn = Gtk.Button(label="Close")
+    close_btn = Gtk.Button(label=tr("Close"))
     close_btn.set_can_default(True)
     close_btn.connect("clicked", lambda _b: win.destroy())
     footer.pack_start(close_btn, False, False, 0)
@@ -66,7 +67,7 @@ def show_notification_help_window(parent=None):
         add_screen_css(_CSS)
 
         win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
-        win.set_title("Turn Off the Dictation Notification")
+        win.set_title(tr("Turn Off the Dictation Notification"))
         win.set_default_size(420, -1)
         win.set_resizable(True)
         win.set_keep_above(True)  # float over System Settings
@@ -82,15 +83,15 @@ def show_notification_help_window(parent=None):
         outer.set_margin_end(16)
 
         header = Gtk.Label()
-        header.set_markup('<b>🔔 Turn off the dictation notification</b>')
+        header.set_markup(tr('<b>🔔 Turn off the dictation notification</b>'))
         header.set_halign(Gtk.Align.START)
         header.set_line_wrap(True)
         outer.pack_start(header, False, False, 0)
 
         intro = Gtk.Label()
         intro.set_markup(
-            'KDE pops a <b>“Remote control session started”</b> notice after every '
-            'dictation. To switch it off (keep this window open — it stays on top):'
+            tr('KDE pops a <b>“Remote control session started”</b> notice after every '
+               'dictation. To switch it off (keep this window open — it stays on top):')
         )
         intro.set_halign(Gtk.Align.START)
         intro.set_line_wrap(True)

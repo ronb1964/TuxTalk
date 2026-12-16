@@ -25,6 +25,7 @@ import time
 from typing import NamedTuple
 
 from .config import ATOMIC_TEMP, write_text_atomic
+from .i18n import tr
 from .logger import FailureNotes, setup_logger
 from .single_instance import private_session_dir
 
@@ -36,8 +37,8 @@ FOLDER_NAME = "tuxtalk-failed-dictations"
 MAX_KEPT = 3
 # Tries after the failure, each once the engine has worked since the last.
 MAX_TRIES = 2
-KEPT_NOTE = ("What you said is kept: TuxTalk tries it again when it can, and its words go "
-             "into Recent Dictations, in the TuxTalk menu.")
+KEPT_NOTE = tr("What you said is kept: TuxTalk tries it again when it can, and its words go "
+               "into Recent Dictations, in the TuxTalk menu.")
 # A recording's name: when it was kept, its tries, its language ("auto" for
 # auto-detect). Only these, and what a save of one killed part-way leaves
 # (write_text_atomic), are deleted: nothing else in the folder is TuxTalk's.

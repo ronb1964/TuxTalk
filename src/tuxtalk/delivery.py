@@ -22,6 +22,7 @@ from . import (
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
+from .i18n import tr
 from .logger import setup_logger
 from .normalize import LINE_BREAK
 from .window_classes import (KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, is_terminal_class,
@@ -224,6 +225,13 @@ def forget_typed() -> None:
     last_dictation.forget_shown()
 
 
+# The notice when erase_typed stops partway, for each *what* it's given.
+_STOPPED_PARTWAY = {
+    "Correction across a pause": tr("Correction across a pause stopped partway"),
+    "Fitting the mark": tr("Fitting the mark stopped partway"),
+}
+
+
 def erase_typed(text: str, what: str = "Correction across a pause", read_in=None) -> bool:
     """Backspace over *text*, the end of the text before the cursor: the
     phrase before the pause, just typed, or what a mark said on its own goes
@@ -256,7 +264,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     except virtual_keyboard.StoppedPartway:
         logger.error(f"{what} stopped partway; typing as said")
         forget_typed()
-        notify_module.notify(f"{what} stopped partway", "Check the text before it.")
+        notify_module.notify(_STOPPED_PARTWAY[what], tr("Check the text before it."))
         return False
     if deleted:
         last_dictation.trim_shown(text, len(text))
