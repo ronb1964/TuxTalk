@@ -70,7 +70,11 @@ python3 -u run.py test silverblue --appimage ~/AppImages/TuxTalk-v0.17.0-x86_64.
 
 A Silverblue run takes about 10 minutes. Several VMs run one after the
 other: `run.py test silverblue ubuntu ...`. A run holds its VMs while it
-uses them, and a second run that names one of them is refused at once. Runs are kept in
+uses them, and a second run that names one of them is refused at once,
+told who holds it. Working on a VM by hand (a session trying a fix), hold it
+first so no run reverts it under you: `run.py hold kde --by "who, doing
+what"`, left running until you stop it; `run.py held` lists what's held. A
+run stopped by Ctrl+C, kill or a closed terminal still powers its VMs off. Runs are kept in
 `~/.local/share/talktype-vm-tools/runs/<date-time>/` with `results.json`,
 `report.html` and `shots/`. `--keep-running` leaves the VM on afterwards, to
 look at what happened.

@@ -12,6 +12,11 @@
                                VM as it is now (no revert, no first run),
                                which must be running that VM's desktop
   run.py report RUN_FOLDER     rebuild a run's report.html
+  run.py hold VM... --by WHO   keep runs off the VMs while WHO works on them
+                               by hand, until stopped (Ctrl+C or kill)
+  run.py held                  which VMs a run or a hold has, and whose
+
+A run stopped by Ctrl+C, kill or a closed terminal still powers its VMs off.
 
 VMs: silverblue, ubuntu, mint, kde, zorin, pop, suse, debian, kubuntu, mate,
 hyprland, sway
@@ -21,6 +26,8 @@ Runs are kept in ~/.local/share/talktype-vm-tools/runs/. See README.md.
 import argparse
 import itertools
 import json
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -47,7 +54,7 @@ import checks_update  # noqa: F401
 import checks_voice_actions  # noqa: F401
 import report
 from harness import CHECKS, Abort, Result, Run
-from vmlib import GUEST_DIR, REMOTE, TOOLS, VM, VMS, VMBusy, domains_held
+from vmlib import GUEST_DIR, REMOTE, TOOLS, VM, VMS, VMBusy, domains_held, held_domains
 
 RUNS = TOOLS / "runs"
 # First run must come before Preferences (its defaults), and Preferences
@@ -236,6 +243,25 @@ def _test_held(keys, appimage, keep_running, as_is, only):
     return results
 
 
+def stop_on_signals():
+    """kill and a closed terminal end run.py as Ctrl+C does, through its
+    finally blocks: a stopped run powers its VM off instead of leaving it on."""
+    def stop(signum, _frame):
+        raise SystemExit(f"run.py: stopped by {signal.Signals(signum).name}")
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, stop)
+
+
+def hold(keys, by):
+    """Holds the VMs of *keys* for *by* until stopped, so no run reverts
+    them under someone working on them by hand."""
+    with domains_held([VMS[key] for key in keys], holder=by):
+        print(f"Holding {', '.join(keys)} for {by}; stop with Ctrl+C or kill {os.getpid()}",
+              flush=True)
+        while True:
+            signal.pause()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -250,7 +276,12 @@ def main():
     t.add_argument("--only", type=lambda text: set(text.split(",")), help="check ids to run")
     r = sub.add_parser("report")
     r.add_argument("folder", type=Path)
+    h = sub.add_parser("hold")
+    h.add_argument("vms", nargs="+", choices=VMS)
+    h.add_argument("--by", required=True, help="who works on them, and on what")
+    sub.add_parser("held")
     args = parser.parse_args()
+    stop_on_signals()
     if args.command == "test" and (problem := selection_problem(args.vms, args.only)):
         parser.error(problem)
     try:
@@ -264,6 +295,12 @@ def main():
             # that ran nothing.
             sys.exit(1 if not results or any(r.status in ("fail", "error") for r in results)
                      else 0)
+        elif args.command == "hold":
+            hold(args.vms, args.by)
+        elif args.command == "held":
+            held = held_domains()
+            print("\n".join(f"{domain}: {who}" for domain, who in held.items())
+                  or "No VM is held.")
         else:
             print(report.build(args.folder))
     except VMBusy as busy:

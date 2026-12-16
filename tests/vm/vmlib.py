@@ -6,8 +6,10 @@ import contextlib
 import fcntl
 import functools
 import json
+import os
 import shlex
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -91,20 +93,42 @@ class VMBusy(RuntimeError):
 
 
 @contextlib.contextmanager
-def domains_held(specs):
+def domains_held(specs, holder=None):
     """Holds a lock on the libvirt domain of each of *specs* while a run
-    uses them, or raises VMBusy at once. Hyprland and Sway are one domain:
-    two runs reverting it at once would each test the other's desktop."""
+    uses them, or raises VMBusy at once, naming who holds it. Hyprland and
+    Sway are one domain: two runs reverting it at once would each test the
+    other's desktop. The lock file says who holds it: *holder*, or this
+    command line."""
+    holder = holder or f"run.py {' '.join(sys.argv[1:])}"
     folder = TOOLS / "locks"
     folder.mkdir(parents=True, exist_ok=True)
     with contextlib.ExitStack() as stack:
         for domain in sorted({spec.domain for spec in specs}):
-            lock = stack.enter_context(open(folder / f"{domain}.lock", "w"))
+            # Opened without truncating: the holder's words must stay for the refused.
+            lock = stack.enter_context(open(folder / f"{domain}.lock", "a+"))
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise VMBusy(f"another run is using the VM {domain}") from None
+                lock.seek(0)
+                raise VMBusy(f"the VM {domain} is held by {lock.read().strip() or 'another run'}"
+                             ) from None
+            lock.truncate(0)
+            lock.write(f"{holder} (pid {os.getpid()}, since {time.strftime('%b %d %H:%M')})")
+            lock.flush()
         yield
+
+
+def held_domains():
+    """{domain: who holds it} for each VM a run or a hold has now."""
+    held = {}
+    for path in sorted((TOOLS / "locks").glob("*.lock")):
+        with open(path, "a+") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                lock.seek(0)
+                held[path.stem] = lock.read().strip()
+    return held
 
 
 def _virsh(*args, check=True):

@@ -7,7 +7,9 @@ that booted Sway reported Sway's results as Hyprland's, and `prepare
 hyprland` saved whatever session ran under Hyprland's name.
 """
 import contextlib
+import os
 import shlex
+import signal
 import time
 import types
 from pathlib import Path
@@ -57,6 +59,46 @@ def test_a_vm_another_run_uses_is_refused(monkeypatch, tmp_path):
             pass
     with vmlib.domains_held([vmlib.VMS["sway"]]):
         pass
+
+
+def test_a_refused_run_says_who_holds_the_vm(monkeypatch, tmp_path):
+    """A VM someone works on by hand is held by name, so the run that
+    finds it busy says who has it instead of only that someone does."""
+    monkeypatch.setattr(vmlib, "TOOLS", tmp_path)
+    with vmlib.domains_held([vmlib.VMS["kde"]], holder="the KDE zoom check, by hand"):
+        with pytest.raises(vmlib.VMBusy, match="fedora44-KDE is held by the KDE zoom check"), \
+                vmlib.domains_held([vmlib.VMS["kde"]]):
+            pass
+        assert list(vmlib.held_domains()) == ["fedora44-KDE"]
+    assert vmlib.held_domains() == {}
+
+
+def test_a_run_stopped_by_kill_powers_its_vm_off(monkeypatch, tmp_path):
+    """kill (or a closed terminal) ended run.py without its finally
+    blocks, and the stopped run's VM stayed on all night."""
+    powered_off = []
+
+    class Stopped(run.VM):
+        def power_off(self, timeout=90):
+            powered_off.append(self.spec.key)
+
+    def killed(*_args):
+        os.kill(os.getpid(), signal.SIGTERM)
+    monkeypatch.setattr(run, "VM", Stopped)
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    monkeypatch.setattr(run, "domains_held", lambda _specs: contextlib.nullcontext())
+    monkeypatch.setattr(run, "set_up_vm", lambda vm, appimage: {"key": vm.spec.key})
+    monkeypatch.setattr(run, "Run", lambda *_args: types.SimpleNamespace(voices_used=set()))
+    monkeypatch.setattr(run, "run_checks", killed)
+    before = {signum: signal.getsignal(signum) for signum in (signal.SIGTERM, signal.SIGHUP)}
+    try:
+        run.stop_on_signals()
+        with pytest.raises(SystemExit, match="stopped by SIGTERM"):
+            run.test(["kde"], Path("TuxTalk.AppImage"), False)
+    finally:
+        for signum, handler in before.items():
+            signal.signal(signum, handler)
+    assert powered_off == ["kde"]
 
 
 def test_hyprland_and_sway_in_one_run_hold_their_vm_once(monkeypatch, tmp_path):
