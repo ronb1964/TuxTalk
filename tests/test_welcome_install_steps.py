@@ -465,7 +465,7 @@ def test_the_welcome_screen_asks_the_hotkey_helper_once(welcome_screen, monkeypa
     """It connected to the helper three times on GTK's thread (access, its
     keyboards, its version), each waiting up to half a second, before the
     screen drew."""
-    hellos, given = [], []
+    hellos = []
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
     monkeypatch.setattr(secure_input, "helper_hello",
                         lambda: hellos.append(1) or (hotkey_helper.VERSION, 0))
