@@ -4,7 +4,9 @@ line-break marker, and the result gets tidy punctuation, spacing and capitals.
 """
 import re
 
-from . import spanish_marks
+from . import said_marks
+from .french_marks import FRENCH
+from .spanish_marks import SPANISH
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
 from .word_cases import WORD
@@ -25,6 +27,7 @@ PLAIN_LOOKALIKES = str.maketrans({
     "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u2032": "'",
     "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u2033": '"',
     "\u2013": "-", "\u2014": "-", "\u00a0": " ", "\u2026": "...",
+    "\u00ab": '"', "\u00bb": '"',
 })
 
 # =====================================================================
@@ -554,22 +557,23 @@ _GERMAN_MARKS = [
 ]
 
 
-# --- Spanish, when voice commands are said in Spanish (lang "es") ---
+# --- Spanish and French, when voice commands are said in one (said_marks) ---
+SAID_MARKS = {"es": SPANISH, "fr": FRENCH}
 # An opening ¿ or ¡ takes the word after it, which starts its sentence.
 _RE_SPANISH_OPENER = re.compile(r"([¿¡])[\s,]*([^\W\d_]?)")
 
 
-def _from_spanish(text: str) -> str:
-    """*text* with its Spanish marks and breaks said as English command words
-    (spanish_marks). What's between "abre comillas" and "cierra comillas"
-    stays as said, as English keeps a quotation's words (_hold_quoted):
-    "coma" in it isn't "comma"."""
-    text = spanish_marks.held_and_quoted(text)
+def _said_as_english(text: str, words: said_marks.MarkWords) -> str:
+    """*text* with the marks and breaks of *words*' language said as English
+    command words. What's between its open and close quote stays as said,
+    as English keeps a quotation's words (_hold_quoted): "coma" in it
+    isn't "comma"."""
+    text = words.held_and_quoted(text)
     parts, last = [], 0
     for quoted in _RE_QUOTED_TEXT.finditer(text):
-        parts += [spanish_marks.to_english(text[last:quoted.start()]), quoted.group(0)]
+        parts += [words.english(text[last:quoted.start()]), quoted.group(0)]
         last = quoted.end()
-    return "".join([*parts, spanish_marks.to_english(text[last:])])
+    return "".join([*parts, words.english(text[last:])])
 
 
 def _spanish_openers(text: str) -> str:
@@ -580,6 +584,19 @@ def _spanish_openers(text: str) -> str:
         starts = not before or before.endswith((".", "!", "?", "…", "\n", LINE_BREAK))
         return m.group(1) + (m.group(2).upper() if starts else m.group(2))
     return _RE_SPANISH_OPENER.sub(join, text)
+
+
+# French spacing: a no-break space before ; : ! and ? when they follow a
+# word ("14:30", "https://" and ":)" are left alone), and inside « », the
+# engine's own too.
+_RE_FRENCH_HIGH_MARK = re.compile(r"(?<=\S)[ \u00a0]*([;:!?]+)(?=\s|$|\xa7|\))")
+
+
+def _french_typography(text: str) -> str:
+    """*text* spaced and quoted as French writes it: "Il a dit : « oui » !"."""
+    text = re.sub(r"[\u201c\u00ab]\s*", "\u00ab\u00a0", text)
+    text = re.sub(r"\s*[\u201d\u00bb]", "\u00a0\u00bb", text)
+    return _RE_FRENCH_HIGH_MARK.sub("\u00a0\\1", text)
 
 
 # --- _tidy_punctuation: spaces inside brackets and quotes, before marks,
@@ -682,7 +699,7 @@ def _mark_inside_quote(m: re.Match) -> str:
 _EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
 _EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
                    "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
-                   "ar|cl|pe|info|dev")
+                   "ar|cl|pe|info|dev|be|ch|eu")
 # A name may be said with its marks between two of its words: "john dot doe",
 # "jane underscore smith", "john no space doe" (as in Dragon). The speech
 # model writes "no space" as one word as often ("Nospace", "no-space"), so
@@ -847,9 +864,13 @@ _RE_LEADING_BREAK_DE = re.compile(rf"\s*(?:({_DE_NEW_LINE})|{_DE_NEW_PARAGRAPH})
 _RE_LEADING_BREAK_ES = re.compile(
     rf"\s*(?:(nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea)|nuevo\s+p[aá]rrafo){_BREAK_END}",
     re.IGNORECASE)
+_RE_LEADING_BREAK_FR = re.compile(
+    rf"\s*(?:((?:retour\s+)?[àa]\s+la\s+ligne|nouvelle\s+ligne)|nouveau\s+paragraphe){_BREAK_END}",
+    re.IGNORECASE)
 # English is understood in every command language.
 _LEADING_BREAKS = {"de": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_DE],
-                   "es": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_ES]}
+                   "es": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_ES],
+                   "fr": [_RE_LEADING_BREAK, _RE_LEADING_BREAK_FR]}
 
 
 def leading_line_breaks(text: str, lang: str) -> tuple[str, str]:
@@ -1058,8 +1079,10 @@ _GREETINGS = {
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
     "de": (r"liebe[rs]?|hallo|hi|hey|sehr\s+geehrte[rs]?|guten\s+(?:tag|morgen|abend)",
            rf"{_DE_NEW_LINE}|{_DE_NEW_PARAGRAPH}|{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
-    # Spanish breaks are English words by then (_from_spanish).
+    # Spanish and French breaks are English words by then (_said_as_english).
     "es": (r"hola|querid[oa]s?|estimad[oa]s?|buen(?:os|as)\s+(?:d[ií]as|tardes|noches)",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "fr": (r"bonjour|bonsoir|salut|coucou|cher|chère|chers|chères|madame|monsieur",
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
 }
 
@@ -1240,8 +1263,9 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     honoured *here* as well as in append_auto_punct: this pass ends every
     line with a full stop and runs first, so otherwise unchecking the
     preference would do nothing.
-    *lang* is the command language, "de" adding the German mark words and
-    "es" the Spanish ones (_from_spanish).
+    *lang* is the command language, "de" adding the German mark words, "es"
+    and "fr" the Spanish and French ones (_said_as_english), French also its
+    spacing and quotes.
     *uncapitalise*, given the word after a said comma that took the engine's
     period, answers what it becomes (_uncapitalise_after_restored).
     *quote_open*: an earlier Type at pause phrase opened a quotation, so an
@@ -1251,8 +1275,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     """
     if not text:
         return text
-    if lang == "es":
-        text = _from_spanish(text)
+    if lang in SAID_MARKS:
+        text = _said_as_english(text, SAID_MARKS[lang])
     text = _join_spoken_addresses(text)
     # Everything inside "open quote ... close quote" is kept as said.
     text, quoted_sections = _hold_quoted(text)
@@ -1277,8 +1301,12 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     if lang == "es":
         text = _spanish_openers(text)
     # Addresses whole first: the mark after a closing quote stays outside
-    # one ("ron at example. com" is only an address now).
-    return _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, _finish_addresses(text))
+    # one ("ron at example. com" is only an address now), as it always
+    # does in French.
+    text = _finish_addresses(text)
+    if lang == "fr":
+        return _french_typography(text)
+    return _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
 
 
 def plain_for_app(text: str, kind: str) -> str:

@@ -65,6 +65,25 @@ An address works too:
 <b>juan arroba gmail punto com</b> types juan@gmail.com. Every other command is English
 for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
 
+### Voice commands in French (a first try)
+Punctuation, line breaks, Enter and Tab can be said in French too, from a list a French
+speaker gave. It's a first try that a French speaker hasn't checked yet:
+  1. Open <b>Preferences → Dictation → Language</b>.
+  2. Set <b>Voice commands in</b> to <b>Français (first try)</b>.
+  3. Hold <b>{hold}</b>, say your words with <b>virgule</b>, <b>point</b>,
+     <b>point d'interrogation</b>, <b>deux points</b>, <b>ouvrez les guillemets</b> …
+     <b>fermez les guillemets</b>, <b>à la ligne</b>, <b>nouveau paragraphe</b> or
+     <b>appuie sur entrée</b> in them, let go.
+{examples_french}
+
+French spacing comes with it: a no-break space before ; : ! and ?, and inside « ».
+The words stay words in an ordinary sentence ("un point de vue", "mettre au point",
+"trois virgule cinq"), and "3 virgule 5" types 3,5. To type one as a word, say
+<b>literal</b> before it: <b>literal virgule</b> types "virgule". <b>le mot</b> before it
+works too, and then "le mot" is typed as well: <b>le mot virgule</b> types "le mot
+virgule". <b>jean arobase gmail point fr</b> types jean@gmail.fr. Every other command is
+English for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub.
+
 ### Into the middle of a sentence
 Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at
 the text on either side of the cursor and fits them in: no capital in the middle of a

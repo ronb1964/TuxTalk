@@ -16,6 +16,7 @@ from . import custom_commands, word_cases
 from .logger import setup_logger
 from .normalize import (
     LINE_BREAK,
+    SAID_MARKS,
     address_alone,
     append_auto_punct,
     leading_line_breaks,
@@ -24,7 +25,6 @@ from .normalize import (
     swiss_spelling,
 )
 from .sentence_fit import MARKS, is_abbreviation_stop
-from .spanish_marks import join_spanish_addresses
 
 logger = setup_logger(__name__)
 
@@ -182,8 +182,8 @@ def _address_on_its_own(processed: str, protected: dict[str, str], settings) -> 
     but line breaks before it ("New line, John at gmail dot com"); None
     otherwise. After the snippets, so "my email" said alone is an address on
     its own too; a quoted one is typed exactly as written."""
-    if settings.command_language == "es":
-        processed = join_spanish_addresses(processed)
+    if said := SAID_MARKS.get(settings.command_language):
+        processed = said.join_addresses(processed)
     breaks, said = "", processed
     if not address_alone(custom_commands.restore_protected(processed, protected)):
         breaks, said = leading_line_breaks(processed, settings.command_language)

@@ -4,8 +4,8 @@ group's colour, the same in both windows, with two columns, what to say and
 what it does.
 
 Each card takes the keyboard focus, so Tab goes card by card, and a screen
-reader hears its heading and its commands. With voice commands in German
-or Spanish each command shows that language's words first.
+reader hears its heading and its commands. With voice commands in German,
+Spanish or French each command shows that language's words first.
 """
 import gi
 gi.require_version("Gtk", "3.0")
@@ -61,14 +61,14 @@ def follow_settings(window, refresh):
 
 def command_language() -> str:
     """The language voice commands are said in (Voice commands in): "en",
-    "de" or "es"."""
+    "de", "es" or "fr"."""
     from .config import load_config
     return load_config().command_language
 
 
 def _phrases(command, lang: str) -> tuple:
-    """The ways to say *command* shown: in German or Spanish (*lang*), that
-    language's first; a German- or Spanish-only command shows only then."""
+    """The ways to say *command* shown: in another language (*lang*), that
+    language's first; a command only that language has shows only then."""
     return (*command.said_in(lang), *command.said)
 
 

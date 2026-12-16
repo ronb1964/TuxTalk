@@ -293,8 +293,9 @@ class CommandLanguageRow(Tab):
             "Voice commands in",
             "The language you say voice commands in, like \"press enter\" or\n"
             "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
-            "English commands always work too. Spanish is a first try, with\n"
-            "punctuation, line breaks, Enter and Tab only (\"coma\", \"pulsa intro\").")
+            "English commands always work too. Spanish and French are first tries,\n"
+            "with punctuation, line breaks, Enter and Tab only (\"coma\", \"virgule\",\n"
+            "\"pulsa intro\", \"appuie sur entrée\").")
         self.combo = dropdown(Gtk.ComboBoxText())
         for code, name in COMMAND_LANGUAGES.items():
             self.combo.append(code, name)

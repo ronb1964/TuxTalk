@@ -12,7 +12,7 @@ import pytest
 
 from tuxtalk import (ai_cleanup, app_commands, app_finder, command_phrases, commands_cards,
                      commands_reference, explain, german_edits, help_outline, help_text,
-                     key_commands, mouse_phrases, normalize, spanish_marks, spoken_quotes, undo,
+                     key_commands, mouse_phrases, normalize, spoken_quotes, undo,
                      voice_commands, voice_edit_rules, voice_navigation)
 from tuxtalk.click_phrases import ClickRequest, NumbersRequest
 
@@ -575,19 +575,23 @@ def test_every_spoken_mark_is_listed():
     assert missing == []
 
 
-def test_every_spanish_mark_and_key_is_listed():
-    """With voice commands in Spanish, each Spanish phrase normalize turns
-    into a mark or a break is shown on the Spanish list, and so is a way to
-    press each key Spanish presses at the end: one added to the code
-    without a row fails here."""
-    rules = spanish_marks.SPANISH_QUOTES + spanish_marks.SPANISH_TO_ENGLISH
-    missing = [pattern.pattern for pattern, _english in rules
-               if not any(pattern.fullmatch(p) for p in _listed("inline", "es"))]
+@pytest.mark.parametrize("lang, trailing", [("es", key_commands._SPANISH_TRAILING),
+                                             ("fr", key_commands._FRENCH_TRAILING)])
+def test_every_spanish_and_french_mark_and_key_is_listed(lang, trailing):
+    """With voice commands in Spanish or French, each of its phrases
+    normalize turns into a mark or a break is shown on that language's
+    list, and so is a way to press each key it presses at the end: one
+    added to the code without a row fails here. French's decimal comma
+    ("3 virgule 5") is a number, not a command."""
+    words = normalize.SAID_MARKS[lang]
+    missing = [pattern.pattern for pattern, english in words.quotes + words.to_english
+               if english != "," and not any(pattern.fullmatch(p)
+                                             for p in _listed("inline", lang))]
     assert missing == []
-    keys = {key_commands.split_key_command(f"Hasta mañana, {p}", "es")[1]
-            for p in _listed("key", "es")}
+    keys = {key_commands.split_key_command(f"Bonne nuit, {p}", lang)[1]
+            for p in _listed("key", lang)}
     assert keys == {"ENTER", "TAB"}
-    assert all(key_commands._SPANISH_TRAILING.search(p) for p in _listed("key", "es"))
+    assert all(trailing.search(p) for p in _listed("key", lang))
 
 
 def test_each_section_is_in_one_of_the_groups():

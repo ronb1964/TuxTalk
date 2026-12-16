@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Voice commands in French, a first try: set Voice commands in to Français
+  and say "virgule", "point d'interrogation", "à la ligne", "ouvrez les
+  guillemets" or "appuie sur entrée", with French spacing before ; : ! and ?
+  and inside « ». Punctuation, line breaks, Enter and Tab only for now.
+
 - Show me tours: short practice runs with a box TuxTalk types into, for
   your first dictation (offered at the end of setup), hands-free and
   editing by voice, opened from a Show me button beside the setting or

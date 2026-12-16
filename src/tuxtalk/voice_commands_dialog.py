@@ -26,21 +26,29 @@ _active_shows = None
 WIDTH, HEIGHT = 900, 640
 
 INTRO = ("Hold your dictation key, say the command, let go. The commands are English "
-         "words, whatever language you dictate in, or German or Spanish as well with Voice "
-         "commands in set to Deutsch or Español in Preferences → Dictation → Language.")
+         "words, whatever language you dictate in, or German, Spanish or French as well with "
+         "Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → "
+         "Language.")
 # With German on, each row shows its German words first and then the English
 # ones, which still work: say so, or the English looks left over.
 INTRO_GERMAN = ("Hold your dictation key, say the command, let go. Voice commands are in "
                 "German and English: each row shows the German words first, and the English "
                 "ones after them work just the same. A few rows are English only, and say so.")
-# Spanish is a first try with some commands only: say which, and where to help.
+# Spanish and French are first tries with some commands only: say which, and
+# where to help.
 INTRO_SPANISH = ("Hold your dictation key, say the command, let go. Voice commands are in "
                  "Spanish and English: rows with Spanish words show them first, and the "
                  "English ones work just the same. Spanish is a first try, written without a "
                  "Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the "
                  "rest are English only for now. If a word sounds wrong, say so in "
                  "Discussion #60 on TuxTalk's GitHub.")
-INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH}
+INTRO_FRENCH = ("Hold your dictation key, say the command, let go. Voice commands are in "
+                "French and English: rows with French words show them first, and the "
+                "English ones work just the same. French is a first try, from a French "
+                "speaker's list, and has punctuation, line breaks, Enter and Tab; the rest are "
+                "English only for now. If a word sounds wrong, say so in Discussion #75 on "
+                "TuxTalk's GitHub.")
+INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
 SNIPPETS = ("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
             "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
             "exactly as written.")

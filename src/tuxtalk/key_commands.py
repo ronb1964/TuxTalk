@@ -49,8 +49,9 @@ US_LETTER_KEYS = dict(zip("abcdefghijklmnopqrstuvwxyz",
 # after them too, which the engine writes as a comma ("literal, press enter").
 _LITERAL = r"(?:literal|the\s+words?)"
 # The words before a command that only say "type it": these go, while "the
-# word" and its German and Spanish kin are typed with it.
-_DROPPED_LITERAL = re.compile(r"(?:literal|wörtlich),?\s", re.IGNORECASE)
+# word" and its German, Spanish and French kin are typed with it. A French
+# engine writes "literal" as "littéral".
+_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|wörtlich),?\s", re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
 # mid-sentence may be the everyday word ("Ich meine das wörtlich Enter
@@ -88,12 +89,20 @@ _SPANISH_TRAILING = re.compile(
     r"(?:pulsa|presiona|pulsar|presionar|dale\s+a),?\s+(?:la\s+tecla\s+)?"
     r"(?P<key>intro|enter|tabulador|tab)[\s.!?,]*$",
     re.IGNORECASE)
+# French: "appuie sur entrée", "appuyez sur la touche tabulation".
+_FRENCH_LITERAL = r"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots)"
+_FRENCH_TRAILING = re.compile(
+    rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_FRENCH_LITERAL},?\s+)?"
+    r"(?:appuie|appuyez|appuyer|tape|tapez),?\s+(?:sur\s+)?(?:la\s+touche\s+)?"
+    r"(?P<key>entrée|entrer|enter|tabulation|tab)[\s.!?,]*$",
+    re.IGNORECASE)
 # Each language's patterns, its own first; English is understood in every one.
 _TRAILING = _english_trailing(_LITERAL)
 _TRAILING_BY_LANGUAGE = {"en": (_TRAILING,),
                          "de": (*_GERMAN_TRAILING, _english_trailing(_GERMAN_LITERAL)),
-                         "es": (_SPANISH_TRAILING, _english_trailing(_SPANISH_LITERAL))}
-_TAB_NAMES = frozenset({"tab", "tabulator", "tabulador"})
+                         "es": (_SPANISH_TRAILING, _english_trailing(_SPANISH_LITERAL)),
+                         "fr": (_FRENCH_TRAILING, _english_trailing(_FRENCH_LITERAL))}
+_TAB_NAMES = frozenset({"tab", "tabulator", "tabulador", "tabulation"})
 _WOERTLICH_BEFORE = re.compile(r"\bwörtlich\s*$", re.IGNORECASE)
 
 
@@ -116,8 +125,8 @@ def split_key_command(raw: str, lang: str = "en") -> tuple[str, str]:
         return raw, ""
     if match.group("literal"):
         # Typed as words, without "literal", like "literal new line", and
-        # with "the words" ("das Wort", "la palabra"), which are part of what
-        # was said. A "press tab" keeps it: normalize.py types it as words.
+        # with "the words" ("das Wort", "la palabra", "le mot"), which are
+        # part of what was said. A "press tab" keeps it: normalize.py types it as words.
         if key == "TAB" or not _DROPPED_LITERAL.match(match.group("literal")):
             return raw, ""
         return raw[:match.start("literal")] + raw[match.end("literal"):], ""
@@ -146,12 +155,18 @@ _GERMAN_UNFINISHED = _UNFINISHED | {"und", "weil", "dass", "wenn", "eine", "eine
 # "¿Vienes o?") as rarely as "or" does, so it waits for a speaker's word.
 _SPANISH_UNFINISHED = _UNFINISHED | {"y", "pero", "porque", "que", "el", "la", "los", "las",
                                      "un", "una", "de", "mi", "tu", "nuestro", "eh", "em"}
-_UNFINISHED_BY_LANGUAGE = {"de": _GERMAN_UNFINISHED, "es": _SPANISH_UNFINISHED}
+# French's. Not "ou", "mais" or "si" ("Non mais !", "Mais si !"), nor "un"
+# or "une" ("J'en veux une."), nor "son" or "ton", which are also nouns.
+_FRENCH_UNFINISHED = _UNFINISHED | {"et", "parce", "que", "le", "la", "les", "des", "du", "mon",
+                                     "notre", "votre", "euh", "heu"}
+_UNFINISHED_BY_LANGUAGE = {"de": _GERMAN_UNFINISHED, "es": _SPANISH_UNFINISHED,
+                           "fr": _FRENCH_UNFINISHED}
 
 
 def ends_unfinished(text: str, lang: str = "en") -> str:
     """The word a cut-off dictation ends on ("and"), or "" when it looks
-    whole; with *lang* "de" or "es" that language's words count too ("und", "y")."""
+    whole; with *lang* "de", "es" or "fr" that language's words count too
+    ("und", "y", "et")."""
     words = text.split()
     if not words:
         return ""

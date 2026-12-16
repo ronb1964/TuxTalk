@@ -208,3 +208,24 @@ say = "No me gusta la palabra coma"
 get = "No me gusta la palabra coma."
 when = "Voice commands in set to Español"
 lang = "es"
+
+[[example]]
+group = "french"
+say = "Chère Anne virgule à la ligne comment vas-tu point d'interrogation"
+get = "Chère Anne,\nComment vas-tu\u00a0?"
+when = "Voice commands in set to Français"
+lang = "fr"
+
+[[example]]
+group = "french"
+say = "Il a dit deux points ouvrez les guillemets d'accord fermez les guillemets"
+get = "Il a dit\u00a0: «\u00a0d'accord\u00a0»."
+when = "Voice commands in set to Français"
+lang = "fr"
+
+[[example]]
+group = "french"
+say = "jean arobase gmail point fr"
+get = "jean@gmail.fr"
+when = "Voice commands in set to Français"
+lang = "fr"

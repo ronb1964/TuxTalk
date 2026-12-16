@@ -11,7 +11,8 @@ import re
 from .said_marks import MarkWords, address_joiner, phrases
 
 _APOSTROPHE = r"['’]\s*"
-_FR_MARK = (rf"point(?:[\s-]+virgule|\s+final|\s+d{_APOSTROPHE}(?:interrogation|exclamation))?|"
+_FR_MARK = (rf"point(?:[\s-]+virgule|\s+final|\s+d{_APOSTROPHE}(?:interrogation|exclamation)|"
+            r"\s+[àa]\s+la\s+ligne)?|"
             r"virgule|deux[\s-]+points|points\s+de\s+suspension|nouveau\s+paragraphe|"
             r"nouvelle\s+ligne|retour\s+[àa]\s+la\s+ligne")
 _FR_DETERMINER = (r"un|une|le|la|les|ce|cet|cette|ces|mon|ma|ton|ta|son|sa|notre|votre|leur|"
@@ -20,7 +21,7 @@ _FR_DETERMINER = (r"un|une|le|la|les|ce|cet|cette|ces|mon|ma|ton|ta|son|sa|notre
 _FR_NUMBER = (r"zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|"
               r"quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille")
 # Every mark phrase "le mot" can type as words, the opening and closing ones too.
-_FR_LITERAL_MARK = (_FR_MARK + r"|[àa]\s+la\s+ligne|"
+_FR_LITERAL_MARK = (_FR_MARK + rf"|[àa]\s+la\s+ligne|trait\s+d{_APOSTROPHE}union|"
                     r"(?:ouvr(?:ez|ir|e)|ferm(?:ez|er|e))\s+(?:la\s+parenth[eè]se|"
                     r"les\s+guillemets|parenth[eè]se|guillemets)")
 # "literal virgule" types the word, without "literal" (a French engine
@@ -39,10 +40,6 @@ _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     rf"()(deux[\s-]+points)(?=\s+(?:(?:de|du|en|sur|par|pour|plus|moins)\b|d{_APOSTROPHE}))",
     rf"()(nouvelle\s+ligne|nouveau\s+paragraphe)(?=\s+(?:(?:de|du|des)\b|d{_APOSTROPHE}))",
 ))
-# "jean arobase gmail point fr": an address, not a full stop. "ca" can be
-# "ça" written without its cedilla, so it ends an address only at the end.
-join_french_addresses = address_joiner(
-    "arr?obase", "point", r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca")
 FRENCH = MarkWords(
     literal=_RE_FRENCH_LITERAL,
     hold=_FRENCH_HOLD,
@@ -54,7 +51,7 @@ FRENCH = MarkWords(
         (r"point\s+[àa]\s+la\s+ligne", "period new line"),
         (r"point[\s-]+virgule", "semicolon"),
         (rf"point\s+d{_APOSTROPHE}interrogation", "question mark"),
-        (rf"point\s+d{_APOSTROPHE}exclamation", "exclamation point"),
+        (rf"point\s+d{_APOSTROPHE}exclamation", "exclamation mark"),
         (r"points\s+de\s+suspension", "ellipsis"), (r"deux[\s-]+points", "colon"),
         (r"point\s+final", "period"),
         (r"ouvr(?:ez|ir|e)\s+(?:la\s+)?parenth[eè]se", "open parenthesis"),
@@ -64,5 +61,8 @@ FRENCH = MarkWords(
         (rf"trait\s+d{_APOSTROPHE}union", "hyphen"),
         (r"virgule", "comma"), (r"point", "period"),
     )),
-    join_addresses=join_french_addresses,
+    # "jean arobase gmail point fr": an address, not a full stop. "ca" can be
+    # "ça" written without its cedilla, so it ends an address only at the end.
+    join_addresses=address_joiner("arr?obase", "point",
+                                  r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
 )

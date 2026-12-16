@@ -50,11 +50,11 @@ _NO_WAYS = Ways()
 class Command(NamedTuple):
     """The ways to say one command (plain text), what it does, and a note
     under that (both Pango markup: <b>tab</b>); *languages*, by command
-    language ("de", "es"), its Ways there. One with no English ways is only
+    language ("de", "es", "fr"), its Ways there. One with no English ways is only
     for the languages it has ways in. One with no German ways says why it's
     English only in what it does in German or its section's note
     (tests/test_commands_reference.py checks). Spanish's first try has only
-    some of the commands: the rest show in English."""
+    some of the commands, and so has French's: the rest show in English."""
     said: tuple
     result: str
     kind: str
@@ -88,7 +88,7 @@ GROUPS = (DICTATION, FIXING, EDITING, APPS, KEYS, SOUND)
 
 
 def _command(said, result, kind, note="", **languages):
-    """A Command; each of *languages* (de=..., es=...) is its Ways in that
+    """A Command; each of *languages* (de=..., fr=...) is its Ways in that
     command language, or just the ways to say it there."""
     return Command(said, result, kind, note, MappingProxyType(
         {lang: ways if isinstance(ways, Ways) else Ways(ways)
@@ -100,7 +100,9 @@ def _inline(*said, result, note="", **languages):
 
 
 # The word said before a mark word to type the word itself, by command language.
-_LITERAL = {"en": "literal", "de": "wörtlich", "es": "literal"}
+_LITERAL = {"en": "literal", "de": "wörtlich", "es": "literal", "fr": "literal"}
+# What French's ; : ! and ? type: French puts a space before them.
+_FRENCH_SPACE = "a no-break space and {}, as French writes it"
 
 
 def _literal(word, result, **words):
@@ -120,22 +122,25 @@ def _literal(word, result, **words):
 
 SECTIONS = (
     Section("Punctuation", DICTATION, commands=(
-        _inline("comma", result=",", de=("Komma", "Beistrich"), es=("coma",)),
+        _inline("comma", result=",", de=("Komma", "Beistrich"), es=("coma",), fr=("virgule",)),
         _inline("period", "full stop", result=".", de=("Punkt",),
-                es=("punto", "punto y seguido", "punto final"),
+                es=("punto", "punto y seguido", "punto final"), fr=("point", "point final"),
                 note='Said on its own it goes on the end of what\'s there: "Is it ready?" '
                      'then a period said alone makes "Is it ready."; an exclamation '
                      'mark after a question mark makes "?!"'),
         _inline("question mark", result="?", de=("Fragezeichen",),
-                es=("signo de interrogación", "cierra interrogación")),
+                es=("signo de interrogación", "cierra interrogación"),
+                fr=Ways(("point d'interrogation",), _FRENCH_SPACE.format("?"))),
         _inline(result="¿", es=("abre interrogación",)),
         _inline("exclamation point", "exclamation mark", result="!",
                 de=("Ausrufezeichen",),
-                es=("signo de exclamación", "cierra exclamación")),
+                es=("signo de exclamación", "cierra exclamación"),
+                fr=Ways(("point d'exclamation",), _FRENCH_SPACE.format("!"))),
         _inline(result="¡", es=("abre exclamación",)),
         _inline("semicolon", result=";", de=("Semikolon", "Strichpunkt"),
-                es=("punto y coma",)),
-        _inline("colon", result=":", de=("Doppelpunkt",), es=("dos puntos",)),
+                es=("punto y coma",), fr=Ways(("point-virgule",), _FRENCH_SPACE.format(";"))),
+        _inline("colon", result=":", de=("Doppelpunkt",), es=("dos puntos",),
+                fr=Ways(("deux points",), _FRENCH_SPACE.format(":"))),
         _inline("apostrophe", result="'", de=("Apostroph", "Hochkomma")),
         _inline("quote", result="quotes around what's between: quote hi quote → “hi”",
                 note='Said as a word ("a quote for the job", "to quote him") it stays '
@@ -144,30 +149,35 @@ SECTIONS = (
                                "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
         _inline("open quote", "begin quote", result="“",
                 de=Ways(("Anführungszeichen unten", "Anführungszeichen auf"),
-                        "„ (“ when said in English)"), es=("abre comillas",)),
+                        "„ (“ when said in English)"), es=("abre comillas",),
+                fr=Ways(("ouvrez les guillemets", "ouvrir les guillemets"),
+                        "« and a no-break space, as French writes it")),
         _inline("close quote", "end quote", "unquote", result="”",
                 note='"unquote" and "end quote" with no quote open stay the words '
                      '("the end quote")',
                 de=Ways(("Anführungszeichen oben", "Anführungszeichen zu"),
                         "“ (German's closing quote; ” when said in English)"),
-                es=("cierra comillas",)),
+                es=("cierra comillas",),
+                fr=Ways(("fermez les guillemets", "fermer les guillemets"),
+                        "a no-break space and »")),
         _inline("quote unquote", result="“next word”",
                 note="a quote unquote expert → a “expert”",
                 de=Ways(result="“next word”, in English only: German says „in "
                                "Anführungszeichen“ in everyday speech, so say "
                                "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
-        _inline("hyphen", "dash", result="-", de=("Bindestrich",), es=("guion",)),
+        _inline("hyphen", "dash", result="-", de=("Bindestrich",), es=("guion",),
+                fr=("trait d'union",)),
         _inline("em dash", result="—", de=("Geviertstrich",)),
         _inline(result="– (a space each side)", de=("Gedankenstrich",)),
         _inline("dot dot dot", "ellipsis", result="…",
                 de=("Punkt Punkt Punkt", "Auslassungspunkte"),
-                es=("puntos suspensivos",)),
+                es=("puntos suspensivos",), fr=("points de suspension",)),
     )),
     Section("Brackets", DICTATION, commands=(
         _inline("open parenthesis", result="(", de=("Klammer auf",),
-                es=("abre paréntesis",)),
+                es=("abre paréntesis",), fr=("ouvrez la parenthèse", "ouvrir la parenthèse")),
         _inline("close parenthesis", result=")", de=("Klammer zu",),
-                es=("cierra paréntesis",)),
+                es=("cierra paréntesis",), fr=("fermez la parenthèse", "fermer la parenthèse")),
         _inline("open bracket", result="[", de=("eckige Klammer auf",)),
         _inline("close bracket", result="]", de=("eckige Klammer zu",)),
         _inline("open brace", result="{", de=("geschweifte Klammer auf",)),
@@ -177,11 +187,13 @@ SECTIONS = (
         _inline("new line", "newline", "return", "line break", result="line break",
                 note="a space in a terminal, where a line break would run the line",
                 de=("neue Zeile", "Zeilenumbruch", "weicher Zeilenumbruch"),
-                es=("nueva línea", "salto de línea")),
+                es=("nueva línea", "salto de línea"),
+                fr=("à la ligne", "retour à la ligne", "nouvelle ligne")),
         _inline("new paragraph", "paragraph break", result="double line break",
                 note="a space in a terminal", de=("neuer Absatz",),
-                es=("nuevo párrafo",)),
+                es=("nuevo párrafo",), fr=("nouveau paragraphe",)),
         _inline(result="period, then a double line break", es=("punto y aparte",)),
+        _inline(result="period, then a line break", fr=("point à la ligne",)),
         _inline("press tab", result="tab character (just <b>tab</b> is the word)",
                 de=Ways(result="tab character, in English only: mid-sentence „Tab drücken“ "
                                "is everyday German („du könntest Tab drücken, um ...“)")),
@@ -190,14 +202,16 @@ SECTIONS = (
                  "Desktop, four spaces)", "key",
                  "Help → Writing → Filling in a form has the steps",
                  de=("Tab drücken", "Tab-Taste drücken"),
-                 es=("pulsa tabulador", "presiona tabulador")),
+                 es=("pulsa tabulador", "presiona tabulador"),
+                 fr=("appuie sur tabulation", "appuyez sur la touche tabulation")),
         _inline("soft break", "soft line", result="three spaces",
                 de=Ways(result="three spaces, in English only: German's „weicher "
                                "Zeilenumbruch“ is a line break here, as in a word processor")),
         _command(("press enter", "hit enter"), "at the end: types it, then presses Enter",
                  "key", "It sends a chat message or runs a command. <b>literal press enter</b> "
                         "types the words", de=("Enter drücken", "Eingabe drücken"),
-                 es=("pulsa intro", "presiona intro", "pulsa enter")),
+                 es=("pulsa intro", "presiona intro", "pulsa enter"),
+                 fr=("appuie sur entrée", "appuyez sur entrée")),
     )),
     Section("Literal Words", DICTATION,
             note="Say <b>literal</b> before a punctuation or line-break word to type the "
@@ -216,15 +230,18 @@ SECTIONS = (
                  "<b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, "
                  "wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In "
                  "Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> "
-                 "types \"la palabra coma\".",
+                 "types \"la palabra coma\"; in French, <b>literal virgule</b> types "
+                 "\"virgule\", and <b>le mot virgule</b> types \"le mot virgule\".",
             commands=(
-                _literal("period", ".", de="Punkt", es="punto"),
-                _literal("comma", ",", de="Komma", es="coma"),
+                _literal("period", ".", de="Punkt", es="punto", fr="point"),
+                _literal("comma", ",", de="Komma", es="coma", fr="virgule"),
                 _literal("press tab", "a tab character", de=("Tab drücken", "the Tab key")),
-                _literal("new line", "a line break", de="neue Zeile", es="nueva línea"),
-                _literal("question mark", "?", de="Fragezeichen", es="signo de interrogación"),
+                _literal("new line", "a line break", de="neue Zeile", es="nueva línea",
+                         fr="à la ligne"),
+                _literal("question mark", "?", de="Fragezeichen", es="signo de interrogación",
+                         fr="point d'interrogation"),
                 _literal("exclamation point", "!", de="Ausrufezeichen",
-                         es="signo de exclamación"),
+                         es="signo de exclamación", fr="point d'exclamation"),
             )),
     Section("Undo", FIXING, commands=(
         _command(("delete last word", "undo last word", "remove last word"),
@@ -264,7 +281,7 @@ SECTIONS = (
     Section("Changing Your Mind", FIXING,
             note="Needs <b>Fix self-corrections with AI</b> turned on in Preferences → "
                  "Text (a one-time download of about {ai_size}). English only, even "
-                 "with voice commands in German or Spanish",
+                 "with voice commands in another language",
             commands=(
         _command(("no wait", "I mean", "make that", "scratch that", "or rather"),
                  'correct yourself mid-sentence: "meet at 3, no wait, 4" → "meet at 4"',
