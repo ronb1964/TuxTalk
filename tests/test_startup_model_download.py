@@ -168,6 +168,22 @@ def test_large_v3_is_never_the_fallback_on_the_processor(monkeypatch):
     assert engine.build_or_exit(_settings(model="parakeet-v3", device="cpu")) == "model:small"
 
 
+def test_on_vulkan_large_v3_with_its_vulkan_download_is_the_fallback(monkeypatch):
+    """Large-v3 runs on the graphics card through Vulkan without any CUDA
+    file: a Vulkan user whose Parakeet download is gone got Small instead."""
+    from tuxtalk import cuda_helper, whisper_vulkan
+    monkeypatch.setattr(model_helper, "download_model_with_progress", lambda name, **k: None)
+    monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: m in ("small", "large-v3"))
+    monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: False)
+    monkeypatch.setattr(whisper_vulkan, "is_installed", lambda m: m == "large-v3")
+    monkeypatch.setattr(engine, "_build_parakeet_gpu_model", lambda s: None)
+    monkeypatch.setattr(engine, "_build_vulkan_model", lambda s: f"vulkan:{s.model}")
+    monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: None)
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    assert (engine.build_or_exit(_settings(model="parakeet-v3", device="vulkan"))
+            == "vulkan:large-v3")
+
+
 def test_a_model_too_big_for_memory_falls_back_to_a_smaller_one(monkeypatch):
     """Medium ran out of memory loading on the processor: the error stopped
     dictation, though Small was downloaded and would have fit."""

@@ -9,12 +9,14 @@ import sys
 import threading
 import time
 
-from . import gtk_loop, hallucinations, silence, tray_link
+from . import cuda_helper, gtk_loop, hallucinations, silence, tray_link, whisper_vulkan
 from . import live_settings as live
 from . import notify as notify_module
 from .config import Settings, load_config
 from .settings_schema import VALID_MODELS
 from .logger import is_quiet, setup_logger
+from .parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
+from .parakeet_gpu import ParakeetGpuModel
 
 logger = setup_logger(__name__)
 
@@ -52,13 +54,10 @@ def transcribe(audio_f32, language: str | None) -> str | None:
     if engine is None:
         return None
     from . import language_limit, word_spelling
-    from .parakeet_engine import ParakeetModel
-    from .parakeet_gpu import ParakeetGpuModel
-    from .whisper_vulkan import VulkanWhisperModel
     words_prompt = word_spelling.prompt(live.words)
     # Parakeet has no language setting; the list only holds its alphabets.
     language, limit_to = language_limit.language_and_limit(language, live.auto_languages)
-    if isinstance(engine, VulkanWhisperModel):
+    if isinstance(engine, whisper_vulkan.VulkanWhisperModel):
         return _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, started)
     if isinstance(engine, (ParakeetModel, ParakeetGpuModel)):
         return _transcribe_parakeet(engine, audio_f32, started,
@@ -111,8 +110,6 @@ def _transcribe_parakeet(engine, audio_f32, started, languages):
     and *languages*, those the dictation may be in, hold it to their
     alphabets (parakeet_alphabets.py).
     """
-    from .parakeet_engine import keep_to, steer
-    from .parakeet_gpu import ParakeetGpuModel
     steer(engine, live.words)
     keep_to(engine, languages)
     raw = engine.recognize(audio_f32)
@@ -205,8 +202,6 @@ def rest(minutes):
 def is_parakeet() -> bool:
     """Whether the speech model loaded is Parakeet, on the processor or the
     graphics card."""
-    from .parakeet_engine import ParakeetModel
-    from .parakeet_gpu import ParakeetGpuModel
     return isinstance(model, (ParakeetModel, ParakeetGpuModel))
 
 
@@ -277,13 +272,12 @@ def guard_large_v3_without_cuda(cfg):
     if cfg.model != "large-v3" or str(cfg.device).lower() == "vulkan":
         return
     try:
-        from .cuda_helper import ctranslate2_has_cuda, has_cuda_libraries
-        if not ctranslate2_has_cuda():
+        if not cuda_helper.ctranslate2_has_cuda():
             why = ("the speech library has no CUDA",
                    "Large-v3 needs CUDA, which the speech library installed here can't "
                    "use. With a graphics card, pick Vulkan under Preferences, Dictation, "
                    "Change model or device, Device to use Large-v3.")
-        elif not has_cuda_libraries():
+        elif not cuda_helper.has_cuda_libraries():
             why = ("CUDA libraries not found",
                    "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA under "
                    "Preferences, Dictation, Change model or device, Device to download "
@@ -317,6 +311,22 @@ def _pick_fallback_model(wanted, downloaded, has_cuda, smaller=False):
     return min(options, key=lambda m: (abs(rank[m] - target), -rank[m]))
 
 
+def _large_v3_runs_fast(settings: Settings) -> bool:
+    """Whether large-v3 would run on the graphics card for *settings*: on
+    Vulkan with its Vulkan download, else on CUDA. CUDA's files alone don't
+    do: not when the speech library was built without CUDA (as
+    guard_large_v3_without_cuda says), nor on the processor."""
+    device = str(settings.device).lower()
+    try:
+        if device == "vulkan":
+            return whisper_vulkan.is_installed("large-v3")
+        return (device != "cpu" and cuda_helper.has_cuda_libraries()
+                and cuda_helper.ctranslate2_has_cuda())
+    except Exception as e:
+        logger.info(f"Could not check what large-v3 would run on: {e}")
+        return False
+
+
 def build_or_exit(settings: Settings):
     """build, falling back to an already-downloaded model when the chosen
     one is not downloaded (the user cancelled, or the download failed).
@@ -335,19 +345,9 @@ def build_or_exit(settings: Settings):
     except ModelUnavailable as e:
         from .model_helper import is_model_cached_fast
         from .recommend import model_title
-        try:
-            # CUDA's files alone don't do: not when the speech library was
-            # built without CUDA (as guard_large_v3_without_cuda says), nor
-            # when the device is the processor, which the fallback keeps.
-            from .cuda_helper import ctranslate2_has_cuda, has_cuda_libraries
-            has_cuda = (settings.device != "cpu" and has_cuda_libraries()
-                        and ctranslate2_has_cuda())
-        except Exception as cuda_e:
-            logger.info(f"Could not check for CUDA's files: {cuda_e}")
-            has_cuda = False
         wanted = settings.model
         downloaded = [m for m in VALID_MODELS if is_model_cached_fast(m)]
-        fallback = _pick_fallback_model(wanted, downloaded, has_cuda,
+        fallback = _pick_fallback_model(wanted, downloaded, _large_v3_runs_fast(settings),
                                         smaller=isinstance(e, ModelTooBig))
         if fallback is None:
             logger.warning(f"Dictation service stopping: {e}, and no other model is downloaded")
@@ -381,7 +381,6 @@ def _build_vulkan_model(settings: Settings):
     """The Vulkan graphics engine for settings.model, or None to use the
     processor instead (with the reason logged and the user told). Never stops
     dictation: anything missing or broken falls back to the CPU."""
-    from . import whisper_vulkan
     reason, model = None, None
     if not whisper_vulkan.is_installed(settings.model):
         reason = "its download isn't there"
@@ -415,8 +414,7 @@ def _build_parakeet_gpu_model(settings: Settings):
     and Parakeet as the model can predate those files, and shouldn't get a
     warning at every start. Choosing Vulkan again in Preferences sets it up.
     A real failure is reported."""
-    from . import parakeet_gpu, whisper_vulkan
-    from .parakeet_engine import PARAKEET_MODEL
+    from . import parakeet_gpu
     if not whisper_vulkan.is_installed(PARAKEET_MODEL):
         logger.info("Parakeet's graphics files aren't downloaded; Parakeet runs on the processor")
         return None
@@ -557,8 +555,7 @@ def _without_missing_cuda(settings):
     again in Preferences fixes it. A speech library built without CUDA (a
     distro's own) goes to the processor too, without a word: loading it on
     CUDA would fail and then send the user to a Preferences that lists none."""
-    from . import cuda_helper
-    from .parakeet_engine import is_parakeet
+    from .parakeet_engine import is_parakeet    # this module's is_parakeet asks the loaded model
     if settings.device.lower() != "cuda" or is_parakeet(settings.model):
         return settings
     if not cuda_helper.ctranslate2_has_cuda():

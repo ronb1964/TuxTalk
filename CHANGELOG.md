@@ -293,6 +293,8 @@ before 0.15.0, so older entries use that name.
   hand, say) becomes F8, as Help says, instead of no key at all.
 - A dictation key with Shift in it (Ctrl+Shift+K) no longer asks KDE or GNOME
   for a "Shift+Ctrl+Shift+K" shortcut when voice editing is on.
+- With Vulkan as the device, a model that isn't downloaded falls back to
+  Large-v3 when its Vulkan download is there, not to a smaller model.
 
 ## [0.28.0] - 2026-12-11
 
