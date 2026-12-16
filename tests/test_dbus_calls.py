@@ -82,6 +82,37 @@ def test_late_answers_to_blocking_calls_from_threads_dont_crash_it():
     assert _late_answers() == 0
 
 
+# A service that takes 3 s over each call and says when one arrived; the
+# client sends one unanswered and says how long the send took.
+_SLOW_SERVICE = _LATE_SERVICE.replace("GLib.timeout_add(50,", "print('called', flush=True); "
+                                      "GLib.timeout_add(3000,")
+_SENDER = textwrap.dedent("""
+    import time
+    from tuxtalk import dbus_calls
+    start = time.monotonic()
+    dbus_calls.send("org.example.Late", "/late", "org.example.Late", "Slow", "", ())
+    print(f"{time.monotonic() - start:.2f}", flush=True)
+""")
+
+
+def test_a_call_sent_unanswered_goes_out_without_waiting():
+    """KDE's zoom steps: a busy KWin let a 1 s wait for its empty answer run
+    out on a step it then took, and the zoom was undone."""
+    service = subprocess.Popen([sys.executable, "-c", _SLOW_SERVICE],
+                               stdout=subprocess.PIPE, text=True)
+    try:
+        assert service.stdout.readline().strip() == "ready"
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(
+            [str(SRC), os.environ.get("PYTHONPATH", "")]))
+        sent = subprocess.run([sys.executable, "-c", _SENDER], env=env, capture_output=True,
+                              text=True, timeout=30)
+        assert float(sent.stdout.strip()) < 1.0
+        assert service.stdout.readline().strip() == "called"
+    finally:
+        service.kill()
+        service.wait()
+
+
 def test_one_connection_serves_every_call():
     from tuxtalk import dbus_calls
     assert dbus_calls.session() is dbus_calls.session()

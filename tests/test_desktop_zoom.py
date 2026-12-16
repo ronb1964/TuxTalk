@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import dbus
 import pytest
 
-from tuxtalk import config, desktop_detect, desktop_zoom, kwin_desktop
+from tuxtalk import config, dbus_calls, desktop_detect, desktop_zoom, kwin_desktop
 from tuxtalk.mouse_grid_model import Rect
 
 KDE_STEPS_TO_3X = 1.2 ** 6
@@ -18,10 +18,11 @@ FULL_HD = Rect(0, 0, 1920, 1080)
 
 
 class FakeKWin:
-    """KWin as kwin_desktop._call reaches it: whether the Zoom effect is
+    """KWin as kwin_desktop reaches it, by a call (_call) or a call sent
+    unanswered (dbus_calls.send, as *send*): whether the Zoom effect is
     loaded, and every shortcut invoked. *failing* (a shortcut, and how many
-    of it go through first) makes the rest of that shortcut fail as an
-    unanswered D-Bus call does."""
+    of it go through first) makes the rest of that shortcut fail as a
+    D-Bus call with no bus to go on does."""
 
     def __init__(self):
         self.zoom_loaded = True
@@ -40,6 +41,9 @@ class FakeKWin:
             raise dbus.exceptions.DBusException("org.freedesktop.DBus.Error.NoReply")
         self.shortcuts.append(args[0])
         return None
+
+    def send(self, service, path, interface, method, signature, args):
+        self.call(path, interface, method, signature, args, service, None)
 
 
 class FakeGSettings:
@@ -121,6 +125,7 @@ def desktop(monkeypatch):
 def kwin(monkeypatch, desktop):
     fake = FakeKWin()
     monkeypatch.setattr(kwin_desktop, "_call", fake.call)
+    monkeypatch.setattr(dbus_calls, "send", fake.send)
     desktop("kde")
     return fake
 
@@ -468,15 +473,15 @@ class Stopped(BaseException):
 def _stop_at(kwin, monkeypatch, shortcut, done_before, after_the_step):
     """The service stops at *shortcut*'s call after *done_before* of them
     went through: before that call takes effect, or *after_the_step*."""
-    answer = kwin.call
+    answer = kwin.send
 
-    def call(*args):
-        if args[4][0] == shortcut and kwin.shortcuts.count(shortcut) == done_before:
+    def send(*args):
+        if args[5][0] == shortcut and kwin.shortcuts.count(shortcut) == done_before:
             if after_the_step:
                 answer(*args)
             raise Stopped
         return answer(*args)
-    monkeypatch.setattr(kwin_desktop, "_call", call)
+    monkeypatch.setattr(dbus_calls, "send", send)
 
 
 def _owed_on_disk():
@@ -628,21 +633,21 @@ def test_cosmic_and_xfce_have_no_magnifier(kwin, desktop, name):
 
 
 def test_the_next_grids_zoom_waits_for_the_last_ones_put_back(kwin, monkeypatch):
-    """A put-back still stepping out on another thread (a slow KWin) and the
+    """A put-back still stepping out on another thread (a slow bus) and the
     next grid's zoom share the restore file: the zoom waits, so it neither
     steps the same zoom out again (taking the user's own) nor loses the file."""
     first = desktop_zoom.find()
     first.zoom_in()
     kwin.shortcuts.clear()
     slow, going = threading.Event(), threading.Event()
-    answer = kwin.call
+    answer = kwin.send
 
-    def slow_call(*args):
-        if args[4][0] == "view_zoom_out":
+    def slow_send(*args):
+        if args[5][0] == "view_zoom_out":
             going.set()
             slow.wait(5)
         return answer(*args)
-    monkeypatch.setattr(kwin_desktop, "_call", slow_call)
+    monkeypatch.setattr(dbus_calls, "send", slow_send)
 
     putting_back = threading.Thread(target=first.restore)
     putting_back.start()

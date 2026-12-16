@@ -17,6 +17,10 @@ code that already used them; media_pause, written for Gio, uses Gio's.
 """
 import threading
 
+import dbus
+import dbus.lowlevel
+import dbus.mainloop
+
 _lock = threading.Lock()
 _bus = None
 
@@ -26,9 +30,20 @@ def session():
     after it closed. Raises dbus-python's DBusException when there's no
     session bus, as dbus.SessionBus() does."""
     global _bus
-    import dbus
-    import dbus.mainloop
     with _lock:
         if _bus is None or not _bus.get_is_connected():
             _bus = dbus.SessionBus(private=True, mainloop=dbus.mainloop.NULL_MAIN_LOOP)
         return _bus
+
+
+def send(service: str, path: str, interface: str, method: str, signature: str,
+         args: tuple) -> None:
+    """Call *method* without waiting for an answer, for a call whose answer
+    says nothing (KWin's invokeShortcut): it has gone out when this
+    returns. Raises dbus-python's DBusException when there's no session bus."""
+    message = dbus.lowlevel.MethodCallMessage(service, path, interface, method)
+    message.append(*args, signature=signature)
+    message.set_no_reply(True)
+    bus = session()
+    bus.send_message(message)
+    bus.flush()

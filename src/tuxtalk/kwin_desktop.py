@@ -23,7 +23,7 @@ import json
 import logging
 from collections.abc import Callable
 
-from . import kwin_activate, kwin_focus
+from . import dbus_calls, kwin_activate, kwin_focus
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +56,6 @@ _SCREENS_PLUGIN = "tuxtalk-screens"
 
 def _call(path: str, interface: str, method: str, signature: str, args: tuple,
           service: str, timeout: float):
-    from . import dbus_calls
     return dbus_calls.session().call_blocking(
         service, path, interface, method, signature, args,
         timeout=min(timeout, kwin_focus.DBUS_TIMEOUT_S))
@@ -76,6 +75,14 @@ def invoke_shortcut(shortcut: str, timeout: float) -> None:
     Raises the D-Bus error when kglobalaccel can't be reached."""
     _call("/component/kwin", "org.kde.kglobalaccel.Component", "invokeShortcut", "s",
           (shortcut,), KGLOBALACCEL, timeout)
+
+
+def send_shortcut(shortcut: str) -> None:
+    """invoke_shortcut without waiting for kglobalaccel's answer, which says
+    nothing of whether KWin acted: a busy KWin let the wait run out on a
+    zoom step it then took. Raises the D-Bus error when there's no bus."""
+    dbus_calls.send(KGLOBALACCEL, "/component/kwin", "org.kde.kglobalaccel.Component",
+                    "invokeShortcut", "s", (shortcut,))
 
 
 def effect_loaded(effect: str, timeout: float) -> bool:

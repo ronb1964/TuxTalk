@@ -243,13 +243,13 @@ def _kwin_zoom_settings() -> tuple[float, str]:
 
 
 def _kwin_step(shortcut: str) -> bool:
-    """Invoke KWin's *shortcut* once; whether it went, a failure logged. A
-    best guess on a timeout: a busy KWin may still take the step after the
-    call gave up."""
+    """Send KWin's *shortcut* once, unanswered (send_shortcut); whether it
+    went out, a failure logged. KWin takes the steps in the order sent, so
+    those owed (the restore file) are put back after them."""
     try:
-        kwin_desktop.invoke_shortcut(shortcut, _DBUS_TIMEOUT_S)
+        kwin_desktop.send_shortcut(shortcut)
         return True
-    except Exception as e:      # dbus-python's errors: kglobalaccel gone or hung
+    except Exception as e:      # dbus-python's errors: no session bus
         log.warning(f"Desktop zoom: KDE's {shortcut} failed: {e}")
         return False
 

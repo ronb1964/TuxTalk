@@ -317,6 +317,8 @@ before 0.15.0, so older entries use that name.
   symbols onto the next line, and no period at the end of code.
 - "Centre window" on GNOME now works on a maximized window: it is restored
   to its own size and put in the middle, where before nothing moved.
+- On KDE, the mouse grid's zoom no longer gets undone when a busy desktop is
+  slow to answer.
 
 ## [0.28.0] - 2026-12-11
 
