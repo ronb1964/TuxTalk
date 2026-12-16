@@ -3,7 +3,7 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
-## [Unreleased]
+## [0.29.0] - 2026-12-16
 
 - TuxTalk's windows come in French, German and Spanish, following the
   desktop's language, with English where a text has no translation yet.

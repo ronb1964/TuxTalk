@@ -95,6 +95,21 @@
   </screenshots>
 
   <releases>
+    <release version="0.29.0" date="2026-12-16">
+      <description>
+        <p>TuxTalk in French, German and Spanish</p>
+        <ul>
+          <li>TuxTalk's windows, menus, messages and Help come in French, German and Spanish, following your desktop's language</li>
+          <li>Voice commands in French, a first try: punctuation, line breaks, Enter and Tab, with French spacing</li>
+          <li>Show me tours: short practice runs with a box TuxTalk types into, for your first dictation, hands-free and editing by voice, and a What's new window after an update</li>
+          <li>Preferences is easier to find your way around, and its search understands everyday words</li>
+          <li>Speech on the processor is faster, and Whisper leaves off the last words of a sentence far less often</li>
+          <li>First run asks whether you speak another language too</li>
+          <li>Window commands work on KDE Plasma 5, and on X11 desktops, Hyprland and Sway they act on the window you said them in</li>
+          <li>"Delete last 1.5 words" no longer deletes 15 words, and "one comma two comma three" types "One, two, three." again</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.28.0" date="2026-12-11">
       <description>
         <p>Click what you see, by its name</p>
