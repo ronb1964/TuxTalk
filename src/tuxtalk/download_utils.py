@@ -364,6 +364,15 @@ def unpack_tar(archive: str, folder: str) -> None:
             tar.extractall(folder)
 
 
+def fetch_sha256sums(url: str, user_agent: str = "TuxTalk") -> dict:
+    """The release's SHA256SUMS.txt at *url*, as parse_sha256sums reads it.
+    Raises what the fetch or the decoding raised: what a missing checksum
+    means differs by caller."""
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return parse_sha256sums(response.read().decode("utf-8"))
+
+
 def parse_sha256sums(text: str) -> dict:
     """Parse `sha256sum` output ("<hash>  <filename>") into {filename: hash}.
 

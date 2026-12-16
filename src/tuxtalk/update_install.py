@@ -8,7 +8,6 @@ import logging
 import os
 import subprocess
 import threading
-import urllib.request
 from typing import Callable, NamedTuple, Optional, Tuple
 
 from . import config, installation
@@ -38,15 +37,9 @@ def fetch_expected_sha256(checksums_url: str, filename: str) -> Optional[str]:
 
     Returns None when the file can't be fetched or doesn't list the filename.
     """
-    from .download_utils import parse_sha256sums
+    from .download_utils import fetch_sha256sums
     try:
-        request = urllib.request.Request(
-            checksums_url,
-            headers={"User-Agent": "TuxTalk-UpdateChecker"}
-        )
-        with urllib.request.urlopen(request, timeout=10) as response:
-            sums = parse_sha256sums(response.read().decode("utf-8"))
-        return sums.get(filename)
+        return fetch_sha256sums(checksums_url, "TuxTalk-UpdateChecker").get(filename)
     except Exception as e:
         logger.warning(f"Could not fetch checksums file: {e}")
         return None

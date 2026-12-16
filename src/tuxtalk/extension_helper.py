@@ -10,7 +10,6 @@ import os
 import shutil
 import subprocess
 import urllib.error
-import urllib.request
 from typing import Optional, Callable
 
 from . import desktop_detect, gnome_extensions
@@ -43,12 +42,9 @@ def _fetch_extension_sha256() -> str:
     fails for any other reason: the zip is JavaScript that runs in GNOME
     Shell, and isn't installed unchecked.
     """
-    from .download_utils import parse_sha256sums
+    from .download_utils import fetch_sha256sums
     try:
-        request = urllib.request.Request(
-            EXTENSION_CHECKSUMS_URL, headers={"User-Agent": "TuxTalk"})
-        with urllib.request.urlopen(request, timeout=10) as response:
-            sums = parse_sha256sums(response.read().decode("utf-8"))
+        sums = fetch_sha256sums(EXTENSION_CHECKSUMS_URL)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             # Also what a release that can't be found at all gives, so the
