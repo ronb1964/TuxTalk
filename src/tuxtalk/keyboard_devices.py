@@ -79,14 +79,14 @@ def is_keyboard_and_mouse(dev) -> bool:
     the mouse that long, and a remapper's (kanata's) would swallow the
     dictation being typed too, when the remapper has taken TuxTalk's
     virtual keyboard as well. Told by is_pointer."""
-    return keyboard_is_mouse_too(dev) is True
+    return pointer_if_keyboard(dev) is True
 
 
-def keyboard_is_mouse_too(dev):
+def pointer_if_keyboard(dev):
     """None when *dev* isn't a keyboard to read (is_keyboard_device), else
     whether it's a mouse too (is_keyboard_and_mouse), from one look at
     what it reports: every scan and every dictation's grab asks each
-    device."""
+    device. Callers tell None from False, so never test it as a yes or no."""
     caps = _keyboard_capabilities(dev)
     return None if caps is None else _is_pointer(caps)
 
@@ -155,7 +155,7 @@ def open_new_keyboards(devices, list_devices, input_device) -> list:
                 _undecodable.add(path)
                 logger.info(f"Leaving out the device at {path}: its name isn't UTF-8 ({e})")
             continue
-        mouse_too = keyboard_is_mouse_too(dev)
+        mouse_too = pointer_if_keyboard(dev)
         if mouse_too is None:
             close_devices([dev])
             continue

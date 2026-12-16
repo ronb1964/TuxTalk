@@ -145,7 +145,7 @@ def _let_up_for_desktop(devices, codes):
     each release sent, the codes the desktop may still see down)."""
     keyboards, shown = [], set()
     for dev in devices:
-        mouse_too = keyboard_devices.keyboard_is_mouse_too(dev)
+        mouse_too = keyboard_devices.pointer_if_keyboard(dev)
         if mouse_too is None:
             continue
         if mouse_too:
