@@ -5,6 +5,7 @@ KDE and GNOME find a window's icon through the .desktop file its program name
 by the Ready screen, so the tray writes a hidden entry first, which the Ready
 screen then replaces with the real launcher.
 """
+import os
 import pathlib
 
 import pytest
@@ -141,6 +142,7 @@ def test_the_icon_goes_in_every_size_even_without_the_cache_tools(tmp_path, monk
     def missing(argv, **kwargs):
         raise FileNotFoundError(argv[0])
     monkeypatch.setattr(subprocess, "run", missing)
+    (tmp_path / ".local/share/icons").mkdir(parents=True)
     assert desktop_launcher.install_app_icon() == "tuxtalk"
     icons = tmp_path / ".local/share/icons/hicolor"
     assert sorted(p.parent.parent.name for p in icons.glob("*/apps/tuxtalk.png")) == [
@@ -148,6 +150,20 @@ def test_the_icon_goes_in_every_size_even_without_the_cache_tools(tmp_path, monk
     from tuxtalk import app_icon       # where About, the splash and autostart look
     assert app_icon.icon_files()[-1] == app_icon.user_icon_file()
     assert (icons / "256x256/apps/tuxtalk.png").samefile(app_icon.user_icon_file())
+
+
+def test_a_new_icons_folder_is_named_by_the_icon_files_path(tmp_path, monkeypatch):
+    """Plasma learns of a new ~/.local/share/icons only at the next login, so
+    the launcher written on a first run there names the file itself."""
+    import subprocess
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    monkeypatch.setattr(subprocess, "run", lambda argv, **kwargs: subprocess.CompletedProcess(
+        argv, 0, "", ""))
+    from tuxtalk import app_icon
+    assert desktop_launcher.install_app_icon() == app_icon.user_icon_file()
+    assert os.path.isfile(app_icon.user_icon_file())
+    assert desktop_launcher.install_app_icon() == "tuxtalk"
 
 
 def _launcher(home, program):

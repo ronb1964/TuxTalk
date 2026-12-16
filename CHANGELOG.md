@@ -327,6 +327,9 @@ before 0.15.0, so older entries use that name.
   panel that only reserves its edge the old way.
 - With Automatic chosen, a computer sold with 12 GB of memory gets the better
   AI model; it got the smaller one, as the system counts a little less.
+- On a first run that makes your icons folder (openSUSE's Plasma, say), the
+  menu, title bar and taskbar show TuxTalk's icon at once, not from the next
+  login.
 
 ## [0.28.0] - 2026-12-11
 

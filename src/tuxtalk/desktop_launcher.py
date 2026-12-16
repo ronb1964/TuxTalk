@@ -41,7 +41,9 @@ def install_app_icon() -> Optional[str]:
     """Put TuxTalk's icon in the user's icon folders, for the launcher to
     name: the icon name ("tuxtalk"), or None when it couldn't be installed.
     Several sizes from one file, since KDE looks for one of its own sizes
-    and may not scale another."""
+    and may not scale another. When ~/.local/share/icons is new, the icon
+    file's full path instead: Plasma reads the list of icon folders once, at
+    login, and showed no icon in the menu, title bar or taskbar until then."""
     import shutil
     if os.path.exists(user_icon_file()):
         return "tuxtalk"
@@ -49,6 +51,7 @@ def install_app_icon() -> Optional[str]:
     if not source:
         logger.warning("Could not find TuxTalk icon to install")
         return None
+    icons_folder_was_there = os.path.isdir(os.path.expanduser("~/.local/share/icons"))
     icons_base = os.path.expanduser("~/.local/share/icons/hicolor")
     sizes = ("256x256", "128x128", "64x64", "48x48", "32x32")
     try:
@@ -61,7 +64,7 @@ def install_app_icon() -> Optional[str]:
         return None
     logger.info(f"Installed TuxTalk icon from {source} to {icons_base} ({len(sizes)} sizes)")
     menu_cache.refresh_icon_caches(icons_base)
-    return "tuxtalk"
+    return "tuxtalk" if icons_folder_was_there else user_icon_file()
 
 
 # The launcher's right-click shortcuts (tuxtalk --open / --quit, control.py).
