@@ -290,20 +290,11 @@ def enable_extension(uuid: str) -> bool:
     shell start in any case. True when either worked and disabled-extensions
     doesn't hold it back.
 
-    Two mechanisms, because neither alone is reliable on a fresh install:
-
-      1. `gnome-extensions enable` activates it live — but ONLY if the running
-         shell already knows the extension. On Wayland a just-installed
-         extension is unknown to the running shell, so this fails until a
-         restart, and on its own would leave a fresh install with no tray icon
-         after the reboot.
-
-      2. Writing the UUID directly into org.gnome.shell enabled-extensions
-         persists regardless. The shell reads that key on its next start — the
-         reboot onboarding already prescribes — and activates the extension.
-
-    The gsettings write is what makes a first-run install work; the CLI call is
-    the fast path that lights the icon up immediately when the shell can.
+    `gnome-extensions enable` turns it on at once, but only where the
+    running shell knows it: on Wayland a just-installed one is unknown until
+    the next login. Written into enabled-extensions, the shell starts it at
+    that login, which the first-run setup asks for: that write is what makes
+    a first install work, and the command lights the icon up sooner.
     """
     live_enabled = False
     try:

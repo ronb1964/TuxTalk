@@ -359,15 +359,9 @@ def write_text_atomic(path: str, text: str | bytes, keep_backup: bool = True,
     new file is readable by this user only, unless *mode* says otherwise
     (set once it's whole, so it's private while being written).
 
-    Writing in place would leave an empty file after an interruption (most
-    realistically a full disk, which multi-gigabyte model downloads can
-    cause), and every setting would fall back to its default, including the
-    hotkey, which defaults to blank and silently stops dictation.
-
-    Writing to a sibling temp file and renaming is atomic on POSIX: readers see
-    either the old file or the new one, never a partial one. The fsync before
-    the rename is what makes that hold across a power loss rather than just a
-    crash.
+    Written in place, an interruption (most often a disk filled by a model
+    download) left an empty file, and every setting fell back to its
+    default, the hotkey too, which is blank and silently stops dictation.
     """
     directory = os.path.dirname(path) or "."
     os.makedirs(directory, exist_ok=True)
@@ -387,6 +381,8 @@ def write_text_atomic(path: str, text: str | bytes, keep_backup: bool = True,
         with os.fdopen(fd, "wb" if binary else "w", encoding=None if binary else "utf-8") as f:
             f.write(text)
             f.flush()
+            # The rename below is atomic on POSIX (readers see the old file
+            # or the new one); this makes it hold across a power loss too.
             os.fsync(f.fileno())
             if mode is not None:
                 os.fchmod(f.fileno(), mode)

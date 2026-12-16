@@ -260,13 +260,11 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
         return False
 
     try:
-        # Create temp directory
         with tempfile.TemporaryDirectory() as temp_dir:
             zip_path = os.path.join(temp_dir, 'extension.zip')
 
             report("Downloading extension...", 10)
 
-            # Download hook
             def download_progress_hook(downloaded, total_size):
                 if total_size > 0:
                     percent = min(90, 10 + int((downloaded / total_size) * 70))

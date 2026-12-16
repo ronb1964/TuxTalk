@@ -32,7 +32,6 @@ def data_dirs() -> list:
 def get_desktop_environment() -> str:
     """The desktop running: 'gnome', 'kde', 'xfce', 'cinnamon', 'mate',
     'cosmic' or 'unknown'."""
-    # Check environment variables
     desktop = os.environ.get('XDG_CURRENT_DESKTOP', '').lower()
     session = os.environ.get('DESKTOP_SESSION', '').lower()
 

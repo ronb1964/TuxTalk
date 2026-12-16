@@ -177,7 +177,7 @@ def fetch_latest_release() -> Optional[dict]:
     release has no such file, and "appimage_name", "deb_name" and
     "rpm_name" for the files it has. None when it couldn't be read."""
     try:
-        # Create request with User-Agent (GitHub requires this)
+        # GitHub's API refuses a request without a User-Agent.
         request = urllib.request.Request(
             GITHUB_API_URL,
             headers={
@@ -189,7 +189,6 @@ def fetch_latest_release() -> Optional[dict]:
         with urllib.request.urlopen(request, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
 
-            # Extract useful info
             result = {
                 "tag_name": data.get("tag_name", ""),
                 "name": data.get("name", ""),
@@ -202,7 +201,6 @@ def fetch_latest_release() -> Optional[dict]:
                 "deb_url": None,
             }
 
-            # Find the AppImage, package and checksums URLs in the assets
             for asset in data.get("assets", []):
                 name = asset.get("name", "").lower()
                 url = asset.get("browser_download_url", "")
@@ -257,7 +255,6 @@ def check_for_updates() -> dict:
         "release": None,
     }
 
-    # Fetch latest release
     release = fetch_latest_release()
     if not release:
         result["error"] = _fetch_failure_message()
@@ -265,20 +262,16 @@ def check_for_updates() -> dict:
 
     result["release"] = release
 
-    # Parse latest version from tag (strip 'v' prefix)
     tag = release.get("tag_name", "")
     latest_version = tag.lstrip("v") if tag else None
     result["latest_version"] = latest_version
 
-    # Check if AppImage update is available
     if latest_version and result["current_version"] != "unknown":
         result["update_available"] = compare_versions(
             result["current_version"],
             latest_version
         )
 
-    # Check extension update - smart comparison
-    # Fetch the extension version from the release to compare with installed version
     tag = release.get("tag_name", "")
     if tag:
         latest_ext_version = fetch_extension_version_from_release(tag)

@@ -75,20 +75,13 @@ def determine_injection_method(injection_mode: str) -> tuple[str, str]:
 
 def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
     """How to deliver *text*'s line breaks: the chunks to paste, in order.
-
-    One chunk means one paste with real newlines in it. More than one means
-    paste each and send Shift+Enter between them.
-
-    KDE's editors (KDE_EDITOR_CLASSES_LOWER) get one paste carrying real
-    newlines: Shift+Enter there is Insert Smart Newline, which copies the
-    symbols the line above starts with, and a pasted newline copies nothing
-    (in a code mode Kate still indents it, as any paste). Not a plain Enter:
-    Kate's terminal panel would run it. A terminal gets no line breaks at all
-    (line_breaks_for).
-
-    Everywhere else keeps the keystroke, because in a chat input like Claude
-    Desktop a literal newline SUBMITS the message instead of breaking the line.
-    """
+    One chunk (*one_paste*, KDE's editors) is one paste with real newlines
+    in it: Shift+Enter there is Insert Smart Newline, which copies the
+    symbols the line above starts with, and a plain Enter would run in
+    Kate's terminal panel. More than one means paste each with Shift+Enter
+    between, as everywhere else: in a chat box like Claude Desktop's, a
+    pasted newline sends the message. A terminal gets no line breaks at all
+    (line_breaks_for)."""
     normalised = text.replace("\n", LINE_BREAK)
     if one_paste:
         return [normalised.replace(LINE_BREAK, "\n")]
@@ -171,29 +164,21 @@ def _note_where_it_went(before, outcome: str):
 
 
 def deliver_text(text: str, injection_mode: str, one_block: bool = False, *, where) -> str:
-    """Determine the best injection method and insert text into the active app.
+    """Paste or type *text* into the active app, as determine_injection_method
+    decides, typing whatever a failed paste could not deliver. "ok" (all of
+    it arrived), "partial" (some chunks did, then it stopped), "failed" (none
+    did) or "password_field": the caller tells the user about all but "ok".
 
-    Pastes or types as determine_injection_method decides, typing whatever a
-    failed paste could not deliver.
-
-    Returns how it went: "ok" (all of it arrived), "partial" (some chunks of a
-    multi-part dictation arrived, then it stopped), "failed" (none did) or
-    "password_field" (the focus is in one, so the rest wasn't sent).
-    The caller tells the user about anything but "ok", so a dictation that
-    never arrived doesn't fail silently.
-
-    The focus may have moved into a password field since the text was made:
-    *where* (focused_window.destination, asked right before) says, and in
-    inject_text a check right before each line, line break and paste key
-    stops it there (keyboard_output.refuse_password_field). No check closes
-    the milliseconds between the last answer and the keys after it.
-
+    *where* (focused_window.destination, asked right before) says whether
+    the focus moved into a password field since the text was made.
     *one_block* (voice editing) pastes text with line breaks in one go, real
-    newlines and all. Line by line with Enter in between, an editor continues
-    each "- " list line and the dashes pile up. Typed, the breaks still go in
-    as Shift+Enter, since a plain Enter would send a chat message; that holds
-    for every typed line break, not only voice editing's.
+    newlines and all: line by line, an editor continues each "- " list line
+    and the dashes pile up. Typed, every line break is Shift+Enter, since a
+    plain Enter would send a chat message.
     """
+    # inject_text checks again right before each line, line break and paste
+    # key (keyboard_output.refuse_password_field); nothing closes the
+    # milliseconds between the last answer and the keys after it.
     if where.password:
         return "password_field"
     # Which window this text goes into, so select and move by voice only
@@ -246,13 +231,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     safely; then nothing more is erased. *what* names the change in the log
     and the notification. *read_in*: the look *text* was read from the app
     in; then the focus must still be there, else in the window the last
-    dictation went to.
-
-    The backspaces go only into the window checked here, and never into a
-    password field, as a dictation's keys (keyboard_output.delivering): the
-    Flatpak's portal can take a while to get its keyboard ready, and a
-    Right Ctrl dictation key held makes them wait, time enough to click
-    into another document, whose text they would delete."""
+    dictation went to."""
     where = focused_window.look()
     elsewhere = (focused_window.changed(read_in, where) if read_in is not None
                  else keyboard_output.not_where_typed(where[0], where))
@@ -264,6 +243,10 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     if focused_window.is_password():
         logger.info(f"{what} skipped: a password field has the focus")
         return False
+    # Only into the window checked here and never a password field, as a
+    # dictation's keys: the Flatpak's portal can take a while to get its
+    # keyboard ready, and a Right Ctrl dictation key held makes them wait,
+    # time enough to click into another document, whose text they'd delete.
     try:
         with keyboard_output.delivering(where):
             deleted = keyboard_output.output_backend().backspaces(len(text))
@@ -342,20 +325,15 @@ def type_onto_dictation(text: str, injection_mode: str, into=None) -> str:
 
 def _delivery_stopped(stop, typed_some: bool) -> str:
     """The outcome of a delivery that *stop* ended early, after forgetting
-    what undo, "select that" and the next dictation's capital count on.
-
-    Either, with the reason "password_field": the cursor is in a password
-    field now (keyboard_output.refuse_password_field), with the lines
-    before it in the app, in a form (pasted, typed after a failed paste)
-    that isn't tracked. StoppedPartway: an unknown part of the text is in
-    the app; typing or pasting it again would double that part. GaveUp: a
-    Right Ctrl or Right Alt dictation key stayed down, the window changed while typing waited for it
-    (modifier_hotkeys), or it isn't the one the text had to go into
-    (focused_window.claim_into); typing on any other way (wtype, the
-    clipboard) would do what the wait was there to prevent; or Esc
-    cancelled the dictation (keyboard_output.refuse_cancelled). *typed_some*:
-    earlier lines were typed before it gave up. Esc before the first key
-    leaves the app, and so what undo knows of it, as it was."""
+    what undo, "select that" and the next dictation's capital count on: the
+    reason "password_field" (refuse_password_field: the lines before it are
+    in the app untracked); StoppedPartway, an unknown part of the text in
+    the app, which typing again would double; or GaveUp: a Right Ctrl or
+    Right Alt dictation key stayed down, the window changed while typing
+    waited (modifier_hotkeys, claim_into), or Esc (refuse_cancelled).
+    Typing another way (wtype, the clipboard) would do what the wait
+    prevents. *typed_some*: earlier lines went in first. Esc before the
+    first key leaves the app, and what undo knows of it, as it was."""
     if stop.reason == "cancelled" and not typed_some:
         return "cancelled"          # logged where it gave up
     forget_typed()
