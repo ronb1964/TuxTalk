@@ -187,17 +187,39 @@ def _refused_with(run, phrase_id, note):
 
 def _sink_box(run):
     """The test window's Box: KWin's own on KDE (Wayland tells an app nothing
-    of where its window is), else AT-SPI's, whose place is only known on X11.
+    of where its window is), Mutter's on GNOME while the test window has the
+    focus (_reported_frame), else AT-SPI's, whose place is only known on X11.
     None when no size can be read."""
     if found := _kwin_windows(run, SINK):
         x, y, width, height = found[0]["geometry"]
         return Box(x, y, width, height)
+    if frame := _reported_frame(run):
+        return frame
     window = _sink(run)
     if not window or not window.get("size") or not all(window["size"]):
         return None
     x, y = window["position"] if "x11" in run.vm.spec.tags and window.get("position") \
         else (None, None)
     return Box(x, y, *window["size"])
+
+
+# GetFocusedWindow's answer, as gdbus prints it: the class, the id and the
+# frame, "x,y,w,h|output|..." (window_geometry.py).
+_FOCUS_ANSWER = re.compile(r"\('([^']*)', '[^']*', '(-?\d+),(-?\d+),(\d+),(\d+)")
+
+
+def _reported_frame(run):
+    """The test window's frame as the TuxTalk extension reports it to the
+    tray, Mutter's own, while the test window has the focus; None on other
+    desktops, without the extension, or with another window focused. AT-SPI
+    tells a window's size only, and on Zorin, under its client-side shadow,
+    not even that rightly: a snap that worked failed the check."""
+    if "gnome" not in run.vm.spec.tags or run.window_blind():
+        return None
+    found = _FOCUS_ANSWER.match(run.dbus("GetFocusedWindow").stdout.strip())
+    if not found or found.group(1) != "tt-sink":       # sink.py's app id
+        return None
+    return Box(*map(int, found.groups()[1:]))
 
 
 def _focus_sink(run):

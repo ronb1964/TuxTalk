@@ -528,3 +528,18 @@ def test_sway_refusing_workspace_one_stops_the_run_saying_why(no_waiting):
         tiling.first_workspace(types.SimpleNamespace(vm=vm))
     assert "workspace 2 in use" in str(stopped.value)
     assert "Unable to connect to sway (exit status 1)" in str(stopped.value)
+
+
+@pytest.mark.parametrize("answer, frame", [
+    ("('tt-sink', '2147483731', '0,0,640,748|0|0,0,1280,800')\n", (0, 0, 640, 748)),
+    ("('org.gnome.Nautilus', '7', '0,0,640,748|0|0,0,1280,800')\n", None),  # not the test window
+    ("('tt-sink', '', '')\n", None),                                          # no frame yet
+])
+def test_on_gnome_the_test_window_is_measured_by_the_extensions_frame(answer, frame):
+    """Zorin's client-side shadow hides the window's place from AT-SPI and
+    pads its size: a snap that worked failed the check in every run."""
+    vm = types.SimpleNamespace(spec=types.SimpleNamespace(tags=("gnome",)))
+    fake = types.SimpleNamespace(vm=vm, window_blind=lambda: None,
+                                 dbus=lambda method: types.SimpleNamespace(stdout=answer))
+    found = desktop._reported_frame(fake)
+    assert (tuple(found) if found else None) == frame
