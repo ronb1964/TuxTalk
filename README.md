@@ -461,7 +461,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
 - **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10. If the engine fails partway, what it had done is kept, and it tells you when part of a file's sound was damaged.
 - **Pauses your music and videos** while you talk, and starts back up only what it paused.
-- **Recent Dictations.** Your last 20, one click to copy. Kept in memory only.
+- **Recent Dictations.** Your last 20, one click to copy. Kept in memory only. If the speech engine fails on a dictation, what you said is kept too, and its words show up here once TuxTalk hears again.
 - **Your Stats.** Words dictated and typing time saved, at your own typing speed.
 - **Settings backup.** Save everything to one file and load it on another computer. TuxTalk also keeps your last 10 settings on its own, so you can roll back a change.
 - **A recording indicator you can style.** A glowing or crisp orb, waveform, frequency bars or radial, any color. It shows up in the window you're dictating into, or stays in one spot on the screen if you'd rather, and it reacts to your voice so you know it's listening.

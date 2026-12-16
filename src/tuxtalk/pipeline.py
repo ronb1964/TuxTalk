@@ -16,6 +16,7 @@ from . import (
     dictation_text,
     dictation_worker,
     engine,
+    failed_dictations,
     focused_window,
     keyboard_output,
     last_dictation,
@@ -220,6 +221,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
                _context_languages(language, languages))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
+    audio_f32 = raw = None
     try:
         # Once before the engine hears it, once after: a phrase can be
         # queued or transcribed when Esc cancels its recording.
@@ -251,12 +253,43 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
         # like notices.report_undelivered: nothing was typed, and the "done"
         # beep would sound like it worked.
         beeps.beep(beeps_on, *CANCEL_BEEP)
-        notify_module.notify("Transcription failed", _shortened(str(e), 120))
+        kept = raw is None and audio_f32 is not None and _kept_for_later(audio_f32)
+        notify_module.notify("Transcription failed", _shortened(str(e), 120)
+                             + (f"\n{failed_dictations.KEPT_NOTE}" if kept else ""))
     finally:
         if chunk_role != "middle":
             # After the words, never before them: keyboard options changed
             # since the start count from the next press of the key.
             modifier_hotkeys.read_compose_keys()
+            if raw:
+                recover_kept_later(language, smart_quotes, auto_period, auto_space)
+
+
+def _kept_for_later(audio_f32) -> bool:
+    """Keep the recording the engine failed on (failed_dictations); whether
+    it was. Not from a password field: its words would go into Recent
+    Dictations, which never holds a password. A failure after the engine
+    heard the words isn't kept: they'd come back twice."""
+    return not focused_window.is_password() and failed_dictations.keep(audio_f32)
+
+
+def recover_kept_later(language, smart_quotes, auto_period, auto_space) -> None:
+    """Recordings the engine failed on before (failed_dictations) heard now
+    it works, their words into Recent Dictations: shaped as a dictation in
+    *language* is, without the AI, and with no command run nor key pressed.
+    Queued on the dictation worker, after what's there already; if the
+    engine fails again, the worker logs it and they wait for the next try."""
+    if not failed_dictations.waiting():
+        return
+    languages = _languages(language)
+
+    def words_of(audio_f32):
+        raw = engine.transcribe(audio_f32, language)
+        words = split_key_command(raw, live.command_language)[0] if raw else ""
+        return words.strip() and dictation_text.prepare_text(
+            words, smart_quotes, auto_period, auto_space, ai=False, settings=live,
+            languages=languages)
+    dictation_worker.submit(lambda: failed_dictations.recover(words_of))
 
 
 def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> None:

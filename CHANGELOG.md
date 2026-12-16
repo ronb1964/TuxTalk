@@ -31,6 +31,14 @@ before 0.15.0, so older entries use that name.
   is out of memory and to choose Restart Service once it's free. Any other
   CUDA failure still switches to the processor as before.
 
+- When transcribing fails (the graphics engine stopped, or the card ran out
+  of memory), what you said isn't lost any more. TuxTalk keeps the
+  recording, and once it hears again, after Restart Service or with your
+  next dictation, its words show up in Recent Dictations with a notice,
+  ready to copy. They're never typed by themselves, since the window you
+  said them for may be gone. Like Recent Dictations, the recording is kept
+  in memory only and gone when you log out, and never from a password box.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as
