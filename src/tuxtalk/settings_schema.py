@@ -380,6 +380,11 @@ def _repair_invalid_fields(s: Settings, error: ConfigError) -> Settings:
     defaults = Settings()
     for name in error.fields:
         default = getattr(defaults, name)
+        if name == "hotkey":
+            # A key that can't be held ("d" or "Pause" written by hand) is
+            # F8, as the hotkey test saves it: a blank one starts nothing,
+            # while Help says hold F8.
+            default = "F9" if same_last_key(s.toggle_hotkey, "F8") else "F8"
         logger.warning(f"Resetting invalid setting {name!r} to default {default!r}")
         setattr(s, name, default)
     return s

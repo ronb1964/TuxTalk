@@ -28,11 +28,13 @@ def test_names_are_spelled_as_preferences_shows_them():
     assert dictation_keys.canonical("left ctrl+space") == "Left Ctrl+Space"
 
 
-def test_a_letter_written_into_the_settings_by_hand_is_refused():
+@pytest.mark.parametrize("toggle, hold", [("F9", "F8"), ("Ctrl+F8", "F9")])
+def test_a_letter_written_into_the_settings_by_hand_is_refused(toggle, hold):
     """hotkey = "d" started a dictation with every d typed, where TuxTalk
-    reads the keyboards itself."""
-    s = Settings(hotkey="d", toggle_hotkey="F9")
-    assert repaired(s).hotkey == "" and s.toggle_hotkey == "F9"
+    reads the keyboards itself. It becomes F8, as Help says, or F9 when
+    the toggle key ends in F8."""
+    s = Settings(hotkey="d", toggle_hotkey=toggle)
+    assert repaired(s).hotkey == hold and s.toggle_hotkey == toggle
 
 
 @pytest.mark.parametrize("hold, toggle", [("Alt+D", "Ctrl+D"), ("F8", "Ctrl+F8")])

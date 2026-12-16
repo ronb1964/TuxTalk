@@ -289,6 +289,8 @@ before 0.15.0, so older entries use that name.
   now counts as yours, so nothing is dictated into it.
 - "One comma two comma three" types "One, two, three." again, not "One comma
   two, three."
+- A hold key in the settings file that can't be held (a letter written there by
+  hand, say) becomes F8, as Help says, instead of no key at all.
 
 ## [0.28.0] - 2026-12-11
 
