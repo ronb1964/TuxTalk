@@ -29,6 +29,8 @@ from tuxtalk.normalize import LINE_BREAK, normalize_text
     ("Uno salto de línea dos", "Uno." + LINE_BREAK + "Dos."),       # each line ends
     ("Uno nuevo párrafo dos", "Uno." + LINE_BREAK * 2 + "Dos."),
     ("visita google punto com", "Visita google.com."),
+    ("Es lo mismo punto", "Es lo mismo."),
+    ("3 coma 5 grados", "3,5 grados."),       # a decimal said with digits
 ])
 def test_spanish_marks_and_breaks_are_typed(said, typed):
     assert normalize_text(said, lang="es") == typed
@@ -47,6 +49,8 @@ def test_spanish_marks_and_breaks_are_typed(said, typed):
     "Pon punto final a esto",
     "Leí el guion de la película",
     "Lanzamos una nueva línea de productos",
+    "Hace tres coma cinco grados",      # a decimal said in words
+    "Volvemos al mismo punto",
 ])
 def test_everyday_spanish_keeps_its_words(said):
     assert normalize_text(said, lang="es") == said + "."

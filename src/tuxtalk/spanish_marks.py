@@ -15,7 +15,13 @@ _ES_MARK = (r"coma|punto(?:\s+y\s+(?:coma|aparte|seguido)|\s+final)?|dos\s+punto
             r"nuev[oa]\s+(?:l[ií]nea|p[aá]rrafo)|salto\s+de\s+l[ií]nea|puntos\s+suspensivos")
 _ES_DETERMINER = (r"un|una|el|la|los|las|este|esta|ese|esa|aquel|aquella|cada|otro|otra|"
                   r"ning[uú]n|ninguna|alg[uú]n|alguna|sin|con|mi|tu|su|nuestro|nuestra|al|del|"
-                  r"cierto|cierta|buen|gran|primer|[uú]ltimo|[uú]ltima|mismo|misma")
+                  r"cierto|cierta")
+# Words that end many a sentence ("Es lo mismo punto"): before a mark word
+# they hold it only after a determiner ("el mismo punto", "un buen punto").
+_ES_ADJECTIVE = r"buen|gran|primer|[uú]ltimo|[uú]ltima|mismo|misma"
+_ES_NUMBER = (r"cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|"
+              r"trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|"
+              r"ochenta|noventa|cien|ciento|mil")
 # Every mark phrase "la palabra" can type as words, the opening and closing ones too.
 _ES_LITERAL_MARK = (_ES_MARK + r"|(?:abre|cierra)\s+(?:interrogaci[oó]n|exclamaci[oó]n|comillas|"
                     r"par[eé]ntesis)|signo\s+de\s+(?:interrogaci[oó]n|exclamaci[oó]n)")
@@ -24,7 +30,9 @@ _ES_LITERAL_MARK = (_ES_MARK + r"|(?:abre|cierra)\s+(?:interrogaci[oó]n|exclama
 _RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral,?\s+|(\bla\s+palabra\s+))"
                                  rf"({_ES_LITERAL_MARK})\b", re.IGNORECASE)
 _SPANISH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    rf"(\b(?:{_ES_DETERMINER})\s+)({_ES_MARK})\b",
+    rf"(\b(?:{_ES_DETERMINER})\s+(?:(?:{_ES_ADJECTIVE})\s+)?)({_ES_MARK})\b",
+    # A decimal said in words: "tres coma cinco".
+    rf"(\b(?:{_ES_NUMBER})\s+)(coma)(?=\s+(?:{_ES_NUMBER}|\d))",
     # "coma" the verb ("que coma", "no se lo coma") and the medical word.
     r"(\b(?:que|no|se|lo|le|les|me|te|nos|en|de)\s+)(coma)\b",
     r"(\b(?:en|a|hasta)\s+)(punto)\b",
@@ -38,6 +46,8 @@ SPANISH = MarkWords(
     hold=_SPANISH_HOLD,
     quotes=phrases(((r"abre\s+comillas", "open quote"), (r"cierra\s+comillas", "close quote"))),
     to_english=phrases((
+        # A decimal said with digits: "3 coma 5" is 3,5.
+        (r"(?<=\d)\s+coma\s+(?=\d)", ","),
         (r"punto\s+y\s+aparte", "period new paragraph"), (r"punto\s+y\s+seguido", "period"),
         (r"punto\s+y\s+coma", "semicolon"), (r"punto\s+final", "period"),
         (r"puntos\s+suspensivos", "ellipsis"), (r"dos\s+puntos", "colon"),
