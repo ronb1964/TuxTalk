@@ -226,7 +226,7 @@ def test_the_dialogs_fields_are_named_by_their_labels():
 
 def test_editing_a_snippet_changes_its_row():
     d = _window([["my email", "me@example.com"], ["sig", "Ron"]])
-    assert d._apply_snippet_edit("1", " My Signature ", "Ron Brand") is True
+    assert d._apply_snippet_edit(("sig", "Ron"), " My Signature ", "Ron Brand") is True
     assert d.commands_store[1] == ["my signature", "Ron Brand"]
     assert d.commands_store[0] == ["my email", "me@example.com"]
 
@@ -234,12 +234,29 @@ def test_editing_a_snippet_changes_its_row():
 def test_editing_a_snippet_onto_another_phrase_is_refused(monkeypatch, shown):
     monkeypatch.setattr(W.GLib, "idle_add", lambda fn, *a: fn(*a))
     d = _window([["my email", "me@example.com"], ["sig", "Ron"]])
-    assert d._apply_snippet_edit("1", "my email", "Ron Brand") is False
+    assert d._apply_snippet_edit(("sig", "Ron"), "my email", "Ron Brand") is False
     assert d.commands_store[1] == ["sig", "Ron"], "nothing changes when it's refused"
     assert "That phrase is already a snippet" in shown
 
 
 def test_a_snippet_needs_a_phrase():
     d = _window([["sig", "Ron"]])
-    assert d._apply_snippet_edit("0", "   ", "Ron Brand") is False
+    assert d._apply_snippet_edit(("sig", "Ron"), "   ", "Ron Brand") is False
     assert d.commands_store[0] == ["sig", "Ron"]
+
+
+@pytest.mark.parametrize("now", [
+    [["sig", "Ron"]],                                  # the first was removed elsewhere
+    [["sig", "Ron"], ["my email", "new@example.com"]],  # reordered and changed
+])
+def test_a_snippet_changed_elsewhere_while_its_window_is_open_changes_no_other(now, shown):
+    d = _window(now)
+    assert d._apply_snippet_edit(("my email", "me@example.com"), "my email", "x@y.z") is False
+    assert d.commands_store == now, "another snippet was overwritten"
+    assert "That snippet changed elsewhere" in shown
+
+
+def test_a_snippet_found_where_it_moved_is_the_one_changed():
+    d = _window([["sig", "Ron"], ["my email", "me@example.com"]])
+    assert d._apply_snippet_edit(("my email", "me@example.com"), "my email", "x@y.z") is True
+    assert d.commands_store == [["sig", "Ron"], ["my email", "x@y.z"]]

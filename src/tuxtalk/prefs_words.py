@@ -296,12 +296,23 @@ class WordsTab(Tab):
         path = self.commands_store.get_path(iter)
         self.commands_tree.set_cursor(path, self.commands_tree.get_column(0), True)
 
-    def _apply_snippet_edit(self, path, phrase, text):
-        """Put the Edit Snippet... window's *phrase* and *text* into snippet row *path*.
-        False, with the row unchanged, for an empty phrase or one another row
-        or word already has (_on_phrase_edited says which)."""
+    def _apply_snippet_edit(self, original, phrase, text):
+        """Put the Edit Snippet... window's *phrase* and *text* into the row
+        that still holds *original* (its phrase and text when the window
+        opened). The list can be refilled while the window is open (Fix a
+        Word, a hand edit), so a row number could name another snippet.
+        False, with nothing changed, when that snippet has gone or changed, or
+        for an empty phrase or one another row or word already has."""
         wanted = phrase.strip().lower()
         if not wanted:
+            return False
+        path = next((str(i) for i, row in enumerate(self.commands_store)
+                     if tuple(row) == original), None)
+        if path is None:
+            show_message(self.window, Gtk.MessageType.WARNING,
+                         tr("That snippet changed elsewhere"),
+                         tr("It was changed or removed outside this window while you "
+                            "edited it. Copy your words, press Cancel, and edit it again."))
             return False
         self._on_phrase_edited(None, path, phrase)
         if self.commands_store[path][0] != wanted:
@@ -317,7 +328,7 @@ class WordsTab(Tab):
             show_message(self.window, Gtk.MessageType.INFO, tr("Pick a snippet first"),
                          tr("Click a snippet in the list, then Edit."))
             return
-        path = str(model.get_path(it))
+        original = (model[it][0], model[it][1])
         dialog = Gtk.Dialog(title=tr("Snippet"), transient_for=self.window, modal=True)
         dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
         dialog.add_button(tr("Save"), Gtk.ResponseType.OK)
@@ -350,7 +361,7 @@ class WordsTab(Tab):
                     show_message(self.window, Gtk.MessageType.WARNING, tr("Type what you'll say"),
                                  tr("A snippet needs a phrase to say."))
                     continue
-                if self._apply_snippet_edit(path, phrase, text):
+                if self._apply_snippet_edit(original, phrase, text):
                     break
         finally:
             dialog.destroy()

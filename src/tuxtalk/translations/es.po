@@ -7500,6 +7500,14 @@ msgid "You already have a snippet for “{phrase}”. Change that one, or pick a
 msgstr "Ya tienes un fragmento para «{phrase}». Cambia ese, o elige otra frase."
 
 #: prefs_words.py
+msgid "That snippet changed elsewhere"
+msgstr "Ese fragmento cambió en otro sitio"
+
+#: prefs_words.py
+msgid "It was changed or removed outside this window while you edited it. Copy your words, press Cancel, and edit it again."
+msgstr "Se cambió o se quitó fuera de esta ventana mientras lo editabas. Copia tus palabras, pulsa Cancelar y vuelve a editarlo."
+
+#: prefs_words.py
 msgid "Pick a snippet first"
 msgstr "Elige antes un fragmento"
 
