@@ -410,24 +410,14 @@ def _check_download(repo, filename, path, cancel_event):
 
 
 def make_model_download_func(model_name, repo_id=None, only_files=None, force=False):
-    """
-    Build a DownloadTask function that fetches model files into the Hugging Face
-    cache without loading them, for UnifiedDownloadDialog.
-
-    Args:
-        model_name: Model size (e.g., "large-v3"), or a label for logs when
-            *repo_id* is given.
-        repo_id: Download from this Hugging Face repo instead of MODEL_REPOS
-            (used for the AI cleanup model, which is not a speech model).
-        only_files: With *repo_id*, fetch just these files from the repo.
-        force: Fetch a Whisper model's files again even if they're cached,
-            because the cached copy won't load.
-
-    Returns:
-        Callable: Function with signature (progress_callback, cancel_event) -> bool
-                  progress_callback takes (message: str, percent: int); a
-                  failure's reason is its last report, at 0 %.
-    """
+    """A download for UnifiedDownloadDialog, (progress_callback, cancel_event)
+    -> bool, that fetches *model_name*'s files into the Hugging Face cache
+    without loading them. progress_callback takes (text, percent); a
+    failure's reason is its last report, at 0 %. *repo_id* is a Hugging Face
+    repo to fetch from instead of MODEL_REPOS (the AI cleanup model, not a
+    speech model), only *only_files* of it when given, and *model_name* then
+    just names it in the log. *force* fetches a Whisper model's files again
+    over a cached copy that won't load."""
     if is_parakeet(model_name) and repo_id is None:
         from . import parakeet_ultra
         return parakeet_ultra.make_download_func("cpu")
@@ -539,24 +529,14 @@ class BrokenModelFiles(Exception):
 
 def download_model_with_progress(model_name, device="cpu", compute_type="int8", parent=None,
                                  show_confirmation=True, dialogs=True, device_index=0):
-    """
-    Load a model, first downloading it behind a progress dialog if needed.
-
-    Args:
-        model_name: Model size (e.g., "tiny", "small", "medium", "large-v3")
-        device: Device to use ("cpu" or "cuda")
-        compute_type: Compute type ("int8", "float16", etc.)
-        parent: Optional parent window for dialog
-        show_confirmation: Whether to show confirmation dialog before download (default True)
-        dialogs: False when this thread must not open GTK dialogs (another
-            thread runs Gtk.main()). A downloaded model that won't load then
-            raises BrokenModelFiles instead of downloading again, and one
-            that isn't downloaded returns None instead of downloading.
-        device_index: Which CUDA card (graphics_cards.cuda_index)
-
-    Returns:
-        WhisperModel (or ParakeetModel) instance, or None if cancelled/failed
-    """
+    """The speech model *model_name* (a WhisperModel, or Parakeet's) loaded on
+    *device* ("cpu" or "cuda", the card *device_index*:
+    graphics_cards.cuda_index) with *compute_type*, downloaded first behind
+    a progress window when it isn't downloaded or its copy won't load; None
+    when that is cancelled or fails. *show_confirmation* asks before the
+    download, over *parent*. *dialogs* False: this thread mustn't open GTK
+    windows (another runs Gtk.main()), so a downloaded model that won't load
+    raises BrokenModelFiles and one that isn't downloaded gives None."""
     cached = is_model_cached_fast(model_name)
     logger.info(f"Model cache check: {model_name} cached={cached}")
 
