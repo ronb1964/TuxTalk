@@ -15,6 +15,7 @@ from gi.repository import GLib, Gtk
 
 from . import recommend
 from .config import Settings
+from .i18n import tr
 from .settings_schema import VALID_MODELS
 from .logger import setup_logger
 from .message_box import message_dialog, show_message
@@ -30,12 +31,12 @@ logger = setup_logger(__name__)
 # What the Model dropdown says about each model; large-v3's depends on the
 # computer (SpeechSection._large_v3_text).
 MODEL_TEXT = {
-    "tiny": "tiny — fastest, lowest accuracy",
-    "base": "base — fast, basic accuracy",
-    "small": "small — good balance, 99 languages",
-    "medium": "medium — better accuracy",
-    "large-v3": "large-v3 — best accuracy",
-    "parakeet-v3": "Parakeet — recommended: most accurate, English + 24 European languages",
+    "tiny": tr("tiny — fastest, lowest accuracy"),
+    "base": tr("base — fast, basic accuracy"),
+    "small": tr("small — good balance, 99 languages"),
+    "medium": tr("medium — better accuracy"),
+    "large-v3": tr("large-v3 — best accuracy"),
+    "parakeet-v3": tr("Parakeet — recommended: most accurate, English + 24 European languages"),
 }
 
 
@@ -53,8 +54,8 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     from .parakeet_engine import PARAKEET_LANGUAGES
     notes = []
     if device == "cuda":
-        notes.append("Parakeet can't use CUDA, so it runs on the processor. To use your "
-                     "graphics card, set the Device to Vulkan (any GPU).")
+        notes.append(tr("Parakeet can't use CUDA, so it runs on the processor. To use your "
+                        "graphics card, set the Device to Vulkan (any GPU)."))
     if language_mode == "manual":
         beyond = language if language and language not in PARAKEET_LANGUAGES else None
     else:
@@ -62,14 +63,15 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     if beyond:
         lang = (language_name or language) if beyond == language else \
             recommend.language_name(beyond)
-        notes.append(f"Parakeet doesn't understand {lang}. It knows English and 24 European "
-                     f"languages. For {lang}, choose one of the Whisper models.")
+        notes.append(tr("Parakeet doesn't understand {language}. It knows English and 24 "
+                        "European languages. For {language}, choose one of the Whisper models.")
+                     .format(language=lang))
     elif language_mode == "auto" and auto_languages:
-        notes.append("Parakeet always picks the language by itself. With it, “Two or more "
-                     "languages” only keeps it to these languages' alphabets: it holds back "
-                     "Russian, Ukrainian and Bulgarian letters unless one of those is ticked, "
-                     "and Greek unless Greek is. "
-                     "The Whisper models keep to the languages themselves.")
+        notes.append(tr("Parakeet always picks the language by itself. With it, “Two or more "
+                        "languages” only keeps it to these languages' alphabets: it holds back "
+                        "Russian, Ukrainian and Bulgarian letters unless one of those is ticked, "
+                        "and Greek unless Greek is. "
+                        "The Whisper models keep to the languages themselves."))
     return "\n".join(notes)
 
 
@@ -88,9 +90,11 @@ def device_label(device, model, cuda_ready):
         return "CPU"
     from .parakeet_engine import is_parakeet
     if is_parakeet(model):
-        return ("CUDA (Parakeet runs on the processor)" if cuda_ready
-                else f"CUDA ({CUDA_SIZE_TEXT} download, Parakeet runs on the processor)")
-    return "CUDA (NVIDIA)" if cuda_ready else f"CUDA (NVIDIA, {CUDA_SIZE_TEXT} download)"
+        return (tr("CUDA (Parakeet runs on the processor)") if cuda_ready
+                else tr("CUDA ({size} download, Parakeet runs on the processor)").format(
+                    size=CUDA_SIZE_TEXT))
+    return (tr("CUDA (NVIDIA)") if cuda_ready
+            else tr("CUDA (NVIDIA, {size} download)").format(size=CUDA_SIZE_TEXT))
 
 
 def download_model(parent, model):
@@ -104,9 +108,9 @@ def download_model(parent, model):
         return True, False
     ok, cancelled = download_model_files(parent, model)
     if ok and not cancelled:
-        show_message(parent, Gtk.MessageType.INFO, "Model Downloaded Successfully!",
-                     f"The {recommend.model_title(model)} model has been downloaded and is "
-                     "ready to use.")
+        show_message(parent, Gtk.MessageType.INFO, tr("Model Downloaded Successfully!"),
+                     tr("The {model} model has been downloaded and is ready to use.").format(
+                         model=recommend.model_title(model)))
     return ok, cancelled
 
 
@@ -115,9 +119,9 @@ def fetch_model(parent, model):
     download says so; a cancelled one stops quietly."""
     success, cancelled = download_model(parent, model)
     if not success and not cancelled:
-        show_message(parent, Gtk.MessageType.ERROR, "Model download failed!",
-                     "Failed to download the speech model. "
-                     "Please check your internet connection.")
+        show_message(parent, Gtk.MessageType.ERROR, tr("Model download failed!"),
+                     tr("Failed to download the speech model. "
+                        "Please check your internet connection."))
     return success
 
 
@@ -129,17 +133,17 @@ def ask_whisper_model_for_cuda(parent):
     NVIDIA card is usually about the best accuracy.
     """
     from .model_helper import MODEL_DISPLAY_SIZES
-    names = [("tiny", "Tiny", "fastest, least accurate"),
-             ("base", "Base", "fast"),
-             ("small", "Small", "a good balance"),
-             ("medium", "Medium", "more accurate"),
-             ("large-v3", "Large-v3", "most accurate")]
+    names = [("tiny", "Tiny", tr("fastest, least accurate")),
+             ("base", "Base", tr("fast")),
+             ("small", "Small", tr("a good balance")),
+             ("medium", "Medium", tr("more accurate")),
+             ("large-v3", "Large-v3", tr("most accurate"))]
     box = message_dialog(transient_for=parent, modal=True,
                          message_type=Gtk.MessageType.QUESTION,
-                         buttons=Gtk.ButtonsType.NONE, text="CUDA is ready")
+                         buttons=Gtk.ButtonsType.NONE, text=tr("CUDA is ready"))
     box.format_secondary_text(
-        "CUDA speeds up the Whisper models. Parakeet can't use it, and it "
-        "stays as fast as it is now.\n\nSwitch to a Whisper model on CUDA?")
+        tr("CUDA speeds up the Whisper models. Parakeet can't use it, and it "
+           "stays as fast as it is now.\n\nSwitch to a Whisper model on CUDA?"))
     radios, group = {}, None
     column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     column.set_margin_start(24)
@@ -151,8 +155,8 @@ def ask_whisper_model_for_cuda(parent):
         column.pack_start(radio, False, False, 0)
     radios["large-v3"].set_active(True)
     box.get_content_area().pack_start(column, False, False, 6)
-    box.add_button("Keep Parakeet", Gtk.ResponseType.NO)
-    box.add_button("Switch", Gtk.ResponseType.YES)
+    box.add_button(tr("Keep Parakeet"), Gtk.ResponseType.NO)
+    box.add_button(tr("Switch"), Gtk.ResponseType.YES)
     box.set_default_response(Gtk.ResponseType.YES)
     box.show_all()
     answer = box.run()
@@ -180,9 +184,9 @@ class SpeechSection(Tab):
         """Fill the Speech model card *grid* and the *language* card."""
         row = self._build_status(grid, 0)
         # No summary: the bold line above already says how it's set.
-        setup = fold(grid, row, "Change model or device", "Hide model and device").content
+        setup = fold(grid, row, tr("Change model or device"), tr("Hide model and device")).content
         # Which models run on which device: too many combinations to remember.
-        compat_btn = Gtk.Button(label="What works with what?")
+        compat_btn = Gtk.Button(label=tr("What works with what?"))
         compat_btn.set_halign(Gtk.Align.START)
         compat_btn.connect("clicked", self._show_compatibility)
         setup.attach(compat_btn, 0, 0, 2, 1)
@@ -213,7 +217,7 @@ class SpeechSection(Tab):
         self.recommended_label = Gtk.Label(xalign=0)
         self.recommended_label.set_line_wrap(True)
         rec_row.pack_start(self.recommended_label, True, True, 0)
-        self.use_recommended_btn = Gtk.Button(label="Use Recommended")
+        self.use_recommended_btn = Gtk.Button(label=tr("Use Recommended"))
         self.use_recommended_btn.connect("clicked", self._on_use_recommended_clicked)
         # Shown or hidden by _update_recommended_row; the window's show_all()
         # would otherwise bring it back next to the tick.
@@ -225,7 +229,7 @@ class SpeechSection(Tab):
         # Not Now to the tray's one-time offer, or came back to Parakeet later.
         # Hidden otherwise (_update_parakeet_row).
         update_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        update_label = Gtk.Label(label="A more accurate Parakeet is available.", xalign=0)
+        update_label = Gtk.Label(label=tr("A more accurate Parakeet is available."), xalign=0)
         update_label.show()
         update_row.pack_start(update_label, True, True, 0)
         self.parakeet_update_btn = Gtk.Button()
@@ -250,23 +254,23 @@ class SpeechSection(Tab):
     def _build_model_row(self, setup, row):
         """The Model label and dropdown at *row* of the fold."""
         label = tip_label(
-            "Model",
-            "Speech model - choose based on your needs:\n\n"
-            "• Parakeet (670 MB): recommended. The most accurate for English\n"
-            "  and 24 European languages, and fast even on the processor.\n"
-            "  On a graphics card, set Device to Vulkan.\n\n"
-            "Whisper models, for the other 75 or so languages:\n"
-            "• tiny (78 MB): Fastest, basic accuracy - quick notes\n"
-            "• base (148 MB): Fast, good accuracy - casual use\n"
-            "• small (486 MB): Balanced - a good start on the processor\n"
-            "• medium (1.5 GB): Slower, very accurate - professional use\n"
-            "• large-v3 (3.1 GB): Whisper's best - needs a graphics card\n"
-            "  (Sizes are for the processor; the Vulkan copies are about half.)\n"
-            "  ⚠️ Takes 30-60 seconds to load initially\n\n"
-            "Larger Whisper models provide:\n"
-            "• Better word recognition (technical terms, proper nouns)\n"
-            "• Improved punctuation and context awareness\n"
-            "• Better handling of accents and background noise"
+            tr("Model"),
+            tr("Speech model - choose based on your needs:\n\n"
+               "• Parakeet (670 MB): recommended. The most accurate for English\n"
+               "  and 24 European languages, and fast even on the processor.\n"
+               "  On a graphics card, set Device to Vulkan.\n\n"
+               "Whisper models, for the other 75 or so languages:\n"
+               "• tiny (78 MB): Fastest, basic accuracy - quick notes\n"
+               "• base (148 MB): Fast, good accuracy - casual use\n"
+               "• small (486 MB): Balanced - a good start on the processor\n"
+               "• medium (1.5 GB): Slower, very accurate - professional use\n"
+               "• large-v3 (3.1 GB): Whisper's best - needs a graphics card\n"
+               "  (Sizes are for the processor; the Vulkan copies are about half.)\n"
+               "  ⚠️ Takes 30-60 seconds to load initially\n\n"
+               "Larger Whisper models provide:\n"
+               "• Better word recognition (technical terms, proper nouns)\n"
+               "• Improved punctuation and context awareness\n"
+               "• Better handling of accents and background noise")
         )
         setup.attach(label, 0, row, 1, 1)
         # Rows: [model id, what the dropdown says].
@@ -294,13 +298,13 @@ class SpeechSection(Tab):
             return MODEL_TEXT["large-v3"]
         if self.win.cuda_offered():
             # Selectable: picking it offers CUDA's download.
-            return "large-v3 — click to download required CUDA libraries"
+            return tr("large-v3 — click to download required CUDA libraries")
         if self.win.vulkan_offered():
-            return "large-v3 — Whisper's best, on your graphics card (Vulkan)"
+            return tr("large-v3 — Whisper's best, on your graphics card (Vulkan)")
         if self.win.has_nvidia():
             # NVIDIA without CUDA offered: the speech library lacks it.
-            return "large-v3 — needs CUDA, which the speech library installed here can't use"
-        return "large-v3 — needs a graphics card (none found)"
+            return tr("large-v3 — needs CUDA, which the speech library installed here can't use")
+        return tr("large-v3 — needs a graphics card (none found)")
 
     def _relabel_large_v3(self):
         """CUDA is here now: large-v3 no longer needs its download note."""
@@ -310,7 +314,7 @@ class SpeechSection(Tab):
 
     def _build_device_row(self, setup, row):
         """The Device label and dropdown at *row* of the fold."""
-        label = Gtk.Label(label="Device:", xalign=0)
+        label = Gtk.Label(label=tr("Device:"), xalign=0)
         setup.attach(label, 0, row, 1, 1)
         self.device_combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(self.device_combo)
@@ -386,9 +390,9 @@ class SpeechSection(Tab):
         except Exception as e:
             logger.warning(f"Could not work out the recommended setup: {e}")
             show_message(self.window, Gtk.MessageType.ERROR,
-                         "Couldn't look at this computer's hardware",
-                         "TuxTalk couldn't check the graphics card just now. Try again in a "
-                         "moment.")
+                         tr("Couldn't look at this computer's hardware"),
+                         tr("TuxTalk couldn't check the graphics card just now. Try again in a "
+                            "moment."))
             return None
 
     def _shown_language(self):
@@ -426,12 +430,13 @@ class SpeechSection(Tab):
         # show_all(), the label inside was never shown either.
         row.show_all()
         if model == rec.model and device == rec.device:
-            label.set_markup('<span color="#6db896">✓ You\'re on the recommended setup '
-                             f'({GLib.markup_escape_text(rec.title)})</span>')
+            label.set_markup('<span color="#6db896">✓ ' + tr(
+                "You're on the recommended setup ({setup})").format(
+                    setup=GLib.markup_escape_text(rec.title)) + '</span>')
             self.use_recommended_btn.hide()
         else:
-            label.set_markup('<span color="#888888">Recommended for this computer:</span> '
-                             f'{GLib.markup_escape_text(rec.title)}')
+            label.set_markup('<span color="#888888">' + tr("Recommended for this computer:")
+                             + '</span> ' + GLib.markup_escape_text(rec.title))
             self.use_recommended_btn.show()
 
     def _parakeet_update_device(self, model):
@@ -449,7 +454,8 @@ class SpeechSection(Tab):
             self.parakeet_update_row.hide()
             return
         from .model_helper import parakeet_update_size
-        self.parakeet_update_btn.set_label(f"Update Parakeet ({parakeet_update_size(device)})")
+        self.parakeet_update_btn.set_label(tr("Update Parakeet ({size})").format(
+            size=parakeet_update_size(device)))
         self.parakeet_update_row.show()
 
     def _on_update_parakeet_clicked(self, _button):
@@ -462,8 +468,8 @@ class SpeechSection(Tab):
         with self.win.busy():       # as CUDA's download (_download_cuda_and_large_v3)
             updated = download_parakeet_update(device, self.window)
         if updated is None:
-            show_message(self.window, Gtk.MessageType.ERROR, "The download did not finish",
-                         "Check your internet connection and try again.")
+            show_message(self.window, Gtk.MessageType.ERROR, tr("The download did not finish"),
+                         tr("Check your internet connection and try again."))
         self._update_parakeet_row(model)
         if updated:
             self.win.restart_service()
@@ -506,15 +512,16 @@ class SpeechSection(Tab):
             return
         hw, _recommended = looked
         slower = self._shown_language().vulkan_slower
-        dialog = Gtk.Dialog(title="What works with what", transient_for=self.window, modal=True)
-        dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+        dialog = Gtk.Dialog(title=tr("What works with what"), transient_for=self.window, modal=True)
+        dialog.add_button(tr("Close"), Gtk.ResponseType.CLOSE)
         box = dialog.get_content_area()
         for side in ("start", "end", "top", "bottom"):
             getattr(box, f"set_margin_{side}")(16)
         box.set_spacing(10)
 
         grid = Gtk.Grid(column_spacing=24, row_spacing=8)
-        for col, head in enumerate(("", "Processor (CPU)", "Vulkan (any GPU)", "CUDA (NVIDIA)")):
+        heads = ("", tr("Processor (CPU)"), tr("Vulkan (any GPU)"), tr("CUDA (NVIDIA)"))
+        for col, head in enumerate(heads):
             label = Gtk.Label(xalign=0)
             label.set_markup(f"<b>{head}</b>")
             grid.attach(label, col, 0, 1, 1)
@@ -582,15 +589,15 @@ class SpeechSection(Tab):
         if is_model_cached_fast("large-v3"):
             return True
         return show_message(
-            self.window, Gtk.MessageType.WARNING, "Large Model Selected",
-            "The large-v3 model is approximately 3 GB in size.\n\n"
-            "⏱️  First-time load: 30-60 seconds\n"
-            "⏱️  Subsequent loads: 10-20 seconds\n\n"
-            "The application will not respond to your dictation hotkey "
-            "until the model has fully loaded.\n\n"
-            "Click OK here to confirm, then click Apply or OK in Preferences "
-            "to start the download.\n\n"
-            "Do you want to proceed with this model?",
+            self.window, Gtk.MessageType.WARNING, tr("Large Model Selected"),
+            tr("The large-v3 model is approximately 3 GB in size.\n\n"
+               "⏱️  First-time load: 30-60 seconds\n"
+               "⏱️  Subsequent loads: 10-20 seconds\n\n"
+               "The application will not respond to your dictation hotkey "
+               "until the model has fully loaded.\n\n"
+               "Click OK here to confirm, then click Apply or OK in Preferences "
+               "to start the download.\n\n"
+               "Do you want to proceed with this model?"),
             buttons=Gtk.ButtonsType.OK_CANCEL) == Gtk.ResponseType.OK
 
     def _set_up_large_v3(self):
@@ -604,18 +611,18 @@ class SpeechSection(Tab):
         elif self.win.vulkan_offered():
             if show_message(
                     self.window, Gtk.MessageType.QUESTION,
-                    "Large-v3 needs your graphics card",
-                    "Large-v3 can run on your graphics card through Vulkan. "
-                    f"That's a one-time download of a {ENGINE_SIZE_TEXT} graphics "
-                    "engine and Large-v3 in its format (1 GB), then a quick check that "
-                    "your graphics chip is really faster than your processor.",
+                    tr("Large-v3 needs your graphics card"),
+                    tr("Large-v3 can run on your graphics card through Vulkan. That's a "
+                       "one-time download of a {size} graphics engine and Large-v3 in its "
+                       "format (1 GB), then a quick check that your graphics chip is really "
+                       "faster than your processor.").format(size=ENGINE_SIZE_TEXT),
                     buttons=Gtk.ButtonsType.OK_CANCEL) == Gtk.ResponseType.OK:
                 self._switch_to_vulkan_for_model("large-v3", confirm=False)
         else:
             show_message(
-                self.window, Gtk.MessageType.WARNING, "Graphics Card Required",
-                "The 'large-v3' model needs a graphics card to run at a usable speed.\n\n"
-                "TuxTalk didn't find one it can use on this computer.",
+                self.window, Gtk.MessageType.WARNING, tr("Graphics Card Required"),
+                tr("The 'large-v3' model needs a graphics card to run at a usable speed.\n\n"
+                   "TuxTalk didn't find one it can use on this computer."),
                 keep_above=True)
 
     def _large_v3_on_nvidia(self):
@@ -628,12 +635,12 @@ class SpeechSection(Tab):
             choice = choose_light_or_full(self.window, "large-v3")
         else:
             choice = FULL if show_message(
-                self.window, Gtk.MessageType.QUESTION, "Downloads Required",
-                "The 'large-v3' model needs two downloads:\n\n"
-                f"  • CUDA GPU Libraries   (~{CUDA_SIZE_TEXT})\n"
-                "  • Large-v3 AI Model    (~3GB)\n\n"
-                "Both are one-time downloads.\n\n"
-                "Would you like to download both now?",
+                self.window, Gtk.MessageType.QUESTION, tr("Downloads Required"),
+                tr("The 'large-v3' model needs two downloads:\n\n"
+                   "  • CUDA GPU Libraries   (~{size})\n"
+                   "  • Large-v3 AI Model    (~3GB)\n\n"
+                   "Both are one-time downloads.\n\n"
+                   "Would you like to download both now?").format(size=CUDA_SIZE_TEXT),
                 buttons=Gtk.ButtonsType.YES_NO) == Gtk.ResponseType.YES else None
         if choice == LIGHT:
             self._switch_to_vulkan_for_model("large-v3")
@@ -669,13 +676,15 @@ class SpeechSection(Tab):
         combo = self.device_combo
         combo.remove_all()
         combo.append("cpu", "CPU")
-        tooltip = "Processing device for AI transcription:\n• CPU: works on all computers, slower"
+        tooltip = tr("Processing device for AI transcription:\n"
+                     "• CPU: works on all computers, slower")
 
         self._cuda_ready = self.win.cuda_ready()
         if self.win.cuda_offered():
             combo.append("cuda", device_label("cuda", self.config.get("model"), self._cuda_ready))
-            tooltip += ("\n• CUDA (NVIDIA): much faster for the Whisper models, a one-time "
-                        f"{CUDA_SIZE_TEXT} download. Parakeet can't use it")
+            tooltip += "\n" + tr("• CUDA (NVIDIA): much faster for the Whisper models, a "
+                                 "one-time {size} download. Parakeet can't use it").format(
+                                     size=CUDA_SIZE_TEXT)
         # Set to CUDA without its files, or with a speech library built
         # without it, the service runs on the processor, so the dropdown
         # shows CPU rather than claim CUDA. Only the display changes: a saved
@@ -691,9 +700,10 @@ class SpeechSection(Tab):
         if self.win.vulkan_offered() or self.config["device"] == "vulkan":
             from .whisper_vulkan import DEVICE_LABEL
             combo.append("vulkan", DEVICE_LABEL)
-            tooltip += ("\n• Vulkan (any GPU): AMD, Intel or NVIDIA. On NVIDIA about "
-                        f"as fast as CUDA for a {ENGINE_SIZE_TEXT} download (one-time, "
-                        "with a speed check). Also runs Parakeet on the graphics chip")
+            tooltip += "\n" + tr("• Vulkan (any GPU): AMD, Intel or NVIDIA. On NVIDIA about "
+                                 "as fast as CUDA for a {size} download (one-time, with a "
+                                 "speed check). Also runs Parakeet on the graphics chip").format(
+                                     size=ENGINE_SIZE_TEXT)
 
         combo.set_active_id(self.config["device"])
         combo.set_tooltip_text(tooltip)
@@ -810,11 +820,12 @@ class SpeechSection(Tab):
         from . import cuda_helper, download_progress_dialog
         cuda_path = cuda_helper.get_appdir_cuda_path()
         if show_message(
-                self.window, Gtk.MessageType.QUESTION, "Download CUDA Libraries?",
-                "CUDA runs the Whisper models on your NVIDIA graphics card. It needs "
-                f"about {CUDA_SIZE_TEXT} of NVIDIA's files, a one-time download.\n\n"
-                f"The files will be stored in {cuda_path} and may take several minutes "
-                "to download.\n\nContinue with download?",
+                self.window, Gtk.MessageType.QUESTION, tr("Download CUDA Libraries?"),
+                tr("CUDA runs the Whisper models on your NVIDIA graphics card. It needs "
+                   "about {size} of NVIDIA's files, a one-time download.\n\n"
+                   "The files will be stored in {path} and may take several minutes "
+                   "to download.\n\nContinue with download?").format(
+                       size=CUDA_SIZE_TEXT, path=cuda_path),
                 buttons=Gtk.ButtonsType.YES_NO) != Gtk.ResponseType.YES:
             return
 
@@ -851,9 +862,9 @@ class SpeechSection(Tab):
         if self.win.save_now({"model": model, "device": "cuda"}):
             self.win.put_in_force({"model", "device"})
         else:
-            show_message(self.window, Gtk.MessageType.ERROR, "Couldn't switch to CUDA",
-                         "CUDA is downloaded, but the setting couldn't be saved. "
-                         "Click Apply to try again.")
+            show_message(self.window, Gtk.MessageType.ERROR, tr("Couldn't switch to CUDA"),
+                         tr("CUDA is downloaded, but the setting couldn't be saved. "
+                            "Click Apply to try again."))
 
     def _select_on_cuda(self, model):
         """Show *model* on CUDA in the dropdowns, chosen."""

@@ -44,13 +44,14 @@ import wave
 import numpy as np
 
 from . import engine_process
+from .i18n import tr
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
 
-DEVICE_LABEL = "Vulkan (any GPU)"       # Preferences' Device dropdown
+DEVICE_LABEL = tr("Vulkan (any GPU)")   # Preferences' Device dropdown
 
 # --- The engine download ------------------------------------------------------
 

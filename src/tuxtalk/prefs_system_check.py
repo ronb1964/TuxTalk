@@ -9,6 +9,7 @@ from gi.repository import GLib, Gtk
 
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .desktop_detect import is_gnome, is_x11_session
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
 from .prefs_tab import Tab, fold, subheading
@@ -19,18 +20,18 @@ from .whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)
 
-SWITCH_TO_HELPER_LABEL = "Switch to Hotkey Helper"
-UPDATE_HELPER_LABEL = "Update Hotkey Helper"
-UPDATE_ENGINE_LABEL = "Update Graphics Engine"
-LEAVE_GROUP_LABEL = "Leave the 'input' Group"
+SWITCH_TO_HELPER_LABEL = tr("Switch to Hotkey Helper")
+UPDATE_HELPER_LABEL = tr("Update Hotkey Helper")
+UPDATE_ENGINE_LABEL = tr("Update Graphics Engine")
+LEAVE_GROUP_LABEL = tr("Leave the 'input' Group")
 
 # What the GNOME extension adds, shared by the install and success dialogs so
 # the two can't promise different things.
 EXTENSION_FEATURES = (
-    "  • A panel icon that shows when you're dictating\n"
-    "  • Start or stop dictation, Recent Dictations and Fix a Word\n"
-    "  • Performance presets and Preferences\n"
-    "  • The recording indicator where you put it, on Wayland too"
+    tr("  • A panel icon that shows when you're dictating\n"
+       "  • Start or stop dictation, Recent Dictations and Fix a Word\n"
+       "  • Performance presets and Preferences\n"
+       "  • The recording indicator where you put it, on Wayland too")
 )
 
 
@@ -40,9 +41,9 @@ def extension_reload_steps():
     Alt+F2 r restarts the shell only in an X11 session; GNOME on Wayland has
     no shell restart, and GNOME 50 has no X11 session at all.
     """
-    steps = "Log out and log back in."
+    steps = tr("Log out and log back in.")
     if is_x11_session(os.environ):
-        steps += "\nOn X11 you can instead press Alt+F2, type r and press Enter."
+        steps += tr("\nOn X11 you can instead press Alt+F2, type r and press Enter.")
     return steps
 
 
@@ -53,7 +54,7 @@ def _hide_widgets(*widgets):
         w.hide()
 
 
-_READY = "✓ Ready"
+_READY = tr("✓ Ready")
 
 
 def _newer_helper_offer(running, versions):
@@ -66,11 +67,12 @@ def _newer_helper_offer(running, versions):
         secure_input.lock_lights_reason(running), secure_input.stuck_shift_reason(running))
         if reason]
     if not fixes:
-        why = "; updating it is up to you"
+        why = tr("; updating it is up to you")
     else:
         why = "".join(f". {fix}" for fix in fixes)
-        why += "; updating it fixes that" if len(fixes) == 1 else "; updating it fixes both"
-    return f". A newer hotkey helper comes with this TuxTalk {versions}{why}"
+        why += tr("; updating it fixes that") if len(fixes) == 1 else tr("; updating it fixes both")
+    return ". " + tr("A newer hotkey helper comes with this TuxTalk {versions}").format(
+        versions=versions) + why
 
 
 def _access(hello):
@@ -108,8 +110,9 @@ def _typing_state(refused_shortcuts, keys=()):
     if secure_input.needs_update(running, keys) and installed:
         # A TuxTalk update brought a helper it needs: the old one keeps
         # running until it's installed again.
-        return (f'<span color="{WARNING_AMBER}">⚠ This TuxTalk needs a newer hotkey helper '
-                f'{versions}. Update it to get the fixes your dictation keys need</span>',
+        return (f'<span color="{WARNING_AMBER}">⚠ '
+                + tr("This TuxTalk needs a newer hotkey helper {versions}. Update it to get "
+                     "the fixes your dictation keys need").format(versions=versions) + '</span>',
                 UPDATE_HELPER_LABEL, True, False)
     if running is not None:
         state = _helper_state(refused_shortcuts)
@@ -135,19 +138,22 @@ def _helper_state(refused_shortcuts):
     """_typing_state with the hotkey helper running."""
     from . import uinput_helper
     if uinput_helper.check_user_in_input_group():
-        return (f'<span color="{WARNING_AMBER}">⚠ TuxTalk uses its hotkey helper, but you\'re '
-                'still in the \'input\' group, so other programs can still read your '
-                'keyboard</span>', LEAVE_GROUP_LABEL, True, False)
+        return (f'<span color="{WARNING_AMBER}">⚠ '
+                + tr("TuxTalk uses its hotkey helper, but you're still in the 'input' group, "
+                     "so other programs can still read your keyboard") + '</span>',
+                LEAVE_GROUP_LABEL, True, False)
     if refused_shortcuts:
         bad = ", ".join(refused_shortcuts)
-        return (f'<span color="{WARNING_AMBER}">⚠ {GLib.markup_escape_text(bad)} won\'t work: '
-                'with the hotkey helper a shortcut needs Ctrl, Alt or the Windows key. '
-                'Pick one from the list in General → More shortcuts</span>', _READY, False, False)
-    return ('<span color="#4CAF50">✓ Ready. Only TuxTalk\'s hotkey helper reads the '
-            'keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt '
-            'going down, and Left Ctrl going down and up while Left Ctrl+Space is a '
-            'dictation key, never what you type (except AltGr characters where a keyboard '
-            'option puts AltGr on Left Alt, Super or Right Ctrl)</span>', _READY, False, True)
+        return (f'<span color="{WARNING_AMBER}">⚠ '
+                + tr("{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or "
+                     "the Windows key. Pick one from the list in Dictation → Show more "
+                     "shortcuts")
+                .format(keys=GLib.markup_escape_text(bad)) + '</span>', _READY, False, False)
+    return (tr('<span color="#4CAF50">✓ Ready. Only TuxTalk\'s hotkey helper reads the '
+               'keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt '
+               'going down, and Left Ctrl going down and up while Left Ctrl+Space is a '
+               'dictation key, never what you type (except AltGr characters where a keyboard '
+               'option puts AltGr on Left Alt, Super or Right Ctrl)</span>'), _READY, False, True)
 
 
 def _input_group_state():
@@ -156,10 +162,10 @@ def _input_group_state():
     nothing changes until asked."""
     from . import secure_input
     if secure_input.can_install()[0]:
-        return ('<span color="#4CAF50">✓ Working</span>, through the \'input\' group. '
-                'TuxTalk\'s hotkey helper is safer: with it, other programs '
-                'can\'t read what you type', SWITCH_TO_HELPER_LABEL, True, True)
-    return ('<span color="#4CAF50">✓ Typing permissions configured correctly</span>',
+        return (tr('<span color="#4CAF50">✓ Working</span>, through the \'input\' group. '
+                   'TuxTalk\'s hotkey helper is safer: with it, other programs '
+                   'can\'t read what you type'), SWITCH_TO_HELPER_LABEL, True, True)
+    return (tr('<span color="#4CAF50">✓ Typing permissions configured correctly</span>'),
             _READY, False, True)
 
 
@@ -171,16 +177,19 @@ def _no_access_state(hotkeys_ok):
     reading). With only the rule, Fix Typing stays offered: it runs usermod."""
     from . import secure_input, uinput_helper
     if uinput_helper.check_udev_rule_exists() and uinput_helper.check_user_in_input_group():
-        return ('<span color="#FF9800">⚠ Permissions configured - '
-                'please restart your computer</span>', "✓ Configured", False, False)
+        return (tr('<span color="#FF9800">⚠ Permissions configured - '
+                   'please restart your computer</span>'), tr("✓ Configured"), False, False)
     # Without /dev/input the hotkey is never seen, so no mode of output can
     # help; say so rather than offer a fallback.
-    blocked = "TuxTalk can't type" if hotkeys_ok else "The dictation key won't work"
     # The same choice Fix Typing makes (secure_input.fix_permissions): the
     # hotkey helper works at once, only the 'input' group needs a restart.
-    restart = "" if secure_input.can_install()[0] else " and restart"
-    return (f'<span color="#FF9800">⚠ {blocked} until you run '
-            f'Fix Typing{restart}</span>', FIX_TYPING_LABEL, True, False)
+    if secure_input.can_install()[0]:
+        state = (tr("TuxTalk can't type until you run Fix Typing") if hotkeys_ok
+                 else tr("The dictation key won't work until you run Fix Typing"))
+    else:
+        state = (tr("TuxTalk can't type until you run Fix Typing and restart") if hotkeys_ok
+                 else tr("The dictation key won't work until you run Fix Typing and restart"))
+    return f'<span color="#FF9800">⚠ {state}</span>', FIX_TYPING_LABEL, True, False
 
 
 class SystemCheck(Tab):
@@ -193,7 +202,7 @@ class SystemCheck(Tab):
         # The graphics card, typing and GNOME extension status. Closed while
         # all is well; it opens and says so when something needs fixing
         # (report).
-        self.fold = fold(grid, row, "Show system check", "Hide system check")
+        self.fold = fold(grid, row, tr("Show system check"), tr("Hide system check"))
         check = self.fold.content
         self._system_problems = set()
         self.report(None, True)
@@ -205,15 +214,15 @@ class SystemCheck(Tab):
 
     def _build_gpu(self, check, crow):
         """The graphics card: what TuxTalk found, and CUDA's state; returns the next row."""
-        check.attach(subheading("Graphics card"), 0, crow, 2, 1)
+        check.attach(subheading(tr("Graphics card")), 0, crow, 2, 1)
         crow += 1
-        self.gpu_status_label = Gtk.Label(label="Checking...", xalign=0)
+        self.gpu_status_label = Gtk.Label(label=tr("Checking..."), xalign=0)
         self.gpu_status_label.set_margin_start(10)
         check.attach(self.gpu_status_label, 0, crow, 2, 1)
         crow += 1
 
         # CUDA Status Label. There is no download button here: CUDA is chosen
-        # like Vulkan, in General → Device, which offers the download.
+        # like Vulkan, in Dictation → Device, which offers the download.
         self.cuda_status_label = Gtk.Label(label="", xalign=0)
         self.cuda_status_label.set_line_wrap(True)
         self.cuda_status_label.set_margin_start(10)
@@ -229,11 +238,11 @@ class SystemCheck(Tab):
             vulkan_hint.set_line_wrap(True)
             vulkan_hint.set_margin_start(10)
             vulkan_hint.set_margin_top(4)
-            vulkan_hint.set_text(
-                "Lighter option: choose Vulkan (any GPU) as the Device in General → Change model, "
-                f"device or language. It's a {ENGINE_SIZE_TEXT} download instead of "
-                f"{CUDA_SIZE_TEXT}, works on AMD, Intel and NVIDIA, and was about as fast as "
-                "CUDA in our tests.")
+            vulkan_hint.set_text(tr(
+                "Lighter option: choose Vulkan (any GPU) as the Device in Dictation → Change "
+                "model or device. It's a {vulkan_size} download instead of {cuda_size}, "
+                "works on AMD, Intel and NVIDIA, and was about as fast as CUDA in our tests.")
+                .format(vulkan_size=ENGINE_SIZE_TEXT, cuda_size=CUDA_SIZE_TEXT))
             vulkan_hint.get_style_context().add_class("dim-label")
             check.attach(vulkan_hint, 0, crow, 2, 1)
             _hide_widgets(vulkan_hint)
@@ -260,7 +269,7 @@ class SystemCheck(Tab):
 
     def _build_typing(self, check, crow):
         """Typing setup: its state and Fix Typing (on the Flatpak, a note); returns the next row."""
-        check.attach(subheading("Typing setup"), 0, crow, 2, 1)
+        check.attach(subheading(tr("Typing setup")), 0, crow, 2, 1)
         crow += 1
         # The Typing Setup body is host-only — it configures the /dev/uinput
         # permission TuxTalk's virtual keyboard needs. The Flatpak types through the
@@ -269,8 +278,8 @@ class SystemCheck(Tab):
         if os.environ.get("FLATPAK_ID"):
             typing_note = Gtk.Label()
             typing_note.set_markup(
-                "<span size='small'>Typing works automatically through your "
-                "desktop's secure input portal — nothing to set up.</span>")
+                tr("<span size='small'>Typing works automatically through your "
+                   "desktop's secure input portal — nothing to set up.</span>"))
             typing_note.set_xalign(0)
             typing_note.set_line_wrap(True)
             typing_note.set_margin_start(10)
@@ -278,7 +287,7 @@ class SystemCheck(Tab):
             check.attach(typing_note, 0, crow, 2, 1)
             crow += 1
         else:
-            self.typing_status_label = Gtk.Label(label="Checking...", xalign=0)
+            self.typing_status_label = Gtk.Label(label=tr("Checking..."), xalign=0)
             # Wrapped: "Working, through the 'input' group…" would widen the window.
             self.typing_status_label.set_line_wrap(True)
             self.typing_status_label.set_max_width_chars(70)
@@ -294,9 +303,9 @@ class SystemCheck(Tab):
             self.fix_typing_button.connect("clicked", self._on_fix_typing_clicked)
             self.fix_typing_button.get_child().set_xalign(0.5)
             self.fix_typing_button.set_tooltip_text(
-                "Configure system permissions for keystroke injection.\n"
-                "Required for typing mode to work. Uses /dev/uinput.\n"
-                "Will prompt for admin password."
+                tr("Configure system permissions for keystroke injection.\n"
+                   "Required for typing mode to work. Uses /dev/uinput.\n"
+                   "Will prompt for admin password.")
             )
             self.fix_typing_button.set_sensitive(False)
             typing_button_box.pack_start(self.fix_typing_button, False, False, 0)
@@ -314,11 +323,11 @@ class SystemCheck(Tab):
         # greyed-out buttons, so it is hidden there (see end of method).
         # Hidden rather than skipped: install/uninstall code still updates
         # these widgets, and must not trip over missing attributes.
-        extension_header = subheading("GNOME extension")
+        extension_header = subheading(tr("GNOME extension"))
         check.attach(extension_header, 0, crow, 2, 1)
         crow += 1
 
-        self.extension_status_label = Gtk.Label(label="Checking...", xalign=0)
+        self.extension_status_label = Gtk.Label(label=tr("Checking..."), xalign=0)
         self.extension_status_label.set_margin_start(10)
         self.extension_status_label.set_margin_bottom(10)
         check.attach(self.extension_status_label, 0, crow, 2, 1)
@@ -327,28 +336,28 @@ class SystemCheck(Tab):
         ext_button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         ext_button_box.set_margin_start(10)
 
-        self.install_extension_button = Gtk.Button(label="Install Extension")
+        self.install_extension_button = Gtk.Button(label=tr("Install Extension"))
         self.install_extension_button.connect("clicked", self._on_install_extension_clicked)
         self.install_extension_button.get_child().set_xalign(0.5)
         self.install_extension_button.set_tooltip_text(
-            "Download and install the GNOME Shell extension\n"
-            "Adds TuxTalk's menu to the top bar, and keeps the dictation keys from "
-            "reaching other apps")
+            tr("Download and install the GNOME Shell extension\n"
+               "Adds TuxTalk's menu to the top bar, and keeps the dictation keys from "
+               "reaching other apps"))
         self.install_extension_button.set_sensitive(False)
         ext_button_box.pack_start(self.install_extension_button, False, False, 0)
 
-        self.uninstall_extension_button = Gtk.Button(label="Uninstall Extension")
+        self.uninstall_extension_button = Gtk.Button(label=tr("Uninstall Extension"))
         self.uninstall_extension_button.connect("clicked", self._on_uninstall_extension_clicked)
         self.uninstall_extension_button.get_child().set_xalign(0.5)
-        self.uninstall_extension_button.set_tooltip_text("Remove GNOME Shell extension")
+        self.uninstall_extension_button.set_tooltip_text(tr("Remove GNOME Shell extension"))
         self.uninstall_extension_button.set_sensitive(False)
         ext_button_box.pack_start(self.uninstall_extension_button, False, False, 0)
 
-        self.restart_info_button = Gtk.Button(label="Restart Info")
+        self.restart_info_button = Gtk.Button(label=tr("Restart Info"))
         self.restart_info_button.connect("clicked", self._on_restart_info_clicked)
         self.restart_info_button.get_child().set_xalign(0.5)
         self.restart_info_button.set_tooltip_text(
-            "How to restart GNOME Shell to activate extension")
+            tr("How to restart GNOME Shell to activate extension"))
         ext_button_box.pack_start(self.restart_info_button, False, False, 0)
 
         check.attach(ext_button_box, 0, crow, 2, 1)
@@ -372,11 +381,12 @@ class SystemCheck(Tab):
                 self.fold.set_open(True)
         if self._system_problems:
             self.fold.set_summary(
-                f'<span color="{WARNING_AMBER}">⚠ something needs your attention</span>',
+                f'<span color="{WARNING_AMBER}">⚠ ' + tr('something needs your attention')
+                + '</span>',
                 dim=False)
         else:
             self.fold.set_summary(
-                '<span color="#4CAF50">✓ everything is set up</span>')
+                tr('<span color="#4CAF50">✓ everything is set up</span>'))
 
     def _initial_gpu_check(self):
         """Perform initial GPU check when preferences window opens."""
@@ -400,10 +410,11 @@ class SystemCheck(Tab):
             widget.set_no_show_all(not waiting)
         if waiting:
             self.engine_update_label.set_markup(
-                f'<span color="{WARNING_AMBER}">⚠ A graphics engine update with a security '
-                'fix is waiting. Without it, another account on this computer could make the '
-                f'engine unload its model or load a file. It\'s a {ENGINE_SIZE_TEXT} '
-                'download.</span>')
+                f'<span color="{WARNING_AMBER}">⚠ '
+                + tr("A graphics engine update with a security fix is waiting. Without it, "
+                     "another account on this computer could make the engine unload its model "
+                     "or load a file. It's a {size} download.").format(size=ENGINE_SIZE_TEXT)
+                + '</span>')
         self.report("engine", not waiting)
 
     def _on_update_engine_clicked(self, button):
@@ -423,16 +434,16 @@ class SystemCheck(Tab):
             from .download_utils import failure_reason
             button.set_sensitive(True)
             if done:
-                show_message(self.window, Gtk.MessageType.INFO, "Graphics engine updated",
-                             "It's used once dictation restarts: Restart Service in the "
-                             "TuxTalk menu does that now.")
+                show_message(self.window, Gtk.MessageType.INFO, tr("Graphics engine updated"),
+                             tr("It's used once dictation restarts: Restart Service in the "
+                                "TuxTalk menu does that now."))
             else:
                 why = failure_reason(*reports[-1]) if reports else None
                 show_message(self.window, Gtk.MessageType.WARNING,
-                             "The graphics engine didn't update",
-                             f"{why or 'The download stopped'}. Try again later.")
+                             tr("The graphics engine didn't update"),
+                             (why or tr("The download stopped")) + ". " + tr("Try again later."))
             self._check_engine_update()
-        run_with_progress(self.window, "Updating Graphics Engine", "Starting download...",
+        run_with_progress(self.window, tr("Updating Graphics Engine"), tr("Starting download..."),
                           work, finish)
 
     def check_gpu_status(self):
@@ -452,38 +463,39 @@ class SystemCheck(Tab):
             if gpu_name:
                 if isinstance(gpu_name, str) and len(gpu_name) > 5:
                     self.gpu_status_label.set_markup(
-                        f'<span color="#4CAF50">✓ NVIDIA GPU detected: '
-                        f'{GLib.markup_escape_text(gpu_name)}</span>')
+                        '<span color="#4CAF50">✓ ' + tr('NVIDIA GPU detected: {name}').format(
+                            name=GLib.markup_escape_text(gpu_name)) + '</span>')
                 else:
                     self.gpu_status_label.set_markup(
-                        '<span color="#4CAF50">✓ NVIDIA GPU detected</span>')
+                        tr('<span color="#4CAF50">✓ NVIDIA GPU detected</span>'))
 
                 if not cuda_helper.ctranslate2_has_cuda():
-                    text = ("CUDA isn't available: the speech library installed here was "
-                            "built without it.")
+                    text = (tr("CUDA isn't available: the speech library installed here was "
+                               "built without it."))
                     if self.win.vulkan_offered():
-                        text += " Vulkan runs the models on your graphics card instead."
+                        text += tr(" Vulkan runs the models on your graphics card instead.")
                     self.cuda_status_label.set_text(text)
                 elif has_cuda:
                     self.cuda_status_label.set_markup(
-                        '<span color="#4CAF50">✓ CUDA libraries installed</span>')
+                        tr('<span color="#4CAF50">✓ CUDA libraries installed</span>'))
                 elif on_vulkan:
-                    self.cuda_status_label.set_text(
-                        f"CUDA is another way to use this card ({CUDA_SIZE_TEXT} download): "
-                        "choose it as the Device in General → Change model, device or "
-                        "language.")
+                    self.cuda_status_label.set_text(tr(
+                        "CUDA is another way to use this card ({size} download): choose it as "
+                        "the Device in Dictation → Change model or device.").format(
+                            size=CUDA_SIZE_TEXT))
                 else:
                     self.cuda_status_label.set_markup(
-                        '<span color="#FF9800">CUDA libraries not installed. To download them '
-                        f'({CUDA_SIZE_TEXT}), choose CUDA as the Device in General → Change '
-                        'model, device or language.</span>')
+                        '<span color="#FF9800">' + tr(
+                            "CUDA libraries not installed. To download them ({size}), choose "
+                            "CUDA as the Device in Dictation → Change model or device.")
+                        .format(size=CUDA_SIZE_TEXT) + '</span>')
             else:
                 self.gpu_status_label.set_markup(
-                    '<span color="#9E9E9E">⊘ No NVIDIA GPU detected</span>')
-                self.cuda_status_label.set_text("CUDA needs an NVIDIA graphics card.")
+                    tr('<span color="#9E9E9E">⊘ No NVIDIA GPU detected</span>'))
+                self.cuda_status_label.set_text(tr("CUDA needs an NVIDIA graphics card."))
 
         except Exception as e:
-            self.gpu_status_label.set_text(f"Error checking GPU: {e}")
+            self.gpu_status_label.set_text(tr("Error checking GPU:") + f" {e}")
             self.cuda_status_label.set_text("")
             logger.warning(f"Could not check the graphics card: {e}")
 
@@ -502,7 +514,7 @@ class SystemCheck(Tab):
             markup, label, offered, ok = _typing_state(self._shortcuts_the_helper_refuses(),
                                                        self._dictation_keys())
         except Exception as e:
-            self.typing_status_label.set_text(f"Error checking typing: {e}")
+            self.typing_status_label.set_text(tr("Error checking typing:") + f" {e}")
             logger.warning(f"Could not check typing: {e}")
             return False
         self.typing_status_label.set_markup(markup)
@@ -529,30 +541,31 @@ class SystemCheck(Tab):
             updating = button.get_label() == UPDATE_HELPER_LABEL
             response = show_message(
                 self.window, Gtk.MessageType.QUESTION,
-                "Switch to the hotkey helper?" if switching else "Configure Typing Permissions?",
-                ("This sets TuxTalk up so the hotkeys and typing work without the "
-                 "'input' group, and takes you out of that group, so other programs "
-                 "can't read your keyboard. (If another program you use needs the "
-                 "group, a key remapper for instance, add yourself back.)\n\n"
+                tr("Switch to the hotkey helper?") if switching
+                else tr("Configure Typing Permissions?"),
+                (tr("This sets TuxTalk up so the hotkeys and typing work without the "
+                    "'input' group, and takes you out of that group, so other programs "
+                    "can't read your keyboard. (If another program you use needs the "
+                    "group, a key remapper for instance, add yourself back.)\n\n")
                  if switching else
-                 "This updates TuxTalk's hotkey helper.\n\n" if updating else
-                 "This will configure system permissions to allow TuxTalk to type "
-                 "directly into applications.\n\n")
-                + "What this does:\n"
+                 tr("This updates TuxTalk's hotkey helper.\n\n") if updating else
+                 tr("This will configure system permissions to allow TuxTalk to type "
+                    "directly into applications.\n\n"))
+                + tr("What this does:\n")
                 + "".join(f"• {line}\n" for line in lines)
                 + (f"\n{note}\n" if note else "")
-                + "\nYou will be prompted for your admin password.\n\n"
-                + ("After setup, restart your computer for the changes to take "
-                   "effect. Logging out and back in is often not enough — a "
-                   "background session can keep the old permissions alive.\n\n"
-                   if restarts else "No restart is needed.\n\n")
-                + "Continue?",
+                + tr("\nYou will be prompted for your admin password.\n\n")
+                + (tr("After setup, restart your computer for the changes to take "
+                      "effect. Logging out and back in is often not enough — a "
+                      "background session can keep the old permissions alive.\n\n")
+                   if restarts else tr("No restart is needed.\n\n"))
+                + tr("Continue?"),
                 buttons=Gtk.ButtonsType.YES_NO)
             if response != Gtk.ResponseType.YES:
                 return
 
             button.set_sensitive(False)
-            button.set_label("Setting up...")
+            button.set_label(tr("Setting up..."))
             if updating:
                 from .update_offers import update_helper
                 update_helper(lambda ok, message: self._finish_update(button, ok, message))
@@ -601,13 +614,13 @@ class SystemCheck(Tab):
         answer = show_message(
             self.window,
             Gtk.MessageType.QUESTION,
-            "Leave the 'input' group?",
-            "TuxTalk doesn't need it any more: its hotkey helper reads the hotkeys. "
-            "Leaving it means other programs can't read your keyboard.\n\n"
-            "If some other program you use needs the group (a key remapper, for "
-            "instance), it will stop working until you add yourself back.\n\n"
-            "It takes effect after you restart your computer. "
-            "You will be prompted for your admin password.",
+            tr("Leave the 'input' group?"),
+            tr("TuxTalk doesn't need it any more: its hotkey helper reads the hotkeys. "
+               "Leaving it means other programs can't read your keyboard.\n\n"
+               "If some other program you use needs the group (a key remapper, for "
+               "instance), it will stop working until you add yourself back.\n\n"
+               "It takes effect after you restart your computer. "
+               "You will be prompted for your admin password."),
             buttons=Gtk.ButtonsType.YES_NO)
         if answer != Gtk.ResponseType.YES:
             return
@@ -620,17 +633,19 @@ class SystemCheck(Tab):
         threading.Thread(target=work, daemon=True).start()
 
     def _finish_leave_group(self, button, ok, message):
+        """Tell how leaving the 'input' group went, then check typing again."""
         from .secure_input import STILL_IN_GROUP
         if ok and message == STILL_IN_GROUP:
-            show_message(self.window, Gtk.MessageType.WARNING, "You're still in the 'input' group",
-                         "TuxTalk couldn't take you out of it. Your system may keep "
-                         "that group somewhere TuxTalk can't change.")
+            show_message(self.window, Gtk.MessageType.WARNING,
+                         tr("You're still in the 'input' group"),
+                         tr("TuxTalk couldn't take you out of it. Your system may keep "
+                            "that group somewhere TuxTalk can't change."))
         elif ok:
-            show_message(self.window, Gtk.MessageType.INFO, "You've left the 'input' group",
-                         "Restart your computer to finish. Until then, programs that "
-                         "started before keep the old access.")
+            show_message(self.window, Gtk.MessageType.INFO, tr("You've left the 'input' group"),
+                         tr("Restart your computer to finish. Until then, programs that "
+                            "started before keep the old access."))
         elif message != "cancelled":
-            show_message(self.window, Gtk.MessageType.ERROR, "That didn't work", message)
+            show_message(self.window, Gtk.MessageType.ERROR, tr("That didn't work"), message)
         self._check_typing_status()
         return False
 
@@ -641,8 +656,8 @@ class SystemCheck(Tab):
         if not ok:
             self._finish_fix_typing(button, ok, message, needs_restart=False)
             return
-        show_message(self.window, Gtk.MessageType.INFO, "Hotkey helper updated",
-                     "Your dictation keys use it straight away. No restart is needed.")
+        show_message(self.window, Gtk.MessageType.INFO, tr("Hotkey helper updated"),
+                     tr("Your dictation keys use it straight away. No restart is needed."))
         self._check_typing_status()
 
     def _finish_fix_typing(self, button, success, message, needs_restart=True, switching=False):
@@ -650,33 +665,33 @@ class SystemCheck(Tab):
         from .secure_input import STILL_IN_GROUP
         still_in_group = success and message == STILL_IN_GROUP
         still_in_group_text = (
-            "TuxTalk couldn't take you out of the 'input' group, so other programs "
-            "can still read your keyboard. Your system may keep that group "
-            "somewhere TuxTalk can't change. Your hotkeys work either way.")
+            tr("TuxTalk couldn't take you out of the 'input' group, so other programs "
+               "can still read your keyboard. Your system may keep that group "
+               "somewhere TuxTalk can't change. Your hotkeys work either way."))
         if success and not needs_restart:
             show_message(self.window,
                          Gtk.MessageType.INFO,
-                         "Hotkeys and Typing Set Up!",
-                         "TuxTalk's hotkey helper is installed, and TuxTalk can type into "
-                         "your applications. No restart is needed.\n\n"
+                         tr("Hotkeys and Typing Set Up!"),
+                         tr("TuxTalk's hotkey helper is installed, and TuxTalk can type into "
+                            "your applications. No restart is needed.\n\n")
                          + (still_in_group_text if still_in_group else
-                            "You've also left the 'input' group. Restart your computer when "
-                            "it suits you: until then, programs that were already running "
-                            "keep the old access." if switching else
-                            "Dictation restarts now to use it."))
+                            tr("You've also left the 'input' group. Restart your computer when "
+                               "it suits you: until then, programs that were already running "
+                               "keep the old access.") if switching else
+                            tr("Dictation restarts now to use it.")))
             # The service picks its hotkey source when it starts.
             self.win.restart_service()
             self._check_typing_status()
         elif success:
             show_message(self.window,
                          Gtk.MessageType.INFO,
-                         "Typing Permissions Configured!",
-                         "The system has been configured for keystroke injection.\n\n"
-                         "IMPORTANT: Restart your computer to apply the changes.\n"
-                         "(Logging out and back in is often not enough.)\n"
-                         "(Some systems may require a full reboot instead.)\n\n"
-                         "After that, TuxTalk will be able to type "
-                         "directly into your applications.")
+                         tr("Typing Permissions Configured!"),
+                         tr("The system has been configured for keystroke injection.\n\n"
+                            "IMPORTANT: Restart your computer to apply the changes.\n"
+                            "(Logging out and back in is often not enough.)\n"
+                            "(Some systems may require a full reboot instead.)\n\n"
+                            "After that, TuxTalk will be able to type "
+                            "directly into your applications."))
             self._check_typing_status()
         else:
             # The state names the button again: after a cancelled Switch to
@@ -685,11 +700,11 @@ class SystemCheck(Tab):
             self._check_typing_status()
             if "cancelled" in message.lower():
                 self.typing_status_label.set_markup(
-                    '<span color="#FF9800">⚠ Setup cancelled. Click '
-                    f'{button.get_label()} to try again</span>'
-                )
+                    '<span color="#FF9800">⚠ ' + tr("Setup cancelled. Click {button} to try "
+                                                   "again").format(button=button.get_label())
+                    + '</span>')
             else:
-                show_message(self.window, Gtk.MessageType.ERROR, "Setup Failed", message)
+                show_message(self.window, Gtk.MessageType.ERROR, tr("Setup Failed"), message)
         return False
 
     def _initial_extension_check(self):
@@ -713,7 +728,7 @@ class SystemCheck(Tab):
 
             if not status['available']:
                 self.extension_status_label.set_markup(
-                    '<span color="#9E9E9E">⊘ Not available (requires GNOME desktop)</span>')
+                    tr('<span color="#9E9E9E">⊘ Not available (requires GNOME desktop)</span>'))
                 self.install_extension_button.set_sensitive(False)
                 self.uninstall_extension_button.set_sensitive(False)
                 # Its dialog explains how to reload GNOME Shell, which
@@ -724,20 +739,20 @@ class SystemCheck(Tab):
             if status['installed']:
                 if status['enabled']:
                     self.extension_status_label.set_markup(
-                        '<span color="#4CAF50">✓ Extension installed and enabled</span>')
+                        tr('<span color="#4CAF50">✓ Extension installed and enabled</span>'))
                 else:
                     self.extension_status_label.set_markup(
-                        '<span color="#FF9800">⚠ Extension installed but not enabled</span>')
-                self.install_extension_button.set_label("✓ Installed")
+                        tr('<span color="#FF9800">⚠ Extension installed but not enabled</span>'))
+                self.install_extension_button.set_label(tr("✓ Installed"))
                 self.install_extension_button.set_sensitive(False)
                 self.uninstall_extension_button.set_sensitive(True)
                 self._set_restart_info_sensitive(True)
                 return status['enabled']
 
             self.extension_status_label.set_markup(
-                '<span color="#FF9800">⊘ Extension not installed</span>')
+                tr('<span color="#FF9800">⊘ Extension not installed</span>'))
             # It said "✓ Installed" until an uninstall in this window.
-            self.install_extension_button.set_label("Install Extension")
+            self.install_extension_button.set_label(tr("Install Extension"))
             self.install_extension_button.set_sensitive(True)
             self.uninstall_extension_button.set_sensitive(False)
             self._set_restart_info_sensitive(True)
@@ -745,7 +760,7 @@ class SystemCheck(Tab):
             return tray_host_available()
 
         except Exception as e:
-            self.extension_status_label.set_text(f"Error checking extension: {e}")
+            self.extension_status_label.set_text(tr("Error checking extension:") + f" {e}")
             logger.warning(f"Could not check the GNOME extension: {e}")
             return False
 
@@ -753,20 +768,18 @@ class SystemCheck(Tab):
         """Restart Info works only where there's a GNOME Shell to restart."""
         self.restart_info_button.set_sensitive(sensitive)
         self.restart_info_button.set_tooltip_text(
-            "How to restart GNOME Shell to activate extension"
+            tr("How to restart GNOME Shell to activate extension")
             if sensitive
-            else "Only applies to GNOME Shell, which this desktop is not running"
+            else tr("Only applies to GNOME Shell, which this desktop is not running")
         )
 
     def _on_install_extension_clicked(self, button):
         """Install Extension: what it adds, and install it if asked to."""
         response = show_message(
-            self.window, Gtk.MessageType.QUESTION, "Install GNOME Extension?",
-            "<b>TuxTalk GNOME Shell Extension</b>\n\n"
-            "✨ <b>Features:</b>\n"
-            f"{EXTENSION_FEATURES}\n\n"
-            "⚠️  <b>Note:</b> it starts working after you log out and back in.\n\n"
-            "Install now?",
+            self.window, Gtk.MessageType.QUESTION, tr("Install GNOME Extension?"),
+            tr("<b>TuxTalk GNOME Shell Extension</b>\n\n✨ <b>Features:</b>\n{features}\n\n"
+               "⚠️  <b>Note:</b> it starts working after you log out and back in.\n\n"
+               "Install now?").format(features=EXTENSION_FEATURES),
             Gtk.ButtonsType.YES_NO, markup=True)
         if response == Gtk.ResponseType.YES:
             self._install_extension(button)
@@ -782,34 +795,33 @@ class SystemCheck(Tab):
             if success:
                 self._check_extension_status()
                 show_message(self.window, Gtk.MessageType.INFO,
-                             "Extension Installed Successfully!",
-                             "<b>Next Steps:</b>\n\n"
-                             "1. To activate the extension: "
-                             f"{GLib.markup_escape_text(extension_reload_steps())}\n\n"
-                             "2. The TuxTalk icon will appear in your top panel\n\n"
-                             "3. The icon gives you:\n"
-                             f"{EXTENSION_FEATURES}", markup=True)
+                             tr("Extension Installed Successfully!"),
+                             tr("<b>Next Steps:</b>\n\n1. To activate the extension: {steps}"
+                                "\n\n2. The TuxTalk icon will appear in your top panel\n\n"
+                                "3. The icon gives you:\n{features}").format(
+                                 steps=GLib.markup_escape_text(extension_reload_steps()),
+                                 features=EXTENSION_FEATURES), markup=True)
             else:
                 button.set_sensitive(True)
                 self._check_extension_status()      # it may be in place, but off
-                show_message(self.window, Gtk.MessageType.ERROR, "Installation Failed",
-                             "TuxTalk couldn't install the GNOME extension, or GNOME "
-                             "wouldn't turn it on; the log says which.\n\n"
-                             "If it isn't installed, check your internet connection and "
-                             "try again. If it is, open GNOME's Extensions app and switch "
-                             "TuxTalk on there.")
+                show_message(self.window, Gtk.MessageType.ERROR, tr("Installation Failed"),
+                             tr("TuxTalk couldn't install the GNOME extension, or GNOME "
+                                "wouldn't turn it on; the log says which.\n\n"
+                                "If it isn't installed, check your internet connection and "
+                                "try again. If it is, open GNOME's Extensions app and switch "
+                                "TuxTalk on there."))
 
-        run_with_progress(self.window, "Installing Extension", "Preparing installation...",
+        run_with_progress(self.window, tr("Installing Extension"), tr("Preparing installation..."),
                           extension_helper.download_and_install_extension, finish)
 
     def _on_uninstall_extension_clicked(self, button):
         """Remove the GNOME extension, once the user says yes."""
         from . import extension_helper
         response = show_message(
-            self.window, Gtk.MessageType.WARNING, "Uninstall GNOME Extension?",
-            "This will remove the TuxTalk GNOME Shell extension.\n\n"
-            "The main TuxTalk application will continue to work normally.\n\n"
-            "Uninstall?",
+            self.window, Gtk.MessageType.WARNING, tr("Uninstall GNOME Extension?"),
+            tr("This will remove the TuxTalk GNOME Shell extension.\n\n"
+               "The main TuxTalk application will continue to work normally.\n\n"
+               "Uninstall?"),
             buttons=Gtk.ButtonsType.YES_NO)
         if response == Gtk.ResponseType.YES:
             success = extension_helper.uninstall_extension()
@@ -819,17 +831,17 @@ class SystemCheck(Tab):
 
                 show_message(self.window,
                              Gtk.MessageType.INFO,
-                             "Extension Uninstalled",
-                             "The GNOME extension has been removed.\n\n"
-                             "To finish: " + extension_reload_steps())
+                             tr("Extension Uninstalled"),
+                             tr("The GNOME extension has been removed.\n\n"
+                                "To finish: ") + extension_reload_steps())
             else:
                 show_message(self.window,
                              Gtk.MessageType.ERROR,
-                             "Uninstall Failed",
-                             "Failed to uninstall the extension.")
+                             tr("Uninstall Failed"),
+                             tr("Failed to uninstall the extension."))
 
     def _on_restart_info_clicked(self, button):
         """Show information about restarting GNOME Shell."""
-        show_message(self.window, Gtk.MessageType.INFO, "How to Restart GNOME Shell",
-                     "<b>To activate or update the extension:</b>\n\n"
+        show_message(self.window, Gtk.MessageType.INFO, tr("How to Restart GNOME Shell"),
+                     tr("<b>To activate or update the extension:</b>\n\n")
                      + GLib.markup_escape_text(extension_reload_steps()), markup=True)

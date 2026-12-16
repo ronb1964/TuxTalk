@@ -8,6 +8,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import graphics_cards
+from .i18n import tr
 from .logger import setup_logger
 from .prefs_tab import Tab, dropdown, tip_label
 
@@ -65,10 +66,10 @@ class GraphicsCardRow(Tab):
     def build(self, grid, row, device):
         """The row at *row* of *grid*, shown if *device* has cards to choose from."""
         self.label = tip_label(
-            "Graphics card",
-            "The card the speech model runs on, for computers with more than one.\n"
-            "Automatic lets TuxTalk choose, as it always has. Applying a change\n"
-            "restarts dictation.")
+            tr("Graphics card"),
+            tr("The card the speech model runs on, for computers with more than one.\n"
+               "Automatic lets TuxTalk choose, as it always has. Applying a change\n"
+               "restarts dictation."))
         self.combo = dropdown(Gtk.ComboBoxText())
         self.label.set_mnemonic_widget(self.combo)
         for widget in (self.label, self.combo):
@@ -128,11 +129,12 @@ class GraphicsCardRow(Tab):
         self._filling = True
         try:
             self.combo.remove_all()
-            self.combo.append(graphics_cards.AUTOMATIC, "Automatic")
+            self.combo.append(graphics_cards.AUTOMATIC, tr("Automatic"))
             for card in cards:
                 self.combo.append(card.key, card.label)
             if saved not in {graphics_cards.AUTOMATIC, *(card.key for card in cards)}:
-                self.combo.append(saved, f"{saved} (not usable here, Automatic is used)")
+                self.combo.append(saved, tr("{card} (not usable here, Automatic is used)")
+                                  .format(card=saved))
             self.combo.set_active_id(saved)
         finally:
             self._filling = False

@@ -12,8 +12,10 @@ from gi.repository import GLib, Gtk
 from . import tours, wake_words
 from .dictation_keys import HOTKEY_CHOICES
 from .hotkey_labels import dropdown_entries, hands_free_label
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import message_dialog, show_message
+from .plain_words import listed
 from .prefs_hotkey_test import run_hotkey_test
 from .prefs_speech import SpeechSection
 from .prefs_system_check import UPDATE_HELPER_LABEL
@@ -25,26 +27,26 @@ logger = setup_logger(__name__)
 # The More shortcuts dropdowns: (key, what the entry says). These avoid the
 # usual clashes: Ctrl+Shift combos are browsers', Super+H minimises on GNOME.
 CHEAT_SHEET_KEYS = [
-    ("", "None (disabled)"),
-    ("Ctrl+Alt+V", "Ctrl+Alt+V (recommended)"),
+    ("", tr("None (disabled)")),
+    ("Ctrl+Alt+V", tr("Ctrl+Alt+V (recommended)")),
     ("Ctrl+Alt+H", "Ctrl+Alt+H"),
     ("Ctrl+Super+V", "Ctrl+Super+V"),
     ("Ctrl+Super+H", "Ctrl+Super+H"),
 ]
 PASTE_LAST_KEYS = [
-    ("", "None (disabled)"),
-    ("Ctrl+Alt+P", "Ctrl+Alt+P (recommended)"),
+    ("", tr("None (disabled)")),
+    ("Ctrl+Alt+P", tr("Ctrl+Alt+P (recommended)")),
     ("Ctrl+Super+P", "Ctrl+Super+P"),
 ]
 # Not Ctrl+Alt+S: KDE Connect opens its SMS window with it.
 PREFERENCES_KEYS = [
-    ("", "None (disabled)"),
-    ("Ctrl+Alt+O", "Ctrl+Alt+O (recommended)"),
+    ("", tr("None (disabled)")),
+    ("Ctrl+Alt+O", tr("Ctrl+Alt+O (recommended)")),
     ("Ctrl+Super+O", "Ctrl+Super+O"),
 ]
 WAKE_MUTE_KEYS = [
-    ("", "None (disabled)"),
-    ("Ctrl+Alt+W", "Ctrl+Alt+W (recommended)"),
+    ("", tr("None (disabled)")),
+    ("Ctrl+Alt+W", tr("Ctrl+Alt+W (recommended)")),
     ("Ctrl+Super+W", "Ctrl+Super+W"),
 ]
 
@@ -54,9 +56,6 @@ _KEY_SHOWN_WHEN_BLANK = {"hotkey": "F8", "toggle_hotkey": "F9"}
 _OTHER_KEY = "other"
 
 
-def _needs(keys):
-    """"Right Ctrl needs" or "Right Ctrl and Right Alt need"."""
-    return f"{' and '.join(keys)} need{'s' if len(keys) == 1 else ''}"
 
 
 def hotkey_change_message(cfg, changed, refused, apps=None, unheard=(), others=()):
@@ -81,8 +80,9 @@ def hotkey_change_message(cfg, changed, refused, apps=None, unheard=(), others=(
     lines = [_clash_line(name, app) for name, app in clashes]
     lines += [clash.paragraph() for clash in others]
 
-    roles = (("hotkey", "hold-to-talk key"), ("toggle_hotkey", "tap-to-start key"))
-    new_keys = [f"Your {what} is now {cfg.get(key)}." for key, what in roles
+    roles = (("hotkey", tr("Your hold-to-talk key is now {key}.")),
+             ("toggle_hotkey", tr("Your tap-to-start key is now {key}.")))
+    new_keys = [line.format(key=cfg.get(key)) for key, line in roles
                 if key in changed and cfg.get(key)]
     lines += new_keys
     if unheard:
@@ -111,32 +111,36 @@ def _kde_clashes(cfg, changed, refused, apps):
 
 def _helper_update_line(unheard):
     """hotkey_change_message's paragraph on keys the hotkey helper is too old for."""
-    does = "it does" if len(unheard) == 1 else "they do"
-    return (f"The hotkey helper on this computer is older than this TuxTalk and "
-            f"doesn't report {' or '.join(unheard)}, so {does} nothing yet. Update "
-            f"Helper updates it now: one password prompt, no restart. Then try "
-            f"the key in the test.")
+    if len(unheard) == 1:
+        text = tr("The hotkey helper on this computer is older than this TuxTalk and doesn't "
+                  "report {keys}, so it does nothing yet. Update Helper updates it now: one "
+                  "password prompt, no restart. Then try the key in the test.")
+    else:
+        text = tr("The hotkey helper on this computer is older than this TuxTalk and doesn't "
+                  "report {keys}, so they do nothing yet. Update Helper updates it now: one "
+                  "password prompt, no restart. Then try the keys in the test.")
+    return text.format(keys=listed(unheard))
 
 
 def _test_offer_lines():
     """hotkey_change_message's paragraphs offering the hotkey test."""
-    return ["Try it once in the test to make sure it reaches TuxTalk. On some "
-            "laptops the F-keys change the brightness or volume unless you hold Fn; "
-            "Right Ctrl, Right Alt, Scroll Lock and Left Ctrl+Space never need it.",
+    return [tr("Try it once in the test to make sure it reaches TuxTalk. On some "
+               "laptops the F-keys change the brightness or volume unless you hold Fn; "
+               "Right Ctrl, Right Alt, Scroll Lock and Left Ctrl+Space never need it."),
             # So Not Now isn't a dead end: the Test Hotkeys button can be below the fold.
-            "You can also test it later with Test Hotkeys, under the hotkeys on "
-            "the Dictation tab."]
+            tr("You can also test it later with Test Hotkeys, under the hotkeys on "
+               "the Dictation tab.")]
 
 
 def _clash_line(name, app):
     """hotkey_change_message's paragraph on key *name*, which KDE uses: to
     open *app*, or (None) for one of its own shortcuts."""
     if app:
-        return (f"KDE opens {app} with {name}, so pressing {name} does that too. "
-                f"Pick another key, or change that shortcut in System Settings, "
-                f"Keyboard, Shortcuts.")
-    return (f"KDE already uses {name} for one of its own shortcuts, so "
-            f"pressing it does that too. Pick another key if that gets in the way.")
+        return tr("KDE opens {app} with {key}, so pressing {key} does that too. Pick another "
+                  "key, or change that shortcut in System Settings, Keyboard, Shortcuts.").format(
+                      app=app, key=name)
+    return tr("KDE already uses {key} for one of its own shortcuts, so pressing it does that "
+              "too. Pick another key if that gets in the way.").format(key=name)
 
 
 def _question_title(clashes, unheard, others=()):
@@ -144,16 +148,17 @@ def _question_title(clashes, unheard, others=()):
     uses a new key, then keys the hotkey helper is too old for, else the
     offer of the test."""
     if len(clashes) > 1:
-        return "KDE already uses some of these keys"
+        return tr("KDE already uses some of these keys")
     if clashes and clashes[0][1]:
-        return f"{clashes[0][0]} also opens {clashes[0][1]}"
+        return tr("{key} also opens {app}").format(key=clashes[0][0], app=clashes[0][1])
     if clashes:
-        return f"KDE already uses {clashes[0][0]}"
+        return tr("KDE already uses {key}").format(key=clashes[0][0])
     if others:
         return others[0].title()
     if unheard:
-        return f"{_needs(unheard)} a newer hotkey helper"
-    return "Try your new hotkey?"
+        return (tr("{keys} needs a newer hotkey helper") if len(unheard) == 1
+                else tr("{keys} need a newer hotkey helper")).format(keys=listed(unheard))
+    return tr("Try your new hotkey?")
 
 
 class DictationTab(Tab):
@@ -164,13 +169,13 @@ class DictationTab(Tab):
         model, and start-up and Power Saving."""
         page = Page()
         # First on the first tab: the keys are the one thing most people change.
-        keys = page.card("Dictation keys", "⌨️")
+        keys = page.card(tr("Dictation keys"), "⌨️")
         row = self._build_keys(keys)
         self._build_shortcuts(keys, row)
-        language = page.card("Language", "🌐")
+        language = page.card(tr("Language"), "🌐")
         self.speech = SpeechSection(self.win)
-        self.speech.build(page.card("Speech model", "🧠"), language)
-        power = page.card("Start-up and power", "⚡")
+        self.speech.build(page.card(tr("Speech model"), "🧠"), language)
+        power = page.card(tr("Start-up and power"), "⚡")
         self._build_startup(power)
         self._build_power_saving(power, 1)
         return page
@@ -179,29 +184,29 @@ class DictationTab(Tab):
         """The hold and toggle keys, hands-free and Test Hotkeys; returns the
         next free row."""
         self.hotkey_label = tip_label(
-            "Hold-to-talk key",
-            "Hold this key while speaking — release to stop and transcribe.\n"
-            "Both hotkeys are always active simultaneously.\n"
-            "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
-            "F-keys that need Fn held? Right Ctrl, Right Alt, Scroll Lock and\n"
-            "Left Ctrl+Space don't. Other key or combination… takes another key\n"
-            "that types nothing, or Ctrl, Alt or the Windows key with a letter or\n"
-            "an F-key, such as Alt+D.")
+            tr("Hold-to-talk key"),
+            tr("Hold this key while speaking — release to stop and transcribe.\n"
+               "Both hotkeys are always active simultaneously.\n"
+               "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
+               "F-keys that need Fn held? Right Ctrl, Right Alt, Scroll Lock and\n"
+               "Left Ctrl+Space don't. Other key or combination… takes another key\n"
+               "that types nothing, or Ctrl, Alt or the Windows key with a letter or\n"
+               "an F-key, such as Alt+D."))
         # Last in each list: any other key, or a combination (Alt+D), pressed.
-        hotkeys = [*dropdown_entries(), (_OTHER_KEY, "Other key or combination…")]
+        hotkeys = [*dropdown_entries(), (_OTHER_KEY, tr("Other key or combination…"))]
         self.hotkey_combo = self._hotkey_combo(self.hotkey_label, hotkeys)
-        row = setting(grid, 0, self.hotkey_label, "Hold it, talk, let go: your words are "
-                      "typed where the cursor is.", self.hotkey_combo)
+        row = setting(grid, 0, self.hotkey_label, tr("Hold it, talk, let go: your words are "
+                         "typed where the cursor is."), self.hotkey_combo)
 
         self.toggle_label = tip_label(
-            "Tap-to-start key",
-            "Press once to start recording, press again to stop.\n"
-            "Double-tap it for hands-free (the option under this row):\n"
-            "the recording stops by itself when you stop talking.\n"
-            "Both hotkeys are always active simultaneously.\nRecommended: F9 (default).")
+            tr("Tap-to-start key"),
+            tr("Press once to start recording, press again to stop.\n"
+               "Double-tap it for hands-free (the option under this row):\n"
+               "the recording stops by itself when you stop talking.\n"
+               "Both hotkeys are always active simultaneously.\nRecommended: F9 (default)."))
         self.toggle_combo = self._hotkey_combo(self.toggle_label, hotkeys)
-        row = setting(grid, row, self.toggle_label, "Tap it once to start and again to stop: "
-                      "for longer dictations.", self.toggle_combo)
+        row = setting(grid, row, self.toggle_label, tr("Tap it once to start and again to stop: "
+                         "for longer dictations."), self.toggle_combo)
         # Both combos exist now, so set their selections together.
         self._apply_hotkey_fallbacks(HOTKEY_CHOICES)
         self.hotkey_combo.connect("changed", self._on_key_picked, "hotkey", self.toggle_combo)
@@ -210,10 +215,10 @@ class DictationTab(Tab):
 
         row = self._hands_free_row(grid, row)
 
-        test_btn = Gtk.Button(label="Test Hotkeys")
+        test_btn = Gtk.Button(label=tr("Test Hotkeys"))
         test_btn.connect("clicked", lambda _b: run_hotkey_test(self.window, self.config))
         test_btn.get_child().set_xalign(0.5)
-        test_btn.set_tooltip_text("Test your configured hotkeys to make sure they work")
+        test_btn.set_tooltip_text(tr("Test your configured hotkeys to make sure they work"))
         test_btn.set_halign(Gtk.Align.START)
         grid.attach(test_btn, 0, row, 2, 1)
         row += 1
@@ -242,28 +247,28 @@ class DictationTab(Tab):
                                                               x.get_active()))
         spin.connect("value-changed",
                      lambda x: self.update_config("auto_stop_seconds", round(x.get_value(), 1)))
-        seconds = Gtk.Label(label="seconds of silence")
+        seconds = Gtk.Label(label=tr("seconds of silence"))
         # What a screen reader, and the search, name the box by: the line
         # it sits in reads "Stop after 2.0 seconds of silence".
-        seconds.get_accessible().set_name("Seconds of silence before hands-free stops")
+        seconds.get_accessible().set_name(tr("Seconds of silence before hands-free stops"))
         seconds.set_mnemonic_widget(spin)
-        box.pack_start(Gtk.Label(label="Stop after"), False, False, 0)
+        box.pack_start(Gtk.Label(label=tr("Stop after")), False, False, 0)
         box.pack_start(spin, False, False, 0)
         box.pack_start(seconds, False, False, 0)
-        box.pack_start(tours.show_me("hands_free", "hands-free"), False, False, 6)
+        box.pack_start(tours.show_me("hands_free", tr("hands-free")), False, False, 6)
         tip = (
-            "Double-tap your toggle key (two quick taps), talk, and when you stop\n"
-            "talking the recording ends and your text is typed by itself. A short\n"
-            "high beep confirms the double-tap.\n\n"
-            "A single tap is still a plain on/off toggle that runs until you tap\n"
-            "again, however long you pause. Hands-free waits until you have actually\n"
-            "started talking, and a pause shorter than this setting does not stop it.\n"
-            "Hold-to-talk is not affected. A dictation the wake word starts (TuxTalk\n"
-            "Labs) stops after the same silence.")
+            tr("Double-tap your toggle key (two quick taps), talk, and when you stop\n"
+               "talking the recording ends and your text is typed by itself. A short\n"
+               "high beep confirms the double-tap.\n\n"
+               "A single tap is still a plain on/off toggle that runs until you tap\n"
+               "again, however long you pause. Hands-free waits until you have actually\n"
+               "started talking, and a pause shorter than this setting does not stop it.\n"
+               "Hold-to-talk is not affected. A dictation the wake word starts (TuxTalk\n"
+               "Labs) stops after the same silence."))
         check.set_tooltip_text(tip)
         box.set_tooltip_text(tip)
-        return setting(grid, row, check, "Double-tap the key and talk: the recording stops "
-                       "by itself when you go quiet.", box)
+        return setting(grid, row, check, tr("Double-tap the key and talk: the recording stops "
+                          "by itself when you go quiet."), box)
 
     def _build_flatpak_note(self, grid, row, test_btn):
         """On the Flatpak the dictation keys belong to the desktop's
@@ -277,7 +282,7 @@ class DictationTab(Tab):
             widget.set_no_show_all(True)
             widget.hide()
         note = Gtk.Label()
-        note.set_markup("🔒 <b>Dictation keys are set by your desktop, not here.</b>\n"
+        note.set_markup(tr("🔒 <b>Dictation keys are set by your desktop, not here.</b>\n")
                         + flatpak_hotkey_hint())
         note.set_xalign(0)
         note.set_line_wrap(True)
@@ -290,13 +295,13 @@ class DictationTab(Tab):
         # turning it off, the window shown once after first run.
         if get_desktop_environment() == "kde":
             from .notification_help import show_notification_help_window
-            button = Gtk.Button(label="🔔 Turn off the “remote control” notification…")
+            button = Gtk.Button(label=tr("🔔 Turn off the “remote control” notification…"))
             button.get_child().set_xalign(0.0)
             button.set_halign(Gtk.Align.START)
             button.set_margin_top(8)
             button.set_tooltip_text(
-                "KDE shows a popup after every dictation. Opens step-by-step "
-                "instructions in a window that stays on top while you do it.")
+                tr("KDE shows a popup after every dictation. Opens step-by-step "
+                   "instructions in a window that stays on top while you do it."))
             button.connect("clicked", lambda _b: show_notification_help_window())
             grid.attach(button, 0, row, 2, 1)
             row += 1
@@ -307,15 +312,15 @@ class DictationTab(Tab):
         Last Dictation, Open Preferences and the wake word's pause key. They
         work out of the box, so they stay folded and the card shows only the
         keys people dictate with."""
-        self.shortcuts_fold = fold(grid, row, "Show more shortcuts",
-                                             "Hide more shortcuts")
+        self.shortcuts_fold = fold(grid, row, tr("Show more shortcuts"),
+                                             tr("Hide more shortcuts"))
         shortcuts = self.shortcuts_fold.content
 
-        label = Gtk.Label(label="Commands cheat sheet:", xalign=0)
+        label = Gtk.Label(label=tr("Commands cheat sheet:"), xalign=0)
         label.set_tooltip_text(
-            "Press this key combo to pop up a quick reference of all voice commands.\n"
-            "Leave set to 'None' to disable the shortcut.\n"
-            "The reference is also available from the tray menu.")
+            tr("Press this key combo to pop up a quick reference of all voice commands.\n"
+               "Leave set to 'None' to disable the shortcut.\n"
+               "The reference is also available from the tray menu."))
         shortcuts.attach(label, 0, 0, 1, 1)
         self.vc_hotkey_combo = self._shortcut_combo(label, CHEAT_SHEET_KEYS,
                                                     "voice_commands_hotkey")
@@ -323,32 +328,32 @@ class DictationTab(Tab):
 
         # Types the last dictation again, for when it went to the wrong window
         # (hotkeys._paste_last_dictation).
-        label = Gtk.Label(label="Paste Last Dictation:", xalign=0)
+        label = Gtk.Label(label=tr("Paste Last Dictation:"), xalign=0)
         label.set_tooltip_text(
-            "Press this key combo to type your last dictation again where the cursor is,\n"
-            "for when it went to the wrong window. It types once you let go of the keys.\n"
-            "Leave set to 'None' to turn it off.")
+            tr("Press this key combo to type your last dictation again where the cursor is,\n"
+               "for when it went to the wrong window. It types once you let go of the keys.\n"
+               "Leave set to 'None' to turn it off."))
         shortcuts.attach(label, 0, 1, 1, 1)
         self.pl_hotkey_combo = self._shortcut_combo(label, PASTE_LAST_KEYS, "paste_last_hotkey")
         shortcuts.attach(self.pl_hotkey_combo, 1, 1, 1, 1)
 
-        label = Gtk.Label(label="Open Preferences:", xalign=0)
+        label = Gtk.Label(label=tr("Open Preferences:"), xalign=0)
         label.set_tooltip_text(
-            "Press this key combo to open Preferences, ready to type in its search box.\n"
-            "With Preferences open behind other windows, it brings it to the front.\n"
-            "Leave set to 'None' to turn it off.")
+            tr("Press this key combo to open Preferences, ready to type in its search box.\n"
+               "With Preferences open behind other windows, it brings it to the front.\n"
+               "Leave set to 'None' to turn it off."))
         shortcuts.attach(label, 0, 2, 1, 1)
         self.prefs_hotkey_combo = self._shortcut_combo(label, PREFERENCES_KEYS,
                                                        "preferences_hotkey")
         shortcuts.attach(self.prefs_hotkey_combo, 1, 2, 1, 1)
 
         # Wake words (TuxTalk Labs): kept from apps only while they're on.
-        label = Gtk.Label(label="Pause wake word:", xalign=0)
+        label = Gtk.Label(label=tr("Pause wake word:"), xalign=0)
         label.set_tooltip_text(
-            "With the wake word on (TuxTalk Labs), press this key combo to stop\n"
-            "listening for it, and again to listen again. The tray menu does the same.\n"
-            "With the wake word off the combo does nothing and stays the apps'.\n"
-            "Leave set to 'None' to turn it off.")
+            tr("With the wake word on (TuxTalk Labs), press this key combo to stop\n"
+               "listening for it, and again to listen again. The tray menu does the same.\n"
+               "With the wake word off the combo does nothing and stays the apps'.\n"
+               "Leave set to 'None' to turn it off."))
         shortcuts.attach(label, 0, 3, 1, 1)
         self.wake_mute_combo = self._shortcut_combo(label, WAKE_MUTE_KEYS,
                                                     "wake_mute_hotkey")
@@ -360,12 +365,12 @@ class DictationTab(Tab):
 
     def _build_startup(self, grid):
         """Start at login, the card's first row."""
-        check = Gtk.CheckButton(label="Launch TuxTalk at login")
+        check = Gtk.CheckButton(label=tr("Launch TuxTalk at login"))
         check.set_active(self.config.get("launch_at_login", False))
         check.connect("toggled", lambda x: self.update_config("launch_at_login", x.get_active()))
-        check.set_tooltip_text("Automatically start TuxTalk when you log in to your desktop.\n"
-                               "Useful for having dictation always available.")
-        setting(grid, 0, check, "TuxTalk starts with your desktop, so your keys always work.")
+        check.set_tooltip_text(tr("Automatically start TuxTalk when you log in to your desktop.\n"
+                                  "Useful for having dictation always available."))
+        setting(grid, 0, check, tr("TuxTalk starts with your desktop, so your keys always work."))
 
     def show_saved(self):
         """Show what was just saved: the tray may have changed the model and
@@ -384,20 +389,20 @@ class DictationTab(Tab):
         """Power Saving at *row*: the tickbox, and under it the minutes and
         what happens then, hidden with it off (update_timeout_ui_state)."""
         check = self.timeout_check = Gtk.CheckButton(
-            label="Save power when dictation isn't used for a while")
+            label=tr("Save power when dictation isn't used for a while"))
         check.set_active(self.config.get("auto_timeout_enabled", False))
         check.connect("toggled",
                       lambda x: self.update_config("auto_timeout_enabled", x.get_active()))
         check.connect("toggled", self._on_auto_timeout_toggled)
         check.set_tooltip_text(
-            "Saves battery on a laptop: after the minutes below without dictating, the\n"
-            "speech model lets go of the processor and the graphics card. Your keys keep\n"
-            "working, and the next dictation loads it again.\n\n"
-            "On by default on laptops, off on desktop computers.")
-        row = setting(grid, row, check, "Lets the processor and graphics card rest after a "
-                      "while without dictating. On by default on laptops.")
+            tr("Saves battery on a laptop: after the minutes below without dictating, the\n"
+               "speech model lets go of the processor and the graphics card. Your keys keep\n"
+               "working, and the next dictation loads it again.\n\n"
+               "On by default on laptops, off on desktop computers."))
+        row = setting(grid, row, check, tr("Lets the processor and graphics card rest after a "
+                         "while without dictating. On by default on laptops."))
 
-        self.timeout_label = Gtk.Label(label="After", xalign=0)
+        self.timeout_label = Gtk.Label(label=tr("After"), xalign=0)
         self.timeout_spin = Gtk.SpinButton()
         self.timeout_spin.set_range(1, 60)
         self.timeout_spin.set_increments(1, 5)
@@ -406,8 +411,8 @@ class DictationTab(Tab):
             "auto_timeout_minutes", int(x.get_value())))
         self.timeout_spin.connect("scroll-event", lambda *a: True)  # no accidental changes
         self.timeout_spin.set_tooltip_text(
-            "Minutes without dictating before the speech model rests.")
-        self.timeout_minutes_label = Gtk.Label(label="minutes without dictating", xalign=0)
+            tr("Minutes without dictating before the speech model rests."))
+        self.timeout_minutes_label = Gtk.Label(label=tr("minutes without dictating"), xalign=0)
         self.timeout_minutes_label.set_mnemonic_widget(self.timeout_spin)
         minutes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         minutes.set_margin_start(28)
@@ -418,8 +423,8 @@ class DictationTab(Tab):
 
         self.timeout_note = Gtk.Label(xalign=0)
         self.timeout_note.set_text(
-            "Your keys keep working. The first dictation after a rest takes a few "
-            "seconds longer while the speech model loads again.")
+            tr("Your keys keep working. The first dictation after a rest takes a few "
+               "seconds longer while the speech model loads again."))
         self.timeout_note.set_line_wrap(True)
         self.timeout_note.set_max_width_chars(70)
         self.timeout_note.set_opacity(0.7)
@@ -499,13 +504,19 @@ class DictationTab(Tab):
         saved key that ends in the other's key is cleared on the next load."""
         if not key:
             return None
-        role, other_role = ("hold", "toggle") if setting == "hotkey" else ("toggle", "hold")
+        hold = setting == "hotkey"
         if key == other:
-            return (f"{key} is already your {other_role} key",
-                    f"Pick another key, or give the {other_role} key another one first.")
+            if hold:
+                return (tr("{key} is already your toggle key").format(key=key),
+                        tr("Pick another key, or give the toggle key another one first."))
+            return (tr("{key} is already your hold key").format(key=key),
+                    tr("Pick another key, or give the hold key another one first."))
         from .prefs_key_capture import refusal_for
         why = refusal_for(key, other, self.config)
-        return (f"{key} can't be your {role} key", why) if why else None
+        if not why:
+            return None
+        return (tr("{key} can't be your hold key") if hold
+                else tr("{key} can't be your toggle key")).format(key=key), why
 
     def _press_a_key(self, combo, setting, other, shown):
         """"Other key or combination…": ask for the key by pressing it
@@ -522,13 +533,13 @@ class DictationTab(Tab):
     def _update_shortcuts_summary(self):
         """The keys beside the More shortcuts button, as they are now."""
         def key(combo):
-            return combo.get_active_id() or "off"
-        wake = (f" · wake word {key(self.wake_mute_combo)}" if wake_words.offered()
-                else "")
-        self.shortcuts_fold.set_summary(GLib.markup_escape_text(
-            f"cheat sheet {key(self.vc_hotkey_combo)}"
-            f" · paste last {key(self.pl_hotkey_combo)}"
-            f" · Preferences {key(self.prefs_hotkey_combo)}{wake}"))
+            return combo.get_active_id() or tr("off")
+        parts = [tr("cheat sheet {key}").format(key=key(self.vc_hotkey_combo)),
+                 tr("paste last {key}").format(key=key(self.pl_hotkey_combo)),
+                 tr("Preferences {key}").format(key=key(self.prefs_hotkey_combo))]
+        if wake_words.offered():
+            parts.append(tr("wake word {key}").format(key=key(self.wake_mute_combo)))
+        self.shortcuts_fold.set_summary(GLib.markup_escape_text(" · ".join(parts)))
 
     def _on_auto_timeout_toggled(self, checkbox):
         """Show or hide the minutes with the Power Saving tickbox."""
@@ -611,17 +622,21 @@ class DictationTab(Tab):
         if answer.get("ok"):
             logger.info("Updated the hotkey helper from the hotkey question")
             return True
-        later = (f"{_needs(unheard)} it. You can update it later: System tab, "
-                 f"Show system check, {UPDATE_HELPER_LABEL}.")
+        later = (tr("{keys} needs it. You can update it later: System tab, Show system "
+                    "check, {button}.") if len(unheard) == 1
+                 else tr("{keys} need it. You can update it later: System tab, Show system "
+                         "check, {button}.")).format(keys=listed(unheard),
+                                                    button=UPDATE_HELPER_LABEL)
         if not finished:
             # Past pkexec's own time-out the script can still be running as root.
             gave_up.append(True)
-            show_message(self.window, Gtk.MessageType.WARNING, "The update is taking a while",
-                         "It may still finish by itself. If it doesn't, update it later: "
-                         f"System tab, Show system check, {UPDATE_HELPER_LABEL}.")
+            show_message(self.window, Gtk.MessageType.WARNING, tr("The update is taking a while"),
+                         tr("It may still finish by itself. If it doesn't, update it later: "
+                            "System tab, Show system check, {button}.").format(
+                                button=UPDATE_HELPER_LABEL))
             return False
         message = answer["message"]
-        show_message(self.window, Gtk.MessageType.WARNING, "The hotkey helper wasn't updated",
+        show_message(self.window, Gtk.MessageType.WARNING, tr("The hotkey helper wasn't updated"),
                      later if "cancelled" in message.lower() else f"{message}\n\n{later}")
         return False
 
@@ -660,10 +675,11 @@ class DictationTab(Tab):
         else:
             dialog.format_secondary_text(text)
         if update or offer_test:
-            dialog.add_button("Not Now", Gtk.ResponseType.CANCEL)
-            dialog.add_button("Update Helper" if update else "Test Now", Gtk.ResponseType.OK)
+            dialog.add_button(tr("Not Now"), Gtk.ResponseType.CANCEL)
+            dialog.add_button(tr("Update Helper") if update else tr("Test Now"),
+                              Gtk.ResponseType.OK)
         else:
-            dialog.add_button("OK", Gtk.ResponseType.CANCEL)
+            dialog.add_button(tr("OK"), Gtk.ResponseType.CANCEL)
         dialog.set_default_response(Gtk.ResponseType.OK if update or offer_test
                                     else Gtk.ResponseType.CANCEL)
         answer = dialog.run()

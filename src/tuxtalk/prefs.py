@@ -21,6 +21,7 @@ from gi.repository import Gtk, Gdk, GLib
 
 from . import config, prefs_ipc, ui_style
 from .config import ConfigNotLoadedError, rewrite_config
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
 from .prefs_ai import AiSwitch
@@ -161,7 +162,7 @@ class PreferencesWindow:
         """Read the settings, build the window and show it."""
         ui_style.prefer_dark_theme()
 
-        self.window = Gtk.Window(title="TuxTalk Preferences")
+        self.window = Gtk.Window(title=tr("TuxTalk Preferences"))
         self.window.set_name("preferences_window")
         # Size is set in create_ui (_fit_to_screen), once the content can be measured.
         self.window.set_position(Gtk.WindowPosition.CENTER)
@@ -307,7 +308,7 @@ class PreferencesWindow:
             # config.load_config()'s repair path is what knows how to recover
             # this safely.
             logger.warning(f"Refusing to save over an unreadable config: {e}")
-            self._save_error = f"Your settings file could not be read: {e}"
+            self._save_error = tr("Your settings file could not be read:") + f" {e}"
             return False
         except Exception as e:
             logger.error(f"Could not save the config: {e}")
@@ -336,7 +337,7 @@ class PreferencesWindow:
         vbox.set_margin_bottom(20)
 
         title = Gtk.Label()
-        title.set_markup("<big><b>TuxTalk Preferences</b></big>")
+        title.set_markup(tr("<big><b>TuxTalk Preferences</b></big>"))
         vbox.pack_start(title, False, False, 0)
 
         # Above the tabs: a setting known by name may be on any of them.
@@ -377,9 +378,9 @@ class PreferencesWindow:
         self.dictation_tab = DictationTab(self)
         self.audio_tab = AudioTab(self)
         self.text_tab = TextTab(self)
-        for tab, name, icon in ((self.dictation_tab, "Dictation", "🎙️"),
-                                (self.audio_tab, "Sound", "🔊"),
-                                (self.text_tab, "Text", "✍️")):
+        for tab, name, icon in ((self.dictation_tab, tr("Dictation"), "🎙️"),
+                                (self.audio_tab, tr("Sound"), "🔊"),
+                                (self.text_tab, tr("Text"), "✍️")):
             add(tab, name, icon, self._scrollable_tab(tab.build()))
 
         # Words tab (Your Words and the snippets). Its lists have scrolls of
@@ -389,17 +390,17 @@ class PreferencesWindow:
         self.words_tab = WordsTab(self)
         words_page = self._scrollable_tab(self.words_tab.build(), capture_wheel=False)
         words_page.set_propagate_natural_height(True)
-        add(self.words_tab, "Words", "📖", words_page)
+        add(self.words_tab, tr("Words"), "📖", words_page)
 
         tabs = []
         # No Labs on the Flatpak: its portal input can't see Shift or send
         # Ctrl+C, so none of the experiments work there yet.
         self.labs_tab = None if os.environ.get("FLATPAK_ID") else LabsTab(self)
         if self.labs_tab is not None:
-            tabs.append((self.labs_tab, "Labs", "🧪"))
+            tabs.append((self.labs_tab, tr("Labs"), "🧪"))
         self.stats_tab = StatsTab(self)
         self.system_tab = SystemTab(self)
-        tabs += [(self.stats_tab, "Stats", "📊"), (self.system_tab, "System", "🛠️")]
+        tabs += [(self.stats_tab, tr("Stats"), "📊"), (self.system_tab, tr("System"), "🛠️")]
         for tab, name, icon in tabs:
             add(tab, name, icon, self._scrollable_tab(tab.build()))
         # Connected once every tab is built: appending the first page shows it.
@@ -414,18 +415,18 @@ class PreferencesWindow:
         button_box.set_margin_top(10)
         button_box.set_margin_bottom(15)
 
-        help_btn = Gtk.Button(label="Help")
+        help_btn = Gtk.Button(label=tr("Help"))
         help_btn.connect("clicked", self.on_help)
         help_btn.get_child().set_xalign(0.5)
-        help_btn.set_tooltip_text("Open TuxTalk help documentation")
+        help_btn.set_tooltip_text(tr("Open TuxTalk help documentation"))
         button_box.pack_start(help_btn, False, False, 0)
 
         button_box.pack_start(Gtk.Label(), True, True, 0)     # the rest to the right
 
-        cancel_btn = Gtk.Button(label="Cancel")
+        cancel_btn = Gtk.Button(label=tr("Cancel"))
         cancel_btn.connect("clicked", self.on_cancel)
 
-        apply_btn = Gtk.Button(label="Apply")
+        apply_btn = Gtk.Button(label=tr("Apply"))
         apply_btn.connect("clicked", self.on_apply)
 
         self.ok_btn = Gtk.Button(label="OK")
@@ -608,9 +609,10 @@ class PreferencesWindow:
             return
         self._config_at_open["launch_at_login"] = before
         show_message(self.window, Gtk.MessageType.WARNING,
-                     "Start at login wasn't " + ("turned on" if enable else "turned off"),
-                     "Your other settings are saved. Apply tries this again; "
-                     "TuxTalk's log says what went wrong.")
+                     tr("Start at login wasn't turned on") if enable
+                     else tr("Start at login wasn't turned off"),
+                     tr("Your other settings are saved. Apply tries this again; "
+                        "TuxTalk's log says what went wrong."))
 
     def _autostart_pending(self):
         """True after a save whose start-at-login change failed: it's still
@@ -645,14 +647,14 @@ class PreferencesWindow:
     def _show_save_error(self):
         """Say the settings weren't saved, and why (disk full, read-only
         folder…): that's what the user needs to fix it."""
-        show_message(self.window, Gtk.MessageType.ERROR, "Failed to save settings!",
+        show_message(self.window, Gtk.MessageType.ERROR, tr("Failed to save settings!"),
                      self._save_error)
 
     def _say_restart_failed(self):
         """The settings are saved, but the dictation service didn't restart."""
         show_message(self.window, Gtk.MessageType.WARNING,
-                     "Settings saved, but service restart failed!",
-                     "You may need to manually restart the service.")
+                     tr("Settings saved, but service restart failed!"),
+                     tr("You may need to manually restart the service."))
 
     def _release(self):
         """The window closes: stop the microphone tests and let go of the
@@ -701,11 +703,12 @@ class PreferencesWindow:
     def ask_apply_before_closing(self):
         """"apply", "discard", or "keep" (also when the question is closed)."""
         response = show_message(
-            self.window, Gtk.MessageType.QUESTION, "Apply your changes before closing?",
-            "You changed some settings but haven't applied them. "
-            "If you close without applying, they're lost.",
-            [("Keep Editing", Gtk.ResponseType.CANCEL), ("Discard", Gtk.ResponseType.REJECT),
-             ("Apply", Gtk.ResponseType.OK)],
+            self.window, Gtk.MessageType.QUESTION, tr("Apply your changes before closing?"),
+            tr("You changed some settings but haven't applied them. "
+               "If you close without applying, they're lost."),
+            [(tr("Keep Editing"), Gtk.ResponseType.CANCEL),
+             (tr("Discard"), Gtk.ResponseType.REJECT),
+             (tr("Apply"), Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
         return {Gtk.ResponseType.OK: "apply",
                 Gtk.ResponseType.REJECT: "discard"}.get(response, "keep")
@@ -737,7 +740,7 @@ class PreferencesWindow:
         from .settings_schema import needs_service_restart
 
         if not needs_service_restart(changed):
-            logger.info(f"Applied without restart: {sorted(changed) or 'no changes'}")
+            logger.info(f"Applied without restart: {sorted(changed) or tr('no changes')}")
             return True
 
         self._restarts_asked += 1
@@ -866,10 +869,10 @@ class PreferencesWindow:
             # (A hotkey question stands in for this.) Whether the service
             # really restarted, not just that the change applied.
             from .settings_schema import needs_service_restart
-            show_message(self.window, Gtk.MessageType.INFO, "Settings applied successfully!",
-                         "Dictation is restarting with the new settings."
+            show_message(self.window, Gtk.MessageType.INFO, tr("Settings applied successfully!"),
+                         tr("Dictation is restarting with the new settings.")
                          if needs_service_restart(changed)
-                         else "Your changes are already in effect.")
+                         else tr("Your changes are already in effect."))
 
     def on_cancel(self, button):
         """Close without saving."""

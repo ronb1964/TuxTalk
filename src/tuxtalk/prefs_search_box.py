@@ -13,6 +13,7 @@ from gi.repository import GLib, Gtk
 
 from . import cards, prefs_search, search_pane, word_search
 from .help_dialog import show_help_dialog
+from .i18n import tr
 from .prefs_tab import description
 
 # A setting gone to is lit a moment (prefs_style.css's .prefs-found).
@@ -123,7 +124,8 @@ def _results_page(found, query, on_pick):
                            False, False, 0)
     buttons = [_result(setting, query, on_pick) for setting in found]
     # What a setting is for, or how to do something, may be in Help.
-    in_help = Gtk.Button(label=f"Search Help for “{query}”", halign=Gtk.Align.START)
+    in_help = Gtk.Button(label=tr("Search Help for “{query}”").format(query=query),
+                         halign=Gtk.Align.START)
     in_help.set_margin_top(8)
     in_help.connect("clicked", lambda _b: show_help_dialog(query=query))
     buttons.append(in_help)
@@ -165,8 +167,8 @@ def search_box(window, notebook):
                  if prefs_search.can_show(setting, notebook)]
         return prefs_search.search(shown, query)
     pane = search_pane.SearchPane(window, notebook,
-                                  "Search settings, like “microphone” or “numbers”",
-                                  "Search Preferences", find=find, results_page=_results_page,
+                                  tr("Search settings, like “microphone” or “numbers”"),
+                                  tr("Search Preferences"), find=find, results_page=_results_page,
                                   count_line=count_line,
                                   go_to=lambda setting: _go_to(notebook, setting, pane.box))
     return pane

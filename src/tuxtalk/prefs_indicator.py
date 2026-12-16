@@ -7,16 +7,19 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk
 
 from . import desktop_detect, ui_style
+from .i18n import tr
 from .prefs_tab import Tab, dropdown, fold, tip_label
 from .settings_schema import CLASSIC_CYAN_HEX
 
-_SIZES = (("small", "Small (60%)"), ("medium", "Medium (100%)"), ("large", "Large (140%)"))
-_STYLES = (("orb", "Glowing orb"), ("crisp_orb", "Crisp orb"), ("waveform", "Waveform"),
-           ("bars", "Frequency bars"), ("radial", "Radial"))
-_POSITIONS = (("center", "Center"), ("top-left", "Top Left"), ("top-center", "Top Center"),
-              ("top-right", "Top Right"), ("bottom-left", "Bottom Left"),
-              ("bottom-center", "Bottom Center"), ("bottom-right", "Bottom Right"),
-              ("left-center", "Left Center"), ("right-center", "Right Center"))
+_SIZES = (("small", tr("Small (60%)")), ("medium", tr("Medium (100%)")),
+          ("large", tr("Large (140%)")))
+_STYLES = (("orb", tr("Glowing orb")), ("crisp_orb", tr("Crisp orb")),
+           ("waveform", tr("Waveform")), ("bars", tr("Frequency bars")), ("radial", tr("Radial")))
+_POSITIONS = (("center", tr("Center")), ("top-left", tr("Top Left")),
+              ("top-center", tr("Top Center")),
+              ("top-right", tr("Top Right")), ("bottom-left", tr("Bottom Left")),
+              ("bottom-center", tr("Bottom Center")), ("bottom-right", tr("Bottom Right")),
+              ("left-center", tr("Left Center")), ("right-center", tr("Right Center")))
 
 # The picker's preset swatches. The classic cyan is first on purpose: one
 # click away without knowing a hex code.
@@ -81,8 +84,8 @@ class IndicatorSettings(Tab):
         """Open the window over Preferences."""
         if self.dialog is None:
             self.dialog = Gtk.Dialog(
-                title="Recording Indicator", transient_for=self.window, modal=True)
-            self.dialog.add_button("Done", Gtk.ResponseType.CLOSE)
+                title=tr("Recording Indicator"), transient_for=self.window, modal=True)
+            self.dialog.add_button(tr("Done"), Gtk.ResponseType.CLOSE)
             self.dialog.get_content_area().pack_start(self.grid, True, True, 0)
             # Closing only hides it: its controls stay part of Preferences.
             self.dialog.connect("response", lambda w, _r: w.hide())
@@ -110,13 +113,14 @@ class IndicatorSettings(Tab):
         # of its popup.
         size = self._setting_dropdown("indicator_size", "medium", _SIZES)
         _row_label(grid, row, tip_label(
-            "Size", "Choose the size of the recording indicator.\nMedium is the default size."),
+            tr("Size"),
+            tr("Choose the size of the recording indicator.\nMedium is the default size.")),
             size)
         grid.attach(size, 1, row, 1, 1)
         style = self._setting_dropdown("indicator_style", "orb", _STYLES)
         _row_label(grid, row + 1, tip_label(
-            "Style", "Choose how the recording indicator looks.\nGlowing orb is the "
-            "default; Crisp orb\nstays sharp on a scaled screen."), style)
+            tr("Style"), tr("Choose how the recording indicator looks.\nGlowing orb is the "
+                            "default; Crisp orb\nstays sharp on a scaled screen.")), style)
         grid.attach(style, 1, row + 1, 1, 1)
         return row + 2
 
@@ -126,9 +130,9 @@ class IndicatorSettings(Tab):
         # An older config can still hold 'cyan'; it shows as Custom.
         mode = self.config.get("indicator_color_mode", "custom")
         self._color_mode_combo = self._dropdown(
-            (("system", "Use system accent color"), ("custom", "Custom color")),
+            (("system", tr("Use system accent color")), ("custom", tr("Custom color"))),
             mode if mode in ("system", "custom") else "custom")
-        _row_label(grid, row, "Color:", self._color_mode_combo)
+        _row_label(grid, row, tr("Color:"), self._color_mode_combo)
         grid.attach(self._color_mode_combo, 1, row, 1, 1)
 
         # The swatch is always shown: in Custom mode the chosen color, in
@@ -137,26 +141,26 @@ class IndicatorSettings(Tab):
         # changing color is one click without the dropdown.
         color_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self._color_btn = Gtk.ColorButton()
-        _row_label(grid, row + 1, "Custom color:", self._color_btn)
+        _row_label(grid, row + 1, tr("Custom color:"), self._color_btn)
         self._color_btn.set_halign(Gtk.Align.START)
         self._color_btn.set_size_request(64, 30)
-        self._color_btn.set_tooltip_text("Click to choose a custom color")
+        self._color_btn.set_tooltip_text(tr("Click to choose a custom color"))
         self._color_btn.add_palette(Gtk.Orientation.HORIZONTAL, len(_PRESET_COLORS),
                                     [_rgba(c) for c in _PRESET_COLORS])
         self._color_btn.connect("color-set", self._on_color_set)
         color_box.pack_start(self._color_btn, False, False, 0)
 
-        color_hint = Gtk.Label(label="← click to choose", xalign=0)
+        color_hint = Gtk.Label(label=tr("← click to choose"), xalign=0)
         color_hint.get_style_context().add_class("dim-label")
         color_box.pack_start(color_hint, False, False, 0)
 
         # The classic cyan is the one color whose identity matters, and a grid
         # of unlabeled swatches can't announce it. A plainly worded link
         # returns to it in one click, no hex knowledge needed.
-        reset_btn = Gtk.Button(label="Reset to classic cyan")
+        reset_btn = Gtk.Button(label=tr("Reset to classic cyan"))
         reset_btn.set_relief(Gtk.ReliefStyle.NONE)
         reset_btn.get_style_context().add_class("dim-label")
-        reset_btn.set_tooltip_text("Set the color back to TuxTalk's original cyan")
+        reset_btn.set_tooltip_text(tr("Set the color back to TuxTalk's original cyan"))
         reset_btn.connect("clicked", self._reset_color_to_classic)
         color_box.pack_start(reset_btn, False, False, 0)
         grid.attach(color_box, 1, row + 1, 1, 1)
@@ -216,9 +220,9 @@ class IndicatorSettings(Tab):
     def _build_response(self, grid, row):
         """How strongly the animation follows the voice. Returns the next row."""
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.5, 2.0, 0.1)
-        _row_label(grid, row, "Animation response:", scale,
-                   "How strongly the indicator's animation moves with your voice.\n"
-                   "It doesn't change what the microphone hears.")
+        _row_label(grid, row, tr("Animation response:"), scale,
+                   tr("How strongly the indicator's animation moves with your voice.\n"
+                      "It doesn't change what the microphone hears."))
         scale.set_value(self.config.get("indicator_sensitivity", 1.0))
         scale.set_hexpand(True)
         scale.connect("value-changed", lambda s: self.update_config(
@@ -230,21 +234,21 @@ class IndicatorSettings(Tab):
         """Position, greyed with a warning where the indicator can't be moved.
         Returns the next row."""
         combo = self._setting_dropdown("indicator_position", "center", _POSITIONS)
-        _row_label(grid, row, "Position:", combo)
+        _row_label(grid, row, tr("Position:"), combo)
         if can_move:
-            combo.set_tooltip_text("Choose where the recording indicator appears on screen.")
+            combo.set_tooltip_text(tr("Choose where the recording indicator appears on screen."))
         else:
             combo.set_tooltip_text(
-                "Position cannot be set on this system. The indicator appears centred instead.")
+                tr("Position cannot be set on this system. The indicator appears centred instead."))
             combo.set_sensitive(False)
         grid.attach(combo, 1, row, 1, 1)
         if can_move:
             return row + 1
         # On GNOME the extension places it, a fix the user can make.
         warning = Gtk.Label(
-            label=("⚠️ The indicator appears centred until the TuxTalk GNOME extension is on"
+            label=(tr("⚠️ The indicator appears centred until the TuxTalk GNOME extension is on")
                    if desktop_detect.is_gnome() else
-                   "⚠️ XWayland is not available, so the indicator always appears centred"),
+                   tr("⚠️ XWayland is not available, so the indicator always appears centred")),
             xalign=0)
         warning.set_line_wrap(True)
         warning.set_max_width_chars(60)
@@ -255,13 +259,13 @@ class IndicatorSettings(Tab):
     def _build_follow_window(self, grid, row, can_move):
         """Show it in the window being dictated into (recording_indicator.
         _follow_target), greyed with Position. Returns the next row."""
-        check = Gtk.CheckButton(label="Follows the window you\u2019re dictating into")
+        check = Gtk.CheckButton(label=tr("Follows the window you\u2019re dictating into"))
         check.set_active(bool(self.config.get("indicator_follows_window", True)))
         check.set_tooltip_text(
-            "Shows the recording indicator in the window you're dictating into, wherever it\n"
-            "is on the screen. The position above applies inside that window; the offset\n"
-            "doesn't. When TuxTalk can't tell where the window is, the usual position and\n"
-            "offset are used.")
+            tr("Shows the recording indicator in the window you're dictating into, wherever it\n"
+               "is on the screen. The position above applies inside that window; the offset\n"
+               "doesn't. When TuxTalk can't tell where the window is, the usual position and\n"
+               "offset are used."))
         check.connect("toggled", lambda c: self.update_config(
             "indicator_follows_window", c.get_active()))
         check.set_sensitive(can_move)
@@ -271,18 +275,18 @@ class IndicatorSettings(Tab):
     def _build_fine_position(self, grid, row, can_move):
         """The offsets from the chosen position and Reset to 0. So rarely
         wanted that they're in a closed fold."""
-        self.position_fold = fold(grid, row, "Show fine position",
-                                            "Hide fine position")
+        self.position_fold = fold(grid, row, tr("Show fine position"),
+                                            tr("Hide fine position"))
         fine = self.position_fold.content
-        across = self._offset_row(fine, 0, "Horizontal offset (pixels):",
-                                  "indicator_offset_x", "+ moves it right, − moves it left")
-        up = self._offset_row(fine, 1, "Vertical offset (pixels):",
-                              "indicator_offset_y", "+ moves it up, − moves it down")
+        across = self._offset_row(fine, 0, tr("Horizontal offset (pixels):"),
+                                  "indicator_offset_x", tr("+ moves it right, − moves it left"))
+        up = self._offset_row(fine, 1, tr("Vertical offset (pixels):"),
+                              "indicator_offset_y", tr("+ moves it up, − moves it down"))
         for spin in (across, up):
             spin.set_sensitive(can_move)
         # Setting both boxes fires their value-changed handlers, which save.
-        reset = Gtk.Button(label="Reset to 0")
-        reset.set_tooltip_text("Put the indicator back exactly at the chosen position.")
+        reset = Gtk.Button(label=tr("Reset to 0"))
+        reset.set_tooltip_text(tr("Put the indicator back exactly at the chosen position."))
         reset.set_halign(Gtk.Align.START)
         reset.set_sensitive(can_move)
         reset.connect("clicked", lambda _b: (across.set_value(0), up.set_value(0)))
@@ -319,6 +323,8 @@ class IndicatorSettings(Tab):
         """How far the offsets move the indicator, beside Show fine position."""
         x = int(self.config.get("indicator_offset_x", 0))
         y = int(self.config.get("indicator_offset_y", 0))   # screen pixels: + is down
-        moves = [f"{abs(x)} px {'right' if x > 0 else 'left'}"] if x else []
-        moves += [f"{abs(y)} px {'down' if y > 0 else 'up'}"] if y else []
-        self.position_fold.set_summary(", ".join(moves) or "not moved")
+        moves = [(tr("{count} px right") if x > 0 else tr("{count} px left")).format(
+            count=abs(x))] if x else []
+        moves += [(tr("{count} px down") if y > 0 else tr("{count} px up")).format(
+            count=abs(y))] if y else []
+        self.position_fold.set_summary(", ".join(moves) or tr("not moved"))

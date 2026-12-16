@@ -13,6 +13,7 @@ from gi.repository import GLib, Gtk, Pango
 from . import installation, source_install
 from .desktop_detect import is_gnome
 from .home_paths import tilde
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
 from .prefs_system_check import SystemCheck
@@ -47,26 +48,28 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     from . import update_ui
     method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
     if method == "pkexec_package":
-        return ("Check for Updates installs the new .deb or .rpm through your package "
-                "manager, with your password.")
+        return (tr("Check for Updates installs the new .deb or .rpm through your package "
+                   "manager, with your password."))
     if install_type == "appimage" and method == "manual":
-        return "Installed with appimg: update TuxTalk with appimg update."
+        return tr("Installed with appimg: update TuxTalk with appimg update.")
     if install_type == "system":
         pkg = owner()
         if pkg:
-            return f"Installed from the AUR: update with your AUR helper (yay -S {pkg})."
-        return "Installed by your system's package manager: update TuxTalk with it."
+            return tr("Installed from the AUR: update with your AUR helper "
+                      "(yay -S {package}).").format(package=pkg)
+        return tr("Installed by your system's package manager: update TuxTalk with it.")
     if install_type == "source" and not source_install.in_venv():
-        return "Installed from source: update it the way you installed it."
+        return tr("Installed from source: update it the way you installed it.")
     return {
-        "appimage": "Updates install and TuxTalk restarts by itself.",
-        "package": ("Installed from a package: update TuxTalk with your system's package "
-                    "manager, or from the release page."),
-        "source": ("Installed from source: Check for Updates shows the command that "
-                   "installs the new version."),
-        "aur": "Installed from the AUR: update with your AUR helper (yay -S tuxtalk-appimage).",
-        "flatpak": "Installed as a Flatpak: update with flatpak update or your software center.",
-    }.get(install_type, "Development version: update with git pull.")
+        "appimage": tr("Updates install and TuxTalk restarts by itself."),
+        "package": (tr("Installed from a package: update TuxTalk with your system's package "
+                       "manager, or from the release page.")),
+        "source": (tr("Installed from source: Check for Updates shows the command that "
+                      "installs the new version.")),
+        "aur": tr("Installed from the AUR: update with your AUR helper (yay -S tuxtalk-appimage)."),
+        "flatpak": tr("Installed as a Flatpak: update with flatpak update or your software "
+                      "center."),
+    }.get(install_type, tr("Development version: update with git pull."))
 
 
 def _how_it_updates(install_type):
@@ -76,7 +79,7 @@ def _how_it_updates(install_type):
     row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     row.pack_start(_dim(how_it_updates_text(install_type)), False, True, 0)
     changelog_link = Gtk.LinkButton.new_with_label(
-        update_checker.get_releases_url(), "Full changelog")
+        update_checker.get_releases_url(), tr("Full changelog"))
     follow_links(changelog_link)
     changelog_link.set_valign(Gtk.Align.CENTER)
     row.pack_start(changelog_link, False, False, 0)
@@ -90,11 +93,11 @@ class SystemTab(Tab):
     def _build_backup(self, vbox):
         """Backup: a file of the settings to keep or take to another computer,
         and the folder Save Backup and Load Backup open in."""
-        vbox.pack_start(_dim("Your settings, snippets, Your Words and stats in one "
-                             "file, to keep or to load on another computer."), False, False, 0)
+        vbox.pack_start(_dim(tr("Your settings, snippets, Your Words and stats in one "
+                                "file, to keep or to load on another computer.")), False, False, 0)
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        for text, handler in (("Save Backup…", self._on_save_backup_clicked),
-                              ("Load Backup…", self._on_load_backup_clicked)):
+        for text, handler in ((tr("Save Backup…"), self._on_save_backup_clicked),
+                              (tr("Load Backup…"), self._on_load_backup_clicked)):
             button = Gtk.Button(label=text)
             button.connect("clicked", handler)
             row.pack_start(button, False, False, 0)
@@ -105,11 +108,11 @@ class SystemTab(Tab):
 
         # Picked here, or taken from wherever a backup was last saved.
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.pack_start(Gtk.Label(label="Backup folder:", xalign=0), False, False, 0)
+        row.pack_start(Gtk.Label(label=tr("Backup folder:"), xalign=0), False, False, 0)
         self.backup_folder_label = Gtk.Label(xalign=0)
         self.backup_folder_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
         row.pack_start(self.backup_folder_label, True, True, 0)
-        change_btn = Gtk.Button(label="Change Folder…")
+        change_btn = Gtk.Button(label=tr("Change Folder…"))
         change_btn.connect("clicked", self._on_change_backup_folder_clicked)
         row.pack_end(change_btn, False, False, 0)
         self._show_backup_folder()
@@ -120,21 +123,21 @@ class SystemTab(Tab):
         backups in the backup folder and the copies the tray takes when it
         starts (settings_backup.py), to go back to."""
         from . import settings_backup
-        heading = subheading("Earlier settings")
+        heading = subheading(tr("Earlier settings"))
         heading.set_margin_top(10)
         vbox.pack_start(heading, False, False, 0)
-        vbox.pack_start(_dim(f"Your backups in the backup folder, and the copies TuxTalk "
-                             f"saves by itself when it starts (the last "
-                             f"{settings_backup.KEEP}). Go back to one if a change or an "
-                             f"update went wrong."), False, False, 0)
+        vbox.pack_start(_dim(tr("Your backups in the backup folder, and the copies TuxTalk "
+                                "saves by itself when it starts (the last {count}). Go back "
+                                "to one if a change or an update went wrong.").format(
+                                    count=settings_backup.KEEP)), False, False, 0)
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.earlier_combo = dropdown(Gtk.ComboBoxText())
         # Named by the heading above it, for a screen reader and the search.
         heading.set_mnemonic_widget(self.earlier_combo)
-        self.earlier_combo.get_accessible().set_name("Earlier settings")
+        self.earlier_combo.get_accessible().set_name(tr("Earlier settings"))
         row.pack_start(self.earlier_combo, False, False, 0)
-        self.restore_btn = Gtk.Button(label="Restore")
-        self.restore_btn.get_accessible().set_name("Restore earlier settings")
+        self.restore_btn = Gtk.Button(label=tr("Restore"))
+        self.restore_btn.get_accessible().set_name(tr("Restore earlier settings"))
         self.restore_btn.connect("clicked", self._on_restore_earlier_clicked)
         row.pack_start(self.restore_btn, False, False, 0)
         vbox.pack_start(row, False, False, 0)
@@ -147,11 +150,11 @@ class SystemTab(Tab):
         self._restore_points = {p.path: p for p in settings_backup.restore_points()}
         self.earlier_combo.remove_all()
         for point in self._restore_points.values():
-            what = "your backup" if point.kind == "file" else "automatic"
+            what = tr("your backup") if point.kind == "file" else "automatic"
             self.earlier_combo.append(
                 point.path, f"{settings_backup.when_label(point.when)} — {what}")
         if not self._restore_points:
-            self.earlier_combo.append("", "None yet")
+            self.earlier_combo.append("", tr("None yet"))
         self.earlier_combo.set_active(0)
         self.earlier_combo.set_sensitive(bool(self._restore_points))
         self.restore_btn.set_sensitive(bool(self._restore_points))
@@ -162,10 +165,11 @@ class SystemTab(Tab):
         when = settings_backup.last_saved()
         if when:
             self.last_backup_label.set_markup(
-                f'<span color="#6db896">Last saved: {settings_backup.when_label(when)}</span>')
+                '<span color="#6db896">' + tr("Last saved: {when}").format(
+                    when=settings_backup.when_label(when)) + '</span>')
         else:
             self.last_backup_label.set_markup(
-                f'<span color="{WARNING_AMBER}">Last saved: never</span>')
+                f'<span color="{WARNING_AMBER}">' + tr("Last saved: never") + '</span>')
 
     def _pick_file(self, title, save_name=None, folder_only=False):
         """The desktop's own file dialog (a portal in the Flatpak), starting
@@ -182,7 +186,7 @@ class SystemTab(Tab):
             chooser.set_current_folder(folder)
         if not folder_only:
             zips = Gtk.FileFilter()
-            zips.set_name("TuxTalk backups (*.zip)")
+            zips.set_name(tr("TuxTalk backups (*.zip)"))
             zips.add_pattern("*.zip")
             chooser.add_filter(zips)
         if save_name:
@@ -202,20 +206,20 @@ class SystemTab(Tab):
             self.backup_folder_label.set_tooltip_text(folder)
         else:
             self.backup_folder_label.set_markup(
-                '<span color="#888888">the folder you save your first backup to</span>')
+                tr('<span color="#888888">the folder you save your first backup to</span>'))
             self.backup_folder_label.set_tooltip_text(
-                "Pick one now with Change Folder…, or save a backup and its folder is used")
+                tr("Pick one now with Change Folder…, or save a backup and its folder is used"))
 
     def _on_change_backup_folder_clicked(self, _button):
         """Browse to a folder; saved straight away, like Save Backup itself."""
         from .settings_backup import set_backup_folder
-        folder = self._pick_file("Choose the Folder for TuxTalk Backups", folder_only=True)
+        folder = self._pick_file(tr("Choose the Folder for TuxTalk Backups"), folder_only=True)
         if not folder:
             return
         try:
             set_backup_folder(folder)
         except OSError as e:
-            show_message(self.window, Gtk.MessageType.ERROR, "The folder wasn't saved", str(e))
+            show_message(self.window, Gtk.MessageType.ERROR, tr("The folder wasn't saved"), str(e))
             return
         self._show_backup_folder()
         self._fill_restore_list()       # the backups already in that folder
@@ -225,21 +229,21 @@ class SystemTab(Tab):
         .zip, whose folder becomes the backup folder."""
         from . import settings_backup
         name = settings_backup.suggested_name()
-        path = self._pick_file("Save TuxTalk Backup", save_name=name)
+        path = self._pick_file(tr("Save TuxTalk Backup"), save_name=name)
         if not path:
             return
         if not path.lower().endswith(".zip"):
             path += ".zip"
             # The file dialog only asked about the name as typed, not this one.
             if os.path.exists(path) and show_message(
-                    self.window, Gtk.MessageType.QUESTION, "Replace the existing backup?",
-                    f"{path} already exists. Saving replaces it.",
+                    self.window, Gtk.MessageType.QUESTION, tr("Replace the existing backup?"),
+                    tr("{path} already exists. Saving replaces it.").format(path=path),
                     Gtk.ButtonsType.OK_CANCEL) != Gtk.ResponseType.OK:
                 return
         try:
             settings_backup.write_backup(path)
         except (settings_backup.BackupError, OSError) as e:
-            show_message(self.window, Gtk.MessageType.ERROR, "The backup wasn't saved", str(e))
+            show_message(self.window, Gtk.MessageType.ERROR, tr("The backup wasn't saved"), str(e))
             return
         # Saving somewhere else makes that the backup folder too, so the next
         # Save Backup and Load Backup open where this one went.
@@ -250,20 +254,22 @@ class SystemTab(Tab):
         self._show_backup_folder()
         self._show_last_backup()
         self._fill_restore_list()       # saved into the backup folder: listed now
-        show_message(self.window, Gtk.MessageType.INFO, "Backup saved",
-                     f"Your settings, snippets, Your Words and stats are in:\n{path}")
+        show_message(self.window, Gtk.MessageType.INFO, tr("Backup saved"),
+                     tr("Your settings, snippets, Your Words and stats are in:\n{path}").format(
+                         path=path))
 
     def _on_load_backup_clicked(self, _button):
         """Load Backup…: after saying when and by which version it was made,
         and asking, the backup replaces the settings (_restore_backup)."""
         from . import settings_backup
-        path = self._pick_file("Load TuxTalk Backup")
+        path = self._pick_file(tr("Load TuxTalk Backup"))
         if not path:
             return
         try:
             backup = settings_backup.read_backup(path)
         except settings_backup.BackupError as e:
-            show_message(self.window, Gtk.MessageType.ERROR, "That file can't be loaded", str(e))
+            show_message(self.window, Gtk.MessageType.ERROR, tr("That file can't be loaded"),
+                         str(e))
             return
         made = backup.created
         try:
@@ -272,13 +278,12 @@ class SystemTab(Tab):
             pass
         removing = settings_backup.removal_note(backup)
         if show_message(
-                self.window, Gtk.MessageType.QUESTION, "Load these settings?",
-                f"This backup was made {made} by TuxTalk "
-                f"{backup.version or '(unknown version)'}.\n\n"
-                "Its settings, and the snippets and voice commands and Your Words it has, "
-                "replace yours. "
-                "Its stats are added to yours. Your current settings are kept as a copy "
-                "first, so Earlier settings, on this tab, can undo this."
+                self.window, Gtk.MessageType.QUESTION, tr("Load these settings?"),
+                tr("This backup was made {when} by TuxTalk {version}.\n\n"
+                   "Its settings, and the snippets and voice commands and Your Words it has, "
+                   "replace yours. Its stats are added to yours. Your current settings are "
+                   "kept as a copy first, so Earlier settings, on this tab, can undo this.")
+                .format(when=made, version=backup.version or tr("(unknown version)"))
                 + (f"\n\n{removing}" if removing else ""),
                 buttons=Gtk.ButtonsType.OK_CANCEL) == Gtk.ResponseType.OK:
             self._restore_backup(backup)
@@ -292,18 +297,23 @@ class SystemTab(Tab):
         try:
             backup = settings_backup.read_backup(point.path)
         except settings_backup.BackupError as e:
-            show_message(self.window, Gtk.MessageType.ERROR, "That copy can't be restored", str(e))
+            show_message(self.window, Gtk.MessageType.ERROR, tr("That copy can't be restored"),
+                         str(e))
             return
         # A backup file carries stats and adds them to these; an automatic
         # copy has none, so rolling back a setting keeps today's count.
-        stats_note = ("Its stats are added to yours" if point.kind == "file"
-                      else "Your stats stay as they are")
+        if point.kind == "file":
+            text = tr("Your settings, snippets and voice commands, and Your Words go back to how "
+                      "they were {when}. Its stats are added to yours, and your current "
+                      "settings are kept as a copy first.")
+        else:
+            text = tr("Your settings, snippets and voice commands, and Your Words go back to how "
+                      "they were {when}. Your stats stay as they are, and your current "
+                      "settings are kept as a copy first.")
         removing = settings_backup.removal_note(backup)
         if show_message(
-                self.window, Gtk.MessageType.QUESTION, "Go back to these settings?",
-                f"Your settings, snippets and voice commands, and Your Words go back to "
-                f"how they were {settings_backup.when_label(point.when)}. {stats_note}, "
-                f"and your current settings are kept as a copy first."
+                self.window, Gtk.MessageType.QUESTION, tr("Go back to these settings?"),
+                text.format(when=settings_backup.when_label(point.when))
                 + (f"\n\n{removing}" if removing else ""),
                 buttons=Gtk.ButtonsType.OK_CANCEL) == Gtk.ResponseType.OK:
             self._restore_backup(backup)
@@ -316,16 +326,16 @@ class SystemTab(Tab):
         try:
             notes = settings_backup.restore(backup)
         except (OSError, settings_backup.BackupError) as e:
-            show_message(self.window, Gtk.MessageType.ERROR, "The settings weren't restored",
+            show_message(self.window, Gtk.MessageType.ERROR, tr("The settings weren't restored"),
                          str(e))
             return
-        show_message(self.window, Gtk.MessageType.INFO, "Settings restored",
-                     "\n\n".join(notes + ["Dictation restarts with them now, and Preferences "
-                                           "closes. Open it again to see them."]))
+        show_message(self.window, Gtk.MessageType.INFO, tr("Settings restored"),
+                     "\n\n".join(notes + [tr("Dictation restarts with them now, and Preferences "
+                                              "closes. Open it again to see them.")]))
         if not self.win.restart_service():
-            show_message(self.window, Gtk.MessageType.WARNING, "Dictation didn't restart",
-                         "Use Restart Service in the tray menu to start it with the "
-                         "restored settings.")
+            show_message(self.window, Gtk.MessageType.WARNING, tr("Dictation didn't restart"),
+                         tr("Use Restart Service in the tray menu to start it with the "
+                            "restored settings."))
         self.win.on_cancel(None)
 
     def build(self):
@@ -333,22 +343,22 @@ class SystemTab(Tab):
         and Uninstall. The Update Status box appears once a check has run."""
         page = Page()
         self.system_check = SystemCheck(self.win)
-        self.system_check.build(page.card("System check", "🩺"), 0)
-        updates = _card(page, "Updates", "🔄")
+        self.system_check.build(page.card(tr("System check"), "🩺"), 0)
+        updates = _card(page, tr("Updates"), "🔄")
         self._build_version_row(updates)
         self._build_update_status(updates)
-        auto_check = Gtk.CheckButton(label="Check automatically when TuxTalk starts")
+        auto_check = Gtk.CheckButton(label=tr("Check automatically when TuxTalk starts"))
         auto_check.set_active(self.config.get("auto_check_updates", True))
         auto_check.connect("toggled",
                            lambda b: self.update_config("auto_check_updates", b.get_active()))
         auto_check.set_tooltip_text(
-            "When enabled, TuxTalk will check for updates once per day when it starts.\n"
-            "If an update is found, a window says what's new and how to install it;\n"
-            "a GNOME extension update gets a notification.")
+            tr("When enabled, TuxTalk will check for updates once per day when it starts.\n"
+               "If an update is found, a window says what's new and how to install it;\n"
+               "a GNOME extension update gets a notification."))
         updates.pack_start(auto_check, False, False, 0)
         install_type = installation.get_install_type()
         updates.pack_start(_how_it_updates(install_type), False, False, 0)
-        backup = _card(page, "Backup", "💾")
+        backup = _card(page, tr("Backup"), "💾")
         self._build_backup(backup)
         self._build_earlier(backup)
         # A Flatpak is removed another way. The development version shows it
@@ -356,12 +366,12 @@ class SystemTab(Tab):
         # it doesn't apply (uninstall.run).
         if install_type != "flatpak":
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            row.pack_start(_dim("Remove TuxTalk and everything it set up on this computer."),
+            row.pack_start(_dim(tr("Remove TuxTalk and everything it set up on this computer.")),
                            True, True, 0)
-            uninstall_btn = Gtk.Button(label="Uninstall TuxTalk\u2026")
+            uninstall_btn = Gtk.Button(label=tr("Uninstall TuxTalk\u2026"))
             uninstall_btn.connect("clicked", self._on_uninstall_clicked)
             row.pack_end(uninstall_btn, False, False, 0)
-            _card(page, "Uninstall", "🗑️").pack_start(row, False, False, 0)
+            _card(page, tr("Uninstall"), "🗑️").pack_start(row, False, False, 0)
         return page
 
     def _build_version_row(self, vbox):
@@ -371,10 +381,10 @@ class SystemTab(Tab):
         versions = f"TuxTalk {update_checker.get_current_version()}"
         if is_gnome():
             ext_version = update_checker.get_extension_version()
-            versions += (f"  ·  GNOME extension {ext_version}" if ext_version
-                         else "  ·  GNOME extension not installed")
+            versions += "  ·  " + (tr("GNOME extension {version}").format(version=ext_version)
+                                   if ext_version else tr("GNOME extension not installed"))
         row.pack_start(Gtk.Label(label=versions, xalign=0), True, True, 0)
-        check_btn = Gtk.Button(label="Check for Updates")
+        check_btn = Gtk.Button(label=tr("Check for Updates"))
         check_btn.connect("clicked", self._on_check_updates_clicked)
         row.pack_end(check_btn, False, False, 0)
         vbox.pack_start(row, False, False, 0)
@@ -383,7 +393,7 @@ class SystemTab(Tab):
         """The result of a check, with its Download & Install, View on GitHub
         and Update Extension buttons. Hidden until a check runs, so the page
         spends no space on an empty box."""
-        self.update_status_frame = Gtk.Frame(label="Update Status")
+        self.update_status_frame = Gtk.Frame(label=tr("Update Status"))
         self.update_status_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         for side in ("start", "end", "top", "bottom"):
             getattr(self.update_status_box, f"set_margin_{side}")(10)
@@ -396,11 +406,11 @@ class SystemTab(Tab):
         self.update_actions_box.set_margin_top(10)
         self.download_btn, self.view_release_btn, self.update_extension_btn = (
             self._action_button(label, handler, tip) for label, handler, tip in (
-                ("Download & Install", self._on_download_update_clicked,
-                 "Download the update and automatically install & restart TuxTalk"),
-                ("View on GitHub", self._on_view_release_clicked, None),
+                (tr("Download & Install"), self._on_download_update_clicked,
+                 tr("Download the update and automatically install & restart TuxTalk")),
+                (tr("View on GitHub"), self._on_view_release_clicked, None),
                 # Only for GNOME, with the extension installed.
-                ("Update Extension", self._on_update_extension_clicked, None)))
+                (tr("Update Extension"), self._on_update_extension_clicked, None)))
         self.update_status_box.pack_start(self.update_actions_box, False, False, 0)
         self.update_status_frame.add(self.update_status_box)
         self.update_status_frame.set_no_show_all(True)
@@ -457,7 +467,7 @@ class SystemTab(Tab):
         # that flag goes first (its buttons keep their own and stay hidden).
         self.update_status_frame.set_no_show_all(False)
         self.update_status_frame.show_all()
-        self.update_status_label.set_text("Checking for updates...")
+        self.update_status_label.set_text(tr("Checking for updates..."))
         self.download_btn.hide()
         self.view_release_btn.hide()
         self.update_extension_btn.hide()
@@ -477,10 +487,9 @@ class SystemTab(Tab):
         if not result.get("success"):
             # The error carries exception text and paths, which can hold the
             # & or < that make Pango reject the whole label.
-            error = GLib.markup_escape_text(str(result.get("error", "Unknown error")))
+            error = GLib.markup_escape_text(str(result.get("error", tr("Unknown error"))))
             self.update_status_label.set_markup(
-                f"<span color='red'>Check failed: {error}</span>"
-            )
+                "<span color='red'>" + tr("Check failed: {error}").format(error=error) + "</span>")
             return
 
         has_update = result.get("update_available", False)
@@ -498,23 +507,25 @@ class SystemTab(Tab):
 
         if has_update:
             status_lines = [
-                "<span color='#4CAF50'><b>Update available!</b></span>",
-                f"TuxTalk: {current} → <b>{esc(str(latest))}</b>"
+                tr("<span color='#4CAF50'><b>Update available!</b></span>"),
+                f"TuxTalk: {current} → <b>{esc(str(latest))}</b>",
             ]
         else:
             status_lines = [
-                "<span color='#4CAF50'>You're up to date!</span>",
-                f"TuxTalk {current} is the latest version."
+                tr("<span color='#4CAF50'>You're up to date!</span>"),
+                tr("TuxTalk {version} is the latest version.").format(version=current),
             ]
 
         if ext_current is not None:
             if has_ext_update:
                 status_lines.append(
-                    f"Extension: {esc(str(ext_current))} → <b>{ext_latest}</b> (update available)")
+                    tr("Extension: {current} → <b>{latest}</b> (update available)").format(
+                        current=esc(str(ext_current)), latest=ext_latest))
                 status_lines.append(
-                    "<span size='small'>Note: Extension updates require logout/login</span>")
+                    tr("<span size='small'>Note: Extension updates require logout/login</span>"))
             else:
-                status_lines.append(f"Extension: Version {esc(str(ext_current))} (up to date)")
+                status_lines.append(tr("Extension: Version {version} (up to date)").format(
+                    version=esc(str(ext_current))))
 
         self.update_status_label.set_markup("\n".join(status_lines))
 
@@ -579,19 +590,19 @@ class SystemTab(Tab):
         if method == "pkexec_package":
             self._held_while(lambda done: update_ui.run_package_update(
                 self._current_release, install_type, self._restart_after_package_update,
-                done=done, holding="Preferences"))
+                done=done, holding=tr("Preferences")))
             return
         url = self._current_release.get("appimage_url")
         if not url:
             return
         response = show_message(self.window,
                                 Gtk.MessageType.QUESTION,
-                                "Download & Install Update?",
-                                "TuxTalk will:\n"
-                                "1. Download the new version\n"
-                                "2. Install it to ~/AppImages/TuxTalk.AppImage\n"
-                                "3. Restart automatically\n\n"
-                                "Any unsaved preferences changes will be saved first.",
+                                tr("Download & Install Update?"),
+                                tr("TuxTalk will:\n"
+                                   "1. Download the new version\n"
+                                   "2. Install it to ~/AppImages/TuxTalk.AppImage\n"
+                                   "3. Restart automatically\n\n"
+                                   "Any unsaved preferences changes will be saved first."),
                                 buttons=Gtk.ButtonsType.YES_NO)
         if response != Gtk.ResponseType.YES:
             return
@@ -616,9 +627,9 @@ class SystemTab(Tab):
     def _show_update_failed(self, message):
         """Say in Update Status that the update didn't go in, and why."""
         self.update_status_label.set_markup(
-            f"<span color='red'>Update failed: "
-            f"{GLib.markup_escape_text(str(message))}</span>\n"
-            f"Please try again or download manually from GitHub.")
+            "<span color='red'>" + tr("Update failed: {error}").format(
+                error=GLib.markup_escape_text(str(message))) + "</span>\n"
+            + tr("Please try again or download manually from GitHub."))
 
     def _on_view_release_clicked(self, button):
         """Open the release page on GitHub."""
@@ -639,17 +650,17 @@ class SystemTab(Tab):
         def finish(success):
             done()
             if not success:
-                show_message(self.window, Gtk.MessageType.ERROR, "Update Failed",
-                             "Failed to update the GNOME extension.\n"
-                             "Check the log file for details.")
+                show_message(self.window, Gtk.MessageType.ERROR, tr("Update Failed"),
+                             tr("Failed to update the GNOME extension.\n"
+                                "Check the log file for details."))
                 return
-            show_message(self.window, Gtk.MessageType.INFO, "Extension Updated!",
-                         "The GNOME extension has been updated.\n\n"
-                         "You need to log out and log back in for the changes to take effect.")
+            show_message(self.window, Gtk.MessageType.INFO, tr("Extension Updated!"),
+                         tr("The GNOME extension has been updated.\n\n"
+                            "You need to log out and log back in for the changes to take effect."))
             self.update_extension_btn.hide()
             self.update_status_label.set_markup(
-                "<span color='#4CAF50'>Extension updated!</span>\n"
-                "Log out and log back in to activate the new version.")
+                tr("<span color='#4CAF50'>Extension updated!</span>\n"
+                   "Log out and log back in to activate the new version."))
 
-        run_with_progress(self.window, "Updating Extension", "Downloading extension...",
+        run_with_progress(self.window, tr("Updating Extension"), tr("Downloading extension..."),
                           extension_helper.download_and_install_extension, finish)

@@ -15,6 +15,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
 from . import dictation_keys, wake_words  # noqa: E402
+from .i18n import tr
 
 # The modifiers GTK reports with a key, in the order dictation_keys names them.
 _MASKS = (("Ctrl", Gdk.ModifierType.CONTROL_MASK), ("Alt", Gdk.ModifierType.MOD1_MASK),
@@ -58,10 +59,10 @@ def refusal_for(name: str, other: str, config, typing_mods=None) -> str | None:
     and the modifiers that type on the active layout (*typing_mods*, from
     typing_modifiers; read here when None). The layout is asked only for a
     combo: the desktop can take seconds to answer, and GTK waits."""
-    shortcuts = (("cheat sheet", config.get("voice_commands_hotkey") or ""),
-                 ("paste last dictation", config.get("paste_last_hotkey") or ""),
-                 ("Preferences", config.get("preferences_hotkey") or ""),
-                 ("pause the wake word",
+    shortcuts = ((tr("cheat sheet"), config.get("voice_commands_hotkey") or ""),
+                 (tr("paste last dictation"), config.get("paste_last_hotkey") or ""),
+                 (tr("Preferences"), config.get("preferences_hotkey") or ""),
+                 (tr("pause the wake word"),
                   (config.get("wake_mute_hotkey") or "") if wake_words.offered() else ""))
     if typing_mods is None:
         typing_mods = typing_modifiers() if "+" in name else frozenset()
@@ -98,18 +99,23 @@ def ask(parent, role: str, other: str, config) -> str | None:
     """Ask for the *role* dictation key ("hold" or "toggle") by pressing it;
     the name picked, or None when cancelled. *other* is the other dictation
     key, *config* the settings it's checked against (refusal_for)."""
-    dialog = Gtk.Dialog(title=f"Your {role} key", transient_for=parent, modal=True)
-    cancel = dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-    use = dialog.add_button("Use This Key", Gtk.ResponseType.OK)
+    hold = role == "hold"
+    dialog = Gtk.Dialog(title=tr("Your hold key") if hold else tr("Your toggle key"),
+                        transient_for=parent, modal=True)
+    cancel = dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
+    use = dialog.add_button(tr("Use This Key"), Gtk.ResponseType.OK)
     use.set_sensitive(False)
     box = dialog.get_content_area()
     for side in ("start", "end", "top", "bottom"):
         getattr(box, f"set_margin_{side}")(16)
     box.set_spacing(10)
-    box.add(Gtk.Label(label=f"Press the key or keys you want to {role} for dictation,\n"
-                            "for example Alt+D or Ctrl+Shift+K. Tab goes to the buttons.",
+    box.add(Gtk.Label(label=tr("Press the key or keys you want to hold for dictation,\n"
+                               "for example Alt+D or Ctrl+Shift+K. Tab goes to the buttons.")
+                      if hold else
+                      tr("Press the key or keys you want to toggle for dictation,\n"
+                         "for example Alt+D or Ctrl+Shift+K. Tab goes to the buttons."),
                       xalign=0))
-    shown = Gtk.Label(label="Waiting for keys…")
+    shown = Gtk.Label(label=tr("Waiting for keys…"))
     shown.get_style_context().add_class("title-2")
     box.add(shown)
     note = Gtk.Label(xalign=0, wrap=True, max_width_chars=55)

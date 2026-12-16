@@ -12,20 +12,21 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+from .i18n import tr
 from .prefs_tab import Tab, dropdown, setting, tip_label
 from .settings_schema import COMMAND_LANGUAGES
 from .ui_style import WARNING_AMBER
 
 # The Language dropdown's entry for auto-detect held to a list of languages.
 SEVERAL_LANGUAGES = "several"
-LANGUAGE_TIP = ("The language you speak.\n"
-                "Detect automatically works for most people. Picking your language\n"
-                "makes it a little faster, and it never takes you for another one.\n"
-                "Two or more languages: Whisper picks only from the ones you\n"
-                "tick, Parakeet keeps to their alphabets.\n"
-                "Parakeet always works out the language itself, so with it this\n"
-                "mostly tells TuxTalk which languages' rules to use for capitals\n"
-                "and numbers.")
+LANGUAGE_TIP = (tr("The language you speak.\n"
+                   "Detect automatically works for most people. Picking your language\n"
+                   "makes it a little faster, and it never takes you for another one.\n"
+                   "Two or more languages: Whisper picks only from the ones you\n"
+                   "tick, Parakeet keeps to their alphabets.\n"
+                   "Parakeet always works out the language itself, so with it this\n"
+                   "mostly tells TuxTalk which languages' rules to use for capitals\n"
+                   "and numbers."))
 
 
 def language_choice(config):
@@ -55,7 +56,7 @@ def several_languages_label(setting):
     from . import language_limit
     codes = language_limit.parse(setting)
     if len(codes) < 2:
-        return "Two or more languages…"
+        return tr("Two or more languages…")
     return language_limit.describe(codes)
 
 
@@ -66,7 +67,7 @@ def language_summary(config):
     from .recommend import language_name
     choice = language_choice(config)
     if choice == "auto":
-        return "detects the language"
+        return tr("detects the language")
     if choice == SEVERAL_LANGUAGES:
         return language_limit.describe(language_limit.parse(config.get("auto_languages", "")))
     return language_name(choice)
@@ -89,7 +90,7 @@ class LanguageRow(Tab):
 
     def build(self, grid, row):
         """The label and the dropdown at *row* of *grid*; returns the next row."""
-        label = tip_label("I speak", LANGUAGE_TIP)
+        label = tip_label(tr("I speak"), LANGUAGE_TIP)
         self.combo = dropdown(Gtk.ComboBoxText())
         # A dropdown's entries can't each have a tooltip: the dropdown and its
         # Change… button explain Two or more languages as the label does.
@@ -99,19 +100,19 @@ class LanguageRow(Tab):
         self.combo.connect("changed", self._on_changed)
         # Picking the entry already selected does nothing, so the list of
         # languages gets its own button, shown only with that entry.
-        self.several_button = Gtk.Button(label="Change…")
+        self.several_button = Gtk.Button(label=tr("Change…"))
         # "Change…" alone says what to a screen reader only beside the list.
-        self.several_button.get_accessible().set_name("Change the languages")
+        self.several_button.get_accessible().set_name(tr("Change the languages"))
         self.several_button.set_tooltip_text(
-            "Tick the languages you dictate in: Whisper picks only from them,\n"
-            "Parakeet keeps to their alphabets.")
+            tr("Tick the languages you dictate in: Whisper picks only from them,\n"
+               "Parakeet keeps to their alphabets."))
         self.several_button.set_no_show_all(True)
         self.several_button.connect("clicked", lambda _b: self.pick_several())
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.pack_start(self.combo, True, True, 0)
         box.pack_start(self.several_button, False, False, 0)
-        return setting(grid, row, label, "Dictate in more than one? Pick \u201cTwo or more "
-                       "languages\u201d and tick yours.", box)
+        return setting(grid, row, label, tr("Dictate in more than one? Pick \u201cTwo or more "
+                          "languages\u201d and tick yours."), box)
 
     def show_list_button(self):
         """Show Change… with Two or more languages."""
@@ -126,7 +127,7 @@ class LanguageRow(Tab):
         self.filling = True
         try:
             self.combo.remove_all()
-            self.combo.append("auto", "Detect automatically")
+            self.combo.append("auto", tr("Detect automatically"))
             # Under auto-detect, not below 35 languages, where people who
             # speak two never saw it (issue #71).
             self.combo.append(SEVERAL_LANGUAGES,
@@ -217,8 +218,9 @@ class LanguageRow(Tab):
         """The Two or More Languages window, with *chosen* ticked: the codes
         ticked at OK, or None when cancelled."""
         from . import language_limit
-        dialog = Gtk.Dialog(title="Two or More Languages", transient_for=self.window, modal=True)
-        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
+        dialog = Gtk.Dialog(title=tr("Two or More Languages"), transient_for=self.window,
+                            modal=True)
+        dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
         dialog.add_button("OK", Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
         box = dialog.get_content_area()
@@ -249,14 +251,14 @@ class LanguageRow(Tab):
         # First thing in the window, in the warning amber: with Parakeet the
         # ticks do much less, and a note at the bottom was easy to miss.
         if self._selected_model() == recommend.PARAKEET:
-            wrapped(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ You’re using '
-                    "Parakeet, which always picks the language by itself. With Parakeet "
-                    "these ticks only keep it to their alphabets: it holds back Russian, "
-                    "Ukrainian and Bulgarian letters unless one of those is ticked, and Greek "
-                    "unless Greek is.</span>")
-        wrapped("Tick the languages you dictate in. Auto-detect then picks only from these.\n"
-                "To let it pick any language, leave them all unticked (<b>Untick all</b>); "
-                "Parakeet then keeps to the alphabet of the language you set TuxTalk up in.")
+            wrapped(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ '
+                    + tr("You’re using Parakeet, which always picks the language by itself. "
+                         "With Parakeet these ticks only keep it to their alphabets: it holds "
+                         "back Russian, Ukrainian and Bulgarian letters unless one of those is "
+                         "ticked, and Greek unless Greek is.") + "</span>")
+        wrapped(tr("Tick the languages you dictate in. Auto-detect then picks only from these.\n"
+                   "To let it pick any language, leave them all unticked (<b>Untick all</b>); "
+                   "Parakeet then keeps to the alphabet of the language you set TuxTalk up in."))
 
         # Three columns, in the pickers' order, each with its own name for itself.
         checks = {}
@@ -269,15 +271,15 @@ class LanguageRow(Tab):
             table.attach(check, i // per_column, i % per_column, 1, 1)
         box.pack_start(table, False, False, 0)
 
-        clear = Gtk.Button(label="Untick all")
+        clear = Gtk.Button(label=tr("Untick all"))
         clear.set_halign(Gtk.Align.START)
         clear.connect("clicked", lambda _b: [c.set_active(False) for c in checks.values()])
         box.pack_start(clear, False, False, 0)
 
-        wrapped("<small>With the Whisper models: when Whisper thinks it hears a "
-                "language that isn’t ticked, it listens again in the likeliest one that "
-                "is. Tick just one and it’s the same as choosing that language by hand."
-                "</small>")
+        wrapped(tr("<small>With the Whisper models: when Whisper thinks it hears a "
+                   "language that isn’t ticked, it listens again in the likeliest one that "
+                   "is. Tick just one and it’s the same as choosing that language by hand."
+                   "</small>"))
         return checks
 
 
@@ -290,19 +292,19 @@ class CommandLanguageRow(Tab):
     def build(self, grid, row):
         """The label and the dropdown at *row* of *grid*."""
         label = tip_label(
-            "Voice commands in",
-            "The language you say voice commands in, like \"press enter\" or\n"
-            "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
-            "English commands always work too. Spanish and French are first tries,\n"
-            "with punctuation, line breaks, Enter and Tab only (\"coma\", \"virgule\",\n"
-            "\"pulsa intro\", \"appuie sur entrée\").")
+            tr("Voice commands in"),
+            tr("The language you say voice commands in, like \"press enter\" or\n"
+               "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
+               "English commands always work too. Spanish and French are first tries,\n"
+               "with punctuation, line breaks, Enter and Tab only (\"coma\", \"virgule\",\n"
+               "\"pulsa intro\", \"appuie sur entrée\")."))
         self.combo = dropdown(Gtk.ComboBoxText())
         for code, name in COMMAND_LANGUAGES.items():
             self.combo.append(code, name)
         self.show_saved()
         self.combo.connect("changed", self._on_changed)
-        setting(grid, row, label, "The language you say \u201cnew line\u201d and "
-                "\u201cperiod\u201d in. English ones always work too.", self.combo)
+        setting(grid, row, label, tr("The language you say \u201cnew line\u201d and "
+                   "\u201cperiod\u201d in. English ones always work too."), self.combo)
 
     def show_saved(self):
         """Select the saved setting's entry."""

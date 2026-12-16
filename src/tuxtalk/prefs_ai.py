@@ -7,6 +7,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import ai_download
+from .i18n import tr
 from .message_box import show_message
 from .prefs_tab import Tab
 
@@ -58,11 +59,11 @@ class AiSwitch(Tab):
         from .download_progress_dialog import DownloadTask, run_downloads
         with self.win.busy():           # as the speech models' downloads
             result = run_downloads(
-                self.window, "Downloading the AI",
-                "One-time download. Everything runs on this computer.",
-                [DownloadTask("AI engine", ai_download.LLAMA_SIZE_TEXT,
+                self.window, tr("Downloading the AI"),
+                tr("One-time download. Everything runs on this computer."),
+                [DownloadTask(tr("AI engine"), ai_download.LLAMA_SIZE_TEXT,
                               ai_download.make_engine_download_func()),
-                 DownloadTask("AI model", ai_model(self.config).size_text,
+                 DownloadTask(tr("AI model"), ai_model(self.config).size_text,
                               ai_download.make_model_download_func(setting))],
                 arrived=lambda: (ai_download.is_installed()
                                  and not ai_download.chosen_model_waiting(setting)))
@@ -77,21 +78,26 @@ class AiSwitch(Tab):
             return
         self._untick(check, key)
         if result is None:
-            show_message(self.window, Gtk.MessageType.ERROR, "The AI download did not finish",
-                         "Check your internet connection and try turning the option on again.")
+            show_message(self.window, Gtk.MessageType.ERROR, tr("The AI download did not finish"),
+                         tr("Check your internet connection and try turning the option on again."))
 
     def _agreed(self, question):
         """Whether the user agrees to the download *question* asks about."""
         model = ai_model(self.config)
-        engine = ("" if ai_download.engine_installed() else
-                  f" and the llama.cpp engine that runs it ({ai_download.LLAMA_SIZE_TEXT})")
+        if ai_download.engine_installed():
+            text = tr("This downloads an AI model ({model}, {size}). It is a one-time download, "
+                      "and the AI needs about {memory} of memory while it's on.\n\n"
+                      "Everything runs on this computer. Your dictation is never sent anywhere.")
+        else:
+            text = tr("This downloads an AI model ({model}, {size}) and the llama.cpp engine "
+                      "that runs it ({engine_size}). It is a one-time download, and the AI "
+                      "needs about {memory} of memory while it's on.\n\n"
+                      "Everything runs on this computer. Your dictation is never sent anywhere.")
         return show_message(
             self.window, Gtk.MessageType.QUESTION, question,
-            f"This downloads an AI model ({model.name}, {model.size_text}){engine}. It is a "
-            f"one-time download, and the AI needs about {model.memory_text} of memory while "
-            "it's on.\n\n"
-            "Everything runs on this computer. Your dictation is never sent anywhere.",
-            [("Cancel", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
+            text.format(model=model.name, size=model.size_text, memory=model.memory_text,
+                        engine_size=ai_download.LLAMA_SIZE_TEXT),
+            [(tr("Cancel"), Gtk.ResponseType.CANCEL), (tr("Download"), Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK) == Gtk.ResponseType.OK
 
     def _untick(self, check, key):
