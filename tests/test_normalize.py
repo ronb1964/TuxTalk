@@ -1369,13 +1369,26 @@ def test_the_engines_pause_mark_beside_a_said_bracket_goes(said, typed):
 
 
 @pytest.mark.parametrize("said, typed", [
-    ("new line press tab close brace", LINE_BREAK + "\t}."),
-    ("press tab close brace", "\t}."),
+    ("new line press tab close brace", LINE_BREAK + "\t}"),
+    ("press tab close brace", "\t}"),
     ("open brace press tab name close brace", "{\tName}."),
 ])
 def test_a_said_tab_beside_a_bracket_is_kept(said, typed):
     """#68: the tidying of spaces inside brackets took a said Tab too
     ("new line press tab close brace" typed a line break and "}")."""
+    assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("open brace new line press tab x new line close brace",
+     "{" + LINE_BREAK + "\tX." + LINE_BREAK + "}"),
+    ("if x open parenthesis", "If x ("),
+    ("Ask open brace, name, close brace", "Ask {name}."),
+    ("I went home open parenthesis finally close parenthesis", "I went home (finally)."),
+])
+def test_a_line_of_code_said_line_by_line_gets_no_period_after_its_bracket(said, typed):
+    """"{." on the first line and "}." on the last, in an ordinary app with
+    Period at the end on; a sentence that ends in a bracket keeps its period."""
     assert normalize_text(said, uncapitalise=word_cases.lowercased) == typed
 
 

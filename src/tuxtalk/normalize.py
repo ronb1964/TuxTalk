@@ -1057,10 +1057,18 @@ def _dot_binds(s: str, i: int) -> bool:
 _RE_TRAILING_BREAKS = re.compile(r"(?:\s*(?:" + re.escape(LINE_BREAK) + r"))+\s*$")
 
 
+# A line of code said line by line: one that ends in an opening bracket, or
+# holds only closing ones ("}" under a block). Never the end of a sentence,
+# where "Ask {name}" is.
+_RE_CODE_LINE_END = re.compile(r"[{\[(]$|(?:^|\n|" + re.escape(LINE_BREAK) + r")[^\S\n]*[)\]}]+$")
+
+
 def _ends_punctuated(text: str) -> bool:
-    """True when *text* already ends a sentence (or a "colon"), the one rule
+    """True when *text* already ends a sentence (or a "colon"), or ends a
+    line of code (_RE_CODE_LINE_END), which takes no full stop: the one rule
     for normalize_text and append_auto_punct."""
-    return bool(_RE_ENDS_PUNCTUATED.search(text.rstrip()))
+    text = text.rstrip()
+    return bool(_RE_ENDS_PUNCTUATED.search(text) or _RE_CODE_LINE_END.search(text))
 
 
 def append_auto_punct(text: str, auto_period: bool, auto_space: bool) -> str:

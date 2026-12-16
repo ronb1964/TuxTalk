@@ -271,6 +271,9 @@ before 0.15.0, so older entries use that name.
 - "Minimize Firefox", "maximize Firefox" and "restore Firefox" on desktops that
   can't say which windows are open (COSMIC, Sway, Hyprland, GNOME before the
   log-out after an update) are tried, or get a note, instead of being typed.
+- Code said line by line with Period at the end on no longer gets a period
+  after a line's opening brace or bracket, or after a closing brace on a line
+  of its own.
 
 ## [0.28.0] - 2026-12-11
 
