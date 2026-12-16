@@ -279,6 +279,7 @@ def _no_real_browser(monkeypatch):
     def _refuse(*_args, **_kwargs):
         raise AssertionError("tests must not start real apps or open real pages")
     for owner, name in ((Gio.DesktopAppInfo, "launch_uris_as_manager"),
+                        (Gio.DesktopAppInfo, "launch_uris_as_manager_with_fds"),
                         (Gio.AppInfo, "launch_default_for_uri"), (Gtk, "show_uri_on_window")):
         monkeypatch.setattr(owner, name, _refuse)
 

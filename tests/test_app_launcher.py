@@ -3,6 +3,7 @@ environment, and the app in a systemd scope of its own; and an address
 handed to the default browser the same way. No app is ever started, no
 address opened and the real systemd is never asked: all are stand-ins."""
 import logging
+import os
 import types
 
 import pytest
@@ -24,12 +25,14 @@ class FakeAppInfo:
     def get_id(self):
         return self.app_id
 
-    def launch_uris_as_manager(self, uris, context, flags, setup, setup_data,
-                               pid_callback, callback_data):
+    def launch_uris_as_manager_with_fds(self, uris, context, flags, setup, setup_data,
+                                        pid_callback, callback_data, stdin, stdout, stderr):
         if self.fail:
             raise GLib.Error(f"no such program to open {' '.join(uris)}")
         self.calls.append({"uris": uris, "env": dict(
-            e.split("=", 1) for e in context.get_environment())})
+            e.split("=", 1) for e in context.get_environment()),
+            "output": (os.readlink(f"/proc/self/fd/{stdout}"),
+                       os.readlink(f"/proc/self/fd/{stderr}"))})
         if self.pid is not None:
             pid_callback(self, self.pid, callback_data)
         return True
@@ -82,6 +85,13 @@ def test_launch_uses_the_clean_environment(fake_gio, fake_systemd, monkeypatch):
     env = fake_gio.launched[0]["env"]
     assert "PYTHONHOME" not in env and env["GDK_BACKEND"] == "wayland"
     assert fake_gio.asked_for == ["firefox.desktop"] and fake_gio.launched[0]["uris"] == []
+
+
+def test_an_opened_apps_messages_go_nowhere(fake_gio, fake_systemd):
+    """They went to the service's own output, which fills
+    /tmp/tuxtalk-output.log during a test run with Firefox's warnings."""
+    assert launch(FIREFOX)
+    assert fake_gio.launched[0]["output"] == (os.devnull, os.devnull)
 
 
 def test_each_launched_app_gets_its_own_scope(fake_gio, fake_systemd):

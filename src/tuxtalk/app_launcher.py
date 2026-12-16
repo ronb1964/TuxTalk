@@ -94,12 +94,19 @@ def launch_context() -> Gio.AppLaunchContext:
 
 def _start(info, app_id: str, uris: list) -> None:
     """Start the app of *info* (a Gio.DesktopAppInfo) with *uris*, in the
-    desktop's environment and a scope of its own. Raises GLib.Error."""
+    desktop's environment and a scope of its own, its output thrown away:
+    the service's own output is TuxTalk's log, not the app's. Raises
+    GLib.Error."""
     def got_pid(_info, pid, _data):
         own_scope(pid, app_id)
 
-    info.launch_uris_as_manager(uris, launch_context(), GLib.SpawnFlags.SEARCH_PATH,
-                                None, None, got_pid, None)
+    null = os.open(os.devnull, os.O_WRONLY)
+    try:
+        info.launch_uris_as_manager_with_fds(uris, launch_context(),
+                                             GLib.SpawnFlags.SEARCH_PATH, None, None,
+                                             got_pid, None, -1, null, null)
+    finally:
+        os.close(null)
 
 
 def launch(entry: AppEntry) -> bool:
