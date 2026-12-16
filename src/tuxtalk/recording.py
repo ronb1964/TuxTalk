@@ -591,7 +591,9 @@ def toggle_pressed_while_recording(beeps_on: bool) -> bool:
             or time.monotonic() - started > DOUBLE_TAP_S):
         return False
     if not _stops_when_quiet(rec, live.auto_stop_seconds):
-        # Can't hear the speaker finish: it records on until the next tap.
+        # Can't hear the speaker finish: it records on until the next tap,
+        # which mustn't count as another double-tap's second.
+        rec.toggle_started_at = None
         logger.info("Double-tap: hands-free can't stop by itself without the voice detector; "
                     "tap again to stop")
         return True

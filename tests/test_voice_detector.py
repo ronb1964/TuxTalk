@@ -247,6 +247,7 @@ def test_without_the_model_a_double_tap_records_on(no_model, recording_now, monk
     recording_now.toggle_started_at = recording.time.monotonic()
     assert recording.toggle_pressed_while_recording(False)
     assert recording_now.silence is None
+    assert not recording.toggle_pressed_while_recording(False)    # the next tap stops it
 
 
 def test_the_preferences_test_stops_when_its_detector_fails(caplog):
