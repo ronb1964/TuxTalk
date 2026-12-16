@@ -34,6 +34,7 @@ def test_plain_for_app(text, kind, expected):
     ("kitty", "terminal"),
     ("code", "code"), ("Code", "code"), ("VSCodium", "code"), ("codium", "code"),
     ("dev.zed.Zed", "code"), ("jetbrains-pycharm", "code"), ("sublime_text", "code"),
+    ("org.kde.kdevelop", "code"), ("kdevelop", "code"),     # its Wayland and X11 classes
     ("org.kde.kwrite", ""), ("libreoffice-writer", ""), ("Slack", ""), ("discord", ""),
     (None, ""),
 ])

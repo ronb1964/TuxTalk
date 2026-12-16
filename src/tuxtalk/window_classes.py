@@ -55,7 +55,7 @@ _TERMINAL_WM_CLASSES_LOWER = frozenset(c.lower() for c in _TERMINAL_WM_CLASSES)
 _CODE_EDITOR_CLASSES_LOWER = frozenset({
     "code", "code-oss", "code-url-handler", "codium", "vscodium",
     "dev.zed.zed", "zed", "sublime_text", "geany", "org.gnome.builder",
-    "org.kde.kdevelop", "neovide",
+    "org.kde.kdevelop", "kdevelop", "neovide",
 })
 
 
@@ -191,8 +191,9 @@ def tab_may_send(wm_class) -> bool:
 # above starts with: "$45", new line, "$25" came out as "$$25", and one more
 # "$" each line after. And its Ctrl+C with nothing selected copies the whole
 # line and moves the cursor to the line's start (voice_edit._put_cursor_back).
+# On X11 each has its program's name for a class (Qt's, from "kdevelop").
 KDE_EDITOR_CLASSES_LOWER = frozenset({
-    "org.kde.kwrite", "kwrite", "org.kde.kate", "kate", "org.kde.kdevelop",
+    "org.kde.kwrite", "kwrite", "org.kde.kate", "kate", "org.kde.kdevelop", "kdevelop",
 })
 
 

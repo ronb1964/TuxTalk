@@ -303,6 +303,8 @@ before 0.15.0, so older entries use that name.
   to quit TuxTalk first, as the AUR one does.
 - "Show numbers" no longer puts numbers on the options of a closed dropdown
   (Dolphin's filter bar), and "click plain text" no longer picks one you can't see.
+- KDevelop on X11 gets the same care as Kate: line breaks that don't copy
+  symbols onto the next line, and no period at the end of code.
 
 ## [0.28.0] - 2026-12-11
 
