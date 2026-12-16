@@ -269,6 +269,19 @@ def test_x11_snap_stays_above_a_panel_on_a_smaller_monitor(desktops, monkeypatch
     assert desktops.requests(b"_NET_MOVERESIZE_WINDOW") == [(w, (0x2F01, 0, 0, 640, 994))]
 
 
+def test_x11_snap_stays_clear_of_an_older_panels_strut(desktops, monkeypatch):
+    """A panel that sets only the older _NET_WM_STRUT keeps its edge clear
+    along the whole screen; it was left out, and a snapped window went under it."""
+    monkeypatch.setattr(x11_desktop, "monitors", lambda d: [(0, 0, 1280, 1024)])
+    desktops.set_cardinals(desktops.root, b"_NET_WORKAREA", (0, 0, 1280, 1024))
+    panel = desktops.window("panel", "panel", b"_NET_WM_WINDOW_TYPE_DOCK")
+    desktops.set_cardinals(panel, b"_NET_WM_STRUT", (0, 0, 0, 30))
+    desktops.stack([panel])
+    w = _active_window(desktops)
+    x11_desktop.act("snap left", None)
+    assert desktops.requests(b"_NET_MOVERESIZE_WINDOW") == [(w, (0x2F01, 0, 0, 640, 994))]
+
+
 def test_x11_a_panel_on_one_monitor_leaves_the_other_whole(desktops, monkeypatch):
     _two_monitors_with_a_panel_on_the_first(desktops, monkeypatch)
     w = _active_window(desktops)

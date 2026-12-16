@@ -108,6 +108,8 @@ def _less_panels(display, area):
     left, top, right, bottom = area[0], area[1], area[0] + area[2], area[1] + area[3]
     for panel in display.docks():
         strut = display.cardinals(panel, b"_NET_WM_STRUT_PARTIAL")
+        if len(strut) < 12:
+            strut = _whole_edges(display.cardinals(panel, b"_NET_WM_STRUT"), whole)
         if len(strut) < 12 or whole is None:
             continue
         for side, (rect, edge) in enumerate(_strut_rects(strut, whole)):
@@ -122,6 +124,15 @@ def _less_panels(display, area):
             else:
                 bottom = min(bottom, rect[1])
     return left, top, right - left, bottom - top
+
+
+def _whole_edges(strut, whole) -> tuple:
+    """An older panel's _NET_WM_STRUT as the _NET_WM_STRUT_PARTIAL it means:
+    each edge kept clear its whole length (EWMH); () when there's none."""
+    if len(strut) < 4 or whole is None:
+        return ()
+    width, height = whole[2], whole[3]
+    return (*strut[:4], 0, height - 1, 0, height - 1, 0, width - 1, 0, width - 1)
 
 
 def _strut_rects(strut, whole):

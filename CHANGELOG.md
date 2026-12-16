@@ -319,6 +319,8 @@ before 0.15.0, so older entries use that name.
   to its own size and put in the middle, where before nothing moved.
 - On KDE, the mouse grid's zoom no longer gets undone when a busy desktop is
   slow to answer.
+- On X11 desktops, "snap left" and the other snaps keep clear of an older
+  panel that only reserves its edge the old way.
 
 ## [0.28.0] - 2026-12-11
 
