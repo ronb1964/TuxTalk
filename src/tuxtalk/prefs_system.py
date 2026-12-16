@@ -1,6 +1,6 @@
-"""Preferences, Updates & Backup tab: checking for a new version, a backup
-file of the settings, the automatic copies (settings_backup.py), and
-Uninstall."""
+"""Preferences, System tab: the System check (prefs_system_check.py),
+checking for a new version, a backup file of the settings, the automatic
+copies (settings_backup.py), and Uninstall."""
 import datetime
 import os
 import threading
@@ -14,7 +14,8 @@ from . import installation, source_install
 from .desktop_detect import is_gnome
 from .logger import setup_logger
 from .message_box import show_message
-from .prefs_tab import Tab, dropdown, section_title, subheading
+from .prefs_system_check import SystemCheck
+from .prefs_tab import Page, Tab, dropdown, subheading
 from .progress_window import run_with_progress
 from .ui_style import WARNING_AMBER
 from .web_links import follow_links
@@ -22,34 +23,19 @@ from .web_links import follow_links
 logger = setup_logger(__name__)
 
 
-def _header(text):
-    """A section's title with no gap of its own below: the tab must fit
-    without scrolling, and its rows are spaced already."""
-    label = section_title(text)
-    label.set_margin_bottom(0)
-    return label
-
-
-def _indented(widget):
-    """*widget*, set in under its heading."""
-    widget.set_margin_start(10)
-    return widget
+def _card(page, title, icon):
+    """A card on *page* under *title*; returns the box to fill, a row a line."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True)
+    page.card(title, icon).attach(box, 0, 0, 1, 1)
+    return box
 
 
 def _dim(text):
-    """A dim line under a heading that says what the section is for."""
+    """A dim line that says what a card or part of one is for."""
     label = Gtk.Label(label=text, xalign=0)
     label.set_line_wrap(True)
-    label.get_style_context().add_class("dim-label")
-    return _indented(label)
-
-
-def _separator():
-    """The line between two sections."""
-    line = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
-    line.set_margin_top(8)
-    line.set_margin_bottom(4)
-    return line
+    label.get_style_context().add_class("setting-description")
+    return label
 
 
 def how_it_updates_text(install_type, owner=installation.system_package):
@@ -86,11 +72,8 @@ def _how_it_updates(install_type):
     """One dim line on how this install updates (the way it was installed
     decides), with the changelog link at its end."""
     from . import update_checker
-    row = _indented(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4))
-    info = Gtk.Label(label=how_it_updates_text(install_type), xalign=0)
-    info.set_line_wrap(True)
-    info.get_style_context().add_class("dim-label")
-    row.pack_start(info, False, True, 0)
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+    row.pack_start(_dim(how_it_updates_text(install_type)), False, True, 0)
     changelog_link = Gtk.LinkButton.new_with_label(
         update_checker.get_releases_url(), "Full changelog")
     follow_links(changelog_link)
@@ -99,18 +82,16 @@ def _how_it_updates(install_type):
     return row
 
 
-class UpdatesTab(Tab):
-    """The Updates & Backup tab. Loading a backup or an earlier copy closes
+class SystemTab(Tab):
+    """The System tab. Loading a backup or an earlier copy closes
     Preferences and restarts dictation with the settings it brings back."""
 
     def _build_backup(self, vbox):
         """Backup: a file of the settings to keep or take to another computer,
         and the folder Save Backup and Load Backup open in."""
-        vbox.pack_start(_separator(), False, False, 0)
-        vbox.pack_start(_header("💾 Backup"), False, False, 0)
         vbox.pack_start(_dim("Your settings, snippets, Your Words and stats in one "
                              "file, to keep or to load on another computer."), False, False, 0)
-        row = _indented(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10))
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         for text, handler in (("Save Backup…", self._on_save_backup_clicked),
                               ("Load Backup…", self._on_load_backup_clicked)):
             button = Gtk.Button(label=text)
@@ -122,7 +103,7 @@ class UpdatesTab(Tab):
         vbox.pack_start(row, False, False, 0)
 
         # Picked here, or taken from wherever a backup was last saved.
-        row = _indented(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10))
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         row.pack_start(Gtk.Label(label="Backup folder:", xalign=0), False, False, 0)
         self.backup_folder_label = Gtk.Label(xalign=0)
         self.backup_folder_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
@@ -138,14 +119,14 @@ class UpdatesTab(Tab):
         backups in the backup folder and the copies the tray takes when it
         starts (settings_backup.py), to go back to."""
         from . import settings_backup
-        heading = _indented(subheading("Earlier settings"))
+        heading = subheading("Earlier settings")
         heading.set_margin_top(10)
         vbox.pack_start(heading, False, False, 0)
         vbox.pack_start(_dim(f"Your backups in the backup folder, and the copies TuxTalk "
                              f"saves by itself when it starts (the last "
                              f"{settings_backup.KEEP}). Go back to one if a change or an "
                              f"update went wrong."), False, False, 0)
-        row = _indented(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10))
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.earlier_combo = dropdown(Gtk.ComboBoxText())
         # Named by the heading above it, for a screen reader and the search.
         heading.set_mnemonic_widget(self.earlier_combo)
@@ -348,17 +329,14 @@ class UpdatesTab(Tab):
         self.win.on_cancel(None)
 
     def build(self):
-        """The tab's page. Packed tight so it fits the window without
-        scrolling: the version shares a line with Check for Updates, and the
-        Update Status box only appears once a check has run."""
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        vbox.set_margin_start(20)
-        vbox.set_margin_end(20)
-        vbox.set_margin_top(10)
-        vbox.set_margin_bottom(10)
-        vbox.pack_start(_header("🔄 Updates"), False, False, 0)
-        self._build_version_row(vbox)
-        self._build_update_status(vbox)
+        """The tab's page: a card each for the System check, Updates, Backup
+        and Uninstall. The Update Status box appears once a check has run."""
+        page = Page()
+        self.system_check = SystemCheck(self.win)
+        self.system_check.build(page.card("System check", "🩺"), 0)
+        updates = _card(page, "Updates", "🔄")
+        self._build_version_row(updates)
+        self._build_update_status(updates)
         auto_check = Gtk.CheckButton(label="Check automatically when TuxTalk starts")
         auto_check.set_active(self.config.get("auto_check_updates", True))
         auto_check.connect("toggled",
@@ -367,29 +345,29 @@ class UpdatesTab(Tab):
             "When enabled, TuxTalk will check for updates once per day when it starts.\n"
             "If an update is found, a window says what's new and how to install it;\n"
             "a GNOME extension update gets a notification.")
-        vbox.pack_start(_indented(auto_check), False, False, 0)
+        updates.pack_start(auto_check, False, False, 0)
         install_type = installation.get_install_type()
-        vbox.pack_start(_how_it_updates(install_type), False, False, 0)
-        self._build_backup(vbox)
-        self._build_earlier(vbox)
+        updates.pack_start(_how_it_updates(install_type), False, False, 0)
+        backup = _card(page, "Backup", "💾")
+        self._build_backup(backup)
+        self._build_earlier(backup)
         # A Flatpak is removed another way. The development version shows it
         # too, so the tab looks as users see it; there the button only says
         # it doesn't apply (uninstall.run).
         if install_type != "flatpak":
-            vbox.pack_start(_separator(), False, False, 0)
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             row.pack_start(_dim("Remove TuxTalk and everything it set up on this computer."),
                            True, True, 0)
             uninstall_btn = Gtk.Button(label="Uninstall TuxTalk\u2026")
             uninstall_btn.connect("clicked", self._on_uninstall_clicked)
             row.pack_end(uninstall_btn, False, False, 0)
-            vbox.pack_start(row, False, False, 0)
-        return vbox
+            _card(page, "Uninstall", "🗑️").pack_start(row, False, False, 0)
+        return page
 
     def _build_version_row(self, vbox):
         """TuxTalk's version, and the extension's on GNOME, with Check for Updates."""
         from . import update_checker
-        row = _indented(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10))
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         versions = f"TuxTalk {update_checker.get_current_version()}"
         if is_gnome():
             ext_version = update_checker.get_extension_version()
@@ -426,7 +404,7 @@ class UpdatesTab(Tab):
         self.update_status_box.pack_start(self.update_actions_box, False, False, 0)
         self.update_status_frame.add(self.update_status_box)
         self.update_status_frame.set_no_show_all(True)
-        vbox.pack_start(_indented(self.update_status_frame), False, False, 4)
+        vbox.pack_start(self.update_status_frame, False, False, 4)
         self._current_release = None        # what Download & Install installs
 
     def _action_button(self, label, handler, tip):

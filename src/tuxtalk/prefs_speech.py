@@ -1,8 +1,9 @@
-"""Preferences, General tab: Speech Recognition.
+"""Preferences, Dictation tab: the Speech model and Language cards.
 
 One bold line says how dictation is set up, with the recommended setup a
-click away; a fold holds the Model and Device dropdowns and the Language row
-(prefs_language.py). Picking a model or device that needs files first sets
+click away; a fold holds the Model and Device dropdowns. The Language card
+beside it holds the language rows (prefs_language.py), which the setup line
+and the warnings follow. Picking a model or device that needs files first sets
 them up: CUDA's download (which then switches to CUDA at once,
 _cuda_downloaded), or Vulkan's download and speed check. The model itself
 downloads on Apply or OK (download_selected_model), and a download that
@@ -19,7 +20,7 @@ from .logger import setup_logger
 from .message_box import message_dialog, show_message
 from .prefs_graphics_card import GraphicsCardRow
 from .prefs_language import CommandLanguageRow, LanguageRow, language_summary
-from .prefs_tab import Tab, dropdown, fold, section_header, tip_label
+from .prefs_tab import Tab, dropdown, fold, tip_label
 from .ui_style import WARNING_AMBER
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .whisper_vulkan import ENGINE_SIZE_TEXT
@@ -161,9 +162,9 @@ def ask_whisper_model_for_cuda(parent):
 
 
 class SpeechSection(Tab):
-    """The Speech Recognition section of the General tab: the setup line,
-    the recommended setup, the Parakeet Ultra offer, and the model, device
-    and language settings, with the downloads they need."""
+    """The Speech model and Language cards of the Dictation tab: the setup
+    line, the recommended setup, the Parakeet Ultra offer, and the model,
+    device and language settings, with the downloads they need."""
 
     def __init__(self, win):
         super().__init__(win)
@@ -175,13 +176,11 @@ class SpeechSection(Tab):
         # The speed check just found the graphics chip slower (not saved yet).
         self._vulkan_slower_now = False
 
-    def build(self, grid, row):
-        """The section at *row* of *grid*; returns the next free row."""
-        row = section_header(grid, row, "Speech Recognition")
-        row = self._build_status(grid, row)
+    def build(self, grid, language):
+        """Fill the Speech model card *grid* and the *language* card."""
+        row = self._build_status(grid, 0)
         # No summary: the bold line above already says how it's set.
-        setup = fold(grid, row, "Change model, device or language",
-                               "Hide model, device and language").content
+        setup = fold(grid, row, "Change model or device", "Hide model and device").content
         # Which models run on which device: too many combinations to remember.
         compat_btn = Gtk.Button(label="What works with what?")
         compat_btn.set_halign(Gtk.Align.START)
@@ -192,13 +191,12 @@ class SpeechSection(Tab):
         self.graphics_card = GraphicsCardRow(self.win)
         self.graphics_card.build(setup, 3, self._card_device())
         self.language = LanguageRow(self.win, self.selected_model, self.update_hint)
-        self.language.build(setup, 4)
+        row = self.language.build(language, 0)
         self.command_language = CommandLanguageRow(self.win)
-        self.command_language.build(setup, 5)
+        self.command_language.build(language, row)
         for combo in (self.model_combo, self.device_combo, self.language.combo):
             combo.connect("changed", lambda *_: self.update_hint())
         self.update_hint()
-        return row + 1
 
     def _build_status(self, grid, row):
         """The setup line, the recommended row, the Parakeet Ultra offer and

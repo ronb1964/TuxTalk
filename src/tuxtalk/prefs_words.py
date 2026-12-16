@@ -10,22 +10,23 @@ from .config import (ConfigNotLoadedError, load_custom_commands, merge_custom_co
                      save_custom_commands)
 from .logger import setup_logger
 from .message_box import show_message
-from .prefs_tab import Tab, section_title
+from .prefs_tab import Page, Tab
 from .ui_style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 
 
-def _section(vbox, title, text):
-    """A section's title, with the line under it that says what it's for;
-    returns the title."""
-    header = section_title(title)
-    header.set_margin_bottom(0)     # the box spaces its rows already
-    vbox.pack_start(header, False, False, 0)
+def _section(page, title, icon, text):
+    """A card on *page* under *title*, opening with the line that says what
+    it's for; returns (the title, a box to fill)."""
+    vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
+    card = page.card(title, icon)
+    card.attach(vbox, 0, 0, 1, 1)
     desc = Gtk.Label(label=text, xalign=0)
     desc.set_line_wrap(True)
+    desc.get_style_context().add_class("setting-description")
     vbox.pack_start(desc, False, False, 0)
-    return header
+    return page.title_of(card), vbox
 
 
 def _table(vbox, store, height):
@@ -76,11 +77,7 @@ class WordsTab(Tab):
         custom voice command (custom_commands.toml); the ones that type one of
         Your Words (custom_words.txt) are that word's (vocabulary.py)."""
         from . import vocabulary
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        vbox.set_margin_start(20)
-        vbox.set_margin_end(20)
-        vbox.set_margin_top(15)
-        vbox.set_margin_bottom(15)
+        page = Page()
 
         # Once: word fixes saved before this tab existed are listed with
         # their word, not among the snippets.
@@ -90,11 +87,8 @@ class WordsTab(Tab):
         except Exception as e:
             logger.warning(f"Word fixes not moved under Your Words: {e}")
 
-        self._build_words(vbox)
-        spacer = Gtk.Box()
-        spacer.set_size_request(-1, 6)
-        vbox.pack_start(spacer, False, False, 0)
-        self._build_snippets(vbox)
+        self._build_words(page)
+        snippets = self._build_snippets(page)
 
         # Load both lists, and follow the files while this window is open:
         # Fix a Word (tray or the button above) writes to them directly.
@@ -112,13 +106,13 @@ class WordsTab(Tab):
             'wrap it in "quotes" to type it exactly as written. Snippets are saved '
             'when you click Apply or OK; words are saved right away. Both work from '
             'your next dictation.</small>')
-        vbox.pack_start(tips, False, False, 4)
-        return vbox
+        snippets.pack_start(tips, False, False, 0)
+        return page
 
-    def _build_words(self, vbox):
+    def _build_words(self, page):
         """Your Words: saved as soon as a word is saved or removed, like Fix a
         Word, which adds to this list from the tray too."""
-        heading = _section(vbox, "Your Words",
+        heading, vbox = _section(page, "Your Words", "📖",
                            "Names and terms TuxTalk spells your way. Add what it hears them "
                            "as, and it fixes those too.")
         self.words_store = Gtk.ListStore(str, str)      # word, its mishearings
@@ -161,9 +155,10 @@ class WordsTab(Tab):
             "sentence does. English only for now.")
         return check
 
-    def _build_snippets(self, vbox):
-        """The snippets: edited in place, saved with Apply or OK."""
-        heading = _section(vbox, "Snippets",
+    def _build_snippets(self, page):
+        """The snippets: edited in place, saved with Apply or OK. Returns
+        their card's box."""
+        heading, vbox = _section(page, "Snippets", "✂️",
                            'Say a short phrase and TuxTalk types the full text. For example, '
                            'say "my email" and it types user@example.com.')
         # Shown while custom_commands.toml can't be read (_show_read_problem).
@@ -193,6 +188,7 @@ class WordsTab(Tab):
                  ("Add Snippet", "Add a new snippet", self._on_add_command, False),
                  ("Edit...", "Change the selected snippet", self._on_edit_command, False),
                  ("Remove", "Remove the selected snippet", self._on_remove_command, False))
+        return vbox
 
     def _on_cell_editing_started(self, renderer, editable, path, column_idx):
         """A snippet cell being edited: leaving it commits the text, and Tab

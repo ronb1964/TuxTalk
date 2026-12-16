@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from stand_ins import ShownWidget
 from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_general import GeneralTab
+from tuxtalk.prefs_dictation import DictationTab
 
 
 class FakeWindow:
@@ -30,9 +30,9 @@ def _stub(config):
     rows = {name: ShownWidget() for name in
             ("timeout_label", "timeout_spin", "timeout_minutes_label", "timeout_note")}
     tab = SimpleNamespace(config=config, **rows)
-    tab.update_timeout_ui_state = GeneralTab.update_timeout_ui_state.__get__(tab)
+    tab.update_timeout_ui_state = DictationTab.update_timeout_ui_state.__get__(tab)
     return SimpleNamespace(config=config, window=FakeWindow(list(rows.values())),
-                           ok_btn=SimpleNamespace(grab_default=lambda: None), general_tab=tab)
+                           ok_btn=SimpleNamespace(grab_default=lambda: None), dictation_tab=tab)
 
 
 def test_rows_for_settings_that_are_off_stay_hidden_after_show_all():
@@ -41,7 +41,7 @@ def test_rows_for_settings_that_are_off_stay_hidden_after_show_all():
     PreferencesWindow._show_window(stub)
 
     assert stub.window.presented
-    tab = stub.general_tab
+    tab = stub.dictation_tab
     assert not tab.timeout_label.visible and not tab.timeout_spin.visible
     assert not tab.timeout_note.visible and not tab.timeout_minutes_label.visible
 
@@ -51,19 +51,19 @@ def test_rows_for_settings_that_are_on_are_shown():
 
     PreferencesWindow._show_window(stub)
 
-    assert stub.general_tab.timeout_label.visible and stub.general_tab.timeout_spin.visible
+    assert stub.dictation_tab.timeout_label.visible and stub.dictation_tab.timeout_spin.visible
 
 
 def test_turning_power_saving_on_scrolls_its_settings_into_view(monkeypatch):
-    """It's the last thing on the General tab: the minutes and the note it
+    """It's the last thing on the Dictation tab: the minutes and the note it
     shows were below the window's edge (Ron, 2026-10-17)."""
     shown = []
-    tab = _stub({"auto_timeout_enabled": True}).general_tab
-    monkeypatch.setattr("tuxtalk.prefs_general.scroll_into_view",
+    tab = _stub({"auto_timeout_enabled": True}).dictation_tab
+    monkeypatch.setattr("tuxtalk.prefs_dictation.scroll_into_view",
                         lambda widget, delay_ms=60: shown.append(widget))
     on = SimpleNamespace(get_active=lambda: True)
     off = SimpleNamespace(get_active=lambda: False)
-    GeneralTab._on_auto_timeout_toggled(tab, off)
+    DictationTab._on_auto_timeout_toggled(tab, off)
     assert shown == []
-    GeneralTab._on_auto_timeout_toggled(tab, on)
+    DictationTab._on_auto_timeout_toggled(tab, on)
     assert shown == [tab.timeout_note]

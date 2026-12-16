@@ -22,10 +22,9 @@ HOTKEY_CLASHES = {
 
 def hands_free_label(toggle_key):
     """The hands-free tickbox's words, naming the toggle key: "Double-tap F9
-    for hands-free: stop after" (its seconds box and "seconds of silence"
-    follow it)."""
+    for hands-free"."""
     key = toggle_key or "the toggle key"
-    return f"Double-tap {key} for hands-free: stop after"
+    return f"Double-tap {key} for hands-free"
 
 
 def hotkey_label(key, altgr_types=None, compose=False, password=False):

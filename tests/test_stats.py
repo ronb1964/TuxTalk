@@ -199,16 +199,17 @@ def test_usage_stats_are_on_by_default():
 
 
 def test_preferences_finds_tabs_by_name_not_position():
-    """A Stats tab sits before Updates, so --tab=updates and bring_to_front
-    find tabs by name; a hard-coded position (4) would open Stats instead."""
+    """A Stats tab sits before System, so --tab=system and bring_to_front
+    find tabs by name, not by the icon beside it; a hard-coded position
+    would open another tab after a tab is added."""
     from tuxtalk.prefs import PreferencesWindow
-    window = tabbed_window("General", "Audio", "Advanced", "Words", "Stats", "Updates & Backup")
+    window = tabbed_window("Dictation", "Sound", "Text", "Words", "Labs", "Stats", "System")
     notebook = window.notebook
 
-    assert PreferencesWindow.select_tab(window, "updates") is True
-    assert notebook.get_current_page() == 5
+    assert PreferencesWindow.select_tab(window, "system") is True
+    assert notebook.get_current_page() == 6
     assert PreferencesWindow.select_tab(window, "Stats") is True
-    assert notebook.get_current_page() == 4
+    assert notebook.get_current_page() == 5
     assert PreferencesWindow.select_tab(window, "nope") is False
 
 
@@ -286,14 +287,16 @@ def test_typing_speed_is_40_words_a_minute_by_default():
     assert config.Settings().typing_wpm == 40
 
 
-def test_the_tray_still_finds_updates_after_the_tab_became_updates_and_backup():
+def test_the_tabs_former_names_still_open_them():
+    """--tab=updates or --tab=advanced from an older launcher or script
+    lands on the tab that holds those settings now."""
     from tuxtalk.prefs import PreferencesWindow
-    window = tabbed_window("General", "Stats", "Updates & Backup")
-    notebook = window.notebook
-    for asked in ("updates", "backup", "Updates"):
-        notebook.set_current_page(0)
+    window = tabbed_window("Dictation", "Sound", "Text", "Words", "Labs", "Stats", "System")
+    for asked, tab in (("general", 0), ("audio", 1), ("advanced", 2), ("Updates", 6),
+                       ("backup", 6)):
+        window.notebook.set_current_page(3)
         assert PreferencesWindow.select_tab(window, asked) is True
-        assert notebook.get_current_page() == 2
+        assert window.notebook.get_current_page() == tab
 
 
 def _change_under_way():

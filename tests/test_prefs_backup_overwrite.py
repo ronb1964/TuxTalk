@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from gi.repository import Gtk
 
 from tuxtalk import settings_backup
-from tuxtalk.prefs_updates import UpdatesTab
+from tuxtalk.prefs_system import SystemTab
 
 
 def _window(monkeypatch, typed, answer):
     asked = []
-    monkeypatch.setattr("tuxtalk.prefs_updates.show_message",
+    monkeypatch.setattr("tuxtalk.prefs_system.show_message",
                         lambda parent, kind, title, text="", buttons=None: asked.append(title) or answer)
     d = SimpleNamespace(
         window=None, _pick_file=lambda title, save_name=None: typed,
@@ -29,7 +29,7 @@ def test_cancel_keeps_the_existing_backup(tmp_path, monkeypatch):
     monkeypatch.setattr(settings_backup, "write_backup", written.append)
     d, asked = _window(monkeypatch, str(tmp_path / "mybackup"), Gtk.ResponseType.CANCEL)
 
-    UpdatesTab._on_save_backup_clicked(d, None)
+    SystemTab._on_save_backup_clicked(d, None)
 
     assert asked == ["Replace the existing backup?"]
     assert written == []
@@ -41,7 +41,7 @@ def test_ok_replaces_it(tmp_path, monkeypatch):
     monkeypatch.setattr(settings_backup, "write_backup", written.append)
     d, asked = _window(monkeypatch, str(tmp_path / "mybackup"), Gtk.ResponseType.OK)
 
-    UpdatesTab._on_save_backup_clicked(d, None)
+    SystemTab._on_save_backup_clicked(d, None)
 
     assert asked == ["Replace the existing backup?", "Backup saved"]
     assert written == [str(tmp_path / "mybackup.zip")]
@@ -52,7 +52,7 @@ def test_a_new_name_is_not_questioned(tmp_path, monkeypatch):
     monkeypatch.setattr(settings_backup, "write_backup", written.append)
     d, asked = _window(monkeypatch, str(tmp_path / "fresh"), Gtk.ResponseType.OK)
 
-    UpdatesTab._on_save_backup_clicked(d, None)
+    SystemTab._on_save_backup_clicked(d, None)
 
     assert asked == ["Backup saved"]
     assert written == [str(tmp_path / "fresh.zip")]

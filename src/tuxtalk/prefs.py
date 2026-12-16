@@ -23,12 +23,14 @@ from . import config, prefs_ipc, ui_style
 from .config import ConfigNotLoadedError, rewrite_config
 from .logger import setup_logger
 from .message_box import show_message
-from .prefs_advanced import AdvancedTab
+from .prefs_ai import AiSwitch
 from .prefs_audio import AudioTab
-from .prefs_general import GeneralTab
+from .prefs_dictation import DictationTab
+from .prefs_labs import LabsTab
 from .prefs_search_box import search_box
 from .prefs_stats import StatsTab
-from .prefs_updates import UpdatesTab
+from .prefs_system import SystemTab
+from .prefs_text import TextTab
 from .prefs_words import WordsTab
 from .settings_schema import changed_keys, merge_changed_keys
 
@@ -144,6 +146,13 @@ def _came_up(service):
     return None
 
 
+# Older launchers, scripts and notes ask for tabs by the names they had
+# before Preferences was arranged by task.
+_FORMER_TAB_NAMES = {"commands": "words", "snippets": "words", "general": "dictation",
+                     "audio": "sound", "advanced": "text", "updates": "system",
+                     "backup": "system"}
+
+
 class PreferencesWindow:
     """The Preferences window: the tabs (prefs_*.py modules), and saving,
     applying and closing for all of them."""
@@ -188,7 +197,7 @@ class PreferencesWindow:
         # show_all() makes every child visible, so rows hidden while the tabs
         # were built come back. Hide them again here, before the main loop
         # draws anything, so they never flash on screen.
-        self.general_tab.update_timeout_ui_state()
+        self.dictation_tab.update_timeout_ui_state()
         self.ok_btn.grab_default()      # only once the window is shown
         # Not set_keep_above: it gets in the way of the dropdowns' popups.
         self.window.present()
@@ -347,20 +356,28 @@ class PreferencesWindow:
         self._fit_to_screen(main_vbox)
 
     def _build_tabs(self):
-        """The notebook with every tab, each in a scroll of its own."""
+        """The notebook with every tab, each in a scroll of its own, in the
+        order of the work: the keys and language, then sound, text, words,
+        the experiments, the numbers, and the computer itself."""
         notebook = self.notebook = Gtk.Notebook()
         self._tabs = []     # (tab, its page)
 
-        def add(tab, label, page):
-            notebook.append_page(page, Gtk.Label(label=label))
+        def add(tab, name, icon, page):
+            # The icon tells the tabs apart at a glance; a screen reader, the
+            # search and select_tab get the name alone (the menu label).
+            label = Gtk.Label(label=f"{icon}  {name}")
+            label.get_accessible().set_name(name)
+            notebook.append_page_menu(page, label, Gtk.Label(label=name))
             self._tabs.append((tab, page))
 
-        self.general_tab = GeneralTab(self)
+        self.ai = AiSwitch(self)        # the AI's boxes on Text and Labs
+        self.dictation_tab = DictationTab(self)
         self.audio_tab = AudioTab(self)
-        self.advanced_tab = AdvancedTab(self)
-        for tab, label in ((self.general_tab, "General"), (self.audio_tab, "Audio"),
-                           (self.advanced_tab, "Advanced")):
-            add(tab, label, self._scrollable_tab(tab.build()))
+        self.text_tab = TextTab(self)
+        for tab, name, icon in ((self.dictation_tab, "Dictation", "🎙️"),
+                                (self.audio_tab, "Sound", "🔊"),
+                                (self.text_tab, "Text", "✍️")):
+            add(tab, name, icon, self._scrollable_tab(tab.build()))
 
         # Words tab (Your Words and the snippets). Its lists have scrolls of
         # their own, which the wheel must still reach, so the page scroll leaves
@@ -369,12 +386,19 @@ class PreferencesWindow:
         self.words_tab = WordsTab(self)
         words_page = self._scrollable_tab(self.words_tab.build(), capture_wheel=False)
         words_page.set_propagate_natural_height(True)
-        add(self.words_tab, "Words", words_page)
+        add(self.words_tab, "Words", "📖", words_page)
 
+        tabs = []
+        # No Labs on the Flatpak: its portal input can't see Shift or send
+        # Ctrl+C, so none of the experiments work there yet.
+        self.labs_tab = None if os.environ.get("FLATPAK_ID") else LabsTab(self)
+        if self.labs_tab is not None:
+            tabs.append((self.labs_tab, "Labs", "🧪"))
         self.stats_tab = StatsTab(self)
-        self.updates_tab = UpdatesTab(self)
-        for tab, label in ((self.stats_tab, "Stats"), (self.updates_tab, "Updates & Backup")):
-            add(tab, label, self._scrollable_tab(tab.build()))
+        self.system_tab = SystemTab(self)
+        tabs += [(self.stats_tab, "Stats", "📊"), (self.system_tab, "System", "🛠️")]
+        for tab, name, icon in tabs:
+            add(tab, name, icon, self._scrollable_tab(tab.build()))
         # Connected once every tab is built: appending the first page shows it.
         notebook.connect("switch-page", self.on_tab_switched)
         return notebook
@@ -470,15 +494,11 @@ class PreferencesWindow:
         return True  # consume so child widgets never act on the scroll
 
     def select_tab(self, name):
-        """Show the tab whose label is *name* (case-insensitive). Looked up by
-        label so adding a tab can't make --tab or bring_to_front open the wrong one."""
-        # Older callers still ask for the Words tab by its former names.
-        name = {"commands": "words", "snippets": "words"}.get(name.lower(), name)
+        """Show the tab named *name* (case-insensitive). Looked up by name so
+        adding a tab can't make --tab or bring_to_front open the wrong one."""
+        name = _FORMER_TAB_NAMES.get(name.lower(), name.lower())
         for i in range(self.notebook.get_n_pages()):
-            label = self.notebook.get_tab_label_text(self.notebook.get_nth_page(i)) or ""
-            # Any word of the label: "updates" (the tray's --tab) and
-            # "backup" both find "Updates & Backup".
-            if name.lower() in label.lower().replace("&", " ").split():
+            if self.notebook.get_menu_label_text(self.notebook.get_nth_page(i)).lower() == name:
                 self.notebook.set_current_page(i)
                 return True
         return False
@@ -595,7 +615,7 @@ class PreferencesWindow:
         return "launch_at_login" in changed_keys(self._config_at_open, self.config)
 
     def get_selected_device_idx(self):
-        """The sound device of the microphone picked in the Audio tab
+        """The sound device of the microphone picked on the Sound tab
         (microphones.find_input_device: with none picked, the PipeWire default
         rather than ALSA's "default", which records noise)."""
         from .microphones import find_input_device
@@ -610,7 +630,7 @@ class PreferencesWindow:
 
     def refresh_gpu_status(self):
         """Something was installed for the graphics card: the System check says so."""
-        self.advanced_tab.system_check.check_gpu_status()
+        self.system_tab.system_check.check_gpu_status()
 
     def _on_window_active(self, window, _param):
         """Going off to another window is going off to dictate: a microphone
@@ -783,16 +803,13 @@ class PreferencesWindow:
         return True
 
     def on_tab_switched(self, notebook, page, page_num):
-        """Scroll the newly shown tab to the top, refresh Stats, which the
-        service updates while this window is open, and Advanced, whose Labs
-        note depends on the Device chosen on another tab, and stop the
-        microphone test of the tab left: it holds the mic."""
+        """Scroll the newly shown tab to the top, bring it up to what changed
+        while another was shown (Tab.refresh), and stop the microphone test
+        of the tab left: it holds the mic."""
         page.get_vadjustment().set_value(0)     # each page is a _scrollable_tab
-        label = notebook.get_tab_label_text(page)
-        if label == "Stats":
-            self.stats_tab.refresh()
-        elif label == "Advanced":
-            self.advanced_tab.refresh()
+        for tab, shown in self._tabs:
+            if shown is page:
+                tab.refresh()
         self._stop_tests(shown=page)
 
     def _save_and_download(self):
@@ -812,8 +829,8 @@ class PreferencesWindow:
         # until now: a model the tray switched to meanwhile stays.
         previous = {k: self._still_running.get(k, self._saved_before.get(k))
                     for k in _DOWNLOAD_KEYS if k in changed}
-        self.general_tab.show_saved()
-        speech = self.general_tab.speech
+        self.dictation_tab.show_saved()
+        speech = self.dictation_tab.speech
         if not speech.download_selected_model():
             restored = speech.rollback_download(previous)
             # The rest was saved but never put in force: the next Apply
@@ -841,7 +858,7 @@ class PreferencesWindow:
         if saved is None:
             return
         changed, saved_at = saved
-        if self.put_in_force(changed) and not self.general_tab.after_hotkey_change(
+        if self.put_in_force(changed) and not self.dictation_tab.after_hotkey_change(
                 changed, saved_at):
             # (A hotkey question stands in for this.) Whether the service
             # really restarted, not just that the change applied.
@@ -879,11 +896,11 @@ class PreferencesWindow:
             # Its warning says Apply tries again, which a closed window
             # can't: the rest is put in force as Apply would, and it stays.
             if self.put_in_force(changed):
-                self.general_tab.after_hotkey_change(changed, saved_at)
+                self.dictation_tab.after_hotkey_change(changed, saved_at)
             return
         restarted = self._apply_or_restart(changed)
         if restarted:
-            self.general_tab.after_hotkey_change(changed, saved_at)
+            self.dictation_tab.after_hotkey_change(changed, saved_at)
         self._release()
         if not restarted:
             self._say_restart_failed()
@@ -911,8 +928,8 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description="TuxTalk Preferences")
     parser.add_argument("--tab", help="Tab to open initially",
-                        choices=["general", "audio", "advanced", "words", "snippets",
-                                 "commands", "stats", "updates", "backup"])
+                        choices=["dictation", "sound", "text", "words", "labs", "stats",
+                                 "system", *_FORMER_TAB_NAMES])
     args = parser.parse_args()
 
     # Handlers go in BEFORE the pidfile is written (_acquire_prefs_singleton):

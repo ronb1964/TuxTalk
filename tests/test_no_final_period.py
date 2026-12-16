@@ -1,4 +1,4 @@
-"""Period at the end (Preferences → Advanced → Fine-tuning): Always, As
+"""Period at the end (Preferences → Text → Fine-tuning): Always, As
 heard, or Never, one dropdown over auto_period and no_final_period. With
 Never a dictation's last full stop is left off (dictation_text
 .without_final_period), one said is typed, and a Type at pause recording's
@@ -8,7 +8,7 @@ from typing_rig import dictate, fake_desktop
 
 from tuxtalk.dictation_text import without_final_period
 from tuxtalk.normalize import LINE_BREAK
-from tuxtalk.prefs_advanced import AdvancedTab, period_choice
+from tuxtalk.prefs_text import TextTab, period_choice
 
 
 @pytest.mark.parametrize(("typed", "heard", "left"), [
@@ -83,12 +83,12 @@ def test_the_dropdown_sets_both_settings():
 
     class Stub:
         config = {"auto_period": True}
-        _period_changed = AdvancedTab._period_changed
+        _period_changed = TextTab._period_changed
 
         def update_config(self, key, value):
             changes.append((key, value))
 
-    row = AdvancedTab._period_row(Stub())
+    row = TextTab._period_row(Stub())
     label, combo = row.get_children()
     assert combo.get_active_id() == "always"
     combo.set_active_id("never")

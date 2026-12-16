@@ -1,4 +1,4 @@
-"""Preferences → Advanced → Fine-tuning: the desktop's accessibility switch,
+"""Preferences → Text → Fine-tuning: the desktop's accessibility switch,
 which TuxTalk turns off only if it turned it on; and uninstalling puts it
 back the same way (a11y_switch)."""
 import types
@@ -7,9 +7,9 @@ import pytest
 from gi.repository import Gtk
 from gtk_text import find
 
-from tuxtalk import a11y_switch, prefs_advanced
+from tuxtalk import a11y_switch, prefs_text
 
-LABEL = prefs_advanced.A11Y_SWITCH_LABEL
+LABEL = prefs_text.A11Y_SWITCH_LABEL
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def switch(monkeypatch, tmp_path):
 
 def check(prefs_window):
     window = prefs_window()
-    window.select_tab("advanced")
+    window.select_tab("text")
     find(window.window, Gtk.Button, "Show fine-tuning").clicked()
     return find(window.window, Gtk.CheckButton, LABEL)
 
@@ -57,24 +57,24 @@ def test_the_desktops_own_switch_is_shown_on_and_why_it_cant_be_turned_off_here(
     switch.on = True
     box = check(prefs_window)
     assert box.get_active() and not box.get_sensitive()
-    find(box.get_toplevel(), Gtk.Label, prefs_advanced.A11Y_DESKTOPS_NOTE)
+    find(box.get_toplevel(), Gtk.Label, prefs_text.A11Y_DESKTOPS_NOTE)
 
 
 def test_a_switch_that_wont_turn_on_unticks_and_says_so(switch, prefs_window, monkeypatch):
     shown = []
-    monkeypatch.setattr(prefs_advanced, "show_message",
+    monkeypatch.setattr(prefs_text, "show_message",
                         lambda parent, kind, title, *a, **k: shown.append(title))
     monkeypatch.setattr(a11y_switch, "_set", lambda on: False)
     box = check(prefs_window)
     box.set_active(True)
     assert not box.get_active()
-    assert shown == [prefs_advanced.A11Y_FAILED_TITLE]
+    assert shown == [prefs_text.A11Y_FAILED_TITLE]
 
 
 def test_with_no_accessibility_bus_there_is_nothing_to_switch(switch, prefs_window):
     switch.on = None
     window = prefs_window()
-    window.select_tab("advanced")
+    window.select_tab("text")
     find(window.window, Gtk.Button, "Show fine-tuning").clicked()
     with pytest.raises(LookupError):
         find(window.window, Gtk.CheckButton, LABEL)
@@ -100,7 +100,7 @@ def test_a_screen_reader_that_took_the_switch_over_shows_it_on(switch, prefs_win
     """Unticked while a screen reader runs: the switch stays on for it, and
     the box says so rather than looking off."""
     shown = []
-    monkeypatch.setattr(prefs_advanced, "show_message",
+    monkeypatch.setattr(prefs_text, "show_message",
                         lambda parent, kind, title, *a, **k: shown.append(title))
     a11y_switch.allow()
     box = check(prefs_window)
@@ -108,8 +108,8 @@ def test_a_screen_reader_that_took_the_switch_over_shows_it_on(switch, prefs_win
     box.set_active(False)
     assert switch.on is True
     assert box.get_active() and not box.get_sensitive()
-    assert shown == [prefs_advanced.A11Y_SCREEN_READER_TITLE]
-    note = find(box.get_toplevel(), Gtk.Label, prefs_advanced.A11Y_DESKTOPS_NOTE)
+    assert shown == [prefs_text.A11Y_SCREEN_READER_TITLE]
+    note = find(box.get_toplevel(), Gtk.Label, prefs_text.A11Y_DESKTOPS_NOTE)
     assert note.get_visible()
 
 
@@ -117,7 +117,7 @@ def test_a_no_that_went_off_but_couldnt_be_saved_or_undone_shows_it_off(
         switch, prefs_window, monkeypatch):
     """The box shows the switch as it is, not as it was before the click."""
     shown = []
-    monkeypatch.setattr(prefs_advanced, "show_message",
+    monkeypatch.setattr(prefs_text, "show_message",
                         lambda parent, kind, title, *a, **k: shown.append(title))
     a11y_switch.allow()
     box = check(prefs_window)
@@ -131,7 +131,7 @@ def test_a_no_that_went_off_but_couldnt_be_saved_or_undone_shows_it_off(
 
 def test_a_handover_shows_even_when_the_switch_cant_be_read_after(switch, prefs_window,
                                                                   monkeypatch):
-    monkeypatch.setattr(prefs_advanced, "show_message", lambda *a, **k: None)
+    monkeypatch.setattr(prefs_text, "show_message", lambda *a, **k: None)
     a11y_switch.allow()
     box = check(prefs_window)
     switch.screen_reader = True

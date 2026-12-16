@@ -337,7 +337,7 @@ def test_menu_window_explains_itself_without_a_tray():
         add = [b for b in _buttons(win) if b.get_label().startswith("Add TuxTalk")]
         assert len(add) == 1
         add[0].clicked()
-        assert tray.calls == ["prefs:advanced"]
+        assert tray.calls == ["prefs:system"]
     finally:
         win.window.destroy()
     _tray, win = _menu_window(no_tray=False)

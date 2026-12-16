@@ -30,7 +30,7 @@ def _search(window, text):
 
 def _tab(window):
     notebook = window.notebook
-    return notebook.get_tab_label_text(notebook.get_nth_page(notebook.get_current_page()))
+    return notebook.get_menu_label_text(notebook.get_nth_page(notebook.get_current_page()))
 
 
 def _has_keyboard(window, control):
@@ -66,7 +66,7 @@ def _shown_controls(window):
         for widget in widgets(page):
             if (isinstance(widget, _CONTROLS) and is_shown(widget)
                     and not _inside_a_control(widget)):
-                yield notebook.get_tab_label_text(page), widget
+                yield notebook.get_menu_label_text(page), widget
 
 
 def _describe(widget):
@@ -97,12 +97,12 @@ def test_a_search_opens_the_tab_and_fold_and_puts_the_keyboard_on_the_setting(pr
     window = prefs_window()
     found = _search(window, "smart quotes")
     assert found[0].name == "Use smart quotes (“ ”)"
-    assert found[0].where == ("Advanced", "Fine-tuning", "Formatting")
+    assert found[0].where == ("Text", "Fine-tuning", "Formatting")
 
     window.search.buttons[0].clicked()
 
     control = found[0].control
-    assert _tab(window) == "Advanced"
+    assert _tab(window) == "Text"
     assert all(fold.is_open() for fold in found[0].folds)
     assert _has_keyboard(window, control)
     assert control.get_style_context().has_class("prefs-found")
@@ -129,7 +129,8 @@ def test_a_rows_explanation_finds_the_settings_in_it(prefs_window):
     """Hands-free's tooltip is on its row: "talking" found neither its
     tickbox nor its seconds."""
     names = [s.name for s in _search(prefs_window(), "stop talking")]
-    assert "seconds of silence" in names and any("hands-free" in n for n in names)
+    assert "Seconds of silence before hands-free stops" in names
+    assert any(n.startswith("Double-tap") for n in names)
 
 
 def test_words_in_any_order_case_and_accents_dont_count(prefs_window):
@@ -143,17 +144,17 @@ def test_enter_in_the_box_goes_to_the_first_match(prefs_window):
     window = prefs_window()
     window.search.box.set_text("hold hotkey")
     window.search.box.emit("activate")      # before search-changed: Enter can be quicker
-    assert _tab(window) == "General"
-    assert _has_keyboard(window, window.general_tab.hotkey_combo)
-    assert window.general_tab.hotkey_label.get_style_context().has_class("prefs-found")
+    assert _tab(window) == "Dictation"
+    assert _has_keyboard(window, window.dictation_tab.hotkey_combo)
+    assert window.dictation_tab.hotkey_label.get_style_context().has_class("prefs-found")
 
 
 def test_a_fold_is_found_by_its_name_and_opened(prefs_window):
     window = prefs_window()
     found = _search(window, "more shortcuts")
-    assert found[0].name == "More shortcuts" and found[0].where == ("General",)
+    assert found[0].name == "More shortcuts" and found[0].where == ("Dictation",)
     window.search.go_to(found[0])
-    assert window.general_tab.shortcuts_fold.is_open()
+    assert window.dictation_tab.shortcuts_fold.is_open()
 
 
 def test_a_dropdowns_entries_find_it(prefs_window):
@@ -183,7 +184,7 @@ def test_nothing_found_says_so(prefs_window):
              if isinstance(w, Gtk.Label)]
     assert count_line([], "zebra xylophone") in shown
     window.search.box.emit("activate")
-    assert _tab(window) == "General"
+    assert _tab(window) == "Dictation"
 
 
 def test_the_wake_word_isnt_in_preferences_until_it_is_offered(prefs_window):
@@ -206,9 +207,9 @@ def test_a_tab_asked_for_from_the_tray_replaces_the_results_on_show(prefs_window
     monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
     window = prefs_window()
     _search(window, "beeps")
-    window.bring_to_front("updates")
+    window.bring_to_front("system")
     assert window.search.stack.get_visible_child_name() == "tabs"
-    assert "Updates" in _tab(window)
+    assert _tab(window) == "System"
 
 
 def test_escape_clears_the_search_and_brings_the_tabs_back(prefs_window):
@@ -302,7 +303,7 @@ def test_a_result_under_the_pointer_is_faintly_tinted_and_the_rest_not_at_all(pr
 
 def test_ctrl_f_puts_the_keyboard_in_the_box(prefs_window):
     window = prefs_window()
-    window.general_tab.hotkey_combo.grab_focus()
+    window.dictation_tab.hotkey_combo.grab_focus()
     assert Gtk.accel_groups_activate(window.window, Gdk.KEY_f, Gdk.ModifierType.CONTROL_MASK)
     assert window.window.get_focus() == window.search.box
 
@@ -312,6 +313,6 @@ def test_the_box_and_each_result_have_a_name_a_screen_reader_says(prefs_window):
     assert window.search.box.get_accessible().get_name() == "Search Preferences"
     found = _search(window, "smart quotes")
     assert (window.search.buttons[0].get_accessible().get_name()
-            == "Use smart quotes (“ ”), Advanced, Fine-tuning, Formatting")
+            == "Use smart quotes (“ ”), Text, Fine-tuning, Formatting")
     assert (window.search.box.get_accessible().get_description()
             == count_line(found, "smart quotes"))

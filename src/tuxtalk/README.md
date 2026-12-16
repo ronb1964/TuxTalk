@@ -11,10 +11,13 @@ is for.
   window), `recording.py`, `dictation_worker.py`, `service_tick.py` and
   `service_launcher.py` (the one place that starts and stops it).
 - **Preferences:** `prefs.py`, with one `prefs_*.py` file per tab or part
-  (`prefs_general.py`, `prefs_speech.py`, `prefs_audio.py`, `prefs_advanced.py`,
-  `prefs_words.py`, `prefs_updates.py` and the rest); `prefs_tab.py` holds what
-  the tabs share, and `prefs_search.py` (the settings read from the window) with
-  `prefs_search_box.py` (the box above the tabs) searches them.
+  (`prefs_dictation.py`, `prefs_speech.py`, `prefs_audio.py` for Sound,
+  `prefs_text.py`, `prefs_words.py`, `prefs_labs.py`, `prefs_stats.py`,
+  `prefs_system.py` and the rest); `prefs_tab.py` holds what the tabs share
+  (a page of cards, a setting with the line saying what it does, folds),
+  `prefs_ai.py` the AI switch two tabs use, and `prefs_search.py` (the
+  settings read from the window) with `prefs_search_box.py` (the box above
+  the tabs) searches them.
 - **Hotkeys and the hotkey helper:** `hotkeys.py`, with `hotkey_helper.py` (the
   helper that reads the keyboards), `hotkey_helper_client.py`,
   `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space),

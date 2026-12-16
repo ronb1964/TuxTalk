@@ -182,7 +182,7 @@ def test_the_gnome_extension_is_sent_it():
 def test_kde_already_using_it_is_said_after_a_change():
     """KDE Connect's Ctrl+Alt+S is why the default isn't S: an app's launch
     shortcut on the key picked is named, as for the other shortcuts."""
-    from tuxtalk.prefs_general import hotkey_change_message
+    from tuxtalk.prefs_dictation import hotkey_change_message
     cfg = {"hotkey": "F8", "toggle_hotkey": "F9", "preferences_hotkey": "Ctrl+Alt+S"}
     title, text, offer_test, clash = hotkey_change_message(
         cfg, {"preferences_hotkey"}, ["Ctrl+Alt+S"], {"Ctrl+Alt+S": "KDE Connect SMS"})
@@ -230,7 +230,7 @@ def test_brought_to_the_front_the_keyboard_is_in_the_search_box(prefs_window, mo
     raised = []
     monkeypatch.setattr(raise_window, "raise_window", raised.append)
     window = prefs_window()
-    window.general_tab.prefs_hotkey_combo.grab_focus()
+    window.dictation_tab.prefs_hotkey_combo.grab_focus()
     assert window.window.get_focus() != window.search.box
     window.bring_to_front()
     assert raised == [window.window]

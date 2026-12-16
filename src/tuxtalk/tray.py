@@ -460,10 +460,10 @@ class DictationTray(ServiceLifecycle, Presets):
             logger.error(f"Failed to emit model change: {e}")
 
     def open_preferences(self, _=None, tab=None):
-        """Open Preferences, on *tab* if given ("stats", "updates",
-        "advanced"); the widget that asked, if any, comes first. Already
-        open, it's brought forward on *tab* instead: doing nothing looked
-        like Preferences failed to open when it was behind other windows."""
+        """Open Preferences, on *tab* if given ("stats", "system"); the widget
+        that asked, if any, comes first. Already open, it's brought forward
+        on *tab* instead: doing nothing looked like Preferences failed to
+        open when it was behind other windows."""
         try:
             if self._preferences_open():
                 from . import prefs_ipc
@@ -630,8 +630,8 @@ def main():
     if USING_BUNDLED_OPENSSL:
         logger.info("The system has no OpenSSL 3; downloads use TuxTalk's own copy")
 
-    # A copy of the settings to roll back to (Preferences → Advanced →
-    # Restore Earlier Settings), taken before this version touches them.
+    # A copy of the settings to roll back to (Preferences → System →
+    # Earlier settings), taken before this version touches them.
     from .settings_backup import recover_cut_off_restore, snapshot_if_changed
     recover_cut_off_restore()   # a restore killed between its files
     snapshot_if_changed()

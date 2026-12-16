@@ -2,7 +2,7 @@
 
 Preferences can open straight to a tab (tray -> Your Stats..., or --tab), and
 switches tab before the window's first frame. A CSS transition on the tabs
-never runs then, so on KDE the tab bar would keep highlighting "General" until
+never runs then, so on KDE the tab bar would keep highlighting "Dictation" until
 something forced a redraw; the tabs therefore have no transition.
 """
 import pathlib

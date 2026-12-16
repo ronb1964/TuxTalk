@@ -6,7 +6,7 @@ from gi.repository import Gtk
 
 from . import stats as stats_module
 from .message_box import show_message
-from .prefs_tab import Tab, section_title, subheading
+from .prefs_tab import Page, Tab, subheading
 
 _PERIODS = [("today", "Today"), ("week", "Last 7 days"), ("all", "All time")]
 _ROWS = [("words", "Words"), ("dictations", "Dictations"),
@@ -20,14 +20,9 @@ class StatsTab(Tab):
     def build(self):
         """The tab's page, filled from the stats file."""
         # Tight spacing: the whole page fits the window without scrolling.
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
-        vbox.set_margin_start(20)
-        vbox.set_margin_end(20)
-        vbox.set_margin_top(10)
-        vbox.set_margin_bottom(10)
-        header = section_title("Your Dictation Stats")
-        header.set_margin_bottom(0)     # the page must fit without scrolling
-        vbox.pack_start(header, False, False, 0)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7, hexpand=True)
+        page = Page()
+        page.card("Your Dictation Stats", "📊").attach(vbox, 0, 0, 1, 1)
         self.subtitle = Gtk.Label(xalign=0)
         self.subtitle.set_line_wrap(True)
         vbox.pack_start(self.subtitle, False, False, 0)
@@ -35,7 +30,7 @@ class StatsTab(Tab):
         self._build_chart(vbox)
         self._build_settings(vbox)
         self.refresh()
-        return vbox
+        return page
 
     def _build_table(self):
         """Today, the last 7 days and all time, a column each."""

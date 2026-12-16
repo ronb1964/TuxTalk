@@ -71,7 +71,7 @@ FOLLOW_SIDE = 20        # in from the left and right edges
 
 def follow_position(window, width, height, monitor, position="bottom-center"):
     """Top-left corner for a *width* x *height* indicator at *position* (the
-    Audio tab's choice: "bottom-center", "top-left", "center"...) within
+    Sound tab's choice: "bottom-center", "top-left", "center"...) within
     *window*, kept on *monitor* (window_geometry.Rect values). The Audio
     tab's offset is for the whole screen, so it doesn't apply here."""
     position = (position or "").lower()
@@ -100,7 +100,7 @@ EDGE_MARGIN = 20
 def fixed_position(position, width, height, monitor, offset_x=0, offset_y=0):
     """Top-left corner for a *width* x *height* indicator at *position*
     ("center", "top-left", "bottom-center", "right-center"...) on *monitor*
-    (a window_geometry.Rect), moved by the Audio tab's offset and kept on that
+    (a window_geometry.Rect), moved by the Sound tab's offset and kept on that
     monitor. Unknown names mean the centre."""
     position = (position or "").lower()
     if "left" in position:

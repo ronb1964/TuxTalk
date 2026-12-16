@@ -23,13 +23,13 @@ def shown_buttons(root):
 def _words_tab(window):
     notebook = window.notebook
     return next(notebook.get_nth_page(i) for i in range(notebook.get_n_pages())
-                if notebook.get_tab_label_text(notebook.get_nth_page(i)) == "Words")
+                if notebook.get_menu_label_text(notebook.get_nth_page(i)) == "Words")
 
 
 def test_the_preferences_tab_is_called_words(prefs_window):
     """Your Words and the Snippets share one tab, called Words."""
     window = prefs_window()
-    tabs = [window.notebook.get_tab_label_text(page) for page in window.notebook.get_children()]
+    tabs = [window.notebook.get_menu_label_text(page) for page in window.notebook.get_children()]
     assert "Words" in tabs and "Snippets" not in tabs and "Commands" not in tabs
     window.select_tab("words")
     shown = shown_text(_words_tab(window))
@@ -46,7 +46,7 @@ def test_both_lists_have_the_same_buttons(prefs_window):
 
 def test_every_old_tab_name_opens_words():
     """--tab=commands or --tab=snippets from an older launcher or script still lands there."""
-    window = tabbed_window("General", "Audio", "Advanced", "Words", "Stats")
+    window = tabbed_window("Dictation", "Sound", "Text", "Words", "Stats")
     for asked in ("words", "snippets", "commands", "Commands"):
         window.notebook.set_current_page(0)
         assert PreferencesWindow.select_tab(window, asked) is True

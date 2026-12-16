@@ -22,7 +22,7 @@ AUDIO_TAB = 1
 
 @pytest.fixture
 def prefs(prefs_window, monkeypatch):
-    """Preferences on its Audio tab and holding the focus (Xvfb has no
+    """Preferences on its Sound tab and holding the focus (Xvfb has no
     window manager to give it), with a microphone test whose streams go in
     prefs.opened and whose stop() waits until prefs.release is set."""
     opened, release = [], threading.Event()
@@ -91,7 +91,7 @@ def test_a_recording_waiting_to_start_never_opens_the_microphone(prefs, stop, mo
 
 
 def test_the_audio_tab_keeps_its_recording(prefs):
-    """Showing the Audio tab itself, as when Preferences opens on it, stops nothing."""
+    """Showing the Sound tab itself, as when Preferences opens on it, stops nothing."""
     prefs.notebook.set_current_page(0)
     prefs.audio_tab.mic_test.start_btn.clicked()
     prefs.notebook.set_current_page(AUDIO_TAB)

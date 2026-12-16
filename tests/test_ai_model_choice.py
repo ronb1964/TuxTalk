@@ -247,9 +247,9 @@ def test_fine_tuning_offers_automatic_and_both_models(prefs_window, memory):
 
 
 def test_picking_a_model_with_the_ai_off_just_saves_it(prefs_window, monkeypatch):
-    from tuxtalk.prefs_advanced import show_message
+    from tuxtalk.prefs_text import show_message
     asked = []
-    monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
+    monkeypatch.setattr("tuxtalk.prefs_text.show_message",
                         lambda *a, **k: asked.append(a) or show_message)
     window = prefs_window()
     _ai_model_dropdown(window).set_active_id("small")
@@ -259,10 +259,10 @@ def test_picking_a_model_with_the_ai_off_just_saves_it(prefs_window, monkeypatch
 def test_picking_a_model_with_the_ai_on_offers_its_download(prefs_window, monkeypatch, cache):
     """With only the large model here, picking the small one asks to fetch it."""
     from tuxtalk import download_progress_dialog
-    from tuxtalk.prefs_advanced import Gtk
+    from tuxtalk.prefs_text import Gtk
     cache.add(LARGE)
     asked, fetched = [], []
-    monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
+    monkeypatch.setattr("tuxtalk.prefs_text.show_message",
                         lambda *a, **k: asked.append(a[2]) or Gtk.ResponseType.OK)
     monkeypatch.setattr(download_progress_dialog, "download_chosen_ai_model",
                         lambda parent=None, setting=None: fetched.append(setting) or False)
@@ -275,9 +275,9 @@ def test_the_ai_download_keeps_the_window_busy(prefs_window, monkeypatch, cache)
     """As the speech models' downloads do: an uninstall's close, or Apply,
     can't act on the window while the download window runs."""
     from tuxtalk import download_progress_dialog
-    from tuxtalk.prefs_advanced import Gtk
+    from tuxtalk.prefs_text import Gtk
     cache.add(LARGE)
-    monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
+    monkeypatch.setattr("tuxtalk.prefs_text.show_message",
                         lambda *a, **k: Gtk.ResponseType.OK)
     window = prefs_window(ai_corrections=True)
     busy = []
@@ -293,9 +293,9 @@ def test_a_model_downloaded_from_the_dropdown_is_saved_at_once(prefs_window, mon
     """The download deletes the other model: Cancel then left the saved
     setting on a model no longer there, a 2.7 GB download again."""
     from tuxtalk import download_progress_dialog
-    from tuxtalk.prefs_advanced import Gtk
+    from tuxtalk.prefs_text import Gtk
     cache.add(LARGE)
-    monkeypatch.setattr("tuxtalk.prefs_advanced.show_message",
+    monkeypatch.setattr("tuxtalk.prefs_text.show_message",
                         lambda *a, **k: Gtk.ResponseType.OK)
     monkeypatch.setattr(download_progress_dialog, "download_chosen_ai_model",
                         lambda parent=None, setting=None: arrived)

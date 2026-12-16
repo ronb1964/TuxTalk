@@ -127,11 +127,11 @@ class MenuWindow:
             box.pack_start(note, False, False, 0)
             if offer_extension and not extension_installed:
                 add = Gtk.Button(label="Add TuxTalk to the Top Bar...")
-                add.set_tooltip_text("Opens Preferences → Advanced, where "
+                add.set_tooltip_text("Opens Preferences → System, where "
                                      "Install Extension puts TuxTalk's menu in GNOME's top bar")
                 add.set_halign(Gtk.Align.START)
                 add.set_margin_top(6)
-                add.connect("clicked", self._run, lambda b: t.open_preferences(b, "advanced"))
+                add.connect("clicked", self._run, lambda b: t.open_preferences(b, "system"))
                 box.pack_start(add, False, False, 0)
 
         self._failures = FailureNotes()     # refresh runs every second: logged once

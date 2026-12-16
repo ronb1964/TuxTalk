@@ -1,4 +1,4 @@
-"""Preferences, General tab: the Language dropdown, and the language voice
+"""Preferences, Dictation tab: the Language dropdown, and the language voice
 commands are said in.
 
 The Language dropdown stands for three settings (language_mode, language,
@@ -12,7 +12,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from .prefs_tab import Tab, dropdown, tip_label
+from .prefs_tab import Tab, dropdown, setting, tip_label
 from .settings_schema import COMMAND_LANGUAGES
 from .ui_style import WARNING_AMBER
 
@@ -73,8 +73,8 @@ def language_summary(config):
 
 
 class LanguageRow(Tab):
-    """The Language dropdown and its "Change…" button, in the speech
-    settings. *selected_model* tells it the model the Model dropdown shows;
+    """The I speak dropdown and its "Change…" button, on the Language
+    card. *selected_model* tells it the model the Model dropdown shows;
     *on_picked* runs once a new list of languages is chosen, for the
     warnings that depend on it."""
 
@@ -88,9 +88,8 @@ class LanguageRow(Tab):
         self.filling = False
 
     def build(self, grid, row):
-        """The label and the dropdown at *row* of *grid*."""
-        label = tip_label("Language", LANGUAGE_TIP)
-        grid.attach(label, 0, row, 1, 1)
+        """The label and the dropdown at *row* of *grid*; returns the next row."""
+        label = tip_label("I speak", LANGUAGE_TIP)
         self.combo = dropdown(Gtk.ComboBoxText())
         # A dropdown's entries can't each have a tooltip: the dropdown and its
         # Change… button explain Two or more languages as the label does.
@@ -111,7 +110,8 @@ class LanguageRow(Tab):
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.pack_start(self.combo, True, True, 0)
         box.pack_start(self.several_button, False, False, 0)
-        grid.attach(box, 1, row, 1, 1)
+        return setting(grid, row, label, "Dictate in more than one? Pick \u201cTwo or more "
+                       "languages\u201d and tick yours.", box)
 
     def show_list_button(self):
         """Show Change… with Two or more languages."""
@@ -295,14 +295,13 @@ class CommandLanguageRow(Tab):
             "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
             "English commands always work too. Spanish is a first try, with\n"
             "punctuation, line breaks, Enter and Tab only (\"coma\", \"pulsa intro\").")
-        grid.attach(label, 0, row, 1, 1)
         self.combo = dropdown(Gtk.ComboBoxText())
-        label.set_mnemonic_widget(self.combo)
         for code, name in COMMAND_LANGUAGES.items():
             self.combo.append(code, name)
         self.show_saved()
         self.combo.connect("changed", self._on_changed)
-        grid.attach(self.combo, 1, row, 1, 1)
+        setting(grid, row, label, "The language you say \u201cnew line\u201d and "
+                "\u201cperiod\u201d in. English ones always work too.", self.combo)
 
     def show_saved(self):
         """Select the saved setting's entry."""

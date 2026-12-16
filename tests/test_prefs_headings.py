@@ -1,9 +1,10 @@
-"""Preferences' headings stand out from the settings under them.
+"""Preferences' headings and cards stand out from the settings in them.
 
-Plain bold headings ran together with the settings, most of all in the
-long Fine-tuning fold. Every section title and every small heading is drawn
-by prefs_tab.section_title or prefs_tab.subheading, which give it a style
-class that prefs_style.css colours and sizes.
+Plain bold headings ran together with the settings, so a page read as a
+blur of words. Every card's title is drawn by prefs_tab.Page.card, every
+small heading by prefs_tab.subheading, and each setting's name and the line
+saying what it does by prefs_tab.setting, all with style classes that
+prefs_style.css colours and sizes.
 """
 import pathlib
 
@@ -11,20 +12,22 @@ from gi.repository import Gtk
 
 CSS = (pathlib.Path(__file__).resolve().parent.parent / "src/tuxtalk/prefs_style.css").read_text()
 
-SECTION_TITLES = ("Dictation Keys", "Startup Options", "Power Saving", "Speech Recognition",
-                  "Microphone Setup", "Audio & Visual Feedback", "Text", "🧪 TuxTalk Labs",
-                  "Your Words", "Snippets", "Your Dictation Stats", "💾 Backup", "🔄 Updates")
+SECTION_TITLES = ("Dictation keys", "Language", "Speech model", "Start-up and power",
+                  "Microphone", "While you dictate", "Typing your words", "Fine-tuning",
+                  "Your Words", "Snippets", "Editing by voice", "Controlling your computer",
+                  "Seeing your words as you talk", "Your Dictation Stats", "System check",
+                  "Updates", "Backup")
 SUBHEADINGS = ("Formatting", "Inserting text", "Accessibility", "Privacy", "AI",
-               "Editing by voice", "Apps, windows, keys and the mouse", "While you talk",
                "Graphics card", "Typing setup", "GNOME extension", "Earlier settings",
                "Words per day, last 2 weeks")
 
 
 def _labels_with(widget, style):
-    """The text of every label under *widget* with the style class *style*."""
+    """The name of every label under *widget* with the style class *style*:
+    the words a screen reader says, without a card title's icon."""
     found = []
     if isinstance(widget, Gtk.Label) and widget.get_style_context().has_class(style):
-        found.append(widget.get_text())
+        found.append(widget.get_accessible().get_name())
     if isinstance(widget, Gtk.Container):
         for child in widget.get_children():
             found += _labels_with(child, style)
@@ -50,5 +53,23 @@ def test_both_heading_styles_are_coloured_and_set_apart():
     for style in ("section-title", "subheading"):
         rule = _rule(style)
         assert "@theme_selected_bg_color" in rule and "font-weight: 700" in rule
-    assert "font-size: 120%" in _rule("section-title")
+    assert "font-size: 130%" in _rule("section-title")
     assert "border-bottom: 1px solid" in _rule("subheading")
+
+
+def test_each_card_is_a_framed_box_and_each_description_dimmer_than_its_name():
+    card = CSS.split("frame.prefs-card {")[1].split("}")[0]
+    assert "border-radius" in card and "background:" in card
+    assert "font-weight: 600" in CSS.split("checkbutton.setting-name > label {")[1].split("}")[0]
+    assert "#a0a0a0" in _rule("setting-description")
+
+
+def test_every_setting_in_a_card_says_what_it_does(prefs_window, monkeypatch):
+    """The line under each setting is what makes a tab readable at a glance."""
+    from tuxtalk import a11y_switch
+    monkeypatch.setattr(a11y_switch, "is_on", lambda: False)
+    from gtk_text import widgets
+    window = prefs_window().window
+    names = [w for w in widgets(window) if w.get_style_context().has_class("setting-name")]
+    lines = _labels_with(window, "setting-description")
+    assert len(names) >= 15 and len(lines) >= len(names)

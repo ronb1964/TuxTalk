@@ -121,8 +121,8 @@ def test_ctrl_page_keys_on_a_dropdown_still_change_the_tab(shown, key):
 
 
 def _speech(model, device):
-    """The real Speech Recognition section of the General tab, for an NVIDIA
-    card without CUDA's files and no Vulkan, its fold open."""
+    """The real Speech model and Language cards of the Dictation tab, in one
+    grid, for an NVIDIA card without CUDA's files and no Vulkan."""
     from tuxtalk.prefs_speech import SpeechSection
     config = dict(dataclasses.asdict(Settings()), model=model, device=device)
     win = SimpleNamespace(config=config, window=None, cuda_ready=lambda: False,
@@ -130,8 +130,9 @@ def _speech(model, device):
     win.update_config = config.__setitem__
     win.show_without_saving = config.__setitem__
     speech = SpeechSection(win)
-    grid = Gtk.Grid()
-    speech.build(grid, 0)
+    grid, language = Gtk.Grid(), Gtk.Grid()
+    speech.build(grid, language)
+    grid.attach(language, 0, 10, 2, 1)
     return speech, grid
 
 

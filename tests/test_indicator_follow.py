@@ -151,11 +151,11 @@ FOLLOW_LABEL = "Follows the window you\u2019re dictating into"
 
 def test_the_tickbox_is_in_the_indicator_window_not_labs(prefs_window):
     from gi.repository import Gtk
-    from gtk_text import below, find
+    from gtk_text import find, on_tab
     window = prefs_window()
     box, grid = _follow_box(window)
     assert box.get_active()
-    labs = below(find(window.window, Gtk.Label, "🧪 TuxTalk Labs"))
+    labs = on_tab(window, "Labs")
     assert not [w for w in labs if isinstance(w, Gtk.CheckButton)
                 and w.get_label() == FOLLOW_LABEL]
     with pytest.raises(LookupError):
@@ -196,7 +196,7 @@ def test_start_here_explains_it_and_where_to_turn_it_off():
         dialog.destroy()
 
 
-# --- the Audio tab's position, inside the window ---------------------------------------------
+# --- the Sound tab's position, inside the window ---------------------------------------------
 
 WIN = Rect(1000, 200, 800, 600)
 MON = Rect(0, 0, 3440, 1440)

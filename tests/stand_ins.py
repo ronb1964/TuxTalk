@@ -105,5 +105,5 @@ def tabbed_window(*names):
     for name in names:
         page = Gtk.Box()
         page.show()          # GtkNotebook won't switch to a hidden page
-        notebook.append_page(page, Gtk.Label(label=name))
+        notebook.append_page_menu(page, Gtk.Label(label=f"🔹  {name}"), Gtk.Label(label=name))
     return types.SimpleNamespace(notebook=notebook)

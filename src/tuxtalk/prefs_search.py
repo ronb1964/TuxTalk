@@ -1,7 +1,7 @@
 """Finding a setting in Preferences by the words a person knows.
 
 Tabs with folds inside them leave a setting known by name hard to find: it
-could be on General, or under Advanced's Fine-tuning. The index is read
+could be on Dictation, or under Text's Fine-tuning. The index is read
 from the window as built, never from a list kept by hand, so a setting added
 later is found without anyone remembering to list it. It holds every
 control a person can change or press, named by the words the window shows
@@ -19,6 +19,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import word_search
+from .prefs_tab import description
 from .ui_style import Fold
 
 # What a person changes or presses. Their insides (a dropdown's button, a
@@ -106,10 +107,11 @@ def _around(widget):
 
 
 def _words(control, label):
-    """The words that explain *control*: its tooltip and its label's, a box's
-    around it (one tooltip on a row explains all of it, as Hands-free's
-    does), and a dropdown's entries ("digits" finds Numbers)."""
-    words = [w.get_tooltip_text() or "" for w in (*_around(control), label) if w is not None]
+    """The words that explain *control*: the line under it, its tooltip and
+    its label's, a box's around it (one tooltip on a row explains all of it,
+    as Hands-free's does), and a dropdown's entries ("digits" finds Numbers)."""
+    words = [description(control)]
+    words += [w.get_tooltip_text() or "" for w in (*_around(control), label) if w is not None]
     if isinstance(control, Gtk.ComboBoxText):
         words += [row[0] or "" for row in control.get_model()]
     return " ".join(words)
@@ -141,7 +143,8 @@ def _read(container, place, labels, found):
     dividing line: a fold's subheadings end with the fold."""
     for child in _in_order(container):
         if _heading(child, "section-title"):
-            place = place._replace(section=child.get_text(), subheading="")
+            # The title's words without its icon (prefs_tab.section_title).
+            place = place._replace(section=child.get_accessible().get_name(), subheading="")
         elif _heading(child, "subheading"):
             place = place._replace(subheading=child.get_text())
         elif isinstance(child, Gtk.Separator):
@@ -167,7 +170,7 @@ def index(notebook):
         page = notebook.get_nth_page(number)
         labels = {w.get_mnemonic_widget(): w for w in _all(page)
                   if isinstance(w, Gtk.Label) and w.get_mnemonic_widget() is not None}
-        _read(page, _Place(notebook.get_tab_label_text(page), number), labels, found)
+        _read(page, _Place(notebook.get_menu_label_text(page), number), labels, found)
     return found
 
 

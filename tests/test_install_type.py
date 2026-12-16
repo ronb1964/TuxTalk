@@ -13,7 +13,7 @@ import pytest
 from tuxtalk import installation, source_install
 from tuxtalk.installation import get_install_type
 from tuxtalk.update_install import get_package_asset, package_install_argv
-from tuxtalk.prefs_updates import how_it_updates_text
+from tuxtalk.prefs_system import how_it_updates_text
 from tuxtalk.update_ui import get_update_guidance
 
 

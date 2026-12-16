@@ -7,15 +7,15 @@ from types import SimpleNamespace
 from tuxtalk import kwin_hotkeys, service_launcher
 from tuxtalk import prefs as P
 from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_general import GeneralTab
+from tuxtalk.prefs_dictation import DictationTab
 
 
 def _tab(window):
-    """The General tab of the stand-in *window*, whose busy() is the real one."""
+    """The Dictation tab of the stand-in *window*, whose busy() is the real one."""
     window.busy = lambda: PreferencesWindow.busy(window)
     window.set_busy = lambda on: PreferencesWindow.set_busy(window, on)
     tab = SimpleNamespace(win=window, window=window.window)
-    tab._while_drawn = lambda finished, seconds: GeneralTab._while_drawn(tab, finished, seconds)
+    tab._while_drawn = lambda finished, seconds: DictationTab._while_drawn(tab, finished, seconds)
     return tab
 
 
@@ -28,7 +28,7 @@ def test_the_window_is_locked_while_waiting_and_unlocked_after(monkeypatch):
     monkeypatch.setattr(P.Gtk, "events_pending", lambda: False)
     d = SimpleNamespace(window=SimpleNamespace(set_sensitive=states.append))
 
-    assert GeneralTab._kde_refused(_tab(d), 0.0) == ["F8"]
+    assert DictationTab._kde_refused(_tab(d), 0.0) == ["F8"]
     assert states == [False, True]
 
 
@@ -43,7 +43,7 @@ def test_an_error_while_waiting_still_unlocks_it(monkeypatch):
     d = SimpleNamespace(window=SimpleNamespace(set_sensitive=states.append))
 
     try:
-        GeneralTab._kde_refused(_tab(d), 0.0)
+        DictationTab._kde_refused(_tab(d), 0.0)
     except RuntimeError:
         pass
     assert states == [False, True]
@@ -69,7 +69,7 @@ def test_the_title_bar_close_waits_too(monkeypatch):
         return False
     monkeypatch.setattr(P.Gtk, "events_pending", close_now)
 
-    assert GeneralTab._kde_refused(_tab(d), 0.0) == ["F8"]
+    assert DictationTab._kde_refused(_tab(d), 0.0) == ["F8"]
     assert seen == [True], "the close went ahead during the wait"
     assert closed == []
 

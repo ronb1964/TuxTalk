@@ -751,12 +751,12 @@ def test_a_closed_preferences_stops_waiting_for_the_service(tmp_path, monkeypatc
 def test_uninstall_asks_about_changes_not_applied(answer, goes_ahead, saved):
     """An edited snippet, not applied yet, vanished when the uninstall closed
     Preferences (settings kept): it asks first, as closing the window does."""
-    from tuxtalk.prefs_updates import UpdatesTab
+    from tuxtalk.prefs_system import SystemTab
     done = []
     win = types.SimpleNamespace(
         has_unapplied_changes=lambda: True, ask_apply_before_closing=lambda: answer,
         save_before_restart=lambda: done.append("saved") or True)
-    tab = UpdatesTab.__new__(UpdatesTab)
+    tab = SystemTab.__new__(SystemTab)
     tab.win = win
     assert tab._settle_unapplied_changes() is goes_ahead
     assert (done == ["saved"]) is saved
@@ -835,7 +835,7 @@ def test_preferences_that_runs_the_uninstall_takes_no_edits_meanwhile(monkeypatc
     """With no tray, Preferences runs the uninstall itself; an edit made
     while it waited for the password was thrown away at the end."""
     from tuxtalk import control, uninstall
-    from tuxtalk.prefs_updates import UpdatesTab
+    from tuxtalk.prefs_system import SystemTab
     states = []
 
     class Window:
@@ -856,7 +856,7 @@ def test_preferences_that_runs_the_uninstall_takes_no_edits_meanwhile(monkeypatc
 
         def on_cancel(self, _):
             states.append("closed")
-    tab = UpdatesTab.__new__(UpdatesTab)
+    tab = SystemTab.__new__(SystemTab)
     tab.win = Window()
     monkeypatch.setattr(control, "open_in_running", lambda name: None)
     monkeypatch.setattr(uninstall, "run", lambda: states.append(tab.win._busy) or True)

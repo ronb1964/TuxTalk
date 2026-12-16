@@ -40,7 +40,7 @@ class StubPrefs:
         self._restart_owed = set()
         self._still_running = {}
         self.speech = _speech(self, chosen_model, chosen_device)
-        self.general_tab = SimpleNamespace(speech=self.speech, show_saved=lambda: None,
+        self.dictation_tab = SimpleNamespace(speech=self.speech, show_saved=lambda: None,
                                            after_hotkey_change=lambda changed, since: False)
 
     # --- real collaborators, stubbed ---

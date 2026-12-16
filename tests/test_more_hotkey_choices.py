@@ -1245,7 +1245,7 @@ def test_the_dropdown_names_a_right_ctrl_that_is_compose(monkeypatch):
 def test_a_screen_reader_names_each_hotkey_dropdown_by_its_label(prefs_window):
     """The two dropdowns sat beside their labels with nothing linking them,
     so a screen reader read out two unnamed lists of the same keys."""
-    tab = prefs_window().general_tab
+    tab = prefs_window().dictation_tab
     assert tab.hotkey_combo.list_mnemonic_labels() == [tab.hotkey_label]
     assert tab.toggle_combo.list_mnemonic_labels() == [tab.toggle_label]
 

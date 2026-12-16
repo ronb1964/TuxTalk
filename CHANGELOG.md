@@ -5,6 +5,12 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Preferences is easier to find your way around. Its tabs are named for
+  what you do (Dictation, Sound, Text, Words, Labs, Stats, System), each
+  tab's settings sit in cards with a clear heading, and every setting has a
+  short line under it saying what it does. Labs and Language have their
+  own places, and the search shows that line too.
+
 - Whisper on the processor or an NVIDIA card leaves off the last words of
   a sentence far less often. A setting meant to stop it repeating itself
   made it finish early: on test recordings of 10 to 15 seconds, 4 in 40

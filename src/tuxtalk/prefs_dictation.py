@@ -1,6 +1,6 @@
-"""Preferences, General tab: the dictation keys, Speech Recognition
-(prefs_speech.py), start at login and Power Saving, and the question after
-OK or Apply when a hotkey changed."""
+"""Preferences, Dictation tab: the dictation keys, the language and the
+speech model (prefs_speech.py), start at login and Power Saving, and the
+question after OK or Apply when a hotkey changed."""
 import os
 import threading
 import time
@@ -17,8 +17,7 @@ from .message_box import message_dialog, show_message
 from .prefs_hotkey_test import run_hotkey_test
 from .prefs_speech import SpeechSection
 from .prefs_system_check import UPDATE_HELPER_LABEL
-from .prefs_tab import (Tab, dropdown, fold, scroll_into_view, section_header, section_title,
-                        tip_label)
+from .prefs_tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
 from .ui_style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
@@ -126,7 +125,7 @@ def _test_offer_lines():
             "Right Ctrl, Right Alt, Scroll Lock and Left Ctrl+Space never need it.",
             # So Not Now isn't a dead end: the Test Hotkeys button can be below the fold.
             "You can also test it later with Test Hotkeys, under the hotkeys on "
-            "the General tab."]
+            "the Dictation tab."]
 
 
 def _clash_line(name, app):
@@ -157,35 +156,30 @@ def _question_title(clashes, unheard, others=()):
     return "Try your new hotkey?"
 
 
-class GeneralTab(Tab):
-    """The General tab. Its Speech Recognition section is .speech."""
+class DictationTab(Tab):
+    """The Dictation tab. Its language and speech model settings are .speech."""
 
     def build(self):
-        """The tab's page: Dictation Keys, Speech Recognition, Startup
-        Options and Power Saving."""
-        grid = Gtk.Grid()
-        grid.set_column_spacing(10)
-        grid.set_row_spacing(10)
-        grid.set_margin_start(20)
-        grid.set_margin_end(20)
-        grid.set_margin_top(20)
-        grid.set_margin_bottom(20)
-
+        """The tab's page: a card each for the keys, the language, the speech
+        model, and start-up and Power Saving."""
+        page = Page()
         # First on the first tab: the keys are the one thing most people change.
-        grid.attach(section_title("Dictation Keys"), 0, 0, 2, 1)
-        row = self._build_keys(grid, 1)
-        row = self._build_shortcuts(grid, row)
+        keys = page.card("Dictation keys", "⌨️")
+        row = self._build_keys(keys)
+        self._build_shortcuts(keys, row)
+        language = page.card("Language", "🌐")
         self.speech = SpeechSection(self.win)
-        row = self.speech.build(grid, row)
-        row = self._build_startup(grid, row)
-        self._build_power_saving(grid, row)
-        return grid
+        self.speech.build(page.card("Speech model", "🧠"), language)
+        power = page.card("Start-up and power", "⚡")
+        self._build_startup(power)
+        self._build_power_saving(power, 1)
+        return page
 
-    def _build_keys(self, grid, row):
+    def _build_keys(self, grid):
         """The hold and toggle keys, hands-free and Test Hotkeys; returns the
         next free row."""
         self.hotkey_label = tip_label(
-            "Hold Hotkey",
+            "Hold-to-talk key",
             "Hold this key while speaking — release to stop and transcribe.\n"
             "Both hotkeys are always active simultaneously.\n"
             "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
@@ -196,43 +190,42 @@ class GeneralTab(Tab):
         # Last in each list: any other key, or a combination (Alt+D), pressed.
         hotkeys = [*dropdown_entries(), (_OTHER_KEY, "Other key or combination…")]
         self.hotkey_combo = self._hotkey_combo(self.hotkey_label, hotkeys)
-        grid.attach(self.hotkey_label, 0, row, 1, 1)
-        grid.attach(self.hotkey_combo, 1, row, 1, 1)
+        row = setting(grid, 0, self.hotkey_label, "Hold it, talk, let go: your words are "
+                      "typed where the cursor is.", self.hotkey_combo)
 
         self.toggle_label = tip_label(
-            "Toggle Hotkey",
+            "Tap-to-start key",
             "Press once to start recording, press again to stop.\n"
             "Double-tap it for hands-free (the option under this row):\n"
             "the recording stops by itself when you stop talking.\n"
             "Both hotkeys are always active simultaneously.\nRecommended: F9 (default).")
         self.toggle_combo = self._hotkey_combo(self.toggle_label, hotkeys)
-        grid.attach(self.toggle_label, 0, row + 1, 1, 1)
-        grid.attach(self.toggle_combo, 1, row + 1, 1, 1)
+        row = setting(grid, row, self.toggle_label, "Tap it once to start and again to stop: "
+                      "for longer dictations.", self.toggle_combo)
         # Both combos exist now, so set their selections together.
         self._apply_hotkey_fallbacks(HOTKEY_CHOICES)
         self.hotkey_combo.connect("changed", self._on_key_picked, "hotkey", self.toggle_combo)
         self.toggle_combo.connect("changed", self._on_key_picked, "toggle_hotkey",
                                   self.hotkey_combo)
 
-        grid.attach(self._hands_free_row(), 0, row + 2, 2, 1)
+        row = self._hands_free_row(grid, row)
 
         test_btn = Gtk.Button(label="Test Hotkeys")
         test_btn.connect("clicked", lambda _b: run_hotkey_test(self.window, self.config))
         test_btn.get_child().set_xalign(0.5)
         test_btn.set_tooltip_text("Test your configured hotkeys to make sure they work")
         test_btn.set_halign(Gtk.Align.START)
-        test_btn.set_margin_top(10)
-        grid.attach(test_btn, 0, row + 3, 2, 1)
-        row += 4
+        grid.attach(test_btn, 0, row, 2, 1)
+        row += 1
         if os.environ.get("FLATPAK_ID"):
             row = self._build_flatpak_note(grid, row, test_btn)
         return row
 
-    def _hands_free_row(self):
+    def _hands_free_row(self, grid, row):
         """Hands-free: double-tap the toggle key and the recording stops by
         itself when you go quiet (silence.py). A single tap stays a plain
         toggle. Shown on the Flatpak too: its toggle shortcut double-taps the
-        same way."""
+        same way. Returns the next row."""
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         check = Gtk.CheckButton(label=hands_free_label(self.config.get("toggle_hotkey")))
         # Says the key itself, and follows the dropdown above.
@@ -250,11 +243,14 @@ class GeneralTab(Tab):
         spin.connect("value-changed",
                      lambda x: self.update_config("auto_stop_seconds", round(x.get_value(), 1)))
         seconds = Gtk.Label(label="seconds of silence")
-        seconds.set_mnemonic_widget(spin)       # what a screen reader names it by
-        box.pack_start(check, False, False, 0)
+        # What a screen reader, and the search, name the box by: the line
+        # it sits in reads "Stop after 2.0 seconds of silence".
+        seconds.get_accessible().set_name("Seconds of silence before hands-free stops")
+        seconds.set_mnemonic_widget(spin)
+        box.pack_start(Gtk.Label(label="Stop after"), False, False, 0)
         box.pack_start(spin, False, False, 0)
         box.pack_start(seconds, False, False, 0)
-        box.set_tooltip_text(
+        tip = (
             "Double-tap your toggle key (two quick taps), talk, and when you stop\n"
             "talking the recording ends and your text is typed by itself. A short\n"
             "high beep confirms the double-tap.\n\n"
@@ -263,9 +259,10 @@ class GeneralTab(Tab):
             "started talking, and a pause shorter than this setting does not stop it.\n"
             "Hold-to-talk is not affected. A dictation the wake word starts (TuxTalk\n"
             "Labs) stops after the same silence.")
-        # Indented under the toggle key's row, which it belongs to.
-        box.set_margin_start(28)
-        return box
+        check.set_tooltip_text(tip)
+        box.set_tooltip_text(tip)
+        return setting(grid, row, check, "Double-tap the key and talk: the recording stops "
+                       "by itself when you go quiet.", box)
 
     def _build_flatpak_note(self, grid, row, test_btn):
         """On the Flatpak the dictation keys belong to the desktop's
@@ -305,10 +302,10 @@ class GeneralTab(Tab):
         return row
 
     def _build_shortcuts(self, grid, row):
-        """The More shortcuts fold: the commands cheat sheet, Paste Last
-        Dictation, Open Preferences and the wake word's pause key. They work
-        out of the box, so they stay folded and the section shows only the
-        keys people dictate with. Returns the next free row."""
+        """The More shortcuts fold at *row*: the commands cheat sheet, Paste
+        Last Dictation, Open Preferences and the wake word's pause key. They
+        work out of the box, so they stay folded and the card shows only the
+        keys people dictate with."""
         self.shortcuts_fold = fold(grid, row, "Show more shortcuts",
                                              "Hide more shortcuts")
         shortcuts = self.shortcuts_fold.content
@@ -347,7 +344,7 @@ class GeneralTab(Tab):
         # Wake words (TuxTalk Labs): kept from apps only while they're on.
         label = Gtk.Label(label="Pause wake word:", xalign=0)
         label.set_tooltip_text(
-            "With the wake word on (Advanced, TuxTalk Labs), press this key combo to stop\n"
+            "With the wake word on (TuxTalk Labs), press this key combo to stop\n"
             "listening for it, and again to listen again. The tray menu does the same.\n"
             "With the wake word off the combo does nothing and stays the apps'.\n"
             "Leave set to 'None' to turn it off.")
@@ -359,18 +356,15 @@ class GeneralTab(Tab):
             for widget in (label, self.wake_mute_combo):
                 widget.set_no_show_all(True)
         self._update_shortcuts_summary()
-        return row + 1
 
-    def _build_startup(self, grid, row):
-        """Start at login; returns the next free row."""
-        row = section_header(grid, row, "Startup Options")
+    def _build_startup(self, grid):
+        """Start at login, the card's first row."""
         check = Gtk.CheckButton(label="Launch TuxTalk at login")
         check.set_active(self.config.get("launch_at_login", False))
         check.connect("toggled", lambda x: self.update_config("launch_at_login", x.get_active()))
         check.set_tooltip_text("Automatically start TuxTalk when you log in to your desktop.\n"
                                "Useful for having dictation always available.")
-        grid.attach(check, 0, row, 2, 1)
-        return row + 1
+        setting(grid, 0, check, "TuxTalk starts with your desktop, so your keys always work.")
 
     def show_saved(self):
         """Show what was just saved: the tray may have changed the model and
@@ -386,9 +380,8 @@ class GeneralTab(Tab):
         self.speech.show_saved()
 
     def _build_power_saving(self, grid, row):
-        """Power Saving: the tickbox, and under it the minutes and what
-        happens then, hidden with it off (update_timeout_ui_state)."""
-        row = section_header(grid, row, "Power Saving")
+        """Power Saving at *row*: the tickbox, and under it the minutes and
+        what happens then, hidden with it off (update_timeout_ui_state)."""
         check = self.timeout_check = Gtk.CheckButton(
             label="Save power when dictation isn't used for a while")
         check.set_active(self.config.get("auto_timeout_enabled", False))
@@ -400,7 +393,8 @@ class GeneralTab(Tab):
             "speech model lets go of the processor and the graphics card. Your keys keep\n"
             "working, and the next dictation loads it again.\n\n"
             "On by default on laptops, off on desktop computers.")
-        grid.attach(check, 0, row, 2, 1)
+        row = setting(grid, row, check, "Lets the processor and graphics card rest after a "
+                      "while without dictating. On by default on laptops.")
 
         self.timeout_label = Gtk.Label(label="After", xalign=0)
         self.timeout_spin = Gtk.SpinButton()
@@ -419,7 +413,7 @@ class GeneralTab(Tab):
         minutes.pack_start(self.timeout_label, False, False, 0)
         minutes.pack_start(self.timeout_spin, False, False, 0)
         minutes.pack_start(self.timeout_minutes_label, False, False, 0)
-        grid.attach(minutes, 0, row + 1, 2, 1)
+        grid.attach(minutes, 0, row, 2, 1)
 
         self.timeout_note = Gtk.Label(xalign=0)
         self.timeout_note.set_text(
@@ -429,7 +423,7 @@ class GeneralTab(Tab):
         self.timeout_note.set_max_width_chars(70)
         self.timeout_note.set_opacity(0.7)
         self.timeout_note.set_margin_start(28)
-        grid.attach(self.timeout_note, 0, row + 2, 2, 1)
+        grid.attach(self.timeout_note, 0, row + 1, 2, 1)
 
     def _hotkey_combo(self, label, entries):
         """A key dropdown of *entries* [(key, its label)], which a screen
@@ -539,7 +533,7 @@ class GeneralTab(Tab):
         """Show or hide the minutes with the Power Saving tickbox."""
         self.update_timeout_ui_state()
         if checkbox.get_active():
-            # The last thing on the General tab: what it just showed (the
+            # The last thing on the Dictation tab: what it just showed (the
             # minutes and what happens then) would sit below the window's edge.
             scroll_into_view(self.timeout_note)
 
@@ -616,14 +610,14 @@ class GeneralTab(Tab):
         if answer.get("ok"):
             logger.info("Updated the hotkey helper from the hotkey question")
             return True
-        later = (f"{_needs(unheard)} it. You can update it later: Advanced tab, "
+        later = (f"{_needs(unheard)} it. You can update it later: System tab, "
                  f"Show system check, {UPDATE_HELPER_LABEL}.")
         if not finished:
             # Past pkexec's own time-out the script can still be running as root.
             gave_up.append(True)
             show_message(self.window, Gtk.MessageType.WARNING, "The update is taking a while",
                          "It may still finish by itself. If it doesn't, update it later: "
-                         f"Advanced tab, Show system check, {UPDATE_HELPER_LABEL}.")
+                         f"System tab, Show system check, {UPDATE_HELPER_LABEL}.")
             return False
         message = answer["message"]
         show_message(self.window, Gtk.MessageType.WARNING, "The hotkey helper wasn't updated",

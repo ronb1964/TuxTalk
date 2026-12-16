@@ -1,6 +1,6 @@
 """nvidia-smi runs at most once per Preferences window.
 
-The General tab, the Device dropdown, the GPU status line and the large-v3
+The Dictation tab, the Device dropdown, the GPU status line and the large-v3
 check all need its answer; running it for each on the GTK thread delays the
 window on a card in a low-power state.
 """

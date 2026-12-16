@@ -1,4 +1,4 @@
-"""Switching the model in Preferences, General, must not crash it.
+"""Switching the model in Preferences, Dictation, must not crash it.
 
 Ron, 2026-10-20 (0.17 test): Parakeet to small crashed Preferences. Going
 between Parakeet and Whisper refills the Language dropdown, whose "changed"
@@ -27,7 +27,7 @@ def _build(monkeypatch, model, device):
 
 
 def _speech(w):
-    return w.general_tab.speech
+    return w.dictation_tab.speech
 
 
 def _entry_labels(combo):

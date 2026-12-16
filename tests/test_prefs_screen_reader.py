@@ -20,26 +20,28 @@ def _labelled_by(widget):
     return [target.get_name() for target in relation.get_target()]
 
 
-@pytest.mark.parametrize("words", ["seconds of silence", "minutes without dictating"])
-def test_each_number_box_is_named_by_the_words_beside_it(prefs_window, words):
+@pytest.mark.parametrize("words, heard", [
+    ("seconds of silence", "Seconds of silence before hands-free stops"),
+    ("minutes without dictating", "minutes without dictating")])
+def test_each_number_box_is_named_by_the_words_beside_it(prefs_window, words, heard):
     window = prefs_window()
     label = find(window.window, Gtk.Label, words)
     spin = next(child for child in label.get_parent().get_children()
                 if isinstance(child, Gtk.SpinButton))
-    assert _labelled_by(spin) == [words]
+    assert _labelled_by(spin) == [heard]
 
 
-def test_the_light_bulb_beside_a_setting_isnt_read_aloud(prefs_window):
-    """The bulb that says a setting has a tip was read as "light bulb", in
-    its name and in the name of the dropdown beside it ("Model light bulb")."""
+def test_the_line_saying_what_a_setting_does_is_read_with_it(prefs_window):
+    """A screen reader on a dropdown or tickbox hears its name, then the
+    dim line under it, as a sighted person reads them together."""
     from gtk_text import widgets
+    from tuxtalk.prefs_tab import description
     window = prefs_window()
-    bulbs = [w for root in (window.window, window.audio_tab.indicator.grid)
-             for w in widgets(root) if isinstance(w, Gtk.Label) and "💡" in w.get_text()]
-
-    assert len(bulbs) >= 9      # the keys, model, language, sound, numbers, indicator
-    for label in bulbs:
-        name = label.get_accessible().get_name()
-        assert name == label.get_text().replace(" 💡", "")
-        control = label.get_mnemonic_widget()
-        assert control is not None and _labelled_by(control) == [name]
+    named = [w for w in widgets(window.window)
+             if w.get_style_context().has_class("setting-name")]
+    assert len(named) >= 15
+    for widget in named:
+        control = widget.get_mnemonic_widget() if isinstance(widget, Gtk.Label) else widget
+        line = next(w for w in widget.get_parent().get_children()
+                    if w.get_style_context().has_class("setting-description"))
+        assert description(control or widget) == line.get_text()

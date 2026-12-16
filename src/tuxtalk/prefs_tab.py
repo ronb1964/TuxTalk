@@ -1,16 +1,14 @@
 """What the tabs of Preferences share: the window they belong to, the amber
-of the warnings, and the pieces every tab is built from (section headings,
-folds, dropdowns). The window a download or install runs in is
-progress_window.run_with_progress, shared with the tray."""
+of the warnings, and the pieces every tab is built from (pages of cards,
+settings with a line saying what they do, folds, dropdowns). The window a
+download or install runs in is progress_window.run_with_progress, shared
+with the tray."""
 import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
 from .ui_style import Fold, forward_combo_scroll
-
-# How far a Labs feature's options sit in under its heading.
-LABS_INDENT = 20
 
 # The keys a closed GTK dropdown answers by picking another entry at once.
 _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
@@ -21,24 +19,90 @@ _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
 _PASSED_ON_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK
 
 
-def section_header(grid, row, title):
-    """A divider line and a section_title across *grid* at *row*; returns
-    the next free row."""
-    sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
-    sep.set_margin_top(20)
-    sep.set_margin_bottom(15)
-    grid.attach(sep, 0, row, 2, 1)
-    grid.attach(section_title(title), 0, row + 1, 2, 1)
-    return row + 2
+class Page(Gtk.Box):
+    """A tab's page: its sections one under another, each a card (a framed
+    panel, prefs_style.css's .prefs-card) under its title, so the eye finds
+    a section before reading a word of it."""
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.set_margin_bottom(12)
+        self._titles = {}
+
+    def card(self, title, icon=""):
+        """A new card under *title* (*icon* before it), at the end of the
+        page; returns the grid to fill: names in column 0, controls in 1."""
+        label = section_title(title, icon)
+        self.pack_start(label, False, False, 0)
+        grid = Gtk.Grid(column_spacing=16, row_spacing=12)
+        self._titles[grid] = label
+        frame = Gtk.Frame()
+        frame.set_shadow_type(Gtk.ShadowType.NONE)
+        frame.get_style_context().add_class("prefs-card")
+        frame.add(grid)
+        self.pack_start(frame, False, False, 0)
+        return grid
+
+    def title_of(self, grid):
+        """The title over card *grid*: a list's label for a screen reader."""
+        return self._titles[grid]
 
 
-def section_title(text):
-    """A section's title, larger and in the accent colour (prefs_style.css):
-    the level above subheading."""
-    label = Gtk.Label(label=text, xalign=0)
+def section_title(text, icon=""):
+    """A section's title, large and bright (prefs_style.css), with *icon*
+    before it. A screen reader, and Preferences' search, get the title
+    alone: an emoji is read out by its name."""
+    label = Gtk.Label(label=f"{icon}  {text}" if icon else text, xalign=0)
+    label.get_accessible().set_name(text)
     label.get_style_context().add_class("section-title")
-    label.set_margin_bottom(10)
     return label
+
+
+def described(widget, text, control=None):
+    """*widget*, a setting's name or its tickbox, with *text* under it in a
+    dim line: what the setting does, in view, not behind a hover. A screen
+    reader reads *text* with the setting (*control*, or *widget* itself),
+    and Preferences' search shows it under the setting's name."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+    widget.get_style_context().add_class("setting-name")
+    box.pack_start(widget, False, False, 0)
+    line = Gtk.Label(label=text, xalign=0)
+    line.set_line_wrap(True)
+    line.set_max_width_chars(58)
+    line.get_style_context().add_class("setting-description")
+    if isinstance(widget, Gtk.CheckButton):
+        line.set_margin_start(28)       # under the tickbox's words, not its box
+    box.pack_start(line, False, False, 0)
+    (control or widget).get_accessible().set_description(text)
+    return box
+
+
+def setting(grid, row, name, text, control=None):
+    """One setting on a card, at *row* of *grid*: *name* (a label, or the
+    tickbox that is the setting) with *text* under it, and *control*, when
+    there is one, at the card's right edge, where the eye finds every
+    setting's value in one column. Returns the next row."""
+    if control is None:
+        grid.attach(described(name, text), 0, row, 2, 1)
+        return row + 1
+    if isinstance(name, Gtk.Label):
+        if name.get_mnemonic_widget() is None:
+            name.set_mnemonic_widget(control)     # what a screen reader names it by
+        # On what the label names: the dropdown in a box with its button.
+        shown = described(name, text, name.get_mnemonic_widget())
+    else:
+        shown = described(name, text)       # a tickbox, and a button beside it
+    shown.set_hexpand(True)
+    grid.attach(shown, 0, row, 1, 1)
+    control.set_halign(Gtk.Align.END)
+    control.set_valign(Gtk.Align.CENTER)
+    grid.attach(control, 1, row, 1, 1)
+    return row + 1
+
+
+def description(control):
+    """What *control* does, as described() put it; "" for one without."""
+    return control.get_accessible().get_description() or ""
 
 
 def show_all_of(widget):
@@ -126,12 +190,10 @@ def _focus_on_press(widget, _event):
 
 
 def tip_label(name, tooltip):
-    """The name of a setting with the light bulb that says hovering over it
-    explains the setting (*tooltip*). A screen reader gets the name without
-    the bulb: it read the emoji aloud as "light bulb", in the label and in
-    the name of the control the label is for."""
-    label = Gtk.Label(label=f"{name} 💡:", xalign=0)
-    label.get_accessible().set_name(f"{name}:")
+    """The name of a setting, with *tooltip*: the longer explanation, for
+    whoever hovers over it, beside the line under it that everyone reads
+    (described)."""
+    label = Gtk.Label(label=name, xalign=0)
     label.set_tooltip_text(tooltip)
     return label
 
@@ -169,6 +231,11 @@ class Tab:
     def update_config(self, key, value):
         """Change a setting; Apply or OK saves it."""
         self.win.update_config(key, value)
+
+    def refresh(self):
+        """Show what changed while another tab was shown: the service counts
+        Stats, and Labs' note follows the Device on the Dictation tab.
+        Nothing, for most tabs."""
 
     def stop(self, closing=False):
         """Stop what this tab runs that holds the microphone (a test), as

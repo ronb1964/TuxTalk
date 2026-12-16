@@ -132,7 +132,7 @@ class TrayAppInstance:
 
     def show_preferences_updates(self):
         """Open preferences to Updates tab via tray."""
-        self._unless_quitting(self.tray.open_preferences, None, "updates")
+        self._unless_quitting(self.tray.open_preferences, None, "system")
 
     def set_performance_preset(self, preset_id: str):
         """Apply a performance preset via tray (called from GNOME extension D-Bus)."""

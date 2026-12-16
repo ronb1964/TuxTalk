@@ -37,7 +37,7 @@ def test_ok_closes_after_a_model_download(prefs_cls, monkeypatch):
         _changed_since_open=lambda: {"model"},
         _apply_or_restart=lambda changed: True,
         _autostart_pending=lambda: False,
-        general_tab=SimpleNamespace(
+        dictation_tab=SimpleNamespace(
             speech=SimpleNamespace(download_selected_model=lambda: True),  # downloaded fine
             show_saved=lambda: None,
             after_hotkey_change=lambda changed, since: False),

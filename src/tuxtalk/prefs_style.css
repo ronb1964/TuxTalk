@@ -89,12 +89,37 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: #d4d4d4;
 }
 
-/* A section's title (prefs_tab.section_title), the level above a
-   subheading: larger, in the accent colour. */
+/* A section's title (prefs_tab.section_title), over its card: the largest
+   words on the page, in the accent colour, with room above it, so the eye
+   finds the sections before reading any setting. */
 .talktype-prefs label.section-title {
     color: mix(@theme_selected_bg_color, #ffffff, 0.6);
     font-weight: 700;
-    font-size: 120%;
+    font-size: 130%;
+    margin: 22px 0 8px 2px;
+}
+
+/* A card (prefs_tab.Page.card): the settings of one section in a panel of
+   their own, a shade lighter than the page. */
+.talktype-prefs frame.prefs-card {
+    background: #262626;
+    border: 1px solid #3d3d3d;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 0 0 4px 0;
+}
+
+/* A setting's name, brighter and bolder than the line under it that says
+   what it does (prefs_tab.described). */
+.talktype-prefs .setting-name,
+.talktype-prefs checkbutton.setting-name > label {
+    color: #f0f0f0;
+    font-weight: 600;
+}
+
+.talktype-prefs label.setting-description {
+    color: #a0a0a0;
+    font-size: 92%;
 }
 
 /* A heading inside a section or fold (prefs_tab.subheading): the frame

@@ -1,19 +1,17 @@
-"""Voice editing in Preferences and Help: the switch on the Advanced tab,
-TuxTalk Labs, and what Help says about it."""
+"""Voice editing in Preferences and Help: the switch on the Labs tab, and
+what Help says about it."""
 
 from tuxtalk import ai_download
 
 # --- the Preferences switch ----------------------------------------------------------------
 
-def _prefs_stub(saved):
+def _switch(saved):
+    """An AiSwitch whose setting changes land in *saved*."""
     import types
-    from tuxtalk.prefs_advanced import AdvancedTab
-    stub = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)), window=None,
-                                 config={"ai_model": "large"})
-    stub._untick_ai_feature = lambda check, key, handler: AdvancedTab._untick_ai_feature(
-        stub, check, key, handler)
-    stub._ai_model = lambda: AdvancedTab._ai_model(stub)
-    return stub, AdvancedTab
+    from tuxtalk.prefs_ai import AiSwitch
+    win = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)), window=None,
+                                config={"ai_model": "large"})
+    return AiSwitch(win)
 
 
 class Box:
@@ -37,15 +35,13 @@ def test_switching_on_with_the_ai_present_just_saves_it(monkeypatch):
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_download, "chosen_model_waiting", lambda setting: False)
     saved = []
-    stub, P = _prefs_stub(saved)
-    P._toggle_ai_feature(stub, Box(True), "voice_editing", None, "?")
+    _switch(saved).toggled(Box(True), "voice_editing", "?")
     assert saved == [("voice_editing", True)]
 
 
 def test_switching_off_saves_off(monkeypatch):
     saved = []
-    stub, P = _prefs_stub(saved)
-    P._toggle_ai_feature(stub, Box(False), "voice_editing", None, "?")
+    _switch(saved).toggled(Box(False), "voice_editing", "?")
     assert saved == [("voice_editing", False)]
 
 
@@ -56,9 +52,8 @@ def test_declining_the_download_unticks_only_this_box(monkeypatch):
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: False)
     monkeypatch.setattr(Gtk.Dialog, "run", lambda self: Gtk.ResponseType.CANCEL)
     saved = []
-    stub, P = _prefs_stub(saved)
     box = Box(True)
-    P._toggle_ai_feature(stub, box, "voice_editing", None, "Download the AI for voice editing?")
+    _switch(saved).toggled(box, "voice_editing", "Download the AI for voice editing?")
     assert box.active is False and saved == [("voice_editing", False)]
 
 
@@ -89,10 +84,9 @@ def test_downloading_the_ai_for_voice_editing_leaves_self_corrections_off(prefs_
     from tuxtalk import config
     config.save_changes(ai_corrections=True)
     window = prefs_window(ai_corrections=True)
-    advanced = window.advanced_tab
-    assert not advanced.ai_corrections_check.get_active()
+    assert not window.ai.checks["ai_corrections"].get_active()
 
-    advanced.voice_editing_check.set_active(True)
+    window.ai.checks["voice_editing"].set_active(True)
     window.on_cancel(None)          # the download stays
 
     assert window.config["voice_editing"] is True
@@ -134,25 +128,24 @@ def test_the_ai_downloads_in_the_flatpak_without_voice_editing(prefs_window, mon
             return {"AI engine": {"success": True}, "AI model": {"success": True}}
     monkeypatch.setattr(download_progress_dialog, "UnifiedDownloadDialog", Download)
     window = prefs_window()
-    advanced = window.advanced_tab
-    box = advanced.ai_corrections_check
-    box.handler_block_by_func(advanced._on_ai_corrections_toggled)
+    box = window.ai.checks["ai_corrections"]
+    box.handler_block_by_func(window.ai.toggled)
     box.set_active(True)
-    box.handler_unblock_by_func(advanced._on_ai_corrections_toggled)
+    box.handler_unblock_by_func(window.ai.toggled)
 
-    advanced._on_ai_corrections_toggled(box)    # directly: GTK swallows a handler's error
+    # Directly: GTK swallows a handler's error.
+    window.ai.toggled(box, "ai_corrections", "Download the AI for self-corrections?")
 
     assert window.config["ai_corrections"] is True
 
 
 def _labs(window):
-    """What Preferences shows under its TuxTalk Labs heading."""
-    from gi.repository import Gtk
-    from gtk_text import below, find
-    return below(find(window.window, Gtk.Label, "🧪 TuxTalk Labs"))
+    """What Preferences shows on its Labs tab."""
+    from gtk_text import on_tab
+    return on_tab(window, "Labs")
 
 
-def test_the_advanced_tab_has_the_switch(prefs_window, monkeypatch):
+def test_the_labs_tab_has_the_switch(prefs_window, monkeypatch):
     from gi.repository import Gtk
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     window = prefs_window()
@@ -191,7 +184,7 @@ def test_preferences_has_a_labs_section_with_both_links(prefs_window, monkeypatc
     opened = []
     monkeypatch.setattr(help_dialog, "show_help_dialog", lambda tab=None: opened.append(tab))
     window = prefs_window()
-    window.select_tab("advanced")
+    assert window.select_tab("labs")
     labs = _labs(window)
     assert any("Experimental" in text for w in labs for text in shown_text(w))
     assert any(isinstance(w, Gtk.CheckButton) and w.get_label().startswith("Voice editing")
@@ -206,14 +199,15 @@ def test_the_flatpak_has_no_labs(prefs_window, monkeypatch):
     """Its portal input can't see Shift or send Ctrl+C, so none of them work there yet."""
     from gtk_text import tree_text
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
-    shown = tree_text(prefs_window().window)
-    assert "🧪 TuxTalk Labs" not in shown
+    window = prefs_window()
+    shown = tree_text(window.window)
+    assert window.labs_tab is None and not window.select_tab("labs")
     assert not [text for text in shown if text.startswith("Voice editing")]
 
 
 def test_voice_editing_is_in_labs_not_with_the_cleanup_options(prefs_window):
     window = prefs_window()
-    assert window.advanced_tab.voice_editing_check in _labs(window)
+    assert window.ai.checks["voice_editing"] in _labs(window)
 
 
 def test_the_labs_tips_name_your_own_key_and_the_writing_page(prefs_window):

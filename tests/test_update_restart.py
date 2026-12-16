@@ -658,7 +658,7 @@ def prefs_update(prefs_window, monkeypatch):
     asked = []
     monkeypatch.setattr(Gtk.Dialog, "run", lambda d: Gtk.ResponseType.YES)
     monkeypatch.setattr(update_ui, "restart_via_tray", lambda: asked.append("restart"))
-    tab = prefs_window().updates_tab
+    tab = prefs_window().system_tab
     tab._current_release = {"appimage_url": "https://x/TuxTalk.AppImage",
                             "html_url": "https://x/release"}
     tab.asked = asked
@@ -857,11 +857,11 @@ def test_preferences_is_let_go_once_its_extension_update_is_over(prefs_update, m
                                                                  idle_queue, updated):
     """Held while the extension downloads, and let go after a failed update
     as after one that worked: left greyed out, Preferences took no clicks."""
-    from tuxtalk import extension_helper, prefs_updates
+    from tuxtalk import extension_helper, prefs_system
     held, told = [], []
     monkeypatch.setattr(extension_helper, "download_and_install_extension",
                         lambda progress=None: held.append(prefs_update.win._busy) or updated)
-    monkeypatch.setattr(prefs_updates, "show_message",
+    monkeypatch.setattr(prefs_system, "show_message",
                         lambda parent, kind, title, *a, **k: told.append(title))
     prefs_update._on_update_extension_clicked(None)
     idle_queue(lambda: told)

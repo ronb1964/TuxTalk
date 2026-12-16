@@ -1,4 +1,4 @@
-"""Preferences → General → Speech Recognition: what picking a model or a
+"""Preferences → Dictation → Speech Recognition: what picking a model or a
 device does when it needs something set up first, and what the dropdowns
 show afterwards. Every question and download is answered by a stand-in, so
 no real dialog opens and nothing is downloaded."""
@@ -34,7 +34,7 @@ def speech(prefs_window, monkeypatch):
                                       card == "nvidia")
         monkeypatch.setattr(recommend, "detect_hardware", hardware)
         window = prefs_window(**{"model": "small", "device": "cpu", **settings})
-        return window.general_tab.speech
+        return window.dictation_tab.speech
 
     def answer(response):
         """show_message answers *response* and records each title."""
@@ -260,7 +260,7 @@ def test_apply_shows_the_setup_the_tray_switched_to(speech, monkeypatch, tmp_pat
     assert section.model_combo.get_active_id() == "parakeet-v3"
     assert section.device_combo.get_active_id() == "vulkan"
     assert section.language.combo.get_active_id() == "de"
-    general = section.win.general_tab
+    general = section.win.dictation_tab
     assert general.timeout_check.get_active() and general.timeout_spin.get_value() == 2
 
 

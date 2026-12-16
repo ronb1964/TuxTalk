@@ -1,4 +1,4 @@
-"""Preferences, Audio tab, Customize…: the Recording Indicator window, with
+"""Preferences, Sound tab, Customize…: the Recording Indicator window, with
 the indicator's size, style, color, animation response and place on the
 screen. recording_indicator.py draws it from these settings."""
 import gi
@@ -49,9 +49,9 @@ def _row_label(grid, row, label, control, tooltip=None):
 
 
 class IndicatorSettings(Tab):
-    """The Recording Indicator window that the Audio tab's Customize… opens.
+    """The Recording Indicator window that the Sound tab's Customize… opens.
 
-    Built with the Audio tab and shown on demand: its controls write the
+    Built with the Sound tab and shown on demand: its controls write the
     settings like every other, so Apply, OK and Cancel treat them the same.
     """
 

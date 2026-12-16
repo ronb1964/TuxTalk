@@ -1,4 +1,4 @@
-"""Preferences → Advanced → TuxTalk Labs → While you talk: the choice
+"""Preferences → Labs → While you talk: the choice
 between live text and Type at pause, Type at pause's fine-tuning, and its
 live test (with a fake microphone stream)."""
 import threading
@@ -16,8 +16,8 @@ import gtk_text  # noqa: E402
 from tuxtalk import mic_stream, prefs_type_at_pause, voice_detector  # noqa: E402
 from tuxtalk.mic_test import MicTest  # noqa: E402
 from tuxtalk.prefs import PreferencesWindow  # noqa: E402
-from tuxtalk.prefs_advanced import AdvancedTab  # noqa: E402
 from tuxtalk.prefs_audio import AudioTab  # noqa: E402
+from tuxtalk.prefs_labs import LabsTab  # noqa: E402
 from tuxtalk.prefs_type_at_pause import TypeAtPause  # noqa: E402
 
 
@@ -54,9 +54,9 @@ def win(monkeypatch):
     w.audio_tab = AudioTab(w)
     w.audio_tab.mic_test = MicTest(lambda: 3, lambda title, text: None)
     tap = TypeAtPause(w)
-    w.advanced_tab = AdvancedTab(w)
-    w.advanced_tab.type_at_pause = tap
-    w._tabs = [(w.audio_tab, Gtk.ScrolledWindow()), (w.advanced_tab, Gtk.ScrolledWindow())]
+    w.labs_tab = LabsTab(w)
+    w.labs_tab.type_at_pause = tap
+    w._tabs = [(w.audio_tab, Gtk.ScrolledWindow()), (w.labs_tab, Gtk.ScrolledWindow())]
     tap.streams = []
 
     def factory(**kwargs):
@@ -152,14 +152,12 @@ def test_the_box_says_when_this_computer_cant_show_it(win, model, device, on_pro
 
 
 def test_the_note_follows_a_device_changed_on_another_tab(win):
-    """Device is on the General tab: switched to the processor there, the
-    Advanced tab mustn't still say the box will open."""
+    """Device is on the Dictation tab: switched to the processor there, the
+    Labs tab mustn't still say the box will open."""
     win.win.config["model"], win.win.config["device"] = "small", "vulkan"
     win.while_talking.set_active_id("box")
     win.win.config["device"] = "cpu"
-    notebook, page = Gtk.Notebook(), Gtk.ScrolledWindow()
-    notebook.append_page(page, Gtk.Label(label="Advanced"))
-    win.win.on_tab_switched(notebook, page, 0)
+    win.win.on_tab_switched(None, win.win._tabs[1][1], 1)
     assert win.while_talking_note.get_text() == prefs_type_at_pause.BOX_ON_PROCESSOR
     assert (win.while_talking.get_accessible().get_description()
             == prefs_type_at_pause.BOX_ON_PROCESSOR)
@@ -228,11 +226,10 @@ def test_the_button_opens_the_settings_and_hiding_them_stops_the_test(win):
     assert stopped(win.streams[-1])
 
 
-def test_leaving_the_advanced_tab_stops_the_test(win):
+def test_leaving_the_labs_tab_stops_the_test(win):
     win.while_talking.set_active_id("pause")
     win.tap_test_btn.clicked()
-    notebook = SimpleNamespace(get_tab_label_text=lambda page: "Audio")
-    win.win.on_tab_switched(notebook, Gtk.ScrolledWindow(), 1)
+    win.win.on_tab_switched(None, win.win._tabs[0][1], 0)
     assert stopped(win.streams[-1])
 
 
@@ -291,12 +288,10 @@ def test_a_new_pause_length_applies_to_a_running_test(win):
     assert win._pause_test._detector.pause_seconds == 1.5
 
 
-def test_the_advanced_tab_builds_it(prefs_window):
-    from gtk_text import below, find
+def test_the_labs_tab_builds_it(prefs_window):
     window = prefs_window()
-    labs = below(find(window.window, Gtk.Label, "🧪 TuxTalk Labs"))
-    choice = window.advanced_tab.type_at_pause.while_talking
-    assert choice in labs
+    choice = window.labs_tab.type_at_pause.while_talking
+    assert choice in gtk_text.on_tab(window, "Labs")
     choice.set_active_id("pause")
     assert window.config["chunked_dictation"] is True
 
@@ -381,9 +376,7 @@ def test_the_next_test_waits_until_the_last_stream_is_closed(win):
 STOP_PATHS = {
     "leaving the window": lambda win: win.win._on_window_active(
         SimpleNamespace(is_active=lambda: False), None),
-    "another tab": lambda win: win.win.on_tab_switched(
-        SimpleNamespace(get_tab_label_text=lambda page: "Audio"),
-        Gtk.ScrolledWindow(), 1),
+    "another tab": lambda win: win.win.on_tab_switched(None, win.win._tabs[0][1], 0),
     "hiding the settings": lambda win: win.tap_fold.button.clicked(),
     "turning it off": lambda win: win.while_talking.set_active_id("nothing"),
     "closing Preferences": lambda win: win.win._stop_tests(closing=True),

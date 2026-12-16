@@ -1,4 +1,4 @@
-"""Preferences → Audio → Customize…: the recording indicator's controls save
+"""Preferences → Sound → Customize…: the recording indicator's controls save
 what they show, and the color choices are the two the indicator knows."""
 import gi
 import pytest

@@ -1,4 +1,4 @@
-"""Preferences, Advanced tab, TuxTalk Labs: the wake word (wake_listener.py),
+"""Preferences, Labs tab: the wake word (wake_listener.py),
 a tickbox, and in a fold under it the phrase, how strict the listening is
 and whether it waits while other apps play sound."""
 import gi
@@ -6,7 +6,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import wake_spotter
-from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, show_all_of, subheading, tip_label
+from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.
@@ -26,7 +26,7 @@ NOT_INSTALLED = ("Needs sherpa-onnx, which isn't installed: on Arch, install "
 SOUND_NOTE = "So a voice in a video, a song or a call can't start a dictation."
 WHEN_IT_WAITS = ("It also stops listening on battery, while the screen is locked and while "
                  "another app uses the microphone. To stop it yourself, use Pause Wake Word "
-                 "in the tray menu, or the key under General, More shortcuts.")
+                 "in the tray menu, or the key under Dictation, More shortcuts.")
 
 
 class WakeWords(Tab):
@@ -36,10 +36,7 @@ class WakeWords(Tab):
     def build(self, grid, row):
         """The tickbox and the fold under it at *row* of *grid*; returns
         the next row."""
-        grid.attach(subheading("Wake word"), 0, row, 2, 1)
-        row += 1
-        self.check = Gtk.CheckButton(
-            label="Start dictating hands-free by saying “Hey TuxTalk”")
+        self.check = Gtk.CheckButton(label="Start dictating by saying “Hey TuxTalk”")
         self.check.get_child().set_line_wrap(True)
         self.check.set_active(bool(self.config.get("wake_words", False)))
         self.check.set_tooltip_text(
@@ -47,21 +44,18 @@ class WakeWords(Tab):
             "and it's typed, as with hands-free. Nothing said after the beep: nothing typed.\n"
             "Everything is heard on this computer. While it waits it uses about 2% of one\n"
             "processor core.")
-        self.check.set_margin_start(LABS_INDENT)
-        grid.attach(self.check, 0, row, 2, 1)
-        row += 1
+        row = setting(grid, row, self.check, "Hands-free, without touching a key: say it, "
+                      "hear the beep, then say what you want typed.")
         if not wake_spotter.installed():
             self.check.set_sensitive(self.check.get_active())   # ticked: let it be unticked
             self.check.get_accessible().set_description(NOT_INSTALLED)
             missing = Gtk.Label(label=NOT_INSTALLED, xalign=0)
             missing.set_line_wrap(True)
             missing.set_opacity(0.7)
-            missing.set_margin_start(LABS_INDENT)
             grid.attach(missing, 0, row, 2, 1)
             row += 1
 
         self.wake_fold = fold(grid, row, "Adjust wake word", "Hide wake word settings")
-        self.wake_fold.set_margin_start(LABS_INDENT)
         self.wake_fold.set_no_show_all(True)     # shown only while ticked
         row += 1
         self._build_settings(self.wake_fold.content)

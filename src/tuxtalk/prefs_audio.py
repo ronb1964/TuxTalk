@@ -1,4 +1,4 @@
-"""Preferences, Audio tab: the microphone, its volume and test, and what
+"""Preferences, Sound tab: the microphone, its volume and test, and what
 TuxTalk does while you dictate (beeps, other sound, notifications, the
 recording indicator)."""
 import gi
@@ -11,7 +11,7 @@ from .logger import setup_logger
 from .message_box import show_message
 from .mic_test import MicTest
 from .prefs_indicator import IndicatorSettings
-from .prefs_tab import Tab, dropdown, section_header, section_title, tip_label
+from .prefs_tab import Page, Tab, dropdown, setting, tip_label
 
 logger = setup_logger(__name__)
 
@@ -32,40 +32,32 @@ def sound_choice(config):
 
 
 class AudioTab(Tab):
-    """The Audio tab. Its microphone test holds the mic while it runs, so
+    """The Sound tab. Its microphone test holds the mic while it runs, so
     the window stops it (mic_test) when another tab or window is shown."""
 
     def build(self):
-        """The tab's page."""
-        grid = Gtk.Grid()
-        grid.set_column_spacing(10)
-        grid.set_row_spacing(10)
-        for side in ("start", "end", "top", "bottom"):
-            getattr(grid, f"set_margin_{side}")(20)
-        row = self._build_microphone(grid, 0)
-        self._build_feedback(grid, row)
-        return grid
+        """The tab's page: the Microphone card and the While you dictate card."""
+        page = Page()
+        self._build_microphone(page.card("Microphone", "🎤"))
+        self._build_feedback(page.card("While you dictate", "🔔"))
+        return page
 
-    def _build_microphone(self, grid, row):
-        """Microphone Setup: the dropdown, the input volume and the test.
-        Returns the next row."""
-        grid.attach(section_title("Microphone Setup"), 0, row, 2, 1)
+    def _build_microphone(self, grid):
+        """The microphone dropdown, the input volume and the test."""
+        mic_label = Gtk.Label(label="Microphone", xalign=0)
+        row = setting(grid, 0, mic_label, "The one TuxTalk listens to. System Default "
+                      "follows your desktop's sound settings.", self._mic_dropdown())
 
-        mic_label = Gtk.Label(label="Microphone:", xalign=0)
-        grid.attach(mic_label, 0, row + 1, 1, 1)
-        mic_combo = self._mic_dropdown()
-        mic_label.set_mnemonic_widget(mic_combo)    # what a screen reader names it by
-        grid.attach(mic_combo, 1, row + 1, 1, 1)
-
-        grid.attach(Gtk.Label(label="Microphone Test:", xalign=0), 0, row + 2, 1, 1)
+        test_label = Gtk.Label(label="Microphone test", xalign=0)
+        row = setting(grid, row, test_label, "Start Recording, say a sentence, and see if "
+                      "the level stays green. Replay plays back what TuxTalk heard.")
         mic_test_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         self._build_volume(mic_test_box)
         self.mic_test = MicTest(
             self.win.get_selected_device_idx,
             lambda title, text: show_message(self.window, Gtk.MessageType.ERROR, title, text))
         self.mic_test.build(mic_test_box)
-        grid.attach(mic_test_box, 1, row + 2, 1, 1)
-        return row + 3
+        grid.attach(mic_test_box, 0, row, 2, 1)
 
     def _mic_dropdown(self):
         """System Default and each microphone plugged in now, showing the
@@ -168,22 +160,20 @@ class AudioTab(Tab):
         else:
             self.mic_test.stop()
 
-    def _build_feedback(self, grid, row):
-        """Audio & Visual Feedback: beeps, other sound, notifications and
-        the recording indicator."""
-        row = section_header(grid, row, "Audio & Visual Feedback")
-        grid.attach(self._setting_check(
+    def _build_feedback(self, grid):
+        """Beeps, other sound, notifications and the recording indicator."""
+        row = setting(grid, 0, self._setting_check(
             "beeps", "Play beeps for start/stop/ready",
             "Play audio beeps to confirm when recording starts, stops, and when "
             "transcription is ready.\nHelps you know the system is responding."),
-            0, row, 2, 1)
-        grid.attach(self._other_sound_row(), 0, row + 1, 2, 1)
-        grid.attach(self._setting_check(
+            "A short beep when recording starts and stops, and when your text is ready.")
+        row = self._other_sound_row(grid, row)
+        row = setting(grid, row, self._setting_check(
             "notify", "Show desktop notifications",
             "Show desktop notifications with transcribed text preview.\n"
             "Useful to confirm what was transcribed without switching windows."),
-            0, row + 2, 2, 1)
-        grid.attach(self._indicator_row(), 0, row + 3, 2, 1)
+            "A popup with what was typed, to check it without switching windows.")
+        self._indicator_row(grid, row)
 
     def _setting_check(self, key, label, tooltip):
         """A checkbox showing setting *key*, saving each change to it."""
@@ -193,9 +183,10 @@ class AudioTab(Tab):
         check.set_tooltip_text(tooltip)
         return check
 
-    def _other_sound_row(self):
+    def _other_sound_row(self, grid, row):
         """What happens to other sound while you talk: one question, one
-        dropdown over the two settings (sound_choice), which keep their meaning."""
+        dropdown over the two settings (sound_choice), which keep their
+        meaning. Returns the next row."""
         sound_label = tip_label(
             "Other sound while you dictate",
             "Pause: YouTube, Spotify and other players pause while you talk, so the\n"
@@ -209,11 +200,8 @@ class AudioTab(Tab):
             combo.append(sid, label)
         combo.set_active_id(sound_choice(self.config))
         combo.connect("changed", self._on_sound_changed)
-        sound_label.set_mnemonic_widget(combo)
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.pack_start(sound_label, False, False, 0)
-        row.pack_start(combo, False, False, 0)
-        return row
+        return setting(grid, row, sound_label, "Music and videos can pause while you talk, "
+                       "so the microphone hears only you.", combo)
 
     def _on_sound_changed(self, combo):
         """Save the two settings behind the Other sound choice."""
@@ -223,7 +211,7 @@ class AudioTab(Tab):
             self.update_config("pause_media", pause)
             self.update_config("duck_audio", duck)
 
-    def _indicator_row(self):
+    def _indicator_row(self, grid, row):
         """Show recording indicator, and Customize… for how it looks, in a
         window of its own (IndicatorSettings, built now so its controls are
         part of Preferences)."""
@@ -241,7 +229,5 @@ class AudioTab(Tab):
         check.connect("toggled", lambda x: (
             self.update_config("recording_indicator", x.get_active()),
             customize.set_sensitive(x.get_active())))
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.pack_start(check, False, False, 0)
-        row.pack_start(customize, False, False, 0)
-        return row
+        setting(grid, row, check, "A small moving shape on the screen while TuxTalk "
+                "listens.", customize)

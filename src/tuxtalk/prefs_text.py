@@ -1,20 +1,17 @@
-"""Preferences, Advanced tab: the Text options, Fine-tuning, the System check
-(prefs_system_check.py) and TuxTalk Labs (Type at pause in
-prefs_type_at_pause.py, the wake word in prefs_wake_words.py)."""
+"""Preferences, Text tab: how your words are typed (sending, numbers,
+fillers, self-corrections), and Fine-tuning, the settings that already do
+the sensible thing by themselves (formatting, inserting text,
+accessibility, privacy, the AI's model)."""
 import os
 
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import a11y_switch, startup_notices, wake_words
+from . import a11y_switch, startup_notices
 from .message_box import show_message
-from .prefs_system_check import SystemCheck
-from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
-                        subheading, tip_label)
-from .prefs_type_at_pause import TypeAtPause
-from .prefs_wake_words import WakeWords
-from .web_links import follow_links
+from .prefs_ai import ai_model
+from .prefs_tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -66,59 +63,34 @@ A11Y_FAILED_TITLE = "The accessibility change couldn't be completed"
 A11Y_SCREEN_READER_TITLE = "A screen reader is using it"
 
 
-class AdvancedTab(Tab):
-    """The Advanced tab. The AI options download the AI the first time one is
-    ticked (_toggle_ai_feature); unticked, nothing is downloaded."""
-
-    def __init__(self, win):
-        super().__init__(win)
-        # Labs' Type at pause and voice editing: built outside the Flatpak only.
-        self.type_at_pause = None
-        self.voice_editing_check = None
-
-    def stop(self, closing=False):
-        """Stop Type at pause's live test, where its Labs entry is built;
-        closing, wait until the microphone is free."""
-        if self.type_at_pause is not None:
-            self.type_at_pause.stop_test(closing)
-
-    def refresh(self):
-        """Bring the While you talk note up to the Device chosen since it was shown."""
-        if self.type_at_pause is not None:
-            self.type_at_pause.show_choice()
+class TextTab(Tab):
+    """The Text tab."""
 
     def build(self):
-        """The tab's page: Text, Fine-tuning, System check and TuxTalk Labs."""
-        grid = Gtk.Grid()
-        grid.set_column_spacing(10)
-        grid.set_row_spacing(10)
-        grid.set_margin_start(20)
-        grid.set_margin_end(20)
-        grid.set_margin_top(20)
-        grid.set_margin_bottom(20)
+        """The tab's page: the Typing your words card, then Fine-tuning."""
+        page = Page()
+        self._build_text(page.card("Typing your words", "✍️"))
+        # Each of these already does the sensible thing; they're here for the
+        # day something looks off.
+        fine_fold = fold(page.card("Fine-tuning", "🎛️"), 0, "Show fine-tuning",
+                         "Hide fine-tuning")
+        fine_fold.set_summary("formatting, inserting text, accessibility, privacy, AI")
+        fine = fine_fold.content
+        frow = self._fine_formatting(fine, 0)
+        frow = self._fine_inserting(fine, frow)
+        frow = self._fine_accessibility(fine, frow)
+        frow = self._fine_privacy(fine, frow)
+        self._fine_ai_model(fine, frow)
+        return page
 
-        row = self._build_text(grid, 0)
-        row = self._build_fine_tuning(grid, row)
-        self.system_check = SystemCheck(self.win)
-        row = self.system_check.build(grid, row)
-        self._build_labs(grid, row)
-        return grid
+    def _build_text(self, grid):
+        """The text options people turn on. The ones that already do the
+        right thing by themselves are in Fine-tuning."""
+        row = self._send_automatically_option(grid, 0)
+        row = self._numbers_option(grid, row)
 
-    def _build_text(self, grid, row):
-        """The Text section; returns the next row."""
-        # The text options people turn on. The ones that already do the right
-        # thing by themselves are folded into Fine-tuning below.
-        grid.attach(section_title("Text"), 0, row, 2, 1)
-        row += 1
-
-        grid.attach(self._send_automatically_option(), 0, row, 2, 1)
-        row += 1
-
-        grid.attach(self._numbers_option(), 0, row, 2, 1)
-        row += 1
-
-        fillers_check = Gtk.CheckButton(
-            label="Remove \u201cum\u201d, \u201cuh\u201d and accidentally repeated words")
+        fillers_check = Gtk.CheckButton(label="Remove \u201cum\u201d, \u201cuh\u201d and "
+                                              "repeated words")
         fillers_check.set_active(bool(self.config.get("remove_fillers", False)))
         fillers_check.connect("toggled", lambda x: self.update_config(
             "remove_fillers", x.get_active()))
@@ -130,19 +102,13 @@ class AdvancedTab(Tab):
             "\u201cum\u201d is a word, in German (\u201cum 14 Uhr\u201d) or Portuguese, it\n"
             "stays: with Whisper when it hears you speak one of those, with\n"
             "Parakeet when one is among your dictation languages, even in English.")
-        grid.attach(fillers_check, 0, row, 2, 1)
-        row += 1
+        row = setting(grid, row, fillers_check, "\u201cSo the the van is um ready\u201d "
+                      "becomes \u201cSo the van is ready\u201d.")
 
-        self.ai_corrections_check = Gtk.CheckButton(
-            label="Fix self-corrections with AI "
-                  "(\u201cat 3, no wait, 4\u201d \u2192 \u201cat 4\u201d)")
-        # Shown ticked only if its download is actually present. If the files
-        # went missing, an unticked box is the truth, and ticking it downloads
-        # them again (see _on_ai_corrections_toggled).
-        from . import ai_download
-        self.ai_corrections_check.set_active(
-            bool(self.config.get("ai_corrections", False)) and ai_download.is_installed())
-        self.ai_corrections_check.set_tooltip_text(
+        check = self.win.ai.add("ai_corrections", "Fix self-corrections with AI",
+                                "Download the AI for self-corrections?")
+        model = ai_model(self.config)
+        check.set_tooltip_text(
             "When you correct yourself mid-sentence (\u201cno wait\u201d, \u201cI mean\u201d, "
             "\u201cscratch that\u201d),\n"
             "the AI keeps only what you meant.\n\n"
@@ -150,35 +116,22 @@ class AdvancedTab(Tab):
             "Only sentences with a correction phrase are sent to it, and its answer is\n"
             "checked: if it changed anything besides the correction, your words are\n"
             "typed exactly as spoken instead.\n\n"
-            f"Needs a one-time download of about {self._ai_model().download_size_text} and "
-            f"roughly {self._ai_model().memory_text} of memory while on.")
-        self.ai_corrections_check.connect("toggled", self._on_ai_corrections_toggled)
-        grid.attach(self.ai_corrections_check, 0, row, 2, 1)
-        row += 1
-
-        ai_note = Gtk.Label(xalign=0)
-        ai_note.set_markup('<span>    Runs on your computer, nothing is sent online. '
-                           f'One-time download of about '
-                           f'{self._ai_model().download_size_text}.</span>')
-        ai_note.set_opacity(0.7)
-        grid.attach(ai_note, 0, row, 2, 1)
-        row += 1
+            f"Needs a one-time download of about {model.download_size_text} and "
+            f"roughly {model.memory_text} of memory while on.")
+        row = setting(grid, row, check, "\u201cat 3, no wait, 4\u201d becomes \u201cat 4\u201d. "
+                      "Runs on your computer, nothing is sent online. One-time download of "
+                      f"about {model.download_size_text}.")
         # Only for someone using the AI: turned off, it'd be a download for nothing.
+        from . import ai_download
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
         if ai_on and ai_download.chosen_model_waiting(self.config.get("ai_model", "auto")):
-            row = self._build_chosen_model_offer(grid, row)
-        return row
-
-    def _ai_model(self):
-        """The AI model the ai_model setting picks (ai_download.AiModel)."""
-        from . import ai_download
-        return ai_download.chosen_model(self.config.get("ai_model", "auto"))
+            self._build_chosen_model_offer(grid, row)
 
     def _build_chosen_model_offer(self, grid, row):
         """The line offering the chosen AI model to someone running on the
-        other one (shown only then); returns the next row."""
+        other one, shown only then."""
         from . import ai_download
-        model = self._ai_model()
+        model = ai_model(self.config)
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         label = Gtk.Label(xalign=0, wrap=True)
         if model is ai_download.MODELS[ai_download.LARGE]:
@@ -196,8 +149,6 @@ class AdvancedTab(Tab):
         box.pack_start(label, True, True, 0)
         box.pack_start(button, False, False, 0)
         grid.attach(box, 0, row, 2, 1)
-        self._chosen_model_offer = box
-        return row + 1
 
     def _on_chosen_model_clicked(self, _button, box):
         """Download the chosen model, then restart the service onto it."""
@@ -207,22 +158,6 @@ class AdvancedTab(Tab):
         if done:
             box.hide()
             self.win.restart_service()
-
-    def _build_fine_tuning(self, grid, row):
-        """Fine-tuning, closed: formatting, inserting text, accessibility and privacy;
-        returns the next row."""
-        # Each of these already does the sensible thing; they're here for the
-        # day something looks off.
-        fine_fold = fold(grid, row, "Show fine-tuning", "Hide fine-tuning")
-        fine_fold.set_summary("formatting, inserting text, accessibility, privacy, AI")
-        fine = fine_fold.content
-        row += 1
-        frow = self._fine_formatting(fine, 0)
-        frow = self._fine_inserting(fine, frow)
-        frow = self._fine_accessibility(fine, frow)
-        frow = self._fine_privacy(fine, frow)
-        self._fine_ai_model(fine, frow)
-        return row
 
     def _fine_formatting(self, fine, frow):
         """Fine-tuning's Formatting rows; returns the next row."""
@@ -454,7 +389,7 @@ class AdvancedTab(Tab):
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
         if not ai_on or not ai_download.chosen_model_waiting(self.config["ai_model"]):
             return
-        model = self._ai_model()
+        model = ai_model(self.config)
         answer = show_message(
             self.window, Gtk.MessageType.QUESTION, f"Download {model.name}?",
             f"It's a one-time download of {model.size_text}, and the other model is deleted "
@@ -503,201 +438,6 @@ class AdvancedTab(Tab):
         frow += 1
         return frow
 
-    def _build_labs(self, grid, row):
-        """TuxTalk Labs, at *row* of *grid*."""
-        # Experimental features: they work but are still being
-        # refined, so they live here with a note saying so, the Help page about
-        # them, and a feedback link. Hidden in the Flatpak: its portal input
-        # can't see Shift or send Ctrl+C, so none of them work there yet.
-        if os.environ.get("FLATPAK_ID"):
-            return
-        row = section_header(grid, row, "🧪 TuxTalk Labs")
-
-        labs_note = Gtk.Label(xalign=0)
-        labs_note.set_markup(
-            '<span>Experimental features we’re still shaping, so they may change '
-            'and won’t always get it right. If you try one, we’d love to hear how it '
-            'went or what you’d change: use Send feedback below. Your ideas help make '
-            'TuxTalk better.</span>')
-        labs_note.set_line_wrap(True)
-        labs_note.set_opacity(0.7)
-        labs_note.set_margin_bottom(8)
-        grid.attach(labs_note, 0, row, 2, 1)
-        row += 1
-
-        row = self._labs_editing(grid, row)
-        row = self._labs_open_apps(grid, row)
-        self.type_at_pause = TypeAtPause(self.win)
-        row = self.type_at_pause.build(grid, row)
-        if wake_words.offered():
-            row = WakeWords(self.win).build(grid, row)
-
-        self._labs_links(grid, row)
-
-    def _labs_editing(self, grid, row):
-        """Editing by voice: voice editing, select and move, Show tips again;
-        returns the next row."""
-        from . import ai_download, explain
-        grid.attach(subheading("Editing by voice"), 0, row, 2, 1)
-        row += 1
-
-        # Voice editing (voice_edit.transcribe_and_edit): the AI that fixes
-        # self-corrections rewrites the selected text the way the user says.
-        self.voice_editing_check = Gtk.CheckButton(
-            label="Voice editing: select text, hold Shift, then your dictation key, "
-                  "say how to change it")
-        self.voice_editing_check.set_active(
-            bool(self.config.get("voice_editing", False)) and ai_download.is_installed())
-        hold = self.config.get("hotkey") or "F8"      # the key Help names too
-        self.voice_editing_check.set_tooltip_text(
-            f"Select some text in any app, hold Shift+{hold} (Shift first, then your hold key;\n"
-            "or hold Shift and tap your toggle key), and say what you want:\n"
-            "“make this more formal”, “shorten this”, “fix the grammar”,\n"
-            "“turn this into a bullet list”.\n"
-            "The selection is replaced with the rewrite. Ctrl+Z puts it back.\n"
-            "Or, right after dictating, say “edit that, make it shorter”: no keys needed,\n"
-            "handy with hands-free and Type at pause, and the way to go when your\n"
-            "dictation key already has Shift in it (Ctrl+Shift+K).\n"
-            "Or end a dictation with a tone, “..., make that formal”, and it's typed\n"
-            "already rewritten (also professional, friendlier, casual, polite).\n\n"
-            "Uses the same AI as self-corrections (one shared "
-            f"{self._ai_model().download_size_text} download),\n"
-            "on this computer. Simple, clear changes work best.")
-        self.voice_editing_check.connect("toggled", self._on_voice_editing_toggled)
-        self.voice_editing_check.set_margin_start(LABS_INDENT)
-        grid.attach(self.voice_editing_check, 0, row, 2, 1)
-        row += 1
-
-        # Select and move by voice (voice_navigation.py): a dictation that
-        # is only "select the last sentence" or "go to the end" is done as
-        # a command. Works with or without voice editing.
-        nav_check = Gtk.CheckButton(
-            label="Select and move: say \u201cselect the last sentence\u201d, "
-                  "\u201cgo to the end\u201d")
-        nav_check.set_active(bool(self.config.get("voice_navigation", False)))
-        nav_check.set_tooltip_text(
-            "When a dictation is only one of these commands, TuxTalk does it instead of\n"
-            "typing it. Inside a longer sentence the words are typed as usual.\n\n"
-            "• Right after you dictate, on what you just said: “select that”,\n"
-            "  “select the last sentence”, “select the last 3 words”\n"
-            "• Around the cursor: “select all”, “select the line”,\n"
-            "  “select the next word”, “select to the end of the line”\n"
-            "• Moving: “go to the end”, “go to the start of the line”,\n"
-            "  “go back 3 words”, “go up 2 lines”\n"
-            "• “unselect”\n\n"
-            f"With voice editing on, the Shift key understands them too: Shift+{hold}\n"
-            f"“select the last sentence”, then Shift+{hold} “make it more formal”.\n"
-            "Not in terminals. The full list is in Help, on the Writing page.")
-        nav_check.connect("toggled", lambda c: self.update_config(
-            "voice_navigation", c.get_active()))
-        nav_check.set_margin_start(LABS_INDENT)
-        grid.attach(nav_check, 0, row, 2, 1)
-        row += 1
-
-        # Brings back the "how it works" windows of these two features that
-        # were ticked "Don't explain this again" (explain.py).
-        tips_again = Gtk.Button(label="Show tips again")
-        tips_again.set_tooltip_text(
-            "Bring back the small windows that explain how voice editing and select\n"
-            "and move work, for any you ticked \u201cDon't explain this again\u201d.")
-
-        def _tips_again(button):
-            explain.reset()
-            button.set_label("\u2713 Tips will show again")
-            button.set_sensitive(False)
-        tips_again.connect("clicked", _tips_again)
-        tips_again.set_halign(Gtk.Align.START)
-        tips_again.set_margin_start(LABS_INDENT + 4)
-        grid.attach(tips_again, 0, row, 2, 1)
-        row += 1
-        return row
-
-    def _labs_open_apps(self, grid, row):
-        """Voice commands for apps, windows and keys (voice_actions.py); returns the next row.
-
-        The setting keeps its old name, `open_apps`, so saved configs and
-        backups keep their meaning.
-        """
-        grid.attach(subheading("Apps, windows, keys and the mouse"), 0, row, 2, 1)
-        row += 1
-        hold = self.config.get("hotkey") or "F8"      # the key Help names too
-        check = Gtk.CheckButton(
-            label="Apps, windows, keys and the mouse by voice: \u201copen Firefox\u201d, "
-                  "\u201cnew tab\u201d, \u201cclick Save\u201d, \u201cmouse grid\u201d")
-        check.set_active(bool(self.config.get("open_apps", False)))
-        check.set_tooltip_text(
-            f"Hold {hold}, say a command, let go: it happens and nothing is typed.\n\n"
-            "\u2022 \u201copen\u201d, \u201claunch\u201d or \u201cstart\u201d: "
-            "\u201copen Firefox\u201d, \u201copen new Firefox\u201d,\n"
-            "  \u201copen the browser\u201d, \u201copen email\u201d\n"
-            "\u2022 \u201cclose Firefox\u201d, \u201cclose all Firefox\u201d, "
-            "\u201cclose window\u201d,\n"
-            "  \u201cswitch to Firefox\u201d, \u201cminimize window\u201d, "
-            "\u201cmaximize window\u201d,\n"
-            "  \u201crestore window\u201d\n"
-            "\u2022 \u201cnew tab\u201d, \u201cclose tab\u201d, \u201cnext tab\u201d, "
-            "\u201cprevious tab\u201d,\n"
-            "  \u201creopen tab\u201d, \u201cgo back a page\u201d, \u201cgo forward a page\u201d, "
-            "\u201creload the page\u201d,\n"
-            "  \u201cscroll up\u201d, \u201cscroll down\u201d (add a number for more),\n"
-            "  \u201cpage up\u201d, \u201cpage down\u201d, \u201cgo to the top\u201d, "
-            "\u201cgo to the bottom\u201d,\n"
-            "  \u201cfind on page\u201d, \u201csave the file\u201d, \u201cselect all\u201d, "
-            "\u201ccopy the selection\u201d,\n"
-            "  \u201cpaste it\u201d, \u201cpress escape\u201d\n"
-            "\u2022 \u201csnap left\u201d, \u201csnap top right\u201d, "
-            "\u201ccenter window\u201d,\n"
-            "  \u201cmove window to desktop two\u201d,\n"
-            "  \u201cmove window to the other screen\u201d, "
-            "\u201cminimize Firefox\u201d,\n"
-            "  \u201crestore Firefox\u201d\n"
-            "\u2022 \u201cshow desktop\u201d, \u201cshow all windows\u201d, "
-            "\u201cnext desktop\u201d,\n"
-            "  \u201cswitch to desktop two\u201d\n"
-            "\u2022 \u201cvolume up\u201d, \u201cvolume down\u201d, "
-            "\u201cmute sound\u201d,\n"
-            "  \u201cpause music\u201d, \u201cplay music\u201d, \u201cnext track\u201d\n"
-            "\u2022 \u201clock screen\u201d, \u201ctake a screenshot\u201d, "
-            "\u201cwhat can I say\u201d\n"
-            "\u2022 \u201ctake a screenshot of this window\u201d\n"
-            "\u2022 \u201cclick Save\u201d: presses what\u2019s called that in the window;\n"
-            "  \u201cshow numbers\u201d numbers everything that can be clicked\n"
-            "\u2022 \u201cmouse grid\u201d, then a number and \u201cclick\u201d: "
-            "click with your voice;\n"
-            "  \u201cleft 3\u201d, \u201cup\u201d\u2026 move the dot\n"
-            "\u2022 \u201cgo to youtube.com\u201d: opens the address\n"
-            "  (in a browser, replaces the page)\n"
-            "\u2022 \u201cweb search cheap tires\u201d: your browser\u2019s own search,\n"
-            "  in a new tab\n"
-            "\u2022 \u201cliteral open Firefox\u201d: \u201cliteral\u201d before\n"
-            "  any of these types the words instead\n\n"
-            "Inside a longer sentence the words are typed as usual.\n"
-            "One word alone (copy, pause, next) is typed as a word.\n"
-            "Said in a hands-free or Type at pause recording, it ends the recording.\n"
-            "On GNOME the window commands and clicking need TuxTalk\u2019s extension;\n"
-            "Hyprland and Sway have no minimize, snapping or show desktop.\n"
-            "More in Help, on the Writing page.")
-        check.connect("toggled", lambda c: self.update_config("open_apps", c.get_active()))
-        check.set_margin_start(LABS_INDENT)
-        grid.attach(check, 0, row, 2, 1)
-        return row + 1
-
-    def _labs_links(self, grid, row):
-        """How these work and Send feedback, at the end of Labs."""
-        from .help_dialog import FEEDBACK_URL, show_help_dialog
-        labs_links = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        labs_links.set_margin_top(12)
-        labs_help = Gtk.Button(label="How these work")
-        labs_help.set_tooltip_text("Open Help at Writing, where Labs starts")
-        labs_help.connect("clicked", lambda _b: show_help_dialog(tab="writing"))
-        labs_links.pack_start(labs_help, False, False, 0)
-        labs_feedback = Gtk.LinkButton.new_with_label(FEEDBACK_URL, "Send feedback")
-        follow_links(labs_feedback)
-        labs_feedback.set_tooltip_text("Tell us how the Labs features work for you "
-                                       "(TuxTalk Discussions on GitHub)")
-        labs_links.pack_start(labs_feedback, False, False, 0)
-        grid.attach(labs_links, 0, row, 2, 1)
-
     def _period_row(self):
         """Period at the end: one dropdown over auto_period and
         no_final_period, beside its label."""
@@ -737,10 +477,11 @@ class AdvancedTab(Tab):
             "(Strasse, gross). On by default when the system is set to Swiss German.")
         return check
 
-    def _numbers_option(self):
-        """The Numbers dropdown: as the speech model writes them, as digits,
-        or digits from 10 up. Three entries over the two settings
-        numbers_as_digits and numbers_small_as_words (NUMBER_CHOICES)."""
+    def _numbers_option(self, grid, row):
+        """The Numbers dropdown at *row*: as the speech model writes them, as
+        digits, or digits from 10 up. Three entries over the two settings
+        numbers_as_digits and numbers_small_as_words (NUMBER_CHOICES).
+        Returns the next row."""
         combo = dropdown(Gtk.ComboBoxText())
         for nid, (nlabel, _digits, _small) in NUMBER_CHOICES.items():
             combo.append(nid, nlabel)
@@ -765,16 +506,14 @@ class AdvancedTab(Tab):
             "and so do fractions.\n"
             "Many writing styles spell out one to nine and use digits from 10 up.\n"
             "Works in English, German, Spanish, French, Italian, Portuguese, Dutch and Danish.")
-        label.set_mnemonic_widget(combo)
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        box.pack_start(label, False, False, 0)
-        box.pack_start(combo, False, False, 0)
-        return box
+        return setting(grid, row, label, "\u201ctwenty-five\u201d as 25, or as the speech "
+                       "model writes it.", combo)
 
-    def _send_automatically_option(self):
-        """The "Send each dictation automatically" tickbox with its wait
-        beneath it, greyed while the tickbox is off (send_countdown).
-        Saying "press enter" at the end sends one dictation at once."""
+    def _send_automatically_option(self, grid, row):
+        """The "Send each dictation automatically" tickbox at *row*, with its
+        wait beside it, greyed while the tickbox is off (send_countdown).
+        Saying "press enter" at the end sends one dictation at once. Returns
+        the next row."""
         check = Gtk.CheckButton(label="Send each dictation automatically (press Enter)")
         check.set_active(bool(self.config.get("press_enter_after", False)))
         key = self.config.get("hotkey") or "the hotkey"
@@ -804,7 +543,6 @@ class AdvancedTab(Tab):
             "press_enter_delay", float(c.get_active_id())) if c.get_active_id() else None)
 
         choice = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        choice.set_margin_start(28)   # under the tickbox's label, not its box
         send_label = Gtk.Label(label="Send:", xalign=0)
         send_label.set_mnemonic_widget(waits)     # a screen reader names the list by it
         choice.pack_start(send_label, False, False, 0)
@@ -816,93 +554,8 @@ class AdvancedTab(Tab):
             choice.set_sensitive(button.get_active())
 
         check.connect("toggled", toggled)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        box.pack_start(check, False, False, 0)
-        box.pack_start(choice, False, False, 0)
-        return box
-
-    def _on_ai_corrections_toggled(self, check):
-        """Turn AI self-corrections on or off (see _toggle_ai_feature)."""
-        self._toggle_ai_feature(check, "ai_corrections", self._on_ai_corrections_toggled,
-                                "Download the AI for self-corrections?")
-
-    def _on_voice_editing_toggled(self, check):
-        """Turn voice editing on or off. It uses the same AI as self-corrections."""
-        self._toggle_ai_feature(check, "voice_editing", self._on_voice_editing_toggled,
-                                "Download the AI for voice editing?")
-
-    def _toggle_ai_feature(self, check, key, handler, question):
-        """Turn an option that needs the local AI on or off.
-
-        Turning it on the first time downloads the engine and model, after the
-        user agrees to the size. If they decline, or the download fails or is
-        cancelled, the box goes back to unticked so the setting never claims to
-        be on while it cannot work. Self-corrections and voice editing share
-        the one download.
-        """
-        if not check.get_active():
-            self.update_config(key, False)
-            return
-
-        from . import ai_download
-        setting = self.config.get("ai_model", "auto")
-        # With only the model not chosen here (the larger one, on a computer
-        # that's now short of memory for it), the chosen one comes first.
-        if ai_download.is_installed() and not ai_download.chosen_model_waiting(setting):
-            self.update_config(key, True)
-            return
-
-        model = self._ai_model()
-        engine = ("" if ai_download.engine_installed() else
-                  f" and the llama.cpp engine that runs it ({ai_download.LLAMA_SIZE_TEXT})")
-        response = show_message(
-            self.window, Gtk.MessageType.QUESTION, question,
-            f"This downloads an AI model ({model.name}, {model.size_text}){engine}. It is a "
-            f"one-time download, and the AI needs about {model.memory_text} of memory while "
-            "it's on.\n\n"
-            "Everything runs on this computer. Your dictation is never sent anywhere.",
-            [("Cancel", Gtk.ResponseType.CANCEL), ("Download", Gtk.ResponseType.OK)],
-            default=Gtk.ResponseType.OK)
-        if response != Gtk.ResponseType.OK:
-            self._untick_ai_feature(check, key, handler)
-            return
-
-        from .download_progress_dialog import DownloadTask, run_downloads
-        with self.win.busy():           # as the speech models' downloads
-            result = run_downloads(
-                self.window, "Downloading the AI",
-                "One-time download. Everything runs on this computer.",
-                [DownloadTask("AI engine", ai_download.LLAMA_SIZE_TEXT,
-                              ai_download.make_engine_download_func()),
-                 DownloadTask("AI model", model.size_text,
-                              ai_download.make_model_download_func(setting))],
-                arrived=lambda: (ai_download.is_installed()
-                                 and not ai_download.chosen_model_waiting(setting)))
-
-        if result:
-            self.update_config(key, True)
-            # The other option's box showed unticked while the files were
-            # missing; the download mustn't turn it on behind that box, even
-            # after Cancel (the download stays).
-            for other_key, other in (("ai_corrections", self.ai_corrections_check),
-                                     ("voice_editing", self.voice_editing_check)):
-                if other_key != key and other is not None and not other.get_active():
-                    self.win.save_now({other_key: False})
-            return
-
-        self._untick_ai_feature(check, key, handler)
-        if result is None:
-            show_message(self.window,
-                         Gtk.MessageType.ERROR,
-                         "The AI download did not finish",
-                         "Check your internet connection and try turning the option on again.")
-
-    def _untick_ai_feature(self, check, key, handler):
-        """Put an AI box back to unticked without re-running its handler."""
-        check.handler_block_by_func(handler)
-        check.set_active(False)
-        check.handler_unblock_by_func(handler)
-        self.update_config(key, False)
+        return setting(grid, row, check, "Presses Enter after you talk, so a chat message is "
+                       "sent. Never in terminals or text editors.", choice)
 
     def _on_log_transcripts_toggled(self, check):
         """Toggle transcript logging. Turning it OFF is safe and silent; turning

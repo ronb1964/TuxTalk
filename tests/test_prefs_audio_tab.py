@@ -1,4 +1,4 @@
-"""Preferences, Audio tab: the microphone dropdown and the feedback settings
+"""Preferences, Sound tab: the microphone dropdown and the feedback settings
 save what is picked, in the settings the service reads."""
 import gi
 import pytest
@@ -18,7 +18,7 @@ MICS = [{"name": "Sennheiser Profile", "max_input_channels": 1},
 @pytest.fixture
 def audio(prefs_window, monkeypatch):
     """Build Preferences with two sound devices, one of them a microphone;
-    returns (window, the Audio tab's page)."""
+    returns (window, the Sound tab's page)."""
     monkeypatch.setattr(sounddevice, "query_devices", lambda: MICS)
     monkeypatch.setattr(mic_volume, "get_volume", lambda source: None)
 
@@ -30,7 +30,7 @@ def audio(prefs_window, monkeypatch):
 
 def test_the_microphone_list_holds_only_inputs_and_saves_the_choice(audio):
     window, page = audio(mic="")
-    mics = beside(find(page, Gtk.Label, "Microphone:"))
+    mics = beside(find(page, Gtk.Label, "Microphone"))
     assert [row[0] for row in mics.get_model()] == ["System Default", "Sennheiser Profile"]
     mics.set_active_id("Sennheiser Profile")
     assert window.config["mic"] == "Sennheiser Profile"
@@ -40,7 +40,7 @@ def test_a_microphone_not_plugged_in_is_listed_as_such_and_system_default_can_be
     """It showed as System Default while the setting stayed that mic, and
     picking System Default then changed nothing."""
     window, page = audio(mic="USB Mic Unplugged")
-    mics = beside(find(page, Gtk.Label, "Microphone:"))
+    mics = beside(find(page, Gtk.Label, "Microphone"))
     assert mics.get_active_text() == "USB Mic Unplugged (not plugged in)"
     mics.set_active_id("")
     assert window.config["mic"] == ""
@@ -48,8 +48,8 @@ def test_a_microphone_not_plugged_in_is_listed_as_such_and_system_default_can_be
 
 def test_other_sound_saves_both_settings_behind_it(audio):
     window, page = audio()
-    label = find(page, Gtk.Label, "Other sound while you dictate 💡:")
-    find(label.get_parent(), Gtk.ComboBoxText).set_active_id("duck")
+    label = find(page, Gtk.Label, "Other sound while you dictate")
+    beside(label).set_active_id("duck")
     assert (window.config["pause_media"], window.config["duck_audio"]) == (False, True)
 
 

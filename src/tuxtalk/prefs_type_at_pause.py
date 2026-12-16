@@ -1,4 +1,4 @@
-"""Preferences, Advanced tab, TuxTalk Labs: what happens while you talk,
+"""Preferences, Labs tab: what happens while you talk,
 Live text (live_text.py) or Type at pause (chunking.py), with Type at
 pause's settings and a live test of what its pause detector hears."""
 import time
@@ -12,7 +12,7 @@ from . import mic_stream
 from .chunk_meter import PauseTest, level_to_fraction
 from .mic_test import MicReopen, SegmentedVUMeter
 from .logger import setup_logger
-from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, show_all_of, subheading, tip_label
+from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from .voice_detector import Unavailable
 
 logger = setup_logger(__name__)
@@ -39,8 +39,8 @@ WHILE_TALKING = {
 # The box's line when the speech model runs on the processor (Device), where
 # the box never opens: picked anyway, it would look broken.
 BOX_ON_PROCESSOR = ("Your speech model runs on the processor, so the box won't open: it "
-                    "needs the model on a graphics card (General → Change model, device "
-                    "or language).")
+                    "needs the model on a graphics card (Dictation → Change model or "
+                    "device).")
 
 
 def while_talking(config):
@@ -99,17 +99,14 @@ class TypeAtPause(Tab):
         self._tap_redraw_pending = False
 
     def build(self, grid, row):
-        """The Labs entry: the While you talk dropdown with a line saying
+        """The Labs card: the While you talk dropdown with a line saying
         what the choice does, and under it Type at pause's fine-tuning with
         a live test of what the pause detector hears. Returns the next row."""
-        grid.attach(subheading("While you talk"), 0, row, 2, 1)
-        row += 1
         row = self._build_choice(grid, row)
 
         # Several settings, so a fold with their values beside its button (one
         # setting would sit by its tickbox, like Power Saving's minutes).
         self.tap_fold = fold(grid, row, "Adjust Type at pause", "Hide Type at pause")
-        self.tap_fold.set_margin_start(LABS_INDENT)
         self.tap_fold.set_no_show_all(True)     # shown only with Type at pause
         # Hiding the settings hides the test's meter, so the test stops.
         self.tap_fold.button.connect(
@@ -144,18 +141,11 @@ class TypeAtPause(Tab):
             "typed when you let go.\n"
             "Type each phrase when you pause: each phrase goes into the app as you\n"
             "go. Whether a pause ends a sentence is decided once the next words are heard.")
-        label.set_mnemonic_widget(combo)
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        box.set_margin_start(LABS_INDENT)
-        box.pack_start(label, False, False, 0)
-        box.pack_start(combo, False, False, 0)
-        grid.attach(box, 0, row, 2, 1)
-        self.while_talking_note = Gtk.Label(xalign=0)
-        self.while_talking_note.set_line_wrap(True)
-        self.while_talking_note.set_opacity(0.7)
-        self.while_talking_note.set_margin_start(LABS_INDENT)
-        grid.attach(self.while_talking_note, 0, row + 1, 2, 1)
-        return row + 2
+        row = setting(grid, row, label, WHILE_TALKING[combo.get_active_id()][3], combo)
+        # The line under the setting says what the choice picked does
+        # (show_choice keeps it up to date).
+        self.while_talking_note = label.get_parent().get_children()[-1]
+        return row
 
     def _model_on_processor(self):
         """Whether the speech model runs on the processor with the settings
@@ -213,7 +203,7 @@ class TypeAtPause(Tab):
         self.tap_test_btn.set_tooltip_text(
             "Try the pause length without typing anything. Talk, and stop now and\n"
             "then: the bar moves with your voice and flashes green wherever a phrase\n"
-            "would be typed. It uses the microphone from the Audio tab.")
+            "would be typed. It uses the microphone from the Sound tab.")
         self.tap_meter = PauseMeter(num_segments=20)
         self._pause_reopen = MicReopen()
         test_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)

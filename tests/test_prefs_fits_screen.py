@@ -53,7 +53,7 @@ def test_every_tab_scrolls_so_the_window_can_shrink(monkeypatch):
     try:
         for i in range(w.notebook.get_n_pages()):
             page = w.notebook.get_nth_page(i)
-            assert isinstance(page, Gtk.ScrolledWindow), w.notebook.get_tab_label_text(page)
+            assert isinstance(page, Gtk.ScrolledWindow), w.notebook.get_menu_label_text(page)
         # Small enough for a 768 px screen less its panel, title bar and the
         # window's own frame.
         assert _min_height(w) < 520
@@ -78,7 +78,7 @@ def test_tall_screen_opens_with_words_shown_whole(monkeypatch):
     try:
         _width, height = w.window.get_default_size()
         snippets = w.notebook.get_nth_page(3)
-        assert w.notebook.get_tab_label_text(snippets) == "Words"
+        assert w.notebook.get_menu_label_text(snippets) == "Words"
         content = snippets.get_child()
         if isinstance(content, Gtk.Viewport):
             content = content.get_child()

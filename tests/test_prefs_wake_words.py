@@ -1,4 +1,4 @@
-"""Preferences → Advanced → TuxTalk Labs → Wake word: the tickbox, and the
+"""Preferences → Labs → Wake word: the tickbox, and the
 fold of its settings that shows only while it's ticked."""
 import gi
 

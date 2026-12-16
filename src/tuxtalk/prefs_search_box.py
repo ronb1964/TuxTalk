@@ -2,7 +2,7 @@
 
 Typing in it shows the settings its words match (prefs_search) in place of
 the tabs, as Help's search does, each named as the window names it with
-where it is ("Advanced → Fine-tuning → Formatting"). Picking one (a click,
+where it is ("Text → Fine-tuning → Formatting") and what it does. Picking one (a click,
 Enter, or the arrow keys then Enter) goes to it: its tab, every fold it's
 in opened, scrolled into view, the keyboard on it, and lit a moment so
 it's plain what was found. Esc empties the box; Ctrl+F comes back to it.
@@ -12,6 +12,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import cards, prefs_search, search_pane, word_search
+from .prefs_tab import description
 
 # A setting gone to is lit a moment (prefs_style.css's .prefs-found).
 _FOUND_CLASS = "prefs-found"
@@ -29,16 +30,23 @@ def count_line(found, query):
 
 
 def _result(setting, query, on_pick):
-    """*setting*'s result: its name, the words matched in bold, over where it
-    is; a button, named for a screen reader by both."""
+    """*setting*'s result: its name, the words matched in bold, over what it
+    does (the line under it on its tab) and where it is; a button, named
+    for a screen reader by its name and place."""
     name = Gtk.Label(xalign=0)
     name.set_markup(word_search.highlight(setting.name, query))
     name.set_line_wrap(True)
+    lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+    lines.pack_start(name, False, False, 0)
+    about = description(setting.control)
+    if about:
+        does = Gtk.Label(label=about, xalign=0)
+        does.set_line_wrap(True)
+        does.get_style_context().add_class("setting-description")
+        lines.pack_start(does, False, False, 0)
     where = Gtk.Label(label=" → ".join(setting.where), xalign=0)
     where.set_line_wrap(True)
     where.set_opacity(0.7)
-    lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-    lines.pack_start(name, False, False, 0)
     lines.pack_start(where, False, False, 0)
     button = Gtk.Button()
     button.set_relief(Gtk.ReliefStyle.NONE)
@@ -65,6 +73,25 @@ def _light(widgets):
     GLib.timeout_add(search_pane.FOUND_MS, unlight)
 
 
+def _before(child, parent):
+    """What comes before *child* in *parent*, nearest first: the box's
+    children before it, or the grid's cells left of it in its row."""
+    if isinstance(parent, Gtk.Grid):
+        row = parent.child_get_property(child, "top-attach")
+        column = parent.child_get_property(child, "left-attach")
+        return [cell for cell in parent.get_children()
+                if parent.child_get_property(cell, "top-attach") == row
+                and parent.child_get_property(cell, "left-attach") < column]
+    siblings = parent.get_children()
+    return list(reversed(siblings[:siblings.index(child)]))
+
+
+def _tickbox_in(widget):
+    """The tickbox *widget* is or holds, if it can take the keyboard."""
+    boxes = widget.get_children() if isinstance(widget, Gtk.Box) else [widget]
+    return next((w for w in boxes if isinstance(w, Gtk.CheckButton) and w.is_sensitive()), None)
+
+
 def _keyboard_target(control):
     """Where the keyboard goes for *control*: itself, or for one greyed out
     until a tickbox before it in its row is ticked (Hands-free's seconds,
@@ -72,11 +99,12 @@ def _keyboard_target(control):
     if control.is_sensitive():
         return control
     child, parent = control, control.get_parent()
-    while isinstance(parent, Gtk.Box):
-        siblings = parent.get_children()
-        for sibling in reversed(siblings[:siblings.index(child)]):
-            if isinstance(sibling, Gtk.CheckButton) and sibling.is_sensitive():
-                return sibling
+    while isinstance(parent, (Gtk.Box, Gtk.Grid)):
+        for widget in _before(child, parent):
+            if (tickbox := _tickbox_in(widget)) is not None:
+                return tickbox
+        if isinstance(parent, Gtk.Grid):
+            return None
         child, parent = parent, parent.get_parent()
     return None
 

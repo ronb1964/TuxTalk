@@ -89,7 +89,7 @@ def nvidia(prefs_window, monkeypatch):
         monkeypatch.setattr(model_helper, "download_model_files", download_model_files)
         monkeypatch.setattr(download_progress_dialog, "show_cuda_download_dialog", download_cuda)
         answer(None)
-        return prefs_window(model=model, device="cpu").general_tab.speech
+        return prefs_window(model=model, device="cpu").dictation_tab.speech
 
     build.happened, build.answer, build.download_both = happened, answer, download_both
     build.missing = missing
@@ -186,7 +186,7 @@ def test_the_switch_saves_only_the_model_and_device(nvidia, monkeypatch):
     period = win.config["auto_period"]
     win.update_config("hotkey", "F6")
     win.update_config("auto_period", not period)
-    monkeypatch.setattr(win.general_tab, "after_hotkey_change",
+    monkeypatch.setattr(win.dictation_tab, "after_hotkey_change",
                         lambda *a: nvidia.happened.append("hotkey question"))
     _pick_cuda_device(section, monkeypatch)
     assert nvidia.happened == ["Download CUDA Libraries?", "CUDA downloaded", "restart"]

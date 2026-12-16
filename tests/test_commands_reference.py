@@ -342,13 +342,14 @@ def test_both_screens_say_which_labs_tickbox_each_group_needs(screens):
                      commands_reference.LABS_ACTIONS}
 
 
-def test_the_labs_tickboxes_named_are_the_ones_in_preferences():
-    import inspect
-    from tuxtalk import prefs_advanced
-    source = inspect.getsource(prefs_advanced)
+def test_the_labs_tickboxes_named_are_the_ones_in_preferences(prefs_window):
+    from gi.repository import Gtk
+    from gtk_text import widgets
+    window = prefs_window()
+    shown = {w.get_label() for w in widgets(window.window) if isinstance(w, Gtk.CheckButton)}
     for box in (commands_reference.LABS_EDIT, commands_reference.LABS_SELECT,
                 commands_reference.LABS_ACTIONS):
-        assert f'label="{box}:' in source, box
+        assert box in shown, box
 
 
 def test_help_says_what_can_i_say_needs_labs(help_pages):

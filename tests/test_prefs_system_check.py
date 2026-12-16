@@ -1,4 +1,4 @@
-"""Advanced → System check: one line while all is well, open when it isn't.
+"""System → System check: one line while all is well, open when it isn't.
 
 The graphics card, typing setup and GNOME extension had a section each,
 read by new users as homework even when nothing needed doing.

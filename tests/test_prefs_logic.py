@@ -15,8 +15,8 @@ import pytest
 from tuxtalk import keyboard_layout
 from tuxtalk import prefs as P
 from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_general import GeneralTab
-from tuxtalk.prefs_updates import UpdatesTab
+from tuxtalk.prefs_dictation import DictationTab
+from tuxtalk.prefs_system import SystemTab
 
 
 def _dummy(config=None):
@@ -365,7 +365,7 @@ def test_hotkey_fallback_is_written_into_the_config(monkeypatch):
                         hotkey_combo=FakeCombo(),
                         toggle_combo=FakeCombo())
 
-    GeneralTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
+    DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
     assert d.hotkey_combo.get_active_id() == "F8"
     assert d.config["hotkey"] == "F8", "screen shows F8 but a blank hotkey would be saved"
@@ -378,7 +378,7 @@ def test_a_configured_hotkey_is_left_alone(monkeypatch):
                         hotkey_combo=FakeCombo(),
                         toggle_combo=FakeCombo())
 
-    GeneralTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
+    DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
     assert d.hotkey_combo.get_active_id() == "F10"
     assert d.config["hotkey"] == "F10"
@@ -390,7 +390,7 @@ def test_a_hand_edited_hotkey_is_shown_and_kept_not_replaced_by_f8():
     d = SimpleNamespace(config={"hotkey": "F13", "toggle_hotkey": "F9"},
                         hotkey_combo=FakeCombo(), toggle_combo=FakeCombo())
 
-    GeneralTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
+    DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
     assert d.hotkey_combo.get_active_id() == "F13"
     assert d.config["hotkey"] == "F13"
@@ -403,25 +403,25 @@ def test_on_the_flatpak_a_blank_hotkey_is_not_a_change(monkeypatch):
     d = SimpleNamespace(config={"hotkey": "", "toggle_hotkey": ""},
                         hotkey_combo=FakeCombo(), toggle_combo=FakeCombo())
 
-    GeneralTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
+    DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])
 
     assert d.config == {"hotkey": "", "toggle_hotkey": ""}
 
 
 def _keys_tab(monkeypatch, hold="F8", toggle="F9"):
-    """The two dictation key dropdowns, connected as the General tab connects
+    """The two dictation key dropdowns, connected as the Dictation tab connects
     them; the warnings shown go to .told."""
-    from tuxtalk import prefs_general
+    from tuxtalk import prefs_dictation
     told = []
-    monkeypatch.setattr(prefs_general, "show_message",
+    monkeypatch.setattr(prefs_dictation, "show_message",
                         lambda parent, kind, title, text="", **k: told.append(title))
     d = SimpleNamespace(config={"hotkey": hold, "toggle_hotkey": toggle}, window=None,
                         hotkey_combo=FakeCombo(), toggle_combo=FakeCombo(), told=told)
     d.update_config = d.config.__setitem__
-    d._on_key_picked = lambda *a: GeneralTab._on_key_picked(d, *a)
-    d._key_refused = lambda *a: GeneralTab._key_refused(d, *a)
+    d._on_key_picked = lambda *a: DictationTab._on_key_picked(d, *a)
+    d._key_refused = lambda *a: DictationTab._key_refused(d, *a)
     monkeypatch.setattr(keyboard_layout, "level3_keys", lambda: frozenset())
-    GeneralTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])     # as the tab is built
+    DictationTab._apply_hotkey_fallbacks(d, ["F8", "F9", "F10"])     # as the tab is built
     d.hotkey_combo.connect("changed", d._on_key_picked, "hotkey", d.toggle_combo)
     d.toggle_combo.connect("changed", d._on_key_picked, "toggle_hotkey", d.hotkey_combo)
     return d
@@ -566,7 +566,7 @@ def test_ok_stays_open_when_start_at_login_failed(tmp_path, monkeypatch):
     steps = []
     vars(d).update(
         _restart_owed=set(), words_tab=SimpleNamespace(save=lambda: True),
-        general_tab=SimpleNamespace(
+        dictation_tab=SimpleNamespace(
             speech=SimpleNamespace(download_selected_model=lambda: True),
             show_saved=lambda: None, after_hotkey_change=lambda changed, since: False),
         put_in_force=lambda changed: steps.append(("in force", set(changed))) or True,
@@ -634,7 +634,7 @@ def test_an_update_doesnt_start_when_the_changes_couldnt_be_saved(monkeypatch, m
         window=None, win=_window(
             save_config=lambda: False, words_tab=SimpleNamespace(save=lambda: True),
             _show_save_error=lambda: shown.append("save error")))
-    UpdatesTab._on_download_update_clicked(tab, None)
+    SystemTab._on_download_update_clicked(tab, None)
     assert shown == ["save error"]
 
 
@@ -655,5 +655,5 @@ def test_an_update_saves_the_snippets_first(monkeypatch, message_boxes):
             words_tab=SimpleNamespace(save=lambda: saved.append("snippets") and None),
             save_config=lambda: saved.append("settings") or True,
             _show_save_error=lambda: saved.append("save error")))
-    UpdatesTab._on_download_update_clicked(tab, None)
+    SystemTab._on_download_update_clicked(tab, None)
     assert saved == ["snippets"]

@@ -384,28 +384,26 @@ def test_a_recording_started_in_the_same_tick_keeps_going(desktop, recording_on,
 
 # --- Preferences ---------------------------------------------------------------------------
 
-OPEN_APPS_LABEL = ("Apps, windows, keys and the mouse by voice: “open Firefox”, “new tab”, "
-                   "“click Save”, “mouse grid”")
+OPEN_APPS_LABEL = "Apps, windows, keys and the mouse by voice"
 
 
 def _labs_boxes(window):
-    """TuxTalk Labs' tickboxes, top to bottom, by label."""
+    """The Labs tab's tickboxes, card by card, by label."""
     from gi.repository import Gtk
-    from gtk_text import below, find
-    heading = find(window.window, Gtk.Label, "\U0001f9ea TuxTalk Labs")
-    grid = heading.get_parent()
-    rows = [w for w in below(heading)
-            if isinstance(w, Gtk.CheckButton) and w.get_parent() is grid]
-    rows.sort(key=lambda w: grid.child_get_property(w, "top-attach"))
-    return {w.get_label(): w for w in rows}
+    from gtk_text import on_tab
+    return {w.get_label(): w for w in on_tab(window, "Labs") if isinstance(w, Gtk.CheckButton)}
+
+
+def _description(box):
+    """The line under *box* saying what it does."""
+    return box.get_accessible().get_description()
 
 
 def test_it_is_a_labs_tickbox_after_select_and_move(prefs_window):
     window = prefs_window()
     boxes = _labs_boxes(window)
     labels = list(boxes)
-    nav = next(i for i, label in enumerate(labels) if label.startswith("Select and move:"))
-    assert labels[nav + 1] == OPEN_APPS_LABEL
+    assert labels.index(OPEN_APPS_LABEL) > labels.index("Select and move by voice")
     box = boxes[OPEN_APPS_LABEL]
     assert not box.get_active()
     tip = box.get_tooltip_text()
@@ -418,7 +416,7 @@ def test_it_is_a_labs_tickbox_after_select_and_move(prefs_window):
 
 def test_the_labs_box_names_the_mouse(prefs_window):
     box = _labs_boxes(prefs_window())[OPEN_APPS_LABEL]
-    assert "and the mouse by voice" in box.get_label()
+    assert "“mouse grid”" in _description(box)
     tip = box.get_tooltip_text()
     assert "“mouse grid”, then a number and “click”" in tip
     assert "“left 3”, “up”" in tip and "move the dot" in tip
@@ -426,10 +424,10 @@ def test_the_labs_box_names_the_mouse(prefs_window):
 
 
 def test_the_labs_box_names_clicking_by_name(prefs_window):
-    """Clicking by name is part of this tickbox; its label and tooltip said
+    """Clicking by name is part of this tickbox; its line and tooltip said
     nothing of it, so nobody would know to tick it for that."""
     box = _labs_boxes(prefs_window())[OPEN_APPS_LABEL]
-    assert "“click Save”" in box.get_label()
+    assert "“click Save”" in _description(box)
     tip = box.get_tooltip_text()
     assert "“click Save”: presses what’s called that" in tip and "“show numbers”" in tip
 

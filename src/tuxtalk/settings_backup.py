@@ -1,7 +1,7 @@
 """Back up and restore TuxTalk's settings.
 
 Two uses:
-- A backup file the user saves and loads from Preferences → Updates & Backup, to move
+- A backup file the user saves and loads from Preferences → System, to move
   to another computer or keep through a reinstall. It holds the settings, the
   snippets and voice commands, Your Words (with the fixes Fix a Word saves
   under them) and the usage stats.
@@ -482,7 +482,7 @@ def removal_note(backup, done=False):
         return ""
     return (f"This backup has no {removed}, so the ones on this computer "
             f"{'were' if done else 'are'} removed. Earlier settings, on the "
-            "Updates & Backup tab, can bring them back.")
+            "System tab, can bring them back.")
 
 
 def _writes(backup, settings_text):

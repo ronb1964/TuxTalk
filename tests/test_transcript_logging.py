@@ -124,7 +124,7 @@ def test_injection_tooltip_tells_the_truth_about_password_fields(prefs_window):
     """0.18 recognises password fields; the tooltip had kept saying nothing
     can detect them."""
     window = prefs_window()
-    window.select_tab("advanced")
+    window.select_tab("text")
     find(window.window, Gtk.Button, "Show fine-tuning").clicked()
     shown = "\n".join(shown_text(window.window))
     assert "it cannot detect password fields" not in shown
@@ -148,7 +148,7 @@ def _fake_check(active):
 def test_checking_the_box_without_confirming_does_not_enable_logging(message_boxes):
     import types
     from tuxtalk import prefs
-    from tuxtalk.prefs_advanced import AdvancedTab
+    from tuxtalk.prefs_text import TextTab
     message_boxes.answer = prefs.Gtk.ResponseType.CANCEL
     saved = []
     window = object()  # stands in for the real Gtk.Window at self.window
@@ -157,7 +157,7 @@ def test_checking_the_box_without_confirming_does_not_enable_logging(message_box
                                  _on_log_transcripts_toggled=lambda *a: None)
     check, reverted = _fake_check(active=True)
 
-    AdvancedTab._on_log_transcripts_toggled(self, check)
+    TextTab._on_log_transcripts_toggled(self, check)
 
     [warning] = message_boxes.shown
     assert warning.kind == prefs.Gtk.MessageType.WARNING
@@ -171,7 +171,7 @@ def test_checking_the_box_without_confirming_does_not_enable_logging(message_box
 def test_confirming_the_warning_enables_logging(message_boxes):
     import types
     from tuxtalk import prefs
-    from tuxtalk.prefs_advanced import AdvancedTab
+    from tuxtalk.prefs_text import TextTab
     message_boxes.answer = prefs.Gtk.ResponseType.OK
     saved = []
     self = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)),
@@ -179,20 +179,20 @@ def test_confirming_the_warning_enables_logging(message_boxes):
                                  _on_log_transcripts_toggled=lambda *a: None)
     check, _ = _fake_check(active=True)
 
-    AdvancedTab._on_log_transcripts_toggled(self, check)
+    TextTab._on_log_transcripts_toggled(self, check)
 
     assert ("log_transcripts", True) in saved                     # confirmed → enabled
 
 
 def test_unchecking_needs_no_dialog_and_disables(message_boxes):
     import types
-    from tuxtalk.prefs_advanced import AdvancedTab
+    from tuxtalk.prefs_text import TextTab
     saved = []
     self = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)),
                                  _on_log_transcripts_toggled=lambda *a: None)
     check, _ = _fake_check(active=False)
 
-    AdvancedTab._on_log_transcripts_toggled(self, check)
+    TextTab._on_log_transcripts_toggled(self, check)
 
     assert message_boxes.shown == []
     assert ("log_transcripts", False) in saved

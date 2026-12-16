@@ -35,7 +35,7 @@ def test_a_modifier_alone_or_the_windows_own_keys_arent_picked(keyval):
 
 
 def test_a_combination_pressed_becomes_the_hold_key(prefs_window, monkeypatch):
-    tab = prefs_window().general_tab
+    tab = prefs_window().dictation_tab
     asked = []
     monkeypatch.setattr(prefs_key_capture, "ask",
                         lambda parent, role, other, editing: asked.append(role) or "Alt+D")
@@ -48,7 +48,7 @@ def test_a_combination_pressed_becomes_the_hold_key(prefs_window, monkeypatch):
 
 
 def test_cancelling_puts_the_key_back(prefs_window, monkeypatch):
-    tab = prefs_window(hotkey="F8").general_tab
+    tab = prefs_window(hotkey="F8").dictation_tab
     monkeypatch.setattr(prefs_key_capture, "ask", lambda *a: None)
     tab.hotkey_combo.set_active_id("other")
     assert tab.hotkey_combo.get_active_id() == "F8" and tab.config["hotkey"] == "F8"

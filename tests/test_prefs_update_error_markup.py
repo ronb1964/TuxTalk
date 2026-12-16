@@ -9,7 +9,7 @@ import gi
 gi.require_version("Pango", "1.0")
 from gi.repository import Pango  # noqa: E402
 
-from tuxtalk.prefs_updates import UpdatesTab  # noqa: E402
+from tuxtalk.prefs_system import SystemTab  # noqa: E402
 
 
 def test_a_check_error_with_markup_characters_stays_readable():
@@ -18,7 +18,7 @@ def test_a_check_error_with_markup_characters_stays_readable():
     button = SimpleNamespace(set_sensitive=lambda v: None)
     error = "[Errno 13] Permission denied: '/home/x/R&D/<AppImages>'"
 
-    UpdatesTab._handle_update_result(d, {"success": False, "error": error}, button)
+    SystemTab._handle_update_result(d, {"success": False, "error": error}, button)
 
     ok, _attrs, text, _accel = Pango.parse_markup(shown[0], -1, "\0")
     assert ok
@@ -39,7 +39,7 @@ def test_versions_with_markup_characters_stay_readable(monkeypatch):
                         update_extension_btn=hidden)
     button = SimpleNamespace(set_sensitive=lambda v: None)
 
-    UpdatesTab._handle_update_result(d, {
+    SystemTab._handle_update_result(d, {
         "success": True, "update_available": True, "extension_update": True,
         "current_version": "0.19<rc>", "latest_version": "1.0&beta",
         "extension_current": "3<4", "extension_latest": "5&6"}, button)

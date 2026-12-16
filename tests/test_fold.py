@@ -11,7 +11,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from tuxtalk import wake_words  # noqa: E402
-from tuxtalk.prefs_general import GeneralTab  # noqa: E402
+from tuxtalk.prefs_dictation import DictationTab  # noqa: E402
 from tuxtalk.prefs_indicator import IndicatorSettings  # noqa: E402
 from tuxtalk.ui_style import Fold  # noqa: E402
 
@@ -81,7 +81,7 @@ def test_more_shortcuts_shows_the_keys_beside_its_button(monkeypatch, offered, w
     w.pl_hotkey_combo.set_active_id("Ctrl+Alt+P")
     w.prefs_hotkey_combo.set_active_id("Ctrl+Alt+O")
     w.wake_mute_combo.set_active_id("Ctrl+Alt+W")
-    GeneralTab._update_shortcuts_summary(w)
+    DictationTab._update_shortcuts_summary(w)
     assert w.shortcuts_fold.summary.get_text() == (
         "cheat sheet off · paste last Ctrl+Alt+P · Preferences Ctrl+Alt+O" + wake)
 

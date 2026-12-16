@@ -155,7 +155,7 @@ def test_the_words_tab_opens_with_the_warning(broken_file):
     """What the user sees first: the tab built as Preferences builds it."""
     d = W.WordsTab(SimpleNamespace(window=None, config={}))
     page = d.build()     # kept: a page let go of takes its label with it
-    assert d.read_problem.get_visible() and d.read_problem.get_parent() is page
+    assert d.read_problem.get_visible() and d.read_problem.is_ancestor(page)
     assert "can't be read" in d.read_problem.get_text()
 
 

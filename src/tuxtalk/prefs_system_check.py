@@ -1,4 +1,4 @@
-"""Preferences, Advanced tab, System check: the graphics card, typing setup
+"""Preferences, System tab, System check: the graphics card, typing setup
 and GNOME extension, each with what it needs fixed, closed while all is well."""
 import os
 import threading
@@ -181,8 +181,8 @@ class SystemCheck(Tab):
     button when something needs fixing (report)."""
 
     def build(self, grid, row):
-        """The fold at *row* of the Advanced tab's *grid*; returns the next row.
-        The three checks run once the window is up."""
+        """The fold at *row* of *grid*, the System tab's card; returns the
+        next row. The three checks run once the window is up."""
         # The graphics card, typing and GNOME extension status. Closed while
         # all is well; it opens and says so when something needs fixing
         # (report).

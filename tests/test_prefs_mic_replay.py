@@ -208,7 +208,7 @@ def test_a_screen_reader_names_the_microphone_controls_by_their_labels(prefs_win
     from gi.repository import Gtk
     window = prefs_window()
     labels = {w.get_text(): w for w in gtk_text.widgets(window.window) if isinstance(w, Gtk.Label)}
-    assert isinstance(labels["Microphone:"].get_mnemonic_widget(), Gtk.ComboBoxText)
+    assert isinstance(labels["Microphone"].get_mnemonic_widget(), Gtk.ComboBoxText)
     assert labels["Input Volume:"].get_mnemonic_widget() is window.audio_tab.volume_scale
     assert labels["Input Level:"].get_mnemonic_widget() is window.audio_tab.mic_test.meter
     assert [b.get_accessible().get_name() for b in (

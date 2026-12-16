@@ -30,9 +30,9 @@ from typing import NamedTuple
 
 from .normalize import LITERAL_REPLACEMENTS
 
-# The TuxTalk Labs tickboxes (Preferences → Advanced) that turn commands on.
+# The TuxTalk Labs tickboxes (Preferences → Labs) that turn commands on.
 LABS_EDIT = "Voice editing"
-LABS_SELECT = "Select and move"
+LABS_SELECT = "Select and move by voice"
 LABS_ACTIONS = "Apps, windows, keys and the mouse by voice"
 
 
@@ -263,7 +263,7 @@ SECTIONS = (
     )),
     Section("Changing Your Mind", FIXING,
             note="Needs <b>Fix self-corrections with AI</b> turned on in Preferences → "
-                 "Advanced (a one-time download of about {ai_size}). English only, even "
+                 "Text (a one-time download of about {ai_size}). English only, even "
                  "with voice commands in German or Spanish",
             commands=(
         _command(("no wait", "I mean", "make that", "scratch that", "or rather"),
@@ -380,7 +380,7 @@ SECTIONS = (
                  de=("Nummern ausblenden",)),
     ), note="Two things with the same name each get a number: say the one you want. "
             "It works where apps tell the desktop's accessibility system what's in them "
-            "(KDE and GNOME apps, Firefox, Chrome), with Preferences → Advanced → "
+            "(KDE and GNOME apps, Firefox, Chrome), with Preferences → Text → "
             "Fine-tuning → Turn on the desktop's accessibility; apps like Claude Desktop, "
             "VS Code and Discord show almost nothing, so use the mouse grid there. On GNOME "
             "it needs TuxTalk's GNOME extension, and on Wayland the numbers need XWayland "

@@ -6,7 +6,7 @@ import pytest
 from tuxtalk.dictation_keys import CTRL_SPACE
 from tuxtalk.ctrl_space_clashes import GNOME, IBUS, KEYBOARD_OPTIONS
 from tuxtalk.hotkey_labels import hands_free_label, hotkey_label
-from tuxtalk.prefs_general import hotkey_change_message
+from tuxtalk.prefs_dictation import hotkey_change_message
 
 
 @pytest.fixture(autouse=True)
@@ -58,7 +58,7 @@ def test_kdes_meta_spelling_maps_back_to_super():
 
 def test_the_question_says_where_to_test_later():
     _title, text, _, _clash = hotkey_change_message(CFG, {"hotkey"}, [])
-    assert "Test Hotkeys, under the hotkeys on the General tab" in text
+    assert "Test Hotkeys, under the hotkeys on the Dictation tab" in text
 
 
 def test_an_app_kde_opens_with_the_key_is_named_first():
@@ -91,9 +91,9 @@ def test_no_clash_asks_to_try_the_key():
 
 
 def test_the_hands_free_option_names_the_toggle_key():
-    assert hands_free_label("F9") == "Double-tap F9 for hands-free: stop after"
+    assert hands_free_label("F9") == "Double-tap F9 for hands-free"
     assert hands_free_label("F10").startswith("Double-tap F10 ")
-    assert hands_free_label("") == "Double-tap the toggle key for hands-free: stop after"
+    assert hands_free_label("") == "Double-tap the toggle key for hands-free"
 
 
 def test_right_ctrl_with_an_older_hotkey_helper_leads_with_the_update():
@@ -133,19 +133,19 @@ def test_only_a_helper_too_old_for_the_new_key_is_named(monkeypatch):
 @pytest.fixture
 def right_ctrl_question(prefs_window, monkeypatch):
     """Preferences with Right Ctrl just applied and a hotkey helper too old
-    for it: (the General tab, the steps taken, the warnings shown)."""
+    for it: (the Dictation tab, the steps taken, the warnings shown)."""
     from gi.repository import Gtk
-    from tuxtalk import prefs_general, secure_input
+    from tuxtalk import prefs_dictation, secure_input
     win = prefs_window(hotkey="Right Ctrl")
-    tab, steps, warnings = win.general_tab, [], []
+    tab, steps, warnings = win.dictation_tab, [], []
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: ["Right Ctrl"])
     monkeypatch.setattr(tab, "_kde_refused", lambda since: None)
     monkeypatch.setattr(tab, "_ask_hotkey_question", lambda *question, update=False:
                         steps.append((question[0], update)) or Gtk.ResponseType.OK)
     monkeypatch.setattr(win, "restart_service",
                         lambda on_failed=None: steps.append("restarted") or True)
-    monkeypatch.setattr(prefs_general, "run_hotkey_test", lambda parent, cfg: steps.append("test"))
-    monkeypatch.setattr(prefs_general, "show_message",
+    monkeypatch.setattr(prefs_dictation, "run_hotkey_test", lambda parent, cfg: steps.append("test"))
+    monkeypatch.setattr(prefs_dictation, "show_message",
                         lambda parent, kind, title, text: warnings.append((title, text)))
     return tab, steps, warnings
 
@@ -175,7 +175,7 @@ def test_a_cancelled_update_says_where_to_do_it_later_and_offers_no_test(
 
 def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import prefs_general
+    from tuxtalk import prefs_dictation
     buttons = []
 
     class Dialog:
@@ -187,8 +187,8 @@ def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
 
         def run(self):
             return Gtk.ResponseType.CANCEL
-    monkeypatch.setattr(prefs_general, "message_dialog", lambda **k: Dialog())
-    tab = prefs_window().general_tab
+    monkeypatch.setattr(prefs_dictation, "message_dialog", lambda **k: Dialog())
+    tab = prefs_window().dictation_tab
     tab._ask_hotkey_question("Right Ctrl needs a newer hotkey helper", "", False, False,
                              update=True)
     assert buttons == ["Not Now", "Update Helper"]
@@ -321,7 +321,7 @@ def test_a_lookup_that_fails_is_logged_and_preferences_doesnt_wait_it_out(prefs_
     def broken():
         raise UnicodeDecodeError("utf-8", b"\xe3", 0, 1, "unexpected end of data")
     monkeypatch.setattr(ctrl_space_clashes, "clashes", broken)
-    tab = prefs_window(hotkey=CTRL_SPACE).general_tab
+    tab = prefs_window(hotkey=CTRL_SPACE).dictation_tab
     began = time.monotonic()
     with caplog.at_level(logging.INFO):
         assert tab._other_clashes({CTRL_SPACE}) == []
@@ -337,7 +337,7 @@ def test_after_apply_the_clashes_are_looked_for_only_when_left_ctrl_space_was_pi
     monkeypatch.setattr(ctrl_space_clashes, "clashes", lambda: looked.append(1) or [IBUS])
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: [])
     for hotkey in ("F7", CTRL_SPACE):
-        tab = prefs_window(hotkey=hotkey).general_tab
+        tab = prefs_window(hotkey=hotkey).dictation_tab
         monkeypatch.setattr(tab, "_kde_refused", lambda since: None)
         monkeypatch.setattr(tab, "_ask_hotkey_question", lambda *question, update=False:
                             asked.append(question[0]) or Gtk.ResponseType.CANCEL)

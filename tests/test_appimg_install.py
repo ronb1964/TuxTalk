@@ -12,7 +12,7 @@ import types
 import pytest
 
 from tuxtalk import (appimage_copy, appimg, autostart, config, desktop_launcher, installation,
-                     prefs_updates, update_ui)
+                     prefs_system, update_ui)
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
 CODE = str(pathlib.Path(installation.__file__).resolve().parent)
@@ -109,7 +109,7 @@ def test_check_for_updates_sends_the_update_through_appimg(home):
     # No update source: appimg is given TuxTalk's releases first.
     assert guidance["command"] == ("appimg update-source tuxtalk github:ronb1964/TuxTalk"
                                    " && appimg update tuxtalk")
-    assert "appimg" in prefs_updates.how_it_updates_text("appimage")
+    assert "appimg" in prefs_system.how_it_updates_text("appimage")
 
 
 def test_an_install_appimg_can_update_gets_the_update_command_alone(home):
