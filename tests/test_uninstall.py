@@ -1071,3 +1071,19 @@ def test_nothing_is_imported_after_the_package_is_removed(tmp_path):
                          capture_output=True, text=True, timeout=60, cwd=tmp_path)
     assert ran.returncode == 0, ran.stderr
     assert ran.stdout.strip().splitlines()[-1:] in ([], [""]), ran.stdout
+
+
+def test_the_question_measures_the_downloads_off_the_trays_thread(home, monkeypatch):
+    """The tray froze for as long as walking the venv and the models cache
+    took, before the question even showed."""
+    import threading
+    from gi.repository import Gtk
+    measured_on = []
+
+    def disk_size(paths):
+        measured_on.append(threading.current_thread() is threading.main_thread())
+        return 0
+    monkeypatch.setattr(uninstall, "disk_size", disk_size)
+    monkeypatch.setattr(Gtk.Dialog, "run", lambda dialog: Gtk.ResponseType.CANCEL)
+    assert uninstall._ask(_find(home)) is None
+    assert measured_on and not any(measured_on)

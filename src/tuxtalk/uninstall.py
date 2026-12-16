@@ -841,10 +841,14 @@ def _note(text):
 
 def _ask(plan):
     """(delete_personal, delete_shared, leave_group), or None for Cancel."""
+    # Walking a venv and the models cache takes seconds; the tray, which
+    # this runs in, keeps answering meanwhile.
+    own_size, shared_size = _wait_for(lambda: (disk_size(plan.downloads),
+                                               disk_size(plan.shared)))
     dialog = message_dialog(message_type=Gtk.MessageType.QUESTION,
                             buttons=Gtk.ButtonsType.NONE, text="Uninstall TuxTalk?")
     text = ("This removes TuxTalk and everything it set up on this computer:\n\n"
-            + confirm_text(plan, disk_size(plan.downloads)))
+            + confirm_text(plan, own_size))
     if plan.needs_root:
         text += "\n\nYou'll be asked for your password once."
     dialog.format_secondary_text(text)
@@ -859,7 +863,7 @@ def _ask(plan):
     if plan.shared:
         shared = Gtk.CheckButton(label=shared_label(plan))
         area.pack_start(shared, False, False, 0)
-        area.pack_start(_note(shared_text(plan, disk_size(plan.shared))), False, False, 0)
+        area.pack_start(_note(shared_text(plan, shared_size)), False, False, 0)
 
     group = None
     if plan.input_group:
