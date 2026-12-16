@@ -61,15 +61,29 @@ def test_entry_already_on_the_installed_copy_is_left_alone(env):
 @pytest.mark.parametrize("contents", [
     "[Desktop Entry]\nType=Application\nName=TalkType\nHidden=true\n",   # turned off
     "[Desktop Entry]\nExec=/x/TalkType-v0.10.0-x86_64.AppImage\nX-GNOME-Autostart-enabled=false\n",
-    "[Desktop Entry]\nExec=/usr/bin/talktype\n",                         # .deb/.rpm launcher
-    "[Desktop Entry]\nExec=/home/u/Apps/SomethingElse.AppImage\n",       # not ours
+    "[Desktop Entry]\nExec={home}/bin/talktype\n",               # another install, still there
+    "[Desktop Entry]\nExec={home}/Apps/SomethingElse.AppImage\n",       # not ours
 ])
 def test_disabled_or_unrelated_entries_are_never_touched(env, contents):
-    _home, _installed, entry = env
+    home, _installed, entry = env
+    for program in ("bin/talktype", "Apps/SomethingElse.AppImage"):
+        (home / program).parent.mkdir(exist_ok=True)
+        (home / program).write_text("")
+        (home / program).chmod(0o755)
+    contents = contents.format(home=home)
     entry.write_text(contents)
 
     assert autostart.repair_stale_appimage_autostart() is False
     assert entry.read_text() == contents
+
+
+def test_an_entry_left_by_a_deleted_source_install_starts_the_appimage(env):
+    """Its venv is gone, so the entry started nothing at login."""
+    home, installed, entry = env
+    _entry(entry, str(home / ".local/share/TuxTalk/venv/bin/tuxtalk"))
+
+    assert autostart.repair_stale_appimage_autostart() is True
+    assert f"Exec={installed}\n" in entry.read_text()
 
 
 def test_only_the_appimage_repairs(env, monkeypatch):

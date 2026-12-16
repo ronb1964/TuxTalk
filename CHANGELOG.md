@@ -190,6 +190,10 @@ before 0.15.0, so older entries use that name.
   which works in a venv made without pip too (uv's can be); the README,
   Check for Updates and Uninstall all say so.
 
+- The AppImage repairs a start-at-login entry left by a source install
+  whose folder you deleted, as it already did the menu entry, so TuxTalk
+  starts at login again.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

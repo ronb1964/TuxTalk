@@ -432,7 +432,9 @@ def repair_stale_appimage_autostart() -> bool:
     and never starts. TuxTalk then silently stops starting at login.
 
     Only the AppImage repairs, only when the installed copy exists, and only
-    an enabled entry that launches some other TuxTalk AppImage. Disabled
+    an enabled entry that launches some other TuxTalk AppImage or a program
+    that isn't there (a source install's venv since deleted), as
+    desktop_launcher.repair_stale_launcher does for the menu. Disabled
     entries, the dev version, .deb/.rpm and Flatpak installs are never
     touched. Returns True if the entry was rewritten.
     """
@@ -446,7 +448,8 @@ def repair_stale_appimage_autostart() -> bool:
     if lines is None:
         return False
     exec_cmd = next((line[len("Exec="):] for line in lines if line.startswith("Exec=")), "")
-    target = stale_appimage_target(exec_cmd)
+    target = stale_appimage_target(exec_cmd) or (exec_cmd if program_missing(exec_cmd)
+                                                  else None)
     if target is None:
         return False
     if set_autostart(True, prefer_installed_appimage=True):

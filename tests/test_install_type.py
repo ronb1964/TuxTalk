@@ -168,8 +168,10 @@ def test_a_venv_in_the_home_folder_is_a_source_install():
                  "tuxtalk/installation.py") == "source"
 
 
-def test_a_debian_style_venv_is_a_source_install_too():
-    assert _type("/home/ann/env/lib/python3/dist-packages/tuxtalk/installation.py") == "source"
+def test_debians_sudo_pip_into_usr_local_is_a_source_install_too():
+    """Debian's Python sends pip to /usr/local/lib/python3.X/dist-packages
+    (a venv never has dist-packages)."""
+    assert _type("/usr/local/lib/python3.11/dist-packages/tuxtalk/installation.py") == "source"
 
 
 def test_tuxtalk_in_the_systems_site_packages_is_a_system_install():
