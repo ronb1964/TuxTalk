@@ -257,13 +257,32 @@ def test_a_dictation_refused_at_the_last_moment_leaves_recent_dictations(desktop
     """It goes into Recent Dictations before it's typed; refused then, it comes back out."""
     forgotten = []
     monkeypatch.setattr(history, "forget", lambda text, put_back="": forgotten.append(text))
-    desktop["answers"] = [False, False, True]    # before the AI, before the beep, at delivery
+    # As the engine starts, before the AI, before the beep, at delivery.
+    desktop["answers"] = [False, False, False, True]
     dictate(monkeypatch)
     assert desktop["typed"] == []
     assert len(forgotten) == 1 and "swordfish" in forgotten[0]
 
 
-@pytest.mark.parametrize("answers, counted", [([], 1), ([False, False, True], 0)])
+def test_a_password_field_left_while_the_engine_hears_gets_nothing(desktop, monkeypatch):
+    """Said into a password field, then the focus moved on before the words
+    were ready: the field it went to got the password."""
+    message = rs.state.current.message
+
+    def engine_slower_than_the_look(audio, language):
+        if getattr(message, "password_look", None):     # the look started with the engine
+            message.password_look.join()
+        desktop["password"] = False        # the focus moves on meanwhile
+        return "my secret is swordfish"
+    desktop["password"] = True
+    monkeypatch.setattr(engine, "transcribe", engine_slower_than_the_look)
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False, message=message)
+    assert desktop["typed"] == [] and desktop["history"] == []
+
+
+@pytest.mark.parametrize("answers, counted", [([], 1), ([False, False, False, True], 0)])
 def test_only_a_typed_dictation_counts_toward_the_languages_question(desktop, monkeypatch,
                                                                      answers, counted):
     """What a password field refused at the last moment was looked at for

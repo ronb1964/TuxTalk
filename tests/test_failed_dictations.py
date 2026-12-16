@@ -349,6 +349,25 @@ def test_a_password_field_s_recording_is_never_kept(monkeypatch, desk):
     assert failed_dictations.KEPT_NOTE not in desk["notices"][-1][1]
 
 
+def test_a_password_field_left_while_the_engine_failed_keeps_nothing(monkeypatch, desk):
+    """Said into a password field, then the focus moved on while the engine
+    worked: the field there now is no password field, but what was said is."""
+    field = {"password": True}
+    message = rs.state.current.message
+
+    def broken(audio, language):
+        if getattr(message, "password_look", None):     # the look started with the engine
+            message.password_look.join()
+        field["password"] = False          # the focus moves on meanwhile
+        raise RuntimeError("Parakeet stopped working on the graphics card.")
+    monkeypatch.setattr("tuxtalk.focused_window.is_password",
+                        lambda budget=None: field["password"])
+    monkeypatch.setattr(engine, "transcribe", broken)
+    pipeline.transcribe_and_inject(_frames(), engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False, message=message)
+    assert _kept() == []
+
+
 def test_without_a_private_folder_nothing_is_kept_nor_promised(monkeypatch, desk):
     """Like Recent Dictations: never where what was said could outlive the session."""
     monkeypatch.setattr(failed_dictations, "private_session_dir", lambda: None)

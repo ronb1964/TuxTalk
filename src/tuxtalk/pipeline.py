@@ -5,6 +5,7 @@ then press the key said after it or send it automatically. Type at pause
 runs each phrase through here too (type_at_pause.py)."""
 import functools
 import re
+import threading
 import time
 from collections.abc import Callable
 from typing import NamedTuple
@@ -226,6 +227,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
                _context_languages(language, languages))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
+    _look_for_password_meanwhile(message)
     unheard = None      # the audio while the engine has it: kept if it fails there
     try:
         # Once before the engine hears it, once after: a phrase can be
@@ -284,13 +286,33 @@ def _failed(error: Exception, job: _Job, unheard) -> None:
         failed_dictations.ready_to_retry.clear()
 
 
+def _look_for_password_meanwhile(message: rs.Message) -> None:
+    """Ask whether the cursor is in a password field while the engine hears
+    the phrase: one moved from before it's done still counts (_in_password)."""
+    message.password_seen = False
+
+    def look():
+        if focused_window.is_password():
+            message.password_seen = True
+    message.password_look = threading.Thread(target=look, daemon=True, name="tt-password-look")
+    message.password_look.start()
+
+
+def _in_password(message: rs.Message) -> bool:
+    """Whether the phrase was said into a password field: the one with the
+    focus as the engine started on it, or the one now."""
+    if message.password_look is not None:
+        message.password_look.join()
+    return message.password_seen or focused_window.is_password()
+
+
 def _keep_failed(audio_f32, job: _Job) -> bool:
     """Keep the audio the engine failed on to hear again (failed_dictations);
     whether it was. Not a cancelled recording's, nor one said into a password
     field the accessibility bus recognises: Recent Dictations keeps no words
-    said there. As for words heard (_before_the_words), the field is the one
-    with the focus now. Esc later on the recording deletes it (Message.kept)."""
-    in_password = not job.message.cancelled and focused_window.is_password()
+    said there, then or now (_in_password). Esc later on the recording
+    deletes it (Message.kept)."""
+    in_password = not job.message.cancelled and _in_password(job.message)
     # Esc may come while the password check waits on the accessibility bus.
     if in_password or job.message.cancelled:
         return False
@@ -652,7 +674,7 @@ def _before_the_words(raw: str, audio_f32, job: _Job):
     # people type the password by hand, then say it to log in, or move
     # between the boxes. A command that types nothing (a click, "open
     # Firefox") goes ahead: it may be how a voice user leaves the box.
-    in_password = focused_window.is_password()
+    in_password = _in_password(job.message)
     if in_password:
         job.message.held_mark, job.message.held_cue = None, ""
         job.message.sentence_audio = []

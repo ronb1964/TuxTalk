@@ -87,6 +87,11 @@ class Message:
     # read: where the dictation starts and ends, for correction_watch. Kept
     # in memory only.
     edges: tuple | None = field(default=None, repr=False)
+    # Its phrase being heard was said into a password field, as the look
+    # started when the engine did found (pipeline._in_password): a field
+    # left meanwhile still gets nothing, nor Recent Dictations its words.
+    password_seen: bool = False
+    password_look: object = field(default=None, repr=False)
 
     def add(self, outcome: str, landed) -> None:
         """Words of it were delivered: delivery.inject_text's *outcome*, and
