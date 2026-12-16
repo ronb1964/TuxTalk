@@ -128,6 +128,18 @@ def test_um_stays_where_it_is_a_word(language, text):
     assert clean(text, frozenset({language})) == text
 
 
+@pytest.mark.parametrize("text", [
+    "Nous nous sommes vus hier.",
+    "Vous vous trompez.",
+    "Si si, je viens.",
+    "Sí sí, claro.",
+])
+def test_french_and_spanish_words_meant_twice_stay(text):
+    """French says "nous nous" and "vous vous" with every reflexive verb, and
+    "si si" insists; taking one out changes what was said."""
+    assert clean(text, frozenset({"fr", "es"})) == text
+
+
 def test_without_such_a_language_um_is_still_a_filler():
     assert clean("So, um, we should go.", frozenset({"en", "fr"})) == "So, we should go."
 

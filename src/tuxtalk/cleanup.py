@@ -24,10 +24,13 @@ _FILLER = r"(?:u+m+|u+h+m*|erm|ä+h+m*|ö+h+m*)"
 # Words that are correctly doubled in ordinary English: "I know that that is
 # true", "she had had enough", "what it is is...", "very very", "so so"; and
 # in German, an article after a relative pronoun ("die Frau, die die Zeitung
-# liest", "das Kind, das das Buch hat") and "ob sie sie kennt". The AI's
-# corrections are held to the same list (correction_safety).
+# liest", "das Kind, das das Buch hat") and "ob sie sie kennt"; in French, the
+# reflexive verbs ("nous nous sommes vus", "vous vous trompez") and the "si si"
+# that insists on a yes, said in Spanish and Italian too. The AI's corrections
+# are held to the same list (correction_safety).
 LEGIT_DOUBLES = {"that", "had", "is", "do", "very", "so", "bye", "no", "yeah", "ha", "really",
-                 "far", "long", "die", "das", "der", "den", "dem", "sie"}
+                 "far", "long", "die", "das", "der", "den", "dem", "sie",
+                 "nous", "vous", "si", "sí", "sì"}
 
 # Numbers are read out digit by digit ("five five five", "4 4 7 1"), so a
 # repeated number is a phone number or PIN, never a stutter. The AI's

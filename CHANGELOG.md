@@ -17,6 +17,12 @@ before 0.15.0, so older entries use that name.
   is on (Ubuntu), and the welcome screen offered an extension that was
   already running. Thanks to ETH1166 (#66).
 
+- With "Remove um, uh and accidentally repeated words" on, French keeps its
+  "nous nous" and "vous vous" ("Nous nous sommes vus hier"), and "si si"
+  stays in French, Spanish and Italian. They were taken for a stutter and
+  one of the two went, which changed what was said. Fix self-corrections
+  with AI may not take one out either.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

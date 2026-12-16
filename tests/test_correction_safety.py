@@ -74,6 +74,8 @@ UNSAFE = [
     ("The cabinet install on the Sprinter is done.", "The cabinet install is done."),
     # "fixed" a double that people mean
     ("I think that that plan works.", "I think that plan works."),
+    ("Nous nous sommes vus hier.", "Nous sommes vus hier."),
+    ("Vous vous trompez.", "Vous trompez."),
     # emptied it
     ("Meet me at 3, no wait, 4.", ""),
     # threw away the point of the sentence along with the wrong part
