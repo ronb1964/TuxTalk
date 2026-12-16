@@ -221,9 +221,11 @@ class SystemCheck(Tab):
         check.attach(self.cuda_status_label, 0, crow, 2, 1)
         crow += 1
 
-        # The light alternative to CUDA (and the only GPU route on AMD / Intel).
+        # The light alternative to CUDA (and the only GPU route on AMD / Intel),
+        # shown by check_gpu_status unless Vulkan is already the device.
+        self.vulkan_hint = None
         if self.win.vulkan_offered():
-            vulkan_hint = Gtk.Label(xalign=0)
+            vulkan_hint = self.vulkan_hint = Gtk.Label(xalign=0)
             vulkan_hint.set_line_wrap(True)
             vulkan_hint.set_margin_start(10)
             vulkan_hint.set_margin_top(4)
@@ -234,6 +236,7 @@ class SystemCheck(Tab):
                 "CUDA in our tests.")
             vulkan_hint.get_style_context().add_class("dim-label")
             check.attach(vulkan_hint, 0, crow, 2, 1)
+            _hide_widgets(vulkan_hint)
             crow += 1
 
         # A newer graphics engine waiting, with a security fix, when the
@@ -434,7 +437,12 @@ class SystemCheck(Tab):
 
     def check_gpu_status(self):
         """Show the NVIDIA card and whether CUDA's files are installed, or
-        that the speech library here can't use CUDA at all."""
+        that the speech library here can't use CUDA at all. Dictating on
+        Vulkan already, CUDA is only another option, and Vulkan isn't
+        suggested."""
+        on_vulkan = self.config.get("device") == "vulkan"
+        if self.vulkan_hint is not None:
+            self.vulkan_hint.set_visible(not on_vulkan)
         try:
             from . import cuda_helper
             gpu_name = self.win.nvidia_gpu()
@@ -459,6 +467,11 @@ class SystemCheck(Tab):
                 elif has_cuda:
                     self.cuda_status_label.set_markup(
                         '<span color="#4CAF50">✓ CUDA libraries installed</span>')
+                elif on_vulkan:
+                    self.cuda_status_label.set_text(
+                        f"CUDA is another way to use this card ({CUDA_SIZE_TEXT} download): "
+                        "choose it as the Device in General → Change model, device or "
+                        "language.")
                 else:
                     self.cuda_status_label.set_markup(
                         '<span color="#FF9800">CUDA libraries not installed. To download them '

@@ -259,6 +259,9 @@ before 0.15.0, so older entries use that name.
   wpctl installed: when wpctl can't reach PipeWire, pactl is used.
 - The tooltip on Labs' voice commands gives three examples and points to
   "what can I say" and Help's Commands tab, instead of a long list of its own.
+- System check on an NVIDIA computer already dictating on Vulkan no longer
+  warns in amber that CUDA isn't installed or suggests Vulkan: CUDA is named
+  as another option.
 
 ## [0.28.0] - 2026-12-11
 

@@ -420,14 +420,25 @@ class FakeLabel:
         self.text = text
 
 
-def _system_check(vulkan):
+def _system_check(vulkan, device="cpu"):
     """System check's graphics card lines on an NVIDIA computer, *vulkan*
-    offered there or not."""
+    offered there or not, dictating on *device*."""
     check = SimpleNamespace(win=SimpleNamespace(nvidia_gpu=lambda: "NVIDIA GeForce RTX 4070",
                                                 vulkan_offered=lambda: vulkan),
+                            config={"device": device}, vulkan_hint=None,
                             gpu_status_label=FakeLabel(), cuda_status_label=FakeLabel())
     SystemCheck.check_gpu_status(check)
     return check
+
+
+def test_dictating_on_vulkan_cuda_is_an_option_not_a_warning(monkeypatch):
+    """It said in amber that CUDA wasn't installed, and suggested Vulkan,
+    to someone already on it."""
+    monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
+    monkeypatch.setattr(cuda_helper, "has_own_cuda_download", lambda: False)
+    label = _system_check(vulkan=True, device="vulkan").cuda_status_label.text
+    assert "another way" in label and "#FF9800" not in label
+    assert "#FF9800" in _system_check(vulkan=True).cuda_status_label.text
 
 
 def test_system_check_doesnt_send_the_user_to_pick_cuda_there(monkeypatch, without_cuda_build):
