@@ -58,21 +58,21 @@ EXTENSION_NEEDED_BODY = (
 # The first GNOME version the extension's metadata names (shell-version).
 EXTENSION_FIRST_GNOME = 45
 _OWN_COPY = ("install TuxTalk's own copy, which GNOME uses in its place: Preferences → "
-             "Advanced → Show system check → Install Extension, then log out and back in.")
+             "System → Show system check → Install Extension, then log out and back in.")
 _TOO_OLD = (f"GNOME before version {EXTENSION_FIRST_GNOME} can't run it. On a newer GNOME, ")
 # What keeps the extension from running (_gnome_extension_missing): how the
 # notice puts it, and what to do about it. ", system": installed by the
 # distribution, where Preferences can't uninstall or update it.
 EXTENSION_PROBLEMS = {
-    "not installed": ("not installed", "Install it in Preferences → Advanced → Show system "
+    "not installed": ("not installed", "Install it in Preferences → System → Show system "
                       "check → Install Extension, then log out and back in."),
     "off": ("off", "Turn it on in the Extensions app, then log out and back in."),
     "all off": ("off, like all your extensions",
                 "Switch extensions on in the Extensions app, then log out and back in."),
     "not working": ("not working, often after a GNOME upgrade",
-                    "Install it again in Preferences → Advanced → Show system check: "
+                    "Install it again in Preferences → System → Show system check: "
                     "Uninstall Extension, then Install Extension, then log out and back in. "
-                    "Preferences → Updates & Backup → Check for Updates may also have a "
+                    "Preferences → System → Check for Updates may also have a "
                     "newer one."),
     "not working, system": ("not working, often after a GNOME upgrade",
                             "Your distribution installed it: an update of its package may fix "
@@ -82,7 +82,7 @@ EXTENSION_PROBLEMS = {
                 "types as it always did. In a GNOME on Xorg session TuxTalk can tell which app "
                 "you're in without it."),
     "out of date": ("not made for this version of GNOME",
-                    _TOO_OLD + "Preferences → Updates & Backup → Check for Updates may have a "
+                    _TOO_OLD + "Preferences → System → Check for Updates may have a "
                     "newer one; then log out and back in."),
     "out of date, system": ("not made for this version of GNOME",
                             _TOO_OLD + "an update of your distribution's package may have a "
@@ -355,14 +355,14 @@ MODEL_OFFERS = {
               "fixes a self-correction or rewrites your text. It's a one-time download of "
               "{size}, and the old model is deleted afterwards. It needs about {memory} of "
               "memory while it's on.\n\n"
-              "Until then the one you have keeps working. Later, it's in Preferences, Advanced."),
+              "Until then the one you have keeps working. Later, it's in Preferences, Text."),
     "small": ("A lighter AI for this computer",
               "TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this "
               "computer, and it can slow dictation down. A smaller model needs about {memory}, "
               "though it makes more mistakes when it rewrites text. It's a one-time download "
               "of {size}, and the larger model is deleted afterwards.\n\n"
               "Until then the one you have keeps working. Later, it's the Download button "
-              "in Preferences, Advanced. To keep the larger one, pick it in Fine-tuning, "
+              "in Preferences, Text. To keep the larger one, pick it in Fine-tuning, "
               "AI model."),
 }
 

@@ -281,12 +281,13 @@ def guard_large_v3_without_cuda(cfg):
         if not ctranslate2_has_cuda():
             why = ("the speech library has no CUDA",
                    "Large-v3 needs CUDA, which the speech library installed here can't "
-                   "use. With a graphics card, pick Vulkan under Preferences, General, "
-                   "Device to use Large-v3.")
+                   "use. With a graphics card, pick Vulkan under Preferences, Dictation, "
+                   "Change model or device, Device to use Large-v3.")
         elif not has_cuda_libraries():
             why = ("CUDA libraries not found",
                    "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA under "
-                   "Preferences, General, Device to download them and use Large-v3 again.")
+                   "Preferences, Dictation, Change model or device, Device to download "
+                   "them and use Large-v3 again.")
         else:
             return
         logger.warning(f"large-v3 selected but {why[0]}; falling back to 'medium' "
@@ -567,8 +568,9 @@ def _without_missing_cuda(settings):
         return settings
     logger.warning("Device is CUDA but the CUDA libraries are missing; using the processor")
     notify_module.notify("The CUDA files are missing",
-                         "TuxTalk is using the processor for now. Pick CUDA under Preferences, "
-                         "General, Device to download them again.")
+                         "TuxTalk is using the processor for now. Pick CUDA under "
+                         "Preferences, Dictation, Change model or device, Device to "
+                         "download them again.")
     return Settings(**{**vars(settings), "device": "cpu"})
 
 

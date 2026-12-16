@@ -61,7 +61,7 @@ def _ready_tips(is_flatpak):
     # records it only once its file is written: say so, and where to turn it off.
     if getattr(cfg, "launch_at_login", False):
         tips.append("🔁 TuxTalk will start automatically when you log in "
-                    "(turn this off in Preferences → General)")
+                    "(turn this off in Preferences → Dictation)")
     return tips
 
 

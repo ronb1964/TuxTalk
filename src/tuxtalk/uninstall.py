@@ -1,4 +1,4 @@
-"""Uninstall TuxTalk: Preferences -> Updates & Backup -> Uninstall TuxTalk...,
+"""Uninstall TuxTalk: Preferences -> System -> Uninstall TuxTalk...,
 or `tuxtalk --uninstall`.
 
 Removing the package, or deleting the AppImage or a source install's venv,

@@ -316,7 +316,7 @@ def update_in_background():
     on a thread of its own, which the next start of the engine uses: the
     user chose this engine, and an update changes nothing they see. Never
     two at once, and not when the user turned off checking for updates at
-    start (Preferences → Updates & Backup): the earlier build keeps
+    start (Preferences → System): the earlier build keeps
     working. The thread, or None when nothing was started."""
     global _update_running, _update_failed_at
     with _update_lock:

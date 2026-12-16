@@ -865,7 +865,7 @@ class WelcomeDialog:
             self._continue_without(
                 "The hotkey helper isn't updated yet",
                 "Until it is, Num Lock can go off after each dictation. Go back and click "
-                "Update Helper, or continue and update it later: Preferences, Advanced, "
+                "Update Helper, or continue and update it later: Preferences, System, "
                 "Show system check.")
             return
         self._continue_without(

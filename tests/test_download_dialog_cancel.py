@@ -337,7 +337,7 @@ def test_a_cuda_failure_the_window_couldnt_explain_says_where_to_try_again(monke
     dpd._say_how_the_cuda_download_went(None, False, None)
     assert said[0][0] == "Download Failed"
     assert said[0][1].startswith("Could not download CUDA libraries.")
-    assert "Preferences → General" in said[0][1]
+    assert "Preferences → Dictation" in said[0][1]
 
 
 def test_a_screen_reader_can_tell_each_downloads_bar_and_cancel_apart():

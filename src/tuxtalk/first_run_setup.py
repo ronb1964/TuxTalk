@@ -88,7 +88,7 @@ def _tell_using_smaller_model(chosen, used):
                  Gtk.MessageType.INFO,
                  f"Using {model_title(used)} for now",
                  f"{model_title(chosen)} couldn't be downloaded, so TuxTalk will use "
-                 f"{model_title(used)}. To switch later, open Preferences, General and "
+                 f"{model_title(used)}. To switch later, open Preferences, Dictation and "
                  "click Use Recommended.")
 
 

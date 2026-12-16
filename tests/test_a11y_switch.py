@@ -305,7 +305,7 @@ def test_an_extension_that_failed_to_load_is_called_not_working(gnome_notices):
     gnome_notices.notices._say_extension_needed_once()
     [text] = gnome_notices.texts
     assert "not working" in text and "Install it again" in text
-    assert "Preferences → Updates & Backup → Check for Updates" in text
+    assert "Preferences → System → Check for Updates" in text
 
 
 def test_an_extension_not_made_for_this_gnome_isnt_sent_round_in_circles(gnome_notices):

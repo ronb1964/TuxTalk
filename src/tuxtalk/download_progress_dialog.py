@@ -473,7 +473,7 @@ def _say_how_the_cuda_download_went(parent, success, on_success_callback):
     if not success:
         show_message(parent, Gtk.MessageType.ERROR, "Download Failed",
                      "Could not download CUDA libraries.\n\nYou can try again later: choose "
-                     "CUDA under Preferences → General → Change model, device or language → "
+                     "CUDA under Preferences → Dictation → Change model or device → "
                      "Device.")
         logger.error("CUDA libraries download failed")
         return

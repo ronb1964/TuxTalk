@@ -1,6 +1,6 @@
 """Updating TuxTalk from its windows: the tray's Check for Updates and its
 once-a-day check, the Update Available window, and the two ways an update
-goes in, shared with Preferences → Updates & Backup so both behave the same.
+goes in, shared with Preferences → System so both behave the same.
 
 A self-managed AppImage is downloaded and swapped in place; one appimg
 installed is updated through appimg, which keeps it. A package
@@ -209,7 +209,7 @@ def extension_update_notice():
     covers only the app, so point to the tab that installs it."""
     from .notify import notify
     notify("GNOME extension update available",
-           "Open Preferences → Updates & Backup to install it.")
+           "Open Preferences → System to install it.")
     logger.info("Showed extension update notification")
     return False
 
@@ -219,7 +219,7 @@ def show_update_result(result, install_appimage, install_package):
     or Update Available with the release notes and how this install updates.
     Download & Install calls *install_appimage(release)* or
     *install_package(release, install_type)*. GNOME extension updates are
-    installed from Preferences → Updates & Backup instead."""
+    installed from Preferences → System instead."""
     if not result.get("update_available", False):
         show_message(None, Gtk.MessageType.INFO, "You're Up to Date!",
                      f"<b>TuxTalk {result.get('current_version', 'unknown')}</b> is the "
