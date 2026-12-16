@@ -129,8 +129,9 @@ again there. The log is {log_path}.{kde_notice}
     after Restart Service or your next dictation, it hears it again while you're not
     dictating, and its words go into <b>Recent Dictations</b>, below your newest, to
     copy. They're never typed by themselves: the window you said them for may be gone.
-    Nothing is kept from a password box TuxTalk recognises, or from a dictation you
-    cancelled.
+    If the engine fails on it twice more, it's deleted, and the notice asks you to say
+    it again. Nothing is kept from a password box TuxTalk recognises, or from a
+    dictation you cancelled.
 
 ### A settings change went wrong
 <b>Preferences → Updates &amp; Backup → Earlier settings</b> lists the copies TuxTalk

@@ -140,14 +140,17 @@ def add_older(text, still_wanted) -> bool:
     """Put *text* in second, below the newest entry: words said before it
     that only came back now (failed_dictations), so Paste Last Dictation
     still types the newest. Only while *still_wanted*() holds, asked under
-    the lock, so a Clear History meanwhile isn't undone. Whether it's in."""
+    the lock, so a Clear History meanwhile isn't undone. Whether it's in:
+    the newest already, said again since, it stays where it is."""
     text = _clean(text)
 
     def make():
         if not still_wanted():
             return False
-        entries = [e for e in get_entries() if e != text]
-        return _save(entries[:1] + [text] + entries[1:])
+        entries = get_entries()
+        if entries[:1] == [text]:
+            return True
+        return _save(entries[:1] + [text] + [e for e in entries[1:] if e != text])
     return bool(text) and bool(_change(make, LOCK_WAIT_S))
 
 
@@ -195,12 +198,11 @@ def _save(entries) -> bool:
 def clear():
     """Forget every recent dictation, and the recordings kept to be heard
     again, whose words would come back here (failed_dictations); False when
-    the list couldn't be deleted. A removal (_change): it waits
+    either couldn't be deleted. A removal (_change): it waits
     REMOVAL_WAIT_S, so never on GTK's thread (clear_in_background)."""
     gone = [True]
 
     def make():
-        failed_dictations.forget_all()
         try:
             os.remove(history_path())
         except FileNotFoundError:
@@ -208,6 +210,7 @@ def clear():
         except OSError as e:
             logger.warning(f"Could not clear dictation history: {e}")
             gone[0] = False
+        gone[0] = failed_dictations.discard_all() and gone[0]
     _change(make, REMOVAL_WAIT_S, removal=True)
     return gone[0]
 

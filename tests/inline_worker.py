@@ -18,5 +18,8 @@ class InlineWorker:
     def idle(self):
         return True
 
+    def unfinished(self):
+        return 0
+
     def drain(self, timeout=None):
         return True

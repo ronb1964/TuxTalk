@@ -20,7 +20,8 @@ class Message:
     (start_over), and so do the held mark, cue and open question, the
     sentence's kept audio, and the screen copy (shown, shown_window). The
     rest lasts the whole recording: serial, cancelled, lost_audio, the Recent
-    Dictations entry (said) and the text "edit that" waits to change.
+    Dictations entry (said), the text "edit that" waits to change, and what
+    of it the engine failed on, kept to hear again (kept).
 
     An automatic Enter and a key said after its words go only where they
     went, and only while all of them went in: a phrase that stopped partway
@@ -58,6 +59,9 @@ class Message:
     # Its recording was cancelled (Esc): a phrase of it still waiting to be
     # typed is dropped, and nothing is sent after it.
     cancelled: bool = False
+    # Where the engine's failures on its phrases were kept to hear again
+    # (pipeline._keep_failed): a cancel deletes them.
+    kept: list = field(default_factory=list, repr=False)
     # Audio was dropped while it recorded (the computer stalled and the
     # microphone's buffer overflowed): a word may be missing, so no automatic
     # Enter follows it (send_countdown._not_sent_by_itself says why on screen).

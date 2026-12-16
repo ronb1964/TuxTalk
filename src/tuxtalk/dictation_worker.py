@@ -48,7 +48,11 @@ class DictationWorker:
 
     def idle(self) -> bool:
         """Whether nothing is running or waiting to."""
-        return not self._queue.unfinished_tasks
+        return not self.unfinished()
+
+    def unfinished(self) -> int:
+        """How many jobs are running or waiting to."""
+        return self._queue.unfinished_tasks
 
     def drain(self, timeout=None) -> bool:
         """Wait until every submitted job has finished. False on timeout."""
@@ -132,3 +136,8 @@ def drain(timeout) -> bool:
 def idle() -> bool:
     """Whether no dictation is being transcribed or typed, or waiting to be."""
     return _instance is None or _instance.idle()
+
+
+def unfinished() -> int:
+    """How many jobs are running or waiting to."""
+    return 0 if _instance is None else _instance.unfinished()

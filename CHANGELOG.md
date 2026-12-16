@@ -62,12 +62,12 @@ before 0.15.0, so older entries use that name.
 
 - When the speech engine fails on a dictation (Parakeet's graphics helper
   stopped, or the card ran out of memory), TuxTalk keeps the recording
-  instead of dropping it. Once the engine works again and you're not
-  dictating, its words show up in Recent Dictations, below your newest,
-  with a notice; they're never typed by themselves, since the window you
-  said them for may be gone. Up to three are kept, where Recent Dictations
-  is, never from a password box TuxTalk recognises, and Clear History
-  deletes them.
+  instead of dropping it, and tries it twice more once the engine works
+  again and you're not dictating. Heard then, its words show up in Recent
+  Dictations, below your newest, with a notice; they're never typed by
+  themselves, since the window you said them for may be gone. Up to three
+  are kept, where Recent Dictations is, none from a password box TuxTalk
+  recognises or a dictation you cancel, and Clear History deletes them.
 
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word

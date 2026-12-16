@@ -12,7 +12,8 @@ import types
 
 import pytest
 
-from tuxtalk import app, dictation_worker, pipeline, recording, service_launcher, service_tick
+from tuxtalk import (app, dictation_worker, failed_dictations, pipeline, recording,
+                     service_launcher, service_tick)
 from tuxtalk import recording_state as rs
 from tuxtalk.dictation_worker import DictationWorker
 
@@ -127,6 +128,25 @@ def test_work_still_unfinished_at_the_end_is_said(quitting, monkeypatch):
     with pytest.raises(SystemExit):
         service_tick.tick(cfg, svc)
     assert told == ["A dictation wasn't typed"]
+
+
+@pytest.mark.parametrize("jobs_left, told", [(1, []), (2, ["A dictation wasn't typed"])],
+                         ids=["only that", "a dictation behind it"])
+def test_a_kept_dictation_still_being_heard_isnt_called_untyped(quitting, monkeypatch,
+                                                                 jobs_left, told):
+    """The engine hearing again in the background one it failed on before
+    (failed_dictations): it stays kept for the next start, so nothing was
+    lost, unless a dictation waits behind it."""
+    cfg, svc = quitting
+    said, hearing = [], threading.Event()
+    hearing.set()
+    monkeypatch.setattr(failed_dictations, "hearing", hearing)
+    monkeypatch.setattr(dictation_worker, "drain", lambda timeout: False)
+    monkeypatch.setattr(dictation_worker, "unfinished", lambda: jobs_left)
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: said.append(title))
+    with pytest.raises(SystemExit):
+        service_tick.tick(cfg, svc)
+    assert said == told
 
 
 def test_the_signals_are_handled_before_the_lock_is_waited_for(monkeypatch):

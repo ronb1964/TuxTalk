@@ -5,24 +5,27 @@ Each is the recording's float32 samples at the engine's rate, in a file named
 for when it was kept, how often it has been tried and the language it was
 dictated in. The service's tick has one heard at a time, when nothing else
 needs the engine and it has worked since a try last failed (ready_to_retry).
-A try is counted before it runs, so one that crashes TuxTalk can't come back
-for good.
+A try is counted before the engine runs, so one that crashes TuxTalk can't
+come back for good, and handed back when only saving its words failed.
 
-Privacy: kept in the private session folder Recent Dictations uses
-(single_instance.private_session_dir: readable only by the user, and normally
-RAM that logging out empties); a session without one keeps nothing. A
-recording goes once its words are in Recent Dictations, once it turns out to
-hold none, after MAX_TRIES more tries, with Clear History (forget_all) and
-with the uninstall.
+Privacy: kept in a folder of its own in the private session folder Recent
+Dictations uses (single_instance.private_session_dir: readable only by the
+user, and normally in memory, so it doesn't outlast a restart); a session
+without one, or whose folder isn't the user's own and private, keeps
+nothing. A recording goes once its words are in Recent Dictations, once it
+turns out to hold none, after MAX_TRIES tries, with Esc on its recording,
+with Clear History (discard_all) and with the uninstall (files).
 """
 import contextlib
 import os
-import tempfile
+import re
+import stat
 import threading
 import time
 from typing import NamedTuple
 
-from .logger import setup_logger
+from .config import ATOMIC_TEMP, write_text_atomic
+from .logger import FailureNotes, setup_logger
 from .single_instance import private_session_dir
 
 logger = setup_logger(__name__)
@@ -33,49 +36,94 @@ FOLDER_NAME = "tuxtalk-failed-dictations"
 MAX_KEPT = 3
 # Tries after the failure, each once the engine has worked since the last.
 MAX_TRIES = 2
-KEPT_NOTE = ("What you said is kept: it goes into Recent Dictations, in the TuxTalk menu, "
-             "once TuxTalk can hear it.")
-_SUFFIX = ".f32"
+KEPT_NOTE = ("What you said is kept: TuxTalk tries it again when it can, and its words go "
+             "into Recent Dictations, in the TuxTalk menu.")
+# A recording's name: when it was kept, its tries, its language ("auto" for
+# auto-detect). Only these, and what a save of one killed part-way leaves
+# (write_text_atomic), are deleted: nothing else in the folder is TuxTalk's.
+_RECORDING = re.compile(r"(\d+)-(\d+)-([a-z]+)\.f32")
+_LEFT_BEHIND = re.compile(_RECORDING.pattern + ATOMIC_TEMP)
 
-# Set while a kept dictation may be tried: the engine has worked since a try
-# last failed (a dictation heard, or the model loaded at start). Without it,
+# Set while a kept dictation may be tried: from the start, and again once
+# the engine has heard something after a try failed (pipeline). Without it,
 # a recording the engine keeps failing on would be tried on every tick.
 ready_to_retry = threading.Event()
 ready_to_retry.set()
+# Set while the engine hears a kept dictation again: quitting meanwhile
+# doesn't take it for a dictation left untyped (service_tick._quit). It
+# stays kept, for the next start.
+hearing = threading.Event()
+
+_failures = FailureNotes()      # the tick looks every few seconds: each failure logged once
 
 
 class Kept(NamedTuple):
     """A kept dictation, taken for a try (next_try)."""
     path: str
     samples: bytes      # float32 at engine.SAMPLE_RATE
+    kept_at: int        # time.time_ns() when it was kept
     language: str       # its language setting, "" for auto-detect
     tries: int          # this one included
 
 
-def _folder() -> str | None:
-    """Where kept dictations go; None when the session has no private folder."""
-    base = private_session_dir()
-    return None if base is None else os.path.join(base, FOLDER_NAME)
+def _failed(what: str, error) -> None:
+    if _failures.failed(what, error):
+        logger.warning(f"Recordings kept to hear again: couldn't {what}: {error}")
+
+
+def _folder(base: str | None = None, make: bool = False) -> str | None:
+    """The folder kept dictations go in, in *base* (the private session
+    folder by default), made when missing with *make*; None when there's
+    none, or it isn't a folder of the user's own no one else can read (a
+    link to another folder, say): Clear History deletes what's in it."""
+    base = private_session_dir() if base is None else base
+    if base is None:
+        return None
+    folder = os.path.join(base, FOLDER_NAME)
+    try:
+        if make:
+            with contextlib.suppress(FileExistsError):
+                os.mkdir(folder, 0o700)
+        found = os.lstat(folder)
+    except FileNotFoundError:
+        return None
+    except OSError as e:
+        _failed("open their folder", e)
+        return None
+    if (stat.S_ISDIR(found.st_mode) and found.st_uid == os.getuid()
+            and not found.st_mode & 0o077):
+        return folder
+    _failed("use their folder", f"{folder} isn't a private folder of this user's")
+    return None
+
+
+def _names(folder: str) -> list[str]:
+    """The names in *folder*; none when it can't be listed (logged)."""
+    try:
+        return os.listdir(folder)
+    except FileNotFoundError:
+        return []
+    except OSError as e:
+        _failed("list them", e)
+        return []
 
 
 def _kept(folder: str) -> list[tuple[int, int, str, str]]:
     """The kept dictations as (tries, kept at, language, path): the least
-    tried first, then the oldest, so one the engine keeps failing on doesn't
-    hold up the others."""
-    try:
-        names = [n for n in os.listdir(folder) if n.endswith(_SUFFIX)]
-    except FileNotFoundError:
-        return []
+    tried first, so one the engine keeps failing on doesn't hold up the
+    others, then the oldest, so each goes in above the one said before it
+    (history.add_older) and Recent Dictations has them in the order said."""
     found = []
-    for name in names:
-        kept_at, tries, language = name[:-len(_SUFFIX)].split("-", 2)
-        found.append((int(tries), int(kept_at), "" if language == "auto" else language,
-                      os.path.join(folder, name)))
+    for name in _names(folder):
+        if recording := _RECORDING.fullmatch(name):
+            kept_at, tries, language = recording.groups()
+            found.append((int(tries), int(kept_at), "" if language == "auto" else language,
+                          os.path.join(folder, name)))
     return sorted(found)
 
 
 def _name(kept_at: int, tries: int, language: str) -> str:
-    return f"{kept_at}-{tries}-{language or 'auto'}{_SUFFIX}"
+    return f"{kept_at}-{tries}-{language or 'auto'}.f32"
 
 
 def waiting() -> bool:
@@ -84,48 +132,68 @@ def waiting() -> bool:
     return folder is not None and bool(_kept(folder))
 
 
-def keep(samples: bytes, language: str) -> bool:
+def keep(samples: bytes, language: str) -> str | None:
     """Keep *samples* (float32), a dictation in *language* ("" for
-    auto-detect) the engine failed on; whether it was. Written to a temporary
-    file first, so a full folder leaves no half recording behind."""
-    folder = _folder()
+    auto-detect) the engine failed on; where, or None when it wasn't. A
+    temporary file first, so a full folder leaves no half recording."""
+    folder = _folder(make=True)
     if folder is None:
-        return False
-    tmp = None
+        return None
+    if len(_kept(folder)) >= MAX_KEPT:
+        logger.info(f"Not kept: {MAX_KEPT} recordings the engine failed on wait already")
+        return None
+    path = os.path.join(folder, _name(time.time_ns(), 0, language))
     try:
-        os.makedirs(folder, mode=0o700, exist_ok=True)
-        if len(_kept(folder)) >= MAX_KEPT:
-            logger.info(f"Not kept: {MAX_KEPT} recordings the engine failed on wait already")
-            return False
-        fd, tmp = tempfile.mkstemp(dir=folder, prefix=".kept-")     # mkstemp makes it 0600
-        with os.fdopen(fd, "wb") as f:
-            f.write(samples)
-        os.replace(tmp, os.path.join(folder, _name(time.time_ns(), 0, language)))
+        write_text_atomic(path, samples, keep_backup=False)
     except OSError as e:
         logger.warning(f"The recording the engine failed on couldn't be kept: {e}")
-        if tmp is not None:
-            with contextlib.suppress(OSError):
-                os.remove(tmp)
-        return False
+        return None
     logger.info("Kept the recording the engine failed on, to hear it again")
-    return True
+    return path
+
+
+def worn_out() -> int:
+    """Delete the kept dictations tried MAX_TRIES times already; how many."""
+    folder = _folder()
+    gone = 0
+    for tries, _, _, path in [] if folder is None else _kept(folder):
+        if tries >= MAX_TRIES and discard(path):
+            gone += 1
+    if gone:
+        logger.info(f"Deleted {gone} kept recording(s) the engine failed on each time")
+    return gone
 
 
 def next_try() -> Kept | None:
-    """The next kept dictation to hear, its try counted first; None when none
-    waits. A damaged one (a length no samples make) is dropped on the way.
-    An OSError reading it leaves it, its try counted."""
+    """The next kept dictation to hear, its try counted; None when none
+    waits. A damaged one (a length no samples make) is dropped on the way,
+    and one that can't be read or counted (logged) waits."""
     folder = _folder()
     for tries, kept_at, language, path in [] if folder is None else _kept(folder):
-        tried = os.path.join(folder, _name(kept_at, tries + 1, language))
-        os.rename(path, tried)
-        with open(tried, "rb") as f:
-            samples = f.read()
-        if samples and len(samples) % 4 == 0:
-            return Kept(tried, samples, language, tries + 1)
-        logger.warning(f"A kept recording is damaged ({len(samples)} bytes), so it's dropped")
-        forget(tried)
+        try:
+            with open(path, "rb") as f:
+                samples = f.read()
+            if not samples or len(samples) % 4:
+                logger.warning(f"A kept recording is damaged ({len(samples)} bytes): dropped")
+                discard(path)
+                continue
+            tried = os.path.join(folder, _name(kept_at, tries + 1, language))
+            os.rename(path, tried)
+        except OSError as e:
+            _failed("take one for a try", e)
+            continue
+        return Kept(tried, samples, kept_at, language, tries + 1)
     return None
+
+
+def untry(kept: Kept) -> None:
+    """Hand back *kept*'s try: the engine heard it, and only saving its words
+    failed, which isn't a reason for it to be deleted sooner."""
+    untried = _name(kept.kept_at, kept.tries - 1, kept.language)
+    try:
+        os.rename(kept.path, os.path.join(os.path.dirname(kept.path), untried))
+    except OSError as e:
+        logger.warning(f"A kept recording's try couldn't be handed back: {e}")
 
 
 def still_kept(path: str) -> bool:
@@ -134,24 +202,40 @@ def still_kept(path: str) -> bool:
     return os.path.exists(path)
 
 
-def forget(path: str) -> None:
-    """Delete the kept dictation at *path*."""
+def discard(path: str) -> bool:
+    """Delete the kept dictation at *path*; whether it's gone."""
     try:
         os.remove(path)
     except FileNotFoundError:
         pass
     except OSError as e:
         logger.warning(f"A kept recording couldn't be deleted: {e}")
+        return False
+    return True
 
 
-def forget_all() -> None:
-    """Delete every kept dictation, and a temporary file a crash left."""
-    folder = _folder()
-    try:
-        names = [] if folder is None else os.listdir(folder)
-    except FileNotFoundError:
-        return
-    for name in names:
-        forget(os.path.join(folder, name))
-    if names:
-        logger.info(f"Deleted {len(names)} recording(s) kept to hear again")
+def files(base: str | None = None) -> list[str]:
+    """The kept dictations, and what a save of one killed part-way left, in
+    the folder in *base* (the private session folder by default): what
+    Clear History and the uninstall delete."""
+    folder = _folder(base)
+    return [] if folder is None else [
+        os.path.join(folder, name) for name in _names(folder)
+        if _RECORDING.fullmatch(name) or _LEFT_BEHIND.fullmatch(name)]
+
+
+def discard_all() -> bool:
+    """Delete every kept dictation (files); whether none is left. Listed
+    again after deleting: a try taken meanwhile renames the one it takes
+    (next_try), which a deletion by its old name misses."""
+    left = files()
+    for _ in range(3):
+        if not left:
+            break
+        for path in left:
+            discard(path)
+        left = files()
+    if not left:
+        return True
+    logger.warning(f"{len(left)} recording(s) kept to hear again couldn't be deleted")
+    return False

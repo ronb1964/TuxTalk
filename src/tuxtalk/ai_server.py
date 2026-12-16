@@ -188,6 +188,12 @@ class AIServer:
         return (failed_at is not None and self._failed_starts < _MAX_FAILED_STARTS
                 and time.monotonic() - failed_at >= _RETRY_AFTER_S)
 
+    def starting(self) -> bool:
+        """Whether a start is under way: llama-server sizes itself to the
+        graphics card's free memory then (-ngl auto), so work on the card
+        that can wait, waits."""
+        return self._proc is not None and not self._ready.is_set()
+
     def is_ready(self) -> bool:
         """True once the server has answered its warm-up and is still running."""
         self._restart_if_exited()

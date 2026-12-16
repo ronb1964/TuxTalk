@@ -282,14 +282,23 @@ def _failed(error: Exception, job: _Job, unheard) -> None:
 def _keep_failed(audio_f32, job: _Job) -> bool:
     """Keep the audio the engine failed on to hear again (failed_dictations);
     whether it was. Not a cancelled recording's, nor one said into a password
-    field the accessibility bus recognises: Recent Dictations never holds a
-    password. As for words heard (_before_the_words), the field is the one
-    with the focus now."""
+    field the accessibility bus recognises: Recent Dictations keeps no words
+    said there. As for words heard (_before_the_words), the field is the one
+    with the focus now. Esc later on the recording deletes it (Message.kept)."""
     in_password = not job.message.cancelled and focused_window.is_password()
     # Esc may come while the password check waits on the accessibility bus.
     if in_password or job.message.cancelled:
         return False
-    return failed_dictations.keep(audio_f32.astype(np.float32).tobytes(), job.language or "")
+    path = failed_dictations.keep(audio_f32.astype(np.float32).tobytes(), job.language or "")
+    if path is None:
+        return False
+    job.message.kept.append(path)
+    # Esc while it was written: recording.cancel_recording may have looked
+    # at Message.kept before it was there.
+    if job.message.cancelled:
+        failed_dictations.discard(path)
+        return False
+    return True
 
 
 def hear_kept_dictation(cfg) -> None:
@@ -299,31 +308,41 @@ def hear_kept_dictation(cfg) -> None:
     notice. They're never typed, and no command in them runs: the window
     they were said for may be gone. If the engine fails again, the worker
     logs it and the next try waits until a dictation is heard."""
-    kept = failed_dictations.next_try()
-    if kept is None:
+    if rs.state.is_recording:       # started since the tick looked: it goes first
         return
-    if kept.tries > failed_dictations.MAX_TRIES:
-        failed_dictations.forget(kept.path)
+    if failed_dictations.worn_out():
         notify_module.notify("A dictation TuxTalk kept is deleted",
                              "It still couldn't be turned into text when it was tried "
                              "again. Please say it again.")
+    kept = failed_dictations.next_try()
+    if kept is None:
         return
+    # Set again once its words are shaped: a try that fails on the way, in
+    # the engine or after it, waits for a dictation to be heard first.
     failed_dictations.ready_to_retry.clear()
-    raw = engine.transcribe(np.frombuffer(kept.samples, dtype=np.float32), kept.language)
-    failed_dictations.ready_to_retry.set()
+    failed_dictations.hearing.set()
+    try:
+        raw = engine.transcribe(np.frombuffer(kept.samples, dtype=np.float32), kept.language)
+    finally:
+        failed_dictations.hearing.clear()
     words = _words_heard_again(raw, kept.language, cfg)
+    failed_dictations.ready_to_retry.set()
     if not words:
-        failed_dictations.forget(kept.path)
-        notify_module.notify("No words in the dictation TuxTalk kept",
-                             "It was heard again and held no speech, so it's deleted.")
+        failed_dictations.discard(kept.path)
+        notify_module.notify("Nothing to keep from a dictation TuxTalk kept",
+                             "It was heard again and left no words for Recent Dictations, "
+                             "so it's deleted.")
     elif history.add_older(words, lambda: failed_dictations.still_kept(kept.path)):
-        failed_dictations.forget(kept.path)
+        failed_dictations.discard(kept.path)
         notify_module.notify("What you said is in Recent Dictations",
                              "It couldn't be transcribed before; now it was. Click it in "
                              "the TuxTalk menu's Recent Dictations to copy it.")
     elif failed_dictations.still_kept(kept.path):
-        # Not saved, the list held elsewhere (a Clear History meanwhile took
-        # the recording too): it waits for the next try.
+        # Not saved, the list held elsewhere: it waits for the next try, this
+        # one handed back, and for a dictation heard first, or the engine
+        # would hear it again for nothing while the list stays held. (Gone,
+        # a Clear History took it meanwhile: nothing's left to do.)
+        failed_dictations.untry(kept)
         failed_dictations.ready_to_retry.clear()
 
 
@@ -335,9 +354,10 @@ def _words_heard_again(raw, language: str, cfg) -> str:
     words, said = split_key_command(raw or "", live.command_language)
     if not words.strip():
         return ""
+    languages = heard_in([raw]) or _languages(language)
     return dictation_text.prepare_text(
         words, cfg.smart_quotes, cfg.auto_period and said != "TAB", cfg.auto_space, ai=False,
-        settings=live, languages=heard_in([raw]) or _languages(language))
+        settings=live, after_comma=_capitals(languages).after_comma, languages=languages)
 
 
 def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> None:
@@ -703,7 +723,6 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     result = plain_for_app(result, _plain_kind())
     # The words as said go in Recent Dictations too, before the rewrite:
     # never typed, they'd be nowhere if the AI changed what they meant.
-    from . import history
     history.add_entry(core.replace(LINE_BREAK, "\n"))
     return words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):])
 

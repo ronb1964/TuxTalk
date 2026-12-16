@@ -20,6 +20,7 @@ from . import (
     correction_watch,
     dictation_worker,
     engine,
+    failed_dictations,
     focused_window,
     keyboard_grab,
     mic_stream,
@@ -522,6 +523,7 @@ def cancel_recording(rec, beeps_on: bool, notify_on: bool, reason="Cancelled"):
     hands-free hearing nothing."""
     rs.state.is_recording = False
     rec.message.cancelled = True
+    _discard_kept(rec.message)
     stop_stream_safely(rec)
     resume_media_players()
     beeps.beep(beeps_on, *CANCEL_BEEP)
@@ -542,10 +544,19 @@ def cancel_finishing(rec, beeps_on: bool, notify_on: bool) -> None:
     if rec.message.cancelled:
         return
     rec.message.cancelled = True
+    _discard_kept(rec.message)
     beeps.beep(beeps_on, *CANCEL_BEEP)
     logger.info("Recording cancelled: Esc while it was still being finished")
     if notify_on:
         notify_module.notify("Cancelled by ESC", "")
+
+
+def _discard_kept(message) -> None:
+    """Delete what the engine failed on in a phrase of *message*'s recording,
+    kept to hear again (pipeline._keep_failed): the recording was cancelled,
+    so what it said mustn't come back in Recent Dictations."""
+    for path in message.kept:
+        failed_dictations.discard(path)
 
 
 def _leave_held_send_unsent(rec) -> None:

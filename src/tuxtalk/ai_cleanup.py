@@ -206,8 +206,8 @@ def warm_up_messages():
 class CorrectionEngine:
     """The local AI, asked to fix self-corrections and to rewrite selected
     text (voice editing). One server answers both: *server*, which has
-    ask(messages, max_tokens, timeout, what), is_ready(), start() and stop()
-    (ai_server.AIServer, made with warm_up_messages)."""
+    ask(messages, max_tokens, timeout, what), is_ready(), starting(), start()
+    and stop() (ai_server.AIServer, made with warm_up_messages)."""
 
     def __init__(self, server):
         self.server = server
@@ -222,6 +222,9 @@ class CorrectionEngine:
         """Whether the server has warmed up and answers; asking may start
         again one that died (ai_server.AIServer.is_ready)."""
         return self.server.is_ready()
+
+    def starting(self) -> bool:
+        return self.server.starting()
 
     def correct(self, sentence: str, timeout: float = 6.0):
         """The model's cleaned version of *sentence*, or None on any problem."""

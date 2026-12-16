@@ -4,12 +4,14 @@ and its words go into Recent Dictations, never typed."""
 import os
 import stat
 import time
+import types
 
 import numpy as np
 import pytest
 
 from tuxtalk import (config, dictation_worker, engine, failed_dictations, history, hotkeys,
-                     pipeline, service_tick)
+                     pipeline, recording, service_tick)
+from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from typing_rig import dictate, fake_desktop
 
@@ -59,12 +61,22 @@ class _Service:
 
     def idle_a_while(self):
         self.now += service_tick.HEAR_KEPT_AFTER_S + 1
-        service_tick._hear_kept_dictation(self.cfg, self.svc, self.now)
+        service_tick._queue_kept_dictation(self.cfg, self.svc, self.now)
 
 
 def _kept():
     folder = failed_dictations._folder()
     return [path for *_, path in failed_dictations._kept(folder)]
+
+
+def _hearing(said):
+    """The engine hearing a kept recording as *said*[its loudness], the
+    loudness _fail_a_dictation gave it."""
+    return lambda audio, language: said[round(float(audio.max()) * 32768)]
+
+
+def _folder_path():
+    return os.path.join(failed_dictations.private_session_dir(), failed_dictations.FOLDER_NAME)
 
 
 def test_what_the_engine_failed_on_comes_back_once_it_hears_again(monkeypatch, desk):
@@ -89,6 +101,36 @@ def test_what_the_engine_failed_on_comes_back_once_it_hears_again(monkeypatch, d
     assert desk["typed"][-1] == "The meeting moved to Friday. "
 
 
+def test_said_again_since_it_stays_the_newest(monkeypatch, desk):
+    """It failed, so it was said again, then something else: the kept one
+    coming back with the same words mustn't make the other the newest, for
+    Paste Last Dictation to type somewhere else."""
+    service = _Service()
+    _fail_a_dictation(monkeypatch)
+    dictate(monkeypatch, "my appointment is Thursday")
+    dictate(monkeypatch, "call me back")
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "call me back")
+    service.idle_a_while()
+    assert history.get_entries() == ["Call me back.", "My appointment is Thursday."]
+    assert _kept() == []
+    typed = len(desk["typed"])
+    hotkeys._paste_last_dictation(service.cfg)
+    assert desk["typed"][typed:] == ["Call me back. "]
+
+
+def test_several_come_back_in_the_order_they_were_said(monkeypatch, desk):
+    """Below the dictation that worked since, the newest of them first."""
+    for loudness in (1000, 2000, 3000):
+        _fail_a_dictation(monkeypatch, loudness)
+    dictate(monkeypatch, "working again")
+    monkeypatch.setattr(engine, "transcribe",
+                        _hearing({1000: "first", 2000: "second", 3000: "third"}))
+    service = _Service()
+    for _ in range(3):
+        service.idle_a_while()
+    assert history.get_entries() == ["Working again.", "Third.", "Second.", "First."]
+
+
 def test_after_restart_service_it_comes_back_with_nothing_said(monkeypatch, desk):
     """A new service starts with the engine working: once it's idle, the
     kept recording is heard, and with nothing newer it's on top."""
@@ -98,6 +140,15 @@ def test_after_restart_service_it_comes_back_with_nothing_said(monkeypatch, desk
     _Service().idle_a_while()
     assert history.get_entries() == ["Call me back."]
     assert desk["typed"] == []
+
+
+def test_a_comma_said_takes_the_capital_after_it_as_when_typed(monkeypatch, desk):
+    _fail_a_dictation(monkeypatch)
+    failed_dictations.ready_to_retry.set()
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "Okay comma. So we go.")
+    _Service().idle_a_while()
+    dictate(monkeypatch, "Okay comma. So we go.")
+    assert history.get_entries() == [desk["typed"][-1].strip()] * 1
 
 
 @pytest.mark.parametrize("heard, entry", [
@@ -145,6 +196,7 @@ def test_the_dictations_come_first(monkeypatch, desk, busy):
     service = _Service()
     if busy == "recording":
         monkeypatch.setattr(rs.state, "is_recording", True)
+        pipeline.hear_kept_dictation(service.cfg)       # the job, when it started meanwhile
     elif busy == "resting":
         monkeypatch.setattr(engine, "model", None)
     service.svc.last_activity = service.now + service_tick.HEAR_KEPT_AFTER_S \
@@ -187,6 +239,46 @@ def test_one_the_engine_keeps_failing_on_is_deleted_and_doesnt_hold_up_another(
     assert desk["notices"][-1][0] == "A dictation TuxTalk kept is deleted"
 
 
+def test_a_try_lost_after_the_engine_heard_it_waits_for_a_dictation(monkeypatch, desk):
+    """Tried again on every tick instead, it would use up its tries in
+    seconds and be deleted, though the engine works."""
+    monkeypatch.setattr(dictation_worker, "_instance", dictation_worker.DictationWorker())
+    _fail_a_dictation(monkeypatch)
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "call me back")
+    shape = pipeline._words_heard_again
+
+    def broken(*a):
+        raise ValueError("a bug shaping the words")
+    monkeypatch.setattr(pipeline, "_words_heard_again", broken)
+    service = _Service()
+    for _ in range(failed_dictations.MAX_TRIES + 1):
+        service.idle_a_while()
+        assert dictation_worker.worker().drain(5)
+    assert len(_kept()) == 1
+    monkeypatch.setattr(pipeline, "_words_heard_again", shape)
+    dictate(monkeypatch, "hello")
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "call me back")
+    service.idle_a_while()
+    assert dictation_worker.worker().drain(5)
+    assert history.get_entries() == ["Hello.", "Call me back."]
+
+
+def test_it_waits_while_the_ai_starts(monkeypatch, desk):
+    """The AI sizes itself to the graphics card's free memory as it starts:
+    the engine working on the card then would leave it less."""
+    _fail_a_dictation(monkeypatch)
+    failed_dictations.ready_to_retry.set()
+    starting = [True]
+    monkeypatch.setattr(live, "ai_engine", types.SimpleNamespace(starting=lambda: starting[0]))
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "call me back")
+    service = _Service()
+    service.idle_a_while()
+    assert history.get_entries() == []
+    starting[0] = False
+    service.idle_a_while()
+    assert history.get_entries() == ["Call me back."]
+
+
 def test_esc_while_the_engine_works_keeps_nothing(monkeypatch, desk):
     """The recording was cancelled: what it said mustn't come back."""
     def cancelled_then_fails(audio, language):
@@ -200,21 +292,53 @@ def test_esc_while_the_engine_works_keeps_nothing(monkeypatch, desk):
     assert failed_dictations.KEPT_NOTE not in desk["notices"][-1][1]
 
 
-def test_a_phrase_lost_mid_recording_stops_the_automatic_enter(monkeypatch, desk):
-    """Type at pause: a send would let out the message with a hole in it."""
-    _fail_a_dictation(monkeypatch, chunk_role="middle")
-    assert rs.state.current.message.complete is False
+def test_esc_later_on_the_recording_deletes_a_phrase_kept_from_it(monkeypatch, desk):
+    """Type at pause: the engine failed on a phrase, the user talked on,
+    then cancelled the recording."""
+    _fail_a_dictation(monkeypatch, chunk_role="first")
+    assert len(_kept()) == 1
+    recording.cancel_recording(rs.state.current, False, False, "Cancelled by ESC")
+    assert _kept() == []
+
+
+@pytest.mark.parametrize("first_phrase", ["heard", "lost"])
+def test_a_phrase_lost_mid_recording_stops_the_automatic_enter(chat, keyboard, monkeypatch,
+                                                              first_phrase):
+    """Type at pause into a chat with "Send each dictation automatically"
+    on: an Enter would send the message with a hole in it."""
+    focus, heard, typed, notices = chat
+    monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda budget=None: False)
+    if first_phrase == "lost":
+        _fail_a_dictation(monkeypatch, chunk_role="first")
+    else:
+        heard.append("I'll be late")
+        pipeline.transcribe_and_inject(_frames(), engine.SAMPLE_RATE, beeps_on=False,
+                                       smart_quotes=False, notify_on=False, chunk_role="first",
+                                       message=rs.state.current.message)
+    heard.append("see you at noon")
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: heard.pop(0))
+    pipeline.transcribe_and_inject(_frames(), engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False, chunk_role="last",
+                                   message=rs.state.current.message)
+    assert typed[-1][0].lower() == "see you at noon."
+    assert bool(keyboard.typed_keys()) is (first_phrase == "heard")
 
 
 def test_only_the_first_recordings_are_kept(monkeypatch, desk):
     """An engine failing on every dictation mustn't pile them up, nor push
     out what was really said with the "testing, hello?" after it; the
     notice promises nothing for one not kept."""
-    for _ in range(failed_dictations.MAX_KEPT + 2):
-        _fail_a_dictation(monkeypatch)
+    for loudness in (1000, 2000, 3000, 4000, 5000):
+        _fail_a_dictation(monkeypatch, loudness)
     promised = [failed_dictations.KEPT_NOTE in body for _, body in desk["notices"]]
-    assert promised == [True] * failed_dictations.MAX_KEPT + [False, False]
-    assert len(_kept()) == failed_dictations.MAX_KEPT
+    assert promised == [True, True, True, False, False]
+    dictate(monkeypatch, "working again")
+    monkeypatch.setattr(engine, "transcribe", _hearing(
+        {1000: "first", 2000: "second", 3000: "third", 4000: "fourth", 5000: "fifth"}))
+    service = _Service()
+    for _ in range(5):
+        service.idle_a_while()
+    assert history.get_entries() == ["Working again.", "Third.", "Second.", "First."]
 
 
 def test_a_password_field_s_recording_is_never_kept(monkeypatch, desk):
@@ -233,11 +357,14 @@ def test_without_a_private_folder_nothing_is_kept_nor_promised(monkeypatch, desk
 
 
 def test_a_damaged_kept_recording_is_dropped_and_the_next_heard(monkeypatch, desk):
-    """Cut short somehow: it mustn't stop the others."""
+    """Cut short somehow: it mustn't stop the others, nor a file that isn't
+    one, whatever its name."""
     _fail_a_dictation(monkeypatch)
     _fail_a_dictation(monkeypatch)
     with open(_kept()[0], "wb") as f:
         f.write(b"half a sample")
+    with open(os.path.join(_folder_path(), "oops.f32"), "wb") as f:
+        f.write(b"")
     failed_dictations.ready_to_retry.set()
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "the second one")
     _Service().idle_a_while()
@@ -246,14 +373,66 @@ def test_a_damaged_kept_recording_is_dropped_and_the_next_heard(monkeypatch, des
 
 
 def test_a_kept_recording_whose_words_cant_be_saved_waits(monkeypatch, desk):
-    """Recent Dictations held by a stuck tray: deleted, the words were lost."""
+    """Recent Dictations held by a stuck tray: deleted, the words were lost,
+    and each try that heard them but couldn't save them used one up."""
     _fail_a_dictation(monkeypatch)
-    failed_dictations.ready_to_retry.set()
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "call me back")
+    take_lock = history._take_lock
     monkeypatch.setattr(history, "_take_lock", lambda wait_s: None)
-    _Service().idle_a_while()
+    service = _Service()
+    for _ in range(failed_dictations.MAX_TRIES + 1):
+        failed_dictations.ready_to_retry.set()
+        service.idle_a_while()
     assert len(_kept()) == 1
     assert desk["notices"][-1][0] == "Transcription failed"
+    monkeypatch.setattr(history, "_take_lock", take_lock)
+    failed_dictations.ready_to_retry.set()
+    service.idle_a_while()
+    assert history.get_entries() == ["Call me back."]
+
+
+def test_one_heard_again_that_leaves_no_words_is_deleted_and_said(monkeypatch, desk):
+    _fail_a_dictation(monkeypatch)
+    failed_dictations.ready_to_retry.set()
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "press enter")
+    _Service().idle_a_while()
+    assert _kept() == [] and history.get_entries() == []
+    assert desk["notices"][-1][0] == "Nothing to keep from a dictation TuxTalk kept"
+    assert desk["typed"] == []
+
+
+@pytest.mark.parametrize("in_the_way", ["a file", "a folder that can't be read"])
+def test_a_folder_that_cant_be_used_stops_nothing(monkeypatch, desk, in_the_way):
+    """Nothing is kept nor promised, and dictation, the tick and Clear
+    History carry on."""
+    if in_the_way == "a file":
+        with open(_folder_path(), "w") as f:
+            f.write("not a folder")
+    else:
+        os.mkdir(_folder_path(), 0o700)
+        os.chmod(_folder_path(), 0)
+    service = _Service()
+    _fail_a_dictation(monkeypatch)
+    assert failed_dictations.KEPT_NOTE not in desk["notices"][-1][1]
+    service.idle_a_while()
+    dictate(monkeypatch, "hello")
+    assert history.get_entries() == ["Hello."]
+    assert history.clear() and history.get_entries() == []
+    if in_the_way != "a file":
+        os.chmod(_folder_path(), 0o700)
+
+
+def test_a_folder_a_link_leads_to_is_neither_used_nor_emptied(monkeypatch, desk, tmp_path):
+    """Clear History deletes what's in the folder: one of the user's, linked
+    in its place, mustn't lose its files."""
+    elsewhere = tmp_path / "my-files"
+    elsewhere.mkdir(mode=0o700)
+    (elsewhere / "1-0-en.f32").write_bytes(b"\0\0\0\0")
+    os.symlink(elsewhere, _folder_path())
+    _fail_a_dictation(monkeypatch)
+    assert failed_dictations.KEPT_NOTE not in desk["notices"][-1][1]
+    assert history.clear()
+    assert sorted(p.name for p in elsewhere.iterdir()) == ["1-0-en.f32"]
 
 
 def test_clear_history_deletes_the_kept_recordings_too(monkeypatch, desk):
@@ -261,6 +440,22 @@ def test_clear_history_deletes_the_kept_recordings_too(monkeypatch, desk):
     _fail_a_dictation(monkeypatch)
     assert history.clear()
     assert _kept() == []
+
+
+def test_clear_history_as_a_try_takes_one_still_deletes_it(monkeypatch, desk):
+    """The tray's Clear History lists the recordings, then the service takes
+    one for a try, which renames it: deleted by its old name, it was missed,
+    and its words came back into the list just cleared."""
+    _fail_a_dictation(monkeypatch)
+    discard, taken = failed_dictations.discard, []
+
+    def a_try_first(path):
+        if not taken:
+            taken.append(failed_dictations.next_try())
+        return discard(path)
+    monkeypatch.setattr(failed_dictations, "discard", a_try_first)
+    assert history.clear()
+    assert not failed_dictations.still_kept(taken[0].path)
 
 
 def test_clear_history_while_one_is_heard_isnt_undone(monkeypatch, desk):

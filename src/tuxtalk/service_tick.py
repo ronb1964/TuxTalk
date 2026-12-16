@@ -162,7 +162,7 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
     _take_stop_request(cfg, svc, now)
     _end_recording_a_command_cancelled()
     live_text.tick(now)
-    _hear_kept_dictation(cfg, svc, now)
+    _queue_kept_dictation(cfg, svc, now)
     # Not mid-dictation, nor with one waiting to be typed; idle counts from key-up.
     # Nor while the wake word listens: its dictation would wait on the model.
     if (svc.timeout_enabled and not rs.state.is_recording and engine.model is not None
@@ -234,13 +234,16 @@ def _take_wake(cfg, svc: ServiceState, now: float) -> None:
 HEAR_KEPT_AFTER_S = 5.0
 
 
-def _hear_kept_dictation(cfg, svc: ServiceState, now: float) -> None:
-    """Have a dictation the engine failed on heard again (failed_dictations),
-    one at a time, when nothing else needs the engine: HEAR_KEPT_AFTER_S
-    since the last dictation, nothing recording or waiting to be typed, the
-    model loaded (not resting) and working since a try last failed."""
+def _queue_kept_dictation(cfg, svc: ServiceState, now: float) -> None:
+    """Give the dictation worker a dictation the engine failed on, to hear
+    again (failed_dictations), one at a time, when nothing else needs the
+    engine: HEAR_KEPT_AFTER_S since the last dictation, nothing recording or
+    waiting to be typed, the model loaded (not resting) and working since a
+    try last failed, and the AI not starting: it sizes itself to the
+    graphics card's free memory then (ai_server)."""
     if (now - max(svc.last_activity, svc.kept_looked_at) < HEAR_KEPT_AFTER_S
             or rs.state.is_recording or engine.model is None
+            or (live.ai_engine is not None and live.ai_engine.starting())
             or not failed_dictations.ready_to_retry.is_set()):
         return
     svc.kept_looked_at = now
@@ -267,10 +270,14 @@ def _quit(cfg, svc: ServiceState) -> None:
         _take_stop_request(cfg, svc, time.time())
     if not dictation_worker.drain(QUIT_DRAIN_S):
         logger.warning(f"Quitting with dictation work still unfinished after {QUIT_DRAIN_S:g} s")
-        from .notify import notify
-        notify("A dictation wasn't typed",
-               "TuxTalk was quitting and couldn't finish it in time. Say it again once "
-               "TuxTalk is back.")
+        # Not when the only work left is a kept dictation heard again: it
+        # stays kept for the next start. Counted first, so one ending in
+        # between can add a notice, never take a dictation's away.
+        if dictation_worker.unfinished() > 1 or not failed_dictations.hearing.is_set():
+            from .notify import notify
+            notify("A dictation wasn't typed",
+                   "TuxTalk was quitting and couldn't finish it in time. Say it again once "
+                   "TuxTalk is back.")
     _leave_the_clipboard()
     mouse_grid.close("quitting")
     virtual_pointer.close()

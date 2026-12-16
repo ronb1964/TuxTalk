@@ -1001,19 +1001,30 @@ def test_dictated_text_in_the_runtime_folder_goes_and_the_locks_stay(home, monke
     assert (run / ".talktype-history-ab12cd_8" / "kept.txt").exists()
 
 
-def test_recordings_kept_to_be_heard_again_go_too(home, monkeypatch):
+@pytest.mark.parametrize("linked", [False, True], ids=["its folder", "a folder linked there"])
+def test_recordings_kept_to_be_heard_again_go_too(home, monkeypatch, linked):
     """What the speech engine failed on, kept for Recent Dictations
-    (failed_dictations): what was said, like the list itself."""
+    (failed_dictations): what was said, like the list itself. Only those: a
+    file of the user's put there stays, and a folder of theirs linked in its
+    place isn't looked in, whatever its files are called."""
     from tuxtalk import failed_dictations
     run = home.parent / "run"
     run.mkdir(mode=0o700)
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(run))
     monkeypatch.delenv("FLATPAK_ID", raising=False)
-    assert failed_dictations.keep(b"\0" * 64, "en")
+    folder = run / failed_dictations.FOLDER_NAME
+    if linked:
+        (home / "elsewhere").mkdir(mode=0o700)
+        folder.symlink_to(home / "elsewhere")
+        (folder / "1-0-en.f32").write_bytes(b"\0" * 64)
+    else:
+        assert failed_dictations.keep(b"\0" * 64, "en")
+    (folder / "notes.txt").write_text("mine")
     plan = _find(home)
-    assert len(plan.runtime) == 1
+    assert len(plan.runtime) == (0 if linked else 1)
     uninstall.remove_files(plan, delete_personal=False, delete_shared=False)
-    assert list((run / failed_dictations.FOLDER_NAME).iterdir()) == []
+    assert sorted(p.name for p in folder.iterdir()) == (
+        ["1-0-en.f32", "notes.txt"] if linked else ["notes.txt"])
 
 
 # Run in a fresh Python: everything after the root step, with every TuxTalk
