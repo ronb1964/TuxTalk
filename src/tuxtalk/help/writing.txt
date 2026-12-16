@@ -12,7 +12,7 @@ ready?" or "Is it ready?!" back into "Is it ready.", while <b>exclamation mark</
 question mark makes "Is it ready?!" (and a question mark after one stays one). That needs
 an app that tells
 TuxTalk the text before the cursor (most do); elsewhere it goes in after the space.
-No period at the end, for names, short entries and commands: <b>Preferences → Advanced →
+No period at the end, for names, short entries and commands: <b>Preferences → Text →
 Fine-tuning → Period at the end: Never</b>. A period you say is still typed, and so is
 the one a snippet in quotes ends with.
 {examples_paragraphs}
@@ -25,7 +25,7 @@ then "the word" is typed as well, since it's part of what you said:
 
 ### Voice commands in German
 Say the commands in German, as well as in English:
-  1. Open <b>Preferences → General → Change model, device or language</b>.
+  1. Open <b>Preferences → Dictation → Language</b>.
   2. Set <b>Voice commands in</b> to <b>Deutsch</b>.
   3. Hold <b>{hold}</b>, say your words with <b>Komma</b>, <b>Punkt</b>, <b>neue Zeile</b>,
      <b>Enter drücken</b> in them, let go.
@@ -49,7 +49,7 @@ from being pressed, so a message is never sent by mistake: the words are typed.
 ### Voice commands in Spanish (a first try)
 Punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,
 written without a Spanish speaker yet, so some words may not be the ones you'd say:
-  1. Open <b>Preferences → General → Change model, device or language</b>.
+  1. Open <b>Preferences → Dictation → Language</b>.
   2. Set <b>Voice commands in</b> to <b>Español (first try)</b>.
   3. Hold <b>{hold}</b>, say your words with <b>coma</b>, <b>punto</b>, <b>dos puntos</b>,
      <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva línea</b>,
@@ -78,17 +78,17 @@ you said).
     text boxes like Gmail's included.
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which
     app you're in: without it every dictation starts with a capital and ends with a
-    period. Not installed yet? <b>Preferences → Advanced → Show system check →
+    period. Not installed yet? <b>Preferences → System → Show system check →
     Install Extension</b>. Installed but off? Turn it on in the Extensions app.
     Stopped working after a GNOME upgrade? Uninstall Extension and Install Extension
-    in the same place, or <b>Preferences → Updates &amp; Backup → Check for Updates</b>
+    in the same place, or <b>Preferences → System → Check for Updates</b>
     (GNOME before version 45 can't run it at all; a GNOME on Xorg session doesn't
     need it). Then log out and back in. Chrome
     and the apps built on it need closing and opening once if they were open when it
     went on; other apps may too. With two or more Chrome windows open it may not know
     which one you're in, and then types as before.
   • TuxTalk asks once before it turns accessibility on, and it stays on until you
-    turn it off: <b>Preferences → Advanced → Fine-tuning → Accessibility</b>.
+    turn it off: <b>Preferences → Text → Fine-tuning → Accessibility</b>.
   • Anywhere else it types as before, with a capital and a period; a terminal keeps
     its plain text.
   • In German, where nouns have capitals, the first word keeps its capital unless
@@ -105,7 +105,7 @@ you said).
     small.
 
 ### Numbers
-<b>Preferences → Advanced → Numbers</b>: as the speech model writes them, as digits
+<b>Preferences → Text → Numbers</b>: as the speech model writes them, as digits
 ("twenty-five chickens" → 25 chickens), or digits from 10 up ("three cats",
 "25 chickens"). With digits, "seven thirty" after at becomes 7:30, as does a 7.30 the
 speech model wrote (in German
@@ -164,7 +164,7 @@ One box at a time, each box a dictation of its own:
   • In a password box TuxTalk types nothing. Type the password yourself, then hold
     <b>{hold}</b>, say only "press tab", let go: the cursor moves to the next box.
 
-### Optional: cleaner text (Preferences → Advanced)
+### Optional: cleaner text (Preferences → Text)
   • <b>Remove "um", "uh" and accidentally repeated words.</b> Instant, nothing
     to download. Where "um" is a word, in German ("um 14 Uhr") and Portuguese
     ("um carro"), a plain "um" stays and "äh" and "ähm" still go. With a
@@ -183,8 +183,8 @@ One box at a time, each box a dictation of its own:
 
 ### TuxTalk Labs
 Labs features are experimental: they work, but they're still being refined, may
-change, and won't always get it right. Turn them on in <b>Preferences → Advanced →
-TuxTalk Labs</b>. Voice editing, select and move, and opening apps (and windows, keys
+change, and won't always get it right. Turn them on in <b>Preferences →
+Labs</b>. Voice editing, select and move, and opening apps (and windows, keys
 and the mouse) are below; Type at pause and Live text are in the
 Hands-free section. Your feedback decides what gets finished:
 <a href="{FEEDBACK_URL}">TuxTalk Discussions</a>.
@@ -193,7 +193,7 @@ Hands-free section. Your feedback decides what gets finished:
 Change text by saying how you want it changed.
 
 ### How to use it
-1. Turn it on once: <b>Preferences → Advanced → TuxTalk Labs → Voice editing</b>. The first
+1. Turn it on once: <b>Preferences → Labs → Voice editing</b>. The first
    time, it downloads the AI ({AI_SIZE_TEXT}), unless self-corrections already did.
 2. Select some text in any app: a sentence, a paragraph, a list.
 3. Hold <b>Shift</b>, then press your dictation key with it (<b>Shift+{hold}</b>), and say
@@ -314,10 +314,10 @@ can't be changed by voice, nor can text be centered or struck through.
     rewrites, and needs about {AI_LARGE_MEMORY} of memory while it's on; {AI_SMALL} needs
     about {AI_SMALL_MEMORY}, but makes more mistakes. TuxTalk picks the smaller one on a
     computer with less than {AI_SMALL_BELOW_GB} GB of memory. To pick yourself: Preferences →
-    Advanced → Fine-tuning → <b>AI model</b>.
+    Text → Fine-tuning → <b>AI model</b>.
   • With only the other model downloaded (from an older TuxTalk, or after picking
     one), it keeps working until you get yours: TuxTalk asks once, and after that
-    it's the <b>Download</b> button in Preferences → Advanced.
+    it's the <b>Download</b> button in Preferences → Text.
 
 ### If nothing happens
 TuxTalk tells you why in a notification:
@@ -366,7 +366,7 @@ These work <b>right after you dictate</b>, on what you just said.
     key: Shift+{hold} <i>"select the last sentence"</i>, then
     Shift+{hold} <i>"make it more formal"</i>.
   • In KWrite and Kate, Shift+{hold} with nothing selected leaves the cursor where it
-    is once accessibility is on (<b>Preferences → Advanced → Fine-tuning →
+    is once accessibility is on (<b>Preferences → Text → Fine-tuning →
     Accessibility</b>; TuxTalk asks once); a KWrite or Kate already open may need
     closing and opening once. If the cursor still jumps to the start of the line, say
     the commands around the cursor with {hold} alone.
@@ -380,7 +380,7 @@ These work <b>right after you dictate</b>, on what you just said.
 Open apps, close or switch windows, snap and move them, press everyday keys, change
 desktops and volume, control music, lock or take a screenshot, go to an address or search
 the web, and click a button by its name, all by saying it. Turn it on in
-<b>Preferences → Advanced → TuxTalk Labs → Apps, windows, keys and the mouse by voice</b>.
+<b>Preferences → Labs → Apps, windows, keys and the mouse by voice</b>.
 
 The Commands tab lists every one of these commands.
 
@@ -444,7 +444,7 @@ menu item called that in the window you're in, as if you clicked it.
     them, like any dictation.
   • It works in apps that tell the desktop's accessibility system what's in them: KDE and
     GNOME apps, Firefox, and browsers built on Chrome, web pages included. That needs
-    <b>Preferences → Advanced → Fine-tuning → Turn on the desktop's accessibility</b>, and
+    <b>Preferences → Text → Fine-tuning → Turn on the desktop's accessibility</b>, and
     an app opened before it was turned on needs opening again. Apps like Claude Desktop,
     VS Code and Discord show almost nothing: use the mouse grid there.
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which app

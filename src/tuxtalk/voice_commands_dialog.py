@@ -27,8 +27,7 @@ WIDTH, HEIGHT = 900, 640
 
 INTRO = ("Hold your dictation key, say the command, let go. The commands are English "
          "words, whatever language you dictate in, or German or Spanish as well with Voice "
-         "commands in set to Deutsch or Español in Preferences → General → Change model, "
-         "device or language.")
+         "commands in set to Deutsch or Español in Preferences → Dictation → Language.")
 # With German on, each row shows its German words first and then the English
 # ones, which still work: say so, or the English looks left over.
 INTRO_GERMAN = ("Hold your dictation key, say the command, let go. Voice commands are in "
@@ -149,7 +148,7 @@ def _hint_markup():
         hotkey = ""
     if hotkey:
         return f"Tip: Press <b>{GLib.markup_escape_text(hotkey)}</b> anytime to open this reference"
-    return "Tip: Set a hotkey in Preferences → General to open this with a keypress"
+    return "Tip: Set a hotkey in Preferences → Dictation to open this with a keypress"
 
 
 def _group_tabs():

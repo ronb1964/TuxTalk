@@ -37,7 +37,7 @@ def test_no_red_indicator_or_dimmed_icon(help_text):
     assert "red microphone icon" not in help_text
     assert "Red recording indicator" not in help_text
     assert "dimmed = stopped" not in help_text
-    assert "Preferences → Audio" in help_text
+    assert "Preferences → Sound" in help_text
 
 
 def test_fix_a_word_lives_on_the_words_tab(help_text):
@@ -103,7 +103,7 @@ def test_tips_name_your_own_keys(monkeypatch):
 
 def test_tips_say_what_helps_in_a_noisy_room(monkeypatch):
     tips = _tips(monkeypatch)
-    for advice in ("headset", "noise filters", "EasyEffects", "Preferences → Audio",
+    for advice in ("headset", "noise filters", "EasyEffects", "Preferences → Sound",
                    "Preferences → Words", "Right Alt", "AltGr", "press enter", "press tab",
                    "Filling in a form", "Recent Dictations"):
         assert advice in tips, advice
@@ -111,7 +111,7 @@ def test_tips_say_what_helps_in_a_noisy_room(monkeypatch):
 
 def test_tips_leave_out_what_a_setting_turned_off_or_the_flatpak_lacks(monkeypatch):
     """No Paste Last Dictation key: no line for it. On the Flatpak the
-    desktop assigns the keys, so Preferences → General doesn't pick them."""
+    desktop assigns the keys, so Preferences → Dictation doesn't pick them."""
     assert "types your last" not in _tips(monkeypatch, paste_last_hotkey="")
     tips = _tips(monkeypatch, flatpak=True)
     assert "Right Alt" not in tips and "System Settings → Keyboard → Shortcuts" in tips
@@ -192,7 +192,7 @@ def test_help_spells_out_opening_apps_with_your_own_hold_key(monkeypatch):
     steps with the key from the settings, and what it can't do."""
     writing = _writing(monkeypatch, hotkey="F6")
     opening = writing.split("Apps, Windows, Keys and the Mouse by Voice", 1)[1]
-    assert "Preferences → Advanced → TuxTalk Labs" in opening
+    assert "Preferences → Labs" in opening
     assert "Hold <b>F6</b>, say <b>open Firefox</b>, let go" in opening
     assert "F8" not in opening
     for said in ("open new Firefox", "open the browser", "literal open Firefox"):

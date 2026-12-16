@@ -72,7 +72,7 @@ def _card(entries, tab, title):
 def test_uninstall_finds_the_uninstalling_card(entries):
     found = help_search.search(entries, "uninstall")
     assert found[0].tab == "Problems" and found[0].title == "Uninstalling"
-    assert "Updates & Backup" in found[0].text
+    assert "Preferences → System → Uninstall" in found[0].text
 
 
 def test_a_package_is_told_its_uninstall_command(monkeypatch):

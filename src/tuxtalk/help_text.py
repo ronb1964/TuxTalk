@@ -91,18 +91,18 @@ def _no_hotkey_tips(is_flatpak, keys_where):
             "• If the assign prompt never appeared on first run, choose Restart Service in the\n"
             "  TuxTalk menu and it will ask again.")
     return (
-        "• Open <b>Preferences → Advanced → System check</b>. If Typing setup says something\n"
+        "• Open <b>Preferences → System → System check</b>. If Typing setup says something\n"
         "  needs fixing, click its button. You'll be asked for your password once. TuxTalk's\n"
         "  hotkey helper then reads the dictation keys, and nothing else, with no restart\n"
         "  needed.\n"
         "• On a system without systemd the helper can't be used, and TuxTalk joins you to\n"
         "  the \"input\" group instead. Then the computer needs a restart: logging out is\n"
         "  often not enough. Typing setup says when this applies.\n"
-        "• Another app may use the same key: pick another in Preferences → General and try\n"
+        "• Another app may use the same key: pick another in Preferences → Dictation and try\n"
         "  it with Test Hotkeys.\n"
         "• On many laptops and small keyboards the F-keys work only with Fn held. Hold Fn\n"
         "  with your key, or pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space in\n"
-        "  Preferences → General: where a laptop has them, they need no Fn. Or pick Other key\n"
+        "  Preferences → Dictation: where a laptop has them, they need no Fn. Or pick Other key\n"
         "  or combination… there and press the keys you like, such as Alt+D.")
 
 
@@ -116,7 +116,7 @@ def _uninstall_text(is_flatpak):
                 "software center.")
     from .control import own_command
     command = GLib.markup_escape_text(own_command())
-    return ("<b>Preferences → Updates &amp; Backup → Uninstall TuxTalk…</b> removes TuxTalk and\n"
+    return ("<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
             "everything it set up: the program, the hotkey helper and the typing permission,\n"
             "its own downloads (the graphics and AI engines, CUDA), start at login, the menu\n"
             "entry and the GNOME extension, and turns the desktop's accessibility off again if\n"
@@ -134,7 +134,7 @@ def _prefs_open(prefs_key):
     return (f" <b>{prefs_key}</b> opens Preferences\n  from any window, the keyboard already "
             "in the box. While dictation is on,\n  apps don't get it (on GNOME that needs "
             "TuxTalk's extension, on Hyprland its\n  Lua config): if one of yours needs it, "
-            "pick another in Preferences →\n  General → Show more shortcuts."
+            "pick another in Preferences →\n  Dictation → Show more shortcuts."
             if prefs_key else "")
 
 
@@ -144,7 +144,7 @@ def _key_choice_tip(is_flatpak, keys_where):
     if is_flatpak:
         return f"Pick a dictation key that's easy to reach in\n    {keys_where}."
     return ("Pick <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> or <b>Left "
-            "Ctrl+Space</b> as your key in <b>Preferences →\n    General</b>: on a laptop "
+            "Ctrl+Space</b> as your key in <b>Preferences →\n    Dictation</b>: on a laptop "
             "they need no Fn, where it has them. Where Right Alt is AltGr,\n    the list "
             "says which characters you'd lose, like @ or €. Or pick <b>Other key or\n    "
             "combination…</b> and press the keys you want, such as <b>Alt+D</b>.")
@@ -161,7 +161,7 @@ def _clipboard_privacy(is_flatpak):
             "Clipboard Indicator, a GNOME extension, keeps it anyway. On GNOME with none of\n"
             "those running, TuxTalk's extension sets it unmarked, so no window flashes.\n"
             "To keep it off the clipboard entirely, pick <b>Keystroke Typing\n"
-            "(No Clipboard)</b> in Preferences → Advanced → Fine-tuning → Text Injection.\n"
+            "(No Clipboard)</b> in Preferences → Text → Fine-tuning → Text Injection.\n"
             "Voice editing still copies the text you select to read it, then puts your\n"
             "clipboard back.")
 
@@ -205,7 +205,7 @@ def _values():
     # --- format-aware phrasing --------------------------------------------------
     keys_where = ("your desktop's <b>System Settings → Keyboard → Shortcuts</b> "
                   "(find <b>TuxTalk</b> under Applications)" if is_flatpak
-                  else "<b>Preferences → General</b>")
+                  else "<b>Preferences → Dictation</b>")
 
     # A desktop shortcut or script can run the toggle itself (control.py).
     shortcut_line = ""
@@ -223,7 +223,7 @@ def _values():
             "    paste isn't used.")
     else:
         typing_para = (
-            "Still nothing in one particular app? <b>Preferences → Advanced → Fine-tuning →\n"
+            "Still nothing in one particular app? <b>Preferences → Text → Fine-tuning →\n"
             "    Text Injection</b>: Auto pastes (it types on X11); try\n"
             "    <b>Keystroke Typing</b> or <b>Clipboard Paste</b> there. <b>Keystroke Typing\n"
             "    (No Clipboard)</b> keeps your dictation off the clipboard: a character your\n"
@@ -239,7 +239,7 @@ def _values():
         kde_notice = (
             "\n\n### Turning off KDE's per-dictation popup\n"
             "KDE shows a \"Remote control session started\" popup each time TuxTalk "
-            "types. To stop it, use the <b>🔔</b> button in <b>Preferences → General</b>, "
+            "types. To stop it, use the <b>🔔</b> button in <b>Preferences → Dictation</b>, "
             "or: click the sliders icon on that popup → under <b>Started Remote "
             "Desktop</b> uncheck <b>Show a message in a pop-up</b> → Apply.")
 

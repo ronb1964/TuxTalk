@@ -38,7 +38,7 @@ def labs_line(sections):
         return ""
     need = " and ".join(f"<b>{cards.escape(box)}</b>" for box in boxes)
     return (f"<b>Labs</b>: the cards tagged Labs need {need} ticked in "
-            "<b>Preferences → Advanced → TuxTalk Labs</b>.")
+            "<b>Preferences → Labs</b>.")
 
 
 def follow_settings(window, refresh):
@@ -112,7 +112,7 @@ def section_card(section, say_width, lang="en"):
     The card takes the keyboard focus, named for a screen reader by its
     heading and read out as its commands: its rows are labels no key reaches."""
     look, icon = GROUP_LOOK[section.group]
-    labs = (f"Needs {section.labs} ticked in Preferences → Advanced → TuxTalk Labs"
+    labs = (f"Needs {section.labs} ticked in Preferences → Labs"
             if section.labs else "")
     head, _labels = cards.card_head(section.title, look, icon, labs=labs)
     rows = cards.card_box(head)

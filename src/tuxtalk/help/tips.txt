@@ -7,7 +7,7 @@
     EasyEffects, NoiseTorch or an RNNoise plugin). In TuxTalk's tests none of the
     filters helped, and RNNoise made dictation clearly worse.
   • Speak at a normal pace, the way you'd talk to someone. No need to slow down.
-  • To check your room: <b>Preferences → Audio</b>, Start Recording, talk, Stop. The
+  • To check your room: <b>Preferences → Sound</b>, Start Recording, talk, Stop. The
     test says when the room is noisy for your voice.
 
 ### Names and unusual words
@@ -17,7 +17,7 @@
 ### Easier on the hands
   • {key_choice_tip}
 {mouse_tip}  • Hands-free: turn on "Double-tap {toggle} for hands-free" in <b>Preferences →
-    General</b>. Then double-tap <b>{toggle}</b> and talk without holding a key, and it
+    Dictation</b>. Then double-tap <b>{toggle}</b> and talk without holding a key, and it
     stops when you do.
 
 ### Everyday shortcuts

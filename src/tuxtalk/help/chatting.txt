@@ -9,7 +9,7 @@ just press Enter.
 <b>new line</b> starts a new line and never sends anything.
 
 ### Optional: send every dictation
-<b>Preferences → Advanced → Send each dictation automatically.</b> TuxTalk waits
+<b>Preferences → Text → Send each dictation automatically.</b> TuxTalk waits
 2 seconds (you can pick none to four) and counts down over the window, then
 presses Enter.
   • Tap <b>{hold}</b> during the wait to hold the send. The text stays in the box,
@@ -38,7 +38,7 @@ already rewritten, and never sent by itself (Writing → A tone at the end).
 The Writing section has more.
 
 ### On a call
-<b>Preferences → Audio → Other sound while you dictate → Turn everything down</b>
+<b>Preferences → Sound → Other sound while you dictate → Turn everything down</b>
 lowers the call while you talk, and puts it back after. The call still hears
 your microphone, so mute yourself there.
 

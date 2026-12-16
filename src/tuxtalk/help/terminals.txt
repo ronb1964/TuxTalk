@@ -1,7 +1,7 @@
 # Terminals and Code Editors
 
 Everything here about terminals holds in the terminal panel (F4) inside Kate,
-KDevelop or Dolphin too, while accessibility is on (<b>Preferences → Advanced →
+KDevelop or Dolphin too, while accessibility is on (<b>Preferences → Text →
 Fine-tuning → Accessibility</b>). One already open when it went on may need closing
 and opening once.
 
@@ -9,7 +9,7 @@ and opening once.
 In a terminal a dictation starts without a capital and ends without a period. In
 code editors (VS Code, Zed, JetBrains IDEs…) no period is added at the end.
 Everywhere else, chat apps included, punctuation is as usual. (Preferences →
-Advanced → Fine-tuning → Plain text in terminals and code editors.)
+Text → Fine-tuning → Plain text in terminals and code editors.)
 {examples_terminal}
 
 ### Running a command

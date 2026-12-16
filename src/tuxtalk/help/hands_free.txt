@@ -1,7 +1,7 @@
 # Hands-free and Long Talks
 
 ### Double-tap {toggle}
-Turn it on in Preferences → General ("Double-tap {toggle} for hands-free"). Then
+Turn it on in Preferences → Dictation ("Double-tap {toggle} for hands-free"). Then
 double-tap the toggle key, talk, and when you stop talking the recording ends and
 your text is typed. A short high beep confirms the double-tap. Say nothing at all
 for 10 seconds and it stops without typing anything. A single tap stays a plain
@@ -11,7 +11,7 @@ on/off toggle. The seconds box beside it sets how long a pause ends it.
 Each phrase is typed as soon as you pause, while you go on talking, instead of
 all of it when you stop. Nothing that was typed changes afterwards.
 
-Pick "Type each phrase when you pause" in <b>Preferences → Advanced → TuxTalk Labs →
+Pick "Type each phrase when you pause" in <b>Preferences → Labs →
 While you talk</b>. Then hold <b>{hold}</b> (or double-tap <b>{toggle}</b>), say "see you at
 noon", pause: it's typed, and you can go on talking.
 
@@ -36,7 +36,7 @@ noon", pause: it's typed, and you can go on talking.
 See what you've said so far while you're still talking, in a box by the recording
 indicator. What gets typed doesn't change.
 
-Pick "Show the words in a box" in <b>Preferences → Advanced → TuxTalk Labs →
+Pick "Show the words in a box" in <b>Preferences → Labs →
 While you talk</b>. Then hold <b>{hold}</b>, say a few sentences, and watch them come up
 in the box; let go, and the box closes as your text is typed.
 

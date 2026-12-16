@@ -53,16 +53,16 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
 
 ### When it mishears a lot
   • Speak at a normal pace, with the microphone close and the room quiet.
-  • Check the microphone: <b>Preferences → Audio</b>, Start Recording, and talk. The
+  • Check the microphone: <b>Preferences → Sound</b>, Start Recording, and talk. The
     level should move well past the middle. Input Volume there is the same as your
     desktop's microphone volume.
   • The test also says when the room is noisy for your voice. The Tips section says
     what helps.
-  • Use the setup TuxTalk recommends: <b>Use Recommended</b> in Preferences → General,
+  • Use the setup TuxTalk recommends: <b>Use Recommended</b> in Preferences → Dictation,
     or TuxTalk menu → Performance → Recommended for this computer.
-  • Speak more than one language and it picks the wrong one? Preferences → General
-    → Change model, device or language → Language: pick yours, or "Two or more
-    languages", right under Detect automatically, to tick the ones you speak.
+  • Speak more than one language and it picks the wrong one? Preferences → Dictation
+    → Language → I speak: pick yours, or "Two or more languages", right under
+    Detect automatically, to tick the ones you speak.
     Whisper then picks only from those. Parakeet always works out the language
     by itself, so with it the setting mostly tells TuxTalk which languages'
     rules to use for capitals and numbers: dictate in two, tick both.

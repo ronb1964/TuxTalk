@@ -16,7 +16,7 @@ The Hands-free section has a way to make it stop by itself when you stop talking
 ### How you know it's listening
 • A beep when it starts and when it stops.
 • The recording indicator, an orb on the screen while it records. Change its
-  look and place in <b>Preferences → Audio → Customize…</b>: the Glowing orb,
+  look and place in <b>Preferences → Sound → Customize…</b>: the Glowing orb,
   the Crisp orb (sharp on a scaled screen), a waveform, frequency bars or a
   radial ring.
 • If the microphone heard nothing but silence, TuxTalk says so and types nothing.
@@ -30,27 +30,27 @@ The recording indicator shows up in the window you're dictating into, wherever
 that window is on the screen, instead of always in the same spot. It's on from
 the start.
 • It's placed each time you start talking, so it goes wherever your window is.
-• The position you pick in <b>Preferences → Audio → Customize…</b> (bottom center, top
+• The position you pick in <b>Preferences → Sound → Customize…</b> (bottom center, top
   right, center…) applies inside the window. The offset there is for the whole screen,
   so it's skipped.
 • To keep it in one place on the screen, untick <b>Follows the window you're dictating
   into</b> in that same window.
 • When TuxTalk can't tell where the window is, the indicator uses its usual
-  position from <b>Preferences → Audio → Customize…</b>.
+  position from <b>Preferences → Sound → Customize…</b>.
 • Works on KDE, on GNOME with the TuxTalk extension, on Sway and Hyprland,
   and on X11 desktops like Cinnamon and XFCE. On GNOME it moves with your
   window while you talk. Outside GNOME, a scaled screen can put it a little off.
 
 ### Music, videos and calls
 While you talk, TuxTalk pauses music and videos and plays them again after.
-<b>Preferences → Audio → Other sound while you dictate</b> can turn other sounds
+<b>Preferences → Sound → Other sound while you dictate</b> can turn other sounds
 down instead (Discord calls, games), do both, or leave them alone.
 
 ### Where things are
 • <b>The TuxTalk menu</b>: the tray icon, TuxTalk in GNOME's top bar, or open TuxTalk
   again from your apps. It has Preferences, Help, Recent Dictations and Fix a Word,
   and the line under the switch says which speech model runs, and where.
-• <b>Preferences → General</b>: your keys, Launch TuxTalk at login, and the speech
+• <b>Preferences → Dictation</b>: your keys, Launch TuxTalk at login, and the speech
   setup. On first run TuxTalk recommends a setup for your computer (the speech model,
   on your graphics card if it's faster) for the languages you speak. "Change model,
   device or language" is there if you ever want something else.

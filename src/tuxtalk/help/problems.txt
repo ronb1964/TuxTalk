@@ -5,20 +5,20 @@
 
 ### "No sound from the microphone"
 The microphone sent nothing but silence: it's muted, turned all the way down, or
-it's the wrong one. Check its mute switch, then <b>Preferences → Audio →
+it's the wrong one. Check its mute switch, then <b>Preferences → Sound →
 Microphone</b> and the test beside it.
 
 ### "Microphone isn't answering"
 The microphone sent no sound at all for a few seconds, so TuxTalk stopped
 waiting for it. Unplug it and plug it back in, or pick another in
-<b>Preferences → Audio → Microphone</b>. If the audio system stays stuck on it
+<b>Preferences → Sound → Microphone</b>. If the audio system stays stuck on it
 ("Audio system stopped answering"), the next press restarts TuxTalk's dictation
 service, as <b>Restart Service</b> in the TuxTalk menu does, and you press again
 once it's back; when it can't, the message says to quit TuxTalk and start it again.
 
 ### Nothing gets typed
   • Click into a text box first, and give the app a moment to take the focus.
-  • <b>Preferences → Advanced → System check</b> opens by itself when typing needs
+  • <b>Preferences → System → System check</b> opens by itself when typing needs
     fixing; its button fixes it.
   • {typing_para}
   • With dotool installed, its rule (<tt>/usr/lib/udev/rules.d/80-dotool.rules</tt>)
@@ -38,17 +38,17 @@ On GNOME, TuxTalk's extension puts each dictation on the clipboard without a win
 It's set the old way, from a window that flashes for a moment, while:
   • a clipboard history that skips marked text runs (GPaste, CopyQ, a clipboard
     extension such as Pano or Clipboard History), so your dictations stay out of it
-  • <b>Put back what I'd copied</b> is on (Preferences → Advanced → Fine-tuning)
+  • <b>Put back what I'd copied</b> is on (Preferences → Text → Fine-tuning)
   • the extension has just updated: log out and back in once
 To type instead, with no clipboard and no flash, pick <b>Keystroke Typing (No
-Clipboard)</b> in Preferences → Advanced → Fine-tuning → Text Injection.
+Clipboard)</b> in Preferences → Text → Fine-tuning → Text Injection.
 
 ### A ~ or odd characters before the words
 While dictation is on, TuxTalk keeps <b>{hold}</b> from the app you're in, so the key
 only starts dictation. Where it can't, the app gets the key too, and a terminal shows
 a ~ or something like ^[[19~ before the words:
   • A key your desktop already uses for a shortcut of its own is left to the desktop.
-    Pick another in <b>Preferences → General</b>.
+    Pick another in <b>Preferences → Dictation</b>.
   • On Hyprland this needs a Lua config (hyprland.lua, Hyprland 0.55 and newer). With
     a hyprland.conf, pick a key that types nothing, like <b>Scroll Lock</b> or <b>Right Ctrl</b>.
   • On GNOME it needs the TuxTalk extension.
@@ -59,7 +59,7 @@ a ~ or something like ^[[19~ before the words:
   • Everything typed after a dictation comes out in capitals: a Shift pressed just
     after <b>{hold}</b> stayed held for the desktop. Press and let go of Shift once to
     free it. With the hotkey helper, update it when TuxTalk asks, or with <b>Update
-    Hotkey Helper</b> in <b>Preferences → Advanced → Show system check</b>.
+    Hotkey Helper</b> in <b>Preferences → System → Show system check</b>.
   • On COSMIC with more than one keyboard layout, TuxTalk types for the first one
     in COSMIC's settings; with another switched on, letters come out wrong.
   • On Sway, TuxTalk reads keyboard options (xkb_options, like lv3:ralt_alt) from
@@ -78,7 +78,7 @@ a ~ or something like ^[[19~ before the words:
 
 ### Too slow
   • Use your graphics card: TuxTalk menu → Performance → Recommended for this
-    computer, or Use Recommended in Preferences → General.
+    computer, or Use Recommended in Preferences → Dictation.
   • <b>Vulkan (any GPU)</b>: AMD, Intel or NVIDIA, a {ENGINE_SIZE_TEXT} download. It's the
     only way to run Parakeet on the graphics card. TuxTalk checks your graphics card is
     really faster than your processor before it switches.
@@ -91,7 +91,7 @@ a ~ or something like ^[[19~ before the words:
     choose Restart Service. If nothing else uses the card, pick a smaller model.
   • <b>Power Saving</b> (on by default on laptops): after 5 minutes without dictating,
     TuxTalk lets the speech model rest. Your keys keep working; the first dictation
-    after a break takes a few seconds longer. Preferences → General → Power Saving.
+    after a break takes a few seconds longer. Preferences → Dictation → Start-up and power.
 
 ### Performance presets (TuxTalk menu → Performance)
   • <b>Recommended for this computer:</b> the setup TuxTalk picks for your graphics
@@ -100,7 +100,7 @@ a ~ or something like ^[[19~ before the words:
   • <b>Battery saver:</b> Whisper Tiny on the processor, and the speech model rests
     after 2 idle minutes (choosing another preset puts that back).
 
-### Speech models (Preferences → General → Change model, device or language)
+### Speech models (Preferences → Dictation → Change model or device)
 Sizes are the download for the processor; on a graphics card (Vulkan) the Whisper
 models are about half that.
   • <b>Parakeet (670 MB)</b>: NVIDIA's engine. Very accurate for English and 24 European
@@ -121,7 +121,7 @@ Choose <b>Restart Service</b> in the TuxTalk menu, or turn dictation off and on
 again there. The log is {log_path}.{kde_notice}
   • <b>"Parakeet stopped working on the graphics card":</b> Restart Service starts it
     again. On a card with 4 GB or less, the AI's smaller model (Preferences →
-    Advanced → Fine-tuning → AI model) leaves Parakeet more room. If it keeps
+    Text → Fine-tuning → AI model) leaves Parakeet more room. If it keeps
     happening, please <a href="{REPORT_LINK}">report it</a>: the log says why the
     graphics card refused.
   • <b>"Transcription failed":</b> when the speech engine itself failed, TuxTalk keeps
@@ -134,14 +134,14 @@ again there. The log is {log_path}.{kde_notice}
     dictation you cancelled.
 
 ### A settings change went wrong
-<b>Preferences → Updates &amp; Backup → Earlier settings</b> lists the copies TuxTalk
+<b>Preferences → System → Earlier settings</b> lists the copies TuxTalk
 saves by itself when it starts (your last 10 settings changes) and your own
 backups. Restore goes back to one. <b>Save Backup</b> puts your settings, snippets,
 Your Words and stats in one file, to keep or to load on another computer with
 <b>Load Backup</b>; the next backup goes to the same folder.
 
 ### Updates
-  • Check for updates: the TuxTalk menu, or Preferences → Updates &amp; Backup.
+  • Check for updates: the TuxTalk menu, or Preferences → System.
   • {update_block}
   • <b>Config files:</b> {cfg_dir}
   • <b>AI models:</b> {cache_dir}
@@ -152,7 +152,7 @@ only numbers (words, dictations, time), never the text. Recent Dictations keeps
 your last 20 in your session's private folder, readable only by you, normally in
 memory and emptied when you log out; so does a recording the speech engine failed
 on, until it's heard again or you choose Clear History. The log has your words
-only if you turn on "Log transcribed text" (Preferences → Advanced → Fine-tuning), for a bug
+only if you turn on "Log transcribed text" (Preferences → Text → Fine-tuning), for a bug
 report; then it has what you said in a password box too, though nothing was
 typed there. Turning it off stops that, and <b>Clear log now</b> below it erases what's
 already there.{clipboard_privacy}
