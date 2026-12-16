@@ -105,6 +105,8 @@ def assert_srcinfo_matches(folder: pathlib.Path) -> None:
     from_srcinfo = srcinfo(folder)
     for key in SRCINFO_KEYS:
         assert from_srcinfo.get(key, []) == from_pkgbuild[key], key
+    name = pkgbuild_values(folder / "PKGBUILD", "pkgname")["pkgname"]
+    assert from_srcinfo["pkgbase"] == from_srcinfo["pkgname"] == name
 
 
 def without_comments(text: str) -> str:
@@ -217,6 +219,25 @@ def test_every_program_tuxtalk_cant_work_without_has_its_arch_package():
         assert f'"{program}"' in source, program
     depends = set(pkgbuild_values(TUXTALK / "PKGBUILD", "depends")["depends"])
     assert set(ARCH_PROGRAM.values()) <= depends, sorted(set(ARCH_PROGRAM.values()) - depends)
+
+
+# The Arch package with each GObject typelib TuxTalk asks for (gi's
+# require_version): a missing one stops TuxTalk at start. gtk3 pulls in
+# the typelibs of the libraries it's built on.
+ARCH_TYPELIB = {
+    "Gtk": "gtk3", "Gdk": "gtk3", "GdkX11": "gtk3",
+    "Atk": "gtk3", "GdkPixbuf": "gtk3", "Pango": "gtk3", "PangoCairo": "gtk3",
+    "Gio": "gtk3", "GioUnix": "gtk3",
+    "AyatanaAppIndicator3": "libayatana-appindicator",
+}
+
+
+def test_every_typelib_tuxtalk_asks_for_has_its_arch_package():
+    source = "".join(path.read_text() for path in (ROOT / "src/tuxtalk").rglob("*.py"))
+    wanted = set(re.findall(r'require_version\("(\w+)"', source))
+    assert wanted <= ARCH_TYPELIB.keys(), sorted(wanted - ARCH_TYPELIB.keys())
+    depends = set(pkgbuild_values(TUXTALK / "PKGBUILD", "depends")["depends"])
+    assert {ARCH_TYPELIB[name] for name in wanted} <= depends
 
 
 def test_tuxtalk_builds_from_arch_packages_without_pip():
