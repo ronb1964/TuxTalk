@@ -287,3 +287,18 @@ def test_the_switch_for_all_extensions_reads_through_odd_bytes(monkeypatch, tmp_
     gsettings.chmod(0o755)
     monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
     assert ge.user_extensions_disabled() is True
+
+
+def test_on_gnome_a_shell_that_wont_answer_is_logged_once(monkeypatch, caplog):
+    """It reads as "the extension isn't there", the tray icon shows beside
+    the extension's menu, and the log said nothing of why."""
+    from gi.repository import Gio, GLib
+
+    def no_bus(*a):
+        raise GLib.Error("Timeout was reached")
+    monkeypatch.setattr(Gio, "bus_get_sync", no_bus)
+    monkeypatch.setattr(ge, "is_gnome", lambda: True)
+    with caplog.at_level("INFO", logger=ge.logger.name):
+        assert ge.extension_info(UUID) is None
+        assert ge.extension_info(UUID) is None
+    assert caplog.text.count("GNOME Shell didn't say how its extensions are") == 1

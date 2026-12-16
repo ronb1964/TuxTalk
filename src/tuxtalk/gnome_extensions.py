@@ -11,7 +11,7 @@ import os
 import subprocess
 
 from . import gsettings
-from .desktop_detect import data_dirs, data_home
+from .desktop_detect import data_dirs, data_home, is_gnome
 from .logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
@@ -71,7 +71,10 @@ def is_extension_enabled(uuid: str) -> bool:
                       if line.strip().startswith("State:")]
             if states:
                 return states[-1] in ("ENABLED", "ACTIVE")
-    except (subprocess.TimeoutExpired, OSError):
+    except subprocess.TimeoutExpired:
+        if _failures.failed("gnome-extensions info", "timeout"):
+            logger.info("gnome-extensions took over 5 s to answer; asking GNOME Shell")
+    except OSError:
         pass        # no gnome-extensions here (or not runnable): ask the shell instead
 
     # The shell itself, over D-Bus, when the tool gave no State: inside a
@@ -115,9 +118,14 @@ def extension_info(uuid: str):
             GLib.Variant("(s)", (uuid,)),
             GLib.VariantType("(a{sv})"),
             Gio.DBusCallFlags.NONE, 2000, None)
-        return ret.unpack()[0]
-    except GLib.Error:      # not GNOME, or its shell isn't answering
+    except GLib.Error as e:     # not GNOME, or its shell isn't answering
+        # On GNOME that reads as "no extension": say so once, for the log.
+        if is_gnome() and _failures.failed("GetExtensionInfo", e.message):
+            logger.info(f"GNOME Shell didn't say how its extensions are: {e.message}")
         return None
+    if _failures.worked("GetExtensionInfo"):
+        logger.info("GNOME Shell answers about its extensions again")
+    return ret.unpack()[0]
 
 
 def shell_version():
