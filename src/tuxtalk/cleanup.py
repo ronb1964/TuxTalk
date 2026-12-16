@@ -45,13 +45,18 @@ NUMBER_WORDS = {
     "hundred", "thousand", "million", "billion", "point", "double", "triple",
     "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun",
     "zehn", "elf", "zwölf", "hundert", "tausend",
+    "zéro", "un", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
+    "cent", "mille",
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+    "diez", "cien", "mil",
 }
 # German writes its bigger numbers as one word, too many to list.
 _RE_GERMAN_NUMBER = re.compile(GERMAN_NUMBER_PATTERN)
 
 
 def is_number_word(word: str) -> bool:
-    """Whether *word* (lower case) is a number said in words, English or German."""
+    """Whether *word* (lower case) is a number said in words: English or
+    German, or a French or Spanish digit."""
     return word in NUMBER_WORDS or bool(_RE_GERMAN_NUMBER.fullmatch(word))
 
 # Pronouns that are capitalized anywhere, so a capital says nothing about them.
