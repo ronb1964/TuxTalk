@@ -71,15 +71,20 @@ def phrases(pairs) -> tuple:
     return tuple((re.compile(rf"\b{said}\b", re.IGNORECASE), english) for said, english in pairs)
 
 
+# French and Spanish articles, before a "point" or "punto" that isn't a dot.
+_ARTICLE = r"(?:le|la|les|un|une|au|du|ce|el|los|las|una|del|al)"
+
+
 def address_joiner(at: str, dot: str, endings: str, end_only: str) -> Callable[[str], str]:
     """What writes a language's spoken addresses: "name *at* host *dot*
     ending" is name@host.ending, and "host *dot* ending" host.ending. Each
     of *endings* must be one the English rules know as one
     (normalize._EMAIL_TLDS_ALL), or the address is taken apart again after.
     *end_only* is an ending that is also an everyday word ("es", "is"):
-    without *at*, it ends an address only at the end of what's said."""
+    without *at*, it ends an address only at the end of what's said. An
+    article is no host: "le point info du jour" is a French office phrase."""
     address = re.compile(rf"\b(\w[\w.]*)\s+{at}\s+(\w+)\s+{dot}\s+({endings})\b", re.IGNORECASE)
-    domain = re.compile(rf"\b(\w+)\s+{dot}\s+((?!{end_only}\b)(?:{endings})\b|"
+    domain = re.compile(rf"\b(?!{_ARTICLE}\b)(\w+)\s+{dot}\s+((?!{end_only}\b)(?:{endings})\b|"
                         rf"(?:{end_only})\b(?=[\s.,;:!?]*$))", re.IGNORECASE)
 
     def join(text: str) -> str:

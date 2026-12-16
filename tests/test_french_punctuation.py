@@ -65,6 +65,7 @@ def test_french_marks_and_breaks_are_typed(said, typed):
     "Il a la ligne directe du patron",
     "Elle est arrivée à la ligne d'arrivée",
     "Je suis à la ligne trois",
+    "Voici le point info du jour",
 ])
 def test_everyday_french_keeps_its_words(said):
     assert normalize_text(said, lang="fr") == said + "."
