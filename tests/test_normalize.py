@@ -383,6 +383,15 @@ def test_a_pause_after_literal_still_types_the_word(heard, typed):
     assert normalize_text(heard) == typed
 
 
+@pytest.mark.parametrize("said, lang, typed", [
+    ("done period literal new line is a command", "en", "Done. New line is a command."),
+    ("is it done question mark literal comma", "en", "Is it done? Comma."),
+    ("listo punto literal coma es una palabra", "es", "Listo. Coma es una palabra."),
+])
+def test_a_literal_word_starting_a_sentence_gets_its_capital(said, lang, typed):
+    assert normalize_text(said, lang=lang) == typed
+
+
 def test_literal_press_tab_types_the_words():
     assert normalize_text("literal press tab to continue") == "Press tab to continue."
     assert normalize_text("literal press, tab to continue") == "Press tab to continue."

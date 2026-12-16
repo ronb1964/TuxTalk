@@ -18,13 +18,13 @@ from .normalize import (
     LINE_BREAK,
     address_alone,
     append_auto_punct,
-    join_spanish_addresses,
     leading_line_breaks,
     normalize_text,
     plain_for_app,
     swiss_spelling,
 )
 from .sentence_fit import MARKS, is_abbreviation_stop
+from .spanish_marks import join_spanish_addresses
 
 logger = setup_logger(__name__)
 

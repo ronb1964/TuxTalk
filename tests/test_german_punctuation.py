@@ -295,6 +295,8 @@ def test_a_mark_word_ending_the_dictation_is_the_mark():
     # "wörtlich" types the words themselves, the verb small as German writes it.
     ("Schreib, wörtlich Tab drücken bitte", "Schreib, Tab drücken bitte."),
     ("Schreib. Wörtlich Geviertstrich", "Schreib. Geviertstrich."),
+    # After a full stop, a sentence's first word gets its capital.
+    ("Fertig. Wörtlich neue Zeile ist ein Befehl", "Fertig. Neue Zeile ist ein Befehl."),
     ("Schreib das Wort neue Zeile", "Schreib das Wort neue Zeile."),
     # English's words for it too, as at the end of a dictation (key_commands).
     ("Schreib literal Tab drücken bitte", "Schreib Tab drücken bitte."),

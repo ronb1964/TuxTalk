@@ -12,7 +12,7 @@ import pytest
 
 from tuxtalk import (ai_cleanup, app_commands, app_finder, command_phrases, commands_cards,
                      commands_reference, explain, german_edits, help_outline, help_text,
-                     key_commands, mouse_phrases, normalize, spoken_quotes, undo,
+                     key_commands, mouse_phrases, normalize, spanish_marks, spoken_quotes, undo,
                      voice_commands, voice_edit_rules, voice_navigation)
 from tuxtalk.click_phrases import ClickRequest, NumbersRequest
 
@@ -580,7 +580,7 @@ def test_every_spanish_mark_and_key_is_listed():
     into a mark or a break is shown on the Spanish list, and so is a way to
     press each key Spanish presses at the end: one added to the code
     without a row fails here."""
-    rules = normalize._SPANISH_QUOTES + normalize._SPANISH_TO_ENGLISH
+    rules = spanish_marks.SPANISH_QUOTES + spanish_marks.SPANISH_TO_ENGLISH
     missing = [pattern.pattern for pattern, _english in rules
                if not any(pattern.fullmatch(p) for p in _listed("inline", "es"))]
     assert missing == []

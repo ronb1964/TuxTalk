@@ -53,7 +53,8 @@ is for.
   `language_offer.py`), `plain_words.py` (a list put as a sentence says it)
   and `home_paths.py` (a path with the home folder as ~, in a message or a
   command to paste).
-- **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
+- **The portable brain:** the text rules (`normalize.py`, `spanish_marks.py` for
+  Spanish voice commands, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common English words that are never a name and German
   ones seldom a noun,
