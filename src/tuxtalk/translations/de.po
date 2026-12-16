@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:22-0500\n"
+"POT-Creation-Date: 2026-12-16 14:30-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -619,6 +619,7 @@ msgstr "Nicht abbrechbar"
 #: download_progress_dialog.py fix_word_dialog.py prefs.py prefs_ai.py
 #: prefs_key_capture.py prefs_language.py prefs_stats.py prefs_text.py
 #: prefs_words.py setup_complete_dialog.py transcribe_window.py uninstall.py
+#: vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -736,7 +737,7 @@ msgstr ""
 "\n"
 "Beides wird nur einmal heruntergeladen. Das kann je nach Verbindung einige Minuten dauern."
 
-#: download_progress_dialog.py
+#: download_progress_dialog.py model_helper.py
 msgid "unknown size"
 msgstr "unbekannte Größe"
 
@@ -1707,6 +1708,124 @@ msgstr "die Tonausgabe antwortet nicht"
 msgid "Playback failed!"
 msgstr "Wiedergabe fehlgeschlagen!"
 
+#: model_helper.py update_install.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "Download fehlgeschlagen: {error}"
+
+#: model_helper.py
+#, python-brace-format
+msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
+msgstr "Nicht genug Speicherplatz: Das Modell braucht ~{needed} GB frei, nur {free} GB verfügbar"
+
+#: model_helper.py
+msgid "Downloading model files..."
+msgstr "Modelldateien werden heruntergeladen..."
+
+#: model_helper.py
+#, python-brace-format
+msgid "Downloading {file}..."
+msgstr "{file} wird heruntergeladen..."
+
+#: model_helper.py
+#, python-brace-format
+msgid "Loaded from cache: {file}"
+msgstr "Aus dem Cache geladen: {file}"
+
+#: model_helper.py
+#, python-brace-format
+msgid "{error} ({count} file(s))"
+msgstr "{error} ({count} Datei(en))"
+
+#: model_helper.py
+msgid "All files downloaded!"
+msgstr "Alle Dateien heruntergeladen!"
+
+#: model_helper.py
+#, python-brace-format
+msgid "Checking {file}..."
+msgstr "{file} wird geprüft..."
+
+#: model_helper.py
+#, python-brace-format
+msgid "{file} arrived damaged (its checksum doesn't match)"
+msgstr "{file} kam beschädigt an (die Prüfsumme stimmt nicht)"
+
+#: model_helper.py
+#, python-brace-format
+msgid "Unknown model: {model}"
+msgstr "Unbekanntes Modell: {model}"
+
+#: model_helper.py
+msgid "Getting file list..."
+msgstr "Dateiliste wird abgerufen..."
+
+#: model_helper.py
+#, python-brace-format
+msgid "Download {model} Model?"
+msgstr "Modell {model} herunterladen?"
+
+#: model_helper.py
+#, python-brace-format
+msgid ""
+"TuxTalk needs to download the {model} AI model ({size}) for speech recognition.\n"
+"\n"
+"This is a one-time download that will be cached for future use.\n"
+"\n"
+"Continue with download?"
+msgstr "TuxTalk muss das KI-Modell {model} ({size}) für die Spracherkennung herunterladen.\n\nDas ist ein einmaliger Download, der für später zwischengespeichert wird.\n\nDownload fortsetzen?"
+
+#: model_helper.py
+msgid "Downloading the speech model"
+msgstr "Das Sprachmodell wird heruntergeladen"
+
+#: model_helper.py
+msgid "This may take a few minutes depending on your connection."
+msgstr "Das kann je nach Verbindung ein paar Minuten dauern."
+
+#: model_helper.py
+msgid "Updating Parakeet"
+msgstr "Parakeet wird aktualisiert"
+
+#: model_helper.py prefs_ai.py vulkan_setup_dialogs.py
+msgid "One-time download. Everything runs on this computer."
+msgstr "Einmaliger Download. Alles läuft auf diesem Computer."
+
+#: model_helper.py
+#, python-brace-format
+msgid "{model} looked downloaded but won't load: {error}"
+msgstr "{model} schien heruntergeladen, lässt sich aber nicht laden: {error}"
+
+#: model_helper.py
+msgid "Loading model..."
+msgstr "Modell wird geladen..."
+
+#: model_helper.py
+#, python-brace-format
+msgid "Couldn't load the model: {error}"
+msgstr "Das Modell ließ sich nicht laden: {error}"
+
+#: model_helper.py
+#, python-brace-format
+msgid "Downloading Model: {model}"
+msgstr "Modell wird heruntergeladen: {model}"
+
+#: model_helper.py
+msgid "This may take several minutes on first download..."
+msgstr "Der erste Download kann einige Minuten dauern..."
+
+#: model_helper.py
+msgid "Model Download Failed"
+msgstr "Modell-Download fehlgeschlagen"
+
+#: model_helper.py
+#, python-brace-format
+msgid ""
+"Could not download the {model} model.\n"
+"\n"
+"Check your internet connection and try again."
+msgstr "Das Modell {model} ließ sich nicht herunterladen.\n\nPrüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+
 #: notices.py
 msgid "No sound from the microphone"
 msgstr "Kein Ton vom Mikrofon"
@@ -2026,10 +2145,6 @@ msgid "Downloading the AI"
 msgstr "Die KI wird heruntergeladen"
 
 #: prefs_ai.py
-msgid "One-time download. Everything runs on this computer."
-msgstr "Einmaliger Download. Alles läuft auf diesem Computer."
-
-#: prefs_ai.py
 msgid "AI engine"
 msgstr "KI-Engine"
 
@@ -2304,7 +2419,7 @@ msgstr "Diktiertasten"
 msgid "Language"
 msgstr "Sprache"
 
-#: prefs_dictation.py welcome_setup_card.py
+#: prefs_dictation.py vulkan_setup_dialogs.py welcome_setup_card.py
 msgid "Speech model"
 msgstr "Sprachmodell"
 
@@ -3469,11 +3584,11 @@ msgstr "Empfohlen für diesen Computer:"
 msgid "Update Parakeet ({size})"
 msgstr "Parakeet aktualisieren ({size})"
 
-#: prefs_speech.py
+#: prefs_speech.py vulkan_setup_dialogs.py
 msgid "The download did not finish"
 msgstr "Der Download wurde nicht fertig"
 
-#: prefs_speech.py
+#: prefs_speech.py vulkan_setup_dialogs.py
 msgid "Check your internet connection and try again."
 msgstr "Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
 
@@ -5179,7 +5294,7 @@ msgstr "„fünfundzwanzig“ als 25 oder so, wie das Sprachmodell es schreibt."
 msgid "Send each dictation automatically (press Enter)"
 msgstr "Nach jedem Diktat Enter drücken"
 
-#: prefs_text.py
+#: prefs_text.py send_countdown.py
 msgid "the hotkey"
 msgstr "das Tastenkürzel"
 
@@ -5394,7 +5509,7 @@ msgstr "Satzzeichen aus dem Zusammenhang aus"
 msgid "Couldn't open the microphone:"
 msgstr "Das Mikrofon ließ sich nicht öffnen:"
 
-#: prefs_type_at_pause.py transcribe_window.py
+#: prefs_type_at_pause.py transcribe_window.py vulkan_setup_dialogs.py
 msgid "Stop"
 msgstr "Stopp"
 
@@ -6163,6 +6278,132 @@ msgstr "Fügt Ihren Benutzer zur Gruppe „input“ hinzu"
 #, python-brace-format
 msgid "TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the 'input' group instead. That lets programs you run read the keyboard, which is how most Linux key tools work."
 msgstr "Der Tastenkürzel-Helfer von TuxTalk kann hier nicht laufen ({why}), daher nutzt TuxTalk stattdessen die Gruppe „input“. Damit können Programme, die Sie starten, die Tastatur lesen, so wie die meisten Linux-Tastenwerkzeuge arbeiten."
+
+#: send_countdown.py
+msgid "Not sent. Press Enter when you're ready."
+msgstr "Nicht gesendet. Drücken Sie Enter, wenn Sie so weit sind."
+
+#: send_countdown.py
+msgid "Not sent: you switched windows."
+msgstr "Nicht gesendet: Sie haben das Fenster gewechselt."
+
+#: send_countdown.py
+msgid "Not sent: the focus moved while the words went in."
+msgstr "Nicht gesendet: Der Fokus hat sich verschoben, während die Wörter eingefügt wurden."
+
+#: send_countdown.py
+msgid "Not sent: the cursor is in a password field."
+msgstr "Nicht gesendet: Der Cursor steht in einem Passwortfeld."
+
+#: send_countdown.py
+msgid "Not sent: TuxTalk can't tell which window has the focus. Press Enter when you're ready."
+msgstr "Nicht gesendet: TuxTalk kann nicht erkennen, welches Fenster den Fokus hat. Drücken Sie Enter, wenn Sie so weit sind."
+
+#: send_countdown.py
+msgid "Not sent: a TuxTalk window has the focus."
+msgstr "Nicht gesendet: Ein TuxTalk-Fenster hat den Fokus."
+
+#: send_countdown.py
+msgid "Not sent: part of the message didn't go in."
+msgstr "Nicht gesendet: Ein Teil der Nachricht ist nicht angekommen."
+
+#: send_countdown.py
+msgid "Not sent: you pressed Esc."
+msgstr "Nicht gesendet: Sie haben Esc gedrückt."
+
+#: send_countdown.py
+msgid "Not sent: some of the sound was lost, so a word may be missing."
+msgstr "Nicht gesendet: Ein Teil des Tons ging verloren, vielleicht fehlt ein Wort."
+
+#: send_countdown.py
+msgid "another window has the focus now"
+msgstr "ein anderes Fenster hat jetzt den Fokus"
+
+#: send_countdown.py
+msgid "the focus moved while the words were delivered"
+msgstr "der Fokus hat sich beim Einfügen der Wörter verschoben"
+
+#: send_countdown.py
+msgid "a password field has the focus now"
+msgstr "ein Passwortfeld hat jetzt den Fokus"
+
+#: send_countdown.py
+msgid "a TuxTalk window has the focus"
+msgstr "ein TuxTalk-Fenster hat den Fokus"
+
+#: send_countdown.py
+msgid "part of the message didn't go in"
+msgstr "ein Teil der Nachricht ist nicht angekommen"
+
+#: send_countdown.py
+msgid "Esc cancelled the dictation"
+msgstr "Esc hat das Diktat abgebrochen"
+
+#: send_countdown.py
+msgid "some of the recording's audio was dropped"
+msgstr "ein Teil des Tons der Aufnahme ging verloren"
+
+#: send_countdown.py
+msgid "other keys went out while it was checked"
+msgstr "andere Tasten gingen während der Prüfung hinaus"
+
+#: send_countdown.py
+msgid "which window has the focus isn't known"
+msgstr "es ist nicht bekannt, welches Fenster den Fokus hat"
+
+#: send_countdown.py
+msgid "a dictation key stayed down, or the key couldn't be pressed"
+msgstr "eine Diktiertaste blieb gedrückt, oder die Taste ließ sich nicht drücken"
+
+#: send_countdown.py
+msgid "Not sent"
+msgstr "Nicht gesendet"
+
+#: send_countdown.py
+#, python-brace-format
+msgid "{key} not pressed"
+msgstr "{key} nicht gedrückt"
+
+#: send_countdown.py
+#, python-brace-format
+msgid "{key} not pressed: {why}."
+msgstr "{key} nicht gedrückt: {why}."
+
+#: send_countdown.py
+#, python-brace-format
+msgid "The text is still in the box. Press {key} yourself when you're ready."
+msgstr "Der Text steht noch im Feld. Drücken Sie selbst {key}, wenn Sie so weit sind."
+
+#: send_countdown.py
+msgid "TuxTalk can't tell which window has the focus here, so it doesn't press Enter by itself. Press Enter yourself, or end with “press enter”."
+msgstr "TuxTalk kann hier nicht erkennen, welches Fenster den Fokus hat, und drückt Enter deshalb nicht selbst. Drücken Sie Enter selbst, oder enden Sie mit „press enter“."
+
+#: send_countdown.py
+#, python-brace-format
+msgid "Sending in {seconds} s. Tap {key} to hold it."
+msgstr "Senden in {seconds} s. Tippen Sie {key}, um es anzuhalten."
+
+#: send_countdown.py
+msgid "Not sent: you held it"
+msgstr "Nicht gesendet: Sie haben es angehalten"
+
+#: send_countdown.py
+msgid "The text is still in the box. Press Enter when you're ready."
+msgstr "Der Text steht noch im Feld. Drücken Sie Enter, wenn Sie so weit sind."
+
+#: send_countdown.py
+#, python-brace-format
+msgid "Not sent: it ended on “{word}”"
+msgstr "Nicht gesendet: Es endete auf „{word}“"
+
+#: send_countdown.py
+msgid "The text is still in the box. Press Enter when you're ready, or go on dictating: the next dictation carries the sentence on."
+msgstr "Der Text steht noch im Feld. Drücken Sie Enter, wenn Sie so weit sind, oder diktieren Sie weiter: Das nächste Diktat führt den Satz fort."
+
+#: send_countdown.py
+#, python-brace-format
+msgid "Not sent: it ended on “{word}”. Press Enter when you're ready."
+msgstr "Nicht gesendet: Es endete auf „{word}“. Drücken Sie Enter, wenn Sie so weit sind."
 
 #: settings_backup.py
 msgid "snippets and voice commands"
@@ -7138,18 +7379,6 @@ msgid "These are still there:"
 msgstr "Diese sind noch da:"
 
 #: uninstall.py
-msgid "Log out and back in to finish: GNOME shows the extension's menu until then, and leaving the 'input' group takes effect then."
-msgstr "Melden Sie sich zum Abschluss ab und wieder an: Bis dahin zeigt GNOME das Menü der Erweiterung, und erst dann wirkt das Verlassen der Gruppe „input“."
-
-#: uninstall.py
-msgid "Log out and back in to finish: GNOME shows the extension's menu until then."
-msgstr "Melden Sie sich zum Abschluss ab und wieder an: Bis dahin zeigt GNOME das Menü der Erweiterung."
-
-#: uninstall.py
-msgid "Log out and back in to finish: leaving the 'input' group takes effect then."
-msgstr "Melden Sie sich zum Abschluss ab und wieder an: Erst dann wirkt das Verlassen der Gruppe „input“."
-
-#: uninstall.py
 #, python-brace-format
 msgid "Your settings, Your Words and snippets are kept in <tt>{folder}</tt>."
 msgstr "Ihre Einstellungen, Ihre Wörter und Textbausteine bleiben in <tt>{folder}</tt>."
@@ -7173,6 +7402,18 @@ msgstr "Fragen Sie in den <a href=\"{url}\">Discussions</a> (auf Englisch), und 
 #, python-brace-format
 msgid "If TuxTalk didn't work out for you, <a href=\"{url}\">tell us why</a>. It helps."
 msgstr "Wenn TuxTalk nicht das Richtige für Sie war, <a href=\"{url}\">sagen Sie uns, warum</a>. Das hilft."
+
+#: uninstall.py
+msgid "Log out and back in to finish: GNOME shows the extension's menu until then, and leaving the 'input' group takes effect then."
+msgstr "Melden Sie sich zum Abschluss ab und wieder an: Bis dahin zeigt GNOME das Menü der Erweiterung, und erst dann wirkt das Verlassen der Gruppe „input“."
+
+#: uninstall.py
+msgid "Log out and back in to finish: GNOME shows the extension's menu until then."
+msgstr "Melden Sie sich zum Abschluss ab und wieder an: Bis dahin zeigt GNOME das Menü der Erweiterung."
+
+#: uninstall.py
+msgid "Log out and back in to finish: leaving the 'input' group takes effect then."
+msgstr "Melden Sie sich zum Abschluss ab und wieder an: Erst dann wirkt das Verlassen der Gruppe „input“."
 
 #: uninstall.py
 msgid "TuxTalk couldn't uninstall"
@@ -7231,11 +7472,6 @@ msgstr "Wird heruntergeladen... {done} / {size} MB"
 #: update_install.py
 msgid "Download complete!"
 msgstr "Download abgeschlossen!"
-
-#: update_install.py
-#, python-brace-format
-msgid "Download failed: {error}"
-msgstr "Download fehlgeschlagen: {error}"
 
 #: update_install.py
 msgid "No supported package manager was found to install the update."
@@ -7334,7 +7570,9 @@ msgstr "TuxTalk läuft nicht aus einem AppImage."
 msgid ""
 "AppImage installed to:\n"
 "{file}"
-msgstr "AppImage installiert nach:\n{file}"
+msgstr ""
+"AppImage installiert nach:\n"
+"{file}"
 
 #: update_install.py
 #, python-brace-format
@@ -7536,7 +7774,9 @@ msgstr "TuxTalk wird aktualisiert"
 msgid ""
 "This release has no package for your install type.\n"
 "Please update from the GitHub release page."
-msgstr "Diese Version hat kein Paket für Ihre Installationsart.\nBitte aktualisieren Sie über die Versionsseite auf GitHub."
+msgstr ""
+"Diese Version hat kein Paket für Ihre Installationsart.\n"
+"Bitte aktualisieren Sie über die Versionsseite auf GitHub."
 
 #: update_ui.py
 msgid "Please try again or update from GitHub."
@@ -7572,7 +7812,9 @@ msgstr "Update installiert"
 msgid ""
 "<b>Update installed!</b>\n"
 "Restart TuxTalk to use the new version."
-msgstr "<b>Update installiert!</b>\nStarten Sie TuxTalk neu, um die neue Version zu nutzen."
+msgstr ""
+"<b>Update installiert!</b>\n"
+"Starten Sie TuxTalk neu, um die neue Version zu nutzen."
 
 #: update_ui.py
 msgid "Later"
@@ -7626,6 +7868,127 @@ msgstr "Tipp: Legen Sie unter Einstellungen → Diktat ein Tastenkürzel fest, u
 #: voice_commands_dialog.py
 msgid "Voice command groups"
 msgstr "Gruppen von Sprachbefehlen"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid "{model} needs your graphics card"
+msgstr "{model} braucht Ihre Grafikkarte"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid ""
+"There are two ways to set it up:\n"
+"\n"
+"  • Light (Vulkan): a {engine} graphics engine plus\n"
+"    {model} in its format ({size}).\n"
+"    About as fast as CUDA in our tests.\n"
+"\n"
+"  • Full (CUDA): NVIDIA's CUDA libraries ({cuda}) plus the model.\n"
+"    TuxTalk's long-standing NVIDIA setup.\n"
+"\n"
+"Either is a one-time download."
+msgstr "Es gibt zwei Wege, es einzurichten:\n\n  • Leicht (Vulkan): eine Grafik-Engine mit {engine} plus\n    {model} in ihrem Format ({size}).\n    In unseren Tests etwa so schnell wie CUDA.\n\n  • Voll (CUDA): die CUDA-Bibliotheken von NVIDIA ({cuda}) plus das Modell.\n    TuxTalks bewährte NVIDIA-Einrichtung.\n\nBeides ist ein einmaliger Download."
+
+#: vulkan_setup_dialogs.py
+msgid "Light (Vulkan)"
+msgstr "Leicht (Vulkan)"
+
+#: vulkan_setup_dialogs.py
+msgid "Full (CUDA)"
+msgstr "Voll (CUDA)"
+
+#: vulkan_setup_dialogs.py
+msgid "Graphics engine"
+msgstr "Grafik-Engine"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid "the graphics engine ({size})"
+msgstr "die Grafik-Engine ({size})"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid "the {model} model in the format it uses ({size})"
+msgstr "das Modell {model} im Format, das sie nutzt ({size})"
+
+#: vulkan_setup_dialogs.py
+msgid "Setting Up Vulkan"
+msgstr "Vulkan wird eingerichtet"
+
+#: vulkan_setup_dialogs.py
+msgid "Set up your graphics card with Vulkan?"
+msgstr "Ihre Grafikkarte mit Vulkan einrichten?"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid ""
+"TuxTalk needs a one-time download: {files}.\n"
+"\n"
+"Afterwards TuxTalk checks whether your graphics chip is really faster than your processor, and only uses it if it is. Everything runs on this computer."
+msgstr "TuxTalk braucht einen einmaligen Download: {files}.\n\nDanach prüft TuxTalk, ob Ihr Grafikchip wirklich schneller als Ihr Prozessor ist, und nutzt ihn nur dann. Alles läuft auf diesem Computer."
+
+#: vulkan_setup_dialogs.py
+msgid "Checking Speed"
+msgstr "Geschwindigkeit wird geprüft"
+
+#: vulkan_setup_dialogs.py
+msgid ""
+"Checking how fast your graphics chip is compared to your\n"
+"processor. This can take up to a minute."
+msgstr "Es wird geprüft, wie schnell Ihr Grafikchip im Vergleich zu Ihrem\nProzessor ist. Das kann bis zu einer Minute dauern."
+
+#: vulkan_setup_dialogs.py
+msgid ""
+"This is taking longer than it should. You can stop it\n"
+"and keep using the processor."
+msgstr "Das dauert länger als es sollte. Sie können es abbrechen\nund weiter den Prozessor nutzen."
+
+#: vulkan_setup_dialogs.py
+msgid "TuxTalk couldn't find a graphics chip it can use."
+msgstr "TuxTalk hat keinen nutzbaren Grafikchip gefunden."
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid "The speed check didn't work: {error}"
+msgstr "Der Geschwindigkeitstest hat nicht funktioniert: {error}"
+
+#: vulkan_setup_dialogs.py
+msgid "Keeping the processor"
+msgstr "Der Prozessor bleibt"
+
+#: vulkan_setup_dialogs.py
+msgid "The speed check was interrupted."
+msgstr "Der Geschwindigkeitstest wurde unterbrochen."
+
+#: vulkan_setup_dialogs.py
+msgid "Your graphics chip is faster"
+msgstr "Ihr Grafikchip ist schneller"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid "It transcribed the test in {gpu} seconds, your processor in {cpu}, about {times} times faster. TuxTalk will use your graphics chip."
+msgstr "Er hat den Test in {gpu} Sekunden transkribiert, Ihr Prozessor in {cpu}, etwa {times}-mal schneller. TuxTalk nutzt Ihren Grafikchip."
+
+#: vulkan_setup_dialogs.py
+msgid "Your processor is faster here"
+msgstr "Ihr Prozessor ist hier schneller"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid "Your processor transcribed the test in {cpu} seconds and your graphics chip in {gpu}. The graphics built into some processors is too small to help, so TuxTalk will keep using the processor."
+msgstr "Ihr Prozessor hat den Test in {cpu} Sekunden transkribiert und Ihr Grafikchip in {gpu}. Die in manche Prozessoren eingebaute Grafik ist zu klein, um zu helfen, daher bleibt TuxTalk beim Prozessor."
+
+#: vulkan_setup_dialogs.py
+msgid "Pick another model first"
+msgstr "Wählen Sie zuerst ein anderes Modell"
+
+#: vulkan_setup_dialogs.py
+#, python-brace-format
+msgid ""
+"{model} can't run on your graphics chip through Vulkan.\n"
+"\n"
+"To use your graphics chip, choose Parakeet or a Whisper model (Small, Medium or Large-v3) and then choose Vulkan again."
+msgstr "{model} kann nicht über Vulkan auf Ihrem Grafikchip laufen.\n\nUm Ihren Grafikchip zu nutzen, wählen Sie Parakeet oder ein Whisper-Modell (Small, Medium oder Large-v3) und dann wieder Vulkan."
 
 #: welcome_dialog.py
 msgid "Update the hotkey helper so your dictation keys work."

@@ -15,8 +15,10 @@ from .message_box import show_message
 
 from . import whisper_vulkan as wv
 from .download_utils import failure_reason
+from .i18n import tr
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .logger import setup_logger
+from .plain_words import listed
 from .recommend import model_title
 
 logger = setup_logger(__name__)
@@ -33,16 +35,17 @@ def choose_light_or_full(parent, model):
     Returns LIGHT, FULL, or None for Cancel."""
     name, vulkan_size = model_title(model), wv.MODEL_FILES[model][1]
     response = message(
-        parent, Gtk.MessageType.QUESTION, f"{name} needs your graphics card",
-        "There are two ways to set it up:\n\n"
-        f"  • Light (Vulkan): a {wv.ENGINE_SIZE_TEXT} graphics engine plus\n"
-        f"    {name} in its format ({vulkan_size}).\n"
-        "    About as fast as CUDA in our tests.\n\n"
-        f"  • Full (CUDA): NVIDIA's CUDA libraries ({CUDA_SIZE_TEXT}) plus the model.\n"
-        "    TuxTalk's long-standing NVIDIA setup.\n\n"
-        "Either is a one-time download.",
-        [("Cancel", Gtk.ResponseType.CANCEL), ("Light (Vulkan)", Gtk.ResponseType.APPLY),
-         ("Full (CUDA)", Gtk.ResponseType.YES)])
+        parent, Gtk.MessageType.QUESTION, tr("{model} needs your graphics card").format(model=name),
+        tr("There are two ways to set it up:\n\n"
+           "  • Light (Vulkan): a {engine} graphics engine plus\n"
+           "    {model} in its format ({size}).\n"
+           "    About as fast as CUDA in our tests.\n\n"
+           "  • Full (CUDA): NVIDIA's CUDA libraries ({cuda}) plus the model.\n"
+           "    TuxTalk's long-standing NVIDIA setup.\n\n"
+           "Either is a one-time download.").format(
+            engine=wv.ENGINE_SIZE_TEXT, model=name, size=vulkan_size, cuda=CUDA_SIZE_TEXT),
+        [(tr("Cancel"), Gtk.ResponseType.CANCEL), (tr("Light (Vulkan)"), Gtk.ResponseType.APPLY),
+         (tr("Full (CUDA)"), Gtk.ResponseType.YES)])
     return {Gtk.ResponseType.APPLY: LIGHT, Gtk.ResponseType.YES: FULL}.get(response)
 
 
@@ -54,22 +57,22 @@ def _missing_files(model):
     # Engine build 1 (0.12.0 to 0.13.1) can't run Parakeet, so it's fetched
     # again, as a superset, the first time someone sets Parakeet up.
     if not wv.is_engine_installed(model):
-        missing.append((DownloadTask("Graphics engine", wv.ENGINE_SIZE_TEXT,
+        missing.append((DownloadTask(tr("Graphics engine"), wv.ENGINE_SIZE_TEXT,
                                      wv.make_engine_download_func(model)),
-                        f"the graphics engine ({wv.ENGINE_SIZE_TEXT})"))
+                        tr("the graphics engine ({size})").format(size=wv.ENGINE_SIZE_TEXT)))
     if wv.model_path(model) is None:
-        missing.append((DownloadTask("Speech model", wv.MODEL_FILES[model][1],
+        missing.append((DownloadTask(tr("Speech model"), wv.MODEL_FILES[model][1],
                                      wv.make_model_download_func(model)),
-                        f"the {model_title(model)} model in the format it uses "
-                        f"({wv.MODEL_FILES[model][1]})"))
+                        tr("the {model} model in the format it uses ({size})").format(
+                            model=model_title(model), size=wv.MODEL_FILES[model][1])))
     return missing
 
 
 def _download(parent, tasks, model):
     """Run *tasks* in one download window: (engine and model here now, cancelled)."""
     from .download_progress_dialog import run_downloads
-    result = run_downloads(parent, "Setting Up Vulkan",
-                           "One-time download. Everything runs on this computer.", tasks,
+    result = run_downloads(parent, tr("Setting Up Vulkan"),
+                           tr("One-time download. Everything runs on this computer."), tasks,
                            arrived=lambda: wv.is_installed(model))
     return bool(result), result is False
 
@@ -89,10 +92,11 @@ def ensure_files(parent, model, confirm):
         return True
     if confirm:
         answer = message(
-            parent, Gtk.MessageType.QUESTION, "Set up your graphics card with Vulkan?",
-            f"TuxTalk needs a one-time download: {' and '.join(w for _t, w in missing)}.\n\n"
-            "Afterwards TuxTalk checks whether your graphics chip is really faster than "
-            "your processor, and only uses it if it is. Everything runs on this computer.",
+            parent, Gtk.MessageType.QUESTION, tr("Set up your graphics card with Vulkan?"),
+            tr("TuxTalk needs a one-time download: {files}.\n\nAfterwards TuxTalk checks "
+               "whether your graphics chip is really faster than your processor, and only uses "
+               "it if it is. Everything runs on this computer.").format(
+                files=listed([w for _t, w in missing])),
             buttons=Gtk.ButtonsType.OK_CANCEL)
         if answer != Gtk.ResponseType.OK:
             return False
@@ -101,8 +105,8 @@ def ensure_files(parent, model, confirm):
     # A download that said why showed it in its window, which waited for Close.
     explained = any(failure_reason(*task.last_report) for task in tasks)
     if not ok and not cancelled and not explained:
-        message(parent, Gtk.MessageType.ERROR, "The download did not finish",
-                "Check your internet connection and try again.")
+        message(parent, Gtk.MessageType.ERROR, tr("The download did not finish"),
+                tr("Check your internet connection and try again."))
     return ok
 
 
@@ -119,7 +123,7 @@ def _wait_dialog(parent, work):
     short. Once it runs long, a Stop button appears and Escape works too; the
     caller then finds no result and keeps the processor.
     """
-    waiting = Gtk.Dialog(title="Checking Speed", transient_for=parent, modal=True)
+    waiting = Gtk.Dialog(title=tr("Checking Speed"), transient_for=parent, modal=True)
     waiting.set_deletable(False)
     waiting.set_keep_above(True)
     box = waiting.get_content_area()
@@ -129,8 +133,8 @@ def _wait_dialog(parent, work):
     spinner = Gtk.Spinner()
     spinner.start()
     row.pack_start(spinner, False, False, 0)
-    label = Gtk.Label(label="Checking how fast your graphics chip is compared to your\n"
-                            "processor. This can take up to a minute.", xalign=0)
+    label = Gtk.Label(label=tr("Checking how fast your graphics chip is compared to your\n"
+                               "processor. This can take up to a minute."), xalign=0)
     row.pack_start(label, False, False, 0)
     box.add(row)
     waiting.show_all()
@@ -149,9 +153,9 @@ def _wait_dialog(parent, work):
     def offer_stop():
         if not state["closed"] and thread.is_alive():
             state["stoppable"] = True
-            label.set_text("This is taking longer than it should. You can stop it\n"
-                           "and keep using the processor.")
-            waiting.add_button("Stop", Gtk.ResponseType.CANCEL).show()
+            label.set_text(tr("This is taking longer than it should. You can stop it\n"
+                              "and keep using the processor."))
+            waiting.add_button(tr("Stop"), Gtk.ResponseType.CANCEL).show()
         return False
 
     # set_deletable(False) only hides the title-bar X: Escape and Alt+F4 still
@@ -193,33 +197,34 @@ def run_speed_check(parent, model, card=None):
         try:
             device = wv.find_device(card)
             if device is None:
-                result["error"] = "TuxTalk couldn't find a graphics chip it can use."
+                result["error"] = tr("TuxTalk couldn't find a graphics chip it can use.")
             else:
                 result["times"] = wv.speed_check(model, device, cancel=cancel)
         except Exception as e:      # shown to the user, who keeps the processor
             logger.warning(f"The speed check didn't work: {e}")
-            result["error"] = f"The speed check didn't work: {e}"
+            result["error"] = tr("The speed check didn't work: {error}").format(error=e)
 
     _wait_dialog(parent, work)
     cancel.set()        # after Stop, ends the run still going in the background
 
     times = result.get("times")
     if times is None:
-        message(parent, Gtk.MessageType.WARNING, "Keeping the processor",
-                result.get("error") or "The speed check was interrupted.")
+        message(parent, Gtk.MessageType.WARNING, tr("Keeping the processor"),
+                result.get("error") or tr("The speed check was interrupted."))
         return None
     gpu, cpu = times
     if wv.graphics_is_worth_it(gpu, cpu):
         _remember_speed_result(False)
-        message(parent, Gtk.MessageType.INFO, "Your graphics chip is faster",
-                f"It transcribed the test in {gpu:.1f} seconds, your processor in {cpu:.1f}, "
-                f"about {cpu / gpu:.0f} times faster. TuxTalk will use your graphics chip.")
+        message(parent, Gtk.MessageType.INFO, tr("Your graphics chip is faster"),
+                tr("It transcribed the test in {gpu} seconds, your processor in {cpu}, about "
+                   "{times} times faster. TuxTalk will use your graphics chip.").format(
+                    gpu=f"{gpu:.1f}", cpu=f"{cpu:.1f}", times=f"{cpu / gpu:.0f}"))
         return True
     _remember_speed_result(True)
-    message(parent, Gtk.MessageType.INFO, "Your processor is faster here",
-            f"Your processor transcribed the test in {cpu:.1f} seconds and your graphics chip "
-            f"in {gpu:.1f}. The graphics built into some processors is too small to help, so "
-            "TuxTalk will keep using the processor.")
+    message(parent, Gtk.MessageType.INFO, tr("Your processor is faster here"),
+            tr("Your processor transcribed the test in {cpu} seconds and your graphics chip in "
+               "{gpu}. The graphics built into some processors is too small to help, so TuxTalk "
+               "will keep using the processor.").format(cpu=f"{cpu:.1f}", gpu=f"{gpu:.1f}"))
     return False
 
 
@@ -228,10 +233,10 @@ def set_up(parent, model, confirm=True, card=None):
     (run_speed_check). True if TuxTalk should use the graphics chip."""
     if not wv.supports_model(model):
         # A model with no file in whisper.cpp's format can't run through Vulkan.
-        message(parent, Gtk.MessageType.INFO, "Pick another model first",
-                f"{model_title(model)} can't run on your graphics chip through Vulkan.\n\n"
-                "To use your graphics chip, choose Parakeet or a Whisper model (Small, Medium "
-                "or Large-v3) and then choose Vulkan again.")
+        message(parent, Gtk.MessageType.INFO, tr("Pick another model first"),
+                tr("{model} can't run on your graphics chip through Vulkan.\n\nTo use your "
+                   "graphics chip, choose Parakeet or a Whisper model (Small, Medium or "
+                   "Large-v3) and then choose Vulkan again.").format(model=model_title(model)))
         return False
     if not ensure_files(parent, model, confirm):
         return False

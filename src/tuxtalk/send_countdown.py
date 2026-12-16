@@ -40,6 +40,7 @@ onto the dictation.
 import threading
 
 from . import focused_window, sentence_fit, virtual_keyboard
+from .i18n import tr
 from .logger import setup_logger
 from .recording_state import Message
 
@@ -47,33 +48,35 @@ logger = setup_logger(__name__)
 
 _send_lock = threading.Lock()
 LABEL_TAG = "send-countdown"
-HELD_NOTICE = "Not sent. Press Enter when you're ready."
-SWITCHED_WINDOW_NOTICE = "Not sent: you switched windows."
+HELD_NOTICE = tr("Not sent. Press Enter when you're ready.")
+SWITCHED_WINDOW_NOTICE = tr("Not sent: you switched windows.")
 # Not "you switched": on KDE, a click on the desktop before dictating moves
 # the focus back to the last window by itself while a paste goes in.
-MOVED_NOTICE = "Not sent: the focus moved while the words went in."
-PASSWORD_FIELD_NOT_SENT = "Not sent: the cursor is in a password field."
+MOVED_NOTICE = tr("Not sent: the focus moved while the words went in.")
+PASSWORD_FIELD_NOT_SENT = tr("Not sent: the cursor is in a password field.")
 # Not "this desktop doesn't say": a tray too busy to answer in time can't
 # tell either (Preferences opening, a model loading).
-UNKNOWN_WINDOW_NOTICE = ("Not sent: TuxTalk can't tell which window has the focus. "
-                         "Press Enter when you're ready.")
-OWN_WINDOW_NOTICE = "Not sent: a TuxTalk window has the focus."
-INCOMPLETE_NOTICE = "Not sent: part of the message didn't go in."
-CANCELLED_NOTICE = "Not sent: you pressed Esc."
-LOST_AUDIO_NOTICE = "Not sent: some of the sound was lost, so a word may be missing."
+UNKNOWN_WINDOW_NOTICE = tr("Not sent: TuxTalk can't tell which window has the focus. "
+                           "Press Enter when you're ready.")
+OWN_WINDOW_NOTICE = tr("Not sent: a TuxTalk window has the focus.")
+INCOMPLETE_NOTICE = tr("Not sent: part of the message didn't go in.")
+CANCELLED_NOTICE = tr("Not sent: you pressed Esc.")
+LOST_AUDIO_NOTICE = tr("Not sent: some of the sound was lost, so a word may be missing.")
 
-# Why an Enter wasn't sent: (what the log says after "Not sent: ", the notice).
+# Why an Enter wasn't sent: (what the log and the desktop notification say
+# after "Not sent: ", the notice).
 _NOT_SENT = {
-    "switched": ("another window has the focus now", SWITCHED_WINDOW_NOTICE),
-    "moved": ("the focus moved while the words were delivered", MOVED_NOTICE),
-    "password": ("a password field has the focus now", PASSWORD_FIELD_NOT_SENT),
-    "own_window": ("a TuxTalk window has the focus", OWN_WINDOW_NOTICE),
-    "incomplete": ("part of the message didn't go in", INCOMPLETE_NOTICE),
-    "cancelled": ("Esc cancelled the dictation", CANCELLED_NOTICE),
-    "lost_audio": ("some of the recording's audio was dropped", LOST_AUDIO_NOTICE),
-    "typed_meanwhile": ("other keys went out while it was checked", HELD_NOTICE),
-    "unknown_window": ("which window has the focus isn't known", UNKNOWN_WINDOW_NOTICE),
-    "not_pressed": ("a dictation key stayed down, or the key couldn't be pressed", HELD_NOTICE),
+    "switched": (tr("another window has the focus now"), SWITCHED_WINDOW_NOTICE),
+    "moved": (tr("the focus moved while the words were delivered"), MOVED_NOTICE),
+    "password": (tr("a password field has the focus now"), PASSWORD_FIELD_NOT_SENT),
+    "own_window": (tr("a TuxTalk window has the focus"), OWN_WINDOW_NOTICE),
+    "incomplete": (tr("part of the message didn't go in"), INCOMPLETE_NOTICE),
+    "cancelled": (tr("Esc cancelled the dictation"), CANCELLED_NOTICE),
+    "lost_audio": (tr("some of the recording's audio was dropped"), LOST_AUDIO_NOTICE),
+    "typed_meanwhile": (tr("other keys went out while it was checked"), HELD_NOTICE),
+    "unknown_window": (tr("which window has the focus isn't known"), UNKNOWN_WINDOW_NOTICE),
+    "not_pressed": (tr("a dictation key stayed down, or the key couldn't be pressed"),
+                    HELD_NOTICE),
 }
 
 _delay = 2.0                # seconds before the Enter (Preferences)
@@ -112,7 +115,7 @@ def configure(cfg) -> None:
     """Take the wait and the hold key's name from the settings *cfg*."""
     global _delay, _hold_key_name
     _delay = float(getattr(cfg, "press_enter_delay", 2.0))
-    _hold_key_name = getattr(cfg, "hotkey", "") or "the hotkey"
+    _hold_key_name = getattr(cfg, "hotkey", "") or tr("the hotkey")
 
 
 # --- Where the Enter may go ---------------------------------------------------
@@ -217,14 +220,17 @@ def _say_not_sent(why: str, relabel: bool = False, key: str = "ENTER") -> None:
     the window, and as a desktop notification (_notify_in_background)."""
     global _told_unknown_window
     text, notice = _NOT_SENT[why]
-    what = "Not sent" if key == "ENTER" else f"{key.title()} not pressed"
-    if key != "ENTER":
-        notice = f"{what}: {text}."
+    if key == "ENTER":
+        what = tr("Not sent")
+    else:
+        what = tr("{key} not pressed").format(key=key.title())
+        notice = tr("{key} not pressed: {why}.").format(key=key.title(), why=text)
     logger.info(f"{what}: {text}")
-    body = f"The text is still in the box. Press {key.title()} yourself when you're ready."
+    body = tr("The text is still in the box. Press {key} yourself when you're ready.").format(
+        key=key.title())
     if why == "unknown_window":
-        body = ("TuxTalk can't tell which window has the focus here, so it doesn't press "
-                "Enter by itself. Press Enter yourself, or end with \u201cpress enter\u201d.")
+        body = tr("TuxTalk can't tell which window has the focus here, so it doesn't press "
+                  "Enter by itself. Press Enter yourself, or end with \u201cpress enter\u201d.")
     once = why == "unknown_window"
     if not (once and _told_unknown_window):
         _told_unknown_window = _told_unknown_window or once
@@ -357,7 +363,8 @@ def _send_right_away(pending: dict) -> None:
 
 
 def _label(seconds_left: float) -> str:
-    return f"Sending in {seconds_left:g} s. Tap {_hold_key_name} to hold it."
+    return tr("Sending in {seconds} s. Tap {key} to hold it.").format(
+        seconds=f"{seconds_left:g}", key=_hold_key_name)
 
 
 def _count_down(pending: dict, seconds_left: int) -> None:
@@ -427,8 +434,8 @@ def say_held() -> None:
     notification, as every other end of a send without its Enter is
     (_notify_in_background; here the tap is read on the hotkey loop)."""
     show_notice(HELD_NOTICE)
-    _notify_in_background("Not sent: you held it",
-                          "The text is still in the box. Press Enter when you're ready.")
+    _notify_in_background(tr("Not sent: you held it"),
+                          tr("The text is still in the box. Press Enter when you're ready."))
 
 
 def say_held_for(serial: int) -> bool:
@@ -480,11 +487,11 @@ def say_held_back(word: str, message: Message) -> None:
     if why:
         _say_not_sent(why)
         return
-    ended = f"it ended on \u201c{word}\u201d"
-    _notify_in_background(f"Not sent: {ended}",
-                          "The text is still in the box. Press Enter when you're ready, or "
-                          "go on dictating: the next dictation carries the sentence on.")
-    show_notice(f"Not sent: {ended}. Press Enter when you're ready.")
+    _notify_in_background(tr("Not sent: it ended on \u201c{word}\u201d").format(word=word),
+                          tr("The text is still in the box. Press Enter when you're ready, or "
+                             "go on dictating: the next dictation carries the sentence on."))
+    show_notice(tr("Not sent: it ended on \u201c{word}\u201d. Press Enter when you're "
+                   "ready.").format(word=word))
 
 
 def _notify_in_background(title: str, body: str) -> None:

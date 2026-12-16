@@ -6,6 +6,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from .message_box import show_message
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
+from .i18n import tr
 from .logger import setup_logger
 from .recommend import model_title
 from .processor_cores import physical_cores
@@ -157,7 +158,8 @@ def _failure_text(error):
     line, cut short (the whole error is in the log)."""
     text = str(error).strip()
     first = text.splitlines()[0] if text else type(error).__name__
-    return f"Download failed: {first[:89] + '…' if len(first) > 90 else first}"
+    return tr("Download failed: {error}").format(
+        error=first[:89] + '…' if len(first) > 90 else first)
 
 
 def _listed_files(repo, model_name, only_files):
@@ -206,8 +208,9 @@ def _disk_space_problem(repo, files, force=False, cancel_event=None):
         needed -= _partial_bytes(HF_HUB_CACHE, repo, missing, cancel_event) * 1.1
     if not (needed and free and free < needed):
         return None
-    return (f"Not enough disk space: model needs ~{needed / 1024 ** 3:.1f} GB free, "
-            f"only {free / 1024 ** 3:.1f} GB available")
+    return tr("Not enough disk space: model needs ~{needed} GB free, only {free} GB "
+              "available").format(needed=f"{needed / 1024 ** 3:.1f}",
+                                  free=f"{free / 1024 ** 3:.1f}")
 
 
 def _hub_resumes() -> bool:
@@ -283,7 +286,7 @@ def _fetch_unlisted(repo, model_name, progress_callback, cancel_event, force=Fal
     one at a time like the listed ones, so Cancel stops it; without byte
     progress, since their sizes aren't known. Never through WhisperModel(),
     which would load the model as well: its caller loads it when it needs it."""
-    progress_callback("Downloading model files...", 5)
+    progress_callback(tr("Downloading model files..."), 5)
     names = (*ESSENTIAL_MODEL_FILES, *VOCABULARY_FILES, PREPROCESSOR_FILE)
     return _fetch_files(repo, model_name, [(name, 0) for name in names], False,
                         progress_callback, cancel_event, force)
@@ -324,7 +327,7 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
                 raise InterruptedError("Download cancelled")
             super().update(n)
             downloaded_bytes[0] += n
-            report(f"Downloading {self._current_file}...")
+            report(tr("Downloading {file}...").format(file=self._current_file))
 
     failed_files, absent, first_error = [], [], None
     for filename, file_size in files:
@@ -344,7 +347,7 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
             # No progress means the file was already cached; count it anyway.
             if downloaded_bytes[0] == bytes_before:
                 downloaded_bytes[0] += file_size
-                report(f"Loaded from cache: {filename}")
+                report(tr("Loaded from cache: {file}").format(file=filename))
         except InterruptedError:
             return False
         except Exception as e:
@@ -365,7 +368,8 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
         logger.error(f"Model {model_name} download incomplete: "
                      f"{len(failed_files)} file(s) failed: {failed_files[:3]}")
         # At 0 %, so the window shows the reason (download_utils.failure_reason).
-        progress_callback(f"{_failure_text(first_error)} ({len(failed_files)} file(s))", 0)
+        progress_callback(tr("{error} ({count} file(s))").format(
+            error=_failure_text(first_error), count=len(failed_files)), 0)
         return False
     if failed_files:
         # Only non-essential files (README, .gitattributes, alternative
@@ -373,7 +377,7 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
         # multi-gigabyte download over.
         logger.warning(f"Model {model_name}: {len(failed_files)} non-essential file(s) "
                        f"could not be downloaded, model is still usable: {failed_files[:3]}")
-    progress_callback("All files downloaded!", 100)
+    progress_callback(tr("All files downloaded!"), 100)
     return True
 
 
@@ -392,7 +396,7 @@ def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
         set_check_owed(repo, filename, True)
     path = with_retries(fetch, filename, cancel_event, give_up_on=(RemoteEntryNotFoundError,))
     if pinned and (arrived() or owed):
-        report(f"Checking {filename}...")
+        report(tr("Checking {file}...").format(file=filename))
         _check_download(repo, filename, path, cancel_event)
     if pinned:
         set_check_owed(repo, filename, False)
@@ -426,7 +430,8 @@ def _check_download(repo, filename, path, cancel_event):
         except OSError as e:
             logger.warning(f"Couldn't remove the damaged download {gone}: {e}")
     set_check_owed(repo, filename, False)
-    raise ChecksumMismatch(f"{filename} arrived damaged (its checksum doesn't match)")
+    raise ChecksumMismatch(
+        tr("{file} arrived damaged (its checksum doesn't match)").format(file=filename))
 
 
 def make_model_download_func(model_name, repo_id=None, only_files=None, force=False):
@@ -447,12 +452,12 @@ def make_model_download_func(model_name, repo_id=None, only_files=None, force=Fa
         repo = repo_id or MODEL_REPOS.get(model_name)
         if not repo:
             logger.error(f"Unknown model: {model_name}")
-            progress_callback(f"Unknown model: {model_name}", 0)
+            progress_callback(tr("Unknown model: {model}").format(model=model_name), 0)
             return False
         try:
             from huggingface_hub.utils import disable_progress_bars
             disable_progress_bars()
-            progress_callback("Getting file list...", 1)
+            progress_callback(tr("Getting file list..."), 1)
             files = _listed_files(repo, model_name, only_files)
             if not files:
                 return _fetch_unlisted(repo, model_name, progress_callback, cancel_event,
@@ -474,13 +479,14 @@ def make_model_download_func(model_name, repo_id=None, only_files=None, force=Fa
 
 def _confirm_download(parent, model_name):
     """Ask before downloading *model_name*, naming its size: True to go on."""
-    size_str = MODEL_DISPLAY_SIZES.get(model_name, "unknown size")
+    size_str = MODEL_DISPLAY_SIZES.get(model_name, tr("unknown size"))
     response = show_message(
-        parent, Gtk.MessageType.QUESTION, f"Download {model_title(model_name)} Model?",
-        f"TuxTalk needs to download the {model_title(model_name)} AI model ({size_str}) "
-        "for speech recognition.\n\n"
-        "This is a one-time download that will be cached for future use.\n\n"
-        "Continue with download?",
+        parent, Gtk.MessageType.QUESTION,
+        tr("Download {model} Model?").format(model=model_title(model_name)),
+        tr("TuxTalk needs to download the {model} AI model ({size}) for speech "
+           "recognition.\n\nThis is a one-time download that will be cached for future "
+           "use.\n\nContinue with download?").format(model=model_title(model_name),
+                                                     size=size_str),
         Gtk.ButtonsType.OK_CANCEL)
     if response != Gtk.ResponseType.OK:
         logger.info(f"User declined model download: {model_name}")
@@ -497,11 +503,11 @@ def download_model_files(parent, model, confirm=False):
     if confirm and not _confirm_download(parent, model):
         return False, True
     logger.info(f"Model {model} not found, downloading...")
-    task = DownloadTask(model_title(model), MODEL_DISPLAY_SIZES.get(model, "unknown size"),
+    task = DownloadTask(model_title(model), MODEL_DISPLAY_SIZES.get(model, tr("unknown size")),
                         make_model_download_func(model))
     # The downloader's word is trusted only once the cache holds every file.
-    result = run_downloads(parent, "Downloading the speech model",
-                           "This may take a few minutes depending on your connection.",
+    result = run_downloads(parent, tr("Downloading the speech model"),
+                           tr("This may take a few minutes depending on your connection."),
                            [task], arrived=lambda: is_model_cached_fast(model))
     if result:
         logger.info(f"Model {model} downloaded successfully")
@@ -535,8 +541,8 @@ def download_parakeet_update(device, parent=None):
     arrived, False when cancelled, None when the download failed."""
     from . import parakeet_ultra
     from .download_progress_dialog import DownloadTask, run_downloads
-    return run_downloads(parent, "Updating Parakeet",
-                         "One-time download. Everything runs on this computer.",
+    return run_downloads(parent, tr("Updating Parakeet"),
+                         tr("One-time download. Everything runs on this computer."),
                          [DownloadTask("Parakeet Ultra", parakeet_update_size(device),
                                        parakeet_ultra.make_download_func(device))],
                          arrived=lambda: not parakeet_ultra.missing(device))
@@ -576,7 +582,8 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
                 raise
             if not dialogs or is_parakeet(model_name):
                 raise BrokenModelFiles(
-                    f"{model_name} looked downloaded but won't load: {e}") from e
+                    tr("{model} looked downloaded but won't load: {error}").format(
+                        model=model_name, error=e)) from e
             # Afresh (force_download below): the cache's copy is what won't load.
             logger.warning(f"Model {model_name} looked downloaded but won't load "
                            f"({e}); downloading it again")
@@ -616,12 +623,12 @@ def _download_and_load(model_name, afresh, parent, load_options):
         if not make_model_download_func(model_name, force=afresh)(
                 scaled(report), cancel_event):
             return False
-        report("Loading model...", 95)
+        report(tr("Loading model..."), 95)
         try:
             model = load_model(model_name, **load_options)
         except Exception as e:
             logger.error(f"Model {model_name} downloaded but didn't load: {e}")
-            report(f"Couldn't load the model: {e}", 0)
+            report(tr("Couldn't load the model: {error}").format(error=e), 0)
             load_failed.append(e)
             return False
         if not cancel_event.is_set():
@@ -630,9 +637,10 @@ def _download_and_load(model_name, afresh, parent, load_options):
         return True
 
     task = DownloadTask(model_title(model_name),
-                        MODEL_DISPLAY_SIZES.get(model_name, "unknown size"), download_and_load)
-    result = run_downloads(parent, f"Downloading Model: {model_title(model_name)}",
-                           "This may take several minutes on first download...", [task])
+                        MODEL_DISPLAY_SIZES.get(model_name, tr("unknown size")), download_and_load)
+    result = run_downloads(parent,
+                           tr("Downloading Model: {model}").format(model=model_title(model_name)),
+                           tr("This may take several minutes on first download..."), [task])
     if result is False:
         logger.info(f"User cancelled model download: {model_name}")
         return None
@@ -646,9 +654,9 @@ def _download_and_load(model_name, afresh, parent, load_options):
         # The window shows a failure's reason and waits for Close: a box only
         # when all it could say was "Failed".
         if failure_reason(*task.last_report) is None:
-            show_message(parent, Gtk.MessageType.ERROR, "Model Download Failed",
-                         f"Could not download the {model_title(model_name)} model.\n\n"
-                         "Check your internet connection and try again.")
+            show_message(parent, Gtk.MessageType.ERROR, tr("Model Download Failed"),
+                         tr("Could not download the {model} model.\n\nCheck your internet "
+                            "connection and try again.").format(model=model_title(model_name)))
         return None
     # A Cancel during the load leaves nothing, even if the window counted
     # the download as finished.
