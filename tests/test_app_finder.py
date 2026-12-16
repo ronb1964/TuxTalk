@@ -351,3 +351,12 @@ def test_the_class_an_entry_names_for_its_windows_is_read(tmp_path, monkeypatch)
         Gio.DesktopAppInfo.new_from_filename(str(path)),
         Gio.DesktopAppInfo.new_from_filename(str(plain))])
     assert [e.wm_class for e in app_finder.installed_apps()] == ["crx_abc", ""]
+
+
+
+def test_an_older_glib_than_2_86_uses_gios_own_desktop_entries(monkeypatch):
+    """The AppImage runs its own older GLib; the system's GioUnix typelib
+    loaded over it broke every "open ..." with a TypeError (Debian 13, Ubuntu).
+    The GLib that runs decides, not the typelibs installed."""
+    monkeypatch.setattr(app_finder.GLib, "check_version", lambda *v: "GLib version too old")
+    assert app_finder._desktop_app_info() is app_finder.Gio.DesktopAppInfo

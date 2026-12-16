@@ -19,14 +19,7 @@ import os
 from dataclasses import dataclass
 
 import gi
-from gi.repository import Gio
-
-try:
-    gi.require_version("GioUnix", "2.0")
-    from gi.repository import GioUnix
-    DesktopAppInfo = GioUnix.DesktopAppInfo
-except (ValueError, ImportError):   # GLib before 2.86 (Ubuntu 22.04's 2.72) has only Gio's
-    DesktopAppInfo = Gio.DesktopAppInfo
+from gi.repository import Gio, GLib
 
 from . import launch_match, xfce_helpers
 from .launch_match import install_kind, program_name
@@ -34,6 +27,25 @@ from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
 log = logging.getLogger(__name__)
+
+
+def _desktop_app_info():
+    """GioUnix's DesktopAppInfo on GLib 2.86 and later, which deprecates
+    Gio's. The GLib that runs decides, not the typelibs installed: the
+    AppImage's GLib is older, and the system's GioUnix typelib loaded over it
+    makes every app's methods want the app passed again (a TypeError, and no
+    app ever opens)."""
+    if GLib.check_version(2, 86, 0) is None:
+        try:
+            gi.require_version("GioUnix", "2.0")
+            from gi.repository import GioUnix   # only where GLib has it
+            return GioUnix.DesktopAppInfo
+        except (ValueError, ImportError):   # GLib without its typelibs installed
+            pass
+    return Gio.DesktopAppInfo
+
+
+DesktopAppInfo = _desktop_app_info()
 
 # Chosen with tests/test_app_finder.py's respellings ("console" for Konsole and
 # "fierfox" for Firefox both score 0.86) against a wrong one that must not open
