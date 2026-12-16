@@ -261,19 +261,30 @@ _ASKS_SOMEONE_AFTER = frozenset({
 # as often ("Is that right question mark").
 _ARTICLES = frozenset({"a", "an", "the", "my", "your", "his", "her", "our", "their", "its",
                        "une", "la", "ma", "ta", "sa", "notre", "votre", "leur", "cette"})
+# The same two words back for these, which start a noun phrase too ("quick
+# budget question, Mark?", "thoughts on pricing question, Mark?").
+_NOUN_PHRASE_LEAD = _ARTICLES | (_ASKS_SOMEONE_AFTER - {"this", "that", "what", "which", "one",
+                                                        "no"}) | {"on", "about", "for", "of"}
+# Words that end a clause, so none of that makes "question" a noun after
+# them: "Did you finish the report right question, Mark?" asks nothing.
+_ENDS_A_CLAUSE = frozenset({"it", "you", "me", "him", "them", "us", "this", "that", "there",
+                            "here", "now", "then", "right", "ok", "okay", "yet", "too", "again",
+                            "well", "already", "done", "ready", "true"})
 
 
 def _mark_heard_as_a_name(m):
     """The said mark for "right question, Mark?" or "done exclamation,
     Mark!", or the words as written when they ask someone: after a word of
-    _ASKS_SOMEONE_AFTER or a number ("1 question"), with an article just
-    before (_ARTICLES), or when the engine's own mark isn't the one said
-    ("Good question, Mark!")."""
+    _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number
+    ("1 question"), with a noun phrase begun just before (_NOUN_PHRASE_LEAD)
+    unless the word before ends a clause, or when the engine's own mark
+    isn't the one said ("Good question, Mark!")."""
     before, said, written = m[1], m[2].lower(), m[3]
     mark = "?" if said == "question" else "!"
     words_before = {w.lower() for w in m.string[:m.start(1)].split()[-2:]}
     if (written != mark or before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
-            or words_before & _ARTICLES):
+            or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
+            or (words_before & _NOUN_PHRASE_LEAD and before.lower() not in _ENDS_A_CLAUSE)):
         return m[0]
     return before + mark
 

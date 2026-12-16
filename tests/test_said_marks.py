@@ -120,6 +120,8 @@ def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     ("That was done exclamation, Mark!", "That was done!"),
     # Said on its own it's the mark too, as "Question mark." is.
     ("Question, Mark?", "?"),
+    ("Did you finish the report right question, Mark?", "Did you finish the report right?"),
+    ("Can you send it to me question, Mark?", "Can you send it to me?"),
 ])
 def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     """Parakeet often writes a said "question mark" as a word and a name:
@@ -134,6 +136,8 @@ def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     "J'ai une question, Mark?", "The word question, Mark?",
     "That's an excellent question, Mark?", "Can I ask a quick work question, Mark?",
     "Quelle question, Mark?",
+    "Did you see Sarah's question, Mark?", "Quick budget question, Mark?",
+    "Any thoughts on pricing question, Mark?",
 ])
 def test_a_question_put_to_mark_keeps_its_words(heard, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
