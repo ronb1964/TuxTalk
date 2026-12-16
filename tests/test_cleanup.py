@@ -137,8 +137,9 @@ def test_um_stays_where_it_is_a_word(language, text):
 ])
 def test_french_spanish_and_italian_words_meant_twice_stay(text):
     """French says "nous nous" and "vous vous" with every reflexive verb, and
-    "si si" insists; taking one out changes what was said."""
-    assert clean(text, frozenset({"fr", "es", "it"})) == text
+    "si si" insists; taking one out changes what was said. Whatever the
+    languages ticked: Whisper may write French with only English ticked."""
+    assert clean(text) == text
 
 
 @pytest.mark.parametrize("text, language", [

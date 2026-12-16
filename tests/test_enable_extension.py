@@ -148,7 +148,7 @@ def test_an_extension_running_on_a_german_french_or_spanish_desktop_is_seen_as_o
         english = (k.get("env") or {}).get("LC_ALL") == "C"
         return types.SimpleNamespace(
             returncode=0, stderr="",
-            stdout=f"{UUID}\n  Name: TuxTalk Diktat für Linux\n"
+            stdout=f"{UUID}\n  Name: TuxTalk\n"
                    f"  {'State' if english else label}: ACTIVE\n")
     monkeypatch.setattr(ge.subprocess, "run", cli)
     assert ge.is_extension_enabled(UUID) is True

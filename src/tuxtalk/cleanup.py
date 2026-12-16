@@ -159,8 +159,8 @@ def clean_fillers_and_repeats(text: str, languages=frozenset()) -> str:
     if not text:
         return text
     cleaned = _collapse_repeats(_remove_fillers(text, um_is_a_word(languages)))
-    # A filler between two copies of a word ("the um the") becomes a repeat
-    # only after the filler is gone, so collapse once more.
+    # Collapsing can make a repeat of its own ("I I think I think" becomes
+    # "I think I think"), so once more.
     cleaned = _collapse_repeats(cleaned)
     if cleaned == text:
         return text  # nothing removed, so nothing for _tidy to repair

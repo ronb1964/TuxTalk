@@ -53,10 +53,10 @@ def is_installed_anywhere(uuid: str) -> bool:
 
 def is_extension_enabled(uuid: str) -> bool:
     """Whether GNOME Shell has the extension *uuid* enabled. The tool is
-    asked in English: it translates its "State" label ("Status" on a German
-    desktop, "État" on a French one), and a label not found read as off,
-    which showed TuxTalk's tray icon beside the extension's menu. Its answer
-    without a State line asks the shell instead."""
+    asked in English, since it translates its "State" label ("Status" on a
+    German desktop, "État" on a French one): a label not found would read
+    as off, and TuxTalk's tray icon would show beside the extension's menu.
+    No answer with a State line, the shell is asked instead."""
     try:
         result = subprocess.run(
             ['gnome-extensions', 'info', uuid],
@@ -74,11 +74,11 @@ def is_extension_enabled(uuid: str) -> bool:
     except (subprocess.TimeoutExpired, OSError):
         pass        # no gnome-extensions here (or not runnable): ask the shell instead
 
-    # Inside a Flatpak the gnome-extensions CLI isn't on PATH and the
-    # org.gnome.shell gsettings schema isn't in the runtime, so both the CLI and
-    # a gsettings read fail. Ask GNOME Shell directly over D-Bus instead —
-    # without this the tray can't tell the extension is active and shows the GTK
-    # icon alongside it (a duplicate tray menu).
+    # The shell itself, over D-Bus, when the tool gave no State: inside a
+    # Flatpak the gnome-extensions CLI isn't on PATH and the org.gnome.shell
+    # gsettings schema isn't in the runtime, so neither works there. Without
+    # this the tray can't tell the extension is active and shows the GTK icon
+    # alongside it (a duplicate tray menu).
     return is_enabled_in_shell(uuid)
 
 
