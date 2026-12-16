@@ -177,7 +177,8 @@ def test_first_run_fix_with_the_helper_asks_for_no_restart(monkeypatch):
 def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
     from tuxtalk import prefs_system_check as P, uinput_helper
 
-    monkeypatch.setattr(uinput_helper, "check_all_device_permissions", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     prefs = P.SystemCheck(SimpleNamespace(config={}))
@@ -196,7 +197,8 @@ def _typing_prefs(monkeypatch, *, running, installed=True, in_group=False, read_
                   also_mice=(), watched=None, config=None):
     from tuxtalk import prefs_system_check as P, uinput_helper
 
-    monkeypatch.setattr(uinput_helper, "check_all_device_permissions", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: in_group)
     monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
@@ -294,7 +296,7 @@ def test_a_helper_that_sees_no_keyboard_is_said_plainly(monkeypatch, access):
     access check fails too, and neither would help."""
     from tuxtalk import uinput_helper
     P, prefs = _typing_prefs(monkeypatch, running=hotkey_helper.VERSION, watched=0)
-    monkeypatch.setattr(uinput_helper, "check_all_device_permissions", lambda hello: (access, ""))
+    monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (access, ""))
     prefs._show_typing_status()
     assert "see your keyboard, so the dictation keys can" in \
         prefs.typing_status_label.markup
@@ -368,7 +370,8 @@ def test_which_shortcuts_the_helper_refuses(shortcut, refused):
 def test_a_hand_edited_shortcut_that_cant_work_is_warned_about(monkeypatch):
     from tuxtalk import prefs_system_check as P, uinput_helper
 
-    monkeypatch.setattr(uinput_helper, "check_all_device_permissions", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     monkeypatch.setattr(si, "helper_hello", lambda: (hotkey_helper.VERSION, None))
     prefs = P.SystemCheck(SimpleNamespace(config={}))
@@ -485,7 +488,7 @@ def test_system_check_asks_for_a_restart_only_where_fix_typing_needs_one(
     restart, so "and restart" would send helper users to reboot for nothing."""
     from tuxtalk import prefs_system_check as P, uinput_helper
 
-    monkeypatch.setattr(uinput_helper, "check_all_device_permissions", lambda hello: (False, ""))
+    monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (False, ""))
     monkeypatch.setattr(uinput_helper, "check_udev_rule_exists", lambda: False)
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))

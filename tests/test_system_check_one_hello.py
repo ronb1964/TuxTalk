@@ -65,22 +65,25 @@ def helpers():
         helper.close()
 
 
-def _refresh(monkeypatch, socket_dir, helpers, *, hello, installed=True, uinput_ok=True):
+def _refresh(monkeypatch, socket_dir, helpers, *, hello, installed=True, uinput_ok=True,
+             scans=None, socket_file=True):
     """System check's typing status once, with a helper saying *hello* (None:
-    the socket is there and nothing answers); returns (the label's markup,
-    how many connections the helper took)."""
+    nothing answers, on a socket that's there unless *socket_file* is False); returns (the label's markup,
+    how many connections the helper took). Each scan of /dev/input the
+    refresh makes goes in *scans*."""
     from tuxtalk import prefs_system_check as prefs_mod
     from tuxtalk import secure_input, uinput_helper
+    scans = [] if scans is None else scans
     path = os.path.join(socket_dir, "helper.sock")
     monkeypatch.setenv("TUXTALK_HOTKEYS_SOCKET", path)
     helper = Helper(path, hello) if hello else None
     if helper:
         helpers.append(helper)
-    if hello is None:
+    if hello is None and socket_file:
         open(path, "w").close()         # a socket file nobody answers on
     monkeypatch.setattr(secure_input, "is_installed", lambda: installed)
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (uinput_ok, "r"))
-    monkeypatch.setattr(uinput_helper, "_readable_keyboards", lambda: [])
+    monkeypatch.setattr(uinput_helper, "_readable_keyboards", lambda: scans.append(1) or [])
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     monkeypatch.setattr(uinput_helper, "check_udev_rule_exists", lambda: False)
     monkeypatch.setattr(secure_input, "can_install", lambda: (True, ""))
@@ -114,3 +117,15 @@ def test_system_check_asks_an_answering_helper_once_when_typing_is_blocked(
 def test_a_silent_helper_is_still_called_silent(monkeypatch, socket_dir, helpers):
     markup, _ = _refresh(monkeypatch, socket_dir, helpers, hello=None)
     assert "isn't answering" in markup
+
+
+def test_a_helper_that_doesnt_answer_costs_one_scan_of_the_keyboards(monkeypatch, socket_dir,
+                                                                      helpers):
+    """Each scan opens every input node on GTK's thread: a refresh with
+    nothing answering and typing blocked used to scan twice."""
+    for installed in (True, False):
+        scans = []
+        markup, _ = _refresh(monkeypatch, socket_dir, helpers, hello=None, installed=installed,
+                             uinput_ok=False, scans=scans, socket_file=False)
+        assert ("isn't answering" if installed else "won't work") in markup
+        assert len(scans) == 1

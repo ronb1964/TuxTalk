@@ -94,7 +94,8 @@ def _typing_state(refused_shortcuts, keys=()):
                 None, False, False)
     # Both halves, not just uinput: on Fedora a logind ACL can grant
     # /dev/uinput while /dev/input, which the hotkeys need, stays unreadable.
-    has_access, _reason = uinput_helper.check_all_device_permissions(hello)
+    hotkeys_ok, _ = uinput_helper.check_input_read_permission(hello)
+    has_access = hotkeys_ok and uinput_helper.check_uinput_permission()[0]
     running = answered if has_access else None
     versions = f'({GLib.markup_escape_text(running or "")} → {HELPER_VERSION})'
     if secure_input.needs_update(running, keys) and installed:
@@ -120,7 +121,7 @@ def _typing_state(refused_shortcuts, keys=()):
         return (f'<span color="{WARNING_AMBER}">⚠ '
                 f'{GLib.markup_escape_text(uinput_helper.HELPER_NOT_ANSWERING)}</span>',
                 UPDATE_HELPER_LABEL, True, False)
-    return _no_access_state(hello)
+    return _no_access_state(hotkeys_ok)
 
 
 def _helper_state(refused_shortcuts):
@@ -155,20 +156,19 @@ def _input_group_state():
             _READY, False, True)
 
 
-def _no_access_state(hello):
-    """_typing_state without access (*hello*: the helper's answer). "Configured,
-    just needs a restart" is only true when BOTH halves of setup were done: the udev rule
-    (uinput, typing) AND 'input' group membership in the system database
-    (hotkey reading). With only the rule, Fix Typing stays offered: it runs
-    usermod."""
+def _no_access_state(hotkeys_ok):
+    """_typing_state without access (*hotkeys_ok*: whether the hotkeys can be
+    read, check_input_read_permission). "Configured, just needs a restart"
+    is only true when BOTH halves of setup were done: the udev rule (uinput,
+    typing) AND 'input' group membership in the system database (hotkey
+    reading). With only the rule, Fix Typing stays offered: it runs usermod."""
     from . import secure_input, uinput_helper
     if uinput_helper.check_udev_rule_exists() and uinput_helper.check_user_in_input_group():
         return ('<span color="#FF9800">⚠ Permissions configured - '
                 'please restart your computer</span>', "✓ Configured", False, False)
     # Without /dev/input the hotkey is never seen, so no mode of output can
     # help; say so rather than offer a fallback.
-    hotkey_ok, _ = uinput_helper.check_input_read_permission(hello)
-    blocked = "TuxTalk can't type" if hotkey_ok else "The dictation key won't work"
+    blocked = "TuxTalk can't type" if hotkeys_ok else "The dictation key won't work"
     # The same choice Fix Typing makes (secure_input.fix_permissions): the
     # hotkey helper works at once, only the 'input' group needs a restart.
     restart = "" if secure_input.can_install()[0] else " and restart"

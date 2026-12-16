@@ -159,20 +159,25 @@ HELPER_NOT_ANSWERING = ("TuxTalk's hotkey helper is installed but isn't answerin
                         "dictation key won't work. Updating it starts it again")
 
 
-def helper_expected(socket_file):
+# The default of the checks below that can take an answer a caller has
+# already: ask the hotkey helper, or scan /dev/input, itself.
+_ASK = object()
+
+
+def helper_expected(socket_file, readable=_ASK):
     """Whether the hotkeys come from the hotkey helper, answering or not: its
     socket (*socket_file*) is there, or it's installed and the user can't
     read a keyboard themselves. The service keeps trying an installed helper
     (connect_helper) rather than reading the keyboards itself, so a silent
     one means no hotkeys until it answers again. Someone still in the input
-    group reads them as before while the socket isn't there."""
+    group reads them as before while the socket isn't there. *readable*:
+    _readable_keyboards()'s answer for a caller that scanned already."""
     from . import secure_input
-    return os.path.exists(socket_file) or (secure_input.is_installed()
-                                           and not _readable_keyboards())
-
-
-# check_input_read_permission's default: ask the hotkey helper itself.
-_ASK = object()
+    if os.path.exists(socket_file):
+        return True
+    if not secure_input.is_installed():
+        return False
+    return not (_readable_keyboards() if readable is _ASK else readable)
 
 
 def check_input_read_permission(hello=_ASK):
@@ -189,9 +194,11 @@ def check_input_read_permission(hello=_ASK):
         if hello[1] == 0:           # None: before 1.12 the helper doesn't say
             return (False, f"{HELPER_SEES_NO_KEYBOARD}.")
         return (True, "TuxTalk's hotkey helper reads the hotkeys. Hotkeys should work.")
-    if helper_expected(socket_path()):
+    # Scanned once: each scan opens every input node, on GTK's thread.
+    readable = _readable_keyboards()
+    if helper_expected(socket_path(), readable):
         return (False, f"{HELPER_NOT_ANSWERING}.")
-    if _readable_keyboards():
+    if readable:
         return (True, "You can read input devices. Hotkeys should work.")
     return (False, "Cannot read any keyboard under /dev/input, so hotkeys "
                    f"cannot work. {FIX_TYPING_LABEL} sets that up.")
