@@ -10,9 +10,10 @@ import importlib.util
 import pathlib
 
 import pytest
-import toml
 from packaging.markers import Marker
 from packaging.utils import canonicalize_name, parse_wheel_filename
+
+from tuxtalk.config import parse_toml_text
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCK = ROOT / "poetry.lock"
@@ -41,12 +42,31 @@ def _environment(python):
             "platform_machine": "x86_64"}
 
 
+# The oldest glibc a distro TuxTalk supports has: Ubuntu 22.04's.
+OLDEST_GLIBC = (2, 35)
+# The glibc of manylinux's older names (PEP 600).
+_LEGACY_MANYLINUX = {"manylinux1": (2, 5), "manylinux2010": (2, 12), "manylinux2014": (2, 17)}
+
+
+def _glibc(platform):
+    """The glibc a manylinux x86_64 *platform* tag needs, or None for another
+    platform: manylinux_2_28_x86_64 needs 2.28."""
+    if not (platform.startswith("manylinux") and platform.endswith("_x86_64")):
+        return None
+    name = platform[:-len("_x86_64")]
+    if name in _LEGACY_MANYLINUX:
+        return _LEGACY_MANYLINUX[name]
+    _, major, minor = name.split("_")
+    return int(major), int(minor)
+
+
 def _has_wheel_for(filename, minor):
-    """Whether this wheel installs on CPython 3.<minor>, Linux x86_64, without compiling."""
+    """Whether this wheel installs on CPython 3.<minor>, Linux x86_64 with the
+    oldest glibc supported, without compiling."""
     _, _, _, tags = parse_wheel_filename(filename)
     for tag in tags:
-        if not (tag.platform == "any"
-                or (tag.platform.startswith("manylinux") and tag.platform.endswith("x86_64"))):
+        glibc = _glibc(tag.platform)
+        if not (tag.platform == "any" or (glibc and glibc <= OLDEST_GLIBC)):
             continue
         if tag.interpreter == "py3" and tag.abi == "none":
             return True
@@ -61,7 +81,7 @@ def _has_wheel_for(filename, minor):
 def missing_wheels(python):
     """The pinned packages that apply on this Python and have no installable wheel."""
     lock = {(canonicalize_name(p["name"]), p["version"]): p["files"]
-            for p in toml.loads(LOCK.read_text())["package"]}
+            for p in parse_toml_text(LOCK.read_text())["package"]}
     minor = int(python.split(".")[1])
     missing = []
     for name, version, marker in _pins():
@@ -93,3 +113,11 @@ def test_every_pinned_package_installs_from_a_wheel_on(python):
     Python has a py3-none-any wheel, a cp3XX manylinux x86_64 wheel, or an abi3 manylinux
     x86_64 wheel built for this Python or older (markers via packaging.markers.Marker)."""
     assert missing_wheels(python) == []
+
+
+def test_a_wheel_built_for_a_newer_glibc_than_the_oldest_distros_doesnt_count():
+    """pip on Ubuntu 22.04 (glibc 2.35) skips a manylinux_2_39 wheel and
+    compiles from source instead."""
+    old = "numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+    assert _has_wheel_for(old, 12)
+    assert not _has_wheel_for("numpy-2.2.6-cp312-cp312-manylinux_2_39_x86_64.whl", 12)

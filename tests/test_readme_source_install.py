@@ -26,6 +26,13 @@ def test_the_readme_installs_this_version_with_the_command_check_for_updates_sho
     assert " ".join(cmd.split()) in " ".join(_readme().split())
 
 
+def test_the_readme_puts_the_venvs_command_on_the_path_where_help_names_it():
+    """Help and the update message say `tuxtalk`: the link in ~/.local/bin
+    is what lets a terminal find it."""
+    assert ("ln -sf ~/.local/share/TuxTalk/venv/bin/tuxtalk ~/.local/bin/tuxtalk"
+            in _readme())
+
+
 def test_the_readme_makes_the_venv_the_uninstaller_removes():
     assert ("python3 -m venv --system-site-packages ~/.local/share/TuxTalk/"
             + source_install.VENV_NAME) in _readme()

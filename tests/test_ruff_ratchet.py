@@ -21,16 +21,17 @@ import subprocess
 import sys
 
 import pytest
-import toml
+
+from tuxtalk.config import parse_toml_text
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASELINE = json.loads(pathlib.Path(__file__).with_name("ruff_baseline.json").read_text())
-IGNORES = toml.loads((ROOT / "pyproject.toml").read_text())["tool"]["ruff"]["lint"][
+IGNORES = parse_toml_text((ROOT / "pyproject.toml").read_text())["tool"]["ruff"]["lint"][
     "per-file-ignores"]
 
 
 def _pinned_ruff():
-    lock = toml.loads((ROOT / "poetry.lock").read_text())
+    lock = parse_toml_text((ROOT / "poetry.lock").read_text())
     return next(p["version"] for p in lock["package"] if p["name"] == "ruff")
 
 
