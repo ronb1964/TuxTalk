@@ -1,6 +1,8 @@
-"""The pre-build gate's CHANGELOG check (check-before-build.py, CLAUDE.md
-Step 2): a release's entries are under [Unreleased] until the version bump
-names the section [X.Y.Z], and a rebuild after the bump must still pass."""
+"""The pre-build gate's checks of the bookkeeping (check-before-build.py,
+RELEASE.md Step 2): a release's entries are under [Unreleased] until the
+version bump names the section [X.Y.Z], and a rebuild after the bump must
+still pass; no CODE_HEALTH row is left open for a release already out; the
+release's grade is recorded."""
 import importlib.util
 import pathlib
 
@@ -10,16 +12,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture
-def gate(monkeypatch):
-    """check-before-build.py as a module, reading the CHANGELOG it's given."""
+def module(monkeypatch):
+    """check-before-build.py as a module, reading the files in its .files
+    ({name: text}) instead of the repository's."""
     spec = importlib.util.spec_from_file_location("gate", ROOT / "check-before-build.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    text = {}
-    monkeypatch.setattr(module, "_read", lambda name: text["changelog"])
+    loaded = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(loaded)
+    loaded.files = {}
+    monkeypatch.setattr(loaded, "_read", lambda name: loaded.files[name])
+    return loaded
 
+
+@pytest.fixture
+def gate(module):
+    """The CHANGELOG check, run on the CHANGELOG it's given."""
     def check(changelog, version):
-        text["changelog"] = changelog
+        module.files["CHANGELOG.md"] = changelog
         return module.changelog_has_the_release(version)
     return check
 
@@ -75,3 +83,42 @@ def test_the_last_section_in_the_file_and_an_entry_right_under_its_header(gate):
 def test_no_real_entry_never_passes(gate, changelog):
     ok, _ = gate("# Changelog\n\n" + changelog, "0.27")
     assert not ok
+
+
+def _rows(*statuses):
+    rows = "".join(f"| {n} | A finding | S | {status} |\n" for n, status in enumerate(statuses, 1))
+    return "| # | Task | Size | Status |\n|---|---|---|---|\n" + rows
+
+
+def test_a_row_open_for_a_release_already_out_stops_the_build(module):
+    module.files["CODE_HEALTH.md"] = _rows("done 0.28", "open, 0.25", "partly done; the rest open, 0.22",
+                                           "open, 0.30", "in progress, 0.29")
+    ok, said = module.nothing_left_open("0.29")
+    assert not ok and "2 (0.25), 3 (0.22), 5 (0.29)" in said and "ask Ron" in said
+
+
+def test_rows_for_later_releases_dont_stop_the_build(module):
+    module.files["CODE_HEALTH.md"] = _rows("done 0.28", "open, 0.30", "open, 0.29.1")
+    assert module.nothing_left_open("0.29") == (True, "no row open for 0.29 or an earlier release")
+
+
+def test_a_point_release_is_after_the_release_it_fixes(module):
+    module.files["CODE_HEALTH.md"] = _rows("open, 0.29")
+    ok, said = module.nothing_left_open("0.29.1")
+    assert not ok and "1 (0.29)" in said
+
+
+GRADES = "| Release | Date | Grade |\n|---|---|---|\n| 0.28 | 2026-12-15 | B |\n"
+
+
+def test_the_release_s_grade_must_be_recorded(module):
+    module.files["CODE_HEALTH_GRADES.md"] = GRADES
+    assert module.grade_recorded("0.28")[0]
+    ok, said = module.grade_recorded("0.29")
+    assert not ok and "no line for 0.29" in said
+
+
+def test_a_point_release_counts_its_release_s_grade(module):
+    module.files["CODE_HEALTH_GRADES.md"] = GRADES
+    assert module.grade_recorded("0.28.1")[0]
+    assert not module.grade_recorded("0.2")[0]

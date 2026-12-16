@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gate before asking Ron to build a release (CLAUDE.md, Step 2).
+"""The gate before asking Ron to build a release (RELEASE.md, Step 2).
 
     ./check-before-build.py 0.27            everything, the full test suite included
     ./check-before-build.py 0.27 --quick    everything but the test run
@@ -10,9 +10,10 @@ checks it can't make (listed at the end) done and said in the same message,
 so a build is never asked for with something still left to do.
 
 What it reads: git, CODE_HEALTH.md (the rows, the monthly sweep's next date,
-and the "Release X.Y checked through" line Step 1b and 1c fill in) and
-CHANGELOG.md's section for the release: [Unreleased], or [X.Y.Z] once the
-version bump has named it (a rebuild after the bump is gated too).
+and the "Release X.Y checked through" line Step 1b and 1c fill in),
+CODE_HEALTH_GRADES.md (the release's grade) and CHANGELOG.md's section for
+the release: [Unreleased], or [X.Y.Z] once the version bump has named it (a
+rebuild after the bump is gated too).
 """
 import datetime
 import os
@@ -24,7 +25,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 # What a review (Step 1b) or the text check (Step 1c) needn't have seen:
 # the bookkeeping that records them. Any other file changed after the
 # recorded commit needs that step again.
-BOOKKEEPING = {"CODE_HEALTH.md", "CLAUDE.md"}
+BOOKKEEPING = {"CODE_HEALTH.md", "CODE_HEALTH_GRADES.md", "docs/code-health-done.md",
+               "CLAUDE.md", "RELEASE.md"}
 NOT_CHECKABLE = [
     "Ron has tried this release's new features in his dev copy (CLAUDE.md, "
     "feedback: try in dev first), and said how they went.",
@@ -67,16 +69,40 @@ def tree_is_clean():
     return not dirty, "everything committed" if not dirty else f"uncommitted:\n{dirty}"
 
 
+def _release(name):
+    """(0, 29) for "0.29" and (0, 29, 1) for "0.29.1", which compare in
+    release order."""
+    return tuple(int(part) for part in name.split("."))
+
+
 def nothing_left_open(version):
-    """No CODE_HEALTH row's status (its last column) still says it lands in
-    this release, open or in progress."""
-    text = _read("CODE_HEALTH.md")
-    rows = [line.split("|")[1].strip() for line in text.splitlines()
-            if line.startswith("| ") and line.count("|") > 3
-            and re.search(rf"(?:open|in progress),? \(?{re.escape(version)}\b",
-                          line.rstrip(" |").rsplit("|", 1)[-1])]
-    return not rows, ("no row open for " + version if not rows
-                      else f"rows still open for {version}: {', '.join(rows)}")
+    """No CODE_HEALTH row's status (its last column) says it is still open,
+    or in progress, for this release or one already out: a row's release is
+    a promise, and only Ron moves it later (Step 1b, 4)."""
+    late = []
+    for line in _read("CODE_HEALTH.md").splitlines():
+        if not (line.startswith("| ") and line.count("|") > 3):
+            continue
+        status = line.rstrip(" |").rsplit("|", 1)[-1]
+        due = [_release(name) for name in
+               re.findall(r"(?:open|in progress),? \(?(\d+\.\d+(?:\.\d+)?)\b", status)]
+        if due and min(due) <= _release(version):
+            late.append(f"{line.split('|')[1].strip()} ({'.'.join(map(str, min(due)))})")
+    if not late:
+        return True, f"no row open for {version} or an earlier release"
+    return False, (f"rows still open for {version} or an earlier release: {', '.join(late)}; "
+                   "finish each, or ask Ron to move it to a later release")
+
+
+def grade_recorded(version):
+    """CODE_HEALTH_GRADES.md has a line for this release, or for the release
+    a point release fixes: its graded review and new-developer test ran
+    (Step 1b, 7 and 8)."""
+    minor = ".".join(version.split(".")[:2])
+    found = re.search(rf"^\| {re.escape(minor)}(?:\.\d+)? \|", _read("CODE_HEALTH_GRADES.md"),
+                      re.MULTILINE)
+    return bool(found), (f"{minor}'s code-health grade recorded" if found
+                         else f"no line for {minor} in CODE_HEALTH_GRADES.md: grade it first")
 
 
 def something_paid_down(version):
@@ -172,6 +198,7 @@ def main(argv):
     version, quick = argv[0], "--quick" in argv
     checks = [_checked(tree_is_clean), _checked(nothing_left_open, version),
               _checked(something_paid_down, version), _checked(sweep_not_due),
+              _checked(grade_recorded, version),
               _checked(checked_through, version, "reviews"),
               _checked(checked_through, version, "texts"),
               _checked(changelog_has_the_release, version)]
