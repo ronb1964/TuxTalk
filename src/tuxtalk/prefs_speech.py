@@ -12,6 +12,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
+from . import recommend
 from .config import Settings
 from .settings_schema import VALID_MODELS
 from .logger import setup_logger
@@ -53,11 +54,16 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     if device == "cuda":
         notes.append("Parakeet can't use CUDA, so it runs on the processor. To use your "
                      "graphics card, set the Device to Vulkan (any GPU).")
-    if language_mode == "manual" and language and language not in PARAKEET_LANGUAGES:
-        lang = language_name or language
+    if language_mode == "manual":
+        beyond = language if language and language not in PARAKEET_LANGUAGES else None
+    else:
+        beyond = recommend.beyond_parakeet(auto_languages) if auto_languages else None
+    if beyond:
+        lang = (language_name or language) if beyond == language else \
+            recommend.language_name(beyond)
         notes.append(f"Parakeet doesn't understand {lang}. It knows English and 24 European "
                      f"languages. For {lang}, choose one of the Whisper models.")
-    if language_mode == "auto" and auto_languages:
+    elif language_mode == "auto" and auto_languages:
         notes.append("Parakeet always picks the language by itself. With it, “Two or more "
                      "languages” only keeps it to these languages' alphabets: it holds back "
                      "Russian, Ukrainian and Bulgarian letters unless one of those is ticked, "
@@ -90,7 +96,6 @@ def download_model(parent, model):
     """Download *model*'s files for the processor or CUDA, unless they're
     here already, and say so when they came: (here now, cancelled)."""
     from .model_helper import download_model_files, is_model_cached_fast
-    from .recommend import model_title
     # A file check, no model loading: this runs on every Apply and OK. A
     # partial cache left by a cancelled download reports "not cached".
     if is_model_cached_fast(model):
@@ -99,7 +104,8 @@ def download_model(parent, model):
     ok, cancelled = download_model_files(parent, model)
     if ok and not cancelled:
         show_message(parent, Gtk.MessageType.INFO, "Model Downloaded Successfully!",
-                     f"The {model_title(model)} model has been downloaded and is ready to use.")
+                     f"The {recommend.model_title(model)} model has been downloaded and is "
+                     "ready to use.")
     return ok, cancelled
 
 
@@ -350,11 +356,10 @@ class SpeechSection(Tab):
         self.language.show_list_button()
         self._update_recommended_row(model)
         from . import language_limit
-        from .recommend import language_name
         code = self.config.get("language", "")
         message = model_setting_warning(
             model, self.device_combo.get_active_id() or "",
-            self.config.get("language_mode", "auto"), code, language_name(code),
+            self.config.get("language_mode", "auto"), code, recommend.language_name(code),
             language_limit.parse(self.config.get("auto_languages", "")))
         if message:
             # Amber and bold, so it can't be missed.
@@ -369,7 +374,7 @@ class SpeechSection(Tab):
     def _recommendation(self):
         """(hardware, the setup recommend.py picks) for the languages chosen
         in this window right now, not only the saved ones."""
-        from . import language_limit, recommend
+        from . import language_limit
         shown = self._shown_language()
         hw = recommend.detect_hardware(shown)
         return hw, recommend.recommend(language_limit.dictated(shown), hw)
@@ -403,7 +408,6 @@ class SpeechSection(Tab):
         Recommended]', or a tick once the dropdowns already show it. A
         recommendation that can't be worked out hides that row this time
         only; the setup line follows the dropdowns either way."""
-        from . import recommend
         label = self.recommended_label
         try:
             hw, rec = self._recommendation()
@@ -471,7 +475,7 @@ class SpeechSection(Tab):
         Recommended does: on Vulkan, its download and speed check first, and
         the processor version if the graphics chip turns out slower. OK or
         Apply puts it in effect, like any other choice."""
-        from . import language_limit, recommend
+        from . import language_limit
         from .vulkan_setup_dialogs import ensure_files, run_speed_check
         looked = self._recommendation_or_say()
         if looked is None:
@@ -499,7 +503,6 @@ class SpeechSection(Tab):
     def _show_compatibility(self, _button):
         """Which models run on the processor, Vulkan and CUDA, and which of
         those apply to this computer. Explains only; changes nothing."""
-        from . import recommend
         looked = self._recommendation_or_say()
         if looked is None:
             return

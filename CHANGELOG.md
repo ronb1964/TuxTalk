@@ -126,8 +126,8 @@ before 0.15.0, so older entries use that name.
   recommended setup card, and saves them as Two or more languages. The setup
   it recommends handles all of them: English with Japanese gets Whisper,
   since Parakeet doesn't know Japanese. Use Recommended and the menu's
-  Recommended preset go by every language ticked too. Thanks to Rumen
-  Petrov (#77).
+  Recommended preset go by every language ticked too, and Preferences names
+  the one Parakeet can't write. Thanks to Rumen Petrov (#77).
 
 - Dictate a few times in another language with only one set, and TuxTalk
   asks once, in a small note like the Remember one: "Do you dictate in

@@ -580,7 +580,6 @@ LIVE_APPLIED_KEYS = {
     "typing_wpm",          # only the Stats tab uses it
     "auto_check_updates",
     "last_update_check",
-    "language_mode",
     # Read into a module global on each reload, used on each dictation.
     "auto_languages",
     # Read into a module global by the service so toggling transcript logging in
@@ -628,11 +627,13 @@ LIVE_APPLIED_KEYS = {
     # Read into a module global on each reload, used by each command's words.
     "command_language",
     # Read by the tray and first run (recommend.py), never by the service.
-    "dictation_language",
     "recommend_notice_shown",
     "parakeet_update_offered",
     "vulkan_slower",
-    # Read off live.settings after each dictation (language_offer).
+    # Read off live.settings after each dictation, for the languages
+    # question (language_offer); the language set by hand is "language".
+    "language_mode",
+    "dictation_language",
     "two_languages_asked",
 }
 

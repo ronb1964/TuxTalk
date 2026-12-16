@@ -34,11 +34,13 @@ def _send(title: str, body: str) -> None:
         None, Gio.DBusCallFlags.NONE, int(TIMEOUT_S * 1000), None)
 
 
-def notify(title: str, body: str) -> None:
+def notify(title: str, body: str) -> bool:
     """Show a desktop notification; skipped quietly when the desktop has no
-    notification service."""
+    notification service. Whether it was shown."""
     try:
         _send(title, body)
     except Exception as e:
         # Not the title: some quote what was said ("Couldn't click ...").
         logger.info(f"Notification not shown: {e}")
+        return False
+    return True

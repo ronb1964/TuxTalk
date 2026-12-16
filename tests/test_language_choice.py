@@ -36,8 +36,9 @@ def test_detect_automatically_drops_a_language_list():
 
 
 def test_the_two_or_more_entry_names_the_languages_once_picked():
-    """Rumen and Andy never found "Several languages…" (#71, #77): a plain
-    name, and once picked the languages themselves, "English and Bulgarian"."""
+    """People who dictate in two never found "Several languages…" (#71,
+    #77): a plain name, and once picked the languages themselves, "English
+    and Bulgarian"."""
     assert several_languages_label("") == "Two or more languages…"
     assert several_languages_label("en,bg") == "English and Bulgarian"
 

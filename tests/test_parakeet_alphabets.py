@@ -91,6 +91,17 @@ def test_english_speech_heard_as_russian_comes_out_in_latin_letters():
     assert model.recognize(None) == "www"
 
 
+def test_what_it_held_back_is_kept_for_the_languages_question(monkeypatch):
+    """Typed in Latin letters, Cyrillic speech left no sign of its language
+    for the question about a second one (language_offer)."""
+    model = _model()
+    model.set_languages({"en"})
+    monkeypatch.setattr(engine, "model", model)
+    assert model.recognize(None) == "www" and engine.letters_held_back() == " Дабдаб"
+    model._model.asr.script = {0: {0: 6.0, 2: 1.0}, 1: {1: 6.0}}      # English heard as such
+    assert model.recognize(None) == "www" and engine.letters_held_back() == ""
+
+
 def test_someone_who_dictates_russian_too_keeps_cyrillic():
     model = _model()
     model.set_languages({"en"})

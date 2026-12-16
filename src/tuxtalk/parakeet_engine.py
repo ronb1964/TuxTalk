@@ -154,15 +154,20 @@ class ParakeetModel:
         )
 
     def recognize(self, audio_f32) -> str:
-        """Transcribe 16 kHz mono float32 audio and return the text."""
+        """Transcribe 16 kHz mono float32 audio and return the text. When
+        the alphabet hold changed what it wrote, held_back_text is what it
+        held back, its pieces run together; "" otherwise."""
         text = self._recognize(audio_f32)
+        self.held_back_text = ""
         held = getattr(self, "_held_decoder", None)
-        if held is None or not held.changed:
+        if held is None or not held.held:
             return text
-        held.changed = False
+        pieces, held.held = held.held, []
         if text:
             logger.info("Parakeet started writing in an alphabet your languages don't use; "
                         "kept to theirs")
+            vocab = self._model.asr._vocab
+            self.held_back_text = "".join(vocab.get(pid, "") for pid in pieces)
             return text
         # Nothing at all in the user's alphabets: that is speech in another
         # language (Russian from someone set up for English), and its own

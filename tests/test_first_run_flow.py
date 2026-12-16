@@ -115,6 +115,19 @@ def test_large_v3_becomes_small_when_it_ends_up_on_the_processor(store, monkeypa
     assert calls == ["small"]
 
 
+@pytest.mark.parametrize("languages", ["en,ja", ""])
+def test_languages_picked_at_setup_are_saved_as_two_or_more(store, monkeypatch, languages):
+    """English and Japanese picked on the card: auto-detect picks between
+    them from the start, and the processor's model writes Japanese too."""
+    saved, calls = store
+    _processor_wins(monkeypatch)
+    fr._apply_first_run_setup({"model": "large-v3", "device": "vulkan",
+                               "dictation_language": "en", "auto_languages": languages})
+    assert saved["auto_languages"] == languages
+    assert saved.get("language_mode") == ("auto" if languages else None)
+    assert (saved["model"], saved["device"]) == ("small", "cpu")
+
+
 def test_failed_graphics_download_also_falls_back_to_small(store, monkeypatch):
     saved, calls = store
     monkeypatch.setattr(fr, "_download_vulkan_model_first_run", lambda m: (False, False))

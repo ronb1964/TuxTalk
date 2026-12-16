@@ -231,6 +231,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
         audio_f32 = None if _cancelled(job) else _audio_to_hear(frames, rec_sr, job)
         unheard = audio_f32
         raw = heard = None if audio_f32 is None else _hear(audio_f32, job, t0)
+        held = engine.letters_held_back()
         unheard = None
         if raw is None or _cancelled(job):
             return
@@ -249,9 +250,8 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
             # sentence's final mark may be gone from the screen.
             job.message.sentence_audio = []
             return
-        _type_the_words(as_words, in_password, audio_f32, job)
-        if not in_password:
-            language_offer.notice(heard, job.message)
+        if _type_the_words(as_words, in_password, audio_f32, job):
+            language_offer.notice(heard, job.message, held)
     except Exception as e:
         # The error's text can quote the words: the notice shows it to the
         # user, and the log leaves it out.
@@ -363,13 +363,13 @@ def _words_heard_again(raw, language: str, cfg) -> str:
         settings=live, after_comma=_capitals(languages).after_comma, languages=languages)
 
 
-def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> None:
+def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> bool:
     """A dictation that wasn't a command: its words shaped and typed, then
-    the key said after them. A tone said at their end ("..., make that
-    formal") rewrites a whole dictation before it's typed; in Type at pause,
-    whose earlier phrases are on screen already, it changes the recording
-    there once this last phrase is in, as "edit that" does, and only a key
-    said after the tone sends it then, once it's changed."""
+    the key said after them; whether words were typed. A tone said at their
+    end ("..., make that formal") rewrites a whole dictation before it's
+    typed; in Type at pause, whose earlier phrases are on screen already, it
+    changes the recording there once this last phrase is in, as "edit that"
+    does, and only a key said after the tone sends it then, once it's changed."""
     raw, said = split_key_command(as_words, live.command_language)
     raw, tone = _tone_said(raw, job)
     on_screen = bool(tone) and job.chunk_role is not None
@@ -380,13 +380,13 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> N
     # user has read it: no automatic Enter. A key said with the tone is theirs.
     key = ("", "", "") if tone and not said else _key_to_press(raw, said, job)
     if _nothing_to_type(raw, said, in_password, job):
-        return
+        return False
     around = _read_cursor(job)
     if not job.message.has_words:
         job.message.edges = _edges(around)
     words = _shape_text(raw, said, key, job)
     if words is None:
-        return
+        return False
     if tone and not on_screen:
         words = _restyled(words, tone, job)
     # Before _still_wanted: hearing the whole sentence takes a moment too.
@@ -394,13 +394,13 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> N
     # Last, once a question carried across a pause or a rewrite has the end.
     words = words._replace(text=_final_period_as_set(words, job))
     if not _still_wanted(words, job):
-        return
+        return False
     words = _fit_to_cursor(words, around, job)
     _tell_done(words.text, job)
-    if words.text:
-        _deliver(words, audio_f32, job)
+    typed = bool(words.text) and _deliver(words, audio_f32, job) == "ok"
     if on_screen:
         _tone_on_screen(tone, said_after_edit, job)
+    return typed
 
 
 def _tone_on_screen(tone: str, said: str, job: _Job) -> None:
@@ -869,10 +869,11 @@ def _correction_or_held_cue(text: str, job: _Job):
                                               um_is_a_word(job.languages))
 
 
-def _deliver(words: _Words, audio_f32, job: _Job) -> None:
-    """Type the words into the active application, then what follows them.
-    They go into the Recent Dictations list first, so they can be recovered
-    even if typing lands in the wrong window or fails outright."""
+def _deliver(words: _Words, audio_f32, job: _Job) -> str:
+    """Type the words into the active application, then what follows them;
+    how it went, delivery.inject_text's outcome ("ok"). They go into the
+    Recent Dictations list first, so they can be recovered even if typing
+    lands in the wrong window or fails outright."""
     send_countdown.type_owed_space(before=words.text)
     text = words.text
     chunked = job.chunk_role is not None
@@ -911,6 +912,7 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> None:
         from .stats import count_words, record
         record(count_words(text), len(audio_f32) / engine.SAMPLE_RATE,
                taken_back=count_words(words.taken_back))
+    return outcome
 
 
 def _keep_for_the_sentence(words: _Words, text: str, audio_f32, job: _Job) -> None:

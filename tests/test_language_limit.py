@@ -247,6 +247,9 @@ def test_parakeet_says_the_list_only_keeps_it_to_their_alphabets():
     note = model_setting_warning("parakeet-v3", "vulkan", "auto", "", auto_languages=("en", "es"))
     assert "picks the language by itself" in note and "alphabets" in note
     assert model_setting_warning("parakeet-v3", "vulkan", "auto", "") == ""
+    # With a language it can't write ticked, that's what matters, not alphabets.
+    note = model_setting_warning("parakeet-v3", "vulkan", "auto", "", auto_languages=("en", "ja"))
+    assert note.startswith("Parakeet doesn't understand Japanese.") and "alphabets" not in note
     assert model_setting_warning("small", "vulkan", "auto", "", auto_languages=("en", "es")) == ""
     # Manual mode names one language, so the list doesn't apply at all.
     assert "Whisper models" not in model_setting_warning(

@@ -161,7 +161,7 @@ class Setup:
     download_text: str
 
 
-def _beyond_parakeet(languages):
+def beyond_parakeet(languages):
     """The first of *languages* (codes; none means English) that Parakeet
     doesn't understand, or None when it knows them all."""
     return next((code for code in languages or ("en",) if code not in PARAKEET_LANGUAGES),
@@ -175,7 +175,7 @@ def recommend(languages, hw, model=None, use_gpu=None):
     work is replaced, and the explanation says why. *model* is Parakeet,
     small or large-v3 (the ones Other options offers); others have no entry
     in _BENEFIT or _DOWNLOAD."""
-    beyond = _beyond_parakeet(languages)
+    beyond = beyond_parakeet(languages)
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
     note = ""
     if model in (None, PARAKEET) and beyond:
@@ -271,7 +271,7 @@ def option_states(languages, hw, use_gpu=None):
     with why it can't be picked when it can't. Tiny, Base and Medium live
     in Preferences. Sizes are what each one downloads with the graphics card
     on or off (*use_gpu*, default: on when there is a usable one)."""
-    beyond = _beyond_parakeet(languages)
+    beyond = beyond_parakeet(languages)
     parakeet_ok = beyond is None
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
     return [

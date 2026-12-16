@@ -6,8 +6,9 @@ screen_message's labels: it never takes the keyboard, so typing goes on into
 the app while it shows, but unlike those labels it takes clicks. Without an
 X display it isn't shown at all: GTK 3 would make it an ordinary window that
 takes the focus. It stays while a dictation is said, however long, and goes
-unanswered *shown_s* seconds after the last one ends, or when a newer note of
-its kind takes its place.
+unanswered *shown_s* seconds after the last one ends, or when a newer note
+takes its place: one is on screen at a time, so two never stack up with the
+wrong button under the pointer.
 
 GTK is loaded only once a note is to show, on GTK's thread: the dictation
 worker imports this through what it offers.
@@ -21,15 +22,21 @@ from .logger import setup_logger
 logger = setup_logger(__name__)
 
 _PAD = 14
+_KINDS = []         # every FloatingNote made, to close the one on screen for another
 
 
 class FloatingNote:
-    """One kind of note, at most one of it on screen: *current* is that
-    one's finish(), None with none up."""
+    """One kind of note: *current* is the finish() of the one on screen,
+    None with none of this kind up."""
 
     def __init__(self, shown_s: int):
         self.shown_s = shown_s
         self.current = None
+        _KINDS.append(self)
+
+    def another_up(self) -> bool:
+        """Whether a note of another kind is on screen."""
+        return any(kind.current is not None for kind in _KINDS if kind is not self)
 
     def build(self, lines, answers, on_answer, Gtk):
         """(the note's window, finish) for a note of *lines*, (text, alpha)
@@ -70,10 +77,11 @@ class FloatingNote:
 
     def show(self, win, finish, report) -> None:
         """Put *win* (build) up low over the active window in *report*
-        (window_geometry.active_window_report), the note it replaces closed
+        (window_geometry.active_window_report), the note on screen closed
         unanswered, and start its count-down. On GTK's thread."""
-        if self.current is not None:
-            self.current(None)
+        for kind in _KINDS:
+            if kind.current is not None:
+                kind.current(None)
         self.current = finish
         _place(win, _center(report))
         win.show_all()

@@ -263,6 +263,19 @@ def test_a_dictation_refused_at_the_last_moment_leaves_recent_dictations(desktop
     assert len(forgotten) == 1 and "swordfish" in forgotten[0]
 
 
+@pytest.mark.parametrize("answers, counted", [([], 1), ([False, False, True], 0)])
+def test_only_a_typed_dictation_counts_toward_the_languages_question(desktop, monkeypatch,
+                                                                     answers, counted):
+    """What a password field refused at the last moment was looked at for
+    its language all the same, and could bring the question."""
+    from tuxtalk import language_offer
+    noticed = []
+    monkeypatch.setattr(language_offer, "notice", lambda *args: noticed.append(args))
+    desktop["answers"] = answers
+    dictate(monkeypatch)
+    assert len(noticed) == counted
+
+
 def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, monkeypatch,
                                                                      keyboard):
     """Dictate a username, tab into the password box during the wait: Enter

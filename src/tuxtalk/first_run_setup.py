@@ -114,7 +114,8 @@ def _save_choice(result):
     language = result.get("dictation_language", "")
     # Two or more languages: auto-detect then picks only among them.
     auto_languages = result.get("auto_languages", "")
-    mode = {"language_mode": "auto"} if auto_languages else {}
+    # language too: one set by hand would win over the list (language_and_limit).
+    mode = {"language_mode": "auto", "language": ""} if auto_languages else {}
     try:
         save_changes(model=result["model"], device=result["device"],
                       dictation_language=language, auto_languages=auto_languages, **mode,

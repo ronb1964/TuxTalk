@@ -1,15 +1,17 @@
 """Notice that someone dictates in a second language and ask, once: "Do you
 dictate in English and German?", with No and Yes, use both. Yes saves the
 two as Two or more languages (auto-detect's list); No, and it never asks
-again; no answer, and the count starts over.
+again; no answer, and the count starts over, twice at most, since the
+buttons can't be reached from the keyboard.
 
-Only while one language is set: a dictation of several words heard in
+Only while one language is set: a typed dictation of several words heard in
 another counts, once a recording, and OFFER_AFTER of them in the same one
 bring the question. Whisper says the language it heard (language_limit.Heard);
-Parakeet doesn't, so its letters tell Ukrainian, Russian, Bulgarian and Greek
-apart, and its little words English from German (text_language). The question
-floats like the Remember note (floating_note); where it can't, a notification
-says where the setting is, once.
+Parakeet doesn't, so the letters it wrote, or held back for the user's
+alphabets (engine.letters_held_back), tell Ukrainian, Russian, Bulgarian and
+Greek apart, and its little words English from German (text_language). The
+question floats like the Remember note (floating_note), never over it; where
+it can't float, a notification says where the setting is, once.
 """
 import threading
 import unicodedata
@@ -22,19 +24,21 @@ from . import live_settings as live
 from . import notify as notify_module
 from .floating_note import FloatingNote, gtk_if_it_floats
 from .logger import setup_logger
-from .parakeet_alphabets import ALPHABETS
+from .parakeet_alphabets import ALPHABETS, alphabet_of
 from .recommend import language_name
 
 logger = setup_logger(__name__)
 
 OFFER_AFTER = 3
+UNANSWERED_AT_MOST = 2
 SHOWN_S = 10
 MIN_WORDS = 4
 # Scripts written without spaces between words: a dictation's characters there count.
 _UNSPACED = ("CJK", "HIRAGANA", "KATAKANA", "THAI", "LAO", "KHMER", "MYANMAR")
 MIN_UNSPACED = 8
-# Letters only one of the Cyrillic languages Parakeet knows writes; Bulgarian's
-# ъ counts only without Russian's, which uses it now and then.
+# Letters of Ukrainian's and Russian's own among Parakeet's Cyrillic languages.
+# Bulgarian writes ъ in most sentences, Russian in a few words, so ъ says
+# Bulgarian only without Russian's letters.
 _UKRAINIAN, _RUSSIAN = frozenset("іїєґ"), frozenset("ыэё")
 
 
@@ -44,17 +48,20 @@ class _Watch:
 
     def __init__(self):
         self.lock = threading.Lock()
+        self.usual = None        # the one language set when they were counted
         self.heard = Counter()
-        self.counted = None      # the recording last counted (recording_state.Message)
+        self.counted = None      # the serial of the recording last counted
+        self.unanswered = 0
 
 
 _watch = _Watch()
 _note = FloatingNote(SHOWN_S)
 
 
-def notice(text, message) -> None:
+def notice(text, message, held: str = "") -> None:
     """Count *text*, a dictation typed for the recording *message*, toward
-    the question, and ask it once OFFER_AFTER are in one language. On the
+    the question, and ask it once OFFER_AFTER are in one language. *held* is
+    what Parakeet held back from it (engine.letters_held_back). On the
     dictation worker."""
     settings = live.settings
     # None before the service has read the settings: nothing is counted then.
@@ -64,13 +71,16 @@ def notice(text, message) -> None:
     if len(languages) != 1:
         return
     usual = languages[0]
-    heard = heard_language(text, usual) if several_words(text) else None
+    said = held if several_words(held) else text
+    heard = heard_language(said, usual) if several_words(said) else None
     if heard is None or heard == usual:
         return
     with _watch.lock:
-        if _watch.counted is message:
+        if _watch.usual != usual:
+            _watch.usual, _watch.heard = usual, Counter()
+        if _watch.counted == message.serial:
             return
-        _watch.counted = message
+        _watch.counted = message.serial
         _watch.heard[heard] += 1
         if _watch.heard[heard] < OFFER_AFTER:
             return
@@ -103,10 +113,10 @@ def _by_letters(text: str, usual: str) -> str | None:
     """Greek, or the Cyrillic language whose own letters *text* uses, unless
     *usual* is written in that alphabet already."""
     letters = set(text.lower())
-    names = {unicodedata.name(c, "").split()[0] for c in letters}
-    if "GREEK" in names and usual not in ALPHABETS["GREEK"]:
+    alphabets = {alphabet_of(c) for c in letters}
+    if "GREEK" in alphabets and usual not in ALPHABETS["GREEK"]:
         return "el"
-    if "CYRILLIC" not in names or usual in ALPHABETS["CYRILLIC"]:
+    if "CYRILLIC" not in alphabets or usual in ALPHABETS["CYRILLIC"]:
         return None
     if letters & _UKRAINIAN:
         return "uk"
@@ -122,15 +132,27 @@ def question(usual: str, heard: str) -> str:
 
 def answer(usual: str, heard: str, yes: bool | None) -> None:
     """Act on the user's answer: save the two languages, or never ask again;
-    None, no answer: the count starts over."""
+    None, no answer: asked again after OFFER_AFTER more, unless that was the
+    last time (UNANSWERED_AT_MOST). Yes changes nothing when the languages
+    were set another way while the note showed: the question no longer fits."""
     if yes is None:
         with _watch.lock:
             _watch.heard.clear()
+            _watch.unanswered += 1
+            last = _watch.unanswered >= UNANSWERED_AT_MOST
+        if last:
+            logger.info("The languages question went unanswered again: not asked any more")
+            _save(two_languages_asked=True)
         return
     if not yes:
-        _save(two_languages_asked=True)
+        if not _save(two_languages_asked=True):
+            screen_message.show_over_active_window("Couldn't save your answer", low=True)
         return
-    if not _save(language_mode="auto", two_languages_asked=True,
+    if language_limit.dictated(config.load_config()) != (usual,):
+        logger.info("The languages were set while the question showed; left as they are")
+        return
+    # language too: one set by hand would win over the list (language_and_limit).
+    if not _save(language_mode="auto", language="", two_languages_asked=True,
                  auto_languages=language_limit.to_setting([usual, heard])):
         screen_message.show_over_active_window("Couldn't save your languages", low=True)
         return
@@ -153,14 +175,20 @@ def _save(**changes) -> bool:
 
 def _show_now(usual, heard, report):
     """GTK-thread half of notice(): the note, or the notification where it
-    can't float."""
+    can't float. Not over the Remember note, which is being read: then the
+    next dictation in *heard* asks."""
+    if _note.another_up():
+        with _watch.lock:
+            _watch.heard[heard] = max(_watch.heard[heard], OFFER_AFTER - 1)
+        return False
     Gtk = gtk_if_it_floats()
     if Gtk is None:
-        notify_module.notify(
-            f"Do you dictate in {language_name(heard)} too?",
-            f"To have TuxTalk listen for {language_name(usual)} and {language_name(heard)}, "
-            "pick Two or more languages under Language in Preferences → General.")
-        _save(two_languages_asked=True)
+        if notify_module.notify(
+                f"Do you dictate in {language_name(heard)} too?",
+                f"To have TuxTalk listen for {language_name(usual)} and "
+                f"{language_name(heard)}, pick Two or more languages under Language in "
+                "Preferences → General."):
+            _save(two_languages_asked=True)
         return False
     _note.show(*_build(usual, heard, Gtk), report)
     return False

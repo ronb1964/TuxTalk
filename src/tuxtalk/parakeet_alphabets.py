@@ -38,7 +38,7 @@ def held_back(languages) -> frozenset[str]:
                      if not languages & speakers)
 
 
-def _alphabet(char):
+def alphabet_of(char):
     """The held-back alphabet *char* is a letter of, or None."""
     name = unicodedata.name(char, "")
     return next((alphabet for alphabet in ALPHABETS if name.startswith(alphabet)), None)
@@ -48,23 +48,25 @@ def blocked_pieces(vocab, alphabets) -> np.ndarray:
     """The ids of the pieces in *vocab* (id -> piece) holding a letter of one
     of *alphabets*."""
     return np.array(sorted(pid for pid, piece in vocab.items()
-                           if any(_alphabet(c) in alphabets for c in piece)), dtype=np.int64)
+                           if any(alphabet_of(c) in alphabets for c in piece)), dtype=np.int64)
 
 
 class HeldDecoder:
     """onnx-asr's one-step decoder (asr._decode) with *blocked* pieces never
-    chosen. Records whether it changed a choice, for the log."""
+    chosen. Records each piece it held back (held, their ids), for the log
+    and as a sign of speech in that alphabet (language_offer)."""
 
     def __init__(self, decode, blocked):
         self.plain = decode
         self.blocked = blocked
         self._blocked_ids = frozenset(int(pid) for pid in blocked)
-        self.changed = False
+        self.held = []
 
     def __call__(self, *args, **kwargs):
         logits, step, state = self.plain(*args, **kwargs)
-        if int(np.argmax(logits)) in self._blocked_ids:
-            self.changed = True
+        best = int(np.argmax(logits))
+        if best in self._blocked_ids:
+            self.held.append(best)
         logits = np.array(logits, copy=True)
         logits[self.blocked] = -np.inf
         return logits, step, state

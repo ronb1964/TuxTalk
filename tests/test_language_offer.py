@@ -1,6 +1,7 @@
 """The question about a second language (language_offer.py): TuxTalk hears
 a few dictations in another language and asks, once, whether to listen for
 both."""
+import itertools
 from types import SimpleNamespace
 
 import pytest
@@ -8,7 +9,8 @@ import pytest
 from gi.repository import Gtk
 
 from gtk_text import widgets
-from tuxtalk import config, language_offer
+from tuxtalk import config, language_limit, language_offer, remember_note
+from tuxtalk.correction_watch import Correction
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.language_limit import Heard
@@ -28,8 +30,12 @@ def offer(monkeypatch, tmp_path):
                         lambda fn, *args: shown.append(args[:2]))
     monkeypatch.setattr(language_offer.screen_message, "show_over_active_window",
                         lambda text, **k: said.append(text))
-    return SimpleNamespace(shown=shown, said=said,
-                           dictate=lambda text: language_offer.notice(text, rs.Message()))
+    serials = itertools.count(1)
+
+    def dictate(text, held=""):
+        """*text* typed in a recording of its own."""
+        language_offer.notice(text, rs.Message(serial=next(serials)), held)
+    return SimpleNamespace(shown=shown, said=said, dictate=dictate)
 
 
 @pytest.mark.parametrize("text, heard", [
@@ -50,6 +56,20 @@ def test_the_language_a_dictation_was_heard_in(text, heard):
 def test_cyrillic_isnt_taken_for_another_language_by_someone_who_writes_in_it():
     """A Russian sentence with ъ and no ы read as Bulgarian to a Russian."""
     assert language_offer.heard_language("Объявление в подъезде висит давно.", "ru") is None
+
+
+def test_a_dictation_over_several_lines_is_looked_at_like_any_other():
+    """A line break had no letter's name to read: the dictation, typed
+    already, was reported as failed."""
+    assert language_offer.heard_language("Ich bin\nheute zu Hause.", "en") == "de"
+
+
+def test_what_parakeet_held_back_tells_the_language_it_wrote_over(offer):
+    """Bulgarian from someone set up for English: Parakeet, held from
+    Cyrillic, typed Latin letters. The pieces it held back show what it heard."""
+    for _ in range(language_offer.OFFER_AFTER):
+        offer.dictate("A z s m v k shti dnes", held=" Аз съм вкъщи днес")
+    assert offer.shown == [("en", "bg")]
 
 
 @pytest.mark.parametrize("text, several", [
@@ -74,9 +94,20 @@ def test_three_dictations_in_another_language_bring_the_question(offer):
 def test_a_recording_counts_once(offer):
     """Type at pause hands each phrase over on its own: one long German
     recording asked straight away."""
-    message = rs.Message()
+    message = rs.Message(serial=99)
     for _ in range(5):
         language_offer.notice(GERMAN, message)
+    offer.dictate(GERMAN)
+    assert offer.shown == []
+    offer.dictate(GERMAN)
+    assert offer.shown == [("en", "de")]
+
+
+def test_the_count_starts_over_when_the_language_set_changes(offer, monkeypatch):
+    for _ in range(2):
+        offer.dictate(GERMAN)
+    monkeypatch.setattr(live, "settings", config.Settings(dictation_language="fr"))
+    offer.dictate(GERMAN)
     assert offer.shown == []
 
 
@@ -102,12 +133,27 @@ def test_the_question_names_both_languages(offer):
     assert win.get_accept_focus() is False and not any(b.get_can_focus() for b in buttons.values())
 
 
-def test_yes_listens_for_both_from_then_on(offer):
+@pytest.mark.parametrize("by_hand", [False, True])
+def test_yes_listens_for_both_from_then_on(offer, by_hand):
+    """English picked by hand stayed the one Whisper was told, with the
+    list saved beside it."""
+    if by_hand:
+        config.save_changes(language_mode="manual", language="en")
     _note()[2]["Yes, use both"].clicked()
     saved = config.load_config()
     assert (saved.language_mode, saved.auto_languages, saved.two_languages_asked) == (
         "auto", "en,de", True)
+    assert language_limit.language_and_limit(saved.language,
+                                              language_limit.parse(saved.auto_languages)) == (
+        None, ("en", "de"))
     assert offer.said == ["Now listening for English and German"]
+
+
+def test_yes_leaves_languages_set_meanwhile_alone(offer):
+    """English and Japanese ticked in Preferences while the note showed."""
+    config.save_changes(language_mode="auto", auto_languages="en,ja")
+    _note()[2]["Yes, use both"].clicked()
+    assert config.load_config().auto_languages == "en,ja" and offer.said == []
 
 
 def test_no_means_it_never_asks_again(offer):
@@ -116,11 +162,13 @@ def test_no_means_it_never_asks_again(offer):
     assert saved.two_languages_asked is True and saved.auto_languages == ""
 
 
-def test_no_answer_starts_the_count_over(offer):
-    """Unseen, or not reachable by someone who can't click: nothing is
-    decided, and it can be asked again after three more."""
+def test_no_answer_asks_again_later_and_once_more_at_most(offer):
+    """Unseen, or out of reach of someone who can't click: asked again after
+    three more. The buttons can't be reached from the keyboard, so it
+    stops there rather than come back every few dictations."""
     for _ in range(language_offer.OFFER_AFTER):
         offer.dictate(GERMAN)
+    offer.dictate(GERMAN)                                   # said while the note showed
     _note()[1](None)
     assert config.load_config().two_languages_asked is False
     for _ in range(language_offer.OFFER_AFTER - 1):
@@ -128,13 +176,38 @@ def test_no_answer_starts_the_count_over(offer):
     assert len(offer.shown) == 1
     offer.dictate(GERMAN)
     assert len(offer.shown) == 2
+    _note()[1](None)
+    assert config.load_config().two_languages_asked is True
+
+
+def test_the_question_waits_while_the_remember_note_is_read(offer, monkeypatch):
+    monkeypatch.setattr(remember_note._note, "current", lambda remember: None)
+    for _ in range(language_offer.OFFER_AFTER):
+        offer.dictate(GERMAN)
+    language_offer._show_now(*offer.shown.pop(), None)
+    assert language_offer._note.current is None
+    monkeypatch.setattr(remember_note._note, "current", None)
+    offer.dictate(GERMAN)
+    assert offer.shown == [("en", "de")]
+
+
+def test_a_newer_note_takes_the_place_of_the_question(offer, monkeypatch):
+    """Two notes stacked in one spot, the wrong button under the pointer."""
+    _win, finish, _buttons = _note()
+    monkeypatch.setattr(language_offer._note, "current", finish)
+    win, remember = remember_note._build([Correction("cooper netties", "Kubernetes")], Gtk)
+    remember_note._note.show(win, remember, None)
+    try:
+        assert language_offer._note.current is None
+    finally:
+        remember(None)
 
 
 def test_where_it_cant_float_a_notification_says_where_the_setting_is(offer, monkeypatch):
     told = []
     monkeypatch.setattr(language_offer, "gtk_if_it_floats", lambda: None)
     monkeypatch.setattr(language_offer.notify_module, "notify",
-                        lambda title, body: told.append((title, body)))
+                        lambda title, body: told.append((title, body)) or True)
     language_offer._show_now("en", "de", None)
     assert told == [("Do you dictate in German too?",
                      "To have TuxTalk listen for English and German, pick Two or more "
@@ -142,9 +215,19 @@ def test_where_it_cant_float_a_notification_says_where_the_setting_is(offer, mon
     assert config.load_config().two_languages_asked is True
 
 
-def test_a_full_disk_says_the_languages_werent_saved(offer, monkeypatch):
+def test_with_no_notification_shown_it_isnt_used_up(offer, monkeypatch):
+    """Sway with no notification service: asked once, unseen, never again."""
+    monkeypatch.setattr(language_offer, "gtk_if_it_floats", lambda: None)
+    monkeypatch.setattr(language_offer.notify_module, "notify", lambda title, body: False)
+    language_offer._show_now("en", "de", None)
+    assert config.load_config().two_languages_asked is False
+
+
+@pytest.mark.parametrize("button, said", [("Yes, use both", "Couldn't save your languages"),
+                                          ("No", "Couldn't save your answer")])
+def test_a_full_disk_says_the_answer_wasnt_saved(offer, monkeypatch, button, said):
     def full(**changes):
         raise OSError(28, "No space left on device")
     monkeypatch.setattr(config, "save_changes", full)
-    _note()[2]["Yes, use both"].clicked()
-    assert offer.said == ["Couldn't save your languages"]
+    _note()[2][button].clicked()
+    assert offer.said == [said]

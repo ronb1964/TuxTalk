@@ -85,6 +85,14 @@ def _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, star
     return _heard(_strip_hallucinations(raw, no_speech_prob=no_speech), heard)
 
 
+def letters_held_back() -> str:
+    """What Parakeet on the processor held back from the last dictation, in
+    an alphabet none of the user's languages use, when it wrote other
+    letters instead (ParakeetModel.recognize); "" otherwise and from every
+    other engine. A sign the speech was in that alphabet's language."""
+    return getattr(model, "held_back_text", "")
+
+
 def _heard(raw, language):
     """*raw* as the Heard text of a Whisper dictation in *language*; None for
     nothing heard."""

@@ -75,7 +75,7 @@ class SetupCard(Gtk.Box):
         box.pack_start(self.add_more, False, False, 0)
         return box
 
-    def _add_language(self, _clicked=None):
+    def _add_language(self, _clicked):
         """One more "and [Pick one…]" row, with Remove."""
         row = Gtk.Box(spacing=8)
         row.pack_start(Gtk.Label(label="and"), False, False, 0)
@@ -87,6 +87,7 @@ class SetupCard(Gtk.Box):
         # "and" alone tells a screen reader nothing.
         combo.get_accessible().set_name("Another language you dictate in")
         combo.connect("changed", lambda _c: self.refresh())
+        ui_style.forward_combo_scroll(combo)
         row.pack_start(combo, False, False, 0)
         remove = _button("Remove", lambda _b: self._remove_language(row, combo))
         remove.get_accessible().set_name("Remove this language")
@@ -175,6 +176,8 @@ class SetupCard(Gtk.Box):
         self.lang_combo.set_active_id(self.initial_language)
         lang_label.set_mnemonic_widget(self.lang_combo)
         self.lang_combo.connect("changed", lambda *_: self.refresh())
+        # In a scrolled window: the wheel scrolls it, never changes the language.
+        ui_style.forward_combo_scroll(self.lang_combo)
         lang_row.pack_start(self.lang_combo, False, False, 0)
         # Not the desktop's language: the one spoken into the microphone.
         speak_hint = Gtk.Label(xalign=0)
@@ -202,12 +205,14 @@ class SetupCard(Gtk.Box):
     def result(self):
         """What first run saves (first_run_setup._save_choice): 'model',
         'device', 'dictation_language' and 'auto_languages', the list
-        auto-detect picks from, "" for one language."""
+        auto-detect picks from, "" for one language. A desktop language the
+        pickers don't offer can't go on the list, and a list without it would
+        keep auto-detect from it: no list then, so it picks from them all."""
         setup, languages = self.setup(), self.languages()
+        listed = len(languages) > 1 and all(map(language_limit.offered_code, languages))
         return {'model': setup.model, 'device': setup.device,
                 'dictation_language': languages[0],
-                'auto_languages': (language_limit.to_setting(languages)
-                                   if len(languages) > 1 else "")}
+                'auto_languages': language_limit.to_setting(languages) if listed else ""}
 
     def _on_model_radio(self, radio, model):
         if radio.get_active() and not self._syncing:
