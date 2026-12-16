@@ -54,6 +54,28 @@ def test_a_run_that_ran_nothing_fails(monkeypatch, tmp_path):
     assert stop.value.code == 1
 
 
+def test_a_middle_rerun_is_first_run_and_the_sections_named():
+    """After a fix to one area, every VM runs first run (TuxTalk set up as
+    a full run sets it) and that area, not the whole 45-minute run."""
+    ids = run.section_checks(["mouse", "Desktop commands"])
+    sections = {c.section for c in run.CHECKS if c.id in ids}
+    assert sections == {"First run", "Mouse by voice", "Desktop commands by voice"}
+    order = [c.id for c in run.selected(run.VMS["kde"], ids)]
+    assert order[0] == "welcome" and "mouse_grid_desktop_zoom" in order
+
+
+@pytest.mark.parametrize("name", ["windows-ish", "d"])
+def test_a_section_name_that_isnt_one_stops_the_command_line(monkeypatch, tmp_path, name):
+    """"d" starts Dictation and Desktop commands: run neither by guess."""
+    started = []
+    monkeypatch.setattr(run, "test", lambda *a: started.append(a) or [])
+    monkeypatch.setattr("sys.argv", ["run.py", "test", "kde", "--appimage", str(tmp_path),
+                                     "--sections", name])
+    with pytest.raises(SystemExit) as stop:
+        run.main()
+    assert stop.value.code == 2 and started == []
+
+
 def test_two_runs_started_in_the_same_second_get_folders_of_their_own(monkeypatch, tmp_path):
     monkeypatch.setattr(run, "RUNS", tmp_path / "runs")
     at = datetime(2026, 10, 31, 12, 0, 1)

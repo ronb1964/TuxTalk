@@ -11,6 +11,10 @@
                                for writing checks: run just those checks on the
                                VM as it is now (no revert, no first run),
                                which must be running that VM's desktop
+  run.py test VM... --appimage PATH --sections NAME,NAME...
+                               the middle rerun: first run, then only those
+                               sections (a name's start is enough, as
+                               "mouse" for Mouse by voice), on every VM named
   run.py report RUN_FOLDER     rebuild a run's report.html
   run.py hold VM... --by WHO   keep runs off the VMs while WHO works on them
                                by hand, until stopped (Ctrl+C or kill)
@@ -148,6 +152,22 @@ def selection_problem(keys, only):
     return None
 
 
+def section_checks(names):
+    """The ids of the checks in First run and in the sections *names* start
+    (case ignored): after a fix, only the part of the run it touched, with
+    TuxTalk set up first as a full run does. Raises ValueError for a name
+    that starts no section or more than one."""
+    chosen = {"First run"}
+    for name in names:
+        matches = [section for section in SECTION_ORDER
+                   if section.lower().startswith(name.strip().lower())]
+        if len(matches) != 1:
+            raise ValueError(f"{name!r} names {len(matches)} sections; they are: "
+                             + ", ".join(SECTION_ORDER))
+        chosen.add(matches[0])
+    return {c.id for c in CHECKS if c.section in chosen}
+
+
 def new_run_folder(started):
     """A folder of this run's own, named after when it started: a quick
     rerun never mixes its results and screenshots with the last one's."""
@@ -274,6 +294,8 @@ def main():
     t.add_argument("--keep-running", action="store_true", help="leave the VMs on afterwards")
     t.add_argument("--as-is", action="store_true", help="use the VM as it is: no revert")
     t.add_argument("--only", type=lambda text: set(text.split(",")), help="check ids to run")
+    t.add_argument("--sections", type=lambda text: text.split(","),
+                   help="first run, then only these sections")
     r = sub.add_parser("report")
     r.add_argument("folder", type=Path)
     h = sub.add_parser("hold")
@@ -282,6 +304,11 @@ def main():
     sub.add_parser("held")
     args = parser.parse_args()
     stop_on_signals()
+    if args.command == "test" and args.sections:
+        try:
+            args.only = (args.only or set()) | section_checks(args.sections)
+        except ValueError as problem:
+            parser.error(str(problem))
     if args.command == "test" and (problem := selection_problem(args.vms, args.only)):
         parser.error(problem)
     try:

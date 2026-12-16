@@ -244,6 +244,9 @@ It counts as a flake only if it passes three times alone; say so in the report.
   Then the suite on Arch's current library versions
   (`~/.cache/tuxtalk-arch-venv`, `PYTHONPATH=./src` only; CODE_HEALTH row 82 b).
 - Every fail is fixed (back to Step 2) or explained to Ron before Step 5.
+  A rebuild for a fix that touches one area reruns first run and that area
+  on every VM, not the whole round: the same four lanes with `--sections
+  mouse,desktop` (a section name's start), about 15 minutes a VM.
   "Misheard" is the computer voice, not TuxTalk.
 - Then give Ron only what the VMs can't do (the report's last section: the
   graphics card, the real password, his own voice, real apps, the AI features,
