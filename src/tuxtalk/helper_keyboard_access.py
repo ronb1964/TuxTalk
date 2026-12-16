@@ -26,7 +26,8 @@ import grp
 import os
 import struct
 
-from .hotkey_helper import SYS_CHAR_DIR, UDEV_DATA_DIR, made_through_uinput, udev_seat
+from .hotkey_helper import (DEFAULT_SEAT_FILE, SYS_CHAR_DIR, UDEV_DATA_DIR, made_through_uinput,
+                            read_active_uid, udev_seat)
 from .keyboard_devices import has_letter_keys, is_pointer
 from .logger import setup_logger
 
@@ -185,6 +186,13 @@ def read_only_keyboards(input_dir="/dev/input", sys_dir="/sys/class/input", grou
             if not writable and _is_keyboard(sys_dir, os.path.basename(node))
             and not _is_mouse(sys_dir, os.path.basename(node))
             and udev_seat(st.st_rdev, udev_dir) == "seat0"]
+
+
+def someone_else_at_the_screen(seat_file=DEFAULT_SEAT_FILE):
+    """Whether logind says another user's session is in front (a switch of
+    users): the hotkey helper answers only the user at the screen."""
+    active = read_active_uid(seat_file)
+    return active is not None and active != os.getuid()
 
 
 def keyboard_plugged_in(input_dir="/dev/input", sys_dir="/sys/class/input",

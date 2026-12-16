@@ -330,6 +330,9 @@ before 0.15.0, so older entries use that name.
 - On a first run that makes your icons folder (openSUSE's Plasma, say), the
   menu, title bar and taskbar show TuxTalk's icon at once, not from the next
   login.
+- A TuxTalk that starts while another user's session is in front (a switch of
+  users) no longer says the hotkey helper isn't answering: it answers only the
+  user at the screen, and the keys work once you're back.
 
 ## [0.28.0] - 2026-12-11
 

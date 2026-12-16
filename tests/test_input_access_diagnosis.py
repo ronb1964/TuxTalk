@@ -102,10 +102,11 @@ def test_a_system_with_no_input_group_is_sent_to_report_a_problem(monkeypatch):
 SYSTEM_CHECK = "Open Preferences → System → System check."
 
 
-def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True):
+def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True, away=False):
     """What the user is told when the service starts after setup with a hold
     key chosen and *devices* to read: the notifications as (title, body).
-    *plugged_in*: whether a keyboard is there, readable or not."""
+    *plugged_in*: whether a keyboard is there, readable or not; *away*:
+    another user's session is in front."""
     from tuxtalk import first_run_marker, helper_keyboard_access, hotkeys, notify
     from tuxtalk.config import Settings
 
@@ -114,6 +115,7 @@ def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True):
     monkeypatch.setattr(first_run_marker, "is_first_run", lambda: False)
     monkeypatch.setattr(secure_input, "can_install", lambda: (True, ""))
     monkeypatch.setattr(helper_keyboard_access, "keyboard_plugged_in", lambda: plugged_in)
+    monkeypatch.setattr(helper_keyboard_access, "someone_else_at_the_screen", lambda: away)
     hotkeys._keys_to_watch(Settings(hotkey=hold_key), devices)
     return sent
 
@@ -152,6 +154,23 @@ def test_a_hotkey_helper_that_isnt_answering_tells_the_user(monkeypatch, tmp_pat
     (title, body), = _service_start(monkeypatch, [_helper(tmp_path, False, None)])
     assert title == "TuxTalk can't read your keyboard"
     assert body == f"{uinput_helper.HELPER_NOT_ANSWERING}. {SYSTEM_CHECK}"
+
+
+def test_a_helper_silent_while_another_user_is_at_the_screen_says_nothing(monkeypatch,
+                                                                           tmp_path):
+    """The helper answers only the user at the screen, so a service that
+    starts while its user is switched away isn't told it's broken."""
+    assert _service_start(monkeypatch, [_helper(tmp_path, False, None)], away=True) == []
+
+
+def test_logind_naming_another_user_means_someone_else_is_at_the_screen(tmp_path):
+    from tuxtalk.helper_keyboard_access import someone_else_at_the_screen
+    seat = tmp_path / "seat0"
+    assert not someone_else_at_the_screen(str(seat))        # no answer: not known
+    seat.write_text(f"ACTIVE_UID={os.getuid()}\n")
+    assert not someone_else_at_the_screen(str(seat))
+    seat.write_text(f"ACTIVE_UID={os.getuid() + 1}\n")
+    assert someone_else_at_the_screen(str(seat))
 
 
 def test_the_welcome_screen_gives_a_silent_helper_the_same_advice(monkeypatch, tmp_path):

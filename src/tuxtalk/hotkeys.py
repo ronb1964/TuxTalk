@@ -833,10 +833,14 @@ def _why_no_hotkey_reaches_us(hold_key: str, devices):
     service reads no keyboard while one is plugged in. With none plugged
     in yet (a Bluetooth one connects after login) nothing is wrong: the
     rescan, or the helper, picks it up when it comes."""
-    from .helper_keyboard_access import keyboard_plugged_in
+    from .helper_keyboard_access import keyboard_plugged_in, someone_else_at_the_screen
     from .hotkey_helper_client import HelperKeyboard
     helper = next((dev for dev in devices if isinstance(dev, HelperKeyboard)), None)
     if helper is not None and helper.sock is None:
+        if someone_else_at_the_screen():
+            logger.info("Another user is at the screen, so the hotkey helper doesn't "
+                        "answer; the hotkeys work once this session is in front again")
+            return None
         return _from_system_check(uinput_helper.HELPER_NOT_ANSWERING)
     reads_none = not devices if helper is None else helper.helper_keyboards == 0
     if not reads_none:
