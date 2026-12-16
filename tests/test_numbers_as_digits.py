@@ -199,6 +199,8 @@ def test_a_time_after_to_ends_a_range_whichever_way_numbers_are_written(small_as
     ("See you at 7.30pm tomorrow", "See you at 7:30pm tomorrow"),
     ("Wake up at 7.30.", "Wake up at 7:30."),
     ("Meet at\t7.30.", "Meet at\t7:30."),
+    ("Let's eat around 7.30.", "Let's eat around 7:30."),
+    ("The prices went up. Be home by 7.30.", "The prices went up. Be home by 7:30."),
 ])
 def test_a_time_parakeet_wrote_with_a_dot_gets_its_colon(text, expected, small_as_words):
     """Parakeet writes a spoken "seven thirty" as "7.30"; every VM run's
@@ -210,6 +212,9 @@ def test_a_time_parakeet_wrote_with_a_dot_gets_its_colon(text, expected, small_a
     "Shares closed at 2.30.", "The price went up by 1.30.", "Sold at 3.15 each.",
     "Bananas at 2.30 a pound.", "It grew at 1.30 percent.", "He finished at 9.45 seconds.",
     "Weight at 1.30 g.", "Tickets are priced at 10.00 at the door.", "Interest at 2.30%.",
+    "Multiply it by 1.15 to get the total.", "Divide by 2.45 first.",
+    "Scale the image by 1.30.", "The euro is around 1.15 against the dollar.",
+    "The stock opened at 2.30.", "Value at 1.30 USD.",
 ])
 def test_an_amount_written_like_a_time_keeps_its_dot(text):
     assert to_digits(text, "en") == text

@@ -148,30 +148,43 @@ _UNITS = frozenset({
 # "at 7.30": Parakeet writes a spoken "seven thirty" with a dot. Only on the
 # quarter hour after a time word, and not when it's an amount: before what
 # it counts ("at 1.30 a share", "at 9.45 seconds") or after what has a price
-# or a level ("priced at 4.15", "went up by 1.30"). Where it can't tell, the
-# dot stays as written. A spoken "ten" is "10", never "10.00".
+# or a level ("priced at 4.15", "went up by 1.30"), or after "by" or "around"
+# in a sentence about sums or money ("multiply it by 1.15", "the euro is
+# around 1.15": Whisper writes a spoken "one point one five" so). A spoken
+# "ten" is "10", never "10.00".
 _RE_DOTTED_TIME = re.compile(
     r"\b(?:(\w+)\s+)?(at|by|until|till|before|after|around)\s+(0?[1-9]|1[0-2])\.(15|30|45)"
     r"(?![.,]?\d)(?!\s*(?:%|(?:percent|per|times|dollars?|euros?|pounds?|cents?|bucks|"
     r"points?|seconds?|minutes?|kilos?|miles?|meters?|metres?|inch(?:es)?|feet|foot|"
     r"degrees?|each(?!\s+\w)|(?:a|an|each)\s+(?:share|piece|unit|item|pound|kilo|"
-    r"gallon|litre|liter|ticket|head|person|box|pack)s?|"
+    r"gallon|litre|liter|ticket|head|person|box|pack)s?|usd|eur|gbp|cad|aud|chf|jpy|"
     + "|".join(sorted(_UNITS - {"am", "pm"})) + r")\b))", re.IGNORECASE)
 # Before at: what has a price. Before by: what goes up or down by an amount.
 _AMOUNT_BEFORE = {
-    "at": frozenset({"priced", "price", "cost", "costs", "closed", "trading", "trades",
-                     "traded", "sold", "sells", "selling", "bought", "odds", "valued",
-                     "rated", "paid"}),
+    "at": frozenset({"priced", "price", "cost", "costs", "closed", "opened", "opens", "trading",
+                     "trades", "traded", "sold", "sells", "selling", "bought", "odds", "valued",
+                     "value", "rated", "paid"}),
     "by": frozenset({"up", "down", "rose", "fell", "dropped", "increased", "decreased",
                      "grew", "raised", "cut"}),
 }
 
 
+# Earlier in the sentence, what makes "by 1.15" or "around 1.15" a number.
+_RE_SUMS_OR_MONEY = re.compile(
+    r"\b(?:multipl\w*|divid\w*|scal\w*|times|factor|ratio|rate|exchange|euros?|"
+    r"dollars?|pounds?|yen|francs?|prices?|stocks?|shares?|index)\b", re.IGNORECASE)
+
+
 def _dotted_time(m: re.Match) -> str:
     """The time *m* (_RE_DOTTED_TIME) with a colon, or as written when the
-    word before says it's an amount. Whatever space was there stays (a Tab
-    said before the time is a Tab)."""
-    if (m[1] or "").lower() in _AMOUNT_BEFORE.get(m[2].lower(), ()):
+    word before says it's an amount, or for "by" and "around", the sentence
+    is about sums or money. Whatever space was there stays (a Tab said
+    before the time is a Tab)."""
+    word = m[2].lower()
+    if (m[1] or "").lower() in _AMOUNT_BEFORE.get(word, ()):
+        return m[0]
+    sentence = re.split(r"[.!?]\s", m.string[:m.start()])[-1]
+    if word in ("by", "around") and _RE_SUMS_OR_MONEY.search(sentence + " " + (m[1] or "")):
         return m[0]
     dot = m.start(4) - 1 - m.start()
     return m[0][:dot] + ":" + m[0][dot + 1:]
