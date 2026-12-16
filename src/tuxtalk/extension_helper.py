@@ -4,6 +4,7 @@ version is, it installs the checkout's copy; otherwise it's downloaded from
 the latest release and checked against the release's SHA256SUMS.txt.
 """
 
+import json
 import logging
 import os
 import shutil
@@ -117,13 +118,46 @@ def _swap_paths():
             os.path.join(ext_dir, f".{EXTENSION_UUID}.new"))
 
 
+# Far above the extension's own size (under 100 KB, four files): a release
+# archive past these is damaged, and unpacking it could fill the disk.
+_MOST_UNPACKED_BYTES = 20 * 1024 * 1024
+_MOST_FILES = 200
+
+
+def _check_is_extension(folder: str) -> None:
+    """Raise ValueError unless *folder* holds TuxTalk's extension: a
+    metadata.json naming its UUID, and its extension.js. A release archive
+    packed wrong would otherwise replace a working install with nothing
+    GNOME can load."""
+    try:
+        with open(os.path.join(folder, "metadata.json"), encoding="utf-8") as f:
+            uuid = json.load(f).get("uuid")
+    except (OSError, ValueError, AttributeError) as e:
+        raise ValueError(f"no readable metadata.json in {folder}: {e}") from e
+    if uuid != EXTENSION_UUID:
+        raise ValueError(f"{folder} holds the extension {uuid!r}, not {EXTENSION_UUID}")
+    if not os.path.isfile(os.path.join(folder, "extension.js")):
+        raise ValueError(f"no extension.js in {folder}")
+
+
+def _check_archive_size(archive) -> None:
+    """Raise ValueError when the zipfile *archive* would unpack to more than
+    an extension could be."""
+    members = archive.infolist()
+    unpacked = sum(member.file_size for member in members)
+    if len(members) > _MOST_FILES or unpacked > _MOST_UNPACKED_BYTES:
+        raise ValueError(f"the extension archive would unpack to {len(members)} files, "
+                         f"{unpacked} bytes")
+
+
 def _swap_in(source_dir):
-    """Put a copy of *source_dir* in the extension's place, the old one going
-    only once the new one is in its place: removed first, a copy that failed
-    partway (a full disk) left GNOME with no TuxTalk menu at all. Installs
-    take turns (Preferences and first run at once used each other's
-    folders)."""
+    """Put a copy of *source_dir*, checked to be the extension, in its
+    place, the old one going only once the new one is there: removed first,
+    a copy that failed partway (a full disk) left GNOME with no TuxTalk menu
+    at all. Installs take turns (Preferences and first run at once used each
+    other's folders)."""
     from . import download_utils
+    _check_is_extension(source_dir)
     target, old, staging = _swap_paths()
     with download_utils.install_turn("extension", "the GNOME extension", wait_s=INSTALL_WAIT_S):
         # GNOME keeps its menu even if this copy fails.
@@ -267,6 +301,7 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
             # Extract zip
             extract_dir = os.path.join(temp_dir, 'extracted')
             with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+                _check_archive_size(zip_ref)
                 zip_ref.extractall(extract_dir)
 
             # Find extension directory in extracted files

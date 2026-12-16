@@ -14,7 +14,7 @@ def extensions(tmp_path, monkeypatch):
     monkeypatch.setattr(gnome_extensions, "get_extension_dir", lambda: str(ext_dir))
     source = tmp_path / "source"
     source.mkdir()
-    (source / "metadata.json").write_text('{"version": 2}')
+    (source / "metadata.json").write_text(f'{{"uuid": "{eh.EXTENSION_UUID}", "version": 2}}')
     (source / "extension.js").write_text("// new")
     return ext_dir, source
 
@@ -250,3 +250,29 @@ def test_a_checkout_copy_gnome_wont_turn_on_isnt_downloaded_again(extensions, mo
     shown = []
     assert eh.install_extension(lambda message, percent: shown.append(message)) is False
     assert downloaded == [] and shown[-1] == "GNOME wouldn't turn the extension on"
+
+
+@pytest.mark.parametrize("packed", ["no metadata", "another uuid", "no extension.js"])
+def test_an_archive_without_the_extension_leaves_the_installed_one(extensions, packed):
+    """A release archive packed wrong (no folder of the extension's UUID, or
+    files missing) replaced a working install with nothing GNOME could load."""
+    ext_dir, source = extensions
+    assert eh.install_extension_from_local(str(source), auto_enable=False)
+    wrong = source.parent / "wrong"
+    wrong.mkdir()
+    if packed != "no metadata":
+        uuid = "someone@else" if packed == "another uuid" else eh.EXTENSION_UUID
+        (wrong / "metadata.json").write_text(f'{{"uuid": "{uuid}"}}')
+    if packed != "no extension.js":
+        (wrong / "extension.js").write_text("// wrong")
+    assert eh.install_extension_from_local(str(wrong), auto_enable=False) is False
+    assert (ext_dir / eh.EXTENSION_UUID / "extension.js").read_text() == "// new"
+
+
+def test_an_archive_that_would_fill_the_disk_isnt_unpacked(tmp_path):
+    import zipfile
+    path = tmp_path / "big.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{eh.EXTENSION_UUID}/extension.js", b"\0" * (eh._MOST_UNPACKED_BYTES + 1))
+    with zipfile.ZipFile(path) as z, pytest.raises(ValueError):
+        eh._check_archive_size(z)
