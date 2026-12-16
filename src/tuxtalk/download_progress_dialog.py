@@ -311,11 +311,13 @@ class UnifiedDownloadDialog:
                 widgets['progress'].set_fraction(1.0)
                 widgets['progress'].set_text("100%")
                 widgets['cancel_btn'].set_label("Done")
+                widgets['cancel_btn'].get_accessible().set_name(f"{task.name} done")
             else:
                 why = failure_reason(*task.last_report) or "Failed"
                 widgets['status'].set_markup('<span size="small" color="#ff6b6b">❌ '
                                              f'{GLib.markup_escape_text(why)}</span>')
                 widgets['cancel_btn'].set_label("Failed")
+                widgets['cancel_btn'].get_accessible().set_name(f"{task.name} failed")
 
             # Check if all tasks are done
             self._check_all_complete()

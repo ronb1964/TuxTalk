@@ -355,6 +355,22 @@ def test_a_screen_reader_can_tell_each_downloads_bar_and_cancel_apart():
                      ("Cancel Speech model", "Speech model")]
 
 
+def test_a_finished_download_no_longer_reads_as_its_cancel(monkeypatch):
+    """The button shows Done or Failed, and a screen reader read "Cancel
+    Speech model" still."""
+    dlg = UnifiedDownloadDialog.__new__(UnifiedDownloadDialog)
+    dlg.task_widgets = {}
+    done, failed = _task("Speech model"), _task("Graphics engine")
+    for task in (done, failed):
+        dlg._create_task_widget(task)
+    monkeypatch.setattr(dlg, "_check_all_complete", lambda: None)
+    monkeypatch.setattr("tuxtalk.download_progress_dialog.GLib.idle_add", lambda fn: fn())
+    dlg._mark_task_complete(done, True)
+    dlg._mark_task_complete(failed, False)
+    assert [dlg.task_widgets[t]["cancel_btn"].get_accessible().get_name()
+            for t in (done, failed)] == ["Speech model done", "Graphics engine failed"]
+
+
 def test_the_extension_task_shows_why_its_install_failed(monkeypatch):
     """A checksum or turn-on failure read only "Installation failed"."""
     from tuxtalk import download_progress_dialog, extension_helper
