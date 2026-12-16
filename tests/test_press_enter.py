@@ -176,15 +176,17 @@ def test_a_recording_that_lost_audio_is_typed_but_not_sent(monkeypatch):
     assert told == ["lost_audio"]                       # "Not sent: some of the sound was lost"
 
 
-def _first_block_dropped(monkeypatch, came):
+def _first_block_dropped(monkeypatch, came, opened_in=0.0):
     """A recording whose stream reported a drop with its first block, which
-    came *came* seconds after it started (None: unknown)."""
+    came *came* seconds after the stream started (None: unknown), the stream
+    *opened_in* seconds after the key press."""
     import types
     from tuxtalk import recording
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(rs.state, "is_recording", True)
     rec = rs.state.current
-    rec.press_t0 = None if came is None else time.monotonic() - came
+    rec.stream_started_at = None if came is None else time.monotonic() - came
+    rec.press_t0 = time.monotonic() - (came or 0) - opened_in
     recording._sd_callback(rec, np.zeros((320, 1), np.int16), 320, None,
                            types.SimpleNamespace(input_overflow=True))
     monkeypatch.setattr(rs.state, "is_recording", False)
@@ -200,6 +202,15 @@ def test_a_drop_as_the_stream_starts_doesnt_hold_the_send(monkeypatch):
     assert rec.overflows == [0.0] and not rec.message.lost_audio
     events = _dictate(monkeypatch, "Hello there", prepared=lambda r: r + ". ")
     assert events[-1] == ("enter", "Send each dictation automatically is on")
+
+
+def test_a_microphone_slow_to_open_doesnt_hold_the_send(monkeypatch):
+    """A Bluetooth or USB microphone waking up took longer than the first
+    block's window just to open, and the send was held as if the computer
+    had stalled."""
+    from tuxtalk.recording import FIRST_BLOCK_S
+    rec = _first_block_dropped(monkeypatch, came=FIRST_BLOCK_S - 0.05, opened_in=0.6)
+    assert not rec.message.lost_audio
 
 
 @pytest.mark.parametrize("late", [0.05, None])

@@ -123,9 +123,11 @@ class Recording:
     held_send: bool = False
     # When it started, a moment after its key went down (time.monotonic(),
     # as a clock change mustn't turn a tap into a dictation): what the
-    # hold's length is timed from, for the shortest hold, and how soon its
-    # first block came (recording._came_at_the_start).
+    # hold's length is timed from, and for the shortest hold.
     press_t0: float | None = None
+    # When its microphone stream was started (time.monotonic()), what its
+    # first block is timed from (recording._came_at_the_start).
+    stream_started_at: float | None = None
     # When its hold key came up (time.monotonic()) while the stop waits for
     # the key to come down again (hotkeys.REPRESS_S): the hold is timed to
     # here, not to the stop.
@@ -139,7 +141,7 @@ class Recording:
     # reported dropping audio (recording._sd_callback; logged when it stops).
     samples_heard: int = 0
     overflows: list = field(default_factory=list, repr=False)
-    # How long after press_t0 its first block came, when a drop came with it
+    # How long after stream_started_at its first block came, when a drop came with it
     # (recording._came_at_the_start).
     first_block_after: float | None = None
     # finish_capture took its audio (under type_at_pause.chunk_lock): a

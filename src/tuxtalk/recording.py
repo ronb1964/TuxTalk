@@ -265,11 +265,11 @@ FIRST_BLOCK_S = 0.15
 
 def _came_at_the_start(rec) -> bool:
     """Whether *rec*'s first block, arriving now, came within FIRST_BLOCK_S
-    of its start (a clock the wall clock's changes don't move); False when
-    that moment is unknown. How soon is kept for the log."""
-    if rec.press_t0 is None:
+    of its stream's start (a clock the wall clock's changes don't move);
+    False when that moment is unknown. How soon is kept for the log."""
+    if rec.stream_started_at is None:
         return False
-    rec.first_block_after = time.monotonic() - rec.press_t0
+    rec.first_block_after = time.monotonic() - rec.stream_started_at
     return 0 <= rec.first_block_after <= FIRST_BLOCK_S
 
 
@@ -357,6 +357,10 @@ def open_input_stream(rec, device_idx) -> None:
     rec.stream = sd.InputStream(callback=functools.partial(_sd_callback, rec), dtype='int16',
                                 device=device_idx, channels=CHANNELS,
                                 samplerate=rec.samplerate)
+    # The first block is timed from here: asking for the default microphone
+    # and opening it can take longer than FIRST_BLOCK_S on their own (a
+    # Bluetooth or USB one waking up).
+    rec.stream_started_at = time.monotonic()
     mic_stream.start(rec.stream)
 
 
@@ -661,7 +665,8 @@ def finish_capture(rec, beeps_on: bool, notify_on: bool):
         times = ", ".join(f"{at:.2f}" for at in overflows[:10])
         more = f" (and {len(overflows) - 10} more)" if len(overflows) > 10 else ""
         first = rec.first_block_after
-        began = "" if first is None else f"; the first block came {first:.3f} s after the start"
+        began = ("" if first is None
+                 else f"; the first block came {first:.3f} s after the stream started")
         logger.info(f"The microphone dropped audio {len(overflows)} time(s), after "
                     f"{times} s of the recording{more}{began}")
     if rec.message.lost_audio:

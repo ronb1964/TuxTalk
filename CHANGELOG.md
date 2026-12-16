@@ -295,6 +295,8 @@ before 0.15.0, so older entries use that name.
   for a "Shift+Ctrl+Shift+K" shortcut when voice editing is on.
 - With Vulkan as the device, a model that isn't downloaded falls back to
   Large-v3 when its Vulkan download is there, not to a smaller model.
+- A Bluetooth or USB microphone slow to wake up no longer holds back "Send each
+  dictation automatically" as if sound had been lost.
 
 ## [0.28.0] - 2026-12-11
 
