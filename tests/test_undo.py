@@ -46,6 +46,9 @@ def test_counted_words_digit_form():
     ("Delete the last 1-2 words.", "en"),
     ("Undo last 1,000 words.", "en"),
     ("Die letzten 1,5 Wörter löschen.", "de"),
+    ("Delete last .5 words.", "en"),
+    ("--delete-all", "en"),
+    ("clear-all", "en"),
 ])
 def test_a_number_with_a_point_comma_or_dash_in_it_deletes_nothing(said, lang):
     """Read without its punctuation, "1.5" was 15 words, "1-2" 12: far more
@@ -386,3 +389,13 @@ def test_deleting_the_last_sentence_stops_at_a_german_closing_quote():
     """„Hallo.“ ends a sentence; without “ as a closer the whole text went."""
     text = "Er sagte „Hallo.“ Danach ging er. "
     assert text[:len(text) - calculate_undo_length(text, "sentence", 1)] == "Er sagte „Hallo.“ "
+
+
+@pytest.mark.parametrize("said", ["Clear all.", "“Delete everything!”", "  delete last word, "])
+def test_the_engines_marks_around_a_command_still_leave_it_a_command(said):
+    assert detect_undo_command(said) is not None
+
+
+def test_undoing_a_sentence_stops_at_a_line_break_said_after_a_single_letter():
+    text = "Choose plan A.\nB. is the backup."
+    assert text[:len(text) - calculate_undo_length(text, "sentence", 1)] == "Choose plan A.\n"

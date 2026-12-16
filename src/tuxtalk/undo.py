@@ -66,6 +66,10 @@ _GERMAN_UNIT_RE = re.compile(
 )
 
 
+_EDGE_MARKS = r"""[\s.,!?;:…"'“”„«»¿¡]*"""
+_EDGES = re.compile(rf"^{_EDGE_MARKS}|{_EDGE_MARKS}$")
+
+
 def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | None:
     """
     Check if the raw transcription is an undo command, in English or, when
@@ -75,10 +79,14 @@ def detect_undo_command(raw_text: str, lang: str = "en") -> tuple[str, int] | No
     - undo_type: 'word', 'sentence', 'paragraph', or 'everything'
     - count: how many units to remove (always 1 for 'everything')
     """
-    # Punctuation becomes a space, not nothing: taken out, "1.5", "1-2" and
-    # German's "1,5" read as 15, 12 and 15 words to delete. Split, they're
-    # no count the command takes, so they're typed as said.
-    normalized = ' '.join(re.sub(r'[^\w\s]', ' ', raw_text.lower()).split())
+    # A command is words alone: a mark inside it ("1.5", ".5", German's
+    # "1,5", "--delete-all", "clear-all") makes it text to type, never a
+    # count or a clear. Only the engine's sentence marks and quotes around
+    # it go.
+    said = _EDGES.sub('', raw_text.lower())
+    if re.search(r'[^\w\s]', said):
+        return None
+    normalized = ' '.join(said.split())
     return (_german_undo(normalized) if lang == "de" else None) or _english_undo(normalized)
 
 
@@ -201,6 +209,10 @@ def _is_sentence_end(text: str, i: int) -> bool:
     if nxt and not nxt.isspace():
         return False
 
+    # A line break said after it ends it, whatever came before ("Plan A.").
+    if text[end:].lstrip(' \t')[:1] == '\n':
+        return True
+
     if prev.isalpha() and (prev2 == '.' or not prev2.isalnum()):
         return _ends_after_a_letter(text, i, text[end:].lstrip())
 
@@ -210,7 +222,7 @@ def _is_sentence_end(text: str, i: int) -> bool:
 # A single letter and its period, as in a spaced abbreviation (German's
 # "z. B.", "d. h.") or initials ("J. R. R. Tolkien"): just before the letter
 # at hand, or the next word.
-_INITIAL_BEFORE = re.compile(r"(?:^|[\s(])[^\W\d_]\.\s+$")
+_INITIAL_BEFORE = re.compile(r"(?:^|[\s(])[^\W\d_]\.[ \t]+$")
 _INITIAL_AFTER = re.compile(r"[^\W\d_]\.(?:\s|$)")
 
 
