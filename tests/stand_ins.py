@@ -101,9 +101,10 @@ def held_timers(monkeypatch):
 def tabbed_window(*names):
     """Preferences with only its tabs, named *names* in order: enough for
     PreferencesWindow.select_tab."""
-    notebook = Gtk.Notebook()
+    notebook, pages = Gtk.Notebook(), {}
     for name in names:
         page = Gtk.Box()
         page.show()          # GtkNotebook won't switch to a hidden page
         notebook.append_page_menu(page, Gtk.Label(label=f"🔹  {name}"), Gtk.Label(label=name))
-    return types.SimpleNamespace(notebook=notebook)
+        pages[name.lower()] = page
+    return types.SimpleNamespace(notebook=notebook, _tab_pages=pages)

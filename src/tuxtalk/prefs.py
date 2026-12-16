@@ -366,25 +366,28 @@ class PreferencesWindow:
         the experiments, the numbers, and the computer itself."""
         notebook = self.notebook = Gtk.Notebook()
         self._tabs = []     # (tab, its page)
+        # select_tab's names, which are English whatever the desktop's language.
+        self._tab_pages = {}
 
-        def add(tab, name, icon, page):
-            # The icon tells the tabs apart at a glance; a screen reader, the
-            # search and select_tab get the name alone (the menu label). The
-            # tab itself is what a screen reader reads, not its label.
+        def add(tab, key, name, icon, page):
+            # The icon tells the tabs apart at a glance; a screen reader and
+            # the search get the name alone (the menu label). The tab itself
+            # is what a screen reader reads, not its label.
             notebook.append_page_menu(page, Gtk.Label(label=f"{icon}  {name}"),
                                       Gtk.Label(label=name))
             Atk.Object.ref_accessible_child(notebook.get_accessible(),
                                             notebook.page_num(page)).set_name(name)
             self._tabs.append((tab, page))
+            self._tab_pages[key] = page
 
         self.ai = AiSwitch(self)        # the AI's boxes on Text and Labs
         self.dictation_tab = DictationTab(self)
         self.audio_tab = AudioTab(self)
         self.text_tab = TextTab(self)
-        for tab, name, icon in ((self.dictation_tab, tr("Dictation"), "🎙️"),
-                                (self.audio_tab, tr("Sound"), "🔊"),
-                                (self.text_tab, tr("Text"), "✍️")):
-            add(tab, name, icon, self._scrollable_tab(tab.build()))
+        for tab, key, name, icon in ((self.dictation_tab, "dictation", tr("Dictation"), "🎙️"),
+                                     (self.audio_tab, "sound", tr("Sound"), "🔊"),
+                                     (self.text_tab, "text", tr("Text"), "✍️")):
+            add(tab, key, name, icon, self._scrollable_tab(tab.build()))
 
         # Words tab (Your Words and the snippets). Its lists have scrolls of
         # their own, which the wheel must still reach, so the page scroll leaves
@@ -393,19 +396,20 @@ class PreferencesWindow:
         self.words_tab = WordsTab(self)
         words_page = self._scrollable_tab(self.words_tab.build(), capture_wheel=False)
         words_page.set_propagate_natural_height(True)
-        add(self.words_tab, tr("Words"), "📖", words_page)
+        add(self.words_tab, "words", tr("Words"), "📖", words_page)
 
         tabs = []
         # No Labs on the Flatpak: its portal input can't see Shift or send
         # Ctrl+C, so none of the experiments work there yet.
         self.labs_tab = None if os.environ.get("FLATPAK_ID") else LabsTab(self)
         if self.labs_tab is not None:
-            tabs.append((self.labs_tab, tr("Labs"), "🧪"))
+            tabs.append((self.labs_tab, "labs", tr("Labs"), "🧪"))
         self.stats_tab = StatsTab(self)
         self.system_tab = SystemTab(self)
-        tabs += [(self.stats_tab, tr("Stats"), "📊"), (self.system_tab, tr("System"), "🛠️")]
-        for tab, name, icon in tabs:
-            add(tab, name, icon, self._scrollable_tab(tab.build()))
+        tabs += [(self.stats_tab, "stats", tr("Stats"), "📊"),
+                 (self.system_tab, "system", tr("System"), "🛠️")]
+        for tab, key, name, icon in tabs:
+            add(tab, key, name, icon, self._scrollable_tab(tab.build()))
         # Connected once every tab is built: appending the first page shows it.
         notebook.connect("switch-page", self.on_tab_switched)
         return notebook
@@ -501,14 +505,15 @@ class PreferencesWindow:
         return True  # consume so child widgets never act on the scroll
 
     def select_tab(self, name):
-        """Show the tab named *name* (case-insensitive). Looked up by name so
-        adding a tab can't make --tab or bring_to_front open the wrong one."""
+        """Show the tab named *name*, its English name in any case, whatever
+        the desktop's language. Looked up by name so adding a tab can't make
+        --tab or bring_to_front open the wrong one."""
         name = _FORMER_TAB_NAMES.get(name.lower(), name.lower())
-        for i in range(self.notebook.get_n_pages()):
-            if self.notebook.get_menu_label_text(self.notebook.get_nth_page(i)).lower() == name:
-                self.notebook.set_current_page(i)
-                return True
-        return False
+        page = self._tab_pages.get(name)
+        if page is None:
+            return False
+        self.notebook.set_current_page(self.notebook.page_num(page))
+        return True
 
     def bring_to_front(self, tab=None):
         """Show this window in front of the others (another "open" happened),

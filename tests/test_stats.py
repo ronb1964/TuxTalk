@@ -351,3 +351,22 @@ def test_a_change_that_never_ends_holds_nothing_up_and_is_not_undone(stats_file,
     with pytest.raises(OSError):
         stats.merge_days({"2026-10-01": {"words": 3}})
     held.close()
+
+
+@pytest.mark.parametrize("lang", ["fr", "de", "es"])
+def test_a_translated_preferences_opens_the_tab_asked_for(prefs_window, lang):
+    """Your Stats…, Check for Updates and What's new ask for a tab by its
+    English name; compared with the translated ones, every one opened the
+    first tab instead."""
+    from tuxtalk import i18n
+    i18n.use(lang)
+    try:
+        window = prefs_window()
+        for asked in ("stats", "system", "words"):
+            window.notebook.set_current_page(0)
+            assert window.select_tab(asked) is True
+            page = window.notebook.get_nth_page(window.notebook.get_current_page())
+            assert window._tab_pages[asked] is page
+        assert window.notebook.get_menu_label_text(page) != "Words"     # really translated
+    finally:
+        i18n.use("en")
