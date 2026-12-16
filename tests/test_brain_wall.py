@@ -27,7 +27,8 @@ BRAIN = frozenset({
     "dictation_keys", "dictation_text", "dictation_worker", "german_commands", "german_edits",
     "hallucinations", "indicator_dsp", "key_commands", "language_codes", "logger", "mic_stream",
     "mouse_grid_model", "mouse_phrases", "normalize", "parakeet_bias", "resampling",
-    "sentence_fit", "settings_schema", "silence", "spoken_numbers", "spoken_quotes", "undo",
+    "sentence_fit", "settings_schema", "silence", "spanish_marks", "spoken_numbers",
+    "spoken_quotes", "undo",
     "voice_detector", "voice_edit_rules", "voice_navigation", "wake_spotter", "wake_words",
     "word_cases", "word_spelling", "written_numbers",
 })
