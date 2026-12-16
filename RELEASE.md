@@ -384,11 +384,16 @@ a release without it can't be installed from inside TuxTalk at all.
 
 **NEVER create a GitHub release before Ron has tested and approved.**
 
-**ALWAYS post a release announcement** in Discussions → Announcements after the
-release is up: what changed for the user in a few short paragraphs, a link to
-the release notes, the Feature Requests invite, and the line on how TuxTalk is
-made. Draft it in Ron's voice (ron-voice skill) and post only after he approves
-it. Announcements is also where "coming next" posts go (first one: #15).
+**ALWAYS post a release announcement** in Discussions → Announcements after
+the release is up: what changed for the user in a few short paragraphs, a link
+to the release notes, the ask for ideas and small annoyances (PUBLISHING.md,
+Step 12), and the line on how TuxTalk is made. Draft it in Ron's voice
+(ron-voice skill) and post only after he approves it. Announcements is also
+where "coming next" posts go (first one: #15).
+
+**ALWAYS ask for ideas and small annoyances in the release notes**, just
+before the AUR line: what people would like and what bugs them, however
+small, and where to say it (PUBLISHING.md, Step 12).
 
 **ALWAYS end the release notes with the AUR vote ask.** The release page is
 where people already have installing on their mind, so it converts far better

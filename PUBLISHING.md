@@ -14,6 +14,15 @@ in Obsidian "TalkType/Where TuxTalk is posted": start from its "Owed right
 now" list, and update it with what went where (and the per-release log,
 "TalkType/<version> release outreach").
 
+**Every release text asks for ideas and small annoyances**: the GitHub
+release notes, the Discussions announcement and the Mastodon post. Ask
+people what they'd like TuxTalk to do and what bugs them, however small,
+with where to say it: Feature Requests
+(https://github.com/ronb1964/TuxTalk/discussions/categories/feature-requests)
+for ideas and niggles, Issues for something broken. Ron, 2026-12-16: the
+goal is to make as many people happy as we can, with TuxTalk doing the job
+they expect of it. A sentence or two, worded fresh each release.
+
 1. **GitHub:** the release notes with the openSUSE key line and the AUR line
    (RELEASE.md Step 11), and the Discussions →
    Announcements post (Step 11).
@@ -28,8 +37,9 @@ now" list, and update it with what went where (and the per-release log,
    tuxtalk-aur-deps, its line over the SKIP: makepkg with SKIP computes none;
    then one `makepkg` and `makepkg --printsrcinfo > .SRCINFO`), committed.
 3. **Mastodon** (@ronb1964 on mastodon.social, in the debug Chrome): one
-   post, under 500 characters: what changed for the user, a link,
-   #Linux #FOSS, and #Accessibility when it helps.
+   post, under 500 characters: what changed for the user, a link, the ask
+   for ideas and small annoyances (above), #Linux #FOSS, and #Accessibility
+   when it helps.
 4. **The people waiting:** a short reply on every issue, discussion and
    forum thread whose fix or feature shipped (close the issue), naming what
    to do: the Mint forum thread (t=475225), the Zorin forum guide
