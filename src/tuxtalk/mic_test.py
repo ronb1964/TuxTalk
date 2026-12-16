@@ -184,7 +184,8 @@ class MicTest:
         self.replay_btn = Gtk.Button(label="▶ Replay")
         # Without the symbols, which a screen reader reads out ("black circle").
         for button, name in ((self.start_btn, "Start Recording"),
-                             (self.stop_btn, "Stop Recording"), (self.replay_btn, "Replay")):
+                             (self.stop_btn, "Stop Recording"),
+                             (self.replay_btn, "Replay the test recording")):
             button.get_accessible().set_name(name)
 
     @property

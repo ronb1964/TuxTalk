@@ -150,6 +150,11 @@ def _read(container, place, labels, found):
         elif isinstance(child, Gtk.Separator):
             # A line ends the headings above it: Uninstall isn't part of Backup.
             place = place._replace(section="", subheading="")
+        elif child.get_style_context().has_class("prefs-card"):
+            # A card ends its title's section: what follows it on the page
+            # (Labs' Send feedback) isn't part of the last card.
+            _read(child, place, labels, found)
+            place = place._replace(section="", subheading="")
         elif isinstance(child, Fold):
             found.append(_fold_setting(child, place))
             _read(child.content, place._replace(folds=(*place.folds, child), subheading=""),

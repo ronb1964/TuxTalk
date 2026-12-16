@@ -545,6 +545,7 @@ class TextTab(Tab):
         choice = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         send_label = Gtk.Label(label="Send:", xalign=0)
         send_label.set_mnemonic_widget(waits)     # a screen reader names the list by it
+        send_label.get_accessible().set_name("When to send")
         choice.pack_start(send_label, False, False, 0)
         choice.pack_start(waits, False, False, 0)
         choice.set_sensitive(check.get_active())

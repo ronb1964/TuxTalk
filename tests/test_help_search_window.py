@@ -200,6 +200,16 @@ def test_a_letter_typed_on_the_tabs_starts_a_search(shown_help):
     assert shown_help.get_focus() is box and box.get_text() == "l"
 
 
+def test_help_opened_with_a_search_shows_what_it_finds(shown_help):
+    """Preferences' "Search Help for …" passes its words on, to an open
+    Help too, with the keyboard in the box to change them."""
+    help_dialog.show_help_dialog(query="uninstall")
+    box = _one(shown_help, Gtk.SearchEntry)
+    stack = _one(shown_help, Gtk.Stack)
+    assert box.get_text() == "uninstall" and stack.get_visible_child_name() == "results"
+    assert _results(stack) and shown_help.get_focus() is box
+
+
 def test_enter_in_the_box_opens_the_first_result(shown_help):
     box = _one(shown_help, Gtk.SearchEntry)
     box.grab_focus()

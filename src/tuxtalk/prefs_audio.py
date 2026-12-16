@@ -224,6 +224,7 @@ class AudioTab(Tab):
             "Helps you see that dictation is active and responding to your voice.")
         customize = Gtk.Button(label="Customize…")
         customize.set_tooltip_text("Its style, size, color and where it appears")
+        customize.get_accessible().set_name("Customize the recording indicator")
         customize.set_sensitive(check.get_active())
         customize.connect("clicked", lambda _b: self.indicator.show())
         check.connect("toggled", lambda x: (

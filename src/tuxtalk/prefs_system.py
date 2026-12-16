@@ -108,7 +108,7 @@ class SystemTab(Tab):
         self.backup_folder_label = Gtk.Label(xalign=0)
         self.backup_folder_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
         row.pack_start(self.backup_folder_label, True, True, 0)
-        change_btn = Gtk.Button(label="Change…")
+        change_btn = Gtk.Button(label="Change Folder…")
         change_btn.connect("clicked", self._on_change_backup_folder_clicked)
         row.pack_end(change_btn, False, False, 0)
         self._show_backup_folder()
@@ -133,6 +133,7 @@ class SystemTab(Tab):
         self.earlier_combo.get_accessible().set_name("Earlier settings")
         row.pack_start(self.earlier_combo, False, False, 0)
         self.restore_btn = Gtk.Button(label="Restore")
+        self.restore_btn.get_accessible().set_name("Restore earlier settings")
         self.restore_btn.connect("clicked", self._on_restore_earlier_clicked)
         row.pack_start(self.restore_btn, False, False, 0)
         vbox.pack_start(row, False, False, 0)
@@ -204,7 +205,7 @@ class SystemTab(Tab):
             self.backup_folder_label.set_markup(
                 '<span color="#888888">the folder you save your first backup to</span>')
             self.backup_folder_label.set_tooltip_text(
-                "Pick one now with Change…, or save a backup and its folder is used")
+                "Pick one now with Change Folder…, or save a backup and its folder is used")
 
     def _on_change_backup_folder_clicked(self, _button):
         """Browse to a folder; saved straight away, like Save Backup itself."""

@@ -12,7 +12,7 @@ row wider; on a screen too narrow for it the row scrolls with arrows.
 """
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gdk, GLib, Gtk, Pango
+from gi.repository import GLib, Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
 from . import help_text, ui_style, web_links, window_fit
@@ -127,7 +127,6 @@ class _Help:
             results_page=help_results.page, count_line=help_results.count_line,
             go_to=self.jump, on_empty_escape=window.destroy)
         self.write(sections)
-        window.connect("key-press-event", self._on_key)
 
     def write(self, sections):
         """Write the tabs, and what the search box searches, from *sections*
@@ -158,17 +157,6 @@ class _Help:
         # Focusing alone scrolls only as far as it must, the card at the bottom.
         cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, FOUND_MS)
 
-    def _on_key(self, _window, event):
-        """A letter typed outside the search box goes into it: Help has no
-        other box to type in."""
-        box = self.search.box
-        modified = event.state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)
-        typed = chr(Gdk.keyval_to_unicode(event.keyval))
-        if (not modified and self.window.get_focus() is not box and typed.isprintable()
-                and not typed.isspace()):
-            box.grab_focus_without_selecting()     # the key then goes into it
-        return False
-
 
 _open_help = None     # the _Help while Help is open
 
@@ -179,10 +167,18 @@ def _written(sections):
     return sections, commands_cards.command_language()
 
 
-def _bring_forward(tab):
+def _search_for(help_window, query):
+    """Show what Help's search finds for *query*, the keyboard in the box."""
+    help_window.search.box.set_text(query)
+    help_window.search.show_matches()
+    help_window.search.box.grab_focus_without_selecting()
+
+
+def _bring_forward(tab, query):
     """Bring the open Help forward, on *tab* when one is named (a search
-    shown makes way for it), its text up to date with the settings, the
-    keyboard on what's shown. Returns the window."""
+    shown makes way for it), or showing what it finds for *query*; its
+    text up to date with the settings, the keyboard on what's shown.
+    Returns the window."""
     sections = help_text.tabs()
     if _written(sections) != _open_help.written:
         _open_help.write(sections)
@@ -192,6 +188,8 @@ def _bring_forward(tab):
         open_section(_open_help.notebook, tab)
     showing_tabs = search.stack.get_visible_child_name() == "tabs"
     (_open_help.notebook if showing_tabs else search.box).grab_focus()
+    if query:
+        _search_for(_open_help, query)
     from .raise_window import raise_window
     raise_window(_open_help.window)
     return _open_help.window
@@ -214,18 +212,18 @@ def _buttons(window):
     return feedback_link, buttons
 
 
-def show_help_dialog(tab=None):
+def show_help_dialog(tab=None, query=""):
     """Show Help, on its first section (Start Here), or on the section whose
-    title contains *tab* ("writing" from Preferences' TuxTalk Labs section).
-    An open Help is brought forward instead (_bring_forward). Returns the
-    window.
+    title contains *tab* ("writing" from Labs), or with what its search
+    finds for *query* (Preferences' search passing a search on). An open
+    Help is brought forward instead (_bring_forward). Returns the window.
 
     A plain window, not a Gtk.Dialog: KWin keeps a dialog with no parent
     above every other window of its app, so the Report a Problem window it
     opens came up behind it."""
     global _open_help
     if _open_help is not None:
-        return _bring_forward(tab)
+        return _bring_forward(tab, query)
 
     window = Gtk.Window(title="TuxTalk Help")
     window.set_position(Gtk.WindowPosition.CENTER)
@@ -259,6 +257,8 @@ def show_help_dialog(tab=None):
     # typed there starts a search. Once shown: a grab before can fail, and
     # GTK then starts on the search box, the first thing that takes focus.
     help_window.notebook.grab_focus()
+    if query:
+        _search_for(help_window, query)
     return window
 
 

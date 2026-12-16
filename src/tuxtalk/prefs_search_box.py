@@ -12,6 +12,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import cards, prefs_search, search_pane, word_search
+from .help_dialog import show_help_dialog
 from .prefs_tab import description
 
 # A setting gone to is lit a moment (prefs_style.css's .prefs-found).
@@ -110,8 +111,8 @@ def _keyboard_target(control):
 
 
 def _results_page(found, query, on_pick):
-    """The page of results for *query*: the count, then a button for each of
-    *found*; (the page, its buttons)."""
+    """The page of results for *query*: the count, a button for each of
+    *found*, and one passing the search on to Help; (the page, its buttons)."""
     results = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     results.set_margin_top(10)
     heading = Gtk.Label(xalign=0)
@@ -121,6 +122,11 @@ def _results_page(found, query, on_pick):
         results.pack_start(Gtk.Label(label=search_pane.NOTHING_FOUND_TIP, xalign=0),
                            False, False, 0)
     buttons = [_result(setting, query, on_pick) for setting in found]
+    # What a setting is for, or how to do something, may be in Help.
+    in_help = Gtk.Button(label=f"Search Help for “{query}”", halign=Gtk.Align.START)
+    in_help.set_margin_top(8)
+    in_help.connect("clicked", lambda _b: show_help_dialog(query=query))
+    buttons.append(in_help)
     for button in buttons:
         results.pack_start(button, False, False, 0)
     scroll = Gtk.ScrolledWindow()
@@ -158,7 +164,8 @@ def search_box(window, notebook):
         shown = [setting for setting in prefs_search.index(notebook)
                  if prefs_search.can_show(setting, notebook)]
         return prefs_search.search(shown, query)
-    pane = search_pane.SearchPane(window, notebook, "Search settings: a name or any word",
+    pane = search_pane.SearchPane(window, notebook,
+                                  "Search settings, like “microphone” or “numbers”",
                                   "Search Preferences", find=find, results_page=_results_page,
                                   count_line=count_line,
                                   go_to=lambda setting: _go_to(notebook, setting, pane.box))

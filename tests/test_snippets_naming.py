@@ -37,11 +37,11 @@ def test_the_preferences_tab_is_called_words(prefs_window):
 
 
 def test_both_lists_have_the_same_buttons(prefs_window):
-    """Your Words and Snippets work the same way: Add, Edit..., Remove."""
+    """Your Words and Snippets work the same way: Add, Edit, Remove, each
+    naming its list, so a search for "remove" tells them apart."""
     buttons = [b.get_label() for b in shown_buttons(_words_tab(prefs_window()))]
-    assert buttons.count("Edit...") == 2
-    assert buttons.count("Remove") == 2
-    assert "Remove Selected" not in buttons
+    for thing in ("Word", "Snippet"):
+        assert {f"Add {thing}", f"Edit {thing}...", f"Remove {thing}"} <= set(buttons)
 
 
 def test_every_old_tab_name_opens_words():
@@ -99,7 +99,7 @@ def test_a_word_removed_on_the_words_tab_is_gone(prefs_window, monkeypatch):
     window = prefs_window()
     window.words_tab.words_tree.get_selection().select_path(0)
     _answer_dialogs(monkeypatch, Gtk.ResponseType.YES)
-    remove = [b for b in shown_buttons(_words_tab(window)) if b.get_label() == "Remove"][0]
+    remove = [b for b in shown_buttons(_words_tab(window)) if b.get_label() == "Remove Word"][0]
     remove.clicked()
     assert custom_words.load() == []
     assert len(window.words_tab.words_store) == 0

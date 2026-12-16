@@ -222,7 +222,7 @@ def test_the_dialogs_fields_are_named_by_their_labels():
     assert relation.get_target()[0] == label.get_accessible()
 
 
-# --- the Edit... window ------------------------------------------------------
+# --- the Edit Snippet... window --------------------------------------------
 
 def test_editing_a_snippet_changes_its_row():
     d = _window([["my email", "me@example.com"], ["sig", "Ron"]])

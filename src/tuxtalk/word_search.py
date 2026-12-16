@@ -26,6 +26,13 @@ SYNONYMS = {
     "startup": ("at login",),
     "login": ("at login",),
     "remove": ("uninstall",),
+    "filler": ("um",),
+    "bilingual": ("two or more languages",),
+    "multilingual": ("two or more languages",),
+    "mixed": ("two or more languages",),
+    "music": ("other sound",),
+    "punctuation": ("period", "quotes"),
+    "capitals": ("caps",),
 }
 _LABS_WORDS = ("lab", "labs", "tuxtalk labs")
 
@@ -88,6 +95,10 @@ def parse(query):
                  tuple((_pattern(*_names(word)), word in _LABS_WORDS) for word in kept))
 
 
+# rank()'s answers up to here have every word of the search.
+_EVERY_WORD = 2
+
+
 def rank(heading, rest, query, labs=False):
     """How well a place with *heading* and the words *rest* answers *query*
     (parse's), best first: the phrase in the heading (0), every word there
@@ -108,13 +119,17 @@ def rank(heading, rest, query, labs=False):
 
 def search(items, query, rank_of):
     """The *items* answering *query*, best first by *rank_of*(item, parsed
-    query), rank()'s answer for that item; each rank in the items' order."""
+    query), rank()'s answer for that item; each rank in the items' order.
+    Places with only some of the words are left out when any has them all:
+    "two languages" isn't answered by everything that says "two"."""
     query = parse(query)
     if query is None:
         return []
-    ranked = [(rank_of_item, n) for n, item in enumerate(items)
-              if (rank_of_item := rank_of(item, query)) is not None]
-    return [items[n] for _rank, n in sorted(ranked)]
+    ranked = sorted((rank_of_item, n) for n, item in enumerate(items)
+                    if (rank_of_item := rank_of(item, query)) is not None)
+    if ranked and ranked[0][0] <= _EVERY_WORD:
+        ranked = [(rank_of_item, n) for rank_of_item, n in ranked if rank_of_item <= _EVERY_WORD]
+    return [items[n] for _rank, n in ranked]
 
 
 def first_match(text, query):

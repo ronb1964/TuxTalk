@@ -130,9 +130,9 @@ class WordsTab(Tab):
         self.words_tree.connect("row-activated", lambda *_: self._on_edit_word(None))
         _buttons(vbox,
                  ("Add Word", "Add a name or term to spell your way", self._on_add_word, False),
-                 ("Edit...", "Change the selected word or what TuxTalk hears it as",
+                 ("Edit Word...", "Change the selected word or what TuxTalk hears it as",
                   self._on_edit_word, False),
-                 ("Remove", "Remove the selected word", self._on_remove_word, False),
+                 ("Remove Word", "Remove the selected word", self._on_remove_word, False),
                  ("Fix a Word...", "Teach TuxTalk a word from one of your recent dictations",
                   self._on_fix_word, True))
         vbox.pack_start(self._offer_to_remember_check(), False, False, 0)
@@ -186,8 +186,10 @@ class WordsTab(Tab):
             self.commands_tree.append_column(column)
         _buttons(vbox,
                  ("Add Snippet", "Add a new snippet", self._on_add_command, False),
-                 ("Edit...", "Change the selected snippet", self._on_edit_command, False),
-                 ("Remove", "Remove the selected snippet", self._on_remove_command, False))
+                 ("Edit Snippet...", "Change the selected snippet", self._on_edit_command,
+                  False),
+                 ("Remove Snippet", "Remove the selected snippet", self._on_remove_command,
+                  False))
         return vbox
 
     def _on_cell_editing_started(self, renderer, editable, path, column_idx):
@@ -290,7 +292,7 @@ class WordsTab(Tab):
         self.commands_tree.set_cursor(path, self.commands_tree.get_column(0), True)
 
     def _apply_snippet_edit(self, path, phrase, text):
-        """Put the Edit... window's *phrase* and *text* into snippet row *path*.
+        """Put the Edit Snippet... window's *phrase* and *text* into snippet row *path*.
         False, with the row unchanged, for an empty phrase or one another row
         or word already has (_on_phrase_edited says which)."""
         wanted = phrase.strip().lower()
@@ -304,7 +306,7 @@ class WordsTab(Tab):
 
     def _on_edit_command(self, _button):
         """Edit the selected snippet in a small window, the way Your Words'
-        Edit... works. Like editing in the list, it's saved with Apply or OK."""
+        Edit Snippet... works. Like editing in the list, it's saved with Apply or OK."""
         model, it = self.commands_tree.get_selection().get_selected()
         if it is None:
             show_message(self.window, Gtk.MessageType.INFO, "Pick a snippet first",

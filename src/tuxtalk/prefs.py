@@ -201,6 +201,9 @@ class PreferencesWindow:
         self.ok_btn.grab_default()      # only once the window is shown
         # Not set_keep_above: it gets in the way of the dropdowns' popups.
         self.window.present()
+        # On the tabs, so the search box shows its hint (GTK hides it in a
+        # box with the keyboard in it); a letter typed still goes into it.
+        self.notebook.grab_focus()
 
     def _load_css(self):
         """TuxTalk's own look (ui_style.use_tuxtalk_style), and dropdowns that
@@ -505,9 +508,9 @@ class PreferencesWindow:
 
     def bring_to_front(self, tab=None):
         """Show this window in front of the others (another "open" happened),
-        the keyboard in the search box as when it opened: the Preferences
-        shortcut is pressed to find a setting. A *tab* asked for (Your Stats,
-        Check for Updates) replaces search results on show."""
+        the keyboard in the search box, holding the last search: the
+        Preferences shortcut is pressed to find a setting. A *tab* asked for
+        (Your Stats, Check for Updates) replaces search results on show."""
         if tab:
             self.search.clear()
             self.select_tab(tab)

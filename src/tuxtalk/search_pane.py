@@ -17,6 +17,9 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 FOUND_MS = 2500
 # Under the count when a search found nothing.
 NOTHING_FOUND_TIP = "Try a shorter word, or another name for it."
+# Where a typed letter is the widget's own: text boxes (the search box
+# among them), and lists, which search themselves as you type.
+_TAKES_TYPING = (Gtk.Editable, Gtk.TextView, Gtk.TreeView)
 
 
 def count_line(found, query, noun):
@@ -122,11 +125,20 @@ class SearchPane:
 
     def _on_key(self, _window, event):
         """Keys before the widget with the focus has them: Esc outside the
-        box (in it, the box's stop-search) and the arrows through the results."""
-        if event.keyval == Gdk.KEY_Escape and self.window.get_focus() is not self.box:
+        box (in it, the box's stop-search), the arrows through the results,
+        and a letter typed where nothing takes typing, which goes into the
+        box: the window opens with the keyboard on its tabs, so the box's
+        hint shows, and typing still searches."""
+        focus = self.window.get_focus()
+        if event.keyval == Gdk.KEY_Escape and focus is not self.box:
             return self.escape()
         if event.keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
             return self._step(event.keyval == Gdk.KEY_Down)
+        modified = event.state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)
+        typed = chr(Gdk.keyval_to_unicode(event.keyval))
+        if (not modified and typed.isprintable() and not typed.isspace()
+                and not isinstance(focus, _TAKES_TYPING)):
+            self.box.grab_focus_without_selecting()     # the key then goes into it
         return False
 
     def _step(self, down):

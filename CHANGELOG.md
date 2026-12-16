@@ -5,6 +5,11 @@ before 0.15.0, so older entries use that name.
 
 ## [Unreleased]
 
+- Preferences' search understands everyday words ("filler", "bilingual",
+  "music"), leaves out settings that match only part of what you typed,
+  names each button for what it works on (Remove Word, Change Folder…),
+  and can pass a search on to Help.
+
 - Preferences is easier to find your way around. Its tabs are named for
   what you do (Dictation, Sound, Text, Words, Labs, Stats, System), each
   tab's settings sit in cards with a clear heading, and every setting has a

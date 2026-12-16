@@ -111,7 +111,7 @@ def test_a_search_opens_the_tab_and_fold_and_puts_the_keyboard_on_the_setting(pr
 
 
 @pytest.mark.parametrize("name, tickbox", [
-    ("Send", lambda w: w.get_label().startswith("Send each dictation")),
+    ("When to send", lambda w: w.get_label().startswith("Send each dictation")),
 ])
 def test_a_greyed_out_setting_puts_the_keyboard_on_the_tickbox_that_turns_it_on(
         prefs_window, name, tickbox):
@@ -172,9 +172,53 @@ def test_the_words_help_suggests_find_their_setting(prefs_window, query, name):
     assert name in [s.name for s in _search(prefs_window(), query)]
 
 
-def test_the_window_opens_with_the_keyboard_in_the_box(prefs_window):
+def test_the_window_opens_on_the_tabs_and_typing_searches(prefs_window):
+    """The box shows its hint only without the keyboard in it; a letter
+    typed still goes there."""
     window = prefs_window()
+    assert window.window.get_focus() == window.notebook
+    _key(window, Gdk.KEY_m)
     assert window.window.get_focus() == window.search.box
+
+
+def test_a_letter_typed_in_a_list_stays_in_the_list(prefs_window):
+    """The Words tab's lists search themselves as you type."""
+    window = prefs_window()
+    window.select_tab("words")
+    window.words_tab.words_tree.grab_focus()
+    _key(window, Gdk.KEY_t)
+    assert window.window.get_focus() == window.words_tab.words_tree
+
+
+@pytest.mark.parametrize("query, name", [
+    ("filler", "Remove “um”, “uh” and repeated words"),
+    ("bilingual", "I speak"),
+    ("music", "Other sound while you dictate"),
+])
+def test_everyday_words_find_their_setting(prefs_window, query, name):
+    assert name in [s.name for s in _search(prefs_window(), query)]
+
+
+def test_a_setting_with_every_word_leaves_out_ones_with_only_some(prefs_window):
+    """"two languages" isn't answered by Double-tap's "two quick taps"."""
+    assert [s.name for s in _search(prefs_window(), "two languages")] == ["I speak"]
+
+
+def test_each_button_found_says_what_it_works_on(prefs_window):
+    """A bare "Remove" or "Change…" in the results couldn't be told apart."""
+    names = [s.name for s in _search(prefs_window(), "remove")]
+    assert "Remove Word" in names and "Remove Snippet" in names and "Remove" not in names
+    assert "Change Folder…" in [s.name for s in _search(prefs_window(), "backup")]
+
+
+def test_the_results_pass_the_search_on_to_help(prefs_window, monkeypatch):
+    from tuxtalk import prefs_search_box
+    asked = []
+    monkeypatch.setattr(prefs_search_box, "show_help_dialog", lambda **kw: asked.append(kw))
+    window = prefs_window()
+    _search(window, "zebra xylophone")
+    window.search.buttons[-1].clicked()
+    assert asked == [{"query": "zebra xylophone"}]
 
 
 def test_nothing_found_says_so(prefs_window):

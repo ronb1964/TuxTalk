@@ -213,4 +213,4 @@ def test_a_screen_reader_names_the_microphone_controls_by_their_labels(prefs_win
     assert labels["Input Level:"].get_mnemonic_widget() is window.audio_tab.mic_test.meter
     assert [b.get_accessible().get_name() for b in (
         window.audio_tab.mic_test.start_btn, window.audio_tab.mic_test.stop_btn, window.audio_tab.mic_test.replay_btn)] == [
-        "Start Recording", "Stop Recording", "Replay"]
+        "Start Recording", "Stop Recording", "Replay the test recording"]

@@ -32,7 +32,8 @@ def _stub(config):
     tab = SimpleNamespace(config=config, **rows)
     tab.update_timeout_ui_state = DictationTab.update_timeout_ui_state.__get__(tab)
     return SimpleNamespace(config=config, window=FakeWindow(list(rows.values())),
-                           ok_btn=SimpleNamespace(grab_default=lambda: None), dictation_tab=tab)
+                           ok_btn=SimpleNamespace(grab_default=lambda: None), dictation_tab=tab,
+                           notebook=SimpleNamespace(grab_focus=lambda: None))
 
 
 def test_rows_for_settings_that_are_off_stay_hidden_after_show_all():
