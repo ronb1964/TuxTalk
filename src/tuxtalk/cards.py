@@ -73,7 +73,8 @@ def card_head(title, look, icon, note="", labs=""):
     """A card's heading band: *icon*, *title* (plain text) and *note* (dim,
     beside it), in the colours of *look* (a tt-<look> class), and the Labs
     tag when *labs* (its tooltip) is given. Returns the band and its
-    heading's labels (title, then note), which name the card's text."""
+    heading's labels (title, note, then the tag), which name the card's
+    text: a screen reader says Labs too."""
     head = Gtk.Box(spacing=10)
     for style in ("tt-card-head", f"tt-{look}"):
         head.get_style_context().add_class(style)
@@ -85,7 +86,8 @@ def card_head(title, look, icon, note="", labs=""):
     for widget in labels:
         head.pack_start(widget, False, False, 0)
     if labs:
-        head.pack_end(labs_tag(labs), False, False, 0)
+        labels.append(labs_tag(labs))
+        head.pack_end(labels[-1], False, False, 0)
     return head, labels
 
 
@@ -93,7 +95,7 @@ def group_title(title, look, note="", labs=""):
     """The title over a run of cards (a group of commands, a Help feature),
     large, in the colour of *look*, with *note* dim beside it and the Labs
     tag when *labs* (its tooltip) is given. Returns the widget to put on the
-    page and its labels (title, then note), as card_head does."""
+    page and its labels (title, note, then the tag), as card_head does."""
     labels = [heading(f'<span size="x-large"><b>{escape(title)}</b></span>',
                       "tt-group-title")]
     labels[0].get_style_context().add_class(f"tt-{look}")
@@ -106,9 +108,9 @@ def group_title(title, look, note="", labs=""):
     for widget in labels:
         row.pack_start(widget, False, False, 0)
     if labs:
-        tag = labs_tag(labs)
-        tag.set_valign(Gtk.Align.CENTER)
-        row.pack_start(tag, False, False, 0)
+        labels.append(labs_tag(labs))
+        labels[-1].set_valign(Gtk.Align.CENTER)
+        row.pack_start(labels[-1], False, False, 0)
     return row, labels
 
 

@@ -168,15 +168,15 @@ def _named_by(label):
 
 def test_a_screen_reader_hears_each_cards_heading_before_its_text(help_window):
     """Tab reaches each card's text (it can be read, selected and copied),
-    and the feature's title and the card's heading name it: Writing has
-    three cards called "Good to know"."""
+    and the feature's title, its Labs tag and the card's heading name it:
+    Writing has three cards called "Good to know"."""
     texts = _card_texts(_pages(help_window)["Writing"])
     assert all(t.get_can_focus() and t.get_selectable() for t in texts)
     names = [_named_by(t) for t in texts]
     assert ["Filling in a form"] in names
-    assert ["Voice Editing", "Good to know"] in names
-    assert ["Select and Move by Voice", "Good to know"] in names
-    assert ["Apps, Windows, Keys and the Mouse by Voice", "Good to know"] in names
+    assert ["Voice Editing", "Labs", "Good to know"] in names
+    assert ["Select and Move by Voice", "Labs", "Good to know"] in names
+    assert ["Apps, Windows, Keys and the Mouse by Voice", "Labs", "Good to know"] in names
 
 
 def test_a_screen_reader_hears_the_feature_before_its_opening_lines(help_window):

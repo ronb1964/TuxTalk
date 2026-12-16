@@ -262,6 +262,8 @@ before 0.15.0, so older entries use that name.
 - System check on an NVIDIA computer already dictating on Vulkan no longer
   warns in amber that CUDA isn't installed or suggests Vulkan: CUDA is named
   as another option.
+- A screen reader says "Labs" with a Labs feature's heading in Help, as
+  the tag shows it.
 
 ## [0.28.0] - 2026-12-11
 
