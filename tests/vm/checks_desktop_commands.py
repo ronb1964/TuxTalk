@@ -31,6 +31,10 @@ import tiling
 from checks_open_apps import opened_by_voice
 from checks_send import PLAYER_LOG
 from checks_type_at_pause import PAUSE_S
+from desktop_readings import (
+    SCREENSHOT_LINE, extension_absent, overview_open, parse_numbers, parse_output_volume,
+    parse_x11_desktops, placed_at, refused_with, say_command, screenshot_problem,
+    screenshot_settled, within)
 from checks_voice_actions import (
     _action_blocker, _kwin_windows, _no_editor, _not_a_command, _open_apps_on, _sink,
     _sink_state, _until, _wayland)
@@ -59,8 +63,6 @@ UNLOCK_TRIES = 3
 # window check closes itself) and 10 s for its call; then the files are
 # looked for one last time.
 SCREENSHOT_WAIT_S = 50
-# TuxTalk's log line for either screenshot command and what came of it.
-SCREENSHOT_LINE = r"Voice command: take a screenshot(?: of the window)? \("
 SCREENSHOTS = "~/Pictures"
 
 # A window's place: x and y are None where the desktop doesn't tell an app.
@@ -68,118 +70,6 @@ Box = namedtuple("Box", "x y width height")
 # What "take a screenshot" left: the new pictures, their sizes in bytes and
 # (width, height), the log since, the report's screenshot, those kept in the VM.
 Pictures = namedtuple("Pictures", "files sizes dimensions log shot kept")
-
-
-def parse_numbers(text, pattern):
-    """The first group of *pattern* in *text* as an int, None when it isn't there."""
-    found = re.search(pattern, text or "")
-    return int(found.group(1)) if found else None
-
-
-def within(value, total, low, high):
-    """Whether *value* is between *low* and *high* of *total*."""
-    return low <= value / total <= high
-
-
-def parse_x11_desktops(text):
-    """{window name: desktop number from 1} of `xprop -id ... _NET_WM_NAME
-    _NET_WM_DESKTOP` blocks run one after the other. A window on all
-    desktops (0xFFFFFFFF) is left out."""
-    found, name = {}, None
-    for line in text.splitlines():
-        if line.startswith("_NET_WM_NAME"):
-            name = line.partition("=")[2].strip().strip('"')
-        elif line.startswith("_NET_WM_DESKTOP") and name is not None:
-            number = parse_numbers(line, r"=\s*(\d+)")
-            if number is not None and number < 0xFFFF:
-                found[name] = number + 1
-            name = None
-    return found
-
-
-def parse_output_volume(volume, muted=None):
-    """(percent, muted) from `wpctl get-volume` ("Volume: 0.50 [MUTED]"), or
-    from `pactl get-sink-volume` and `pactl get-sink-mute` ("... / 50% / ...",
-    "Mute: yes") when *muted* is given. None when it isn't readable."""
-    if muted is None:
-        found = re.search(r"Volume:\s*([\d.]+)", volume)
-        return (round(float(found[1]) * 100), "[MUTED]" in volume) if found else None
-    found = re.search(r"/\s*(\d+)%\s*/", volume)
-    return (int(found[1]), "yes" in muted) if found else None
-
-
-def extension_absent(answer):
-    """Whether gdbus's *answer* says GNOME Shell has no TuxTalk extension
-    serving DesktopCommand (not installed, or the old one before a logout),
-    as opposed to one that failed or didn't answer."""
-    return any(f"org.freedesktop.DBus.Error.{name}" in answer
-               for name in ("UnknownMethod", "UnknownObject", "UnknownInterface"))
-
-
-def placed_at(box, spec, place):
-    """Whether *box*'s corner is where a snap *place* puts it: (low, high)
-    of the screen's width for x and of its height for y. True where the
-    desktop doesn't tell an app where its window is (x is None)."""
-    if box.x is None:
-        return True
-    (x_low, x_high), (y_low, y_high) = place
-    return within(box.x, spec.width, x_low, x_high) and within(box.y, spec.height, y_low, y_high)
-
-
-def overview_open(answer, desktop):
-    """Whether the overview is open, from gdbus's answer: KWin's
-    activeEffects ("(<['blur', 'overview']>,)") on KDE, GNOME Shell's
-    OverviewActive ("(<true>,)") on GNOME. None when it isn't readable."""
-    if desktop == "kde":
-        found = re.search(r"\[(.*)\]", answer or "")
-        return None if found is None else "'overview'" in found[1]
-    found = re.search(r"<(true|false)>", answer or "")
-    return None if found is None else found[1] == "true"
-
-
-def screenshot_problem(files, sizes, log):
-    """What is wrong with what "take a screenshot" left: no picture, TuxTalk
-    not saying it saved one, two pictures (a second shot after the first may
-    have been taken), or an empty one. None when it is exactly one saved
-    picture."""
-    if not files or not re.search(SCREENSHOT_LINE + "saved", log):
-        said = [line for line in log.splitlines() if "screenshot" in line.lower()]
-        return f"no new picture was saved; log: {said}"
-    if len(files) > 1:
-        return f"{len(files)} pictures were saved: a second screenshot was taken"
-    if not all(size and int(size) > 0 for size in sizes):
-        return "the saved picture is empty"
-    return None
-
-
-# --- what the checks read and say ---------------------------------------------
-
-
-def _said(run, phrase_id, *done, timeout=30):
-    """Say *phrase_id*, wait for the log to show one of *done*, a refusal or
-    the words typed instead, and give (the log since, what Parakeet heard).
-    The window in front is the caller's business."""
-    _typed, _heard, mark = run.say(phrase_id, wait=False)
-    run.wait_log(mark, *done, "Voice command not done", "Text injected", timeout=timeout)
-    time.sleep(1.5)
-    log = run.log_since(mark)
-    return log, heard_in(log)
-
-
-def _refused_with(run, phrase_id, note):
-    """The Outcome of *phrase_id* said where the desktop can't do it: the
-    log must hold the note *note* and nothing may be typed."""
-    run.sink_ready(fresh=True)
-    log, heard = _said(run, phrase_id, f"Voice command not done: {note}")
-    if bad := _not_a_command(run, phrase_id, log, heard):
-        return bad
-    typed = run.sink_text().strip()
-    shot = run.shot(f"{phrase_id}-note")
-    if f"Voice command not done: {note}" not in log or typed:
-        return Outcome("fail", f"expected the note “{note}” and nothing typed", typed=typed,
-                       screenshot=shot)
-    return Outcome("pass", f"This desktop can't do it, and TuxTalk said so (“{note}”); "
-                   "nothing was typed", screenshot=shot)
 
 
 # --- where windows are -------------------------------------------------------
@@ -246,7 +136,7 @@ def _snap_step(run, phrase_id, line, wide, tall, place):
     (placed_at) where the desktop tells it. (Outcome that stops the check or
     None, what it saw)."""
     spec = run.vm.spec
-    log, heard = _said(run, phrase_id, f"Voice command: {line}")
+    log, heard = say_command(run, phrase_id, f"Voice command: {line}")
     if bad := _not_a_command(run, phrase_id, log, heard):
         return bad, None
     box = _grown_to(run, lambda b: within(b.width, spec.width, *wide)
@@ -277,7 +167,7 @@ def _centre_step(run, kept):
     and, where the desktop tells the window's place, it is in the middle.
     (Outcome that stops the check or None, what it saw)."""
     spec = run.vm.spec
-    log, heard = _said(run, "centre_window", "Voice command: center")
+    log, heard = say_command(run, "centre_window", "Voice command: center")
     if bad := _not_a_command(run, "centre_window", log, heard):
         return bad, None
     placed = kept.x is not None
@@ -303,7 +193,7 @@ def snap_and_centre(run):
         return Outcome("skip", why)
     with _open_apps_on(run):
         if set(NOTE_ONLY) & set(run.vm.spec.tags):
-            snapped = _refused_with(run, "snap_left", "cant_place_here")
+            snapped = refused_with(run, "snap_left", "cant_place_here")
             if snapped.status != "pass" or not tiling.kind(run):
                 return snapped
             bad, saw = _tiling_centre(run)
@@ -343,7 +233,7 @@ def _tiling_centre(run):
     as the later checks click the middle of the screen to reach it: when it
     can't be, the run stops. (Outcome that stops the check or None, what it
     saw)."""
-    tiled = _refused_with(run, "centre_window", "only_floating")
+    tiled = refused_with(run, "centre_window", "only_floating")
     if tiled.status != "pass":
         return tiled, None
     # Not a finally: an Abort raised there would replace a Ctrl+C. An
@@ -368,7 +258,7 @@ def _centre_floating(run):
     if kept is None or _centred(kept, spec):
         return Outcome("fail", f"the test window couldn't be made to float in a corner "
                        f"for the check: {kept}; {refused or 'every command was taken'}"), None
-    log, heard = _said(run, "centre_window", "Voice command: center")
+    log, heard = say_command(run, "centre_window", "Voice command: center")
     if bad := _not_a_command(run, "centre_window", log, heard):
         return bad, None
     box = _until(8, lambda: (b := _tiling_box(run)) and _centred(b, spec) and b)
@@ -422,7 +312,7 @@ def _show_desktop_again(run):
     if "kde" in run.vm.spec.tags:
         _kwin_call(run, "/KWin", "org.kde.KWin.showDesktop", "false")
     else:
-        _said(run, "show_desktop", "Voice command: show desktop")
+        say_command(run, "show_desktop", "Voice command: show desktop")
 
 
 @check(SECTION, "show_desktop_toggles",
@@ -432,17 +322,17 @@ def show_desktop_toggles(run):
         return Outcome("skip", why)
     with _open_apps_on(run):
         if set(NOTE_ONLY) & set(run.vm.spec.tags):
-            return _refused_with(run, "show_desktop", "cant_desktops_here")
+            return refused_with(run, "show_desktop", "cant_desktops_here")
         run.sink_ready(fresh=True)
         if _windows_hidden(run):
             return Outcome("skip", "the desktop was already shown before the check began")
         try:
-            log, heard = _said(run, "show_desktop", "Voice command: show desktop")
+            log, heard = say_command(run, "show_desktop", "Voice command: show desktop")
             if bad := _not_a_command(run, "show_desktop", log, heard):
                 return bad
             hidden = _until(8, lambda: _windows_hidden(run))
             shot = run.shot("show-desktop")
-            log_again, _heard = _said(run, "show_desktop", "Voice command: show desktop")
+            log_again, _heard = say_command(run, "show_desktop", "Voice command: show desktop")
             back = _until(8, lambda: not _windows_hidden(run))
         finally:
             if _windows_hidden(run):
@@ -552,7 +442,7 @@ def _back_to_first_desktop(run):
     if "kde" in run.vm.spec.tags:
         _kwin_call(run, "/KWin", "org.kde.KWin.setCurrentDesktop", "1")
         return
-    _said(run, "go_to_desktop_one", "Voice command: desktop 1")
+    say_command(run, "go_to_desktop_one", "Voice command: desktop 1")
     if _current_desktop(run) not in (None, 1):
         session_output(run, "sh", "-c", "wmctrl -s 0 || xdotool set_desktop 0")
         time.sleep(1)
@@ -627,7 +517,7 @@ def _arranged(run, current, on):
 def _desktop_step(run, phrase_id, line, current, on):
     """Say *phrase_id* and wait for desktop *current* in use with the test
     window on *on*. (Outcome that stops the check or None, what it saw)."""
-    log, heard = _said(run, phrase_id, f"Voice command: {line}")
+    log, heard = say_command(run, phrase_id, f"Voice command: {line}")
     if bad := _not_a_command(run, phrase_id, log, heard):
         return bad, None
     reached = _until(8, lambda: _arranged(run, current, on))
@@ -652,7 +542,7 @@ def switch_desktops(run):
         return Outcome("skip", why)
     with _open_apps_on(run):
         if "cosmic" in run.vm.spec.tags:
-            return _refused_with(run, "go_to_desktop_two", "cant_desktops_here")
+            return refused_with(run, "go_to_desktop_two", "cant_desktops_here")
         with _two_desktops(run) as why:
             if why:
                 return Outcome("skip", why)
@@ -674,7 +564,7 @@ def move_window_to_desktop(run):
         return Outcome("skip", why)
     with _open_apps_on(run):
         if "cosmic" in run.vm.spec.tags:
-            return _refused_with(run, "move_to_desktop_two", "cant_place_here")
+            return refused_with(run, "move_to_desktop_two", "cant_place_here")
         with _two_desktops(run) as why:
             if why:
                 return Outcome("skip", why)
@@ -705,9 +595,9 @@ def one_screen_note(run):
         return Outcome("skip", why)
     with _open_apps_on(run):
         if "cosmic" in run.vm.spec.tags:
-            return _refused_with(run, "other_screen", "cant_place_here")
+            return refused_with(run, "other_screen", "cant_place_here")
         run.sink_ready(fresh=True)
-        log, heard = _said(run, "other_screen", "Voice command: to next screen",
+        log, heard = say_command(run, "other_screen", "Voice command: to next screen",
                            "Voice command not done: one_screen")
         if bad := _not_a_command(run, "other_screen", log, heard):
             return bad
@@ -733,9 +623,9 @@ def overview(run):
         # KDE's X11 session has KWin's overview, as its Wayland one does.
         x11_only = "x11" in run.vm.spec.tags and "kde" not in run.vm.spec.tags
         if set(NOTE_ONLY) & set(run.vm.spec.tags) or x11_only:
-            return _refused_with(run, "show_all_windows", "no_overview_here")
+            return refused_with(run, "show_all_windows", "no_overview_here")
         run.sink_ready(fresh=True)
-        log, heard = _said(run, "show_all_windows", "Voice command: overview")
+        log, heard = say_command(run, "show_all_windows", "Voice command: overview")
         if bad := _not_a_command(run, "show_all_windows", log, heard):
             return bad
         # Waited for as open: a desktop that can't be asked (None) is no
@@ -890,7 +780,7 @@ def volume_commands(run):
             # A volume change's log line names the new level, "Voice
             # command: volume down (45%)"; mute's and unmute's don't.
             marker = f"Voice command: {line}" + (" (" if line.startswith("volume") else "")
-            log, heard = _said(run, phrase_id, marker)
+            log, heard = say_command(run, phrase_id, marker)
             if bad := _not_a_command(run, phrase_id, log, heard):
                 return bad
             reached = _until(5, lambda p=percent, m=muted: _close_to(run, p, m))
@@ -1014,7 +904,7 @@ def _music_step(run, phrase_id, line, judge):
     what it saw)."""
     before = len(_player_calls(run))
     run.sink_ready(fresh=True)
-    log, heard = _said(run, phrase_id, f"Voice command: {line}")
+    log, heard = say_command(run, phrase_id, f"Voice command: {line}")
     if bad := _not_a_command(run, phrase_id, log, heard):
         return bad, None
     time.sleep(3)
@@ -1157,16 +1047,6 @@ def _with_kept(outcome, kept):
     if kept:
         outcome.detail += f"; left in the VM, not known to be TuxTalk's: {', '.join(kept)}"
     return outcome
-
-
-def screenshot_settled(log):
-    """Whether "take a screenshot" can't save anything more: TuxTalk said it
-    saved one, or gave a note, or typed the words. Not "not confirmed": the
-    portal's request is still open then, and a picture can come later."""
-    if "screenshot_unconfirmed" in log or re.search(SCREENSHOT_LINE + "unconfirmed", log):
-        return False
-    return bool(re.search(SCREENSHOT_LINE, log)) or any(
-        line in log for line in ("Voice command not done", "Text injected"))
 
 
 # The portal's permission for unsandboxed apps whose app id it can't tell,
@@ -1330,7 +1210,7 @@ def what_can_i_say(run):
                     None)
     with _open_apps_on(run):
         run.sink_ready(fresh=True)
-        log, heard = _said(run, "what_can_i_say", "Voice command: what can I say")
+        log, heard = say_command(run, "what_can_i_say", "Voice command: what can I say")
         if bad := _not_a_command(run, "what_can_i_say", log, heard):
             return bad
         shown = _until(15, window)
@@ -1381,7 +1261,7 @@ def restore_by_name(run):
         if why := _no_editor(opened):
             return Outcome("skip", why)
         app, program = opened.app, opened.program
-        log, heard = _said(run, "minimize_text_editor", "Voice command: minimize")
+        log, heard = say_command(run, "minimize_text_editor", "Voice command: minimize")
         if bad := _not_a_command(run, "minimize_text_editor", log, heard):
             return bad
         if tiling.kind(run):
@@ -1405,7 +1285,7 @@ def restore_by_name(run):
         if state == "unfocused" and not _wayland(run):
             return Outcome("fail", "the editor lost the focus but doesn't say it is minimized, "
                            "which only a Wayland session can't tell it", screenshot=shot)
-        log, heard = _said(run, "restore_text_editor", "Voice command: restore")
+        log, heard = say_command(run, "restore_text_editor", "Voice command: restore")
         if bad := _not_a_command(run, "restore_text_editor", log, heard):
             return bad
         back = _until(10, lambda: _editor_state(run, app, program) in (None, "shown (KWin)"))
@@ -1487,7 +1367,7 @@ def lock_screen(run):
     with _open_apps_on(run):
         run.sink_ready(fresh=True)
         try:
-            log, heard = _said(run, "lock_screen", "Voice command: lock screen", timeout=40)
+            log, heard = say_command(run, "lock_screen", "Voice command: lock screen", timeout=40)
             locked = bool(_until(5, lambda: _screen_locked(run, session)))
             if locked and set(SCREENSAVERS) & set(run.vm.spec.tags):
                 # Its GetActive says only that it is on, and so does

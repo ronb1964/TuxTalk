@@ -14,6 +14,7 @@ from tuxtalk import command_phrases
 
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 desktop = import_vm_tool("checks_desktop_commands")
+readings = import_vm_tool("desktop_readings")
 run = import_vm_tool("run")
 tiling = desktop.tiling
 voices = import_vm_tool("voices")
@@ -23,13 +24,13 @@ def test_a_window_is_found_on_its_desktop_by_its_name():
     """xprop numbers desktops from 0; the checks say desktop two for index 1."""
     text = ('_NET_WM_NAME(UTF8_STRING) = "Files"\n_NET_WM_DESKTOP(CARDINAL) = 0\n'
             '_NET_WM_NAME(UTF8_STRING) = "TT Sink"\n_NET_WM_DESKTOP(CARDINAL) = 1\n')
-    assert desktop.parse_x11_desktops(text) == {"Files": 1, "TT Sink": 2}
+    assert readings.parse_x11_desktops(text) == {"Files": 1, "TT Sink": 2}
 
 
 def test_a_window_on_every_desktop_has_no_desktop_of_its_own():
     text = ('_NET_WM_NAME(UTF8_STRING) = "TT Sink"\n'
             '_NET_WM_DESKTOP(CARDINAL) = 4294967295\n')
-    assert desktop.parse_x11_desktops(text) == {}
+    assert readings.parse_x11_desktops(text) == {}
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -38,18 +39,18 @@ def test_a_window_on_every_desktop_has_no_desktop_of_its_own():
     ("nothing\n", None),
 ])
 def test_wpctl_volume_is_read_as_percent_and_mute(text, expected):
-    assert desktop.parse_output_volume(text) == expected
+    assert readings.parse_output_volume(text) == expected
 
 
 def test_pactl_volume_and_mute_are_read_together():
     volume = "Volume: front-left: 29491 /  45% / -20.82 dB,   front-right: 29491 /  45%\n"
-    assert desktop.parse_output_volume(volume, "Mute: no\n") == (45, False)
-    assert desktop.parse_output_volume(volume, "Mute: yes\n") == (45, True)
+    assert readings.parse_output_volume(volume, "Mute: no\n") == (45, False)
+    assert readings.parse_output_volume(volume, "Mute: yes\n") == (45, True)
 
 
 def test_a_window_is_half_the_screen_only_within_its_range():
-    assert desktop.within(960, 1920, 0.4, 0.6)
-    assert not desktop.within(1920, 1920, 0.4, 0.6)
+    assert readings.within(960, 1920, 0.4, 0.6)
+    assert not readings.within(1920, 1920, 0.4, 0.6)
 
 
 SCREEN = namedtuple("Spec", "width height")(1280, 800)
@@ -61,7 +62,7 @@ SCREEN = namedtuple("Spec", "width height")(1280, 800)
     (desktop.Box(None, None, 640, 800), True),        # where the place can't be read
 ])
 def test_snap_left_is_judged_by_its_place_too(box, fits):
-    assert desktop.placed_at(box, SCREEN, ((-0.02, 0.1), (-0.02, 0.12))) is fits
+    assert readings.placed_at(box, SCREEN, ((-0.02, 0.1), (-0.02, 0.12))) is fits
 
 
 @pytest.mark.parametrize("answer, desktop_name, open_", [
@@ -72,7 +73,7 @@ def test_snap_left_is_judged_by_its_place_too(box, fits):
     ("Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied\n", "gnome", None),
 ])
 def test_the_overview_is_judged_by_the_desktops_answer(answer, desktop_name, open_):
-    assert desktop.overview_open(answer, desktop_name) is open_
+    assert readings.overview_open(answer, desktop_name) is open_
 
 
 SAVED = "Voice command: take a screenshot (saved, with the portal)"
@@ -86,7 +87,7 @@ SAVED = "Voice command: take a screenshot (saved, with the portal)"
     (["a.png"], ["0"], SAVED, "empty"),
 ])
 def test_a_screenshot_passes_only_as_one_saved_picture(files, sizes, log, problem):
-    found = desktop.screenshot_problem(files, sizes, log)
+    found = readings.screenshot_problem(files, sizes, log)
     assert (found is None) if problem is None else (problem in found)
 
 
@@ -102,7 +103,7 @@ def test_a_screenshot_passes_only_as_one_saved_picture(files, sizes, log, proble
 ])
 def test_an_unconfirmed_screenshot_is_waited_for(log, settled):
     """The portal's request stays open: a picture can still land later."""
-    assert desktop.screenshot_settled(log) is settled
+    assert readings.screenshot_settled(log) is settled
 
 
 class ScreenshotFolder:
@@ -182,7 +183,7 @@ def test_the_overview_passes_only_when_the_desktop_says_it_opened(
     monkeypatch.setattr(desktop, "_overview_state",   # the last answer stays
                         lambda _run: answers.pop(0) if len(answers) > 1 else answers[0])
     monkeypatch.setattr(desktop, "_open_apps_on", lambda _run: contextlib.nullcontext())
-    monkeypatch.setattr(desktop, "_said", lambda *_a: ("Voice command: overview", ""))
+    monkeypatch.setattr(desktop, "say_command", lambda *_a: ("Voice command: overview", ""))
     monkeypatch.setattr(desktop, "_not_a_command", lambda *_a: None)
     vm = types.SimpleNamespace(spec=types.SimpleNamespace(tags=("gnome",)),
                                tap=lambda _key: None)
@@ -198,7 +199,7 @@ def test_the_overview_passes_only_when_the_desktop_says_it_opened(
     ("Error: GDBus.Error:org.gnome.gjs.JSError.TypeError: x is null\n", False),
 ])
 def test_only_a_missing_extension_lets_the_workspace_reset_go_unchecked(answer, absent):
-    assert desktop.extension_absent(answer) is absent
+    assert readings.extension_absent(answer) is absent
 
 
 def test_every_desktop_command_phrase_has_its_entry():
@@ -473,7 +474,7 @@ def test_a_window_that_cant_be_tiled_again_stops_the_run(monkeypatch, centred):
     """Left floating, the window may be off the middle of the screen the
     later checks click to reach it, so they stop; and when the centring had
     failed too, both are said: the re-tile's refusal was dropped."""
-    monkeypatch.setattr(desktop, "_refused_with",
+    monkeypatch.setattr(desktop, "refused_with",
                         lambda *_a: desktop.Outcome("pass", "said so"))
     monkeypatch.setattr(desktop, "_centre_floating", lambda _run: centred)
     monkeypatch.setattr(tiling, "float_window",
@@ -503,7 +504,7 @@ def test_a_centring_check_stopped_midway_keeps_its_own_error(
     def float_window(_run, _title, floating):
         tiled.append(floating)
         return None if retiled else "settiled: no"
-    monkeypatch.setattr(desktop, "_refused_with",
+    monkeypatch.setattr(desktop, "refused_with",
                         lambda *_a: desktop.Outcome("pass", "said so"))
     monkeypatch.setattr(desktop, "_centre_floating", centre)
     monkeypatch.setattr(tiling, "float_window", float_window)

@@ -19,7 +19,7 @@ from collections import namedtuple
 from pathlib import Path
 
 import voices
-from checks_desktop_commands import _said
+from desktop_readings import say_command
 from harness import Outcome, check, squash
 from vmlib import REMOTE
 
@@ -234,7 +234,7 @@ def _step(run, phrase_id, line):
     """Say *phrase_id* and wait for the log line *line*: (the log since,
     None) when it came, else (the log, the Outcome: "misheard" when Parakeet
     heard other words, a fail when it heard them and TuxTalk didn't act)."""
-    log, heard = _said(run, phrase_id, line)
+    log, heard = say_command(run, phrase_id, line)
     if line in log:
         return log, None
     said = voices.load_phrases()[phrase_id]["say"]
