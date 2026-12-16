@@ -21,14 +21,15 @@ counts as "not a password field", so typing goes ahead as it always did.
 """
 
 import functools
-import logging
 import re
 import threading
 import time
 
 from gi.repository import Gio, GLib
 
-logger = logging.getLogger(__name__)
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
 
 # The whole question is given this long, each D-Bus call a part of it: an
 # app that hangs must not hold up the dictation waiting to be typed.

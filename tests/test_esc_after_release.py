@@ -25,9 +25,9 @@ def test_esc_before_the_words_are_heard_types_nothing(chat, keyboard, let_go, mo
 
 def test_esc_while_the_typing_gets_ready_types_nothing(chat, keyboard, let_go, monkeypatch):
     """Esc a moment after the words were checked, while the delivery looks
-    at the focused window and picks how to type: Esc came 0.3 s after the
-    key and the words went in all the same, only the send held. Its first
-    key is the last moment to stop it."""
+    at the focused window and picks how to type, stops the words as well as
+    the send (the words used to go in). Its first key is the last moment to
+    stop it."""
     from tuxtalk import focused_window
     focus, heard, typed, notices = chat
     destination = focused_window.destination
@@ -211,8 +211,8 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
 
 
 def test_esc_before_a_press_tab_said_alone_types_no_spaces(chat, keyboard, let_go, monkeypatch):
-    """Claude Desktop gets four spaces for "press tab": Esc while they got
-    ready to go in, and they went in all the same."""
+    """Claude Desktop gets four spaces for "press tab": Esc while they get
+    ready to go in, and none go in (they used to)."""
     from tuxtalk import focused_window
     focus, heard, typed, notices = chat
     focus[0] = "com.anthropic.Claude"
