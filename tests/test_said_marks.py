@@ -112,3 +112,35 @@ def test_only_a_mark_on_its_own_counts_as_said(text, said):
 
 def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     assert fit(".NET is good. ", "We use", "", None) == " .NET is good. "
+
+
+@pytest.mark.parametrize(("heard", "meant"), [
+    ("Is that right question, Mark?", "Is that right?"),
+    ("Is that right. Question, Mark?", "Is that right?"),
+    ("That was done exclamation, Mark!", "That was done!"),
+    # Said on its own it's the mark too, as "Question mark." is.
+    ("Question, Mark?", "?"),
+])
+def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
+    """Parakeet often writes a said "question mark" as a word and a name:
+    every VM run typed "Is that right question, Mark?"."""
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert typed(heard) == meant
+
+
+@pytest.mark.parametrize("heard", [
+    "Can I ask you a question, Mark?", "Quick question, Mark?", "One last question, Mark?",
+    "Which question, Mark?", "Good question, Mark!", "Can I ask you 1 question, Mark?",
+    "J'ai une question, Mark?", "The word question, Mark?",
+    "That's an excellent question, Mark?", "Can I ask a quick work question, Mark?",
+    "Quelle question, Mark?",
+])
+def test_a_question_put_to_mark_keeps_its_words(heard, monkeypatch):
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert typed(heard) == heard
+
+
+def test_a_said_tab_before_question_mark_heard_as_a_name_stays(monkeypatch):
+    monkeypatch.setattr(live, "ai_engine", None)
+    assert "\t" in typed("Start press tab question, Mark?")
+

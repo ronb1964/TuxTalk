@@ -12,7 +12,7 @@ it sit a few fixes for what it gets wrong in dictation:
 - "a hundred people" stays as said (not "a 100 people");
 - digits read out one at a time join up ("08 6 2 0" -> "08620");
 - years join up ("19 84" -> "1984", "19 oh 5" -> "1905");
-- times get their colon ("at 7 30" -> "at 7:30");
+- times get their colon ("at 7 30" and Parakeet's "at 7.30" -> "at 7:30");
 - with "Digits from 10 up", a count below 10 the engine wrote as a digit
   becomes a word again ("3 cats" -> "three cats"), as Parakeet Ultra often
   writes them.
@@ -144,6 +144,37 @@ _UNITS = frozenset({
     "am", "pm", "kg", "km", "cm", "mm", "m", "g", "mg", "lb", "lbs", "oz", "ft", "mph",
     "kph", "gb", "mb", "kb", "tb", "ms", "hz", "khz", "ghz", "v", "w", "x", "k", "percent",
 })
+
+# "at 7.30": Parakeet writes a spoken "seven thirty" with a dot. Only on the
+# quarter hour after a time word, and not when it's an amount: before what
+# it counts ("at 1.30 a share", "at 9.45 seconds") or after what has a price
+# or a level ("priced at 4.15", "went up by 1.30"). Where it can't tell, the
+# dot stays as written. A spoken "ten" is "10", never "10.00".
+_RE_DOTTED_TIME = re.compile(
+    r"\b(?:(\w+)\s+)?(at|by|until|till|before|after|around)\s+(0?[1-9]|1[0-2])\.(15|30|45)"
+    r"(?![.,]?\d)(?!\s*(?:%|(?:percent|per|times|dollars?|euros?|pounds?|cents?|bucks|"
+    r"points?|seconds?|minutes?|kilos?|miles?|meters?|metres?|inch(?:es)?|feet|foot|"
+    r"degrees?|each(?!\s+\w)|(?:a|an|each)\s+(?:share|piece|unit|item|pound|kilo|"
+    r"gallon|litre|liter|ticket|head|person|box|pack)s?|"
+    + "|".join(sorted(_UNITS - {"am", "pm"})) + r")\b))", re.IGNORECASE)
+# Before at: what has a price. Before by: what goes up or down by an amount.
+_AMOUNT_BEFORE = {
+    "at": frozenset({"priced", "price", "cost", "costs", "closed", "trading", "trades",
+                     "traded", "sold", "sells", "selling", "bought", "odds", "valued",
+                     "rated", "paid"}),
+    "by": frozenset({"up", "down", "rose", "fell", "dropped", "increased", "decreased",
+                     "grew", "raised", "cut"}),
+}
+
+
+def _dotted_time(m: re.Match) -> str:
+    """The time *m* (_RE_DOTTED_TIME) with a colon, or as written when the
+    word before says it's an amount. Whatever space was there stays (a Tab
+    said before the time is a Tab)."""
+    if (m[1] or "").lower() in _AMOUNT_BEFORE.get(m[2].lower(), ()):
+        return m[0]
+    dot = m.start(4) - 1 - m.start()
+    return m[0][:dot] + ":" + m[0][dot + 1:]
 
 
 def _as_digits(number: str) -> str:
@@ -405,6 +436,7 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         logger.warning(f"Couldn't convert numbers to digits: {error_without_words(e)}")
 
     if english:
+        text = _RE_DOTTED_TIME.sub(_dotted_time, text)
         text = _RE_TIME_AFTER_WORD.sub(
             lambda m: f"{m.group(1)} {_as_digits(m.group(2))}:{_two_digits(m.group(3))}",
             text)

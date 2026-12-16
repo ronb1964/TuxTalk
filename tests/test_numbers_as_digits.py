@@ -190,6 +190,36 @@ def test_a_time_after_to_ends_a_range_whichever_way_numbers_are_written(small_as
     assert to_digits(text, "en", small_as_words=small_as_words).endswith(end)
 
 
+@pytest.mark.parametrize("small_as_words", [False, True])
+@pytest.mark.parametrize("text, expected", [
+    ("Meet me at 7.30 on October 15th.", "Meet me at 7:30 on October 15th."),
+    ("Be home by 7.30.", "Be home by 7:30."),
+    ("Meet at 7.30 each morning.", "Meet at 7:30 each morning."),
+    ("At 7.30 a train leaves.", "At 7:30 a train leaves."),
+    ("See you at 7.30pm tomorrow", "See you at 7:30pm tomorrow"),
+    ("Wake up at 7.30.", "Wake up at 7:30."),
+    ("Meet at\t7.30.", "Meet at\t7:30."),
+])
+def test_a_time_parakeet_wrote_with_a_dot_gets_its_colon(text, expected, small_as_words):
+    """Parakeet writes a spoken "seven thirty" as "7.30"; every VM run's
+    numbers check expected 7:30."""
+    assert to_digits(text, "en", small_as_words=small_as_words) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "Shares closed at 2.30.", "The price went up by 1.30.", "Sold at 3.15 each.",
+    "Bananas at 2.30 a pound.", "It grew at 1.30 percent.", "He finished at 9.45 seconds.",
+    "Weight at 1.30 g.", "Tickets are priced at 10.00 at the door.", "Interest at 2.30%.",
+])
+def test_an_amount_written_like_a_time_keeps_its_dot(text):
+    assert to_digits(text, "en") == text
+
+
+def test_only_english_gets_the_colon():
+    """German writes "um 7.30 Uhr"; the rule reads the dictation's language."""
+    assert to_digits("Meet at 7.30.", "de") == "Meet at 7.30."
+
+
 @pytest.mark.parametrize("text, expected", [
     # Parakeet Ultra writes some small counts as digits itself (Ron's 0.17 test).
     ("I have 3 cats and 25 chickens.", "I have three cats and 25 chickens."),

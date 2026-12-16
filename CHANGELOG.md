@@ -21,6 +21,17 @@ before 0.15.0, so older entries use that name.
   It kept the most memory any one dictation had needed for as long as it
   ran: about 700 MB more after a single 60-second dictation.
 
+- Saying "question mark" at the end types the question mark more often.
+  Parakeet sometimes heard it as a word and a name, so "Is that right
+  question mark" came out "Is that right question, Mark?". "Exclamation
+  mark" too. After a word that makes it a question asked, it stays as
+  written: "Can I ask you a quick question, Mark?".
+
+- With Numbers as digits, a time Parakeet writes with a dot in English,
+  "at 7.30", is typed with a colon: "at 7:30". Only on the quarter hour
+  after at, by, until, till, before, after or around, and not when it reads
+  as an amount ("sold at 3.15 each", "closed at 2.30", "at 1.30 percent").
+
 - Picking Type at pause in TuxTalk Labs shows its "Adjust Type at pause"
   button again. Since 0.23 only an empty row appeared, so its pause length,
   punctuation and test couldn't be reached.

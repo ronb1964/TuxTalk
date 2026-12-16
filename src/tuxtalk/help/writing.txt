@@ -107,7 +107,8 @@ you said).
 ### Numbers
 <b>Preferences → Advanced → Numbers</b>: as the speech model writes them, as digits
 ("twenty-five chickens" → 25 chickens), or digits from 10 up ("three cats",
-"25 chickens"). With digits, "seven thirty" after at becomes 7:30 (in German
+"25 chickens"). With digits, "seven thirty" after at becomes 7:30, as does a 7.30 the
+speech model wrote (in German
 after um, ab, bis or gegen, in Spanish after a las), "nineteen eighty four"
 1984, and "october fifteenth" becomes october 15th. "One" and "two" become digits where they
 number or count something ("test 1", "number 2", "2 cats") and stay words
