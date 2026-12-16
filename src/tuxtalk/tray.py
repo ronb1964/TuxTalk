@@ -16,6 +16,7 @@ from gi.repository import Gtk, GLib
 from gi.repository import AyatanaAppIndicator3 as AppIndicator3
 import threading
 import sys
+import time
 import warnings
 from .logger import setup_logger
 from . import menu_cache, startup_notices, tours, tray_instance, ui_style, update_offers, update_ui
@@ -29,6 +30,10 @@ from .tray_service import ServiceLifecycle
 # are noise in every terminal launch and pasted bug report.
 warnings.filterwarnings("ignore", message=r"Gtk\.ImageMenuItem\.", category=DeprecationWarning)
 logger = setup_logger(__name__)
+
+# Seconds between the status poll's looks through /proc for a service the
+# tray didn't start (one it did is known by its PID).
+SCAN_EVERY_S = 5
 
 # The tray's D-Bus service: the dictation service reaches the tray through
 # it, and so do the GNOME extension, KDE's focus reports, tuxtalk --toggle,
@@ -98,6 +103,7 @@ class DictationTray(ServiceLifecycle, Presets):
 
         # Cached PID of the dictation service (for fast /proc-based status checks)
         self._service_pid = None
+        self._last_scan = float("-inf")     # the status poll's last look through /proc
 
         # Track onboarding state - service should not start during onboarding
         self.onboarding_in_progress = False
@@ -221,11 +227,12 @@ class DictationTray(ServiceLifecycle, Presets):
         except Exception as e:      # the quit goes on; the next start unloads it first
             logger.info(f"Could not stop the KWin focus reporter: {e}")
 
-    def is_service_running(self):
+    def is_service_running(self, scan=True):
         """Check if the dictation service is active via /proc (no subprocess spawn).
 
         Uses a cached PID for fast lookups. Falls back to scanning /proc if
-        the PID is unknown (e.g., service was started before the tray).
+        the PID is unknown (e.g., service was started before the tray), unless
+        *scan* is False.
         """
         # Fast path: check cached PID directly via /proc
         pid = self._service_pid
@@ -235,6 +242,8 @@ class DictationTray(ServiceLifecycle, Presets):
             # PID no longer valid — clear it
             self._service_pid = None
 
+        if not scan:
+            return False
         # Slow path: scan /proc to find an existing service process
         # (handles case where service started before tray, e.g., at boot)
         from .service_launcher import find_service_pids
@@ -299,7 +308,13 @@ class DictationTray(ServiceLifecycle, Presets):
         changed is touched, since the desktop is sent every change.
         *repeat* False makes it a one-off, ending the timer."""
         old_state = self._last_service_state
-        new_state = self.is_service_running()
+        # With dictation off, every process's command line read each second
+        # adds up on a busy desktop.
+        now = time.monotonic()
+        scan = now - self._last_scan >= SCAN_EVERY_S
+        if scan:
+            self._last_scan = now
+        new_state = self.is_service_running(scan=scan)
         self.update_menu_display(is_running=new_state)
         self.update_icon_status(new_state, self.dbus_service.wake_state
                                 if new_state and self.dbus_service else "off")

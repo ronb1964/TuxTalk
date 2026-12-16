@@ -481,7 +481,8 @@ def test_the_update_offers_restart_leaves_dictation_off(monkeypatch):
     monkeypatch.setattr(tray_mod.update_offers, "start", given.append)
     monkeypatch.setattr(tray_mod.DictationTray, "_check_tray_visibility", lambda self: False)
     monkeypatch.setattr(tray_mod.DictationTray, "_init_dbus_service", lambda self: None)
-    monkeypatch.setattr(tray_mod.DictationTray, "is_service_running", lambda self: True)
+    monkeypatch.setattr(tray_mod.DictationTray, "is_service_running",
+                        lambda self, scan=True: True)
     monkeypatch.setattr(tray_mod.DictationTray, "update_menu_display", lambda self, on: None)
     monkeypatch.setattr(tray_mod, "TrayMenu",
                         lambda tray: types.SimpleNamespace(widget=tray_mod.Gtk.Menu()))

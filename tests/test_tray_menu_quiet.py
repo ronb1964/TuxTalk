@@ -16,7 +16,8 @@ def polled_tray(monkeypatch):
     monkeypatch.setattr(config, "load_config", config.Settings)
     t = tray.DictationTray.__new__(tray.DictationTray)
     t.running = False
-    t.is_service_running = lambda: t.running
+    t.is_service_running = lambda scan=True: t.running
+    t._last_scan = float("-inf")
     t.icons = []
     t.indicator = types.SimpleNamespace(set_icon_full=lambda *a: t.icons.append(a[0]))
     t.dbus_service = None
@@ -79,3 +80,21 @@ def test_a_click_that_doesnt_start_dictation_is_shown_off_again(polled_tray):
     t.menu.service_toggle.activate()
     t.update_status_and_menu()
     assert t.menu.service_toggle.get_label() == "Turn Dictation On"
+
+
+def test_with_dictation_off_the_poll_looks_through_proc_every_few_seconds(polled_tray,
+                                                                         monkeypatch):
+    """Every second it read the command line of every process of the user's,
+    a steady cost on a desktop running thousands, for a tray that is off."""
+    from tuxtalk import service_launcher
+    t = polled_tray
+    del t.is_service_running            # the real check, with no service PID known
+    t._service_pid = None
+    clock = [1000.0]
+    scans = []
+    monkeypatch.setattr(tray.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(service_launcher, "find_service_pids", lambda: scans.append(1) or [])
+    for _second in range(10):
+        t.update_status_and_menu()
+        clock[0] += 1
+    assert len(scans) == 2
