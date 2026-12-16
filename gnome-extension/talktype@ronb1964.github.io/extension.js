@@ -808,10 +808,10 @@ class TuxTalkIndicator extends PanelMenu.Button {
             return;
         if (updateAvailable) {
             Main.notify('TuxTalk extension update available',
-                'After updating TuxTalk, install it from Preferences → Updates & Backup, '
+                'After updating TuxTalk, install it from Preferences → System, '
                 + 'then log out and back in.');
         } else {
-            Main.notify('TuxTalk extension update available', 'Opening Updates & Backup to install it.');
+            Main.notify('TuxTalk extension update available', 'Opening Preferences → System to install it.');
             this._proxy?.OpenPreferencesUpdatesRemote();
         }
     }

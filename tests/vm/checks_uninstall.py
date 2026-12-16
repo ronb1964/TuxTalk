@@ -1,4 +1,4 @@
-"""Uninstall TuxTalk (uninstall.py): Preferences -> Updates & Backup ->
+"""Uninstall TuxTalk (uninstall.py): Preferences -> System ->
 Uninstall TuxTalk..., and tuxtalk --uninstall with TuxTalk not running. Last
 in a run, since it takes everything away. RELEASE_CHECKLIST.md, the "Uninstall"
 line. The password goes through the pkexec stand-in that first run put in,
@@ -67,12 +67,12 @@ def quit_tuxtalk(run):
 
 
 def ask_from_preferences(run):
-    """Preferences -> Updates & Backup -> Uninstall TuxTalk...; the question's
+    """Preferences -> System -> Uninstall TuxTalk...; the question's
     text, or None if it never came."""
     run.dbus("OpenPreferences")
-    if run.vm.ui("find", "page tab", "Updates & Backup", PREFS, timeout=30) is None:
+    if run.vm.ui("find", "page tab", "System", PREFS, timeout=30) is None:
         return None
-    run.vm.ui("tab", "Updates & Backup", PREFS)
+    run.vm.ui("tab", "System", PREFS)
     time.sleep(0.8)
     run.vm.ui("click", "button", "~Uninstall TuxTalk", PREFS, check=True)
     if run.vm.ui("find", "label", QUESTION, ASK_BOX, timeout=30) is None:

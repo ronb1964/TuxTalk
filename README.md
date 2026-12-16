@@ -74,7 +74,7 @@ Plus German capitals in the middle of a sentence are a lot smarter ("und dann" s
 
 **Commands and addresses come out right.** Say "comma", "new paragraph" or "question mark" and you get the punctuation. Say an email or a web address the way you'd say it out loud and it's written the way it should be.
 
-**It fits into the sentence you're in.** Click into the middle of a sentence and dictate, and it carries the sentence on: no capital (a name keeps its own, and so does a German noun), a space where one's missing, and no period stuck in front of the next word. It works in apps that tell TuxTalk the text around the cursor, and TuxTalk asks once before turning on your desktop's accessibility so that KDE apps, Firefox, Chrome and apps built on Chrome (Claude Desktop, for one) do too. It stays on until you turn it off in Preferences, Advanced, Fine-tuning, and Chrome and apps built on it have to be closed and opened once after it goes on.
+**It fits into the sentence you're in.** Click into the middle of a sentence and dictate, and it carries the sentence on: no capital (a name keeps its own, and so does a German noun), a space where one's missing, and no period stuck in front of the next word. It works in apps that tell TuxTalk the text around the cursor, and TuxTalk asks once before turning on your desktop's accessibility so that KDE apps, Firefox, Chrome and apps built on Chrome (Claude Desktop, for one) do too. It stays on until you turn it off in Preferences, Text, Fine-tuning, and Chrome and apps built on it have to be closed and opened once after it goes on.
 
 <table>
 <tr>
@@ -122,7 +122,7 @@ Your Stats shows the words you've dictated today, this week and all time, and ho
 <td width="50%"><img src="screenshots/prefs-stats.png" alt="Preferences, Stats tab"></td>
 </tr>
 <tr>
-<td width="50%"><img src="screenshots/prefs-backup.png" alt="Preferences, Updates and Backup tab: save or load a backup, the backup folder, and earlier settings to go back to"></td>
+<td width="50%"><img src="screenshots/prefs-backup.png" alt="Preferences, System tab: save or load a backup, the backup folder, and earlier settings to go back to"></td>
 <td>
 
 ### Take your setup with you
@@ -144,12 +144,12 @@ You can copy the text or save it as a text file, or as subtitles for the video. 
 <td width="50%"><img src="screenshots/transcribe-file.png" alt="Transcribe a File: shop-meeting.mp3 turned into three paragraphs of text with times, and buttons to copy it or save it as text or subtitles"></td>
 </tr>
 <tr>
-<td width="50%"><img src="screenshots/prefs-labs.png" alt="Preferences, Advanced: TuxTalk Labs with voice editing, select and move, apps, windows, keys and the mouse by voice, and the While you talk choice"></td>
+<td width="50%"><img src="screenshots/prefs-labs.png" alt="Preferences, Labs: TuxTalk Labs with voice editing, select and move, apps, windows, keys and the mouse by voice, and the While you talk choice"></td>
 <td>
 
 ### Try what's coming next
 
-TuxTalk Labs is at the bottom of Preferences, Advanced. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter") and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
+TuxTalk Labs has its own tab in Preferences, Labs. It's for features that work but aren't finished, like Live text (a box that shows what you've said while you're still talking) or Type at pause (each phrase typed when you pause), one or the other, voice editing ("edit that, make it shorter") and running your apps, windows and mouse by voice. They're off until you turn them on, and there's a link right there to tell me how they're working for you.
 
 </td>
 </tr>
@@ -309,7 +309,7 @@ For a distro without a TuxTalk package, or if you'd just rather. You need Python
 
    Arch and CachyOS don't have `~/.local/bin` on the PATH by default. The menu entry and start at login use the full path, so they work either way.
 
-To update, quit TuxTalk and run step 3 again with the new version. Check for Updates shows you the exact command. Uninstalling is the same as for every other install: Preferences, Updates & Backup, Uninstall TuxTalk…
+To update, quit TuxTalk and run step 3 again with the new version. Check for Updates shows you the exact command. Uninstalling is the same as for every other install: Preferences, System, Uninstall TuxTalk…
 
 Want to work on TuxTalk instead of just using it? That's [DEV_SETUP.md](DEV_SETUP.md).
 
@@ -334,7 +334,7 @@ enough interest and I'll make it happen.
 
 ### Uninstalling
 
-Open Preferences, go to **Updates & Backup** and click **Uninstall TuxTalk…**
+Open Preferences, go to **System** and click **Uninstall TuxTalk…**
 at the bottom. It removes TuxTalk and everything it set up on your computer:
 the program itself, the hotkey helper and the typing permission, its own
 downloads (the graphics and AI engines and the CUDA libraries), start at login, the
@@ -420,10 +420,10 @@ remapper, for instance). Log out and back in afterwards.
 | **F8** | Hold to record, release to transcribe (hold-to-talk) |
 | **F9** | Press once to start, press again to stop (tap-to-toggle) |
 | **Ctrl+Alt+P** | Types your last dictation again, wherever your cursor is |
-| **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search. While dictation's on, apps don't get it (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config): if one of yours needs it, like a JetBrains IDE's Optimize Imports, pick another key in Preferences → General → Show more shortcuts |
+| **Ctrl+Alt+O** | Opens Preferences, or brings it to the front, ready to search. While dictation's on, apps don't get it (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config): if one of yours needs it, like a JetBrains IDE's Optimize Imports, pick another key in Preferences → Dictation → Show more shortcuts |
 | **Shift+F8** | Voice editing: hold it and say how to change the selected text (turn it on in TuxTalk Labs first) |
 
-No easy F-keys on your keyboard? Preferences → General also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
+No easy F-keys on your keyboard? Preferences → Dictation also lets you pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space. Right Ctrl and Right Alt then stop working as Ctrl and Alt, and Left Ctrl+Space keeps Ctrl+Space from your apps while dictation's on (on GNOME that needs TuxTalk's extension, on Hyprland its Lua config). Or pick **Other key or combination…** and press any combination you like, Alt+D or Ctrl+Shift+K. TuxTalk says if the keys can't work (a key that types on its own) and reminds you that apps may use that shortcut too.
 
 Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--stop`). For the AppImage, use the AppImage file, by its full path, e.g. `/home/you/AppImages/TuxTalk.AppImage --toggle` (GNOME runs a shortcut without a shell, so `~` doesn't work there; Help shows yours). It starts TuxTalk if it isn't running and waits for the speech model to load, so the toggle is never lost.
 
@@ -437,9 +437,9 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Two or more languages.** Tell first run you speak another language too, or pick **Two or more languages** under Language in Preferences, and tick the ones you actually speak. Forgot? After a few dictations in another language, TuxTalk asks whether to listen for both. Whisper's auto-detect sticks to those. Parakeet picks the language by itself, but it keeps to their alphabets, so a web address said on its own no longer comes out in Russian letters for someone who speaks English. Speak Russian, Ukrainian, Bulgarian or Greek as well? Tick it too, or what you say in it can come out in Latin letters.
 - **Any graphics card.** NVIDIA, AMD or Intel through Vulkan, a 22 MB download. On NVIDIA you can use CUDA instead. TuxTalk times your graphics chip against your processor first and only uses it if it's really faster. With more than one card, you pick which one.
 - **See the words while you talk (Labs).** A box by the recording indicator shows what you've said so far, on a graphics card. Or pick Type at pause instead, and each phrase is typed as soon as you pause.
-- **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Advanced, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
+- **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Text, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
 - **Voice commands.** "comma", "period", "new paragraph", "undo last word", "delete last three sentences" and more. See the full list below.
-- **Voice commands in German.** Set Voice commands in to Deutsch (Preferences → General → Change model, device or language) and say "Komma", "neue Zeile", "Enter drücken" or "das letzte Wort löschen", the verb last or first. English commands keep working beside them, and the command language is its own setting, apart from the language you dictate. A new install set up for German starts with them on.
+- **Voice commands in German.** Set Voice commands in to Deutsch (Preferences → Dictation → Change model or device) and say "Komma", "neue Zeile", "Enter drücken" or "das letzte Wort löschen", the verb last or first. English commands keep working beside them, and the command language is its own setting, apart from the language you dictate. A new install set up for German starts with them on.
 - **Voice commands in Spanish, a first try.** Set Voice commands in to Español (first try) and say "coma", "punto", "dos puntos", "abre interrogación" … "cierra interrogación", "nueva línea", "punto y aparte" or "pulsa intro". It covers punctuation, line breaks, Enter and Tab only, and it was written without a Spanish speaker yet, so if a word sounds wrong, say so in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60).
 - **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
 - **Numbers as digits, if you want them.** 25 instead of twenty-five, and 7:30 and 15th too. Works in English and seven other languages.
@@ -457,7 +457,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Fix a Word.** Teach it a name or term it keeps getting wrong. Or just say "fix that word" right after a dictation.
 - **Learns from your fixes.** Retype a name it got wrong and say "remember that", or start your next dictation and a small note asks whether to remember it. Nothing is saved unless you say so, and up to three names fixed in one dictation are remembered together. In apps that let TuxTalk read the text around the cursor, with English among the languages you dictate in, for now.
 - **Help you can search.** Type in Help, or press Ctrl+F, and every card and voice command that matches shows up with the tab it's on; click one to go there.
-- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is, like Advanced → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it. Ctrl+Alt+O opens Preferences from any window with the keyboard already in that box (pick another key in Preferences → General → Show more shortcuts).
+- **Preferences you can search.** Type in the box at the top of Preferences, or press Ctrl+F, and every setting that matches shows up with where it is and what it does, like Text → Fine-tuning → Inserting text. Pick one and Preferences opens that tab and the fold it's in, and lights the setting up so you can see it. Ctrl+Alt+O opens Preferences from any window with the keyboard already in that box (pick another key in Preferences → Dictation → Show more shortcuts).
 - **Paste Last Dictation.** Ctrl+Alt+P types your last dictation again, for when it landed in the wrong window.
 - **Transcribe a File.** Turns a recording or a video into text or subtitles with the same model you dictate with, and keeps your last 10. If the engine fails partway, what it had done is kept, and it tells you when part of a file's sound was damaged.
 - **Pauses your music and videos** while you talk, and starts back up only what it paused.
@@ -490,13 +490,13 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 <p align="center"><em>First run recommends a setup &bull; one button shows every choice</em></p>
 
 <p align="center">
-  <img src="screenshots/prefs-general.png" alt="Preferences, General" width="45%">
-  <img src="screenshots/prefs-advanced.png" alt="Preferences, Advanced: send each dictation automatically, numbers, remove um, AI self-corrections, fine-tuning and system check" width="45%">
+  <img src="screenshots/prefs-general.png" alt="Preferences, Dictation" width="45%">
+  <img src="screenshots/prefs-advanced.png" alt="Preferences, Text: send each dictation automatically, numbers, remove um, AI self-corrections and fine-tuning" width="45%">
 </p>
 <p align="center"><em>Model, graphics card and hotkeys &bull; Dictation cleanup and AI self-corrections</em></p>
 
 <p align="center">
-  <img src="screenshots/prefs-audio.png" alt="Preferences, Audio: microphone test, beeps, pausing other sound and the recording indicator" width="45%">
+  <img src="screenshots/prefs-audio.png" alt="Preferences, Sound: microphone test, beeps, pausing other sound and the recording indicator" width="45%">
   <img src="screenshots/voice-commands.png" alt="The Voice Commands window: a tab for each group of commands, with what to say and what it does" width="45%">
 </p>
 <p align="center"><em>Microphone test and recording indicator &bull; Every voice command, a tab per group</em></p>
@@ -533,7 +533,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 | "open quote" / "close quote" | " " (smart quotes) |
 | "dot dot dot" / "ellipsis" | … |
 
-Said on its own, a mark goes on the end of what's already there: "Is it ready." then "question mark" gives "Is it ready?" and "period" turns it back (a "period" said on its own goes in mid-sentence too), while "exclamation mark" after the question mark gives "Is it ready?!", in apps that tell TuxTalk the text before the cursor. For no period at the end of a dictation, as for names, short entries and commands, set Preferences → Advanced → Fine-tuning → Period at the end to Never; a period you say is still typed.
+Said on its own, a mark goes on the end of what's already there: "Is it ready." then "question mark" gives "Is it ready?" and "period" turns it back (a "period" said on its own goes in mid-sentence too), while "exclamation mark" after the question mark gives "Is it ready?!", in apps that tell TuxTalk the text before the cursor. For no period at the end of a dictation, as for names, short entries and commands, set Preferences → Text → Fine-tuning → Period at the end to Never; a period you say is still typed.
 
 ### Formatting
 | Say This | Result |
@@ -597,7 +597,7 @@ With **Voice commands in** set to Español (first try): "coma", "punto" (or "pun
 <details>
 <summary><b>Speech models</b></summary>
 
-Choose the right model for your needs in Preferences → General:
+Choose the right model for your needs in Preferences → Dictation:
 
 | Model | Size | Speed | Accuracy | Best For |
 |-------|------|-------|----------|----------|
@@ -608,7 +608,7 @@ Choose the right model for your needs in Preferences → General:
 | **large-v3** | 3.1 GB | Slowest | Best | Technical work |
 | **Parakeet** | 670 MB | Fast, even without a GPU | Best | **Recommended** for English + 24 European languages |
 
-> **Tip:** First run recommends a setup for your computer and language. **Use Recommended** in Preferences → General, or tray → Performance → **Recommended for this computer**, puts you back on it any time.
+> **Tip:** First run recommends a setup for your computer and language. **Use Recommended** in Preferences → Dictation, or tray → Performance → **Recommended for this computer**, puts you back on it any time.
 > **Parakeet** is the default. It's a different engine that NVIDIA made, and it runs on your processor (or on your graphics card through Vulkan). It doesn't cover Chinese, Japanese, Korean, Arabic and other non-European languages. For those, first run picks Whisper: Small on the processor, or Large-v3 on a graphics card.
 
 </details>
@@ -621,8 +621,8 @@ A graphics card makes the Whisper models much faster, and with Vulkan it speeds 
 
 | | Works on | Download | Pick it in |
 |---|---|---|---|
-| **Vulkan (Light)** | NVIDIA, AMD and Intel | 22 MB | Preferences → General → Device → Vulkan (any GPU) |
-| **CUDA (Full)** | NVIDIA only | 585 MB | Preferences → General → Device → CUDA (NVIDIA) |
+| **Vulkan (Light)** | NVIDIA, AMD and Intel | 22 MB | Preferences → Dictation → Change model or device → Device → Vulkan (any GPU) |
+| **CUDA (Full)** | NVIDIA only | 585 MB | Preferences → Dictation → Change model or device → Device → CUDA (NVIDIA) |
 
 On an RTX 4070 Super both were equally fast: half a second for 11 seconds of speech with the Large model. First run uses any graphics card through Vulkan. CUDA is set up from Preferences by choosing it as the Device.
 
@@ -637,7 +637,7 @@ With more than one graphics card and Device on CUDA or Vulkan, a **Graphics card
 <details>
 <summary><b>Settings file</b></summary>
 
-Settings are stored in `~/.config/tuxtalk/config.toml`. To keep a copy, use **Save Backup** in Preferences → Updates & Backup.
+Settings are stored in `~/.config/tuxtalk/config.toml`. To keep a copy, use **Save Backup** in Preferences → System.
 
 ```toml
 model = "parakeet-v3"     # AI model: parakeet-v3, tiny, base, small, medium, large-v3
@@ -663,7 +663,7 @@ command_language = "en"   # Voice commands in: "en", "de" for German too, "es" S
 
 ### Text not appearing?
 - To keep your dictation off the clipboard entirely, pick **Keystroke Typing
-  (No Clipboard)** in Preferences → Advanced → Fine-tuning → Text Injection.
+  (No Clipboard)** in Preferences → Text → Fine-tuning → Text Injection.
   A character your keyboard layout can't type (an emoji) then stops that line,
   and the whole dictation is still in **Recent Dictations** in the tray menu.
 - With dotool installed, its udev rule (`/usr/lib/udev/rules.d/80-dotool.rules`)
@@ -672,7 +672,7 @@ command_language = "en"   # Voice commands in: "en", "de" for German too, "es" S
   change its 0620 to 0660 there, and restart the computer.
 - Look in `~/.config/tuxtalk/tuxtalk.log` for "Made TuxTalk's virtual keyboard".
   If it says "Can't make TuxTalk's virtual keyboard" instead, open Preferences →
-  Advanced → Show system check and click Fix Typing Permissions
+  System → Show system check and click Fix Typing Permissions
 - If some letters go missing on a slow computer, add `key_delay = 6` (or
   higher) to `~/.config/tuxtalk/config.toml` and restart TuxTalk
 
@@ -684,7 +684,7 @@ command_language = "en"   # Voice commands in: "en", "de" for German too, "es" S
 On Wayland a normal program isn't allowed to see keys pressed in other
 windows, so TuxTalk needs a little help to notice F8.
 
-- Preferences → Advanced → Show system check → **Fix Typing Permissions**
+- Preferences → System → Show system check → **Fix Typing Permissions**
 - On most systems that installs TuxTalk's hotkey helper. It's a small
   background service, and it's the only thing that reads the keyboard. It
   tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and
@@ -747,7 +747,7 @@ sudo rm -r /etc/systemd/system/tuxtalk-hotkeys.service /etc/udev/rules.d/70-tuxt
 
 ### Tray icon not visible (GNOME)?
 - TuxTalk offers to install its GNOME extension on first run
-- Or manually: Preferences → Advanced → Show system check → Install Extension
+- Or manually: Preferences → System → Show system check → Install Extension
 
 </details>
 

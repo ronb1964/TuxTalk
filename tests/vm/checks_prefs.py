@@ -8,7 +8,7 @@ from checks_firstrun import FLAGS
 from harness import OUT, Abort, Outcome, check
 
 PREFS = "TuxTalk Preferences"
-TABS = ["General", "Audio", "Advanced", "Words", "Stats", "Updates & Backup"]
+TABS = ["Dictation", "Sound", "Text", "Words", "Labs", "Stats", "System"]
 
 
 def widgets(run):
@@ -39,7 +39,7 @@ def verdict(problems, good):
 @check("Preferences", "prefs_tabs", "Preferences opens with a Words tab and no Snippets tab")
 def prefs_tabs(run):
     run.dbus("OpenPreferences")
-    if run.vm.ui("find", "page tab", "General", PREFS, timeout=30) is None:
+    if run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=30) is None:
         raise Abort("Preferences didn't open")
     tabs = [w["name"] for w in widgets(run) if w["role"] == "page tab"]
     shots = []
@@ -47,8 +47,8 @@ def prefs_tabs(run):
         if tab in tabs:
             run.vm.ui("tab", tab, PREFS)
             time.sleep(0.8)
-            shots.append(run.shot(f"prefs-{tab.split()[0].lower()}"))
-    run.vm.ui("tab", "General", PREFS)
+            shots.append(run.shot(f"prefs-{tab.lower()}"))
+    run.vm.ui("tab", "Dictation", PREFS)
     run.prefs_shots = shots
     problems = []
     if tabs != TABS:
@@ -63,7 +63,7 @@ def prefs_tabs(run):
 @check("Preferences", "prefs_send",
        "“Send each dictation automatically”: off, choices up to 4 seconds")
 def prefs_send(run):
-    run.vm.ui("tab", "Advanced", PREFS)
+    run.vm.ui("tab", "Text", PREFS)
     box = "Send each dictation automatically (press Enter)"
     problems = []
     before = states_of(run, "check box", box)
@@ -115,6 +115,8 @@ def prefs_folds(run):
         if find(run, "button", "Hide fine-tuning") is None:
             problems.append("“Show fine-tuning” didn't turn into “Hide fine-tuning”")
         run.vm.ui("click", "button", "Hide fine-tuning", PREFS)
+    run.vm.ui("tab", "System", PREFS)
+    texts = run.vm.ui("texts", PREFS) or []
     # Closed with "✓ everything is set up", or open by itself on a problem.
     if find(run, "button", "Show system check") is not None:
         if "✓ everything is set up" not in texts:
@@ -124,15 +126,15 @@ def prefs_folds(run):
             problems.append("System check opened by itself without saying why")
     else:
         problems.append("no System check button")
-    run.vm.ui("tab", "General", PREFS)
+    run.vm.ui("tab", "Dictation", PREFS)
     texts = run.vm.ui("texts", PREFS) or []
     if find(run, "button", "Show more shortcuts") is None:
         problems.append("no “Show more shortcuts” button")
     elif "cheat sheet Ctrl+Alt+V · paste last Ctrl+Alt+P · Preferences Ctrl+Alt+O" not in texts:
         problems.append("the shortcut keys aren't beside “Show more shortcuts”")
-    if find(run, "button", "Change model, device or language") is None:
-        problems.append("no “Change model, device or language” button")
-    run.vm.ui("tab", "Audio", PREFS)
+    if find(run, "button", "Change model or device") is None:
+        problems.append("no “Change model or device” button")
+    run.vm.ui("tab", "Sound", PREFS)
     run.vm.ui("click", "button", "Customize…", PREFS, check=True)
     indicator = "Recording Indicator"
     if run.vm.ui("find", "button", "Show fine position", indicator, timeout=10) is None:
@@ -144,18 +146,19 @@ def prefs_folds(run):
     if follows is None or "checked" not in follows["states"]:
         problems.append("“Follows the window you’re dictating into” isn't ticked by default")
     run.vm.ui("click", "button", "Done", indicator)
-    run.vm.ui("tab", "Advanced", PREFS)
-    return verdict(problems, "Show fine-tuning, System check, Show more shortcuts, Change model, "
-                             "device or language and Show fine position: buttons with their notes")
+    run.vm.ui("tab", "Labs", PREFS)
+    return verdict(problems, "Show fine-tuning, System check, Show more shortcuts, Change model "
+                             "or device and Show fine position: buttons with their notes")
 
 
-@check("Preferences", "prefs_labs", "TuxTalk Labs section, everything off")
+@check("Preferences", "prefs_labs", "Labs tab, everything off")
 def prefs_labs(run):
     names = {w["name"]: w for w in widgets(run)}
     wanted_buttons = ["How these work", "Send feedback", "Show tips again"]
-    prefixes = ["Voice editing:", "Select and move:", "Apps, windows, keys and the mouse by voice:"]
+    wanted_boxes = ["Voice editing", "Select and move by voice",
+                    "Apps, windows, keys and the mouse by voice"]
     problems = [f"no “{b}” button" for b in wanted_buttons if b not in names]
-    boxes = [n for n in names for p in prefixes if n.startswith(p)]
+    boxes = [b for b in wanted_boxes if b in names]
     if len(boxes) != 3:
         problems.append(f"Labs options found: {boxes}")
     problems += [f"“{b[:30]}” is on" for b in boxes
@@ -171,9 +174,9 @@ def prefs_labs(run):
 
 
 @check("Preferences", "prefs_audio_defaults",
-       "Audio: other sound “Pause music and videos”, mic on System Default")
+       "Sound: other sound “Pause music and videos”, mic on System Default")
 def prefs_audio_defaults(run):
-    run.vm.ui("tab", "Audio", PREFS)
+    run.vm.ui("tab", "Sound", PREFS)
     problems = []
     sound = run.vm.ui("items", "combo box", "Pause music and videos", PREFS, timeout=5)
     choices = [i["name"] for i in sound or []]
@@ -209,13 +212,11 @@ def prefs_mic_test(run):
     return outcome
 
 
-@check("Preferences", "prefs_languages", "General: one Language dropdown, setup in one line")
+@check("Preferences", "prefs_languages", "Dictation: one Language dropdown, setup in one line")
 def prefs_languages(run):
-    run.vm.ui("tab", "General", PREFS)
+    run.vm.ui("tab", "Dictation", PREFS)
     problems = []
-    # Behind "Change model, device or language", closed; read it anyway.
-    language = run.vm.ui("items", "combo box", "Detect automatically", PREFS, timeout=5,
-                         hidden=True)
+    language = run.vm.ui("items", "combo box", "Detect automatically", PREFS, timeout=5)
     items = [i["name"] for i in language or []]
     if not items:
         problems.append("the Language dropdown doesn't read “Detect automatically”")
@@ -251,12 +252,12 @@ def prefs_model_switch(run):
     run.vm.ssh("timeout 10 sh -c 'while pgrep -f [t]uxtalk.prefs >/dev/null; do sleep 0.3; done'",
                check=False)
     run.dbus("OpenPreferences")
-    if run.vm.ui("find", "page tab", "General", PREFS, timeout=30) is None:
+    if run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=30) is None:
         return Outcome("fail", "Preferences didn't open")
     problems, closed, shot = [], False, None
     try:
-        run.vm.ui("tab", "General", PREFS)
-        open_fold(run, "Change model, device or language")
+        run.vm.ui("tab", "Dictation", PREFS)
+        open_fold(run, "Change model or device")
         # The Model dropdown is named by the id of its model (its first
         # column), its entries by what they show. Small is picked again at
         # the end, so Cancel has a change to throw away.
@@ -268,7 +269,7 @@ def prefs_model_switch(run):
                 problems.append(f"couldn't pick {model} in the Model dropdown")
                 break
             time.sleep(1.5)     # the loop happened at once, so 1.5 s is enough
-            if run.vm.ui("find", "page tab", "General", PREFS, timeout=10) is None:
+            if run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=10) is None:
                 problems.append(f"Preferences closed after picking {model}")
                 closed = True
                 break
@@ -288,7 +289,7 @@ def prefs_model_switch(run):
         time.sleep(1)
         if not cancelled:
             problems.append("couldn't press Cancel")
-        elif run.vm.ui("find", "page tab", "General", PREFS, timeout=1) is not None:
+        elif run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=1) is not None:
             problems.append("Preferences stayed open after Cancel")
     model = run.config().get("model", "").strip('"')
     if model != "parakeet-v3":
@@ -327,7 +328,7 @@ def prefs_key(run):
     run.sink_ready(fresh=True)
     mark = run.log_mark()
     run.vm.tap("ctrl", "alt", "o")
-    if run.vm.ui("find", "page tab", "General", PREFS, timeout=30) is None:
+    if run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=30) is None:
         return Outcome("fail", "Ctrl+Alt+O didn't open Preferences",
                        screenshot=run.shot("prefs-key"))
     problems = []

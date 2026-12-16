@@ -28,7 +28,7 @@ SECTION = "With the GNOME extension"
 @check(SECTION, "ext_install", "Preferences installs the GNOME extension", desktops=("gnome",))
 def ext_install(run):
     run.dbus("OpenPreferences")
-    if run.vm.ui("tab", "Advanced", PREFS, timeout=30) is None:
+    if run.vm.ui("tab", "System", PREFS, timeout=30) is None:
         raise Abort("Preferences didn't open")
     open_fold(run, "Show system check")
     run.vm.ui("click", "button", "Install Extension", PREFS, check=True)

@@ -47,7 +47,7 @@ either (none are named `test_*.py`), because they need the VMs.
    update once, remember Not Now, and update from Preferences
    (`checks_update.py`).
 7. **Uninstall.** Last, because it takes everything away: Preferences →
-   Updates & Backup → Uninstall TuxTalk… must ask first (Cancel changes
+   System → Uninstall TuxTalk… must ask first (Cancel changes
    nothing), then remove the hotkey helper, the AppImage, the downloads, the
    launcher, autostart and the extension with one password prompt while
    keeping the settings. Installing again must start first-run setup, and

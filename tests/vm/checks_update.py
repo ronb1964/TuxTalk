@@ -81,7 +81,7 @@ def update_offer(run):
        "After Not Now, Preferences updates Parakeet and dictation moves onto it")
 def update_in_prefs(run):
     run.dbus("OpenPreferences")
-    if run.vm.ui("find", "page tab", "General", PREFS, timeout=30) is None:
+    if run.vm.ui("find", "page tab", "Dictation", PREFS, timeout=30) is None:
         raise Abort("Preferences didn't open")
     problems = []
     if run.vm.ui("find", "label", "A more accurate Parakeet is available.", PREFS,

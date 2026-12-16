@@ -517,7 +517,7 @@ def _quiet_update_outcome(run):
     """ctrl_space_quiet_helper_update's look at the start and System check."""
     asked, num_lock, log = _question_at_start(run)
     run.dbus("OpenPreferences")
-    if run.vm.ui("tab", "Advanced", PREFS, timeout=30) is None:
+    if run.vm.ui("tab", "System", PREFS, timeout=30) is None:
         raise Abort("Preferences didn't open")
     open_fold(run, "Show system check")
     texts = run.vm.ui("texts", PREFS) or []
