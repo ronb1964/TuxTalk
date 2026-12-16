@@ -10,6 +10,7 @@ import atexit
 import io
 import os
 import shutil
+import subprocess
 import tempfile
 import threading
 import time
@@ -62,6 +63,18 @@ for _name in ("XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP",
 # opens: the programs tests start must not inherit it. pytest_configure
 # checks that this display is xvfb-run's.
 os.environ.pop("WAYLAND_DISPLAY", None)
+# A pytest-xdist worker opens a hidden display of its own, as big as
+# xvfb-run's: on one display the workers' windows took the keyboard focus
+# from each other, and a test of where Down moved it failed now and then.
+if os.environ.get("PYTEST_XDIST_WORKER") and "xvfb-run" in os.environ.get("XAUTHORITY", ""):
+    _read, _write = os.pipe()
+    _WORKER_X = subprocess.Popen(
+        ["Xvfb", "-displayfd", str(_write), "-nolisten", "tcp", "-screen", "0", "640x480x24"],
+        pass_fds=(_write,), stderr=subprocess.DEVNULL)
+    os.close(_write)
+    with os.fdopen(_read) as _number:
+        os.environ["DISPLAY"] = f":{_number.readline().strip()}"
+    atexit.register(_WORKER_X.terminate)
 os.environ["GDK_BACKEND"] = "x11"
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
