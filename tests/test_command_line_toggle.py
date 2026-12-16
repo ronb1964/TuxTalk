@@ -300,7 +300,7 @@ def test_the_tray_forgets_readiness_when_the_service_stops(monkeypatch):
     from tuxtalk import tray
     t = types.SimpleNamespace(
         _last_service_state=True, dbus_service=None, _ready_pid=4242,
-        is_service_running=lambda: False,
+        _last_scan=float("-inf"), is_service_running=lambda scan=True: False,
         update_icon_status=lambda is_running=None, wake_state="off": None,
         update_menu_display=lambda is_running=None: None,
         _release_desktop_hotkeys=lambda: None,
