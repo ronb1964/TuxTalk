@@ -63,8 +63,8 @@ def download_update(
     SHA256SUMS.txt at *checksums_url* (without one nothing is downloaded), so
     a cut-off, damaged or unchecked file never reaches the installer.
     *progress_callback(message, percent)*, if given, hears how it goes, and
-    last why it failed, at 0 %. Returns the file and its checked SHA256, or
-    None."""
+    last why it failed, at 0 %. Returns a Downloaded (the file, its checked
+    SHA256 and size), or None."""
     from .download_utils import download_file, remove_stale_files
 
     try:

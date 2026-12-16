@@ -1,6 +1,7 @@
 """The download window: one or more downloads (the Vulkan engine, speech
 models, CUDA libraries, the GNOME extension) in one window, each with its own
-progress bar and Cancel, and Preferences' CUDA download window built on it.
+progress bar and a Cancel where it can be stopped, and Preferences' CUDA
+download window built on it.
 """
 
 import threading
@@ -75,7 +76,7 @@ class DownloadTask:
         ("~585 MB"). *download_func(progress_callback, cancel_event)* does
         it, calling progress_callback(message, percent) as it goes.
         *can_stop* is False for work that ignores cancel_event (the GNOME
-        extension's install, a moment long): its button reads "Can't stop",
+        extension's install): its button reads "Can't stop",
         greyed, rather than a Cancel that would only say "Cancelled" while
         it went on."""
         self.name = name

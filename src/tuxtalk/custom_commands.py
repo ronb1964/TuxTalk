@@ -1,8 +1,8 @@
 """Custom voice commands, the snippets in Preferences → Words: spoken
 phrases replaced in the transcription by what they stand for.
 
-A trigger matches whole words, case-blind, with a number in either spelling
-("one" or "1"), and a quoted replacement goes in exactly as written: the
+A trigger matches whole words, case-blind, with an English number word or
+its digits alike ("one" or "1"), and a quoted replacement goes in exactly as written: the
 caller keeps it out of normalization with a placeholder (apply), then puts it
 back (restore_protected).
 """

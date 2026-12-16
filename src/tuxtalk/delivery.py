@@ -49,7 +49,8 @@ def determine_injection_method(injection_mode: str) -> tuple[str, str]:
     the *injection_mode* setting: "type", "type_only" (typed, and
     keyboard_output keeps it off the clipboard), "paste" or "auto". Auto
     pastes on Wayland, with the paste keys picked for the focused window
-    (Ctrl+Shift+V in a terminal), and types on X11."""
+    (Ctrl+Shift+V in a terminal), and types on X11. In a Flatpak, and with
+    No Clipboard on, every dictation is typed."""
     # Inside a Flatpak, clipboard-paste needs wl-copy (not bundled) and the libei
     # output backend types directly — always type, never attempt paste.
     if os.environ.get("FLATPAK_ID"):

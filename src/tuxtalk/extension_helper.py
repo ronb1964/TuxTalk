@@ -1,7 +1,7 @@
 """Installs, turns on and removes TuxTalk's GNOME Shell extension, and says
-whether it's installed and on. The dev version installs the checkout's copy;
-otherwise it's downloaded from the latest release and checked against the
-release's SHA256SUMS.txt.
+whether it's installed and on. Run from a source checkout, as the dev
+version is, it installs the checkout's copy; otherwise it's downloaded from
+the latest release and checked against the release's SHA256SUMS.txt.
 """
 
 import logging
@@ -155,9 +155,9 @@ def recover_cut_off_install():
 
 def install_extension_from_local(source_dir: str, auto_enable: bool = True) -> bool:
     """Install the extension from the folder *source_dir*, and turn it on
-    with *auto_enable*. True when that all worked; installed but not turned
-    on is a failure: without a tray, the extension's menu is how TuxTalk is
-    used."""
+    with *auto_enable*. True when that all worked; with *auto_enable*,
+    installed but not turned on is a failure: without a tray, the
+    extension's menu is how TuxTalk is used."""
     try:
         target_dir = gnome_extensions.extension_folder(EXTENSION_UUID)
         os.makedirs(os.path.dirname(target_dir), exist_ok=True)
@@ -190,7 +190,7 @@ def install_extension(progress_callback: Optional[Callable] = None) -> bool:
     """Install the GNOME extension: the source checkout's in the dev version,
     downloaded from the GitHub release otherwise (or if that copy fails).
     *progress_callback(message, percent)*, if given, hears how it goes. True
-    when it's installed and on."""
+    when it's installed and on, now or from GNOME Shell's next start."""
     report = progress_callback or (lambda message, percent: None)
     if not is_extension_available():
         report("GNOME desktop not detected", 0)
@@ -220,7 +220,7 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
     """Download the GNOME extension from the GitHub release and install it:
     how the AppImage, .deb and .rpm get it. *progress_callback(message,
     percent)*, if given, hears how it goes. True when it's installed and
-    on."""
+    on, now or from GNOME Shell's next start."""
     import tempfile
     import zipfile
 
@@ -293,7 +293,8 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
 
 
 def enable_extension() -> bool:
-    """Turn the extension on. True when GNOME did."""
+    """Turn the extension on. True when it's on now, or will be from GNOME
+    Shell's next start."""
     return gnome_extensions.enable_extension(EXTENSION_UUID)
 
 

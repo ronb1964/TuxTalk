@@ -32,7 +32,7 @@ def get_current_version() -> str:
 
 def get_extension_version() -> Optional[int]:
     """The installed GNOME extension's version (2), from its metadata.json;
-    None when it isn't installed."""
+    None when it isn't installed or that can't be read."""
     ext_path = Path(gnome_extensions.extension_folder(EXTENSION_UUID)) / "metadata.json"
 
     if not ext_path.exists():
@@ -155,10 +155,10 @@ def _fetch_failure_message():
 
 def fetch_latest_release() -> Optional[dict]:
     """The latest GitHub release: "tag_name" ("v0.5.0"), "body" (its notes,
-    in markdown), "html_url" (its page), and those it has of
-    "appimage_url" and "appimage_name", "deb_url", "deb_name", "rpm_url",
-    "rpm_name" and "checksums_url" (SHA256SUMS.txt). None when it couldn't
-    be read."""
+    in markdown), "html_url" (its page), "appimage_url", "deb_url",
+    "rpm_url" and "checksums_url" (SHA256SUMS.txt), each None when the
+    release has no such file, and "appimage_name", "deb_name" and
+    "rpm_name" for the files it has. None when it couldn't be read."""
     try:
         # Create request with User-Agent (GitHub requires this)
         request = urllib.request.Request(

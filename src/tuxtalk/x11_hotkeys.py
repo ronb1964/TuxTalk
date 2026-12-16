@@ -8,11 +8,11 @@ itself can stop it: a passive grab (GrabKey) on the root window delivers the
 key to us instead of the focused window. evdev and the hotkey helper read
 below X, so they still see the press and release.
 
-The grab is on a connection the service keeps open for its whole life (made
-through XCB, for the reason xcb_ctypes gives). The X server drops a client's
-grabs when its connection closes, so a stop, the auto-timeout, a crash or a
-SIGKILL all hand the keys back by themselves. A hotkey change ungrabs
-everything on the connection and grabs the new keys.
+The grab is on an XCB connection (xcb_ctypes says why XCB) the service keeps
+open for its whole life. The X server drops a client's grabs when it closes,
+so a stop, the auto-timeout, a crash or a SIGKILL hand the keys back by
+themselves: unlike on KDE, there's nothing to release. A hotkey change
+ungrabs all on the connection and grabs the new keys.
 
 When a grabbed key goes down, X hands us the whole keyboard until it comes
 up, and F9 types a dictation on the press: with F9 held, the text would come
@@ -20,9 +20,9 @@ to us instead of the app. A thread reading the connection ends that at once,
 as kglobalaccel does on KDE's X11 session; the key's release then reaches the
 app, which ignores it.
 
-The X server's keycodes are evdev's plus 8 with either input driver, so the
-grab is on the physical key the service listens to (for a letter in a
-combo, the key that types it on the active layout). Which keys are held is
+The X server's keycodes are evdev's plus 8 (evdev and libinput drivers
+alike), so the grab is on the key the service listens to (for a letter in a
+combo, the one that types it on the active layout). Which keys are held is
 hotkey_claims' choice, as on KDE and GNOME: F-keys, Scroll Lock and modifier
 combos, never a bare letter.
 

@@ -509,8 +509,8 @@ _commands_read_failed = False
 
 def load_custom_commands() -> dict[str, str]:
     """The snippets in custom_commands.toml, each spoken phrase with the
-    text it types ({"my email": "user@example.com"}); none when the file is
-    missing or can't be read (custom_commands_unreadable says which)."""
+    text it types ({"my email": "user@example.com"}); an empty dict when the
+    file is missing or can't be read (custom_commands_unreadable says which)."""
     global _commands_read_failed
 
     _commands_read_failed = False
@@ -573,7 +573,7 @@ def merge_custom_command_edits(loaded: dict[str, str], edited: dict[str, str],
 def save_custom_commands(commands: dict[str, str]) -> None:
     """Write *commands* (each spoken phrase with its text) to
     custom_commands.toml. Raises ConfigNotLoadedError when the file there
-    couldn't be read: what the caller holds is the empty list that failure
+    couldn't be read: what the caller holds is the empty dict that failure
     gave, not the user's snippets, and writing it would delete them all."""
     if custom_commands_unreadable():
         raise ConfigNotLoadedError(

@@ -1303,11 +1303,12 @@ class WelcomeDialog:
 
     def run(self):
         """Show the welcome screen and return what was picked:
-        'install_extension' (on GNOME); 'model', 'device' and
-        'dictation_language', the setup the recommendation card shows
-        (absent on an unsupported desktop); 'continue', True for "Set it
-        up"; 'quit', the unsupported desktop's Quit TuxTalk; and
-        'needs_restart', when Fix Typing used the "input" group."""
+        'install_extension', when the screen offered the extension; 'model',
+        'device' and 'dictation_language', the setup the recommendation card
+        shows (absent on an unsupported desktop); 'continue', True for "Set
+        it up"; 'quit', True on an unsupported desktop however the screen
+        was closed; and 'needs_restart', when Fix Typing used the "input"
+        group."""
         self.dialog.set_opacity(0.0)
         self.dialog.show_all()
         fade_in(self.dialog)

@@ -227,8 +227,9 @@ def _end_of_sentence(text: str, i: int) -> int:
 def calculate_undo_length(text: str, undo_type: str, count: int = 1) -> int:
     """How many characters to delete (backspaces to send) from the end of
     *text*, the last dictation typed, to take back *count* of *undo_type*:
-    'word', 'sentence', 'paragraph' or 'everything' (no count). Never more
-    than there is: "delete last 50 words" after three words deletes three."""
+    'word', 'sentence', 'paragraph' or 'everything' (all of it, for any
+    *count* of 1 or more). Never more than there is: "delete last 50 words"
+    after three words deletes three."""
     if not text or count < 1:
         return 0
 
