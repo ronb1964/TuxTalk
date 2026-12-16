@@ -115,6 +115,12 @@ before 0.15.0, so older entries use that name.
   Language list, not at the bottom below 35 languages, where people who
   dictate in two never saw it. Thanks to sxe (#71).
 
+- Dictating next to German quotation marks fits the sentence: no space
+  goes in after an opening „, and after a quotation that ends a sentence
+  („Los!“) the next word keeps its capital and gets a space. TuxTalk took
+  „ for a letter and “ always for an opening quote. An opening quote at the
+  start of a line no longer gets a space after it either.
+
 - An AppImage installed with appimg now stays appimg's. TuxTalk used to
   copy itself into ~/AppImages on first run and then rewrite the menu
   entry appimg had made, which dropped TuxTalk from `appimg list` and left

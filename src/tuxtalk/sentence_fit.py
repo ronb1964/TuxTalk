@@ -18,12 +18,14 @@ WINDOW = 8
 _SENTENCE_ENDS = ".!?"
 # A line break as apps report it: Qt's rich text boxes give U+2029.
 _LINE_BREAKS = "\n\r\u2028\u2029"
-# After one of these, a dictation goes in without a space in front; a
-# straight quote only when it opens (_opens).
-_OPENERS = "([{\u201c\u2018"
-_STRAIGHT_QUOTES = "\"'"
-# Closing marks that can follow a sentence's end: (see the note.)
-_CLOSERS = ")]}\u201d\u2019\"'"
+# After one of these, a dictation goes in without a space in front; after
+# a quote that may close too only when it opens (_opens): a straight one,
+# or \u201c and \u2018, which close a German quotation.
+_OPENERS = "([{\u201e\u201a"
+_EITHER_WAY_QUOTES = "\"'\u201c\u2018"
+# Closing marks that can follow a sentence's end: (see the note.) Also
+# German's closing quotes, \u201c and \u2018, and guillemets of either kind.
+_CLOSERS = ")]}\u201d\u2019\"'\u201c\u2018\u00bb\u00ab"
 _BLANKS = " \t"
 # A mark with more after it inside a dictation, and the word it follows.
 _MARK_THEN_MORE = re.compile(r"([\w.'\u2019-]*)([.!?])[)\]}\u201d\u2019\"']*\s+\S")
@@ -152,12 +154,14 @@ def is_abbreviation(word):
 
 
 def _opens(before):
-    """Whether *before* ends on an opening bracket or quote: a straight
-    quote opens after a space, another opener or nothing ('he said "')."""
+    """Whether *before* ends on an opening bracket or quote: a quote that
+    may close too opens after a space, a line break, another opening mark or
+    nothing ('he said "'), and closes after a word or mark ('er rief „Los!“')."""
     last = before[-1]
     if last in _OPENERS:
         return True
-    return last in _STRAIGHT_QUOTES and (len(before) == 1 or before[-2] in _BLANKS + _OPENERS)
+    return last in _EITHER_WAY_QUOTES and (len(before) == 1 or before[-2] in _BLANKS + _LINE_BREAKS
+                                           or _opens(before[:-1]))
 
 
 def _fit_end(text, after, own_sentence, keep_stop=False):

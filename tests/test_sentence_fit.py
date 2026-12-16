@@ -115,13 +115,15 @@ def test_said_punctuation_joins_the_word_before_it():
     assert fit(", ", "Hello", "", ENGLISH) == ", "
 
 
-@pytest.mark.parametrize("before", ["(see the note.)", 'He said "Stop."', "end.”"])
+@pytest.mark.parametrize("before", ["(see the note.)", 'He said "Stop."', "end.”",
+                                    "He said \"'Stop!'\"", "Er rief „Los!“", "Er sagte »Halt.«"])
 def test_a_closing_bracket_or_quote_after_a_full_stop_still_ends_the_sentence(before):
     assert fit("Next one. ", before, "", ENGLISH) == " Next one. "
 
 
-def test_no_space_goes_after_an_opening_straight_quote():
-    assert fit("Very. ", 'he said "', "", ENGLISH) == "very. "
+@pytest.mark.parametrize("before", ['he said "', "he said “", "he said “‘", "er sagte „", "Hi.\n“"])
+def test_no_space_goes_after_an_opening_quote(before):
+    assert fit("Very. ", before, "", ENGLISH) == "very. "
 
 
 def test_qt_s_paragraph_separator_counts_as_a_line_break():
