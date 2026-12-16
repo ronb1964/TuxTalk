@@ -77,6 +77,8 @@ _SETTLE_S = 0.05
 # Alt, Ctrl and Super: a key TuxTalk presses while one is down is a shortcut
 # (Alt+Space opens KRunner). Not Shift: Shift+Space is still a space.
 SHORTCUT_MODIFIERS = frozenset(MODIFIER_CODES - SHIFT_CODES)
+# The dictation keys the keyboard options can make Compose.
+_MAY_BE_COMPOSE = frozenset({ecodes.KEY_RIGHTCTRL, ecodes.KEY_RIGHTALT})
 # Key codes to the names Preferences shows ("Right Ctrl"), for the log, and
 # the modifiers a combo dictation key is held with.
 _NAMES = {**{ecodes.ecodes[key]: name for name, key in HOTKEY_CHOICES.items()},
@@ -348,7 +350,7 @@ def read_compose_keys() -> None:
     rather than the next start. Only when a dictation key is Right Ctrl or
     Right Alt: the desktop can take a moment to answer, and Left Ctrl (held
     with Space) is never asked about."""
-    dictation_keys = _noted[1] & {ecodes.KEY_RIGHTCTRL, ecodes.KEY_RIGHTALT}
+    dictation_keys = _noted[1] & _MAY_BE_COMPOSE
     note_compose_keys(keyboard_layout.compose_keys() if dictation_keys else ())
 
 
@@ -359,7 +361,7 @@ def note_compose_keys(bindings) -> None:
     desktop holds back from apps (Scroll Lock) begins no compose, and one
     that isn't dictating is left to the desktop."""
     global _compose_keys
-    dictation_keys = _noted[1] & {ecodes.KEY_RIGHTCTRL, ecodes.KEY_RIGHTALT}
+    dictation_keys = _noted[1] & _MAY_BE_COMPOSE
     keys = frozenset(b for b in bindings if b[0] in dictation_keys)
     if keys != _compose_keys:
         names = sorted(("Shift+" if shift else "") + _NAMES.get(code, str(code))

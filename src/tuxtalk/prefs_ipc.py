@@ -18,6 +18,7 @@ import os
 import signal
 
 from .logger import setup_logger
+from .running_programs import own_pids
 
 logger = setup_logger(__name__)
 
@@ -110,19 +111,7 @@ def open_windows():
     """PIDs of every Preferences window of this user's running now but this
     process's own, found in /proc whatever the pidfile says (one from an
     older version, or one whose pidfile couldn't be written)."""
-    me, uid = os.getpid(), os.getuid()
-    pids = []
-    for entry in os.listdir("/proc"):
-        if not entry.isdigit() or int(entry) == me:
-            continue
-        try:
-            if os.stat(f"/proc/{entry}").st_uid != uid:
-                continue
-        except OSError:
-            continue
-        if is_prefs_pid(int(entry)):
-            pids.append(int(entry))
-    return pids
+    return [pid for pid in own_pids() if is_prefs_pid(pid)]
 
 
 def running_pid():

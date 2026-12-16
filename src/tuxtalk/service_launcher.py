@@ -18,6 +18,7 @@ import threading
 import time
 
 from .launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
+from .running_programs import own_pids
 
 logger = logging.getLogger(__name__)
 
@@ -150,24 +151,10 @@ def pre_rename_tray_pids():
 
     Exact arguments, as for the service, so nothing but an old tray matches.
     """
-    me = os.getpid()
     try:
-        entries = os.listdir("/proc")
+        return [pid for pid in own_pids() if is_pre_rename_tray_argv(read_argv(pid) or [])]
     except OSError:
         return []
-    pids = []
-    for entry in entries:
-        if not entry.isdigit() or int(entry) == me:
-            continue
-        pid = int(entry)
-        try:
-            if os.stat(f"/proc/{pid}").st_uid != os.getuid():
-                continue
-        except OSError:
-            continue
-        if is_pre_rename_tray_argv(read_argv(pid) or []):
-            pids.append(pid)
-    return pids
 
 
 # The Flatpak of TalkType before the rename. Its sandbox has its own runtime
@@ -234,15 +221,10 @@ def find_service_pids():
     matching on the joined command line, which is too loose (see
     is_service_argv).
     """
-    me = os.getpid()
     try:
-        entries = os.listdir("/proc")
+        return [pid for pid in own_pids() if is_service_pid(pid)]
     except OSError:
         return []
-    return [
-        int(e) for e in entries
-        if e.isdigit() and int(e) != me and is_service_pid(int(e))
-    ]
 
 
 def stop_dictation_service(force: bool = False, pids=None) -> None:
