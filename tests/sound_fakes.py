@@ -1,7 +1,9 @@
-"""A fake pactl for the tests of audio_duck and sound_control: sink inputs with
-per-channel volumes, answering list and set-sink-input-volume."""
+"""Fakes for the tests of TuxTalk's sound handling: pactl's sink inputs with
+per-channel volumes, for audio_duck and sound_control, and the media players
+on the session bus, for media_pause and music_control."""
 import json
 import subprocess
+import threading
 
 
 class FakePactl:
@@ -42,3 +44,41 @@ class FakePactl:
             self.streams[index]["volumes"] = [int(v) for v in args[2:]]
             return subprocess.CompletedProcess(cmd, 0, "", "")
         return subprocess.CompletedProcess(cmd, 1, "", "unknown")
+
+
+class FakeBus:
+    """The session bus as MediaPauser sees it: MPRIS players and their state."""
+
+    def __init__(self, **players):
+        self.status = dict(players)   # player name -> "Playing" / "Paused" / "Stopped"
+        self.calls = []               # (player, method) in order
+        self.hang = set()             # players that never answer
+        self.release = threading.Event()
+        self.identities = {}          # player name -> its MPRIS Identity
+
+    def players(self):
+        return list(self.status)
+
+    def playback_status(self, name):
+        if name in self.hang:
+            self.release.wait(5)
+            raise TimeoutError(name)
+        return self.status[name]
+
+    def identity(self, name):
+        return self.identities.get(name, "")
+
+    def call(self, name, method):
+        self.calls.append((name, method))
+        if method in ("Pause", "Play"):
+            self.status[name] = {"Pause": "Paused", "Play": "Playing"}[method]
+        else:
+            assert method in ("Next", "Previous"), method   # a track change keeps the status
+
+
+def run(pauser, *steps):
+    """Do each of *steps*, then wait for the media worker to finish what they
+    gave it."""
+    for step in steps:
+        step()
+    assert pauser.wait_idle(2), "the media worker never finished"

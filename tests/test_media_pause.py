@@ -9,6 +9,7 @@ import time
 
 import pytest
 
+from sound_fakes import FakeBus, run
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk import config as C
@@ -17,42 +18,6 @@ from tuxtalk import keyboard_grab
 from tuxtalk import tray_link
 from tuxtalk import recording
 from tuxtalk import mic_stream
-
-
-class FakeBus:
-    """The session bus as MediaPauser sees it: MPRIS players and their state."""
-
-    def __init__(self, **players):
-        self.status = dict(players)   # player name -> "Playing" / "Paused" / "Stopped"
-        self.calls = []               # (player, method) in order
-        self.hang = set()             # players that never answer
-        self.release = threading.Event()
-        self.identities = {}          # player name -> its MPRIS Identity
-
-    def players(self):
-        return list(self.status)
-
-    def playback_status(self, name):
-        if name in self.hang:
-            self.release.wait(5)
-            raise TimeoutError(name)
-        return self.status[name]
-
-    def identity(self, name):
-        return self.identities.get(name, "")
-
-    def call(self, name, method):
-        self.calls.append((name, method))
-        if method in ("Pause", "Play"):
-            self.status[name] = {"Pause": "Paused", "Play": "Playing"}[method]
-        else:
-            assert method in ("Next", "Previous"), method   # a track change keeps the status
-
-
-def run(pauser, *steps):
-    for step in steps:
-        step()
-    assert pauser.wait_idle(2), "the media worker never finished"
 
 
 def test_pauses_only_what_is_playing():

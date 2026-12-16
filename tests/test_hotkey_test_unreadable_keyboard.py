@@ -6,77 +6,19 @@ still sees the keys. Those keys must show as seen but not active yet, with a
 note saying what makes them work, never a plain "Working!". It can be used from the keyboard alone, too.
 """
 import logging
-import os
 import time
 from types import SimpleNamespace
 
 import pytest
 
 from gtk_text import widgets
+from hotkey_dialog_rig import EV_KEY, FakeDevice, emit_key, input_device, run_dialog
 from tuxtalk import keyboard_devices, uinput_helper
 from tuxtalk import hotkey_test_dialog as hkd
 
-EV_KEY = 1
-KEYBOARD_KEYS = [30, 48, 46, 32, 66]        # KEY_A, KEY_B, KEY_C, KEY_D, KEY_F8
-GAMEPAD_KEYS = [0x130, 0x131, 0x133, 0x134]  # BTN_SOUTH, BTN_EAST, BTN_NORTH, BTN_WEST
-
-
-class FakeDevice:
-    """An evdev device on a pipe: select() fires only while it holds *events*."""
-
-    def __init__(self, path, kind="keyboard", events=()):
-        self.path, self.name = path, path
-        self._caps = {"keyboard": {EV_KEY: KEYBOARD_KEYS},
-                      "gamepad": {EV_KEY: GAMEPAD_KEYS, 3: [0, 1]},
-                      "mouse": {2: [0]}}[kind]
-        self._r, self._w = os.pipe()
-        self._events = list(events)
-        self._gone = False
-        if self._events:
-            os.write(self._w, b"x")
-
-    def unplug(self):
-        """Gone: select() fires and the read fails, as evdev's does."""
-        self._gone = True
-        os.write(self._w, b"x")
-
-    def capabilities(self):
-        return self._caps
-
-    def fileno(self):
-        return self._r
-
-    def read(self):
-        if self._gone:
-            raise OSError(19, "No such device")
-        if not self._events:
-            raise BlockingIOError
-        os.read(self._r, 1)
-        events, self._events = self._events, []
-        yield from events
-
-    def close(self):
-        for fd in (self._r, self._w):
-            try:
-                os.close(fd)
-            except OSError:
-                pass
-
-
-def _input_device(denied=(), queued=None):
-    """evdev's InputDevice for the fake nodes: *denied* paths can't be
-    opened, and *queued* maps a path to the events its keyboard holds."""
-    def make(path):
-        if path in denied:
-            raise PermissionError(path)
-        return FakeDevice(path, kind=path.rpartition("/")[2] if path.endswith(
-            ("gamepad", "mouse")) else "keyboard", events=(queued or {}).get(path, ()))
-    return make
-
-
 def test_keyboards_are_opened():
     paths = ["/dev/input/kbd", "/dev/input/mouse"]
-    opened = keyboard_devices.open_new_keyboards([], lambda: paths, _input_device())
+    opened = keyboard_devices.open_new_keyboards([], lambda: paths, input_device())
     try:
         assert [d.path for d in opened] == ["/dev/input/kbd"]
     finally:
@@ -110,18 +52,18 @@ def test_a_game_controller_is_not_a_keyboard():
     """logind lets any user open a game controller, and it reports key events;
     the service still can't hear F8 through it."""
     paths = ["/dev/input/gamepad"]
-    assert keyboard_devices.open_new_keyboards([], lambda: paths, _input_device()) == []
+    assert keyboard_devices.open_new_keyboards([], lambda: paths, input_device()) == []
 
 
 def test_no_devices_when_permission_is_denied():
     paths = ["/dev/input/kbd"]
-    assert keyboard_devices.open_new_keyboards([], lambda: paths, _input_device(denied=paths)) == []
+    assert keyboard_devices.open_new_keyboards([], lambda: paths, input_device(denied=paths)) == []
 
 
 def test_no_devices_when_listing_fails():
     def boom():
         raise OSError("no /dev/input")
-    assert keyboard_devices.open_new_keyboards([], boom, _input_device()) == []
+    assert keyboard_devices.open_new_keyboards([], boom, input_device()) == []
 
 
 def test_a_key_the_service_can_read_shows_working():
@@ -316,46 +258,6 @@ def test_the_notice_points_to_fix_typing_when_setup_is_not_done(monkeypatch):
     assert "restart" in notice
 
 
-def _run_dialog(monkeypatch, evdev_paths, during, denied=(), hotkeys=("F8", "F9"),
-                queued=None):
-    """Run the real dialog, with the dictation service and the settings left
-    alone, and call *during(dialog)* while it is up. *hotkeys* are the
-    (hold, toggle) keys it starts with; *queued* as for _input_device."""
-    from gi.repository import Gtk
-    evdev = pytest.importorskip("evdev")
-    from tuxtalk import config, gnome_keybindings, service_launcher
-
-    monkeypatch.setattr(config, "load_config",
-                        lambda: SimpleNamespace(hotkey=hotkeys[0], toggle_hotkey=hotkeys[1]))
-    monkeypatch.setattr(gnome_keybindings, "disable_for_hotkey_test", lambda: None)
-    monkeypatch.setattr(gnome_keybindings, "restore", lambda saved: None)
-    monkeypatch.setattr(service_launcher, "stop_dictation_service", lambda force=False: None)
-    monkeypatch.setattr(service_launcher, "find_service_pids", lambda: [])
-    monkeypatch.setattr(hkd.time, "sleep", lambda s: None)
-    monkeypatch.setattr(evdev, "list_devices", lambda: evdev_paths)
-    monkeypatch.setattr(evdev, "InputDevice", _input_device(denied=denied, queued=queued))
-    monkeypatch.setattr(uinput_helper, "input_group_pending_restart", lambda: True)
-
-    monkeypatch.setattr(Gtk.Dialog, "run", lambda dialog: during(dialog) or Gtk.ResponseType.OK)
-    hkd.show_hotkey_test_dialog()
-
-
-def _key(dialog, keyval, signal="key-press-event", state=0):
-    """A key press (or release) as GTK delivers it to the dialog, with the
-    modifiers in *state* held."""
-    from gi.repository import Gdk
-    event = Gdk.Event.new(Gdk.EventType.KEY_PRESS if signal == "key-press-event"
-                          else Gdk.EventType.KEY_RELEASE)
-    event.key.keyval = keyval
-    event.key.state = Gdk.ModifierType(state)
-    # GTK finds key bindings (Tab, Space) by the key's code, not its name.
-    found, keys = Gdk.Keymap.get_for_display(dialog.get_display()).get_entries_for_keyval(keyval)
-    if found:
-        event.key.hardware_keycode = keys[0].keycode
-    event.key.window = dialog.get_window()
-    dialog.emit(signal, event)
-
-
 def _run_dialog_with_f8_release(monkeypatch, evdev_paths, denied=()):
     """Run the real dialog; while it is up, release F8 through GTK and
     return the visible label texts."""
@@ -363,9 +265,9 @@ def _run_dialog_with_f8_release(monkeypatch, evdev_paths, denied=()):
     seen = {}
 
     def during(dialog):
-        _key(dialog, Gdk.KEY_F8, "key-release-event")
+        emit_key(dialog, Gdk.KEY_F8, "key-release-event")
         seen["texts"] = _visible_texts(dialog)
-    _run_dialog(monkeypatch, evdev_paths, during, denied)
+    run_dialog(monkeypatch, evdev_paths, during, denied)
     return seen["texts"]
 
 
@@ -405,7 +307,7 @@ def _run_dialog_with_f8_from_the_reader(monkeypatch, during):
     def plug_in_then(dialog):
         paths.append("/dev/input/event5")
         during(dialog)
-    _run_dialog(monkeypatch, paths, plug_in_then,
+    run_dialog(monkeypatch, paths, plug_in_then,
                 queued={"/dev/input/event5": F8_PRESS_AND_RELEASE})
 
 
@@ -463,7 +365,7 @@ def test_a_keyboard_plugged_in_during_the_test_is_heard(monkeypatch):
                                       and time.monotonic() < deadline):
             Gtk.main_iteration_do(False)
             seen["texts"] = _visible_texts(dialog)
-    _run_dialog(monkeypatch, paths, during, queued={plugged: f8})
+    run_dialog(monkeypatch, paths, during, queued={plugged: f8})
     assert "✓ Working!" in seen["texts"]
 
 
@@ -489,7 +391,7 @@ def test_a_keyboard_plugged_in_after_the_test_opened_with_none_is_heard(monkeypa
         while "✓ Working!" not in seen.setdefault("after", []) and time.monotonic() < deadline:
             Gtk.main_iteration_do(False)
             seen["after"] = _visible_texts(dialog)
-    _run_dialog(monkeypatch, paths, during, queued={plugged: f8})
+    run_dialog(monkeypatch, paths, during, queued={plugged: f8})
     assert any("can't read the keyboard" in t for t in seen["before"])
     assert "✓ Working!" in seen["after"]
     assert not any("can't read the keyboard" in t for t in seen["after"])
@@ -518,10 +420,10 @@ def test_after_the_only_keyboard_is_unplugged_a_key_isnt_called_working(monkeypa
         deadline = time.monotonic() + 5
         while not notice_shown(dialog) and time.monotonic() < deadline:
             Gtk.main_iteration_do(False)
-        _key(dialog, Gdk.KEY_F8, "key-release-event")
+        emit_key(dialog, Gdk.KEY_F8, "key-release-event")
         seen["texts"] = _visible_texts(dialog)
         seen["notice"] = notice_shown(dialog)
-    _run_dialog(monkeypatch, paths, during)
+    run_dialog(monkeypatch, paths, during)
     assert seen["notice"]
     assert "✓ Seen, not active yet" in seen["texts"]
     assert "✓ Working!" not in seen["texts"]
@@ -541,15 +443,15 @@ def test_the_hotkey_test_can_be_used_without_a_mouse(monkeypatch):
         dialog.connect("key-press-event",
                        lambda d, e: seen["dialog got"].append(Gdk.keyval_name(e.keyval)))
         for key in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_Return, Gdk.KEY_F8):
-            _key(dialog, key)
+            emit_key(dialog, key)
         buttons = [w for w in widgets(dialog)
                    if isinstance(w, Gtk.Button) and w.get_label() == "Change Key"]
         buttons[0].grab_focus()
-        _key(dialog, Gdk.KEY_space)
-        _key(dialog, Gdk.KEY_space, "key-release-event")
+        emit_key(dialog, Gdk.KEY_space)
+        emit_key(dialog, Gdk.KEY_space, "key-release-event")
         seen["capturing"] = not buttons[0].get_sensitive()
         seen["names"] = [b.get_accessible().get_name() for b in buttons]
-    _run_dialog(monkeypatch, ["/dev/input/event3"], during)
+    run_dialog(monkeypatch, ["/dev/input/event3"], during)
     assert seen["dialog got"] == ["Tab", "ISO_Left_Tab", "Return", "space"]
     assert seen["capturing"]
     assert seen["names"] == ["Change the push-to-talk key", "Change the toggle mode key"]
@@ -565,7 +467,7 @@ def test_keys_still_queued_when_the_test_closes_change_nothing(monkeypatch):
             super().__init__(config)
             made.append(self)
     monkeypatch.setattr(hkd, "HotkeyTestDialog", Recorded)
-    _run_dialog(monkeypatch, ["/dev/input/event3"], lambda dialog: None)
+    run_dialog(monkeypatch, ["/dev/input/event3"], lambda dialog: None)
     from gi.repository import Gdk
     release = Gdk.Event.new(Gdk.EventType.KEY_RELEASE)
     release.key.keyval = Gdk.KEY_F8
@@ -580,7 +482,7 @@ def _pair_dialog(monkeypatch, during, paths=None, queued=None, hotkeys=("Left Ct
     no hotkey helper asked about it."""
     from tuxtalk import secure_input
     monkeypatch.setattr(secure_input, "running_version", lambda: None)
-    _run_dialog(monkeypatch, paths or ["/dev/input/event3"], during, hotkeys=hotkeys,
+    run_dialog(monkeypatch, paths or ["/dev/input/event3"], during, hotkeys=hotkeys,
                 queued=queued)
 
 
@@ -624,8 +526,8 @@ def test_ctrl_space_on_a_focused_button_tests_the_key_and_presses_nothing(monkey
                    if isinstance(w, Gtk.Button) and w.get_label() == "Change Key"]
         buttons[0].grab_focus()
         ctrl = Gdk.ModifierType.CONTROL_MASK
-        _key(dialog, Gdk.KEY_space, state=ctrl)
-        _key(dialog, Gdk.KEY_space, "key-release-event", state=ctrl)
+        emit_key(dialog, Gdk.KEY_space, state=ctrl)
+        emit_key(dialog, Gdk.KEY_space, "key-release-event", state=ctrl)
         seen["capturing"] = not buttons[0].get_sensitive()
         seen["texts"] = _visible_texts(dialog)
     _pair_dialog(monkeypatch, during)
@@ -643,9 +545,9 @@ def test_change_key_takes_left_ctrl_space_without_refusing_its_ctrl(monkeypatch)
         buttons = [w for w in widgets(dialog)
                    if isinstance(w, Gtk.Button) and w.get_label() == "Change Key"]
         buttons[1].clicked()
-        _key(dialog, Gdk.KEY_Control_L)
+        emit_key(dialog, Gdk.KEY_Control_L)
         seen["after ctrl"] = _visible_texts(dialog)
-        _key(dialog, Gdk.KEY_space, state=Gdk.ModifierType.CONTROL_MASK)
+        emit_key(dialog, Gdk.KEY_space, state=Gdk.ModifierType.CONTROL_MASK)
         seen["after space"] = _visible_texts(dialog)
     _pair_dialog(monkeypatch, during, hotkeys=("F8", "F9"))
     assert not any("can't be used" in t for t in seen["after ctrl"])

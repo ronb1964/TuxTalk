@@ -11,6 +11,7 @@ import pytest
 from evdev import ecodes
 
 from conftest import KeyEvent
+from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard
 from tuxtalk import (cosmic_hotkeys, delivery_notices, focused_window, gnome_hotkeys,
                      keyboard_layout, modifier_hotkeys, send_countdown, virtual_keyboard,
@@ -1278,7 +1279,6 @@ def test_the_first_run_hotkey_test_says_what_right_alt_gives_up(monkeypatch):
     and € away unsaid."""
     from gi.repository import Gdk, Gtk
     from gtk_text import widgets
-    from test_hotkey_test_unreadable_keyboard import _key, _run_dialog
     monkeypatch.setattr(keyboard_layout, "active_layout", lambda: ("de", "", ""))
     seen = {}
 
@@ -1289,14 +1289,14 @@ def test_the_first_run_hotkey_test_says_what_right_alt_gives_up(monkeypatch):
         seen["before"] = labels(dialog)
         [w for w in widgets(dialog) if isinstance(w, Gtk.Button)
          and w.get_label() == "Change Key"][0].clicked()
-        _key(dialog, Gdk.KEY_Alt_R)
+        emit_key(dialog, Gdk.KEY_Alt_R)
         seen["picked"] = labels(dialog)
-    _run_dialog(monkeypatch, ["/dev/input/event3"], pick_right_alt)
+    run_dialog(monkeypatch, ["/dev/input/event3"], pick_right_alt)
     lost = "Right Alt (your AltGr key: stops typing @ and €)"
     assert "Push-to-talk: F8" in seen["before"]
     assert f"Push-to-talk: {lost}" in seen["picked"]
 
-    _run_dialog(monkeypatch, ["/dev/input/event3"],
+    run_dialog(monkeypatch, ["/dev/input/event3"],
                 lambda dialog: seen.update(set=labels(dialog)), hotkeys=("F8", "Right Alt"))
     assert f"Toggle mode: {lost}" in seen["set"]
 

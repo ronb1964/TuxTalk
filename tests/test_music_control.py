@@ -1,5 +1,5 @@
 """Pause music, play music, next and previous track by voice (music_control.py),
-with a pretend session bus (test_media_pause.FakeBus): no test reaches a real
+with a pretend session bus (sound_fakes.FakeBus): no test reaches a real
 media player. TuxTalk pauses music while you dictate; these commands share
 its worker, so a "pause music" said during a recording isn't undone when the
 recording ends."""
@@ -9,7 +9,7 @@ import time
 import pytest
 
 from conftest import esc
-from test_media_pause import FakeBus, run
+from sound_fakes import FakeBus, run
 from type_at_pause_rig import service_tick_runs
 from tuxtalk import media_pause, music_control, recording
 from tuxtalk import live_settings as live
