@@ -74,6 +74,10 @@ before 0.15.0, so older entries use that name.
   it. It isn't a count now, so the words are typed as said. "Delete last
   word" also stops at a no-break space, where it took two words.
 
+- A dictation that went in just as you switched to another window of the
+  same app (a second KWrite document) can't be undone in that other window
+  any more, where "delete last sentence" deleted text of its own.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

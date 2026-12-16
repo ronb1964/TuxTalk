@@ -227,8 +227,9 @@ def _type_boundary(message, pending: dict, tail: str, injection_mode: str) -> No
     if not ok:
         logger.warning(f"The mark or space between two phrases wasn't typed ({outcome})")
     last_dictation.remember_shown(tail, True, ok, message)
-    if ok:
-        # Undo and "delete last sentence" then see the whole chunk.
+    if ok and rs.state.last_inserted_text:
+        # Undo and "delete last sentence" then see the whole chunk, unless
+        # the focus moved as the mark went in (delivery forgot it then).
         rs.state.last_inserted_text = pending["typed"] + tail
 
 

@@ -154,6 +154,16 @@ _BROWSER_CLASSES_LOWER = frozenset({
 })
 
 
+# The desktop under the windows, KDE's when clicked: it takes no text, and
+# keys sent while it has the focus land in the last real window once
+# wl-copy's clipboard window hands the focus back (delivery.inject_text).
+_DESKTOP_SHELL_CLASSES_LOWER = frozenset({"plasmashell", "org.kde.plasmashell"})
+
+
+def is_desktop_shell(wm_class: str | None) -> bool:
+    return bool(wm_class) and wm_class.lower() in _DESKTOP_SHELL_CLASSES_LOWER
+
+
 def is_browser_class(wm_class: str | None) -> bool:
     """Whether *wm_class* is a web browser's windows' class."""
     return bool(wm_class) and wm_class.lower() in _BROWSER_CLASSES_LOWER

@@ -24,7 +24,8 @@ from . import notify as notify_module
 from . import recording_state as rs
 from .logger import setup_logger
 from .normalize import LINE_BREAK
-from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class, tab_may_send
+from .window_classes import (KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, is_terminal_class,
+                             tab_may_send)
 
 logger = setup_logger(__name__)
 
@@ -101,14 +102,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     *into*, a look taken earlier, is the only window it may go into: "moved"
     when another has the focus by the time it would. Words of *message*
     (recording_state.Message) are added to it, with where they went, for an
-    automatic Enter or a key said after them.
-
-    The focus is checked once more after typing because the report from
-    before can be out of date. On KDE, clicking the desktop reports
-    plasmashell; wl-copy's clipboard window then hands the focus back to the
-    last real window, and the text lands there, where "delete last
-    sentence" must work. No automatic Enter follows it there: a focus that
-    moved while the words went in can't be told from the user switching.
+    automatic Enter or a key said after them (_note_where_it_went).
     """
     before = focused_window.destination()
     sends_before, landed = keyboard_output.this_thread.sends, None
@@ -136,14 +130,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         forget_typed()
         raise
     if outcome in ("ok", "partial"):
-        after = focused_window.look()
-        if after[0]:
-            if after[0].casefold() != (rs.state.last_inserted_window or "").casefold():
-                logger.info(f"The text went to {after[0]!r}, not {rs.state.last_inserted_window!r}")
-            rs.state.last_inserted_window = after[0]
-        rs.state.last_inserted_where = (rs.state.last_inserted_window, after[1])
-        if outcome == "ok":
-            landed = send_countdown.landed(before, after)
+        landed = _note_where_it_went(before, outcome)
     if message is not None:
         # Words that may be in the app make it the last dictation, which
         # "fix that word" works on; refused before its first key, the
@@ -153,6 +140,34 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
             rs.state.last_message = message
         message.add(outcome, landed)
     return outcome
+
+
+def _note_where_it_went(before, outcome: str):
+    """After words went in (*outcome* "ok" or "partial"), with the focus
+    *before* them (a destination): the window that has them, for undo and
+    "select that", and where an automatic Enter may go (send_countdown.landed;
+    None for part of the words).
+
+    The focus is checked once more because the report from before can be
+    out of date. On KDE, clicking the desktop reports plasmashell; wl-copy's
+    clipboard window then hands the focus back to the last real window, and
+    the text lands there, where "delete last sentence" must work. No
+    automatic Enter follows it there: a focus that moved while the words
+    went in can't be told from the user switching. From any other window, a
+    move means the user switched (another KWrite document): which window
+    has the words can't be told, so undo and "select that" count on none.
+    """
+    after = typed_in = focused_window.look()
+    if focused_window.changed(before, after) and not is_desktop_shell(before.wm_class):
+        logger.info(f"The focus moved to {after[0]!r} as the text went in: undo won't count on it")
+        forget_typed()
+        typed_in = (None, before.window)
+    if typed_in[0]:
+        if typed_in[0].casefold() != (rs.state.last_inserted_window or "").casefold():
+            logger.info(f"The text went to {typed_in[0]!r}, not {rs.state.last_inserted_window!r}")
+        rs.state.last_inserted_window = typed_in[0]
+    rs.state.last_inserted_where = (rs.state.last_inserted_window, typed_in[1])
+    return send_countdown.landed(before, after) if outcome == "ok" else None
 
 
 def deliver_text(text: str, injection_mode: str, one_block: bool = False, *, where) -> str:
@@ -322,7 +337,7 @@ def type_onto_dictation(text: str, injection_mode: str, into=None) -> str:
     kept = (rs.state.last_inserted_text, rs.state.continue_mid_sentence, rs.state.nav_context,
             last.shown, rs.state.last_inserted_window, rs.state.last_inserted_where)
     outcome = inject_text(text, injection_mode, into=into)
-    if outcome == "ok":
+    if outcome == "ok" and rs.state.last_inserted_text:  # else forgotten: the focus moved
         rs.state.last_inserted_text = kept[0] + text
     elif outcome in GAVE_UP_UNTYPED:
         # The window too: typing takes it for the dictation's before the first key.

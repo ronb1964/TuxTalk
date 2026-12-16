@@ -602,6 +602,25 @@ def test_an_unknown_window_after_typing_keeps_the_one_before(monkeypatch, waylan
     assert rs.state.last_inserted_window == "org.kde.kwrite"
 
 
+def test_a_switch_to_another_document_as_the_text_goes_in_leaves_nothing_to_undo(
+        monkeypatch, wayland):
+    """Two KWrite documents, one class: the user switched to the second just
+    as the words went into the first. Taken for where they went, "delete
+    last sentence" there deleted the second document's own text."""
+    first, second = ("org.kde.kwrite", ("tray", "{a1}")), ("org.kde.kwrite", ("tray", "{b2}"))
+    focus = [first]
+
+    def paste_then_switch(*a, **k):
+        focus[0] = second
+        return True
+    monkeypatch.setattr(keyboard_output, "paste_text", paste_then_switch)
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
+    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focus[0][0])
+    monkeypatch.setattr(focused_window, "look", lambda: focus[0])
+    assert delivery.inject_text("Testing 1, 2, 3. ", "paste") == "ok"
+    assert rs.state.last_inserted_text == ""
+
+
 @pytest.mark.parametrize("mode", ["type", "auto"])
 def test_a_tab_said_mid_sentence_is_four_spaces_in_claude_desktop_however_it_types(
         monkeypatch, mode):
