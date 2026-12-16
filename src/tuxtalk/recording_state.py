@@ -16,7 +16,7 @@ class Message:
     can't take them over.
 
     Enter or Tab mid-recording (type_at_pause.start_afresh) ends the message
-    its words make: to, has_words, complete and ends_on start over
+    its words make: to, has_words, complete, ends_on and quote_open start over
     (start_over), and so do the held mark, cue and open question, the
     sentence's kept audio, and the screen copy (shown, shown_window). The
     rest lasts the whole recording: serial, cancelled, lost_audio, the Recent
@@ -50,6 +50,9 @@ class Message:
     held_mark: dict | None = field(default=None, repr=False)
     held_cue: str = field(default="", repr=False)
     question_open: bool = False
+    # A Type at pause phrase opened a quotation no phrase since has closed:
+    # the next phrase's "end quote" closes it (spoken_quotes.left_open).
+    quote_open: bool = False
     # The audio of the phrases of the sentence going on (Type at pause), for
     # its final mark (type_at_pause.heard_whole_mark), and the window they went
     # to (a focused_window.look()).
@@ -100,6 +103,7 @@ class Message:
     def start_over(self) -> None:
         """Enter or Tab ended it: what's typed next is a new message."""
         self.to, self.has_words, self.complete, self.ends_on = None, False, True, ""
+        self.quote_open = False
 
 
 @dataclass

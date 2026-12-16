@@ -156,10 +156,10 @@ def _pair_bare(text: str, said: list) -> None:
         left[-1].mark = PLAIN
 
 
-def _close_unopened(said: list, text: str) -> None:
+def _close_unopened(said: list, text: str, opened: bool) -> bool:
     """An "unquote" or "end quote" with no mark open before it is the word
-    ("the end quote was long")."""
-    opened = False
+    ("the end quote was long"); *opened* says one is open before *text*.
+    Whether one is left open after it."""
     for s in said:
         if s.kind == "open" or s.mark == OPEN:
             opened = True
@@ -167,6 +167,7 @@ def _close_unopened(said: list, text: str) -> None:
             if not (opened or text[s.start:s.end].lower().startswith("close")):
                 s.mark = "word"
             opened = False
+    return opened
 
 
 def _spoken(text: str) -> list:
@@ -207,14 +208,27 @@ def _written(text: str, s: _Said):
     return s.mark, s.end
 
 
-def mark_spoken_quotes(text: str) -> str:
-    """*text* with every spoken quote typed as a mark or kept as the word."""
+def _decided(text: str, open_before: bool):
+    """(each spoken quote in *text*, decided; whether one is left open)."""
     said = _spoken(text)
-    if not said:
-        return text
     _claim_explicit(said)
     _pair_bare(text, said)
-    _close_unopened(said, text)
+    return said, _close_unopened(said, text, open_before)
+
+
+def left_open(text: str, open_before: bool = False) -> bool:
+    """Whether a quotation is open after *text* is said, *open_before* saying
+    one was before it: a Type at pause phrase's "end quote" closes what an
+    earlier phrase of the recording opened."""
+    return _decided(text, open_before)[1]
+
+
+def mark_spoken_quotes(text: str, open_before: bool = False) -> str:
+    """*text* with every spoken quote typed as a mark or kept as the word;
+    *open_before*: see left_open."""
+    said, _ = _decided(text, open_before)
+    if not said:
+        return text
     out, pos = [], 0
     for s in said:
         written, after = _written(text, s)

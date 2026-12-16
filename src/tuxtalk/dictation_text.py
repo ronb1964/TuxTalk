@@ -77,13 +77,13 @@ def _mark_alone(text: str, lang: str) -> str | None:
 
 
 def _normalized(text: str, auto_period: bool, lang: str, whole: bool,
-                uncapitalise=None) -> str:
+                uncapitalise=None, quote_open: bool = False) -> str:
     """normalize_text of *text*, keeping a mark said at its start ("question
     mark", "comma and then he left"), which normalize_text alone drops with
     the engine's stray ones. Only a whole dictation's: a Type at pause
     phrase's marks are type_at_pause's to decide."""
     text_alone = normalize_text(text, auto_period=auto_period, lang=lang,
-                                uncapitalise=uncapitalise)
+                                uncapitalise=uncapitalise, quote_open=quote_open)
     if not whole or not text.lstrip()[:1].isalpha():
         return text_alone       # an engine's stray mark comes as the mark itself
     # Asked with no auto-period: that would end the made-up word's line with
@@ -216,7 +216,8 @@ def _said_alone(processed: str, protected: dict[str, str], settings) -> str | No
 def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bool,
                  app_kind: str = "", ai: bool = True, whole: bool = True, *,
                  settings, continues: Callable[[], bool] | None = None,
-                 after_comma=None, carry_on=None, languages=frozenset()) -> str:
+                 after_comma=None, carry_on=None, languages=frozenset(),
+                 quote_open: bool = False) -> str:
     """Apply voice commands, normalize, handle mid-sentence, add auto-period/space.
 
     *app_kind* ("terminal", "code" or ""): the focused app wants plain text
@@ -236,6 +237,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     go: after a said comma, and carrying on an unfinished sentence.
     *languages*: those the dictation may be in (language_limit.possible_languages),
     so Remove "um" keeps a plain "um" where it's a word ("um 14 Uhr").
+    *quote_open*: an earlier phrase of the recording left a quotation open.
 
     Returns the final text string ready for injection.
     """
@@ -258,7 +260,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # its own, and append_auto_punct below would never get to decide.
     text = _normalized(
         processed if smart_quotes else processed.replace("\u201c","\"").replace("\u201d","\""),
-        auto_period, settings.command_language, whole, after_comma)
+        auto_period, settings.command_language, whole, after_comma, quote_open)
     # A lone "open quote" or "close quote" becomes a curly quote inside
     # normalize_text, so the preference is applied to its output as well.
     if not smart_quotes:

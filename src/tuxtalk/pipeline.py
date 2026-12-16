@@ -32,6 +32,7 @@ from . import (
     send_countdown,
     sentence_fit,
     silence,
+    spoken_quotes,
     text_language,
     type_at_pause,
     voice_actions,
@@ -768,7 +769,10 @@ def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
                                        settings=live, continues=_continues_sentence,
                                        after_comma=job.capitals.after_comma,
                                        carry_on=job.capitals.carrying_on,
-                                       languages=job.languages)
+                                       languages=job.languages,
+                                       quote_open=job.message.quote_open)
+    if job.chunk_role is not None:
+        job.message.quote_open = spoken_quotes.left_open(raw, job.message.quote_open)
     if text:
         rs.state.continue_mid_sentence = False
     return text

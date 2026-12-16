@@ -177,6 +177,10 @@ before 0.15.0, so older entries use that name.
   `sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk`, then
   Check for Updates again.
 
+- With Type at pause, "end quote" or "unquote" said after a pause closes
+  the quotation you opened earlier in the recording, as "close quote"
+  already did, instead of typing the words.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

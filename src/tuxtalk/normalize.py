@@ -1144,15 +1144,16 @@ def _greeting_comma(lang: str):
 _GREETING_COMMA = {lang: _greeting_comma(lang) for lang in _GREETINGS}
 
 
-def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None) -> str:
+def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
+                             quote_open: bool = False) -> str:
     """Spoken punctuation and breaks as symbols: "comma" is ",", "new line"
     LINE_BREAK, and with *lang* "de" "Komma" too. Quotes first, each a mark
     or the word (spoken_quotes), then the phrases before single words
     ("question mark" before "mark"). A greeting's comma before a line break
     is said as a word first, so it stays (_GREETINGS). *uncapitalise*: see
-    _uncapitalise_after_restored."""
+    _uncapitalise_after_restored. *quote_open*: see normalize_text."""
     text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
-    text = mark_spoken_quotes(text)
+    text = mark_spoken_quotes(text, quote_open)
     german = _GERMAN_MARKS if lang == "de" else ()
     text = _RE_MARK_HEARD_AS_A_NAME.sub(_mark_heard_as_a_name, text)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
@@ -1278,7 +1279,7 @@ def _finish_addresses(text: str) -> str:
 
 
 def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
-                   uncapitalise=None) -> str:
+                   uncapitalise=None, quote_open: bool = False) -> str:
     """Spoken punctuation -> symbols; tidy punctuation; auto-capitalize; keep newlines/tabs.
 
     auto_period mirrors Period at the end's Always (As heard: off). It is
@@ -1289,6 +1290,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     "es" the Spanish ones (_from_spanish).
     *uncapitalise*, given the word after a said comma that took the engine's
     period, answers what it becomes (_uncapitalise_after_restored).
+    *quote_open*: an earlier Type at pause phrase opened a quotation, so an
+    "end quote" or "unquote" here closes it (spoken_quotes.left_open).
 
     The steps run in this order, each relying on the one before.
     """
@@ -1300,7 +1303,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     # Everything inside "open quote ... close quote" is kept as said.
     text, quoted_sections = _hold_quoted(text)
     text = _protect_command_words(text, lang)
-    text = _spoken_marks_to_symbols(text, lang, uncapitalise)
+    text = _spoken_marks_to_symbols(text, lang, uncapitalise, quote_open)
     text = _RE_GERMAN_PAIR.sub("\u201e\\1" + _GERMAN_CLOSE, text)
     text = _tidy_punctuation(text)
     # Times before the spacing and capitals, which would otherwise read the
