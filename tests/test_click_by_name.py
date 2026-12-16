@@ -22,6 +22,7 @@ DOLPHIN = ("org.kde.dolphin", ("compositor", 8))
 
 # AtspiRole numbers, as click_targets reads them.
 BUTTON, LINK, TAB, CHECK_BOX, LIST_ITEM, TABLE_CELL, MENU = 43, 88, 37, 7, 32, 56, 33
+COMBO_BOX, LIST, APPLICATION = 11, 31, 75
 TREE_ITEM = 91
 
 
@@ -145,8 +146,11 @@ class FakeWindow:
         self.selection, self.focused, self.takes_focus = True, set(), True
         self.toolkit_name = "GTK"
         self.window = (":app", "/window")
+        self.app = (":app", "/")
+        self.nodes[self.app] = dict(role=APPLICATION, name="", actions=[], box=None,
+                                    children=[], showing=True)
         self.nodes[self.window] = dict(role=1, name="", actions=[], box=(0, 0, 800, 600),
-                                       children=[], showing=True)
+                                       children=[], showing=True, parent=self.app)
         self.focus_of = None
 
     def add(self, role, name, actions=(), box=(10, 20, 80, 30), showing=True, parent=None):
@@ -161,7 +165,7 @@ class FakeWindow:
         """Another window, of this app or another; its path."""
         window = (":app", f"/window{len(self.nodes)}")
         self.nodes[window] = dict(role=1, name="", actions=[], box=box, children=[],
-                                  showing=True)
+                                  showing=True, parent=self.app)
         return window
 
     def call(self, node, interface, method, args=None, slow=False):
@@ -204,7 +208,7 @@ class FakeWindow:
 
     def states(self, node):
         return (1 << 25 if self.nodes[node]["showing"] else 0) | (
-            1 << 12 if node in self.focused else 0)
+            1 << 12 if node in self.focused else 0) | self.nodes[node].get("states", 0)
 
     def focused_window(self, focused_app):
         return self.window if self.focus_of is None else self.focus_of(focused_app())
@@ -275,6 +279,25 @@ def test_a_closed_dropdowns_options_over_places_dont_keep_its_heading():
     fake.add(LIST_ITEM, "Documents", ["Toggle"], box=(5, 132, 163, 30))
     home = [t for t in _collect(fake) if t.name == "Home"]
     assert [t.box for t in home] == [(5, 72, 163, 30)]
+
+
+@pytest.mark.parametrize("dropdown_states, found", [
+    (1 << 9, []),                                   # expandable: closed
+    (1 << 9 | 1 << 10, ["Plain Text", "Regular Expression"]),     # expanded: open
+    (0, ["Plain Text", "Regular Expression"]),      # says neither: taken as open
+])
+def test_a_closed_dropdowns_options_are_not_targets(dropdown_states, found):
+    """Dolphin says its closed filter dropdown's options are showing, so
+    "show numbers" numbered them over its toolbar and "click plain text"
+    picked one nobody could see. Qt says only on the dropdown whether it's
+    open (checked in the KDE VM)."""
+    fake = FakeWindow(collection=False)
+    dropdown = fake.add(COMBO_BOX, "Glob Pattern")
+    fake.nodes[dropdown]["states"] = dropdown_states
+    options = fake.add(LIST, "", parent=dropdown)
+    for name in ("Plain Text", "Regular Expression"):
+        fake.add(LIST_ITEM, name, ["Toggle"], parent=options)
+    assert [t.name for t in _collect(fake) if t.kind == "entry"] == found
 
 
 def test_a_tall_entry_with_another_starting_inside_it_keeps_its_box():

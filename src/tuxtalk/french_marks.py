@@ -1,0 +1,68 @@
+"""
+French voice commands for normalize (command language "fr"), a first try:
+the marks and line breaks, from the words a French speaker listed on
+Discussion #75, read as the English words for them (said_marks). The cases
+where the word is just a word are held as said: "une virgule", "trois
+virgule cinq" (a decimal), "un point de vue", "mettre au point", "on a
+deux points d'avance", "une nouvelle ligne de produits".
+"""
+import re
+
+from .said_marks import MarkWords, address_joiner, phrases
+
+_APOSTROPHE = r"['’]\s*"
+_FR_MARK = (rf"point(?:[\s-]+virgule|\s+final|\s+d{_APOSTROPHE}(?:interrogation|exclamation))?|"
+            r"virgule|deux[\s-]+points|points\s+de\s+suspension|nouveau\s+paragraphe|"
+            r"nouvelle\s+ligne|retour\s+[àa]\s+la\s+ligne")
+_FR_DETERMINER = (r"un|une|le|la|les|ce|cet|cette|ces|mon|ma|ton|ta|son|sa|notre|votre|leur|"
+                  r"du|au|chaque|quel|quelle|tout|dernier|premier|seul|même|bon|mauvais|"
+                  r"sans|avec|aucun|aucune|autre|petit|petite|grand|grande")
+_FR_NUMBER = (r"zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|"
+              r"quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille")
+# Every mark phrase "le mot" can type as words, the opening and closing ones too.
+_FR_LITERAL_MARK = (_FR_MARK + r"|[àa]\s+la\s+ligne|"
+                    r"(?:ouvr(?:ez|ir|e)|ferm(?:ez|er|e))\s+(?:la\s+parenth[eè]se|"
+                    r"les\s+guillemets|parenth[eè]se|guillemets)")
+# "literal virgule" types the word, without "literal" (a French engine
+# writes "littéral"); "le mot virgule" keeps "le mot", part of what was said.
+_RE_FRENCH_LITERAL = re.compile(rf"(?:\b(?:literal|littéral),?\s+|(\ble\s+mot\s+))"
+                                rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)
+_FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
+    rf"(\b(?:{_FR_DETERMINER})\s+)({_FR_MARK})\b",
+    # A decimal said in words: "trois virgule cinq".
+    rf"(\b(?:{_FR_NUMBER})\s+)(virgule)(?=\s+(?:{_FR_NUMBER}|\d))",
+    r"(\b(?:à|au|aux|en)\s+)(point)\b",
+    rf"()(point(?:\s+final)?)(?=\s+(?:(?:de|du|des|commun|fort|faible|par)\b|"
+    rf"d{_APOSTROPHE}(?!interrogation|exclamation)))",
+    r"(\b(?:les|des|de|ces|mes|tes|ses|nos|vos|leurs|par|à|en|avec|sans|et|ou|a|ont|"
+    r"marqué|gagné|perdu|que)\s+)(deux[\s-]+points)\b",
+    rf"()(deux[\s-]+points)(?=\s+(?:(?:de|du|en|sur|par|pour|plus|moins)\b|d{_APOSTROPHE}))",
+    rf"()(nouvelle\s+ligne|nouveau\s+paragraphe)(?=\s+(?:(?:de|du|des)\b|d{_APOSTROPHE}))",
+))
+# "jean arobase gmail point fr": an address, not a full stop. "ca" can be
+# "ça" written without its cedilla, so it ends an address only at the end.
+join_french_addresses = address_joiner(
+    "arr?obase", "point", r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca")
+FRENCH = MarkWords(
+    literal=_RE_FRENCH_LITERAL,
+    hold=_FRENCH_HOLD,
+    quotes=phrases(((r"ouvr(?:ez|ir|e)\s+(?:les\s+)?guillemets", "open quote"),
+                    (r"ferm(?:ez|er|e)\s+(?:les\s+)?guillemets", "close quote"))),
+    to_english=phrases((
+        # A decimal said with digits: "3 virgule 5" is 3,5.
+        (r"(?<=\d)\s+virgule\s+(?=\d)", ","),
+        (r"point\s+[àa]\s+la\s+ligne", "period new line"),
+        (r"point[\s-]+virgule", "semicolon"),
+        (rf"point\s+d{_APOSTROPHE}interrogation", "question mark"),
+        (rf"point\s+d{_APOSTROPHE}exclamation", "exclamation point"),
+        (r"points\s+de\s+suspension", "ellipsis"), (r"deux[\s-]+points", "colon"),
+        (r"point\s+final", "period"),
+        (r"ouvr(?:ez|ir|e)\s+(?:la\s+)?parenth[eè]se", "open parenthesis"),
+        (r"ferm(?:ez|er|e)\s+(?:la\s+)?parenth[eè]se", "close parenthesis"),
+        (r"nouveau\s+paragraphe", "new paragraph"),
+        (r"(?:retour\s+)?[àa]\s+la\s+ligne|nouvelle\s+ligne", "new line"),
+        (rf"trait\s+d{_APOSTROPHE}union", "hyphen"),
+        (r"virgule", "comma"), (r"point", "period"),
+    )),
+    join_addresses=join_french_addresses,
+)

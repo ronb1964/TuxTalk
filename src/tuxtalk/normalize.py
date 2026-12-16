@@ -1210,7 +1210,7 @@ def _give_back(m: re.Match) -> str:
     sentence ends right before them: the capitals ran while they were a
     placeholder ("Done. Literal new line" typed "Done. new line")."""
     if m.group(1) is not None:
-        word = m.group(1).replace("_", " ")
+        word = said_marks.give_back(m.group(1))
     elif m.group(2) is not None:
         word = _give_back_german(m.group(2))
     else:

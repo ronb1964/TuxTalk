@@ -301,6 +301,8 @@ before 0.15.0, so older entries use that name.
   its sentence with a capital: "Done. New line", not "Done. new line".
 - An update message for TuxTalk installed by another package manager now says
   to quit TuxTalk first, as the AUR one does.
+- "Show numbers" no longer puts numbers on the options of a closed dropdown
+  (Dolphin's filter bar), and "click plain text" no longer picks one you can't see.
 
 ## [0.28.0] - 2026-12-11
 

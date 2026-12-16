@@ -54,8 +54,11 @@ _LIST_ITEM = 32
 # An entry this many rows tall, or taller, holds more than its own row: a
 # heading is at least half a row, and rows of one list differ by less.
 _TALLER_THAN_A_ROW = 1.5
+_STATE_EXPANDABLE = 9
+_STATE_EXPANDED = 10
 _STATE_FOCUSED = 12
 _STATE_SHOWING = 25
+_DROPDOWN = 11
 _WINDOW_COORDS = 1          # AtspiCoordType: relative to the window
 # More than this many in one window is a web page or a long list: the first
 # ones are kept, in the order the app gives them.
@@ -253,8 +256,22 @@ def _in_a_list(asker, node, lists: dict) -> bool:
     cell. *lists* has each parent's answer, so each is asked once."""
     parent = _parent(asker, node)
     if parent not in lists:
-        lists[parent] = _SELECTION in asker.call(parent, _ACCESSIBLE, "GetInterfaces")[0]
+        lists[parent] = (_SELECTION in asker.call(parent, _ACCESSIBLE, "GetInterfaces")[0]
+                         and not _a_closed_dropdowns(asker, parent))
     return lists[parent]
+
+
+def _a_closed_dropdowns(asker, entries) -> bool:
+    """Whether the list *entries* is a closed dropdown's options: Qt says
+    they're showing whether it's open or not (Dolphin's filter dropdown),
+    and only the dropdown says which, expandable and not expanded. GTK 4
+    and the browsers say so too; GTK 3's options are a menu, not showing
+    while it's closed."""
+    dropdown = _parent(asker, entries)
+    if asker.call(dropdown, _ACCESSIBLE, "GetRole")[0] != _DROPDOWN:
+        return False
+    states = asker.states(dropdown)
+    return bool(states & 1 << _STATE_EXPANDABLE) and not states & 1 << _STATE_EXPANDED
 
 
 def _parent(asker, node) -> tuple:
