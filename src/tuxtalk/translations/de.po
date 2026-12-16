@@ -189,7 +189,7 @@ msgstr "{app} ist nicht geöffnet"
 #: command_notices.py
 #, python-brace-format
 msgid "There is no {app} running to do that to. Say \"open {app}\" first."
-msgstr "Es läuft kein {app}, auf das das wirken könnte. Sagen Sie zuerst „open {app}“."
+msgstr "Es läuft kein {app}, auf das das wirken könnte. Bitte sagen Sie zuerst „{app} öffnen“."
 
 #: command_notices.py
 msgid "Can't close windows on this desktop"
@@ -322,7 +322,7 @@ msgstr "Es gibt keinen Desktop {number}"
 
 #: command_notices.py
 msgid "This computer has fewer desktops than that. Say a smaller number, or add desktops in your desktop's settings."
-msgstr "Dieser Computer hat weniger Desktops. Sagen Sie eine kleinere Zahl, oder fügen Sie in den Einstellungen Ihres Desktops welche hinzu."
+msgstr "Dieser Computer hat weniger Desktops. Bitte sagen Sie eine kleinere Zahl, oder fügen Sie in den Einstellungen Ihres Desktops welche hinzu."
 
 #: command_notices.py
 msgid "There's only one desktop"
@@ -338,7 +338,7 @@ msgstr "Kein Desktop in dieser Richtung"
 
 #: command_notices.py
 msgid "You're on the last desktop that way. Say \"next desktop\" or \"previous desktop\" for the other way."
-msgstr "Sie sind auf dem letzten Desktop in dieser Richtung. Sagen Sie „next desktop“ oder „previous desktop“ für die andere Richtung."
+msgstr "Sie sind auf dem letzten Desktop in dieser Richtung. Bitte sagen Sie „nächster Desktop“ oder „vorheriger Desktop“ für die andere Richtung."
 
 #: command_notices.py
 msgid "There's only one screen"
@@ -468,7 +468,7 @@ msgstr "Nur das Fenster geht hier nicht"
 
 #: command_notices.py
 msgid "This desktop can't take a screenshot of one window. Say \"take a screenshot\" for the whole screen."
-msgstr "Dieser Desktop kann kein Bildschirmfoto eines einzelnen Fensters aufnehmen. Sagen Sie „take a screenshot“ für den ganzen Bildschirm."
+msgstr "Dieser Desktop kann kein Bildschirmfoto eines einzelnen Fensters aufnehmen. Bitte sagen Sie „Bildschirmfoto machen“ für den ganzen Bildschirm."
 
 #: command_notices.py
 msgid "The mouse grid needs X (XWayland) here"
@@ -476,7 +476,7 @@ msgstr "Das Mausraster braucht hier X (XWayland)"
 
 #: command_notices.py
 msgid "This desktop has no X display for TuxTalk to draw the grid on. \"Left click\" and \"right click\" still click where the pointer is."
-msgstr "Dieser Desktop hat keine X-Anzeige, auf die TuxTalk das Raster zeichnen kann. „Left click“ und „right click“ klicken weiterhin dort, wo der Zeiger ist."
+msgstr "Dieser Desktop hat keine X-Anzeige, auf die TuxTalk das Raster zeichnen kann. „Linksklick“ und „Rechtsklick“ klicken weiterhin dort, wo der Zeiger ist."
 
 #: command_notices.py
 msgid "The mouse grid needs see-through windows here"
@@ -484,7 +484,7 @@ msgstr "Das Mausraster braucht hier durchsichtige Fenster"
 
 #: command_notices.py
 msgid "This desktop isn't drawing windows see-through (compositing is off), so the grid would hide the screen. Turn compositing on in the desktop's settings. \"Left click\" and \"right click\" still click where the pointer is."
-msgstr "Dieser Desktop zeichnet keine durchsichtigen Fenster (Compositing ist aus), daher würde das Raster den Bildschirm verdecken. Schalten Sie Compositing in den Einstellungen des Desktops ein. „Left click“ und „right click“ klicken weiterhin dort, wo der Zeiger ist."
+msgstr "Dieser Desktop zeichnet keine durchsichtigen Fenster (Compositing ist aus), daher würde das Raster den Bildschirm verdecken. Schalten Sie Compositing in den Einstellungen des Desktops ein. „Linksklick“ und „Rechtsklick“ klicken weiterhin dort, wo der Zeiger ist."
 
 #: command_notices.py
 #, python-brace-format
@@ -494,19 +494,19 @@ msgstr "Kein Feld {number} hier"
 #: command_notices.py
 #, python-brace-format
 msgid "The grid has no cell {number}. Say one of the numbers on the screen."
-msgstr "Das Raster hat kein Feld {number}. Sagen Sie eine der Zahlen auf dem Bildschirm."
+msgstr "Das Raster hat kein Feld {number}. Bitte sagen Sie eine der Zahlen auf dem Bildschirm."
 
 #: command_notices.py
 msgid "Say a number first"
-msgstr "Sagen Sie zuerst eine Zahl"
+msgstr "Bitte sagen Sie zuerst eine Zahl"
 
 #: command_notices.py
 msgid "There's more than one screen, so say the number of a cell, or \"click\" and the number."
-msgstr "Es gibt mehr als einen Bildschirm, sagen Sie also die Zahl eines Feldes oder „click“ und die Zahl."
+msgstr "Es gibt mehr als einen Bildschirm, sagen Sie also die Zahl eines Feldes oder „Klick“ und die Zahl."
 
 #: command_notices.py
 msgid "Say the number of a part first, then \"left\", \"right\", \"up\" or \"down\" to move the dot."
-msgstr "Sagen Sie zuerst die Zahl eines Teils, dann „left“, „right“, „up“ oder „down“, um den Punkt zu bewegen."
+msgstr "Bitte sagen Sie zuerst die Zahl eines Teils, dann „links“, „rechts“, „hoch“ oder „runter“, um den Punkt zu bewegen."
 
 #: command_notices.py
 msgid "That's as small as it goes"
@@ -514,7 +514,7 @@ msgstr "Kleiner geht es nicht"
 
 #: command_notices.py
 msgid "The cells can't get any smaller. Say \"click\" to click the middle, or \"click\" and a number."
-msgstr "Die Felder werden nicht kleiner. Sagen Sie „click“, um in die Mitte zu klicken, oder „click“ und eine Zahl."
+msgstr "Die Felder werden nicht kleiner. Bitte sagen Sie „Klick“, um in die Mitte zu klicken, oder „Klick“ und eine Zahl."
 
 #: command_notices.py
 msgid "Can't place the pointer exactly on this screen setup"
@@ -547,7 +547,7 @@ msgstr "Die Maus hat diesmal nicht funktioniert"
 
 #: command_notices.py
 msgid "TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps happening, open Preferences, System, Show system check."
-msgstr "Der virtuelle Zeiger von TuxTalk hat sich nicht bewegt oder geklickt. Sagen Sie es erneut; passiert das öfter, öffnen Sie Einstellungen, System, Systemprüfung anzeigen."
+msgstr "Der virtuelle Zeiger von TuxTalk hat sich nicht bewegt oder geklickt. Bitte sagen Sie es erneut; passiert das öfter, öffnen Sie Einstellungen, System, Systemprüfung anzeigen."
 
 #: command_notices.py
 msgid "Can't see this window's buttons"
@@ -555,7 +555,7 @@ msgstr "Die Knöpfe dieses Fensters sind nicht sichtbar"
 
 #: command_notices.py
 msgid "This window doesn't tell TuxTalk what's in it, so nothing was clicked. Say \"mouse grid\" to click with the grid instead."
-msgstr "Dieses Fenster sagt TuxTalk nicht, was darin ist, daher wurde nichts geklickt. Sagen Sie „mouse grid“, um stattdessen mit dem Raster zu klicken."
+msgstr "Dieses Fenster sagt TuxTalk nicht, was darin ist, daher wurde nichts geklickt. Bitte sagen Sie „Mausraster“, um stattdessen mit dem Raster zu klicken."
 
 #: command_notices.py
 msgid "Nothing to click here"
@@ -563,7 +563,7 @@ msgstr "Hier gibt es nichts zu klicken"
 
 #: command_notices.py
 msgid "TuxTalk found nothing it can click in this window. Say \"mouse grid\" to click with the grid instead."
-msgstr "TuxTalk hat in diesem Fenster nichts zum Klicken gefunden. Sagen Sie „mouse grid“, um stattdessen mit dem Raster zu klicken."
+msgstr "TuxTalk hat in diesem Fenster nichts zum Klicken gefunden. Bitte sagen Sie „Mausraster“, um stattdessen mit dem Raster zu klicken."
 
 #: command_notices.py
 msgid "Numbers need X (XWayland) here"
@@ -571,7 +571,7 @@ msgstr "Die Zahlen brauchen hier X (XWayland)"
 
 #: command_notices.py
 msgid "This desktop has no X display for TuxTalk to draw the numbers on. \"Click\" and a name still work."
-msgstr "Dieser Desktop hat keine X-Anzeige, auf die TuxTalk die Zahlen zeichnen kann. „Click“ und ein Name funktionieren weiterhin."
+msgstr "Dieser Desktop hat keine X-Anzeige, auf die TuxTalk die Zahlen zeichnen kann. „Klick auf“ und ein Name funktionieren weiterhin."
 
 #: command_notices.py
 #, python-brace-format
@@ -581,7 +581,7 @@ msgstr "Keine Zahl {number} hier"
 #: command_notices.py
 #, python-brace-format
 msgid "There's no number {number} on the screen. Say one of the numbers shown, or \"hide numbers\"."
-msgstr "Auf dem Bildschirm steht keine {number}. Sagen Sie eine der gezeigten Zahlen, oder „hide numbers“."
+msgstr "Auf dem Bildschirm steht keine {number}. Bitte sagen Sie eine der gezeigten Zahlen, oder „Nummern ausblenden“."
 
 #: command_notices.py
 #, python-brace-format
@@ -590,7 +590,7 @@ msgstr "„{name}“ ließ sich nicht klicken"
 
 #: command_notices.py
 msgid "The window didn't take the click. Say \"mouse grid\" to click with the grid instead."
-msgstr "Das Fenster hat den Klick nicht angenommen. Sagen Sie „mouse grid“, um stattdessen mit dem Raster zu klicken."
+msgstr "Das Fenster hat den Klick nicht angenommen. Bitte sagen Sie „Mausraster“, um stattdessen mit dem Raster zu klicken."
 
 #: command_notices.py
 #, python-brace-format
@@ -871,7 +871,7 @@ msgstr "die Namen merken, die Sie in Ihrem letzten Diktat von Hand korrigiert ha
 
 #: commands_reference.py
 msgid "Say it on its own, in the same window, after retyping the word there. It works where TuxTalk can read the text around the cursor, as fitting a dictation into the sentence does, and for now only with English among the languages you dictate in"
-msgstr "Sagen Sie es allein, im selben Fenster, nachdem Sie das Wort dort neu getippt haben. Es geht, wo TuxTalk den Text um den Cursor lesen kann, wie beim Einpassen eines Diktats in den Satz, und vorerst nur mit Englisch unter Ihren Diktiersprachen"
+msgstr "Bitte sagen Sie es allein, im selben Fenster, nachdem Sie das Wort dort neu getippt haben. Es geht, wo TuxTalk den Text um den Cursor lesen kann, wie beim Einpassen eines Diktats in den Satz, und vorerst nur mit Englisch unter Ihren Diktiersprachen"
 
 #: commands_reference.py
 msgid "Changing Your Mind"
@@ -1056,7 +1056,7 @@ msgstr "blendet die Nummern aus"
 
 #: commands_reference.py
 msgid "Two things with the same name each get a number: say the one you want. It works where apps tell the desktop's accessibility system what's in them (KDE and GNOME apps, Firefox, Chrome), with Preferences → Text → Fine-tuning → Turn on the desktop's accessibility; apps like Claude Desktop, VS Code and Discord show almost nothing, so use the mouse grid there. On GNOME it needs TuxTalk's GNOME extension, and on Wayland the numbers need XWayland (without it, \"click\" and a name still work). If nothing is called what you said, the words are typed."
-msgstr "Zwei Dinge mit demselben Namen bekommen je eine Nummer: Sagen Sie die gewünschte. Es geht, wo Apps dem Barrierefreiheitssystem des Desktops mitteilen, was sie enthalten (KDE- und GNOME-Apps, Firefox, Chrome), mit Einstellungen → Text → Feinabstimmung → Die Barrierefreiheit des Desktops einschalten; Apps wie Claude Desktop, VS Code und Discord zeigen fast nichts, also nehmen Sie dort das Mausraster. Unter GNOME braucht es die GNOME-Erweiterung von TuxTalk, und unter Wayland brauchen die Nummern XWayland (ohne es gehen „click“ und ein Name trotzdem). Heißt nichts so, wie Sie gesagt haben, werden die Wörter geschrieben."
+msgstr "Zwei Dinge mit demselben Namen bekommen je eine Nummer: Bitte sagen Sie die gewünschte. Es geht, wo Apps dem Barrierefreiheitssystem des Desktops mitteilen, was sie enthalten (KDE- und GNOME-Apps, Firefox, Chrome), mit Einstellungen → Text → Feinabstimmung → Die Barrierefreiheit des Desktops einschalten; Apps wie Claude Desktop, VS Code und Discord zeigen fast nichts, also nehmen Sie dort das Mausraster. Unter GNOME braucht es die GNOME-Erweiterung von TuxTalk, und unter Wayland brauchen die Nummern XWayland (ohne es gehen „klick auf“ und ein Name trotzdem). Heißt nichts so, wie Sie gesagt haben, werden die Wörter geschrieben."
 
 #: commands_reference.py
 msgid "The Mouse"
@@ -1717,7 +1717,7 @@ msgstr "Das ist zu viel Text auf einmal. Markieren Sie einen kleineren Teil."
 
 #: edit_notices.py
 msgid "I didn't catch what to change. Hold Shift, then your dictation key, and say it, like “make this more formal”."
-msgstr "Ich habe nicht verstanden, was sich ändern soll. Halten Sie Umschalt, dann Ihre Diktiertaste, und sagen Sie es, etwa „make this more formal“."
+msgstr "Ich habe nicht verstanden, was sich ändern soll. Halten Sie Umschalt, dann Ihre Diktiertaste, und sagen Sie es, etwa „mach es förmlicher“."
 
 #: edit_notices.py
 msgid "No change: the text may already read that way. Try saying it another way."
@@ -1773,7 +1773,7 @@ msgstr "Die Tastatur von TuxTalk hat beim Drücken von Entf aufgehört, die Mark
 
 #: edit_notices.py
 msgid "TuxTalk can only select what you just dictated, right after you dictate it. For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
-msgstr "TuxTalk kann nur markieren, was Sie gerade diktiert haben, direkt danach. Für anderen Text sagen Sie „select the previous 3 words“ oder „select the line“, oder nehmen Sie die Maus."
+msgstr "TuxTalk kann nur markieren, was Sie gerade diktiert haben, direkt danach. Für anderen Text sagen Sie „die vorherigen drei Wörter markieren“ oder „die Zeile markieren“, oder nehmen Sie die Maus."
 
 #: edit_notices.py
 msgid "Select and move by voice doesn't work in a terminal, where those keys mean other things."
@@ -1785,7 +1785,7 @@ msgstr "TuxTalk kann nur löschen, was Sie gerade diktiert haben, direkt danach.
 
 #: edit_notices.py
 msgid "Say what to change after “edit that”, for example “edit that, make it shorter”."
-msgstr "Sagen Sie nach „edit that“, was sich ändern soll, zum Beispiel „edit that, make it shorter“."
+msgstr "Bitte sagen Sie nach „bearbeite das“, was sich ändern soll, zum Beispiel „bearbeite das, mach es kürzer“."
 
 #: edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit."
@@ -1793,11 +1793,11 @@ msgstr "Dieses Diktat wurde schon gesendet, es gibt also nichts zu bearbeiten."
 
 #: edit_notices.py
 msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change and hold Shift, then your dictation key, instead."
-msgstr "Der Text hat sich seit dem Diktat geändert, daher hat „edit that“ ihn nicht angerührt. Markieren Sie stattdessen, was sich ändern soll, und halten Sie Umschalt, dann Ihre Diktiertaste."
+msgstr "Der Text hat sich seit dem Diktat geändert, daher hat „bearbeite das“ ihn nicht angerührt. Markieren Sie stattdessen, was sich ändern soll, und halten Sie Umschalt, dann Ihre Diktiertaste."
 
 #: edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit. With Send each dictation automatically on, tap the dictation hotkey during the countdown to keep it, then say “edit that”."
-msgstr "Dieses Diktat wurde schon gesendet, es gibt also nichts zu bearbeiten. Ist das automatische Senden an, tippen Sie während des Countdowns kurz die Diktiertaste, um es zu behalten, und sagen Sie dann „edit that“."
+msgstr "Dieses Diktat wurde schon gesendet, es gibt also nichts zu bearbeiten. Ist das automatische Senden an, tippen Sie während des Countdowns kurz die Diktiertaste, um es zu behalten, und sagen Sie dann „bearbeite das“."
 
 #: edit_notices.py
 msgid "TuxTalk couldn't change the tone, so your words are typed as you said them."
@@ -1889,7 +1889,7 @@ msgstr "Im Terminal kein Markieren oder Bewegen"
 
 #: edit_notices.py
 msgid "Say what to change"
-msgstr "Sagen Sie, was sich ändern soll"
+msgstr "Bitte sagen Sie, was sich ändern soll"
 
 #: edit_notices.py
 msgid "Already sent, nothing to edit"
@@ -2006,9 +2006,9 @@ msgid ""
 "\n"
 "For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
 msgstr ""
-"„Select that“ und „select the last sentence“ wirken auf das, was Sie gerade gesagt haben, direkt nach dem Diktieren. TuxTalk kennt nur, was es selbst getippt hat.\n"
+"„Das markieren“ und „den letzten Satz markieren“ wirken auf das, was Sie gerade gesagt haben, direkt nach dem Diktieren. TuxTalk kennt nur, was es selbst getippt hat.\n"
 "\n"
-"Für anderen Text sagen Sie „select the previous 3 words“ oder „select the line“, oder nehmen Sie die Maus."
+"Für anderen Text sagen Sie „die vorherigen drei Wörter markieren“ oder „die Zeile markieren“, oder nehmen Sie die Maus."
 
 #: explain.py
 msgid "Delete works right after you dictate"
@@ -2020,7 +2020,7 @@ msgid ""
 "\n"
 "To undo something else, press Ctrl+Z in the app."
 msgstr ""
-"„Delete last word“ und „delete last sentence“ entfernen, was Sie gerade gesagt haben, direkt nach dem Diktieren. TuxTalk kennt nur, was es selbst getippt hat, und hat hier daher nichts gelöscht.\n"
+"„Das letzte Wort löschen“ und „den letzten Satz löschen“ entfernen, was Sie gerade gesagt haben, direkt nach dem Diktieren. TuxTalk kennt nur, was es selbst getippt hat, und hat hier daher nichts gelöscht.\n"
 "\n"
 "Um etwas anderes rückgängig zu machen, drücken Sie Strg+Z in der App."
 
@@ -2058,7 +2058,7 @@ msgstr "Markieren Sie zuerst den Text"
 
 #: explain.py
 msgid "Voice editing changes the text you've selected. Select it first. Then hold Shift, press your dictation key with it, and say how to change it, like “make this more formal”."
-msgstr "Die Sprachbearbeitung ändert den markierten Text. Markieren Sie ihn zuerst. Halten Sie dann Umschalt, drücken Sie dazu Ihre Diktiertaste und sagen Sie, wie er sich ändern soll, etwa „make this more formal“."
+msgstr "Die Sprachbearbeitung ändert den markierten Text. Markieren Sie ihn zuerst. Halten Sie dann Umschalt, drücken Sie dazu Ihre Diktiertaste und sagen Sie, wie er sich ändern soll, etwa „mach es förmlicher“."
 
 #: explain.py
 msgid "No bold or italics here"
@@ -2373,7 +2373,7 @@ msgstr "Klicken Sie auf das falsch verstandene Wort, oder ziehen Sie darüber, w
 
 #: fix_word_dialog.py
 msgid "Tip: right after dictating, you can also just say “fix that word”. It fixes the word in your text for you."
-msgstr "Tipp: Direkt nach dem Diktieren können Sie auch einfach „fix that word“ sagen. Das Wort wird dann in Ihrem Text korrigiert."
+msgstr "Tipp: Direkt nach dem Diktieren können Sie auch einfach „Wort korrigieren“ sagen. Das Wort wird dann in Ihrem Text korrigiert."
 
 #: fix_word_dialog.py
 msgid "Also fix it in my text"
@@ -4876,10 +4876,10 @@ msgid ""
 msgstr ""
 "Markieren Sie Text in einer beliebigen App, halten Sie Umschalt+{key} (erst Umschalt, dann Ihre\n"
 "Halte-Taste; oder halten Sie Umschalt und tippen Sie Ihre Start/Stopp-Taste) und sagen Sie, was Sie möchten:\n"
-"„make this more formal“, „shorten this“, „fix the grammar“,\n"
-"„turn this into a bullet list“.\n"
+"„mach es förmlicher“, „mach es kürzer“, „korrigiere die Grammatik“,\n"
+"„als Aufzählung“.\n"
 "Die Markierung wird durch die Neufassung ersetzt. Strg+Z holt sie zurück.\n"
-"Oder sagen Sie direkt nach dem Diktieren „edit that, make it shorter“: ohne Tasten,\n"
+"Oder sagen Sie direkt nach dem Diktieren „bearbeite das, mach es kürzer“: ohne Tasten,\n"
 "praktisch bei freihändig und Bei Pause schreiben, und der Weg, wenn Ihre\n"
 "Diktiertaste schon Umschalt enthält (Strg+Umschalt+K).\n"
 "Oder beenden Sie ein Diktat mit einem Ton, „..., make that formal“, und es wird\n"
@@ -4918,21 +4918,21 @@ msgstr ""
 "Wenn ein Diktat nur aus einem dieser Befehle besteht, führt TuxTalk ihn aus, statt\n"
 "ihn zu schreiben. In einem längeren Satz werden die Worte wie gewohnt geschrieben.\n"
 "\n"
-"• Direkt nach dem Diktieren, für das gerade Gesagte: „select that“,\n"
-"  „select the last sentence“, „select the last 3 words“\n"
-"• Rund um den Cursor: „select all“, „select the line“,\n"
-"  „select the next word“, „select to the end of the line“\n"
-"• Bewegen: „go to the end“, „go to the start of the line“,\n"
-"  „go back 3 words“, „go up 2 lines“\n"
-"• „unselect“\n"
+"• Direkt nach dem Diktieren, für das gerade Gesagte: „das markieren“,\n"
+"  „den letzten Satz markieren“, „die letzten drei Wörter markieren“\n"
+"• Rund um den Cursor: „alles markieren“, „die Zeile markieren“,\n"
+"  „das nächste Wort markieren“, „bis zum Zeilenende markieren“\n"
+"• Bewegen: „geh zum Ende“, „geh zum Zeilenanfang“,\n"
+"  „drei Wörter zurück“, „zwei Zeilen nach oben“\n"
+"• „Markierung aufheben“\n"
 "\n"
 "Mit Bearbeiten per Stimme versteht die Umschalttaste sie auch: Umschalt+{key}\n"
-"„select the last sentence“, dann Umschalt+{key} „make it more formal“.\n"
+"„den letzten Satz markieren“, dann Umschalt+{key} „mach es förmlicher“.\n"
 "Nicht in Terminals. Die ganze Liste steht in der Hilfe auf der Seite Schreiben."
 
 #: prefs_labs.py
 msgid "Say “select the last sentence” or “go to the end”."
-msgstr "Sagen Sie „select the last sentence“ oder „go to the end“."
+msgstr "Bitte sagen Sie „den letzten Satz markieren“ oder „geh zum Ende“."
 
 #: prefs_labs.py
 msgid "Show tips again"
@@ -4961,15 +4961,15 @@ msgid ""
 "before a command types the words instead."
 msgstr ""
 "Halten Sie {key}, sagen Sie einen Befehl, lassen Sie los: Er wird ausgeführt und nichts geschrieben.\n"
-"„open Firefox“, „snap left“, „volume up“ und viele mehr:\n"
-"Sagen Sie „what can I say“ für die Liste oder sehen Sie im Tab Befehle der Hilfe nach.\n"
+"„Firefox öffnen“, „Fenster nach links“, „Lautstärke hoch“ und viele mehr:\n"
+"Bitte sagen Sie „was kann ich sagen“ für die Liste oder sehen Sie im Tab Befehle der Hilfe nach.\n"
 "\n"
-"In einem längeren Satz werden die Worte wie gewohnt geschrieben, und „literal“\n"
+"In einem längeren Satz werden die Worte wie gewohnt geschrieben, und „wörtlich“\n"
 "vor einem Befehl schreibt stattdessen die Worte."
 
 #: prefs_labs.py
 msgid "“open Firefox”, “new tab”, “click Save”, “mouse grid”: said alone, they're done, not typed."
-msgstr "„open Firefox“, „new tab“, „click Save“, „mouse grid“: allein gesagt, werden sie ausgeführt, nicht geschrieben."
+msgstr "„Firefox öffnen“, „neuer Tab“, „klick auf Speichern“, „Mausraster“: allein gesagt, werden sie ausgeführt, nicht geschrieben."
 
 #: prefs_labs.py
 msgid "How these work"
@@ -6737,7 +6737,7 @@ msgid ""
 "Say 'open quote' and 'close quote' when dictating."
 msgstr ""
 "Schreibt gesprochene Anführungszeichen als typografische statt als gerade \"Zeichen\".\n"
-"Sagen Sie beim Diktieren „Anführungszeichen auf“ und „Anführungszeichen zu“ (oder „open quote“ und „close quote“)."
+"Bitte sagen Sie beim Diktieren „Anführungszeichen auf“ und „Anführungszeichen zu“ (oder „open quote“ und „close quote“)."
 
 #: prefs_text.py
 msgid "Auto-space between utterances"
@@ -6892,7 +6892,7 @@ msgid ""
 msgstr ""
 "Eingeschaltet teilen mehr Apps, etwa die von KDE, Firefox und Chrome, TuxTalk den Text um den Cursor mit,\n"
 "sodass ein Diktat mitten in einen Satz nicht mit einem Großbuchstaben beginnt, und was in\n"
-"ihren Fenstern ist, sodass „click Save“ einen Knopf bei seinem Namen drücken kann. Unter GNOME braucht es auch die GNOME-Erweiterung von TuxTalk.\n"
+"ihren Fenstern ist, sodass „klick auf Speichern“ einen Knopf bei seinem Namen drücken kann. Unter GNOME braucht es auch die GNOME-Erweiterung von TuxTalk.\n"
 "Apps brauchen etwas mehr Arbeitsspeicher."
 
 #: prefs_text.py
@@ -7073,7 +7073,7 @@ msgstr ""
 "Tippen Sie während der Wartezeit {key}, um das Senden anzuhalten: Der Text bleibt im Feld, sodass Sie\n"
 "ihn verbessern oder ein Bildschirmfoto anfügen und dann selbst Enter drücken können. Halten Sie {key} stattdessen,\n"
 "um weiterzusprechen; die Nachricht geht raus, wenn Sie fertig sind. Ein gesendetes Diktat\n"
-"lässt sich nicht mehr mit „edit that“ ändern, tippen Sie also vorher {key}, wenn Sie das wollen.\n"
+"lässt sich nicht mehr mit „bearbeite das“ ändern, tippen Sie also vorher {key}, wenn Sie das wollen.\n"
 "\n"
 "Endet das Gesagte auf einem Wort wie „und“ oder „der“, wurde es wohl\n"
 "abgeschnitten und wird nicht gesendet. Wo TuxTalk nicht erkennt, welches Fenster den Fokus hat\n"
@@ -7431,7 +7431,7 @@ msgstr ""
 "Tippen Sie einen Namen neu, den TuxTalk falsch geschrieben hat („cooper netties“ zu „Kubernetes“), und starten Sie\n"
 "Ihr nächstes Diktat: Ein kleiner Hinweis fragt, ob er gemerkt werden soll, wie bei\n"
 "Ein Wort korrigieren. Kein Wort wird gespeichert, ohne dass Sie auf Merken klicken.\n"
-"Oder halten Sie nach dem Korrigieren Ihre Diktiertaste und sagen Sie „remember that“:\n"
+"Oder halten Sie nach dem Korrigieren Ihre Diktiertaste und sagen Sie „merk dir das“:\n"
 "das geht auch, wenn dieses Kästchen aus ist.\n"
 "\n"
 "Es liest den Text um den Cursor, in Apps, die das erlauben, wie das Einpassen\n"
@@ -7662,7 +7662,7 @@ msgstr "Der Bericht ist kopiert, aber der Browser hat sich nicht geöffnet. Gehe
 
 #: problem_report_window.py
 msgid "The report is copied. On the page that opened, say what went wrong and paste the report into Log Output. GitHub asks you to sign in first."
-msgstr "Der Bericht ist kopiert. Sagen Sie auf der geöffneten Seite, was schiefging, und fügen Sie den Bericht unter Log Output ein. GitHub bittet Sie zuerst um eine Anmeldung."
+msgstr "Der Bericht ist kopiert. Bitte sagen Sie auf der geöffneten Seite, was schiefging, und fügen Sie den Bericht unter Log Output ein. GitHub bittet Sie zuerst um eine Anmeldung."
 
 #: problem_report_window.py
 msgid "Save the report"
@@ -8192,7 +8192,7 @@ msgstr "Der Text steht noch im Feld. Drücken Sie selbst {key}, wenn Sie so weit
 
 #: send_countdown.py
 msgid "TuxTalk can't tell which window has the focus here, so it doesn't press Enter by itself. Press Enter yourself, or end with “press enter”."
-msgstr "TuxTalk kann hier nicht erkennen, welches Fenster den Fokus hat, und drückt Enter deshalb nicht selbst. Drücken Sie Enter selbst, oder enden Sie mit „press enter“."
+msgstr "TuxTalk kann hier nicht erkennen, welches Fenster den Fokus hat, und drückt Enter deshalb nicht selbst. Drücken Sie Enter selbst, oder enden Sie mit „Enter drücken“."
 
 #: send_countdown.py
 #, python-brace-format
@@ -8227,7 +8227,7 @@ msgstr "Ein Diktat wurde nicht geschrieben"
 
 #: service_tick.py
 msgid "TuxTalk was quitting and couldn't finish it in time. Say it again once TuxTalk is back."
-msgstr "TuxTalk wurde beendet und konnte es nicht rechtzeitig fertigstellen. Sagen Sie es noch einmal, sobald TuxTalk wieder läuft."
+msgstr "TuxTalk wurde beendet und konnte es nicht rechtzeitig fertigstellen. Bitte sagen Sie es noch einmal, sobald TuxTalk wieder läuft."
 
 #: settings_backup.py
 msgid "snippets and voice commands"
@@ -8338,7 +8338,7 @@ msgstr "Français (erster Versuch)"
 #: setup_complete_dialog.py
 #, python-brace-format
 msgid "Say \"{0}\", \"{1}\" or \"{2}\" as you talk"
-msgstr "Sagen Sie beim Sprechen „{0}“, „{1}“ oder „{2}“"
+msgstr "Bitte sagen Sie beim Sprechen „{0}“, „{1}“ oder „{2}“"
 
 #: setup_complete_dialog.py
 #, python-brace-format

@@ -11,6 +11,8 @@ before 0.15.0, so older entries use that name.
   Commands list and every page of Help too; a Help paragraph changed since
   shows in English until it's translated again.
   Translators can add a language with two files (src/tuxtalk/translations/README.md).
+  In German, a message that says what to say names the German command
+  („Linksklick“, not "left click"), thanks to hmsgde's read-through.
 
 - Voice commands in French, a first try: set Voice commands in to Français
   and say "virgule", "point d'interrogation", "à la ligne", "ouvrez les
