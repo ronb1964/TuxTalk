@@ -2,34 +2,31 @@
 Cinnamon, Xfce, MATE and the rest.
 
 Same leak as on KDE and GNOME (see kwin_hotkeys): the service reads the
-keyboard below the desktop, so the X server hands F8 to the focused window as
-well, and a terminal types "^[[19~" before the words. KDE has its KWin script
-and GNOME the extension; here the X server itself can do it. A passive grab
-(GrabKey) on the root window makes the server deliver that key to us instead
-of the focused window. evdev and the hotkey helper read below X, so they still
-see the press and release, and recording is unaffected.
+keyboard below the desktop, so the X server hands F8 to the focused window
+as well, and a terminal types "^[[19~" before the words. Here the X server
+itself can stop it: a passive grab (GrabKey) on the root window delivers the
+key to us instead of the focused window. evdev and the hotkey helper read
+below X, so they still see the press and release.
 
-The grab is on a connection the service keeps open for its whole life, made
-through XCB for the reason xcb_ctypes gives. The X server drops a
-client's grabs when its connection closes, so a stop, the auto-timeout, a
-crash or a SIGKILL all hand the keys back by themselves; unlike KDE, nothing
-in service_launcher or the tray has to release them. A hotkey change ungrabs
+The grab is on a connection the service keeps open for its whole life (made
+through XCB, for the reason xcb_ctypes gives). The X server drops a client's
+grabs when its connection closes, so a stop, the auto-timeout, a crash or a
+SIGKILL all hand the keys back by themselves. A hotkey change ungrabs
 everything on the connection and grabs the new keys.
 
 When a grabbed key goes down, X hands us the whole keyboard until it comes
-up. F9 stops a dictation and types it on the press, so with F9 still held
-the text would come to us instead of the app. A thread reading the
-connection ends that at once, as kglobalaccel does on KDE's X11 session; the
-key's release then reaches the app, which ignores it.
+up, and F9 types a dictation on the press: with F9 held, the text would come
+to us instead of the app. A thread reading the connection ends that at once,
+as kglobalaccel does on KDE's X11 session; the key's release then reaches the
+app, which ignores it.
 
-The X server's keycodes are evdev's plus 8 (both the evdev and libinput
-drivers), so the grab is on the physical key the service listens to: an
-F-key or Scroll Lock, or for a letter the key that types it on the active
-layout. Which keys are held is decided in hotkey_claims, as for KDE and
-GNOME: F-keys, Scroll Lock and modifier combos, never a bare letter.
+The X server's keycodes are evdev's plus 8 with either input driver, so the
+grab is on the physical key the service listens to (for a letter in a
+combo, the key that types it on the active layout). Which keys are held is
+hotkey_claims' choice, as on KDE and GNOME: F-keys, Scroll Lock and modifier
+combos, never a bare letter.
 
-Nothing here may be fatal: failing to hold a key costs the stray characters,
-never dictation.
+Nothing here may be fatal: a key not held costs stray text, never dictation.
 """
 
 import ctypes

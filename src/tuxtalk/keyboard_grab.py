@@ -21,11 +21,10 @@ and skips them (is_own_injected_event), or the injected release would end
 the recording it just started.
 
 Every other modifier down on a keyboard being grabbed is balanced the same
-way. One pressed after the hotkey but before the grab (Right Shift a moment
-after a Right Ctrl dictation key, meant as a voice edit) went down for the
-desktop; let go while grabbed, its release never reached it, and the desktop
-held Shift until it was pressed again: the dictation came out in capitals
-(Discussion #68).
+way: one pressed after the hotkey but before the grab (Right Shift just
+after a Right Ctrl dictation key, for a voice edit) and let go while grabbed
+left the desktop holding Shift until it was pressed again, and the
+dictation came out in capitals (Discussion #68).
 
 Everything here runs on the input thread.
 """
