@@ -36,10 +36,11 @@ def memory(monkeypatch):
     return set_to
 
 
-@pytest.mark.parametrize("gb, model", [(7.6, "small"), (11.6, "small"), (15.5, "large"),
-                                       (62.0, "large")])
+@pytest.mark.parametrize("gb, model", [(7.6, "small"), (10.8, "small"), (11.4, "large"),
+                                       (15.5, "large"), (62.0, "large")])
 def test_automatic_picks_the_small_model_with_little_memory(memory, gb, model):
-    """An "8 GB" laptop reports about 7.6; a "16 GB" one about 15.5."""
+    """Less than 12 GB as computers are sold: an "8 GB" laptop reports about
+    7.6, a "12 GB" one about 11.5 and a "16 GB" one about 15.5."""
     memory(gb)
     assert ai_download.chosen("auto") == model
 

@@ -325,6 +325,8 @@ before 0.15.0, so older entries use that name.
   slow to answer.
 - On X11 desktops, "snap left" and the other snaps keep clear of an older
   panel that only reserves its edge the old way.
+- With Automatic chosen, a computer sold with 12 GB of memory gets the better
+  AI model; it got the smaller one, as the system counts a little less.
 
 ## [0.28.0] - 2026-12-11
 

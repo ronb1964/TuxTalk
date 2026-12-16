@@ -7,6 +7,7 @@ are, where they live, and their downloads, made only when the user turns on
 a feature that needs them, so TuxTalk's package does not grow. ai_server
 runs them.
 """
+import math
 import os
 from dataclasses import dataclass
 
@@ -63,8 +64,9 @@ MODELS = {
     SMALL: AiModel("Qwen/Qwen2.5-1.5B-Instruct-GGUF", "qwen2.5-1.5b-instruct-q4_k_m.gguf", 1117,
                    "1.5 GB", "Qwen2.5-1.5B"),
 }
-# Below this much memory (what the kernel reports: an "8 GB" laptop has about
-# 7.6), "Automatic" picks the small model.
+# Below this much memory as computers are sold, "Automatic" picks the small
+# model. The kernel reports a little less (an "8 GB" laptop about 7.6, a
+# "12 GB" one about 11.5), so its figure is rounded up first.
 SMALL_BELOW_GB = 12
 # In the config folder once the start-up question offering the chosen model
 # to someone with only the other one was asked (startup_notices): asked once
@@ -86,7 +88,7 @@ def chosen(setting=None) -> str:
         setting = load_config().ai_model
     if setting in MODELS:
         return setting
-    return SMALL if total_memory_gb() < SMALL_BELOW_GB else LARGE
+    return SMALL if math.ceil(total_memory_gb()) < SMALL_BELOW_GB else LARGE
 
 
 def chosen_model(setting=None):
