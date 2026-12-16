@@ -1,11 +1,11 @@
 """
 TuxTalk's windows in the desktop's language: tr() gives a text's
 translation, or the text as written (English) where there is none. The
-translations are the .po files in locale/, read as they are, so there is no
+translations are the .po files in translations/, read as they are, so there is no
 build step and a translator's file works the moment it is saved. The
 desktop's language is the one gettext would pick
 (language_codes.display_locale). Each text is wrapped where it is written,
-tr("Preferences"), and xgettext finds the same calls (locale/README.md);
+tr("Preferences"), and xgettext finds the same calls (translations/README.md);
 not _(), which TuxTalk's code uses for values it ignores.
 """
 import ast
@@ -13,7 +13,7 @@ import os
 
 from .language_codes import display_locale, locale_language
 
-FOLDER = os.path.join(os.path.dirname(__file__), "locale")
+FOLDER = os.path.join(os.path.dirname(__file__), "translations")
 # The text -> translation of the language in use; empty for English.
 _TRANSLATIONS: dict = {}
 

@@ -1,8 +1,9 @@
 #!/bin/bash
-# Brings each translation in src/tuxtalk/locale up to date with the texts in
-# the code: xgettext finds every tr("...") (i18n.py), and msgmerge adds the
-# new texts to each .po file, untranslated, and marks the ones whose English
-# changed as fuzzy, which TuxTalk shows in English until they're checked.
+# Brings each translation in src/tuxtalk/translations up to date with the
+# texts in the code: xgettext finds every tr("...") (i18n.py), and msgmerge
+# adds the new texts to each .po file untranslated, which TuxTalk shows in
+# English until they're translated. A text whose English changed counts as
+# new: no guessing from a similar one, which could pass for checked.
 # "./packaging/update-translations.sh it" starts an Italian one too.
 set -euo pipefail
 cd "$(dirname "$0")/../src/tuxtalk"
@@ -12,9 +13,9 @@ xgettext --from-code=UTF-8 --language=Python -k --keyword=tr \
     --no-wrap --sort-by-file --add-location=file --package-name=TuxTalk --output="$template" ./*.py
 sed -i 's/charset=CHARSET/charset=UTF-8/' "$template"
 for lang in "$@"; do
-    [ -e "locale/$lang.po" ] || msginit --no-translator --no-wrap --locale="$lang" \
-        --input="$template" --output-file="locale/$lang.po"
+    [ -e "translations/$lang.po" ] || msginit --no-translator --no-wrap --locale="$lang" \
+        --input="$template" --output-file="translations/$lang.po"
 done
-for po in locale/*.po; do
+for po in translations/*.po; do
     msgmerge --quiet --update --no-fuzzy-matching --no-wrap --add-location=file --backup=none "$po" "$template"
 done

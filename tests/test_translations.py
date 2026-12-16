@@ -1,4 +1,4 @@
-"""TuxTalk's windows in French, German and Spanish (i18n.py, locale/*.po):
+"""TuxTalk's windows in French, German and Spanish (i18n.py, translations/*.po):
 each text the code wraps in tr() can be translated, and a translation
 keeps what the code fills in and the markup the window draws."""
 import ast
