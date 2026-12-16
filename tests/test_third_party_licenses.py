@@ -57,17 +57,6 @@ def test_the_licenses_wheels_leave_out_are_kept_in_the_repo():
     # CTranslate2's and tokenizers' wheels ship no license file of their own.
     assert (ROOT / "packaging/licenses/ctranslate2-LICENSE").read_text().startswith("MIT License")
     assert "Apache License" in (ROOT / "packaging/licenses/tokenizers-LICENSE").read_text()
-    assert "Apache License" in (ROOT / "packaging/licenses/sherpa-onnx-LICENSE").read_text()
-    assert (ROOT / "packaging/licenses/onnxruntime-LICENSE").read_text().startswith("MIT License")
-
-
-def test_the_wake_words_models_ship_with_their_license_and_where_they_came_from():
-    notice = (ROOT / "src/tuxtalk/models/wake/LICENSE").read_text()
-    for name in ("sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
-                 "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01", "Apache License"):
-        assert name in notice and name in NOTICE + "Apache License", name
-    assert '"$PROJECT/src/tuxtalk/models/wake/LICENSE"' in COLLECT
-    assert "licenses/sherpa-onnx-LICENSE" in COLLECT and "licenses/onnxruntime-LICENSE" in COLLECT
 
 
 def test_pyav_and_ffmpegs_libraries_ship_their_licenses():

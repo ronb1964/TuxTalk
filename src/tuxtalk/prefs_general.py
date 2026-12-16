@@ -9,6 +9,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
+from . import wake_words
 from .dictation_keys import HOTKEY_CHOICES
 from .hotkey_labels import dropdown_entries, hands_free_label
 from .logger import setup_logger
@@ -354,7 +355,7 @@ class GeneralTab(Tab):
         self.wake_mute_combo = self._shortcut_combo(label, WAKE_MUTE_KEYS,
                                                     "wake_mute_hotkey")
         shortcuts.attach(self.wake_mute_combo, 1, 3, 1, 1)
-        if os.environ.get("FLATPAK_ID"):        # no wake word there (no Labs)
+        if not wake_words.offered():
             for widget in (label, self.wake_mute_combo):
                 widget.set_no_show_all(True)
         self._update_shortcuts_summary()
@@ -527,8 +528,8 @@ class GeneralTab(Tab):
         """The keys beside the More shortcuts button, as they are now."""
         def key(combo):
             return combo.get_active_id() or "off"
-        wake = ("" if os.environ.get("FLATPAK_ID")      # no wake word there
-                else f" · wake word {key(self.wake_mute_combo)}")
+        wake = (f" · wake word {key(self.wake_mute_combo)}" if wake_words.offered()
+                else "")
         self.shortcuts_fold.set_summary(GLib.markup_escape_text(
             f"cheat sheet {key(self.vc_hotkey_combo)}"
             f" · paste last {key(self.pl_hotkey_combo)}"

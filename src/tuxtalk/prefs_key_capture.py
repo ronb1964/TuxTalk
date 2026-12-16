@@ -14,7 +14,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from . import dictation_keys  # noqa: E402
+from . import dictation_keys, wake_words  # noqa: E402
 
 # The modifiers GTK reports with a key, in the order dictation_keys names them.
 _MASKS = (("Ctrl", Gdk.ModifierType.CONTROL_MASK), ("Alt", Gdk.ModifierType.MOD1_MASK),
@@ -61,7 +61,8 @@ def refusal_for(name: str, other: str, config, typing_mods=None) -> str | None:
     shortcuts = (("cheat sheet", config.get("voice_commands_hotkey") or ""),
                  ("paste last dictation", config.get("paste_last_hotkey") or ""),
                  ("Preferences", config.get("preferences_hotkey") or ""),
-                 ("pause the wake word", config.get("wake_mute_hotkey") or ""))
+                 ("pause the wake word",
+                  (config.get("wake_mute_hotkey") or "") if wake_words.offered() else ""))
     if typing_mods is None:
         typing_mods = typing_modifiers() if "+" in name else frozenset()
     return dictation_keys.refusal(name, other, bool(config.get("voice_editing")),

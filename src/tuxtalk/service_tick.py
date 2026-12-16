@@ -20,6 +20,7 @@ from . import (
     settings_schema,
     virtual_pointer,
     wake_listener,
+    wake_words,
     x11_clipboard,
 )
 from . import live_settings as live
@@ -209,7 +210,8 @@ def _take_wake(cfg, svc: ServiceState, now: float) -> None:
     """Hand the wake word listener its settings, and start a hands-free
     dictation if it heard the wake phrase. One heard as a recording began
     some other way is dropped: the user is dictating already."""
-    if not (getattr(cfg, "wake_words", False) or wake_listener.listener.settings.on):
+    if not ((getattr(cfg, "wake_words", False) and wake_words.offered())
+            or wake_listener.listener.settings.on):
         return          # off, and the listener knows it
     if wake_listener.listener.settings.on and now - svc.wake_device_at >= FOLLOW_DEFAULT_S:
         svc.wake_device_at = now

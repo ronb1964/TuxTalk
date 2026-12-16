@@ -183,6 +183,13 @@ def test_nothing_found_says_so(prefs_window):
     assert _tab(window) == "General"
 
 
+def test_the_wake_word_isnt_in_preferences_until_it_is_offered(prefs_window):
+    window = prefs_window(wake_words=True)
+    assert not [s.name for s in _search(window, "wake") if "wake" in s.name.lower()]
+    assert not any(is_shown(w) for w in widgets(window)
+                   if isinstance(w, Gtk.Label) and "wake" in (w.get_text() or "").lower())
+
+
 def test_a_row_hidden_until_it_applies_isnt_offered(prefs_window):
     """Download & Install shows only once an update is found: going there
     before then would light nothing."""

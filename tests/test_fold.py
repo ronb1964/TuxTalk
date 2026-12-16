@@ -5,10 +5,12 @@ import pathlib
 from types import SimpleNamespace
 
 import gi
+import pytest
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
+from tuxtalk import wake_words  # noqa: E402
 from tuxtalk.prefs_general import GeneralTab  # noqa: E402
 from tuxtalk.prefs_indicator import IndicatorSettings  # noqa: E402
 from tuxtalk.ui_style import Fold  # noqa: E402
@@ -64,7 +66,10 @@ def _prefs(config):
     return w
 
 
-def test_more_shortcuts_shows_the_keys_beside_its_button():
+@pytest.mark.parametrize("offered, wake", [(False, ""), (True, " · wake word Ctrl+Alt+W")])
+def test_more_shortcuts_shows_the_keys_beside_its_button(monkeypatch, offered, wake):
+    """The wake word's pause key only where the wake word is offered."""
+    monkeypatch.setattr(wake_words, "OFFERED", offered)
     w = _prefs({})
     w.vc_hotkey_combo, w.pl_hotkey_combo, w.prefs_hotkey_combo, w.wake_mute_combo = (
         Gtk.ComboBoxText(), Gtk.ComboBoxText(), Gtk.ComboBoxText(), Gtk.ComboBoxText())
@@ -78,8 +83,7 @@ def test_more_shortcuts_shows_the_keys_beside_its_button():
     w.wake_mute_combo.set_active_id("Ctrl+Alt+W")
     GeneralTab._update_shortcuts_summary(w)
     assert w.shortcuts_fold.summary.get_text() == (
-        "cheat sheet off · paste last Ctrl+Alt+P · Preferences Ctrl+Alt+O"
-        " · wake word Ctrl+Alt+W")
+        "cheat sheet off · paste last Ctrl+Alt+P · Preferences Ctrl+Alt+O" + wake)
 
 
 def test_fine_position_says_how_far_the_indicator_moved():

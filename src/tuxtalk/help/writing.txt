@@ -184,7 +184,7 @@ One box at a time, each box a dictation of its own:
 Labs features are experimental: they work, but they're still being refined, may
 change, and won't always get it right. Turn them on in <b>Preferences → Advanced →
 TuxTalk Labs</b>. Voice editing, select and move, and opening apps (and windows, keys
-and the mouse) are below; the wake word, Type at pause and Live text are in the
+and the mouse) are below; Type at pause and Live text are in the
 Hands-free section. Your feedback decides what gets finished:
 <a href="{FEEDBACK_URL}">TuxTalk Discussions</a>.
 

@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import a11y_switch, startup_notices
+from . import a11y_switch, startup_notices, wake_words
 from .message_box import show_message
 from .prefs_system_check import SystemCheck
 from .prefs_tab import (LABS_INDENT, Tab, dropdown, fold, section_header, section_title,
@@ -529,7 +529,8 @@ class AdvancedTab(Tab):
         row = self._labs_open_apps(grid, row)
         self.type_at_pause = TypeAtPause(self.win)
         row = self.type_at_pause.build(grid, row)
-        row = WakeWords(self.win).build(grid, row)
+        if wake_words.offered():
+            row = WakeWords(self.win).build(grid, row)
 
         self._labs_links(grid, row)
 

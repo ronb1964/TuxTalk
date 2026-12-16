@@ -32,8 +32,6 @@ pycparser==2.23 ; implementation_name != "PyPy"
 pyreadline3==3.5.4 ; sys_platform == "win32" and python_version == "3.10"
 pyyaml==6.0.3
 shellingham==1.5.4
-sherpa-onnx==2.0.4
-sherpa-onnx-core==2.0.4
 sounddevice==0.5.3
 sympy==1.14.0 ; python_version == "3.10"
 text2num==3.1.0

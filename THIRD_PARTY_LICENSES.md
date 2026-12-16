@@ -33,11 +33,10 @@ I'll provide a copy on request until three years after 0.17.0.
 
 - **Python 3.10** (PSF License), from Ubuntu 22.04.
 - **Python packages** (faster-whisper, CTranslate2, onnxruntime, onnx-asr,
-  text2num, NumPy, sounddevice, Hugging Face Hub, tokenizers, PyAV,
-  sherpa-onnx): each package's own license is in its `*.dist-info` folder
-  under `usr/lib/python3.10/site-packages/`. CTranslate2 (MIT), tokenizers
-  (Apache-2.0) and sherpa-onnx-core (Apache-2.0, with the onnxruntime
-  library it carries, MIT) don't include theirs, so they're added under
+  text2num, NumPy, sounddevice, Hugging Face Hub, tokenizers, PyAV): each
+  package's own license is in its `*.dist-info` folder under
+  `usr/lib/python3.10/site-packages/`. CTranslate2 (MIT) and tokenizers
+  (Apache-2.0) don't include theirs, so they're added under
   `usr/share/licenses/`.
 - **PyGObject, pycairo and dbus-python**, from Ubuntu 22.04.
 
@@ -105,14 +104,6 @@ it.
   It tells speech from other sound for hands-free, Type at pause and the
   checks of whether a word was said. The license is next to it,
   `tuxtalk/models/LICENSE`.
-
-- **sherpa-onnx keyword-spotting models** (Apache-2.0), from
-  https://github.com/k2-fsa/sherpa-onnx (release kws-models):
-  `sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20` and
-  `sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`, the files the
-  wake word uses, unchanged, as `tuxtalk/models/wake/sounds/` and
-  `tuxtalk/models/wake/pieces/`. The license, and where each file came
-  from, is next to them, `tuxtalk/models/wake/LICENSE`.
 
 ## Libraries from Ubuntu 22.04
 

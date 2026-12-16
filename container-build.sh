@@ -391,6 +391,8 @@ cp -L /usr/lib/x86_64-linux-gnu/libexpat.so.1 "$EXPAT_DIR/"
 # Copy TuxTalk source
 echo "   Copying TuxTalk source..."
 cp -r src/tuxtalk AppDir/usr/src/
+# The wake word isn't offered yet (wake_words.OFFERED): its 11 MB of models stay out.
+rm -r AppDir/usr/src/tuxtalk/models/wake
 # Normalize source permissions so no owner-only file (e.g. a 0600 .py) rides into the
 # bundle unreadable. The AppImage's FUSE mount hides this, but a .deb/.rpm built from the
 # same tree installs real files and a 0600 module then fails to import for the user.
@@ -432,18 +434,6 @@ mv /tmp/hidden-expat/* "$_SYS_LIBS"/
 case "$_EXPAT_STATUS:$_EXPAT_CHECK" in
     "0:expat_"*) echo "   ✅ libexpat fallback bundled ($_EXPAT_CHECK)" ;;
     *) echo "❌ ERROR: Python can't use the bundled libexpat: $_EXPAT_CHECK"; exit 1 ;;
-esac
-
-# The wake word's spotters must load from the bundle: sherpa-onnx's compiled
-# part and its own onnxruntime, and the two models in src/tuxtalk/models/wake.
-_WAKE_STATUS=0
-_WAKE_CHECK=$(PYTHONHOME=AppDir/usr LD_LIBRARY_PATH=AppDir/usr/lib \
-    PYTHONPATH="AppDir/usr/src:AppDir/usr/lib/python${PYTHON_VERSION}/site-packages" \
-    AppDir/usr/bin/python3 -c "from tuxtalk import wake_spotter
-print(len(wake_spotter.both('hey_tuxtalk')))" 2>&1) || _WAKE_STATUS=$?
-case "$_WAKE_STATUS:$_WAKE_CHECK" in
-    "0:2") echo "   ✅ Wake word spotters load" ;;
-    *) echo "❌ ERROR: the wake word's spotters don't load: $_WAKE_CHECK"; exit 1 ;;
 esac
 
 # NOTE: GNOME extension is NOT bundled - it's downloaded from GitHub releases during onboarding

@@ -17,9 +17,22 @@ so either one starts dictation unless Strict asks both to agree.
 "Okay Tux" is short, and "okay, tucks" is the same sound: it started that
 way 34 times in 54. "Hey TuxTalk" is the default for that reason.
 """
+import os
 from typing import NamedTuple
 
 SAMPLE_RATE = 16000
+
+# Not offered yet: no Labs tickbox, pause key or tray item, and a config
+# that has it on is taken as off. The code and its tests stay for the
+# release that offers it, which also brings back its sherpa-onnx
+# dependency, its models in the packages and its Help.
+OFFERED = False
+
+
+def offered() -> bool:
+    """Whether this TuxTalk offers the wake word: not yet, and never in the
+    Flatpak, whose portal input has no place for it."""
+    return OFFERED and not os.environ.get("FLATPAK_ID")
 
 
 class Phrase(NamedTuple):

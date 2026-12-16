@@ -8,6 +8,25 @@ from tuxtalk import audio_duck, wake_listener, wake_pauses, wake_spotter, wake_w
 from tuxtalk.wake_words import Judge
 
 
+@pytest.fixture(autouse=True)
+def offered(monkeypatch):
+    """Tested as the release that offers the wake word will have it."""
+    monkeypatch.setattr(wake_words, "OFFERED", True)
+
+
+def test_until_it_is_offered_a_config_with_it_on_listens_for_nothing(monkeypatch):
+    from tuxtalk.hotkey_claims import keys_to_claim
+    from tuxtalk.settings_schema import Settings
+    monkeypatch.setattr(wake_words, "OFFERED", False)
+    monkeypatch.setattr(wake_listener.listener, "ensure_running",
+                        lambda: pytest.fail("the listener started"))
+    monkeypatch.setattr(wake_listener.listener, "settings", wake_listener._Settings())
+    cfg = Settings(hotkey="F8", wake_words=True)
+    assert wake_listener.tick(cfg, device=3) is False
+    assert not wake_listener.listener.settings.on
+    assert "wake-mute" not in [role for role, _what, _key in keys_to_claim(cfg)]
+
+
 # The Judge.
 
 def test_normal_starts_when_either_spotter_hears_the_phrase():

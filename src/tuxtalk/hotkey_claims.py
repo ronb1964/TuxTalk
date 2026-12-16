@@ -15,6 +15,7 @@ as well while dictation is on. Keys are named the way Qt names them
 others turn into their own syntax, the key by its X keysym (keysym);
 qt_key_code gives the number KDE reports a key in, for kwin_hotkeys alone.
 """
+from . import wake_words
 
 # TuxTalk's modifier names -> Qt's.
 _QT_MODIFIERS = {"CTRL": "Ctrl", "SHIFT": "Shift", "ALT": "Alt", "SUPER": "Meta"}
@@ -101,9 +102,10 @@ def qt_key_code(sequence):
 
 
 def wake_mute_hotkey(cfg) -> str:
-    """The wake word's pause key in *cfg*, or "" while wake words are off:
-    then it does nothing, so it isn't kept from apps either."""
-    return getattr(cfg, "wake_mute_hotkey", "") if getattr(cfg, "wake_words", False) else ""
+    """The wake word's pause key in *cfg*, or "" while wake words are off
+    (or not offered): then it does nothing, so it isn't kept from apps either."""
+    on = getattr(cfg, "wake_words", False) and wake_words.offered()
+    return getattr(cfg, "wake_mute_hotkey", "") if on else ""
 
 
 def keys_to_claim(cfg):

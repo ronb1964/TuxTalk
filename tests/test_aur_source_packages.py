@@ -64,13 +64,9 @@ ARCH_PACKAGE = {
     "tqdm": "python-tqdm",
 }
 
-# The ones only a TuxTalk Labs feature needs, which the AUR builds from
-# source for a long while: optional, and Preferences says when one is missing
-# (prefs_wake_words.NOT_INSTALLED).
-OPTIONAL_ARCH_PACKAGE = {
-    "sherpa-onnx": "python-sherpa-onnx",        # the wake word
-    "sherpa_onnx": "python-sherpa-onnx",
-}
+# Imported only by a feature that isn't offered yet, so no package needs it:
+# the wake word's spotters (wake_words.OFFERED).
+NOT_OFFERED = {"sherpa_onnx"}
 
 # The Arch package for each program TuxTalk runs and can't work without:
 # Fix Typing and every other root step go through pkexec, and pasting on
@@ -209,14 +205,10 @@ def test_tuxtalk_package_is_this_version():
 
 
 def test_every_dependency_tuxtalk_imports_has_its_arch_package():
-    wanted = main_dependencies() | third_party_imports()
-    optional = wanted & OPTIONAL_ARCH_PACKAGE.keys()
-    wanted -= optional
+    wanted = main_dependencies() | third_party_imports() - NOT_OFFERED
     assert wanted <= ARCH_PACKAGE.keys(), sorted(wanted - ARCH_PACKAGE.keys())
-    values = pkgbuild_values(TUXTALK / "PKGBUILD", "depends", "optdepends")
-    assert {ARCH_PACKAGE[name] for name in wanted} <= set(values["depends"])
-    offered = {line.split(":")[0] for line in values["optdepends"]}
-    assert {OPTIONAL_ARCH_PACKAGE[name] for name in optional} <= offered
+    depends = set(pkgbuild_values(TUXTALK / "PKGBUILD", "depends")["depends"])
+    assert {ARCH_PACKAGE[name] for name in wanted} <= depends
 
 
 def test_every_program_tuxtalk_cant_work_without_has_its_arch_package():

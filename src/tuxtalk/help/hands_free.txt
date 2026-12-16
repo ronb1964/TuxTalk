@@ -7,51 +7,6 @@ your text is typed. A short high beep confirms the double-tap. Say nothing at al
 for 10 seconds and it stops without typing anything. A single tap stays a plain
 on/off toggle. The seconds box beside it sets how long a pause ends it.
 
-## 🧪 Wake Word
-Say "Hey TuxTalk" and dictation starts with no key: talk, and when you stop, your
-text is typed, as with a double-tap of {toggle}.
-
-Tick "Start dictating hands-free by saying “Hey TuxTalk”" in <b>Preferences → Advanced →
-TuxTalk Labs → Wake word</b>. Then say "Hey TuxTalk", wait for the beep (with beeps
-off, for the recording indicator), and say what you want typed.
-
-### How it works
-  • It's all heard on your computer, and nothing is sent anywhere. While it waits for
-    the wake word it uses about 2% of one processor core.
-  • It stops after the same silence as a double-tap (<b>Preferences → General</b>). Say
-    nothing after the beep and it stops after 10 seconds with nothing typed. Press
-    <b>Esc</b> to cancel one it started by mistake.
-  • Your desktop shows the microphone in use the whole time it waits: it is listening
-    for the wake word.
-  • A TV or people talking nearby sound like you still talking, so it may not hear you
-    stop: tap <b>{toggle}</b> to end it and type what you said.
-  • It doesn't listen on battery, while the screen is locked, while another app uses
-    the microphone (a call) or, unless you untick it, while another app plays sound.
-  • Pause it yourself with {wake_pause_key}<b>Pause Wake Word</b> in the TuxTalk menu, and
-    again to listen again; it listens again when TuxTalk restarts too. The menu says
-    whether it's listening, or why not, and the TuxTalk icon is a quieter microphone
-    while it waits.
-  • Power Saving doesn't let the speech model rest while the wake word listens.
-
-### Fine-tuning (under Wake word → Adjust wake word)
-  • <b>Wake word</b>: "Hey TuxTalk" or "Okay Tux". "Hey TuxTalk" rarely starts by
-    mistake. "Okay Tux" is shorter to say, but it starts by mistake more often, since
-    "okay, tucks" sounds the same.
-  • <b>How strict</b>: Normal works even with a TV or radio on in the room. Strict starts
-    by mistake even less often, but works best in a quiet room.
-  • <b>Stop listening while music or videos play</b>: so a voice in a video, a song or a
-    call can't start a dictation. Untick it to keep listening over music, if your
-    speakers aren't loud. The menu names the app it waits for: a browser can keep its
-    sound open while a page is quiet, so close that tab or untick it.
-  • The pause key is under <b>Preferences → General → More shortcuts</b>.
-
-### On your desktop
-  • Sway, Hyprland and COSMIC: their lock screens may not tell TuxTalk the screen is
-    locked, so pause it before you walk away.
-  • Cinnamon, MATE and Xfce: it also waits while the screensaver only blanks the screen.
-  • GNOME without TuxTalk's extension has no TuxTalk icon to show it; the pause key says
-    what it did in a notification.
-
 ## 🧪 Type at Pause
 Each phrase is typed as soon as you pause, while you go on talking, instead of
 all of it when you stop. Nothing that was typed changes afterwards.

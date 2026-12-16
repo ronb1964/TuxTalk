@@ -79,17 +79,6 @@ def _keys(is_flatpak):
             cfg.preferences_hotkey)
 
 
-def _wake_pause_key(is_flatpak):
-    """The wake word's pause key as Hands-free names it, markup-escaped and
-    followed by " or ", or "" when it's turned off (and on the Flatpak,
-    which has no wake word)."""
-    if is_flatpak:
-        return ""
-    from .config import load_config
-    key = load_config().wake_mute_hotkey
-    return f"<b>{GLib.markup_escape_text(key)}</b> or " if key else ""
-
-
 def _no_hotkey_tips(is_flatpak, keys_where):
     """What to try when no dictation key works, as Problems lists it. It
     differs completely by format: on the Flatpak the desktop assigns the keys.
@@ -280,7 +269,6 @@ def _values():
             "ctrl_space_line": _ctrl_space_line(keys),
             "key_choice_tip": _key_choice_tip(is_flatpak, keys_where),
             "mouse_tip": _mouse_tip(hold, is_flatpak),
-            "wake_pause_key": _wake_pause_key(is_flatpak),
             "shortcut_line": shortcut_line, "typing_para": typing_para,
             "clipboard_privacy": _clipboard_privacy(is_flatpak),
             "no_hotkey_block": no_hotkey_block, "kde_notice": kde_notice,

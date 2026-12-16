@@ -10,7 +10,7 @@
 # What it writes, under <AppDir>/usr/share/licenses/:
 #   tuxtalk/LICENSE, tuxtalk/THIRD_PARTY_LICENSES.md  - ours, and the overview
 #   wl-clipboard/                                       - built from source here
-#   ctranslate2/, tokenizers/, sherpa-onnx-core/        - their wheels ship no license
+#   ctranslate2/, tokenizers/                           - their wheels ship no license
 #   noto-color-emoji/                                   - TuxTalk's emoji font
 #   pyav/                                               - FFmpeg, x264, x265 and the other
 #                                                         libraries in PyAV's av.libs, and
@@ -42,11 +42,6 @@ mkdir -p "$LIC/leipzig-corpora"
 cp "$PROJECT/src/tuxtalk/words/LICENSE-de" "$LIC/leipzig-corpora/LICENSE"
 mkdir -p "$LIC/silero-vad"
 cp "$PROJECT/src/tuxtalk/models/LICENSE" "$LIC/silero-vad/LICENSE"
-mkdir -p "$LIC/sherpa-onnx-kws-models" "$LIC/sherpa-onnx-core"
-cp "$PROJECT/src/tuxtalk/models/wake/LICENSE" "$LIC/sherpa-onnx-kws-models/LICENSE"
-# sherpa-onnx-core's wheel ships no license, nor one for the onnxruntime library in it.
-cp "$HERE/licenses/sherpa-onnx-LICENSE" "$LIC/sherpa-onnx-core/LICENSE"
-cp "$HERE/licenses/onnxruntime-LICENSE" "$LIC/sherpa-onnx-core/onnxruntime-LICENSE"
 
 # --- Libraries copied from Ubuntu: find each one's package --------------------
 # The system file each bundled file came from. Libraries and typelibs are

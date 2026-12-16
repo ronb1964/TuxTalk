@@ -18,7 +18,6 @@ settings and the microphone, and a dictation makes way before it opens its
 own. toggle_mute runs where a pause is asked for (the key, the tray's
 signal through tick())."""
 import collections
-import os
 import queue
 import threading
 import time
@@ -364,8 +363,7 @@ def tick(cfg, device) -> bool:
         # pass would log it.
         _state_told = now
         tray_link.call("NotifyWakeState", now, what="tell the tray the wake word's state")
-    # The Flatpak's portal input has no place for it yet.
-    on = bool(getattr(cfg, "wake_words", False)) and not os.environ.get("FLATPAK_ID")
+    on = bool(getattr(cfg, "wake_words", False)) and wake_words.offered()
     if on:
         listener.settings = _Settings(on, cfg.wake_phrase, cfg.wake_sensitivity,
                                       cfg.wake_pause_for_sound, device)

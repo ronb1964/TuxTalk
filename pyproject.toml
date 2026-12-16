@@ -6,6 +6,8 @@ authors = ["Ron"]
 license = "MIT"
 readme = "README.md"
 packages = [{ include = "tuxtalk", from = "src" }]
+# The wake word isn't offered yet (wake_words.OFFERED): its models stay out.
+exclude = ["src/tuxtalk/models/wake"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.15"  # Dev: 3.14 (Nobara 42), AppImage: 3.10 (Ubuntu 22.04)
@@ -32,10 +34,6 @@ toml = "*"
 # "Write numbers as digits" (numbers.py): twenty-five -> 25 in eight languages.
 # A small Rust-built wheel (~380 KB) with wheels for every Python we support.
 text2num = "^3.1"
-# Wake words (wake_spotter.py): sherpa-onnx's keyword spotting, Apache-2.0,
-# about 16 MB of wheels for every Python we support. It brings its own
-# onnxruntime build inside sherpa-onnx-core; the one onnx-asr uses stays.
-sherpa-onnx = "^2.0.4"
 # pygobject - using system package (copied manually in build script)
 # pycairo - using system package (copied manually in build script)
 # NOTE: torch was removed 2026-08-15 — it was never actually used. Inference runs on

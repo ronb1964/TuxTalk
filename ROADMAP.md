@@ -10,10 +10,12 @@ From 0.25 on, each release gets one bigger feature, plus fixes and a few small t
 
 German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. Next:
 
-1. Wake words: "Hey TuxTalk" (or "Okay Tux") starts dictation with no key, with TuxTalk's own sound and background noise kept out (see Dictation).
+1. 0.29 is about the basics rather than one big feature: faster dictation, fewer mistakes, every desktop TuxTalk claims working as well as KDE does, and the bugs you've reported. TuxTalk's windows also come in your desktop's language, following the system locale with English when there's no translation, in French, German and Spanish to start, each checked by a native speaker before it ships. French voice commands come in the same release ("virgule", "à la ligne", "nouveau paragraphe"; Joffrey's full list of phrasings is [here](https://github.com/ronb1964/TuxTalk/discussions/75#discussioncomment-20422572), and he'll look over the French before it ships) ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)).
 2. A history you can search, kept on disk, only if you turn it on.
 3. Formatting mode, in TuxTalk Labs: the AI turns a spoken list into a list, drops repeated words and splits a long dictation into paragraphs, never in a terminal ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)).
 4. Live text out of TuxTalk Labs.
+
+Later: wake words. Say "Hey TuxTalk" (or "Okay Tux") and dictation starts with no key, with TuxTalk's own sound and background noise kept out (see Dictation). It's mostly built and worked well in testing, but it waits for a later release so 0.29 can go to the basics first.
 
 Small ones that can ride along with any release: translating what you say into English, and help for quiet or whispered speech.
 
@@ -45,7 +47,7 @@ big ways. Roughly in order:
 - [ ] "Make this bold" and the other formatting commands in plain text boxes too, as Markdown (`**word**` in a GitHub comment or a text editor). Today they press the app's own Ctrl+B, which only word processors have ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)).
 - [ ] Keep both AI models on disk and switch between them, so trying the bigger one doesn't mean deleting the smaller one first ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)), and delete either one, or both, from Preferences to free the space, with each one's size shown. Today turning the AI off leaves it on disk, and only Uninstall removes it.
 
-- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French was offered too and comes after.
+- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French is planned for 0.29, next to the translated interface ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)).
 - [ ] Start and stop dictation with spoken words ("wake up", "go to sleep"), for people who can't press a key ([#45](https://github.com/ronb1964/TuxTalk/discussions/45)). The microphone would stay on, all on your own computer, so it has to never wake up from a TV or other voices and never miss you in noise. Off unless you turn it on, in TuxTalk Labs first.
 
 ## Audio

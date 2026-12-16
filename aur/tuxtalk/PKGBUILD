@@ -24,7 +24,6 @@ makedepends=('python-build' 'python-installer' 'python-poetry-core')
 optdepends=(
     'pipewire-pulse: turn other sound down and set the mic volume, on PipeWire (pactl, paplay)'
     'pulseaudio: turn other sound down and set the mic volume, on PulseAudio (pactl, paplay)'
-    'python-sherpa-onnx: the wake word, in TuxTalk Labs ("Hey TuxTalk" starts a dictation)'
     'vulkan-icd-loader: run speech models on the graphics card (Vulkan)'
     'xorg-setxkbmap: type for the right keyboard layout on X11'
 )
