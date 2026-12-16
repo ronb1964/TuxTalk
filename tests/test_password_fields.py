@@ -389,15 +389,20 @@ def _socket_service(client_uid):
     (0, 54321, False),      # ... for another user, logged in at the same time
     (0, None, True),        # run as root, whose user can't be read: counts as this one's
     (54321, None, False),   # another user's prompt, set-user-ID
+    # No desktop agent: pkexec (pid 4100) connected as root, for its real user.
+    (0, ("pkexec", "mine"), True),
+    (0, ("pkexec", 54321), False),
 ])
 def test_a_waiting_prompt_is_seen_by_its_helper_process(tmp_path, monkeypatch, helper_uid,
                                                         client, waiting):
     """polkit-agent-helper-1 runs while a prompt waits; the kernel keeps the
     first 15 characters of its name."""
-    uid = os.getuid() if helper_uid == "mine" else helper_uid
-    cgroup = None if client is None else _socket_service(
-        os.getuid() if client == "mine" else client)
-    _proc(tmp_path, (77, "bash", os.getuid()), (4242, "polkit-agent-he", uid), cgroup=cgroup)
+    def user(who):
+        return os.getuid() if who == "mine" else who
+    pkexec = [(4100, "pkexec", user(client[1]))] if isinstance(client, tuple) else []
+    cgroup = None if client is None else _socket_service(0 if pkexec else user(client))
+    _proc(tmp_path, (77, "bash", os.getuid()), *pkexec,
+          (4242, "polkit-agent-he", user(helper_uid)), cgroup=cgroup)
     monkeypatch.setattr(focused_window, "_PROC", str(tmp_path))
     assert REAL_PROMPT_WAITING() is waiting
 

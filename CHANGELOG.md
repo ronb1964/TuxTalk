@@ -285,6 +285,8 @@ before 0.15.0, so older entries use that name.
   editor") finds the app by its English kind too.
 - An app opened by voice keeps the CUDA_VISIBLE_DEVICES you set, even where
   TuxTalk itself runs without CUDA.
+- A pkexec password prompt with no desktop agent behind it (on openSUSE, say)
+  now counts as yours, so nothing is dictated into it.
 
 ## [0.28.0] - 2026-12-11
 

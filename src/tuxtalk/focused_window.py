@@ -339,10 +339,11 @@ def _polkit_prompt_waiting() -> bool | None:
                 with open(f"{_PROC}/{entry.name}/comm") as f:
                     if f.read().strip() != "polkit-agent-he":   # comm keeps 15 characters
                         continue
-                with open(f"{_PROC}/{entry.name}/status") as f:
-                    uid = next(int(line.split()[1]) for line in f if line.startswith("Uid:"))
-            except (OSError, StopIteration, ValueError):
+            except OSError:
                 continue    # a process that ended meanwhile
+            uid = _real_user(entry.name)
+            if uid is None:
+                continue
             # Set-user-ID root, so the real user is whoever it asks for; one
             # started for each connection to polkit's socket (polkit 127 and
             # later) runs as root itself, for the user its service names.
@@ -353,18 +354,34 @@ def _polkit_prompt_waiting() -> bool | None:
 
 
 # systemd names the service it starts for each connection to a socket
-# "<n>-<id>-<pid>-<uid>", the connecting process's: here the user's agent.
-_SOCKET_CLIENT = re.compile(r"polkit-agent-helper@[^/@]*-(\d+)\.service$", re.MULTILINE)
+# "<n>-<id>-<pid>[_<start>]-<uid>", the connecting process's: here the
+# user's agent.
+_SOCKET_CLIENT = re.compile(r"polkit-agent-helper@[^/@]*?-(\d+)(?:_\d+)?-(\d+)\.service$",
+                            re.MULTILINE)
 
 
 def _socket_client(pid) -> int | None:
     """The user whose polkit agent started the root-run helper *pid*, by its
     service's name; None when that can't be read, which counts as this
-    user's: a prompt missed would have the dictation typed into it."""
+    user's: a prompt missed would have the dictation typed into it. With no
+    desktop agent, pkexec's text fallback connects as root itself: then the
+    user is pkexec's real one."""
     try:
         with open(f"{_PROC}/{pid}/cgroup") as f:
             match = _SOCKET_CLIENT.search(f.read())
     except OSError as e:
         logger.debug(f"Password field check: no service name for process {pid}: {e}")
         return None
-    return int(match.group(1)) if match else None
+    if not match:
+        return None
+    client, uid = match.group(1), int(match.group(2))
+    return uid if uid else _real_user(client)
+
+
+def _real_user(pid) -> int | None:
+    """The real user of process *pid*, or None when it can't be read."""
+    try:
+        with open(f"{_PROC}/{pid}/status") as f:
+            return next(int(line.split()[1]) for line in f if line.startswith("Uid:"))
+    except (OSError, StopIteration, ValueError):
+        return None
