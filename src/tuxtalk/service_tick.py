@@ -10,6 +10,7 @@ from . import (
     clipboard,
     dictation_worker,
     engine,
+    failed_dictations,
     hotkey_keys,
     keyboard_grab,
     keyboard_output,
@@ -101,6 +102,8 @@ class ServiceState:
         # desktop default as each recording does (FOLLOW_DEFAULT_S).
         self.wake_device = input_device_idx
         self.wake_device_at = 0.0
+        # When the tick last looked for a kept dictation (HEAR_KEPT_AFTER_S).
+        self.kept_looked_at = 0.0
 
     def refresh_input_device(self) -> None:
         """Re-resolve the mic if its configured name changed.
@@ -159,6 +162,7 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
     _take_stop_request(cfg, svc, now)
     _end_recording_a_command_cancelled()
     live_text.tick(now)
+    _hear_kept_dictation(cfg, svc, now)
     # Not mid-dictation, nor with one waiting to be typed; idle counts from key-up.
     # Nor while the wake word listens: its dictation would wait on the model.
     if (svc.timeout_enabled and not rs.state.is_recording and engine.model is not None
@@ -222,6 +226,26 @@ def _take_wake(cfg, svc: ServiceState, now: float) -> None:
     if rec is not None:
         recording.stop_when_quiet(rec, cfg.auto_stop_seconds)
     svc.last_activity = now
+
+
+# How long after the last dictation a dictation the engine failed on is heard
+# again, and how often the tick looks for one: a dictation started meanwhile
+# waits for it.
+HEAR_KEPT_AFTER_S = 5.0
+
+
+def _hear_kept_dictation(cfg, svc: ServiceState, now: float) -> None:
+    """Have a dictation the engine failed on heard again (failed_dictations),
+    one at a time, when nothing else needs the engine: HEAR_KEPT_AFTER_S
+    since the last dictation, nothing recording or waiting to be typed, the
+    model loaded (not resting) and working since a try last failed."""
+    if (now - max(svc.last_activity, svc.kept_looked_at) < HEAR_KEPT_AFTER_S
+            or rs.state.is_recording or engine.model is None
+            or not failed_dictations.ready_to_retry.is_set()):
+        return
+    svc.kept_looked_at = now
+    if failed_dictations.waiting():
+        dictation_worker.submit_if_idle(lambda: pipeline.hear_kept_dictation(cfg))
 
 
 # How long quitting waits for the dictation worker: a long dictation on the

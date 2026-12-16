@@ -59,13 +59,14 @@ before 0.15.0, so older entries use that name.
   downloaded that the card can't hold no longer makes TuxTalk switch to
   another model and say it wasn't downloaded.
 
-- When transcribing fails (the graphics engine stopped, or the card ran out
-  of memory), what you said isn't lost any more. TuxTalk keeps the
-  recording, and once it hears again, after Restart Service or with your
-  next dictation, its words show up in Recent Dictations with a notice,
-  ready to copy. They're never typed by themselves, since the window you
-  said them for may be gone. Like Recent Dictations, the recording is kept
-  in memory only and gone when you log out, and never from a password box.
+- When the speech engine fails on a dictation (Parakeet's graphics helper
+  stopped, or the card ran out of memory), TuxTalk keeps the recording
+  instead of dropping it. Once the engine works again and you're not
+  dictating, its words show up in Recent Dictations, below your newest,
+  with a notice; they're never typed by themselves, since the window you
+  said them for may be gone. Up to three are kept, where Recent Dictations
+  is, never from a password box TuxTalk recognises, and Clear History
+  deletes them.
 
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word

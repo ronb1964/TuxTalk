@@ -647,7 +647,8 @@ def test_flatpak_stop_queues_the_last_chunk_on_the_worker(recording, monkeypatch
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
     feed(np.concatenate([speech(1.0), noise(1.0), speech(0.8)]))
     svc = SimpleNamespace(input_device_idx=None, last_activity=0.0, toggles_seen=0,
-                          timeout_enabled=False, last_config_check=time.time())
+                          timeout_enabled=False, last_config_check=time.time(),
+                          kept_looked_at=0.0)
     monkeypatch.setattr(capture, "toggles_asked", 0)
     capture.stop_requested.set()
     service_tick.tick(live.settings, svc)

@@ -13,8 +13,8 @@ import signal
 import sys
 import threading
 
-from . import (desktop_zoom, engine, gtk_loop, keyboard_output, pipeline, recording,
-               single_instance, tray_link, virtual_keyboard, voice_detector, wake_listener)
+from . import (desktop_zoom, engine, gtk_loop, keyboard_output, recording, single_instance,
+               tray_link, virtual_keyboard, voice_detector, wake_listener)
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands
@@ -340,8 +340,6 @@ def _load_model(cfg, gtk_ok: bool) -> None:
                 f"language={cfg.language or 'auto'}, auto_space={cfg.auto_space}, "
                 f"auto_period={cfg.auto_period}")
     engine.notify_tray()
-    pipeline.recover_kept_later(cfg.language, cfg.smart_quotes, cfg.auto_period,
-                                cfg.auto_space)
 
 
 def _run_service_entry():

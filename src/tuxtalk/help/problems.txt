@@ -124,10 +124,13 @@ again there. The log is {log_path}.{kde_notice}
     Advanced → Fine-tuning → AI model) leaves Parakeet more room. If it keeps
     happening, please <a href="{REPORT_LINK}">report it</a>: the log says why the
     graphics card refused.
-  • <b>"Transcription failed":</b> what you said isn't lost. TuxTalk keeps the
-    recording, and once it hears again (after Restart Service, or with your next
-    dictation) its words are in <b>Recent Dictations</b>, to copy. They're never
-    typed by themselves: the window you said them for may be gone.
+  • <b>"Transcription failed":</b> when the speech engine itself failed, TuxTalk keeps
+    the recording (up to three), and the notice says so. Once the engine works again,
+    after Restart Service or your next dictation, it hears it again while you're not
+    dictating, and its words go into <b>Recent Dictations</b>, below your newest, to
+    copy. They're never typed by themselves: the window you said them for may be gone.
+    Nothing is kept from a password box TuxTalk recognises, or from a dictation you
+    cancelled.
 
 ### A settings change went wrong
 <b>Preferences → Updates &amp; Backup → Earlier settings</b> lists the copies TuxTalk
@@ -145,9 +148,10 @@ Your Words and stats in one file, to keep or to load on another computer with
 ### Privacy
 Everything runs on your computer; nothing you say is sent anywhere. Your Stats keeps
 only numbers (words, dictations, time), never the text. Recent Dictations keeps
-your last 20 in memory, gone when you log out, and so does a recording the speech
-engine failed on, until it's been heard. The log has your words only if you
-turn on "Log transcribed text" (Preferences → Advanced → Fine-tuning), for a bug
+your last 20 in your session's private folder, readable only by you, normally in
+memory and emptied when you log out; so does a recording the speech engine failed
+on, until it's heard again or you choose Clear History. The log has your words
+only if you turn on "Log transcribed text" (Preferences → Advanced → Fine-tuning), for a bug
 report; then it has what you said in a password box too, though nothing was
 typed there. Turning it off stops that, and <b>Clear log now</b> below it erases what's
 already there.{clipboard_privacy}

@@ -21,6 +21,7 @@ import os
 import tempfile
 import threading
 
+from . import failed_dictations
 from .logger import FailureNotes, setup_logger
 from .normalize import LINE_BREAK
 
@@ -59,7 +60,8 @@ def history_path():
 def _change(make, wait_s, removal=False):
     """Run *make*() holding the lock the processes sharing the list take
     for each change: a dictation finishing as Clear History ran wrote the
-    cleared entries back. Nothing when no list is kept (history_path).
+    cleared entries back. What it returns; None when it didn't run, as no
+    list is kept (history_path).
 
     Without the lock within *wait_s*, a stuck holder (a frozen tray): an
     addition is left out, so history is best-effort then; a *removal* (a
@@ -68,16 +70,16 @@ def _change(make, wait_s, removal=False):
     (CODE_HEALTH row 70).
     """
     if history_path() is None:
-        return
+        return None
     lock = _take_lock(wait_s)
     if lock is not None:
         with lock:
-            make()
-    elif removal:
+            return make()
+    if removal:
         logger.warning("Recent Dictations: removing without the lock, which is held elsewhere")
-        make()
-    else:
-        logger.warning("Recent Dictations: this dictation isn't kept; the list is held elsewhere")
+        return make()
+    logger.warning("Recent Dictations: this dictation isn't kept; the list is held elsewhere")
+    return None
 
 
 def _take_lock(wait_s):
@@ -134,6 +136,21 @@ def add_entry(text, replaces=None):
             LOCK_WAIT_S)
 
 
+def add_older(text, still_wanted) -> bool:
+    """Put *text* in second, below the newest entry: words said before it
+    that only came back now (failed_dictations), so Paste Last Dictation
+    still types the newest. Only while *still_wanted*() holds, asked under
+    the lock, so a Clear History meanwhile isn't undone. Whether it's in."""
+    text = _clean(text)
+
+    def make():
+        if not still_wanted():
+            return False
+        entries = [e for e in get_entries() if e != text]
+        return _save(entries[:1] + [text] + entries[1:])
+    return bool(text) and bool(_change(make, LOCK_WAIT_S))
+
+
 def forget(text, put_back=""):
     """Take *text* back out: it went in first, then wasn't typed after all
     (a password field), so it may be the password itself. *put_back* is the
@@ -152,12 +169,13 @@ def forget(text, put_back=""):
     _change(make, REMOVAL_WAIT_S, removal=True)
 
 
-def _save(entries):
+def _save(entries) -> bool:
     """Write *entries* (newest first, cut to MAX_ENTRIES) as the list, whole
-    or not at all; nothing without a private runtime folder. Never raises."""
+    or not at all; nothing without a private runtime folder. Whether it was
+    written. Never raises."""
     path = history_path()
     if path is None:
-        return
+        return False
     try:
         # Write to a temp file and rename, so a reader never sees half a file.
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".talktype-history-")
@@ -170,15 +188,19 @@ def _save(entries):
             raise
     except Exception as e:
         logger.warning(f"Could not save dictation history: {e}")
+        return False
+    return True
 
 
 def clear():
-    """Forget every recent dictation; False when the list couldn't be
-    deleted. A removal (_change): it waits REMOVAL_WAIT_S, so never on GTK's
-    thread (clear_in_background)."""
+    """Forget every recent dictation, and the recordings kept to be heard
+    again, whose words would come back here (failed_dictations); False when
+    the list couldn't be deleted. A removal (_change): it waits
+    REMOVAL_WAIT_S, so never on GTK's thread (clear_in_background)."""
     gone = [True]
 
     def make():
+        failed_dictations.forget_all()
         try:
             os.remove(history_path())
         except FileNotFoundError:

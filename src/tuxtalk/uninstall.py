@@ -42,9 +42,9 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys,  # noqa: E402
-               custom_words, desktop_detect, desktop_zoom, extension_helper, gnome_extensions,
-               gnome_keybindings, installation, kwin_hotkeys, menu_cache, model_helper,
-               parakeet_engine,
+               custom_words, desktop_detect, desktop_zoom, extension_helper, failed_dictations,
+               gnome_extensions, gnome_keybindings, installation, kwin_hotkeys, menu_cache,
+               model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
                tray_instance, uinput_helper, update_install, whisper_vulkan,
@@ -155,12 +155,13 @@ HF_REPOS = tuple(sorted({_hub_folder(repo) for repo in (
 # The runtime folder's files that hold dictated text, as glob patterns:
 # Recent Dictations, the temp file a save of it killed part-way leaves
 # (history.py's mkstemp: eight lowercase letters, digits or underscores),
-# and Fix a Word's hand-overs (voice_commands._hand_over, a name of its own
-# each). Files only: a folder by one of these names isn't TuxTalk's.
-# Logging out empties the folder anyway; its lock files stay, since a
-# development copy running beside this one uses the same names.
+# Fix a Word's hand-overs (voice_commands._hand_over, a name of its own
+# each), and the recordings kept to be heard again (failed_dictations), whose
+# empty folder stays. Files only: a folder by one of these names isn't
+# TuxTalk's. Logging out empties the folder anyway; its lock files stay,
+# since a development copy running beside this one uses the same names.
 RUNTIME_FILES = ("talktype-history.json", ".talktype-history-" + "[a-z0-9_]" * 8,
-                 "tuxtalk-fix-word-*.json")
+                 "tuxtalk-fix-word-*.json", f"{failed_dictations.FOLDER_NAME}/*")
 
 ICON_SIZES = ("256x256", "128x128", "64x64", "48x48", "32x32")
 

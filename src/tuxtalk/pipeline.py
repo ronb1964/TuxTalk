@@ -9,6 +9,8 @@ import time
 from collections.abc import Callable
 from typing import NamedTuple
 
+import numpy as np
+
 from . import (
     beeps,
     delivery,
@@ -18,6 +20,7 @@ from . import (
     engine,
     failed_dictations,
     focused_window,
+    history,
     keyboard_output,
     last_dictation,
     modifier_hotkeys,
@@ -42,6 +45,7 @@ from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
 from .chunk_text import carry_question, engine_period, hold_back_boundary
 from .key_commands import auto_send, ends_unfinished, split_key_command
+from .language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK, plain_for_app
 from .window_classes import app_kind, tab_may_send, why_no_automatic_enter
@@ -137,7 +141,6 @@ def _languages(language: str | None) -> frozenset[str]:
     """The languages a dictation in *language* (None: auto-detect's) may be
     in, by the settings the service runs on, the ones its engine was given
     (language_limit.possible_languages)."""
-    from .language_limit import possible_languages
     return possible_languages(live.settings, language)
 
 
@@ -147,7 +150,6 @@ def _context_languages(language: str | None, languages: frozenset[str]) -> froze
     (*language*, else the auto-detect list), or with neither set both, when
     the dictation may be in either (*languages*, from the settings), so a
     Danish user's "der" can't take their text for German."""
-    from .language_limit import chosen_languages
     chosen = chosen_languages(live.settings, language)
     if chosen is None:
         chosen = text_language.LANGUAGES if languages & text_language.LANGUAGES else frozenset()
@@ -221,12 +223,14 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
                _context_languages(language, languages))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
-    audio_f32 = raw = None
+    unheard = None      # the audio while the engine has it: kept if it fails there
     try:
         # Once before the engine hears it, once after: a phrase can be
         # queued or transcribed when Esc cancels its recording.
         audio_f32 = None if _cancelled(job) else _audio_to_hear(frames, rec_sr, job)
+        unheard = audio_f32
         raw = None if audio_f32 is None else _hear(audio_f32, job, t0)
+        unheard = None
         if raw is None or _cancelled(job):
             return
         job = _in_the_language_heard(job, raw)
@@ -249,47 +253,91 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
         # The error's text can quote the words: the notice shows it to the
         # user, and the log leaves it out.
         logger.error(f"Transcription error: {error_without_words(e)}")
-        # The cancel beep and a notice whatever the notifications setting,
-        # like notices.report_undelivered: nothing was typed, and the "done"
-        # beep would sound like it worked.
-        beeps.beep(beeps_on, *CANCEL_BEEP)
-        kept = raw is None and audio_f32 is not None and _kept_for_later(audio_f32)
-        notify_module.notify("Transcription failed", _shortened(str(e), 120)
-                             + (f"\n{failed_dictations.KEPT_NOTE}" if kept else ""))
+        _failed(e, job, unheard)
     finally:
         if chunk_role != "middle":
             # After the words, never before them: keyboard options changed
             # since the start count from the next press of the key.
             modifier_hotkeys.read_compose_keys()
-            if raw:
-                recover_kept_later(language, smart_quotes, auto_period, auto_space)
 
 
-def _kept_for_later(audio_f32) -> bool:
-    """Keep the recording the engine failed on (failed_dictations); whether
-    it was. Not from a password field: its words would go into Recent
-    Dictations, which never holds a password. A failure after the engine
-    heard the words isn't kept: they'd come back twice."""
-    return not focused_window.is_password() and failed_dictations.keep(audio_f32)
+def _failed(error: Exception, job: _Job, unheard) -> None:
+    """A dictation that failed with *error*: the cancel beep and a notice.
+    *unheard* is the audio the engine failed on, kept to hear again where it
+    may be (_keep_failed); None when it failed elsewhere, after the words were
+    heard, which would come back a second time. A Type at pause phrase lost
+    here leaves a hole in its message: no automatic Enter."""
+    job.message.add("failed", None)
+    # The cancel beep and a notice whatever the notifications setting,
+    # like notices.report_undelivered: nothing was typed, and the "done"
+    # beep would sound like it worked.
+    beeps.beep(job.beeps_on, *CANCEL_BEEP)
+    kept = unheard is not None and _keep_failed(unheard, job)
+    notify_module.notify("Transcription failed", _shortened(str(error), 120)
+                         + (f"\n{failed_dictations.KEPT_NOTE}" if kept else ""))
+    if unheard is not None:
+        failed_dictations.ready_to_retry.clear()
 
 
-def recover_kept_later(language, smart_quotes, auto_period, auto_space) -> None:
-    """Recordings the engine failed on before (failed_dictations) heard now
-    it works, their words into Recent Dictations: shaped as a dictation in
-    *language* is, without the AI, and with no command run nor key pressed.
-    Queued on the dictation worker, after what's there already; if the
-    engine fails again, the worker logs it and they wait for the next try."""
-    if not failed_dictations.waiting():
+def _keep_failed(audio_f32, job: _Job) -> bool:
+    """Keep the audio the engine failed on to hear again (failed_dictations);
+    whether it was. Not a cancelled recording's, nor one said into a password
+    field the accessibility bus recognises: Recent Dictations never holds a
+    password. As for words heard (_before_the_words), the field is the one
+    with the focus now."""
+    in_password = not job.message.cancelled and focused_window.is_password()
+    # Esc may come while the password check waits on the accessibility bus.
+    if in_password or job.message.cancelled:
+        return False
+    return failed_dictations.keep(audio_f32.astype(np.float32).tobytes(), job.language or "")
+
+
+def hear_kept_dictation(cfg) -> None:
+    """Hear a dictation the engine failed on again (failed_dictations), on
+    the dictation worker: its words go into Recent Dictations below the
+    newest entry, so Paste Last Dictation still types that one, with a
+    notice. They're never typed, and no command in them runs: the window
+    they were said for may be gone. If the engine fails again, the worker
+    logs it and the next try waits until a dictation is heard."""
+    kept = failed_dictations.next_try()
+    if kept is None:
         return
-    languages = _languages(language)
+    if kept.tries > failed_dictations.MAX_TRIES:
+        failed_dictations.forget(kept.path)
+        notify_module.notify("A dictation TuxTalk kept is deleted",
+                             "It still couldn't be turned into text when it was tried "
+                             "again. Please say it again.")
+        return
+    failed_dictations.ready_to_retry.clear()
+    raw = engine.transcribe(np.frombuffer(kept.samples, dtype=np.float32), kept.language)
+    failed_dictations.ready_to_retry.set()
+    words = _words_heard_again(raw, kept.language, cfg)
+    if not words:
+        failed_dictations.forget(kept.path)
+        notify_module.notify("No words in the dictation TuxTalk kept",
+                             "It was heard again and held no speech, so it's deleted.")
+    elif history.add_older(words, lambda: failed_dictations.still_kept(kept.path)):
+        failed_dictations.forget(kept.path)
+        notify_module.notify("What you said is in Recent Dictations",
+                             "It couldn't be transcribed before; now it was. Click it in "
+                             "the TuxTalk menu's Recent Dictations to copy it.")
+    elif failed_dictations.still_kept(kept.path):
+        # Not saved, the list held elsewhere (a Clear History meanwhile took
+        # the recording too): it waits for the next try.
+        failed_dictations.ready_to_retry.clear()
 
-    def words_of(audio_f32):
-        raw = engine.transcribe(audio_f32, language)
-        words = split_key_command(raw, live.command_language)[0] if raw else ""
-        return words.strip() and dictation_text.prepare_text(
-            words, smart_quotes, auto_period, auto_space, ai=False, settings=live,
-            languages=languages)
-    dictation_worker.submit(lambda: failed_dictations.recover(words_of))
+
+def _words_heard_again(raw, language: str, cfg) -> str:
+    """A kept dictation's words, *raw* as the engine heard them again, shaped
+    as they'd have been typed: the text rules of the language Whisper heard
+    (else those of *language*, its setting), no full stop before a "press
+    tab" said after them (_shape_text), and no AI. "" when none were said."""
+    words, said = split_key_command(raw or "", live.command_language)
+    if not words.strip():
+        return ""
+    return dictation_text.prepare_text(
+        words, cfg.smart_quotes, cfg.auto_period and said != "TAB", cfg.auto_space, ai=False,
+        settings=live, languages=heard_in([raw]) or _languages(language))
 
 
 def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> None:
@@ -530,8 +578,10 @@ def _audio_to_hear(frames, rec_sr, job: _Job):
 
 def _hear(audio_f32, job: _Job, t0: float):
     """What the engine heard; None, with the cancel beep for a whole
-    dictation, when it heard nothing."""
+    dictation, when it heard nothing. It worked: a dictation it failed on
+    before may be heard again (failed_dictations)."""
     raw = engine.transcribe(audio_f32, job.language)
+    failed_dictations.ready_to_retry.set()
     logger.info(f"TIMING: Transcription pipeline took {time.time() - t0:.2f}s")
     if job.chunk_role is not None:
         logger.info(f"Chunk ({job.chunk_role}): {len(audio_f32) / engine.SAMPLE_RATE:.1f}s, "
@@ -549,7 +599,6 @@ def _in_the_language_heard(job: _Job, raw: str) -> _Job:
     heard *raw* in, where it says: the settings' guess can't tell an English
     dictation from a German one when both are on the auto-detect list, or
     when nothing limits it. Parakeet doesn't say: the guess stays."""
-    from .language_limit import heard_in
     heard = heard_in([raw])
     if not heard or heard == job.languages:
         return job

@@ -1001,6 +1001,21 @@ def test_dictated_text_in_the_runtime_folder_goes_and_the_locks_stay(home, monke
     assert (run / ".talktype-history-ab12cd_8" / "kept.txt").exists()
 
 
+def test_recordings_kept_to_be_heard_again_go_too(home, monkeypatch):
+    """What the speech engine failed on, kept for Recent Dictations
+    (failed_dictations): what was said, like the list itself."""
+    from tuxtalk import failed_dictations
+    run = home.parent / "run"
+    run.mkdir(mode=0o700)
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(run))
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    assert failed_dictations.keep(b"\0" * 64, "en")
+    plan = _find(home)
+    assert len(plan.runtime) == 1
+    uninstall.remove_files(plan, delete_personal=False, delete_shared=False)
+    assert list((run / failed_dictations.FOLDER_NAME).iterdir()) == []
+
+
 # Run in a fresh Python: everything after the root step, with every TuxTalk
 # module that isn't loaded yet unimportable, as after the package is removed.
 _AFTER_THE_PACKAGE_IS_GONE = """
