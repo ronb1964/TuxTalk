@@ -530,8 +530,10 @@ def load_custom_commands() -> dict[str, str]:
     commands = {}
     if os.path.exists(CUSTOM_COMMANDS_PATH):
         try:
-            data = load_toml_file(CUSTOM_COMMANDS_PATH)
-            commands = _text_snippets(data.get("commands", {}))
+            table = load_toml_file(CUSTOM_COMMANDS_PATH).get("commands", {})
+            if not isinstance(table, dict):     # `commands = [...]`: valid TOML, no snippets
+                raise ValueError("commands isn't a table")
+            commands = _text_snippets(table)
         except (OSError, ValueError) as e:     # TOML's errors are ValueErrors
             # Where, not the message: a parse error can quote a snippet.
             where = f" at line {e.lineno}" if getattr(e, "lineno", None) else ""

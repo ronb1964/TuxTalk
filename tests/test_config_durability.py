@@ -244,6 +244,16 @@ def test_a_damaged_commands_file_is_not_replaced_with_an_empty_one(commands_path
     assert commands_path.read_text() == damaged, "damaged file was overwritten"
 
 
+def test_a_commands_list_instead_of_a_table_is_read_as_unreadable_not_a_crash(commands_path):
+    """`commands = [...]` is valid TOML but no snippets: it crashed the
+    service at start. It's taken as a file to fix, and never overwritten."""
+    commands_path.write_text('commands = ["my email"]\n')
+    assert config.load_custom_commands() == {}
+    assert config.custom_commands_unreadable()
+    with pytest.raises(config.ConfigNotLoadedError):
+        config.save_custom_commands({})
+
+
 def test_a_damaged_commands_file_keeps_its_snippets_out_of_the_log(commands_path, caplog):
     """The parser's message quotes the key it tripped on: a snippet the user
     may not want in a log they share with a bug report."""
