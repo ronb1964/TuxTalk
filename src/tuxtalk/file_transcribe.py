@@ -98,7 +98,8 @@ def _decode_with_av(path):
     import av
     resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
     chunks, damaged = [], 0
-    last_end, skipped = None, False     # where the last good frame ended, in seconds
+    last_end = None         # where the last good frame ended, in seconds
+    lost = None             # the damaged packets' length since, in seconds, when known
 
     def add(frames):
         for frame in frames:
@@ -113,12 +114,13 @@ def _decode_with_av(path):
             try:
                 frames = packet.decode()
             except av.error.InvalidDataError:
-                damaged, skipped = damaged + 1, True
+                damaged += 1
+                lost = (lost or 0.0) + _length(packet)
                 continue
             for frame in frames:
-                if skipped:
-                    chunks.append(_silence_since(last_end, frame))
-                    skipped = False
+                if lost is not None:
+                    chunks.append(_silence_since(last_end, frame, lost))
+                    lost = None
                 if frame.time is not None:
                     last_end = frame.time + frame.samples / frame.sample_rate
                 add(resampler.resample(frame))
@@ -128,13 +130,30 @@ def _decode_with_av(path):
     return np.concatenate(chunks).astype(np.float32) / 32768.0, damaged
 
 
-def _silence_since(last_end, frame):
+# The longest damaged stretch filled with silence where the packets don't
+# say how long they were: a time past it is the damage itself (a day's jump
+# asked for gigabytes of silence).
+MAX_DAMAGED_S = 600.0
+
+
+def _length(packet) -> float:
+    """How long *packet* plays, in seconds; MAX_DAMAGED_S where it doesn't say."""
+    duration, time_base = getattr(packet, "duration", None), getattr(packet, "time_base", None)
+    return float(duration * time_base) if duration and time_base else MAX_DAMAGED_S
+
+
+def _silence_since(last_end, frame, lost: float):
     """The silence that stands in for the damaged sound between *last_end*
     (seconds) and *frame*'s start, as 16 kHz samples; none where the file
-    gives no times."""
+    gives no times, or a gap longer than the damaged packets, *lost*
+    seconds of them, could have been (a second's margin)."""
     if last_end is None or frame.time is None or frame.time <= last_end:
         return np.zeros(0, dtype=np.int16)
-    return np.zeros(int(round((frame.time - last_end) * SAMPLE_RATE)), dtype=np.int16)
+    gap = frame.time - last_end
+    if gap > min(lost, MAX_DAMAGED_S) + 1:
+        logger.warning(f"A damaged bit of the file says it skips {gap:.0f} s; none added")
+        return np.zeros(0, dtype=np.int16)
+    return np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.int16)
 
 
 # --- the engine ---------------------------------------------------------------------------

@@ -211,6 +211,48 @@ def test_a_damaged_spot_skips_only_that_bit_and_keeps_its_time(monkeypatch):
     assert sound.damaged == 1       # the window says some sound is missing
 
 
+def test_a_damaged_spot_with_a_wild_time_adds_no_day_of_silence(monkeypatch):
+    """The frame after a damaged packet said it started a day later: a
+    silence that long asked for 2.7 GB."""
+    import fractions
+
+    import av
+    starts = iter([0, 86_400])
+
+    def frame():
+        made = av.AudioFrame.from_ndarray((np.ones((1, SR)) * 1000).astype("int16"),
+                                          format="s16", layout="mono")
+        made.sample_rate, made.pts = SR, next(starts) * SR
+        made.time_base = fractions.Fraction(1, SR)
+        return made
+
+    def damaged():
+        raise av.error.InvalidDataError(1094995529, "Invalid data found when processing input")
+
+    packets = [types.SimpleNamespace(decode=lambda: [frame()]),
+               types.SimpleNamespace(decode=damaged, duration=1024,
+                                     time_base=fractions.Fraction(1, 44_100)),
+               types.SimpleNamespace(decode=lambda: [frame()])]
+    container = types.SimpleNamespace(streams=types.SimpleNamespace(audio=[object()]),
+                                      demux=lambda stream: iter(packets))
+    monkeypatch.setattr(av, "open", lambda path, mode: _Opened(container))
+    sound = ft.decode("talk.mp3")
+    assert len(sound.audio) == pytest.approx(2 * SR, abs=SR // 50)
+
+
+class _Opened:
+    """av.open()'s answer as a context manager, for *container*."""
+
+    def __init__(self, container):
+        self.container = container
+
+    def __enter__(self):
+        return self.container
+
+    def __exit__(self, *exc):
+        return False
+
+
 def test_a_file_without_sound_says_so(tmp_path):
     path = tmp_path / "notes.txt"
     path.write_text("not a recording")
