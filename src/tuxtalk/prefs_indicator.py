@@ -6,7 +6,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk
 
-from . import ui_style
+from . import desktop_detect, ui_style
 from .prefs_tab import Tab, dropdown, fold, tip_label
 from .settings_schema import CLASSIC_CYAN_HEX
 
@@ -231,22 +231,20 @@ class IndicatorSettings(Tab):
         Returns the next row."""
         combo = self._setting_dropdown("indicator_position", "center", _POSITIONS)
         _row_label(grid, row, "Position:", combo)
-        # Moving the indicator needs XWayland, not a session type or the GNOME
-        # extension: the tray starts the dictation service with
-        # GDK_BACKEND=x11,wayland, so this works on a Wayland desktop with no
-        # extension installed.
         if can_move:
             combo.set_tooltip_text("Choose where the recording indicator appears on screen.")
         else:
             combo.set_tooltip_text(
-                "Position cannot be set on this system: it needs XWayland, which\n"
-                "is not available here. The indicator appears centred instead.")
+                "Position cannot be set on this system. The indicator appears centred instead.")
             combo.set_sensitive(False)
         grid.attach(combo, 1, row, 1, 1)
         if can_move:
             return row + 1
+        # On GNOME the extension places it, a fix the user can make.
         warning = Gtk.Label(
-            label="⚠️ XWayland is not available, so the indicator always appears centred",
+            label=("⚠️ The indicator appears centred until the TuxTalk GNOME extension is on"
+                   if desktop_detect.is_gnome() else
+                   "⚠️ XWayland is not available, so the indicator always appears centred"),
             xalign=0)
         warning.set_line_wrap(True)
         warning.set_max_width_chars(60)

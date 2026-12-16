@@ -220,6 +220,10 @@ before 0.15.0, so older entries use that name.
   lets you change the dictation keys. A GNOME extension install that fails
   during setup says why, not only "Installation failed".
 
+- On GNOME without an X display, Preferences offers the indicator's
+  position only when the TuxTalk extension is on to place it, and
+  otherwise says to turn the extension on.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

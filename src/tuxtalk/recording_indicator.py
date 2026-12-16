@@ -18,7 +18,14 @@ import os
 import threading
 import time
 
-from . import indicator_styles, ui_style, x11_desktop
+from . import (
+    desktop_detect,
+    extension_helper,
+    gnome_extensions,
+    indicator_styles,
+    ui_style,
+    x11_desktop,
+)
 from .window_geometry import main_monitor_rect, monitor_rect_at
 from .indicator_styles import LevelGain
 from .logger import setup_logger
@@ -40,24 +47,24 @@ def _scale_for_size(size):
     return SIZE_SCALES.get(str(size).lower(), 1.0)
 
 
+# The first TuxTalk extension that draws the indicator in GNOME Shell.
+SHELL_INDICATOR_VERSION = 32
+
+
 def positioning_available():
-    """Whether the indicator can actually honour indicator_position.
-
-    The indicator's own window is placed with gtk_window_move(), which
-    XWayland honours and native Wayland ignores (it centres the window
-    instead). The tray launches the dictation service with
-    GDK_BACKEND=x11,wayland, so that window runs under XWayland whenever an
-    X display exists, on any desktop.
-
-    Preferences uses this to decide whether to offer the position control, so
-    it must describe reality rather than the session type: a KDE Plasma Wayland
-    session with XWayland present positions the indicator correctly. On
-    GNOME the TuxTalk extension (32 and newer) places it in the Shell, with
-    no X display needed (shell_indicator); only its X11 fallback, for an
-    older extension, centres it there.
-    """
-    from .desktop_detect import is_gnome
-    return bool(os.environ.get("DISPLAY")) or is_gnome()
+    """Whether the indicator can honour indicator_position, which decides
+    whether Preferences offers it. Its own window is placed with
+    gtk_window_move(), honoured by XWayland and ignored on native Wayland;
+    the dictation service gets XWayland whenever an X display exists, KDE
+    Plasma Wayland included. Without one, only GNOME with the extension
+    running, at SHELL_INDICATOR_VERSION or newer, places it (shell_indicator)."""
+    if os.environ.get("DISPLAY"):
+        return True
+    if not desktop_detect.is_gnome():
+        return False
+    info = gnome_extensions.extension_info(extension_helper.EXTENSION_UUID) or {}
+    return (gnome_extensions.is_running(info)
+            and info.get("version", 0) >= SHELL_INDICATOR_VERSION)
 
 
 # The top gap clears the title bar. The 20% bottom gap clears a message box
@@ -335,11 +342,11 @@ class RecordingIndicator(Gtk.Window):
     def stop_recording(self):
         """Stop recording mode"""
         self.is_recording = False
-        self.audio_level = 0.0
         # Clear the reactive buffers so nothing lingers on screen after the key
         # is released — draw_waveform/draw_bars early-out on empty data, where
         # a bright dash of the last block would otherwise stay for seconds.
         with self._sound_lock:
+            self.audio_level = 0.0
             self._wave_history = []
             self.waveform = None
             self.spectrum = None
@@ -477,19 +484,19 @@ class RecordingIndicator(Gtk.Window):
         if self.style not in indicator_styles.ORB_STYLES:
             st = indicator_styles
             color = self._resolved_color()
-            # A copy: the audio thread extends and trims the live list while
-            # this draws.
-            wave = list(self.waveform) if self.waveform is not None else []
+            # Copies taken together: the audio thread extends and trims the
+            # live list while this draws, and a level from one block beside
+            # the samples of another would jitter.
+            with self._sound_lock:
+                wave = list(self.waveform) if self.waveform is not None else []
+                spectrum = list(self.spectrum) if self.spectrum is not None else []
+                level = self.audio_level
             if self.style == "waveform":
-                st.draw_waveform(cr, width, height, wave,
-                                 self.audio_level, color, self.sensitivity)
+                st.draw_waveform(cr, width, height, wave, level, color, self.sensitivity)
             elif self.style == "bars":
-                st.draw_bars(cr, width, height,
-                             self.spectrum if self.spectrum is not None else [],
-                             color, self.sensitivity)
+                st.draw_bars(cr, width, height, spectrum, color, self.sensitivity)
             elif self.style == "radial":
-                st.draw_radial(cr, width, height, wave,
-                               self.audio_level, color, self.sensitivity,
+                st.draw_radial(cr, width, height, wave, level, color, self.sensitivity,
                                gain=self._radial_gain)
             return
 
