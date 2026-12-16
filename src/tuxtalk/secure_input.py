@@ -237,15 +237,10 @@ def leave_input_group_script():
     """The script pkexec runs as root to take the user who asked (pkexec's
     PKEXEC_UID, which they can't fake) out of the input group, with the old
     rule that gave that group /dev/uinput."""
-    from .uinput_helper import UDEV_RULE_PATH
-    return f"""set -uo pipefail
-user=$(id -nu "${{PKEXEC_UID:?}}")
-gpasswd -d "$user" input
-{_still_in_group_check()}rm -f {UDEV_RULE_PATH}
-udevadm control --reload-rules
-udevadm trigger --action=change --sysname-match=uinput
-exit 0
-"""
+    return ("set -uo pipefail\n" + leave_group_lines()
+            + "udevadm control --reload-rules\n"
+            "udevadm trigger --action=change --sysname-match=uinput\n"
+            "exit 0\n")
 
 
 def leave_input_group_with_pkexec():

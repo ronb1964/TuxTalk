@@ -431,7 +431,7 @@ def _system_check(vulkan):
 
 
 def test_system_check_doesnt_send_the_user_to_pick_cuda_there(monkeypatch, without_cuda_build):
-    monkeypatch.setattr(cuda_helper, "has_talktype_cuda_libraries", lambda: False)
+    monkeypatch.setattr(cuda_helper, "has_own_cuda_download", lambda: False)
     check = _system_check(vulkan=True)
     assert "NVIDIA GeForce RTX 4070" in check.gpu_status_label.text
     assert ("CUDA isn't available: the speech library installed here was built without it. "
@@ -441,7 +441,7 @@ def test_system_check_doesnt_send_the_user_to_pick_cuda_there(monkeypatch, witho
 
 def test_system_check_there_promises_no_vulkan_where_it_isnt_offered(
         monkeypatch, without_cuda_build):
-    monkeypatch.setattr(cuda_helper, "has_talktype_cuda_libraries", lambda: False)
+    monkeypatch.setattr(cuda_helper, "has_own_cuda_download", lambda: False)
     assert _system_check(vulkan=False).cuda_status_label.text == (
         "CUDA isn't available: the speech library installed here was built without it.")
 

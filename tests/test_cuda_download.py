@@ -57,7 +57,7 @@ def _install_complete_cuda(cuda):
 
 def test_a_download_installs_every_library(pypi):
     assert cuda_download.download_cuda_libraries()
-    assert cuda_helper.has_talktype_cuda_libraries()
+    assert cuda_helper.has_own_cuda_download()
     assert sorted(os.listdir(pypi.cuda)) == ["lib"], "the unpacking folder was left behind"
 
 
@@ -163,7 +163,7 @@ def test_an_install_cut_off_between_its_renames_is_put_back_at_start(pypi):
     and a later download could delete it."""
     _cut_off_between_the_renames(pypi.cuda)
     cuda_download.recover_cut_off_install()
-    assert cuda_helper.has_talktype_cuda_libraries()
+    assert cuda_helper.has_own_cuda_download()
     assert (pypi.cuda / "lib" / LIBRARIES[0]).read_text() == "the working one"
     assert sorted(os.listdir(pypi.cuda)) == ["lib"]
 
@@ -202,7 +202,7 @@ def test_a_failed_attempt_never_removes_what_another_one_installed(pypi, monkeyp
         return fetch(url, path, **kwargs)
     monkeypatch.setattr(download_utils, "download_file", other_attempt_finishes_meanwhile)
     assert not cuda_download.download_cuda_libraries()
-    assert cuda_helper.has_talktype_cuda_libraries()
+    assert cuda_helper.has_own_cuda_download()
 
 
 def test_a_cancel_while_waiting_for_the_install_lock_installs_nothing(pypi, monkeypatch):
@@ -257,7 +257,7 @@ def test_a_tray_starting_during_the_unpack_leaves_the_unpacking_folder_alone(pyp
     monkeypatch.setattr(cuda_download, "_extract_wheels", tray_starts_meanwhile)
     assert cuda_download.download_cuda_libraries()
     assert seen == [True]
-    assert cuda_helper.has_talktype_cuda_libraries()
+    assert cuda_helper.has_own_cuda_download()
 
 
 def test_a_cuda_wheel_file_named_outside_its_folder_is_skipped(tmp_path):

@@ -33,7 +33,7 @@ def test_the_real_nested_layout_counts_as_complete(cuda_dir):
     a real install never counts and a failed re-download deletes it."""
     _install_complete_cuda(cuda_dir)
     assert cuda_helper.cuda_install_looks_complete(str(cuda_dir))
-    assert cuda_helper.has_talktype_cuda_libraries()
+    assert cuda_helper.has_own_cuda_download()
 
 
 def test_an_install_without_cublas_is_not_complete(cuda_dir):

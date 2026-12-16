@@ -30,13 +30,6 @@ from .welcome_setup_card import SetupCard
 
 logger = setup_logger(__name__)
 
-# Checks both halves: writing keystrokes (/dev/uinput) and reading hotkeys
-# (/dev/input). Some systems grant uinput through a logind ACL but not 'input'
-# group membership, so uinput alone says nothing about hotkeys.
-# Returns (has_access, reason).
-detect_uinput_access = check_all_device_permissions
-
-
 def helper_sees_no_keyboard():
     """Whether TuxTalk's hotkey helper answers but says it reads no
     keyboard (issue #26; one before 1.12 doesn't say). The access check
@@ -362,20 +355,21 @@ class WelcomeDialog:
         self.hardware = recommend.detect_hardware(cfg)
         self.initial_language = recommend.system_language()
 
-        # Writing keystrokes and reading hotkeys (detect_uinput_access). With
-        # a helper that reads no keyboard, only typing can need the fix; the
-        # screen says what's wrong with the hotkeys instead.
-        has_uinput, _ = detect_uinput_access()
-        self.sees_no_keyboard = not has_uinput and helper_sees_no_keyboard()
+        # Writing keystrokes and reading hotkeys both: some systems grant
+        # /dev/uinput through a logind ACL but not /dev/input. With a helper
+        # that reads no keyboard, only typing can need the fix; the screen
+        # says what's wrong with the hotkeys instead.
+        has_access, _ = check_all_device_permissions()
+        self.sees_no_keyboard = not has_access and helper_sees_no_keyboard()
         if self.sees_no_keyboard:
             from .uinput_helper import check_uinput_permission
-            has_uinput = check_uinput_permission()[0]
+            has_access = check_uinput_permission()[0]
         outdated = None if self.sees_no_keyboard else outdated_helper()
         self.outdated_helper, self.helper_update_reason = outdated or (None, None)
-        self.needs_typing_setup = not has_uinput or self.outdated_helper is not None
+        self.needs_typing_setup = not has_access or self.outdated_helper is not None
         # Typing and the keys work, and the update is for Num Lock alone:
         # skipping it costs that, not dictation.
-        self.update_for_lights_only = has_uinput and self.helper_update_reason == "lights"
+        self.update_for_lights_only = has_access and self.helper_update_reason == "lights"
         self._fix_label = ("🔧 Update Helper" if self.outdated_helper is not None
                            else "🔧 Fix Typing (Recommended)")
 

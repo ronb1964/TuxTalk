@@ -957,7 +957,7 @@ def welcome_screen(monkeypatch):
     def build(card=nvidia, language="en", typing_ok=True, portaudio=True, gnome=False):
         monkeypatch.setattr(recommend, "detect_hardware", lambda cfg=None: card)
         monkeypatch.setattr(recommend, "system_language", lambda env=None: language)
-        monkeypatch.setattr(welcome_dialog, "detect_uinput_access",
+        monkeypatch.setattr(welcome_dialog, "check_all_device_permissions",
                             lambda: (True, "") if typing_ok else (False, "not in input group"))
         monkeypatch.setattr(welcome_dialog, "portaudio_installed", lambda: portaudio)
         built.append(welcome_dialog.WelcomeDialog(force_gnome=gnome))

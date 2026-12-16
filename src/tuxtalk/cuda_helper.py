@@ -250,7 +250,7 @@ def get_appdir_cuda_path():
     from .config import get_data_dir
     return os.path.join(get_data_dir(), "cuda")
 
-def has_talktype_cuda_libraries():
+def has_own_cuda_download():
     """True if TuxTalk's own CUDA download is complete in its data dir.
 
     System CUDA is not considered, so this is for showing download status in

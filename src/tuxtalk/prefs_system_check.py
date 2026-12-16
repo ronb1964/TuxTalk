@@ -439,7 +439,7 @@ class SystemCheck(Tab):
             from . import cuda_helper
             gpu_name = self.win.nvidia_gpu()
             # TuxTalk's own download only, not a system-wide CUDA install
-            has_cuda = cuda_helper.has_talktype_cuda_libraries()
+            has_cuda = cuda_helper.has_own_cuda_download()
 
             if gpu_name:
                 if isinstance(gpu_name, str) and len(gpu_name) > 5:

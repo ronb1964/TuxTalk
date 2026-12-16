@@ -15,6 +15,12 @@ def _cfg(device):
     return types.SimpleNamespace(model="large-v3", device=device)
 
 
+@pytest.fixture(autouse=True)
+def speech_library_with_cuda(monkeypatch):
+    """The speech library is built with CUDA, whatever this computer's is."""
+    monkeypatch.setattr("tuxtalk.cuda_helper.ctranslate2_has_cuda", lambda: True)
+
+
 @pytest.fixture
 def no_cuda(monkeypatch):
     monkeypatch.setattr("tuxtalk.cuda_helper.has_cuda_libraries", lambda: False)
@@ -51,7 +57,9 @@ def test_a_system_wide_cuda_install_keeps_large_v3(monkeypatch):
     """Preferences offers large-v3 when CUDA is installed system-wide (common
     on Arch). Checking only TuxTalk's own download would silently give those
     users medium, and could ask them to download it."""
-    monkeypatch.setattr("tuxtalk.cuda_helper.has_talktype_cuda_libraries", lambda: False)
+    def own_download_only():
+        raise AssertionError("asked only about TuxTalk's own CUDA download")
+    monkeypatch.setattr("tuxtalk.cuda_helper.has_own_cuda_download", own_download_only)
     monkeypatch.setattr("tuxtalk.cuda_helper.has_cuda_libraries", lambda: True)
     cfg = _cfg("cuda")
     engine.guard_large_v3_without_cuda(cfg)

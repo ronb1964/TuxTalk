@@ -68,9 +68,20 @@ def test_an_essential_file_in_a_subdirectory_still_counts():
     assert _download_is_usable(["snapshots/abc/model.bin"], _LISTED) is False
 
 
-def test_the_essential_list_matches_what_the_cache_check_requires():
-    """Both places must agree on what a usable model is."""
-    assert set(ESSENTIAL_MODEL_FILES) == {"model.bin", "config.json", "tokenizer.json"}
+# What faster-whisper loads, named here so a file dropped from the list fails.
+@pytest.mark.parametrize("missing", ["model.bin", "config.json", "tokenizer.json",
+                                     "vocabulary.txt"])
+def test_a_cached_model_without_an_essential_file_isnt_taken_as_downloaded(
+        tmp_path, monkeypatch, missing):
+    """Preferences would offer the model as ready, and loading it would fail."""
+    from tuxtalk import download_utils, model_helper
+    for name in ("model.bin", "config.json", "tokenizer.json", "vocabulary.txt"):
+        (tmp_path / name).write_text("x")
+    monkeypatch.setattr(download_utils, "cached_hub_snapshot", lambda repo: str(tmp_path))
+    monkeypatch.setattr(download_utils, "check_owed", lambda repo, name: False)
+    assert model_helper.is_model_cached_fast("small") is True
+    (tmp_path / missing).unlink()
+    assert model_helper.is_model_cached_fast("small") is False
 
 
 def test_a_missing_vocabulary_fails():
