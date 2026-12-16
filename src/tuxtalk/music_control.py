@@ -12,7 +12,8 @@ The players are read when the command is said; nothing watches them in the
 background."""
 from dataclasses import dataclass
 
-from . import beeps, command_notices, keyboard_output, recording
+from . import beeps, command_notices, keyboard_output
+from .media_pause import MediaPauser
 from .command_phrases import MusicRequest
 from .logger import setup_logger
 from .media_pause import MPRIS_PREFIX, PROXIES, status_of
@@ -124,7 +125,7 @@ def run(request: MusicRequest, beeps_on: bool) -> bool:
     False: nothing picked, or no player answered in time, said with a note,
     or Esc came while the players were read."""
     action, esc = request.action, keyboard_output.esc_check()
-    answer = recording.media_pauser().run_command(
+    answer = MediaPauser.shared().run_command(
         lambda bus, paused, go: _on_worker(bus, paused, go, action, esc))
     note, names = answer if answer is not None else ("player_no_answer", [])
     if note == "esc":

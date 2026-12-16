@@ -11,7 +11,7 @@ import shutil
 from . import command_notices, keyboard_output
 from .command_phrases import SoundRequest
 from .logger import setup_logger
-from .mic_volume import PACTL_PERCENT, WPCTL_VOLUME, run_sound_tool
+from .sound_tools import PACTL_PERCENT, WPCTL_VOLUME, run_sound_tool
 
 logger = setup_logger(__name__)
 

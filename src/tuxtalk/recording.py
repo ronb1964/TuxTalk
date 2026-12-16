@@ -39,30 +39,12 @@ from .beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
 from .config import load_config
 from .i18n import tr
 from .logger import error_without_words, setup_logger
+from .media_pause import MediaPauser
 from .voice_detector import Unavailable
 
 logger = setup_logger(__name__)
 
-_media_pauser = None            # media_pause.MediaPauser, made by media_pauser()
-_media_pauser_lock = threading.Lock()
-
 _audio_ducker = None            # audio_duck.AudioDucker, created on the first duck
-
-
-def media_pauser():
-    """The one MediaPauser, made on first need. Pausing while dictating and
-    the music voice commands share it, so they keep their order and a
-    command knows what this recording paused; the commands need it with
-    pause_media off too. A recording's start and a command on the
-    dictation worker may both be first, hence the lock."""
-    global _media_pauser
-    with _media_pauser_lock:
-        if _media_pauser is None:
-            from .media_pause import MediaPauser
-            _media_pauser = MediaPauser()
-            # Quitting mid-dictation would otherwise leave the music paused.
-            atexit.register(_media_pauser.close)
-        return _media_pauser
 
 
 def pause_media_players():
@@ -77,15 +59,15 @@ def pause_media_players():
             atexit.register(_audio_ducker.close)
         _audio_ducker.duck()
     if live.pause_media:
-        media_pauser().pause()
+        MediaPauser.shared().pause()
 
 
 def resume_media_players():
     """Resume what pause_media_players paused and put back what it turned
     down. Runs even if an option was switched off mid-recording, so nothing
     is left paused or quiet."""
-    if _media_pauser is not None:
-        _media_pauser.resume()
+    if (pauser := MediaPauser.shared(make=False)) is not None:
+        pauser.resume()
     if _audio_ducker is not None:
         _audio_ducker.restore()
 

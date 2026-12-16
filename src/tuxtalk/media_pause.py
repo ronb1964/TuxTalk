@@ -19,6 +19,7 @@ The music voice commands (music_control) run on the same thread through
 run_command, so a pause, a command and a resume always happen in the order
 they were asked, and a command can tell which players this recording paused.
 """
+import atexit
 import queue
 import threading
 
@@ -101,6 +102,24 @@ COMMAND_WAIT_S = 3.0
 
 class MediaPauser:
     """Pause playing players on pause(); resume the ones we paused on resume()."""
+
+    # The one the service uses (shared()): pausing while dictating and the
+    # music voice commands share it, so they keep their order and a command
+    # knows what this recording paused.
+    _one = None
+    _one_lock = threading.Lock()
+
+    @classmethod
+    def shared(cls, make=True):
+        """The one MediaPauser, made on first need (None with *make* false
+        before then). A recording's start and a command on the dictation
+        worker may both be first, hence the lock."""
+        with cls._one_lock:
+            if cls._one is None and make:
+                cls._one = cls()
+                # Quitting mid-dictation would otherwise leave the music paused.
+                atexit.register(cls._one.close)
+            return cls._one
 
     def __init__(self, bus=None):
         self._bus = bus or SessionBus()

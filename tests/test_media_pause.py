@@ -148,7 +148,7 @@ def service(monkeypatch):
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(recording.sd, "InputStream", lambda *a, **k: FakeStream())
     spy = SpyPauser()
-    monkeypatch.setattr(recording, "_media_pauser", spy)
+    monkeypatch.setattr(MediaPauser, "_one", spy)
     monkeypatch.setattr(live, "pause_media", True)
     rs.state.is_recording = False
     yield spy
@@ -161,7 +161,7 @@ def test_the_service_never_pauses_real_players_until_config_says_so():
     import subprocess, sys
     out = subprocess.run(
         [sys.executable, "-c", "from tuxtalk import app, live_settings, recording; "
-         "print(live_settings.pause_media, recording._media_pauser)"],
+         "print(live_settings.pause_media, recording.MediaPauser._one)"],
         capture_output=True, text=True, check=True)
     assert out.stdout.split()[-2:] == ["False", "None"]
 
