@@ -33,3 +33,85 @@ def test_a_neighbour_language_is_neither(before, after):
 ])
 def test_too_little_or_both_says_nothing(before, after):
     assert text_language.of(before, after) is None
+
+
+
+ENGLISH = "I have tested it and it is very good"
+
+
+@pytest.mark.parametrize("before, after, language", [
+    # Issue #71: an English paragraph above, the cursor in the German one.
+    (ENGLISH + ".\n\nOkay, das hat ja schon ", " gut funktioniert.", "de"),
+    ("Okay, das hat ja schon ganz gut funktioniert.\n\nSo I ", " it by copying.", "en"),
+    # Two languages in one paragraph: the sentence the cursor is in.
+    (ENGLISH + ". Das ist ", " gut, und es geht jetzt.", "de"),
+])
+def test_the_sentence_at_the_cursor_decides_where_the_text_mixes_both(before, after,
+                                                                       language):
+    assert text_language.of(before, after) == language
+
+
+@pytest.mark.parametrize("before, after", [
+    (ENGLISH + ". Das ist gut. Hier ", " Text."),
+    ("Hier ", " Text. Das ist gut. " + ENGLISH + "."),
+    (ENGLISH + ".\n\nHier ", " Text. Das ist gut."),
+    (ENGLISH + ". Das ist gut.\nHier ", " Text."),
+    # Both paragraphs beside the cursor's together, not the one before first.
+    ("We can do it.\nBitte die ", " heben. Okay.\nIch habe das schon oft gemacht und das ist gut."),
+    # A space left at a line's end is no sentence.
+    ("Ich habe das schon sehr oft gemacht. \nBitte die ", " heben.\nWe can do it."),
+    ("Ich habe das schon sehr oft gemacht.\u00a0\nBitte die ", " heben.\nWe can do it."),
+    # The cursor's paragraph still counts once the one before is read: its
+    # "Hier" keeps "We can" from winning alone.
+    ("Ich habe das schon sehr oft gemacht.\nWe can.\nHier ", " Text."),
+])
+def test_a_sentence_too_short_to_tell_goes_by_the_nearest_one_that_can(before, after):
+    """"Hier ... Text." alone has one German word: the German sentence
+    beside it tells, not the English one further off, and the rest of the
+    paragraph comes before the paragraph above."""
+    assert text_language.of(before, after) == "de"
+
+
+@pytest.mark.parametrize("line_break", ["\n", "\r\n", "\u2029", "\u2028"])
+def test_a_line_break_ends_the_sentence_without_a_period(line_break):
+    """Qt's text boxes (KDE apps) give U+2029 for a paragraph's end."""
+    assert text_language.of(ENGLISH + line_break + "Ich habe mir die ", " verletzt.") == "de"
+
+
+@pytest.mark.parametrize("before, after", [
+    (ENGLISH + '." Ich habe mir die ', " verletzt."),                         # closing quote
+    ("I told them that they should just say „Los!“ Ich habe mir die ", " verletzt."),
+    ("Wir haben das schon oft probiert, z. B. beim Test die ", " heben. " + ENGLISH + "."),
+])
+def test_a_sentence_ends_where_fitting_says_it_does(before, after):
+    """A closing quote after the period still ends the sentence; an
+    abbreviation's period doesn't."""
+    assert text_language.of(before, after) == "de"
+
+
+@pytest.mark.parametrize("before, after, language", [
+    ("Ich habe das schon oft gemacht. Bitte die ", " beim Song „Yes we can“ heben.", "de"),
+    ("Ich habe das schon oft gemacht. Bitte die ", " beim Song „Yes we can. Yes!“ heben.",
+     "de"),
+    ("Ich habe das schon oft gemacht. Bitte die ", " beim Song ‚Yes we can‘ heben.", "de"),
+    (ENGLISH + ". Please sing ‘Das ist nicht gut’ in a ", " voice.", "en"),
+    (ENGLISH + ". It’s ‘Das ist’ that ", " me.", "en"),             # an apostrophe in it
+    (ENGLISH + ". Please sing “Das ist nicht gut” in a ", " voice.", "en"),
+    # The quotation the word goes into counts.
+    ("Er sagte: „We can do it and ", " it will work“", "en"),
+])
+def test_a_quotation_doesnt_count_for_the_sentence_around_it(before, after, language):
+    assert text_language.of(before, after) == language
+
+
+@pytest.mark.parametrize("before, after, language", [
+    ("Ich habe das schon oft gemacht und ich kann das gut. We can do it. "
+     "Beim Song We Can habe ich die ", " gehoben.", "de"),
+    (ENGLISH + ". Das ist gut. I feel ", " listening to Ich und Du.", "en"),
+    ("Ich habe das schon sehr oft gemacht. We can do it. Beim Song You ist die ", " oben.",
+     "de"),
+])
+def test_a_sentence_that_mixes_both_goes_by_all_the_text(before, after, language):
+    """An English title in a German sentence, or the reverse: its neighbour
+    alone, in the other language, doesn't decide."""
+    assert text_language.of(before, after) == language

@@ -4,21 +4,31 @@ word's capital where a dictation is fitted into it (pipeline._fitting_rule).
 The speech engine can't tell this for a word or two said on their own:
 Whisper's guess is often wrong there ("ganz" heard as English), and
 Parakeet doesn't say at all. The sentence the word goes into can: a few of
-each language's commonest little words settle it. Each list leaves out a
-word the other language, or a nearby one, also writes ("in", "so", "was",
-"will", "also" and "die"; French "on", "or" and "du"; Spanish "a", "me" and
-"es"; Danish "der", "den" and "mit"); "I" counts only with its capital,
-as Italian writes "i". None when the text is too short, mixes both, or is
-neither.
+each language's commonest little words settle it. Where that sentence has
+too few, the rest of its paragraph is read, a sentence each side at a time,
+then the text around it the same way, so a German sentence isn't outvoted
+by an English paragraph above it (issue #71). Where the first stretch with
+enough mixes both, all the text read decides. The words of a quotation on
+one side of the cursor ("Yes we can" in a German sentence) aren't counted.
+
+Each list leaves out a word the other language, or a nearby one, also
+writes ("in", "so", "was", "will", "also" and "die"; French "on", "or" and
+"du"; Spanish "a", "me" and "es"; Danish "der", "den" and "mit"); "I"
+counts only with its capital, as Italian writes "i".
 """
 import re
 
+from . import sentence_fit
 from .word_cases import WORD
 
 LANGUAGES = frozenset(("en", "de"))
-# Characters read on either side of the cursor: the sentence the word joins,
-# a few dozen words, not the whole document.
+# Characters read on either side of the cursor: the sentence the word joins
+# and a few around it, not the whole document.
 CHARS = 200
+# A quotation, opened and closed on one side of the cursor: a title or a
+# saying, often in another language than the sentence around it. A single
+# ’ with a letter after it is an apostrophe ("it’s"), not a quotation's end.
+_QUOTED = re.compile(r'["„“»«][^"„“”»«]*["“”»«]|‚[^‚‘]*‘|‘[^‘]*?’(?!\w)')
 
 _ENGLISH = frozenset((
     "the", "and", "is", "are", "to", "of", "you", "it", "that", "this", "with", "for", "have",
@@ -34,20 +44,59 @@ _GERMAN = frozenset((
     "ganz", "bei", "nach", "aus", "über", "doch", "wieder", "dann", "keine", "kein", "zum",
     "zur", "im", "vom", "einem", "einer", "eines", "weil", "denn", "nichts", "etwas", "dieser",
 ))
-# Hits needed for a verdict, and how far ahead the winner must be.
+# Hits that are enough to go by, of either language or both, and how far
+# ahead the winner must be.
 _ENOUGH = 2
 _AHEAD = 2
 
 
 def of(before: str, after: str = "") -> str | None:
-    """"en" or "de": the language of the text *before* and *after* the
-    cursor, when its little words make it plain; None otherwise."""
-    words = re.findall(WORD, before) + re.findall(WORD, after)
-    keys = [word.lower().replace("’", "'") for word in words]
-    english = sum(key in _ENGLISH for key in keys) + words.count("I")
-    german = sum(key in _GERMAN for key in keys)
-    if max(english, german) < _ENOUGH:
+    """"en" or "de": the language of the text at the cursor, between *before*
+    and *after* it, as the module says; None when its little words don't
+    make it plain."""
+    behind = [sentence_fit.sentences(line)[::-1]
+              for line in sentence_fit.lines(_unquoted(before))[::-1]]
+    ahead = [sentence_fit.sentences(line) for line in sentence_fit.lines(_unquoted(after))]
+    nearest = (_first_enough([], behind[0], ahead[0])
+               or _first_enough(behind[0] + ahead[0], _joined(behind[1:]), _joined(ahead[1:])))
+    if nearest is None:
         return None
+    return _plain(nearest) or _plain(_count(_joined(behind) + _joined(ahead)))
+
+
+def _unquoted(text: str) -> str:
+    """*text* without the words of its quotations; their marks stay, to end
+    a sentence."""
+    return _QUOTED.sub(lambda quotation: re.sub(WORD, "", quotation.group()), text)
+
+
+def _joined(lines: list[list[str]]) -> list[str]:
+    """The sentences of *lines*, in order."""
+    return [sentence for line in lines for sentence in line]
+
+
+def _first_enough(base: list[str], behind: list[str], ahead: list[str]) -> tuple[int, int] | None:
+    """_count of *base* with the first sentence of *behind* and of *ahead*
+    (each nearest the cursor first), then the first two of each, and so on:
+    the first with enough hits to go by; None when even all of them hasn't."""
+    for reach in range(1, max(len(behind), len(ahead)) + 1):
+        counts = _count(base + behind[:reach] + ahead[:reach])
+        if sum(counts) >= _ENOUGH:
+            return counts
+    return None
+
+
+def _count(sentences: list[str]) -> tuple[int, int]:
+    """The English and the German little words in *sentences*."""
+    words = [word for sentence in sentences for word in re.findall(WORD, sentence)]
+    keys = [word.lower().replace("’", "'") for word in words]
+    return (sum(key in _ENGLISH for key in keys) + words.count("I"),
+            sum(key in _GERMAN for key in keys))
+
+
+def _plain(counts: tuple[int, int]) -> str | None:
+    """"en" or "de" when one of *counts* (_count) is far enough ahead."""
+    english, german = counts
     if english >= german + _AHEAD:
         return "en"
     if german >= english + _AHEAD:

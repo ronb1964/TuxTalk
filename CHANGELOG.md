@@ -99,9 +99,10 @@ before 0.15.0, so older entries use that name.
   English now and then, and Parakeet never says, so TuxTalk went by the
   settings and gave "ganz gut" or "thank you very much" a capital. With
   English and German both possible, only a short list of English words
-  went small, so most English words kept theirs. Now the text around the
-  cursor decides, between the languages you dictate in. Thanks to sxe and
-  ETH1166 (#71).
+  went small, so most English words kept theirs. Now the sentence at the
+  cursor decides, between the languages you dictate in, and where it's
+  too short to tell, the nearest sentences of its paragraph, then of the
+  text around it. Thanks to sxe and ETH1166 (#71).
 
 - A dictation waits up to 0.4 seconds, not 0.1, for the app to say
   what's around the cursor, and the log says when it didn't. Without an

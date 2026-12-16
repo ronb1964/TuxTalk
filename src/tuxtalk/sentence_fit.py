@@ -27,10 +27,14 @@ _EITHER_WAY_QUOTES = "\"'\u201c\u2018"
 # German's closing quotes, \u201c and \u2018, and guillemets of either kind.
 _CLOSERS = ")]}\u201d\u2019\"'\u201c\u2018\u00bb\u00ab"
 _BLANKS = " \t"
-# A mark with more after it inside a dictation, and the word it follows.
-_MARK_THEN_MORE = re.compile(r"([\w.'\u2019-]*)([.!?])[)\]}\u201d\u2019\"']*\s+\S")
+# A mark that may end a sentence, the word it follows, and the closing marks
+# and space after it; with more after it inside a dictation.
+_MARK_THEN_SPACE = re.compile(rf"([\w.'\u2019-]*)([.!?])[{re.escape(_CLOSERS)}]*\s+")
+_MARK_THEN_MORE = re.compile(_MARK_THEN_SPACE.pattern + r"\S")
 _DOTTED_LETTERS = re.compile(r"(?:[^\W\d_]\.)*[^\W\d_]")
-_LINE_THEN_MORE = re.compile(r"[\n\r\u2028\u2029]\s*\S")
+# A line break, with any other space on either side and blank lines after.
+_LINE_BREAK = re.compile(rf"[^\S{_LINE_BREAKS}]*(?:[{_LINE_BREAKS}][^\S{_LINE_BREAKS}]*)+")
+_LINE_THEN_MORE = re.compile(_LINE_BREAK.pattern + r"\s*\S")
 # Languages that write every noun with a capital, so a capital at the start
 # of a dictation says nothing about where the sentence begins.
 _NOUN_CAPITALS = {"de", "lb"}
@@ -136,6 +140,25 @@ def _breaks_inside(text):
         return True
     return any(mark != "." or not is_abbreviation_stop(word)
                for word, mark in _MARK_THEN_MORE.findall(text))
+
+
+def lines(text: str) -> list[str]:
+    """*text* cut at its line breaks (Qt's U+2029 among them), without the
+    space around them or blank lines."""
+    return _LINE_BREAK.split(text)
+
+
+def sentences(line: str) -> list[str]:
+    """*line* cut after each sentence's end, the closing marks and space
+    after it with it; not after an abbreviation's period ("z. B.", "e.g.",
+    is_abbreviation_stop)."""
+    pieces, start = [], 0
+    for end in _MARK_THEN_SPACE.finditer(line):
+        word, mark = end.groups()
+        if mark != "." or not is_abbreviation_stop(word):
+            pieces.append(line[start:end.end()])
+            start = end.end()
+    return [*pieces, line[start:]]
 
 
 def is_abbreviation_stop(word):

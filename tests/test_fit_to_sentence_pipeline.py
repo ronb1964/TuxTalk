@@ -10,7 +10,7 @@ from typing_rig import dictate, fake_desktop
 from tuxtalk import delivery, focused_window, keyboard_output, pipeline
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk import word_cases
+from tuxtalk import text_language, word_cases
 from tuxtalk.sentence_fit import WINDOW
 
 
@@ -411,3 +411,31 @@ def test_a_german_word_said_again_fits_with_german_picked(desktop, monkeypatch, 
     desktop["around"] = said_again(ANDYS_GERMAN, word)
     dictate(monkeypatch, word.capitalize() + ".", language="de")
     assert desktop["typed"] == [word]
+
+
+ANDYS_ENGLISH_ABOVE = ("So I tested it by copying English text in the ticket text box here. "
+                       "I then selected different words and dictated them again, and it all "
+                       "worked.\n\n")
+
+
+@pytest.mark.parametrize("word", ["schon", "ganz", "funktioniert", "nächste", "wieder"])
+def test_a_german_word_said_again_under_an_english_paragraph_fits(desktop, monkeypatch, word):
+    """Issue #71: English text above the German paragraph took the German
+    word for English, which kept its capital: the sentence the cursor is in
+    decides, not the start of the box."""
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    before, after = said_again(ANDYS_ENGLISH_ABOVE + ANDYS_GERMAN, word)
+    desktop["around"] = before[-text_language.CHARS:], after[:text_language.CHARS]
+    dictate(monkeypatch, word.capitalize() + ".")
+    assert desktop["typed"] == [word]
+
+
+def test_an_english_word_in_a_short_sentence_goes_by_the_english_one_before_it(desktop,
+                                                                              monkeypatch):
+    """"So ... today." says nothing; the English sentence before it does,
+    not the German one before that, which outweighed it read as a whole."""
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    desktop["around"] = ("Ich habe das schon sehr oft gemacht und es geht jetzt. "
+                         "I am sure that it works for them. So ", " today.")
+    dictate(monkeypatch, "Happy.")
+    assert desktop["typed"] == ["happy"]
