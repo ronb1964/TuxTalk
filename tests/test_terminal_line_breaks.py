@@ -156,3 +156,23 @@ def test_kates_terminal_panel_gets_a_space_too(monkeypatch):
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: pasted.append(t) or True)
     assert delivery.inject_text("ls\xa7SHIFT_ENTER\xa7pwd", "auto") == "ok"
     assert pasted == ["ls pwd"]
+
+
+@pytest.mark.parametrize("terminal, pasted", [(True, ["ls pwd"]), (None, ["ls", "pwd"]),
+                                              (False, ["ls", "pwd"])])
+def test_a_window_the_desktop_cant_name_is_asked_of_the_accessibility_bus(
+        monkeypatch, terminal, pasted):
+    """GNOME without TuxTalk's extension can't say which window has the
+    focus: a line break there went into a terminal as Enter and ran the
+    first half. The accessibility bus knowing it for a terminal is enough;
+    not knowing keeps the line break for any other app."""
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    monkeypatch.setattr(delivery, "determine_injection_method", lambda m: ("paste", "test"))
+    monkeypatch.setattr(focused_window, "look", lambda: (None, None))
+    monkeypatch.setattr(focused_window, "window_class", lambda: None)
+    monkeypatch.setattr(focused_window, "unknown_is_terminal", lambda: terminal)
+    got = []
+    monkeypatch.setattr(keyboard_output, "paste_text", lambda t: got.append(t) or True)
+    delivery.inject_text("ls\xa7SHIFT_ENTER\xa7pwd", "auto")
+    assert got == pasted
