@@ -4,7 +4,7 @@ each say what happens when no app fits (the words are typed) or several fit
 equally (a note names them)."""
 from dataclasses import dataclass
 
-from . import app_finder, notices
+from . import app_finder, keyboard_output, notices
 from .app_commands import OpenRequest
 from .logger import setup_logger
 
@@ -45,7 +45,10 @@ def find(request: OpenRequest, strict: bool = False) -> Match:
 
 def say_tie(match: Match, action: str, nothing_done: str, beeps_on: bool) -> None:
     """Several apps fit the voice command *action* equally: logged by their
-    ids, never the words said, and a note names them, ending *nothing_done*."""
+    ids, never the words said, and a note names them, ending *nothing_done*.
+    Nothing after Esc, which beeped its own cancel."""
+    if keyboard_output.esc_stopped(f"{action}: a tie"):
+        return
     logger.info(f"Voice command: {action}, but these fit equally: "
                 + ", ".join(e.app_id for e in match.entries))
     label = tie_label(match.entries) + " Say the full name."

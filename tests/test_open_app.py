@@ -298,6 +298,17 @@ def test_esc_after_letting_go_opens_nothing(desktop, say):
     assert desktop.launched == []
 
 
+def test_esc_after_letting_go_on_a_tie_says_nothing_more(desktop, say, monkeypatch):
+    """Esc beeped its cancel already: no label and no second beep."""
+    def apps_then_esc():
+        esc()
+        return [KONSOLE, KITTY]
+    monkeypatch.setattr(app_finder, "installed_apps", apps_then_esc)
+    desktop.defaults = {}
+    say("open terminal")
+    assert desktop.floated == [] and desktop.notified == [] and CANCEL_BEEP not in desktop.beeps
+
+
 def test_esc_before_the_command_is_found_brings_nothing_forward(desktop, say, monkeypatch):
     def apps_then_esc():
         esc()
