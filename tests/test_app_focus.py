@@ -381,3 +381,24 @@ def test_an_error_inside_the_kwin_script_is_said_not_taken_for_no_window():
     """)
     *_, method, error = calls[-1]
     assert method == "Failed" and "window gone" in error
+
+
+def test_an_answer_connection_that_cant_serve_is_closed(monkeypatch):
+    """A refused registration left a session-bus connection open for each
+    "open" command."""
+    from gi.repository import GLib, Gio
+    made = []
+    connect = Gio.DBusConnection.new_for_address_sync
+
+    def recorded(*args):
+        made.append(connect(*args))
+        return made[-1]
+
+    def refuse(*args):
+        raise GLib.Error("the object path is taken")
+    monkeypatch.setattr(Gio.DBusConnection, "new_for_address_sync", recorded)
+    for method in ("register_object_with_closures2", "register_object"):
+        monkeypatch.setattr(Gio.DBusConnection, method, refuse, raising=False)
+    with pytest.raises(GLib.Error):
+        kwin_activate._Answer()
+    assert made and made[0].is_closed()

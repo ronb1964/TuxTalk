@@ -104,7 +104,9 @@ def build_script(desktop_file: str, classes, reply_to: str) -> str:
 class _Answer:
     """The private session-bus connection the script answers on (see the
     module's docstring), taking calls only while wait() runs. A script that
-    failed may say so (Failed) instead of answering."""
+    failed may say so (Failed) instead of answering. Any session process
+    could answer in its place, at worst starting an app already open or
+    not starting one: no more than it could do itself."""
 
     def __init__(self):
         """Connect and serve the Answer and Failed methods. Raises GLib.Error
@@ -125,7 +127,11 @@ class _Answer:
             # (Ubuntu 22.04's 2.72) has only register_object.
             register = getattr(self._bus, "register_object_with_closures2",
                                self._bus.register_object)
-            register(ANSWER_PATH, interface, self._on_answer, None, None)
+            try:
+                register(ANSWER_PATH, interface, self._on_answer, None, None)
+            except GLib.Error:
+                self._bus.close_sync(None)
+                raise
         finally:
             self._context.pop_thread_default()
 

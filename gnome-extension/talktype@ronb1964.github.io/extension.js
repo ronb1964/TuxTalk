@@ -331,6 +331,8 @@ const AppFocus = {
     // Bring forward the window of the menu entry *appId* ("firefox.desktop")
     // used last, as clicking it in the dash does. False when it has none
     // (not running, or only in the background): TuxTalk then starts it.
+    // Any process on the session bus can call this, deliberately: raising
+    // an app's window asks no more trust than launching the app does.
     ActivateApp(appId) {
         const app = Shell.AppSystem.get_default().lookup_app(appId);
         // Most recently used first; a splash screen or tooltip isn't one to show.
