@@ -22,6 +22,7 @@ from .ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_b
 
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)
+from .i18n import tr
 from .logger import setup_logger
 from .portaudio_setup import portaudio_installed
 from .splash_screen import SplashScreen, fade_in
@@ -61,14 +62,16 @@ def _helper_update_explanation(running, reason, lights_only):
     Lock on KDE when that's all (*lights_only*); else typing, which can't
     work yet and which the update sets up too."""
     if reason == "keys":
-        goal, why = "your dictation keys work", secure_input.outdated_reason(running)
+        goal = tr("Update the hotkey helper so your dictation keys work.")
+        why = secure_input.outdated_reason(running)
     elif lights_only:
-        goal, why = "Num Lock stays on", secure_input.lock_lights_reason(running)
+        goal = tr("Update the hotkey helper so Num Lock stays on.")
+        why = secure_input.lock_lights_reason(running)
     else:
-        goal, why = ("TuxTalk can type into your apps",
-                     "Without it, dictated text can't be typed into your applications")
-    return (f'<span><b>Update the hotkey helper so {goal}.</b>\n'
-            f'{GLib.markup_escape_text(why)}.\nClick "Update Helper" below.</span>')
+        goal = tr("Update the hotkey helper so TuxTalk can type into your apps.")
+        why = tr("Without it, dictated text can't be typed into your applications")
+    return (f'<span><b>{goal}</b>\n{GLib.markup_escape_text(why)}.\n'
+            + tr('Click "Update Helper" below.') + '</span>')
 
 
 def _no_keyboard_label():
@@ -204,11 +207,11 @@ def _fix_typing_steps():
     cancelled = not fixed and "cancelled" in message.lower()
     if fixed:
         logger.info("Typing and hotkey permissions set up")
-        results = ["✅ Device permissions configured"]
+        results = [tr("✅ Device permissions configured")]
     else:
         logger.warning(f"Permission setup result: {message}")
-        results = (["⚠️ Permissions setup cancelled"] if cancelled
-                   else [f"❌ Permissions: {message}"])
+        results = ([tr("⚠️ Permissions setup cancelled")] if cancelled
+                   else [tr("❌ Permissions: {message}").format(message=message)])
     return {"results": results, "typing_set_up": fixed, "cancelled": cancelled,
             "needs_restart": needs_restart if fixed else False,
             "sees_no_keyboard": fixed and helper_sees_no_keyboard(secure_input.helper_hello())}
@@ -253,7 +256,7 @@ def _required_step(title, explain, status, action, details, button_label, toolti
     box.pack_start(status_label, False, False, 0)
 
     what_label = Gtk.Label()
-    what_label.set_markup(f'<b>What "{action}" does:</b>')
+    what_label.set_markup(tr('<b>What "{action}" does:</b>').format(action=action))
     what_label.set_halign(Gtk.Align.START)
     what_label.set_margin_start(10)
     what_label.set_margin_top(10)
@@ -369,8 +372,8 @@ class WelcomeDialog:
         # Typing and the keys work, and the update is for Num Lock alone:
         # skipping it costs that, not dictation.
         self.update_for_lights_only = has_access and self.helper_update_reason == "lights"
-        self._fix_label = ("🔧 Update Helper" if self.outdated_helper is not None
-                           else "🔧 Fix Typing (Recommended)")
+        self._fix_label = (tr("🔧 Update Helper") if self.outdated_helper is not None
+                           else tr("🔧 Fix Typing (Recommended)"))
 
         # PortAudio records the audio.
         self.needs_portaudio_install = not portaudio_installed()
@@ -414,7 +417,7 @@ class WelcomeDialog:
 
     def _build_dialog(self):
         """Build the GTK dialog with appropriate content."""
-        self.dialog = Gtk.Dialog(title="Welcome to TuxTalk!")
+        self.dialog = Gtk.Dialog(title=tr("Welcome to TuxTalk!"))
         # Resizable, and capped to the screen when it's created (the realize
         # hook's window_fit.fit_window_to_screen), so the footer (Set it up
         # button) is always reachable. The content below is in a
@@ -486,17 +489,17 @@ class WelcomeDialog:
         # Packed after the footer, so it sits just above it: the optional
         # features under the fold don't get missed.
         content.pack_end(more_below_bar(
-            scrolled, tooltip="There's more on this page, including optional features"),
+            scrolled, tooltip=tr("There's more on this page, including optional features")),
             False, False, 0)
 
     def _build_header(self, vbox):
         """The title, a subtitle and what TuxTalk does, for a first look."""
         header = Gtk.Label()
-        header.set_markup('<span size="x-large"><b>🎙️ Welcome to TuxTalk!</b></span>')
+        header.set_markup(tr('<span size="x-large"><b>🎙️ Welcome to TuxTalk!</b></span>'))
         vbox.pack_start(header, False, False, 0)
 
         subtitle = Gtk.Label()
-        subtitle.set_markup('<span size="medium">Voice dictation for Linux</span>')
+        subtitle.set_markup(tr('<span size="medium">Voice dictation for Linux</span>'))
         subtitle.set_opacity(0.85)
         vbox.pack_start(subtitle, False, False, 0)
 
@@ -507,13 +510,13 @@ class WelcomeDialog:
         """Build the base content (shown in all scenarios)."""
         main_desc = Gtk.Label()
         main_desc.set_markup(
-            '<span size="medium">Private dictation that runs entirely on your computer.</span>')
+            tr('<span size="medium">Private dictation that runs entirely on your computer.</span>'))
         main_desc.set_line_wrap(False)
         main_desc.set_justify(Gtk.Justification.CENTER)
         vbox.pack_start(main_desc, False, False, 10)
 
         features_label = Gtk.Label()
-        features_label.set_markup('<span size="large"><b>✨ Key Features</b></span>')
+        features_label.set_markup(tr('<span size="large"><b>✨ Key Features</b></span>'))
         features_label.set_halign(Gtk.Align.START)
         vbox.pack_start(features_label, False, False, 5)
 
@@ -522,13 +525,14 @@ class WelcomeDialog:
         features_box.set_margin_top(5)
 
         hold = GLib.markup_escape_text(config.saved_hold_key())      # a hand edit may hold "&"
-        hotkey_hint = "your desktop assigns the key" if self.is_flatpak else f"default: {hold} key"
+        hotkey_hint = (tr("your desktop assigns the key") if self.is_flatpak
+                       else tr("default: {key} key").format(key=hold))
         features = [
-            f"🎤 <b>Hold-to-talk dictation</b> ({hotkey_hint})",
-            "🗣️ <b>Voice commands:</b> \"period\", \"comma\", \"new paragraph\"",
-            "🤖 <b>Powered by OpenAI's Whisper or NVIDIA's Parakeet</b>",
-            "🔒 <b>100% local</b> - your voice never leaves your computer",
-            "⚙️ <b>Configurable</b> hotkeys and preferences"
+            tr("🎤 <b>Hold-to-talk dictation</b> ({hint})").format(hint=hotkey_hint),
+            tr("🗣️ <b>Voice commands:</b> \"period\", \"comma\", \"new paragraph\""),
+            tr("🤖 <b>Powered by OpenAI's Whisper or NVIDIA's Parakeet</b>"),
+            tr("🔒 <b>100% local</b> - your voice never leaves your computer"),
+            tr("⚙️ <b>Configurable</b> hotkeys and preferences"),
         ]
 
         for feature in features:
@@ -548,7 +552,7 @@ class WelcomeDialog:
 
         # How it works: the whole of what a new user needs to know.
         quickstart_label = Gtk.Label()
-        quickstart_label.set_markup('<span size="large"><b>💡 How It Works</b></span>')
+        quickstart_label.set_markup(tr('<span size="large"><b>💡 How It Works</b></span>'))
         quickstart_label.set_halign(Gtk.Align.START)
         vbox.pack_start(quickstart_label, False, False, 5)
 
@@ -556,14 +560,14 @@ class WelcomeDialog:
         quickstart_box.set_margin_start(20)
         quickstart_box.set_margin_top(5)
 
-        key = ("your Hold-to-talk key" if self.is_flatpak
-               else f"<b>{hold}</b> (or a key you pick next)")
+        key = (tr("your Hold-to-talk key") if self.is_flatpak
+               else tr("<b>{key}</b> (or a key you pick next)").format(key=hold))
         tips = [
-            f"1. Hold {key}",
-            "2. Talk",
-            "3. Let go: your words are typed where your cursor is",
-            "Settings and Help are in the TuxTalk menu "
-            f"({GLib.markup_escape_text(extension_helper.menu_location())})",
+            tr("1. Hold {key}").format(key=key),
+            tr("2. Talk"),
+            tr("3. Let go: your words are typed where your cursor is"),
+            tr("Settings and Help are in the TuxTalk menu ({where})").format(
+                where=GLib.markup_escape_text(extension_helper.menu_location())),
         ]
 
         for tip in tips:
@@ -622,14 +626,14 @@ class WelcomeDialog:
         # Optional Features: the GNOME extension is the only one
         if self.offer_extension:
             optional_label = Gtk.Label()
-            optional_label.set_markup('<span size="large"><b>⚙️ Optional Features</b></span>')
+            optional_label.set_markup(tr('<span size="large"><b>⚙️ Optional Features</b></span>'))
             optional_label.set_halign(Gtk.Align.START)
             vbox.pack_start(optional_label, False, False, 5)
 
             self._build_gnome_extension_option(vbox)
 
             note = Gtk.Label()
-            note.set_markup('<span>💡 <i>You can change these anytime in Preferences</i></span>')
+            note.set_markup(tr('<span>💡 <i>You can change these anytime in Preferences</i></span>'))
             note.set_halign(Gtk.Align.START)
             note.set_margin_top(10)
             note.set_opacity(0.85)
@@ -638,16 +642,16 @@ class WelcomeDialog:
     def _build_portaudio_setup_section(self, vbox):
         """Build the PortAudio setup section (required for audio recording)."""
         step = _required_step(
-            '⚠️ Audio Library Required',
-            '<span>TuxTalk needs PortAudio to record audio from your microphone.\n'
-            'This library is not installed on your system.</span>',
-            '❌ <span color="#f44336">PortAudio library not found</span>',
-            'Install PortAudio',
-            ["📦 Installs the PortAudio library using your package manager",
-             "🎤 Enables microphone recording for speech recognition"],
-            "📦 Install PortAudio (Recommended)",
-            "Install PortAudio library using your system's package manager.\n"
-            "This will prompt for your admin password.",
+            tr('⚠️ Audio Library Required'),
+            tr('<span>TuxTalk needs PortAudio to record audio from your microphone.\n'
+               'This library is not installed on your system.</span>'),
+            tr('❌ <span color="#f44336">PortAudio library not found</span>'),
+            tr('Install PortAudio'),
+            [tr("📦 Installs the PortAudio library using your package manager"),
+             tr("🎤 Enables microphone recording for speech recognition")],
+            tr("📦 Install PortAudio (Recommended)"),
+            tr("Install PortAudio library using your system's package manager.\n"
+               "This will prompt for your admin password."),
             self._on_install_portaudio_clicked)
         self.portaudio_initial_status = step.status
         self.install_portaudio_button = step.button
@@ -659,8 +663,8 @@ class WelcomeDialog:
         from tuxtalk.portaudio_setup import install_portaudio_with_pkexec
 
         button.set_sensitive(False)
-        button.set_label("Installing...")
-        self.portaudio_status_label.set_markup('<span>Installing PortAudio...</span>')
+        button.set_label(tr("Installing..."))
+        self.portaudio_status_label.set_markup(tr('<span>Installing PortAudio...</span>'))
         self._run_in_background(lambda: install_portaudio_with_pkexec(),
                                 lambda outcome: self._finish_install_portaudio(button, outcome))
 
@@ -669,41 +673,39 @@ class WelcomeDialog:
         if isinstance(outcome, Exception):
             logger.error(f"Error installing PortAudio: {outcome}")
             button.set_sensitive(True)
-            button.set_label("📦 Install PortAudio (Recommended)")
+            button.set_label(tr("📦 Install PortAudio (Recommended)"))
             self.portaudio_status_label.set_markup(
-                _status_markup(f"Error: {outcome}", "#f44336"))
-            self._say_it_failed("PortAudio Wasn't Installed", f"Error: {outcome}")
+                _status_markup(tr("Error: {error}").format(error=outcome), "#f44336"))
+            self._say_it_failed(tr("PortAudio Wasn't Installed"),
+                                tr("Error: {error}").format(error=outcome))
             return
         success, message = outcome
         if success:
-            button.set_label("✅ Installed!")
+            button.set_label(tr("✅ Installed!"))
             self.portaudio_initial_status.set_markup(
-                '✅ <span color="#4CAF50">PortAudio library installed</span>'
-            )
+                tr('✅ <span color="#4CAF50">PortAudio library installed</span>'))
             self.portaudio_status_label.set_markup(
-                '<span color="#4CAF50"><b>PortAudio installed!</b> '
-                'Audio recording is now available.</span>'
-            )
+                tr('<span color="#4CAF50"><b>PortAudio installed!</b> '
+                   'Audio recording is now available.</span>'))
 
             self.needs_portaudio_install = False
 
             show_message(
                 self.dialog,
                 Gtk.MessageType.INFO,
-                "PortAudio Installed!",
-                "PortAudio has been installed successfully.\n\n"
-                "TuxTalk can now record audio from your microphone for speech recognition.")
+                tr("PortAudio Installed!"),
+                tr("PortAudio has been installed successfully.\n\n"
+                   "TuxTalk can now record audio from your microphone for speech recognition."))
         else:
             button.set_sensitive(True)
-            button.set_label("📦 Install PortAudio (Recommended)")
+            button.set_label(tr("📦 Install PortAudio (Recommended)"))
 
             if "cancelled" in message.lower():
                 self.portaudio_status_label.set_markup(
-                    '<span color="#FF9800">Installation cancelled. You can try again.</span>'
-                )
+                    tr('<span color="#FF9800">Installation cancelled. You can try again.</span>'))
             else:
                 self.portaudio_status_label.set_markup(_status_markup(message, "#f44336"))
-                self._say_it_failed("PortAudio Wasn't Installed", message)
+                self._say_it_failed(tr("PortAudio Wasn't Installed"), message)
 
     def _say_it_failed(self, title, why):
         """A failed install in a message box, as success is: a screen reader
@@ -711,7 +713,7 @@ class WelcomeDialog:
         cancelled password prompt, which the user did themselves."""
         lines = [line for line in str(why).splitlines() if line.strip()][:4]
         show_message(self.dialog, Gtk.MessageType.WARNING, title,
-                     "\n".join(lines) + "\n\nYou can press the button to try again.")
+                     "\n".join(lines) + "\n\n" + tr("You can press the button to try again."))
 
     def _run_in_background(self, work, finish):
         """Run blocking *work* on a thread, then *finish(outcome)* on the GTK thread.
@@ -766,30 +768,32 @@ class WelcomeDialog:
         from tuxtalk.secure_input import fallback_note, fix_description
         lines, needs_restart = fix_description()
         details = [f"🔧 {GLib.markup_escape_text(line)}" for line in lines]
-        details.append("🔄 Restart your computer to apply (logging out is often not enough)"
-                       if needs_restart else "✓ No restart needed")
+        details.append(tr("🔄 Restart your computer to apply (logging out is often not enough)")
+                       if needs_restart else tr("✓ No restart needed"))
         if self.outdated_helper is not None:
             title, status = (
-                ('🔵 Hotkey Helper Update Recommended', "⚠ A hotkey helper update keeps Num Lock on")
+                (tr('🔵 Hotkey Helper Update Recommended'),
+                 tr("⚠ A hotkey helper update keeps Num Lock on"))
                 if self.update_for_lights_only else
-                ('🔴 Hotkey Helper Update Required', "❌ The hotkey helper needs an update"))
-            action = "Update Helper"
+                (tr('🔴 Hotkey Helper Update Required'),
+                 tr("❌ The hotkey helper needs an update")))
+            action = tr("Update Helper")
             explain = _helper_update_explanation(self.outdated_helper, self.helper_update_reason,
                                                  self.update_for_lights_only)
         else:
-            title, status = '🔴 Typing Setup Required', "❌ Input device permissions needed"
-            action = "Fix Typing"
-            explain = ('<span><b>This step is required for TuxTalk to work.</b>\n'
-                       'Without this setup, dictated text cannot be typed into your '
-                       'applications.\n'
-                       + ('Click "Fix Typing" below, then restart your computer.'
-                          if needs_restart else 'Click "Fix Typing" below.')
+            title, status = tr('🔴 Typing Setup Required'), tr("❌ Input device permissions needed")
+            action = tr("Fix Typing")
+            explain = ('<span>' + tr('<b>This step is required for TuxTalk to work.</b>\n'
+                                     'Without this setup, dictated text cannot be typed into '
+                                     'your applications.') + '\n'
+                       + (tr('Click "Fix Typing" below, then restart your computer.')
+                          if needs_restart else tr('Click "Fix Typing" below.'))
                        + '</span>')
         step = _required_step(
             title, explain, status,                 # Fix Typing updates the status
             action, details, self._fix_label,
-            "Lets TuxTalk type into your apps and hear its hotkeys.\n"
-            "This will prompt for your admin password.",
+            tr("Lets TuxTalk type into your apps and hear its hotkeys.\n"
+               "This will prompt for your admin password."),
             self._on_fix_typing_clicked)
         self._typing_step_status = step.status
         self.fix_typing_button = step.button
@@ -809,12 +813,12 @@ class WelcomeDialog:
         # virtual keyboard, so it needs these permissions too.
         alt_note = Gtk.Label()
         alt_note.set_markup(
-            '<span><i>💡 If you skip this, dictation still works, but Num Lock can go off\n'
-            '   after each dictation until the helper is updated.</i></span>'
+            tr('<span><i>💡 If you skip this, dictation still works, but Num Lock can go off\n'
+               '   after each dictation until the helper is updated.</i></span>')
             if self.update_for_lights_only else
-            '<span><i>💡 If you skip this, TuxTalk can\'t type into other apps, but every\n'
-            '   dictation is kept in Recent Dictations in the TuxTalk menu to copy and '
-            'paste.</i></span>')
+            tr('<span><i>💡 If you skip this, TuxTalk can\'t type into other apps, but every\n'
+               '   dictation is kept in Recent Dictations in the TuxTalk menu to copy and '
+               'paste.</i></span>'))
         alt_note.set_halign(Gtk.Align.START)
         alt_note.set_margin_start(10)
         alt_note.set_margin_top(8)
@@ -844,9 +848,9 @@ class WelcomeDialog:
                 self._continue_without_typing()
         elif self.needs_portaudio_install:
             self._continue_without(
-                "Recording isn't set up yet",
-                "Without PortAudio TuxTalk can't hear your microphone. Go back and "
-                "click Install PortAudio, or continue and install it later.")
+                tr("Recording isn't set up yet"),
+                tr("Without PortAudio TuxTalk can't hear your microphone. Go back and "
+                   "click Install PortAudio, or continue and install it later."))
         else:
             self.dialog.response(Gtk.ResponseType.OK)
 
@@ -856,29 +860,29 @@ class WelcomeDialog:
         otherwise stay on this screen."""
         if self.update_for_lights_only:
             self._continue_without(
-                "The hotkey helper isn't updated yet",
-                "Until it is, Num Lock can go off after each dictation. Go back and click "
-                "Update Helper, or continue and update it later: Preferences, System, "
-                "Show system check.")
+                tr("The hotkey helper isn't updated yet"),
+                tr("Until it is, Num Lock can go off after each dictation. Go back and click "
+                   "Update Helper, or continue and update it later: Preferences, System, "
+                   "Show system check."))
             return
         self._continue_without(
-            "Typing isn't set up yet",
-            "Without it your dictation key and typing won't work. Go back and "
-            "click Fix Typing, or continue and set it up later in Preferences.")
+            tr("Typing isn't set up yet"),
+            tr("Without it your dictation key and typing won't work. Go back and "
+               "click Fix Typing, or continue and set it up later in Preferences."))
 
     def _continue_without(self, title, text):
         """Warn that a required step was skipped: Continue Anyway goes on,
         Go Back stays on this screen."""
         answer = show_message(
             self.dialog, Gtk.MessageType.WARNING, title, text,
-            [("Go Back", Gtk.ResponseType.CANCEL), ("Continue Anyway", Gtk.ResponseType.OK)])
+            [(tr("Go Back"), Gtk.ResponseType.CANCEL), (tr("Continue Anyway"), Gtk.ResponseType.OK)])
         if answer == Gtk.ResponseType.OK:
             self.dialog.response(Gtk.ResponseType.OK)
 
     def _on_fix_typing_clicked(self, button):
         """Handle the Fix Typing button click: the typing and hotkey permissions."""
         button.set_sensitive(False)
-        button.set_label("Setting up...")
+        button.set_label(tr("Setting up..."))
         self.typing_status_label.set_markup('<span>Setting up typing...</span>')
         self._run_in_background(_fix_typing_steps,
                                 lambda outcome: self._finish_fix_typing(button, outcome))
@@ -894,14 +898,15 @@ class WelcomeDialog:
             else:
                 self._on_set_it_up(None)    # what's left: PortAudio, then OK
         elif isinstance(outcome, Exception):
-            self._say_it_failed(self._fix_failed_title(), f"Error: {outcome}")
+            self._say_it_failed(self._fix_failed_title(),
+                                tr("Error: {error}").format(error=outcome))
         elif not outcome["typing_set_up"] and not outcome["cancelled"]:
             self._say_it_failed(self._fix_failed_title(), "\n".join(outcome["results"]))
 
     def _fix_failed_title(self):
         """The failure box's title: the button said Update Helper or Fix Typing."""
-        return ("The Hotkey Helper Wasn't Updated" if self.outdated_helper is not None
-                else "Typing Setup Didn't Work")
+        return (tr("The Hotkey Helper Wasn't Updated") if self.outdated_helper is not None
+                else tr("Typing Setup Didn't Work"))
 
     def _report_fix_typing(self, button, outcome):
         """Show the result of Fix Typing (GTK thread)."""
@@ -910,7 +915,7 @@ class WelcomeDialog:
             button.set_sensitive(True)
             button.set_label(self._fix_label)
             self.typing_status_label.set_markup(
-                _status_markup(f"Error: {outcome}", "#f44336"))
+                _status_markup(tr("Error: {error}").format(error=outcome), "#f44336"))
             return
 
         if outcome["typing_set_up"]:
@@ -923,56 +928,57 @@ class WelcomeDialog:
         elif self.typing_set_up and self.update_for_lights_only:
             self._report_lights_update(button)
         elif self.typing_set_up:
-            button.set_label("✅ Fixed!")
+            button.set_label(tr("✅ Fixed!"))
             button.set_sensitive(False)  # Disable - no more action needed
             # Or the status line above the button still says "needed".
             if self._typing_step_status is not None:
-                self._typing_step_status.set_markup("✅ Input device permissions OK")
+                self._typing_step_status.set_markup(tr("✅ Input device permissions OK"))
 
-            restart_note = " Restart your computer to complete." if needs_restart else ""
+            restart_note = " " + tr("Restart your computer to complete.") if needs_restart else ""
             self.typing_status_label.set_markup(
-                f'<span color="#4CAF50"><b>✓ Ready!</b> Permissions set.{restart_note}</span>'
+                tr('<span color="#4CAF50"><b>✓ Ready!</b> Permissions set.{restart}</span>').format(
+                    restart=restart_note)
             )
 
             show_message(self.dialog,
                          Gtk.MessageType.INFO,
-                         "Typing Setup Complete!",
-                         ("A restart will be needed to activate this — but finish "
-                          "setup first. You'll be reminded at the end.\n\n"
+                         tr("Typing Setup Complete!"),
+                         (tr("A restart will be needed to activate this — but finish "
+                             "setup first. You'll be reminded at the end.") + "\n\n"
                           if needs_restart else "")
-                         + "TuxTalk can now type directly into your applications!")
+                         + tr("TuxTalk can now type directly into your applications!"))
         else:
             # Failed or cancelled: show what went wrong and let the user try again.
             button.set_sensitive(True)
             button.set_label(self._fix_label)
-            result_text = "\n".join(outcome["results"]) or "Setup was cancelled"
+            result_text = "\n".join(outcome["results"]) or tr("Setup was cancelled")
             self.typing_status_label.set_markup(_status_markup(result_text, "#FF9800"))
 
     def _report_lights_update(self, button):
         """Update Helper worked where only Num Lock needed it: typing was set
         up already, so it's the hotkey helper that's said to be done."""
-        button.set_label("✅ Updated!")
+        button.set_label(tr("✅ Updated!"))
         button.set_sensitive(False)
         if self._typing_step_status is not None:
-            self._typing_step_status.set_markup("✅ Hotkey helper updated")
+            self._typing_step_status.set_markup(tr("✅ Hotkey helper updated"))
         self.typing_status_label.set_markup(
-            '<span color="#4CAF50"><b>✓ Ready!</b> Hotkey helper updated.</span>')
-        show_message(self.dialog, Gtk.MessageType.INFO, "Hotkey Helper Updated",
-                     "Num Lock and Caps Lock now stay as they were after each dictation.")
+            tr('<span color="#4CAF50"><b>✓ Ready!</b> Hotkey helper updated.</span>'))
+        show_message(self.dialog, Gtk.MessageType.INFO, tr("Hotkey Helper Updated"),
+                     tr("Num Lock and Caps Lock now stay as they were after each dictation."))
 
     def _report_no_keyboard(self, button):
         """Fix Typing worked, but the hotkey helper it installed reads no
         keyboard: typing works, the dictation keys don't, and no "Ready"."""
         from .uinput_helper import HELPER_SEES_NO_KEYBOARD
         logger.warning("Fix Typing: the hotkey helper reads no keyboard")
-        button.set_label("✅ Typing Set Up")
+        button.set_label(tr("✅ Typing Set Up"))
         button.set_sensitive(False)
         if self._typing_step_status is not None:
-            self._typing_step_status.set_markup("✅ Typing permissions OK")
+            self._typing_step_status.set_markup(tr("✅ Typing permissions OK"))
         self.typing_status_label.set_markup(
             _status_markup(f"{HELPER_SEES_NO_KEYBOARD}.", WARNING_AMBER))
         # In a box: "Set it up" goes straight on afterwards, past the line.
-        show_message(self.dialog, Gtk.MessageType.WARNING, "The dictation keys can't work yet",
+        show_message(self.dialog, Gtk.MessageType.WARNING, tr("The dictation keys can't work yet"),
                      f"{HELPER_SEES_NO_KEYBOARD}.")
 
     def _build_gnome_extension_option(self, vbox):
@@ -984,14 +990,14 @@ class WelcomeDialog:
         self.extension_check = Gtk.CheckButton()
         self.extension_check.get_style_context().add_class('welcome-checkbox')
         ext_label = Gtk.Label()
-        ext_label.set_markup('📦 <b>Install GNOME Extension</b> <span size="small">(~10KB)</span>')
+        ext_label.set_markup(tr('📦 <b>Install GNOME Extension</b> <span size="small">(~10KB)</span>'))
         ext_label.set_halign(Gtk.Align.START)
         self.extension_check.add(ext_label)
         self.extension_check.set_tooltip_text(
-            "Install native GNOME Shell extension for enhanced integration.\n"
-            "Adds TuxTalk's menu to the top bar, and keeps the dictation keys from "
-            "reaching other apps.\n"
-            "Lightweight (~10KB) and requires logging out/in after installation."
+            tr("Install native GNOME Shell extension for enhanced integration.\n"
+               "Adds TuxTalk's menu to the top bar, and keeps the dictation keys from "
+               "reaching other apps.\n"
+               "Lightweight (~10KB) and requires logging out/in after installation.")
         )
         ext_box.pack_start(self.extension_check, False, False, 0)
 
@@ -1003,11 +1009,11 @@ class WelcomeDialog:
             self.extension_check.set_active(True)
             no_tray = Gtk.Label(xalign=0)
             no_tray.set_markup(
-                f'<span color="{WARNING_AMBER}"><b>⚠️ Recommended here: this desktop has no '
-                'system tray.</b>\n'
-                'Without the extension, TuxTalk has no menu on screen. Its menu '
-                '(Preferences, Transcribe a File and more) then opens only when you '
-                'start TuxTalk again from your apps.</span>')
+                f'<span color="{WARNING_AMBER}">'
+                + tr('<b>⚠️ Recommended here: this desktop has no system tray.</b>\n'
+                     'Without the extension, TuxTalk has no menu on screen. Its menu '
+                     '(Preferences, Transcribe a File and more) then opens only when you '
+                     'start TuxTalk again from your apps.') + '</span>')
             no_tray.set_line_wrap(True)
             no_tray.set_max_width_chars(60)
             no_tray.set_margin_start(30)
@@ -1017,13 +1023,13 @@ class WelcomeDialog:
             ext_box.pack_start(no_tray, False, False, 0)
 
         gnome_badge = Gtk.Label()
-        gnome_badge.set_markup('<b>GNOME Desktop Detected!</b>')
+        gnome_badge.set_markup(tr('<b>GNOME Desktop Detected!</b>'))
         gnome_badge.set_halign(Gtk.Align.START)
         gnome_badge.set_margin_start(30)
         ext_box.pack_start(gnome_badge, False, False, 0)
 
         ext_desc = Gtk.Label()
-        ext_desc.set_markup('Add native desktop integration to your GNOME panel:')
+        ext_desc.set_markup(tr('Add native desktop integration to your GNOME panel:'))
         ext_desc.set_halign(Gtk.Align.START)
         ext_desc.set_margin_start(30)
         ext_desc.set_margin_top(5)
@@ -1031,9 +1037,9 @@ class WelcomeDialog:
         ext_box.pack_start(ext_desc, False, False, 0)
 
         ext_benefits = [
-            "🔵 Panel indicator showing recording state",
-            "🎮 Service start/stop controls",
-            "✨ Visual feedback and notifications"
+            tr("🔵 Panel indicator showing recording state"),
+            tr("🎮 Service start/stop controls"),
+            tr("✨ Visual feedback and notifications"),
         ]
 
         ext_benefits_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
@@ -1050,7 +1056,8 @@ class WelcomeDialog:
 
         logout_note = Gtk.Label()
         logout_note.set_markup(
-            '<span style="italic">(Requires logging out and back in after installation)</span>')
+            tr('<span style="italic">(Requires logging out and back in after installation)'
+               '</span>'))
         logout_note.set_halign(Gtk.Align.START)
         logout_note.set_margin_start(30)
         logout_note.set_margin_top(3)
@@ -1071,15 +1078,14 @@ class WelcomeDialog:
             # "continue" — only quit. The AppImage download button sits above.
             next_label = Gtk.Label()
             next_label.set_markup(
-                '<span foreground="#ff6b6b"><b>This Flatpak can’t run on your '
-                'desktop — get one of the packages above, then quit.</b></span>'
-            )
+                tr('<span foreground="#ff6b6b"><b>This Flatpak can’t run on your '
+                   'desktop — get one of the packages above, then quit.</b></span>'))
             next_label.set_halign(Gtk.Align.CENTER)
             next_label.set_line_wrap(True)
             next_label.set_margin_top(10)
             vbox.pack_start(next_label, False, False, 0)
 
-            quit_btn = Gtk.Button(label="Quit TuxTalk")
+            quit_btn = Gtk.Button(label=tr("Quit TuxTalk"))
             quit_btn.set_size_request(200, 40)
             # Neutral secondary style: a clear button, but understated so it
             # doesn't fight the red warning or the blue primary download button.
@@ -1095,18 +1101,18 @@ class WelcomeDialog:
         next_label = Gtk.Label()
         if self.is_flatpak:
             next_label.set_markup(
-                '<span><b>Next:</b> TuxTalk downloads your speech model, then starts '
-                'and prompts you to set your dictation key.</span>')
+                tr('<span><b>Next:</b> TuxTalk downloads your speech model, then starts '
+                   'and prompts you to set your dictation key.</span>'))
         else:
-            next_label.set_markup('<span><b>Next:</b> You\'ll test your hotkeys to ensure '
-                                  'they work correctly</span>')
+            next_label.set_markup(tr('<span><b>Next:</b> You\'ll test your hotkeys to ensure '
+                                     'they work correctly</span>'))
         next_label.set_halign(Gtk.Align.START)
         next_label.set_line_wrap(True)
         next_label.set_margin_top(10)
         next_label.set_opacity(0.85)
         vbox.pack_start(next_label, False, False, 0)
 
-        continue_btn = Gtk.Button(label="Set it up")
+        continue_btn = Gtk.Button(label=tr("Set it up"))
         continue_btn.set_size_request(200, 40)
         continue_btn.get_style_context().add_class("suggested-action")
         continue_btn.connect("clicked", self._on_set_it_up)
