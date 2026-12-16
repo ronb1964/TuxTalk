@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:50-0500\n"
+"POT-Creation-Date: 2026-12-16 14:53-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -119,6 +119,49 @@ msgstr "TuxTalk est encore en cours de copie"
 #: appimage_copy.py
 msgid "Your disk is taking a while. Wait a minute, then restart your computer yourself to finish setup."
 msgstr "Votre disque prend un peu de temps. Attendez une minute, puis redémarrez vous-même votre ordinateur pour terminer la configuration."
+
+#: autostart.py
+msgid "Start TuxTalk automatically when you log in"
+msgstr "Démarrer TuxTalk automatiquement à l'ouverture de session"
+
+#: chunk_meter.py
+msgid "Hearing you talk"
+msgstr "Je vous entends parler"
+
+#: chunk_meter.py
+#, python-brace-format
+msgid "Quiet for {quiet} s. At {pause} s it types what you said"
+msgstr "Silence depuis {quiet} s. À {pause} s, il écrit ce que vous avez dit"
+
+#: chunk_meter.py
+msgid "Waiting for you to talk"
+msgstr "En attente de votre voix"
+
+#: chunk_meter.py
+msgid "1 pause so far"
+msgstr "1 pause jusqu'ici"
+
+#: chunk_meter.py
+#, python-brace-format
+msgid "{count} pauses so far"
+msgstr "{count} pauses jusqu'ici"
+
+#: chunk_meter.py
+msgid "Test done: 1 pause found, so TuxTalk would have typed 1 phrase while you talked. If it came while you were still talking, make the pause longer."
+msgstr "Test terminé : 1 pause trouvée, TuxTalk aurait donc écrit 1 phrase pendant que vous parliez. Si elle est venue alors que vous parliez encore, allongez la pause."
+
+#: chunk_meter.py
+#, python-brace-format
+msgid "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
+msgstr "Test terminé : {count} pauses trouvées, TuxTalk aurait donc écrit {count} phrases pendant que vous parliez. Si l'une est venue alors que vous parliez encore, allongez la pause."
+
+#: chunk_meter.py
+msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
+msgstr "Test terminé : aucune pause trouvée, tout aurait donc été écrit à la fin. Si vous avez fait une pause, raccourcissez la pause."
+
+#: chunk_meter.py
+msgid "Test stopped. It didn't hear you talk."
+msgstr "Test arrêté. Il ne vous a pas entendu parler."
 
 #: command_notices.py
 msgid "Doesn't apply in a terminal"
@@ -805,6 +848,18 @@ msgstr "{key} non appuyée : une touche de dictée est restée enfoncée"
 #, python-brace-format
 msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
 msgstr "Ctrl droit ou Alt droit semblait enfoncé depuis {seconds} secondes, et {key} serait parti en raccourci. Le texte est dans la zone : appuyez vous-même sur {key} quand vous êtes prêt."
+
+#: desktop_detect.py
+msgid "Open System Settings → Keyboard → Shortcuts, find TuxTalk under Applications, and set “Hold to talk” and “Toggle dictation”."
+msgstr "Ouvrez Configuration du système → Clavier → Raccourcis, trouvez TuxTalk sous Applications, puis définissez « Hold to talk » et « Toggle dictation »."
+
+#: desktop_detect.py
+msgid "Open Settings → Keyboard → View and Customize Shortcuts, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
+msgstr "Ouvrez Paramètres → Clavier → Afficher et personnaliser les raccourcis, trouvez TuxTalk, puis définissez « Hold to talk » et « Toggle dictation »."
+
+#: desktop_detect.py
+msgid "Open your desktop's global keyboard shortcut settings, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
+msgstr "Ouvrez les réglages des raccourcis clavier globaux de votre bureau, trouvez TuxTalk, puis définissez « Hold to talk » et « Toggle dictation »."
 
 #: desktop_shortcut_clashes.py
 #, python-brace-format
@@ -2203,6 +2258,22 @@ msgstr "Non"
 #: language_offer.py
 msgid "Yes, use both"
 msgstr "Oui, les deux"
+
+#: live_text.py
+msgid "Live text is off: your speech model runs on the processor. Your text is still typed."
+msgstr "La zone des mots est désactivée : votre modèle vocal tourne sur le processeur. Votre texte est quand même écrit."
+
+#: live_text.py
+msgid "Live text is off for now: your graphics chip is too slow for it. Your text is still typed."
+msgstr "La zone des mots est désactivée pour l'instant : votre puce graphique est trop lente pour elle. Votre texte est quand même écrit."
+
+#: live_text.py
+msgid "Live text can't show here: its box needs XWayland, which TuxTalk can't reach on this desktop. Your text is still typed."
+msgstr "La zone des mots ne peut pas s'afficher ici : elle a besoin de XWayland, que TuxTalk ne peut pas atteindre sur ce bureau. Votre texte est quand même écrit."
+
+#: live_text.py
+msgid "Live text"
+msgstr "Zone des mots"
 
 #: menu_window.py
 msgid "TuxTalk's GNOME extension is installed. After you log out and back in, TuxTalk's menu is in the top bar."
@@ -7243,6 +7314,14 @@ msgstr "Cette sauvegarde n'a pas de {items}, donc ceux de cet ordinateur sont su
 msgid "Your current settings couldn't be saved as a copy first, so nothing was changed ({error})."
 msgstr "Vos réglages actuels n'ont pas pu être copiés d'abord, donc rien n'a changé ({error})."
 
+#: settings_schema.py
+msgid "Español (first try)"
+msgstr "Español (premier essai)"
+
+#: settings_schema.py
+msgid "Français (first try)"
+msgstr "Français (premier essai)"
+
 #: setup_complete_dialog.py
 #, python-brace-format
 msgid "Say \"{0}\", \"{1}\" or \"{2}\" as you talk"
@@ -7851,6 +7930,22 @@ msgstr "La configuration de TuxTalk n'est pas terminée"
 msgid "Open TuxTalk again to finish setting it up."
 msgstr "Rouvrez TuxTalk pour terminer sa configuration."
 
+#: tray_instance.py
+msgid "An older TalkType is still running"
+msgstr "Un ancien TalkType tourne encore"
+
+#: tray_instance.py
+msgid "TuxTalk is the new name for TalkType, and only one of them can run at a time. Click the TalkType microphone icon in the system tray, choose Quit TalkType, then start TuxTalk again."
+msgstr "TuxTalk est le nouveau nom de TalkType, et un seul des deux peut tourner à la fois. Cliquez sur l'icône du microphone de TalkType dans la zone de notification, choisissez Quit TalkType, puis relancez TuxTalk."
+
+#: tray_instance.py
+msgid "TuxTalk is already running"
+msgstr "TuxTalk est déjà lancé"
+
+#: tray_instance.py
+msgid "Look for its microphone icon in the system tray. Its menu has Preferences, Help and Quit TuxTalk."
+msgstr "Cherchez l'icône du microphone dans la zone de notification. Son menu contient Préférences, Aide et Quitter TuxTalk."
+
 #: tray_items.py
 msgid "Turn Dictation On"
 msgstr "Activer la dictée"
@@ -8307,6 +8402,23 @@ msgstr "Rien n'a été supprimé : les Préférences sont encore ouvertes. Ferm
 #: uninstall.py
 msgid "Nothing was removed: TuxTalk's dictation service wouldn't stop. Restart the computer, then try Uninstall TuxTalk… again."
 msgstr "Rien n'a été supprimé : le service de dictée de TuxTalk ne voulait pas s'arrêter. Redémarrez l'ordinateur, puis réessayez Désinstaller TuxTalk…"
+
+#: update_checker.py
+msgid "Could not connect to GitHub. Check your internet connection."
+msgstr "Impossible de se connecter à GitHub. Vérifiez votre connexion Internet."
+
+#: update_checker.py
+msgid "GitHub is limiting update checks right now. Try again later."
+msgstr "GitHub limite les recherches de mises à jour en ce moment. Réessayez plus tard."
+
+#: update_checker.py
+#, python-brace-format
+msgid "GitHub couldn't give TuxTalk's release information (error {code}). Try again later."
+msgstr "GitHub n'a pas pu fournir les informations de version de TuxTalk (erreur {code}). Réessayez plus tard."
+
+#: update_checker.py
+msgid "Couldn't check for updates. Try again later."
+msgstr "Impossible de rechercher des mises à jour. Réessayez plus tard."
 
 #: update_install.py
 msgid "This release has no checksums to check the update against"

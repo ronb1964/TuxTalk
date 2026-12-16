@@ -7,6 +7,7 @@ import signal
 import sys
 
 from . import single_instance
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -124,13 +125,13 @@ def open_from_command_line(name):
 def already_running_message(older_talktype):
     """The (heading, explanation) shown when another tray holds the lock."""
     if older_talktype:
-        return ("An older TalkType is still running",
-                "TuxTalk is the new name for TalkType, and only one of them can "
-                "run at a time. Click the TalkType microphone icon in the system "
-                "tray, choose Quit TalkType, then start TuxTalk again.")
-    return ("TuxTalk is already running",
-            "Look for its microphone icon in the system tray. Its menu has "
-            "Preferences, Help and Quit TuxTalk.")
+        return (tr("An older TalkType is still running"),
+                tr("TuxTalk is the new name for TalkType, and only one of them can "
+                   "run at a time. Click the TalkType microphone icon in the system "
+                   "tray, choose Quit TalkType, then start TuxTalk again."))
+    return (tr("TuxTalk is already running"),
+            tr("Look for its microphone icon in the system tray. Its menu has "
+               "Preferences, Help and Quit TuxTalk."))
 
 
 def _show_already_running(older_talktype):

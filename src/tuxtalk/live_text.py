@@ -50,6 +50,7 @@ from . import live_settings as live
 from . import recording_state as rs
 from . import notify as notify_module
 from . import screen_message, x11_desktop
+from .i18n import tr
 from .logger import quietly, setup_logger
 
 logger = setup_logger(__name__)
@@ -59,12 +60,12 @@ INTERVAL_S = 0.4
 # Said once a session when the box can't show, over the window being
 # dictated into and as a notification: otherwise it looks like live text is
 # broken.
-ON_PROCESSOR = ("Live text is off: your speech model runs on the processor. "
-                "Your text is still typed.")
-TOO_SLOW = ("Live text is off for now: your graphics chip is too slow for it. "
-            "Your text is still typed.")
-NO_X_DISPLAY = ("Live text can't show here: its box needs XWayland, which TuxTalk "
-                "can't reach on this desktop. Your text is still typed.")
+ON_PROCESSOR = tr("Live text is off: your speech model runs on the processor. "
+                  "Your text is still typed.")
+TOO_SLOW = tr("Live text is off for now: your graphics chip is too slow for it. "
+              "Your text is still typed.")
+NO_X_DISPLAY = tr("Live text can't show here: its box needs XWayland, which TuxTalk "
+                  "can't reach on this desktop. Your text is still typed.")
 
 # Less audio than this holds a word or two at most: not worth a read.
 SHORTEST_S = 0.5
@@ -232,7 +233,7 @@ def _tell(text):
     history keeps it. The notification goes on a thread of its own: a
     notification service that hangs would hold up the typing for seconds."""
     screen_message.show_over_active_window(text)
-    _in_background(notify_module.notify, "Live text", text)
+    _in_background(notify_module.notify, tr("Live text"), text)
 
 
 def _in_background(job, *args):

@@ -7,6 +7,7 @@ with synthetic audio, without a display or a microphone.
 import math
 
 from .chunking import MIN_SPEECH_S, PauseDetector, PauseSnapshot
+from .i18n import tr
 from .logger import error_without_words, setup_logger
 
 logger = setup_logger(__name__)
@@ -83,30 +84,31 @@ class PauseTest:
         snap = self.snapshot()
         detector = self._detector
         if snap.talking:
-            now = "Hearing you talk"
+            now = tr("Hearing you talk")
         elif detector.speech_time >= MIN_SPEECH_S:
-            now = (f"Quiet for {snap.silence_s:.1f} s. At {detector.pause_seconds:.1f} s "
-                   "it types what you said")
+            now = tr("Quiet for {quiet} s. At {pause} s it types what you said").format(
+                quiet=f"{snap.silence_s:.1f}", pause=f"{detector.pause_seconds:.1f}")
         else:
-            now = "Waiting for you to talk"
+            now = tr("Waiting for you to talk")
         if not snap.cuts:
             return now
-        return f"{now} · {_pauses(snap.cuts)} so far"
+        so_far = (tr("1 pause so far") if snap.cuts == 1
+                  else tr("{count} pauses so far").format(count=snap.cuts))
+        return f"{now} · {so_far}"
 
     def result_text(self) -> str:
         """What the test found, for when it stops: the count, what it means,
         and what to change if it's wrong."""
         cuts = self.snapshot().cuts
+        if cuts == 1:
+            return tr("Test done: 1 pause found, so TuxTalk would have typed 1 phrase while "
+                      "you talked. If it came while you were still talking, make the pause "
+                      "longer.")
         if cuts:
-            phrases = "1 phrase" if cuts == 1 else f"{cuts} phrases"
-            return (f"Test done: {_pauses(cuts)} found, so TuxTalk would have typed "
-                    f"{phrases} while you talked. If one came while you were still "
-                    "talking, make the pause longer.")
+            return tr("Test done: {count} pauses found, so TuxTalk would have typed {count} "
+                      "phrases while you talked. If one came while you were still talking, "
+                      "make the pause longer.").format(count=cuts)
         if self._heard_speech:
-            return ("Test done: no pauses found, so everything would have been typed "
-                    "at the end. If you did pause, make the pause shorter.")
-        return "Test stopped. It didn't hear you talk."
-
-
-def _pauses(count: int) -> str:
-    return "1 pause" if count == 1 else f"{count} pauses"
+            return tr("Test done: no pauses found, so everything would have been typed at "
+                      "the end. If you did pause, make the pause shorter.")
+        return tr("Test stopped. It didn't hear you talk.")

@@ -5,6 +5,7 @@ keys, typing and windows work differently on each.
 
 import os
 
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -80,13 +81,13 @@ def flatpak_hotkey_hint() -> str:
     the user is sent to the place the keys actually live."""
     de = get_desktop_environment()
     if de == 'kde':
-        return ("Open System Settings → Keyboard → Shortcuts, find TuxTalk under "
-                "Applications, and set “Hold to talk” and “Toggle dictation”.")
+        return tr("Open System Settings → Keyboard → Shortcuts, find TuxTalk under "
+                  "Applications, and set “Hold to talk” and “Toggle dictation”.")
     if de == 'gnome':
-        return ("Open Settings → Keyboard → View and Customize Shortcuts, find "
-                "TuxTalk, and set “Hold to talk” and “Toggle dictation”.")
-    return ("Open your desktop's global keyboard shortcut settings, find TuxTalk, "
-            "and set “Hold to talk” and “Toggle dictation”.")
+        return tr("Open Settings → Keyboard → View and Customize Shortcuts, find "
+                  "TuxTalk, and set “Hold to talk” and “Toggle dictation”.")
+    return tr("Open your desktop's global keyboard shortcut settings, find TuxTalk, "
+              "and set “Hold to talk” and “Toggle dictation”.")
 
 
 def is_gnome() -> bool:

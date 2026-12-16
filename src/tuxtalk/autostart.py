@@ -18,6 +18,7 @@ import glob
 import subprocess
 
 from . import installation, source_install
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -222,7 +223,7 @@ def _set_autostart_flatpak(enable: bool) -> bool:
             opts = {
                 "handle_token": GLib.Variant("s", token),
                 "reason": GLib.Variant(
-                    "s", "Start TuxTalk automatically when you log in"),
+                    "s", tr("Start TuxTalk automatically when you log in")),
                 "autostart": GLib.Variant("b", enable),
                 "background": GLib.Variant("b", False),
                 # Command to run inside the sandbox at login; the portal wraps it

@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, field, fields
 
 from .dictation_keys import same_last_key, problem as dictation_key_problem
+from .i18n import tr
 from .language_codes import swiss_german_locale
 from .logger import setup_logger
 from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
@@ -69,8 +70,8 @@ VALID_AI_MODELS = {"auto", "large", "small"}
 
 # The languages voice commands can be said in, as the setting saves them and
 # Preferences shows them. English is understood in every one of them.
-COMMAND_LANGUAGES = {"en": "English", "de": "Deutsch", "es": "Español (first try)",
-                     "fr": "Français (first try)"}
+COMMAND_LANGUAGES = {"en": "English", "de": "Deutsch", "es": tr("Español (first try)"),
+                     "fr": tr("Français (first try)")}
 # The ones first run picks for a setup in that language. Spanish's words were
 # written without a Spanish speaker yet (Discussion #60), and French's not yet
 # checked by one (Discussion #75): someone has to pick them.

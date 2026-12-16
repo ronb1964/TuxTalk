@@ -14,6 +14,7 @@ from typing import Optional, Tuple
 
 from . import gnome_extensions
 from .extension_helper import EXTENSION_UUID
+from .i18n import tr
 
 logger = logging.getLogger(__name__)
 
@@ -161,13 +162,13 @@ _fetch_error = threading.local()
 def _fetch_failure_message():
     kind, code = getattr(_fetch_error, "reason", ("other", None))
     if kind == "network":
-        return "Could not connect to GitHub. Check your internet connection."
+        return tr("Could not connect to GitHub. Check your internet connection.")
     if kind == "http" and code in (403, 429):
-        return "GitHub is limiting update checks right now. Try again later."
+        return tr("GitHub is limiting update checks right now. Try again later.")
     if kind == "http":
-        return (f"GitHub couldn't give TuxTalk's release information (error {code}). "
-                "Try again later.")
-    return "Couldn't check for updates. Try again later."
+        return tr("GitHub couldn't give TuxTalk's release information (error {code}). "
+                  "Try again later.").format(code=code)
+    return tr("Couldn't check for updates. Try again later.")
 
 
 def fetch_latest_release() -> Optional[dict]:
