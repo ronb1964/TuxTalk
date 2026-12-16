@@ -293,8 +293,10 @@ _MULTI_WORD_REPLACEMENTS = [
     # tab shows"). Like "new line", it takes the spaces and punctuation the
     # engine wrote around it, so the next field doesn't start with a space.
     # "press tab key" and "press the tab key" are someone talking about the key.
-    # A comma after "press" is a short pause there, not a second sentence.
-    (re.compile(r"[, ]*\bpress,?\s+tab\b(?!\s+key\b)[,.:; ]*", re.IGNORECASE), "\t"),
+    # A comma after "press" is a short pause there, not a second sentence. A
+    # dot joined to the word after it is that word's (".net", said "dot net").
+    (re.compile(r"[, ]*\bpress,?\s+tab\b(?!\s+key\b)(?:[,:; ]|\.(?!\w))*", re.IGNORECASE),
+     "\t"),
     # The engine often ends the sentence itself before a spoken mark ("Send
     # it. Question mark."): the spoken mark replaces that period, or the text
     # came out as "Send it. ?". Only a period right after a word and before a

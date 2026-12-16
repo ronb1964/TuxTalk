@@ -365,6 +365,13 @@ def test_press_tab_at_the_start_indents_the_line():
     assert normalize_text("press tab press tab hello") == "\t\tHello."
 
 
+def test_a_dot_said_right_after_press_tab_is_kept():
+    """"tab dot net" read as an address became "tab.net", and the Tab took
+    the dot as the engine's own: "Name\tnet."."""
+    assert normalize_text("name press tab dot net") == "Name\t.net."
+    assert normalize_text("hello. press tab. world") == "Hello.\tWorld."
+
+
 @pytest.mark.parametrize("heard, typed", [
     ("I don't like the word literal, comma.", "I don't like the word comma."),
     ("Literal, comma.", "Comma."),
