@@ -28,6 +28,7 @@ import sounddevice as sd
 from . import (dictation_worker, mic_stream, tray_link, voice_detector, wake_pauses, wake_spotter,
                wake_words)
 from . import recording_state as rs
+from .i18n import tr
 from .logger import error_without_words, setup_logger
 
 logger = setup_logger(__name__)
@@ -52,10 +53,10 @@ QUEUE_BLOCKS = 50       # 5 s of audio; a fuller queue drops new blocks
 MAKE_WAY_S = 1.0
 FAILURE_LOGGED_EVERY_S = 60.0
 
-STARTING = "starting a dictation"
-DICTATING = "a dictation is under way"
-UNAVAILABLE = "the phrase spotter isn't available"
-NO_MICROPHONE = "the microphone won't open"
+STARTING = tr("starting a dictation")
+DICTATING = tr("a dictation is under way")
+UNAVAILABLE = tr("the phrase spotter isn't available")
+NO_MICROPHONE = tr("the microphone won't open")
 
 
 class _Settings:
@@ -340,8 +341,11 @@ def toggle_mute(say: bool = True) -> None:
     if say:
         from .notify import notify
         name = wake_words.PHRASES[listener.settings.phrase].name
-        title, body = (("Wake word paused", "Press the key again to listen again.") if muted
-                       else ("Wake word on", f"Listening for \u201c{name}\u201d again."))
+        if muted:
+            title, body = tr("Wake word paused"), tr("Press the key again to listen again.")
+        else:
+            title = tr("Wake word on")
+            body = tr("Listening for “{phrase}” again.").format(phrase=name)
         # Off this thread: the key that asked is grabbed until this returns.
         threading.Thread(target=notify, args=(title, body), daemon=True,
                          name="tt-wake-mute-notice").start()

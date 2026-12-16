@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:47-0500\n"
+"POT-Creation-Date: 2026-12-16 14:50-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -99,6 +99,26 @@ msgstr "Impossible de décompresser le téléchargement"
 #: prefs_indicator.py tours.py whisper_vulkan.py
 msgid "Done"
 msgstr "Terminé"
+
+#: appimage_copy.py
+msgid "Finishing install…"
+msgstr "Fin de l'installation…"
+
+#: appimage_copy.py
+msgid "Couldn't restart automatically"
+msgstr "Impossible de redémarrer automatiquement"
+
+#: appimage_copy.py
+msgid "Please restart your computer yourself to finish setup."
+msgstr "Veuillez redémarrer vous-même votre ordinateur pour terminer la configuration."
+
+#: appimage_copy.py
+msgid "TuxTalk is still being copied"
+msgstr "TuxTalk est encore en cours de copie"
+
+#: appimage_copy.py
+msgid "Your disk is taking a while. Wait a minute, then restart your computer yourself to finish setup."
+msgstr "Votre disque prend un peu de temps. Attendez une minute, puis redémarrez vous-même votre ordinateur pour terminer la configuration."
 
 #: command_notices.py
 msgid "Doesn't apply in a terminal"
@@ -2143,6 +2163,46 @@ msgstr "Toutes les langues"
 #, python-brace-format
 msgid "{languages} and {count} more"
 msgstr "{languages} et {count} de plus"
+
+#: language_offer.py
+#, python-brace-format
+msgid "Do you dictate in {first} and {second}?"
+msgstr "Dictez-vous en {first} et en {second} ?"
+
+#: language_offer.py
+msgid "Couldn't save your answer"
+msgstr "Impossible d'enregistrer votre réponse"
+
+#: language_offer.py
+msgid "Couldn't save your languages"
+msgstr "Impossible d'enregistrer vos langues"
+
+#: language_offer.py
+#, python-brace-format
+msgid "Now listening for {first} and {second}"
+msgstr "Langues écoutées : {first} et {second}"
+
+#: language_offer.py
+#, python-brace-format
+msgid "Do you dictate in {language} too?"
+msgstr "Dictez-vous aussi en {language} ?"
+
+#: language_offer.py
+#, python-brace-format
+msgid "To have TuxTalk listen for {first} and {second}, pick Two or more languages under I speak in Preferences → Dictation → Language."
+msgstr "Pour que TuxTalk écoute {first} et {second}, choisissez Deux langues ou plus sous Je parle dans Préférences → Dictée → Langue."
+
+#: language_offer.py
+msgid "TuxTalk then listens for either one."
+msgstr "TuxTalk écoute alors l'une ou l'autre."
+
+#: language_offer.py remember_note.py
+msgid "No"
+msgstr "Non"
+
+#: language_offer.py
+msgid "Yes, use both"
+msgstr "Oui, les deux"
 
 #: menu_window.py
 msgid "TuxTalk's GNOME extension is installed. After you log out and back in, TuxTalk's menu is in the top bar."
@@ -6832,6 +6892,42 @@ msgstr "Rien entendu, donc rien n'a été saisi"
 msgid "Cancelled (held {ms} ms)"
 msgstr "Annulé (touche tenue {ms} ms)"
 
+#: remember_note.py
+#, python-brace-format
+msgid "Remember “{meant}” when you say “{heard}”?"
+msgstr "Retenir « {meant} » quand vous dites « {heard} » ?"
+
+#: remember_note.py
+#, python-brace-format
+msgid "Remember {fixes}?"
+msgstr "Retenir {fixes} ?"
+
+#: remember_note.py
+#, python-brace-format
+msgid "“{meant}” for “{heard}”"
+msgstr "« {meant} » pour « {heard} »"
+
+#: remember_note.py
+msgid "or say „merk dir das“"
+msgstr "ou dites « merk dir das »"
+
+#: remember_note.py
+msgid "or say “remember that”"
+msgstr "ou dites « remember that »"
+
+#: remember_note.py
+msgid "Couldn't remember that word"
+msgstr "Impossible de retenir ce mot"
+
+#: remember_note.py
+#, python-brace-format
+msgid "Remembered: {words}"
+msgstr "Retenu : {words}"
+
+#: remember_note.py
+msgid "Remember"
+msgstr "Retenir"
+
 #: secure_input.py
 msgid "That took too long. Please try again."
 msgstr "Cela a pris trop de temps. Veuillez réessayer."
@@ -8832,6 +8928,64 @@ msgstr ""
 "{model} ne peut pas tourner sur votre puce graphique avec Vulkan.\n"
 "\n"
 "Pour utiliser votre puce graphique, choisissez Parakeet ou un modèle Whisper (Small, Medium ou Large-v3), puis choisissez de nouveau Vulkan."
+
+#: wake_listener.py
+msgid "starting a dictation"
+msgstr "une dictée démarre"
+
+#: wake_listener.py
+msgid "a dictation is under way"
+msgstr "une dictée est en cours"
+
+#: wake_listener.py
+msgid "the phrase spotter isn't available"
+msgstr "le détecteur de phrase n'est pas disponible"
+
+#: wake_listener.py
+msgid "the microphone won't open"
+msgstr "le microphone ne s'ouvre pas"
+
+#: wake_listener.py
+msgid "Press the key again to listen again."
+msgstr "Appuyez de nouveau sur la touche pour réécouter."
+
+#: wake_listener.py
+msgid "Wake word paused"
+msgstr "Mot d'activation en pause"
+
+#: wake_listener.py
+msgid "Wake word on"
+msgstr "Mot d'activation activé"
+
+#: wake_listener.py
+#, python-brace-format
+msgid "Listening for “{phrase}” again."
+msgstr "De nouveau à l'écoute de « {phrase} »."
+
+#: wake_pauses.py
+msgid "on battery"
+msgstr "sur batterie"
+
+#: wake_pauses.py
+msgid "the screen is locked"
+msgstr "l'écran est verrouillé"
+
+#: wake_pauses.py
+msgid "sound is playing"
+msgstr "du son est en cours de lecture"
+
+#: wake_pauses.py
+msgid "another app is using the microphone"
+msgstr "une autre application utilise le microphone"
+
+#: wake_pauses.py
+msgid "an app"
+msgstr "une application"
+
+#: wake_pauses.py
+#, python-brace-format
+msgid "sound is playing in {app}"
+msgstr "du son est en cours de lecture dans {app}"
 
 #: welcome_dialog.py
 msgid "Update the hotkey helper so your dictation keys work."

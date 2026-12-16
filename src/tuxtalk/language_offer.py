@@ -24,6 +24,7 @@ from . import config, language_limit, screen_message, text_language, window_geom
 from . import live_settings as live
 from . import notify as notify_module
 from .floating_note import FloatingNote, gtk_if_it_floats
+from .i18n import tr
 from .logger import setup_logger
 from .parakeet_alphabets import ALPHABETS, alphabet_of
 from .recommend import language_name
@@ -126,7 +127,8 @@ def _by_letters(text: str, usual: str) -> str | None:
 
 def question(usual: str, heard: str) -> str:
     """What the note asks."""
-    return f"Do you dictate in {language_name(usual)} and {language_name(heard)}?"
+    return tr("Do you dictate in {first} and {second}?").format(
+        first=language_name(usual), second=language_name(heard))
 
 
 def answer(usual: str, heard: str, yes: bool | None) -> None:
@@ -145,7 +147,7 @@ def answer(usual: str, heard: str, yes: bool | None) -> None:
         return
     if not yes:
         if not _save(two_languages_asked=True):
-            screen_message.show_over_active_window("Couldn't save your answer", low=True)
+            screen_message.show_over_active_window(tr("Couldn't save your answer"), low=True)
         return
     if language_limit.dictated(config.load_config()) != (usual,):
         logger.info("The languages were set while the question showed; left as they are")
@@ -153,11 +155,12 @@ def answer(usual: str, heard: str, yes: bool | None) -> None:
     # language too: one set by hand would win over the list (language_and_limit).
     if not _save(language_mode="auto", language="", two_languages_asked=True,
                  auto_languages=language_limit.to_setting([usual, heard])):
-        screen_message.show_over_active_window("Couldn't save your languages", low=True)
+        screen_message.show_over_active_window(tr("Couldn't save your languages"), low=True)
         return
     logger.info(f"Dictating in {language_name(usual)} and {language_name(heard)} now")
     screen_message.show_over_active_window(
-        f"Now listening for {language_name(usual)} and {language_name(heard)}",
+        tr("Now listening for {first} and {second}").format(
+            first=language_name(usual), second=language_name(heard)),
         warning=False, low=True)
 
 
@@ -183,10 +186,10 @@ def _show_now(usual, heard, report):
     Gtk = gtk_if_it_floats()
     if Gtk is None:
         if notify_module.notify(
-                f"Do you dictate in {language_name(heard)} too?",
-                f"To have TuxTalk listen for {language_name(usual)} and "
-                f"{language_name(heard)}, pick Two or more languages under I speak in "
-                "Preferences → Dictation → Language."):
+                tr("Do you dictate in {language} too?").format(language=language_name(heard)),
+                tr("To have TuxTalk listen for {first} and {second}, pick Two or more "
+                   "languages under I speak in Preferences → Dictation → Language.").format(
+                    first=language_name(usual), second=language_name(heard))):
             _save(two_languages_asked=True)
         return False
     _note.show(*_build(usual, heard, Gtk), report)
@@ -196,6 +199,6 @@ def _show_now(usual, heard, report):
 def _build(usual, heard, Gtk):
     """(the note's window, finish), as FloatingNote.build."""
     return _note.build(((question(usual, heard), "100%"),
-                        ("TuxTalk then listens for either one.", "65%")),
-                       (("No", False), ("Yes, use both", True)),
+                        (tr("TuxTalk then listens for either one."), "65%")),
+                       ((tr("No"), False), (tr("Yes, use both"), True)),
                        lambda yes: answer(usual, heard, yes), Gtk)

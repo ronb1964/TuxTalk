@@ -12,6 +12,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+from .i18n import tr
 from .logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -163,20 +164,20 @@ def reboot_when_copied(parent, button) -> None:
     from .message_box import show_message
     label = button.get_label()
     if copying():
-        button.set_label("Finishing install…")
+        button.set_label(tr("Finishing install…"))
         button.set_sensitive(False)
 
     def reboot():
         if not reboot_system():
-            show_message(parent, Gtk.MessageType.WARNING, "Couldn't restart automatically",
-                         "Please restart your computer yourself to finish setup.")
+            show_message(parent, Gtk.MessageType.WARNING, tr("Couldn't restart automatically"),
+                         tr("Please restart your computer yourself to finish setup."))
         # On success the machine is going down; nothing more to do here.
 
     def too_slow():
         logger.warning("The AppImage copy is still going after two minutes; not restarting")
         button.set_label(label)
         button.set_sensitive(True)
-        show_message(parent, Gtk.MessageType.WARNING, "TuxTalk is still being copied",
-                     "Your disk is taking a while. Wait a minute, then restart your "
-                     "computer yourself to finish setup.")
+        show_message(parent, Gtk.MessageType.WARNING, tr("TuxTalk is still being copied"),
+                     tr("Your disk is taking a while. Wait a minute, then restart your "
+                        "computer yourself to finish setup."))
     after(reboot, too_slow)

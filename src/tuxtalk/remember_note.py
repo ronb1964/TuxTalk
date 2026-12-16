@@ -10,6 +10,7 @@ someone who can't reach the buttons declines nothing. It floats low over
 the active window without taking the keyboard (floating_note).
 """
 from .floating_note import FloatingNote, gtk_if_it_floats
+from .i18n import tr
 from .logger import setup_logger
 from .plain_words import listed
 
@@ -38,15 +39,18 @@ def offer(corrections) -> None:
 def question(corrections) -> str:
     """What the note asks."""
     if len(corrections) == 1:
-        return f"Remember “{corrections[0].meant}” when you say “{corrections[0].heard}”?"
-    return "Remember " + listed([f"“{fix.meant}” for “{fix.heard}”"
-                                    for fix in corrections]) + "?"
+        return tr("Remember “{meant}” when you say “{heard}”?").format(
+            meant=corrections[0].meant, heard=corrections[0].heard)
+    return tr("Remember {fixes}?").format(fixes=listed(
+        [tr("“{meant}” for “{heard}”").format(meant=fix.meant, heard=fix.heard)
+         for fix in corrections]))
 
 
 def voice_answer() -> str:
     """The note's line on answering by voice, in the command language."""
     from . import live_settings as live
-    return "or say „merk dir das“" if live.command_language == "de" else "or say “remember that”"
+    return (tr("or say „merk dir das“") if live.command_language == "de"
+            else tr("or say “remember that”"))
 
 
 def answer(corrections, remember: bool | None) -> bool:
@@ -68,11 +72,12 @@ def answer(corrections, remember: bool | None) -> bool:
             vocabulary.save_fix(fix.heard, fix.meant)
     except Exception as e:
         logger.warning(f"Couldn't save the fix: {e}")
-        screen_message.show_over_active_window("Couldn't remember that word", low=True)
+        screen_message.show_over_active_window(tr("Couldn't remember that word"), low=True)
         return False
     logger.info(f"Remembered {len(corrections)} fixes the user made by hand")
     screen_message.show_over_active_window(
-        "Remembered: " + listed([fix.meant for fix in corrections]), warning=False, low=True)
+        tr("Remembered: {words}").format(words=listed([fix.meant for fix in corrections])),
+        warning=False, low=True)
     return True
 
 
@@ -115,5 +120,5 @@ def _build(corrections, Gtk):
     newer note (None, no answer) calls it first: whether that went through
     (answer), or None when it was answered already."""
     return _note.build(((question(corrections), "100%"), (voice_answer(), "65%")),
-                       (("No", False), ("Remember", True)),
+                       ((tr("No"), False), (tr("Remember"), True)),
                        lambda remember_it: answer(corrections, remember_it), Gtk)

@@ -10,15 +10,16 @@ import time
 
 from . import audio_duck, system_actions
 from .config import has_battery
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
 MUTED = "muted"
-ON_BATTERY = "on battery"
-LOCKED = "the screen is locked"
-SOUND_PLAYING = "sound is playing"
-MIC_IN_USE = "another app is using the microphone"
+ON_BATTERY = tr("on battery")
+LOCKED = tr("the screen is locked")
+SOUND_PLAYING = tr("sound is playing")
+MIC_IN_USE = tr("another app is using the microphone")
 
 # Seconds between asks: a plug pulled can wait, a call starting can't.
 EVERY_S = {ON_BATTERY: 10.0, LOCKED: 3.0, SOUND_PLAYING: 1.0, MIC_IN_USE: 1.0}
@@ -31,7 +32,7 @@ def sound_playing(own_pid: int) -> str:
     which app to look at."""
     for s in audio_duck.list_streams():
         if s["pid"] != own_pid and not s["corked"] and not s["muted"] and s["role"] != "event":
-            return s["app"] or "an app"
+            return s["app"] or tr("an app")
     return ""
 
 
@@ -79,5 +80,6 @@ class Pauses:
                 return what
         app = pause_for_sound and self._now(SOUND_PLAYING)
         if app:
-            return f"{SOUND_PLAYING} in {app}" if isinstance(app, str) else SOUND_PLAYING
+            return (tr("sound is playing in {app}").format(app=app) if isinstance(app, str)
+                    else SOUND_PLAYING)
         return None
