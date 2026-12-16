@@ -66,6 +66,14 @@ VMS = {v.key: v for v in (
     # The oldest libraries of the .deb distros, and Xfce on X11.
     VMSpec("debian", "debian13", "192.168.122.168", 1280, 800, ("xfce", "x11"),
            ["xfce4-terminal", "--maximize", "-x"], "xfce4-session"),
+    # Plasma 5 (5.27, the last before 6) on X11, Kubuntu 24.04's default:
+    # KDE's X11 session and its older KWin scripting.
+    VMSpec("kubuntu", "kubuntu2404", "192.168.122.71", 1280, 800, ("kde", "x11"),
+           ["konsole", "-e"], "plasmashell"),
+    # MATE on X11 (Ubuntu MATE 24.04), the GNOME 2 desktop many older and
+    # smaller computers run.
+    VMSpec("mate", "ubuntumate2404", "192.168.122.72", 1280, 800, ("mate", "x11"),
+           ["mate-terminal", "--maximize", "-x"], "mate-panel"),
     # The tiling Wayland compositors Hyprland and Sway, each on the CachyOS VM
     # from a snapshot of its own: the VM's tuxtalk-clean stays Plasma for the
     # source and AUR installs. Waybar and swaybar hold the tray. Their screen

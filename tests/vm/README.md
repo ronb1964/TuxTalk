@@ -97,7 +97,19 @@ Add the VM to `VMS` in `vmlib.py` if it's new: its libvirt name, address,
 screen size, tags (`no-tray` for a desktop without a system tray), the
 command that opens its terminal and the process that shows its desktop is
 up (`plasmashell`, `gnome-shell`, ...). `prepare` refuses a VM running
-another desktop, so a snapshot never holds the wrong one.
+another desktop, so a snapshot never holds the wrong one. A desktop whose
+session process isn't in `guest/session-run.sh`'s list yet goes there too,
+or nothing can be started in its session.
+
+### Kubuntu and Ubuntu MATE
+
+`kubuntu` (Kubuntu 24.04, Plasma 5.27 on X11) and `mate` (Ubuntu MATE
+24.04) are built from Ubuntu's 24.04 cloud image by cloud-init, without
+an installer: the `user-data` in
+`~/.local/share/talktype-vm-tools/new-vms/<vm>/` adds the desktop, the
+test user with the shared key, passwordless sudo, auto-login, and turns
+off automatic updates, the screen lock on idle and the upgrade prompts.
+Its seed disc is taken out once the VM has installed and powered off.
 
 ### Hyprland and Sway
 

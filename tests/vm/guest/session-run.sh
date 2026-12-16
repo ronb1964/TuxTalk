@@ -13,7 +13,7 @@ set -eu
 shell_pid=""
 # On Sway its bar's: sway itself runs with a capability, so other processes
 # of the same user can't read its environment.
-for name in gnome-shell plasmashell cinnamon kwin_wayland cosmic-panel xfce4-session Hyprland swaybar; do
+for name in gnome-shell plasmashell cinnamon kwin_wayland cosmic-panel xfce4-session mate-session Hyprland swaybar; do
     shell_pid=$(pgrep -u "$(id -u)" -x -o "$name" || true)
     [ -n "$shell_pid" ] && break
 done

@@ -34,7 +34,7 @@ from checks_type_at_pause import PAUSE_S
 from checks_voice_actions import (
     _action_blocker, _kwin_windows, _no_editor, _not_a_command, _open_apps_on, _sink,
     _sink_state, _until, _wayland)
-from harness import Abort, Outcome, check, heard_in, session_output
+from harness import Abort, Outcome, SCREENSAVERS, check, heard_in, screensaver_call, session_output
 from tiling import TILING
 from vmlib import REMOTE
 
@@ -44,18 +44,12 @@ SINK = "TT Sink"
 # TuxTalk answers with its note.
 NOTE_ONLY = ("cosmic", *TILING)
 # The desktops whose lockers are known to tell logind they locked. There,
-# and on Cinnamon, the check needs the lock up and TuxTalk to have confirmed
-# it; elsewhere TuxTalk's "not confirmed" note is the right answer to a lock
-# logind isn't told of. Cinnamon's locker never sets LockedHint
-# (cinnamon-screensaver has no SetLockedHint call), so there TuxTalk and the
-# check ask the screensaver itself whether the lock screen is up.
+# and on Cinnamon and MATE, the check needs the lock up and TuxTalk to have
+# confirmed it; elsewhere TuxTalk's "not confirmed" note is the right answer
+# to a lock logind isn't told of. Cinnamon's and MATE's screensavers never
+# set LockedHint (neither has a SetLockedHint call), so there TuxTalk and
+# the check ask the screensaver itself whether the lock screen is up.
 LOCK_ANSWERS = ("kde", "gnome")
-CINNAMON_SCREENSAVER = ("gdbus", "call", "--session", "--dest", "org.cinnamon.ScreenSaver",
-                        "--object-path", "/org/cinnamon/ScreenSaver", "--method",
-                        "org.cinnamon.ScreenSaver.GetActive")
-# SetActive(false) unlocks it (the manager's unlock()): a lock asked of the
-# screensaver may not be one logind's unlock reaches.
-CINNAMON_UNLOCK = (*CINNAMON_SCREENSAVER[:-1], "org.cinnamon.ScreenSaver.SetActive", "false")
 # GNOME Shell's own way to put its lock screen down.
 GNOME_UNLOCK = ("gdbus", "call", "--session", "--dest", "org.gnome.ScreenSaver",
                 "--object-path", "/org/gnome/ScreenSaver", "--method",
@@ -708,12 +702,15 @@ def one_screen_note(run):
 
 
 @check(SECTION, "overview",
-       "“show all windows” opens the overview (not on X11, COSMIC, Hyprland or Sway)")
+       "“show all windows” opens the overview (not on X11 but KDE's, COSMIC, Hyprland "
+       "or Sway)")
 def overview(run):
     if why := run.window_blind():
         return Outcome("skip", why)
     with _open_apps_on(run):
-        if set(NOTE_ONLY) & set(run.vm.spec.tags) or "x11" in run.vm.spec.tags:
+        # KDE's X11 session has KWin's overview, as its Wayland one does.
+        x11_only = "x11" in run.vm.spec.tags and "kde" not in run.vm.spec.tags
+        if set(NOTE_ONLY) & set(run.vm.spec.tags) or x11_only:
             return _refused_with(run, "show_all_windows", "no_overview_here")
         run.sink_ready(fresh=True)
         log, heard = _said(run, "show_all_windows", "Voice command: overview")
@@ -1097,10 +1094,11 @@ def _locked(run, session):
 
 
 def _screen_locked(run, session):
-    """Whether the lock screen is up: logind's LockedHint, or on Cinnamon,
-    whose locker never sets it, the screensaver's own answer."""
-    if "cinnamon" in run.vm.spec.tags:
-        return "(true,)" in session_output(run, *CINNAMON_SCREENSAVER)
+    """Whether the lock screen is up: logind's LockedHint, or on Cinnamon and
+    MATE, whose lockers never set it, the screensaver's own answer."""
+    answer = screensaver_call(run, "GetActive")
+    if answer is not None:
+        return "(true,)" in answer
     return _locked(run, session) == "yes"
 
 
@@ -1429,7 +1427,7 @@ def bare_words_and_sentences_typed(run):
 # Last in the section: a lock that goes wrong must not hold up another check.
 def _unlock(run, session):
     """Unlock the session whatever logind says (COSMIC's locker never tells
-    it), through loginctl and through sudo, and on Cinnamon and GNOME
+    it), through loginctl and through sudo, and on Cinnamon, MATE and GNOME
     through their screensaver, and look again: True only when logind says
     "no", the lock screen is down (_screen_locked) and the test window shows
     with the focus, which a lock screen in front of it would take. Unknown
@@ -1439,9 +1437,10 @@ def _unlock(run, session):
     for _attempt in range(UNLOCK_TRIES):
         for command in ("loginctl unlock-session", "sudo -n loginctl unlock-session"):
             run.vm.ssh(f"{command} {session}", check=False)
-        if "cinnamon" in run.vm.spec.tags:
-            session_output(run, *CINNAMON_UNLOCK)
-        elif "gnome" in run.vm.spec.tags:
+        # SetActive(false) unlocks Cinnamon's and MATE's (the manager's
+        # unlock()): a lock asked of the screensaver may not be one logind's
+        # unlock reaches.
+        if screensaver_call(run, "SetActive", "false") is None and "gnome" in run.vm.spec.tags:
             session_output(run, *GNOME_UNLOCK)
         time.sleep(5)      # a lock that landed late is undone by this
         run.vm.click_centre()
@@ -1462,13 +1461,13 @@ def lock_screen(run):
     # Where the lock screen can be seen (logind is told, or Cinnamon's
     # screensaver is asked), it must come up; elsewhere TuxTalk's "not
     # confirmed" note is the answer.
-    seen = bool({*LOCK_ANSWERS, "cinnamon"} & set(run.vm.spec.tags))
+    seen = bool({*LOCK_ANSWERS, *SCREENSAVERS} & set(run.vm.spec.tags))
     with _open_apps_on(run):
         run.sink_ready(fresh=True)
         try:
             log, heard = _said(run, "lock_screen", "Voice command: lock screen", timeout=40)
             locked = bool(_until(5, lambda: _screen_locked(run, session)))
-            if locked and "cinnamon" in run.vm.spec.tags:
+            if locked and set(SCREENSAVERS) & set(run.vm.spec.tags):
                 # Its GetActive says only that it is on, and so does
                 # TuxTalk's check: a lock stays on at a key press (the
                 # password box comes up), a screen only blanked goes away.

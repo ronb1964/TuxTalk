@@ -13,7 +13,8 @@
                                which must be running that VM's desktop
   run.py report RUN_FOLDER     rebuild a run's report.html
 
-VMs: silverblue, ubuntu, mint, kde, zorin, pop, suse, debian, hyprland, sway
+VMs: silverblue, ubuntu, mint, kde, zorin, pop, suse, debian, kubuntu, mate,
+hyprland, sway
 (see vmlib.VMS).
 Runs are kept in ~/.local/share/talktype-vm-tools/runs/. See README.md.
 """

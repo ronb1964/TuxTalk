@@ -53,6 +53,6 @@
  },
  "test_files": {
   "test_chunking.py": 1403,
-  "vm/checks_desktop_commands.py": 1497
+  "vm/checks_desktop_commands.py": 1496
  }
 }

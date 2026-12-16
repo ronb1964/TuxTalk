@@ -308,6 +308,21 @@ def session_output(run, *command):
     return run.vm.session(*command, check=False).stdout
 
 
+# The desktops whose screensaver locks the screen without telling logind,
+# by its D-Bus name: TuxTalk and the checks ask it whether it is on.
+SCREENSAVERS = {"cinnamon": "org.cinnamon.ScreenSaver", "mate": "org.mate.ScreenSaver"}
+
+
+def screensaver_call(run, method, *args):
+    """Call *method* of the desktop's own screensaver (SCREENSAVERS); its
+    answer, or None on a desktop without one there."""
+    name = next((n for tag, n in SCREENSAVERS.items() if tag in run.vm.spec.tags), None)
+    if name is None:
+        return None
+    return session_output(run, "gdbus", "call", "--session", "--dest", name, "--object-path",
+                          "/" + name.replace(".", "/"), "--method", f"{name}.{method}", *args)
+
+
 def heard_in(log):
     """What the engine heard, from the log (log_transcripts must be on)."""
     found = re.findall(r"Raw transcription \([^)]*\): (.*)", log)

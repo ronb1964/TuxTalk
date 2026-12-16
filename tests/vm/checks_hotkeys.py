@@ -55,8 +55,11 @@ def _set_layout(run, layout):
         # KWin 6.7 ignores kxkbrc's reloadConfig signal (System Settings'
         # way), and reads the file again only at login.
         before = run.vm.ssh("cat ~/.config/kxkbrc 2>/dev/null", check=False).stdout
+        # Plasma 5 (Kubuntu 24.04) has kwriteconfig5 only.
+        tool = run.vm.ssh("command -v kwriteconfig6 || echo kwriteconfig5",
+                          check=False).stdout.strip()
         for key, value in (("Use", "true"), ("LayoutList", layout)):
-            run.vm.session("kwriteconfig6", "--file", "kxkbrc", "--group", "Layout",
+            run.vm.session(tool, "--file", "kxkbrc", "--group", "Layout",
                            "--key", key, value)
         _reboot(run)
 

@@ -14,6 +14,8 @@ connection, as TuxTalk's kwin_activate.py does. It is loaded under its own
 name, started with Scripting.start() (never run() by its number: KWin hands
 out a number again after an unload, and run() would start another script),
 and unloaded straight after. Runs inside the desktop session (session-run.sh).
+Plasma 5's KWin has older names (activeClient, clientList(), a window's
+desktop number), used where Plasma 6's are missing.
 
 Usage: kwin_window.py TITLE
 """
@@ -45,17 +47,22 @@ def script(title, reply_to):
     }}
     function desktopOf(w) {{
         try {{
+            if (w.desktops === undefined) {{        // Plasma 5: a number, -1 for all
+                return Math.max(w.desktop, 0);
+            }}
             return w.onAllDesktops ? 0 : w.desktops[0].x11DesktopNumber;
         }} catch (e) {{
             return -1;
         }}
     }}
     var found = [];
+    var active = workspace.activeWindow !== undefined ? workspace.activeWindow
+                                                      : workspace.activeClient;
     try {{
-        (workspace.stackingOrder || []).forEach(function (w) {{
+        (workspace.stackingOrder || workspace.clientList()).forEach(function (w) {{
             if (matches(w.caption)) {{
                 var g = w.frameGeometry;
-                found.push({{minimized: w.minimized, active: w === workspace.activeWindow,
+                found.push({{minimized: w.minimized, active: w === active,
                             desktop: desktopOf(w),
                             geometry: [g.x, g.y, g.width, g.height]}});
             }}
