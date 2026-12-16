@@ -208,9 +208,10 @@ def _key_to_import(manager) -> str:
 # arguments. The package waits in the user's own
 # updates folder, where any program running as the user could swap it after
 # TuxTalk checked it; so it's copied into a folder only root can write to,
-# checked again there, and that copy is what's installed. The copy reads a
-# plain file only (no symlink to a file the user may not read, no pipe that
-# never ends) and no more than the download's size. The folder opens to others
+# checked again there, and that copy is what's installed. The copy follows no
+# symlink (to a file the user may not read), doesn't wait on a pipe with no
+# writer, and reads no more than the download's size, so whatever was put
+# there ends at that size and must still match the SHA256. The folder opens to others
 # only once the copy is checked, as apt hands a local package to its _apt user.
 _ROOT_INSTALL_SCRIPT = r"""set -eu
 package=$1 sha256=$2 size=$3 key=$4
@@ -245,8 +246,10 @@ def _remove_package(package_path: str) -> None:
     hundreds of MB."""
     try:
         os.remove(package_path)
-    except OSError:
+    except FileNotFoundError:
         pass
+    except OSError as e:
+        logger.warning(f"Couldn't remove the downloaded update {package_path}: {e}")
 
 
 def _finish_in_background(proc, package_path: str, exited: Callable[[], None]) -> None:
@@ -451,8 +454,8 @@ def _copy_into_place(src: str, dest: str, sha256: str | None) -> None:
     except BaseException:
         try:
             os.remove(staging_path)
-        except OSError:
-            pass
+        except OSError as e:    # the copy's own error is the one to raise
+            logger.warning(f"Couldn't remove the partial copy {staging_path}: {e}")
         raise
 
 
