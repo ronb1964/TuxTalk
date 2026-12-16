@@ -243,6 +243,10 @@ Both packages install to `/opt/talktype` (the folder kept its old name so
 upgrades from TalkType replace files in place), add a `tuxtalk` command and an
 Applications menu entry, and pull in the few system libraries they need.
 
+On Fedora Silverblue, Kinoite and other atomic desktops, use the AppImage. The
+.rpm layered with `rpm-ostree install` lands in a folder TuxTalk doesn't know,
+so it can't update or uninstall itself there.
+
 ### AppImage (All Distros)
 
 Download the latest AppImage from [Releases](https://github.com/ronb1964/TuxTalk/releases):
