@@ -133,11 +133,22 @@ def test_um_stays_where_it_is_a_word(language, text):
     "Vous vous trompez.",
     "Si si, je viens.",
     "Sí sí, claro.",
+    "Sì sì, certo.",
 ])
-def test_french_and_spanish_words_meant_twice_stay(text):
+def test_french_spanish_and_italian_words_meant_twice_stay(text):
     """French says "nous nous" and "vous vous" with every reflexive verb, and
     "si si" insists; taking one out changes what was said."""
-    assert clean(text, frozenset({"fr", "es"})) == text
+    assert clean(text, frozenset({"fr", "es", "it"})) == text
+
+
+@pytest.mark.parametrize("text, language", [
+    ("Si si tengo tiempo, voy.", "es"),
+    ("SI SI units are standard.", "en"),
+])
+def test_a_double_meant_in_one_language_stays_in_every_language(text, language):
+    """The trade the list makes: a stutter on Spanish's "si" (if), or an
+    English "SI", stays as said, since the language can't always be told."""
+    assert clean(text, frozenset({language})) == text
 
 
 def test_without_such_a_language_um_is_still_a_filler():

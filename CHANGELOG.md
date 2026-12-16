@@ -48,7 +48,7 @@ before 0.15.0, so older entries use that name.
   "nous nous" and "vous vous" ("Nous nous sommes vus hier"), and "si si"
   stays in French, Spanish and Italian. They were taken for a stutter and
   one of the two went, which changed what was said. Fix self-corrections
-  with AI may not take one out either.
+  with AI doesn't take one out as a stutter either.
 
 - When Whisper can't load on an NVIDIA card because its memory is full (a
   game or another AI model using it), TuxTalk uses the processor for now

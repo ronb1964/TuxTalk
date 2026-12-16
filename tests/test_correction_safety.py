@@ -76,6 +76,7 @@ UNSAFE = [
     ("I think that that plan works.", "I think that plan works."),
     ("Nous nous sommes vus hier.", "Nous sommes vus hier."),
     ("Vous vous trompez.", "Vous trompez."),
+    ("Sí sí, claro.", "Sí, claro."),
     # emptied it
     ("Meet me at 3, no wait, 4.", ""),
     # threw away the point of the sentence along with the wrong part
