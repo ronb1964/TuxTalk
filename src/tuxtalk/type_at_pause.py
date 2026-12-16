@@ -490,8 +490,11 @@ def end_in_a_pause(message, beeps_on, auto_space, auto_period, injection_mode,
         # Only where the phrase before it went, as its mark (flush_boundary).
         delivery.inject_text(cue + (" " if auto_space else ""), injection_mode,
                              into=rs.state.last_inserted_where, message=message)
-    cut_off = _cut_off(message)
-    sends = _may_send(message)
+    # Asked once: two asks could disagree if the focus moved between them.
+    enter_sends = live.press_enter_after and not why_no_automatic_enter(
+        focused_window.acts_as(focused_window.window_class()))
+    cut_off = _cut_off(message, enter_sends)
+    sends = enter_sends and message.has_words and message.complete
     if sends and not cut_off:
         flush_boundary(message, auto_period, False, injection_mode, language)
         if message.cancelled:
@@ -522,23 +525,15 @@ def _drop_unfinished_edit(message, beeps_on) -> bool:
     return True
 
 
-def _may_send(message) -> bool:
-    """Whether an automatic Enter is set up after *message*: the setting on,
-    and all of it typed where Enter sends (why_no_automatic_enter: not a
-    text editor or terminal; send_automatically then checks the window).
-    Not whether it was cut off ("and")."""
-    return (live.press_enter_after and message.has_words and message.complete
-            and not why_no_automatic_enter(focused_window.acts_as(focused_window.window_class())))
-
-
-def _cut_off(message) -> str:
+def _cut_off(message, enter_sends: bool) -> str:
     """The word *message* was cut off on as the key came up ("and"), with
     "Send each dictation automatically" on, or "". Then it gets no period,
     as a whole dictation does (key_commands.auto_send), and the log says the
-    Enter was held back only where one would have gone."""
+    Enter was held back only where one would have gone (*enter_sends*: the
+    setting on, in a window where Enter sends; why_no_automatic_enter)."""
     cut_off = message.ends_on if live.press_enter_after else ""
     if cut_off:
-        if not why_no_automatic_enter(focused_window.acts_as(focused_window.window_class())):
+        if enter_sends:
             log_held_back(cut_off)
         if message.held_mark is not None:
             message.held_mark["mark"] = ""
