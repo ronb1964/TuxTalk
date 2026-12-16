@@ -35,6 +35,7 @@ from collections import deque, namedtuple
 
 from . import modifier_hotkeys
 from .hotkey_helper import KEY_SPACE, LEFT_CTRL, PROTOCOL, SOCKET_PATH
+from .hotkey_keys import KeyEvent
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -42,9 +43,6 @@ logger = setup_logger(__name__)
 RECONNECT_S = 1.0
 
 EV_KEY, EV_SYN = 1, 0
-
-# What the loop reads: evdev.InputEvent's three fields that it uses.
-KeyEvent = namedtuple("KeyEvent", "type code value")
 
 # A command the helper hasn't answered yet; a HIDE notes the keys it hides
 # and the Compose press it's for (modifier_hotkeys.compose_press), which an

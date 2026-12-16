@@ -18,9 +18,8 @@ from tuxtalk import hotkeys, keyboard_devices
 from tuxtalk import keyboard_output
 from tuxtalk import keyboard_grab
 from tuxtalk import recording_state as rs
-from tuxtalk.hotkey_helper_client import (Asked, HelperKeyboard, KeyEvent, connect_helper,
-                                          watch_specs)
-from tuxtalk.hotkey_keys import track_modifier
+from tuxtalk.hotkey_helper_client import Asked, HelperKeyboard, connect_helper, watch_specs
+from tuxtalk.hotkey_keys import KeyEvent, track_modifier
 from tuxtalk import live_settings as live
 from tuxtalk import recording
 from tuxtalk import pipeline

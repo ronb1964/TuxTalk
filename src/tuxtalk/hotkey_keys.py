@@ -17,6 +17,15 @@ from .hotkey_claims import wake_mute_hotkey
 _HOTKEY_CODES = {**{name.upper(): ecodes.ecodes[key] for name, key in HOTKEY_CHOICES.items()},
                  **{f"F{n}": ecodes.ecodes[f"KEY_F{n}"] for n in range(13, 25)}}
 
+
+class KeyEvent(NamedTuple):
+    """The three fields of evdev.InputEvent the hotkey loop reads, for the
+    events the hotkey helper reports and a combo's release."""
+    type: int
+    code: int
+    value: int
+
+
 # Modifier key evdev codes for tracking combo hotkeys
 MODIFIER_CODES = {
     ecodes.KEY_LEFTCTRL, ecodes.KEY_RIGHTCTRL,

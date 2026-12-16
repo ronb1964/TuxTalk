@@ -30,7 +30,7 @@ from evdev import ecodes
 
 from . import ctrl_kept
 from .dictation_keys import CTRL_SPACE, canonical
-from .hotkey_helper_client import KeyEvent
+from .hotkey_keys import KeyEvent
 
 # The modifiers a combo names, as the keys that count for each.
 _GROUPS = {
