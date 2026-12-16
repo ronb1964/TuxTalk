@@ -367,3 +367,14 @@ def test_an_editor_that_was_never_asked_to_close_is_closed_and_its_question_answ
     assert run.sent == ["kill 41 42"]
     nothing_started = open_apps.Opened(log="", program="kwrite", app="kwrite")
     assert actions._asked_by_harness(_SinkRun(), nothing_started) is None
+
+
+@pytest.mark.parametrize("texts, named", [
+    (["Save changes to Untitled 10?"], False),
+    (["Save changes to \u201cUntitled 1\u201d before closing?"], True),
+    (["Untitled 1 \u2014 Kate", "Close"], True),
+])
+def test_a_save_question_must_name_the_document_whole(texts, named):
+    """A question about "Untitled 10" was taken for one about "Untitled 1",
+    and Discard pressed on another document's changes."""
+    assert actions._names("Untitled 1", texts) is named

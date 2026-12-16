@@ -195,9 +195,16 @@ def _save_question(run, app, before, document):
         if name != app or title in before:
             continue
         texts = run.vm.ui("texts", title, timeout=3, app=app) or []
-        if document and document in " ".join([title or "", *texts]):
+        if document and _names(document, [title or "", *texts]):
             return title
     return None
+
+
+def _names(document, texts):
+    """Whether one of *texts* names *document* whole: "Untitled 1" isn't
+    named by a question about "Untitled 10"."""
+    whole = re.compile(rf"(?<!\w){re.escape(document)}(?!\w)")
+    return any(whole.search(text) for text in texts)
 
 
 # A save question's button that throws the change away, by the words editors use.
@@ -214,7 +221,7 @@ def _question_inside(run, app, document=None):
                                   for button in DISCARD_BUTTONS):
             continue
         texts = run.vm.ui("texts", title, timeout=3, app=app) or []
-        if document is None or document in " ".join([title or "", *texts]):
+        if document is None or _names(document, [title or "", *texts]):
             return title
     return None
 
