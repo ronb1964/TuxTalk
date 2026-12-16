@@ -20,7 +20,7 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "cfg" / "config.toml"))
     monkeypatch.setattr(config, "CUSTOM_COMMANDS_PATH", str(tmp_path / "cfg" / "custom_commands.toml"))
     monkeypatch.setattr(stats, "stats_path", lambda: str(tmp_path / "data" / "stats.json"))
-    monkeypatch.setattr(sb, "_device_works_here", lambda device: True)
+    monkeypatch.setattr(sb, "_lacks", lambda device: None)
     (tmp_path / "cfg").mkdir()
     (tmp_path / "cfg" / "config.toml").write_text(CONFIG_TEXT)
     (tmp_path / "cfg" / "custom_commands.toml").write_text(COMMANDS_TEXT)
@@ -110,7 +110,8 @@ def test_a_device_this_computer_lacks_keeps_this_computers_device(home, monkeypa
     # The new computer: no NVIDIA card, currently on the processor.
     with open(config.CONFIG_PATH, "w") as f:
         f.write('hotkey = "F12"\ndevice = "cpu"\n')
-    monkeypatch.setattr(sb, "_device_works_here", lambda device: device != "cuda")
+    monkeypatch.setattr(sb, "_lacks", lambda device: "this computer doesn't have"
+                        if device == "cuda" else None)
 
     notes = sb.restore(sb.read_backup(str(dest)))
     text = read(config.CONFIG_PATH)

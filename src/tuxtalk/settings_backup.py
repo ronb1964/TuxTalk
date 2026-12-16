@@ -309,26 +309,20 @@ def _checked(manifest, files):
                   created=str(manifest.get("created", "")), files=files, absent=absent)
 
 
-def _device_works_here(device):
-    """Whether this computer can use *device*. CPU always can."""
+def _lacks(device):
+    """None when this computer can use *device* (CPU always can), else why
+    not, as the end of a sentence: with an NVIDIA card, a speech library
+    built without CUDA; else the missing card, whatever the library. Each
+    is asked once: nvidia-smi and the library's check take a moment."""
     if device == "cuda":
         from .cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
-        return bool(detect_nvidia_gpu()) and ctranslate2_has_cuda()
+        if not detect_nvidia_gpu():
+            return "this computer doesn't have"
+        return None if ctranslate2_has_cuda() else "the speech library installed here can't use"
     if device == "vulkan":
         from . import whisper_vulkan
-        return whisper_vulkan.is_offered()
-    return True
-
-
-def _lacks(device):
-    """Why *device* doesn't work here, as the end of a sentence: with an
-    NVIDIA card, a speech library built without CUDA; else the missing card,
-    whatever the library."""
-    if device == "cuda":
-        from .cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
-        if detect_nvidia_gpu() and not ctranslate2_has_cuda():
-            return "the speech library installed here can't use"
-    return "this computer doesn't have"
+        return None if whisper_vulkan.is_offered() else "this computer doesn't have"
+    return None
 
 
 def _fit_device(text, notes):
@@ -337,7 +331,8 @@ def _fit_device(text, notes):
     backup from an NVIDIA computer, loaded on one without). The rest of the
     settings come across unchanged."""
     wanted = _parse_toml(text).get("device")
-    if not wanted or _device_works_here(wanted):
+    lacks = _lacks(wanted) if wanted else None
+    if lacks is None:
         return text
     current = _read_bytes(config.CONFIG_PATH)
     keep = "cpu"
@@ -346,10 +341,10 @@ def _fit_device(text, notes):
             keep = _parse_toml(current.decode("utf-8")).get("device") or "cpu"
         except (UnicodeDecodeError, ValueError):
             pass
-    if not _device_works_here(keep):
+    if keep == wanted or _lacks(keep) is not None:
         keep = "cpu"
     name = _DEVICE_NAMES.get(wanted, wanted)
-    notes.append(f"The backup uses {name}, which {_lacks(wanted)}, so the "
+    notes.append(f"The backup uses {name}, which {lacks}, so the "
                  f"Device stays on {_DEVICE_NAMES.get(keep, 'CPU')}.")
     return _DEVICE_LINE.sub(f'device = "{keep}"', text, count=1)
 

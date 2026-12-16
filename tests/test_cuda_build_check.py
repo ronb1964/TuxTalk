@@ -304,18 +304,22 @@ def test_a_cuda_build_still_lists_cuda_on_nvidia(monkeypatch):
 
 def test_a_backup_with_cuda_restores_onto_another_device_there(monkeypatch, without_cuda_build):
     monkeypatch.setattr(cuda_helper, "detect_nvidia_gpu", lambda: "NVIDIA GeForce RTX 4070")
-    assert settings_backup._device_works_here("cuda") is False
+    assert settings_backup._lacks("cuda") is not None
 
 
 def test_the_restore_note_there_blames_the_speech_library_not_the_card(
         tmp_path, monkeypatch, without_cuda_build):
-    monkeypatch.setattr(cuda_helper, "detect_nvidia_gpu", lambda: "NVIDIA GeForce RTX 4070")
+    """nvidia-smi is asked once for it, not again for the note's words."""
+    asked = []
+    monkeypatch.setattr(cuda_helper, "detect_nvidia_gpu",
+                        lambda: asked.append(1) or "NVIDIA GeForce RTX 4070")
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     notes = []
     text = settings_backup._fit_device('device = "cuda"\n', notes)
     assert text == 'device = "cpu"\n'
     assert notes == ["The backup uses CUDA, which the speech library installed here "
                      "can't use, so the Device stays on CPU."]
+    assert len(asked) == 1
 
 
 def test_a_saved_cuda_there_loads_on_the_processor_without_a_cuda_notice(
