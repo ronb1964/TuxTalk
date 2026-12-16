@@ -150,7 +150,7 @@ class LabsTab(Tab):
         labs_links.set_margin_top(16)
         labs_help = Gtk.Button(label=tr("How these work"))
         labs_help.set_tooltip_text(tr("Open Help at Writing, where Labs starts"))
-        labs_help.connect("clicked", lambda _b: show_help_dialog(tab="writing"))
+        labs_help.connect("clicked", lambda _b: show_help_dialog(tab=tr("Writing")))
         labs_links.pack_start(labs_help, False, False, 0)
         labs_feedback = Gtk.LinkButton.new_with_label(FEEDBACK_URL, tr("Send feedback"))
         follow_links(labs_feedback)

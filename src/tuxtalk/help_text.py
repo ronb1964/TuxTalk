@@ -24,9 +24,10 @@ import os
 
 from gi.repository import GLib
 
-from . import ai_download
+from . import ai_download, help_outline
 from .dictation_keys import CTRL_SPACE
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from .i18n import help_tr, tr
 from .whisper_vulkan import ENGINE_SIZE_TEXT
 
 # Where the Help window's feedback link goes; the Setup Complete screen
@@ -37,14 +38,14 @@ ISSUES_URL = "https://github.com/ronb1964/TuxTalk/issues"
 REPORT_LINK = "tuxtalk:report"
 # The section that opens with a Report a Problem button (help_dialog), and
 # the button and the line beside it, which Help's search finds too.
-PROBLEMS_TITLE = "Problems"
-REPORT_BUTTON = "Report a Problem…"
-REPORT_NOTE = ("Gathers what helps find a problem: your system, your settings and the end of "
-               "TuxTalk's log. You see all of it first, then copy it, save it, or open a "
-               "GitHub issue with it.")
+PROBLEMS_TITLE = tr("Problems")
+REPORT_BUTTON = tr("Report a Problem…")
+REPORT_NOTE = tr("Gathers what helps find a problem: your system, your settings and the end of "
+                 "TuxTalk's log. You see all of it first, then copy it, save it, or open a "
+                 "GitHub issue with it.")
 # Help's Commands tab is drawn as cards (commands_cards): its intro here, the
 # cards from commands_reference, then filled_page("commands_examples").
-COMMANDS_TITLE = "Commands"
+COMMANDS_TITLE = tr("Commands")
 
 
 def install_facts():
@@ -72,7 +73,7 @@ def _keys(is_flatpak):
     the desktop assigns the two dictation keys and there are no Paste Last
     or Preferences shortcuts. A key left blank (setup closed early) isn't
     listened for, so Help doesn't name F8 or F9 for it."""
-    hold, toggle = "your Hold-to-talk key", "your Toggle key"
+    hold, toggle = tr("your Hold-to-talk key"), tr("your Toggle key")
     if is_flatpak:
         return hold, toggle, "", ""
     from .config import load_config
@@ -86,13 +87,13 @@ def _no_hotkey_tips(is_flatpak, keys_where):
     differs completely by format: on the Flatpak the desktop assigns the keys.
     *keys_where* says where the keys are set."""
     if is_flatpak:
-        return (
+        return tr(
             "• On the Flatpak your keys are assigned by the desktop, not by TuxTalk.\n"
-            f"• Open {keys_where}\n  and make sure a key is set for both "
+            "• Open {keys_where}\n  and make sure a key is set for both "
             "<b>Hold to talk</b> and <b>Toggle dictation</b>.\n"
             "• If the assign prompt never appeared on first run, choose Restart Service in the\n"
-            "  TuxTalk menu and it will ask again.")
-    return (
+            "  TuxTalk menu and it will ask again.").format(keys_where=keys_where)
+    return tr(
         "• Open <b>Preferences → System → System check</b>. If Typing setup says something\n"
         "  needs fixing, click its button. You'll be asked for your password once. TuxTalk's\n"
         "  hotkey helper then reads the dictation keys, and nothing else, with no restart\n"
@@ -113,59 +114,61 @@ def _uninstall_text(is_flatpak):
     keeps, and the terminal command for this install when TuxTalk won't open.
     The Flatpak is removed by Flatpak itself (uninstall.py turns it away)."""
     if is_flatpak:
-        return ("Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
-                "io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"
-                "software center.")
+        return tr("Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
+                  "io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"
+                  "software center.")
     from .control import own_command
     command = GLib.markup_escape_text(own_command())
-    return ("<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
-            "everything it set up: the program, the hotkey helper and the typing permission,\n"
-            "its own downloads (the graphics and AI engines, CUDA), start at login, the menu\n"
-            "entry and the GNOME extension, and turns the desktop's accessibility off again if\n"
-            "TuxTalk turned it on. It may ask for your password once. The speech and\n"
-            "AI models sit in a download folder other apps share: they go only if you tick\n"
-            "that box too. Your settings and Your Words stay unless you tick theirs, so\n"
-            "installing again picks up where you left off. TuxTalk's log goes either way,\n"
-            "since it can hold what you dictated.\n"
-            f"If TuxTalk won't open, <tt>{command} --uninstall</tt>\n"
-            "in a terminal does the same.")
+    return tr("<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
+              "everything it set up: the program, the hotkey helper and the typing permission,\n"
+              "its own downloads (the graphics and AI engines, CUDA), start at login, the menu\n"
+              "entry and the GNOME extension, and turns the desktop's accessibility off again if\n"
+              "TuxTalk turned it on. It may ask for your password once. The speech and\n"
+              "AI models sit in a download folder other apps share: they go only if you tick\n"
+              "that box too. Your settings and Your Words stay unless you tick theirs, so\n"
+              "installing again picks up where you left off. TuxTalk's log goes either way,\n"
+              "since it can hold what you dictated.\n"
+              "If TuxTalk won't open, <tt>{command} --uninstall</tt>\n"
+              "in a terminal does the same.").format(command=command)
 
 
 def _prefs_open(prefs_key):
     """Start Here's line on the Open Preferences key *prefs_key*, "" with none."""
-    return (f" <b>{prefs_key}</b> opens Preferences\n  from any window, the keyboard already "
-            "in the box. While dictation is on,\n  apps don't get it (on GNOME that needs "
-            "TuxTalk's extension, on Hyprland its\n  Lua config): if one of yours needs it, "
-            "pick another in Preferences →\n  Dictation → Show more shortcuts."
-            if prefs_key else "")
+    return tr(" <b>{key}</b> opens Preferences\n  from any window, the keyboard already "
+              "in the box. While dictation is on,\n  apps don't get it (on GNOME that needs "
+              "TuxTalk's extension, on Hyprland its\n  Lua config): if one of yours needs it, "
+              "pick another in Preferences →\n  Dictation → Show more shortcuts.").format(
+                  key=prefs_key) if prefs_key else ""
 
 
 def _key_choice_tip(is_flatpak, keys_where):
     """The tip on picking a dictation key without Fn, or anywhere on the
     Flatpak, whose keys are set in *keys_where* (the desktop's settings)."""
     if is_flatpak:
-        return f"Pick a dictation key that's easy to reach in\n    {keys_where}."
-    return ("Pick <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> or <b>Left "
-            "Ctrl+Space</b> as your key in <b>Preferences →\n    Dictation</b>: on a laptop "
-            "they need no Fn, where it has them. Where Right Alt is AltGr,\n    the list "
-            "says which characters you'd lose, like @ or €. Or pick <b>Other key or\n    "
-            "combination…</b> and press the keys you want, such as <b>Alt+D</b>.")
+        return tr("Pick a dictation key that's easy to reach in\n    {keys_where}.").format(
+            keys_where=keys_where)
+    return tr("Pick <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> or <b>Left "
+              "Ctrl+Space</b> as your key in <b>Preferences →\n    Dictation</b>: on a laptop "
+              "they need no Fn, where it has them. Where Right Alt is AltGr,\n    the list "
+              "says which characters you'd lose, like @ or €. Or pick <b>Other key or\n    "
+              "combination…</b> and press the keys you want, such as <b>Alt+D</b>.")
 
 
 def _clipboard_privacy(is_flatpak):
     """Privacy's line on the clipboard; none on the Flatpak, which never pastes."""
     if is_flatpak:
         return ""
-    return ("\nPasting puts a dictation on the clipboard, where it stays unless <b>Put back\n"
-            "what I'd copied</b> is on. It's marked so a clipboard history that honours the\n"
-            "mark (KDE's Klipper, GPaste, CopyQ, most GNOME clipboard extensions) doesn't keep\n"
-            "it, with wl-clipboard 2.3 or newer (the AppImage, .deb and .rpm bring it).\n"
-            "Clipboard Indicator, a GNOME extension, keeps it anyway. On GNOME with none of\n"
-            "those running, TuxTalk's extension sets it unmarked, so no window flashes.\n"
-            "To keep it off the clipboard entirely, pick <b>Keystroke Typing\n"
-            "(No Clipboard)</b> in Preferences → Text → Fine-tuning → Text Injection.\n"
-            "Voice editing still copies the text you select to read it, then puts your\n"
-            "clipboard back.")
+    return "\n" + tr(
+        "Pasting puts a dictation on the clipboard, where it stays unless <b>Put back\n"
+        "what I'd copied</b> is on. It's marked so a clipboard history that honours the\n"
+        "mark (KDE's Klipper, GPaste, CopyQ, most GNOME clipboard extensions) doesn't keep\n"
+        "it, with wl-clipboard 2.3 or newer (the AppImage, .deb and .rpm bring it).\n"
+        "Clipboard Indicator, a GNOME extension, keeps it anyway. On GNOME with none of\n"
+        "those running, TuxTalk's extension sets it unmarked, so no window flashes.\n"
+        "To keep it off the clipboard entirely, pick <b>Keystroke Typing\n"
+        "(No Clipboard)</b> in Preferences → Text → Fine-tuning → Text Injection.\n"
+        "Voice editing still copies the text you select to read it, then puts your\n"
+        "clipboard back.")
 
 
 def _ctrl_space_line(keys):
@@ -173,8 +176,8 @@ def _ctrl_space_line(keys):
     toggle key (the first two of *keys*) is that key."""
     if CTRL_SPACE not in keys[:2]:
         return ""
-    return (
-        "\n  • With <b>Left Ctrl+Space</b> as your key, Ctrl+Space (and Right Ctrl+Space)\n"
+    return "\n" + tr(
+        "  • With <b>Left Ctrl+Space</b> as your key, Ctrl+Space (and Right Ctrl+Space)\n"
         "    doesn't reach your apps while dictation is on, so code completion on it waits\n"
         "    until you turn dictation off. On a desktop where TuxTalk can't hold keys back\n"
         "    (anything but KDE, GNOME with the TuxTalk extension, COSMIC, Sway, Hyprland\n"
@@ -185,7 +188,7 @@ def tabs():
     """[(title, Pango markup)] for each of Help's sections, in order. For
     Commands it is the text over the cards, which help_dialog adds."""
     values = _values()
-    return [(title, page(name).format(**values)) for title, name in _TABS]
+    return [(title, _shown(name).format(**values)) for title, name in _TABS]
 
 
 def _mouse_tip(hold: str, is_flatpak: bool) -> str:
@@ -193,8 +196,8 @@ def _mouse_tip(hold: str, is_flatpak: bool) -> str:
     Flatpak, which has no TuxTalk Labs to turn it on in."""
     if is_flatpak:
         return ""
-    return (f"  • No mouse? Hold <b>{hold}</b>, say <b>mouse grid</b>, let go, then say a "
-            "number and\n    <b>click</b> (Writing → The mouse).\n")
+    return tr("  • No mouse? Hold <b>{hold}</b>, say <b>mouse grid</b>, let go, then say a "
+              "number and\n    <b>click</b> (Writing → The mouse).").format(hold=hold) + "\n"
 
 
 def _values():
@@ -205,18 +208,19 @@ def _values():
     hold, toggle, paste_key, prefs_key = (GLib.markup_escape_text(k) for k in keys)
 
     # --- format-aware phrasing --------------------------------------------------
-    keys_where = ("your desktop's <b>System Settings → Keyboard → Shortcuts</b> "
-                  "(find <b>TuxTalk</b> under Applications)" if is_flatpak
-                  else "<b>Preferences → Dictation</b>")
+    keys_where = (tr("your desktop's <b>System Settings → Keyboard → Shortcuts</b> "
+                     "(find <b>TuxTalk</b> under Applications)") if is_flatpak
+                  else tr("<b>Preferences → Dictation</b>"))
 
     # A desktop shortcut or script can run the toggle itself (control.py).
     shortcut_line = ""
     if not is_flatpak:
         from .control import shortcut_command
-        shortcut_line = (
-            "\n\n### Your own shortcut\nA desktop shortcut or script can run "
-            f"<tt>{GLib.markup_escape_text(shortcut_command())}</tt> (or --start, --stop). "
-            "It starts TuxTalk if needed and waits until the speech model is loaded.")
+        shortcut_line = "\n\n" + tr(
+            "### Your own shortcut\nA desktop shortcut or script can run "
+            "<tt>{command}</tt> (or --start, --stop). "
+            "It starts TuxTalk if needed and waits until the speech model is loaded.").format(
+                command=GLib.markup_escape_text(shortcut_command()))
 
     no_hotkey_block = _no_hotkey_tips(is_flatpak, keys_where)
     uninstall_text = _uninstall_text(is_flatpak)
@@ -224,8 +228,8 @@ def _values():
     # KDE-on-Flatpak: the per-dictation "remote control" popup.
     kde_notice = ""
     if is_flatpak and "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
-        kde_notice = (
-            "\n\n### Turning off KDE's per-dictation popup\n"
+        kde_notice = "\n\n" + tr(
+            "### Turning off KDE's per-dictation popup\n"
             "KDE shows a \"Remote control session started\" popup each time TuxTalk "
             "types. To stop it, use the <b>🔔</b> button in <b>Preferences → Dictation</b>, "
             "or: click the sliders icon on that popup → under <b>Started Remote "
@@ -250,11 +254,11 @@ def _typing_para(is_flatpak):
     """Problems' tip for an app that still gets no text: the Flatpak types
     through the portal and has nothing to choose."""
     if is_flatpak:
-        return (
+        return tr(
             "TuxTalk types straight into the focused app through your desktop's secure\n"
             "    input portal (libei): there's no typing setup to configure, and clipboard\n"
             "    paste isn't used.")
-    return (
+    return tr(
         "Still nothing in one particular app? <b>Preferences → Text → Fine-tuning →\n"
         "    Text Injection</b>: Auto pastes (it types on X11); try\n"
         "    <b>Keystroke Typing</b> or <b>Clipboard Paste</b> there. <b>Keystroke Typing\n"
@@ -266,11 +270,11 @@ def _typing_para(is_flatpak):
 def _update_block(is_flatpak):
     """How this install updates, for Help's update section."""
     if is_flatpak:
-        return (
+        return tr(
             "TuxTalk updates through Flatpak. Run <tt>flatpak update\n"
             "    io.github.ronb1964.TuxTalk</tt>, or use your software center: the built-in\n"
             "    \"Check for Updates\" points you at the same command.")
-    return (
+    return tr(
         "Updating matches how you installed TuxTalk:\n"
         "   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
         "     package and installs it through your system package manager (you'll be\n"
@@ -291,20 +295,20 @@ def _key_lines(hold, paste_key, prefs_key, is_flatpak):
     """The lines that name a key of the user's, or are left out without it:
     Paste Last's and the Preferences shortcut's, and Esc's (the Flatpak's
     shortcuts portal never hears Esc). The keys come markup-escaped."""
-    esc_tip = "" if is_flatpak else (
+    esc_tip = "" if is_flatpak else tr(
         "### Changed your mind as you let go\n"
-        f"Press <b>Esc</b> right after you let go of <b>{hold}</b>: nothing more is typed,\n"
+        "Press <b>Esc</b> right after you let go of <b>{hold}</b>: nothing more is typed,\n"
         "and nothing is sent after it. Esc can only stop what hasn't happened yet: on a\n"
         "fast graphics card a short dictation is usually in before you can reach it.\n"
         "A line already going in finishes, and with Type at pause the phrases typed\n"
-        f"before stay where they are. To take back the last one, hold <b>{hold}</b>, say\n"
+        "before stay where they are. To take back the last one, hold <b>{hold}</b>, say\n"
         "<b>delete last sentence</b>, let go (after a line cut short, your app's own\n"
-        "Ctrl+Z).\n\n")
+        "Ctrl+Z).").format(hold=hold) + "\n\n"
     return {
-        "paste_tip": (f"Press <b>{paste_key}</b> in the right window and your last dictation "
-                      "is typed again. " if paste_key else ""),
-        "paste_line": (f"<b>{paste_key}</b> types your last dictation again, and\n    "
-                       if paste_key else ""),
+        "paste_tip": (tr("Press <b>{key}</b> in the right window and your last dictation "
+                         "is typed again.").format(key=paste_key) + " " if paste_key else ""),
+        "paste_line": (tr("<b>{key}</b> types your last dictation again, and").format(
+            key=paste_key) + "\n    " if paste_key else ""),
         "prefs_open": _prefs_open(prefs_key),
         "esc_tip": esc_tip}
 
@@ -331,10 +335,16 @@ def page(name: str) -> str:
         return f.read().removesuffix("\n")
 
 
+def _shown(name: str) -> str:
+    """help/<*name*>.txt in the desktop's language, unit by unit
+    (help_outline.translated)."""
+    return help_outline.translated(page(name), help_tr)
+
+
 def filled_page(name: str) -> str:
     """help/<*name*>.txt as this computer shows it, its placeholders filled
     in: the Commands tab's examples (help_dialog), the tours (tours.py)."""
-    return page(name).format(**_values())
+    return _shown(name).format(**_values())
 
 
 def examples() -> dict:
@@ -353,31 +363,35 @@ def _example_line(example: dict) -> str:
     setting it needs, "something like" for the AI's and the key pressed."""
     typed = _typed(example["get"])
     if example.get("ai"):
-        typed = f"something like {typed}"
+        typed = tr("something like {typed}").format(typed=typed)
     if example.get("press"):
-        typed += f", then {GLib.markup_escape_text(example['press'])}"
-    when = f"With {GLib.markup_escape_text(example['when'])}: " if example.get("when") else ""
-    return f"  • {when}\u201c<i>{GLib.markup_escape_text(example['say'])}</i>\u201d → {typed}"
+        typed = tr("{typed}, then {key}").format(
+            typed=typed, key=GLib.markup_escape_text(example["press"]))
+    when = tr("With {setting}: ").format(setting=GLib.markup_escape_text(
+        help_tr(example["when"]))) if example.get("when") else ""
+    said = GLib.markup_escape_text(example["say"])
+    return "  • " + tr("{when}\u201c<i>{said}</i>\u201d → {typed}").format(
+        when=when, said=said, typed=typed)
 
 
 def _typed(text: str) -> str:
     """What's typed, in a typewriter font, its line breaks named."""
     def lines(paragraph):
-        return " <i>(new line)</i> ".join(f"<tt>{GLib.markup_escape_text(line)}</tt>"
+        return f" <i>{tr('(new line)')}</i> ".join(f"<tt>{GLib.markup_escape_text(line)}</tt>"
                                           for line in paragraph.split("\n"))
-    return " <i>(new paragraph)</i> ".join(lines(p) for p in text.split("\n\n"))
+    return f" <i>{tr('(new paragraph)')}</i> ".join(lines(p) for p in text.split("\n\n"))
 
 
 # Commands right after Start Here: once someone can dictate, "what can I
 # say?" comes next. Problems last.
 _TABS = [
-    ("Start Here", "start_here"),
+    (tr("Start Here"), "start_here"),
     (COMMANDS_TITLE, "commands_intro"),
-    ("Chatting", "chatting"),
-    ("Writing", "writing"),
-    ("Terminals", "terminals"),
-    ("Hands-free", "hands_free"),
-    ("Mistakes", "mistakes"),
-    ("Tips", "tips"),
+    (tr("Chatting"), "chatting"),
+    (tr("Writing"), "writing"),
+    (tr("Terminals"), "terminals"),
+    (tr("Hands-free"), "hands_free"),
+    (tr("Mistakes"), "mistakes"),
+    (tr("Tips"), "tips"),
     (PROBLEMS_TITLE, "problems"),
 ]

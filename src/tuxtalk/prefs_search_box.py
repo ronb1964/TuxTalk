@@ -28,7 +28,9 @@ _SETTLE_MS = 500
 
 def count_line(found, query):
     """The line over the results: 2 settings for 'quotes', or none."""
-    return search_pane.count_line(found, query, "setting")
+    return search_pane.count_line(found, query, (
+        tr("No settings for '{query}'"), tr("1 setting for '{query}'"),
+        tr("{count} settings for '{query}'")))
 
 
 def _result(setting, query, on_pick):

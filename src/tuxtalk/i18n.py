@@ -6,7 +6,9 @@ build step and a translator's file works the moment it is saved. The
 desktop's language is the one gettext would pick
 (language_codes.display_locale). Each text is wrapped where it is written,
 tr("Preferences"), and xgettext finds the same calls (translations/README.md);
-not _(), which TuxTalk's code uses for values it ignores.
+not _(), which TuxTalk's code uses for values it ignores. Help's pages
+have a catalog of their own, translations/help/, a heading or paragraph an
+entry (help_outline.translated).
 """
 import ast
 import os
@@ -14,8 +16,10 @@ import os
 from .language_codes import display_locale, locale_language
 
 FOLDER = os.path.join(os.path.dirname(__file__), "translations")
+HELP_FOLDER = os.path.join(FOLDER, "help")
 # The text -> translation of the language in use; empty for English.
 _TRANSLATIONS: dict = {}
+_HELP: dict = {}
 
 
 def read_po(path: str) -> dict:
@@ -47,15 +51,22 @@ def read_po(path: str) -> dict:
 def use(lang: str) -> None:
     """Show the windows in *lang* ("fr"), or English when it has no
     translation."""
-    path = os.path.join(FOLDER, f"{lang}.po")
-    _TRANSLATIONS.clear()
-    if os.path.exists(path):
-        _TRANSLATIONS.update(read_po(path))
+    for catalog, folder in ((_TRANSLATIONS, FOLDER), (_HELP, HELP_FOLDER)):
+        path = os.path.join(folder, f"{lang}.po")
+        catalog.clear()
+        if os.path.exists(path):
+            catalog.update(read_po(path))
 
 
 def tr(text: str) -> str:
     """*text* in the desktop's language, or as written."""
     return _TRANSLATIONS.get(text, text)
+
+
+def help_tr(text: str) -> str:
+    """A heading or paragraph of Help's pages in the desktop's language, or
+    as written."""
+    return _HELP.get(text, text)
 
 
 use(locale_language(display_locale()) or "en")

@@ -13,22 +13,24 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
+from .i18n import tr  # noqa: E402
+
 # How long what a search went to stays lit: Help's card, Preferences' setting.
 FOUND_MS = 2500
 # Under the count when a search found nothing.
-NOTHING_FOUND_TIP = "Try a shorter word, or another name for it."
+NOTHING_FOUND_TIP = tr("Try a shorter word, or another name for it.")
 # Where a typed letter is the widget's own: text boxes (the search box
 # among them), and lists, which search themselves as you type.
 _TAKES_TYPING = (Gtk.Editable, Gtk.TextView, Gtk.TreeView)
 
 
-def count_line(found, query, noun):
+def count_line(found, query, words):
     """The line over the results, which a screen reader hears with the box:
     "3 results for 'labs'", "1 setting for 'quotes'", or "No results for
-    'zzz'", *noun* being what a result is."""
-    if not found:
-        return f"No {noun}s for '{query}'"
-    return f"{len(found)} {noun}{'' if len(found) == 1 else 's'} for '{query}'"
+    'zzz'", from *words*, the three sentences (none, one, several)."""
+    none, one, several = words
+    text = several if len(found) > 1 else one if found else none
+    return text.format(count=len(found), query=query)
 
 
 def focus_on_ctrl_f(window, box):

@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from . import cards, commands_cards, help_pages, search_pane, word_search
 from .help_text import COMMANDS_TITLE
+from .i18n import tr
 
 # How much of a card's text a result shows: enough to tell two "How it
 # works" cards apart, and the place the word is, if it's further in.
@@ -19,7 +20,9 @@ _LEAD_CHARS = 60
 
 def count_line(found, query):
     """The line over the results: 3 results for 'labs', or none."""
-    return search_pane.count_line(found, query, "result")
+    return search_pane.count_line(found, query, (
+        tr("No results for '{query}'"), tr("1 result for '{query}'"),
+        tr("{count} results for '{query}'")))
 
 
 def snippet(text, query):
@@ -55,7 +58,8 @@ def _result(entry, query, on_pick):
     look, icon = _look(entry)
     labs = help_pages.LABS_TOOLTIP if entry.labs else ""
     head, _labels = cards.card_head(_heading(entry), look, icon, entry.note, labs)
-    head.pack_end(cards.tag(entry.tab, f"On Help's {entry.tab} tab"), False, False, 0)
+    head.pack_end(cards.tag(entry.tab, tr("On Help's {tab} tab").format(tab=entry.tab)),
+                  False, False, 0)
     card = cards.card_box(head)
     line = snippet(entry.text, query)
     text = cards.label(word_search.highlight(line, query), "tt-card-text")
@@ -65,8 +69,9 @@ def _result(entry, query, on_pick):
     button.set_relief(Gtk.ReliefStyle.NONE)
     button.get_style_context().add_class("tt-result")
     button.add(card)
-    labs_said = ", TuxTalk Labs" if entry.labs else ""
-    button.get_accessible().set_name(f"{_heading(entry)}, on the {entry.tab} tab{labs_said}")
+    name = (tr("{heading}, on the {tab} tab, TuxTalk Labs") if entry.labs
+            else tr("{heading}, on the {tab} tab"))
+    button.get_accessible().set_name(name.format(heading=_heading(entry), tab=entry.tab))
     button.get_accessible().set_description(line)
     button.connect("clicked", lambda _b: on_pick(entry))
     return button

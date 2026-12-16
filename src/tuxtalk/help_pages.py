@@ -11,20 +11,21 @@ gi.require_version("Atk", "1.0")
 from gi.repository import Atk
 
 from . import cards, help_outline, ui_style
+from .i18n import tr
 
-LABS_TOOLTIP = "A TuxTalk Labs feature: Preferences → Labs"
+LABS_TOOLTIP = tr("A TuxTalk Labs feature: Preferences → Labs")
 
 # Each tab's colour (a tt-<look> class in prefs_style.css, the Commands
 # groups' colours) and the icon on its cards. Mistakes shares Fixing's.
 TAB_LOOK = {
-    "Start Here": ("dictation", "audio-input-microphone-symbolic"),
-    "Chatting": ("keys", "user-available-symbolic"),
-    "Writing": ("editing", "document-edit-symbolic"),
-    "Terminals": ("apps", "utilities-terminal-symbolic"),
-    "Hands-free": ("sound", "media-playback-start-symbolic"),
-    "Mistakes": ("fixing", "edit-undo-symbolic"),
-    "Tips": ("dictation", "dialog-information-symbolic"),
-    "Problems": ("sound", "dialog-warning-symbolic"),
+    tr("Start Here"): ("dictation", "audio-input-microphone-symbolic"),
+    tr("Chatting"): ("keys", "user-available-symbolic"),
+    tr("Writing"): ("editing", "document-edit-symbolic"),
+    tr("Terminals"): ("apps", "utilities-terminal-symbolic"),
+    tr("Hands-free"): ("sound", "media-playback-start-symbolic"),
+    tr("Mistakes"): ("fixing", "edit-undo-symbolic"),
+    tr("Tips"): ("dictation", "dialog-information-symbolic"),
+    tr("Problems"): ("sound", "dialog-warning-symbolic"),
 }
 
 

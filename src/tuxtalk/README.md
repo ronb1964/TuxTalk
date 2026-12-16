@@ -39,7 +39,9 @@ is for.
   command (`open_app.py`, `window_actions.py`, `desktop_actions.py`,
   `web_commands.py`, `mouse_grid.py`, `voice_edit.py` and others).
 - **Help:** `help_dialog.py`, with `help/*.txt` (what it says, a file a
-  page), `help_text.py` (fills them in for this computer), `help_pages.py`
+  page, in other languages from `translations/help/`, a paragraph at a time,
+  `help_outline.translated`), `help_text.py` (fills them in for this
+  computer), `help_pages.py`
   and `cards.py` (the card look), `help_search.py` and `help_results.py` (its
   search; `word_search.py` is the matching and `search_pane.py` the box and
   its keys, both shared with Preferences' search), and

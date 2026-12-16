@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:57-0500\n"
+"POT-Creation-Date: 2026-12-16 15:07-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -628,6 +628,10 @@ msgstr "Braucht {box}, angehakt unter Einstellungen → Labs"
 #, python-brace-format
 msgid "{title}, needs Labs: {box}"
 msgstr "{title}, braucht Labs: {box}"
+
+#: commands_cards.py
+msgid "Usage Examples"
+msgstr "Beispiele"
 
 #: commands_reference.py
 msgid "Voice editing"
@@ -2594,6 +2598,311 @@ msgstr "TuxTalk-Hilfe"
 #: help_dialog.py
 msgid "<big><b>TuxTalk Help</b></big>"
 msgstr "<big><b>TuxTalk-Hilfe</b></big>"
+
+#: help_pages.py
+msgid "A TuxTalk Labs feature: Preferences → Labs"
+msgstr "Eine Funktion von TuxTalk Labs: Einstellungen → Labs"
+
+#: help_pages.py help_text.py
+msgid "Start Here"
+msgstr "Erste Schritte"
+
+#: help_pages.py help_text.py
+msgid "Chatting"
+msgstr "Chatten"
+
+#: help_pages.py help_text.py prefs_labs.py
+msgid "Writing"
+msgstr "Schreiben"
+
+#: help_pages.py help_text.py
+msgid "Terminals"
+msgstr "Terminals"
+
+#: help_pages.py help_text.py
+msgid "Hands-free"
+msgstr "Freihändig"
+
+#: help_pages.py help_text.py
+msgid "Mistakes"
+msgstr "Fehler"
+
+#: help_pages.py help_text.py
+msgid "Tips"
+msgstr "Tipps"
+
+#: help_pages.py help_text.py uinput_helper.py
+msgid "Problems"
+msgstr "Probleme"
+
+#: help_results.py
+#, python-brace-format
+msgid "1 result for '{query}'"
+msgstr "1 Ergebnis für „{query}“"
+
+#: help_results.py
+#, python-brace-format
+msgid "No results for '{query}'"
+msgstr "Keine Ergebnisse für „{query}“"
+
+#: help_results.py
+#, python-brace-format
+msgid "{count} results for '{query}'"
+msgstr "{count} Ergebnisse für „{query}“"
+
+#: help_results.py
+#, python-brace-format
+msgid "On Help's {tab} tab"
+msgstr "Im Reiter {tab} der Hilfe"
+
+#: help_results.py
+#, python-brace-format
+msgid "{heading}, on the {tab} tab, TuxTalk Labs"
+msgstr "{heading}, im Reiter {tab}, TuxTalk Labs"
+
+#: help_results.py
+#, python-brace-format
+msgid "{heading}, on the {tab} tab"
+msgstr "{heading}, im Reiter {tab}"
+
+#: help_text.py
+msgid "Report a Problem…"
+msgstr "Ein Problem melden…"
+
+#: help_text.py
+msgid "Gathers what helps find a problem: your system, your settings and the end of TuxTalk's log. You see all of it first, then copy it, save it, or open a GitHub issue with it."
+msgstr "Sammelt, was hilft, ein Problem zu finden: Ihr System, Ihre Einstellungen und das Ende von TuxTalks Protokoll. Sie sehen zuerst alles, dann kopieren oder speichern Sie es oder öffnen damit ein GitHub-Issue."
+
+#: help_text.py
+msgid "Commands"
+msgstr "Befehle"
+
+#: help_text.py welcome_dialog.py
+msgid "your Hold-to-talk key"
+msgstr "Ihre Diktiertaste"
+
+#: help_text.py
+msgid "your Toggle key"
+msgstr "Ihre Start/Stopp-Taste"
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+"• On the Flatpak your keys are assigned by the desktop, not by TuxTalk.\n"
+"• Open {keys_where}\n"
+"  and make sure a key is set for both <b>Hold to talk</b> and <b>Toggle dictation</b>.\n"
+"• If the assign prompt never appeared on first run, choose Restart Service in the\n"
+"  TuxTalk menu and it will ask again."
+msgstr "• Beim Flatpak vergibt der Desktop Ihre Tasten, nicht TuxTalk.\n• Öffnen Sie {keys_where}\n  und prüfen Sie, dass sowohl <b>Hold to talk</b> als auch <b>Toggle dictation</b> eine Taste haben.\n• Kam die Frage nach den Tasten beim ersten Start nie, wählen Sie im TuxTalk-Menü\n  Dienst neu starten, dann fragt es erneut."
+
+#: help_text.py
+msgid ""
+"• Open <b>Preferences → System → System check</b>. If Typing setup says something\n"
+"  needs fixing, click its button. You'll be asked for your password once. TuxTalk's\n"
+"  hotkey helper then reads the dictation keys, and nothing else, with no restart\n"
+"  needed.\n"
+"• On a system without systemd the helper can't be used, and TuxTalk joins you to\n"
+"  the \"input\" group instead. Then the computer needs a restart: logging out is\n"
+"  often not enough. Typing setup says when this applies.\n"
+"• Another app may use the same key: pick another in Preferences → Dictation and try\n"
+"  it with Test Hotkeys.\n"
+"• On many laptops and small keyboards the F-keys work only with Fn held. Hold Fn\n"
+"  with your key, or pick Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space in\n"
+"  Preferences → Dictation: where a laptop has them, they need no Fn. Or pick Other key\n"
+"  or combination… there and press the keys you like, such as Alt+D."
+msgstr "• Öffnen Sie <b>Einstellungen → System → Systemprüfung</b>. Meldet Einrichtung zum\n  Tippen etwas zu beheben, klicken Sie auf den Knopf dort. Ihr Passwort wird einmal\n  abgefragt. TuxTalks Tastenhelfer liest dann die Diktiertasten, und nichts sonst, ohne\n  Neustart.\n• Auf einem System ohne systemd geht der Helfer nicht, und TuxTalk nimmt Sie stattdessen\n  in die Gruppe \"input\" auf. Dann braucht der Computer einen Neustart: Abmelden reicht\n  oft nicht. Einrichtung zum Tippen sagt, wann das gilt.\n• Eine andere App nutzt vielleicht dieselbe Taste: Wählen Sie unter Einstellungen →\n  Diktat eine andere und probieren Sie sie mit Tastenkürzel testen aus.\n• Auf vielen Laptops und kleinen Tastaturen gehen die F-Tasten nur mit gedrückter Fn.\n  Halten Sie Fn mit Ihrer Taste, oder wählen Sie Right Ctrl, Right Alt, Scroll Lock\n  oder Left Ctrl+Space unter Einstellungen → Diktat: Wo ein Laptop sie hat, brauchen\n  sie kein Fn. Oder wählen Sie dort Andere Taste oder Kombination… und drücken Sie die\n  gewünschten Tasten, etwa Alt+D."
+
+#: help_text.py
+msgid ""
+"Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
+"io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"
+"software center."
+msgstr "Das Flatpak entfernt Flatpak selbst: Führen Sie <tt>flatpak uninstall --delete-data\nio.github.ronb1964.TuxTalk</tt> im Terminal aus, oder entfernen Sie TuxTalk in Ihrer\nSoftwareverwaltung."
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+"<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
+"everything it set up: the program, the hotkey helper and the typing permission,\n"
+"its own downloads (the graphics and AI engines, CUDA), start at login, the menu\n"
+"entry and the GNOME extension, and turns the desktop's accessibility off again if\n"
+"TuxTalk turned it on. It may ask for your password once. The speech and\n"
+"AI models sit in a download folder other apps share: they go only if you tick\n"
+"that box too. Your settings and Your Words stay unless you tick theirs, so\n"
+"installing again picks up where you left off. TuxTalk's log goes either way,\n"
+"since it can hold what you dictated.\n"
+"If TuxTalk won't open, <tt>{command} --uninstall</tt>\n"
+"in a terminal does the same."
+msgstr "<b>Einstellungen → System → TuxTalk deinstallieren…</b> entfernt TuxTalk und alles,\nwas es eingerichtet hat: das Programm, den Tastenhelfer und die Tipp-Berechtigung,\nseine eigenen Downloads (die Grafik- und KI-Engines, CUDA), den Start bei der\nAnmeldung, den Menüeintrag und die GNOME-Erweiterung, und schaltet die Barrierefreiheit\ndes Desktops wieder aus, falls TuxTalk sie eingeschaltet hat. Es fragt vielleicht\neinmal nach Ihrem Passwort. Die Sprach- und KI-Modelle liegen in einem Download-Ordner,\nden andere Apps mitbenutzen: Sie gehen nur, wenn Sie auch dieses Feld anhaken. Ihre\nEinstellungen und Ihre Wörter bleiben, außer Sie haken deren Felder an, sodass eine neue\nInstallation dort weitermacht, wo Sie aufgehört haben. TuxTalks Protokoll geht in jedem\nFall, da es Diktiertes enthalten kann.\nÖffnet sich TuxTalk nicht, tut <tt>{command} --uninstall</tt>\nim Terminal dasselbe."
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+" <b>{key}</b> opens Preferences\n"
+"  from any window, the keyboard already in the box. While dictation is on,\n"
+"  apps don't get it (on GNOME that needs TuxTalk's extension, on Hyprland its\n"
+"  Lua config): if one of yours needs it, pick another in Preferences →\n"
+"  Dictation → Show more shortcuts."
+msgstr " <b>{key}</b> öffnet die Einstellungen\n  aus jedem Fenster, die Tastatur schon im Suchfeld. Während das Diktat an ist,\n  bekommen Apps sie nicht (unter GNOME braucht das TuxTalks Erweiterung, unter Hyprland\n  seine Lua-Konfiguration): Braucht eine Ihrer Apps sie, wählen Sie eine andere unter\n  Einstellungen → Diktat → Mehr Tastenkürzel zeigen."
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+"Pick a dictation key that's easy to reach in\n"
+"    {keys_where}."
+msgstr "Wählen Sie eine gut erreichbare Diktiertaste in\n    {keys_where}."
+
+#: help_text.py
+msgid ""
+"Pick <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> or <b>Left Ctrl+Space</b> as your key in <b>Preferences →\n"
+"    Dictation</b>: on a laptop they need no Fn, where it has them. Where Right Alt is AltGr,\n"
+"    the list says which characters you'd lose, like @ or €. Or pick <b>Other key or\n"
+"    combination…</b> and press the keys you want, such as <b>Alt+D</b>."
+msgstr "Wählen Sie <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> oder <b>Left Ctrl+Space</b> als Taste unter\n    <b>Einstellungen → Diktat</b>: Auf einem Laptop, der sie hat, brauchen sie kein Fn.\n    Wo Right Alt AltGr ist, sagt die Liste, welche Zeichen Sie verlören, etwa @ oder €.\n    Oder wählen Sie <b>Andere Taste oder Kombination…</b> und drücken Sie die gewünschten\n    Tasten, etwa <b>Alt+D</b>."
+
+#: help_text.py
+msgid ""
+"Pasting puts a dictation on the clipboard, where it stays unless <b>Put back\n"
+"what I'd copied</b> is on. It's marked so a clipboard history that honours the\n"
+"mark (KDE's Klipper, GPaste, CopyQ, most GNOME clipboard extensions) doesn't keep\n"
+"it, with wl-clipboard 2.3 or newer (the AppImage, .deb and .rpm bring it).\n"
+"Clipboard Indicator, a GNOME extension, keeps it anyway. On GNOME with none of\n"
+"those running, TuxTalk's extension sets it unmarked, so no window flashes.\n"
+"To keep it off the clipboard entirely, pick <b>Keystroke Typing\n"
+"(No Clipboard)</b> in Preferences → Text → Fine-tuning → Text Injection.\n"
+"Voice editing still copies the text you select to read it, then puts your\n"
+"clipboard back."
+msgstr "Einfügen legt ein Diktat in die Zwischenablage, wo es bleibt, außer <b>wiederherstellen,\nwas ich kopiert hatte</b> ist an. Es ist markiert, damit ein Zwischenablage-Verlauf, der\ndie Markierung beachtet (KDEs Klipper, GPaste, CopyQ, die meisten GNOME-Erweiterungen für\ndie Zwischenablage), es nicht behält, mit wl-clipboard 2.3 oder neuer (AppImage, .deb\nund .rpm bringen es mit). Clipboard Indicator, eine GNOME-Erweiterung, behält es\ntrotzdem. Unter GNOME ohne eines davon setzt TuxTalks Erweiterung es ohne Markierung,\ndamit kein Fenster aufblitzt. Um es ganz aus der Zwischenablage zu halten, wählen Sie\n<b>Tastenanschläge (ohne Zwischenablage)</b> unter Einstellungen → Text →\nFeinabstimmung → Texteingabe. Bearbeiten per Stimme kopiert den markierten Text trotzdem,\num ihn zu lesen, und stellt dann Ihre Zwischenablage wieder her."
+
+#: help_text.py
+msgid ""
+"  • With <b>Left Ctrl+Space</b> as your key, Ctrl+Space (and Right Ctrl+Space)\n"
+"    doesn't reach your apps while dictation is on, so code completion on it waits\n"
+"    until you turn dictation off. On a desktop where TuxTalk can't hold keys back\n"
+"    (anything but KDE, GNOME with the TuxTalk extension, COSMIC, Sway, Hyprland\n"
+"    with a Lua config and X11), the app gets Ctrl+Space as well."
+msgstr "  • Mit <b>Left Ctrl+Space</b> als Taste erreicht Ctrl+Space (und Right Ctrl+Space)\n    Ihre Apps nicht, solange das Diktat an ist, also wartet eine Code-Vervollständigung\n    darauf, bis Sie das Diktat ausschalten. Auf einem Desktop, wo TuxTalk Tasten nicht\n    zurückhalten kann (alles außer KDE, GNOME mit der TuxTalk-Erweiterung, COSMIC, Sway,\n    Hyprland mit Lua-Konfiguration und X11), bekommt die App Ctrl+Space zusätzlich."
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+"  • No mouse? Hold <b>{hold}</b>, say <b>mouse grid</b>, let go, then say a number and\n"
+"    <b>click</b> (Writing → The mouse)."
+msgstr "  • Keine Maus? Halten Sie <b>{hold}</b>, sagen Sie <b>mouse grid</b>, loslassen, dann\n    eine Zahl und <b>click</b> (Schreiben → Die Maus)."
+
+#: help_text.py
+msgid "your desktop's <b>System Settings → Keyboard → Shortcuts</b> (find <b>TuxTalk</b> under Applications)"
+msgstr "den <b>Systemeinstellungen → Tastatur → Kurzbefehle</b> Ihres Desktops (<b>TuxTalk</b> steht unter Anwendungen)"
+
+#: help_text.py
+msgid "<b>Preferences → Dictation</b>"
+msgstr "<b>Einstellungen → Diktat</b>"
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+"### Your own shortcut\n"
+"A desktop shortcut or script can run <tt>{command}</tt> (or --start, --stop). It starts TuxTalk if needed and waits until the speech model is loaded."
+msgstr "### Ihr eigenes Tastenkürzel\nEin Desktop-Kürzel oder Skript kann <tt>{command}</tt> ausführen (oder --start, --stop). Es startet TuxTalk bei Bedarf und wartet, bis das Sprachmodell geladen ist."
+
+#: help_text.py
+msgid ""
+"### Turning off KDE's per-dictation popup\n"
+"KDE shows a \"Remote control session started\" popup each time TuxTalk types. To stop it, use the <b>🔔</b> button in <b>Preferences → Dictation</b>, or: click the sliders icon on that popup → under <b>Started Remote Desktop</b> uncheck <b>Show a message in a pop-up</b> → Apply."
+msgstr "### KDEs Meldung bei jedem Diktat abschalten\nKDE zeigt bei jedem Tippen von TuxTalk eine Meldung „Remote control session started“. Um sie abzustellen, nutzen Sie den Knopf <b>🔔</b> unter <b>Einstellungen → Diktat</b>, oder: Klicken Sie auf das Regler-Symbol dieser Meldung → unter <b>Started Remote Desktop</b> <b>Show a message in a pop-up</b> abhaken → Anwenden."
+
+#: help_text.py
+msgid ""
+"TuxTalk types straight into the focused app through your desktop's secure\n"
+"    input portal (libei): there's no typing setup to configure, and clipboard\n"
+"    paste isn't used."
+msgstr "TuxTalk tippt direkt in die aktive App, über das sichere Eingabeportal Ihres\n    Desktops (libei): Es gibt kein Tippen einzurichten, und Einfügen über die\n    Zwischenablage wird nicht genutzt."
+
+#: help_text.py
+msgid ""
+"Still nothing in one particular app? <b>Preferences → Text → Fine-tuning →\n"
+"    Text Injection</b>: Auto pastes (it types on X11); try\n"
+"    <b>Keystroke Typing</b> or <b>Clipboard Paste</b> there. <b>Keystroke Typing\n"
+"    (No Clipboard)</b> keeps your dictation off the clipboard: a character your\n"
+"    keyboard layout can't type (an emoji) then stops that line, and Recent\n"
+"    Dictations has the whole dictation."
+msgstr "Immer noch nichts in einer bestimmten App? <b>Einstellungen → Text → Feinabstimmung →\n    Texteingabe</b>: Auto fügt ein (unter X11 tippt es); probieren Sie dort\n    <b>Tastenanschläge</b> oder <b>Einfügen</b>. <b>Tastenanschläge\n    (ohne Zwischenablage)</b> hält Ihr Diktat aus der Zwischenablage: Ein Zeichen, das\n    Ihr Tastaturlayout nicht tippen kann (ein Emoji), stoppt dann diese Zeile, und\n    Letzte Diktate hat das ganze Diktat."
+
+#: help_text.py
+msgid ""
+"TuxTalk updates through Flatpak. Run <tt>flatpak update\n"
+"    io.github.ronb1964.TuxTalk</tt>, or use your software center: the built-in\n"
+"    \"Check for Updates\" points you at the same command."
+msgstr "TuxTalk wird über Flatpak aktualisiert. Führen Sie <tt>flatpak update\n    io.github.ronb1964.TuxTalk</tt> aus oder nutzen Sie Ihre Softwareverwaltung: Das\n    eingebaute „Nach Updates suchen“ nennt Ihnen denselben Befehl."
+
+#: help_text.py
+msgid ""
+"Updating matches how you installed TuxTalk:\n"
+"   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
+"     package and installs it through your system package manager (you'll be\n"
+"     asked for your password once), then offers to restart.\n"
+"   – <b>Fedora / RHEL with TuxTalk's dnf repository:</b> <tt>sudo dnf upgrade</tt>\n"
+"     brings it with your other updates; \"Download &amp; Install\" works too.\n"
+"   – <b>AppImage:</b> click \"Download &amp; Install\". It swaps in the new version\n"
+"     and restarts automatically. One installed with appimg updates through\n"
+"     appimg instead: Check for Updates shows the command.\n"
+"   – <b>From source:</b> in a venv as the README sets up, Check for Updates\n"
+"     shows the command that installs the new version; installed with pip\n"
+"     outside a venv, update it the way you installed it.\n"
+"   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
+"     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>."
+msgstr "Das Update richtet sich danach, wie Sie TuxTalk installiert haben:\n   – <b>.deb / .rpm:</b> Klicken Sie auf „Herunterladen und installieren“. Es lädt das\n     neue Paket und installiert es über die Paketverwaltung Ihres Systems (Ihr Passwort\n     wird einmal abgefragt), dann bietet es einen Neustart an.\n   – <b>Fedora / RHEL mit TuxTalks dnf-Repository:</b> <tt>sudo dnf upgrade</tt>\n     bringt es mit Ihren anderen Updates; „Herunterladen und installieren“ geht auch.\n   – <b>AppImage:</b> Klicken Sie auf „Herunterladen und installieren“. Es tauscht die\n     neue Version ein und startet von selbst neu. Eine mit appimg installierte wird\n     stattdessen über appimg aktualisiert: Nach Updates suchen zeigt den Befehl.\n   – <b>Aus den Quellen:</b> in einem venv, wie die README es einrichtet, zeigt Nach\n     Updates suchen den Befehl, der die neue Version installiert; mit pip außerhalb eines\n     venv installiert, aktualisieren Sie es so, wie Sie es installiert haben.\n   – <b>Arch (AUR):</b> Aktualisieren Sie mit Ihrem AUR-Helfer, z. B.\n     <tt>yay -S tuxtalk-appimage</tt> oder <tt>yay -S tuxtalk</tt>."
+
+#: help_text.py
+#, python-brace-format
+msgid ""
+"### Changed your mind as you let go\n"
+"Press <b>Esc</b> right after you let go of <b>{hold}</b>: nothing more is typed,\n"
+"and nothing is sent after it. Esc can only stop what hasn't happened yet: on a\n"
+"fast graphics card a short dictation is usually in before you can reach it.\n"
+"A line already going in finishes, and with Type at pause the phrases typed\n"
+"before stay where they are. To take back the last one, hold <b>{hold}</b>, say\n"
+"<b>delete last sentence</b>, let go (after a line cut short, your app's own\n"
+"Ctrl+Z)."
+msgstr "### Beim Loslassen umentschieden\nDrücken Sie <b>Esc</b> direkt nachdem Sie <b>{hold}</b> losgelassen haben: Es wird\nnichts mehr geschrieben und danach nichts gesendet. Esc kann nur aufhalten, was noch\nnicht passiert ist: Auf einer schnellen Grafikkarte ist ein kurzes Diktat meist schon\nda, bevor Sie hinkommen. Eine Zeile, die schon hineingeht, wird fertig, und mit Bei\nPause schreiben bleiben die vorher geschriebenen Sätze, wo sie sind. Um den letzten\nzurückzunehmen, halten Sie <b>{hold}</b>, sagen <b>delete last sentence</b> und lassen\nlos (nach einer abgebrochenen Zeile das Strg+Z Ihrer App)."
+
+#: help_text.py
+#, python-brace-format
+msgid "Press <b>{key}</b> in the right window and your last dictation is typed again."
+msgstr "Drücken Sie <b>{key}</b> im richtigen Fenster, und Ihr letztes Diktat wird erneut geschrieben."
+
+#: help_text.py
+#, python-brace-format
+msgid "<b>{key}</b> types your last dictation again, and"
+msgstr "<b>{key}</b> schreibt Ihr letztes Diktat erneut, und"
+
+#: help_text.py
+#, python-brace-format
+msgid "something like {typed}"
+msgstr "etwa {typed}"
+
+#: help_text.py
+#, python-brace-format
+msgid "{typed}, then {key}"
+msgstr "{typed}, dann {key}"
+
+#: help_text.py
+#, python-brace-format
+msgid "With {setting}: "
+msgstr "Mit {setting}: "
+
+#: help_text.py
+#, python-brace-format
+msgid "{when}“<i>{said}</i>” → {typed}"
+msgstr "{when}„<i>{said}</i>“ → {typed}"
+
+#: help_text.py
+msgid "(new line)"
+msgstr "(neue Zeile)"
+
+#: help_text.py
+msgid "(new paragraph)"
+msgstr "(neuer Absatz)"
 
 #: history.py
 msgid "Recent Dictations not cleared"
@@ -4674,6 +4983,21 @@ msgstr ""
 #: prefs_language.py
 msgid "The language you say “new line” and “period” in. English ones always work too."
 msgstr "Die Sprache, in der Sie „neue Zeile“ und „Punkt“ sagen. Englische funktionieren immer auch."
+
+#: prefs_search_box.py
+#, python-brace-format
+msgid "1 setting for '{query}'"
+msgstr "1 Einstellung für „{query}“"
+
+#: prefs_search_box.py
+#, python-brace-format
+msgid "No settings for '{query}'"
+msgstr "Keine Einstellungen für „{query}“"
+
+#: prefs_search_box.py
+#, python-brace-format
+msgid "{count} settings for '{query}'"
+msgstr "{count} Einstellungen für „{query}“"
 
 #: prefs_search_box.py
 #, python-brace-format
@@ -7571,6 +7895,10 @@ msgstr "Gemerkt: {words}"
 msgid "Remember"
 msgstr "Merken"
 
+#: search_pane.py
+msgid "Try a shorter word, or another name for it."
+msgstr "Versuchen Sie ein kürzeres Wort oder einen anderen Namen dafür."
+
 #: secure_input.py
 msgid "That took too long. Please try again."
 msgstr "Das hat zu lange gedauert. Bitte versuchen Sie es erneut."
@@ -8574,10 +8902,6 @@ msgstr "Sie haben vollen Zugriff auf /dev/uinput. Tippen sollte funktionieren."
 #: uinput_helper.py
 msgid "Fix Typing Permissions"
 msgstr "Tipp-Berechtigungen reparieren"
-
-#: uinput_helper.py
-msgid "Problems"
-msgstr "Probleme"
 
 #: uinput_helper.py
 #, python-brace-format
@@ -9774,10 +10098,6 @@ msgstr "⚙️ <b>Anpassbare</b> Tastenkürzel und Einstellungen"
 #: welcome_dialog.py
 msgid "<span size=\"large\"><b>💡 How It Works</b></span>"
 msgstr "<span size=\"large\"><b>💡 So funktioniert es</b></span>"
-
-#: welcome_dialog.py
-msgid "your Hold-to-talk key"
-msgstr "Ihre Diktiertaste"
 
 #: welcome_dialog.py
 #, python-brace-format

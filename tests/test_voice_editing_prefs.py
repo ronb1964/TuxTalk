@@ -190,7 +190,7 @@ def test_preferences_has_a_labs_section_with_both_links(prefs_window, monkeypatc
     assert any(isinstance(w, Gtk.CheckButton) and w.get_label().startswith("Voice editing")
                for w in labs)
     next(w for w in labs if isinstance(w, Gtk.Button) and w.get_label() == "How these work").clicked()
-    assert opened == ["writing"]
+    assert opened == ["Writing"]
     feedback = next(w for w in labs if isinstance(w, Gtk.LinkButton))
     assert feedback.get_label() == "Send feedback" and feedback.get_uri() == help_dialog.FEEDBACK_URL
 

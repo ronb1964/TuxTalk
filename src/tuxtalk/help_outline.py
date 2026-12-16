@@ -13,6 +13,9 @@ import re
 from typing import NamedTuple
 
 LABS_MARK = "🧪 "
+# A tour's "check:" line is a pattern matched against what's typed
+# (tours.py), never words to translate.
+_AS_IS = "check:"
 
 
 class Section(NamedTuple):
@@ -88,3 +91,34 @@ def _text(lines):
         else:
             out.append(line.rstrip())
     return "\n".join(out).strip("\n")
+
+
+def _blocks(text):
+    """(line or block, whether it's translated) for each piece of *text*: a
+    heading, a run of lines with no blank line or heading between them (a
+    paragraph, a list, a tour's step), and the blank and "check:" lines."""
+    block = []
+    for line in text.split("\n"):
+        if line.strip() and not line.startswith(("#", _AS_IS)):
+            block.append(line)
+            continue
+        if block:
+            yield "\n".join(block), True
+            block = []
+        yield line, bool(line.strip()) and not line.startswith(_AS_IS)
+    if block:
+        yield "\n".join(block), True
+
+
+def units(text):
+    """The headings and paragraphs of the Help page *text* a translation
+    has one entry for (translations/help/)."""
+    return [block for block, translated in _blocks(text) if translated]
+
+
+def translated(text, translate):
+    """The Help page *text* with each of its units() put through
+    *translate*: a changed paragraph shows in English on its own, until its
+    translation catches up."""
+    return "\n".join(translate(block) if is_unit else block
+                     for block, is_unit in _blocks(text))
