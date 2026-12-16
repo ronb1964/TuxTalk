@@ -986,11 +986,11 @@ msgstr "Di el cambio con el mensaje: mantén <b>{hold}</b> y di <i>«tell her th
 
 #: help/writing.txt
 msgid "# Documents and Email"
-msgstr ""
+msgstr "# Documentos y correo"
 
 #: help/writing.txt
 msgid "### Punctuation and paragraphs"
-msgstr ""
+msgstr "### Puntuación y párrafos"
 
 #: help/writing.txt
 msgid ""
@@ -1009,7 +1009,7 @@ msgid ""
 "Fine-tuning → Period at the end: Never</b>. A period you say is still typed, and so is\n"
 "the one a snippet in quotes ends with.\n"
 "{examples_paragraphs}"
-msgstr ""
+msgstr "Di <b>period</b>, <b>comma</b>, <b>question mark</b>, <b>new line</b>, <b>new paragraph</b>\ny así. TuxTalk pone las mayúsculas, y un punto al final si el modelo de voz lo olvidó. La\npestaña Comandos de la ayuda los tiene todos. Hacer una pausa tras <b>comma</b> no es\nproblema: la coma se queda, y la palabra siguiente pierde la mayúscula que le dio la\npausa, salvo que pueda ser un nombre o esté en Tus palabras (en alemán, donde los\nsustantivos llevan mayúscula, las mayúsculas se quedan).\nDicho solo, un signo va al final de lo que hay: mantén <b>{hold}</b>, di <b>question\nmark</b>, suelta, y «Is it ready.» pasa a «Is it ready?»; <b>period</b> devuelve «Is it\nready?» o «Is it ready?!» a «Is it ready.», mientras que <b>exclamation mark</b> tras un\nsigno de interrogación da «Is it ready?!» (y un signo de interrogación tras uno de\nexclamación se queda como está). Hace falta una aplicación que le diga a TuxTalk el texto\nantes del cursor (casi todas lo hacen); en otras va después del espacio.\nSin punto al final, para nombres, entradas cortas y comandos: <b>Preferencias → Texto →\nAjustes finos → Punto final: Nunca</b>. Un punto que dices se sigue escribiendo, igual que\nel que cierra un fragmento entre comillas.\n{examples_paragraphs}"
 
 #: help/writing.txt
 msgid ""
@@ -1018,11 +1018,11 @@ msgid ""
 "then \"the word\" is typed as well, since it's part of what you said:\n"
 "{examples_literal}\n"
 "{examples_quotes}"
-msgstr ""
+msgstr "Para escribir una palabra de puntuación como palabra, y no su signo, di <b>literal</b>\njusto antes: <b>literal comma</b> escribe la palabra «comma». Decir <b>the word</b> antes\ntambién funciona, y entonces se escribe también «the word», porque es parte de lo que\ndijiste:\n{examples_literal}\n{examples_quotes}"
 
 #: help/writing.txt
 msgid "### Voice commands in German"
-msgstr ""
+msgstr "### Comandos de voz en alemán"
 
 #: help/writing.txt
 msgid ""
@@ -1032,7 +1032,7 @@ msgid ""
 "  3. Hold <b>{hold}</b>, say your words with <b>Komma</b>, <b>Punkt</b>, <b>neue Zeile</b>,\n"
 "     <b>Enter drücken</b> in them, let go.\n"
 "{examples_german}"
-msgstr ""
+msgstr "Di los comandos en alemán, además de en inglés:\n  1. Abre <b>Preferencias → Dictado → Idioma</b>.\n  2. Pon <b>Comandos de voz en</b> en <b>Deutsch</b>.\n  3. Mantén <b>{hold}</b>, di tus palabras con <b>Komma</b>, <b>Punkt</b>, <b>neue Zeile</b>,\n     <b>Enter drücken</b> en ellas, y suelta.\n{examples_german}"
 
 #: help/writing.txt
 msgid ""
@@ -1040,7 +1040,7 @@ msgid ""
 "mind mid-sentence (\"no wait\") and the tone word (\"make that formal\"). Once it's set,\n"
 "the Commands tab lists the German words for each command, and says which have none. A\n"
 "new install set up for German starts with German commands on."
-msgstr ""
+msgstr "Los comandos en inglés siguen funcionando al lado. Unos pocos quedan solo en inglés, como\ncambiar de idea a mitad de frase («no wait») y la palabra de tono («make that formal»).\nUna vez puesto, la pestaña Comandos muestra las palabras en alemán de cada comando, y dice\ncuáles no tienen. Una instalación nueva configurada para alemán empieza con los comandos\nen alemán activados."
 
 #: help/writing.txt
 msgid ""
@@ -1050,17 +1050,17 @@ msgid ""
 "Punkt</b> types \"das Wort Punkt\"). In the middle of a sentence <b>wörtlich</b> is the\n"
 "everyday word, and the mark after it is a mark:\n"
 "{examples_literal_german}"
-msgstr ""
+msgstr "Para escribir la palabra de un signo en vez del signo, di <b>wörtlich</b> antes, al\nprincipio, tras una pausa, un salto de línea o un guion: <b>wörtlich Punkt</b> escribe la\npalabra «Punkt». <b>das Wort</b> antes funciona en cualquier sitio, y entonces se escribe\ntambién «das Wort» (<b>das Wort Punkt</b> escribe «das Wort Punkt»). En medio de una frase,\n<b>wörtlich</b> es la palabra de siempre, y el signo que sigue es un signo:\n{examples_literal_german}"
 
 #: help/writing.txt
 msgid ""
 "Before <b>Enter drücken</b> or <b>Tab drücken</b>, <b>wörtlich</b> anywhere keeps the key\n"
 "from being pressed, so a message is never sent by mistake: the words are typed."
-msgstr ""
+msgstr "Antes de <b>Enter drücken</b> o <b>Tab drücken</b>, <b>wörtlich</b> en cualquier sitio evita\nque se pulse la tecla, para que un mensaje nunca se envíe por error: se escriben las\npalabras."
 
 #: help/writing.txt
 msgid "### Voice commands in Spanish (a first try)"
-msgstr ""
+msgstr "### Comandos de voz en español (un primer intento)"
 
 #: help/writing.txt
 msgid ""
@@ -1072,7 +1072,7 @@ msgid ""
 "     <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva línea</b>,\n"
 "     <b>punto y aparte</b> or <b>pulsa intro</b> in them, let go.\n"
 "{examples_spanish}"
-msgstr ""
+msgstr "La puntuación, los saltos de línea, Intro y Tab también se pueden decir en español. Es un\nprimer intento, escrito todavía sin un hablante de español, así que algunas palabras\npueden no ser las que tú dirías:\n  1. Abre <b>Preferencias → Dictado → Idioma</b>.\n  2. Pon <b>Comandos de voz en</b> en <b>Español (primer intento)</b>.\n  3. Mantén <b>{hold}</b>, di tus palabras con <b>coma</b>, <b>punto</b>, <b>dos puntos</b>,\n     <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva línea</b>,\n     <b>punto y aparte</b> o <b>pulsa intro</b> en ellas, y suelta.\n{examples_spanish}"
 
 #: help/writing.txt
 msgid ""
@@ -1080,18 +1080,18 @@ msgid ""
 "To type one as a word, say <b>literal</b> before it: <b>literal coma</b> types \"coma\".\n"
 "<b>la palabra</b> before it works too, and then \"la palabra\" is typed as well:\n"
 "{examples_literal_spanish}"
-msgstr ""
+msgstr "Las palabras siguen siendo palabras en una frase normal («en punto», «punto de vista»,\n«que coma»). Para escribir una como palabra, di <b>literal</b> antes: <b>literal coma</b>\nescribe «coma». <b>la palabra</b> antes también funciona, y entonces se escribe también\n«la palabra»:\n{examples_literal_spanish}"
 
 #: help/writing.txt
 msgid ""
 "An address works too:\n"
 "<b>juan arroba gmail punto com</b> types juan@gmail.com. Every other command is English\n"
 "for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr ""
+msgstr "Una dirección también funciona:\n<b>juan arroba gmail punto com</b> escribe juan@gmail.com. Los demás comandos están en\ninglés por ahora. Si una palabra suena mal, dilo en la Discussion #60 del GitHub de\nTuxTalk."
 
 #: help/writing.txt
 msgid "### Voice commands in French (a first try)"
-msgstr ""
+msgstr "### Comandos de voz en francés (un primer intento)"
 
 #: help/writing.txt
 msgid ""
@@ -1104,7 +1104,7 @@ msgid ""
 "     <b>fermez les guillemets</b>, <b>à la ligne</b>, <b>nouveau paragraphe</b> or\n"
 "     <b>appuie sur entrée</b> in them, let go.\n"
 "{examples_french}"
-msgstr ""
+msgstr "La puntuación, los saltos de línea, Intro y Tab también se pueden decir en francés, a\npartir de una lista que dio un hablante de francés. Es un primer intento que todavía no\nha revisado un hablante de francés:\n  1. Abre <b>Preferencias → Dictado → Idioma</b>.\n  2. Pon <b>Comandos de voz en</b> en <b>Français (primer intento)</b>.\n  3. Mantén <b>{hold}</b>, di tus palabras con <b>virgule</b>, <b>point</b>,\n     <b>point d'interrogation</b>, <b>deux points</b>, <b>ouvrez les guillemets</b> …\n     <b>fermez les guillemets</b>, <b>à la ligne</b>, <b>nouveau paragraphe</b> o\n     <b>appuie sur entrée</b> en ellas, y suelta.\n{examples_french}"
 
 #: help/writing.txt
 msgid ""
@@ -1115,11 +1115,11 @@ msgid ""
 "works too, and then \"le mot\" is typed as well: <b>le mot virgule</b> types \"le mot\n"
 "virgule\". <b>jean arobase gmail point fr</b> types jean@gmail.fr. Every other command is\n"
 "English for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr ""
+msgstr "Los espacios del francés vienen incluidos: un espacio de no separación antes de ; : ! y ?,\ny dentro de « ». Las palabras siguen siendo palabras en una frase normal («un point de\nvue», «mettre au point», «trois virgule cinq»), y «3 virgule 5» escribe 3,5. Para escribir\nuna como palabra, di <b>literal</b> antes: <b>literal virgule</b> escribe «virgule».\n<b>le mot</b> antes también funciona, y entonces se escribe también «le mot»: <b>le mot\nvirgule</b> escribe «le mot virgule». <b>jean arobase gmail point fr</b> escribe\njean@gmail.fr. Los demás comandos están en inglés por ahora. Si una palabra suena mal,\ndilo en la Discussion #75 del GitHub de TuxTalk."
 
 #: help/writing.txt
 msgid "### Into the middle of a sentence"
-msgstr ""
+msgstr "### En medio de una frase"
 
 #: help/writing.txt
 msgid ""
@@ -1160,11 +1160,11 @@ msgid ""
 "    text German's: \"very\" goes small in \"Thank you very much\", \"ganz\" in \"schon\n"
 "    ganz gut\". Where it can't tell, an English word like \"very\" or \"so\" still goes\n"
 "    small."
-msgstr ""
+msgstr "Haz clic donde deben ir las palabras, mantén <b>{hold}</b>, dilas y suelta. TuxTalk mira\nel texto a cada lado del cursor y las encaja: sin mayúscula en medio de una frase (Tus\npalabras conservan la suya, en inglés un nombre, «Thanks, John will call», y en alemán un\nsustantivo: «das Haus» conserva su mayúscula, «ganz Gut» pasa a «ganz gut»), un espacio\ndonde falta, y sin punto cuando sigue más texto (salvo que el punto sea todo lo que\ndijiste).\n  • Funciona en las aplicaciones que le dan ese texto a TuxTalk: las aplicaciones GTK (la\n    mayoría de las de GNOME, Cinnamon y Xfce), y las de KDE, Firefox, Chrome, Brave y las\n    aplicaciones basadas en Chrome como Claude Desktop una vez activada la accesibilidad\n    del escritorio, incluidos los cuadros de texto de páginas web como los de Gmail.\n  • En GNOME también hace falta la extensión de GNOME de TuxTalk activada, que le dice a\n    TuxTalk en qué aplicación estás: sin ella, cada dictado empieza con mayúscula y\n    termina con punto. ¿Aún no está instalada? <b>Preferencias → Sistema → Mostrar\n    comprobación del sistema → Instalar la extensión</b>. ¿Instalada pero desactivada?\n    Actívala en la aplicación Extensiones. ¿Dejó de funcionar tras actualizar GNOME?\n    Desinstalar la extensión e Instalar la extensión en el mismo sitio, o\n    <b>Preferencias → Sistema → Buscar actualizaciones</b> (GNOME anterior a la versión\n    45 no puede usarla; una sesión de GNOME sobre Xorg no la necesita). Luego cierra la\n    sesión y vuelve a entrar. Chrome y las aplicaciones basadas en él tienen que cerrarse\n    y abrirse una vez si estaban abiertas cuando se activó; otras aplicaciones también\n    puede. Con dos o más ventanas de Chrome abiertas puede que no sepa en cuál estás, y\n    entonces escribe como antes.\n  • TuxTalk pregunta una vez antes de activar la accesibilidad, y se queda activada hasta\n    que la desactives: <b>Preferencias → Texto → Ajustes finos → Accesibilidad</b>.\n  • En cualquier otro sitio escribe como antes, con mayúscula y punto; un terminal\n    conserva su texto plano.\n  • En alemán, donde los sustantivos llevan mayúscula, la primera palabra conserva la suya\n    salvo que el alemán rara vez o nunca la escriba como sustantivo («und dann», «ganz\n    gut», pero «und Hand», «das Haus»). Sigue siendo sustantivo tras «alles» o «etwas»\n    («alles Gute», «etwas Neues»). Un nombre o sustantivo que suele ser una palabra corta\n    («Herr Lange», «das Gut») también pasa a minúscula: añádelo a Tus palabras para que\n    conserve su mayúscula.\n  • Una o dos palabras dichas solas no pueden decirle al modelo de voz en qué idioma\n    están, así que TuxTalk mira la frase en la que van. Donde dictas en inglés y alemán\n    (los dos marcados en Dos o más idiomas, o Detectar automáticamente), el texto en\n    inglés alrededor del cursor sigue las reglas del inglés y el texto en alemán las del\n    alemán: «very» pasa a minúscula en «Thank you very much», «ganz» en «schon ganz gut».\n    Cuando no puede saberlo, una palabra inglesa como «very» o «so» pasa igualmente a\n    minúscula."
 
 #: help/writing.txt
 msgid "### Numbers"
-msgstr ""
+msgstr "### Números"
 
 #: help/writing.txt
 msgid ""
@@ -1183,11 +1183,11 @@ msgid ""
 "can tell which: the one Whisper heard you speak, the one you picked, or the only one on\n"
 "your list of languages. Otherwise they're read in your usual language.\n"
 "{examples_numbers}"
-msgstr ""
+msgstr "<b>Preferencias → Texto → Números</b>: como los escribe el modelo de voz, en cifras\n(«twenty-five chickens» → 25 chickens), o en cifras a partir de 10 («three cats»,\n«25 chickens»). Con cifras, «seven thirty» tras at pasa a 7:30, igual que un 7.30 que\nescribió el modelo de voz (en alemán\ntras um, ab, bis o gegen, en español tras a las), «nineteen eighty four» a 1984, y\n«october fifteenth» pasa a october 15th. «One» y «two» pasan a cifras donde numeran o\ncuentan algo («test 1», «number 2», «2 cats») y siguen como palabras en otros sitios\n(«this one», «one of them»), igual que las fracciones. Un decimal puede empezar por\n«point» («fix it for point two six, please» pasa a .26, «it's point zero six» a .06) tras\npalabras como for, to, up, at o is, o al empezar una frase, cuando el número cierra la\nfrase o sigue «percent». En otros casos «point» sigue siendo una palabra, como en «at that\npoint five people left», igual que «point five» solo. Los números se leen en el idioma en\nel que dictas cuando TuxTalk puede saber cuál: el que Whisper te oyó hablar, el que\nelegiste, o el único de tu lista de idiomas. Si no, se leen en tu idioma habitual.\n{examples_numbers}"
 
 #: help/writing.txt
 msgid "### Email and web addresses"
-msgstr ""
+msgstr "### Direcciones de correo y web"
 
 #: help/writing.txt
 msgid ""
@@ -1202,11 +1202,11 @@ msgid ""
 "    space doe\" johndoe.\n"
 "  • Your own address: make it a snippet (Preferences → Words → Add Snippet), then hold\n"
 "    <b>{hold}</b>, say \"my email\", let go: your address, with no period after it."
-msgstr ""
+msgstr "Dilas como las dirías en voz alta: mantén <b>{hold}</b>, di la dirección y suelta.\n«github dot com» escribe github.com.\n{examples_addresses}\n  • Dicha sola, una dirección no lleva punto detrás, lista para un campo Para: o la barra\n    de direcciones de un navegador.\n  • Solo la palabra justo antes de «at» es el nombre, así que «john doe at gmail dot com»\n    escribe John doe@gmail.com. Di los signos de un nombre más largo, como «john dot doe»\n    arriba: «jane underscore smith» escribe jane_smith, «john dash doe» john-doe, y «john\n    no space doe» johndoe.\n  • Tu propia dirección: hazla un fragmento (Preferencias → Palabras → Añadir fragmento),\n    luego mantén <b>{hold}</b>, di «my email» y suelta: tu dirección, sin punto detrás."
 
 #: help/writing.txt
 msgid "### Taking it back"
-msgstr ""
+msgstr "### Deshacer lo dicho"
 
 #: help/writing.txt
 msgid ""
@@ -1217,11 +1217,11 @@ msgid ""
 "    remove what you just dictated.\n"
 "  • Ctrl+Z in the app works too.\n"
 "  • <b>delete everything</b> clears the whole box, text you typed yourself included."
-msgstr ""
+msgstr "Cada uno es un dictado aparte, dicho justo después del que deshace.\nMantén <b>{hold}</b>, di «meet me at noon» y suelta: se escribe. ¿Cambiaste de idea?\nMantén otra vez <b>{hold}</b>, di <b>delete last sentence</b> y suelta: desaparece.\n  • <b>delete last word</b>, <b>delete last sentence</b>, <b>delete last paragraph</b>\n    quitan lo que acabas de dictar.\n  • Ctrl+Z en la aplicación también funciona.\n  • <b>delete everything</b> vacía todo el cuadro, incluido el texto que tecleaste tú."
 
 #: help/writing.txt
 msgid "### Filling in a form"
-msgstr ""
+msgstr "### Rellenar un formulario"
 
 #: help/writing.txt
 msgid ""
@@ -1244,11 +1244,11 @@ msgid ""
 "    jump to the Send button.\n"
 "  • In a password box TuxTalk types nothing. Type the password yourself, then hold\n"
 "    <b>{hold}</b>, say only \"press tab\", let go: the cursor moves to the next box."
-msgstr ""
+msgstr "Una casilla cada vez, cada casilla un dictado aparte:\n  1. Haz clic en la primera casilla.\n  2. Mantén <b>{hold}</b>, di «John Smith, press tab» y suelta: se escribe John Smith, sin\n     punto, y el cursor pasa a la casilla siguiente.\n  3. La siguiente casilla igual: mantén <b>{hold}</b>, di «Hamilton, press tab» y suelta.\n  4. Cuando todas las casillas estén rellenas, envía el formulario como lo harías a mano:\n     haz clic en su botón o pulsa Intro. Terminar una casilla con <b>press enter</b> la\n     escribe con punto, como al final de una frase, y luego pulsa Intro: bien para un\n     cuadro de búsqueda o un mensaje, no para un nombre. Una dirección de correo o web\n     dicha sola no lleva punto, con <b>press enter</b> o sin él.\n  • Dicho en medio de un dictado, <b>press tab</b> escribe en cambio un tabulador, para\n    alinear cosas en un documento. Una casilla de formulario no es sitio para eso, así que\n    en un formulario deja <b>press tab</b> para el final, una casilla por dictado.\n  • <b>tab</b> solo es solo la palabra: «open a new tab». <b>literal press tab</b> escribe\n    las palabras «press tab».\n  • En Claude Desktop, <b>press tab</b> escribe cuatro espacios: allí la tecla Tab saltaría\n    al botón Enviar.\n  • En un campo de contraseña TuxTalk no escribe nada. Escribe tú la contraseña, luego\n    mantén <b>{hold}</b>, di solo «press tab» y suelta: el cursor pasa a la casilla\n    siguiente."
 
 #: help/writing.txt
 msgid "### Optional: cleaner text (Preferences → Text)"
-msgstr ""
+msgstr "### Opcional: un texto más limpio (Preferencias → Texto)"
 
 #: help/writing.txt
 msgid ""
@@ -1267,11 +1267,11 @@ msgid ""
 "    and the memory it needs: Writing → Voice Editing → Good to know.\n"
 "  • Smart quotes, the closing period and spacing are under Fine-tuning.\n"
 "{examples_cleaner}"
-msgstr ""
+msgstr "  • <b>Quitar «eh», «em» y las palabras repetidas.</b> Al instante, nada que descargar.\n    Donde «um» es una palabra, en alemán («um 14 Uhr») y en portugués («um carro»), un\n    «um» suelto se queda y «äh» y «ähm» se quitan igual. Con un modelo Whisper es cuando\n    Whisper te oye hablar uno de esos idiomas. Parakeet no dice qué idioma oyó, así que con\n    él es cuando uno de ellos es tu idioma de dictado, está en tu lista de idiomas o, sin\n    ninguno de los dos, es tu idioma habitual (el elegido al configurar, si no el de tu\n    escritorio): configurado para inglés y alemán, un «um» en inglés también se queda.\n  • <b>Arreglar las autocorrecciones con IA.</b> «meet at 3, no wait, 4» escribe «meet at\n    4». La IA funciona en tu ordenador (una descarga única de {AI_SIZE_TEXT}) y solo ve las\n    frases con una expresión de corrección. Si su respuesta cambia algo más que la\n    corrección, tus palabras se escriben tal como las dijiste. Qué modelo la ejecuta, y la\n    memoria que necesita: Escribir → Editar con la voz → Bueno saberlo.\n  • Las comillas tipográficas, el punto final y los espacios están en Ajustes finos.\n{examples_cleaner}"
 
 #: help/writing.txt
 msgid "### TuxTalk Labs"
-msgstr ""
+msgstr "### TuxTalk Labs"
 
 #: help/writing.txt
 msgid ""
@@ -1281,19 +1281,19 @@ msgid ""
 "and the mouse) are below; Type at pause and Live text are in the\n"
 "Hands-free section. Your feedback decides what gets finished:\n"
 "<a href=\"{FEEDBACK_URL}\">TuxTalk Discussions</a>."
-msgstr ""
+msgstr "Las funciones de Labs son experimentales: funcionan, pero aún se están puliendo, pueden\ncambiar y no siempre acertarán. Actívalas en <b>Preferencias → Labs</b>. Editar con la\nvoz, seleccionar y moverse, y abrir aplicaciones (y ventanas, teclas y ratón) están más\nabajo; Escribir en cada pausa y el Cuadro de palabras están en la parte de Manos libres.\nTus opiniones deciden qué se termina:\n<a href=\"{FEEDBACK_URL}\">TuxTalk Discussions</a>."
 
 #: help/writing.txt
 msgid "## 🧪 Voice Editing"
-msgstr ""
+msgstr "## 🧪 Editar con la voz"
 
 #: help/writing.txt
 msgid "Change text by saying how you want it changed."
-msgstr ""
+msgstr "Cambia un texto diciendo cómo lo quieres cambiado."
 
 #: help/writing.txt
 msgid "### How to use it"
-msgstr ""
+msgstr "### Cómo usarlo"
 
 #: help/writing.txt
 msgid ""
@@ -1308,15 +1308,15 @@ msgid ""
 "   say <b>edit that</b> instead, as below.\n"
 "4. A moment later the selection is replaced with the rewritten text.\n"
 "5. Not what you wanted? Press <b>Ctrl+Z</b> in the app to get your original back."
-msgstr ""
+msgstr "1. Actívalo una vez: <b>Preferencias → Labs → Editar con la voz</b>. La primera vez\n   descarga la IA ({AI_SIZE_TEXT}), salvo que ya lo hicieran las autocorrecciones.\n2. Selecciona texto en cualquier aplicación: una frase, un párrafo, una lista.\n3. Mantén <b>Shift</b>, pulsa con ella tu tecla de dictado (<b>Shift+{hold}</b>) y di lo\n   que quieres. Suelta las teclas cuando termines de hablar. Shift va primero: pulsada un\n   momento después de la tecla, es un dictado.\n   (O pulsa <b>Shift+{toggle}</b> para empezar, dilo, y vuelve a pulsar <b>Shift+{toggle}</b>\n   para terminar.)\n   Una tecla de dictado que ya lleva Shift (como Ctrl+Shift+K) no puede llevar otro: di\n   en cambio <b>edit that</b>, como más abajo.\n4. Un momento después, la selección se sustituye por el texto reescrito.\n5. ¿No es lo que querías? Pulsa <b>Ctrl+Z</b> en la aplicación para recuperar el original."
 
 #: help/writing.txt
 msgid "<a href=\"tour:voice_editing\">Show me voice editing</a> in a practice box."
-msgstr ""
+msgstr "<a href=\"tour:voice_editing\">Probar la edición por voz</a> en un cuadro de práctica."
 
 #: help/writing.txt
 msgid "### Without the keys: \"edit that\""
-msgstr ""
+msgstr "### Sin las teclas: «edit that»"
 
 #: help/writing.txt
 msgid ""
@@ -1324,18 +1324,18 @@ msgid ""
 "say <b>edit that, make it shorter</b>, let go. TuxTalk selects what it just typed and\n"
 "rewrites it, with no Shift needed. Saying only \"edit that\" gets a reminder to say what to\n"
 "change, and \"edit that file tonight\" is typed as words."
-msgstr ""
+msgstr "Justo después de un dictado, di el cambio como el siguiente, todo de una vez: mantén\n<b>{hold}</b>, di <b>edit that, make it shorter</b> y suelta. TuxTalk selecciona lo que\nacaba de escribir y lo reescribe, sin necesidad de Shift. Decir solo «edit that» trae un\nrecordatorio de decir qué cambiar, y «edit that file tonight» se escribe como palabras."
 
 #: help/writing.txt
 msgid ""
 "With hands-free (double-tap {toggle}) and Type at pause, you can say a message, look it\n"
 "over, say <b>edit that, make it friendlier</b>, then <b>press enter</b> to send it, all\n"
 "without touching the keyboard."
-msgstr ""
+msgstr "Con manos libres (doble toque en {toggle}) y Escribir en cada pausa, puedes decir un\nmensaje, revisarlo, decir <b>edit that, make it friendlier</b> y luego <b>press enter</b>\npara enviarlo, todo sin tocar el teclado."
 
 #: help/writing.txt
 msgid "### A tone at the end: \"make that formal\""
-msgstr ""
+msgstr "### Un tono al final: «make that formal»"
 
 #: help/writing.txt
 msgid ""
@@ -1344,14 +1344,14 @@ msgid ""
 "  2. Say <b>tell him the cabinets are a week late, make that formal</b>.\n"
 "  3. Let go. It's typed already rewritten, without \"make that formal\".\n"
 "{examples_tone}"
-msgstr ""
+msgstr "Di el mensaje tal como sale, y termínalo con el tono que quieres, todo de una vez:\n  1. Mantén <b>{hold}</b>.\n  2. Di <b>tell him the cabinets are a week late, make that formal</b>.\n  3. Suelta. Se escribe ya reescrito, sin «make that formal».\n{examples_tone}"
 
 #: help/writing.txt
 msgid ""
 "The tones: <b>formal</b>, <b>professional</b>, <b>friendlier</b>, <b>casual</b> and\n"
 "<b>polite</b> (\"make that more formal\" works too). Said on its own right after a dictation,\n"
 "<b>make that friendlier</b> changes what was just typed, the way \"edit that\" does."
-msgstr ""
+msgstr "Los tonos: <b>formal</b>, <b>professional</b>, <b>friendlier</b>, <b>casual</b> y\n<b>polite</b> («make that more formal» también funciona). Dicho solo justo después de un\ndictado, <b>make that friendlier</b> cambia lo que se acaba de escribir, como «edit that»."
 
 #: help/writing.txt
 msgid ""
@@ -1373,11 +1373,11 @@ msgid ""
 "that formal\" becomes something like \"the dress code is formal\"; with it off, the words\n"
 "are typed as you said them. The tones are English words, also with voice commands in\n"
 "German."
-msgstr ""
+msgstr "Léelo antes de enviarlo: la IA puede entender mal el sentido, así que un mensaje\nreescrito nunca se envía solo, ni siquiera con <b>Pulsar Intro tras cada dictado</b>\nactivado: la cuenta atrás no empieza y te espera. Pulsa Intro tú mismo, o termina con\n<b>press enter</b> cuando te fíes.\nCon Escribir en cada pausa, lo que dijiste antes de la última pausa ya está en pantalla,\nasí que el tono reescribe allí todo el mensaje, como «edit that». Termina con <b>press\nenter</b> y se pulsa una vez cambiado el mensaje, o dilo como dictado aparte cuando ya\nse lea bien.\nSi la IA no puede, o si su reescritura cambia o añade un número (una fecha, un precio, un\nteléfono) o una cantidad de tiempo («a week late»), quita o añade un «not» o lo alarga\nmucho más allá de lo que dijiste, tus palabras se escriben tal como las dijiste.\nTus palabras tal como las dijiste están siempre también en <b>Dictados recientes</b>,\nreescritas o no.\n«Meet at three, make that four» sigue siendo una corrección, y también un tono justo\ndespués de <b>no wait</b>, «I mean», «actually» o «sorry»:\ncon <b>Arreglar las autocorrecciones con IA</b> activado, «the dress code is casual, no\nwait, make that formal» pasa a algo como «the dress code is formal»; desactivado, las\npalabras se escriben tal como las dijiste. Los tonos son palabras en inglés, también con\nlos comandos de voz en alemán."
 
 #: help/writing.txt
 msgid "### What to say"
-msgstr ""
+msgstr "### Qué decir"
 
 #: help/writing.txt
 msgid ""
@@ -1387,7 +1387,7 @@ msgid ""
 "  • <b>shorten this</b>  •  <b>fix the grammar</b>  •  <b>fix the spelling</b>\n"
 "  • <b>turn this into a bullet list</b>  •  <b>make this a complete sentence</b>\n"
 "  • <b>translate this to Spanish</b> (or another language)"
-msgstr ""
+msgstr "Dilo con tus propias palabras; no hay una lista fija. Algunas que funcionan bien:\n  • <b>make this more formal</b>  •  <b>make it friendlier</b>\n  • <b>make it sound more professional</b>\n  • <b>shorten this</b>  •  <b>fix the grammar</b>  •  <b>fix the spelling</b>\n  • <b>turn this into a bullet list</b>  •  <b>make this a complete sentence</b>\n  • <b>translate this to Spanish</b> (u otro idioma)"
 
 #: help/writing.txt
 msgid ""
@@ -1406,11 +1406,11 @@ msgid ""
 "strike through (<b>mach das rot</b>, <b>die Schriftart ändern</b>, <b>das zentrieren</b>),\n"
 "TuxTalk says it can't, as in English.\n"
 "Any other German instruction goes to the AI, as any instruction in your own words does."
-msgstr ""
+msgstr "Estas se hacen exactas, sin la IA, así que siempre salen bien:\n  • <b>make this all caps</b>  •  <b>make this lowercase</b>  •  <b>capitalize each word</b>\n  • <b>remove the commas</b> (o periods, dashes, punctuation)  •  <b>remove the bullets</b>\n  • <b>remove the word ...</b> (una palabra o unas pocas, en toda la selección)\n  • <b>make this a bulleted list</b> o <b>a numbered list</b> (varias líneas: un punto por\n    línea)\n  • <b>indent this</b>  •  <b>remove the indent</b>  •  <b>delete this</b>\nCon los comandos de voz en alemán, los alemanes también se hacen exactos:\n  • <b>alles in Großbuchstaben</b>  •  <b>alles in Kleinbuchstaben</b>\n  • <b>die Kommas entfernen</b>  •  <b>das Wort ... entfernen</b>\n  • <b>als Aufzählung</b>  •  <b>das einrücken</b>  •  <b>das löschen</b>\n<b>fett machen</b> y <b>kursiv machen</b> pulsan Ctrl+B y Ctrl+I de la aplicación, como en\ninglés. Si se le pide cambiar la fuente, el tamaño de la letra o el color, o centrar o\ntachar (<b>mach das rot</b>, <b>die Schriftart ändern</b>, <b>das zentrieren</b>), TuxTalk\ndice que no puede, como en inglés.\nCualquier otra instrucción en alemán va a la IA, como cualquier instrucción con tus\npropias palabras."
 
 #: help/writing.txt
 msgid "### Two or three changes at once"
-msgstr ""
+msgstr "### Dos o tres cambios a la vez"
 
 #: help/writing.txt
 msgid ""
@@ -1420,34 +1420,34 @@ msgid ""
 "\"make it shorter and simpler\" is still one change. In German, join them with \"und\" or\n"
 "\"dann\": <b>die Kommas entfernen und mach es kürzer</b>. Each one has its verb first or\n"
 "last, so \"mach es kürzer und freundlicher\" is still one change."
-msgstr ""
+msgstr "Une los cambios con «and» o «then»: <b>make this formal and remove the commas</b>, o\n<b>translate this to Spanish, then make it shorter</b>. Se hacen uno tras otro, hasta\ntres. Cada uno tiene que empezar como un comando (make, remove, add, change...), así que\n«make it shorter and simpler» sigue siendo un solo cambio. En alemán, únelos con «und» o\n«dann»: <b>die Kommas entfernen und mach es kürzer</b>. Cada uno lleva su verbo al\nprincipio o al final, así que «mach es kürzer und freundlicher» sigue siendo un solo\ncambio."
 
 #: help/writing.txt
 msgid ""
 "Bold, italics, underline and delete press keys in the app, so they can't be combined with\n"
 "other changes: do those as an edit of their own."
-msgstr ""
+msgstr "Negrita, cursiva, subrayado y borrar pulsan teclas en la aplicación, así que no se pueden\ncombinar con otros cambios: hazlos como una edición aparte."
 
 #: help/writing.txt
 msgid "### Bold, italics and underline"
-msgstr ""
+msgstr "### Negrita, cursiva y subrayado"
 
 #: help/writing.txt
 msgid ""
 "Say <b>make this bold</b>, <b>italicize this</b> or <b>underline this</b> in LibreOffice and\n"
 "other word processors, and TuxTalk presses the app's own Ctrl+B, Ctrl+I or\n"
 "Ctrl+U for you."
-msgstr ""
+msgstr "Di <b>make this bold</b>, <b>italicize this</b> o <b>underline this</b> en LibreOffice y\notros procesadores de texto, y TuxTalk pulsa por ti Ctrl+B, Ctrl+I o Ctrl+U de la\naplicación."
 
 #: help/writing.txt
 msgid ""
 "Plain-text apps like KWrite and Kate have no formatting to apply. Font, size and color\n"
 "can't be changed by voice, nor can text be centered or struck through."
-msgstr ""
+msgstr "Las aplicaciones de texto plano como KWrite y Kate no tienen formato que aplicar. La\nfuente, el tamaño y el color no se cambian con la voz, ni se puede centrar o tachar el\ntexto."
 
 #: help/writing.txt
 msgid "### What it's good at, and what it isn't"
-msgstr ""
+msgstr "### Para qué sirve, y para qué no"
 
 #: help/writing.txt
 msgid ""
@@ -1460,11 +1460,11 @@ msgid ""
 "  • \"Shorten this\" works on text that has a point to keep. A sentence that only\n"
 "    talks about itself has nothing to cut down to.\n"
 "  • Up to about 3,000 characters at a time (roughly a page)."
-msgstr ""
+msgstr "  • Los cambios rápidos y claros en tu propio texto funcionan mejor: tono, longitud,\n    gramática, listas.\n  • Varias líneas siguen siendo varias líneas. Si la IA las junta sin que lo pidieras,\n    TuxTalk vuelve a hacer la edición línea a línea.\n  • Es una IA que funciona en tu ordenador, mucho más pequeña que las grandes de internet.\n    Si le pides algo grande, como «write a whole email from this one line», puede\n    inventarse detalles. Lee siempre el resultado.\n  • «Shorten this» funciona con un texto que tiene una idea que conservar. Una frase que\n    solo habla de sí misma no tiene a qué reducirse.\n  • Hasta unos 3.000 caracteres a la vez (más o menos una página)."
 
 #: help/writing.txt
 msgid "### Good to know"
-msgstr ""
+msgstr "### Bueno saberlo"
 
 #: help/writing.txt
 msgid ""
@@ -1486,11 +1486,11 @@ msgid ""
 "  • With only the other model downloaded (from an older TuxTalk, or after picking\n"
 "    one), it keeps working until you get yours: TuxTalk asks once, and after that\n"
 "    it's the <b>Download</b> button in Preferences → Text."
-msgstr ""
+msgstr "  • Tu portapapeles se devuelve después, como lo dejaste. En X11, TuxTalk lo mantiene a\n    partir de entonces, hasta que copies otra cosa: cuando TuxTalk se cierra, el texto\n    copiado va a tu gestor del portapapeles si tienes uno, pero una imagen, unos archivos\n    o una contraseña copiados se van con él.\n  • La reescritura también se guarda en <b>Dictados recientes</b>, y Pegar el último\n    dictado la vuelve a escribir.\n  • No funciona en un terminal: allí no hay selección que reemplazar.\n  • Usa la misma IA que <b>Arreglar las autocorrecciones con IA</b>: una sola descarga de\n    unos {AI_SIZE_TEXT}, compartida, y unos {AI_MEMORY_TEXT} de memoria mientras está\n    activada. Todo funciona en este ordenador; no se envía nada a internet.\n  • Dos modelos pueden ejecutar la IA. {AI_LARGE} conserva mucho mejor tu sentido al\n    reescribir, y necesita unos {AI_LARGE_MEMORY} de memoria mientras está activada;\n    {AI_SMALL} necesita unos {AI_SMALL_MEMORY}, pero comete más errores. TuxTalk elige el\n    más pequeño en un ordenador con menos de {AI_SMALL_BELOW_GB} GB de memoria. Para\n    elegir tú: Preferencias → Texto → Ajustes finos → <b>Modelo de IA</b>.\n  • Con solo el otro modelo descargado (de un TuxTalk anterior, o tras elegir uno), sigue\n    funcionando hasta que tengas el tuyo: TuxTalk pregunta una vez, y después es el botón\n    <b>Descargar</b> en Preferencias → Texto."
 
 #: help/writing.txt
 msgid "### If nothing happens"
-msgstr ""
+msgstr "### Si no pasa nada"
 
 #: help/writing.txt
 msgid ""
@@ -1502,26 +1502,26 @@ msgid ""
 "  • <i>No change</i>: the text may already read that way (\"make it formal\" on a\n"
 "    sentence that's formal already). Try other words.\n"
 "  • <i>You switched windows</i>: the rewrite wasn't typed; it's in Recent Dictations."
-msgstr ""
+msgstr "TuxTalk te dice por qué en un aviso:\n  • <i>Select the text to change first</i>: no había nada seleccionado.\n  • <i>I didn't catch what to change</i>: no oyó ninguna instrucción. Mantén las teclas\n    mientras hablas.\n  • <i>The AI is still starting</i>: justo después de activarla o de abrir TuxTalk, espera\n    unos segundos.\n  • <i>No change</i>: puede que el texto ya diga eso («make it formal» en una frase que ya\n    es formal). Prueba con otras palabras.\n  • <i>You switched windows</i>: la reescritura no se escribió; está en Dictados\n    recientes."
 
 #: help/writing.txt
 msgid "## 🧪 Select and Move by Voice"
-msgstr ""
+msgstr "## 🧪 Seleccionar y moverse con la voz"
 
 #: help/writing.txt
 msgid ""
 "Select text or move the cursor by saying so. When a dictation is <b>only</b> one of these\n"
 "commands, TuxTalk does it instead of typing it: hold <b>{hold}</b>, say only <b>select the\n"
 "last word</b>, let go. Said inside a longer sentence, the words are typed as usual."
-msgstr ""
+msgstr "Selecciona texto o mueve el cursor diciéndolo. Cuando un dictado es <b>solo</b> uno de\nestos comandos, TuxTalk lo hace en vez de escribirlo: mantén <b>{hold}</b>, di solo\n<b>select the last word</b> y suelta. Dichas dentro de una frase más larga, las palabras\nse escriben como siempre."
 
 #: help/writing.txt
 msgid "Counts go up to 10 (\"three\" or \"3\")."
-msgstr ""
+msgstr "Los números llegan hasta 10 («three» o «3»)."
 
 #: help/writing.txt
 msgid "### What you just said"
-msgstr ""
+msgstr "### Lo que acabas de decir"
 
 #: help/writing.txt
 msgid ""
@@ -1529,24 +1529,24 @@ msgid ""
 "  • <b>select that</b>  •  <b>select what I said</b>\n"
 "  • <b>select the last sentence</b>  •  <b>select the last word</b>\n"
 "  • <b>select the last 3 words</b>  •  <b>select the last paragraph</b>"
-msgstr ""
+msgstr "Estos funcionan <b>justo después de dictar</b>, sobre lo que acabas de decir.\n  • <b>select that</b>  •  <b>select what I said</b>\n  • <b>select the last sentence</b>  •  <b>select the last word</b>\n  • <b>select the last 3 words</b>  •  <b>select the last paragraph</b>"
 
 #: help/writing.txt
 msgid ""
 "  Right after a voice edit that rewrites the text, what you just said is the rewrite:\n"
 "  <b>select the last paragraph</b> selects it from its last line break on, or all of it\n"
 "  when it has none."
-msgstr ""
+msgstr "  Justo después de una edición por voz que reescribe el texto, lo que acabas de decir es\n  la reescritura: <b>select the last paragraph</b> la selecciona desde su último salto de\n  línea, o entera cuando no tiene ninguno."
 
 #: help/writing.txt
 msgid ""
 "  For any other text, use the commands below (<b>select the previous 3 words</b>,\n"
 "  <b>select the line</b>) or the mouse."
-msgstr ""
+msgstr "  Para cualquier otro texto, usa los comandos de abajo (<b>select the previous 3\n  words</b>, <b>select the line</b>) o el ratón."
 
 #: help/writing.txt
 msgid "### Around the cursor"
-msgstr ""
+msgstr "### Alrededor del cursor"
 
 #: help/writing.txt
 msgid ""
@@ -1555,11 +1555,11 @@ msgid ""
 "  • <b>select the next line</b>\n"
 "  • <b>select to the end of the line</b>  •  <b>select to the start of the line</b>\n"
 "  • <b>select to the end</b>  •  <b>select to the top</b>"
-msgstr ""
+msgstr "  • <b>select all</b>  •  <b>select the line</b>\n  • <b>select the next word</b>  •  <b>select the previous 2 words</b>\n  • <b>select the next line</b>\n  • <b>select to the end of the line</b>  •  <b>select to the start of the line</b>\n  • <b>select to the end</b>  •  <b>select to the top</b>"
 
 #: help/writing.txt
 msgid "### Moving"
-msgstr ""
+msgstr "### Moverse"
 
 #: help/writing.txt
 msgid ""
@@ -1569,7 +1569,7 @@ msgid ""
 "  • <b>next word</b>  •  <b>previous word</b>\n"
 "  • <b>go back 5 letters</b>  •  <b>go up 2 lines</b>  •  <b>go down a line</b>\n"
 "  • <b>unselect</b>"
-msgstr ""
+msgstr "  • <b>go to the end</b>  •  <b>go to the top</b>  •  <b>go to the end of the line</b>\n  • <b>go to the start of the line</b>\n  • <b>go back 3 words</b>  •  <b>go forward a word</b>\n  • <b>next word</b>  •  <b>previous word</b>\n  • <b>go back 5 letters</b>  •  <b>go up 2 lines</b>  •  <b>go down a line</b>\n  • <b>unselect</b>"
 
 #: help/writing.txt
 msgid ""
@@ -1586,11 +1586,11 @@ msgid ""
 "  • It doesn't work in a terminal, where those keys mean other things.\n"
 "  • After a select or move, or a voice edit's <b>delete this</b>, <b>delete last word</b>\n"
 "    won't run, since the cursor is somewhere else now. Use Ctrl+Z in the app instead."
-msgstr ""
+msgstr "  • Con la edición por voz activada, Shift+{hold} entiende también estos, así que todo se\n    hace con una tecla: Shift+{hold} <i>\"select the last sentence\"</i>, luego\n    Shift+{hold} <i>\"make it more formal\"</i>.\n  • En KWrite y Kate, Shift+{hold} sin nada seleccionado deja el cursor donde está una vez\n    activada la accesibilidad (<b>Preferencias → Texto → Ajustes finos →\n    Accesibilidad</b>; TuxTalk pregunta una vez); un KWrite o Kate ya abierto puede\n    necesitar cerrarse y abrirse una vez. Si el cursor sigue saltando al principio de la\n    línea, di los comandos alrededor del cursor con {hold} solo.\n  • Los comandos alrededor del cursor pulsan las teclas de siempre (Inicio, Fin,\n    Ctrl+flechas), así que hacen lo que esas teclas hacen en cada aplicación.\n  • No funciona en un terminal, donde esas teclas significan otras cosas.\n  • Después de seleccionar o moverse, o del <b>delete this</b> de una edición por voz,\n    <b>delete last word</b> no se ejecuta, porque el cursor está ahora en otro sitio. Usa en\n    cambio Ctrl+Z en la aplicación."
 
 #: help/writing.txt
 msgid "## 🧪 Apps, Windows, Keys and the Mouse by Voice"
-msgstr ""
+msgstr "## 🧪 Aplicaciones, ventanas, teclas y ratón con la voz"
 
 #: help/writing.txt
 msgid ""
@@ -1598,11 +1598,11 @@ msgid ""
 "desktops and volume, control music, lock or take a screenshot, go to an address or search\n"
 "the web, and click a button by its name, all by saying it. Turn it on in\n"
 "<b>Preferences → Labs → Apps, windows, keys and the mouse by voice</b>."
-msgstr ""
+msgstr "Abre aplicaciones, cierra o cambia de ventana, acóplalas y muévelas, pulsa las teclas de\ncada día, cambia de escritorio y de volumen, controla la música, bloquea o haz una captura\nde pantalla, ve a una dirección o busca en la web, y haz clic en un botón por su nombre,\ntodo diciéndolo. Actívalo en <b>Preferencias → Labs → Aplicaciones, ventanas, teclas y\nratón con la voz</b>."
 
 #: help/writing.txt
 msgid "The Commands tab lists every one of these commands."
-msgstr ""
+msgstr "La pestaña Comandos muestra cada uno de estos comandos."
 
 #: help/writing.txt
 msgid ""
@@ -1622,11 +1622,11 @@ msgid ""
 "    Type=Application, Name=Prof One and Exec= the script's full path and what it takes\n"
 "    (Exec=/home/you/bin/a_ff prof1). The script must be executable (chmod +x). Then say\n"
 "    <b>open Prof One</b>."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>open Firefox</b> y suelta. Firefox se abre, o pasa al frente si\nya está abierto. No se escribe nada. <b>launch</b> y <b>start</b> funcionan como\n<b>open</b>, y el nombre es como se llama la aplicación en tu menú: <b>open the\ncalculator</b>, <b>open Konsole</b>.\n  • <b>open new Firefox</b> (o <b>open another Firefox</b>) siempre abre uno más.\n  • <b>open the browser</b>, <b>open email</b>, <b>open files</b>, <b>open the text\n    editor</b> y <b>open the terminal</b> abren la aplicación que tu escritorio usa para eso.\n  • Dos copias de una aplicación, por ejemplo un Flatpak y un paquete de tu distribución:\n    obtienes el de la distribución. Di <b>open Firefox Flatpak</b> (o <b>Snap</b>, o\n    <b>AppImage</b>) para el otro.\n  • <b>literal open Firefox</b> escribe las palabras «open Firefox».\n  • Un script tuyo se abre igual una vez que tiene una entrada de menú: un archivo en\n    ~/.local/share/applications que termine en .desktop, con las líneas [Desktop Entry],\n    Type=Application, Name=Prof One y Exec= la ruta completa del script y lo que recibe\n    (Exec=/home/you/bin/a_ff prof1). El script tiene que ser ejecutable (chmod +x). Luego\n    di <b>open Prof One</b>."
 
 #: help/writing.txt
 msgid "### Windows"
-msgstr ""
+msgstr "### Ventanas"
 
 #: help/writing.txt
 msgid ""
@@ -1638,11 +1638,11 @@ msgid ""
 "  • <b>switch to Firefox</b> brings it to the front. If Firefox isn't open, a note says\n"
 "    so; say <b>open Firefox</b> to start it.\n"
 "  • <b>minimize window</b>, <b>maximize window</b> and <b>restore window</b>."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>close Firefox</b> y suelta. No se escribe nada.\n  • <b>close Firefox</b> cierra su ventana del frente (la que usaste la última),\n    <b>close all Firefox</b> las cierra todas, <b>close window</b> cierra aquella en la que\n    estás.\n  • Di el nombre de la aplicación como lo muestra tu menú. Para una aplicación abierta,\n    basta con una de sus palabras: <b>close Chrome</b> para Google Chrome.\n  • <b>switch to Firefox</b> la pasa al frente. Si Firefox no está abierto, una nota lo\n    dice; di <b>open Firefox</b> para abrirlo.\n  • <b>minimize window</b>, <b>maximize window</b> y <b>restore window</b>."
 
 #: help/writing.txt
 msgid "### Snapping and moving windows"
-msgstr ""
+msgstr "### Acoplar y mover ventanas"
 
 #: help/writing.txt
 msgid ""
@@ -1655,11 +1655,11 @@ msgid ""
 "    <b>move window to the other screen</b> send it there.\n"
 "  • <b>minimize Firefox</b>, <b>maximize Firefox</b>, <b>restore Firefox</b>: any open app by\n"
 "    name."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>snap left</b> y suelta. La ventana en la que estás ocupa ese\nlado.\n  • Mitades: <b>snap left</b>, <b>snap right</b>, <b>snap top</b>, <b>snap bottom</b>\n  • Cuartos: <b>snap top left</b>, <b>snap top right</b>, <b>snap bottom left</b>,\n    <b>snap bottom right</b>\n  • <b>center window</b> (o <b>centre window</b>) la pone en el centro de la pantalla.\n  • <b>move window to desktop two</b>, <b>move window to the next desktop</b> y\n    <b>move window to the other screen</b> la mandan allí.\n  • <b>minimize Firefox</b>, <b>maximize Firefox</b>, <b>restore Firefox</b>: cualquier\n    aplicación abierta por su nombre."
 
 #: help/writing.txt
 msgid "### Clicking what you see"
-msgstr ""
+msgstr "### Hacer clic en lo que ves"
 
 #: help/writing.txt
 msgid ""
@@ -1692,11 +1692,11 @@ msgid ""
 "    <b>click</b> and a name still work.\n"
 "  • In German: <b>klick auf Speichern</b> (or <b>auf Speichern klicken</b>), <b>Nummern\n"
 "    anzeigen</b>."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>click Save</b> y suelta. TuxTalk pulsa el botón, enlace,\npestaña o elemento de menú que se llama así en la ventana en la que estás, como si\nhicieras clic.\n  • Di el nombre como lo muestra la ventana: <b>click open file</b>, <b>click\n    documents</b>. El principio de un nombre también vale, y puedes añadir qué es:\n    <b>click the save button</b>.\n  • Dos cosas con el mismo nombre, como dos botones <b>Close</b>, reciben cada una un\n    número. Mantén <b>{hold}</b>, di el número, como <b>two</b>, y suelta: se pulsa ese.\n  • Mantén <b>{hold}</b>, di <b>show numbers</b> y suelta: aparece un número junto a todo lo\n    que TuxTalk puede pulsar en la ventana, también lo que no tiene nombre. Di un número\n    para pulsarlo, o <b>hide numbers</b>. También desaparecen al pulsar Esc, al hacer clic\n    en otra ventana, a los 30 segundos o cuando dictas cualquier otra cosa. Mientras se\n    ven, <b>literal seven</b> escribe la palabra.\n  • Una carpeta o un archivo de una lista se pulsa con el puntero: TuxTalk lo lleva allí\n    y comprueba que ha llegado antes de hacer clic (el puntero se oculta ese momento). Si\n    TuxTalk no puede saber si sigues en esa ventana, no hace clic, y lo dice. Donde no\n    puede distinguir una ventana de otra (COSMIC) ni comprobar el puntero (X11 sin\n    compositor), selecciona la carpeta y pulsa Intro en su lugar.\n  • Si nada en la ventana se llama como dijiste, tus palabras se escriben tal como las\n    dijiste, como cualquier dictado.\n  • Funciona en las aplicaciones que le dicen al sistema de accesibilidad del escritorio\n    lo que tienen: aplicaciones de KDE y GNOME, Firefox y navegadores basados en Chrome,\n    incluidas las páginas web. Hace falta <b>Preferencias → Texto → Ajustes finos →\n    Activar la accesibilidad del escritorio</b>, y una aplicación abierta antes de\n    activarla tiene que volver a abrirse. Aplicaciones como Claude Desktop, VS Code y\n    Discord no muestran casi nada: usa allí la cuadrícula del ratón.\n  • En GNOME también hace falta la extensión de GNOME de TuxTalk activada, que le dice a\n    TuxTalk en qué aplicación estás. Sin ella, una nota lo dice, y la cuadrícula del ratón\n    sigue funcionando.\n  • En los escritorios Wayland, los números necesitan X (XWayland), que casi todos tienen.\n    Sin él, <b>click</b> y un nombre siguen funcionando.\n  • En alemán: <b>klick auf Speichern</b> (o <b>auf Speichern klicken</b>), <b>Nummern\n    anzeigen</b>."
 
 #: help/writing.txt
 msgid "### The mouse"
-msgstr ""
+msgstr "### El ratón"
 
 #: help/writing.txt
 msgid ""
@@ -1730,22 +1730,22 @@ msgid ""
 "  • If TuxTalk can't put the pointer exactly there, nothing is clicked and a note says\n"
 "    so. On Wayland desktops the grid needs X (XWayland), which most have, and on X11\n"
 "    a desktop that draws see-through windows (compositing)."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>mouse grid</b> y suelta. Aparecen los números del 1 al 9 sobre\nla pantalla.\n  • Di un número, como <b>five</b>: esa parte se llena con una cuadrícula nueva. Di otro\n    para afinar más. Donde se puede usar el zoom del escritorio (el efecto Zoom de KDE, o\n    la lupa de pantalla completa en GNOME y Cinnamon), todo el escritorio se amplía unas\n    tres veces sobre esa parte, para que veas a qué apuntas. Vuelve a la normalidad tras el\n    clic, o cuando se cierra la cuadrícula. Con dos pantallas en KDE, su zoom amplía las\n    dos a la vez, así que la otra muestra una parte ampliada de tu escritorio hasta\n    entonces. Mover el ratón con el zoom puesto mueve el zoom de KDE, y la cuadrícula puede\n    salirse de la vista: di <b>cancel</b> o pulsa Esc para cerrarla.\n  • El puntero se oculta mientras se ve la cuadrícula, para no tapar un número, y vuelve\n    cuando se cierra. Desde la segunda cuadrícula, unas líneas finas marcan las partes, sus\n    números van pequeños en las esquinas, sin estorbar, y un punto marca dónde caerá el\n    clic.\n  • Di <b>left</b>, <b>right</b>, <b>up</b> o <b>down</b> para mover un poco el punto, o\n    añade un número, como <b>left 3</b>, para moverlo más. Di primero un número.\n  • Di <b>click</b> para hacer clic en el centro de lo que muestra la cuadrícula. <b>right\n    click</b>, <b>double click</b> y <b>middle click</b> funcionan igual.\n  • O las dos cosas a la vez: <b>click five</b> hace clic en la parte 5 directamente.\n    <b>move here</b> (o <b>move five</b>) pone el puntero allí sin hacer clic.\n  • Una segunda pantalla sigue los números desde el 10. <b>cancel</b> cierra la cuadrícula,\n    y también <b>Esc</b>, un minuto de espera, un clic o cualquier otra cosa que dictes. Esc\n    llega también a la aplicación bajo la cuadrícula (cerrando su menú o diálogo): di\n    <b>cancel</b> donde eso importe.\n  • Sin cuadrícula a la vista, <b>left click</b>, <b>right click</b>, <b>double click</b> y\n    <b>middle click</b> hacen clic donde ya está el puntero. Sin números de clic a la vista\n    tampoco, un número solo o <b>click</b> se escribe como palabra. <b>literal mouse\n    grid</b> y <b>literal left click</b> escriben las palabras; mientras se ve una\n    cuadrícula, <b>literal five</b> y <b>literal click</b> también.\n  • Si TuxTalk no puede poner el puntero justo allí, no se hace clic y una nota lo dice.\n    En los escritorios Wayland, la cuadrícula necesita X (XWayland), que casi todos\n    tienen, y en X11 un escritorio que dibuje ventanas transparentes (composición)."
 
 #: help/writing.txt
 msgid "### Desktops"
-msgstr ""
+msgstr "### Escritorios"
 
 #: help/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>show desktop</b>, let go. Say it again and the windows come back.\n"
 "  • <b>show all windows</b> spreads them out so you can pick one.\n"
 "  • <b>next desktop</b>, <b>previous desktop</b>, <b>switch to desktop two</b> (one to nine)."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>show desktop</b> y suelta. Dilo otra vez y las ventanas\nvuelven.\n  • <b>show all windows</b> las extiende para que elijas una.\n  • <b>next desktop</b>, <b>previous desktop</b>, <b>switch to desktop two</b> (de uno a\n    nueve)."
 
 #: help/writing.txt
 msgid "### Sound and music"
-msgstr ""
+msgstr "### Sonido y música"
 
 #: help/writing.txt
 msgid ""
@@ -1756,24 +1756,24 @@ msgid ""
 "    player that is playing, or the one TuxTalk paused while you talked.\n"
 "  • <b>pause music</b> pauses every player that is playing. With two players paused,\n"
 "    <b>play music</b> names them in a note and starts neither: you pick one."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>volume up</b> y suelta.\n  • <b>volume up</b>, <b>volume down</b>; añade un número para más: <b>volume up 3</b>.\n  • <b>mute sound</b> silencia el ordenador, también los pitidos de TuxTalk. Di <b>unmute\n    sound</b> para deshacerlo.\n  • <b>pause music</b>, <b>play music</b>, <b>next track</b>, <b>previous track</b>\n    controlan el reproductor que suena, o el que TuxTalk pausó mientras hablabas.\n  • <b>pause music</b> pausa todos los reproductores que suenan. Con dos reproductores en\n    pausa, <b>play music</b> los nombra en una nota y no inicia ninguno: eliges tú."
 
 #: help/writing.txt
 msgid "### Lock, screenshot and help"
-msgstr ""
+msgstr "### Bloquear, captura de pantalla y ayuda"
 
 #: help/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>lock screen</b>, let go. Your desktop's own lock comes up, so you\n"
 "need your password to come back. TuxTalk then checks that the computer says it's locked:\n"
 "the ready beep means it is. If that can't be confirmed, a note says so: check the screen."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>lock screen</b> y suelta. Aparece el bloqueo de tu escritorio,\nasí que necesitas tu contraseña para volver. Luego TuxTalk comprueba que el ordenador dice\nque está bloqueado: el pitido de listo significa que lo está. Si no se puede confirmar,\nuna nota lo dice: mira la pantalla."
 
 #: help/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE it is saved in\n"
 "Pictures/Screenshots; elsewhere, where your desktop keeps them. GNOME may ask once."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>take a screenshot</b> y suelta. En KDE se guarda en\nImágenes/Capturas de pantalla; en otros, donde tu escritorio las guarde. GNOME puede\npreguntar una vez."
 
 #: help/writing.txt
 msgid ""
@@ -1782,23 +1782,23 @@ msgid ""
 "instead: choose Window in it (on GNOME, press W), click the window, then press Enter.\n"
 "Where a desktop can't take just one window, like Hyprland and Sway, a note says so. On\n"
 "MATE, TuxTalk takes the window's part of the screen, so anything on top of it shows too."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>take a screenshot of this window</b> y suelta. Se guarda solo\nla ventana en la que trabajas. En GNOME y COSMIC se abre en su lugar la herramienta de\ncapturas de tu escritorio: elige en ella Ventana (en GNOME, pulsa W), haz clic en la\nventana y pulsa Intro. Donde un escritorio no puede capturar una sola ventana, como\nHyprland y Sway, una nota lo dice. En MATE, TuxTalk toma la parte de la pantalla de la\nventana, así que también sale lo que esté encima."
 
 #: help/writing.txt
 msgid ""
 "In a hands-free or Type at pause recording, the recording indicator may show in either\n"
 "picture."
-msgstr ""
+msgstr "En una grabación de manos libres o de Escribir en cada pausa, el indicador de grabación\npuede salir en cualquiera de las dos imágenes."
 
 #: help/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>what can I say</b>, let go. The Voice Commands window opens with\n"
 "this list."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>what can I say</b> y suelta. Se abre la ventana Comandos de voz\ncon esta lista."
 
 #: help/writing.txt
 msgid "### Keys"
-msgstr ""
+msgstr "### Teclas"
 
 #: help/writing.txt
 msgid ""
@@ -1812,29 +1812,29 @@ msgid ""
 "    <b>scroll down 5</b>. It scrolls what's under the mouse pointer, like your own wheel.\n"
 "  • Editing: <b>find on page</b>, <b>save the file</b>, <b>select all</b>,\n"
 "    <b>copy the selection</b>, <b>paste it</b> (or <b>paste that</b>), <b>press escape</b>"
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>new tab</b> y suelta. La tecla se pulsa en la ventana en la que\nestás.\n  • Pestañas: <b>new tab</b>, <b>close tab</b>, <b>next tab</b>, <b>previous tab</b>,\n    <b>reopen tab</b>\n  • Páginas: <b>go back a page</b>, <b>go forward a page</b>, <b>reload the page</b> (o\n    <b>refresh the page</b>),\n    <b>page down</b>, <b>page up</b>, <b>go to the top</b>, <b>go to the bottom</b>\n  • Desplazarse: <b>scroll down</b>, <b>scroll up</b>; añade un número para desplazarte\n    más: <b>scroll down 5</b>. Desplaza lo que está bajo el puntero del ratón, como tu\n    propia rueda.\n  • Edición: <b>find on page</b>, <b>save the file</b>, <b>select all</b>,\n    <b>copy the selection</b>, <b>paste it</b> (o <b>paste that</b>), <b>press escape</b>"
 
 #: help/writing.txt
 msgid "### Addresses and web search"
-msgstr ""
+msgstr "### Direcciones y búsqueda web"
 
 #: help/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>go to youtube.com</b> (or <b>open youtube dot com</b>), let go.\n"
 "In a browser it uses the address bar, so it replaces the page you're on; anywhere else\n"
 "your default browser opens it."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>go to youtube.com</b> (o <b>open youtube dot com</b>) y suelta.\nEn un navegador usa la barra de direcciones, así que sustituye la página en la que estás;\nen otro sitio la abre tu navegador predeterminado."
 
 #: help/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>web search cheap tires</b>, let go: your browser's own search\n"
 "engine shows the results in a new tab, so the page you were on stays as it was, a form\n"
 "you were filling in included."
-msgstr ""
+msgstr "Mantén <b>{hold}</b>, di <b>web search cheap tires</b> y suelta: el buscador de tu navegador\nmuestra los resultados en una pestaña nueva, así que la página en la que estabas se queda\ncomo estaba, incluido un formulario que estuvieras rellenando."
 
 #: help/writing.txt
 msgid "Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>."
-msgstr ""
+msgstr "Pon <b>literal</b> delante de cualquiera de estos para escribir las palabras: <b>literal\nnew tab</b>."
 
 #: help/writing.txt
 msgid ""
@@ -1875,7 +1875,7 @@ msgid ""
 "    language you dictate in, or German with Voice commands in set to Deutsch: <b>Firefox\n"
 "    öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>, <b>Mausraster</b>. App names can\n"
 "    be said as the menu shows them."
-msgstr ""
+msgstr "  • Solo cuenta un dictado que sea únicamente el comando. «I opened Firefox yesterday» y\n    «open the door and come in» se escriben como siempre.\n  • Un nombre que no encaja con ninguna aplicación se escribe como siempre. El principio de\n    un nombre, o una escritura parecida, solo cuenta cuando dices el nombre solo, y el\n    principio de un nombre solo tras «open» o «launch»: <b>open thunder</b> abre\n    Thunderbird, mientras que «Open the file.», «Start work.» y «Start over.» se escriben.\n    Una frase que dice el nombre completo de una aplicación la abre igualmente («Open the\n    maps.»); pon <b>literal</b> delante para escribirla. Dos aplicaciones que encajan igual\n    de bien (<b>open libre</b>): suena el pitido de cancelar, una nota flota sobre tu\n    ventana nombrándolas, y no se abre nada.\n  • Dónde funciona: KDE Plasma 5 y 6 lo tienen todo. GNOME lo tiene con la extensión de\n    TuxTalk (cierra la sesión y vuelve a entrar una vez tras actualizar). Los escritorios\n    X11 como Cinnamon y Xfce lo tienen todo menos <b>show all windows</b>. Hyprland y Sway\n    tienen los comandos de ventanas y escritorios menos <b>minimize</b>, acoplar, <b>show\n    desktop</b> y <b>show all windows</b>, que un escritorio en mosaico no tiene. Allí\n    <b>maximize window</b> llena la pantalla (en Sway, pantalla completa), <b>center\n    window</b> necesita una ventana flotante, y un escritorio es un espacio de trabajo\n    numerado, así que <b>next desktop</b> sube un número. En COSMIC, las ventanas y los\n    escritorios no se pueden hacer (TuxTalk lo dice; usa los botones de la ventana), y una\n    aplicación abierta se vuelve a iniciar, a lo que casi todas responden mostrando la\n    ventana que ya tienen. El sonido, la música, las capturas y el bloqueo funcionan en\n    todos; una captura de solo la ventana, no en Hyprland ni Sway.\n  • En una grabación de manos libres o de Escribir en cada pausa, un comando termina la\n    grabación.\n  • Una palabra sola (copy, paste, save, pause, next...) se escribe como palabra: la gente\n    las dice como respuesta en los chats.\n  • Cerrar pide guardar el trabajo sin guardar, igual que hacer clic en la X.\n  • Las aplicaciones se abren también en un terminal. Allí las teclas son las del\n    terminal, así que <b>select all</b>, <b>save the file</b>, <b>find on page</b>,\n    <b>reopen tab</b>, <b>go back a page</b>, <b>go forward a page</b> y <b>reload the\n    page</b> no valen en un terminal, incluido el panel de terminal de Kate, KDevelop o\n    Dolphin: haz clic primero en el documento. En GNOME sin la extensión de TuxTalk,\n    TuxTalk no reconoce un terminal, así que esas, copiar, pegar y las teclas de pestañas\n    no se pulsan.\n  • <b>go to</b> necesita una dirección web de verdad, como youtube.com. Solo <b>web\n    search</b> busca.\n  • Una AppImage solo se puede abrir si tiene una entrada de menú (una herramienta como\n    Gear Lever o AppImageLauncher la crea).\n  • Las palabras de los comandos (open, close, new tab, web search, literal…) están en\n    inglés, dictes en el idioma que dictes, o en alemán con «Comandos de voz en» puesto en\n    Deutsch: <b>Firefox öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>,\n    <b>Mausraster</b>. Los nombres de las aplicaciones se dicen como los muestra el menú."
 
 #: help/examples.toml
 msgid "Period at the end: Never"
