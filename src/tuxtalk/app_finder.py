@@ -14,6 +14,7 @@ app opening is worse than the words typed.
 import configparser
 import difflib
 import logging
+import math
 import os
 from dataclasses import dataclass
 
@@ -156,7 +157,7 @@ def _fuzzy(letters, indexed):
     best = max((score for score, _ in scored), default=0.0)
     if best < CLOSE_ENOUGH:
         return []
-    return [item for score, item in scored if score == best]
+    return [item for score, item in scored if math.isclose(score, best)]
 
 
 def _candidates(words, indexed, strict=False, bare=True, whole_words=False):

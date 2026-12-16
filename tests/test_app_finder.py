@@ -152,6 +152,11 @@ def test_same_app_twice_is_not_a_tie(apps):
         "org.mozilla.firefox.desktop"]
 
 
+def test_two_installs_named_at_once_open_nothing(apps):
+    """"open firefox flatpak snap" asks for two copies: it is typed instead."""
+    assert find(parse("open firefox flatpak snap"), apps, {}).kind == "none"
+
+
 def test_a_missing_copy_falls_back_to_the_app_that_is_there(apps):
     assert ids(find(parse("open firefox snap"), apps, {})) == ["firefox.desktop"]
 
