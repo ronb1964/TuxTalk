@@ -88,8 +88,8 @@ def get_update_guidance(install_type: str, latest_version: str, *,
                f"version — update with git:")
     elif install_type == "system":      # no package pacman knows owns it
         cmd = None
-        msg = (f"TuxTalk {v} is available. Update it with the package manager you "
-               f"installed it with.")
+        msg = (f"TuxTalk {v} is available. Quit TuxTalk, update it with the package "
+               f"manager you installed it with, then open TuxTalk again.")
     else:  # 'package' / unknown
         cmd = None
         msg = (f"TuxTalk {v} is available. Please update using your system's "

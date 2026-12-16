@@ -261,8 +261,12 @@ def test_a_system_install_from_the_aur_is_told_its_aur_helper_command_and_to_qui
 
 
 def test_a_system_install_with_no_known_owner_is_sent_to_its_package_manager():
+    """Told to quit first, as the AUR one is: the update replaces the files
+    a running TuxTalk still imports from."""
     g = get_update_guidance("system", "0.21.0", owner=lambda: None)
-    assert g["command"] is None and "package manager you installed it with" in g["message"]
+    assert g["command"] is None and g["message"] == (
+        "TuxTalk 0.21.0 is available. Quit TuxTalk, update it with the package manager "
+        "you installed it with, then open TuxTalk again.")
 
 
 def test_a_package_install_of_unknown_kind_is_sent_to_its_package_manager_or_github():

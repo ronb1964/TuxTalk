@@ -299,6 +299,8 @@ before 0.15.0, so older entries use that name.
   dictation automatically" as if sound had been lost.
 - A word typed with "literal" (or "wörtlich") right after a full stop starts
   its sentence with a capital: "Done. New line", not "Done. new line".
+- An update message for TuxTalk installed by another package manager now says
+  to quit TuxTalk first, as the AUR one does.
 
 ## [0.28.0] - 2026-12-11
 
