@@ -174,6 +174,15 @@ def test_copies_named_differently_still_open_the_distros(apps):
         "org.mozilla.firefox.desktop"]
 
 
+def test_the_english_generic_name_works_on_another_language_desktop():
+    """The command words are English, so on a German desktop "open the
+    calculator" must find the Rechner too."""
+    kcalc = AppEntry("org.kde.kcalc.desktop", "KCalc", "KCalc", "Rechner", "kcalc", "",
+                     english_generic="Calculator")
+    assert ids(find(parse("open the calculator"), [kcalc], {})) == ["org.kde.kcalc.desktop"]
+    assert ids(find(parse("open rechner"), [kcalc], {})) == ["org.kde.kcalc.desktop"]
+
+
 def test_different_apps_with_one_name_are_a_tie():
     """GNOME's and elementary's calculators are both called Calculator: no
     guessing which."""

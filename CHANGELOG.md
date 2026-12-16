@@ -281,6 +281,8 @@ before 0.15.0, so older entries use that name.
   longer turns Num Lock's light off.
 - In a password box, voice commands that type nothing ("open Firefox", "snap
   left", "volume up") now work, as clicks already did.
+- On a desktop in another language, "open the calculator" (or "the text
+  editor") finds the app by its English kind too.
 
 ## [0.28.0] - 2026-12-11
 

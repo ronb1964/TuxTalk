@@ -71,6 +71,7 @@ class AppEntry:
     program: str         # the command it runs: "firefox"
     install: str         # "", "flatpak", "snap" or "appimage"
     wm_class: str = ""   # StartupWMClass: its windows' class, when the entry says
+    english_generic: str = ""   # the untranslated GenericName, as english_name
 
 
 @dataclass(frozen=True)
@@ -100,8 +101,9 @@ class _Indexed:
         self.program = " ".join(_clean(entry.program))
         # GenericName, not Keywords: Konsole's "script" made "start the script"
         # open a terminal.
-        self.labels = {" ".join(_clean(entry.generic))} - {""}
-        self.generic_words = set(_clean(entry.generic))
+        generics = (entry.generic, entry.english_generic)
+        self.labels = {" ".join(_clean(g)) for g in generics} - {""}
+        self.generic_words = {w for g in generics for w in _clean(g)}
         # Names and program with the spaces taken out ("fire fox" -> "firefox").
         self.letters = {s.replace(" ", "") for s in (*self.names, self.program) if s}
         self.sounds = {_sounds(s) for s in self.letters}
@@ -324,7 +326,8 @@ def installed_apps():
             generic=app.get_generic_name() or "",
             program=program_name(command),
             install=install_kind(command),
-            wm_class=app.get_startup_wm_class() or ""))
+            wm_class=app.get_startup_wm_class() or "",
+            english_generic=app.get_string("GenericName") or ""))
     return entries
 
 
