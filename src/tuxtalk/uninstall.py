@@ -867,7 +867,8 @@ def _ask(plan):
     dialog.format_secondary_text(text)
     area = dialog.get_message_area()
 
-    personal = Gtk.CheckButton(label=tr("Also delete my settings, Your Words, snippets and stats"))
+    personal = Gtk.CheckButton(label=tr("Also delete my settings, Your Words, snippets, stats "
+                                        "and Earlier Transcripts"))
     area.pack_start(personal, False, False, 0)
     area.pack_start(_note(tr("Otherwise they stay, so installing TuxTalk again picks up where "
                              "you left off. Backups you saved stay either way.")), False, False, 0)

@@ -345,8 +345,9 @@ downloads (the graphics and AI engines and the CUDA libraries), start at login, 
 menu entry and the GNOME extension, and it turns your desktop's accessibility off
 again if TuxTalk turned it on. It may ask for your password once. The speech
 and AI models sit in a download folder other apps can share, so they go only
-if you tick that box too. Your settings and word list stay unless you tick the
-box to delete them, so installing again picks up where you left off. TuxTalk's
+if you tick that box too. Your settings, word list, stats and Earlier
+Transcripts stay unless you tick the box to delete them, so installing again
+picks up where you left off. TuxTalk's
 log goes either way, since it can hold what you dictated.
 
 If TuxTalk won't open, the same thing runs from a terminal:

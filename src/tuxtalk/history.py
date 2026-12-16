@@ -174,14 +174,19 @@ def forget(text, put_back=""):
         if put_back:
             entries = [put_back] + [e for e in entries if e != put_back]
         if not _save(entries):
-            # The password may be in it: the whole list goes rather than that.
-            try:
-                os.remove(history_path())
-                logger.warning("Recent Dictations cleared: a refused dictation couldn't "
-                               "be taken out of them alone")
-            except OSError as e:
-                logger.error(f"Recent Dictations: a refused dictation is still in them ({e})")
+            _drop_all()
     _change(make, REMOVAL_WAIT_S, removal=True)
+
+
+def _drop_all():
+    """The whole list goes, when a refused dictation, which may be a
+    password, couldn't be taken out of it alone (a full disk)."""
+    try:
+        os.remove(history_path())
+        logger.warning("Recent Dictations cleared: a refused dictation couldn't be taken "
+                       "out of them alone")
+    except OSError as e:
+        logger.error(f"Recent Dictations: a refused dictation is still in them ({e})")
 
 
 def _save(entries) -> bool:

@@ -9242,8 +9242,8 @@ msgid "You'll be asked for your password once."
 msgstr "Se te pedirá la contraseña una vez."
 
 #: uninstall.py
-msgid "Also delete my settings, Your Words, snippets and stats"
-msgstr "Borrar también mis ajustes, Tus palabras, fragmentos y estadísticas"
+msgid "Also delete my settings, Your Words, snippets, stats and Earlier Transcripts"
+msgstr "Borrar también mis ajustes, Tus palabras, fragmentos, estadísticas y Transcripciones anteriores"
 
 #: uninstall.py
 msgid "Otherwise they stay, so installing TuxTalk again picks up where you left off. Backups you saved stay either way."
