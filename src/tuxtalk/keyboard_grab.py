@@ -255,10 +255,11 @@ def release_if_not_recording() -> bool:
 def wait_for_keys_up(devices, codes, timeout) -> bool:
     """Wait until none of *codes* is down on any keyboard. False on timeout."""
     keyboards = [d for d in devices if keyboard_devices.is_keyboard_device(d)]
-    deadline = time.time() + timeout
+    # The clock that never jumps: setting the time back would stretch the wait.
+    deadline = time.monotonic() + timeout
     while True:
         if not keys_down(keyboards) & set(codes):
             return True
-        if time.time() >= deadline:
+        if time.monotonic() >= deadline:
             return False
         time.sleep(0.02)

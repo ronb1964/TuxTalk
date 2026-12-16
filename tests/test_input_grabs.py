@@ -1235,3 +1235,20 @@ def test_only_a_compose_key_caught_down_on_a_real_keyboard_is_ours_to_end(monkey
     finally:
         keyboard_grab.release_all()
         keyboard_grab._injected_pending.clear()
+
+
+def test_waiting_for_keys_up_isnt_stretched_by_the_clock_set_back(monkeypatch):
+    """The wait for released keys used the wall clock: a time sync setting
+    it back an hour mid-wait kept voice editing waiting an hour."""
+    from types import SimpleNamespace
+    now = {"monotonic": 0.0, "wall": 1000.0}
+
+    def sleep(seconds):
+        now["monotonic"] += seconds
+        now["wall"] -= 3600         # set back at every look
+    monkeypatch.setattr(keyboard_grab, "time", SimpleNamespace(
+        monotonic=lambda: now["monotonic"], time=lambda: now["wall"], sleep=sleep))
+    monkeypatch.setattr(keyboard_devices, "is_keyboard_device", lambda d: True)
+    monkeypatch.setattr(keyboard_grab, "keys_down", lambda keyboards: {ecodes.KEY_F8})
+    assert keyboard_grab.wait_for_keys_up([object()], [ecodes.KEY_F8], 0.1) is False
+    assert now["monotonic"] < 0.2
