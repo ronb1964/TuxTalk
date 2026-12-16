@@ -34,7 +34,6 @@ GNU gettext (`xgettext`, `msgmerge`, `msginit`).
   here: they're what people say, set by Voice commands in.
 - French uses "vous", with a no-break space before `: ; ! ?`; German uses
   "Sie"; Spanish uses "tú".
-
 - In Help, keep the marks that start a line: `###` a card's heading, `•` or
   `1.` a list's item, a tour's `# name:` and `needs: setting |`. Lines can
   break anywhere else; a blank line starts a new paragraph.
