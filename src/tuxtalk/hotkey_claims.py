@@ -111,7 +111,8 @@ def wake_mute_hotkey(cfg) -> str:
 def keys_to_claim(cfg):
     """[(role, what it does, Qt key)] for the hotkeys in *cfg* a desktop can
     hold back, each key once. With voice editing on, Shift and a dictation
-    key starts a voice edit (hotkeys._held_shift), so that is claimed too."""
+    key starts a voice edit (hotkeys._held_shift), so that is claimed too,
+    unless the key's own combo holds Shift already (Ctrl+Shift+K)."""
     roles = (
         ("hold", "hold to talk", getattr(cfg, "hotkey", "")),
         ("toggle", "tap to start and stop", getattr(cfg, "toggle_hotkey", "")),
@@ -122,7 +123,8 @@ def keys_to_claim(cfg):
     )
     if getattr(cfg, "voice_editing", False):
         roles += tuple((f"edit-{role}", "voice edit", f"Shift+{name}")
-                       for role, _what, name in roles[:2] if name)
+                       for role, _what, name in roles[:2]
+                       if name and "Shift" not in name.split("+"))
     out, seen = [], set()
     for role, what, name in roles:
         key = qt_key_sequence(name)

@@ -42,3 +42,11 @@ def test_voice_editing_claims_shift_with_the_dictation_keys():
     cfg = types.SimpleNamespace(hotkey="F8", toggle_hotkey="F9", voice_editing=True)
     assert [key for _role, _what, key in hotkey_claims.keys_to_claim(cfg)] == [
         "F8", "F9", "Shift+F8", "Shift+F9"]
+
+
+def test_a_combo_with_shift_in_it_isnt_claimed_with_shift_again():
+    """A Shift combo saved before voice editing was turned on asked the
+    desktop for "Shift+Ctrl+Shift+K"."""
+    cfg = types.SimpleNamespace(hotkey="Ctrl+Shift+K", toggle_hotkey="F9", voice_editing=True)
+    assert [key for _role, _what, key in hotkey_claims.keys_to_claim(cfg)] == [
+        hotkey_claims.qt_key_sequence("Ctrl+Shift+K"), "F9", "Shift+F9"]
