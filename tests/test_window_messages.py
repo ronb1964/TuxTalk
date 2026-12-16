@@ -119,7 +119,7 @@ def test_hyprland_tells_the_focused_windows_frame_with_its_address(monkeypatch):
 def test_the_tray_caches_the_geometry(monkeypatch):
     from tuxtalk import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service.FocusReport("kwrite", "4", ""))
-    svc = object()
+    svc = dbus_service.TuxTalkDBusService.__new__(dbus_service.TuxTalkDBusService)
     dbus_service.TuxTalkDBusService.SetFocusedWindowGeometry(svc, "1,2,3,4|DP-6|0,0,10,10")
     assert dbus_service.TuxTalkDBusService.GetFocusedWindow(svc)[-1] == "1,2,3,4|DP-6|0,0,10,10"
 

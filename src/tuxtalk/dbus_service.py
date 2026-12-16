@@ -103,6 +103,9 @@ class TuxTalkDBusService(dbus.service.Object):
         NameExistsException.
         """
         self.app = app_instance
+        # The bus name GNOME Shell or KWin last reported the focus from,
+        # checked once rather than on every move of the window.
+        self._focus_reporter = None
         # Hotkeys the running service asked the GNOME extension to hold back.
         self.claimed_hotkeys = []
         # (model, device) the running service really loaded; None until it says.
@@ -313,13 +316,33 @@ class TuxTalkDBusService(dbus.service.Object):
         asks after a change: only while Dictation is on."""
         self._dispatch('restart_if_on')
 
-    @dbus.service.method(DBUS_INTERFACE, in_signature='sss')
-    def SetFocusedWindow(self, wm_class: str, window_id: str, geometry: str):
+    def _from_the_desktop(self, sender) -> bool:
+        """Whether a focus report from *sender* is the desktop's own: GNOME
+        Shell's extension or KWin's script. Another program that may call
+        TuxTalk (a Flatpak with the bus open) could otherwise name a window
+        that isn't focused, and Enter or a paste would go where it mustn't.
+        None is a call from inside this process, never over the bus."""
+        if sender is None or sender == self._focus_reporter:
+            return True
+        for name in ("org.gnome.Shell", "org.kde.KWin"):
+            try:
+                if sender == self.bus.get_name_owner(name):
+                    self._focus_reporter = sender
+                    return True
+            except dbus.exceptions.DBusException:      # not this desktop
+                continue
+        logger.warning(f"Focus report from {sender} ignored: it isn't GNOME Shell or KWin")
+        return False
+
+    @dbus.service.method(DBUS_INTERFACE, in_signature='sss', sender_keyword='sender')
+    def SetFocusedWindow(self, wm_class: str, window_id: str, geometry: str, sender=None):
         """The focused window, from the KWin script or the GNOME extension on
         every focus change: its class, the compositor's id for it and its
         frame (FocusReport), in one call, so a look can't pair one window's
         class with the next one's id."""
         global _focus, _clipboard_tool_focused
+        if not self._from_the_desktop(sender):
+            return
         from .desktop_identity import is_clipboard_tool_class
         _clipboard_tool_focused = is_clipboard_tool_class(wm_class)
         if _clipboard_tool_focused:
@@ -332,21 +355,21 @@ class TuxTalkDBusService(dbus.service.Object):
             logger.info(f"Focused window class: {wm_class or None!r}")
         _focus = FocusReport(str(wm_class), str(window_id or ""), str(geometry or ""))
 
-    @dbus.service.method(DBUS_INTERFACE, in_signature='s')
-    def SetFocusedWindowClass(self, wm_class: str):
+    @dbus.service.method(DBUS_INTERFACE, in_signature='s', sender_keyword='sender')
+    def SetFocusedWindowClass(self, wm_class: str, sender=None):
         """The focused window's class alone, from a GNOME extension of 0.18
         or earlier, still loaded until the user logs out after an update. Its
         frame follows in SetFocusedWindowGeometry; until then it isn't known."""
-        self.SetFocusedWindow(wm_class, "", "")
+        self.SetFocusedWindow(wm_class, "", "", sender=sender)
 
-    @dbus.service.method(DBUS_INTERFACE, in_signature='s')
-    def SetFocusedWindowGeometry(self, geometry: str):
+    @dbus.service.method(DBUS_INTERFACE, in_signature='s', sender_keyword='sender')
+    def SetFocusedWindowGeometry(self, geometry: str, sender=None):
         """Where the focused window is now, from the KWin script or GNOME
         extension, sent as it moves or is resized: "x,y,w,h|output|ox,oy,ow,oh"
         (window_geometry.py). Sent on every move, so it is cached without
         logging."""
         global _focus
-        if not _clipboard_tool_focused:
+        if not _clipboard_tool_focused and self._from_the_desktop(sender):
             _focus = _focus._replace(geometry=str(geometry or ""))
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='sss')
@@ -408,10 +431,18 @@ class TuxTalkDBusService(dbus.service.Object):
         from . import config
         return getattr(config.load_config(), "paste_last_hotkey", "") or ""
 
-    @dbus.service.method(DBUS_INTERFACE)
-    def ClearRecentDictations(self):
-        """Forget every recent dictation. It may wait for another change to
-        the list, so it runs on a thread of its own, not this D-Bus loop."""
+    @dbus.service.method(DBUS_INTERFACE, sender_keyword='sender')
+    def ClearRecentDictations(self, sender=None):
+        """Forget every recent dictation, for the GNOME extension's menu, so
+        only for GNOME Shell, as GetRecentDictations: another program on the
+        bus mustn't wipe what a failed dictation left there to recover. It
+        may wait for another change to the list, so it runs on a thread of
+        its own, not this D-Bus loop."""
+        if not self._is_gnome_shell(sender):
+            logger.warning(f"Recent Dictations not cleared for {sender}: it isn't GNOME Shell")
+            raise dbus.exceptions.DBusException(
+                "Only GNOME Shell may clear Recent Dictations",
+                name=f"{DBUS_INTERFACE}.Error.AccessDenied")
         from .history import clear_in_background
         clear_in_background()
 
