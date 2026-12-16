@@ -9,6 +9,7 @@ What faster-whisper actually needs is already spelled out in this module:
 model.bin, config.json, tokenizer.json.
 """
 
+import os
 import threading
 import types
 
@@ -225,7 +226,6 @@ def test_files_already_downloaded_need_no_more_disk_space(hub):
 
 def _partial(tmp_path, blob, size, link=False):
     """A cut-off download's part in the fake cache: sparse, so it takes no room."""
-    import os
     blobs = tmp_path / "models--Systran--faster-whisper-small" / "blobs"
     blobs.mkdir(parents=True, exist_ok=True)
     target = blobs / (blob + (".data" if link else ".incomplete"))
@@ -233,6 +233,7 @@ def _partial(tmp_path, blob, size, link=False):
         os.truncate(part.fileno(), size)
     if link:
         (blobs / f"{blob}.incomplete").symlink_to(target)
+    return blobs / f"{blob}.incomplete"
 
 
 def test_a_download_cut_off_partway_goes_on_when_the_rest_fits(hub, tmp_path):
@@ -291,6 +292,24 @@ def test_the_part_lookups_stop_at_a_cancel_and_use_the_hubs_timeout(tmp_path, mo
     assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small", missing,
                             cancel) == 300 * MB
     assert asked == [3]
+
+
+@pytest.mark.parametrize("version, kept", [("1.17.2", True), ("1.18.0", False),
+                                           ("2.4.0", False)])
+def test_a_part_the_hub_wont_go_on_from_is_removed_for_the_room(tmp_path, monkeypatch,
+                                                                  version, kept):
+    """Moving from the AppImage to Arch's package mid-download: the newer
+    huggingface_hub starts the file again, the old part was counted as if
+    it would be used, and it stayed on disk until the cache was cleared."""
+    import huggingface_hub
+    from tuxtalk import model_helper as M
+    monkeypatch.setattr(huggingface_hub, "__version__", version)
+    monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
+                        lambda url, timeout: types.SimpleNamespace(etag="etag-model.bin"))
+    part = _partial(tmp_path, "etag-model.bin", 300 * MB)
+    assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small",
+                            [("model.bin", 400 * MB)]) == 300 * MB
+    assert os.path.exists(part) is kept
 
 
 def test_fetching_a_broken_model_again_needs_room_for_a_whole_new_copy(hub):

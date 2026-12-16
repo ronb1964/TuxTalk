@@ -187,7 +187,8 @@ def _disk_space_problem(repo, files, force=False, cancel_event=None):
     in the cache need no more room, and huggingface_hub before 1.18 resumes
     a file's ".incomplete" part, counted only when the rest wouldn't fit
     without it (finding each part asks the Hub, file by file). From 1.18 a
-    cut-off file starts again and leaves no part, so none is found. *force*
+    cut-off file starts again, and a part an earlier version left is
+    deleted for the room (_partial_bytes). *force*
     fetches every file afresh, a whole new copy beside the old one, with no
     part resumed, so then all of them count."""
     from huggingface_hub import try_to_load_from_cache
@@ -209,15 +210,26 @@ def _disk_space_problem(repo, files, force=False, cancel_event=None):
             f"only {free / 1024 ** 3:.1f} GB available")
 
 
+def _hub_resumes() -> bool:
+    """Whether this huggingface_hub goes on from a cut-off file's part:
+    from 1.18 it starts the file again."""
+    import huggingface_hub
+    try:
+        version = tuple(int(n) for n in huggingface_hub.__version__.split(".")[:2])
+    except ValueError:                  # not numbers: taken for a new one
+        return False
+    return version < (1, 18)
+
+
 def _partial_bytes(cache, repo, missing, cancel_event=None):
-    """What a cut-off download already holds of the *missing* files
-    ((name, size) pairs): each file's own ".incomplete" blob, which
-    huggingface_hub before 1.18 goes on from, up to that file's size. A
-    part an earlier huggingface_hub left is counted with 1.18 and later too,
-    though those start the file again (CODE_HEALTH row 81). A blob is named
-    by the file's current ETag, so a part left from another file, another
-    model in the repo or an older version isn't counted; looked up only
-    when there are parts at all, and no more once *cancel_event* is set."""
+    """The room a cut-off download's parts of the *missing* files ((name,
+    size) pairs) make up: each file's own ".incomplete" blob, up to that
+    file's size. huggingface_hub before 1.18 goes on from it; a later one,
+    which starts the file again, would leave one an earlier version made on
+    the disk, so it is deleted here and the room it frees counted. A blob
+    is named by the file's current ETag, so a part left from another file,
+    another model in the repo or an older version isn't touched; looked up
+    only when there are parts at all, and no more once *cancel_event* is set."""
     import stat
     from huggingface_hub.file_download import repo_folder_name
     blobs = os.path.join(cache, repo_folder_name(repo_id=repo, repo_type="model"), "blobs")
@@ -226,7 +238,7 @@ def _partial_bytes(cache, repo, missing, cancel_event=None):
             return 0
     except OSError:
         return 0        # no blobs folder: nothing of this repo downloaded yet
-    held = 0
+    held, resumes = 0, _hub_resumes()
     for name, size in missing:
         if cancel_event is not None and cancel_event.is_set():
             break
@@ -238,8 +250,16 @@ def _partial_bytes(cache, repo, missing, cancel_event=None):
         except OSError as e:
             logger.info(f"Couldn't look at the partial download of {name}: {e}")
             continue
-        if part is not None and stat.S_ISREG(part.st_mode):
+        if part is None or not stat.S_ISREG(part.st_mode):
+            continue
+        if resumes:
             held += min(part.st_size, size)
+            continue
+        try:
+            os.remove(os.path.join(blobs, f"{etag}.incomplete"))
+            held += part.st_size
+        except OSError as e:
+            logger.info(f"Couldn't remove the partial download of {name}: {e}")
     return held
 
 
