@@ -13,13 +13,13 @@ from typing import NamedTuple
 
 import gi
 gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import help_text, ui_style  # noqa: E402
 from .config import load_config  # noqa: E402
 from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
+from .message_box import close_on_escape  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -126,7 +126,8 @@ class TourWindow:
                 "Turn on <b>{where}</b> first, then Apply.").format(where=tour.where)
                 + '</span>')
             box.pack_start(needs, False, False, 0)
-        self.practice = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        # Tab leaves the box for the buttons, as everywhere else.
+        self.practice = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False)
         self.practice.get_accessible().set_name(tr("Practice box"))
         self.practice.get_buffer().connect("changed", self._on_typed)
         scroll = Gtk.ScrolledWindow(min_content_height=110)
@@ -139,7 +140,7 @@ class TourWindow:
         self.worked.set_no_show_all(True)
         box.pack_start(self.worked, False, False, 0)
         box.pack_start(self._buttons(), False, False, 0)
-        self.window.connect("key-press-event", self._on_key)
+        close_on_escape(self.window)
         self._show_step()
 
     def _buttons(self):
@@ -148,10 +149,11 @@ class TourWindow:
         close = Gtk.Button(label=tr("Close"))
         close.connect("clicked", lambda _b: self.window.destroy())
         row.pack_start(close, False, False, 0)
-        self.next = Gtk.Button()
+        # Alt and the first letter press Next and Back, from the box too.
+        self.next = Gtk.Button(use_underline=True)
         self.next.connect("clicked", lambda _b: self._move(1))
         row.pack_end(self.next, False, False, 0)
-        self.back = Gtk.Button(label=tr("Back"))
+        self.back = Gtk.Button(label="_" + tr("Back"), use_underline=True)
         self.back.connect("clicked", lambda _b: self._move(-1))
         row.pack_end(self.back, False, False, 0)
         return row
@@ -173,11 +175,20 @@ class TourWindow:
         self.heading.set_text(self.step.title)
         self.text.set_markup(self.step.text)
         self.back.set_sensitive(self.at > 0)
-        self.next.set_label(tr("Done") if self.at == steps - 1 else tr("Next"))
+        self.next.set_label("_" + (tr("Done") if self.at == steps - 1 else tr("Next")))
         self.next.get_style_context().remove_class("suggested-action")
         self.worked.hide()
+        self._describe_box()
         self.before = self._text()
         self.practice.grab_focus()
+
+    def _describe_box(self, worked=False):
+        """What a screen reader says with the practice box, which has the
+        focus: the step's words, and once done, that it worked."""
+        said = f"{self.step.title}. {self.text.get_text()}"
+        if worked:
+            said += " " + tr("✓ That worked.")
+        self.practice.get_accessible().set_description(said)
 
     def _move(self, by):
         """Go *by* steps on (or back); on from the last step closes."""
@@ -191,14 +202,8 @@ class TourWindow:
         """Tick the step off once the practice box shows it worked."""
         if passed(self.step, self.before, self._text()):
             self.worked.show()
+            self._describe_box(worked=True)
             self.next.get_style_context().add_class("suggested-action")
-
-    def _on_key(self, _window, event):
-        """Esc closes, as in TuxTalk's other small windows."""
-        if event.keyval == Gdk.KEY_Escape:
-            self.window.destroy()
-            return True
-        return False
 
 
 def show_me(name, what):

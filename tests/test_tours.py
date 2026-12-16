@@ -73,6 +73,19 @@ def test_only_whats_typed_during_a_step_counts_for_it(tour_window):
     assert window.worked.get_visible()
 
 
+def test_a_screen_reader_hears_the_step_and_that_it_worked_with_the_box(tour_window):
+    """The focus stays in the practice box, so what it says is all Orca reads."""
+    window = tour_window("first_dictation")
+    described = window.practice.get_accessible().get_description
+    assert window.step.title in described() and "worked" not in described()
+    _type(window, "this is my first dictation.")
+    assert described().endswith("That worked.")
+
+
+def test_tab_leaves_the_practice_box_for_the_buttons(tour_window):
+    assert not tour_window("first_dictation").practice.get_accepts_tab()
+
+
 def test_a_rewrite_counts_for_a_step_that_changes_the_text():
     """A voice edit replaces the message instead of adding to it."""
     step = tours.Step("Change it", "...", tours.CHANGED)
@@ -86,9 +99,9 @@ def test_next_always_works_and_done_closes_on_the_last_step(tour_window):
     window.window.connect("destroy", lambda _w: closed.append(True))
     assert not window.back.get_sensitive()
     for _step in window.tour.steps[:-1]:
-        assert window.next.get_label() == "Next"
+        assert window.next.get_label() == "_Next"
         window.next.clicked()
-    assert window.back.get_sensitive() and window.next.get_label() == "Done"
+    assert window.back.get_sensitive() and window.next.get_label() == "_Done"
     window.next.clicked()
     assert closed
 

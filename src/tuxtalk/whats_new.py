@@ -17,6 +17,7 @@ from gi.repository import Gtk  # noqa: E402
 from . import __version__, config, first_run_marker, tours, ui_style  # noqa: E402
 from .i18n import tr
 from .logger import setup_logger  # noqa: E402
+from .message_box import close_on_escape  # noqa: E402
 from .service_launcher import launch_preferences  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -136,6 +137,7 @@ def window(news):
     close.connect("clicked", lambda _b: win.destroy())
     box.pack_start(close, False, False, 0)
     win.add(box)
+    close_on_escape(win)
     return win
 
 

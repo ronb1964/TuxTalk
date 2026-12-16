@@ -6,7 +6,7 @@ import gi
 import pytest
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk  # noqa: E402
+from gi.repository import Gdk, Gtk  # noqa: E402
 
 from gtk_text import widgets  # noqa: E402
 from tuxtalk import first_run_marker, tours, whats_new  # noqa: E402
@@ -56,6 +56,16 @@ def test_a_release_with_no_news_shows_nothing(updated, monkeypatch):
 def test_it_doesnt_take_the_keyboard_from_a_dictation(updated):
     whats_new.show_once()
     assert not updated[0].get_focus_on_map()
+
+
+def test_escape_closes_it(updated):
+    whats_new.show_once()
+    closed = []
+    updated[0].connect("destroy", lambda _w: closed.append(True))
+    event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+    event.keyval = Gdk.KEY_Escape
+    updated[0].emit("key-press-event", event)
+    assert closed
 
 
 @pytest.mark.parametrize("item", [i for news in whats_new.NEWS.values() for i in news],
