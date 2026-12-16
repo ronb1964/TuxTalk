@@ -9,7 +9,15 @@ files and functions" and "Errors handled where they can happen").
 New code meets the limits. What was over them when the rule came in is
 listed in code_health_baseline.json, finding by finding, and may only go
 down. A function or finding that moves to another file keeps its entry, so a
-file can be split by moving code. After an improvement, lower the baseline:
+file can be split by moving code.
+
+Some patterns are counted across all of src/tuxtalk instead, as totals that
+may only go down: catch-all excepts, global statements, imports inside
+functions that don't say why on their line, long docstrings, functions in
+different files that are near copies, and modules caught in import cycles.
+A total doesn't care which file the code is in, so moving code never trips it.
+
+After an improvement, lower the baseline:
 
     CODE_HEALTH_UPDATE=1 PYTHONPATH=src:/usr/lib64/python3.14/site-packages:\\
         /usr/lib/python3.14/site-packages .venv/bin/python -m pytest tests/test_code_health.py
@@ -17,7 +25,11 @@ file can be split by moving code. After an improvement, lower the baseline:
 It never raises a number. Raising one by hand needs Ron's OK first.
 """
 import ast
+import collections
+import difflib
+import functools
 import io
+import itertools
 import json
 import os
 import pathlib
@@ -29,10 +41,22 @@ SRC = ROOT / "src" / "tuxtalk"
 BASELINE = pathlib.Path(__file__).with_name("code_health_baseline.json")
 
 FILE_LINES = 1500
+# Past this a file is split before new code goes in, never trimmed to fit.
+FILE_SPLIT_AT = FILE_LINES - 100
+# Files that can't be split, each with its own limit and the reason. A new
+# entry, or a higher limit, needs Ron's OK first.
+SINGLE_FILES = {
+    "hotkey_helper.py": (1500, "installed alone as the tuxtalk-hotkeys system service, "
+                               "it can import nothing from TuxTalk"),
+}
 FUNCTION_LINES = 100
 FUNCTION_DECISIONS = 15     # decision points, close to McCabe complexity
 LINE_LENGTH = 100           # pyproject.toml's ruff line-length
 DOCSTRING_FROM = 15         # lines: a function or class this long says what it's for
+FUNCTION_DOCSTRING_LINES = 12
+MODULE_DOCSTRING_LINES = 30
+DUPLICATE_FROM = 6          # lines of a function's body, its docstring left out
+DUPLICATE_ALIKE = 0.85      # difflib's ratio between two bodies
 
 _DECISIONS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.IfExp, ast.ExceptHandler,
               ast.comprehension, ast.match_case)
@@ -167,6 +191,194 @@ def measure(src=SRC):
     return {"files": files, "functions": functions, "findings": findings}
 
 
+# --- the totals that may only go down -------------------------------------------------
+
+# What each counted pattern is, and what to do instead, for the failure message.
+COUNTED = {
+    "broad_except": "catch-all excepts (Exception, BaseException or bare): catch the "
+                    "errors that can happen there",
+    "global": "global statements: keep the state in an object, or pass it",
+    "import_inside": "imports inside functions with no reason on their line: import at "
+                     "the top of the file, or say why on the import's line",
+    "long_function_docstring": f"function docstrings over {FUNCTION_DOCSTRING_LINES} lines: "
+                               "a few lines on what it does; the reasoning goes in "
+                               "docs/design/ or the commit",
+    "long_module_docstring": f"module docstrings over {MODULE_DOCSTRING_LINES} lines: its "
+                             "job; the design essay goes in docs/design/",
+    "near_duplicate": "pairs of functions in different files that are near copies: share "
+                      "the common part",
+    "import_cycle": "modules whose imports lead back to themselves: untangle the layers",
+}
+_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def _docstring_lines(node):
+    """How many lines *node*'s docstring takes, 0 without one."""
+    first = node.body[0] if node.body else None
+    if (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)
+            and isinstance(first.value.value, str)):
+        return first.end_lineno - first.lineno + 1
+    return 0
+
+
+def _commented_lines(text):
+    """The numbers of the lines of *text* that hold a comment."""
+    return {tok.start[0] for tok in tokenize.generate_tokens(io.StringIO(text).readline)
+            if tok.type == tokenize.COMMENT}
+
+
+def count_file(text):
+    """{pattern: count} for one file's source, the patterns COUNTED names
+    that are found in a single file."""
+    tree = ast.parse(text)
+    commented = _commented_lines(text)
+    found = collections.Counter()
+    if _docstring_lines(tree) > MODULE_DOCSTRING_LINES:
+        found["long_module_docstring"] += 1
+    in_functions = set()
+    for node in ast.walk(tree):
+        if isinstance(node, _FUNCTIONS):
+            if _docstring_lines(node) > FUNCTION_DOCSTRING_LINES:
+                found["long_function_docstring"] += 1
+            in_functions.update(n for n in ast.walk(node) if isinstance(n, (ast.Import,
+                                                                             ast.ImportFrom)))
+        elif isinstance(node, ast.ExceptHandler) and _is_broad(node.type):
+            found["broad_except"] += 1
+        elif isinstance(node, ast.Global):
+            found["global"] += 1
+    found["import_inside"] = sum(
+        1 for node in in_functions
+        if not commented & set(range(node.lineno, node.end_lineno + 1)))
+    return found
+
+
+def _module_name(rel):
+    """("engine", False) for engine.py, ("ui", True) for ui/__init__.py: the
+    dotted name inside the package, and whether it is a package's own file."""
+    parts = rel[:-len(".py")].split("/")
+    if parts[-1] == "__init__":
+        return ".".join(parts[:-1]) or "__init__", True
+    return ".".join(parts), False
+
+
+def _imports(tree, name, is_package, modules):
+    """The modules of *modules* that *tree*, the module *name*, imports
+    anywhere in it, functions included."""
+    package = [] if name == "__init__" else name.split(".")[:None if is_package else -1]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            targets = [a.name.removeprefix("tuxtalk.") for a in node.names
+                       if a.name.startswith("tuxtalk.")]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = package[:len(package) - node.level + 1] + (
+                    node.module.split(".") if node.module else [])
+            elif node.module == "tuxtalk" or (node.module or "").startswith("tuxtalk."):
+                base = node.module.split(".")[1:]
+            else:
+                continue
+            targets = [".".join(base + [a.name]) for a in node.names] + [".".join(base)]
+        else:
+            continue
+        yield from (t for t in targets if t in modules and t != name)
+
+
+def _in_cycles(graph):
+    """The modules of *graph* ({module: modules it imports}) that a chain of
+    imports leads back to."""
+    caught = set()
+    for start, imported in graph.items():
+        seen, todo = set(), list(imported)
+        while todo:
+            module = todo.pop()
+            if module == start:
+                caught.add(start)
+                break
+            if module not in seen:
+                seen.add(module)
+                todo.extend(graph.get(module, ()))
+    return caught
+
+
+def _body_text(func):
+    """*func*'s body as code, its docstring and comments left out, or None
+    when it is shorter than DUPLICATE_FROM lines."""
+    body = func.body[1:] if _docstring_lines(func) else func.body
+    if not body or body[-1].end_lineno - body[0].lineno + 1 < DUPLICATE_FROM:
+        return None
+    return "\n".join(ast.unparse(statement) for statement in body)
+
+
+def near_duplicates(bodies):
+    """[(a, b)] of the names in *bodies* ({"file.py::name": body text}) whose
+    bodies are DUPLICATE_ALIKE or more alike, in different files. Only pairs
+    that share half their five-token runs are compared, so it stays fast."""
+    names = list(bodies)
+    runs, holders = [], collections.defaultdict(list)
+    for i, name in enumerate(names):
+        tokens = re.findall(r"\w+|[^\w\s]", bodies[name])
+        mine = {tuple(tokens[j:j + 5]) for j in range(max(1, len(tokens) - 4))}
+        runs.append(mine)
+        for run in mine:
+            holders[run].append(i)
+    shared = collections.Counter()
+    for held in holders.values():
+        if len(held) <= 40:                 # boilerplate every other function has
+            shared.update(itertools.combinations(held, 2))
+    pairs = []
+    for (i, j), n in shared.items():
+        a, b = names[i], names[j]
+        if (a.split("::")[0] != b.split("::")[0]
+                and n >= min(len(runs[i]), len(runs[j])) / 2
+                and difflib.SequenceMatcher(None, bodies[a], bodies[b],
+                                            autojunk=False).ratio() >= DUPLICATE_ALIKE):
+            pairs.append(tuple(sorted((a, b))))
+    return sorted(pairs)
+
+
+def count(src=SRC):
+    """({pattern: total} over every file under *src*, {"near_duplicate":
+    pairs, "import_cycle": modules}) for the failure message."""
+    totals = collections.Counter({pattern: 0 for pattern in COUNTED})
+    trees = {}
+    for path in sorted(src.rglob("*.py")):
+        rel = path.relative_to(src).as_posix()
+        text = path.read_text(encoding="utf-8")
+        totals.update(count_file(text))
+        trees[rel] = ast.parse(text)
+    names = {rel: _module_name(rel) for rel in trees}
+    modules = {name for name, _ in names.values()}
+    graph = {names[rel][0]: set(_imports(tree, *names[rel], modules))
+             for rel, tree in trees.items()}
+    bodies = {}
+    for rel, tree in trees.items():
+        for node in ast.walk(tree):
+            if isinstance(node, _FUNCTIONS) and (body := _body_text(node)) is not None:
+                bodies[f"{rel}::{node.name}#{node.lineno}"] = body
+    detail = {"near_duplicate": near_duplicates(bodies),
+              "import_cycle": sorted(_in_cycles(graph))}
+    totals.update({pattern: len(found) for pattern, found in detail.items()})
+    return dict(totals), detail
+
+
+@functools.cache
+def _counted_now():
+    return count()
+
+
+def count_problems(now, allowed, detail):
+    """What is counted more often than *allowed*, worded for the person who
+    has to fix it."""
+    found = []
+    for pattern, n in sorted(now.items()):
+        limit = allowed.get(pattern, 0)
+        if n > limit:
+            shown = detail.get(pattern)
+            found.append(f"{n} {COUNTED[pattern]} (at most {limit} allowed)"
+                         + (f": {shown}" if shown else ""))
+    return found
+
+
 FUNCTION_LIMITS = {"lines": FUNCTION_LINES, "decisions": FUNCTION_DECISIONS}
 
 
@@ -202,9 +414,17 @@ def problems(now, baseline):
     """What is over its limit, worded for the person who has to fix it."""
     found = []
     for path, lines in now["files"].items():
-        limit = _allowance("files", path, baseline, now) or FILE_LINES
+        if path in SINGLE_FILES:
+            limit, why = SINGLE_FILES[path]
+            if lines > limit:
+                found.append(f"{path} is {lines} lines, at most {limit} allowed. It is one "
+                             f"file ({why}): ask Ron for a higher limit, or install it as "
+                             "a folder and split it; never trim it to fit")
+            continue
+        limit = _allowance("files", path, baseline, now) or FILE_SPLIT_AT
         if lines > limit:
-            found.append(f"{path} is {lines} lines, at most {limit} allowed: split it")
+            found.append(f"{path} is {lines} lines, at most {limit} allowed: split it "
+                         f"(past {FILE_SPLIT_AT} lines a file is split before it grows)")
     for name, measured in now["functions"].items():
         allowed = {**FUNCTION_LIMITS, **(_allowance("functions", name, baseline, now) or {})}
         for what, value in measured.items():
@@ -235,7 +455,7 @@ def lowered(baseline, now):
                         if min(v, measured[m]) > FUNCTION_LIMITS[m]}
             else:
                 kept = min(allowed, measured)
-                if kept <= (FILE_LINES if kind == "files" else 0):
+                if kept <= (FILE_SPLIT_AT if kind == "files" else 0):
                     kept = None
             if kept:
                 out[kind][where] = kept
@@ -246,31 +466,61 @@ def _baseline():
     return json.loads(BASELINE.read_text(encoding="utf-8"))
 
 
+@functools.cache
+def _test_files():
+    """{path: lines} of every file under tests/."""
+    return measure(ROOT / "tests")["files"]
+
+
+def lowered_test_files(allowed, now):
+    """*allowed* ({path: lines} of test files past FILE_SPLIT_AT) lowered to
+    *now*, files back under the mark or gone dropped."""
+    return {path: min(n, now[path]) for path, n in allowed.items()
+            if path in now and min(n, now[path]) > FILE_SPLIT_AT}
+
+
+def lowered_all(baseline):
+    """The whole baseline lowered to what is measured now: lowered() for
+    files, functions and findings, then the counts and the test files."""
+    counts, _ = _counted_now()
+    return {**lowered(baseline, measure()),
+            "counts": {k: min(n, counts.get(k, 0)) for k, n in baseline["counts"].items()},
+            "test_files": lowered_test_files(baseline["test_files"], _test_files())}
+
+
 def test_nothing_in_tuxtalk_is_bigger_or_messier_than_allowed():
-    now, baseline = measure(), _baseline()
     if os.environ.get("CODE_HEALTH_UPDATE") == "1":
-        BASELINE.write_text(json.dumps(lowered(baseline, now), indent=1, sort_keys=True) + "\n")
-        baseline = _baseline()
-    found = problems(now, baseline)
+        BASELINE.write_text(json.dumps(lowered_all(_baseline()), indent=1, sort_keys=True)
+                            + "\n")
+    found = problems(measure(), _baseline())
     assert not found, "\n".join(found) + (
         "\nCLAUDE.md, \"Small files and functions\": new code meets the limits, "
         "and old code's numbers may only go down.")
 
 
+def test_the_counted_patterns_only_go_down():
+    """Each total COUNTED names, over all of src/tuxtalk, may only go down
+    (CLAUDE.md, "CODE A HUMAN REVIEWER WOULD RESPECT")."""
+    now, detail = _counted_now()
+    found = count_problems(now, _baseline()["counts"], detail)
+    assert not found, "\n".join(found)
+
+
 def test_the_baseline_keeps_up_with_every_improvement():
     """Once code gets better its number is lowered, so it can't quietly slip
     back: the ratchet only turns one way."""
-    assert lowered(_baseline(), measure()) == _baseline(), (
+    assert lowered_all(_baseline()) == _baseline(), (
         "Something improved or moved: lower the baseline with the command in "
         "this file's docstring and commit code_health_baseline.json")
 
 
-def test_no_test_file_is_longer_than_a_source_file_may_be():
-    """tests/ keeps to the file limit too. Its other measures (about 290
-    long lines and 240 missing docstrings) aren't held to yet: CODE_HEALTH.md,
-    task 1."""
-    files = measure(ROOT / "tests")["files"]
-    assert {path: n for path, n in files.items() if n > FILE_LINES} == {}
+def test_no_test_file_grows_near_the_file_limit():
+    """tests/ keeps to the file limits too: past FILE_SPLIT_AT lines a test
+    file is split before it grows. Its other measures (about 290 long lines
+    and 240 missing docstrings) aren't held to yet: CODE_HEALTH.md, task 1."""
+    allowed = _baseline()["test_files"]
+    assert {path: n for path, n in _test_files().items()
+            if n > min(FILE_LINES, allowed.get(path, FILE_SPLIT_AT))} == {}
 
 
 # --- the measuring itself ------------------------------------------------------------
@@ -348,4 +598,93 @@ def test_the_ratchet_never_raises_a_number():
     baseline = {"files": {"app.py": 5000}, "functions": {}, "findings": {}}
     now = {"files": {"app.py": 5200}, "functions": {}, "findings": {}}
     assert lowered(baseline, now) == baseline
-    assert problems(now, baseline) == ["app.py is 5200 lines, at most 5000 allowed: split it"]
+    assert problems(now, baseline) == [
+        "app.py is 5200 lines, at most 5000 allowed: split it "
+        f"(past {FILE_SPLIT_AT} lines a file is split before it grows)"]
+
+
+def test_a_new_file_is_split_before_it_reaches_the_file_limit():
+    empty = {"files": {}, "functions": {}, "findings": {}}
+    assert problems({**empty, "files": {"new.py": FILE_SPLIT_AT}}, empty) == []
+    assert problems({**empty, "files": {"new.py": FILE_SPLIT_AT + 1}}, empty) != []
+
+
+def test_a_file_that_cannot_be_split_has_its_own_limit():
+    empty = {"files": {}, "functions": {}, "findings": {}}
+    limit, _ = SINGLE_FILES["hotkey_helper.py"]
+    assert problems({**empty, "files": {"hotkey_helper.py": limit}}, empty) == []
+    found = problems({**empty, "files": {"hotkey_helper.py": limit + 1}}, empty)
+    assert len(found) == 1 and "ask Ron" in found[0]
+
+
+def test_the_test_files_allowance_only_goes_down():
+    allowed = {"a.py": 1500, "b.py": 1450, "gone.py": 1480}
+    now = {"a.py": 1450, "b.py": 1300}
+    assert lowered_test_files(allowed, now) == {"a.py": 1450}
+
+
+# --- the counting itself ----------------------------------------------------------------
+
+def _counted(source):
+    return {k: n for k, n in count_file('"""A module."""\n' + source).items() if n}
+
+
+def test_every_catch_all_except_is_counted_even_when_logged():
+    source = ("try:\n    x()\nexcept Exception as e:\n    log.warning(e)\n"
+              "try:\n    x()\nexcept:\n    raise\n"
+              "try:\n    x()\nexcept (OSError, BaseException):\n    pass\n"
+              "try:\n    x()\nexcept OSError:\n    pass\n")
+    assert _counted(source) == {"broad_except": 3}
+
+
+def test_a_global_statement_is_counted():
+    assert _counted("def f():\n    global x\n    x = 1\n") == {"global": 1}
+
+
+def test_an_import_inside_a_function_counts_unless_its_line_says_why():
+    assert _counted("import os\n") == {}
+    assert _counted("def f():\n    import os\n") == {"import_inside": 1}
+    assert _counted("def f():\n    import gi  # GTK loads only when the window opens\n") \
+        == {}
+    assert _counted("def f():\n    from os import (\n        path,  # slow on first use\n"
+                    "    )\n") == {}
+    assert _counted("def f():\n    def g():\n        import os\n") == {"import_inside": 1}
+
+
+def test_long_docstrings_are_counted():
+    function_doc = "\n".join(["x"] * FUNCTION_DOCSTRING_LINES)
+    assert _counted(f'def f():\n    """{function_doc}"""\n') == {}
+    assert _counted(f'def f():\n    """{function_doc}\n    x"""\n') == \
+        {"long_function_docstring": 1}
+    module_doc = "\n".join(["x"] * (MODULE_DOCSTRING_LINES + 1))
+    assert count_file(f'"""{module_doc}"""\n')["long_module_docstring"] == 1
+
+
+def test_near_copies_in_different_files_are_found(tmp_path):
+    body = "".join(f"    value_{i} = compute({i}, 'name_{i}')\n" for i in range(DUPLICATE_FROM))
+    (tmp_path / "a.py").write_text(f'"""A."""\ndef act():\n{body}')
+    (tmp_path / "b.py").write_text(f'"""B."""\ndef act():\n{body}def other():\n{body}')
+    (tmp_path / "c.py").write_text('"""C."""\ndef act():\n' + "".join(
+        f"    run_{i}(spawn({i}), wait=True)\n" for i in range(DUPLICATE_FROM)))
+    totals, detail = count(tmp_path)
+    assert detail["near_duplicate"] == [("a.py::act#2", "b.py::act#2"),
+                                        ("a.py::act#2", "b.py::other#9")]
+    assert totals["near_duplicate"] == 2
+
+
+def test_modules_whose_imports_lead_back_to_them_are_found(tmp_path):
+    (tmp_path / "ui").mkdir()
+    (tmp_path / "ui" / "__init__.py").write_text('"""UI."""\n')
+    (tmp_path / "a.py").write_text('"""A."""\nfrom .ui import prefs\n')
+    (tmp_path / "ui" / "prefs.py").write_text('"""Prefs."""\ndef f():\n    from .. import b\n')
+    (tmp_path / "b.py").write_text('"""B."""\nimport tuxtalk.a\n')
+    (tmp_path / "c.py").write_text('"""C."""\nfrom tuxtalk import a\n')
+    totals, detail = count(tmp_path)
+    assert detail["import_cycle"] == ["a", "b", "ui.prefs"]
+    assert totals["import_cycle"] == 3
+
+
+def test_a_count_over_its_allowance_says_what_to_do():
+    assert count_problems({"global": 4}, {"global": 4}, {}) == []
+    assert count_problems({"global": 5}, {"global": 4}, {}) == [
+        f"5 {COUNTED['global']} (at most 4 allowed)"]

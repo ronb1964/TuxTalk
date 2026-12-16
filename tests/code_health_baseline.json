@@ -1,4 +1,13 @@
 {
+ "counts": {
+  "broad_except": 350,
+  "global": 152,
+  "import_cycle": 47,
+  "import_inside": 992,
+  "long_function_docstring": 66,
+  "long_module_docstring": 13,
+  "near_duplicate": 3
+ },
  "files": {},
  "findings": {
   "parakeet_gpu_worker.py::main::swallowed_error": 2,
@@ -41,5 +50,10 @@
   "x11_hotkeys.py::claim": {
    "decisions": 16
   }
+ },
+ "test_files": {
+  "test_chunking.py": 1403,
+  "test_voice_editing.py": 1500,
+  "vm/checks_desktop_commands.py": 1497
  }
 }
