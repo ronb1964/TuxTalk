@@ -303,7 +303,7 @@ def test_help_left_open_names_a_hold_key_changed_meanwhile(dialog, monkeypatch):
     help_dialog.open_section(next(w for w in widgets(dialog) if isinstance(w, Gtk.Notebook)),
                              "writing")
     assert "F6" not in _start_here(dialog)
-    monkeypatch.setattr(config, "saved_hold_key", lambda: "F6")
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(hotkey="F6"))
     assert help_dialog.show_help_dialog() is dialog
     assert "Hold F6" in _start_here(dialog)
     notebook = next(w for w in widgets(dialog) if isinstance(w, Gtk.Notebook))

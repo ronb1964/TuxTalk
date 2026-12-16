@@ -70,12 +70,14 @@ def _keys(is_flatpak):
     """(hold, toggle, paste, preferences) as Help names them: the keys in the
     settings, so Help never says F8 to someone who picked F6. On the Flatpak
     the desktop assigns the two dictation keys and there are no Paste Last
-    or Preferences shortcuts."""
+    or Preferences shortcuts. A key left blank (setup closed early) isn't
+    listened for, so Help doesn't name F8 or F9 for it."""
+    hold, toggle = "your Hold-to-talk key", "your Toggle key"
     if is_flatpak:
-        return "your Hold-to-talk key", "your Toggle key", "", ""
-    from .config import load_config, saved_hold_key
+        return hold, toggle, "", ""
+    from .config import load_config
     cfg = load_config()
-    return (saved_hold_key(), cfg.toggle_hotkey or "F9", cfg.paste_last_hotkey,
+    return (cfg.hotkey or hold, cfg.toggle_hotkey or toggle, cfg.paste_last_hotkey,
             cfg.preferences_hotkey)
 
 

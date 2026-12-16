@@ -272,3 +272,10 @@ def test_every_literal_mouse_example_in_help_types_the_words(monkeypatch):
         grid = i >= 2
         assert command_phrases.literal_words(
             f"literal {words}", navigation=False, actions=True, grid=grid) == words
+
+
+def test_help_names_no_key_for_one_left_blank(monkeypatch):
+    """With no toggle key set, Help said "Tap F9 to start", a key TuxTalk
+    wasn't listening for."""
+    tips = _tips(monkeypatch, hotkey="F6", toggle_hotkey="")
+    assert "double-tap <b>your Toggle key</b>" in tips and "F9" not in tips
