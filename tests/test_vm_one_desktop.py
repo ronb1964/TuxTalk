@@ -141,6 +141,19 @@ def test_the_appimage_is_made_runnable_whatever_its_file_is_called():
     assert shlex.split(vm.sent[-1]) == ["chmod", "+x", "~/AppImages/TuxTalk test build.AppImage"]
 
 
+def test_the_guest_helpers_go_over_after_the_unit_tests_ran(monkeypatch, tmp_path):
+    """The suite imports guest/*.py and can leave guest/__pycache__, which
+    scp refused, so the next VM run stopped before its first check."""
+    (tmp_path / "ui.py").write_text("")
+    (tmp_path / "__pycache__").mkdir()
+    monkeypatch.setattr(vmlib, "GUEST_DIR", tmp_path)
+    vm, sent = vmlib.VM(vmlib.VMS["kde"]), []
+    monkeypatch.setattr(vm, "ssh", lambda command, **kw: None)
+    monkeypatch.setattr(vm, "put", lambda local, remote: sent.append(remote))
+    vm.install_guest_helpers()
+    assert sent == [f"{vmlib.REMOTE}/ui.py"]
+
+
 def test_a_run_refused_as_busy_leaves_no_folder(monkeypatch, tmp_path):
     def busy(_specs):
         raise run.VMBusy("another run is using the VM CachyOS")

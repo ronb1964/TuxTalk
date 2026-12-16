@@ -244,8 +244,10 @@ class VM:
 
     def install_guest_helpers(self):
         self.ssh(f"mkdir -p ~/{REMOTE}")
+        # Files only: running the unit tests can leave a __pycache__ folder here.
         for path in GUEST_DIR.iterdir():
-            self.put(path, f"{REMOTE}/{path.name}")
+            if path.is_file():
+                self.put(path, f"{REMOTE}/{path.name}")
         self.ssh(f"chmod +x ~/{REMOTE}/*")
 
     def install_appimage(self, appimage):
