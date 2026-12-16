@@ -59,3 +59,41 @@ def test_the_update_check_reads_the_extension_from_the_install_folder(tmp_path, 
     folder.mkdir()
     (folder / "metadata.json").write_text('{"version": 7}')
     assert update_checker.get_extension_version() == 7
+
+
+@pytest.mark.parametrize("version", ['"7"', "7.5", "true", "4294967296", "-1", "null"])
+def test_an_extension_version_that_isnt_a_whole_number_counts_as_unknown(
+        tmp_path, monkeypatch, version):
+    """A string in one metadata.json and a number in the other stopped the
+    whole check when compared; too big a number, the D-Bus signal."""
+    from tuxtalk import extension_helper, gnome_extensions
+    monkeypatch.setattr(gnome_extensions, "get_extension_dir", lambda: str(tmp_path))
+    folder = tmp_path / extension_helper.EXTENSION_UUID
+    folder.mkdir()
+    (folder / "metadata.json").write_text(f'{{"version": {version}}}')
+    assert update_checker.get_extension_version() is None
+
+
+def test_the_check_goes_on_when_the_releases_extension_version_is_a_string(monkeypatch):
+    monkeypatch.setattr(update_checker, "get_extension_version", lambda: 7)
+    monkeypatch.setattr(update_checker, "fetch_latest_release",
+                        lambda: {"tag_name": "v9.9.9", "html_url": "https://example.invalid"})
+    monkeypatch.setattr(update_checker.urllib.request, "urlopen",
+                        lambda request, timeout: _Answer(b'{"version": "8"}'))
+    result = update_checker.check_for_updates()
+    assert result["success"] and result["update_available"]
+    assert result["extension_latest"] is None and result["extension_update"] is False
+
+
+class _Answer:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return self.body

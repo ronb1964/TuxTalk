@@ -30,6 +30,23 @@ def get_current_version() -> str:
     return __version__
 
 
+# The D-Bus signal carries an extension's version as a signed 32-bit number.
+_MAX_EXTENSION_VERSION = 2**31 - 1
+
+
+def _extension_version(metadata, where: str) -> Optional[int]:
+    """The "version" of an extension's metadata.json read from *where*: a
+    whole number the D-Bus signal can carry, else None, logged. Compared
+    with the other one, a string there failed the whole check."""
+    version = metadata.get("version") if isinstance(metadata, dict) else None
+    if isinstance(version, int) and not isinstance(version, bool) \
+            and 0 <= version <= _MAX_EXTENSION_VERSION:
+        return version
+    logger.warning(f"The extension's metadata.json {where} has no usable version: "
+                   f"{version!r}")
+    return None
+
+
 def get_extension_version() -> Optional[int]:
     """The installed GNOME extension's version (2), from its metadata.json;
     None when it isn't installed or that can't be read."""
@@ -39,12 +56,12 @@ def get_extension_version() -> Optional[int]:
         return None
 
     try:
-        with open(ext_path, "r") as f:
+        with open(ext_path, "r", encoding="utf-8") as f:
             metadata = json.load(f)
-            return metadata.get("version")
-    except Exception as e:
+    except (OSError, ValueError) as e:
         logger.warning(f"Could not read extension version: {e}")
         return None
+    return _extension_version(metadata, "installed")
 
 
 def compare_versions(current: str, latest: str) -> bool:
@@ -83,7 +100,7 @@ def fetch_extension_version_from_release(tag: str) -> Optional[int]:
 
         with urllib.request.urlopen(request, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
-            return data.get("version")
+        return _extension_version(data, f"in {tag}")
 
     except urllib.error.HTTPError as e:
         logger.debug(f"Could not fetch extension metadata for {tag}: {e.code}")
@@ -267,15 +284,10 @@ def check_for_updates() -> dict:
         latest_ext_version = fetch_extension_version_from_release(tag)
         result["extension_latest"] = latest_ext_version
 
+        # Not installed is no update (it would be a new install), and a
+        # version not known means none is offered.
         if result["extension_current"] is not None and latest_ext_version is not None:
-            # Compare integer versions
             result["extension_update"] = latest_ext_version > result["extension_current"]
-        elif result["extension_current"] is None and latest_ext_version is not None:
-            # Extension not installed but available in release
-            result["extension_update"] = False  # Not an "update", would be new install
-        else:
-            # Couldn't determine, assume no update needed
-            result["extension_update"] = False
 
     result["success"] = True
     return result
