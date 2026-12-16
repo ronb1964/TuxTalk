@@ -63,9 +63,11 @@ def _open(entry, new: bool, beeps_on: bool, ongoing, exact: bool) -> bool:
     if ongoing is None and keyboard_output.esc_stopped("opened"):
         return False
     if not app_launcher.launch(entry):
+        # The recording it was said in has already ended (above).
+        ended = " The recording ended with the command." if ongoing is not None else ""
         notices.command_refused(f"Couldn't open {entry.name}",
-                                f"{entry.name} didn't start. Try opening it from the menu.",
-                                beeps_on)
+                                f"{entry.name} didn't start. Try opening it from the menu."
+                                f"{ended}", beeps_on)
         return False
     beeps.beep(beeps_on, *READY_BEEP)
     return True

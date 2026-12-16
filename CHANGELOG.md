@@ -264,6 +264,8 @@ before 0.15.0, so older entries use that name.
   as another option.
 - A screen reader says "Labs" with a Labs feature's heading in Help, as
   the tag shows it.
+- "Open" said in a hands-free or Type at pause recording, for an app that
+  then doesn't start, says the recording ended with the command.
 
 ## [0.28.0] - 2026-12-11
 

@@ -207,6 +207,7 @@ def test_an_app_that_doesnt_start_says_so(desktop):
     desktop.starts = False
     assert voice_actions.run("open Firefox", True) is False
     assert desktop.floated == ["Couldn't open Firefox"]
+    assert desktop.notified[0][1] == "Firefox didn't start. Try opening it from the menu."
     assert desktop.beeps == [CANCEL_BEEP]
 
 
@@ -315,6 +316,18 @@ def test_opening_mid_recording_ends_it(desktop, recording_on, keyboard):
     assert desktop.beeps == [READY_BEEP] and desktop.notified == []
 
 
+def test_an_app_that_doesnt_start_mid_recording_says_the_recording_ended(desktop,
+                                                                          recording_on):
+    """Hands-free stopped listening with nothing to say why: the note was
+    the one a held key's "open" gets."""
+    desktop.starts = False
+    rec, phrase = recording_on
+    phrase("open Firefox", "Open Firefox.")
+    service_tick_runs()
+    assert rs.state.is_recording is False
+    assert desktop.notified[0][1].endswith("The recording ended with the command.")
+
+
 def test_no_match_mid_recording_is_typed_and_keeps_it_going(desktop, recording_on):
     rec, phrase = recording_on
     phrase("open fierfox zz")
@@ -406,10 +419,6 @@ def test_it_is_a_labs_tickbox_after_select_and_move(prefs_window):
     assert labels.index(OPEN_APPS_LABEL) > labels.index("Select and move by voice")
     box = boxes[OPEN_APPS_LABEL]
     assert not box.get_active()
-    tip = box.get_tooltip_text()
-    for said in ("“launch”", "“open new Firefox”", "“open the browser”",
-                 "“literal open Firefox”", "hands-free", "typed as usual"):
-        assert said in tip
     box.set_active(True)
     assert window.config["open_apps"] is True
 
@@ -417,10 +426,6 @@ def test_it_is_a_labs_tickbox_after_select_and_move(prefs_window):
 def test_the_labs_box_names_the_mouse(prefs_window):
     box = _labs_boxes(prefs_window())[OPEN_APPS_LABEL]
     assert "“mouse grid”" in _description(box)
-    tip = box.get_tooltip_text()
-    assert "“mouse grid”, then a number and “click”" in tip
-    assert "“left 3”, “up”" in tip and "move the dot" in tip
-    assert "go to youtube.com" in tip
 
 
 def test_the_labs_box_names_clicking_by_name(prefs_window):
@@ -428,8 +433,6 @@ def test_the_labs_box_names_clicking_by_name(prefs_window):
     nothing of it, so nobody would know to tick it for that."""
     box = _labs_boxes(prefs_window())[OPEN_APPS_LABEL]
     assert "“click Save”" in _description(box)
-    tip = box.get_tooltip_text()
-    assert "“click Save”: presses what’s called that" in tip and "“show numbers”" in tip
 
 
 def test_the_tooltip_names_the_users_own_key(prefs_window):
@@ -437,18 +440,12 @@ def test_the_tooltip_names_the_users_own_key(prefs_window):
     assert tip.startswith("Hold F6,")
 
 
-def test_the_tooltip_lists_every_kind_of_command_with_your_own_key(prefs_window):
+def test_the_tooltip_points_to_the_full_list(prefs_window):
+    """It kept a list of its own that fell behind the Voice Commands window
+    and Help; it names where the full one is."""
     tip = _labs_boxes(prefs_window(hotkey="F6"))[OPEN_APPS_LABEL].get_tooltip_text()
-    for said in ("open Firefox", "close Firefox", "switch to Firefox", "minimize window",
-                 "new tab", "scroll down", "go to youtube.com", "web search", "literal",
-                 "copy the selection", "paste it", "save the file", "reload the page",
-                 "press escape", "snap left", "center window", "show desktop",
-                 "switch to desktop two", "move window to the other screen",
-                 "minimize Firefox", "volume up", "pause music", "next track", "lock screen",
-                 "take a screenshot", "what can I say"):
-        assert said in tip, said
-    assert "\u201ccopy\u201d" not in tip and "\u201cpaste\u201d" not in tip
-    assert "F6" in tip and "F8" not in tip
+    assert "“what can I say”" in tip and "Help's Commands tab" in tip
+    assert "“literal”" in tip and "F6" in tip and "F8" not in tip
 
 
 def test_the_flatpak_has_no_tickbox(prefs_window, monkeypatch):
