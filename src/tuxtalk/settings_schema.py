@@ -221,6 +221,8 @@ class Settings:
     recommend_notice_shown: bool = False
     # the one-time Parakeet Ultra offer was answered (tray.py)
     parakeet_update_offered: bool = False
+    # the one-time question about a second language heard was answered (language_offer.py)
+    two_languages_asked: bool = False
     # the speed check found the processor faster than the graphics chip
     vulkan_slower: bool = False
     # pause playing music/videos while dictating, resume after (media_pause.py)
@@ -630,6 +632,8 @@ LIVE_APPLIED_KEYS = {
     "recommend_notice_shown",
     "parakeet_update_offered",
     "vulkan_slower",
+    # Read off live.settings after each dictation (language_offer).
+    "two_languages_asked",
 }
 
 

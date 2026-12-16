@@ -472,19 +472,19 @@ def test_the_note_stays_while_dictating_and_goes_ten_seconds_after(note, monkeyp
     from gi.repository import Gtk
     from tuxtalk import recording_state as rs
     win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
-    monkeypatch.setattr(note.module, "_current", finish)
+    monkeypatch.setattr(note.module._note, "current", finish)
     left = [note.module.SHOWN_S]
     monkeypatch.setattr(rs.state, "is_recording", True)
     for _second in range(60):                               # a minute of talking
-        assert note.module._count_down(finish, left) is True
+        assert note.module._note.count_down(finish, left) is True
     monkeypatch.setattr(rs.state, "is_recording", False)
     for _second in range(9):                                # nearly gone, then talk again
-        note.module._count_down(finish, left)
+        note.module._note.count_down(finish, left)
     monkeypatch.setattr(rs.state, "is_recording", True)
-    note.module._count_down(finish, left)
+    note.module._note.count_down(finish, left)
     monkeypatch.setattr(rs.state, "is_recording", False)
     ticks = 1
-    while note.module._count_down(finish, left):
+    while note.module._note.count_down(finish, left):
         ticks += 1
     assert ticks == note.module.SHOWN_S
     assert note.saved == [] and not cw.was_declined(cw.Correction("cooper netties", "Kubernetes"))
@@ -510,13 +510,13 @@ def test_remember_that_answers_the_note_on_screen_when_gtk_gets_to_it(note, monk
     from gi.repository import Gtk
     first = cw.Correction("cooper netties", "Kubernetes")
     _win, finish = note.module._build([first], Gtk)
-    monkeypatch.setattr(note.module, "_current", finish)
+    monkeypatch.setattr(note.module._note, "current", finish)
 
     def meanwhile():
         finish(None)                                        # timed out
         if newer:
             _later, later = note.module._build([cw.Correction("hyper land", "Hyprland")], Gtk)
-            monkeypatch.setattr(note.module, "_current", later)
+            monkeypatch.setattr(note.module._note, "current", later)
     _gtk_gets_to_it_after(monkeypatch, meanwhile)
     assert note.module.answer_shown() is (True if newer else None)
     assert note.saved == ([("hyper land", "Hyprland")] if newer else [])
@@ -525,7 +525,7 @@ def test_remember_that_answers_the_note_on_screen_when_gtk_gets_to_it(note, monk
 def test_remember_that_answers_the_note_and_says_so(note, monkeypatch):
     from gi.repository import Gtk
     _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
-    monkeypatch.setattr(note.module, "_current", finish)
+    monkeypatch.setattr(note.module._note, "current", finish)
     assert note.module.answer_shown() is True
     assert note.saved == [("cooper netties", "Kubernetes")]
     assert note.module.answer_shown() is None               # answered once
@@ -540,7 +540,7 @@ def test_remember_that_when_gtks_thread_doesnt_get_to_the_note_answers_none(
     from gi.repository import GLib, Gtk
     from tuxtalk import gtk_loop
     _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
-    monkeypatch.setattr(note.module, "_current", finish)
+    monkeypatch.setattr(note.module._note, "current", finish)
     monkeypatch.setattr(gtk_loop, "_thread", threading.Thread(target=lambda: None))
     queued = []
     monkeypatch.setattr(GLib, "idle_add", queued.append)
@@ -550,7 +550,7 @@ def test_remember_that_when_gtks_thread_doesnt_get_to_the_note_answers_none(
     assert "didn't answer in time" in caplog.text
     for callback in queued:                 # GTK's thread gets to it after all
         callback()
-    assert note.saved == [] and note.module._current is finish     # still unanswered
+    assert note.saved == [] and note.module._note.current is finish     # still unanswered
 
 
 TWO = [cw.Correction("cooper netties", "Kubernetes"), cw.Correction("hyper land", "Hyprland")]
@@ -593,7 +593,7 @@ def said(watch, note, monkeypatch):
     from tuxtalk import live_settings as live
     from tuxtalk import voice_commands
     monkeypatch.setattr(live, "command_language", "en")
-    monkeypatch.setattr(note.module, "_current", None)
+    monkeypatch.setattr(note.module._note, "current", None)
     return lambda words: voice_commands.handle_remember(words, beeps_on=False)
 
 
@@ -667,7 +667,7 @@ def test_remember_that_whose_save_fails_ends_with_the_cancel_beep(said, note, mo
     monkeypatch.setattr(vocabulary, "save_fix", full_disk)
     if note_up:
         _win, finish = note.module._build([cw.Correction("cooper netties", "Kubernetes")], Gtk)
-        monkeypatch.setattr(note.module, "_current", finish)
+        monkeypatch.setattr(note.module._note, "current", finish)
     assert said("Remember that.") is True
     assert note.said == ["Couldn't remember that word"] and beeped == [beeps.CANCEL_BEEP]
 
@@ -697,11 +697,11 @@ def test_merk_dir_das_with_voice_commands_in_german(said, note, monkeypatch):
 def test_the_note_doesnt_ask_about_a_word_remembered_on_its_way(note, monkeypatch):
     """"remember that" said as the note was about to show saved the word."""
     from tuxtalk import vocabulary
-    monkeypatch.setattr(note.module, "_current", None)
+    monkeypatch.setattr(note.module._note, "current", None)
     monkeypatch.setattr(vocabulary, "existing_fix",
                         lambda heard: {"cooper netties": "Kubernetes"}.get(heard))
     note.module._show_now(TWO[:1], None)
-    assert note.module._current is None
+    assert note.module._note.current is None
 
 
 def test_the_text_beside_a_dictation_is_used_only_for_all_of_it(monkeypatch):

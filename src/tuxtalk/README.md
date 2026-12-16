@@ -45,7 +45,9 @@ is for.
   with `window_fit.py` (each window fitted to the screen, its content
   scrolled when it's taller), `web_links.py` (web pages opened in the
   browser), `message_box.py` (message boxes, and Escape closing a
-  window) and `plain_words.py` (a list put as a sentence says it).
+  window), `floating_note.py` (a question floating over the window you
+  type in: the Remember note and the second-language one,
+  `language_offer.py`) and `plain_words.py` (a list put as a sentence says it).
 - **The portable brain:** the text rules (`normalize.py`, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common English words that are never a name and German

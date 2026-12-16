@@ -22,6 +22,7 @@ from . import (
     focused_window,
     history,
     keyboard_output,
+    language_offer,
     last_dictation,
     modifier_hotkeys,
     mouse_grid,
@@ -229,7 +230,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
         # queued or transcribed when Esc cancels its recording.
         audio_f32 = None if _cancelled(job) else _audio_to_hear(frames, rec_sr, job)
         unheard = audio_f32
-        raw = None if audio_f32 is None else _hear(audio_f32, job, t0)
+        raw = heard = None if audio_f32 is None else _hear(audio_f32, job, t0)
         unheard = None
         if raw is None or _cancelled(job):
             return
@@ -249,6 +250,8 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
             job.message.sentence_audio = []
             return
         _type_the_words(as_words, in_password, audio_f32, job)
+        if not in_password:
+            language_offer.notice(heard, job.message)
     except Exception as e:
         # The error's text can quote the words: the notice shows it to the
         # user, and the log leaves it out.

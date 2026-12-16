@@ -236,6 +236,16 @@ def _dictation_state_put_back():
         setattr(live, name, value)
 
 
+@pytest.fixture(autouse=True)
+def _languages_heard_forgotten(monkeypatch):
+    """Each test starts with no dictation counted toward the second-language
+    question (language_offer): three German ones over several tests asked it
+    in a later one."""
+    from tuxtalk import language_offer
+    monkeypatch.setattr(language_offer, "_watch", language_offer._Watch())
+    monkeypatch.setattr(language_offer._note, "current", None)
+
+
 _START_KEY_DELAY_MS = keyboard_output.key_delay_ms
 
 

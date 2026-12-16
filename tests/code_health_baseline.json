@@ -1,9 +1,9 @@
 {
  "counts": {
   "broad_except": 350,
-  "global": 152,
+  "global": 150,
   "import_cycle": 47,
-  "import_inside": 983,
+  "import_inside": 974,
   "long_function_docstring": 53,
   "long_module_docstring": 11,
   "near_duplicate": 0

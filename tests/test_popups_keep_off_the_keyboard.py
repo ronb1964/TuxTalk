@@ -14,7 +14,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from tuxtalk import click_numbers, remember_note, screen_message, send_countdown  # noqa: E402
+from tuxtalk import click_numbers, language_offer, remember_note, screen_message  # noqa: E402
+from tuxtalk import send_countdown  # noqa: E402
 from tuxtalk import recording_indicator  # noqa: E402
 from tuxtalk.correction_watch import Correction  # noqa: E402
 
@@ -38,9 +39,15 @@ def _remember_note():
     return win
 
 
+def _languages_note():
+    win, _finish = language_offer._build("en", "de", Gtk)
+    return win
+
+
 POPUPS = {
     "the send countdown and its Not sent label": _countdown_label,
     "the remember-that note": _remember_note,
+    "the second-language question": _languages_note,
     "the click numbers": lambda: click_numbers._label("3"),
     "the recording indicator": recording_indicator.RecordingIndicator,
 }
