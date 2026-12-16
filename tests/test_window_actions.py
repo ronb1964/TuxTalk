@@ -337,6 +337,16 @@ def test_cosmic_minimizes_nothing_and_says_so(cosmic, nobody_is_asked, actions_o
     assert actions_on == ["Can't minimize or maximize here"]
 
 
+@pytest.mark.parametrize("said, note", [("Minimize Firefox.", "Can't minimize here"),
+                                        ("Restore Firefox.", "Can't minimize or maximize here")])
+def test_an_app_by_its_full_name_where_windows_cant_be_resized_says_so(
+        actions_on, chat, say, cosmic, apps, nobody_is_asked, said, note):
+    """It typed the words, where "close Firefox" gave the note: COSMIC,
+    Sway and Hyprland can't say which windows are open, or resize them."""
+    say(said)
+    assert chat[2] == [] and actions_on == [note]
+
+
 # --- switch to ------------------------------------------------------------------------------
 
 

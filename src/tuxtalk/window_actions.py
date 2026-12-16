@@ -62,7 +62,9 @@ def run(request: WindowRequest, where, beeps_on: bool) -> bool | None:
     if found.partial:
         found = _open_ones(found.partial)
     elif found.kind == "one" and request.action in _ONLY_WHEN_OPEN:
-        found = _open_ones(((found.entry, found.exact),))
+        # The app's full name: where the desktop can't tell whether it is
+        # open, asking it to act says it can't, as "close Firefox" does.
+        found = _open_ones(((found.entry, found.exact),), unknown_is_open=True)
     elif found.kind == "tie" and request.action in _ONLY_WHEN_OPEN:
         # Two apps of one name: only a window naming its own menu entry is
         # each one's, so one's window is never taken for the other's.
@@ -79,20 +81,23 @@ def run(request: WindowRequest, where, beeps_on: bool) -> bool | None:
     return _act(request, found.entry, found.exact, where, beeps_on)
 
 
-def _open_ones(candidates: tuple) -> app_match.Match:
+def _open_ones(candidates: tuple, unknown_is_open: bool = False) -> app_match.Match:
     """Of *candidates*, (entry, exact) for each app the words fit only in
     part ("close Chrome") or by a name that is also a word ("restore the
     files"), the ones with a window open: "Close Writer." means the
     LibreOffice Writer that's open, not Fedora Media Writer, and an app that
-    isn't open wasn't meant. Where the desktop can't tell, none are."""
+    isn't open wasn't meant. Where the desktop can't tell, none are, or
+    with *unknown_is_open* all of them."""
     try:
-        open_ones = [(entry, exact) for entry, exact in candidates
-                     if _ask_desktop(WindowRequest("find"), entry, exact)]
+        answers = [_ask_desktop(WindowRequest("find"), entry, exact)
+                   for entry, exact in candidates]
     except Exception as e:      # each desktop fails its own way: none known to be open
         # Once, with no app named: the apps the words fit hint at the words,
         # which are typed next.
         logger.info(f"Couldn't tell which apps have a window open here: {e}")
-        open_ones = []
+        answers = [None] * len(candidates)
+    open_ones = [candidate for candidate, answer in zip(candidates, answers, strict=True)
+                 if answer or (answer is None and unknown_is_open)]
     if len(open_ones) == 1:
         return app_match.Match("one", (open_ones[0][0],), open_ones[0][1])
     kind = "tie" if open_ones else "none"

@@ -268,6 +268,9 @@ before 0.15.0, so older entries use that name.
   then doesn't start, says the recording ended with the command.
 - "Open", "switch to" and "close" find a Chrome web app's window on KDE and
   X11 desktops, instead of starting another copy.
+- "Minimize Firefox", "maximize Firefox" and "restore Firefox" on desktops that
+  can't say which windows are open (COSMIC, Sway, Hyprland, GNOME before the
+  log-out after an update) are tried, or get a note, instead of being typed.
 
 ## [0.28.0] - 2026-12-11
 
