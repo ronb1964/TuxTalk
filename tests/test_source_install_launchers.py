@@ -71,6 +71,15 @@ def test_a_source_install_writes_its_menu_entry_with_the_venvs_command(source_ho
     assert (source_home.icons / "256x256/apps/tuxtalk.png").is_file()
 
 
+def test_the_menu_entry_names_no_version_an_update_would_leave_behind(source_home):
+    """A source install's entry is never written again after first run, so
+    its tooltip named the version it was installed at for good."""
+    desktop_launcher.create_desktop_launcher()
+    comment = next(line for line in source_home.menu_entry.read_text().splitlines()
+                   if line.startswith("Comment="))
+    assert comment == "Comment=Hold a key, talk, and your words are typed for you"
+
+
 def test_a_menu_entry_under_a_home_with_a_space_still_starts(source_home_with_space):
     ok, _ = desktop_launcher.create_desktop_launcher()
     text = source_home_with_space.menu_entry.read_text()

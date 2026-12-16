@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 from typing import Optional, Tuple
 
-from . import __version__, appimg, installation, menu_cache, source_install
+from . import appimg, installation, menu_cache, source_install
 from .app_icon import user_icon_file
 from .autostart import desktop_exec_program
 from .logger import setup_logger
@@ -132,14 +132,13 @@ def create_desktop_launcher(exec_path: Optional[str] = None) -> Tuple[bool, str]
             return (False, "TuxTalk's tuxtalk command wasn't found.")
         os.makedirs(os.path.dirname(DESKTOP_FILE_PATH), exist_ok=True)
         icon_name = install_app_icon() or "audio-input-microphone"
-        version = __version__
         logger.info(f"Desktop launcher Exec path: {exec_path}")
         # Quoted where it must be: a download named "TuxTalk (1).AppImage"
         # was cut at the space, and the menu entry opened nothing.
         program = desktop_exec_program(exec_path)
         desktop_content = f"""[Desktop Entry]
 Name=TuxTalk
-Comment=Hold a key, talk, and your words are typed for you (v{version})
+Comment=Hold a key, talk, and your words are typed for you
 Exec={program}
 Icon={icon_name}
 Type=Application
