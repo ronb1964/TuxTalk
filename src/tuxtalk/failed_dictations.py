@@ -72,11 +72,12 @@ def _failed(what: str, error) -> None:
         logger.warning(f"Recordings kept to hear again: couldn't {what}: {error}")
 
 
-def _folder(base: str | None = None, make: bool = False) -> str | None:
+def _folder(base: str | None = None, make: bool = False, strict: bool = False) -> str | None:
     """The folder kept dictations go in, in *base* (the private session
     folder by default), made when missing with *make*; None when there's
     none, or it isn't a folder of the user's own no one else can read (a
-    link to another folder, say): Clear History deletes what's in it."""
+    link to another folder, say): Clear History deletes what's in it. With
+    *strict*, one that's there but can't be looked at raises its OSError."""
     base = private_session_dir() if base is None else base
     if base is None:
         return None
@@ -90,6 +91,8 @@ def _folder(base: str | None = None, make: bool = False) -> str | None:
         return None
     except OSError as e:
         _failed("open their folder", e)
+        if strict:
+            raise
         return None
     if (stat.S_ISDIR(found.st_mode) and found.st_uid == os.getuid()
             and not found.st_mode & 0o077):
@@ -98,14 +101,17 @@ def _folder(base: str | None = None, make: bool = False) -> str | None:
     return None
 
 
-def _names(folder: str) -> list[str]:
-    """The names in *folder*; none when it can't be listed (logged)."""
+def _names(folder: str, strict: bool = False) -> list[str]:
+    """The names in *folder*; none when it can't be listed (logged), or
+    with *strict* the OSError raised."""
     try:
         return os.listdir(folder)
     except FileNotFoundError:
         return []
     except OSError as e:
         _failed("list them", e)
+        if strict:
+            raise
         return []
 
 
@@ -219,27 +225,33 @@ def discard(path: str) -> bool:
     return True
 
 
-def files(base: str | None = None) -> list[str]:
+def files(base: str | None = None, strict: bool = False) -> list[str]:
     """The kept dictations, and what a save of one killed part-way left, in
     the folder in *base* (the private session folder by default): what
-    Clear History and the uninstall delete."""
-    folder = _folder(base)
+    Clear History and the uninstall delete. With *strict*, a folder that's
+    there but can't be looked in raises OSError rather than seeming empty."""
+    folder = _folder(base, strict=strict)
     return [] if folder is None else [
-        os.path.join(folder, name) for name in _names(folder)
+        os.path.join(folder, name) for name in _names(folder, strict)
         if _RECORDING.fullmatch(name) or _LEFT_BEHIND.fullmatch(name)]
 
 
 def discard_all() -> bool:
-    """Delete every kept dictation (files); whether none is left. Listed
-    again after deleting: a try taken meanwhile renames the one it takes
-    (next_try), which a deletion by its old name misses."""
-    left = files()
-    for _ in range(3):
-        if not left:
-            break
-        for path in left:
-            discard(path)
-        left = files()
+    """Delete every kept dictation (files); whether none is left, False
+    too when their folder can't be looked in: one there would be heard
+    again once it can. Listed again after deleting: a try taken meanwhile
+    renames the one it takes (next_try), which a deletion by its old name
+    misses."""
+    try:
+        left = files(strict=True)
+        for _ in range(3):
+            if not left:
+                break
+            for path in left:
+                discard(path)
+            left = files(strict=True)
+    except OSError:
+        return False
     if not left:
         return True
     logger.warning(f"{len(left)} recording(s) kept to hear again couldn't be deleted")

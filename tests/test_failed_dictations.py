@@ -423,7 +423,8 @@ def test_one_heard_again_that_leaves_no_words_is_deleted_and_said(monkeypatch, d
 @pytest.mark.parametrize("in_the_way", ["a file", "a folder that can't be read"])
 def test_a_folder_that_cant_be_used_stops_nothing(monkeypatch, desk, in_the_way):
     """Nothing is kept nor promised, and dictation, the tick and Clear
-    History carry on."""
+    History carry on; one that can't be read may hold recordings, so Clear
+    History can't say they're gone."""
     if in_the_way == "a file":
         with open(_folder_path(), "w") as f:
             f.write("not a folder")
@@ -436,9 +437,22 @@ def test_a_folder_that_cant_be_used_stops_nothing(monkeypatch, desk, in_the_way)
     service.idle_a_while()
     dictate(monkeypatch, "hello")
     assert history.get_entries() == ["Hello."]
-    assert history.clear() and history.get_entries() == []
+    assert history.clear() is (in_the_way == "a file") and history.get_entries() == []
     if in_the_way != "a file":
         os.chmod(_folder_path(), 0o700)
+
+
+def test_clear_history_cant_say_a_recording_is_gone_when_its_folder_cant_be_read(
+        monkeypatch, desk):
+    """It said so, and the recording was heard again once the folder could
+    be read, its words back in the list just cleared."""
+    _fail_a_dictation(monkeypatch)
+    os.chmod(_folder_path(), 0)
+    try:
+        assert history.clear() is False
+    finally:
+        os.chmod(_folder_path(), 0o700)
+    assert len(_kept()) == 1
 
 
 def test_a_folder_a_link_leads_to_is_neither_used_nor_emptied(monkeypatch, desk, tmp_path):
