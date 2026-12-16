@@ -194,6 +194,10 @@ before 0.15.0, so older entries use that name.
   whose folder you deleted, as it already did the menu entry, so TuxTalk
   starts at login again.
 
+- Preferences opens faster on a distro's TuxTalk package or a source
+  install with an NVIDIA card: whether the speech library can use CUDA,
+  a check of a second or two, is remembered until that library changes.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

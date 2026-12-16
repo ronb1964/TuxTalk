@@ -11,6 +11,8 @@ import shutil
 import subprocess
 from typing import Optional, Tuple
 
+from . import kept_answers
+
 
 logger = logging.getLogger(__name__)
 
@@ -149,10 +151,13 @@ def system_package() -> Optional[str]:
     """The pacman package this TuxTalk's files belong to (the name an update
     or uninstall message has to give), or None when it isn't a system
     install, pacman isn't there or no package owns the files. Cached: it
-    runs a program, and the answer can't change while TuxTalk runs."""
+    runs a program, and the answer can't change while TuxTalk runs; it's
+    kept on disk too until TuxTalk's files change (kept_answers)."""
     if get_install_type() != "system":
         return None
-    return _owning_package(os.path.realpath(__file__))
+    module_path = os.path.realpath(__file__)
+    return kept_answers.remembered("pacman_owner", kept_answers.file_key(module_path),
+                                   lambda: _owning_package(module_path))
 
 
 def installed_appimage_path() -> str:

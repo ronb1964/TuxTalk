@@ -10,6 +10,7 @@ way. Every other install runs PyPI's CTranslate2, which has CUDA, and is never
 checked.
 """
 import importlib.util
+import os
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -22,7 +23,8 @@ except ImportError:
 import pytest
 
 from conftest import FakeCombo
-from tuxtalk import config, cuda_helper, engine, installation, prefs_speech, settings_backup
+from tuxtalk import (config, cuda_helper, engine, installation, kept_answers, prefs_speech,
+                     settings_backup)
 from tuxtalk.prefs import PreferencesWindow
 from tuxtalk.prefs_speech import SpeechSection
 from tuxtalk.prefs_system_check import SystemCheck
@@ -86,6 +88,71 @@ def test_a_check_without_an_answer_offers_no_cuda_now_and_asks_again_next_time(m
     assert cuda_helper.ctranslate2_has_cuda() is False
     assert cuda_helper.ctranslate2_has_cuda() is True
     assert cuda_helper.ctranslate2_has_cuda() is True and answers == []
+
+
+def _next_run(monkeypatch):
+    """What a new Preferences or service starts with: nothing in memory."""
+    monkeypatch.setattr(cuda_helper, "_cuda_build", None)
+    monkeypatch.setattr(cuda_helper, "_unanswered", 0)
+    installation.system_package.cache_clear()
+
+
+def test_a_new_preferences_doesnt_wait_for_the_check_again(monkeypatch):
+    """The check holds GTK's thread for a second or two (up to 10 s) on a
+    distro package with an NVIDIA card; its answer is kept on disk."""
+    probes = []
+    monkeypatch.setattr(installation, "get_install_type", lambda: "system")
+    monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda",
+                        lambda: probes.append(1) or False)
+    assert cuda_helper.ctranslate2_has_cuda() is False
+    _next_run(monkeypatch)
+    assert cuda_helper.ctranslate2_has_cuda() is False
+    assert len(probes) == 1
+
+
+def test_an_updated_speech_library_is_checked_again(monkeypatch):
+    """A distro update can bring a CTranslate2 built with CUDA."""
+    answers = [False, True]
+    library = {"changed": 1}
+    monkeypatch.setattr(installation, "get_install_type", lambda: "system")
+    monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", lambda: answers.pop(0))
+    monkeypatch.setattr(cuda_helper, "_ctranslate2_key",
+                        lambda: ["/usr/bin/python3", "/usr/lib/ctranslate2", library["changed"]])
+    assert cuda_helper.ctranslate2_has_cuda() is False
+    _next_run(monkeypatch)
+    library["changed"] = 2
+    assert cuda_helper.ctranslate2_has_cuda() is True
+
+
+def test_a_check_without_an_answer_is_asked_again_next_run(monkeypatch):
+    answers = [None, True]
+    monkeypatch.setattr(installation, "get_install_type", lambda: "system")
+    monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", lambda: answers.pop(0))
+    assert cuda_helper.ctranslate2_has_cuda() is False
+    _next_run(monkeypatch)
+    assert cuda_helper.ctranslate2_has_cuda() is True
+
+
+def test_the_package_owning_tuxtalk_is_asked_of_pacman_once(monkeypatch):
+    """pacman -Qqo (up to 5 s) named the package for Preferences' update line
+    at every start."""
+    asked = []
+    monkeypatch.setattr(installation, "get_install_type", lambda: "system")
+    monkeypatch.setattr(installation, "_owning_package",
+                        lambda path: asked.append(path) or "tuxtalk")
+    assert installation.system_package() == "tuxtalk"
+    _next_run(monkeypatch)
+    assert installation.system_package() == "tuxtalk"
+    assert len(asked) == 1
+
+
+def test_a_damaged_file_of_kept_answers_only_means_asking_again(monkeypatch):
+    monkeypatch.setattr(installation, "get_install_type", lambda: "system")
+    monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", lambda: True)
+    os.makedirs(config.get_data_dir(), exist_ok=True)
+    with open(os.path.join(config.get_data_dir(), kept_answers.FILE_NAME), "w") as f:
+        f.write("{not json")
+    assert cuda_helper.ctranslate2_has_cuda() is True
 
 
 def test_the_check_never_wakes_the_graphics_card():

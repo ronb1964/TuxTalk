@@ -43,8 +43,8 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys,  # noqa: E402
                custom_words, desktop_detect, desktop_zoom, extension_helper, failed_dictations,
-               gnome_extensions, gnome_keybindings, installation, kwin_hotkeys, menu_cache,
-               model_helper, parakeet_engine,
+               gnome_extensions, gnome_keybindings, installation, kept_answers, kwin_hotkeys,
+               menu_cache, model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
                tray_instance, uinput_helper, update_install, whats_new, whisper_vulkan,
@@ -70,7 +70,7 @@ PERSONAL_DATA = ("stats.json", "stats.json.bak", transcript_history.RECENT_FILE,
 # .show_welcome_on_restart is only in an old TalkType's folder.
 DOWNLOADED_DATA = ("cuda", "ai-engine", "parakeet-ultra", "whisper-vulkan", "kwin", "updates",
                    source_install.VENV_NAME, ".first_run_done", ".hotkey_test_mode",
-                   "remote_desktop_token", gnome_keybindings.BACKUP_NAME,
+                   "remote_desktop_token", gnome_keybindings.BACKUP_NAME, kept_answers.FILE_NAME,
                    ".show_welcome_on_restart")
 # The folders in it whose programs TuxTalk runs, stopped before deleting.
 ENGINE_FOLDERS = ("whisper-vulkan", "ai-engine", "parakeet-ultra", "cuda")
@@ -126,7 +126,8 @@ _PERSONAL_COPIES = _copies(r"\.stats-[a-z0-9_]{8}",
                            + transcript_history.SET_ASIDE_PATTERN)
 # The zoom a mouse grid left to undo, one file a desktop, while it waits.
 _ZOOM_RESTORE = re.escape(desktop_zoom.RESTORE_FILE).replace(r"\{\}", "[a-z]+")
-_DOWNLOADED_COPIES = _copies(*_saved("remote_desktop_token", gnome_keybindings.BACKUP_NAME),
+_DOWNLOADED_COPIES = _copies(*_saved("remote_desktop_token", gnome_keybindings.BACKUP_NAME,
+                                     kept_answers.FILE_NAME),
                              _ZOOM_RESTORE, _ZOOM_RESTORE + config.ATOMIC_TEMP)
 # (names, copies) for each kind of file, for _known.
 _CONFIG = ((CONFIG_NAMES, _CONFIG_COPIES),)

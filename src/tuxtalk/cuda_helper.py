@@ -8,7 +8,7 @@ import os
 import subprocess
 import sys
 from typing import Optional
-from . import installation
+from . import installation, kept_answers
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -111,17 +111,18 @@ def ctranslate2_has_cuda() -> bool:
     the distro built without CUDA, and of a source install whose CTranslate2
     isn't its own: a venv made with --system-site-packages, as the README's
     is, keeps the distro's when its version meets the pin. Every other
-    install runs PyPI's, which has CUDA. A clean answer is kept: it can't
-    change while TuxTalk runs. A check with none (a hang at a busy login, a
-    crash) counts as no CUDA that time and is tried once more on the next
-    question, so one slow start doesn't hide a working CUDA for the whole
-    session; a second without one is kept as no CUDA."""
+    install runs PyPI's, which has CUDA. A clean answer is kept, on disk too
+    until the library changes (kept_answers). A check with none (a hang at a
+    busy login, a crash) counts as no CUDA that time and is tried once more
+    on the next question, so one slow start doesn't hide a working CUDA;
+    a second without one is no CUDA for the rest of the run."""
     global _cuda_build, _unanswered
     if _cuda_build is None:
         install_type = installation.get_install_type()
         checked = install_type == "system" or (install_type == "source"
                                                and _ctranslate2_outside(sys.prefix))
-        answer = probe_ctranslate2_cuda() if checked else True
+        answer = (kept_answers.remembered("ctranslate2_cuda", _ctranslate2_key(),
+                                          probe_ctranslate2_cuda) if checked else True)
         if answer is None:
             _unanswered += 1
             if _unanswered < CHECK_TRIES:
@@ -129,6 +130,14 @@ def ctranslate2_has_cuda() -> bool:
             answer = False
         _cuda_build = answer
     return _cuda_build
+
+
+def _ctranslate2_key() -> list:
+    """What the CUDA check's answer depends on: this Python and the
+    CTranslate2 it finds (where it is, when it last changed)."""
+    spec = importlib.util.find_spec("ctranslate2")
+    found = kept_answers.file_key(spec.origin) if spec and spec.origin else []
+    return [sys.executable, *found]
 
 
 def _has_required_libs(names) -> bool:
