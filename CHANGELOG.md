@@ -275,6 +275,8 @@ before 0.15.0, so older entries use that name.
   as another option.
 - A screen reader says "Labs" with a Labs feature's heading in Help, as
   the tag shows it.
+- A screen reader reads Preferences' tabs by their names ("System"), not
+  their icons as well.
 - "Open" said in a hands-free or Type at pause recording, for an app that
   then doesn't start, says the recording ended with the command.
 - "Open", "switch to" and "close" find a Chrome web app's window on KDE and

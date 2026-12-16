@@ -15,9 +15,10 @@ from dataclasses import asdict
 
 import dbus.mainloop.glib
 import gi
+gi.require_version("Atk", "1.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Atk, Gtk, Gdk, GLib
 
 from . import config, prefs_ipc, ui_style
 from .config import ConfigNotLoadedError, rewrite_config
@@ -368,10 +369,12 @@ class PreferencesWindow:
 
         def add(tab, name, icon, page):
             # The icon tells the tabs apart at a glance; a screen reader, the
-            # search and select_tab get the name alone (the menu label).
-            label = Gtk.Label(label=f"{icon}  {name}")
-            label.get_accessible().set_name(name)
-            notebook.append_page_menu(page, label, Gtk.Label(label=name))
+            # search and select_tab get the name alone (the menu label). The
+            # tab itself is what a screen reader reads, not its label.
+            notebook.append_page_menu(page, Gtk.Label(label=f"{icon}  {name}"),
+                                      Gtk.Label(label=name))
+            Atk.Object.ref_accessible_child(notebook.get_accessible(),
+                                            notebook.page_num(page)).set_name(name)
             self._tabs.append((tab, page))
 
         self.ai = AiSwitch(self)        # the AI's boxes on Text and Labs

@@ -31,6 +31,17 @@ def test_each_number_box_is_named_by_the_words_beside_it(prefs_window, words, he
     assert _labelled_by(spin) == [heard]
 
 
+def test_each_tab_is_read_by_its_name_without_the_icon(prefs_window):
+    """The icon is for the eye: read out, "System" was "hammer and wrench
+    System", and the release VMs couldn't find a tab by its name."""
+    notebook = prefs_window().notebook
+    tabs = [Atk.Object.ref_accessible_child(notebook.get_accessible(), n)
+            for n in range(notebook.get_n_pages())]
+    assert [tab.get_role() for tab in tabs] == [Atk.Role.PAGE_TAB] * len(tabs)
+    assert [tab.get_name() for tab in tabs] == [
+        "Dictation", "Sound", "Text", "Words", "Labs", "Stats", "System"]
+
+
 def test_the_line_saying_what_a_setting_does_is_read_with_it(prefs_window):
     """A screen reader on a dropdown or tickbox hears its name, then the
     dim line under it, as a sighted person reads them together."""
