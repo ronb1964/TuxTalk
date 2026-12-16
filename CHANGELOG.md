@@ -224,6 +224,10 @@ before 0.15.0, so older entries use that name.
   position only when the TuxTalk extension is on to place it, and
   otherwise says to turn the extension on.
 
+- A snippet whose trigger Whisper heard with a Turkish dotless "ı" goes in,
+  and a quoted snippet never puts its words in place of text that only
+  looked like TuxTalk's own placeholder.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

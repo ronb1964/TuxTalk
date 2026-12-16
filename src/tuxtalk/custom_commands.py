@@ -118,7 +118,11 @@ def apply(text: str, custom_commands: dict[str, str],
     lookup: dict[str, str] = {}
     for p in phrases:
         lookup.setdefault(_canonical_command_key(p), commands[p])
-    combined = "|".join(f"(?:{_command_pattern(p)})" for p in phrases)
+    # Each phrase its own named group, so a match finds its phrase by the
+    # group, not by folding the matched text: IGNORECASE matches Turkish
+    # dotless "ı" to "i", which .lower() keeps apart.
+    combined = "|".join(f"(?P<c{i}>{_command_pattern(p)})" for i, p in enumerate(phrases))
+    marker = _unused_marker(text, commands.values())
 
     protected: dict[str, str] = {}  # placeholder → literal replacement text
     counter = 0
@@ -131,13 +135,12 @@ def apply(text: str, custom_commands: dict[str, str],
         a stray \\N in a user's command can't raise.
         """
         nonlocal counter
-        replacement = lookup.get(_canonical_command_key(match.group(0)))
-        if replacement is None:  # pragma: no cover — every branch is in lookup
-            return match.group(0)
+        phrase = phrases[int(match.lastgroup[1:])]
+        replacement = lookup[_canonical_command_key(phrase)]
 
         if len(replacement) >= 2 and replacement.startswith('"') and replacement.endswith('"'):
             # Quoted replacement — inject exactly as written, bypass normalization
-            placeholder = f"§CMDLIT_{counter}§"
+            placeholder = f"{marker}_{counter}§"
             counter += 1
             protected[placeholder] = replacement[1:-1]
             return placeholder
@@ -147,6 +150,16 @@ def apply(text: str, custom_commands: dict[str, str],
     # One pass over the original text, so one command's output is never
     # re-scanned and rewritten by another.
     return re.sub(combined, substitute, text, flags=re.IGNORECASE), protected
+
+
+def _unused_marker(text: str, snippets) -> str:
+    """The start of apply's placeholders: "§CMDLIT", made longer until
+    neither *text* nor any of *snippets* holds it, so restoring them never
+    rewrites words that only looked like one."""
+    marker = "§CMDLIT"
+    while marker in text or any(marker in snippet for snippet in snippets):
+        marker += "X"
+    return marker
 
 
 def restore_protected(text: str, protected: dict[str, str]) -> str:
@@ -159,8 +172,13 @@ def restore_protected(text: str, protected: dict[str, str]) -> str:
     ("Hello, world!", "Thanks.") or deliberately ending in a space ("/btw "),
     while a literal ending in a word still gets the period the user expects.
     """
-    for placeholder, literal in protected.items():
-        if literal and not literal[-1].isalnum():
-            text = text.replace(placeholder + ".", literal)
-        text = text.replace(placeholder, literal)
-    return text
+    if not protected:
+        return text
+
+    def literal(match):
+        snippet = protected[match.group(1)]
+        dropped = match.group(2) and snippet and not snippet[-1].isalnum()
+        return snippet if dropped else snippet + match.group(2)
+    # One pass: a snippet put back is never read as another's placeholder.
+    placeholders = "|".join(map(re.escape, protected))
+    return re.sub(f"({placeholders})(\\.?)", literal, text)

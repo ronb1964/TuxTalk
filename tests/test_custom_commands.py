@@ -186,3 +186,17 @@ def test_an_empty_trigger_is_ignored(commands):
     apply = commands({"": "XXX", "real": "REAL"})
 
     assert apply("a real phrase") == "a REAL phrase"
+
+
+def test_a_trigger_heard_with_a_turkish_dotless_i_still_fires(commands):
+    """Matching ignores case the way the pattern does, so "pın" heard for
+    "pin" found the trigger and then lost its snippet."""
+    assert commands({"pin code": "1234"})("Type the pın code") == "Type the 1234"
+
+
+def test_text_that_looks_like_a_placeholder_is_left_as_said(pipeline):
+    """Only the snippet's own placeholder is put back: a dictation that
+    already held one, or a snippet that is one, got another snippet's words."""
+    run = pipeline({"sig": '"Best, Ron"', "first": '"§CMDLIT_1§"', "second": '"B"'})
+    assert run("Write §CMDLIT_0§ and sig") == "Write §CMDLIT_0§ and Best, Ron."
+    assert run("first and second") == "§CMDLIT_1§ and B."
