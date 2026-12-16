@@ -13,10 +13,10 @@ before 0.15.0, so older entries use that name.
   show and a podcast it never started by itself. "Okay Tux" can be picked
   instead, and Strict asks both listeners to agree. It waits on battery,
   with the screen locked (Sway, Hyprland and COSMIC may not say so), while
-  another app uses the microphone and, unless you untick it, while another
-  app plays sound. Ctrl+Alt+W or Pause Wake
-  Word in the TuxTalk menu pauses it, and the menu and icon show whether
-  it's listening. Off unless you turn it on; not in the Flatpak.
+  another app uses the microphone and, unless you untick it, while music
+  or a video plays, so a voice on screen can't start a dictation.
+  Ctrl+Alt+W or Pause Wake Word in the TuxTalk menu pauses it, and the
+  menu and icon show whether it's listening. Off unless you turn it on; not in the Flatpak.
 
 - Picking Type at pause in TuxTalk Labs shows its "Adjust Type at pause"
   button again. Since 0.23 only an empty row appeared, so its pause length,

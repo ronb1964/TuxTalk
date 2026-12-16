@@ -34,14 +34,15 @@ off, for the recording indicator), and say what you want typed.
   • Power Saving doesn't let the speech model rest while the wake word listens.
 
 ### Fine-tuning (under Wake word → Adjust wake word)
-  • <b>Wake word</b>: "Hey TuxTalk" or "Okay Tux". "Okay Tux" is shorter, but it starts by
-    mistake more often: "okay, tucks" sounds the same.
-  • <b>How sure</b>: Normal hears you over a TV or music in the room. Strict needs a
-    quieter room, and starts by mistake even less often.
-  • <b>Wait while other apps play sound</b>: a video saying the wake word could start a
-    dictation. Untick it to listen over music, if your speakers aren't loud. The menu
-    names the app it waits for: a browser can keep its sound open while a page is
-    quiet, so close that tab or untick it.
+  • <b>Wake word</b>: "Hey TuxTalk" or "Okay Tux". "Hey TuxTalk" rarely starts by
+    mistake. "Okay Tux" is shorter to say, but it starts by mistake more often, since
+    "okay, tucks" sounds the same.
+  • <b>How strict</b>: Normal works even with a TV or radio on in the room. Strict starts
+    by mistake even less often, but works best in a quiet room.
+  • <b>Stop listening while music or videos play</b>: so a voice in a video, a song or a
+    call can't start a dictation. Untick it to keep listening over music, if your
+    speakers aren't loud. The menu names the app it waits for: a browser can keep its
+    sound open while a page is quiet, so close that tab or untick it.
   • The pause key is under <b>Preferences → General → More shortcuts</b>.
 
 ### On your desktop

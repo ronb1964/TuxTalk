@@ -62,7 +62,7 @@ def test_the_summary_beside_the_button_follows_the_settings():
     assert "Strict" in summary and "listens over sound" in summary
     entry.sound_check.set_active(True)
     assert ("wake_pause_for_sound", True) in w.updates
-    assert "waits while sound plays" in entry.wake_fold.summary.get_text()
+    assert "stops while sound plays" in entry.wake_fold.summary.get_text()
 
 
 def test_without_sherpa_onnx_it_says_what_to_install_and_cant_be_ticked(monkeypatch):

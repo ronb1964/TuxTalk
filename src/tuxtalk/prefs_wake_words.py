@@ -11,21 +11,22 @@ from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.
 PHRASE_NOTES = {
-    "hey_tuxtalk": "The surest to start only when you mean it.",
-    "okay_tux": "Shorter, but it starts by mistake more often: “okay, tucks” "
-                "sounds the same.",
+    "hey_tuxtalk": "Rarely starts by mistake: few everyday words sound like it.",
+    "okay_tux": "Shorter to say, but it starts by mistake more often, since "
+                "“okay, tucks” sounds the same.",
 }
 SENSITIVITY_LABELS = {NORMAL: "Normal", STRICT: "Strict"}
 SENSITIVITY_NOTES = {
-    NORMAL: "Hears you over a TV or music in the room.",
-    STRICT: "Needs a quieter room, and starts by mistake even less often.",
+    NORMAL: "Works even with a TV or radio on in the room.",
+    STRICT: "Starts by mistake even less often, but works best in a quiet room.",
 }
 # Where sherpa-onnx can be missing: a package that leaves it optional (the AUR's).
 NOT_INSTALLED = ("Needs sherpa-onnx, which isn't installed: on Arch, install "
                  "python-sherpa-onnx from the AUR, then restart TuxTalk.")
-WHEN_IT_WAITS = ("It doesn't listen on battery, while the screen is locked or while another "
-                 "app uses the microphone. Pause it yourself with the tray menu or the key "
-                 "under General, More shortcuts.")
+SOUND_NOTE = "So a voice in a video, a song or a call can't start a dictation."
+WHEN_IT_WAITS = ("It also stops listening on battery, while the screen is locked and while "
+                 "another app uses the microphone. To stop it yourself, use Pause Wake Word "
+                 "in the tray menu, or the key under General, More shortcuts.")
 
 
 class WakeWords(Tab):
@@ -83,26 +84,27 @@ class WakeWords(Tab):
         for key, label in SENSITIVITY_LABELS.items():
             self.sensitivity.append(key, label)
         self.sensitivity_note = self._choice_row(
-            fine, 2, "How sure", self.sensitivity,
+            fine, 2, "How strict", self.sensitivity,
             self.config.get("wake_sensitivity", NORMAL), "wake_sensitivity",
             SENSITIVITY_NOTES,
             "Normal starts when either of its two listeners hears the wake word,\n"
             "Strict only when both do.")
 
-        self.sound_check = Gtk.CheckButton(label="Wait while other apps play sound")
+        self.sound_check = Gtk.CheckButton(label="Stop listening while music or videos play")
         self.sound_check.set_active(bool(self.config.get("wake_pause_for_sound", True)))
         self.sound_check.set_tooltip_text(
-            "A video or a call saying the wake word could start a dictation.\n"
-            "Untick it to listen over music, if your speakers aren't loud.")
+            "Untick it to keep listening over music, if your speakers aren't loud.")
+        self.sound_check.get_accessible().set_description(SOUND_NOTE)
         self.sound_check.connect("toggled", lambda c: (
             self.update_config("wake_pause_for_sound", c.get_active()),
             self._update_summary()))
         fine.attach(self.sound_check, 0, 4, 2, 1)
 
-        waits = Gtk.Label(label=WHEN_IT_WAITS, xalign=0)
-        waits.set_line_wrap(True)
-        waits.set_opacity(0.7)
-        fine.attach(waits, 0, 5, 2, 1)
+        for r, text in ((5, SOUND_NOTE), (6, WHEN_IT_WAITS)):
+            note = Gtk.Label(label=text, xalign=0)
+            note.set_line_wrap(True)
+            note.set_opacity(0.7)
+            fine.attach(note, 0, r, 2, 1)
         self._update_summary()
 
     def _choice_row(self, fine, r, name, combo, current, setting, notes, tooltip):
@@ -136,7 +138,7 @@ class WakeWords(Tab):
         """The settings beside the Adjust wake word button, as they are now."""
         name = PHRASES[self.phrase.get_active_id() or DEFAULT_PHRASE].name
         how = SENSITIVITY_LABELS[self.sensitivity.get_active_id() or NORMAL]
-        sound = ("waits while sound plays" if self.sound_check.get_active()
+        sound = ("stops while sound plays" if self.sound_check.get_active()
                  else "listens over sound")
         self.wake_fold.set_summary(GLib.markup_escape_text(
             f"“{name}” · {how} · {sound}"))
