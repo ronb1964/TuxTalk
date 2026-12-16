@@ -1,6 +1,7 @@
 """The GNOME extension's Check for Updates: the app's own result window, and
 the extension's Updates tab for an extension update, never both at once."""
 import threading
+import time
 
 import dbus.lowlevel
 import pytest
@@ -48,6 +49,37 @@ def test_an_update_check_that_failed_offline_still_reaches_the_extension(monkeyp
     message = dbus.lowlevel.SignalMessage("/test", "test.Updates", "UpdateCheckComplete")
     message.append(*signalled[0], signature="bssbiibss")
     assert signalled[0][2] == "unknown" and signalled[0][-1] == "No internet"
+
+
+def test_a_second_check_while_one_runs_starts_no_other(monkeypatch):
+    """Each click fetched from GitHub again and opened its own result window."""
+    checks, release = [], threading.Event()
+    s = TuxTalkDBusService.__new__(TuxTalkDBusService)          # no real bus
+    s.app = None
+
+    def slow_check():
+        checks.append(1)
+        release.wait(5)
+        return {"success": True}
+    monkeypatch.setattr(update_checker, "check_for_updates", slow_check)
+    finished = []
+    monkeypatch.setattr(dbus_service.GLib, "idle_add", lambda fn, *a: finished.append(1))
+    s.CheckForUpdates()
+    s.CheckForUpdates()
+    release.set()
+    _wait_for(lambda: finished)
+    assert checks == [1]
+    _wait_for(lambda: not s._checking_updates.locked())
+    s.CheckForUpdates()                         # the first one ended: a new check
+    _wait_for(lambda: len(finished) == 2)
+    assert checks == [1, 1]
+
+
+def _wait_for(condition):
+    deadline = time.monotonic() + 5
+    while not condition():
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
 
 
 def test_the_update_check_reads_the_extension_from_the_install_folder(tmp_path, monkeypatch):

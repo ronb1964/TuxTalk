@@ -3,6 +3,7 @@ signals, the focus reports from the KWin script and the extension, and the
 dictation service's calls and questions to the tray.
 """
 
+import threading
 from typing import NamedTuple
 
 from gi.repository import GLib
@@ -82,6 +83,10 @@ class TuxTalkDBusService(dbus.service.Object):
     Object Path: /io/github/ronb1964/TalkType
     Interface: io.github.ronb1964.TalkType
     """
+
+    # Held while an update check runs: a second Check for Updates meanwhile
+    # would fetch from GitHub again and open a second result window.
+    _checking_updates = threading.Lock()
 
     def __init__(self, app_instance, primary=True):
         """Initialize D-Bus service with reference to app instance.
@@ -560,7 +565,9 @@ class TuxTalkDBusService(dbus.service.Object):
         Results are sent via UpdateCheckComplete signal.
         """
         logger.debug("D-Bus: CheckForUpdates called")
-        import threading
+        if not self._checking_updates.acquire(blocking=False):
+            logger.info("An update check is already running; its answer covers this one")
+            return
 
         def do_check():
             """Check for updates on its own thread, show the result window and
@@ -601,6 +608,8 @@ class TuxTalkDBusService(dbus.service.Object):
                     self.UpdateCheckComplete,
                     False, "unknown", "unknown", False, -1, -1, False, "", str(e)
                 )
+            finally:
+                self._checking_updates.release()
 
         thread = threading.Thread(target=do_check, daemon=True)
         thread.start()
