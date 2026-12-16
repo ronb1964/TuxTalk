@@ -16,6 +16,7 @@ import pytest
 from evdev import ecodes
 
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
+from hotkey_loop_fakes import quick_time
 from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
 from tuxtalk import (atspi_helper, compositor_focus, dbus_service, focused_window, history,
@@ -285,7 +286,7 @@ class Keyboard:
 def right_ctrl_toggle(monkeypatch):
     """Right Ctrl is the toggle key, still down as a send is due."""
     monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
-    monkeypatch.setattr(modifier_hotkeys.time, "sleep", lambda s: None)
+    monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
     return lambda pressed: modifier_hotkeys.note([Keyboard(pressed)], F8, RCTRL)
 
 

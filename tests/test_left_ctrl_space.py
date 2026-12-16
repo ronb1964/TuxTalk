@@ -13,7 +13,7 @@ from evdev import ecodes
 
 from conftest import KeyEvent
 from hotkey_helper_fakes import FakeKeyboard, ready_client
-from hotkey_loop_fakes import Cfg, Grabbable, Keyboard
+from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
 from tuxtalk import (atspi_helper, combo_keys, cosmic_hotkeys, ctrl_kept, ctrl_space_clashes,
                      focused_window, gnome_hotkeys, hotkey_claims, hotkeys, keyboard_grab,
                      keyboard_layout, keyboard_output, modifier_hotkeys, pipeline, recording,
@@ -281,7 +281,7 @@ def test_the_watch_notes_left_ctrl_as_a_dictation_modifier(watched, hold, toggle
 def test_typing_waits_for_a_left_ctrl_the_desktop_sees(keyboard, watched, monkeypatch):
     """After a toggle's stop tap, Left Ctrl is often still down: what's typed
     then would be Ctrl shortcuts (Ctrl+W closes the tab)."""
-    monkeypatch.setattr(modifier_hotkeys.time, "sleep", lambda s: None)
+    monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
     written_at_look = {}
 
     def pressed(look):
@@ -296,7 +296,7 @@ def test_typing_waits_for_a_left_ctrl_the_desktop_sees(keyboard, watched, monkey
 def test_a_left_ctrl_pressed_mid_text_holds_typing_until_it_is_let_go(keyboard, watched,
                                                                       monkeypatch):
     """Pressed to start the next dictation while the last is still typed."""
-    monkeypatch.setattr(modifier_hotkeys.time, "sleep", lambda s: None)
+    monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
     written_at_look = {}
     sent_while_down = []
 

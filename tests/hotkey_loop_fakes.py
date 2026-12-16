@@ -2,6 +2,9 @@
 test_left_ctrl_space.py, test_combo_dictation_keys.py): the key handler
 with recording, grabs and typing recorded rather than done, and keyboards
 that say which keys are down."""
+import time
+from types import SimpleNamespace
+
 import pytest
 from evdev import ecodes
 
@@ -78,10 +81,17 @@ class Keyboard:
         return [self.code] if self.pressed(self.looks) else []
 
 
+def quick_time(sleep=lambda seconds: None):
+    """modifier_hotkeys' clock with its waits passing at once (or recorded
+    by *sleep*). Replacing modifier_hotkeys.time.sleep instead would replace
+    the real time.sleep for every thread of the test run."""
+    return SimpleNamespace(monotonic=time.monotonic, sleep=sleep)
+
+
 @pytest.fixture
 def no_hotkeys_noted(monkeypatch):
     monkeypatch.setattr(modifier_hotkeys, "_noted", ([], frozenset()))
-    monkeypatch.setattr(modifier_hotkeys.time, "sleep", lambda s: None)
+    monkeypatch.setattr(modifier_hotkeys, "time", quick_time())
 
 
 class Grabbable(Keyboard):

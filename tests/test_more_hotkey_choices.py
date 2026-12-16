@@ -12,7 +12,7 @@ from evdev import ecodes
 
 from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
-from hotkey_loop_fakes import Cfg, Grabbable, Keyboard
+from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
 from tuxtalk import (cosmic_hotkeys, delivery_notices, focused_window, gnome_hotkeys,
                      keyboard_layout, modifier_hotkeys, send_countdown, virtual_keyboard,
                      x11_hotkeys)
@@ -173,7 +173,7 @@ def test_a_toggle_stop_tap_no_longer_hidden_waits_before_compose_again(
     """The stop tap lets go of the grab as it's pressed, so when it comes up
     the desktop may still see it down for a moment: Compose waits first."""
     slept = []
-    monkeypatch.setattr(modifier_hotkeys.time, "sleep", slept.append)
+    monkeypatch.setattr(modifier_hotkeys, "time", quick_time(slept.append))
     modifier_hotkeys.note_compose_key(KeyEvent(RCTRL, 1), (RCTRL,))
     compose_hidden({RCTRL})   # hidden as it's pressed...
     modifier_hotkeys.note_hidden(())                # ...and let go of as it stops
