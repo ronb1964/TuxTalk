@@ -56,10 +56,10 @@ def swiss_spelling_offered(config, env=None):
     return "de" in languages
 
 
-A11Y_SWITCH_LABEL = (tr("Turn on the desktop's accessibility, so dictation fits the text "
-                        "around the cursor in more apps"))
-A11Y_DESKTOPS_NOTE = (tr("It's on in your desktop's own settings, or for a screen reader, "
-                         "so it's turned off there, not here."))
+A11Y_SWITCH_LABEL = tr("Turn on the desktop's accessibility, so dictation fits the text "
+                       "around the cursor in more apps")
+A11Y_DESKTOPS_NOTE = tr("It's on in your desktop's own settings, or for a screen reader, "
+                        "so it's turned off there, not here.")
 A11Y_FAILED_TITLE = tr("The accessibility change couldn't be completed")
 A11Y_SCREEN_READER_TITLE = tr("A screen reader is using it")
 

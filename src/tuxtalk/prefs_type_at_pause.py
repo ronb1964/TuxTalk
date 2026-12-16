@@ -18,10 +18,10 @@ from .voice_detector import Unavailable
 
 logger = setup_logger(__name__)
 
-DETECTOR_MISSING = (tr("The test can't run: TuxTalk's voice detector didn't load, so Type at "
-                       "pause can't hear pauses either. The log says why."))
-DETECTOR_FAILED = (tr("The test stopped: TuxTalk's voice detector failed while it listened. "
-                      "The log says why."))
+DETECTOR_MISSING = tr("The test can't run: TuxTalk's voice detector didn't load, so Type at "
+                      "pause can't hear pauses either. The log says why.")
+DETECTOR_FAILED = tr("The test stopped: TuxTalk's voice detector failed while it listened. "
+                     "The log says why.")
 
 # What happens while you talk: id -> (label, chunked_dictation, live_text,
 # the line under the dropdown). One choice over the two settings: with both
@@ -39,9 +39,9 @@ WHILE_TALKING = {
 
 # The box's line when the speech model runs on the processor (Device), where
 # the box never opens: picked anyway, it would look broken.
-BOX_ON_PROCESSOR = (tr("Your speech model runs on the processor, so the box won't open: it "
-                       "needs the model on a graphics card (Dictation → Change model or "
-                       "device)."))
+BOX_ON_PROCESSOR = tr("Your speech model runs on the processor, so the box won't open: it "
+                      "needs the model on a graphics card (Dictation → Change model or "
+                      "device).")
 
 
 def while_talking(config):

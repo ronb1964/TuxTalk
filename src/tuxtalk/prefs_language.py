@@ -19,14 +19,14 @@ from .ui_style import WARNING_AMBER
 
 # The Language dropdown's entry for auto-detect held to a list of languages.
 SEVERAL_LANGUAGES = "several"
-LANGUAGE_TIP = (tr("The language you speak.\n"
-                   "Detect automatically works for most people. Picking your language\n"
-                   "makes it a little faster, and it never takes you for another one.\n"
-                   "Two or more languages: Whisper picks only from the ones you\n"
-                   "tick, Parakeet keeps to their alphabets.\n"
-                   "Parakeet always works out the language itself, so with it this\n"
-                   "mostly tells TuxTalk which languages' rules to use for capitals\n"
-                   "and numbers."))
+LANGUAGE_TIP = tr("The language you speak.\n"
+                  "Detect automatically works for most people. Picking your language\n"
+                  "makes it a little faster, and it never takes you for another one.\n"
+                  "Two or more languages: Whisper picks only from the ones you\n"
+                  "tick, Parakeet keeps to their alphabets.\n"
+                  "Parakeet always works out the language itself, so with it this\n"
+                  "mostly tells TuxTalk which languages' rules to use for capitals\n"
+                  "and numbers.")
 
 
 def language_choice(config):

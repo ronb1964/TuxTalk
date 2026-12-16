@@ -22,12 +22,12 @@ SENSITIVITY_NOTES = {
     STRICT: tr("Starts by mistake even less often, but works best in a quiet room."),
 }
 # Where sherpa-onnx can be missing: a package that leaves it optional (the AUR's).
-NOT_INSTALLED = (tr("Needs sherpa-onnx, which isn't installed: on Arch, install "
-                    "python-sherpa-onnx from the AUR, then restart TuxTalk."))
+NOT_INSTALLED = tr("Needs sherpa-onnx, which isn't installed: on Arch, install "
+                   "python-sherpa-onnx from the AUR, then restart TuxTalk.")
 SOUND_NOTE = tr("So a voice in a video, a song or a call can't start a dictation.")
-WHEN_IT_WAITS = (tr("It also stops listening on battery, while the screen is locked and while "
-                    "another app uses the microphone. To stop it yourself, use Pause Wake Word "
-                    "in the tray menu, or the key under Dictation, More shortcuts."))
+WHEN_IT_WAITS = tr("It also stops listening on battery, while the screen is locked and while "
+                   "another app uses the microphone. To stop it yourself, use Pause Wake Word "
+                   "in the tray menu, or the key under Dictation, More shortcuts.")
 
 
 class WakeWords(Tab):

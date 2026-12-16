@@ -48,8 +48,8 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     from . import update_ui
     method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
     if method == "pkexec_package":
-        return (tr("Check for Updates installs the new .deb or .rpm through your package "
-                   "manager, with your password."))
+        return tr("Check for Updates installs the new .deb or .rpm through your package "
+                  "manager, with your password.")
     if install_type == "appimage" and method == "manual":
         return tr("Installed with appimg: update TuxTalk with appimg update.")
     if install_type == "system":
@@ -62,10 +62,10 @@ def how_it_updates_text(install_type, owner=installation.system_package):
         return tr("Installed from source: update it the way you installed it.")
     return {
         "appimage": tr("Updates install and TuxTalk restarts by itself."),
-        "package": (tr("Installed from a package: update TuxTalk with your system's package "
-                       "manager, or from the release page.")),
-        "source": (tr("Installed from source: Check for Updates shows the command that "
-                      "installs the new version.")),
+        "package": tr("Installed from a package: update TuxTalk with your system's package "
+                      "manager, or from the release page."),
+        "source": tr("Installed from source: Check for Updates shows the command that "
+                     "installs the new version."),
         "aur": tr("Installed from the AUR: update with your AUR helper (yay -S tuxtalk-appimage)."),
         "flatpak": tr("Installed as a Flatpak: update with flatpak update or your software "
                       "center."),

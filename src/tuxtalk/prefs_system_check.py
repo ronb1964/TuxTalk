@@ -470,8 +470,8 @@ class SystemCheck(Tab):
                         tr('<span color="#4CAF50">✓ NVIDIA GPU detected</span>'))
 
                 if not cuda_helper.ctranslate2_has_cuda():
-                    text = (tr("CUDA isn't available: the speech library installed here was "
-                               "built without it."))
+                    text = tr("CUDA isn't available: the speech library installed here was "
+                              "built without it.")
                     if self.win.vulkan_offered():
                         text += tr(" Vulkan runs the models on your graphics card instead.")
                     self.cuda_status_label.set_text(text)
