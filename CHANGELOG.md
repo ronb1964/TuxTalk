@@ -22,6 +22,14 @@ before 0.15.0, so older entries use that name.
   button again. Since 0.23 only an empty row appeared, so its pause length,
   punctuation and test couldn't be reached.
 
+- On GNOME in German, French or any language but English, TuxTalk now
+  sees that its GNOME extension is on. It asked GNOME's extensions tool
+  and looked for the English word "State", which GNOME translates
+  ("Status", "État"), so it took the extension for off: its own tray icon
+  showed beside the extension's, two TuxTalk menus where the tray extension
+  is on (Ubuntu), and the welcome screen offered an extension that was
+  already running. Thanks to ETH1166 (#66).
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

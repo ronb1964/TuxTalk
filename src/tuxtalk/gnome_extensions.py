@@ -51,13 +51,17 @@ def is_installed_anywhere(uuid: str) -> bool:
 
 
 def is_extension_enabled(uuid: str) -> bool:
-    """Whether GNOME Shell has the extension *uuid* enabled."""
+    """Whether GNOME Shell has the extension *uuid* enabled. The tool is
+    asked in English: it translates its "State" label ("Status" on a German
+    desktop, "État" on a French one), and a label not found reads as off,
+    which shows TuxTalk's tray icon beside the extension's menu."""
     try:
         result = subprocess.run(
             ['gnome-extensions', 'info', uuid],
             capture_output=True,
             text=True, errors="replace",
-            timeout=5
+            timeout=5,
+            env={**os.environ, "LC_ALL": "C"},
         )
         if result.returncode == 0:
             return 'State: ENABLED' in result.stdout or 'State: ACTIVE' in result.stdout

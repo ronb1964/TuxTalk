@@ -137,6 +137,22 @@ def test_is_enabled_uses_cli_result_without_dbus_on_host(monkeypatch):
     assert ge.is_extension_enabled(UUID) is True
 
 
+@pytest.mark.parametrize("label", ["Status", "État", "Estado"])
+def test_an_extension_running_on_a_german_french_or_spanish_desktop_is_seen_as_on(
+        monkeypatch, label):
+    """gnome-extensions translates its "State" label, as GNOME's own tool
+    does with the desktop's language; read in German it said the extension
+    was off, and the tray icon showed beside the extension's (two menus)."""
+    def cli(argv, **k):
+        english = (k.get("env") or {}).get("LC_ALL") == "C"
+        return types.SimpleNamespace(
+            returncode=0, stderr="",
+            stdout=f"{UUID}\n  Name: TuxTalk\n  {'State' if english else label}: ACTIVE\n")
+    monkeypatch.setenv("LANG", "de_DE.UTF-8")
+    monkeypatch.setattr(ge.subprocess, "run", cli)
+    assert ge.is_extension_enabled(UUID) is True
+
+
 def test_enable_takes_it_off_the_disabled_list(monkeypatch):
     """An uninstall's `gnome-extensions disable` put it there, and GNOME
     wouldn't start a reinstall listed on it."""
