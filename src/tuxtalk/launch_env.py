@@ -11,7 +11,7 @@ import sys
 from collections.abc import Mapping
 
 from . import SSL_CERT_FILE_SET_BY_TUXTALK
-from .service_launcher import USERS_GDK_BACKEND
+from .service_launcher import with_users_gdk_backend
 
 # Set by TuxTalk or its launchers, never by the user's desktop.
 _TUXTALK_VARIABLES = (
@@ -67,7 +67,7 @@ def clean(environ: Mapping[str, str], venv: str | None = None) -> dict[str, str]
     venv's ctranslate2 libraries on LD_LIBRARY_PATH without setting VIRTUAL_ENV.
     """
     venv = _running_venv() if venv is None else venv
-    env = {k: v for k, v in environ.items()
+    env = {k: v for k, v in with_users_gdk_backend(environ).items()
            if k not in _TUXTALK_VARIABLES and not k.startswith("TUXTALK_")}
     ours = [root.rstrip("/") for root in (environ.get("APPDIR", ""), _apprun_folder(environ),
                                           venv) if root]
@@ -80,8 +80,4 @@ def clean(environ: Mapping[str, str], venv: str | None = None) -> dict[str, str]
     for name, marker in _SET_BY_TUXTALK:
         if environ.get(marker):
             env.pop(name, None)
-    if USERS_GDK_BACKEND in environ:
-        env.pop("GDK_BACKEND", None)
-        if environ[USERS_GDK_BACKEND]:
-            env["GDK_BACKEND"] = environ[USERS_GDK_BACKEND]
     return env

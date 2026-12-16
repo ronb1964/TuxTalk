@@ -436,6 +436,20 @@ def release_desktop_hotkeys() -> None:
 USERS_GDK_BACKEND = "TUXTALK_USERS_GDK_BACKEND"
 
 
+def with_users_gdk_backend(environ) -> dict:
+    """A copy of *environ* with the user's GDK_BACKEND in place of the
+    service's, from USERS_GDK_BACKEND, which is dropped: for a window or
+    app the service starts, as under XWayland a dropdown doesn't open on a
+    click. Outside the service, a plain copy."""
+    env = dict(environ)
+    if USERS_GDK_BACKEND in env:
+        users = env.pop(USERS_GDK_BACKEND)
+        env.pop("GDK_BACKEND", None)
+        if users:
+            env["GDK_BACKEND"] = users
+    return env
+
+
 def build_service_env(base_env=None):
     """Return the environment the dictation service must be started with.
 
@@ -480,16 +494,9 @@ def launch_preferences(tab=None):
     Unlike the service it keeps the caller's GDK_BACKEND: Preferences runs
     natively, so its dropdowns work on Wayland. Opened by the service (the
     GNOME extension's Preferences with no tray running), it gets the user's
-    GDK_BACKEND back in place of the service's: under XWayland a dropdown
-    doesn't open on a click.
+    GDK_BACKEND back (with_users_gdk_backend).
     """
-    env = os.environ.copy()
-    if USERS_GDK_BACKEND in env:
-        users = env.pop(USERS_GDK_BACKEND)
-        if users:
-            env["GDK_BACKEND"] = users
-        else:
-            env.pop("GDK_BACKEND", None)
+    env = with_users_gdk_backend(os.environ)
     cmd = [sys.executable, "-m", "tuxtalk.prefs"]
     if tab:
         cmd.append(f"--tab={tab}")
