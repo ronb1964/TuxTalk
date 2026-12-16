@@ -63,6 +63,17 @@ def test_the_screen_not_the_last_dictation_decides_a_new_sentence(desktop, monke
     assert desktop["typed"] == ["Next one. "]
 
 
+def test_a_dictation_esc_kept_out_leaves_the_carry_on_to_the_next(desktop, monkeypatch):
+    """The last one ended on "and"; this one, read for in an app that says,
+    was cancelled with nothing typed. The read had cleared the carry-on,
+    so the next, in an app that doesn't say, began with a capital."""
+    rs.state.continue_mid_sentence = True
+    desktop["around"] = ("done and ", "")
+    monkeypatch.setattr(pipeline, "_still_wanted", lambda words, job: False)
+    dictate(monkeypatch, "Next one.")
+    assert desktop["typed"] == [] and rs.state.continue_mid_sentence is True
+
+
 def test_the_last_dictation_still_decides_where_the_app_doesnt_say(desktop, monkeypatch):
     rs.state.continue_mid_sentence = True
     dictate(monkeypatch, "Next one.")

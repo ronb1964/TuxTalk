@@ -382,26 +382,34 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> b
     key = ("", "", "") if tone and not said else _key_to_press(raw, said, job)
     if _nothing_to_type(raw, said, in_password, job):
         return False
+    carried = rs.state.continue_mid_sentence
     around = _read_cursor(job)
-    if not job.message.has_words:
-        job.message.edges = _edges(around)
-    words = _shape_text(raw, said, key, job)
-    if words is None:
-        return False
-    if tone and not on_screen:
-        words = _restyled(words, tone, job)
-    # Before _still_wanted: hearing the whole sentence takes a moment too.
-    words = _end_of_sentence(words, audio_f32, job)
-    # Last, once a question carried across a pause or a rewrite has the end.
-    words = words._replace(text=_final_period_as_set(words, job))
-    if not _still_wanted(words, job):
-        return False
-    words = _fit_to_cursor(words, around, job)
-    _tell_done(words.text, job)
-    typed = bool(words.text) and _deliver(words, audio_f32, job) == "ok"
-    if on_screen:
-        _tone_on_screen(tone, said_after_edit, job)
-    return typed
+    typed = False
+    try:
+        if not job.message.has_words:
+            job.message.edges = _edges(around)
+        words = _shape_text(raw, said, key, job)
+        if words is None:
+            return False
+        if tone and not on_screen:
+            words = _restyled(words, tone, job)
+        # Before _still_wanted: hearing the whole sentence takes a moment too.
+        words = _end_of_sentence(words, audio_f32, job)
+        # Last, once a question carried across a pause or a rewrite has the end.
+        words = words._replace(text=_final_period_as_set(words, job))
+        if not _still_wanted(words, job):
+            return False
+        words = _fit_to_cursor(words, around, job)
+        _tell_done(words.text, job)
+        typed = bool(words.text) and _deliver(words, audio_f32, job) == "ok"
+        if on_screen:
+            _tone_on_screen(tone, said_after_edit, job)
+        return typed
+    finally:
+        # Nothing typed (Esc, a held "no wait"): the next dictation carries
+        # on from the last one as if this hadn't been read for.
+        if not typed and not rs.state.continue_mid_sentence:
+            rs.state.continue_mid_sentence = carried
 
 
 def _tone_on_screen(tone: str, said: str, job: _Job) -> None:
