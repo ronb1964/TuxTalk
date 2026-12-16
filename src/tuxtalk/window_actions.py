@@ -21,7 +21,7 @@ worker: each desktop may take up to TIMEOUT_S to answer.
 import os
 
 from . import (app_focus, app_match, beeps, command_notices, desktop_detect, focused_window,
-               keyboard_output, kwin_windows, notices, x11_windows)
+               keyboard_output, kwin_windows, notices, tiling_windows, x11_windows)
 from .beeps import READY_BEEP
 from .command_phrases import WindowRequest
 from .logger import setup_logger
@@ -170,7 +170,7 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
     if desktop_detect.is_x11_session(os.environ):
         return x11_windows.act(action, desktop_file, names, every)
     tiler = app_focus.tiling_compositor()
-    return tiler.act(action, desktop_file, names, every) if tiler else None
+    return tiling_windows.act(tiler, action, desktop_file, names, every) if tiler else None
 
 
 def _kwin_window(where) -> str:

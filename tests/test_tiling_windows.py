@@ -104,12 +104,12 @@ def test_restore_window_on_hyprland_takes_a_full_screen_window_back(hyprland, ac
     """A video or game gone full screen (not maximized) is restored too."""
     hyprland.window("0xa1", "mpv", 0, fullscreen=2)
     hyprland.active = "0xa1"
-    assert window_actions.run(WindowRequest("restore"), CHAT_WINDOW, False) is True
-    assert hyprland.done()[-1] == ('hl.dsp.window.fullscreen({ window = "address:0xa1", '
-                                   'mode = "fullscreen", action = "unset" })')
+    assert window_actions.run(WindowRequest("unmaximize"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ['hl.dsp.window.fullscreen({ window = "address:0xa1", '
+                               'mode = "fullscreen", action = "unset" })']
     hyprland.lua = False
-    assert window_actions.run(WindowRequest("restore"), CHAT_WINDOW, False) is True
-    assert hyprland.done()[-1] == "fullscreen 0"
+    assert window_actions.run(WindowRequest("unmaximize"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ["fullscreen 0"]
 
 
 def test_restore_window_on_hyprland_takes_back_a_window_maximized_and_full_screen(
@@ -118,9 +118,9 @@ def test_restore_window_on_hyprland_takes_back_a_window_maximized_and_full_scree
     full screen at once, which "restore window" failed on."""
     hyprland.window("0xa1", "mpv", 0, fullscreen=3)
     hyprland.active = "0xa1"
-    assert window_actions.run(WindowRequest("restore"), CHAT_WINDOW, False) is True
-    assert hyprland.done()[-1] == ('hl.dsp.window.fullscreen({ window = "address:0xa1", '
-                                   'mode = "fullscreen", action = "unset" })')
+    assert window_actions.run(WindowRequest("unmaximize"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ['hl.dsp.window.fullscreen({ window = "address:0xa1", '
+                               'mode = "fullscreen", action = "unset" })']
 
 
 def test_maximize_window_on_hyprland_maximizes_one_showing_full_screen_with_both_bits(
@@ -327,9 +327,10 @@ def test_snap_on_sway_says_it_cant(sway, actions_on):
 
 
 def test_i3_on_x11_is_asked_as_an_x11_window_manager(monkeypatch):
-    """i3 has an IPC socket too, but its windows are X11's."""
+    """i3 has an IPC socket too, but its windows are X11's: asked as X11's
+    even when a Sway socket is set as well."""
     set_desktop(monkeypatch, "i3", "x11")
-    monkeypatch.delenv("SWAYSOCK", raising=False)
+    monkeypatch.setenv("SWAYSOCK", "/nonexistent/sway.sock")
     monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
     monkeypatch.setenv("I3SOCK", "/nonexistent/i3.sock")
     asked = []

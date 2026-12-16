@@ -17,15 +17,14 @@ kept); the old words have only a toggle for it, so the window's state is read
 first. Desktops are workspaces, numbered and made when first gone to, so every
 number exists; next and previous go one number up or down.
 
-Hyprland tiles, so minimizing, showing the desktop, the overview and
-snapping have nothing to do here: None, which the callers turn into the
-"can't here" note. A tiled window has no place of its own to centre in
-("tiled").
+What Hyprland and Sway do alike, and what neither can do (minimize, snap,
+show the desktop, the overview), is in tiling_windows. A tiled window has no
+place of its own to centre in ("tiled").
 """
 import json
 import os
 
-from .command_phrases import DESKTOP_STEPS, FRONT_WINDOW_ACTIONS, numbered_desktop_after
+from .command_phrases import numbered_desktop_after
 from .compositor_ipc import hyprland_request, hyprland_text
 
 # j/clients' "fullscreen", a set of bits: 1 maximized, 2 full screen, 3 both
@@ -33,8 +32,6 @@ from .compositor_ipc import hyprland_request, hyprland_text
 # the old words' toggle.
 _MAXIMIZED, _FULL_SCREEN = 1, 2
 _MODES = {_MAXIMIZED: ("maximized", "fullscreen 1"), _FULL_SCREEN: ("fullscreen", "fullscreen 0")}
-# What a tiling compositor has no way to do; the snaps go with them.
-_NOT_HERE = ("show desktop", "overview")
 
 
 def _signature() -> str:
@@ -82,7 +79,7 @@ def _is_apps(client: dict, desktop_file: str, names) -> bool:
     return desktop_file.casefold() in classes or bool(classes & names)
 
 
-def _targets(desktop_file: str, names, every: bool) -> list:
+def targets(desktop_file: str, names, every: bool) -> list:
     """The windows to act on: with no *desktop_file* and no *names*, the
     focused one; else the app's used last, or all of them with *every*."""
     if not desktop_file and not names:
@@ -94,7 +91,7 @@ def _targets(desktop_file: str, names, every: bool) -> list:
     return found if every else found[:1]
 
 
-def _focus(client: dict) -> None:
+def focus(client: dict) -> None:
     _dispatch(_lua("focus", window=_window(client)),
               f"focuswindow {_window(client)}")
 
@@ -115,46 +112,20 @@ def _set_maximized(client: dict, maximized: bool) -> None:
               old_words)
 
 
-def _do(action: str, client: dict, named: bool) -> None:
-    """Do *action* to *client*. Maximizing a *named* app's window and
-    restoring one also bring it forward, as on the other desktops."""
+def do(action: str, client: dict) -> None:
+    """Close *client* ("close"), maximize it ("maximize") or put it back
+    ("unmaximize", "restore"). Raises RuntimeError when Hyprland refuses,
+    OSError when it can't be reached."""
     if action == "close":
         _dispatch(_lua("window.close", window=_window(client)),
                   f"closewindow {_window(client)}")
         return
-    if action == "restore" or (action == "maximize" and named):
-        _focus(client)
     _set_maximized(client, action == "maximize")
-
-
-def act(action: str, desktop_file: str, names, every: bool) -> bool | None:
-    """Do *action* ("close", "maximize", "unmaximize" or "restore"; "find"
-    only looks) to the app's windows (*desktop_file* and *names* as
-    app_focus gives them) or, with neither, the focused one. True when there
-    was a window to act on, False when there was none, None for "minimize",
-    which a tiling compositor doesn't have. Raises RuntimeError when
-    Hyprland refuses, OSError when it can't be reached."""
-    if action == "minimize":
-        return None
-    targets = _targets(desktop_file, names, every)
-    if action != "find":
-        for client in targets:
-            _do(action, client, bool(desktop_file or names))
-    return bool(targets)
-
-
-def activate(desktop_file: str, names) -> bool:
-    """Bring the app's window used last forward, from any workspace. False
-    when the app has none."""
-    found = _targets(desktop_file, names, False)
-    if found:
-        _focus(found[0])
-    return bool(found)
 
 
 # --- Desktops ------------------------------------------------------------------------
 
-def _go_to(workspace: int) -> str:
+def go_to(workspace: int) -> str:
     _dispatch(_lua("focus", workspace=workspace), f"workspace {workspace}")
     return "done"
 
@@ -181,7 +152,7 @@ def _to_next_screen(client: dict) -> str:
     return "done"
 
 
-def _on_window(action: str, number: int | None) -> str:
+def on_window(action: str, number: int | None) -> str:
     """The commands for the focused window: centre it, or move it to a
     workspace or the next monitor."""
     client = _ask(b"j/activewindow")
@@ -200,20 +171,7 @@ def _on_window(action: str, number: int | None) -> str:
     return "edge" if target is None else _send_to(client, target)
 
 
-def desktop_act(action: str, number: int | None):
-    """Do the desktop command *action* ("desktop" or "to desktop" with
-    *number*, "next desktop", "to next screen", "center"...) and answer as
-    desktop_actions reads it: "done", "no_window", "one_screen", "edge",
-    "tiled" or "unknown"; None for what Hyprland doesn't have (snapping,
-    show desktop, the overview). Raises as act() does."""
-    if action in _NOT_HERE or action.startswith("snap "):
-        return None
-    if action in FRONT_WINDOW_ACTIONS:
-        return _on_window(action, number)
-    if action == "desktop":
-        return _go_to(number) if number is not None else "unknown"
-    if action in DESKTOP_STEPS:
-        # A named workspace's id is below 1: there's no number to step from.
-        target = numbered_desktop_after(_ask(b"j/activeworkspace").get("id", 0), action)
-        return "edge" if target is None else _go_to(target)
-    return "unknown"
+def workspace_number() -> int:
+    """The number of the workspace shown; a named workspace's id is below 1,
+    with no number to step from."""
+    return _ask(b"j/activeworkspace").get("id", 0)

@@ -20,8 +20,8 @@ to TIMEOUT_S to answer a call.
 """
 import os
 
-from . import (app_focus, beeps, command_notices, desktop_detect, kwin_desktop, window_actions,
-               x11_desktop)
+from . import (app_focus, beeps, command_notices, desktop_detect, kwin_desktop, tiling_windows,
+               window_actions, x11_desktop)
 from .beeps import READY_BEEP
 from .command_phrases import FRONT_WINDOW_ACTIONS, DesktopRequest
 from .logger import setup_logger
@@ -80,7 +80,7 @@ def _ask_desktop(action: str, number: int | None, still_wanted):
     if desktop_detect.is_x11_session(os.environ):
         return x11_desktop.act(action, number)
     tiler = app_focus.tiling_compositor()
-    return tiler.desktop_act(action, number) if tiler else None
+    return tiling_windows.desktop_act(tiler, action, number) if tiler else None
 
 
 def _cant(action: str) -> str:

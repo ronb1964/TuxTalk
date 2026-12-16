@@ -25,7 +25,7 @@ import logging
 import os
 
 from . import (desktop_detect, gnome_extensions, hyprland_windows, kwin_activate, sway_windows,
-               x11_activate)
+               tiling_windows, x11_activate)
 from .app_finder import AppEntry
 from .extension_helper import EXTENSION_UUID
 
@@ -101,14 +101,14 @@ def bring_forward(entry: AppEntry, timeout: float, exact: bool):
     if desktop_detect.is_x11_session(os.environ):
         return x11_activate.activate(desktop_file(entry), names)
     tiler = tiling_compositor()
-    return tiler.activate(desktop_file(entry), names) if tiler else None
+    return tiling_windows.activate(tiler, desktop_file(entry), names) if tiler else None
 
 
 def tiling_compositor():
-    """The module that does window and desktop commands on the tiling
-    compositor TuxTalk runs on (hyprland_windows, sway_windows), or None
-    elsewhere. Asked after X11: i3, which has an IPC socket too, is an X11
-    window manager and is asked as one."""
+    """The module that talks to the tiling compositor TuxTalk runs on,
+    hyprland_windows or sway_windows, for tiling_windows; None elsewhere.
+    Asked after X11: i3, which has an IPC socket too, is an X11 window
+    manager and is asked as one."""
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         return hyprland_windows
     if os.environ.get("SWAYSOCK"):
