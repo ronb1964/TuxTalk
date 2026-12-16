@@ -19,6 +19,7 @@ from gi.repository import GLib, Gtk
 
 from .logger import setup_logger
 from .message_box import show_message
+from .ui_style import framed_dialog
 
 logger = setup_logger(__name__)
 
@@ -51,22 +52,8 @@ def run_hotkey_test(parent, config):
 
 def _test_window(parent, hold_key, toggle_key):
     """The window, and a function that marks "hold" or "toggle" as working."""
-    dialog = Gtk.Dialog(title="Test Hotkeys", transient_for=parent)
-    dialog.set_default_size(450, 280)
-    dialog.set_modal(True)
-    dialog.set_position(Gtk.WindowPosition.CENTER)
-    dialog.set_keep_above(True)
-    content = dialog.get_content_area()
-    content.set_margin_top(20)
-    content.set_margin_bottom(20)
-    content.set_margin_start(25)
-    content.set_margin_end(25)
-    content.set_spacing(15)
-
-    instructions = Gtk.Label(xalign=0)
-    instructions.set_markup('<span size="large"><b>Test Your Hotkeys</b></span>\n\n'
-                            'Press each hotkey to verify it works:')
-    content.pack_start(instructions, False, False, 0)
+    dialog, content = framed_dialog("Test Hotkeys", (450, 280), "Test Your Hotkeys",
+                                    "Press each hotkey to verify it works:", parent)
     status_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     status_box.set_margin_top(10)
     rows = {}

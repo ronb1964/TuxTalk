@@ -426,6 +426,27 @@ def load_emoji_font():
         logger.warning(f"Couldn't load TuxTalk's emoji font from {EMOJI_FONT}")
 
 
+def framed_dialog(title, size, heading, intro, parent=None):
+    """A modal dialog, centred and kept above, its content area padded and
+    opening with *heading* in large bold over *intro*: (dialog, content
+    area). Both hotkey tests' windows start this way."""
+    dialog = Gtk.Dialog(title=title, transient_for=parent)
+    dialog.set_default_size(*size)
+    dialog.set_modal(True)
+    dialog.set_position(Gtk.WindowPosition.CENTER)
+    dialog.set_keep_above(True)
+    content = dialog.get_content_area()
+    content.set_margin_top(20)
+    content.set_margin_bottom(20)
+    content.set_margin_start(25)
+    content.set_margin_end(25)
+    content.set_spacing(15)
+    instructions = Gtk.Label(xalign=0)
+    instructions.set_markup(f'<span size="large"><b>{heading}</b></span>\n\n{intro}')
+    content.pack_start(instructions, False, False, 0)
+    return dialog, content
+
+
 def animations_on() -> bool:
     """Whether the desktop allows animations (GNOME's and KDE's reduced
     motion turn them off): a fade or a pulse is shown in its final state

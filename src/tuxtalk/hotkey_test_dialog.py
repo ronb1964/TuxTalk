@@ -25,6 +25,7 @@ from .hotkey_test_keys import (captured_key_problem, evdev_key_action, evdev_key
 from .keyboard_devices import (RESCAN_SECONDS, close_devices, devices_with_events,
                                open_new_keyboards)
 from .logger import setup_logger
+from .ui_style import framed_dialog
 
 logger = setup_logger(__name__)
 
@@ -199,24 +200,9 @@ class HotkeyTestDialog:
 
     def _build(self):
         """The window: a row for each key, the status lines and Continue."""
-        dialog = Gtk.Dialog(title="Test Your Hotkeys")
-        dialog.set_default_size(550, 420)
-        dialog.set_modal(True)
-        dialog.set_position(Gtk.WindowPosition.CENTER)
-        dialog.set_keep_above(True)
-
-        content = dialog.get_content_area()
-        content.set_margin_top(20)
-        content.set_margin_bottom(20)
-        content.set_margin_start(25)
-        content.set_margin_end(25)
-        content.set_spacing(15)
-
-        instructions = Gtk.Label()
-        instructions.set_markup('<span size="large"><b>Configure Your Hotkeys</b></span>\n\n'
-                                'Test both hotkeys to ensure they work on your system:')
-        instructions.set_xalign(0)
-        content.pack_start(instructions, False, False, 0)
+        dialog, content = framed_dialog(
+            "Test Your Hotkeys", (550, 420), "Configure Your Hotkeys",
+            "Test both hotkeys to ensure they work on your system:")
 
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         rows_box.set_margin_top(10)
