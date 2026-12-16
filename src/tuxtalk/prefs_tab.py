@@ -109,7 +109,7 @@ def _open_on_arrow(combo, event):
     """An arrow, Page or Home/End key, without Ctrl or Alt, on a closed
     dropdown opens its list. GTK would pick the next entry at once, and
     some entries start a setup or a download the moment they're picked
-    (large-v3, CUDA, Several languages), each putting the old choice back:
+    (large-v3, CUDA, Two or more languages), each putting the old choice back:
     with the keyboard alone the entries past them couldn't be reached."""
     if (event.keyval not in _PICKING_KEYS or event.state & _PASSED_ON_MODIFIERS
             or combo.get_property("popup-shown")):

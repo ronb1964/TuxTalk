@@ -35,12 +35,20 @@ def test_detect_automatically_drops_a_language_list():
     assert language_choice(config) == "auto"
 
 
-def test_the_several_entry_names_the_languages():
-    assert several_languages_label("") == "Several languages…"
-    assert several_languages_label("en,es") == "Several: English, Spanish…"
+def test_the_two_or_more_entry_names_the_languages_once_picked():
+    """Rumen and Andy never found "Several languages…" (#71, #77): a plain
+    name, and once picked the languages themselves, "English and Bulgarian"."""
+    assert several_languages_label("") == "Two or more languages…"
+    assert several_languages_label("en,bg") == "English and Bulgarian"
+
+
+def test_one_language_kept_for_the_window_isnt_a_second_entry_for_it():
+    """Picking one language in the window keeps it for next time: named,
+    the entry would read "Spanish" above "Spanish (Español)"."""
+    assert several_languages_label("es") == "Two or more languages…"
 
 
 def test_the_setup_line_says_which_language():
     assert language_summary({"language_mode": "auto"}) == "detects the language"
     assert language_summary({"language_mode": "manual", "language": "es"}) == "Spanish"
-    assert language_summary({"language_mode": "auto", "auto_languages": "en,de"}) == "English, German"
+    assert language_summary({"language_mode": "auto", "auto_languages": "en,de"}) == "English and German"

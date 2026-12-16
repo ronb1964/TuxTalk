@@ -2,7 +2,7 @@
 
 GTK picks the next entry the moment an arrow key is pressed on a closed
 dropdown. Some entries start a setup when picked (large-v3 and CUDA offer a
-download, Several languages opens its list) and put the old choice back, so
+download, Two or more languages opens its list) and put the old choice back, so
 with the arrow keys the entries past them could never be reached. The arrow,
 Page and Home/End keys open the list instead, where they move as usual.
 """
@@ -147,13 +147,13 @@ def no_setups(monkeypatch):
     monkeypatch.setattr(SpeechSection, "_on_device_changed",
                         lambda self, combo: started.append("device setup"))
     monkeypatch.setattr(LanguageRow, "pick_several",
-                        lambda self: started.append("Several languages") or False)
+                        lambda self: started.append("Two or more languages") or False)
     return started
 
 
 def test_the_model_device_and_language_dropdowns_open_from_the_keyboard(shown, no_setups):
     """From Parakeet, Up picked large-v3 and opened its CUDA setup; from CPU,
-    Down picked CUDA; End on Language opened Several languages."""
+    Down picked CUDA; End on Language opened Two or more languages."""
     speech, grid = _speech("parakeet-v3", "cpu")
     shown(grid)
     speech.model_combo.get_ancestor(Gtk.Revealer).set_reveal_child(True)    # the fold opened

@@ -35,7 +35,8 @@ def test_the_setting_is_written_in_the_pickers_order():
 @pytest.mark.parametrize("codes, shown", [
     ((), "Any language"),
     (("en",), "English"),
-    (("en", "es"), "English, Spanish"),
+    (("en", "bg"), "English and Bulgarian"),
+    (("en", "es", "fr"), "English, Spanish and French"),
     (("en", "es", "fr", "de", "it"), "English, Spanish, French and 2 more"),
 ])
 def test_describe(codes, shown):

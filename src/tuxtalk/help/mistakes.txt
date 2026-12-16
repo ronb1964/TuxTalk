@@ -61,7 +61,7 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
   • Use the setup TuxTalk recommends: <b>Use Recommended</b> in Preferences → General,
     or TuxTalk menu → Performance → Recommended for this computer.
   • Speak more than one language and it picks the wrong one? Preferences → General
-    → Change model, device or language → Language: pick yours, or "Several
+    → Change model, device or language → Language: pick yours, or "Two or more
     languages", right under Detect automatically, to tick the ones you speak.
     Whisper then picks only from those. Parakeet always works out the language
     by itself, so with it the setting mostly tells TuxTalk which languages'
@@ -69,6 +69,6 @@ user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, 
   • An address or a short word typed in Russian or Greek letters? Parakeet picks
     the language by itself, but it keeps to the letters of your languages: the
     ones chosen there, else the one picked at setup, else your desktop's. If you
-    also dictate in Russian, Ukrainian, Bulgarian or Greek, pick "Several languages"
-    and tick it with your others, or what you say in it can come out as a few wrong
-    Latin letters.
+    also dictate in Russian, Ukrainian, Bulgarian or Greek, pick "Two or more
+    languages" and tick it with your others, or what you say in it can come out as
+    a few wrong Latin letters.

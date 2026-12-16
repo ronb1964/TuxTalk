@@ -85,7 +85,7 @@ def test_several_languages_comes_right_under_detect_automatically(monkeypatch):
 
 
 def test_a_new_several_languages_label_doesnt_reopen_the_picker(monkeypatch):
-    """Relabelling the selected "Several: ..." entry fires "changed"; while it
+    """Relabelling the selected "English and Spanish" entry fires "changed"; while it
     does, the Language handler must see a refill, not a new pick (Codex
     review of 0.17, the same loop as the CUDA label)."""
     w = _build(monkeypatch, "small", "cpu")
@@ -101,17 +101,17 @@ def test_a_new_several_languages_label_doesnt_reopen_the_picker(monkeypatch):
 
 def test_detect_automatically_stops_the_several_entry_naming_the_old_list(monkeypatch):
     """Back to Detect automatically, the saved list is cleared and the
-    Several entry stops naming it: it kept "Several: English, German…"
-    until Preferences was opened again."""
+    Two or more languages entry stops naming it: it kept naming English
+    and German until Preferences was opened again."""
     w = _build(monkeypatch, "parakeet-v3", "vulkan")
     language = _speech(w).language
     monkeypatch.setitem(w.config, "auto_languages", "en,de")
     language.choice = prefs_language.SEVERAL_LANGUAGES
     language.fill()
-    assert _entry_labels(language.combo)["several"] == "Several: English, German…"
+    assert _entry_labels(language.combo)["several"] == "English and German"
     language.combo.set_active_id("auto")
     assert w.config["auto_languages"] == ""
-    assert _entry_labels(language.combo)["several"] == "Several languages…"
+    assert _entry_labels(language.combo)["several"] == "Two or more languages…"
     w.window.destroy()
 
 
@@ -122,7 +122,7 @@ def test_unticking_every_language_clears_the_several_label_too(monkeypatch):
     language.fill()
     monkeypatch.setattr(type(language), "_ask_languages", lambda self, chosen: [])
     assert language.pick_several() is True
-    assert _entry_labels(language.combo)["several"] == "Several languages…"
+    assert _entry_labels(language.combo)["several"] == "Two or more languages…"
     assert language.combo.get_active_id() == "auto"
     w.window.destroy()
 
@@ -144,14 +144,15 @@ def test_ticking_one_language_is_what_the_window_ticks_next_time(monkeypatch):
     assert language.combo.get_active_id() == "es"
     language.pick_several()
     assert asked[1] == {"es"}
-    assert _entry_labels(language.combo)["several"] == "Several: Spanish…"
+    assert _entry_labels(language.combo)["several"] == "Two or more languages…"
     w.window.destroy()
 
 
 def test_hovering_the_dropdown_or_change_list_explains_several_languages(monkeypatch):
     w = _build(monkeypatch, "parakeet-v3", "vulkan")
     language = _speech(w).language
-    assert "Several languages:" in language.combo.get_tooltip_text()
-    assert "Tick the languages Several languages picks from" in \
-        language.several_button.get_tooltip_text()
+    assert "Two or more languages:" in language.combo.get_tooltip_text()
+    assert "Tick the languages you dictate in" in language.several_button.get_tooltip_text()
+    # "Change…" says what it changes to a screen reader too.
+    assert language.several_button.get_accessible().get_name() == "Change the languages"
     w.window.destroy()

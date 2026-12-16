@@ -3,9 +3,10 @@ commands are said in.
 
 The Language dropdown stands for three settings (language_mode, language,
 auto_languages), which keep their meaning, so older configs and backups read
-the same. Its second entry, Several languages, holds auto-detect to a list
-ticked in a window of its own: the Whisper models pick only from it, and
-Parakeet keeps to its languages' alphabets.
+the same. Its second entry, Two or more languages, holds auto-detect to a
+list ticked in a window of its own: the Whisper models pick only from it,
+and Parakeet keeps to its languages' alphabets. Once picked, the entry
+names them: "English and Bulgarian".
 """
 import gi
 gi.require_version("Gtk", "3.0")
@@ -20,8 +21,8 @@ SEVERAL_LANGUAGES = "several"
 LANGUAGE_TIP = ("The language you speak.\n"
                 "Detect automatically works for most people. Picking your language\n"
                 "makes it a little faster, and it never takes you for another one.\n"
-                "Several languages: Whisper picks only from the ones you tick,\n"
-                "Parakeet keeps to their alphabets.\n"
+                "Two or more languages: Whisper picks only from the ones you\n"
+                "tick, Parakeet keeps to their alphabets.\n"
                 "Parakeet always works out the language itself, so with it this\n"
                 "mostly tells TuxTalk which languages' rules to use for capitals\n"
                 "and numbers.")
@@ -47,17 +48,20 @@ def apply_language_choice(config, choice):
 
 
 def several_languages_label(setting):
-    """"Several: English, Spanish…", or "Several languages…" before any are picked."""
+    """"English and Spanish", or "Two or more languages…" before two are
+    picked (one is kept after picking it alone, for the window to tick next
+    time: named, it would read as a second entry for that language). Once
+    picked, the Change… button beside it opens the list."""
     from . import language_limit
     codes = language_limit.parse(setting)
-    if not codes:
-        return "Several languages…"
-    return f"Several: {language_limit.describe(codes)}…"
+    if len(codes) < 2:
+        return "Two or more languages…"
+    return language_limit.describe(codes)
 
 
 def language_summary(config):
-    """The language part of the setup line: "English", "English, Spanish",
-    or "detects the language"."""
+    """The language part of the setup line: "English", "English and
+    Spanish", or "detects the language"."""
     from . import language_limit
     from .recommend import language_name
     choice = language_choice(config)
@@ -69,9 +73,9 @@ def language_summary(config):
 
 
 class LanguageRow(Tab):
-    """The Language dropdown and its "Change list…" button, in the speech
+    """The Language dropdown and its "Change…" button, in the speech
     settings. *selected_model* tells it the model the Model dropdown shows;
-    *on_picked* runs once a new list of several languages is chosen, for the
+    *on_picked* runs once a new list of languages is chosen, for the
     warnings that depend on it."""
 
     def __init__(self, win, selected_model, on_picked):
@@ -89,17 +93,19 @@ class LanguageRow(Tab):
         grid.attach(label, 0, row, 1, 1)
         self.combo = dropdown(Gtk.ComboBoxText())
         # A dropdown's entries can't each have a tooltip: the dropdown and its
-        # Change list… button explain Several languages as the label does.
+        # Change… button explain Two or more languages as the label does.
         self.combo.set_tooltip_text(LANGUAGE_TIP)
         label.set_mnemonic_widget(self.combo)
         self.fill()
         self.combo.connect("changed", self._on_changed)
         # Picking the entry already selected does nothing, so the list of
-        # several languages gets its own button, shown only with that entry.
-        self.several_button = Gtk.Button(label="Change list…")
+        # languages gets its own button, shown only with that entry.
+        self.several_button = Gtk.Button(label="Change…")
+        # "Change…" alone says what to a screen reader only beside the list.
+        self.several_button.get_accessible().set_name("Change the languages")
         self.several_button.set_tooltip_text(
-            "Tick the languages Several languages picks from: Whisper picks only from\n"
-            "them, Parakeet keeps to their alphabets.")
+            "Tick the languages you dictate in: Whisper picks only from them,\n"
+            "Parakeet keeps to their alphabets.")
         self.several_button.set_no_show_all(True)
         self.several_button.connect("clicked", lambda _b: self.pick_several())
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -108,12 +114,12 @@ class LanguageRow(Tab):
         grid.attach(box, 1, row, 1, 1)
 
     def show_list_button(self):
-        """Show Change list… with Several languages."""
+        """Show Change… with Two or more languages."""
         self.several_button.set_visible(self.choice == SEVERAL_LANGUAGES)
 
     def fill(self):
         """(Re)build the entries and select the current choice.
-        Several languages is there with Parakeet too: it picks the language
+        Two or more languages is there with Parakeet too: it picks the language
         itself, but keeps to the ticked languages' alphabets, so someone who
         speaks English and Russian ticks both to keep Russian letters."""
         from . import recommend
@@ -153,8 +159,8 @@ class LanguageRow(Tab):
         self.choice = choice
 
     def _on_changed(self, combo):
-        """A language picked: written into the settings; Several languages
-        opens its list first."""
+        """A language picked: written into the settings; Two or more
+        languages opens its list first."""
         if self.filling:
             return
         choice = combo.get_active_id()
@@ -195,7 +201,7 @@ class LanguageRow(Tab):
         return True
 
     def _relabel_several(self):
-        """Name the languages now ticked in the Several entry."""
+        """Name the languages now ticked in the Two or more languages entry."""
         label = several_languages_label(self.config.get("auto_languages", ""))
         # While the row changes, a handler must see a refill, not a pick: one
         # taken for a pick would open the picker again (as the CUDA label looped).
@@ -208,10 +214,10 @@ class LanguageRow(Tab):
             self.filling = False
 
     def _ask_languages(self, chosen):
-        """The Several Languages window, with *chosen* ticked: the codes
+        """The Two or More Languages window, with *chosen* ticked: the codes
         ticked at OK, or None when cancelled."""
         from . import language_limit
-        dialog = Gtk.Dialog(title="Several Languages", transient_for=self.window, modal=True)
+        dialog = Gtk.Dialog(title="Two or More Languages", transient_for=self.window, modal=True)
         dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
         dialog.add_button("OK", Gtk.ResponseType.OK)
         dialog.set_default_response(Gtk.ResponseType.OK)
@@ -230,7 +236,7 @@ class LanguageRow(Tab):
             dialog.destroy()
 
     def _fill_language_window(self, box, chosen):
-        """The Several Languages window's text and ticks, in *box*: {code: tick}."""
+        """The Two or More Languages window's text and ticks, in *box*: {code: tick}."""
         from . import recommend
 
         def wrapped(markup):

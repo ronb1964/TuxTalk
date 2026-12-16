@@ -5,7 +5,7 @@ dictation it can pick the wrong one: Spanish heard as French, a one-word
 English "Okay" heard as Welsh, and the words then come out in that language.
 Someone who only ever speaks English and Spanish can tick those two
 (Preferences → General → Change model, device or language → Language →
-Several languages), and the detection is then held to them.
+Two or more languages), and the detection is then held to them.
 
 Whisper scores every language before it writes a word, so the limit costs
 nothing while it guesses right: the dictation goes ahead as detected. Only
@@ -26,6 +26,7 @@ is used instead where it does.
 """
 from . import recommend
 from .logger import setup_logger
+from .plain_words import listed
 from .recommend import LANGUAGES
 
 logger = setup_logger(__name__)
@@ -112,14 +113,13 @@ def to_setting(codes):
 
 
 def describe(codes, limit=3):
-    """How Preferences shows a list: "Any language", "English, Spanish",
-    or "English, Spanish, French and 2 more"."""
-    from .recommend import language_name
+    """How Preferences shows a list: "Any language", "English and Spanish",
+    "English, Spanish and French", or "English, Spanish, French and 2 more"."""
     if not codes:
         return "Any language"
-    names = [language_name(c) for c in codes]
+    names = [recommend.language_name(c) for c in codes]
     if len(names) <= limit:
-        return ", ".join(names)
+        return listed(names)
     return f"{', '.join(names[:limit])} and {len(names) - limit} more"
 
 

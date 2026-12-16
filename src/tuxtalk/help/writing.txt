@@ -98,7 +98,7 @@ you said).
     "das Gut") goes small too: add it to Your Words to keep its capital.
   • A word or two said on their own can't tell the speech model which language
     they are, so TuxTalk looks at the sentence they go into. Where you dictate in
-    English and German (both ticked under Several languages, or Detect
+    English and German (both ticked under Two or more languages, or Detect
     automatically), English text around the cursor gets English's rules and German
     text German's: "very" goes small in "Thank you very much", "ganz" in "schon
     ganz gut". Where it can't tell, an English word like "very" or "so" still goes

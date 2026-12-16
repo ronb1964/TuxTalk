@@ -112,9 +112,11 @@ before 0.15.0, so older entries use that name.
   it does with Parakeet, which works out the language by itself: it tells
   TuxTalk which languages' rules to use. Thanks to sxe (#71).
 
-- Several languages is now right under Detect automatically in the
-  Language list, not at the bottom below 35 languages, where people who
-  dictate in two never saw it. Thanks to sxe (#71).
+- "Several languages" is now called "Two or more languages" and sits right
+  under Detect automatically in the Language list, not at the bottom below
+  35 languages, where people who dictate in two never saw it. Once picked,
+  the list says what you chose, "English and Bulgarian", with a Change…
+  button beside it. Thanks to sxe (#71) and Rumen Petrov (#77).
 
 - Dictating next to German quotation marks fits the sentence: no space
   goes in after an opening „, and after a quotation that ends a sentence
