@@ -225,21 +225,10 @@ def _end_of_sentence(text: str, i: int) -> int:
 
 
 def calculate_undo_length(text: str, undo_type: str, count: int = 1) -> int:
-    """
-    Calculate how many characters to delete based on undo type and count.
-
-    For counted undos ("delete last 3 sentences"), iterates the single-unit
-    logic N times, accumulating the cut length. Clamps to what's available —
-    "delete last 50 words" on a 3-word buffer just removes those 3 words.
-
-    Args:
-        text: The last inserted text
-        undo_type: 'word', 'sentence', 'paragraph', or 'everything'
-        count: how many units to remove (ignored for 'everything')
-
-    Returns:
-        Number of characters to delete (backspaces to send)
-    """
+    """How many characters to delete (backspaces to send) from the end of
+    *text*, the last dictation typed, to take back *count* of *undo_type*:
+    'word', 'sentence', 'paragraph' or 'everything' (no count). Never more
+    than there is: "delete last 50 words" after three words deletes three."""
     if not text or count < 1:
         return 0
 

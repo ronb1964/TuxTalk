@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
-"""
-The first-run welcome screen: what TuxTalk does, the setup recommended for
+"""The first-run welcome screen: what TuxTalk does, the setup recommended for
 this computer, and the setup steps it still needs.
 
 The welcome screen adapts to the computer: every one gets the
@@ -1304,18 +1302,12 @@ class WelcomeDialog:
         return True
 
     def run(self):
-        """
-        Show the dialog and return user selections.
-
-        Returns:
-            dict: User selections with keys:
-                - 'install_extension': bool (if GNOME detected)
-                - 'model', 'device', 'dictation_language': the setup the
-                  recommendation card shows (absent on an unsupported desktop)
-                - 'continue': bool (True if user clicked "Set it up")
-                - 'quit': bool (the unsupported desktop's Quit TuxTalk)
-                - 'needs_restart': bool (Fix Typing used the "input" group)
-        """
+        """Show the welcome screen and return what was picked:
+        'install_extension' (on GNOME); 'model', 'device' and
+        'dictation_language', the setup the recommendation card shows
+        (absent on an unsupported desktop); 'continue', True for "Set it
+        up"; 'quit', the unsupported desktop's Quit TuxTalk; and
+        'needs_restart', when Fix Typing used the "input" group."""
         self.dialog.set_opacity(0.0)
         self.dialog.show_all()
         fade_in(self.dialog)

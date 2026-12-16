@@ -89,21 +89,11 @@ def _command_pattern(phrase: str) -> str:
 
 def apply(text: str, custom_commands: dict[str, str],
           your_words=()) -> tuple[str, dict[str, str]]:
-    """
-    Apply user-defined *custom_commands* to the transcribed text.
-
-    Replaces spoken phrases with their configured replacements.
-    Uses case-insensitive matching with word boundaries to avoid
-    accidental replacements within longer words.
-
-    If a replacement value is wrapped in double quotes (e.g. "Hello, world!"),
-    the quotes are stripped and the text is protected from normalization by
-    substituting a placeholder token. The caller must restore these tokens
-    after normalize_text() runs (restore_protected).
-
-    Returns:
-        Tuple of (processed text, protected dict mapping placeholder → literal text)
-    """
+    """*text* with each spoken phrase of *custom_commands* replaced by its
+    snippet, matched whole words, in any case. A snippet in double quotes
+    ("Hello, world!") goes in without them, as a placeholder that
+    normalize_text leaves alone. Returns (the text, {placeholder: snippet}),
+    for restore_protected to put the snippets back afterwards."""
     if not custom_commands or not text:
         return text, {}
 

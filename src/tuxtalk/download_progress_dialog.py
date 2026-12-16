@@ -1,9 +1,6 @@
-#!/usr/bin/env python3
-"""
-Unified Download Progress Dialog for TuxTalk
-Shows one or more downloads (the Vulkan engine, speech models, CUDA libraries,
-the GNOME extension) in one window, each with its own progress bar and Cancel,
-and Preferences' CUDA download window built on it.
+"""The download window: one or more downloads (the Vulkan engine, speech
+models, CUDA libraries, the GNOME extension) in one window, each with its own
+progress bar and Cancel, and Preferences' CUDA download window built on it.
 """
 
 import threading
@@ -74,20 +71,13 @@ class DownloadTask:
     """Represents a single download task with progress tracking."""
 
     def __init__(self, name, size_text, download_func, can_stop=True):
-        """
-        Initialize a download task.
-
-        Args:
-            name: Display name (e.g., "CUDA Libraries")
-            size_text: Size indicator (e.g., "~585 MB")
-            download_func: Function that performs the download
-                          Should accept (progress_callback, cancel_event) args
-                          progress_callback signature: func(message, percent)
-            can_stop: False for work that ignores cancel_event (the GNOME
-                      extension's install, a moment long): its button reads
-                      "Can't stop", greyed, rather than a Cancel that would
-                      only say "Cancelled" while it went on.
-        """
+        """The download *name* ("CUDA Libraries"), shown with *size_text*
+        ("~585 MB"). *download_func(progress_callback, cancel_event)* does
+        it, calling progress_callback(message, percent) as it goes.
+        *can_stop* is False for work that ignores cancel_event (the GNOME
+        extension's install, a moment long): its button reads "Can't stop",
+        greyed, rather than a Cancel that would only say "Cancelled" while
+        it went on."""
         self.name = name
         self.can_stop = can_stop
         self.size_text = size_text
@@ -106,14 +96,8 @@ class UnifiedDownloadDialog:
     """
 
     def __init__(self, parent=None, title=None, description=None):
-        """
-        Initialize the unified download dialog.
-
-        Args:
-            parent: Optional parent window for the dialog
-            title: Optional custom title shown at the top of the dialog
-            description: Optional custom description shown below the title
-        """
+        """The window, over *parent* if given, with its own *title* and the
+        *description* below it if given."""
         self.parent = parent
         self.tasks = []
         self.task_widgets = {}  # Maps task to its UI widgets
@@ -376,13 +360,9 @@ class UnifiedDownloadDialog:
         thread.start()
 
     def run(self):
-        """
-        Show the dialog and run all download tasks.
-
-        Returns:
-            dict: {task name: {'success': bool, 'cancelled': bool,
-                   'completed': bool}}, read with succeeded()
-        """
+        """Show the window and run every download. Returns {task name:
+        {'success': bool, 'cancelled': bool, 'completed': bool}}, read with
+        succeeded()."""
         if not self.tasks:
             logger.warning("No download tasks to run")
             return {}
@@ -508,22 +488,11 @@ def _say_how_the_cuda_download_went(parent, success, on_success_callback):
 
 def show_unified_download_dialog(cuda=False, extension=False, model=None, parent=None,
                                   title=None, description=None):
-    """
-    Convenience function to show unified download dialog.
-
-    Args:
-        cuda: Whether to download CUDA libraries
-        extension: Whether to install GNOME extension
-        model: Optional model name to download (e.g. "large-v3"). Files are fetched to
-               HuggingFace cache only — the model is NOT loaded into memory here.
-        parent: Optional parent window
-        title: Optional dialog title override
-        description: Optional description text override (shown below the title)
-
-    Returns:
-        dict: Download results keyed by task name, each with keys:
-              'success' (bool), 'cancelled' (bool), 'completed' (bool)
-    """
+    """Download what's asked in one window: the CUDA libraries (*cuda*), the
+    GNOME extension (*extension*) and the speech *model* ("large-v3"), whose
+    files go to the HuggingFace cache without loading it. *parent*, *title*
+    and *description* as for UnifiedDownloadDialog. Returns its run()'s
+    results."""
     # Build default title/description when downloading CUDA + a model together
     if title is None and cuda and model:
         title = f"Downloading {model} and CUDA"

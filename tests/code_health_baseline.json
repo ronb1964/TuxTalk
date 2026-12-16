@@ -4,7 +4,7 @@
   "global": 152,
   "import_cycle": 47,
   "import_inside": 992,
-  "long_function_docstring": 64,
+  "long_function_docstring": 53,
   "long_module_docstring": 13,
   "near_duplicate": 3
  },

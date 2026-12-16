@@ -58,25 +58,13 @@ def download_update(
     progress_callback: Optional[Callable[[str, int], None]] = None,
     checksums_url: Optional[str] = None,
 ) -> Optional[Downloaded]:
-    """
-    Download an update file with progress tracking and integrity checks.
-
-    The file is downloaded to a temp name and only renamed into place after
-    the size matches Content-Length and the sha256 matches the release's
-    SHA256SUMS.txt. A truncated, corrupted or unchecked download can
-    therefore never be handed to the installer. Why one failed is said last
-    to *progress_callback*, at 0 %.
-
-    Args:
-        url: Download URL
-        filename: Name for saved file
-        progress_callback: Optional function(message, percent) for progress updates
-        checksums_url: URL of the release's SHA256SUMS.txt asset; without
-            one nothing is downloaded
-
-    Returns:
-        Downloaded: the file and its checked SHA256, or None if failed
-    """
+    """Download the update at *url* as *filename*, under a temporary name
+    until its size matches Content-Length and its SHA256 the release's
+    SHA256SUMS.txt at *checksums_url* (without one nothing is downloaded), so
+    a cut-off, damaged or unchecked file never reaches the installer.
+    *progress_callback(message, percent)*, if given, hears how it goes, and
+    last why it failed, at 0 %. Returns the file and its checked SHA256, or
+    None."""
     from .download_utils import download_file, remove_stale_files
 
     try:
@@ -468,19 +456,12 @@ def install_appimage_update(
     downloaded_path: str,
     progress_callback: Optional[Callable[[str, int], None]] = None
 ) -> Tuple[bool, str]:
-    """
-    Install a downloaded AppImage update at APPIMAGE_PATH
-    (~/AppImages/TuxTalk.AppImage). It does NOT restart anything: only the
-    tray can do that cleanly (its restart_app stops the dictation service,
-    then starts the new copy), so the caller asks the tray afterwards.
-
-    Args:
-        downloaded_path: Path to the downloaded AppImage
-        progress_callback: Optional function(message, percent) for progress updates
-
-    Returns:
-        Tuple[bool, str]: (success, message)
-    """
+    """Put the downloaded AppImage *downloaded_path* in place at
+    APPIMAGE_PATH (~/AppImages/TuxTalk.AppImage), telling
+    *progress_callback(message, percent)* if given. Returns (whether it
+    worked, a message). Nothing is restarted: only the tray does that
+    cleanly (restart_app stops the dictation service, then starts the new
+    copy), so the caller asks it afterwards."""
     try:
         if progress_callback:
             progress_callback("Installing update...", 90)
@@ -524,12 +505,8 @@ def install_appimage_update(
 
 
 def copy_appimage_to_standard_location() -> Tuple[bool, str]:
-    """
-    Copy the currently running AppImage to the standard location.
-
-    Returns:
-        Tuple[bool, str]: (success, message)
-    """
+    """Copy the AppImage running to ~/AppImages/TuxTalk.AppImage. Returns
+    (whether it worked, a message)."""
     current_path = installation.get_running_appimage_path()
     if not current_path:
         return (False, "Not running from an AppImage.")
@@ -553,16 +530,9 @@ def copy_appimage_to_standard_location() -> Tuple[bool, str]:
 
 
 def check_just_updated() -> Optional[str]:
-    """
-    Check if the app was just updated and return the previous version.
-
-    This checks for a flag file written by install_appimage_update()
-    before the app restarted. If found, the flag is deleted and the
-    previous version is returned so a notification can be shown.
-
-    Returns:
-        str: Previous version string if just updated, None otherwise
-    """
+    """The version before an update just installed, for its notice, or
+    None. install_appimage_update leaves a marker file saying it before the
+    restart; it's deleted once read."""
     # A 0.14.x (TalkType) updater leaves the marker under the old name.
     for marker in (".tuxtalk_just_updated", ".talktype_just_updated"):
         just_updated_file = os.path.join(installation.APPIMAGE_DIR, marker)

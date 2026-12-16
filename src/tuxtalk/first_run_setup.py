@@ -305,14 +305,10 @@ def _offer_kde_notification_help():
 
 
 def show_welcome_and_install():
-    """
-    Run first-run setup from start to end: the welcome screen, the GNOME
+    """Run first-run setup from start to end: the welcome screen, the GNOME
     extension if ticked, the hotkey test, the speech model, the AppImage put
     in place and Setup Complete. The tray's entry point for a first run.
-
-    Returns:
-        dict: WelcomeDialog.run()'s result, or None when it failed
-    """
+    Returns WelcomeDialog.run()'s result, or None when it failed."""
     result = show_welcome_dialog()
     if result is None:
         return None                 # failed; show_welcome_dialog logged why

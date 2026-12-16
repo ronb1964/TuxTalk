@@ -45,22 +45,11 @@ def line_breaks_for(text: str, window_class) -> str:
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
-    """
-    Decide between typing and pasting for this dictation.
-
-    Args:
-        injection_mode: User's configured mode ("type", "type_only", "paste" or
-            "auto"; "type_only" types, and keyboard_output keeps it off the
-            clipboard)
-
-    Returns:
-        Tuple of (actual_mode, reason)
-        - actual_mode: "type" or "paste" (what to actually use)
-        - reason: str (explanation for logging)
-
-    Auto pastes on Wayland: the paste keystroke is picked per paste from the
-    focused window's class (Ctrl+Shift+V in a terminal). It types on X11.
-    """
+    """("type" or "paste", the reason, for the log) for this dictation, from
+    the *injection_mode* setting: "type", "type_only" (typed, and
+    keyboard_output keeps it off the clipboard), "paste" or "auto". Auto
+    pastes on Wayland, with the paste keys picked for the focused window
+    (Ctrl+Shift+V in a terminal), and types on X11."""
     # Inside a Flatpak, clipboard-paste needs wl-copy (not bundled) and the libei
     # output backend types directly — always type, never attempt paste.
     if os.environ.get("FLATPAK_ID"):

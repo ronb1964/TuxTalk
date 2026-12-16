@@ -273,22 +273,13 @@ def _text_area(content):
 def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
                                needs_restart=False, extension_installed=False,
                                model_ready=True):
-    """
-    Show the final setup complete dialog after model download.
-    Tells the user they're ready to start dictating.
-
-    Args:
-        appimage_installed: True if AppImage was copied to ~/AppImages/
-        launcher_created: True if desktop launcher was created
-        needs_restart: True if permissions were changed this run and a restart
-            is required before typing/hotkeys work. Only then are the restart
-            reminder and "Restart computer now" button shown.
-        extension_installed: True if the GNOME extension was installed, which
-            starts working after logging out and back in.
-        model_ready: False when no speech model was downloaded (cancelled,
-            or no download worked). The screen then says so instead of
-            "ready to use".
-    """
+    """Show Setup Complete, the last first-run screen: ready to dictate. It
+    says where the AppImage went (*appimage_installed*, to ~/AppImages/) and
+    that a launcher was made (*launcher_created*); with *needs_restart*
+    (typing and hotkey permissions changed this run) it asks for a restart
+    and offers "Restart computer now"; with *extension_installed*, that the
+    GNOME extension works after logging out and in. Without *model_ready*
+    (no speech model downloaded) it says so instead of "ready to use"."""
     from .window_fit import fit_dialog_to_screen
     dialog = Gtk.Dialog(title="TuxTalk - Ready!" if model_ready else "TuxTalk - Setup Complete")
     dialog.set_border_width(0)

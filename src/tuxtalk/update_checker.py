@@ -1,9 +1,5 @@
-#!/usr/bin/env python3
-"""
-Update checker for TuxTalk
-
-Asks GitHub whether a newer TuxTalk (and GNOME extension) has been released,
-and fetches a release's notes. Putting an update in place is update_install;
+"""Asks GitHub whether a newer TuxTalk (and GNOME extension) has been
+released, and fetches a release's notes. Putting an update in place is update_install;
 how this TuxTalk was installed is installation.
 """
 
@@ -29,25 +25,14 @@ GITHUB_RAW_URL = "https://raw.githubusercontent.com/ronb1964/TuxTalk"
 
 
 def get_current_version() -> str:
-    """
-    Get current TuxTalk version.
-
-    Returns:
-        str: Version string like "0.4.0"
-    """
+    """This TuxTalk's version ("0.28.0")."""
     from . import __version__
     return __version__
 
 
 def get_extension_version() -> Optional[int]:
-    """
-    Get installed GNOME extension version.
-
-    Reads version from the installed extension's metadata.json file.
-
-    Returns:
-        int: Version number (e.g., 2), or None if not installed
-    """
+    """The installed GNOME extension's version (2), from its metadata.json;
+    None when it isn't installed."""
     ext_path = Path(gnome_extensions.extension_folder(EXTENSION_UUID)) / "metadata.json"
 
     if not ext_path.exists():
@@ -63,16 +48,8 @@ def get_extension_version() -> Optional[int]:
 
 
 def compare_versions(current: str, latest: str) -> bool:
-    """
-    Compare semantic versions.
-
-    Args:
-        current: Current version string (e.g., "0.4.0")
-        latest: Latest version string (e.g., "0.5.0")
-
-    Returns:
-        bool: True if latest > current
-    """
+    """Whether the version *latest* ("v0.5.0") is newer than *current*
+    ("0.4.0")."""
     def parse_version(v: str) -> Tuple[int, ...]:
         """Parse version string to tuple of integers."""
         # Remove 'v' prefix if present
@@ -92,18 +69,9 @@ def compare_versions(current: str, latest: str) -> bool:
 
 
 def fetch_extension_version_from_release(tag: str) -> Optional[int]:
-    """
-    Fetch extension version from GitHub for a specific release tag.
-
-    This allows us to compare the installed extension version with the
-    version in the release, to determine if extension reinstall is needed.
-
-    Args:
-        tag: Release tag (e.g., "v0.5.0")
-
-    Returns:
-        int: Extension version number, or None if fetch failed
-    """
+    """The GNOME extension's version in the release tagged *tag* ("v0.5.0"),
+    from its metadata.json on GitHub, to compare with the installed one;
+    None when it couldn't be read."""
     # URL to the extension metadata.json in the repo at the given tag
     metadata_url = f"{GITHUB_RAW_URL}/{tag}/gnome-extension/{EXTENSION_UUID}/metadata.json"
 
@@ -126,15 +94,9 @@ def fetch_extension_version_from_release(tag: str) -> Optional[int]:
 
 
 def fetch_release_by_tag(tag: str) -> Optional[dict]:
-    """
-    Fetch release info for a specific version tag.
-
-    Args:
-        tag: Version tag (e.g., "v0.5.1")
-
-    Returns:
-        dict: Release info with body (release notes) and html_url, or None if failed
-    """
+    """The GitHub release tagged *tag* ("v0.5.1", the v optional): its
+    notes ("body") and its page ("html_url"); None when it couldn't be
+    read."""
     # Ensure tag has 'v' prefix
     if not tag.startswith("v"):
         tag = f"v{tag}"
@@ -192,19 +154,11 @@ def _fetch_failure_message():
 
 
 def fetch_latest_release() -> Optional[dict]:
-    """
-    Fetch latest release info from GitHub API.
-
-    Returns:
-        dict: Release info with keys:
-            - tag_name: Version tag (e.g., "v0.5.0")
-            - body: Release notes markdown
-            - html_url: URL to release page
-            - appimage_url, appimage_name: the AppImage (if found)
-            - deb_url, deb_name, rpm_url, rpm_name: the packages (if found)
-            - checksums_url: the release's SHA256SUMS.txt (if found)
-        None: If fetch failed
-    """
+    """The latest GitHub release: "tag_name" ("v0.5.0"), "body" (its notes,
+    in markdown), "html_url" (its page), and those it has of
+    "appimage_url" and "appimage_name", "deb_url", "deb_name", "rpm_url",
+    "rpm_name" and "checksums_url" (SHA256SUMS.txt). None when it couldn't
+    be read."""
     try:
         # Create request with User-Agent (GitHub requires this)
         request = urllib.request.Request(
@@ -268,24 +222,12 @@ def fetch_latest_release() -> Optional[dict]:
 
 
 def check_for_updates() -> dict:
-    """
-    Check for available updates.
-
-    Main entry point for update checking. Compares current versions
-    against latest GitHub release.
-
-    Returns:
-        dict: Update status with keys:
-            - success: True if check completed successfully
-            - error: Error message if failed
-            - current_version: Current AppImage version
-            - latest_version: Latest available version
-            - update_available: True if AppImage update is available
-            - extension_current: Current extension version (or None)
-            - extension_latest: Latest extension version (parsed from release)
-            - extension_update: True if extension update is available
-            - release: Full release info dict (if successful)
-    """
+    """Compare this TuxTalk and its GNOME extension with the latest GitHub
+    release. Returns "success", and "error" when it failed; this TuxTalk's
+    version and the latest ("current_version", "latest_version") and
+    whether it's newer ("update_available"); the same for the extension
+    ("extension_current", None when not installed, "extension_latest",
+    "extension_update"); and the release itself ("release")."""
     result = {
         "success": False,
         "error": None,
@@ -350,15 +292,8 @@ def open_release_page(url: str):
 
 
 def should_check_today(last_check: str) -> bool:
-    """
-    Determine if we should check for updates (once per day).
-
-    Args:
-        last_check: ISO timestamp string of last check, or empty string
-
-    Returns:
-        bool: True if we should check (no check today or never checked)
-    """
+    """Whether today's update check is still to do: *last_check*, the last
+    one's ISO time, is empty, unreadable or before today."""
     from datetime import datetime, date
 
     if not last_check:
@@ -376,11 +311,6 @@ def should_check_today(last_check: str) -> bool:
 
 
 def get_current_timestamp() -> str:
-    """
-    Get current time as ISO timestamp string.
-
-    Returns:
-        str: Current time in ISO format
-    """
+    """The time now, as an ISO timestamp."""
     from datetime import datetime
     return datetime.now().isoformat()

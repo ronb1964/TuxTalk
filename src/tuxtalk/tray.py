@@ -158,12 +158,8 @@ class DictationTray(ServiceLifecycle, Presets):
                                    else "shown: the GNOME extension is off now"))
 
     def _check_tray_visibility(self) -> bool:
-        """
-        Determine if GTK tray should be visible.
-
-        Returns:
-            bool: True if GTK tray should be shown, False if it should be hidden
-        """
+        """Whether the tray icon shows: not when the GNOME extension is on,
+        since its menu is in the top bar, except in the dev version."""
         # Check for dev mode first - always show in dev mode
         if os.environ.get('DEV_MODE') == '1':
             logger.info("DEV_MODE=1 detected - showing GTK tray for testing")
@@ -300,11 +296,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """The status poll, every second: the icon and the menu follow the
         service, and a start or stop is announced over D-Bus. Only what
         changed is touched, since the desktop is sent every change.
-
-        Args:
-            repeat: If True (default), keeps the GLib timer running.
-                    Pass False for a one-shot update.
-        """
+        *repeat* False makes it a one-off, ending the timer."""
         old_state = self._last_service_state
         new_state = self.is_service_running()
         self.update_menu_display(is_running=new_state)

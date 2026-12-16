@@ -1,6 +1,7 @@
-#!/usr/bin/env python3
-"""
-GNOME Extension installer for TuxTalk
+"""Installs, turns on and removes TuxTalk's GNOME Shell extension, and says
+whether it's installed and on. The dev version installs the checkout's copy;
+otherwise it's downloaded from the latest release and checked against the
+release's SHA256SUMS.txt.
 """
 
 import logging
@@ -67,12 +68,7 @@ def _fetch_extension_sha256() -> str:
 
 
 def is_extension_available() -> bool:
-    """
-    Check if GNOME extension feature is available
-
-    Returns:
-        bool: True if running GNOME desktop
-    """
+    """Whether the extension can be used here: on GNOME."""
     return desktop_detect.is_gnome()
 
 
@@ -158,17 +154,10 @@ def recover_cut_off_install():
 
 
 def install_extension_from_local(source_dir: str, auto_enable: bool = True) -> bool:
-    """
-    Install extension from local directory
-
-    Args:
-        source_dir: Path to extension source directory
-        auto_enable: If True, automatically enable the extension after installation
-
-    Returns:
-        bool: True if successful. Installed but not turned on is a failure:
-        without a tray, the extension's menu is how TuxTalk is used.
-    """
+    """Install the extension from the folder *source_dir*, and turn it on
+    with *auto_enable*. True when that all worked; installed but not turned
+    on is a failure: without a tray, the extension's menu is how TuxTalk is
+    used."""
     try:
         target_dir = gnome_extensions.extension_folder(EXTENSION_UUID)
         os.makedirs(os.path.dirname(target_dir), exist_ok=True)
@@ -198,16 +187,10 @@ def checkout_extension_path() -> Optional[str]:
 
 
 def install_extension(progress_callback: Optional[Callable] = None) -> bool:
-    """
-    Install the GNOME extension: the source checkout's in the dev version,
+    """Install the GNOME extension: the source checkout's in the dev version,
     downloaded from the GitHub release otherwise (or if that copy fails).
-
-    Args:
-        progress_callback: Optional function(message, percent) for progress updates
-
-    Returns:
-        bool: True if successful
-    """
+    *progress_callback(message, percent)*, if given, hears how it goes. True
+    when it's installed and on."""
     report = progress_callback or (lambda message, percent: None)
     if not is_extension_available():
         report("GNOME desktop not detected", 0)
@@ -234,16 +217,10 @@ def install_extension(progress_callback: Optional[Callable] = None) -> bool:
 
 
 def download_and_install_extension(progress_callback: Optional[Callable] = None) -> bool:
-    """
-    Download and install GNOME extension from GitHub release: how the
-    AppImage, .deb and .rpm get it.
-
-    Args:
-        progress_callback: Optional function(message, percent) for progress updates
-
-    Returns:
-        bool: True if successful
-    """
+    """Download the GNOME extension from the GitHub release and install it:
+    how the AppImage, .deb and .rpm get it. *progress_callback(message,
+    percent)*, if given, hears how it goes. True when it's installed and
+    on."""
     import tempfile
     import zipfile
 
@@ -316,22 +293,13 @@ def download_and_install_extension(progress_callback: Optional[Callable] = None)
 
 
 def enable_extension() -> bool:
-    """
-    Enable the TuxTalk GNOME extension
-
-    Returns:
-        bool: True if successful
-    """
+    """Turn the extension on. True when GNOME did."""
     return gnome_extensions.enable_extension(EXTENSION_UUID)
 
 
 def uninstall_extension() -> bool:
-    """
-    Uninstall the TuxTalk GNOME extension
-
-    Returns:
-        bool: True if successful
-    """
+    """Turn the extension off and remove it. True when it was there and is
+    gone."""
     try:
         target_dir = gnome_extensions.extension_folder(EXTENSION_UUID)
 

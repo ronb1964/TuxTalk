@@ -494,13 +494,8 @@ def record_update_check(timestamp: str) -> None:
 
 
 def get_data_dir():
-    """
-    Get the data directory path based on dev mode.
-
-    Returns:
-        str: Path to ~/.local/share/TuxTalk (production) or ~/.local/share/TuxTalk-dev (dev mode).
-             Inside a Flatpak this is the private per-app XDG_DATA_HOME/<DATA_DIR>.
-    """
+    """The data folder: ~/.local/share/TuxTalk, TuxTalk-dev in the dev
+    version; inside a Flatpak, the app's own XDG_DATA_HOME/<DATA_DIR>."""
     return os.path.join(_data_home(), DATA_DIR)
 
 
@@ -513,13 +508,9 @@ CUSTOM_COMMANDS_PATH = os.path.join(_config_home(), CONFIG_DIR, "custom_commands
 _commands_read_failed = False
 
 def load_custom_commands() -> dict[str, str]:
-    """
-    Load custom voice commands from TOML file.
-
-    Returns:
-        dict: Mapping of spoken phrases to replacement text
-              e.g., {"my email": "user@example.com", "signature": "Best regards,\\nAlex"}
-    """
+    """The snippets in custom_commands.toml, each spoken phrase with the
+    text it types ({"my email": "user@example.com"}); none when the file is
+    missing or can't be read (custom_commands_unreadable says which)."""
     global _commands_read_failed
 
     _commands_read_failed = False
@@ -580,17 +571,10 @@ def merge_custom_command_edits(loaded: dict[str, str], edited: dict[str, str],
 
 
 def save_custom_commands(commands: dict[str, str]) -> None:
-    """
-    Save custom voice commands to TOML file.
-
-    Args:
-        commands: Dictionary mapping spoken phrases to replacement text
-
-    Raises:
-        ConfigNotLoadedError: if the existing file could not be read. What the
-            caller is holding is an empty list produced by that failure, not
-            the user's commands, and writing it would delete all of them.
-    """
+    """Write *commands* (each spoken phrase with its text) to
+    custom_commands.toml. Raises ConfigNotLoadedError when the file there
+    couldn't be read: what the caller holds is the empty list that failure
+    gave, not the user's snippets, and writing it would delete them all."""
     if custom_commands_unreadable():
         raise ConfigNotLoadedError(
             f"Refusing to overwrite {CUSTOM_COMMANDS_PATH}: it could not be read, "

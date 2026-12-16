@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Whether this computer has an NVIDIA graphics card and CUDA libraries to run
 the Whisper models on it: TuxTalk's own download (cuda_download) or the
 system's, and whether the installed speech library was built to use them.

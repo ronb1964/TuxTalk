@@ -1,6 +1,4 @@
-#!/usr/bin/env python3
-"""
-TuxTalk's D-Bus service, held by the tray: the GNOME extension's menu and
+"""TuxTalk's D-Bus service, held by the tray: the GNOME extension's menu and
 signals, the focus reports from the KWin script and the extension, and the
 dictation service's calls and questions to the tray.
 """
@@ -628,20 +626,10 @@ class TuxTalkDBusService(dbus.service.Object):
                            latest_version: str, update_available: bool,
                            extension_current: int, extension_latest: int,
                            extension_update: bool, release_url: str, error: str):
-        """
-        Emitted when update check completes.
-
-        Args:
-            success: True if check succeeded
-            current_version: Current AppImage version
-            latest_version: Latest available version
-            update_available: True if AppImage update available
-            extension_current: Installed extension version (-1 if not installed)
-            extension_latest: Latest extension version (-1 if unknown)
-            extension_update: True if extension update available
-            release_url: URL to release page on GitHub
-            error: Error message if check failed
-        """
+        """Sent when an update check ends: whether it worked (*error* says
+        why not), this TuxTalk's version and the latest, the installed
+        extension's version and the latest (-1 for none or unknown), whether
+        each has an update, and the release's page on GitHub."""
         pass
 
     # ==================== Helper Methods ====================
