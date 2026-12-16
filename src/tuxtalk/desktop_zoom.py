@@ -24,7 +24,6 @@ follows the pointer (KWin's zoom.cpp, GNOME and Cinnamon's magnifier.js).
 """
 import configparser
 import json
-import logging
 import math
 import os
 import threading
@@ -33,9 +32,10 @@ from typing import NamedTuple
 from gi.repository import Gio
 
 from . import config, desktop_detect, kwin_desktop
+from .logger import setup_logger
 from .mouse_grid_model import Rect
 
-log = logging.getLogger(__name__)
+log = setup_logger(__name__)
 
 ZOOM = 3.0
 RESTORE_FILE = "zoom-to-restore-{}.json"     # by desktop: kde, gnome, cinnamon

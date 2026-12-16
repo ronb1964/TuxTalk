@@ -353,3 +353,20 @@ def test_an_error_means_launch_and_is_logged(gnome, monkeypatch, caplog):
     with caplog.at_level("INFO"):
         assert app_focus.focus_running(FIREFOX) is False
     assert "the bus went away" in caplog.text
+
+
+def test_an_error_inside_the_kwin_script_is_said_not_taken_for_no_window():
+    """It answered "no window", so the error never reached the log and the
+    app was started again beside the open one with nothing to say why."""
+    from gnome_extension_js import run_kwin_script
+    script = kwin_activate.build_script("firefox", ["firefox"], ":1.42")
+    calls = run_kwin_script(script, """
+        const broken = {normalWindow: true, deleted: false, desktopFileName: "firefox",
+                        resourceClass: "firefox",
+                        set minimized(value) { throw new Error("window gone"); }};
+        workspace.stackingOrder = [broken];
+        load();
+        report(dbusCalls);
+    """)
+    *_, method, error = calls[-1]
+    assert method == "Failed" and "window gone" in error
