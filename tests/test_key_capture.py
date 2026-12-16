@@ -1,7 +1,7 @@
 """Preferences' "Other key or combination…" (CODE_HEALTH 105): a dictation key
 picked by pressing it, Alt+D or Ctrl+Shift+K, beyond what the lists hold."""
 import pytest
-from gi.repository import Gdk
+from gi.repository import Gdk, Gtk
 
 from tuxtalk import prefs_key_capture
 
@@ -45,6 +45,21 @@ def test_a_combination_pressed_becomes_the_hold_key(prefs_window, monkeypatch):
     assert tab.config["hotkey"] == "Alt+D"
     ids = [row[1] for row in tab.hotkey_combo.get_model()]
     assert ids[-2:] == ["Alt+D", "other"]       # kept above "Other…"
+
+
+def test_enter_after_a_key_is_picked_uses_it(monkeypatch):
+    """Focus starts on Cancel: Enter after F9 pressed Cancel and lost the key."""
+    focused = []
+
+    def run(dialog):
+        event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+        event.keyval, event.state = _key("F9"), 0
+        dialog.emit("key-press-event", event)
+        focused.append(dialog.get_focus().get_label())
+        return Gtk.ResponseType.CANCEL
+    monkeypatch.setattr(Gtk.Dialog, "run", run)
+    prefs_key_capture.ask(None, "hold", "", {})
+    assert focused == ["Use This Key"]
 
 
 def test_cancelling_puts_the_key_back(prefs_window, monkeypatch):

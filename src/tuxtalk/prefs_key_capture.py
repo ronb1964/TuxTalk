@@ -146,6 +146,8 @@ def ask(parent, role: str, other: str, config) -> str | None:
             picked[0], about_combos()["held_back"])) or ""
         note.set_text(said)
         use.set_sensitive(why is None)
+        if why is None:
+            use.grab_focus()            # Enter takes the key, as it looks it should
         # GTK3 has no live region: the key and the answer go on both buttons'
         # descriptions, read with whichever has the focus (Use This Key is
         # greyed out after a refusal, so Cancel may be the one).
