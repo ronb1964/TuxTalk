@@ -50,6 +50,8 @@ def _drain():
 
 
 def test_clicking_clear_history_leaves_a_new_item_saying_none(tray_with_history, monkeypatch):
+    """Clear History stays: a recording the engine failed on, kept to try
+    again, has no words in the list and is deleted from here too."""
     menu, entries = tray_with_history
 
     def clear_now(then):
@@ -61,7 +63,7 @@ def test_clicking_clear_history_leaves_a_new_item_saying_none(tray_with_history,
     clear[0].activate()
     _drain()
     assert menu.history_item is not old_item
-    assert _labels(menu.history_item.get_submenu()) == ["No dictations yet"]
+    assert _labels(menu.history_item.get_submenu()) == ["No dictations yet", "", "Clear History"]
 
 
 def test_one_save_of_the_list_makes_one_new_item(tray_with_history, monkeypatch):

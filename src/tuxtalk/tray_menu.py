@@ -322,10 +322,12 @@ class TrayMenu:
                 entry = Gtk.MenuItem(label=preview(text))
                 entry.set_submenu(self._history_entry_submenu(text, index))
                 menu.append(entry)
-            menu.append(Gtk.SeparatorMenuItem())
-            clear_item = Gtk.MenuItem(label=tr("Clear History"))
-            clear_item.connect("activate", lambda _w: self._clear_history())
-            menu.append(clear_item)
+        # Also with no words yet: a recording the engine failed on is kept
+        # for another try, and this is where it's deleted.
+        menu.append(Gtk.SeparatorMenuItem())
+        clear_item = Gtk.MenuItem(label=tr("Clear History"))
+        clear_item.connect("activate", lambda _w: self._clear_history())
+        menu.append(clear_item)
 
         menu.show_all()
 

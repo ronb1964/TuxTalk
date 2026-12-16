@@ -910,43 +910,55 @@ class TuxTalkIndicator extends PanelMenu.Button {
             menu.removeAll();
             // On error `result` is null, so it cannot be destructured.
             const entries = result ? result[0] : null;
-            if (error || !entries || entries.length === 0) {
-                menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                    this._t(error ? 'TuxTalk Not Running' : 'No dictations yet'),
+            if (error || !entries) {
+                menu.addMenuItem(new PopupMenu.PopupMenuItem(this._t('TuxTalk Not Running'),
                     {reactive: false}));
                 return;
             }
-            menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                this._t('Click one to copy it, then press Ctrl+V'), {reactive: false}));
-            // The Paste Last Dictation hotkey, as in the tray's menu. Placed
-            // second when the answer comes; an older tray without the method
-            // just leaves it out.
-            this._proxy?.GetPasteLastHotkeyRemote((res, err) => {
-                const key = (!err && res) ? res[0] : '';
-                if (key && !this._destroyed && request === this._historyRequest)
-                    menu.addMenuItem(new PopupMenu.PopupMenuItem(
-                        this._t('{hotkey} types the newest one again').replace('{hotkey}', key),
-                        {reactive: false}), 1);
-            });
-            for (const text of entries) {
-                // GNOME cannot nest a submenu inside this one (it unfolds in
-                // place), so instead of the tray's hover view each entry shows
-                // up to ~100 characters wrapped onto two lines.
-                const flat = text.split(/\s+/).join(' ');
-                const label = flat.length <= 100 ? flat : `${flat.slice(0, 99).trimEnd()}\u2026`;
-                const item = new PopupMenu.PopupMenuItem(label);
-                item.label.style = 'max-width: 24em;';
-                item.label.clutter_text.line_wrap = true;
-                item.label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-                item.connect('activate', () => {
-                    St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, text);
-                });
-                menu.addMenuItem(item);
-            }
-            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-            menu.addAction(this._t('Clear History'),
-                () => this._proxy?.ClearRecentDictationsRemote());
+            // Clear History also with no words yet: a recording the engine
+            // failed on is kept for another try, and this is where it goes.
+            if (entries.length === 0)
+                this._addClearHistory(menu, 'No dictations yet');
+            else
+                this._fillHistory(menu, entries, request);
         });
+    }
+    _addClearHistory(menu, note) {
+        if (note)
+            menu.addMenuItem(new PopupMenu.PopupMenuItem(this._t(note), {reactive: false}));
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addAction(this._t('Clear History'),
+            () => this._proxy?.ClearRecentDictationsRemote());
+    }
+    _fillHistory(menu, entries, request) {
+        menu.addMenuItem(new PopupMenu.PopupMenuItem(
+            this._t('Click one to copy it, then press Ctrl+V'), {reactive: false}));
+        // The Paste Last Dictation hotkey, as in the tray's menu. Placed
+        // second when the answer comes; an older tray without the method
+        // just leaves it out.
+        this._proxy?.GetPasteLastHotkeyRemote((res, err) => {
+            const key = (!err && res) ? res[0] : '';
+            if (key && !this._destroyed && request === this._historyRequest)
+                menu.addMenuItem(new PopupMenu.PopupMenuItem(
+                    this._t('{hotkey} types the newest one again').replace('{hotkey}', key),
+                    {reactive: false}), 1);
+        });
+        for (const text of entries) {
+            // GNOME cannot nest a submenu inside this one (it unfolds in
+            // place), so instead of the tray's hover view each entry shows
+            // up to ~100 characters wrapped onto two lines.
+            const flat = text.split(/\s+/).join(' ');
+            const label = flat.length <= 100 ? flat : `${flat.slice(0, 99).trimEnd()}\u2026`;
+            const item = new PopupMenu.PopupMenuItem(label);
+            item.label.style = 'max-width: 24em;';
+            item.label.clutter_text.line_wrap = true;
+            item.label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+            item.connect('activate', () => {
+                St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, text);
+            });
+            menu.addMenuItem(item);
+        }
+        this._addClearHistory(menu, null);
     }
     _updateStatus() {
         if (!this._proxy)
