@@ -304,3 +304,33 @@ def test_a_mount_point_at_the_old_path_is_linked_not_lost(tmp_path, monkeypatch)
     monkeypatch.setattr(rm.os, "rename", busy)
     rm.migrate(home=h)
     assert os.path.isfile(f"{h}/.local/share/TuxTalk/m.bin")
+
+
+def test_settings_move_even_when_both_folders_have_a_log(tmp_path):
+    """The new folder's log stopped the move, and TuxTalk started on default
+    settings with the user's left in the old folder."""
+    h = str(tmp_path)
+    _mk(f"{h}/.config/talktype", "config.toml")
+    with open(f"{h}/.config/talktype/tuxtalk.log", "w") as fh:
+        fh.write("old\n")
+    os.makedirs(f"{h}/.config/tuxtalk")
+    with open(f"{h}/.config/tuxtalk/tuxtalk.log", "w") as fh:
+        fh.write("new\n")
+    rm.migrate(home=h)
+    assert os.path.isfile(f"{h}/.config/tuxtalk/config.toml")
+    with open(f"{h}/.config/tuxtalk/tuxtalk.log") as fh:
+        assert fh.read() == "old\nnew\n"
+
+
+def test_a_move_whose_link_failed_isnt_called_a_failed_move(tmp_path, monkeypatch):
+    """The folder had moved, but the log said it couldn't be."""
+    h = str(tmp_path)
+    _mk(f"{h}/.config/talktype", "config.toml")
+
+    def no_links(src, dst):
+        raise PermissionError(errno.EACCES, "Permission denied")
+    monkeypatch.setattr(rm.os, "symlink", no_links)
+    done = rm.migrate(home=h)
+    assert os.path.isfile(f"{h}/.config/tuxtalk/config.toml")
+    assert any(line.startswith("moved .config/talktype to .config/tuxtalk, but could not "
+                               "leave a link") for line in done)

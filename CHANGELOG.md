@@ -247,6 +247,9 @@ before 0.15.0, so older entries use that name.
 - Help no longer tells you to tap F9 (or hold F8) when that dictation key
   was never set, as after a setup closed early: it says "your Toggle key".
 
+- Updating from TalkType 0.14 or earlier keeps your settings when both the
+  old and the new settings folder already had a log in them.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

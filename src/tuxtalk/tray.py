@@ -704,7 +704,7 @@ def _adopt_old_install():
 
     def log(lines):
         for line in lines:
-            failed = line.startswith(rename_migration.FAILED)
+            failed = rename_migration.FAILED in line
             (logger.warning if failed else logger.info)(f"Rename to TuxTalk: {line}")
     log(MIGRATION_LOG)
     if os.environ.get("FLATPAK_ID"):

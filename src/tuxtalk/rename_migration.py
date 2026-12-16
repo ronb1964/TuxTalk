@@ -73,12 +73,16 @@ def _fold_log(new, old, done):
     """Put the log a TuxTalk start already wrote in *new* into *old*, so the
     move below keeps it, and remove *new*. Copied when *old* is on another
     disk, where a rename can't go: left there, it stopped the move, and
-    TuxTalk started on default settings."""
+    TuxTalk started on default settings. A log *old* has too gets this one's
+    lines after its own."""
     for n in os.listdir(new):
         src, dst = os.path.join(new, n), os.path.join(old, n)
-        if os.path.exists(dst):
-            continue
         try:
+            if os.path.exists(dst):
+                with open(src, "rb") as read, open(dst, "ab") as append:
+                    shutil.copyfileobj(read, append)
+                os.remove(src)
+                continue
             try:
                 os.rename(src, dst)
             except OSError as e:
@@ -92,6 +96,16 @@ def _fold_log(new, old, done):
         os.rmdir(new)
     except OSError:
         pass        # the log stayed: "both exist" below says so
+
+
+def _left_link(old, new, old_rel, new_rel):
+    """The line for a move done: with a link at *old* to *new*, for a
+    TalkType still installed, or saying it couldn't be left there."""
+    try:
+        os.symlink(new, old)
+    except OSError as e:
+        return f"moved {old_rel} to {new_rel}, but could not leave a link at {old_rel}: {e}"
+    return f"moved {old_rel} to {new_rel}"
 
 
 def migrate(home=None, dev=False):
@@ -133,8 +147,7 @@ def migrate(home=None, dev=False):
         try:
             os.makedirs(os.path.dirname(new), exist_ok=True)
             os.rename(old, new)
-            os.symlink(new, old)
-            done.append(f"moved {old_rel} to {new_rel}")
+            done.append(_left_link(old, new, old_rel, new_rel))
             if settings:
                 _ask_for_notice(new)
         except OSError as e:
@@ -154,7 +167,7 @@ def migrate(home=None, dev=False):
     return done
 
 
-# How every line for a failure starts, which the tray logs as a warning.
+# What every line for a failure says, which the tray logs as a warning.
 FAILED = "could not"
 
 
