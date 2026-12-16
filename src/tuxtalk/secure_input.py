@@ -30,6 +30,7 @@ import subprocess
 from . import pkexec_runner
 from .dictation_keys import CTRL_SPACE, SINGLE_KEYS, canonical
 from .hotkey_helper import DEFAULT_SOCKET_DIR, SOCKET_PATH
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -215,7 +216,7 @@ NOT_REMOVED = "TUXTALK_NOT_REMOVED"
 
 # _pkexec()'s message when the password prompt stayed open past
 # pkexec_runner.SCRIPT_TIMEOUT_S: pkexec was stopped there, and nothing ran as root.
-TIMED_OUT = "That took too long. Please try again."
+TIMED_OUT = tr("That took too long. Please try again.")
 
 # _pkexec()'s message, with ok=True, when the time ran out after the
 # password: the script, running as root, couldn't be stopped and was waited
@@ -225,8 +226,8 @@ RAN_TOO_LONG = "TUXTALK_RAN_TOO_LONG"
 
 # install_with_pkexec()'s message when that happened and the helper this
 # TuxTalk brings isn't the one running.
-NOT_CONFIRMED = ("That took too long, and TuxTalk couldn't confirm the hotkey helper "
-                 "is set up. Please try again.")
+NOT_CONFIRMED = tr("That took too long, and TuxTalk couldn't confirm the hotkey helper "
+                   "is set up. Please try again.")
 
 
 def _still_in_group_check():
@@ -267,27 +268,28 @@ def _python_new_enough():
         ok = False
     except subprocess.TimeoutExpired as e:
         logger.info(f"Couldn't ask {PYTHON} its version: {e}")
-        raise _NoPython(f"{PYTHON} didn't answer when asked its version") from None
+        raise _NoPython(tr("{python} didn't answer when asked its version").format(
+            python=PYTHON)) from None
     if not ok:
-        raise _NoPython(f"{PYTHON} (3.8 or newer) isn't installed")
+        raise _NoPython(tr("{python} (3.8 or newer) isn't installed").format(python=PYTHON))
 
 
 def can_install():
     """(True, "") when this system can run the helper, else (False, why).
     Without it, setup falls back to the "input" group."""
     if os.environ.get("FLATPAK_ID"):
-        return False, "the Flatpak uses the desktop's portals instead"
+        return False, tr("the Flatpak uses the desktop's portals instead")
     if not os.path.isdir("/run/systemd/system"):
-        return False, "this system doesn't run systemd"
+        return False, tr("this system doesn't run systemd")
     if not os.path.isdir("/run/systemd/seats"):
-        return False, "logind isn't tracking who's at the screen"
+        return False, tr("logind isn't tracking who's at the screen")
     try:
         _python_new_enough()
     except _NoPython as e:
         return False, str(e)
     if not any(os.access(os.path.join(d, "pkexec"), os.X_OK)
                for d in ("/usr/bin", "/bin", "/usr/local/bin")):
-        return False, "pkexec isn't installed"
+        return False, tr("pkexec isn't installed")
     return True, ""
 
 
@@ -358,8 +360,8 @@ LOCK_LIGHTS_SINCE = "1.16"
 MODIFIERS_LET_UP_SINCE = "1.18"
 # Why to update a helper before 1.13 on a computer with one: not certain,
 # since a Logitech mouse is one too.
-ALSO_MICE_REASON = ("A keyboard or mouse here is both at once, as Logitech's are, and the "
-                    "hotkey helper on this computer may leave your keyboard out")
+ALSO_MICE_REASON = tr("A keyboard or mouse here is both at once, as Logitech's are, and the "
+                      "hotkey helper on this computer may leave your keyboard out")
 
 
 def missed_keyboard_reason(running):
@@ -371,8 +373,8 @@ def missed_keyboard_reason(running):
     from . import helper_keyboard_access as access
     if (_version(running) < _version(READ_ONLY_KEYBOARDS_SINCE)
             and access.read_only_keyboards()):
-        return ("Your keyboard can only be read, and the hotkey helper on this computer "
-                "can't use such a keyboard")
+        return tr("Your keyboard can only be read, and the hotkey helper on this computer "
+                  "can't use such a keyboard")
     # Below NEEDED_HELPER_VERSION what's certain is said instead: keys the
     # helper doesn't report at all (update_offers, outdated_reason).
     if (_version(NEEDED_HELPER_VERSION) <= _version(running)
@@ -394,8 +396,8 @@ def lock_lights_reason(running):
     from .desktop_detect import get_desktop_environment
     if get_desktop_environment() != "kde":
         return None
-    return ("On KDE Plasma, the hotkey helper on this computer can turn Num Lock and Caps "
-            "Lock off after each dictation")
+    return tr("On KDE Plasma, the hotkey helper on this computer can turn Num Lock and Caps "
+              "Lock off after each dictation")
 
 
 def stuck_shift_reason(running):
@@ -406,8 +408,8 @@ def stuck_shift_reason(running):
     it come up: what's typed next comes out in capitals (#68)."""
     if running is None or _version(running) >= _version(MODIFIERS_LET_UP_SINCE):
         return None
-    return ("With the helper you have, a Shift held as you start a dictation "
-            "can stay stuck, so what you type next comes out in capitals")
+    return tr("With the helper you have, a Shift held as you start a dictation "
+              "can stay stuck, so what you type next comes out in capitals")
 
 
 def outdated_reason(running):
@@ -415,7 +417,7 @@ def outdated_reason(running):
     sentence without a full stop, for the screens that offer it besides
     the question at start."""
     return (missed_keyboard_reason(running)
-            or "The hotkey helper on this computer is too old for this TuxTalk")
+            or tr("The hotkey helper on this computer is too old for this TuxTalk"))
 
 
 def needs_update(running, keys=()):
@@ -510,7 +512,7 @@ def _pkexec(script, what):
                        "its result is unknown")
         return True, RAN_TOO_LONG
     if outcome.status == pkexec_runner.MISSING:
-        return False, "pkexec isn't installed, so TuxTalk can't ask for your password."
+        return False, tr("pkexec isn't installed, so TuxTalk can't ask for your password.")
     if outcome.status == pkexec_runner.DONE:
         logger.info(f"Hotkey helper {what}")
         out = outcome.stdout
@@ -526,7 +528,7 @@ def _pkexec(script, what):
         logger.info(f"Hotkey helper {what}: cancelled at the password prompt")
         return False, "cancelled"
     logger.error(f"Hotkey helper {what} failed: {outcome.detail}")
-    return False, outcome.detail or "it failed for an unknown reason"
+    return False, outcome.detail or tr("it failed for an unknown reason")
 
 
 def fix_permissions():
@@ -551,16 +553,16 @@ def fix_description():
     The second item is whether a restart follows."""
     if can_install()[0]:
         return ([
-            "Installs TuxTalk's hotkey helper, the only program that reads the keyboard. "
-            "It tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and "
-            "Left Ctrl going down and up while Left Ctrl+Space is a dictation key, "
-            "never what you type (one rare exception: where a keyboard option makes "
-            "Left Alt, Super or Right Ctrl the AltGr key, the AltGr characters)",
-            "Lets TuxTalk type with a virtual keyboard, as Steam does for game controllers",
+            tr("Installs TuxTalk's hotkey helper, the only program that reads the keyboard. "
+               "It tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and "
+               "Left Ctrl going down and up while Left Ctrl+Space is a dictation key, "
+               "never what you type (one rare exception: where a keyboard option makes "
+               "Left Alt, Super or Right Ctrl the AltGr key, the AltGr characters)"),
+            tr("Lets TuxTalk type with a virtual keyboard, as Steam does for game controllers"),
         ], False)
     return ([
-        "Adds a system rule to allow input device access",
-        "Adds your user to the 'input' group",
+        tr("Adds a system rule to allow input device access"),
+        tr("Adds your user to the 'input' group"),
     ], True)
 
 
@@ -574,9 +576,9 @@ def fallback_note():
     usable, why = can_install()
     if usable:
         return None
-    return (f"TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the "
-            "'input' group instead. That lets programs you run read the keyboard, "
-            "which is how most Linux key tools work.")
+    return tr("TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the 'input' "
+              "group instead. That lets programs you run read the keyboard, which is how most "
+              "Linux key tools work.").format(why=why)
 
 
 def install_with_pkexec(leave_group=False):

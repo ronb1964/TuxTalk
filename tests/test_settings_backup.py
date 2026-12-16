@@ -7,7 +7,7 @@ import zipfile
 
 import pytest
 
-from tuxtalk import config, settings_backup as sb, stats
+from tuxtalk import config, plain_words, settings_backup as sb, stats
 
 
 CONFIG_TEXT = '# TalkType config\nhotkey = "F8"\nmodel = "parakeet-v3"\ndevice = "vulkan"\n'
@@ -346,7 +346,7 @@ def test_the_clock_is_read_from_the_region_setting(monkeypatch, fmt, expected):
     import locale
     monkeypatch.setattr(locale, "nl_langinfo", lambda item: fmt)
     monkeypatch.setattr(locale, "setlocale", lambda *a: "")
-    assert sb._uses_24_hour_clock() is expected
+    assert plain_words.uses_24_hour_clock() is expected
 
 
 # --- backups made before the rename (TalkType, up to 0.14.x) -----------------

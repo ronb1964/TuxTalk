@@ -11,6 +11,7 @@ The model stays loaded while the window is open, so a second file starts at
 once, and goes away with the window. One window at a time: opening it again
 brings the open one to the front.
 """
+import datetime
 import os
 import signal
 import stat
@@ -32,7 +33,9 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 from . import file_transcribe as ft  # noqa: E402
 from . import transcript_history as history  # noqa: E402
 from .language_limit import possible_languages  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
+from .plain_words import clock_said, date_said  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -40,7 +43,7 @@ logger = setup_logger(__name__)
 # piece on a slow processor, with room to spare.
 CLOSE_WAIT_S = 60
 
-TITLE = "Transcribe a File"
+TITLE = tr("Transcribe a File")
 FRONT = signal.SIGUSR1
 WINDOW_LOCK = "transcribe-window.lock"     # one window (single_instance.claim_window)
 
@@ -85,11 +88,11 @@ def _brought_forward(wait_s):
 
 
 _CLEAN_TIP = (
-    "Takes out um, uh and words said twice, like \u201cthe the\u201d.\n"
-    "Where a plain \u201cum\u201d is a word, in German or Portuguese, it stays: with\n"
-    "Whisper where it hears one of those, with Parakeet when one is among your\n"
-    "dictation languages.\n"
-    "Untick it to see it exactly as it was heard. Copy and the saves use what's shown.")
+    tr("Takes out um, uh and words said twice, like \u201cthe the\u201d.\n"
+       "Where a plain \u201cum\u201d is a word, in German or Portuguese, it stays: with\n"
+       "Whisper where it hears one of those, with Parakeet when one is among your\n"
+       "dictation languages.\n"
+       "Untick it to see it exactly as it was heard. Copy and the saves use what's shown."))
 
 
 def _languages_now():
@@ -123,10 +126,12 @@ def _umask():
 
 
 def _when(stamp):
-    """"Oct 15 at 7:40 PM" for a time.time() stamp; "earlier" without one."""
+    """"Oct 15, 2026 at 7:40 PM" for a time.time() stamp; "earlier" without one."""
     if not stamp:
-        return "earlier"
-    return time.strftime("%b %-d at %-I:%M %p", time.localtime(stamp))
+        return tr("earlier")
+    when = datetime.datetime.fromtimestamp(stamp)
+    return tr("{date} at {clock}").format(date=date_said(when.date(), short=True),
+                                          clock=clock_said(when))
 
 
 def _duration(seconds):
@@ -170,16 +175,17 @@ class TranscribeWindow:
         top = Gtk.Box(spacing=12)
         intro = Gtk.Label(xalign=0)
         intro.set_line_wrap(True)
-        intro.set_markup("Turn a recording or a video into text. Choose a file, or drop one "
-                         "here. <small>It stays on this computer.</small>")
+        intro.set_markup(tr("Turn a recording or a video into text. Choose a file, or drop one "
+                            "here. <small>It stays on this computer.</small>"))
         top.pack_start(intro, True, True, 0)
-        self.choose_btn = Gtk.Button(label="Choose a File…")
+        self.choose_btn = Gtk.Button(label=tr("Choose a File…"))
         self.choose_btn.connect("clicked", self._on_choose)
         top.pack_end(self.choose_btn, False, False, 0)
         self.earlier_btn = Gtk.MenuButton()
-        self.earlier_btn.set_label("Earlier Transcripts")
+        self.earlier_btn.set_label(tr("Earlier Transcripts"))
         self.earlier_btn.set_tooltip_text(
-            f"Your last {history.MAX_RECENT} transcripts, to open again and save another way")
+            tr("Your last {count} transcripts, to open again and save another way").format(
+                count=history.MAX_RECENT))
         self.earlier_menu = Gtk.Menu()
         self.earlier_btn.set_popup(self.earlier_menu)
         top.pack_end(self.earlier_btn, False, False, 0)
@@ -193,7 +199,7 @@ class TranscribeWindow:
         self.progress = Gtk.ProgressBar()
         self.progress.set_valign(Gtk.Align.CENTER)
         progress_row.pack_start(self.progress, True, True, 0)
-        self.cancel_btn = Gtk.Button(label="Stop")
+        self.cancel_btn = Gtk.Button(label=tr("Stop"))
         self.cancel_btn.connect("clicked", lambda _b: self._cancel.set())
         progress_row.pack_end(self.cancel_btn, False, False, 0)
         box.pack_start(progress_row, False, False, 0)
@@ -204,25 +210,25 @@ class TranscribeWindow:
         box.pack_start(self._text_area(), True, True, 0)
 
         bottom = Gtk.Box(spacing=8)
-        self.times_check = Gtk.CheckButton(label="Show times")
+        self.times_check = Gtk.CheckButton(label=tr("Show times"))
         self.times_check.set_tooltip_text(
-            "Start each paragraph with where it is in the file, like [1:05]")
+            tr("Start each paragraph with where it is in the file, like [1:05]"))
         self.times_check.connect("toggled", lambda _c: self._show_text())
         bottom.pack_start(self.times_check, False, False, 0)
-        self.clean_check = Gtk.CheckButton(label="Remove ums and repeats")
+        self.clean_check = Gtk.CheckButton(label=tr("Remove ums and repeats"))
         self.clean_check.set_tooltip_text(_CLEAN_TIP)
         self.clean_check.connect("toggled", lambda _c: self._show_text())
         bottom.pack_start(self.clean_check, False, False, 0)
-        self.srt_btn = Gtk.Button(label="Save as Subtitles…")
+        self.srt_btn = Gtk.Button(label=tr("Save as Subtitles…"))
         self.srt_btn.set_tooltip_text(
-            "Captions for a video: the words show up on screen while it plays.\n"
-            "Saved as an .srt file next to the video; players like VLC pick it up.")
+            tr("Captions for a video: the words show up on screen while it plays.\n"
+               "Saved as an .srt file next to the video; players like VLC pick it up."))
         self.srt_btn.connect("clicked", lambda _b: self._save("srt"))
         bottom.pack_end(self.srt_btn, False, False, 0)
-        self.txt_btn = Gtk.Button(label="Save as Text…")
+        self.txt_btn = Gtk.Button(label=tr("Save as Text…"))
         self.txt_btn.connect("clicked", lambda _b: self._save("txt"))
         bottom.pack_end(self.txt_btn, False, False, 0)
-        self.copy_btn = Gtk.Button(label="Copy All")
+        self.copy_btn = Gtk.Button(label=tr("Copy All"))
         self.copy_btn.connect("clicked", self._on_copy)
         bottom.pack_end(self.copy_btn, False, False, 0)
         box.pack_start(bottom, False, False, 0)
@@ -246,7 +252,7 @@ class TranscribeWindow:
         here wouldn't reach them. Copy or save it and edit it anywhere."""
         self.view = Gtk.TextView()
         self.view.set_editable(False)
-        self.view.get_accessible().set_name("Transcript")
+        self.view.get_accessible().set_name(tr("Transcript"))
         self.view.set_cursor_visible(False)
         self.view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         for side in ("left", "right", "top", "bottom"):
@@ -265,8 +271,8 @@ class TranscribeWindow:
         # Where to drop, while there's nothing to show yet.
         self.drop_hint = Gtk.Label(justify=Gtk.Justification.CENTER)
         self.drop_hint.set_markup(
-            "<span size='large'>Drop an audio or video file here</span>\n"
-            "<small>or use Choose a File…</small>")
+            tr("<span size='large'>Drop an audio or video file here</span>\n"
+               "<small>or use Choose a File…</small>"))
         self.drop_hint.set_opacity(0.6)
         self.drop_hint.set_halign(Gtk.Align.CENTER)
         self.drop_hint.set_valign(Gtk.Align.CENTER)
@@ -313,16 +319,16 @@ class TranscribeWindow:
         file dialog on audio and video and transcribe what's picked."""
         if not self._may_discard("new"):
             return
-        chooser = Gtk.FileChooserNative.new("Choose a recording or video", self.window,
+        chooser = Gtk.FileChooserNative.new(tr("Choose a recording or video"), self.window,
                                             Gtk.FileChooserAction.OPEN, None, None)
         media = Gtk.FileFilter()
-        media.set_name("Audio and video")
+        media.set_name(tr("Audio and video"))
         for ext in ft.AUDIO_EXTENSIONS + ft.VIDEO_EXTENSIONS:
             media.add_pattern(f"*.{ext}")
             media.add_pattern(f"*.{ext.upper()}")
         chooser.add_filter(media)
         anything = Gtk.FileFilter()
-        anything.set_name("All files")
+        anything.set_name(tr("All files"))
         anything.add_pattern("*")
         chooser.add_filter(anything)
         if self.path:
@@ -361,7 +367,7 @@ class TranscribeWindow:
         try:
             path, _host = GLib.filename_from_uri(uris[0])
         except GLib.Error:      # a web address, dragged from a browser
-            self.status.set_text("Only a file on this computer can be transcribed.")
+            self.status.set_text(tr("Only a file on this computer can be transcribed."))
             return
         if self._may_discard("new"):
             self.start(path)
@@ -377,7 +383,7 @@ class TranscribeWindow:
         self.file_label.set_markup(f"<b>{GLib.markup_escape_text(os.path.basename(path))}</b>")
         self._cancel.clear()
         self._set_busy(True)
-        self.status.set_text("Reading the file…")
+        self.status.set_text(tr("Reading the file…"))
         self.progress.set_fraction(0.0)
         self._worker = threading.Thread(target=self._work, args=(path,), daemon=True)
         self._worker.start()
@@ -402,7 +408,7 @@ class TranscribeWindow:
                 if self.engine is not None:
                     self.engine.close()
                     self.engine = None
-                GLib.idle_add(self.status.set_text, "Loading the speech model…")
+                GLib.idle_add(self.status.set_text, tr("Loading the speech model…"))
                 self.engine = ft.load_engine(cfg)
                 self.engine_key = ft.engine_settings(cfg)
             self.engine.reload_words()
@@ -410,7 +416,8 @@ class TranscribeWindow:
                 GLib.idle_add(self._on_done, [], total, time.time() - started, True)
                 return
             describe = self.engine.describe
-            GLib.idle_add(self.status.set_text, f"Transcribing {_duration(total)} with {describe}…")
+            GLib.idle_add(self.status.set_text, tr("Transcribing {length} with {engine}…").format(
+                length=_duration(total), engine=describe))
 
             def progress(done, whole):
                 GLib.idle_add(self._on_progress, done, whole, describe)
@@ -422,23 +429,23 @@ class TranscribeWindow:
                 # The error can quote what was heard: only on screen, never in the log.
                 logger.error("File transcription failed partway: "
                              f"{error_without_words(e.__cause__ or e)}")
-                pieces, problem = e.pieces, f"Something went wrong: {e}"
+                pieces, problem = e.pieces, tr("Something went wrong: {error}").format(error=e)
             GLib.idle_add(self._on_done, pieces, total, time.time() - started,
                           self._cancel.is_set() or problem is not None,
                           possible_languages(cfg, cfg.language), sound.damaged, problem)
         except (ft.NotDownloaded, ft.NoSound) as e:
-            GLib.idle_add(self._on_failed, str(e) + (
-                " Choose a model in Preferences → Dictation, or dictate once, and it downloads."
+            GLib.idle_add(self._on_failed, str(e) + (" " + tr(
+                "Choose a model in Preferences → Dictation, or dictate once, and it downloads.")
                 if isinstance(e, ft.NotDownloaded) else ""))
         except Exception as e:
             # The error can quote what was heard: only on screen, never in the log.
             logger.error(f"File transcription failed: {error_without_words(e)}")
-            GLib.idle_add(self._on_failed, f"Something went wrong: {e}")
+            GLib.idle_add(self._on_failed, tr("Something went wrong: {error}").format(error=e))
 
     def _on_progress(self, done, whole, describe):
         self.progress.set_fraction(min(1.0, done / whole) if whole else 1.0)
-        self.status.set_text(f"Transcribing with {describe}: {_duration(done)} of "
-                             f"{_duration(whole)}")
+        self.status.set_text(tr("Transcribing with {engine}: {done} of {length}").format(
+            engine=describe, done=_duration(done), length=_duration(whole)))
         return False
 
     def _on_done(self, pieces, total, seconds, stopped, languages=None, damaged=0,
@@ -464,21 +471,21 @@ class TranscribeWindow:
         logger.info(f"Transcribed a file: {total:.0f} s of sound in {seconds:.1f} s"
                     f"{' (stopped)' if stopped else ''}, {len(pieces)} pieces with speech")
         if stopped and not pieces:
-            self.status.set_text("Stopped.")
+            self.status.set_text(tr("Stopped."))
         elif stopped:
             self.status.set_text((f"{problem}. " if problem else "")
-                                 + f"Stopped at about {_duration(pieces[-1].end)}. "
-                                 "What was done so far is below."
-                                 + (" The longer transcript from before is still under "
-                                    "Earlier Transcripts." if longer else ""))
+                                 + tr("Stopped at about {time}. What was done so far is "
+                                      "below.").format(time=_duration(pieces[-1].end))
+                                 + (" " + tr("The longer transcript from before is still "
+                                             "under Earlier Transcripts.") if longer else ""))
         elif not pieces:
-            self.status.set_text("Nobody seems to talk in this file.")
+            self.status.set_text(tr("Nobody seems to talk in this file."))
         else:
-            self.status.set_text(f"Done: {_duration(total)} of sound in {_duration(seconds)}."
-                                 + (" Some of the file's sound was damaged and is missing "
-                                    "from the transcript." if damaged else "")
-                                 + (" It's kept under Earlier Transcripts." if self.remembered
-                                    else ""))
+            self.status.set_text(tr("Done: {length} of sound in {time}.").format(
+                length=_duration(total), time=_duration(seconds))
+                + (" " + tr("Some of the file's sound was damaged and is missing from the "
+                            "transcript.") if damaged else "")
+                + (" " + tr("It's kept under Earlier Transcripts.") if self.remembered else ""))
         return False
 
     def recall(self):
@@ -498,8 +505,9 @@ class TranscribeWindow:
         self.kept = self.copied = False
         self.remembered = True
         self.file_label.set_markup(f"<b>{GLib.markup_escape_text(entry.name)}</b>")
-        self.status.set_text(f"Transcribed {_when(entry.when)}. "
-                             "It's kept under Earlier Transcripts.")
+        said = (tr("Transcribed {when}.").format(when=_when(entry.when)) if entry.when
+                else tr("Transcribed earlier."))
+        self.status.set_text(said + " " + tr("It's kept under Earlier Transcripts."))
         self._set_busy(False)
         self._show_text()
 
@@ -524,25 +532,25 @@ class TranscribeWindow:
         if entries:
             menu.append(Gtk.SeparatorMenuItem())
         if kept:
-            clear = Gtk.MenuItem(label="Clear This List…")
+            clear = Gtk.MenuItem(label=tr("Clear This List…"))
             clear.connect("activate", lambda _i: self._on_clear_earlier())
             menu.append(clear)
         menu.show_all()
         self.earlier_btn.set_sensitive(not self.busy and kept)
 
     def _on_clear_earlier(self):
-        if self._ask("Clear earlier transcripts?",
-                     f"The last {history.MAX_RECENT} transcripts kept here are deleted. "
-                     "Files you saved aren't touched.",
-                     [("Cancel", Gtk.ResponseType.CANCEL),
-                      ("Clear", Gtk.ResponseType.ACCEPT)]) != Gtk.ResponseType.ACCEPT:
+        if self._ask(tr("Clear earlier transcripts?"),
+                     tr("The last {count} transcripts kept here are deleted. Files you saved "
+                        "aren't touched.").format(count=history.MAX_RECENT),
+                     [(tr("Cancel"), Gtk.ResponseType.CANCEL),
+                      (tr("Clear"), Gtk.ResponseType.ACCEPT)]) != Gtk.ResponseType.ACCEPT:
             return
         if history.forget_all():
             self.remembered = False     # what's shown is now only here
-            self.status.set_text("Earlier transcripts cleared.")
+            self.status.set_text(tr("Earlier transcripts cleared."))
         else:
-            self.status.set_text("Couldn't clear all the earlier transcripts. "
-                                 "TuxTalk's log says why.")
+            self.status.set_text(tr("Couldn't clear all the earlier transcripts. "
+                                    "TuxTalk's log says why."))
         self._refresh_earlier()
 
     def _on_failed(self, message):
@@ -558,10 +566,10 @@ class TranscribeWindow:
         from .clipboard import copy_text
         buf = self.view.get_buffer()
         if not copy_text(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)):
-            self.status.set_text("Couldn't copy it. Save it as text instead.")
+            self.status.set_text(tr("Couldn't copy it. Save it as text instead."))
             return
         self.copied = True
-        self.status.set_text("Copied. Paste it wherever you like.")
+        self.status.set_text(tr("Copied. Paste it wherever you like."))
 
     def _save(self, kind):
         """Save what's shown as text (*kind* "txt") or subtitles ("srt"),
@@ -569,7 +577,7 @@ class TranscribeWindow:
         shown = self._shown()
         content = (ft.to_srt(shown) if kind == "srt"
                    else ft.to_text(shown, times=self.times_check.get_active()) + "\n")
-        title = "Save as subtitles" if kind == "srt" else "Save as text"
+        title = tr("Save as subtitles") if kind == "srt" else tr("Save as text")
         chooser = Gtk.FileChooserNative.new(title, self.window, Gtk.FileChooserAction.SAVE,
                                             None, None)
         stem = os.path.splitext(os.path.basename(self.path or "transcript"))[0]
@@ -586,9 +594,9 @@ class TranscribeWindow:
             from .config import write_text_atomic
             write_text_atomic(target, content, keep_backup=False, mode=_saved_file_mode(target))
             self.kept = True
-            self.status.set_text(f"Saved {os.path.basename(target)}.")
+            self.status.set_text(tr("Saved {file}.").format(file=os.path.basename(target)))
         except OSError as e:
-            self.status.set_text(f"Couldn't save it: {e}")
+            self.status.set_text(tr("Couldn't save it: {error}").format(error=e))
 
     # --- closing -------------------------------------------------------------------------------
 
@@ -606,29 +614,29 @@ class TranscribeWindow:
             if why != "close":
                 return False
             return self._ask(
-                "Stop transcribing?",
-                "The file isn't finished yet. Closing now loses what's been done so far.",
-                [("Keep Going", Gtk.ResponseType.CANCEL),
-                 ("Stop and Close", Gtk.ResponseType.ACCEPT)]) == Gtk.ResponseType.ACCEPT
+                tr("Stop transcribing?"),
+                tr("The file isn't finished yet. Closing now loses what's been done so far."),
+                [(tr("Keep Going"), Gtk.ResponseType.CANCEL),
+                 (tr("Stop and Close"), Gtk.ResponseType.ACCEPT)]) == Gtk.ResponseType.ACCEPT
         # Closing asks even when the text is kept, as insurance against a
         # slip, and says it's kept, so it isn't a scare. Another file
         # loses nothing then: the text stays under Earlier Transcripts.
         if not self.pieces or self.kept or (why == "new" and self.remembered):
             return True
         if self.remembered:
-            loses = "It's kept under Earlier Transcripts, so you can open it again."
+            loses = tr("It's kept under Earlier Transcripts, so you can open it again.")
         elif why == "close":
-            loses = "Closing the window loses it."
+            loses = tr("Closing the window loses it.")
         else:
-            loses = "Opening another file replaces it."
-        where = ("You copied it, but it isn't saved to a file." if self.copied
-                 else "It isn't saved or copied anywhere yet.")
+            loses = tr("Opening another file replaces it.")
+        where = (tr("You copied it, but it isn't saved to a file.") if self.copied
+                 else tr("It isn't saved or copied anywhere yet."))
         answer = self._ask(
-            "Save the text first?",
+            tr("Save the text first?"),
             f"{where} {loses}",
-            [("Cancel", Gtk.ResponseType.CANCEL),
-             ("Don't Save", Gtk.ResponseType.REJECT),
-             ("Save as Text…", Gtk.ResponseType.ACCEPT)])
+            [(tr("Cancel"), Gtk.ResponseType.CANCEL),
+             (tr("Don't Save"), Gtk.ResponseType.REJECT),
+             (tr("Save as Text…"), Gtk.ResponseType.ACCEPT)])
         if answer == Gtk.ResponseType.ACCEPT:
             self._save("txt")
             return self.kept            # not if the save was cancelled or failed

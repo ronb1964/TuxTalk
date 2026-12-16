@@ -19,6 +19,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .plain_words import listed  # noqa: E402
 
@@ -87,33 +88,36 @@ def helper_update_text(running, reason) -> str:
     keys = [key for key in dict.fromkeys([*secure_input.KEYS_SINCE, *secure_input.saved_keys()])
             if key and not secure_input.hears_key(running, key)]
     if missed := secure_input.missed_keyboard_reason(running):
-        why = f". {missed}, so your dictation keys may not work until it's updated."
+        why = tr("{reason}, so your dictation keys may not work until it's updated.").format(
+            reason=missed)
     # Num Lock before keys this person doesn't use, when their own keys work:
     # a key that helper can't report says nothing to them unless it's theirs.
     elif reason == "lights":
-        lights = secure_input.lock_lights_reason(running)
-        why = f". {lights}, so the number pad can stop typing numbers until it's updated."
+        why = tr("{reason}, so the number pad can stop typing numbers until it's "
+                 "updated.").format(reason=secure_input.lock_lights_reason(running))
     elif reason == "shift":
-        why = f". {secure_input.stuck_shift_reason(running)}."
+        why = secure_input.stuck_shift_reason(running) + "."
     elif keys:
-        names = listed(keys)
-        can_t = "can't be a dictation key" if len(keys) == 1 else "can't be dictation keys"
-        why = f": until it's updated, {names} {can_t}, and it misses this version's fixes."
+        why = (tr("Until it's updated, {keys} can't be a dictation key, and it misses this "
+                  "version's fixes.") if len(keys) == 1
+               else tr("Until it's updated, {keys} can't be dictation keys, and it misses "
+                       "this version's fixes.")).format(keys=listed(keys))
     else:
-        why = ", with fixes the one you have doesn't get."
-    return ("The hotkey helper is the small background service that reads your dictation "
-            f"keys. This computer runs version {running}, and this TuxTalk brings {VERSION}"
-            f"{why}\n\nUpdating asks for your password once. No restart is needed. Until "
-            "it's updated, TuxTalk asks each time it starts.")
+        why = tr("The new one has fixes the one you have doesn't get.")
+    return (tr("The hotkey helper is the small background service that reads your dictation "
+               "keys. This computer runs version {running}, and this TuxTalk brings "
+               "{version}.").format(running=running, version=VERSION) + " " + why + "\n\n"
+            + tr("Updating asks for your password once. No restart is needed. Until it's "
+                 "updated, TuxTalk asks each time it starts."))
 
 
 def _ask_helper_update(running, reason) -> bool:
     """The question; True for Update Helper."""
     from .message_box import show_message
     answer = show_message(
-        None, Gtk.MessageType.QUESTION, "TuxTalk's hotkey helper needs an update",
+        None, Gtk.MessageType.QUESTION, tr("TuxTalk's hotkey helper needs an update"),
         helper_update_text(running, reason),
-        [("Not Now", Gtk.ResponseType.CANCEL), ("Update Helper", Gtk.ResponseType.OK)],
+        [(tr("Not Now"), Gtk.ResponseType.CANCEL), (tr("Update Helper"), Gtk.ResponseType.OK)],
         keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     return answer == Gtk.ResponseType.OK
 
@@ -148,13 +152,13 @@ def say_helper_updated(ok, message, source="from the offer at start") -> None:
     from .notify import notify
     if ok:
         logger.info(f"Updated the hotkey helper {source}")
-        notify("Hotkey helper updated", "Your dictation keys use it straight away.")
+        notify(tr("Hotkey helper updated"), tr("Your dictation keys use it straight away."))
     elif "cancelled" in message.lower():
         logger.info("Hotkey helper update: the password prompt was cancelled")
     else:
         logger.warning(f"Hotkey helper update failed: {message}")
-        notify("The hotkey helper wasn't updated",
-               f"{message} TuxTalk offers it again when it next starts.")
+        notify(tr("The hotkey helper wasn't updated"),
+               message + " " + tr("TuxTalk offers it again when it next starts."))
 
 
 # --- Parakeet Ultra -------------------------------------------------------------
@@ -167,11 +171,12 @@ def _offer_parakeet_update(device):
     from .model_helper import download_parakeet_update, parakeet_update_size
     size_text = parakeet_update_size(device)
     answer = show_message(
-        None, Gtk.MessageType.QUESTION, "Parakeet got more accurate",
-        "TuxTalk now uses Parakeet Ultra, a retrained Parakeet that makes fewer mistakes "
-        f"at the same speed. It's a one-time {size_text} download, and your Parakeet "
-        "keeps working while it downloads.",
-        [("Not Now", Gtk.ResponseType.CANCEL), (f"Download ({size_text})", Gtk.ResponseType.OK)],
+        None, Gtk.MessageType.QUESTION, tr("Parakeet got more accurate"),
+        tr("TuxTalk now uses Parakeet Ultra, a retrained Parakeet that makes fewer mistakes at "
+           "the same speed. It's a one-time {size} download, and your Parakeet keeps working "
+           "while it downloads.").format(size=size_text),
+        [(tr("Not Now"), Gtk.ResponseType.CANCEL),
+         (tr("Download ({size})").format(size=size_text), Gtk.ResponseType.OK)],
         keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     if answer != Gtk.ResponseType.OK:
         logger.info("Parakeet Ultra offer: not now")
@@ -179,8 +184,8 @@ def _offer_parakeet_update(device):
     updated = download_parakeet_update(device)
     if updated is None:
         from .notify import notify
-        notify("The Parakeet update didn't finish",
-               "TuxTalk will offer it again the next time it starts.")
+        notify(tr("The Parakeet update didn't finish"),
+               tr("TuxTalk will offer it again the next time it starts."))
     return updated
 
 
@@ -213,8 +218,8 @@ def maybe_offer_parakeet_update(restart) -> None:
 def recommend_notice_text(setup):
     """The one-time notice for an existing user whose setup isn't the
     recommended one. *setup* is recommend.Setup; its title says what and where."""
-    return (f"{setup.title}. Choose Performance → Recommended for this computer in the "
-            "TuxTalk menu to switch.")
+    return setup.title + ". " + tr("Choose Performance → Recommended for this computer in "
+                                   "the TuxTalk menu to switch.")
 
 
 def maybe_show_recommend_notice():
@@ -263,7 +268,7 @@ def _tell_about_recommendation(better):
     try:
         if better is not None:
             from .notify import notify as _notify
-            _notify("A better setup for this computer", recommend_notice_text(better))
+            _notify(tr("A better setup for this computer"), recommend_notice_text(better))
             logger.info(f"Told the user about the recommended setup: {better.title}")
         save_changes(recommend_notice_shown=True)
     except Exception as e:      # a nicety, as above

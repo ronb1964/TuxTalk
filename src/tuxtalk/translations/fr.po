@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:04-0500\n"
+"POT-Creation-Date: 2026-12-16 14:17-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,6 +16,59 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: about_dialog.py
+msgid ""
+"Release notes not available.\n"
+"\n"
+"Visit GitHub for the full changelog."
+msgstr "Notes de version indisponibles.\n\nConsultez GitHub pour l'historique complet (en anglais)."
+
+#: about_dialog.py
+msgid "About TuxTalk"
+msgstr "À propos de TuxTalk"
+
+#: about_dialog.py prefs_hotkey_test.py prefs_speech.py
+#: problem_report_window.py tours.py voice_commands_dialog.py
+msgid "Close"
+msgstr "Fermer"
+
+#: about_dialog.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: about_dialog.py
+msgid "Formerly TalkType"
+msgstr "Anciennement TalkType"
+
+#: about_dialog.py
+msgid "Voice dictation for Linux: hold a key, talk, and your words are typed for you."
+msgstr "La dictée vocale pour Linux : maintenez une touche, parlez, et vos mots sont tapés pour vous."
+
+#: about_dialog.py
+msgid "AI cleanup uses llama.cpp (MIT) and Qwen3.5 or Qwen2.5 by Alibaba Cloud (Apache 2.0)."
+msgstr "Le nettoyage par IA utilise llama.cpp (MIT) et Qwen3.5 ou Qwen2.5 d'Alibaba Cloud (Apache 2.0)."
+
+#: about_dialog.py
+msgid "What's New in This Version"
+msgstr "Nouveautés de cette version"
+
+#: about_dialog.py
+msgid "Loading release notes..."
+msgstr "Chargement des notes de version..."
+
+#: about_dialog.py
+msgid "Website"
+msgstr "Site web"
+
+#: about_dialog.py
+msgid "GitHub Repository"
+msgstr "Dépôt GitHub"
+
+#: about_dialog.py
+msgid "View Full Changelog"
+msgstr "Voir l'historique complet"
 
 #: command_notices.py
 msgid "Doesn't apply in a terminal"
@@ -560,9 +613,9 @@ msgstr "Téléchargement des composants facultatifs..."
 msgid "Can't stop"
 msgstr "Impossible d'arrêter"
 
-#: download_progress_dialog.py prefs.py prefs_ai.py prefs_key_capture.py
-#: prefs_language.py prefs_stats.py prefs_text.py prefs_words.py
-#: setup_complete_dialog.py
+#: download_progress_dialog.py fix_word_dialog.py prefs.py prefs_ai.py
+#: prefs_key_capture.py prefs_language.py prefs_stats.py prefs_text.py
+#: prefs_words.py setup_complete_dialog.py transcribe_window.py
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -905,7 +958,10 @@ msgid ""
 "“Select that” and “select the last sentence” work on what you just said, right after you dictate it. TuxTalk only knows what it typed itself.\n"
 "\n"
 "For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
-msgstr "« Select that » et « select the last sentence » agissent sur ce que vous venez de dire, juste après la dictée. TuxTalk ne connaît que ce qu'il a tapé lui-même.\n\nPour un autre texte, dites « select the previous 3 words » ou « select the line », ou utilisez la souris."
+msgstr ""
+"« Select that » et « select the last sentence » agissent sur ce que vous venez de dire, juste après la dictée. TuxTalk ne connaît que ce qu'il a tapé lui-même.\n"
+"\n"
+"Pour un autre texte, dites « select the previous 3 words » ou « select the line », ou utilisez la souris."
 
 #: explain.py
 msgid "Delete works right after you dictate"
@@ -916,7 +972,10 @@ msgid ""
 "“Delete last word” and “delete last sentence” remove what you just said, right after you dictate it. TuxTalk only knows what it typed itself, so it didn't delete anything here.\n"
 "\n"
 "To undo something else, press Ctrl+Z in the app."
-msgstr "« Delete last word » et « delete last sentence » retirent ce que vous venez de dire, juste après la dictée. TuxTalk ne connaît que ce qu'il a tapé lui-même, il n'a donc rien supprimé ici.\n\nPour annuler autre chose, appuyez sur Ctrl+Z dans l'appli."
+msgstr ""
+"« Delete last word » et « delete last sentence » retirent ce que vous venez de dire, juste après la dictée. TuxTalk ne connaît que ce qu'il a tapé lui-même, il n'a donc rien supprimé ici.\n"
+"\n"
+"Pour annuler autre chose, appuyez sur Ctrl+Z dans l'appli."
 
 #: explain.py
 msgid "Select and move don't work in a terminal"
@@ -927,7 +986,10 @@ msgid ""
 "In a terminal, keys like Ctrl+A and Shift+arrows do other things (Ctrl+A jumps to the start of the line), so TuxTalk doesn't press them there.\n"
 "\n"
 "Use select and move in text editors, word processors, browsers and chat boxes."
-msgstr "Dans un terminal, des touches comme Ctrl+A et Maj+flèches font autre chose (Ctrl+A va au début de la ligne), TuxTalk n'y appuie donc pas.\n\nUtilisez sélectionner et déplacer dans les éditeurs de texte, traitements de texte, navigateurs et zones de discussion."
+msgstr ""
+"Dans un terminal, des touches comme Ctrl+A et Maj+flèches font autre chose (Ctrl+A va au début de la ligne), TuxTalk n'y appuie donc pas.\n"
+"\n"
+"Utilisez sélectionner et déplacer dans les éditeurs de texte, traitements de texte, navigateurs et zones de discussion."
 
 #: explain.py
 msgid "Voice editing doesn't work in a terminal"
@@ -938,7 +1000,10 @@ msgid ""
 "A terminal has no selected text to replace, and Ctrl+C there would stop the running program.\n"
 "\n"
 "Use voice editing in text editors, word processors, browsers and chat boxes."
-msgstr "Un terminal n'a pas de texte sélectionné à remplacer, et Ctrl+C y arrêterait le programme en cours.\n\nUtilisez l'édition vocale dans les éditeurs de texte, traitements de texte, navigateurs et zones de discussion."
+msgstr ""
+"Un terminal n'a pas de texte sélectionné à remplacer, et Ctrl+C y arrêterait le programme en cours.\n"
+"\n"
+"Utilisez l'édition vocale dans les éditeurs de texte, traitements de texte, navigateurs et zones de discussion."
 
 #: explain.py
 msgid "Select the text first"
@@ -1033,6 +1098,35 @@ msgstr "L'extension n'a pas pu être installée ou activée"
 msgid "Installation failed:"
 msgstr "Échec de l'installation :"
 
+#: file_transcribe.py
+#, python-brace-format
+msgid "TuxTalk couldn't read the sound in this file ({error})"
+msgstr "TuxTalk n'a pas pu lire le son de ce fichier ({error})"
+
+#: file_transcribe.py
+msgid "This file has no sound in it."
+msgstr "Ce fichier ne contient aucun son."
+
+#: file_transcribe.py
+#, python-brace-format
+msgid "{model} on the graphics card"
+msgstr "{model} sur la carte graphique"
+
+#: file_transcribe.py
+#, python-brace-format
+msgid "{model} on the processor"
+msgstr "{model} sur le processeur"
+
+#: file_transcribe.py
+#, python-brace-format
+msgid "{model} couldn't start on the graphics card, and its processor copy isn't downloaded."
+msgstr "{model} n'a pas pu démarrer sur la carte graphique, et sa version pour le processeur n'est pas téléchargée."
+
+#: file_transcribe.py
+#, python-brace-format
+msgid "{model} isn't downloaded yet."
+msgstr "{model} n'est pas encore téléchargé."
+
 #: first_run_setup.py
 #, python-brace-format
 msgid "Try downloading {model} again?"
@@ -1059,6 +1153,120 @@ msgstr "{model} utilisé pour l'instant"
 #, python-brace-format
 msgid "{chosen} couldn't be downloaded, so TuxTalk will use {used}. To switch later, open Preferences, Dictation and click Use Recommended."
 msgstr "{chosen} n'a pas pu être téléchargé, TuxTalk utilisera donc {used}. Pour changer plus tard, ouvrez Préférences, Dictée et cliquez sur Utiliser la recommandation."
+
+#: fix_word_dialog.py
+msgid "No recent dictations to fix yet"
+msgstr "Pas encore de dictée récente à corriger"
+
+#: fix_word_dialog.py
+msgid "Dictate something first. Then, if TuxTalk gets a word wrong, choose Fix a Word in the TuxTalk menu to teach it."
+msgstr "Dictez d'abord quelque chose. Ensuite, si TuxTalk se trompe de mot, choisissez Corriger un mot dans le menu de TuxTalk pour le lui apprendre."
+
+#: fix_word_dialog.py
+msgid "Fix a Word"
+msgstr "Corriger un mot"
+
+#: fix_word_dialog.py
+msgid "Click the word it got wrong, or drag across it if it's more than one word."
+msgstr "Cliquez sur le mot mal compris, ou faites glisser dessus s'il y a plusieurs mots."
+
+#: fix_word_dialog.py
+msgid "Tip: right after dictating, you can also just say “fix that word”. It fixes the word in your text for you."
+msgstr "Astuce : juste après une dictée, vous pouvez aussi dire « fix that word ». Le mot est alors corrigé dans votre texte."
+
+#: fix_word_dialog.py
+msgid "Also fix it in my text"
+msgstr "Le corriger aussi dans mon texte"
+
+#: fix_word_dialog.py
+msgid "Also copy the whole corrected dictation, to paste over the old one"
+msgstr "Copier aussi toute la dictée corrigée, pour la coller à la place de l'ancienne"
+
+#: fix_word_dialog.py
+msgid "Always fix this"
+msgstr "Toujours corriger ceci"
+
+#: fix_word_dialog.py
+msgid "Dictation: select the words to fix"
+msgstr "Dictée : sélectionnez les mots à corriger"
+
+#: fix_word_dialog.py
+msgid "_Should be:"
+msgstr "_Devrait être :"
+
+#: fix_word_dialog.py
+msgid "The right spelling, e.g. BambuStudio"
+msgstr "La bonne orthographe, par ex. BambuStudio"
+
+#: fix_word_dialog.py
+#, python-brace-format
+msgid "It heard: <b>{words}</b>"
+msgstr "Il a entendu : <b>{words}</b>"
+
+#: fix_word_dialog.py
+msgid "No word picked yet"
+msgstr "Aucun mot choisi pour l'instant"
+
+#: fix_word_dialog.py
+#, python-brace-format
+msgid "“{words}” is a common word. Saving this changes it every time you say it, not just when TuxTalk mishears you."
+msgstr "« {words} » est un mot courant. L'enregistrer le changera à chaque fois que vous le direz, pas seulement quand TuxTalk entend mal."
+
+#: fix_word_dialog.py
+#, python-brace-format
+msgid "“{words}” is already fixed to “{fix}”. Saving replaces that."
+msgstr "« {words} » est déjà corrigé en « {fix} ». Enregistrer remplace cela."
+
+#: fix_word_dialog.py
+msgid "Your snippets file couldn't be read, so nothing was saved. Open Preferences, Words, to check it."
+msgstr "Votre fichier d'extraits n'a pas pu être lu, rien n'a donc été enregistré. Ouvrez Préférences, Mots, pour le vérifier."
+
+#: fix_word_dialog.py
+#, python-brace-format
+msgid "Couldn't save the fix: {error}"
+msgstr "Impossible d'enregistrer la correction : {error}"
+
+#: fix_word_dialog.py
+#, python-brace-format
+msgid "Always change “{words}” to “{fix}”?"
+msgstr "Toujours changer « {words} » en « {fix} » ?"
+
+#: fix_word_dialog.py
+#, python-brace-format
+msgid "“{words}” is a common word, so this will change it in every dictation, even when TuxTalk heard you right."
+msgstr "« {words} » est un mot courant : il sera changé dans chaque dictée, même quand TuxTalk vous a bien entendu."
+
+#: fix_word_dialog.py
+msgid "Fix it anyway"
+msgstr "Corriger quand même"
+
+#: fix_word_dialog.py
+msgid "The fix is saved, but another window had the focus."
+msgstr "La correction est enregistrée, mais une autre fenêtre avait le focus."
+
+#: fix_word_dialog.py
+msgid "The fix is saved, but the cursor is in a password field."
+msgstr "La correction est enregistrée, mais le curseur est dans un champ de mot de passe."
+
+#: fix_word_dialog.py
+msgid "The fix is saved. TuxTalk doesn't change text in a terminal."
+msgstr "La correction est enregistrée. TuxTalk ne modifie pas le texte dans un terminal."
+
+#: fix_word_dialog.py
+msgid "The fix is saved, but the cursor wasn't where the dictation ended."
+msgstr "La correction est enregistrée, mais le curseur n'était pas là où la dictée finissait."
+
+#: fix_word_dialog.py
+msgid "The fix is saved, but TuxTalk couldn't check that the cursor was still where the dictation ended."
+msgstr "La correction est enregistrée, mais TuxTalk n'a pas pu vérifier que le curseur était encore là où la dictée finissait."
+
+#: fix_word_dialog.py
+msgid "The fix is saved, but the keys to get to the word couldn't be pressed."
+msgstr "La correction est enregistrée, mais les touches pour atteindre le mot n'ont pas pu être pressées."
+
+#: fix_word_dialog.py
+msgid "Your text wasn't changed"
+msgstr "Votre texte n'a pas été modifié"
 
 #: flatpak_welcome.py
 msgid "To set your keys on KDE Plasma:"
@@ -1339,6 +1547,86 @@ msgstr "Cette touche ne peut pas servir à la dictée. Choisissez F1 à F24, Ctr
 #, python-brace-format
 msgid "{key} is already your other hotkey. Pick a different key."
 msgstr "{key} est déjà votre autre raccourci. Choisissez une autre touche."
+
+#: menu_window.py
+msgid "TuxTalk's GNOME extension is installed. After you log out and back in, TuxTalk's menu is in the top bar."
+msgstr "L'extension GNOME de TuxTalk est installée. Après vous être déconnecté et reconnecté, le menu de TuxTalk est dans la barre du haut."
+
+#: menu_window.py
+msgid "This desktop has no system tray, so this window is TuxTalk's menu. Open TuxTalk from your apps to bring it back."
+msgstr "Ce bureau n'a pas de zone de notification, cette fenêtre est donc le menu de TuxTalk. Ouvrez TuxTalk depuis vos applis pour la retrouver."
+
+#: menu_window.py
+msgid "Turn the dictation service on or off"
+msgstr "Activer ou couper le service de dictée"
+
+#: menu_window.py prefs.py
+msgid "Dictation"
+msgstr "Dictée"
+
+#: menu_window.py tray_menu.py
+msgid "Recent Dictations"
+msgstr "Dictées récentes"
+
+#: menu_window.py prefs_words.py tray_menu.py
+msgid "Fix a Word..."
+msgstr "Corriger un mot..."
+
+#: menu_window.py tray_menu.py
+msgid "Transcribe a File..."
+msgstr "Transcrire un fichier..."
+
+#: menu_window.py tray_menu.py
+msgid "Performance"
+msgstr "Performances"
+
+#: menu_window.py tray_menu.py
+msgid "Preferences..."
+msgstr "Préférences..."
+
+#: menu_window.py setup_complete_dialog.py tray_menu.py
+msgid "Voice Commands..."
+msgstr "Commandes vocales..."
+
+#: menu_window.py tray_menu.py
+msgid "Your Stats..."
+msgstr "Vos statistiques..."
+
+#: menu_window.py tray_menu.py
+msgid "Help..."
+msgstr "Aide..."
+
+#: menu_window.py tray_menu.py
+msgid "About TuxTalk..."
+msgstr "À propos de TuxTalk..."
+
+#: menu_window.py tray_menu.py
+msgid "Check for Updates..."
+msgstr "Rechercher des mises à jour..."
+
+#: menu_window.py tray_menu.py
+msgid "Restart Service"
+msgstr "Redémarrer le service"
+
+#: menu_window.py tray_menu.py welcome_dialog.py
+msgid "Quit TuxTalk"
+msgstr "Quitter TuxTalk"
+
+#: menu_window.py
+msgid "Add TuxTalk to the Top Bar..."
+msgstr "Ajouter TuxTalk à la barre du haut..."
+
+#: menu_window.py
+msgid "Opens Preferences → System, where Install Extension puts TuxTalk's menu in GNOME's top bar"
+msgstr "Ouvre Préférences → Système, où Installer l'extension met le menu de TuxTalk dans la barre du haut de GNOME"
+
+#: menu_window.py
+msgid "Dictation is off"
+msgstr "La dictée est coupée"
+
+#: menu_window.py
+msgid "Dictation is on"
+msgstr "La dictée est active"
 
 #: mic_test.py
 msgid "⚠️ Your room is noisy: a headset, or the mic closer to your mouth, will help"
@@ -1637,10 +1925,6 @@ msgstr "Votre fichier de réglages n'a pas pu être lu :"
 #: prefs.py
 msgid "<big><b>TuxTalk Preferences</b></big>"
 msgstr "<big><b>Préférences de TuxTalk</b></big>"
-
-#: prefs.py
-msgid "Dictation"
-msgstr "Dictée"
 
 #: prefs.py
 msgid "Sound"
@@ -2330,11 +2614,11 @@ msgstr "La mise à jour prend du temps"
 msgid "It may still finish by itself. If it doesn't, update it later: System tab, Show system check, {button}."
 msgstr "Elle peut encore se terminer toute seule. Sinon, mettez-le à jour plus tard : onglet Système, Afficher la vérification du système, {button}."
 
-#: prefs_dictation.py
+#: prefs_dictation.py update_offers.py
 msgid "The hotkey helper wasn't updated"
 msgstr "L'assistant de raccourcis n'a pas été mis à jour"
 
-#: prefs_dictation.py prefs_text.py startup_notices.py
+#: prefs_dictation.py prefs_text.py startup_notices.py update_offers.py
 msgid "Not Now"
 msgstr "Pas maintenant"
 
@@ -2342,7 +2626,7 @@ msgstr "Pas maintenant"
 msgid "Test Now"
 msgstr "Tester maintenant"
 
-#: prefs_dictation.py welcome_dialog.py
+#: prefs_dictation.py update_offers.py welcome_dialog.py
 msgid "Update Helper"
 msgstr "Mettre à jour l'assistant"
 
@@ -2408,10 +2692,6 @@ msgid ""
 msgstr ""
 "La dictée est en pause pendant le test.\n"
 "Fermez cette fenêtre pour la reprendre."
-
-#: prefs_hotkey_test.py prefs_speech.py tours.py
-msgid "Close"
-msgstr "Fermer"
 
 #: prefs_indicator.py
 msgid "Medium (100%)"
@@ -4224,7 +4504,7 @@ msgstr "Redémarrez votre ordinateur pour terminer. D'ici là, les programmes d�
 msgid "That didn't work"
 msgstr "Ça n'a pas marché"
 
-#: prefs_system_check.py
+#: prefs_system_check.py update_offers.py
 msgid "Hotkey helper updated"
 msgstr "Assistant de raccourcis mis à jour"
 
@@ -5111,7 +5391,7 @@ msgstr "ponctuation selon le contexte désactivée"
 msgid "Couldn't open the microphone:"
 msgstr "Impossible d'ouvrir le microphone :"
 
-#: prefs_type_at_pause.py
+#: prefs_type_at_pause.py transcribe_window.py
 msgid "Stop"
 msgstr "Arrêter"
 
@@ -5263,10 +5543,6 @@ msgstr "Retirer le mot"
 #: prefs_words.py
 msgid "Remove the selected word"
 msgstr "Retirer le mot sélectionné"
-
-#: prefs_words.py tray_menu.py
-msgid "Fix a Word..."
-msgstr "Corriger un mot..."
 
 #: prefs_words.py
 msgid "Teach TuxTalk a word from one of your recent dictations"
@@ -5461,6 +5737,73 @@ msgstr "Vos extraits n'ont pas été enregistrés"
 #, python-brace-format
 msgid "TuxTalk can't read {path}, and saving over it would delete the snippets in it. Fix or move that file, then click Apply again. Your edits stay here until then."
 msgstr "TuxTalk ne peut pas lire {path}, et l'écraser effacerait les extraits qu'il contient. Réparez ou déplacez ce fichier, puis cliquez à nouveau sur Appliquer. Vos modifications restent ici d'ici là."
+
+#: problem_report_window.py
+msgid "Report a Problem"
+msgstr "Signaler un problème"
+
+#: problem_report_window.py
+msgid "This is what helps find a problem with TuxTalk: your system, your settings, and the end of TuxTalk's log and of its hotkey helper's. Nothing leaves your computer unless you copy it, save it or send it yourself, so read it first."
+msgstr "Voici ce qui aide à trouver un problème dans TuxTalk : votre système, vos réglages, et la fin du journal de TuxTalk et de celui de son assistant de raccourcis. Rien ne quitte votre ordinateur sauf si vous le copiez, l'enregistrez ou l'envoyez vous-même, alors lisez-le d'abord."
+
+#: problem_report_window.py
+msgid "<b>TuxTalk's log had some of what you dictated in it</b>, from when logging it was on (Preferences → Text → Fine-tuning). It's left out of this report."
+msgstr "<b>Le journal de TuxTalk contenait une partie de ce que vous avez dicté</b>, de quand cet enregistrement était actif (Préférences → Texte → Réglages fins). Il est exclu de ce rapport."
+
+#: problem_report_window.py
+msgid "Gathering…"
+msgstr "Collecte…"
+
+#: problem_report_window.py
+msgid "Report"
+msgstr "Rapport"
+
+#: problem_report_window.py
+msgid "Open a GitHub Issue"
+msgstr "Ouvrir un ticket GitHub"
+
+#: problem_report_window.py tray_menu.py
+msgid "Copy"
+msgstr "Copier"
+
+#: problem_report_window.py
+msgid "Save to File…"
+msgstr "Enregistrer dans un fichier…"
+
+#: problem_report_window.py
+msgid "Couldn't copy it. Save it to a file instead."
+msgstr "Impossible de le copier. Enregistrez-le plutôt dans un fichier."
+
+#: problem_report_window.py
+msgid "Copied. Paste it into a forum post, an email or a GitHub issue."
+msgstr "Copié. Collez-le dans un message de forum, un e-mail ou un ticket GitHub."
+
+#: problem_report_window.py
+msgid "Couldn't copy the report. Save it to a file, then attach it to the issue."
+msgstr "Impossible de copier le rapport. Enregistrez-le dans un fichier, puis joignez-le au ticket."
+
+#: problem_report_window.py
+#, python-brace-format
+msgid "The report is copied, but the browser didn't open. Go to {address}"
+msgstr "Le rapport est copié, mais le navigateur ne s'est pas ouvert. Allez sur {address}"
+
+#: problem_report_window.py
+msgid "The report is copied. On the page that opened, say what went wrong and paste the report into Log Output. GitHub asks you to sign in first."
+msgstr "Le rapport est copié. Sur la page qui s'est ouverte, dites ce qui n'a pas marché et collez le rapport dans Log Output. GitHub vous demande d'abord de vous connecter."
+
+#: problem_report_window.py
+msgid "Save the report"
+msgstr "Enregistrer le rapport"
+
+#: problem_report_window.py transcribe_window.py
+#, python-brace-format
+msgid "Couldn't save it: {error}"
+msgstr "Impossible de l'enregistrer : {error}"
+
+#: problem_report_window.py transcribe_window.py
+#, python-brace-format
+msgid "Saved {file}."
+msgstr "{file} enregistré."
 
 #: recommend.py
 msgid "English"
@@ -5735,6 +6078,89 @@ msgstr "Économie de batterie"
 msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
 msgstr "Whisper Tiny sur le processeur, se met en pause après 2 minutes d'inactivité"
 
+#: secure_input.py
+msgid "That took too long. Please try again."
+msgstr "Cela a pris trop de temps. Veuillez réessayer."
+
+#: secure_input.py
+msgid "That took too long, and TuxTalk couldn't confirm the hotkey helper is set up. Please try again."
+msgstr "Cela a pris trop de temps, et TuxTalk n'a pas pu confirmer que l'assistant de raccourcis est en place. Veuillez réessayer."
+
+#: secure_input.py
+#, python-brace-format
+msgid "{python} didn't answer when asked its version"
+msgstr "{python} n'a pas répondu quand on lui a demandé sa version"
+
+#: secure_input.py
+#, python-brace-format
+msgid "{python} (3.8 or newer) isn't installed"
+msgstr "{python} (3.8 ou plus récent) n'est pas installé"
+
+#: secure_input.py
+msgid "the Flatpak uses the desktop's portals instead"
+msgstr "le Flatpak utilise plutôt les portails du bureau"
+
+#: secure_input.py
+msgid "this system doesn't run systemd"
+msgstr "ce système n'utilise pas systemd"
+
+#: secure_input.py
+msgid "logind isn't tracking who's at the screen"
+msgstr "logind ne suit pas qui est devant l'écran"
+
+#: secure_input.py
+msgid "pkexec isn't installed"
+msgstr "pkexec n'est pas installé"
+
+#: secure_input.py
+msgid "A keyboard or mouse here is both at once, as Logitech's are, and the hotkey helper on this computer may leave your keyboard out"
+msgstr "Un clavier ou une souris ici est les deux à la fois, comme ceux de Logitech, et l'assistant de raccourcis de cet ordinateur risque d'ignorer votre clavier"
+
+#: secure_input.py
+msgid "Your keyboard can only be read, and the hotkey helper on this computer can't use such a keyboard"
+msgstr "Votre clavier ne peut être que lu, et l'assistant de raccourcis de cet ordinateur ne sait pas utiliser un tel clavier"
+
+#: secure_input.py
+msgid "On KDE Plasma, the hotkey helper on this computer can turn Num Lock and Caps Lock off after each dictation"
+msgstr "Sous KDE Plasma, l'assistant de raccourcis de cet ordinateur peut couper Verr Num et Verr Maj après chaque dictée"
+
+#: secure_input.py
+msgid "With the helper you have, a Shift held as you start a dictation can stay stuck, so what you type next comes out in capitals"
+msgstr "Avec l'assistant que vous avez, un Maj tenu au début d'une dictée peut rester bloqué, et ce que vous tapez ensuite sort en majuscules"
+
+#: secure_input.py
+msgid "The hotkey helper on this computer is too old for this TuxTalk"
+msgstr "L'assistant de raccourcis de cet ordinateur est trop ancien pour ce TuxTalk"
+
+#: secure_input.py
+msgid "pkexec isn't installed, so TuxTalk can't ask for your password."
+msgstr "pkexec n'est pas installé, TuxTalk ne peut donc pas demander votre mot de passe."
+
+#: secure_input.py
+msgid "it failed for an unknown reason"
+msgstr "cela a échoué pour une raison inconnue"
+
+#: secure_input.py
+msgid "Installs TuxTalk's hotkey helper, the only program that reads the keyboard. It tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (one rare exception: where a keyboard option makes Left Alt, Super or Right Ctrl the AltGr key, the AltGr characters)"
+msgstr "Installe l'assistant de raccourcis de TuxTalk, le seul programme qui lit le clavier. Il signale à TuxTalk ses raccourcis, l'appui sur Ctrl droit ou Alt droit, et l'appui et le relâchement de Ctrl gauche quand Ctrl gauche+Espace est une touche de dictée, jamais ce que vous tapez (une rare exception : quand une option de clavier fait d'Alt gauche, Super ou Ctrl droit la touche AltGr, les caractères AltGr)"
+
+#: secure_input.py
+msgid "Lets TuxTalk type with a virtual keyboard, as Steam does for game controllers"
+msgstr "Permet à TuxTalk de taper avec un clavier virtuel, comme Steam le fait pour les manettes"
+
+#: secure_input.py
+msgid "Adds a system rule to allow input device access"
+msgstr "Ajoute une règle système pour autoriser l'accès aux périphériques d'entrée"
+
+#: secure_input.py
+msgid "Adds your user to the 'input' group"
+msgstr "Ajoute votre utilisateur au groupe « input »"
+
+#: secure_input.py
+#, python-brace-format
+msgid "TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the 'input' group instead. That lets programs you run read the keyboard, which is how most Linux key tools work."
+msgstr "L'assistant de raccourcis de TuxTalk ne peut pas fonctionner ici ({why}), TuxTalk utilise donc le groupe « input » à la place. Cela permet aux programmes que vous lancez de lire le clavier, comme le font la plupart des outils de touches sous Linux."
+
 #: settings_backup.py
 msgid "snippets and voice commands"
 msgstr "extraits et commandes vocales"
@@ -5832,10 +6258,6 @@ msgstr "Cette sauvegarde n'a pas de {items}, donc ceux de cet ordinateur sont su
 #, python-brace-format
 msgid "Your current settings couldn't be saved as a copy first, so nothing was changed ({error})."
 msgstr "Vos réglages actuels n'ont pas pu être copiés d'abord, donc rien n'a changé ({error})."
-
-#: setup_complete_dialog.py tray_menu.py
-msgid "Voice Commands..."
-msgstr "Commandes vocales..."
 
 #: setup_complete_dialog.py
 #, python-brace-format
@@ -6084,7 +6506,10 @@ msgid ""
 "TuxTalk has been updated to <b>v{version}</b>\n"
 "\n"
 "The update was installed automatically and TuxTalk has restarted with the new version."
-msgstr "TuxTalk a été mis à jour en <b>v{version}</b>\n\nLa mise à jour s'est installée automatiquement et TuxTalk a redémarré avec la nouvelle version."
+msgstr ""
+"TuxTalk a été mis à jour en <b>v{version}</b>\n"
+"\n"
+"La mise à jour s'est installée automatiquement et TuxTalk a redémarré avec la nouvelle version."
 
 #: startup_notices.py
 msgid "A better AI for TuxTalk"
@@ -6096,7 +6521,10 @@ msgid ""
 "TuxTalk's AI now uses a bigger model that keeps your meaning far better when it fixes a self-correction or rewrites your text. It's a one-time download of {size}, and the old model is deleted afterwards. It needs about {memory} of memory while it's on.\n"
 "\n"
 "Until then the one you have keeps working. Later, it's in Preferences, Text."
-msgstr "L'IA de TuxTalk utilise maintenant un modèle plus grand qui garde bien mieux votre sens quand elle corrige une reprise ou réécrit votre texte. C'est un téléchargement unique de {size}, et l'ancien modèle est supprimé ensuite. Il demande environ {memory} de mémoire quand il est actif.\n\nD'ici là, celui que vous avez continue de marcher. Plus tard, c'est dans Préférences, Texte."
+msgstr ""
+"L'IA de TuxTalk utilise maintenant un modèle plus grand qui garde bien mieux votre sens quand elle corrige une reprise ou réécrit votre texte. C'est un téléchargement unique de {size}, et l'ancien modèle est supprimé ensuite. Il demande environ {memory} de mémoire quand il est actif.\n"
+"\n"
+"D'ici là, celui que vous avez continue de marcher. Plus tard, c'est dans Préférences, Texte."
 
 #: startup_notices.py
 msgid "A lighter AI for this computer"
@@ -6108,7 +6536,10 @@ msgid ""
 "TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this computer, and it can slow dictation down. A smaller model needs about {memory}, though it makes more mistakes when it rewrites text. It's a one-time download of {size}, and the larger model is deleted afterwards.\n"
 "\n"
 "Until then the one you have keeps working. Later, it's the Download button in Preferences, Text. To keep the larger one, pick it in Fine-tuning, AI model."
-msgstr "L'IA de TuxTalk demande environ {other_memory} de mémoire quand elle est active, beaucoup pour cet ordinateur, et elle peut ralentir la dictée. Un modèle plus petit demande environ {memory}, mais fait plus d'erreurs quand il réécrit du texte. C'est un téléchargement unique de {size}, et le plus grand modèle est supprimé ensuite.\n\nD'ici là, celui que vous avez continue de marcher. Plus tard, c'est le bouton Télécharger dans Préférences, Texte. Pour garder le plus grand, choisissez-le dans Réglages fins, Modèle d'IA."
+msgstr ""
+"L'IA de TuxTalk demande environ {other_memory} de mémoire quand elle est active, beaucoup pour cet ordinateur, et elle peut ralentir la dictée. Un modèle plus petit demande environ {memory}, mais fait plus d'erreurs quand il réécrit du texte. C'est un téléchargement unique de {size}, et le plus grand modèle est supprimé ensuite.\n"
+"\n"
+"D'ici là, celui que vous avez continue de marcher. Plus tard, c'est le bouton Télécharger dans Préférences, Texte. Pour garder le plus grand, choisissez-le dans Réglages fins, Modèle d'IA."
 
 #: startup_notices.py
 msgid "TalkType is now TuxTalk"
@@ -6161,6 +6592,252 @@ msgstr "Un court essai, avec une zone pour pratiquer"
 msgid "Show me {what}"
 msgstr "Essayer : {what}"
 
+#: transcribe_window.py
+msgid "Transcribe a File"
+msgstr "Transcrire un fichier"
+
+#: transcribe_window.py
+msgid ""
+"Takes out um, uh and words said twice, like “the the”.\n"
+"Where a plain “um” is a word, in German or Portuguese, it stays: with\n"
+"Whisper where it hears one of those, with Parakeet when one is among your\n"
+"dictation languages.\n"
+"Untick it to see it exactly as it was heard. Copy and the saves use what's shown."
+msgstr "Retire les euh, hum et les mots dits deux fois, comme « le le ».\nLà où un simple « um » est un mot, en allemand ou en portugais, il reste : avec\nWhisper quand il entend une de ces langues, avec Parakeet quand l'une d'elles est\nparmi vos langues de dictée.\nDécochez pour voir le texte exactement comme il a été entendu. Copier et les enregistrements utilisent ce qui est affiché."
+
+#: transcribe_window.py
+msgid "earlier"
+msgstr "plus tôt"
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "{date} at {clock}"
+msgstr "{date} à {clock}"
+
+#: transcribe_window.py
+msgid "Turn a recording or a video into text. Choose a file, or drop one here. <small>It stays on this computer.</small>"
+msgstr "Changez un enregistrement ou une vidéo en texte. Choisissez un fichier, ou déposez-le ici. <small>Il reste sur cet ordinateur.</small>"
+
+#: transcribe_window.py
+msgid "Choose a File…"
+msgstr "Choisir un fichier…"
+
+#: transcribe_window.py
+msgid "Earlier Transcripts"
+msgstr "Transcriptions précédentes"
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Your last {count} transcripts, to open again and save another way"
+msgstr "Vos {count} dernières transcriptions, à rouvrir et enregistrer autrement"
+
+#: transcribe_window.py
+msgid "Show times"
+msgstr "Afficher les temps"
+
+#: transcribe_window.py
+msgid "Start each paragraph with where it is in the file, like [1:05]"
+msgstr "Commencer chaque paragraphe par sa position dans le fichier, comme [1:05]"
+
+#: transcribe_window.py
+msgid "Remove ums and repeats"
+msgstr "Retirer les euh et les répétitions"
+
+#: transcribe_window.py
+msgid "Save as Subtitles…"
+msgstr "Enregistrer en sous-titres…"
+
+#: transcribe_window.py
+msgid ""
+"Captions for a video: the words show up on screen while it plays.\n"
+"Saved as an .srt file next to the video; players like VLC pick it up."
+msgstr "Des sous-titres pour une vidéo : les mots s'affichent à l'écran pendant la lecture.\nEnregistrés en fichier .srt à côté de la vidéo ; les lecteurs comme VLC le trouvent."
+
+#: transcribe_window.py
+msgid "Save as Text…"
+msgstr "Enregistrer en texte…"
+
+#: transcribe_window.py
+msgid "Copy All"
+msgstr "Tout copier"
+
+#: transcribe_window.py
+msgid "Transcript"
+msgstr "Transcription"
+
+#: transcribe_window.py
+msgid ""
+"<span size='large'>Drop an audio or video file here</span>\n"
+"<small>or use Choose a File…</small>"
+msgstr "<span size='large'>Déposez un fichier audio ou vidéo ici</span>\n<small>ou utilisez Choisir un fichier…</small>"
+
+#: transcribe_window.py
+msgid "Choose a recording or video"
+msgstr "Choisissez un enregistrement ou une vidéo"
+
+#: transcribe_window.py
+msgid "Audio and video"
+msgstr "Audio et vidéo"
+
+#: transcribe_window.py
+msgid "All files"
+msgstr "Tous les fichiers"
+
+#: transcribe_window.py
+msgid "Only a file on this computer can be transcribed."
+msgstr "Seul un fichier sur cet ordinateur peut être transcrit."
+
+#: transcribe_window.py
+msgid "Reading the file…"
+msgstr "Lecture du fichier…"
+
+#: transcribe_window.py
+msgid "Loading the speech model…"
+msgstr "Chargement du modèle vocal…"
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Transcribing {length} with {engine}…"
+msgstr "Transcription de {length} avec {engine}…"
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Something went wrong: {error}"
+msgstr "Un problème est survenu : {error}"
+
+#: transcribe_window.py
+msgid "Choose a model in Preferences → Dictation, or dictate once, and it downloads."
+msgstr "Choisissez un modèle dans Préférences → Dictée, ou dictez une fois, et il se télécharge."
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Transcribing with {engine}: {done} of {length}"
+msgstr "Transcription avec {engine} : {done} sur {length}"
+
+#: transcribe_window.py
+msgid "Stopped."
+msgstr "Arrêté."
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Stopped at about {time}. What was done so far is below."
+msgstr "Arrêté vers {time}. Ce qui a été fait jusque-là est ci-dessous."
+
+#: transcribe_window.py
+msgid "The longer transcript from before is still under Earlier Transcripts."
+msgstr "La transcription plus longue d'avant est toujours dans Transcriptions précédentes."
+
+#: transcribe_window.py
+msgid "Nobody seems to talk in this file."
+msgstr "Personne ne semble parler dans ce fichier."
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Done: {length} of sound in {time}."
+msgstr "Terminé : {length} de son en {time}."
+
+#: transcribe_window.py
+msgid "Some of the file's sound was damaged and is missing from the transcript."
+msgstr "Une partie du son du fichier était abîmée et manque dans la transcription."
+
+#: transcribe_window.py
+msgid "It's kept under Earlier Transcripts."
+msgstr "Elle est gardée dans Transcriptions précédentes."
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "Transcribed {when}."
+msgstr "Transcrit le {when}."
+
+#: transcribe_window.py
+msgid "Transcribed earlier."
+msgstr "Transcrit plus tôt."
+
+#: transcribe_window.py
+msgid "Clear This List…"
+msgstr "Vider cette liste…"
+
+#: transcribe_window.py
+msgid "Clear earlier transcripts?"
+msgstr "Effacer les transcriptions précédentes ?"
+
+#: transcribe_window.py
+#, python-brace-format
+msgid "The last {count} transcripts kept here are deleted. Files you saved aren't touched."
+msgstr "Les {count} dernières transcriptions gardées ici sont supprimées. Les fichiers que vous avez enregistrés ne sont pas touchés."
+
+#: transcribe_window.py
+msgid "Clear"
+msgstr "Effacer"
+
+#: transcribe_window.py
+msgid "Earlier transcripts cleared."
+msgstr "Transcriptions précédentes effacées."
+
+#: transcribe_window.py
+msgid "Couldn't clear all the earlier transcripts. TuxTalk's log says why."
+msgstr "Impossible d'effacer toutes les transcriptions précédentes. Le journal de TuxTalk dit pourquoi."
+
+#: transcribe_window.py
+msgid "Couldn't copy it. Save it as text instead."
+msgstr "Impossible de la copier. Enregistrez-la plutôt en texte."
+
+#: transcribe_window.py
+msgid "Copied. Paste it wherever you like."
+msgstr "Copié. Collez-le où vous voulez."
+
+#: transcribe_window.py
+msgid "Save as subtitles"
+msgstr "Enregistrer en sous-titres"
+
+#: transcribe_window.py
+msgid "Save as text"
+msgstr "Enregistrer en texte"
+
+#: transcribe_window.py
+msgid "Stop transcribing?"
+msgstr "Arrêter la transcription ?"
+
+#: transcribe_window.py
+msgid "The file isn't finished yet. Closing now loses what's been done so far."
+msgstr "Le fichier n'est pas encore terminé. Fermer maintenant perd ce qui a été fait."
+
+#: transcribe_window.py
+msgid "Keep Going"
+msgstr "Continuer"
+
+#: transcribe_window.py
+msgid "Stop and Close"
+msgstr "Arrêter et fermer"
+
+#: transcribe_window.py
+msgid "It's kept under Earlier Transcripts, so you can open it again."
+msgstr "Elle est gardée dans Transcriptions précédentes, vous pouvez donc la rouvrir."
+
+#: transcribe_window.py
+msgid "Closing the window loses it."
+msgstr "Fermer la fenêtre la perd."
+
+#: transcribe_window.py
+msgid "Opening another file replaces it."
+msgstr "Ouvrir un autre fichier la remplace."
+
+#: transcribe_window.py
+msgid "You copied it, but it isn't saved to a file."
+msgstr "Vous l'avez copiée, mais elle n'est pas enregistrée dans un fichier."
+
+#: transcribe_window.py
+msgid "It isn't saved or copied anywhere yet."
+msgstr "Elle n'est encore ni enregistrée ni copiée."
+
+#: transcribe_window.py
+msgid "Save the text first?"
+msgstr "Enregistrer d'abord le texte ?"
+
+#: transcribe_window.py
+msgid "Don't Save"
+msgstr "Ne pas enregistrer"
+
 #: tray_items.py
 msgid "Resume Wake Word (paused)"
 msgstr "Reprendre le mot d'activation (en pause)"
@@ -6191,52 +6868,12 @@ msgid "Loading the speech model..."
 msgstr "Chargement du modèle vocal..."
 
 #: tray_menu.py
-msgid "Transcribe a File..."
-msgstr "Transcrire un fichier..."
-
-#: tray_menu.py
-msgid "Restart Service"
-msgstr "Redémarrer le service"
-
-#: tray_menu.py
-msgid "Preferences..."
-msgstr "Préférences..."
-
-#: tray_menu.py
-msgid "Your Stats..."
-msgstr "Vos statistiques..."
-
-#: tray_menu.py
-msgid "Help..."
-msgstr "Aide..."
-
-#: tray_menu.py
-msgid "About TuxTalk..."
-msgstr "À propos de TuxTalk..."
-
-#: tray_menu.py
-msgid "Check for Updates..."
-msgstr "Rechercher des mises à jour..."
-
-#: tray_menu.py welcome_dialog.py
-msgid "Quit TuxTalk"
-msgstr "Quitter TuxTalk"
-
-#: tray_menu.py
 msgid "Speech model: unknown"
 msgstr "Modèle vocal : inconnu"
 
 #: tray_menu.py
-msgid "Performance"
-msgstr "Performances"
-
-#: tray_menu.py
 msgid "Custom (opens Preferences)"
 msgstr "Personnalisé (ouvre les préférences)"
-
-#: tray_menu.py
-msgid "Recent Dictations"
-msgstr "Dictées récentes"
 
 #: tray_menu.py
 msgid "No dictations yet"
@@ -6249,10 +6886,6 @@ msgstr "Survolez une dictée pour la lire, cliquez pour la copier, puis appuyez 
 #: tray_menu.py
 msgid "Clear History"
 msgstr "Effacer l'historique"
-
-#: tray_menu.py
-msgid "Copy"
-msgstr "Copier"
 
 #: tray_presets.py
 msgid "To use your graphics card, set the Device to Vulkan in Preferences."
@@ -6269,6 +6902,118 @@ msgstr "Suite plus bas : faites défiler pour tout voir"
 #: ui_style.py
 msgid "There's more on this page"
 msgstr "Cette page contient d'autres éléments"
+
+#: update_offers.py
+#, python-brace-format
+msgid "{reason}, so your dictation keys may not work until it's updated."
+msgstr "{reason}, vos touches de dictée risquent donc de ne pas marcher avant sa mise à jour."
+
+#: update_offers.py
+#, python-brace-format
+msgid "{reason}, so the number pad can stop typing numbers until it's updated."
+msgstr "{reason}, le pavé numérique peut donc cesser de taper des chiffres avant sa mise à jour."
+
+#: update_offers.py
+#, python-brace-format
+msgid "Until it's updated, {keys} can't be a dictation key, and it misses this version's fixes."
+msgstr "Avant sa mise à jour, {keys} ne peut pas être une touche de dictée, et il lui manque les correctifs de cette version."
+
+#: update_offers.py
+#, python-brace-format
+msgid "Until it's updated, {keys} can't be dictation keys, and it misses this version's fixes."
+msgstr "Avant sa mise à jour, {keys} ne peuvent pas être des touches de dictée, et il lui manque les correctifs de cette version."
+
+#: update_offers.py
+msgid "The new one has fixes the one you have doesn't get."
+msgstr "Le nouveau a des correctifs que le vôtre n'a pas."
+
+#: update_offers.py
+#, python-brace-format
+msgid "The hotkey helper is the small background service that reads your dictation keys. This computer runs version {running}, and this TuxTalk brings {version}."
+msgstr "L'assistant de raccourcis est le petit service d'arrière-plan qui lit vos touches de dictée. Cet ordinateur utilise la version {running}, et ce TuxTalk apporte la {version}."
+
+#: update_offers.py
+msgid "Updating asks for your password once. No restart is needed. Until it's updated, TuxTalk asks each time it starts."
+msgstr "La mise à jour demande votre mot de passe une fois. Aucun redémarrage n'est nécessaire. Tant qu'elle n'est pas faite, TuxTalk demande à chaque démarrage."
+
+#: update_offers.py
+msgid "TuxTalk's hotkey helper needs an update"
+msgstr "L'assistant de raccourcis de TuxTalk doit être mis à jour"
+
+#: update_offers.py
+msgid "Your dictation keys use it straight away."
+msgstr "Vos touches de dictée l'utilisent tout de suite."
+
+#: update_offers.py
+msgid "TuxTalk offers it again when it next starts."
+msgstr "TuxTalk le proposera de nouveau au prochain démarrage."
+
+#: update_offers.py
+msgid "Parakeet got more accurate"
+msgstr "Parakeet est devenu plus précis"
+
+#: update_offers.py
+#, python-brace-format
+msgid "TuxTalk now uses Parakeet Ultra, a retrained Parakeet that makes fewer mistakes at the same speed. It's a one-time {size} download, and your Parakeet keeps working while it downloads."
+msgstr "TuxTalk utilise maintenant Parakeet Ultra, un Parakeet réentraîné qui fait moins d'erreurs à la même vitesse. C'est un téléchargement unique de {size}, et votre Parakeet continue de marcher pendant le téléchargement."
+
+#: update_offers.py
+#, python-brace-format
+msgid "Download ({size})"
+msgstr "Télécharger ({size})"
+
+#: update_offers.py
+msgid "The Parakeet update didn't finish"
+msgstr "La mise à jour de Parakeet n'a pas abouti"
+
+#: update_offers.py
+msgid "TuxTalk will offer it again the next time it starts."
+msgstr "TuxTalk la proposera de nouveau au prochain démarrage."
+
+#: update_offers.py
+msgid "Choose Performance → Recommended for this computer in the TuxTalk menu to switch."
+msgstr "Choisissez Performances → Recommandé pour cet ordinateur dans le menu de TuxTalk pour changer."
+
+#: update_offers.py
+msgid "A better setup for this computer"
+msgstr "Une meilleure configuration pour cet ordinateur"
+
+#: voice_commands_dialog.py
+msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or German, Spanish or French as well with Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → Language."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi allemands, espagnols ou français avec Commandes vocales en réglé sur Deutsch, Español ou Français dans Préférences → Dictée → Langue."
+
+#: voice_commands_dialog.py
+msgid "Hold your dictation key, say the command, let go. Voice commands are in German and English: each row shows the German words first, and the English ones after them work just the same. A few rows are English only, and say so."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en allemand et en anglais : chaque ligne montre d'abord les mots allemands, et les mots anglais qui suivent marchent tout autant. Quelques lignes sont seulement en anglais, et le disent."
+
+#: voice_commands_dialog.py
+msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
+
+#: voice_commands_dialog.py
+msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
+
+#: voice_commands_dialog.py
+msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."
+msgstr "<b>Extraits</b> : dites une courte phrase, obtenez le texte complet. Ajoutez les vôtres dans <b>Préférences → Mots</b> ; mettez le texte entre <b>\"guillemets\"</b> pour le taper exactement tel qu'écrit."
+
+#: voice_commands_dialog.py
+msgid "Voice Commands"
+msgstr "Commandes vocales"
+
+#: voice_commands_dialog.py
+#, python-brace-format
+msgid "Tip: Press <b>{key}</b> anytime to open this reference"
+msgstr "Astuce : appuyez sur <b>{key}</b> à tout moment pour ouvrir cette liste"
+
+#: voice_commands_dialog.py
+msgid "Tip: Set a hotkey in Preferences → Dictation to open this with a keypress"
+msgstr "Astuce : définissez un raccourci dans Préférences → Dictée pour l'ouvrir d'une touche"
+
+#: voice_commands_dialog.py
+msgid "Voice command groups"
+msgstr "Groupes de commandes vocales"
 
 #: welcome_dialog.py
 msgid "Update the hotkey helper so your dictation keys work."

@@ -9,12 +9,13 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import app_icon, notes_text  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .web_links import follow_links  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
 
-NOTES_NOT_AVAILABLE = "Release notes not available.\n\nVisit GitHub for the full changelog."
+NOTES_NOT_AVAILABLE = tr("Release notes not available.\n\nVisit GitHub for the full changelog.")
 
 
 def about_icon_source(theme_has_icon):
@@ -59,7 +60,7 @@ def show_about_dialog():
         from .raise_window import raise_window
         raise_window(_open_dialog)
         return
-    dialog = Gtk.Dialog(title="About TuxTalk", flags=Gtk.DialogFlags.MODAL)
+    dialog = Gtk.Dialog(title=tr("About TuxTalk"), flags=Gtk.DialogFlags.MODAL)
     dialog.set_default_size(500, 450)
     dialog.set_position(Gtk.WindowPosition.CENTER)
     dialog.set_keep_above(True)
@@ -74,7 +75,7 @@ def show_about_dialog():
     _credits(content)
     notes = _notes_view(content)
     _links(content)
-    dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+    dialog.add_button(tr("Close"), Gtk.ResponseType.CLOSE)
 
     # Shown with a response callback and present() rather than run(): a
     # nested run() loop started from a tray menu callback can fail to map
@@ -106,17 +107,18 @@ def _header(content):
     title_label = Gtk.Label()
     title_label.set_markup('<span size="x-large"><b>TuxTalk</b></span>')
     content.pack_start(title_label, False, False, 0)
-    content.pack_start(Gtk.Label(label=f"Version {__version__}"), False, False, 0)
+    version = Gtk.Label(label=tr("Version {version}").format(version=__version__))
+    content.pack_start(version, False, False, 0)
 
     # Renamed in 0.15.0 (TALKTYPE is another company's trademark); this
     # line lets people who knew the old name know they have the right app.
     formerly_label = Gtk.Label()
-    formerly_label.set_markup('<span size="small"><i>Formerly TalkType</i></span>')
+    formerly_label.set_markup('<span size="small"><i>' + tr("Formerly TalkType") + '</i></span>')
     formerly_label.set_opacity(0.75)
     content.pack_start(formerly_label, False, False, 0)
 
     desc_label = Gtk.Label(
-        label="Voice dictation for Linux: hold a key, talk, and your words are typed for you.")
+        label=tr("Voice dictation for Linux: hold a key, talk, and your words are typed for you."))
     desc_label.set_line_wrap(True)
     content.pack_start(desc_label, False, False, 5)
 
@@ -134,8 +136,8 @@ def _credits(content):
     credit_label = Gtk.Label()
     credit_label.set_markup(
         f'<span size="small">{PARAKEET_ATTRIBUTION}\n'
-        'AI cleanup uses llama.cpp (MIT) and Qwen3.5 or Qwen2.5 by Alibaba Cloud '
-        '(Apache 2.0).</span>')
+        + tr("AI cleanup uses llama.cpp (MIT) and Qwen3.5 or Qwen2.5 by Alibaba Cloud "
+             "(Apache 2.0).") + '</span>')
     credit_label.set_justify(Gtk.Justification.CENTER)
     credit_label.set_line_wrap(True)
     credit_label.set_opacity(0.7)
@@ -146,11 +148,11 @@ def _notes_view(content):
     """"What's New in This Version" and the box its notes go in, saying
     they're loading for now; the box's NotesView."""
     whats_new_label = Gtk.Label()
-    whats_new_label.set_markup('<b>What\'s New in This Version</b>')
+    whats_new_label.set_markup("<b>" + tr("What's New in This Version") + "</b>")
     whats_new_label.set_xalign(0)
     whats_new_label.set_margin_top(15)
     content.pack_start(whats_new_label, False, False, 0)
-    scroll, notes = notes_text.scrolled_notes("Loading release notes...")
+    scroll, notes = notes_text.scrolled_notes(tr("Loading release notes..."))
     content.pack_start(scroll, True, True, 0)
     return notes
 
@@ -161,9 +163,9 @@ def _links(content):
     links_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
     links_box.set_halign(Gtk.Align.CENTER)
     links_box.set_margin_top(10)
-    for uri, label in (("https://tuxtalk.app/", "Website"),
-                       ("https://github.com/ronb1964/TuxTalk", "GitHub Repository"),
-                       (update_checker.get_releases_url(), "View Full Changelog")):
+    for uri, label in (("https://tuxtalk.app/", tr("Website")),
+                       ("https://github.com/ronb1964/TuxTalk", tr("GitHub Repository")),
+                       (update_checker.get_releases_url(), tr("View Full Changelog"))):
         link = Gtk.LinkButton.new_with_label(uri, label)
         follow_links(link)
         links_box.pack_start(link, False, False, 0)

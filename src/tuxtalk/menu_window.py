@@ -20,6 +20,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from . import message_box  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .logger import FailureNotes  # noqa: E402
 from .service_launcher import KILL_WAIT_S, QUIT_WAIT_S  # noqa: E402
 
@@ -38,10 +39,10 @@ SWITCH_SETTLE_S = QUIT_WAIT_S + KILL_WAIT_S
 def no_tray_note(extension_installed):
     """The note at the bottom when the desktop shows no tray icons."""
     if extension_installed:
-        return ("TuxTalk's GNOME extension is installed. After you log out and "
-                "back in, TuxTalk's menu is in the top bar.")
-    return ("This desktop has no system tray, so this window is TuxTalk's menu. "
-            "Open TuxTalk from your apps to bring it back.")
+        return tr("TuxTalk's GNOME extension is installed. After you log out and "
+                  "back in, TuxTalk's menu is in the top bar.")
+    return tr("This desktop has no system tray, so this window is TuxTalk's menu. "
+              "Open TuxTalk from your apps to bring it back.")
 
 
 class MenuWindow:
@@ -83,8 +84,8 @@ class MenuWindow:
         text.pack_start(self.engine_label, False, False, 0)
         row.pack_start(text, True, True, 0)
         self.switch = Gtk.Switch(valign=Gtk.Align.CENTER)
-        self.switch.set_tooltip_text("Turn the dictation service on or off")
-        self.switch.get_accessible().set_name("Dictation")
+        self.switch.set_tooltip_text(tr("Turn the dictation service on or off"))
+        self.switch.get_accessible().set_name(tr("Dictation"))
         self.switch.set_focus_on_click(False)
         self.switch.connect("notify::active", self._on_switch)
         row.pack_end(self.switch, False, False, 0)
@@ -93,21 +94,21 @@ class MenuWindow:
 
         t = tray
         for item in [
-            ("Recent Dictations", self._popup_history),
-            ("Fix a Word...", lambda _b: t.show_fix_word_dialog(0)),
-            ("Transcribe a File...", t.open_transcribe_window),
+            (tr("Recent Dictations"), self._popup_history),
+            (tr("Fix a Word..."), lambda _b: t.show_fix_word_dialog(0)),
+            (tr("Transcribe a File..."), t.open_transcribe_window),
             None,
-            ("Performance", self._popup_performance),
+            (tr("Performance"), self._popup_performance),
             None,
-            ("Preferences...", t.open_preferences),
-            ("Voice Commands...", t.show_voice_commands),
-            ("Your Stats...", lambda b: t.open_preferences(b, "stats")),
-            ("Help...", t.show_help),
-            ("About TuxTalk...", t.show_about_dialog),
-            ("Check for Updates...", t.check_for_updates_clicked),
-            ("Restart Service", t.restart_service),
+            (tr("Preferences..."), t.open_preferences),
+            (tr("Voice Commands..."), t.show_voice_commands),
+            (tr("Your Stats..."), lambda b: t.open_preferences(b, "stats")),
+            (tr("Help..."), t.show_help),
+            (tr("About TuxTalk..."), t.show_about_dialog),
+            (tr("Check for Updates..."), t.check_for_updates_clicked),
+            (tr("Restart Service"), t.restart_service),
             None,
-            ("Quit TuxTalk", t.quit_app),
+            (tr("Quit TuxTalk"), t.quit_app),
         ]:
             if item is None:
                 sep = Gtk.Separator()
@@ -126,9 +127,9 @@ class MenuWindow:
             note.get_style_context().add_class("dim-label")
             box.pack_start(note, False, False, 0)
             if offer_extension and not extension_installed:
-                add = Gtk.Button(label="Add TuxTalk to the Top Bar...")
-                add.set_tooltip_text("Opens Preferences → System, where "
-                                     "Install Extension puts TuxTalk's menu in GNOME's top bar")
+                add = Gtk.Button(label=tr("Add TuxTalk to the Top Bar..."))
+                add.set_tooltip_text(tr("Opens Preferences → System, where "
+                                        "Install Extension puts TuxTalk's menu in GNOME's top bar"))
                 add.set_halign(Gtk.Align.START)
                 add.set_margin_top(6)
                 add.connect("clicked", self._run, lambda b: t.open_preferences(b, "system"))
@@ -196,7 +197,7 @@ class MenuWindow:
             self.switch.set_active(running)
             self._updating = False
             self.status_label.set_markup(
-                "<b>Dictation is on</b>" if running else "<b>Dictation is off</b>")
+                "<b>" + (tr("Dictation is on") if running else tr("Dictation is off")) + "</b>")
             self.engine_label.set_text(self.tray.menu.engine_item.get_label())
         except Exception as e:      # the timer keeps going: the next second may work
             self._updating = False

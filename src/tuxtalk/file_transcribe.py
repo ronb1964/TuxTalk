@@ -31,6 +31,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .audio_pieces import cut_points
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -78,9 +79,10 @@ def decode(path) -> Sound:
     try:
         audio, damaged = _decode_with_av(path)
     except Exception as e:
-        raise NoSound(f"TuxTalk couldn't read the sound in this file ({e})") from e
+        raise NoSound(tr("TuxTalk couldn't read the sound in this file ({error})").format(
+            error=e)) from e
     if audio is None or len(audio) == 0:
-        raise NoSound("This file has no sound in it.")
+        raise NoSound(tr("This file has no sound in it."))
     if damaged:
         logger.warning(f"Skipped {damaged} damaged bits of the file's sound")
     return Sound(np.asarray(audio, dtype=np.float32), damaged)
@@ -215,6 +217,8 @@ def load_engine(cfg):
     common = dict(language=language, limit_to=limit_to, words=words,
                   languages=language_limit.possible_languages(cfg, cfg.language))
 
+    on_card = tr("{model} on the graphics card").format(model=title)
+    on_processor = tr("{model} on the processor").format(model=title)
     gpu_failed = False
     if device == "vulkan" and whisper_vulkan.is_installed(name):
         gpu_failed = True       # until it starts
@@ -224,19 +228,19 @@ def load_engine(cfg):
                 if parakeet:
                     from .parakeet_gpu import ParakeetGpuModel
                     model = ParakeetGpuModel(index)
-                    return FileEngine(model, "parakeet", f"{title} on the graphics card", **common)
+                    return FileEngine(model, "parakeet", on_card, **common)
                 model = whisper_vulkan.VulkanWhisperModel(name, index)
-                return FileEngine(model, "vulkan", f"{title} on the graphics card", **common)
+                return FileEngine(model, "vulkan", on_card, **common)
         except Exception as e:
             logger.warning(f"File transcription: graphics card not used ({e}); using the processor")
     # The graphics copy is there but wouldn't start: say that, not "not downloaded".
-    missing = (f"{title} couldn't start on the graphics card, and its processor copy isn't "
-               f"downloaded." if gpu_failed else f"{title} isn't downloaded yet.")
+    missing = (tr("{model} couldn't start on the graphics card, and its processor copy isn't "
+                  "downloaded.") if gpu_failed else tr("{model} isn't downloaded yet.")).format(
+        model=title)
 
     if parakeet:
         try:
-            return FileEngine(load_parakeet_model(), "parakeet", f"{title} on the processor",
-                              **common)
+            return FileEngine(load_parakeet_model(), "parakeet", on_processor, **common)
         except FileNotFoundError as e:
             raise NotDownloaded(missing) from e
 
@@ -250,12 +254,11 @@ def load_engine(cfg):
                 model = whisper_model(name, device="cuda", compute_type="float16",
                                       device_index=cuda_index(cfg.graphics_card),
                                       local_files_only=True)
-                return FileEngine(model, "whisper", f"{title} on the graphics card (CUDA)",
-                                  **common)
+                return FileEngine(model, "whisper", on_card + " (CUDA)", **common)
         except Exception as e:
             logger.warning(f"File transcription: CUDA not used ({e}); using the processor")
     model = whisper_model(name, device="cpu", compute_type="int8", local_files_only=True)
-    return FileEngine(model, "whisper", f"{title} on the processor", **common)
+    return FileEngine(model, "whisper", on_processor, **common)
 
 
 # --- transcribing ---------------------------------------------------------------------------

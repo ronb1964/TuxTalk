@@ -19,6 +19,7 @@ from gi.repository import Gtk, Gdk, GLib
 from . import vocabulary
 from .config import ConfigNotLoadedError
 from .history import get_entries, preview
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import close_on_escape, show_message
 from .ui_style import WARNING_AMBER
@@ -52,9 +53,9 @@ def show_fix_word_dialog(index=0, copy_text=None):
     if not entries:
         show_message(None,
                      Gtk.MessageType.INFO,
-                     "No recent dictations to fix yet",
-                     "Dictate something first. Then, if TuxTalk gets a word wrong, "
-                     "choose Fix a Word in the TuxTalk menu to teach it.",
+                     tr("No recent dictations to fix yet"),
+                     tr("Dictate something first. Then, if TuxTalk gets a word wrong, "
+                        "choose Fix a Word in the TuxTalk menu to teach it."),
                      keep_above=True)
         return
     _active_dialog = _FixWordDialog(entries, index, copy_text)
@@ -87,7 +88,7 @@ class _FixWordDialog:
         self.text = ""
         self.first = self.last = None
 
-        win = self.window = Gtk.Window(title="Fix a Word")
+        win = self.window = Gtk.Window(title=tr("Fix a Word"))
         win.set_default_size(560, -1)
         win.set_position(Gtk.WindowPosition.CENTER)
         win.set_keep_above(True)
@@ -112,17 +113,17 @@ class _FixWordDialog:
 
         hint = Gtk.Label(xalign=0)
         hint.set_line_wrap(True)
-        hint.set_text("Click the word it got wrong, or drag across it if it's "
-                      "more than one word.")
+        hint.set_text(tr("Click the word it got wrong, or drag across it if it's "
+                         "more than one word."))
         box.pack_start(hint, False, False, 0)
 
         # Opened from the tray: point to the quicker way (voice_commands.handle_fix_word).
         if not in_place:
             tip = Gtk.Label(xalign=0)
             tip.set_line_wrap(True)
-            tip.set_markup('<span alpha="70%">Tip: right after dictating, you can also just '
-                           'say \u201cfix that word\u201d. It fixes the word in your text '
-                           'for you.</span>')
+            tip.set_markup('<span alpha="70%">' + tr(
+                "Tip: right after dictating, you can also just say \u201cfix that word\u201d. It "
+                "fixes the word in your text for you.") + '</span>')
             box.pack_start(tip, False, False, 0)
 
         box.pack_start(self._words_view(), True, True, 0)
@@ -140,15 +141,15 @@ class _FixWordDialog:
         # "Copy the fixed text" read as the fixed word, and the whole
         # dictation was pasted over one word. Say what it is.
         self.copy_check = Gtk.CheckButton(
-            label="Also fix it in my text" if in_place
-            else "Also copy the whole corrected dictation, to paste over the old one")
+            label=tr("Also fix it in my text") if in_place
+            else tr("Also copy the whole corrected dictation, to paste over the old one"))
         self.copy_check.set_active(True)
         box.pack_start(self.copy_check, False, False, 0)
 
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
-        cancel = Gtk.Button(label="Cancel")
+        cancel = Gtk.Button(label=tr("Cancel"))
         cancel.connect("clicked", lambda _b: win.destroy())
-        self.save_button = Gtk.Button(label="Always fix this")
+        self.save_button = Gtk.Button(label=tr("Always fix this"))
         self.save_button.get_style_context().add_class("suggested-action")
         self.save_button.connect("clicked", lambda _b: self._on_save())
         buttons.pack_start(cancel, False, False, 0)
@@ -198,7 +199,7 @@ class _FixWordDialog:
         everywhere else. The selection is snapped to whole words."""
         self.view = Gtk.TextView()
         self.view.set_editable(False)
-        self.view.get_accessible().set_name("Dictation: select the words to fix")
+        self.view.get_accessible().set_name(tr("Dictation: select the words to fix"))
         # Its cursor stays visible: hidden, the arrow keys scroll instead of moving.
         self.view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         for side in ("left", "right", "top", "bottom"):
@@ -225,8 +226,8 @@ class _FixWordDialog:
         """"Should be:" and the box for the right spelling (self.entry)."""
         row = Gtk.Box(spacing=8)
         self.entry = Gtk.Entry()
-        row.pack_start(_named("_Should be:", self.entry), False, False, 0)
-        self.entry.set_placeholder_text("The right spelling, e.g. BambuStudio")
+        row.pack_start(_named(tr("_Should be:"), self.entry), False, False, 0)
+        self.entry.set_placeholder_text(tr("The right spelling, e.g. BambuStudio"))
         self.entry.connect("changed", lambda _e: self._update())
         self.entry.connect("activate", lambda _e: self._on_save())
         row.pack_start(self.entry, True, True, 0)
@@ -282,15 +283,15 @@ class _FixWordDialog:
         replacement = self.entry.get_text().strip()
         if phrase:
             self.heard_label.set_markup(
-                f"It heard: <b>{GLib.markup_escape_text(phrase)}</b>")
+                tr("It heard: <b>{words}</b>").format(words=GLib.markup_escape_text(phrase)))
         else:
-            self.heard_label.set_markup("<i>No word picked yet</i>")
+            self.heard_label.set_markup("<i>" + tr("No word picked yet") + "</i>")
 
         warnings = []
         if phrase and vocabulary.is_risky(phrase):
             warnings.append(
-                f"“{phrase}” is a common word. Saving this changes it every "
-                "time you say it, not just when TuxTalk mishears you.")
+                tr("“{words}” is a common word. Saving this changes it every time you say "
+                   "it, not just when TuxTalk mishears you.").format(words=phrase))
         if phrase:
             try:
                 previous = vocabulary.existing_fix(phrase)
@@ -300,8 +301,8 @@ class _FixWordDialog:
                 previous = None
             if previous is not None and previous != replacement:
                 warnings.append(
-                    f"“{phrase}” is already fixed to “{previous}”. "
-                    "Saving replaces that.")
+                    tr("“{words}” is already fixed to “{fix}”. Saving replaces that.").format(
+                        words=phrase, fix=previous))
         self._show_warning(" ".join(warnings))
         self.save_button.set_sensitive(bool(phrase and replacement and replacement != phrase))
 
@@ -329,12 +330,12 @@ class _FixWordDialog:
             vocabulary.save_fix(phrase, replacement)
         except ConfigNotLoadedError:
             self._show_warning(
-                "Your snippets file couldn't be read, so nothing was saved. "
-                "Open Preferences, Words, to check it.")
+                tr("Your snippets file couldn't be read, so nothing was saved. "
+                   "Open Preferences, Words, to check it."))
             return
         except Exception as e:
             logger.error(f"Could not save word fix: {e}")
-            self._show_warning(f"Couldn't save the fix: {e}")
+            self._show_warning(tr("Couldn't save the fix: {error}").format(error=e))
             return
         logger.info("Saved a word fix to custom voice commands")
         if self.copy_check.get_active():
@@ -352,10 +353,10 @@ class _FixWordDialog:
         """Ask before fixing a common word everywhere; True to go ahead."""
         answer = show_message(
             self.window, Gtk.MessageType.WARNING,
-            f"Always change “{phrase}” to “{replacement}”?",
-            f"“{phrase}” is a common word, so this will change it in every "
-            "dictation, even when TuxTalk heard you right.",
-            [("Cancel", Gtk.ResponseType.CANCEL), ("Fix it anyway", Gtk.ResponseType.OK)])
+            tr("Always change “{words}” to “{fix}”?").format(words=phrase, fix=replacement),
+            tr("“{words}” is a common word, so this will change it in every dictation, "
+               "even when TuxTalk heard you right.").format(words=phrase),
+            [(tr("Cancel"), Gtk.ResponseType.CANCEL), (tr("Fix it anyway"), Gtk.ResponseType.OK)])
         return answer == Gtk.ResponseType.OK
 
     # --- closing ------------------------------------------------------------
@@ -437,14 +438,15 @@ def fix_in_text(typed, fix, window, where=None):
     return bool(done)
 
 
-# Why fix_in_text left the text alone, for the log and the notice.
+# Why fix_in_text left the text alone: the notice, by the reason the log names.
 _LEFT_ALONE = {
-    "window": "another window had the focus",
-    "password": "the cursor is in a password field",
-    "terminal": "TuxTalk doesn't change text in a terminal",
-    "moved": "the cursor wasn't where the dictation ended",
-    "unchecked": "TuxTalk couldn't check that the cursor was still where the dictation ended",
-    "keys": "the keys to get to the word couldn't be pressed",
+    "window": tr("The fix is saved, but another window had the focus."),
+    "password": tr("The fix is saved, but the cursor is in a password field."),
+    "terminal": tr("The fix is saved. TuxTalk doesn't change text in a terminal."),
+    "moved": tr("The fix is saved, but the cursor wasn't where the dictation ended."),
+    "unchecked": tr("The fix is saved, but TuxTalk couldn't check that the cursor was still "
+                    "where the dictation ended."),
+    "keys": tr("The fix is saved, but the keys to get to the word couldn't be pressed."),
 }
 
 
@@ -464,9 +466,8 @@ def _not_here(window, where):
 def _left_alone(why) -> bool:
     """Say why the text wasn't changed (the fix itself is saved); False."""
     from . import notify
-    logger.info(f"Fix a Word: text left as it was ({_LEFT_ALONE[why]})")
-    notify.notify("Your text wasn't changed", f"The fix is saved, but {_LEFT_ALONE[why]}."
-                  if why != "terminal" else f"The fix is saved. {_LEFT_ALONE[why]}.")
+    logger.info(f"Fix a Word: text left as it was ({why})")
+    notify.notify(tr("Your text wasn't changed"), _LEFT_ALONE[why])
     return False
 
 

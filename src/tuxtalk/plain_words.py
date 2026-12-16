@@ -1,4 +1,6 @@
-"""Lists and dates put the way a sentence says them, for what TuxTalk tells people."""
+"""Lists, dates and times put the way a sentence says them, for what TuxTalk tells people."""
+
+import locale
 
 from .i18n import tr
 
@@ -25,3 +27,27 @@ def date_said(day, short=False) -> str:
                   tr("November"), tr("December"))
     return tr("{month} {day}, {year}").format(month=months[day.month - 1], day=day.day,
                                               year=day.year)
+
+
+def uses_24_hour_clock() -> bool:
+    """Whether this computer's region shows 21:50 rather than 9:50 PM.
+
+    Read from the region setting (LC_TIME), which KDE and GNOME both set
+    from their own Region settings: en_US formats times as %r (with AM/PM),
+    de_DE, en_GB and fr_FR as %T. The time-of-day codes that need AM/PM are
+    %r, %I, %l and %p; anything else is a 24-hour clock.
+    """
+    try:
+        locale.setlocale(locale.LC_TIME, "")    # GTK has done this already; harmless again
+        fmt = locale.nl_langinfo(locale.T_FMT)
+    except (locale.Error, AttributeError, ValueError):
+        return False
+    return not any(code in fmt for code in ("%r", "%I", "%l", "%p"))
+
+
+def clock_said(when, twenty_four=None) -> str:
+    """The time of day of *when* (a datetime): "9:50 PM", or "21:50" where
+    the region uses a 24-hour clock (or *twenty_four* says so)."""
+    if twenty_four is None:
+        twenty_four = uses_24_hour_clock()
+    return f"{when:%H:%M}" if twenty_four else f"{when:%-I:%M %p}"

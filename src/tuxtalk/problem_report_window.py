@@ -12,6 +12,7 @@ import urllib.parse
 from gi.repository import GLib, Gtk
 
 from . import web_links
+from .i18n import tr
 from .ui_style import WARNING_AMBER
 
 logger = logging.getLogger(__name__)
@@ -55,7 +56,7 @@ class ReportWindow:
         the window shows meanwhile."""
         from .message_box import close_on_escape
         from .problem_report import fact, layout_text
-        self.window = Gtk.Window(title="Report a Problem")
+        self.window = Gtk.Window(title=tr("Report a Problem"))
         close_on_escape(self.window)
         # Not transient for Help: on KWin 6.7.5 closing this window as one
         # sent the compositor allocating gigabytes a second until the desktop
@@ -69,25 +70,26 @@ class ReportWindow:
 
         intro = Gtk.Label(xalign=0)
         intro.set_line_wrap(True)
-        intro.set_text("This is what helps find a problem with TuxTalk: your system, your "
-                       "settings, and the end of TuxTalk's log and of its hotkey helper's. "
-                       "Nothing leaves your computer unless you copy it, save it or send it "
-                       "yourself, so read it first.")
+        intro.set_text(tr("This is what helps find a problem with TuxTalk: your system, your "
+                          "settings, and the end of TuxTalk's log and of its hotkey helper's. "
+                          "Nothing leaves your computer unless you copy it, save it or send it "
+                          "yourself, so read it first."))
         box.pack_start(intro, False, False, 0)
 
         # Shown once the report is in, if its log had dictated words.
         self.warning = Gtk.Label(xalign=0, no_show_all=True)
         self.warning.set_line_wrap(True)
         self.warning.set_markup(
-            f"<span foreground='{WARNING_AMBER}'><b>TuxTalk's log had some of what you "
-            "dictated in it</b>, from when logging it was on (Preferences → Text → "
-            "Fine-tuning). It's left out of this report.</span>")
+            f"<span foreground='{WARNING_AMBER}'>"
+            + tr("<b>TuxTalk's log had some of what you dictated in it</b>, from when logging "
+                 "it was on (Preferences → Text → Fine-tuning). It's left out of this report.")
+            + "</span>")
         box.pack_start(self.warning, False, False, 0)
 
         self.view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
         self.view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
-        self.view.get_buffer().set_text("Gathering…")
-        self.view.get_accessible().set_name("Report")
+        self.view.get_buffer().set_text(tr("Gathering…"))
+        self.view.get_accessible().set_name(tr("Report"))
         scrolled = Gtk.ScrolledWindow()
         scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         scrolled.set_shadow_type(Gtk.ShadowType.IN)
@@ -99,10 +101,10 @@ class ReportWindow:
         box.pack_start(self.status, False, False, 0)
 
         buttons = Gtk.Box(spacing=8)
-        self.issue_button = Gtk.Button(label="Open a GitHub Issue")
-        self.copy_button = Gtk.Button(label="Copy")
-        self.save_button = Gtk.Button(label="Save to File…")
-        close_button = Gtk.Button(label="Close")
+        self.issue_button = Gtk.Button(label=tr("Open a GitHub Issue"))
+        self.copy_button = Gtk.Button(label=tr("Copy"))
+        self.save_button = Gtk.Button(label=tr("Save to File…"))
+        close_button = Gtk.Button(label=tr("Close"))
         self.issue_button.connect("clicked", self._on_issue)
         self.copy_button.connect("clicked", self._on_copy)
         self.save_button.connect("clicked", self._on_save)
@@ -146,31 +148,32 @@ class ReportWindow:
 
     def _on_copy(self, _button):
         if not self._copy():
-            self.status.set_text("Couldn't copy it. Save it to a file instead.")
+            self.status.set_text(tr("Couldn't copy it. Save it to a file instead."))
             return
-        self.status.set_text("Copied. Paste it into a forum post, an email or a GitHub issue.")
+        self.status.set_text(tr("Copied. Paste it into a forum post, an email or a GitHub issue."))
 
     def _on_issue(self, _button):
         """Copy the report and open GitHub's bug form with what TuxTalk knows
         filled in: the report is pasted there by the user."""
         if not self._copy():
-            self.status.set_text("Couldn't copy the report. Save it to a file, then attach "
-                                 "it to the issue.")
+            self.status.set_text(tr("Couldn't copy the report. Save it to a file, then attach "
+                                    "it to the issue."))
             return
         url = issue_url()
         try:
             web_links.show_web_page(url, self.window)
         except GLib.Error as e:
             logger.warning(f"Could not open the bug form ({e.message}); URL: {url}")
-            self.status.set_text(f"The report is copied, but the browser didn't open. Go to {url}")
+            self.status.set_text(tr("The report is copied, but the browser didn't open. Go to "
+                                    "{address}").format(address=url))
             return
-        self.status.set_text("The report is copied. On the page that opened, say what went "
-                             "wrong and paste the report into Log Output. GitHub asks you to "
-                             "sign in first.")
+        self.status.set_text(tr("The report is copied. On the page that opened, say what went "
+                                "wrong and paste the report into Log Output. GitHub asks you to "
+                                "sign in first."))
 
     def _on_save(self, _button):
         """Save the report to a text file the user picks."""
-        chooser = Gtk.FileChooserNative.new("Save the report", self.window,
+        chooser = Gtk.FileChooserNative.new(tr("Save the report"), self.window,
                                             Gtk.FileChooserAction.SAVE, None, None)
         chooser.set_current_name(time.strftime("tuxtalk-report-%Y%m%d-%H%M.txt"))
         chooser.set_do_overwrite_confirmation(True)
@@ -184,6 +187,6 @@ class ReportWindow:
             # files, and a failed save leaves an older file as it was.
             write_text_atomic(target, self._text() + "\n", keep_backup=False)
         except OSError as e:
-            self.status.set_text(f"Couldn't save it: {e}")
+            self.status.set_text(tr("Couldn't save it: {error}").format(error=e))
             return
-        self.status.set_text(f"Saved {os.path.basename(target)}.")
+        self.status.set_text(tr("Saved {file}.").format(file=os.path.basename(target)))

@@ -11,6 +11,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
 from . import cards, commands_cards, commands_reference, ui_style, window_fit
+from .i18n import tr
 from .logger import setup_logger
 from .message_box import close_on_escape
 
@@ -25,33 +26,33 @@ _active_shows = None
 
 WIDTH, HEIGHT = 900, 640
 
-INTRO = ("Hold your dictation key, say the command, let go. The commands are English "
-         "words, whatever language you dictate in, or German, Spanish or French as well with "
-         "Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → "
-         "Language.")
+INTRO = tr("Hold your dictation key, say the command, let go. The commands are English "
+           "words, whatever language you dictate in, or German, Spanish or French as well with "
+           "Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → "
+           "Language.")
 # With German on, each row shows its German words first and then the English
 # ones, which still work: say so, or the English looks left over.
-INTRO_GERMAN = ("Hold your dictation key, say the command, let go. Voice commands are in "
-                "German and English: each row shows the German words first, and the English "
-                "ones after them work just the same. A few rows are English only, and say so.")
+INTRO_GERMAN = tr("Hold your dictation key, say the command, let go. Voice commands are in "
+                  "German and English: each row shows the German words first, and the English "
+                  "ones after them work just the same. A few rows are English only, and say so.")
 # Spanish and French are first tries with some commands only: say which, and
 # where to help.
-INTRO_SPANISH = ("Hold your dictation key, say the command, let go. Voice commands are in "
-                 "Spanish and English: rows with Spanish words show them first, and the "
-                 "English ones work just the same. Spanish is a first try, written without a "
-                 "Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the "
-                 "rest are English only for now. If a word sounds wrong, say so in "
-                 "Discussion #60 on TuxTalk's GitHub.")
-INTRO_FRENCH = ("Hold your dictation key, say the command, let go. Voice commands are in "
-                "French and English: rows with French words show them first, and the "
-                "English ones work just the same. French is a first try, from a French "
-                "speaker's list, and has punctuation, line breaks, Enter and Tab; the rest are "
-                "English only for now. If a word sounds wrong, say so in Discussion #75 on "
-                "TuxTalk's GitHub.")
+INTRO_SPANISH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
+                   "Spanish and English: rows with Spanish words show them first, and the "
+                   "English ones work just the same. Spanish is a first try, written without a "
+                   "Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the "
+                   "rest are English only for now. If a word sounds wrong, say so in "
+                   "Discussion #60 on TuxTalk's GitHub.")
+INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
+                  "French and English: rows with French words show them first, and the "
+                  "English ones work just the same. French is a first try, from a French "
+                  "speaker's list, and has punctuation, line breaks, Enter and Tab; the rest are "
+                  "English only for now. If a word sounds wrong, say so in Discussion #75 on "
+                  "TuxTalk's GitHub.")
 INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
-SNIPPETS = ("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
-            "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
-            "exactly as written.")
+SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
+              "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
+              "exactly as written.")
 
 
 def show_voice_commands_dialog():
@@ -66,7 +67,7 @@ def show_voice_commands_dialog():
         raise_window(_active_dialog)
         return None
 
-    dialog = Gtk.Dialog(title="Voice Commands")
+    dialog = Gtk.Dialog(title=tr("Voice Commands"))
     dialog.set_default_size(window_fit.width_on_screen(WIDTH), HEIGHT)
     ui_style.use_tuxtalk_style(dialog)
     dialog.set_resizable(True)
@@ -80,7 +81,7 @@ def show_voice_commands_dialog():
     content.set_margin_bottom(8)
     content.set_margin_start(12)
     content.set_margin_end(12)
-    dialog.add_action_widget(Gtk.Button(label="Close"), Gtk.ResponseType.CLOSE)
+    dialog.add_action_widget(Gtk.Button(label=tr("Close")), Gtk.ResponseType.CLOSE)
     dialog.connect("response", lambda d, r: d.destroy())
 
     def _on_destroy(widget):
@@ -155,8 +156,9 @@ def _hint_markup():
         logger.warning(f"Could not read the Voice Commands key from the settings: {e}")
         hotkey = ""
     if hotkey:
-        return f"Tip: Press <b>{GLib.markup_escape_text(hotkey)}</b> anytime to open this reference"
-    return "Tip: Set a hotkey in Preferences → Dictation to open this with a keypress"
+        return tr("Tip: Press <b>{key}</b> anytime to open this reference").format(
+            key=GLib.markup_escape_text(hotkey))
+    return tr("Tip: Set a hotkey in Preferences → Dictation to open this with a keypress")
 
 
 def _group_tabs():
@@ -164,7 +166,7 @@ def _group_tabs():
     ends with how snippets work."""
     tabs = Gtk.Notebook()
     tabs.set_scrollable(True)
-    tabs.get_accessible().set_name("Voice command groups")
+    tabs.get_accessible().set_name(tr("Voice command groups"))
     for group in commands_reference.GROUPS:
         extra = SNIPPETS if group == commands_reference.DICTATION else None
         tabs.append_page(commands_cards.group_page(group, extra), Gtk.Label(label=group))

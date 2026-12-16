@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from . import config, stats
 from .i18n import tr
 from .logger import setup_logger
-from .plain_words import date_said
+from .plain_words import clock_said, date_said
 
 logger = setup_logger(__name__)
 
@@ -88,30 +88,11 @@ def _now():
     return datetime.datetime.now()
 
 
-def _uses_24_hour_clock():
-    """Whether this computer's region shows 21:50 rather than 9:50 PM.
-
-    Read from the region setting (LC_TIME), which KDE and GNOME both set
-    from their own Region settings: en_US formats times as %r (with AM/PM),
-    de_DE, en_GB and fr_FR as %T. The time-of-day codes that need AM/PM are
-    %r, %I, %l and %p; anything else is a 24-hour clock.
-    """
-    import locale
-    try:
-        locale.setlocale(locale.LC_TIME, "")    # GTK has done this already; harmless again
-        fmt = locale.nl_langinfo(locale.T_FMT)
-    except (locale.Error, AttributeError, ValueError):
-        return False
-    return not any(code in fmt for code in ("%r", "%I", "%l", "%p"))
-
-
 def when_label(when, now=None, twenty_four=None):
     """'Today 8:43 AM', 'Yesterday 9:50 PM' or 'Oct 10, 2026, 9:50 PM', with
     21:50 instead of 9:50 PM where the region uses a 24-hour clock."""
     now = now or _now()
-    if twenty_four is None:
-        twenty_four = _uses_24_hour_clock()
-    clock = f"{when:%H:%M}" if twenty_four else f"{when:%-I:%M %p}"
+    clock = clock_said(when, twenty_four)
     if when.date() == now.date():
         return tr("Today {clock}").format(clock=clock)
     if when.date() == now.date() - datetime.timedelta(days=1):
