@@ -509,7 +509,8 @@ Pictures/Screenshots; elsewhere, where your desktop keeps them. GNOME may ask on
 Hold <b>{hold}</b>, say <b>take a screenshot of this window</b>, let go. Just the window
 you're working in is saved. On GNOME and COSMIC your desktop's screenshot tool opens
 instead: choose Window in it (on GNOME, press W), click the window, then press Enter.
-Where a desktop can't take just one window, like Hyprland and Sway, a note says so.
+Where a desktop can't take just one window, like Hyprland and Sway, a note says so. On
+MATE, TuxTalk takes the window's part of the screen, so anything on top of it shows too.
 
 In a hands-free or Type at pause recording, the recording indicator may show in either
 picture.

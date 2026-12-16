@@ -1,18 +1,20 @@
-""""Take a screenshot" by voice (TuxTalk Labs): the whole screen, or with
-"take a screenshot of this window" the window with the focus, saved where
-the desktop keeps screenshots, with a note saying it was saved.
+""""Take a screenshot" by voice (TuxTalk Labs): the whole screen, or with "take
+a screenshot of this window" the window with the focus, saved where the
+desktop keeps screenshots, with a note saying it was saved.
 
-KDE uses Spectacle in the background, for either. Elsewhere the whole
-screen comes from the screenshot portal (GNOME may show its own dialog the
-first time), then gnome-screenshot or xfce4-screenshooter. A window comes
-from those tools on X11, and from the desktop's own picker on GNOME and
-COSMIC, whose portals can't take one window by themselves; elsewhere
-TuxTalk says it can't. A portal's picture left in a folder emptied at
-logout or restart (COSMIC's /tmp, Hyprland's runtime folder) is moved in
-with the others. Nothing is uploaded. Programs run with a timeout and no
-shell, and the log names the tool, never a path: a path holds the user's
-name. The waits are on the dictation worker, the picker's on a thread of
-its own, never GTK's."""
+KDE uses Spectacle in the background, for either. Elsewhere the whole screen
+comes from the screenshot portal (GNOME may show its own dialog the first
+time), then gnome-screenshot or xfce4-screenshooter. A window comes from
+those tools on X11, and from the desktop's own picker on GNOME and COSMIC,
+whose portals can't take one window by themselves; elsewhere TuxTalk says it
+can't. On X11 with neither tool and no portal (MATE, whose own tool saves
+only through a dialog), the screen comes from the X server (x11_screenshot),
+and so does a window where there's no picker. A portal's picture left in a
+folder emptied at logout or restart (COSMIC's /tmp, Hyprland's runtime
+folder) is moved in with the others. Nothing is uploaded. Programs run with
+a timeout and no shell, and the log names the tool, never a path: a path
+holds the user's name. The waits are on the dictation worker, the picker's
+on a thread of its own, never GTK's."""
 import os
 import shutil
 import stat
@@ -23,7 +25,7 @@ from datetime import datetime
 
 from gi.repository import Gio, GLib
 
-from . import command_notices, desktop_detect, portal_common, x11_desktop
+from . import command_notices, desktop_detect, portal_common, x11_desktop, x11_screenshot
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -56,6 +58,15 @@ _picker_lock = threading.Lock()
 _handed_out = set()
 _names_lock = threading.Lock()
 
+# A call that ended with one of these found no screenshot portal (Ubuntu
+# MATE's portal has no Screenshot method: UnknownMethod); with no D-Bus
+# error name at all, there was no bus to ask.
+_MISSING = frozenset(f"org.freedesktop.DBus.Error.{name}" for name in (
+    "ServiceUnknown", "NameHasNoOwner", "UnknownMethod", "UnknownInterface", "UnknownObject",
+    "NotSupported"))
+# A call that ended with one of these was refused, not unanswered.
+_REFUSED = frozenset(("org.freedesktop.DBus.Error.AccessDenied",
+                      "org.freedesktop.portal.Error.NotAllowed"))
 # A call that ended with one of these may still have reached the portal.
 _NO_REPLY = frozenset(f"org.freedesktop.DBus.Error.{name}"
                       for name in ("NoReply", "Timeout", "TimedOut"))
@@ -129,24 +140,29 @@ def _written(path: str) -> bool:
         return False
 
 
-def _first_tool(commands: list[list[str]]) -> str | None:
-    """The name of the first installed tool in *commands* if it took the
-    screenshot, given a new file as its last argument. Only that one is
-    tried: a tool that opened a window or timed out may still save a shot,
-    and a second tool would take another."""
-    for command in commands:
-        if shutil.which(command[0]):
-            path = _path_for_tool()
-            return command[0] if path and _run_tool(command + [path]) else None
-    return None
+def _installed(commands: list[list[str]]) -> list[list[str]]:
+    """Those of *commands* whose program is installed."""
+    return [command for command in commands if shutil.which(command[0])]
+
+
+def _first_tool(installed: list[list[str]]) -> str | None:
+    """The name of the first tool in *installed* if it took the screenshot,
+    given a new file as its last argument. Only that one is tried: a tool
+    that opened a window or timed out may still save a shot, and a second
+    tool would take another."""
+    if not installed:
+        return None
+    path = _path_for_tool()
+    return installed[0][0] if path and _run_tool(installed[0] + [path]) else None
 
 
 def _ask_portal(interactive: bool = False) -> tuple[str, str]:
     """Ask the screenshot portal for the whole screen, or with *interactive*
     to open the desktop's own screenshot picker. Returns the outcome
     and, for "saved", the file: "saved", "cancelled" (the user said no),
-    "failed" (the portal answered it couldn't), "unavailable" (no portal, or
-    one that refused the call) or "unconfirmed": one may have been saved all
+    "failed" (the portal answered it couldn't, or failed the call),
+    "refused" (it refused the call), "unavailable" (no portal) or
+    "unconfirmed": one may have been saved all
     the same (no answer in PORTAL_WAIT_S, or PICKER_WAIT_S for the picker,
     with the request still open for a late answer; a call that timed out;
     or done without a file it can read).
@@ -202,9 +218,15 @@ def _ask_portal(interactive: bool = False) -> tuple[str, str]:
         if _may_have_reached(e):
             logger.info(f"Screenshot portal didn't answer the call ({name})")
             answer["out_of_time"] = True
-        else:
+        elif name in _REFUSED:
+            logger.info(f"Screenshot portal refused ({name})")
+            answer["outcome"] = "refused"
+        elif Gio.DBusError.get_remote_error(e) in (None, *_MISSING):
             logger.info(f"Screenshot portal not available ({name})")
             answer["outcome"] = "unavailable"
+        else:
+            logger.info(f"Screenshot portal failed ({name})")
+            answer["outcome"] = "failed"
     finally:
         timeout.destroy()
         if unsubscribe:
@@ -241,9 +263,10 @@ def take(beeps_on: bool, window: bool = False) -> bool:
         return _with_spectacle("--activewindow" if window else "--fullscreen", what, beeps_on)
     if not window:
         return _from_portal(False, _SCREEN_TOOLS, what, beeps_on)
-    if desktop_detect.is_x11_session(os.environ) and any(
-            shutil.which(command[0]) for command in _WINDOW_TOOLS):
-        return _window_with_tool(what, beeps_on)
+    installed = _installed(_WINDOW_TOOLS)
+    if desktop_detect.is_x11_session(os.environ) and (
+            installed or desktop not in _PICKER_DESKTOPS):
+        return _window_with_tool(installed, what, beeps_on)
     if desktop in _PICKER_DESKTOPS:
         return _open_picker(what, beeps_on)
     logger.info(f"Voice command: take {what} (no way to take one window here)")
@@ -259,25 +282,47 @@ def _with_spectacle(mode: str, what: str, beeps_on: bool) -> bool:
     return _nothing_saved(what, beeps_on)
 
 
-def _window_with_tool(what: str, beeps_on: bool) -> bool:
-    """The window with the focus, by an X11 tool; only with an app window in
-    front, since both take the whole desktop when there is none."""
+def _window_with_tool(installed: list[list[str]], what: str, beeps_on: bool) -> bool:
+    """The window with the focus, by the first of the X11 tools *installed*,
+    or else the X server; a tool only with an app window in front, since
+    the tools take the whole desktop when there is none. No portal is asked
+    first: these desktops' portals can't take one window."""
+    if not installed:
+        return _from_x_server(True, what, beeps_on)
     if not x11_desktop.front_window_open():
-        logger.info(f"Voice command: take {what} (no app window in front)")
-        command_notices.say("no_focused_window", beeps_on)
-        return False
-    return _with_tool(_WINDOW_TOOLS, what, beeps_on)
+        return _no_window(what, beeps_on)
+    return _with_tool(installed, what, beeps_on)
 
 
-def _with_tool(commands: list[list[str]], what: str, beeps_on: bool) -> bool:
-    """The first installed of the desktop tools *commands*, said as saved or not."""
-    tool = _first_tool(commands)
+def _no_window(what: str, beeps_on: bool) -> bool:
+    """Say there was no app window in front to take."""
+    logger.info(f"Voice command: take {what} (no app window in front)")
+    command_notices.say("no_focused_window", beeps_on)
+    return False
+
+
+def _with_tool(installed: list[list[str]], what: str, beeps_on: bool) -> bool:
+    """The first of the installed desktop tools *installed*, said as saved or not."""
+    tool = _first_tool(installed)
     return _saved(tool, folder(), what, beeps_on) if tool else _nothing_saved(what, beeps_on)
+
+
+def _from_x_server(window: bool, what: str, beeps_on: bool) -> bool:
+    """x11_screenshot's picture of the screen, or with *window* of the
+    focused window, said as saved or not."""
+    path = _path_for_tool()
+    outcome = x11_screenshot.save(path, window) if path else x11_screenshot.FAILED
+    if outcome == x11_screenshot.SAVED:
+        return _saved("the X server", folder(), what, beeps_on)
+    if outcome == x11_screenshot.NO_WINDOW:
+        return _no_window(what, beeps_on)
+    return _nothing_saved(what, beeps_on)
 
 
 def _from_portal(interactive: bool, tools: list[list[str]], what: str, beeps_on: bool) -> bool:
     """Ask the portal (its picker with *interactive*), then, only when it
-    answered that it can't or isn't there, the first installed of *tools*."""
+    answered that it can't or isn't there, the first installed of *tools*;
+    with none, on X11 with no portal, the X server."""
     outcome, file = _ask_portal(interactive)
     answered = ""
     if interactive and outcome == "failed":
@@ -293,7 +338,16 @@ def _from_portal(interactive: bool, tools: list[list[str]], what: str, beeps_on:
         command_notices.say("screenshot_cancelled" if outcome == "cancelled"
                             else "screenshot_unconfirmed", beeps_on)
         return False
-    return _with_tool(tools, what, beeps_on) if tools else _nothing_saved(what, beeps_on)
+    if outcome == "refused":
+        return _nothing_saved(what, beeps_on)
+    installed = _installed(tools)
+    if installed:
+        return _with_tool(installed, what, beeps_on)
+    # Only with no portal at all: one that answered it couldn't (GNOME's,
+    # when the user said no) isn't gone round by reading the screen.
+    if tools and outcome == "unavailable" and desktop_detect.is_x11_session(os.environ):
+        return _from_x_server(False, what, beeps_on)
+    return _nothing_saved(what, beeps_on)
 
 
 def _open_picker(what: str, beeps_on: bool) -> bool:

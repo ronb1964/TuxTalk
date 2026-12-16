@@ -32,6 +32,10 @@ before 0.15.0, so older entries use that name.
   after at, by, until, till, before, after or around, and not when it reads
   as an amount ("sold at 3.15 each", "closed at 2.30", "at 1.30 percent").
 
+- On Ubuntu MATE and other X11 desktops with no screenshot tool TuxTalk can
+  use, "take a screenshot" and "take a screenshot of this window" now save
+  the picture in Pictures/Screenshots instead of saying they couldn't.
+
 - On KDE Plasma 5 (Kubuntu 24.04, Debian 12), window commands work:
   "close window" no longer says it can't tell which window has the focus,
   "switch to" and "minimize" find the app's window, saying "open" for an

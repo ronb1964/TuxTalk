@@ -1,14 +1,15 @@
-"""libxcb, the X server's own client library, through ctypes: the few
-calls compositor_focus (which window has focus on X11, and its process),
-x11_hotkeys (the hotkeys held back on X11) and x11_activate (bringing a window forward)
-make. It's on every X11 system (Xlib itself is built on it), so this needs
-no new dependency. XCB rather than Xlib: Xlib
-reports an error through a process-wide handler whose default exits the
-program, and replacing it would fight GTK's own, which the recording
-indicator runs on X11 in the same process as compositor_focus. XCB returns
-errors per request.
+"""libxcb, the X server's own client library, through ctypes: the few calls
+compositor_focus (which window has focus on X11, and its process),
+x11_hotkeys (the hotkeys held back on X11), x11_activate (bringing a window
+forward) and x11_screenshot (a screenshot's pixels) make. It's on every X11
+system (Xlib itself is built on it), so this needs no new dependency. XCB
+rather than Xlib: Xlib reports an error through a process-wide handler whose
+default exits the program, and replacing it would fight GTK's own, which the
+recording indicator runs on X11 in the same process as compositor_focus. XCB
+returns errors per request.
 """
 import ctypes
+from typing import NamedTuple
 
 
 class Cookie(ctypes.Structure):
@@ -16,7 +17,30 @@ class Cookie(ctypes.Structure):
 
 
 class _ScreenIterator(ctypes.Structure):
+    """xcb_screen_iterator_t, and xcb_depth_iterator_t, laid out the same."""
     _fields_ = [("data", ctypes.c_void_p), ("rem", ctypes.c_int), ("index", ctypes.c_int)]
+
+
+class _VisualType(ctypes.Structure):
+    _fields_ = [("visual_id", ctypes.c_uint32), ("klass", ctypes.c_uint8),
+                ("bits_per_rgb_value", ctypes.c_uint8), ("colormap_entries", ctypes.c_uint16),
+                ("red_mask", ctypes.c_uint32), ("green_mask", ctypes.c_uint32),
+                ("blue_mask", ctypes.c_uint32), ("pad0", ctypes.c_uint8 * 4)]
+
+
+class _VisualIterator(ctypes.Structure):
+    _fields_ = [("data", ctypes.POINTER(_VisualType)), ("rem", ctypes.c_int),
+                ("index", ctypes.c_int)]
+
+
+class Image(NamedTuple):
+    """A GetImage answer: its depth, whether a pixel's least significant
+    byte comes first, its visual's (red, green, blue) masks (None: not
+    found), and the pixels."""
+    depth: int
+    least_first: bool
+    masks: tuple | None
+    data: bytes
 
 
 class _AtomReply(ctypes.Structure):
@@ -110,6 +134,19 @@ def xcb_lib():
         lib.xcb_translate_coordinates.argtypes = [P, U32, U32, ctypes.c_int16, ctypes.c_int16]
         lib.xcb_translate_coordinates_reply.restype = ctypes.POINTER(_TranslateReply)
         lib.xcb_translate_coordinates_reply.argtypes = [P, Cookie, ctypes.POINTER(P)]
+        lib.xcb_get_image.restype = Cookie
+        lib.xcb_get_image.argtypes = [P, U8, U32, ctypes.c_int16, ctypes.c_int16, U16, U16, U32]
+        lib.xcb_get_image_reply.restype = P
+        lib.xcb_get_image_reply.argtypes = [P, Cookie, ctypes.POINTER(P)]
+        lib.xcb_get_image_data.restype = P
+        lib.xcb_get_image_data.argtypes = [P]
+        lib.xcb_get_image_data_length.argtypes = [P]
+        lib.xcb_screen_allowed_depths_iterator.restype = _ScreenIterator
+        lib.xcb_screen_allowed_depths_iterator.argtypes = [P]
+        lib.xcb_depth_next.argtypes = [ctypes.POINTER(_ScreenIterator)]
+        lib.xcb_depth_visuals_iterator.restype = _VisualIterator
+        lib.xcb_depth_visuals_iterator.argtypes = [P]
+        lib.xcb_visualtype_next.argtypes = [ctypes.POINTER(_VisualIterator)]
         _xcb = lib
     return _xcb
 
@@ -180,6 +217,59 @@ def geometry(lib, conn, window, root):
         for pointer in (size, origin, size_error, origin_error):
             if pointer:
                 free(pointer)
+
+
+# GetImage's format for whole pixels (not one bit-plane at a time), and the
+# plane mask that asks for every plane.
+_Z_PIXMAP = 2
+_ALL_PLANES = 0xFFFFFFFF
+# In xcb_setup_t, the byte saying how the server orders a pixel's bytes
+# (0: least significant first); in a GetImage reply, the image's depth and
+# its visual.
+_SETUP_IMAGE_BYTE_ORDER = 30
+_REPLY_DEPTH, _REPLY_VISUAL = 1, 8
+
+
+def get_image(lib, conn, window, rect):
+    """The pixels of *rect* (x, y, width, height) of *window* as an Image, or
+    None when the X server refuses (a rectangle off the window, say)."""
+    x, y, width, height = rect
+    error = ctypes.c_void_p()
+    reply = lib.xcb_get_image_reply(
+        conn, lib.xcb_get_image(conn, _Z_PIXMAP, window, x, y, width, height, _ALL_PLANES),
+        ctypes.byref(error))
+    if error.value:
+        free(error)
+    if not reply:
+        return None
+    try:
+        length = lib.xcb_get_image_data_length(reply)
+        if length <= 0:
+            return None
+        depth = ctypes.c_uint8.from_address(reply + _REPLY_DEPTH).value
+        visual = ctypes.c_uint32.from_address(reply + _REPLY_VISUAL).value
+        data = ctypes.string_at(lib.xcb_get_image_data(reply), length)
+    finally:
+        free(reply)
+    order = ctypes.c_uint8.from_address(lib.xcb_get_setup(conn) + _SETUP_IMAGE_BYTE_ORDER).value
+    return Image(depth, order == 0, _visual_masks(lib, conn, visual), data)
+
+
+def _visual_masks(lib, conn, visual_id):
+    """The (red, green, blue) masks of the visual *visual_id*, or None."""
+    screens = lib.xcb_setup_roots_iterator(lib.xcb_get_setup(conn))
+    while screens.rem:
+        depths = lib.xcb_screen_allowed_depths_iterator(screens.data)
+        while depths.rem:
+            visuals = lib.xcb_depth_visuals_iterator(depths.data)
+            while visuals.rem:
+                visual = visuals.data.contents
+                if visual.visual_id == visual_id:
+                    return visual.red_mask, visual.green_mask, visual.blue_mask
+                lib.xcb_visualtype_next(ctypes.byref(visuals))
+            lib.xcb_depth_next(ctypes.byref(depths))
+        lib.xcb_screen_next(ctypes.byref(screens))
+    return None
 
 
 _randr = None

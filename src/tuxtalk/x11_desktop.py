@@ -141,8 +141,8 @@ def _outer_rect(display, window):
     rect = display.geometry(window)
     if rect is None:
         return None
-    left, right, top, bottom = (display.cardinals(window, b"_NET_FRAME_EXTENTS")
-                                or list(_NO_FRAME))
+    extents = display.cardinals(window, b"_NET_FRAME_EXTENTS")
+    left, right, top, bottom = extents if len(extents) == 4 else _NO_FRAME
     return (rect[0] - left, rect[1] - top, rect[2] + left + right, rect[3] + top + bottom), \
         (left, right, top, bottom)
 
@@ -312,6 +312,26 @@ def front_window_open() -> bool:
     except OSError as e:
         log.info(f"Couldn't ask which window has the focus: {e}")
         return False
+
+
+def front_window_frame(display):
+    """The frame (x, y, width, height) of the app window with the focus, as
+    it shows, or None when the desktop, a panel or nothing has it. A window
+    that draws its own title bar (GTK's) has no frame from the window
+    manager but a shadow inside its X window, which _GTK_FRAME_EXTENTS
+    measures: the frame leaves it out."""
+    window = _front_window(display)
+    outer = _outer_rect(display, window) if window is not None else None
+    if outer is None:
+        return None
+    (x, y, width, height), extents = outer
+    shadow = display.cardinals(window, b"_GTK_FRAME_EXTENTS") if not any(extents) else []
+    if len(shadow) != 4:
+        return x, y, width, height
+    left, right, top, bottom = shadow
+    if width - left - right <= 0 or height - top - bottom <= 0:
+        return x, y, width, height
+    return x + left, y + top, width - left - right, height - top - bottom
 
 
 def _front_window(display):

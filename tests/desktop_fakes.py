@@ -605,7 +605,8 @@ class FakePortal(_BusService):
     see (a sandbox's); "unreadable", a uri that names no local file;
     "malformed", a uri GLib can't read, naming a private folder; "nothing",
     no uri at all. With *replies* off
-    the method call itself is never answered. *calls* keeps each call's
+    the method call itself is never answered; with *error* (a D-Bus error's
+    name) it is answered with that error. *calls* keeps each call's
     options, and *closed* each request closed while left unanswered."""
 
     names = ("org.freedesktop.portal.Desktop",)
@@ -614,6 +615,7 @@ class FakePortal(_BusService):
         self.code = 0
         self.saved = "file"
         self.replies = True
+        self.error = None
         self.calls = []
         self.closed = []
         self._unanswered = []
@@ -630,6 +632,9 @@ class FakePortal(_BusService):
         self.calls.append(options)
         if not self.replies:
             self._unanswered.append(invocation)     # kept, so GDBus doesn't answer for it
+            return
+        if self.error:
+            invocation.return_dbus_error(self.error, "refused")
             return
         request = ("/org/freedesktop/portal/desktop/request/"
                    f"{sender.lstrip(':').replace('.', '_')}/{options['handle_token']}")

@@ -51,6 +51,30 @@ def no_tools(monkeypatch):
     return install(monkeypatch)
 
 
+class XServer:
+    """Stands in for x11_screenshot.save: records whether each picture was
+    of the window, and writes the file unless *saves* is off, when it
+    answers *outcome*."""
+
+    def __init__(self):
+        self.calls = []
+        self.saves = True
+        self.outcome = screenshot.x11_screenshot.FAILED
+
+    def __call__(self, path, window):
+        self.calls.append(window)
+        if self.saves:
+            Path(path).write_bytes(b"png")
+        return screenshot.x11_screenshot.SAVED if self.saves else self.outcome
+
+
+@pytest.fixture
+def x_server(monkeypatch):
+    server = XServer()
+    monkeypatch.setattr(screenshot.x11_screenshot, "save", server)
+    return server
+
+
 @pytest.fixture
 def home(monkeypatch, tmp_path):
     """HOME and the Pictures folder are tmp_path's, so nothing lands in Ron's."""
@@ -186,9 +210,94 @@ def test_xfce_screenshooter_is_the_second_choice(x11_session, monkeypatch, home)
     assert tools.commands[0][:3] == ["xfce4-screenshooter", "-f", "-s"]
 
 
-def test_with_no_way_to_take_one_says_so(cosmic, no_tools, home, actions_on):
+def test_with_no_way_to_take_one_says_so(cosmic, no_tools, x_server, home, actions_on):
+    """Wayland's X server (XWayland) sees no other app's window."""
+    assert screenshot.take(False) is False
+    assert x_server.calls == []
+    assert actions_on == ["Couldn't take a screenshot"]
+
+
+def test_on_x11_with_no_portal_or_tool_the_x_server_takes_the_screen(
+        x11_session, no_tools, x_server, home, actions_on):
+    """Ubuntu MATE 24.04: no screenshot portal, and mate-screenshot saves
+    only through its own dialog."""
+    assert screenshot.take(False) is True
+    assert x_server.calls == [False]
+    assert len(list((home / "Pictures" / "Screenshots").glob("Screenshot_*.png"))) == 1
+    assert actions_on == ["Screenshot saved in ~/Pictures/Screenshots"]
+
+
+def test_an_x_server_picture_not_saved_is_said_so(x11_session, no_tools, x_server, home,
+                                                  actions_on):
+    x_server.saves = False
     assert screenshot.take(False) is False
     assert actions_on == ["Couldn't take a screenshot"]
+
+
+@pytest.mark.parametrize("refusal", ["org.freedesktop.DBus.Error.AccessDenied",
+                                     "org.freedesktop.portal.Error.NotAllowed"])
+def test_a_portal_that_refuses_isnt_gone_round_through_the_x_server(
+        x11_session, fake_portal, no_tools, x_server, home, actions_on, refusal):
+    fake_portal.error = refusal
+    assert screenshot.take(False) is False
+    assert len(fake_portal.calls) == 1 and x_server.calls == []
+    assert actions_on == ["Couldn't take a screenshot"]
+
+
+def test_a_portal_that_answers_it_couldnt_isnt_gone_round_either(
+        x11_session, fake_portal, no_tools, x_server, home, actions_on):
+    """GNOME's portal answers so when the user said no to screenshots."""
+    fake_portal.code = 2
+    assert screenshot.take(False) is False
+    assert x_server.calls == [] and actions_on == ["Couldn't take a screenshot"]
+
+
+def test_mates_portal_without_a_screenshot_method_counts_as_none(
+        x11_session, fake_portal, no_tools, x_server, home, actions_on):
+    """Ubuntu MATE 24.04's portal answers UnknownMethod."""
+    fake_portal.error = "org.freedesktop.DBus.Error.UnknownMethod"
+    assert screenshot.take(False) is True
+    assert x_server.calls == [False]
+
+
+def test_a_portal_whose_call_fails_isnt_gone_round(x11_session, fake_portal, no_tools,
+                                                    x_server, home, actions_on):
+    """Only a missing portal leaves the screen to the X server."""
+    fake_portal.error = "org.freedesktop.portal.Error.Failed"
+    assert screenshot.take(False) is False
+    assert x_server.calls == []
+
+
+def test_a_picker_refused_is_not_said_cancelled(gnome, fake_portal, tools, home, actions_on):
+    fake_portal.error = "org.freedesktop.portal.Error.NotAllowed"
+    assert screenshot.take(False, window=True) is True
+    _picked()
+    assert actions_on[-1] == "Couldn't take a screenshot"
+
+
+def test_gnome_on_x11_with_no_tool_keeps_its_window_picker(monkeypatch, fake_portal, no_tools,
+                                                           x_server, home, actions_on):
+    """Ubuntu on Xorg has no gnome-screenshot: its picker lets the user
+    choose the window, which reading the screen can't."""
+    set_desktop(monkeypatch, "GNOME", "x11")
+    assert screenshot.take(False, window=True) is True
+    _picked()
+    assert fake_portal.calls[0]["interactive"] is True and x_server.calls == []
+
+
+def test_with_no_window_in_front_the_x_server_says_so(x11_session, no_tools, x_server, home,
+                                                      actions_on):
+    """It is asked straight away, the focus looked at once, on its own
+    thread: a stuck X server can't hold the dictation worker up."""
+    x_server.saves, x_server.outcome = False, screenshot.x11_screenshot.NO_WINDOW
+    assert screenshot.take(False, window=True) is False
+    assert x_server.calls == [True]
+    assert actions_on == ["Couldn't tell which window"]
+
+
+def test_with_a_tool_on_x11_the_x_server_isnt_asked(x11_session, tools, x_server, home):
+    assert screenshot.take(False) is True
+    assert x_server.calls == [] and tools.commands[0][0] == "gnome-screenshot"
 
 
 def test_spectacle_that_wrote_no_file_isnt_called_saved(kde, tools, home, actions_on):
@@ -414,12 +523,12 @@ def test_on_xfce_the_window_is_taken_by_its_screenshooter(x11_session, app_windo
     assert actions_on == ["Screenshot saved in ~/Pictures/Screenshots"]
 
 
-def test_on_x11_without_a_window_tool_it_says_it_cant(x11_session, app_window, fake_portal,
-                                                      no_tools, home, actions_on):
+def test_on_x11_without_a_window_tool_the_x_server_takes_the_window(
+        x11_session, fake_portal, no_tools, x_server, home, actions_on):
     """MATE has neither tool, and its portal opens no window picker."""
-    assert screenshot.take(False, window=True) is False
-    assert fake_portal.calls == []
-    assert actions_on == ["Can't take just the window here"]
+    assert screenshot.take(False, window=True) is True
+    assert x_server.calls == [True] and fake_portal.calls == []
+    assert actions_on == ["Screenshot saved in ~/Pictures/Screenshots"]
 
 
 def test_the_log_says_which_screenshot_it_was(kde, tools, home, caplog):

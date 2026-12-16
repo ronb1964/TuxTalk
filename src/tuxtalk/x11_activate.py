@@ -12,15 +12,16 @@ window, as a taskbar does (EWMH); the window manager switches desktops and
 unminimizes as it would for a click there. Through XCB (xcb_ctypes), like
 compositor_focus's look at the focused window. x11_windows asks the window
 manager to close, minimize and maximize the same way, and x11_desktop to
-snap, centre and switch desktops.
+snap, centre and switch desktops; x11_screenshot reads the screen's pixels
+through the same Display.
 """
 import ctypes
 import logging
 import struct
 
 from .compositor_focus import XCB_ATOM_WM_CLASS, parse_wm_class
-from .xcb_ctypes import (free, geometry, get_property, intern_atom, randr_monitors, x11_root,
-                         xcb_lib)
+from .xcb_ctypes import (free, geometry, get_image, get_property, intern_atom, randr_monitors,
+                         x11_root, xcb_lib)
 
 log = logging.getLogger(__name__)
 
@@ -172,6 +173,10 @@ class Display:
             code = error.contents.error_code
             free(error)
             raise OSError(f"the X server refused the request (error {code})")
+
+    def image(self, rect):
+        """The root window's pixels in *rect*, as xcb_ctypes.get_image gives them."""
+        return get_image(self._lib, self._conn, self._root, rect)
 
     def close(self):
         self._lib.xcb_disconnect(self._conn)
