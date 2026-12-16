@@ -12,7 +12,7 @@ from . import mic_stream
 from .chunk_meter import PauseTest, level_to_fraction
 from .mic_test import MicReopen, SegmentedVUMeter
 from .logger import setup_logger
-from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, subheading, tip_label
+from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, show_all_of, subheading, tip_label
 from .voice_detector import Unavailable
 
 logger = setup_logger(__name__)
@@ -250,7 +250,7 @@ class TypeAtPause(Tab):
         on = choice == "pause"
         self.tap_fold.set_visible(on)
         if on:
-            self.tap_fold.show_all()
+            show_all_of(self.tap_fold)
         else:
             self.tap_fold.set_open(False)
             self.stop_test()

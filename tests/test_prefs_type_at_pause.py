@@ -122,6 +122,9 @@ def test_type_at_pauses_settings_show_only_when_it_is_the_choice(win):
     assert not win.tap_fold.get_visible()
     win.while_talking.set_active_id("pause")
     assert win.tap_fold.get_visible()
+    # Its button too: GTK's show_all did nothing on the no-show-all fold,
+    # so only an empty row appeared.
+    assert win.tap_fold.button.get_visible()
     assert ("chunked_dictation", True) in win.win.updates
     win.while_talking.set_active_id("box")
     assert not win.tap_fold.get_visible()

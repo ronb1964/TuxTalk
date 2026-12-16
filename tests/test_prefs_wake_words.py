@@ -31,8 +31,19 @@ def test_the_settings_show_only_once_the_wake_word_is_ticked():
     w, entry = _labs({})
     assert not entry.wake_fold.get_visible()
     entry.check.set_active(True)
-    assert entry.wake_fold.get_visible()
+    assert entry.wake_fold.get_visible() and entry.wake_fold.button.get_visible()
     assert w.updates == [("wake_words", True)]
+
+
+def test_already_ticked_its_adjust_button_shows_in_the_window():
+    """The window's show_all leaves a no-show-all fold alone: its button
+    has to be shown with it, or the settings can't be reached."""
+    _, entry = _labs({"wake_words": True})
+    window = Gtk.Window()
+    window.add(entry.grid)
+    window.show_all()
+    assert entry.wake_fold.button.get_visible()
+    window.destroy()
 
 
 def test_picking_okay_tux_says_it_starts_by_mistake_more_often_and_renames_the_tickbox():

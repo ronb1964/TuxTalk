@@ -18,6 +18,10 @@ before 0.15.0, so older entries use that name.
   Word in the TuxTalk menu pauses it, and the menu and icon show whether
   it's listening. Off unless you turn it on; not in the Flatpak.
 
+- Picking Type at pause in TuxTalk Labs shows its "Adjust Type at pause"
+  button again. Since 0.23 only an empty row appeared, so its pause length,
+  punctuation and test couldn't be reached.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

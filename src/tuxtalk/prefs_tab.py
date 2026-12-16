@@ -41,6 +41,15 @@ def section_title(text):
     return label
 
 
+def show_all_of(widget):
+    """Show *widget* and everything in it, though it is set no-show-all (so
+    the window's own show_all leaves it hidden): GTK's show_all does
+    nothing at all on such a widget, which left a fold's button hidden."""
+    widget.set_no_show_all(False)
+    widget.show_all()
+    widget.set_no_show_all(True)
+
+
 def fold(grid, row, show_label, hide_label):
     """A closed Fold across *grid* at *row*, for settings most people never
     need; fill its .content. Opened, it scrolls its settings into view."""

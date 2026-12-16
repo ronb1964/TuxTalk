@@ -6,7 +6,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import wake_spotter
-from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, subheading, tip_label
+from .prefs_tab import LABS_INDENT, Tab, dropdown, fold, show_all_of, subheading, tip_label
 from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.
@@ -151,6 +151,6 @@ class WakeWords(Tab):
         on = self.check.get_active()
         self.wake_fold.set_visible(on)
         if on:
-            self.wake_fold.show_all()
+            show_all_of(self.wake_fold)
         else:
             self.wake_fold.set_open(False)
