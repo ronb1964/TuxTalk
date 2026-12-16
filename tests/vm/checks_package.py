@@ -5,7 +5,7 @@ that copy with the VM's own package manager. The VM's passwordless sudo
 stands in for pkexec's password prompt; the script, its arguments and the
 package manager's command are TuxTalk's own. The package is the one built
 beside the AppImage, or --package's. Last in a run, since it installs
-TuxTalk as a package. CLAUDE.md Step 4b.
+TuxTalk as a package. RELEASE.md Step 4b.
 """
 import hashlib
 import re

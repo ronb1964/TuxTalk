@@ -1,6 +1,6 @@
 # TuxTalk Release Checklist
 
-Ron's checks at Step 8 of the release process in CLAUDE.md. Show him only what the
+Ron's checks at Step 8 of the release process in RELEASE.md. Show him only what the
 VM run (Step 4b) can't check, as a checklist panel built from these items.
 
 First run (since 0.14.2 it recommends one setup; CUDA is not offered here):

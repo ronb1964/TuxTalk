@@ -1,8 +1,8 @@
 """The README's "From source" steps install this version the way the app expects.
 
 Check for Updates shows `source_install.update_command`, and Uninstall removes
-the venv the README makes, so the README has to say the same thing. Step 11 of
-CLAUDE.md has the version in the command move with each release.
+the venv the README makes, so the README has to say the same thing. Step 2 of
+RELEASE.md has the version in the command move with each release.
 """
 import re
 from pathlib import Path

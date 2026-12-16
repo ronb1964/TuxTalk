@@ -34,6 +34,11 @@ big ways. Roughly in order:
 - [ ] A release or two in a row with no serious bug reports.
 - [ ] Help, the README and the common questions all match what the app does.
 - [ ] A new demo video and walkthrough to go out with the 1.0 release.
+- [ ] A second clean-up right after 0.29: the app's files sorted into folders
+  by what they do, the files that all import each other untangled, and the
+  tests grouped the same way.
+- [ ] Once the code gets an A in its own review, ask an experienced developer
+  who uses TuxTalk to look it over and tell me honestly what they think.
 
 ## Dictation
 

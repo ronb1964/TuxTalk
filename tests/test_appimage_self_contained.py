@@ -45,8 +45,8 @@ def test_update_information_is_embedded_and_its_zsync_is_released():
     """AppImageHub checks for update information (AppImage/appimage.github.io#4598)."""
     assert '-u "$UPDATE_INFO"' in BUILD
     assert "gh-releases-zsync|ronb1964|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync" in BUILD
-    claude_md = (pathlib.Path(__file__).resolve().parent.parent / "CLAUDE.md").read_text()
-    assert "TuxTalk-vX.X.X-x86_64.AppImage.zsync" in claude_md, (
-        "the release checklist must upload the .zsync the update information points at")
+    release_md = (pathlib.Path(__file__).resolve().parent.parent / "RELEASE.md").read_text()
+    assert "TuxTalk-vX.X.X-x86_64.AppImage.zsync" in release_md, (
+        "the release steps must upload the .zsync the update information points at")
     # ...and the TalkType-named one pre-rename (0.14.x) AppImages look for.
-    assert "TalkType-vX.X.X-x86_64.AppImage.zsync" in claude_md
+    assert "TalkType-vX.X.X-x86_64.AppImage.zsync" in release_md

@@ -14,7 +14,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# Everything the documented release process in CLAUDE.md needs in order to run.
+# Everything the documented release process in RELEASE.md needs in order to run.
 REQUIRED_IN_GIT = [
     "build-release.sh",        # step 3
     "container-build.sh",      # called by build-release.sh
