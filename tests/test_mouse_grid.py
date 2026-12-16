@@ -1017,14 +1017,28 @@ def test_the_desktops_zoom_is_looked_up_before_the_grid_shows(rig, monkeypatch):
     assert shown_at_lookup == [False]
 
 
-def test_a_real_click_as_soon_as_the_grid_shows_closes_it(rig, monkeypatch):
-    real_pointer_since = FakeWindows.pointer_since
+@pytest.mark.parametrize("when", ["as GTK shows it", "while it measures the pointer"])
+def test_a_real_click_as_soon_as_the_grid_shows_closes_it(rig, monkeypatch, when):
+    """The click comes on GTK's thread, as early as right after the grid
+    shows and before the worker hears it did: the grid is the one showing
+    from that same step, or the click found none to close and it stayed up."""
+    if when == "as GTK shows it":
+        call = mouse_grid.gtk_loop.call
 
-    def click_then_look(self, after):
-        if self.showing:
-            self.on_real_click()
-        return real_pointer_since(self, after)
-    monkeypatch.setattr(FakeWindows, "pointer_since", click_then_look)
+        def show_then_click(func, *args):
+            answer = call(func, *args)
+            if func is mouse_grid._put_up and rig.windows[0].showing:
+                rig.windows[0].on_real_click()
+            return answer
+        monkeypatch.setattr(mouse_grid.gtk_loop, "call", show_then_click)
+    else:
+        real_pointer_since = FakeWindows.pointer_since
+
+        def click_then_look(self, after):
+            if self.showing:
+                self.on_real_click()
+            return real_pointer_since(self, after)
+        monkeypatch.setattr(FakeWindows, "pointer_since", click_then_look)
     assert act("grid") is False
     assert not mouse_grid.showing() and not rig.windows[0].showing
 
