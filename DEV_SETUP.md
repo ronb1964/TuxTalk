@@ -76,8 +76,13 @@ Swap 3.14 for your Python version (`python3 --version` shows it):
 ```bash
 xvfb-run -a dbus-run-session --config-file=tests/dbus-session.conf -- env \
     PYTHONPATH=./src:/usr/lib64/python3.14/site-packages:/usr/lib/python3.14/site-packages \
-    .venv/bin/python -m pytest tests -q -p no:cacheprovider
+    .venv/bin/python -m pytest tests -q -p no:cacheprovider \
+    -n auto --dist loadfile -p no:warnings
 ```
+
+The last line spreads the tests over every core with pytest-xdist, about a
+minute instead of twelve; leave it off to run a few tests, or to see the
+deprecation warnings (xdist can't bring PyGObject's back from its workers).
 
 `xvfb-run` and `dbus-run-session` give the tests a screen and a session bus of
 their own, as CI does: some tests open windows, and on your own desktop they

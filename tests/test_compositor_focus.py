@@ -8,7 +8,9 @@ container; COSMIC in the Pop!_OS test VM).
 import json
 import socket
 import struct
+import tempfile
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -30,6 +32,15 @@ def _serve(path, handler):
     thread = threading.Thread(target=run, daemon=True)
     thread.start()
     return thread
+
+
+@pytest.fixture
+def runtime_dir():
+    """A short XDG_RUNTIME_DIR: a socket's path must fit in 107 bytes, and
+    Hyprland's sits two folders down, past what a parallel run's tmp_path
+    leaves room for."""
+    with tempfile.TemporaryDirectory(dir="/tmp") as folder:
+        yield Path(folder)
 
 
 def _clear_env(monkeypatch):
@@ -103,13 +114,13 @@ def test_i3_uses_the_same_protocol(tmp_path, monkeypatch):
 
 # --- Hyprland ----------------------------------------------------------------------
 
-def test_hyprland_reports_the_focused_window_and_hangs_up(tmp_path, monkeypatch):
+def test_hyprland_reports_the_focused_window_and_hangs_up(runtime_dir, monkeypatch):
     """Hyprland answers its socket synchronously and freezes the desktop while
     a connection stays open, so the request must be one write and the
     connection closed straight after the reply."""
     _clear_env(monkeypatch)
     signature = "abc123_1700000000_42"
-    folder = tmp_path / "hypr" / signature
+    folder = runtime_dir / "hypr" / signature
     folder.mkdir(parents=True)
     got = []
 
@@ -120,19 +131,19 @@ def test_hyprland_reports_the_focused_window_and_hangs_up(tmp_path, monkeypatch)
                                  "address": "0x5f1e2a40"}).encode())
 
     done = _serve(folder / ".socket.sock", handler)
-    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime_dir))
     monkeypatch.setenv("HYPRLAND_INSTANCE_SIGNATURE", signature)
     assert cf.focused_window() == ("com.mitchellh.ghostty", "0x5f1e2a40")
     assert got == [b"j/activewindow"]
     done.join(1)
 
 
-def test_hyprland_with_nothing_focused(tmp_path, monkeypatch):
+def test_hyprland_with_nothing_focused(runtime_dir, monkeypatch):
     _clear_env(monkeypatch)
-    folder = tmp_path / "hypr" / "sig"
+    folder = runtime_dir / "hypr" / "sig"
     folder.mkdir(parents=True)
     done = _serve(folder / ".socket.sock", lambda conn: (conn.recv(100), conn.sendall(b"{}")))
-    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime_dir))
     monkeypatch.setenv("HYPRLAND_INSTANCE_SIGNATURE", "sig")
     assert cf.focused_window()[0] is None
     done.join(1)

@@ -54,6 +54,8 @@ fonttools = "^4.60"
 # The VM harness's screenshots (tests/vm/vmlib.py), which test_vm_beep_detector.py
 # imports with the beep detector it tests.
 pillow = ">=12.0"
+# Runs the suite on every core, about a minute instead of twelve (check-before-build.py).
+pytest-xdist = "^3.9.0"
 
 [tool.black]
 line-length = 100

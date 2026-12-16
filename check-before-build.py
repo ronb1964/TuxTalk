@@ -22,6 +22,10 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+# The suite on every core, a test file to a worker (the X clipboard tests
+# share one screen). Without the warnings plugin: pytest-xdist can't send
+# PyGObject's deprecation warnings back from a worker, and the worker dies.
+PARALLEL = ("-n", "auto", "--dist", "loadfile", "-p", "no:warnings")
 # What a review (Step 1b) or the text check (Step 1c) needn't have seen:
 # the bookkeeping that records them. Any other file changed after the
 # recorded commit needs that step again.
@@ -172,7 +176,7 @@ def tests_pass():
     suite = run("systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=12G",
                 "timeout", "1800", "xvfb-run", "-a", "dbus-run-session",
                 "--config-file=tests/dbus-session.conf", "--", ".venv/bin/python", "-m",
-                "pytest", "tests", "-q", "-p", "no:cacheprovider", env=env)
+                "pytest", "tests", "-q", "-p", "no:cacheprovider", *PARALLEL, env=env)
     run(".venv/bin/ruff", "check", "src/tuxtalk", "tests", os.path.basename(__file__))
     run("uvx", "--from", "shellcheck-py==0.11.0.1", "shellcheck", "-S", "warning",
         *run("git", "ls-files", "*.sh").split())
