@@ -45,6 +45,16 @@ def test_x11_close_window_closes_the_active_one(window_manager):
     assert window_manager.requests(b"_NET_CLOSE_WINDOW") == [(editor, (0, 2, 0, 0, 0))]
 
 
+def test_x11_close_window_closes_the_one_it_was_heard_in(window_manager):
+    """The focus moved to Firefox after "close window" was said in the editor."""
+    editor = window_manager.window("mousepad", "Mousepad")
+    firefox = window_manager.window("Navigator", "firefox")
+    window_manager.stack([editor, firefox])
+    window_manager.set_active(firefox)
+    assert x11_windows.act("close", "", frozenset(), False, editor) is True
+    assert window_manager.requests(b"_NET_CLOSE_WINDOW") == [(editor, (0, 2, 0, 0, 0))]
+
+
 def test_x11_minimize_sends_wm_change_state_iconic(window_manager):
     """ICCCM's way: IconicState (3), which every window manager knows."""
     editor = window_manager.window("mousepad", "Mousepad")

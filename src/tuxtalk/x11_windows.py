@@ -36,21 +36,23 @@ def _requests(display, action: str, named: bool) -> list:
     return requests
 
 
-def _targets(display, desktop_file: str, names, every: bool) -> list:
+def _targets(display, desktop_file: str, names, every: bool, window) -> list:
     """The windows to act on, never the desktop's own: with no *desktop_file*
-    and no *names*, the focused one; else the app's used last, or all of them with *every*."""
+    and no *names*, *window* (the one the command was heard in), else the
+    focused one; else the app's used last, or all of them with *every*."""
     if not desktop_file and not names:
-        active = display.active_window()
+        active = window or display.active_window()
         return display.app_windows([active]) if active else []
     found = display.matching(desktop_file, names)
     return found if every else found[:1]
 
 
-def act(action: str, desktop_file: str, names, every: bool) -> bool:
+def act(action: str, desktop_file: str, names, every: bool, window=None) -> bool:
     """Ask the window manager to do *action* ("close", "minimize",
     "maximize", "unmaximize" or "restore"; "find" asks nothing) to the app's
     windows (*desktop_file* and *names* as x11_activate.activate takes them)
-    or, with neither, to the focused window. True when it was asked about a
+    or, with neither, to *window*, the one the command was heard in: the
+    focus may have moved since. Without it, the focused one. True when it was asked about a
     window; False with no X server or no such window. Raises OSError when
     the window manager doesn't take the request or the X server refuses it."""
     display = x11_activate.open_display()
@@ -58,7 +60,7 @@ def act(action: str, desktop_file: str, names, every: bool) -> bool:
         log.info("No X server to ask about the open windows")
         return False
     try:
-        targets = _targets(display, desktop_file, names, every)
+        targets = _targets(display, desktop_file, names, every, window)
         if targets and action != "find":
             requests = _requests(display, action, bool(desktop_file or names))
             for window in targets:

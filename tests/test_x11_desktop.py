@@ -39,6 +39,15 @@ def test_x11_snap_left_asks_for_the_left_half_less_the_frame(desktops, one_monit
     assert desktops.requests(b"_NET_MOVERESIZE_WINDOW") == [(w, (0x2F01, 0, 0, 638, 975))]
 
 
+def test_x11_snap_moves_the_window_it_was_heard_in(desktops, one_monitor):
+    """Said in the editor; the focus moved to another window meanwhile."""
+    heard_in = _active_window(desktops, (1, 1, 24, 1))
+    _active_window(desktops)
+    assert x11_desktop.act("snap left", None, heard_in) == "done"
+    assert desktops.requests(b"_NET_MOVERESIZE_WINDOW") == [
+        (heard_in, (0x2F01, 0, 0, 638, 975))]
+
+
 def test_x11_snap_bottom_right_takes_the_quarter(desktops, one_monitor):
     w = _active_window(desktops, (1, 1, 24, 1))
     assert x11_desktop.act("snap bottom right", None) == "done"

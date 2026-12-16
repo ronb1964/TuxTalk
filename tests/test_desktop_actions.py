@@ -208,7 +208,7 @@ def test_x11_overview_says_there_is_none(x11_session, actions_on):
 def test_x11_asks_the_window_manager(x11_session, actions_on, focus_on, monkeypatch):
     asked = []
     monkeypatch.setattr("tuxtalk.x11_desktop.act",
-                        lambda action, number: asked.append((action, number)) or "done")
+                        lambda action, number, heard_in: asked.append((action, number)) or "done")
     focus_on(KWRITE_LOOK)
     assert desktop_actions.run(DesktopRequest("to desktop", 3), KWRITE_LOOK, False) is True
     assert asked == [("to desktop", 3)]

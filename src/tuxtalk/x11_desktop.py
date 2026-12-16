@@ -345,14 +345,16 @@ def front_window_frame(display):
     return x + left, y + top, width - left - right, height - top - bottom
 
 
-def _front_window(display):
-    active = display.active_window()
+def _front_window(display, heard_in=None):
+    """The window a command acts on: *heard_in*, the one it was heard in,
+    else the focused one; never the desktop's own."""
+    active = heard_in or display.active_window()
     found = display.app_windows([active]) if active else []
     return found[0] if found else None
 
 
-def _on_window(display, action: str, number: int | None) -> str:
-    window = _front_window(display)
+def _on_window(display, action: str, number: int | None, heard_in) -> str:
+    window = _front_window(display, heard_in)
     if window is None:
         return "no_window"
     if action in _SNAP_PLACES:
@@ -410,11 +412,13 @@ def _desktop_shown() -> bool:
         return False
 
 
-def act(action: str, number: int | None):
+def act(action: str, number: int | None, heard_in=None):
     """Do *action* ("snap left", "center", "to next screen", "show desktop",
     "desktop" or "to desktop" with *number*, "next desktop", "to next
-    desktop", ...) and answer as the module's docstring says. Raises OSError
-    when there's no window manager to ask or the X server refuses."""
+    desktop", ...) and answer as the module's docstring says; one on a
+    window acts on *heard_in*, the window the command was heard in, when
+    given. Raises OSError when there's no window manager to ask or the X
+    server refuses."""
     if action == "overview":
         return None
     display = x11_activate.open_display()
@@ -427,7 +431,7 @@ def act(action: str, number: int | None):
         if action in ("desktop", "next desktop", "previous desktop"):
             return _desktops(display, action, number, None)
         if action in _WINDOW_ACTIONS or action in DESKTOP_STEPS:
-            return _on_window(display, action, number)
+            return _on_window(display, action, number, heard_in)
         return "unknown"
     finally:
         display.close()

@@ -80,8 +80,9 @@ def x11_calls(monkeypatch):
     """x11_windows.act's stand-in: (action, desktop file, names, every)."""
     calls = Asked()
 
-    def act(action, desktop_file, names, every):
+    def act(action, desktop_file, names, every, window=None):
         calls.append((action, desktop_file, frozenset(names), every))
+        calls.window = window
         return calls.answer
     monkeypatch.setattr(x11_windows, "act", act)
     return calls
@@ -315,6 +316,17 @@ def test_gnome_extension_before_logout_says_to_log_out(gnome, apps, actions_on, 
 def test_minimize_on_x11_uses_the_window_manager(x11_session, x11_calls, actions_on):
     assert window_actions.run(WindowRequest("minimize"), CHAT_WINDOW, False) is True
     assert x11_calls == [("minimize", "", frozenset(), False)]
+
+
+def test_close_window_on_x11_names_the_window_it_was_heard_in(x11_session, x11_calls, chat):
+    """The X server's id from the look: a click into another window while
+    the window manager is asked doesn't close that one instead."""
+    heard_in = ("mousepad", ("compositor", 77))
+    chat[0][:] = list(heard_in)
+    assert window_actions.run(close(), heard_in, False) is True
+    assert x11_calls.window == 77
+    window_actions.run(close("firefox"), heard_in, False)
+    assert x11_calls.window is None
 
 
 def test_close_firefox_on_x11_reaches_the_window_manager(window_manager, apps, actions_on):

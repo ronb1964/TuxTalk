@@ -48,7 +48,8 @@ def run(request: DesktopRequest, where, beeps_on: bool) -> bool:
     if not still_wanted():
         return False
     try:
-        answer = _ask_desktop(action, number, still_wanted if on_window else None)
+        answer = _ask_desktop(action, number, still_wanted if on_window else None,
+                              window_actions.heard_in(where, "compositor") if on_window else None)
     except Exception as e:      # each desktop fails its own way
         logger.info(f"Voice command {action} not done: {e}")
         # A slow or failing desktop can do it, so never "can't here", nor,
@@ -65,11 +66,12 @@ def run(request: DesktopRequest, where, beeps_on: bool) -> bool:
     return False
 
 
-def _ask_desktop(action: str, number: int | None, still_wanted):
+def _ask_desktop(action: str, number: int | None, still_wanted, heard_in):
     """This desktop's answer, or None where nothing can be asked. KWin is
     asked questions before some shortcuts (how many desktops, whether
     there is another screen), so it asks *still_wanted* again right before
-    acting; the others act straight away."""
+    acting; the others act straight away, X11 on *heard_in*, the window
+    the command was heard in, when known."""
     desktop = desktop_detect.get_desktop_environment()
     if desktop == "kde":
         return kwin_desktop.act(action, number, TIMEOUT_S, still_wanted)
@@ -78,7 +80,7 @@ def _ask_desktop(action: str, number: int | None, still_wanted):
         return str(app_focus.call_extension("DesktopCommand", "si", (action, number or 0),
                                             TIMEOUT_S))
     if desktop_detect.is_x11_session(os.environ):
-        return x11_desktop.act(action, number)
+        return x11_desktop.act(action, number, heard_in)
     tiler = app_focus.tiling_compositor()
     return tiling_windows.desktop_act(tiler, action, number) if tiler else None
 

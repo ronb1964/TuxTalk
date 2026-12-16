@@ -159,7 +159,7 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
     identity: sent on, it would mean the focused window. *where*, the look
     the command was heard in, binds "close window" to that window where
     TuxTalk knows it by the desktop's own id: KWin's from the tray, and
-    Hyprland's or Sway's from the compositor."""
+    Hyprland's, Sway's or the X server's from the compositor."""
     action, every = request.action, request.every
     desktop_file = app_focus.desktop_file(entry) if entry else ""
     names = app_focus.window_names(entry, exact) if entry else frozenset()
@@ -169,23 +169,25 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
     desktop = desktop_detect.get_desktop_environment()
     if desktop == "kde":
         return kwin_windows.act(action, desktop_file, names, every, TIMEOUT_S,
-                                _heard_in(where, "tray") if entry is None else "")
+                                heard_in(where, "tray") if entry is None else "")
     if desktop == "gnome":
         app_id = entry.app_id if entry else ""
         return bool(app_focus.call_extension("WindowAction", "ssb", (action, app_id, every),
                                              TIMEOUT_S))
     if desktop_detect.is_x11_session(os.environ):
-        return x11_windows.act(action, desktop_file, names, every)
+        return x11_windows.act(action, desktop_file, names, every,
+                               heard_in(where, "compositor") if entry is None else None)
     tiler = app_focus.tiling_compositor()
     if tiler is None:
         return None
     return tiling_windows.act(tiler, action, desktop_file, names, every,
-                              _heard_in(where, "compositor") if entry is None else None)
+                              heard_in(where, "compositor") if entry is None else None)
 
 
-def _heard_in(where, told_by: str):
+def heard_in(where, told_by: str):
     """The id of the window in the look *where* when *told_by* ("tray":
-    KWin's internalId; "compositor": its own) told it, else ""."""
+    KWin's internalId; "compositor": its own, or the X11 window) told it,
+    else ""."""
     window = where[1] if where else None
     return window[1] if window and window[0] == told_by and window[1] else ""
 
