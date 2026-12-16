@@ -201,6 +201,13 @@ before 0.15.0, so older entries use that name.
 - A TuxTalk installed with pip outside a virtual environment no longer
   offers CUDA when it runs the distro's speech library built without it.
 
+- On Hyprland and Sway, "close window" closes the window it was said in,
+  even if another takes the focus at that moment, and "close Firefox" no
+  longer closes the Flatpak Firefox's windows along with the distro's (or
+  the other way round). Sway's windows that give no app name count too,
+  "minimize window" says only that minimizing can't be done, and a desktop
+  restarted since TuxTalk started is reported as not answering.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

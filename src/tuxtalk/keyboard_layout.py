@@ -777,9 +777,10 @@ def _desktop_layout():
     # every y came out as z.
     if desktop_detect.is_x11_session(os.environ) and (found := _x11_server_layout()):
         return found
-    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+    compositor = compositor_ipc.session_compositor()
+    if compositor == "hyprland":
         return _hyprland_layout()
-    if os.environ.get("SWAYSOCK") or os.environ.get("I3SOCK"):
+    if compositor:
         return _sway_layout()
     desktop = _desktop()
     if desktop == "kde":

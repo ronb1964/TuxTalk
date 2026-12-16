@@ -25,6 +25,7 @@ import os
 from .command_phrases import DESKTOP_STEPS, numbered_desktop_after
 from .compositor_ipc import (I3_GET_OUTPUTS, I3_GET_TREE, I3_GET_WORKSPACES, i3_request,
                              sway_command)
+from .tiling_windows import is_apps
 
 _WINDOW_TYPES = ("con", "floating_con")
 
@@ -45,12 +46,12 @@ def _on(window: dict, command: str) -> None:
 # --- Windows -------------------------------------------------------------------------
 
 def _windows(node: dict):
-    """The windows under *node*, the one that had the focus last first. A
-    window is a container with no children that an app drew: a Wayland app
-    names its app_id, an XWayland one its X11 class."""
+    """The windows under *node*, the one that had the focus last first: the
+    containers with no children, each an app's window (with no app_id or
+    class when the app gave none)."""
     children = node.get("nodes", []) + node.get("floating_nodes", [])
     if not children:
-        if node.get("type") in _WINDOW_TYPES and _classes(node):
+        if node.get("type") in _WINDOW_TYPES:
             yield node
         return
     order = node.get("focus", [])
@@ -60,18 +61,21 @@ def _windows(node: dict):
 
 
 def _classes(window: dict) -> set:
+    """*window*'s app_id (a Wayland app's) and X11 class (an XWayland
+    one's), without case."""
     names = {window.get("app_id"), (window.get("window_properties") or {}).get("class")}
     return {name.casefold() for name in names if name}
 
 
-def targets(desktop_file: str, names, every: bool) -> list:
-    """The windows to act on: with no *desktop_file* and no *names*, the
-    focused one; else the app's used last, or all of them with *every*."""
+def targets(desktop_file: str, names, every: bool, window: int | None = None) -> list:
+    """The windows to act on: with no *desktop_file* and no *names*, the one
+    whose con id is *window*, else the focused one; else the app's used
+    last, or all of them with *every*."""
     windows = list(_windows(_ask(I3_GET_TREE)))
     if not desktop_file and not names:
-        return [w for w in windows if w.get("focused")]
+        return [w for w in windows if (w.get("id") == window if window else w.get("focused"))]
     found = [w for w in windows
-             if desktop_file.casefold() in _classes(w) or _classes(w) & frozenset(names)]
+             if is_apps(_classes(w), w.get("pid"), desktop_file, frozenset(names))]
     return found if every else found[:1]
 
 

@@ -43,7 +43,7 @@ import threading
 
 from . import sway_config
 from .compositor_ipc import (hyprland_events, hyprland_request, hyprland_text, i3_events,
-                             sway_command)
+                             session_compositor, sway_command)
 from .hotkey_claims import keys_to_claim, keysym
 from .logger import setup_logger
 from .single_instance import runtime_dir
@@ -89,9 +89,8 @@ def _compositor():
     in a Flatpak too, which gets its keys from the desktop's portal."""
     if os.environ.get("FLATPAK_ID"):
         return None
-    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
-        return "hyprland"
-    return "sway" if os.environ.get("SWAYSOCK") else None
+    compositor = session_compositor()
+    return compositor if compositor in ("hyprland", "sway") else None
 
 
 def should_claim() -> bool:

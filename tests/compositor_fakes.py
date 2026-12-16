@@ -36,6 +36,7 @@ class _Server:
     and its connection closed: the server goes on serving."""
 
     def __init__(self, path, read):
+        self.path = str(path)
         self.read = read
         self.listeners = []
         self.errors = []
@@ -122,6 +123,7 @@ class FakeHyprland(_Server):
         self.monitors = [{"id": 0, "name": "DP-1"}]
         self.workspace = 1
         self.dispatched = []
+        self.taken = []         # the dispatches answered "ok"
         self.lua_config = True
         self.binds = []         # j/binds; the user's, and those an eval made ("ours")
         self.evals = []
@@ -159,7 +161,10 @@ class FakeHyprland(_Server):
             self.dispatched.append(command)
             if self.refuse:
                 return b"no such window"
-            return b"ok" if command.startswith("hl.dsp.") == self.lua else b"Invalid dispatcher"
+            if command.startswith("hl.dsp.") != self.lua:
+                return b"Invalid dispatcher"
+            self.taken.append(command)
+            return b"ok"
         if text.startswith("eval "):
             return self._eval(text.removeprefix("eval "))
         answers = {"j/clients": self.clients, "j/monitors": self.monitors,
@@ -186,7 +191,7 @@ class FakeHyprland(_Server):
 
     def done(self):
         """What was done: the dispatches this Hyprland took."""
-        return [d for d in self.dispatched if d.startswith("hl.dsp.") == self.lua]
+        return self.taken
 
 
 @pytest.fixture
@@ -208,14 +213,23 @@ _RUN_COMMAND, _SUBSCRIBE, _GET_VERSION, _GET_CONFIG, _GET_INPUTS = 0, 2, 7, 9, 1
 _WORKSPACE_EVENT = 0x80000000
 
 
+def _recv_exact(conn, length):
+    """*length* bytes from *conn*; a client gone before sending them all is
+    an error, not a wait for ever."""
+    data = b""
+    while len(data) < length:
+        chunk = conn.recv(length - len(data))
+        if not chunk:
+            raise ConnectionError(f"the client hung up after {len(data)} of {length} bytes")
+        data += chunk
+    return data
+
+
 def _read_i3(conn):
-    head = conn.recv(14)
+    head = _recv_exact(conn, 14)
     assert head[:6] == b"i3-ipc"
     length, kind = struct.unpack("<II", head[6:])
-    payload = b""
-    while len(payload) < length:
-        payload += conn.recv(length - len(payload))
-    return kind, payload
+    return kind, _recv_exact(conn, length)
 
 
 def _i3_message(kind, reply):

@@ -9,18 +9,22 @@ protocol (Hyprland's command socket, Sway's i3 IPC) and records what it was
 asked (compositor_fakes): nothing here reaches the real desktop.
 """
 import logging
+import os
 
 import pytest
 
 from conftest import CHAT_WINDOW
 from desktop_fakes import set_desktop
-from tuxtalk import app_finder, app_focus, desktop_actions, window_actions
+from tuxtalk import (app_finder, app_focus, compositor_ipc, desktop_actions, focused_window,
+                     running_programs, tiling_windows, window_actions)
 from tuxtalk.app_commands import OpenRequest
 from tuxtalk.app_finder import AppEntry
 from tuxtalk.command_phrases import DesktopRequest, WindowRequest
 
 FIREFOX = AppEntry("firefox.desktop", "Firefox", "Firefox", "Web Browser", "firefox", "")
 KWRITE = AppEntry("org.kde.kwrite.desktop", "KWrite", "KWrite", "Text Editor", "kwrite", "")
+FLATPAK_FIREFOX = AppEntry("org.mozilla.firefox.desktop", "Firefox", "Firefox", "Web Browser",
+                           "flatpak", "flatpak")
 
 
 @pytest.fixture
@@ -28,6 +32,14 @@ def apps(monkeypatch):
     """Firefox and KWrite in the menu, and no default apps."""
     monkeypatch.setattr(app_finder, "installed_apps", lambda: [FIREFOX, KWRITE])
     monkeypatch.setattr(app_finder, "default_apps", lambda: {})
+
+
+@pytest.fixture
+def flatpaks(monkeypatch):
+    """{pid: Flatpak app id} for the windows' processes; any other runs outside one."""
+    found = {}
+    monkeypatch.setattr(tiling_windows, "flatpak_app", found.get)
+    return found
 
 
 def close(app="", every=False):
@@ -77,7 +89,7 @@ def test_minimize_on_hyprland_says_it_cant(hyprland, actions_on):
     hyprland.window("0xb2", "foot", 0)
     hyprland.active = "0xb2"
     assert window_actions.run(WindowRequest("minimize"), CHAT_WINDOW, False) is False
-    assert actions_on == ["Can't minimize or maximize here"] and hyprland.dispatched == []
+    assert actions_on == ["Can't minimize here"] and hyprland.dispatched == []
 
 
 def test_maximize_firefox_on_hyprland_brings_it_forward_maximized(hyprland, apps, actions_on):
@@ -88,6 +100,50 @@ def test_maximize_firefox_on_hyprland_brings_it_forward_maximized(hyprland, apps
         'hl.dsp.focus({ window = "address:0xa1" })',
         'hl.dsp.window.fullscreen({ window = "address:0xa1", mode = "maximized", '
         'action = "set" })']
+
+
+def test_close_window_on_hyprland_closes_the_window_it_was_heard_in(
+        hyprland, actions_on, monkeypatch):
+    """Another window taking the focus between the check and the close
+    isn't closed: the close names the window the command was heard in."""
+    hyprland.window("0xa1", "firefox", 0)
+    hyprland.window("0xb2", "foot", 1)
+    hyprland.active = "0xa1"
+    heard_in = ("foot", ("compositor", "0xb2"))
+    monkeypatch.setattr(focused_window, "look", lambda: heard_in)
+    assert window_actions.run(close(), heard_in, False) is True
+    assert hyprland.done() == ['hl.dsp.window.close({ window = "address:0xb2" })']
+
+
+def test_close_firefox_leaves_the_flatpak_copys_window_alone(hyprland, apps, actions_on,
+                                                             flatpaks):
+    """The distro's Firefox and Flathub's both have the class firefox: each
+    window is told apart by the Flatpak its process runs in."""
+    hyprland.window("0xa1", "firefox", 0, pid=200)
+    hyprland.window("0xb2", "firefox", 1, pid=100)
+    flatpaks[200] = "org.mozilla.firefox"
+    assert window_actions.run(close("firefox"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ['hl.dsp.window.close({ window = "address:0xb2" })']
+
+
+def test_close_the_flatpak_firefox_closes_only_its_window(hyprland, actions_on, flatpaks,
+                                                         monkeypatch):
+    monkeypatch.setattr(app_finder, "installed_apps", lambda: [FLATPAK_FIREFOX])
+    monkeypatch.setattr(app_finder, "default_apps", lambda: {})
+    hyprland.window("0xa1", "firefox", 0, pid=100)
+    hyprland.window("0xb2", "firefox", 1, pid=200)
+    flatpaks[200] = "org.mozilla.firefox"
+    assert window_actions.run(close("firefox"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ['hl.dsp.window.close({ window = "address:0xb2" })']
+
+
+def test_hyprland_gone_says_the_desktop_didnt_answer(hyprland, apps, actions_on):
+    """A Hyprland restarted since TuxTalk started has no socket at the old
+    place: that isn't "can't on this desktop"."""
+    hyprland.window("0xa1", "firefox", 0)
+    os.remove(hyprland.path)
+    assert window_actions.run(close("firefox"), CHAT_WINDOW, False) is False
+    assert actions_on == ["The desktop didn't answer"]
 
 
 def test_an_older_hyprland_toggles_maximize_only_when_it_changes(hyprland, actions_on):
@@ -109,7 +165,7 @@ def test_restore_window_on_hyprland_takes_a_full_screen_window_back(hyprland, ac
                                'mode = "fullscreen", action = "unset" })']
     hyprland.lua = False
     assert window_actions.run(WindowRequest("unmaximize"), CHAT_WINDOW, False) is True
-    assert hyprland.done() == ["fullscreen 0"]
+    assert hyprland.done()[1:] == ["fullscreen 0"]
 
 
 def test_restore_window_on_hyprland_takes_back_a_window_maximized_and_full_screen(
@@ -188,9 +244,9 @@ def test_move_window_to_desktop_two_on_hyprland_stays_where_you_are(hyprland, ac
     assert desktop("to desktop", 2) is True
     hyprland.lua = False
     assert desktop("to next desktop") is True
-    assert hyprland.dispatched[0] == (
-        'hl.dsp.window.move({ window = "address:0xa1", workspace = "2", follow = false })')
-    assert hyprland.done() == ["movetoworkspacesilent 2,address:0xa1"]
+    assert hyprland.done() == [
+        'hl.dsp.window.move({ window = "address:0xa1", workspace = "2", follow = false })',
+        "movetoworkspacesilent 2,address:0xa1"]
 
 
 def test_center_on_hyprland_needs_a_floating_window(hyprland, actions_on):
@@ -254,6 +310,31 @@ def test_close_window_on_sway_closes_the_focused_one(sway, actions_on):
     assert sway.commands == ["[con_id=8] kill"]
 
 
+def test_close_window_on_sway_closes_the_window_it_was_heard_in(sway, actions_on,
+                                                                monkeypatch):
+    sway.tiled = [_con(7, "firefox", focused=True), _con(8, "foot")]
+    heard_in = ("foot", ("compositor", 8))
+    monkeypatch.setattr(focused_window, "look", lambda: heard_in)
+    assert window_actions.run(close(), heard_in, False) is True
+    assert sway.commands == ["[con_id=8] kill"]
+
+
+def test_close_window_on_sway_closes_a_window_that_names_no_app(sway, actions_on):
+    """An app may give its window no app_id or class; it's still the focused window."""
+    sway.tiled = [_con(7, "firefox"), _con(8, focused=True)]
+    assert window_actions.run(close(), CHAT_WINDOW, False) is True
+    assert sway.commands == ["[con_id=8] kill"]
+
+
+def test_close_firefox_on_sway_leaves_the_flatpak_copys_window_alone(sway, apps, actions_on,
+                                                                     flatpaks):
+    sway.tiled = [_con(7, "firefox", pid=200), _con(8, "firefox", pid=100)]
+    sway.focus = [7, 8]
+    flatpaks[200] = "org.mozilla.firefox"
+    assert window_actions.run(close("firefox"), CHAT_WINDOW, False) is True
+    assert sway.commands == ["[con_id=8] kill"]
+
+
 def test_maximize_on_sway_is_full_screen_and_restore_takes_it_back(sway, apps, actions_on):
     sway.tiled = [_con(7, "firefox"), _con(8, "foot", focused=True)]
     assert window_actions.run(WindowRequest("maximize"), CHAT_WINDOW, False) is True
@@ -266,7 +347,7 @@ def test_maximize_on_sway_is_full_screen_and_restore_takes_it_back(sway, apps, a
 def test_minimize_on_sway_says_it_cant(sway, actions_on):
     sway.tiled = [_con(8, "foot", focused=True)]
     assert window_actions.run(WindowRequest("minimize"), CHAT_WINDOW, False) is False
-    assert actions_on == ["Can't minimize or maximize here"] and sway.commands == []
+    assert actions_on == ["Can't minimize here"] and sway.commands == []
 
 
 def test_switch_to_firefox_on_sway_focuses_it(sway, apps, actions_on):
@@ -338,3 +419,28 @@ def test_i3_on_x11_is_asked_as_an_x11_window_manager(monkeypatch):
                         lambda desktop_file, names: asked.append(desktop_file) or True)
     assert app_focus.bring_forward(FIREFOX, 1.0, False) is True
     assert asked == ["firefox"]
+
+
+# --- Which compositor ------------------------------------------------------------------
+
+@pytest.mark.parametrize("current, expected", [("sway", "sway"), ("Hyprland", "hyprland"),
+                                               ("", "hyprland")])
+def test_a_session_with_both_compositors_variables_goes_by_the_session_named(
+        current, expected):
+    """Sway started from a terminal in Hyprland (or the other way round)
+    inherits the other's variable too."""
+    env = {"HYPRLAND_INSTANCE_SIGNATURE": "sig", "SWAYSOCK": "/run/user/1000/sway.sock",
+           "XDG_CURRENT_DESKTOP": current}
+    assert compositor_ipc.session_compositor(env) == expected
+
+
+def test_a_flatpaks_process_is_known_by_its_systemd_scope(tmp_path):
+    for pid, cgroup in ((100, "0::/user.slice/user-1000.slice/user@1000.service/app.slice/"
+                              "app-org.kde.konsole-4242.scope\n"),
+                        (200, "0::/user.slice/user-1000.slice/user@1000.service/app.slice/"
+                              "app-flatpak-org.mozilla.firefox-3851.scope\n")):
+        (tmp_path / str(pid)).mkdir()
+        (tmp_path / str(pid) / "cgroup").write_text(cgroup)
+    assert running_programs.flatpak_app(100, str(tmp_path)) is None
+    assert running_programs.flatpak_app(200, str(tmp_path)) == "org.mozilla.firefox"
+    assert running_programs.flatpak_app(300, str(tmp_path)) is None

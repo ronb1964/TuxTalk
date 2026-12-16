@@ -44,7 +44,8 @@ import struct
 import threading
 
 from . import desktop_detect
-from .compositor_ipc import I3_GET_TREE, TIMEOUT, hyprland_request, i3_request, niri_request
+from .compositor_ipc import (I3_GET_TREE, TIMEOUT, hyprland_request, i3_request, niri_request,
+                             session_compositor)
 from .logger import FailureNotes, setup_logger
 from .single_instance import session_runtime_dir
 from .xcb_ctypes import get_property, intern_atom, window_owner_pid, x11_root, xcb_lib
@@ -369,11 +370,12 @@ def _x11_pid(window):
 def _source(env):
     """Which compositor answers focused_window() in this session: "hyprland",
     "niri", "i3" (Sway too), "cosmic" or "x11"; None when none can."""
-    if env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+    compositor = session_compositor(env)
+    if compositor == "hyprland":
         return "hyprland"
     if env.get("NIRI_SOCKET"):
         return "niri"
-    if env.get("SWAYSOCK") or env.get("I3SOCK"):
+    if compositor:
         return "i3"
     if desktop_detect.get_desktop_environment() == "cosmic":
         return "cosmic"

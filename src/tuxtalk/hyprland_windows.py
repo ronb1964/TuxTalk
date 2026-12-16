@@ -26,6 +26,7 @@ import os
 
 from .command_phrases import numbered_desktop_after
 from .compositor_ipc import hyprland_request, hyprland_text
+from .tiling_windows import is_apps
 
 # j/clients' "fullscreen", a set of bits: 1 maximized, 2 full screen, 3 both
 # (older Hyprlands), which shows full screen; each bit's mode in Lua and in
@@ -72,22 +73,25 @@ def _window(client: dict) -> str:
 
 # --- Windows -------------------------------------------------------------------------
 
-def _is_apps(client: dict, desktop_file: str, names) -> bool:
-    """Whether *client* is the app's: its class, or the one it started with,
-    is the menu entry (a Wayland app's id) or one of *names*."""
-    classes = {(client.get(key) or "").casefold() for key in ("class", "initialClass")}
-    return desktop_file.casefold() in classes or bool(classes & names)
+def _classes(client: dict) -> set:
+    """*client*'s class and the one it started with, without case."""
+    return {name.casefold() for name in (client.get("class"), client.get("initialClass"))
+            if name}
 
 
-def targets(desktop_file: str, names, every: bool) -> list:
-    """The windows to act on: with no *desktop_file* and no *names*, the
-    focused one; else the app's used last, or all of them with *every*."""
+def targets(desktop_file: str, names, every: bool, window: str | None = None) -> list:
+    """The windows to act on: with no *desktop_file* and no *names*, the one
+    whose address is *window*, else the focused one; else the app's used
+    last, or all of them with *every*."""
     if not desktop_file and not names:
+        if window:
+            return [c for c in _ask(b"j/clients") if c.get("address") == window]
         active = _ask(b"j/activewindow")
         return [active] if active.get("address") else []
     clients = sorted((c for c in _ask(b"j/clients") if c.get("mapped", True)),
                      key=lambda c: c.get("focusHistoryID", 0))
-    found = [c for c in clients if _is_apps(c, desktop_file, frozenset(names))]
+    found = [c for c in clients
+             if is_apps(_classes(c), c.get("pid"), desktop_file, frozenset(names))]
     return found if every else found[:1]
 
 

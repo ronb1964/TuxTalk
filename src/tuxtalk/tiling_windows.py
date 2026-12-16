@@ -6,20 +6,35 @@ Neither has a way to minimize, show the desktop, open an overview or snap a
 window: those answer None, which the callers turn into the "can't here" note.
 """
 from .command_phrases import DESKTOP_STEPS, FRONT_WINDOW_ACTIONS, numbered_desktop_after
+from .running_programs import flatpak_app
 
 _NOT_HERE = ("show desktop", "overview")
 
 
-def act(compositor, action: str, desktop_file: str, names, every: bool) -> bool | None:
+def is_apps(classes: set, pid, desktop_file: str, names) -> bool:
+    """Whether a window of *classes* (without case), drawn by the process
+    *pid*, is the app's: a Flatpak's window is only the menu entry's of the
+    same id, since the distro's Firefox and Flathub's both say "firefox";
+    any other's, by its class, the menu entry (a Wayland app's id) or one of
+    *names*."""
+    flatpak = flatpak_app(pid) if pid else None
+    if flatpak:
+        return flatpak.casefold() == desktop_file.casefold()
+    return desktop_file.casefold() in classes or bool(classes & names)
+
+
+def act(compositor, action: str, desktop_file: str, names, every: bool,
+        window=None) -> bool | None:
     """Do *action* ("close", "maximize", "unmaximize" or "restore"; "find"
     only looks) on *compositor* to the app's windows (*desktop_file* and
-    *names* as app_focus gives them) or, with neither, the focused one. True
-    when there was a window to act on, False when there was none, None for
-    "minimize". Raises RuntimeError when the compositor refuses, OSError
-    when it can't be reached."""
+    *names* as app_focus gives them) or, with neither, the window the
+    command was heard in (*window*, the compositor's id for it), else the
+    focused one. True when there was a window to act on, False when there
+    was none, None for "minimize". Raises RuntimeError when the compositor
+    refuses, OSError when it can't be reached."""
     if action == "minimize":
         return None
-    targets = compositor.targets(desktop_file, names, every)
+    targets = compositor.targets(desktop_file, names, every, window)
     if action != "find":
         named = bool(desktop_file or names)
         for window in targets:

@@ -36,7 +36,8 @@ _NO_REPLY = "org.freedesktop.DBus.Error.NoReply"
 _NOTHING_THERE = frozenset(f"org.freedesktop.DBus.Error.{name}"
                            for name in ("UnknownMethod", "UnknownObject", "UnknownInterface"))
 # The note for an action this desktop can't do; the others change a window's size.
-_CANT = {"close": "cant_close_here", "switch": "cant_switch_here"}
+_CANT = {"close": "cant_close_here", "switch": "cant_switch_here",
+         "minimize": "cant_minimize_here"}
 # Words people say of other things ("Restore the files.", "Maximize the
 # music."): even a full app name counts only for an app with a window open.
 _ONLY_WHEN_OPEN = frozenset({"minimize", "maximize", "restore"})
@@ -151,8 +152,9 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
     """This desktop's answer: whether it acted on a window, or None where
     nothing can be asked. False, with nobody asked, for an app with no
     identity: sent on, it would mean the focused window. *where*, the look
-    the command was heard in, binds "close window" to that window on KDE,
-    where the tray knows it by KWin's own id."""
+    the command was heard in, binds "close window" to that window where
+    TuxTalk knows it by the desktop's own id: KWin's from the tray, and
+    Hyprland's or Sway's from the compositor."""
     action, every = request.action, request.every
     desktop_file = app_focus.desktop_file(entry) if entry else ""
     names = app_focus.window_names(entry, exact) if entry else frozenset()
@@ -162,7 +164,7 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
     desktop = desktop_detect.get_desktop_environment()
     if desktop == "kde":
         return kwin_windows.act(action, desktop_file, names, every, TIMEOUT_S,
-                                _kwin_window(where) if entry is None else "")
+                                _heard_in(where, "tray") if entry is None else "")
     if desktop == "gnome":
         app_id = entry.app_id if entry else ""
         return bool(app_focus.call_extension("WindowAction", "ssb", (action, app_id, every),
@@ -170,28 +172,33 @@ def _ask_desktop(request: WindowRequest, entry, exact: bool, where=None):
     if desktop_detect.is_x11_session(os.environ):
         return x11_windows.act(action, desktop_file, names, every)
     tiler = app_focus.tiling_compositor()
-    return tiling_windows.act(tiler, action, desktop_file, names, every) if tiler else None
+    if tiler is None:
+        return None
+    return tiling_windows.act(tiler, action, desktop_file, names, every,
+                              _heard_in(where, "compositor") if entry is None else None)
 
 
-def _kwin_window(where) -> str:
-    """KWin's internalId of the window in the look *where*, "" when the
-    tray didn't tell it."""
+def _heard_in(where, told_by: str):
+    """The id of the window in the look *where* when *told_by* ("tray":
+    KWin's internalId; "compositor": its own) told it, else ""."""
     window = where[1] if where else None
-    return window[1] if window and window[0] == "tray" and window[1] else ""
+    return window[1] if window and window[0] == told_by and window[1] else ""
 
 
 def refusal(cant: str, error: Exception) -> str:
     """The note for a desktop that couldn't be asked: "desktop_no_answer"
     when it can do it but didn't, this time (KWin's TimeoutError, a KWin
-    script that failed with RuntimeError, or the NoReply of a D-Bus call to
-    KWin or GNOME Shell that timed out), else *cant*, the note that this
+    script that failed with RuntimeError, the NoReply of a D-Bus call to
+    KWin or GNOME Shell that timed out, or Hyprland's or Sway's socket gone
+    with a restart), else *cant*, the note that this
     desktop can't do it, unless GNOME Shell still runs the TuxTalk extension
     from before an update, which has the method only after the user logs
     out and back in. No extension at all fails the same way, so GNOME Shell
     is asked whether TuxTalk's is enabled, never the error's wording, which
     is translated."""
     dbus_name = getattr(error, "get_dbus_name", lambda: None)()
-    if isinstance(error, (TimeoutError, RuntimeError)) or dbus_name == _NO_REPLY:
+    if (isinstance(error, (TimeoutError, RuntimeError, ConnectionError, FileNotFoundError))
+            or dbus_name == _NO_REPLY):
         return "desktop_no_answer"
     if dbus_name not in _NOTHING_THERE:
         return cant

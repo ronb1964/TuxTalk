@@ -1,6 +1,9 @@
 """Whether a program is running, for the checks that change what TuxTalk does
-while one is: an input method's Ctrl+Space, a clipboard history."""
+while one is: an input method's Ctrl+Space, a clipboard history; and which
+Flatpak a process runs in, for telling a Flatpak's windows from the distro
+copy's of the same app."""
 import os
+import re
 
 from .logger import setup_logger
 
@@ -31,3 +34,20 @@ def is_running(name: str, proc: str = "/proc") -> bool | None:
         except OSError:     # the process ended while we looked
             continue
     return False
+
+
+# The systemd scope Flatpak starts each app in: "app-flatpak-<app id>-<n>.scope".
+_FLATPAK_SCOPE = re.compile(r"/app-flatpak-([^/]+)-\d+\.scope(?:/|$)", re.MULTILINE)
+
+
+def flatpak_app(pid: int, proc: str = "/proc") -> str | None:
+    """The id of the Flatpak the process *pid* runs in ("org.mozilla.firefox"),
+    from its cgroup; None outside one, or when that can't be read (a process
+    gone, a system without systemd's scopes)."""
+    try:
+        with open(os.path.join(proc, str(pid), "cgroup"), encoding="utf-8",
+                  errors="replace") as f:
+            match = _FLATPAK_SCOPE.search(f.read())
+    except OSError:
+        return None
+    return match.group(1) if match else None

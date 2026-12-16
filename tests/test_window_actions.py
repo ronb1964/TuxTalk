@@ -278,7 +278,8 @@ def test_gnome_with_no_such_window_says_so(gnome, apps, fake_extension, actions_
 
 @pytest.mark.parametrize("request_, said", [
     (WindowRequest("close"), "Can't close windows on this desktop"),
-    (WindowRequest("minimize"), "Can't minimize or maximize here")])
+    (WindowRequest("maximize"), "Can't minimize or maximize here"),
+    (WindowRequest("minimize"), "Can't minimize here")])
 def test_gnome_without_the_extension_says_it_cant(gnome, actions_on, request_, said):
     """No TuxTalk extension (Ubuntu's GNOME with the tray instead): GNOME
     Shell answers UnknownMethod, as for an old extension, but there is

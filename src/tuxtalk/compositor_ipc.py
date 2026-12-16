@@ -1,5 +1,6 @@
 """Asking a compositor a question over its local socket: Sway's and i3's IPC,
-Hyprland's command socket and niri's. compositor_focus asks them which
+Hyprland's command socket and niri's; session_compositor says which of
+them this session runs. compositor_focus asks them which
 window has focus and where it is, keyboard_layout which layout is on,
 sway_config what Sway's config says, hyprland_windows and sway_windows ask
 them to close, focus or move a window, and tiling_hotkeys has them hold the
@@ -29,6 +30,21 @@ I3_GET_TREE = 4
 I3_GET_VERSION = 7
 I3_GET_CONFIG = 9
 I3_GET_INPUTS = 100
+
+
+def session_compositor(env=None) -> str | None:
+    """Which compositor's socket this session's programs reach: "hyprland",
+    "sway", "i3" or None. Each sets its variable for what it starts, so one
+    started from inside the other's session has both: XDG_CURRENT_DESKTOP,
+    which the session names, decides then, and Hyprland when it names
+    neither."""
+    env = os.environ if env is None else env
+    hyprland = bool(env.get("HYPRLAND_INSTANCE_SIGNATURE"))
+    other = "sway" if env.get("SWAYSOCK") else "i3" if env.get("I3SOCK") else None
+    if hyprland and other:
+        return other if other in env.get("XDG_CURRENT_DESKTOP", "").casefold().split(":") \
+            else "hyprland"
+    return "hyprland" if hyprland else other
 
 
 def exchange(path, request, read_reply):

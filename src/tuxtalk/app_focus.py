@@ -24,8 +24,8 @@ dictation worker, never GTK's thread.
 import logging
 import os
 
-from . import (desktop_detect, gnome_extensions, hyprland_windows, kwin_activate, sway_windows,
-               tiling_windows, x11_activate)
+from . import (compositor_ipc, desktop_detect, gnome_extensions, hyprland_windows,
+               kwin_activate, sway_windows, tiling_windows, x11_activate)
 from .app_finder import AppEntry
 from .extension_helper import EXTENSION_UUID
 
@@ -109,11 +109,8 @@ def tiling_compositor():
     hyprland_windows or sway_windows, for tiling_windows; None elsewhere.
     Asked after X11: i3, which has an IPC socket too, is an X11 window
     manager and is asked as one."""
-    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
-        return hyprland_windows
-    if os.environ.get("SWAYSOCK"):
-        return sway_windows
-    return None
+    return {"hyprland": hyprland_windows,
+            "sway": sway_windows}.get(compositor_ipc.session_compositor())
 
 
 def focus_running(entry: AppEntry, timeout: float = 1.0, exact: bool = False) -> bool:

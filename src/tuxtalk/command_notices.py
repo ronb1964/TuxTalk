@@ -29,6 +29,10 @@ NOTES = {
         "Can't switch windows on this desktop",
         "This desktop doesn't let TuxTalk bring another window forward. Click the "
         "window you want."),
+    "cant_minimize_here": (
+        "Can't minimize here",
+        "This desktop doesn't let TuxTalk minimize a window. Use your desktop's own "
+        "keys."),
     "cant_size_here": (
         "Can't minimize or maximize here",
         "This desktop doesn't let TuxTalk change a window's size. Use the window's "
