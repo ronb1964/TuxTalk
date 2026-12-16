@@ -73,6 +73,12 @@ class TrayAppInstance:
         """Quit began: D-Bus actions are refused (dbus_service)."""
         return self.tray._quitting
 
+    @property
+    def setting_up(self):
+        """The first-run setup is showing: the tray restarts no service
+        (tray_service._restart), so RestartService is refused."""
+        return self.tray.onboarding_in_progress
+
     def control(self, action):
         """tuxtalk --toggle/--start/--stop; answered at once with a status."""
         return self.tray.control(action)

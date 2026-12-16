@@ -410,6 +410,10 @@ def _tray_with_dbus(slow_service):
 @pytest.mark.parametrize("app", [
     pytest.param(object(), id="service stand-in"),
     pytest.param(types.SimpleNamespace(restart_service=lambda: None, quitting=True), id="quitting tray"),
+    # It took the call and then refused the restart: the service said
+    # "Restarting the dictation service." and nothing restarted.
+    pytest.param(types.SimpleNamespace(restart_service=lambda: None, quitting=False,
+                                       setting_up=True), id="tray in its first-run setup"),
 ])
 def test_restart_request_fails_without_available_tray(app):
     import dbus

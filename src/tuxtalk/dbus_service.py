@@ -293,9 +293,10 @@ class TuxTalkDBusService(dbus.service.Object):
         """Restart the dictation service, as the user asked, or the service
         itself with a microphone stuck in the audio system: with Dictation
         off it turns it on. Refused with an error where nothing would restart
-        it (the service standing in for a missing tray, a tray quitting), so
-        the service can tell the user to restart TuxTalk instead."""
-        if not self._can('restart_service'):
+        it (the service standing in for a missing tray, a tray quitting or
+        showing its first-run setup), so the service can tell the user to
+        restart TuxTalk instead."""
+        if not self._can('restart_service') or getattr(self.app, "setting_up", False):
             raise dbus.exceptions.DBusException(
                 "The tray cannot restart the service",
                 name=f"{DBUS_INTERFACE}.Error.CannotRestart")
