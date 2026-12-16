@@ -46,6 +46,12 @@ is for.
   search; `word_search.py` is the matching and `search_pane.py` the box and
   its keys, both shared with Preferences' search), and
   `problem_report_window.py` (Report a Problem).
+- **Show me tours:** `tours.py` (a feature practised in a small window, its
+  steps in `help/tours.txt`), with `whats_new.py` (the window after an
+  update, a button to try each new thing).
+- **Other languages:** `i18n.py` (`tr()`: a text's translation from
+  `translations/*.po`, read as they are, or the English as written), with
+  `language_codes.py` (which language the desktop is in).
 - **What every window shares:** `ui_style.py` (stylesheets, the dropdowns'
   look, the floating labels' painting, the emoji font and the Fold button),
   with `window_fit.py` (each window fitted to the screen, its content
