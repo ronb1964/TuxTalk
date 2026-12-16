@@ -238,9 +238,8 @@ def test_a_saved_key_the_helper_cant_report_is_asked_about_at_start(helper, monk
 @pytest.mark.parametrize("toggle, outdated", [(CTRL_SPACE, ("1.13", "keys")), ("F9", None)])
 def test_the_welcome_screen_offers_the_helper_a_saved_key_needs(helper, monkeypatch,
                                                                 toggle, outdated):
-    monkeypatch.setattr(secure_input, "running_version", lambda: "1.13")
     _saved(monkeypatch, "F8", toggle)
-    assert welcome_dialog.outdated_helper() == outdated
+    assert welcome_dialog.outdated_helper(("1.13", 1)) == outdated
 
 
 @pytest.mark.parametrize("desktop, offered", [("kde", True), ("gnome", False)])
@@ -248,10 +247,9 @@ def test_first_run_on_kde_offers_the_helper_that_keeps_num_lock_on(helper, monke
                                                                    desktop, offered):
     """First run asks nothing at start, so its own screen offers the update
     there, saying it's for Num Lock, not for keys that work already."""
-    monkeypatch.setattr(secure_input, "running_version", lambda: "1.15")
     monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: desktop)
     _saved(monkeypatch, "F8")
-    assert welcome_dialog.outdated_helper() == (("1.15", "lights") if offered else None)
+    assert welcome_dialog.outdated_helper(("1.15", 1)) == (("1.15", "lights") if offered else None)
     if offered:
         text = welcome_dialog._helper_update_explanation("1.15", "lights", lights_only=True)
         assert "so Num Lock stays on" in text and "dictation keys work" not in text
@@ -260,8 +258,7 @@ def test_first_run_on_kde_offers_the_helper_that_keeps_num_lock_on(helper, monke
 def test_first_run_leaves_the_stuck_shift_update_to_the_question_at_start(helper, monkeypatch):
     """Its screen's words are for the keys, typing and Num Lock: offered
     there, helper 1.17 was "required" for TuxTalk to type at all."""
-    monkeypatch.setattr(secure_input, "running_version", lambda: "1.17")
     monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "gnome")
     _saved(monkeypatch, "F8")
     assert secure_input.update_reason("1.17") == "shift"
-    assert welcome_dialog.outdated_helper() is None
+    assert welcome_dialog.outdated_helper(("1.17", 1)) is None

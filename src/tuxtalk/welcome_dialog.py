@@ -16,7 +16,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
-from . import config, extension_helper
+from . import config, extension_helper, secure_input
 from .message_box import show_message
 from .ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
@@ -30,17 +30,16 @@ from .welcome_setup_card import SetupCard
 
 logger = setup_logger(__name__)
 
-def helper_sees_no_keyboard():
-    """Whether TuxTalk's hotkey helper answers but says it reads no
-    keyboard (issue #26; one before 1.12 doesn't say). The access check
-    fails then too, but Fix Typing can't help: it would install the same
-    helper again."""
-    from . import secure_input
+def helper_sees_no_keyboard(hello):
+    """Whether TuxTalk's hotkey helper answers (*hello*, its
+    secure_input.helper_hello) but says it reads no keyboard (issue #26;
+    one before 1.12 doesn't say). The access check fails then too, but Fix
+    Typing can't help: it would install the same helper again."""
     return (not os.environ.get("FLATPAK_ID") and secure_input.is_installed()
-            and secure_input.keyboards_watched() == 0)
+            and hello is not None and hello[1] == 0)
 
 
-def outdated_helper():
+def outdated_helper(hello):
     """(the running hotkey helper's version, why to update it) when this
     TuxTalk or a dictation key saved needs a newer one ("keys"), or on KDE
     Plasma one that can turn Num Lock off ("lights"; secure_input.update_reason),
@@ -48,11 +47,10 @@ def outdated_helper():
     nothing at start, offers it there rather than leave it to the question
     at the next start. One that only lets a Shift stick ("shift") is left
     to that question, which says so: this screen's words are for the keys,
-    typing and Num Lock."""
-    from . import secure_input
+    typing and Num Lock. *hello* is the helper's (secure_input.helper_hello)."""
     if os.environ.get("FLATPAK_ID") or not secure_input.is_installed():
         return None
-    running = secure_input.running_version()
+    running = hello[0] if hello else None
     reason = secure_input.update_reason(running)
     return (running, reason) if reason in ("keys", "lights") else None
 
@@ -62,7 +60,6 @@ def _helper_update_explanation(running, reason, lights_only):
     (outdated_helper), as markup: the keys when it's too old for them; Num
     Lock on KDE when that's all (*lights_only*); else typing, which can't
     work yet and which the update sets up too."""
-    from . import secure_input
     if reason == "keys":
         goal, why = "your dictation keys work", secure_input.outdated_reason(running)
     elif lights_only:
@@ -214,7 +211,7 @@ def _fix_typing_steps():
                    else [f"❌ Permissions: {message}"])
     return {"results": results, "typing_set_up": fixed, "cancelled": cancelled,
             "needs_restart": needs_restart if fixed else False,
-            "sees_no_keyboard": fixed and helper_sees_no_keyboard()}
+            "sees_no_keyboard": fixed and helper_sees_no_keyboard(secure_input.helper_hello())}
 
 
 # A setup step built by _required_step: its box, the box of what the button
@@ -359,12 +356,14 @@ class WelcomeDialog:
         # /dev/uinput through a logind ACL but not /dev/input. With a helper
         # that reads no keyboard, only typing can need the fix; the screen
         # says what's wrong with the hotkeys instead.
-        has_access, _ = check_all_device_permissions()
-        self.sees_no_keyboard = not has_access and helper_sees_no_keyboard()
+        # The helper asked once: each ask is a connection GTK's thread waits on.
+        hello = None if os.environ.get("FLATPAK_ID") else secure_input.helper_hello()
+        has_access, _ = check_all_device_permissions(hello)
+        self.sees_no_keyboard = not has_access and helper_sees_no_keyboard(hello)
         if self.sees_no_keyboard:
             from .uinput_helper import check_uinput_permission
             has_access = check_uinput_permission()[0]
-        outdated = None if self.sees_no_keyboard else outdated_helper()
+        outdated = None if self.sees_no_keyboard else outdated_helper(hello)
         self.outdated_helper, self.helper_update_reason = outdated or (None, None)
         self.needs_typing_setup = not has_access or self.outdated_helper is not None
         # Typing and the keys work, and the update is for Num Lock alone:

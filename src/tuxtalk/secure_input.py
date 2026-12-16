@@ -23,6 +23,7 @@ can change what the service runs. The install script goes to pkexec on
 standard input, never through a file the user's programs could edit while
 the password dialog is open.
 """
+import functools
 import os
 import subprocess
 
@@ -248,6 +249,29 @@ def leave_input_group_with_pkexec():
     return run_as_root(leave_input_group_script(), "left the input group")
 
 
+class _NoPython(Exception):
+    """Why PYTHON can't run the helper."""
+
+
+@functools.cache
+def _python_new_enough():
+    """Raise _NoPython unless PYTHON is 3.8 or newer. A yes is kept for the
+    process (a screen asks can_install two or three times, each a program
+    started on GTK's thread); a no is asked again, since the user may
+    install it meanwhile: an exception isn't cached."""
+    try:
+        ok = subprocess.run([PYTHON, "-I", "-S", "-c",
+                             "import sys; sys.exit(sys.version_info < (3, 8))"],
+                            timeout=10).returncode == 0
+    except OSError:             # not there, or not something that runs
+        ok = False
+    except subprocess.TimeoutExpired as e:
+        logger.info(f"Couldn't ask {PYTHON} its version: {e}")
+        raise _NoPython(f"{PYTHON} didn't answer when asked its version") from None
+    if not ok:
+        raise _NoPython(f"{PYTHON} (3.8 or newer) isn't installed")
+
+
 def can_install():
     """(True, "") when this system can run the helper, else (False, why).
     Without it, setup falls back to the "input" group."""
@@ -258,16 +282,9 @@ def can_install():
     if not os.path.isdir("/run/systemd/seats"):
         return False, "logind isn't tracking who's at the screen"
     try:
-        ok = subprocess.run([PYTHON, "-I", "-S", "-c",
-                             "import sys; sys.exit(sys.version_info < (3, 8))"],
-                            timeout=10).returncode == 0
-    except OSError:             # not there, or not something that runs
-        ok = False
-    except subprocess.TimeoutExpired as e:
-        logger.info(f"Couldn't ask {PYTHON} its version: {e}")
-        return False, f"{PYTHON} didn't answer when asked its version"
-    if not ok:
-        return False, f"{PYTHON} (3.8 or newer) isn't installed"
+        _python_new_enough()
+    except _NoPython as e:
+        return False, str(e)
     if not any(os.access(os.path.join(d, "pkexec"), os.X_OK)
                for d in ("/usr/bin", "/bin", "/usr/local/bin")):
         return False, "pkexec isn't installed"

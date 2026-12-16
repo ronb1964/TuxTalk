@@ -10,7 +10,7 @@ import threading
 import pytest
 from gi.repository import Gdk, GLib, Gtk
 
-from tuxtalk import secure_input
+from tuxtalk import hotkey_helper, secure_input
 from tuxtalk import welcome_dialog as wd
 
 
@@ -206,11 +206,11 @@ def _kde_with_helper_1_15(monkeypatch):
     """KDE Plasma with helper 1.15 installed and F8 and F9 saved: keys it
     reports, and the lock lights it turns off (issue #34)."""
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
-    monkeypatch.setattr(secure_input, "running_version", lambda: "1.15")
+    monkeypatch.setattr(secure_input, "helper_hello", lambda: ("1.15", 1))
     monkeypatch.setattr(secure_input, "saved_keys", lambda: ["F8", "F9"])
     monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "kde")
     monkeypatch.delenv("FLATPAK_ID", raising=False)
-    monkeypatch.setattr(wd, "helper_sees_no_keyboard", lambda: False)
+    monkeypatch.setattr(wd, "helper_sees_no_keyboard", lambda hello: False)
 
 
 @pytest.fixture
@@ -397,7 +397,7 @@ def blind_helper(monkeypatch):
     keyboard, with typing (/dev/uinput) working."""
     from tuxtalk import uinput_helper
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
-    monkeypatch.setattr(secure_input, "keyboards_watched", lambda: 0)
+    monkeypatch.setattr(secure_input, "helper_hello", lambda: (hotkey_helper.VERSION, 0))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
 
 
@@ -437,8 +437,7 @@ def test_first_run_offers_an_update_for_a_helper_too_old_for_the_keyboard(
     be read, first run offers the update; elsewhere 1.11 stays quiet."""
     from gtk_text import tree_text
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
-    monkeypatch.setattr(secure_input, "running_version", lambda: "1.11")
-    monkeypatch.setattr(secure_input, "keyboards_watched", lambda: None)
+    monkeypatch.setattr(secure_input, "helper_hello", lambda: ("1.11", None))
     monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
     d = welcome_screen(typing_ok=True)
@@ -460,3 +459,16 @@ def test_a_setup_step_with_a_long_line_fits_a_small_screen():
     window.show_all()
     assert step.box.get_preferred_width().natural_width < 800
     window.destroy()
+
+
+def test_the_welcome_screen_asks_the_hotkey_helper_once(welcome_screen, monkeypatch):
+    """It connected to the helper three times on GTK's thread (access, its
+    keyboards, its version), each waiting up to half a second, before the
+    screen drew."""
+    hellos, given = [], []
+    monkeypatch.setattr(secure_input, "is_installed", lambda: True)
+    monkeypatch.setattr(secure_input, "helper_hello",
+                        lambda: hellos.append(1) or (hotkey_helper.VERSION, 0))
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    d = welcome_screen(typing_ok=False)
+    assert len(hellos) == 1 and d.sees_no_keyboard

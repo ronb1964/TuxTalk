@@ -1,5 +1,6 @@
 """Setting up the hotkey helper (secure_input.py) instead of the input group."""
 import subprocess
+import types
 from types import SimpleNamespace
 
 import pytest
@@ -13,6 +14,12 @@ from tuxtalk.dictation_keys import CTRL_SPACE
 # The real check, before conftest stands in for it (no test may reach pkexec;
 # this one runs nothing as root).
 CAN_INSTALL = si.can_install
+
+
+@pytest.fixture(autouse=True)
+def python_not_yet_asked():
+    """Each test asks about Python afresh: a yes is kept for the process."""
+    si._python_new_enough.cache_clear()
 
 
 def test_the_install_script_is_valid_bash_and_installs_root_owned():
@@ -522,6 +529,19 @@ def test_a_python_that_isnt_there_is_called_missing(monkeypatch):
     monkeypatch.setattr(si.subprocess, "run", missing)
     ok, why = CAN_INSTALL()
     assert not ok and "isn't installed" in why
+
+
+def test_python_is_asked_its_version_once_when_it_answers_yes(monkeypatch):
+    """The welcome screen and System check asked two or three times a
+    screen, each a program started on GTK's thread."""
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    monkeypatch.setattr(si.os.path, "isdir", lambda path: True)
+    monkeypatch.setattr(si.os, "access", lambda path, mode: True)
+    runs = []
+    monkeypatch.setattr(si.subprocess, "run",
+                        lambda *a, **k: runs.append(1) or types.SimpleNamespace(returncode=0))
+    assert CAN_INSTALL() == (True, "") and CAN_INSTALL() == (True, "")
+    assert len(runs) == 1
 
 
 def test_an_installed_helper_is_updated_even_when_its_check_fails(monkeypatch):

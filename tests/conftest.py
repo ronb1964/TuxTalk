@@ -958,7 +958,7 @@ def welcome_screen(monkeypatch):
         monkeypatch.setattr(recommend, "detect_hardware", lambda cfg=None: card)
         monkeypatch.setattr(recommend, "system_language", lambda env=None: language)
         monkeypatch.setattr(welcome_dialog, "check_all_device_permissions",
-                            lambda: (True, "") if typing_ok else (False, "not in input group"))
+                            lambda hello: (True, "") if typing_ok else (False, "no access"))
         monkeypatch.setattr(welcome_dialog, "portaudio_installed", lambda: portaudio)
         built.append(welcome_dialog.WelcomeDialog(force_gnome=gnome))
         return built[-1]
