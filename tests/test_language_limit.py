@@ -43,6 +43,17 @@ def test_describe(codes, shown):
     assert language_limit.describe(codes) == shown
 
 
+@pytest.mark.parametrize("settings, dictated", [
+    ({"language_mode": "manual", "language": "ja", "auto_languages": "en,de"}, ("ja",)),
+    ({"language_mode": "auto", "auto_languages": "en,ja"}, ("en", "ja")),
+    ({"language_mode": "auto", "auto_languages": "", "dictation_language": "bg"}, ("bg",)),
+])
+def test_the_setup_is_recommended_for_every_language_dictated_in(settings, dictated):
+    """A language picked by hand, else every one ticked, else the usual one."""
+    from types import SimpleNamespace
+    assert language_limit.dictated(SimpleNamespace(**settings)) == dictated
+
+
 def test_one_language_is_simply_used():
     assert language_limit.forced_language(("es",)) == "es"
     assert language_limit.forced_language(("en", "es")) is None

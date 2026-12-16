@@ -18,32 +18,82 @@ def dialog(welcome_window):
     return welcome_window
 
 
-def test_card_shows_the_recommendation(dialog):
-    s = dialog._current_setup()
+@pytest.fixture
+def card(welcome_window):
+    return welcome_window.setup_card
+
+
+def test_card_shows_the_recommendation(card):
+    s = card.setup()
     assert (s.model, s.device) == ("parakeet-v3", "vulkan")
-    assert "Parakeet on your NVIDIA GeForce RTX 4070 SUPER" in dialog.rec_title.get_text()
+    assert "Parakeet on your NVIDIA GeForce RTX 4070 SUPER" in card.title.get_text()
+    assert card.for_languages.get_text() == "For English."
 
 
-def test_changing_the_language_updates_the_card(dialog):
-    dialog.lang_combo.set_active_id("ja")
-    s = dialog._current_setup()
-    assert s.model == "large-v3" and "Whisper Large-v3" in dialog.rec_title.get_text()
-    assert not dialog.model_radios["parakeet-v3"].get_sensitive()
+def test_changing_the_language_updates_the_card(card):
+    card.lang_combo.set_active_id("ja")
+    s = card.setup()
+    assert s.model == "large-v3" and "Whisper Large-v3" in card.title.get_text()
+    assert not card.model_radios["parakeet-v3"].get_sensitive()
 
 
-def test_unticking_the_graphics_card_uses_the_processor(dialog):
-    dialog.gpu_check.set_active(False)
-    assert dialog._current_setup().device == "cpu"
-    assert "processor" in dialog.rec_title.get_text()
+def test_unticking_the_graphics_card_uses_the_processor(card):
+    card.gpu_check.set_active(False)
+    assert card.setup().device == "cpu"
+    assert "processor" in card.title.get_text()
 
 
 def test_run_result_carries_the_setup(dialog, monkeypatch):
     monkeypatch.setattr(dialog.dialog, "run", lambda: Gtk.ResponseType.OK)
     monkeypatch.setattr(wd, "fade_in", lambda window: None)
     result = dialog.run()
-    assert (result["model"], result["device"], result["dictation_language"]) == \
-        ("parakeet-v3", "vulkan", "en")
+    assert (result["model"], result["device"], result["dictation_language"],
+            result["auto_languages"]) == ("parakeet-v3", "vulkan", "en", "")
     assert "download_cuda" not in result and "use_vulkan" not in result
+
+
+def _button(card, label):
+    return find(card, Gtk.Button, label)
+
+
+def test_a_second_language_is_asked_for_on_the_card(card):
+    """Nobody found Several languages in Preferences (#71, #77): the card
+    asks, without opening anything, and the setup fits both languages."""
+    another = _button(card, "Speak another language too?")
+    assert another.get_mapped() and not card.options_fold.is_open()
+    another.clicked()
+    assert not another.get_visible() and _button(card, "Add another").get_visible()
+    assert card.for_languages.get_text() == "For English."       # nothing picked yet
+    card.more[0].set_active_id("bg")
+    assert card.for_languages.get_text() == "For English and Bulgarian."
+    assert card.result()["auto_languages"] == "en,bg"
+    assert card.setup().model == "parakeet-v3"
+    _button(card, "Add another").clicked()
+    card.more[1].set_active_id("ja")
+    assert card.setup().model == "large-v3"
+    assert "Parakeet doesn't understand Japanese" in card.explanation.get_text()
+    assert not card.model_radios["parakeet-v3"].get_sensitive()
+
+
+def test_removing_the_last_extra_language_asks_again(card):
+    _button(card, "Speak another language too?").clicked()
+    card.more[0].set_active_id("de")
+    _button(card, "Remove").clicked()
+    assert card.languages() == ("en",) and card.result()["auto_languages"] == ""
+    assert _button(card, "Speak another language too?").get_visible()
+    assert not _button(card, "Add another").get_visible()
+
+
+def test_the_language_dictated_in_isnt_counted_twice(card):
+    _button(card, "Speak another language too?").clicked()
+    card.more[0].set_active_id("en")
+    assert card.languages() == ("en",)
+    assert card.for_languages.get_text() == "For English."
+
+
+def test_the_extra_language_dropdowns_have_a_name_a_screen_reader_reads(card):
+    _button(card, "Speak another language too?").clicked()
+    assert card.more[0].get_accessible().get_name() == "Another language you dictate in"
 
 
 def test_first_run_never_mentions_cuda(dialog):
@@ -54,12 +104,13 @@ def test_first_run_never_mentions_cuda(dialog):
 def test_options_button_says_what_can_be_changed(dialog):
     """A plain "Other options" expander or a small "change" link on the card
     is easy to miss, so one button names the choices."""
-    assert dialog.options_fold.button.get_label() == "Change language, model or graphics card"
-    assert "<a href" not in dialog.rec_explanation.get_label()
-    assert not dialog.options_fold.is_open()
-    dialog.options_fold.button.clicked()
-    assert dialog.options_fold.is_open()
-    assert dialog.options_fold.button.get_label() == "Hide language, model and graphics card"
+    fold = dialog.setup_card.options_fold
+    assert fold.button.get_label() == "Change language, model or graphics card"
+    assert "<a href" not in dialog.setup_card.explanation.get_label()
+    assert not fold.is_open()
+    fold.button.clicked()
+    assert fold.is_open()
+    assert fold.button.get_label() == "Hide language, model and graphics card"
 
 
 def test_set_it_up_is_pinned_outside_the_scroll(dialog):
@@ -104,8 +155,8 @@ def test_the_card_shows_on_a_computer_with_nothing_to_fix(welcome_screen):
     to fix, or the user is never asked their language or offered their
     graphics card."""
     d = welcome_screen(card=r.Hardware("AMD Radeon 780M", False), language="de")
-    assert hasattr(d, "lang_combo") and d._language() == "de"
-    assert d._current_setup().model
+    assert d.setup_card is not None and d.setup_card.languages() == ("de",)
+    assert d.setup_card.setup().model
 
 
 def test_the_language_dropdown_is_named_by_its_label(dialog):
@@ -113,7 +164,7 @@ def test_the_language_dropdown_is_named_by_its_label(dialog):
     beside it untied."""
     gi.require_version("Atk", "1.0")
     from gi.repository import Atk
-    relations = dialog.lang_combo.get_accessible().ref_relation_set()
+    relations = dialog.setup_card.lang_combo.get_accessible().ref_relation_set()
     labelled_by = relations.get_relation_by_type(Atk.RelationType.LABELLED_BY)
     assert labelled_by is not None
     assert [label.get_name() for label in labelled_by.get_target()] == ["I dictate in"]

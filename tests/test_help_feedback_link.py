@@ -63,7 +63,7 @@ def test_help_lists_every_tray_preset(dialog):
     """Help must name each of today's tray presets."""
     from tuxtalk import recommend
     text = "\n".join(l.get_text() for l in _help_labels(dialog))
-    for preset in recommend.presets("en", recommend.Hardware(None)):
+    for preset in recommend.presets(["en"], recommend.Hardware(None)):
         assert f"{preset.label}:" in text, f"Help doesn't mention the {preset.label} preset"
 
 

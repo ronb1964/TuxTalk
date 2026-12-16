@@ -56,6 +56,16 @@ def chosen_languages(cfg, language) -> frozenset[str] | None:
     return frozenset(parse(getattr(cfg, "auto_languages", ""))) or None
 
 
+def dictated(cfg) -> tuple[str, ...]:
+    """The languages *cfg* dictates in, for the setup recommended
+    (recommend.recommend): a language picked by hand, else those ticked
+    under Two or more languages, else the usual one
+    (recommend.effective_language)."""
+    if getattr(cfg, "language_mode", "auto") == "manual" and getattr(cfg, "language", ""):
+        return (cfg.language,)
+    return parse(getattr(cfg, "auto_languages", "")) or (recommend.effective_language(cfg),)
+
+
 def possible_languages(cfg, language) -> frozenset[str]:
     """The languages ("en", "de") a dictation by *cfg* may be in: *language*,
     its own (None or "": auto-detect's), else *cfg*'s auto-detect list, else

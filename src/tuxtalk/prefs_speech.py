@@ -367,12 +367,12 @@ class SpeechSection(Tab):
     # --- Recommended setup and "What works with what?" (recommend.py) ---------
 
     def _recommendation(self):
-        """(hardware, the setup recommend.py picks) for the language chosen in
-        this window right now, not only the saved one."""
-        from . import recommend
+        """(hardware, the setup recommend.py picks) for the languages chosen
+        in this window right now, not only the saved ones."""
+        from . import language_limit, recommend
         shown = self._shown_language()
         hw = recommend.detect_hardware(shown)
-        return hw, recommend.recommend(recommend.effective_language(shown), hw)
+        return hw, recommend.recommend(language_limit.dictated(shown), hw)
 
     def _recommendation_or_say(self):
         """_recommendation(), or None once it's said that the look at the
@@ -393,6 +393,7 @@ class SpeechSection(Tab):
         from types import SimpleNamespace
         return SimpleNamespace(language_mode=self.config.get("language_mode", "auto"),
                                language=self.config.get("language", ""),
+                               auto_languages=self.config.get("auto_languages", ""),
                                dictation_language=self.config.get("dictation_language", ""),
                                vulkan_slower=(self.config.get("vulkan_slower", False)
                                               or self._vulkan_slower_now))
@@ -470,7 +471,7 @@ class SpeechSection(Tab):
         Recommended does: on Vulkan, its download and speed check first, and
         the processor version if the graphics chip turns out slower. OK or
         Apply puts it in effect, like any other choice."""
-        from . import recommend
+        from . import language_limit, recommend
         from .vulkan_setup_dialogs import ensure_files, run_speed_check
         looked = self._recommendation_or_say()
         if looked is None:
@@ -489,8 +490,8 @@ class SpeechSection(Tab):
                 # the graphics card. A check stopped or failed measured nothing.
                 self._vulkan_slower_now = faster is False
                 device = "cpu"
-                model = recommend.recommend(recommend.effective_language(
-                    self._shown_language()), recommend.Hardware(None), model=model).model
+                model = recommend.recommend(language_limit.dictated(self._shown_language()),
+                                            recommend.Hardware(None), model=model).model
         self.set_choice("model", model)
         self.set_choice("device", device)
         self.update_hint()

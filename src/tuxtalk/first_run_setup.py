@@ -58,13 +58,14 @@ def _download_processor_model(model):
     return download_model_files(None, model)
 
 
-def _processor_model(model, result):
+def _processor_model(model, cfg):
     """The model to use when setup ends up on the processor after all. Large-v3
     needs a graphics card (the card greys it out without one), so it becomes
-    what the card recommends there: Whisper Small."""
-    from tuxtalk import recommend
-    return recommend.recommend(result.get("dictation_language") or "en",
-                               recommend.Hardware(None), model=model).model
+    what the card recommends there for the languages *cfg*, the settings
+    _save_choice saved, dictates in: Whisper Small."""
+    from tuxtalk import language_limit, recommend
+    return recommend.recommend(language_limit.dictated(cfg), recommend.Hardware(None),
+                               model=model).model
 
 
 def _ask_retry_download(model):
@@ -101,8 +102,9 @@ def _use(model, device=None):
 
 
 def _save_choice(result):
-    """Save the setup the welcome card showed. The update notice is marked
-    shown, since a new install starts on the recommendation already. Voice
+    """Save the setup the welcome card showed, with the languages ticked as
+    Preferences' Two or more languages. The update notice is marked shown,
+    since a new install starts on the recommendation already. Voice
     commands are set to the language dictated when TuxTalk has checked
     commands in it (not Spanish's first try): someone dictating German says
     "Komma", and English is understood with them too. Only here, at first
@@ -110,16 +112,19 @@ def _save_choice(result):
     from tuxtalk.config import save_changes
     from tuxtalk.settings_schema import CHECKED_COMMAND_LANGUAGES
     language = result.get("dictation_language", "")
+    # Two or more languages: auto-detect then picks only among them.
+    auto_languages = result.get("auto_languages", "")
+    mode = {"language_mode": "auto"} if auto_languages else {}
     try:
         save_changes(model=result["model"], device=result["device"],
-                      dictation_language=language,
+                      dictation_language=language, auto_languages=auto_languages, **mode,
                       command_language=language if language in CHECKED_COMMAND_LANGUAGES else "en",
                       recommend_notice_shown=True)
     except Exception as e:
         logger.warning(f"Could not save the first-run setup: {e}")
 
 
-def _set_up_graphics(model, result):
+def _set_up_graphics(model):
     """On the graphics card, fetch the Vulkan engine and *model* in its
     format, then run the speed check. Returns (model, ready, cancelled):
     ready when *model* runs on the graphics card; otherwise setup goes on on
@@ -127,10 +132,11 @@ def _set_up_graphics(model, result):
     cancelled says the user cancelled the graphics download."""
     from tuxtalk import whisper_vulkan
     from tuxtalk.config import load_config
-    if load_config().device.lower() != "vulkan":
+    cfg = load_config()
+    if cfg.device.lower() != "vulkan":
         return model, False, False
     if not whisper_vulkan.supports_model(model):
-        model = _processor_model(model, result)
+        model = _processor_model(model, cfg)
         _use(model, "cpu")
         return model, False, False
     # One download window: it fetches the engine too when it's missing.
@@ -141,7 +147,7 @@ def _set_up_graphics(model, result):
         return model, True, False
     # The graphics card didn't work out: fall back to the processor, so
     # setup still ends with a model that works.
-    model = _processor_model(model, result)
+    model = _processor_model(model, cfg)
     _use(model, "cpu")
     logger.warning(f"Not using Vulkan after first-run setup; {model} on the processor")
     return model, False, cancelled
@@ -218,8 +224,8 @@ def _apply_first_run_setup(result):
     Cancel, or no download worked), which the dictation service then offers
     again when it starts.
 
-    *result* is WelcomeDialog.run()'s: model, device ("vulkan" or "cpu") and
-    dictation_language. On the graphics card this fetches the Vulkan engine
+    *result* is WelcomeDialog.run()'s: model, device ("vulkan" or "cpu"),
+    dictation_language and auto_languages. On the graphics card this fetches the Vulkan engine
     and the model in its format, then runs the speed check; if any of that
     doesn't work out it falls back to the processor. CUDA is never fetched
     here (it lives in Preferences).
@@ -229,7 +235,7 @@ def _apply_first_run_setup(result):
     model = result["model"]
     logger.info(f"Setting up {model} on {result['device']}")
     try:
-        model, ready, cancelled = _set_up_graphics(model, result)
+        model, ready, cancelled = _set_up_graphics(model)
         if ready:
             return True
         if is_model_cached_fast(model):

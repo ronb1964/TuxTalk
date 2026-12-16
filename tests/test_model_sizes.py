@@ -38,16 +38,16 @@ def test_graphics_sizes():
 
 def test_first_run_card_download_lines():
     # Graphics card: the model plus the 24 MB engine.
-    assert r.recommend("en", NVIDIA).download_text == "About 700 MB, downloaded once."
-    assert r.recommend("en", r.Hardware(None)).download_text == "About 670 MB, downloaded once."
-    assert r.recommend("ja", NVIDIA).download_text == "About 1.1 GB, downloaded once."
-    assert r.recommend("ja", r.Hardware(None)).download_text == "About 490 MB, downloaded once."
-    assert r.recommend("ja", NVIDIA, use_gpu=False).download_text == "About 490 MB, downloaded once."
+    assert r.recommend(["en"], NVIDIA).download_text == "About 700 MB, downloaded once."
+    assert r.recommend(["en"], r.Hardware(None)).download_text == "About 670 MB, downloaded once."
+    assert r.recommend(["ja"], NVIDIA).download_text == "About 1.1 GB, downloaded once."
+    assert r.recommend(["ja"], r.Hardware(None)).download_text == "About 490 MB, downloaded once."
+    assert r.recommend(["ja"], NVIDIA, use_gpu=False).download_text == "About 490 MB, downloaded once."
 
 
 def test_option_rows_follow_the_graphics_card_choice():
-    on = {o.model: o.size for o in r.option_states("ja", NVIDIA, use_gpu=True)}
-    off = {o.model: o.size for o in r.option_states("ja", NVIDIA, use_gpu=False)}
+    on = {o.model: o.size for o in r.option_states(["ja"], NVIDIA, use_gpu=True)}
+    off = {o.model: o.size for o in r.option_states(["ja"], NVIDIA, use_gpu=False)}
     assert on["small"] == "about 290 MB" and off["small"] == "about 490 MB"
     assert on["large-v3"] == "about 1.1 GB"
     assert on["parakeet-v3"] == off["parakeet-v3"] == "about 670 MB"

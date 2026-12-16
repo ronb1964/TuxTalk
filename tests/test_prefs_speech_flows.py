@@ -156,6 +156,15 @@ def test_a_first_failed_look_still_shows_the_recommendation_once_one_works(speec
     assert "Recommended for this computer" in section.recommended_label.get_text()
 
 
+def test_the_recommendation_fits_every_language_ticked(speech):
+    """English and Japanese ticked, Preferences kept recommending Parakeet,
+    which can't write Japanese."""
+    section = speech("nvidia", language_mode="auto", auto_languages="en,ja")
+    assert section._recommendation()[1].model == "large-v3"
+    section.config["auto_languages"] = "en,bg"
+    assert section._recommendation()[1].model == "parakeet-v3"
+
+
 @pytest.mark.parametrize("button", ["_on_use_recommended_clicked", "_show_compatibility"])
 def test_a_failed_look_at_the_hardware_says_so_when_clicked(speech, monkeypatch, button):
     section = speech("nvidia")

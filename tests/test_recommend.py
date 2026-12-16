@@ -23,53 +23,63 @@ NONE = r.Hardware(None)
     ("ja", NONE, "small", "cpu"),
 ])
 def test_recommendation_per_computer(lang, hw, model, device):
-    s = r.recommend(lang, hw)
+    s = r.recommend([lang], hw)
     assert (s.model, s.device) == (model, device)
 
 
 def test_titles_name_the_graphics_card_or_processor():
-    assert r.recommend("en", NVIDIA).title == "Parakeet on your NVIDIA GeForce RTX 4070 SUPER"
-    assert r.recommend("en", NONE).title == "Parakeet on this computer's processor"
-    assert r.recommend("ja", NVIDIA).title == "Whisper Large-v3 on your NVIDIA GeForce RTX 4070 SUPER"
+    assert r.recommend(["en"], NVIDIA).title == "Parakeet on your NVIDIA GeForce RTX 4070 SUPER"
+    assert r.recommend(["en"], NONE).title == "Parakeet on this computer's processor"
+    assert r.recommend(["ja"], NVIDIA).title == "Whisper Large-v3 on your NVIDIA GeForce RTX 4070 SUPER"
 
 
 def test_a_language_parakeet_lacks_says_why():
-    s = r.recommend("ja", NVIDIA)
+    s = r.recommend(["ja"], NVIDIA)
     assert "Parakeet doesn't understand Japanese" in s.explanation
 
 
+def test_every_language_dictated_in_must_be_parakeets():
+    """English with Japanese got Parakeet, which can't write Japanese: the
+    setup fits all of them, and says which one Parakeet lacks."""
+    assert r.recommend(["en", "bg"], NVIDIA).model == "parakeet-v3"
+    s = r.recommend(["en", "ja"], NVIDIA)
+    assert s.model == "large-v3" and "Parakeet doesn't understand Japanese" in s.explanation
+    parakeet = {o.model: o for o in r.option_states(["en", "ja"], NONE)}["parakeet-v3"]
+    assert not parakeet.available and parakeet.reason == "Doesn't understand Japanese."
+
+
 def test_overrides_are_honoured_or_explained():
-    assert r.recommend("en", NVIDIA, model="small").model == "small"
-    assert r.recommend("en", NVIDIA, use_gpu=False).device == "cpu"
-    s = r.recommend("ja", NVIDIA, model="parakeet-v3")        # can't work
+    assert r.recommend(["en"], NVIDIA, model="small").model == "small"
+    assert r.recommend(["en"], NVIDIA, use_gpu=False).device == "cpu"
+    s = r.recommend(["ja"], NVIDIA, model="parakeet-v3")        # can't work
     assert s.model == "large-v3" and "doesn't understand" in s.explanation
-    s = r.recommend("en", NONE, model="large-v3")              # needs a GPU
+    s = r.recommend(["en"], NONE, model="large-v3")              # needs a GPU
     assert s.model == "small" and "needs a graphics card" in s.explanation.lower()
 
 
 def test_download_text_matches_the_setup():
-    assert r.recommend("en", NVIDIA).download_text == "About 700 MB, downloaded once."
-    assert r.recommend("en", NONE).download_text == "About 670 MB, downloaded once."
-    assert r.recommend("ja", NVIDIA).download_text == "About 1.1 GB, downloaded once."
+    assert r.recommend(["en"], NVIDIA).download_text == "About 700 MB, downloaded once."
+    assert r.recommend(["en"], NONE).download_text == "About 670 MB, downloaded once."
+    assert r.recommend(["ja"], NVIDIA).download_text == "About 1.1 GB, downloaded once."
 
 
 def test_option_states_grey_out_what_cant_work():
-    states = {o.model: o for o in r.option_states("ja", NONE)}
+    states = {o.model: o for o in r.option_states(["ja"], NONE)}
     assert not states["parakeet-v3"].available
     assert states["parakeet-v3"].reason == "Doesn't understand Japanese."
     assert not states["large-v3"].available
     assert states["large-v3"].reason == "Needs a graphics card."
     assert states["small"].available
-    assert all(o.available for o in r.option_states("en", NVIDIA))
+    assert all(o.available for o in r.option_states(["en"], NVIDIA))
 
 
 def test_large_v3_is_greyed_out_while_the_graphics_card_is_unticked():
     """Offered with the box unticked, picking it was replaced at once by
     Whisper Small; it says what it needs instead."""
-    states = {o.model: o for o in r.option_states("ja", NVIDIA, use_gpu=False)}
+    states = {o.model: o for o in r.option_states(["ja"], NVIDIA, use_gpu=False)}
     assert not states["large-v3"].available
     assert states["large-v3"].reason == "Needs the graphics card ticked."
-    assert {o.model: o for o in r.option_states("ja", NVIDIA)}["large-v3"].available
+    assert {o.model: o for o in r.option_states(["ja"], NVIDIA)}["large-v3"].available
 
 
 @pytest.mark.parametrize("env,code", [
@@ -105,14 +115,14 @@ def test_effective_language_order(monkeypatch):
 def test_presets_have_stable_ids_and_never_coincide():
     for lang in ("en", "ja"):
         for hw in (NVIDIA, AMD, NONE):
-            ps = r.presets(lang, hw)
+            ps = r.presets([lang], hw)
             assert [p.id for p in ps] == ["recommended", "lightest", "battery"]
             pairs = [(p.model, p.device, p.extras) for p in ps]
             assert len(set(pairs)) == 3, (lang, hw, pairs)
-    battery = r.presets("en", NONE)[2]
+    battery = r.presets(["en"], NONE)[2]
     assert (battery.model, battery.device) == ("tiny", "cpu")
     assert dict(battery.extras) == {"auto_timeout_enabled": True, "auto_timeout_minutes": 2}
-    assert r.presets("en", NONE)[1].model == "base"
+    assert r.presets(["en"], NONE)[1].model == "base"
 
 
 def _cfg(model, device, timeout_on=True, minutes=5):
@@ -122,7 +132,7 @@ def _cfg(model, device, timeout_on=True, minutes=5):
 
 
 def test_match_preset():
-    ps = r.presets("en", NVIDIA)
+    ps = r.presets(["en"], NVIDIA)
     assert r.match_preset(_cfg("parakeet-v3", "vulkan"), ps) == "recommended"
     assert r.match_preset(_cfg("base", "cpu"), ps) == "lightest"
     assert r.match_preset(_cfg("tiny", "cpu", True, 2), ps) == "battery"
@@ -132,8 +142,8 @@ def test_match_preset():
 
 def test_differs_from_recommendation(monkeypatch):
     monkeypatch.setattr(r, "system_language", lambda env=None: "en")
-    assert r.differs_from_recommendation(_cfg("parakeet-v3", "vulkan"), NVIDIA) is None
-    s = r.differs_from_recommendation(_cfg("small", "cpu"), NVIDIA)
+    assert r.differs_from_recommendation(_cfg("parakeet-v3", "vulkan"), ["en"], NVIDIA) is None
+    s = r.differs_from_recommendation(_cfg("small", "cpu"), ["en"], NVIDIA)
     assert s is not None and s.model == "parakeet-v3"
 
 
@@ -184,7 +194,7 @@ def test_explanation_never_repeats_itself(hw):
     """Japanese on a graphics card must not read "...uses Whisper, which knows
     99 languages. Whisper's most accurate, and it knows 99 languages." """
     for model in (None, "parakeet-v3", "small", "large-v3"):
-        s = r.recommend("ja", hw, model=model)
+        s = r.recommend(["ja"], hw, model=model)
         assert s.explanation.count("99 languages") <= 1, s.explanation
 
 

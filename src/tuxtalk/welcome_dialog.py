@@ -18,7 +18,7 @@ gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
 from . import config, extension_helper
 from .message_box import show_message
-from .ui_style import WARNING_AMBER, Fold, add_screen_css, more_below_bar
+from .ui_style import WARNING_AMBER, add_screen_css, more_below_bar
 
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)
@@ -26,6 +26,7 @@ from .logger import setup_logger
 from .portaudio_setup import portaudio_installed
 from .splash_screen import SplashScreen, fade_in
 from .uinput_helper import check_all_device_permissions
+from .welcome_setup_card import SetupCard
 
 logger = setup_logger(__name__)
 
@@ -322,9 +323,7 @@ class WelcomeDialog:
 
         self.dialog = None
         self.extension_check = None
-        self.rec_title = None  # the recommendation card's title, absent on the stop screen
-        self._chosen_model = None  # set when the user picks a model in Other options
-        self.gpu_check = None  # "Use my graphics card" under Other options
+        self.setup_card = None  # the recommended setup (SetupCard), absent on the stop screen
         self.required_pulse_box = None  # Flatpak: the red pulsing "Required" warning box
         self._pulse_phase = 0  # where the pulse is on its sine wave
         self.fix_typing_button = None
@@ -336,7 +335,6 @@ class WelcomeDialog:
         self._continue_after_fix = False  # "Set it up" started Fix Typing: go on after it
         self.install_portaudio_button = None
         self.portaudio_status_label = None
-        self._syncing = False  # True while _refresh_recommendation sets the model radios
         self._busy = 0  # installs running in the background (_run_in_background)
         self._job_lock = threading.Lock()  # one background install at a time
         self._closed = False  # set once the dialog has closed
@@ -594,7 +592,8 @@ class WelcomeDialog:
         vbox.pack_start(sep3, False, False, 0)
 
         # The setup this computer should get (recommend.py), with Other options.
-        self._build_recommendation(vbox)
+        self.setup_card = SetupCard(self.hardware, self.initial_language)
+        vbox.pack_start(self.setup_card, False, False, 0)
 
         # The steps without which nothing works: the microphone's library,
         # then typing.
@@ -1067,154 +1066,6 @@ class WelcomeDialog:
 
         vbox.pack_start(ext_box, False, False, 0)
 
-    def _build_recommendation(self, vbox):
-        """The "Recommended for your computer" card and Other options.
-
-        The card always shows exactly what will be set up; choices that can't
-        work are greyed out with the reason (recommend.option_states)."""
-        from . import recommend as rec
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        card.get_style_context().add_class("tt-rec-card")
-        tag = Gtk.Label(xalign=0)
-        tag.set_markup("RECOMMENDED FOR YOUR COMPUTER")
-        tag.get_style_context().add_class("tt-rec-tag")
-        self.rec_title = Gtk.Label(xalign=0)
-        self.rec_explanation = Gtk.Label(xalign=0)
-        self.rec_explanation.set_line_wrap(True)
-        self.rec_download = Gtk.Label(xalign=0)
-        self.rec_download.set_opacity(0.85)
-        for w in (tag, self.rec_title, self.rec_explanation, self.rec_download):
-            card.pack_start(w, False, False, 0)
-        vbox.pack_start(card, False, False, 6)
-
-        # No summary beside the button: the card above says how it's set.
-        fold = self.options_fold = Fold("Change language, model or graphics card",
-                                        "Hide language, model and graphics card",
-                                        on_toggle=self._on_options_toggled)
-        other = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-
-        lang_row = Gtk.Box(spacing=8)
-        # Tied to the dropdown: a screen reader names it by this, and Alt+D opens it.
-        lang_label = Gtk.Label.new_with_mnemonic("I _dictate in")
-        lang_label.set_xalign(0)
-        lang_row.pack_start(lang_label, False, False, 0)
-        # Not the desktop's language: the one spoken into the microphone.
-        speak_hint = Gtk.Label(xalign=0)
-        speak_hint.set_markup('<span alpha="70%">(the language you speak)</span>')
-        # The first dropdown a new user ever touches. Without this its popup
-        # opens in menu mode, on top of the button and the text above it.
-        from .ui_style import apply_dropdown_list_style
-        apply_dropdown_list_style()
-        self.lang_combo = Gtk.ComboBoxText()
-        codes = [c for c, _ in rec.LANGUAGES]
-        for code, _name in rec.LANGUAGES:
-            self.lang_combo.append(code, rec.language_label(code))
-        if self.initial_language not in codes:
-            self.lang_combo.append(self.initial_language, rec.language_label(self.initial_language))
-        self.lang_combo.set_active_id(self.initial_language)
-        lang_label.set_mnemonic_widget(self.lang_combo)
-        lang_row.pack_start(self.lang_combo, False, False, 0)
-        lang_row.pack_start(speak_hint, False, False, 0)
-        other.pack_start(lang_row, False, False, 0)
-
-        model_header = Gtk.Label(xalign=0)
-        model_header.set_markup("<b>Speech model</b>")
-        other.pack_start(model_header, False, False, 4)
-        self.model_radios, self.model_reasons, group = {}, {}, None
-        for state in rec.option_states(self.initial_language, self.hardware):
-            radio = Gtk.RadioButton.new_from_widget(group)
-            group = group or radio
-            text = Gtk.Label(xalign=0)
-            text.set_line_wrap(True)
-            radio.add(text)
-            radio.connect("toggled", self._on_model_radio, state.model)
-            self.model_radios[state.model] = radio
-            self.model_reasons[state.model] = text
-            other.pack_start(radio, False, False, 0)
-        more = Gtk.Label(xalign=0)
-        more.set_markup('<span><i>More models (Tiny, Base, Medium) are in Preferences.</i></span>')
-        other.pack_start(more, False, False, 0)
-
-        where = Gtk.Label(xalign=0)
-        where.set_markup("<b>Where it runs</b>")
-        other.pack_start(where, False, False, 4)
-        if self.hardware.gpu:
-            self.gpu_check = Gtk.CheckButton(
-                label=f"Use my graphics card ({self.hardware.gpu_name})")
-            self.gpu_check.set_active(True)
-            self.gpu_check.set_tooltip_text("Several times faster. TuxTalk checks it really is "
-                                            "faster than your processor before using it.")
-            self.gpu_check.connect("toggled", lambda *_: self._refresh_recommendation())
-            other.pack_start(self.gpu_check, False, False, 0)
-        else:
-            other.pack_start(Gtk.Label(label="On this computer's processor", xalign=0),
-                             False, False, 0)
-
-        fold.content.attach(other, 0, 0, 1, 1)
-        vbox.pack_start(fold, False, False, 0)
-        self.lang_combo.connect("changed", lambda *_: self._refresh_recommendation())
-        self._refresh_recommendation()
-
-    def _language(self):
-        return self.lang_combo.get_active_id() or self.initial_language
-
-    def _use_gpu(self):
-        return bool(self.gpu_check and self.gpu_check.get_active())
-
-    def _current_setup(self):
-        """The setup the card shows for the current language, model and device."""
-        from . import recommend as rec
-        return rec.recommend(self._language(), self.hardware,
-                             model=self._chosen_model, use_gpu=self._use_gpu())
-
-    def _on_model_radio(self, radio, model):
-        if radio.get_active() and not self._syncing:
-            self._chosen_model = model
-            self._refresh_recommendation()
-
-    def _on_options_toggled(self, opening):
-        """Opening the options adds its choices below the bottom of the
-        window. Scroll so they start near the top instead of leaving the user
-        to find them."""
-        fold = self.options_fold
-        scrolled = fold.get_ancestor(Gtk.ScrolledWindow)
-        if not opening or scrolled is None:
-            return
-
-        def scroll():
-            # After the slide-down, so the choices have their size.
-            target = fold.translate_coordinates(scrolled.get_child(), 0, 0)
-            if target:
-                adj = scrolled.get_vadjustment()
-                adj.set_value(min(max(target[1] - 12, 0), adj.get_upper() - adj.get_page_size()))
-            return False
-        GLib.timeout_add(fold.revealer.get_transition_duration() + 60, scroll)
-
-    def _refresh_recommendation(self):
-        """Update the card and the greyed choices from recommend.py."""
-        from . import recommend as rec
-        setup = self._current_setup()
-        name = rec.language_name(self._language())
-        self.rec_title.set_markup(f"<b>{GLib.markup_escape_text(setup.title)}</b>")
-        self.rec_explanation.set_markup(
-            f"{GLib.markup_escape_text(setup.explanation)} "
-            f"For <b>{GLib.markup_escape_text(name)}</b>.")
-        self.rec_download.set_text(setup.download_text)
-        self._syncing = True
-        try:
-            for state in rec.option_states(self._language(), self.hardware,
-                                           use_gpu=self._use_gpu()):
-                radio, text = self.model_radios[state.model], self.model_reasons[state.model]
-                radio.set_sensitive(state.available)
-                note = state.description if state.available else state.reason
-                mark = " (recommended)" if state.model == setup.model else ""
-                text.set_markup(f"<b>{state.label}</b>{mark}, {state.size}\n"
-                                f'<span>{GLib.markup_escape_text(note)}</span>')
-                if state.model == setup.model:
-                    radio.set_active(True)
-        finally:
-            self._syncing = False
-
     def _build_footer(self, vbox):
         """The bottom row: "Set it up", or on a desktop TuxTalk can't work on,
         only Quit TuxTalk."""
@@ -1304,8 +1155,9 @@ class WelcomeDialog:
     def run(self):
         """Show the welcome screen and return what was picked:
         'install_extension', when the screen offered the extension; 'model',
-        'device' and 'dictation_language', the setup the recommendation card
-        shows (absent on an unsupported desktop); 'continue', True for "Set
+        'device', 'dictation_language' and 'auto_languages', the setup the
+        recommendation card shows (SetupCard.result; absent on an unsupported
+        desktop); 'continue', True for "Set
         it up"; 'quit', True on an unsupported desktop however the screen
         was closed; and 'needs_restart', when Fix Typing used the "input"
         group."""
@@ -1334,11 +1186,8 @@ class WelcomeDialog:
         if self.extension_check:
             result['install_extension'] = self.extension_check.get_active()
 
-        if self.rec_title is not None:
-            setup = self._current_setup()
-            result['model'] = setup.model
-            result['device'] = setup.device
-            result['dictation_language'] = self._language()
+        if self.setup_card is not None:
+            result.update(self.setup_card.result())
 
         # Fix Typing on the "input" group path: Setup Complete offers a restart.
         result['needs_restart'] = self.restart_needed

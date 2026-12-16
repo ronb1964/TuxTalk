@@ -87,10 +87,11 @@ def system_language(env=None):
 
 
 def effective_language(cfg):
-    """The language to recommend for: a language picked by hand in Preferences
-    (always the latest choice: first run never sets one, and it keeps an
-    existing Japanese setup off Parakeet), then the first-run choice, then
-    the desktop's language."""
+    """The usual language: a language picked by hand in Preferences (always
+    the latest choice: first run never sets one, and it keeps an existing
+    Japanese setup off Parakeet), then the first-run choice, then the
+    desktop's language. A setup is recommended for every language dictated
+    in (language_limit.dictated), this one among them."""
     if getattr(cfg, "language_mode", "auto") == "manual" and getattr(cfg, "language", ""):
         return cfg.language
     return getattr(cfg, "dictation_language", "") or system_language()
@@ -160,19 +161,26 @@ class Setup:
     download_text: str
 
 
-def recommend(language, hw, model=None, use_gpu=None):
-    """The setup for this computer. *model* and *use_gpu* are the user's own
-    choices from Other options; one that can't work is replaced, and the
-    explanation says why. *model* is Parakeet, small or large-v3 (the ones
-    Other options offers); others have no entry in _BENEFIT or _DOWNLOAD."""
-    language = language or "en"
-    name = language_name(language)
-    parakeet_ok = language in PARAKEET_LANGUAGES
+def _beyond_parakeet(languages):
+    """The first of *languages* (codes; none means English) that Parakeet
+    doesn't understand, or None when it knows them all."""
+    return next((code for code in languages or ("en",) if code not in PARAKEET_LANGUAGES),
+                None)
+
+
+def recommend(languages, hw, model=None, use_gpu=None):
+    """The setup for this computer and *languages*, the codes of every
+    language dictated in: Parakeet only when it knows them all. *model* and
+    *use_gpu* are the user's own choices from Other options; one that can't
+    work is replaced, and the explanation says why. *model* is Parakeet,
+    small or large-v3 (the ones Other options offers); others have no entry
+    in _BENEFIT or _DOWNLOAD."""
+    beyond = _beyond_parakeet(languages)
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
     note = ""
-    if model in (None, PARAKEET) and not parakeet_ok:
+    if model in (None, PARAKEET) and beyond:
         # The benefit line that follows already says Whisper knows 99 languages.
-        note = f"Parakeet doesn't understand {name}, so this uses Whisper. "
+        note = f"Parakeet doesn't understand {language_name(beyond)}, so this uses Whisper. "
         model = "large-v3" if gpu else "small"
     elif model is None:
         model = PARAKEET
@@ -258,19 +266,20 @@ class OptionState:
     reason: str
 
 
-def option_states(language, hw, use_gpu=None):
-    """The models offered under Other options, each with why it can't be
-    picked when it can't. Tiny, Base and Medium live in Preferences.
-    Sizes are what each one downloads with the graphics card on or off
-    (*use_gpu*, default: on when there is a usable one)."""
-    name = language_name(language or "en")
-    parakeet_ok = (language or "en") in PARAKEET_LANGUAGES
+def option_states(languages, hw, use_gpu=None):
+    """The models offered under Other options for *languages* (codes), each
+    with why it can't be picked when it can't. Tiny, Base and Medium live
+    in Preferences. Sizes are what each one downloads with the graphics card
+    on or off (*use_gpu*, default: on when there is a usable one)."""
+    beyond = _beyond_parakeet(languages)
+    parakeet_ok = beyond is None
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
     return [
         OptionState(PARAKEET, "Parakeet", "about 670 MB",
                     "The most accurate for English and 24 European languages. "
                     "Fast even without a graphics card.",
-                    parakeet_ok, "" if parakeet_ok else f"Doesn't understand {name}."),
+                    parakeet_ok, "" if parakeet_ok else
+                    f"Doesn't understand {language_name(beyond)}."),
         OptionState("small", "Whisper Small", "about 290 MB" if gpu else "about 490 MB",
                     "Knows 99 languages. A good choice on an older or slower computer.",
                     True, ""),
@@ -292,9 +301,9 @@ class Preset:
     extras: tuple = ()      # ((config key, value), ...)
 
 
-def presets(language, hw):
-    """The tray's Performance menu, in order."""
-    rec = recommend(language, hw)
+def presets(languages, hw):
+    """The tray's Performance menu for *languages* (codes), in order."""
+    rec = recommend(languages, hw)
     return [
         Preset("recommended", "Recommended for this computer", rec.title, rec.model, rec.device),
         Preset("lightest", "Lightest",
@@ -321,9 +330,10 @@ def match_preset(cfg, preset_list):
     return "custom"
 
 
-def differs_from_recommendation(cfg, hw):
-    """The recommended Setup when the settings aren't it, else None."""
-    rec = recommend(effective_language(cfg), hw)
+def differs_from_recommendation(cfg, languages, hw):
+    """The recommended Setup for *languages* (codes) when *cfg*'s model and
+    device aren't it, else None."""
+    rec = recommend(languages, hw)
     if (getattr(cfg, "model", None), getattr(cfg, "device", None)) == (rec.model, rec.device):
         return None
     return rec

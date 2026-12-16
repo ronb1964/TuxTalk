@@ -244,11 +244,12 @@ def maybe_show_recommend_notice():
 def _compare_with_recommendation():
     """On its own thread: the recommended setup, when it differs from the
     one in use, handed to GTK's thread to tell."""
-    from . import recommend
+    from . import language_limit, recommend
     from .config import load_config
     try:
         cfg = load_config()
-        better = recommend.differs_from_recommendation(cfg, recommend.detect_hardware(cfg))
+        better = recommend.differs_from_recommendation(cfg, language_limit.dictated(cfg),
+                                                       recommend.detect_hardware(cfg))
     except Exception as e:      # a nicety, as above
         logger.info(f"Recommended-setup notice skipped: {e}")
         return

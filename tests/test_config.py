@@ -183,7 +183,7 @@ def test_first_run_and_preferences_recommend_parakeet(prefs_window):
     """Parakeet, not Small, is the recommended model in Preferences; first
     run recommends through recommend.py (the welcome card)."""
     from tuxtalk import recommend
-    assert recommend.recommend("en", recommend.Hardware(None)).model == "parakeet-v3"
+    assert recommend.recommend(["en"], recommend.Hardware(None)).model == "parakeet-v3"
     labels = {row[0]: row[1] for row in prefs_window().general_tab.speech.model_combo.get_model()}
     assert "recommended" in labels["parakeet-v3"]
     assert not [model for model, label in labels.items()

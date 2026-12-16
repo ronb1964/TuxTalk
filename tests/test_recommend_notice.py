@@ -70,7 +70,7 @@ def test_never_on_first_run_or_flatpak(env, monkeypatch):
 
 
 def test_notice_wording():
-    s = r.recommend("en", NVIDIA)
+    s = r.recommend(["en"], NVIDIA)
     assert update_offers.recommend_notice_text(s) == (
         "Parakeet on your NVIDIA GeForce RTX 4070 SUPER. Choose Performance → Recommended "
         "for this computer in the TuxTalk menu to switch.")

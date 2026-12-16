@@ -52,8 +52,10 @@ down instead (Discord calls, games), do both, or leave them alone.
   and the line under the switch says which speech model runs, and where.
 • <b>Preferences → General</b>: your keys, Launch TuxTalk at login, and the speech
   setup. On first run TuxTalk recommends a setup for your computer (the speech model,
-  on your graphics card if it's faster) for the language you speak. "Change model,
+  on your graphics card if it's faster) for the languages you speak. "Change model,
   device or language" is there if you ever want something else.
+• <b>Dictate in more than one language?</b> In that same place, pick <b>Two or more
+  languages</b> under Language and tick yours, so TuxTalk knows which ones you speak.
 • <b>Search Help</b>: type in the box at the top of this window (or press Ctrl+F) to
   find anything Help shows: a card, a voice command, a line of text, TuxTalk Labs
   features too.

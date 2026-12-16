@@ -31,11 +31,12 @@ def _gpu_offered():
 
 
 def current_presets():
-    """The Performance presets for this computer and language (recommend.py)."""
-    from . import recommend
+    """The Performance presets for this computer and the languages dictated
+    in (recommend.py)."""
+    from . import language_limit, recommend
     from .config import load_config
     cfg = load_config()
-    return recommend.presets(recommend.effective_language(cfg), recommend.detect_hardware(cfg))
+    return recommend.presets(language_limit.dictated(cfg), recommend.detect_hardware(cfg))
 
 
 def preset_in_use() -> str:
@@ -123,9 +124,9 @@ class Presets:
             if not run_speed_check(None, model):
                 # On the processor, use what Recommended means there:
                 # Large-v3 needs a graphics card, so it becomes Small.
-                from . import recommend
+                from . import language_limit, recommend
                 device = "cpu"
-                model = recommend.recommend(recommend.effective_language(load_config()),
+                model = recommend.recommend(language_limit.dictated(load_config()),
                                             recommend.Hardware(None), model=model).model
         # Downloaded only: the dictation service loads the model when it
         # restarts, and loading it here would hold 0.7 to 3 GB in the tray.

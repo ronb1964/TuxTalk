@@ -118,6 +118,13 @@ before 0.15.0, so older entries use that name.
   the list says what you chose, "English and Bulgarian", with a Change…
   button beside it. Thanks to sxe (#71) and Rumen Petrov (#77).
 
+- First run asks whether you speak another language too, right on the
+  recommended setup card, and saves them as Two or more languages. The setup
+  it recommends handles all of them: English with Japanese gets Whisper,
+  since Parakeet doesn't know Japanese. Use Recommended and the menu's
+  Recommended preset go by every language ticked too. Thanks to Rumen
+  Petrov (#77).
+
 - Dictating next to German quotation marks fits the sentence: no space
   goes in after an opening „, and after a quotation that ends a sentence
   („Los!“) the next word keeps its capital and gets a space. TuxTalk took
