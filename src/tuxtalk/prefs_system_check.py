@@ -73,6 +73,16 @@ def _newer_helper_offer(running, versions):
     return f". A newer hotkey helper comes with this TuxTalk {versions}{why}"
 
 
+def _access(hello):
+    """(typing and the hotkeys both have the access they need, the hotkeys
+    alone do), with the helper's *hello*. Both halves, not just uinput: on
+    Fedora a logind ACL can grant /dev/uinput while /dev/input, which the
+    hotkeys need, stays unreadable."""
+    from . import uinput_helper
+    hotkeys_ok, _ = uinput_helper.check_input_read_permission(hello)
+    return hotkeys_ok and uinput_helper.check_uinput_permission()[0], hotkeys_ok
+
+
 def _typing_state(refused_shortcuts, keys=()):
     """What System check says about typing and the hotkeys: (markup, the Fix
     Typing button's label (None: no button, nothing it could fix), whether
@@ -92,10 +102,7 @@ def _typing_state(refused_shortcuts, keys=()):
         return (f'<span color="{WARNING_AMBER}">⚠ '
                 f'{GLib.markup_escape_text(uinput_helper.HELPER_SEES_NO_KEYBOARD)}</span>',
                 None, False, False)
-    # Both halves, not just uinput: on Fedora a logind ACL can grant
-    # /dev/uinput while /dev/input, which the hotkeys need, stays unreadable.
-    hotkeys_ok, _ = uinput_helper.check_input_read_permission(hello)
-    has_access = hotkeys_ok and uinput_helper.check_uinput_permission()[0]
+    has_access, hotkeys_ok = _access(hello)
     running = answered if has_access else None
     versions = f'({GLib.markup_escape_text(running or "")} → {HELPER_VERSION})'
     if secure_input.needs_update(running, keys) and installed:
