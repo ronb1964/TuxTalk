@@ -197,10 +197,6 @@ def update_waiting() -> bool:
     return engine_dir() != _engine_dir()
 
 
-def _binary(name):
-    return os.path.join(engine_dir(), name)
-
-
 def _can_run(folder, model_name=None) -> bool:
     """The engine in *folder* is there, and can run *model_name* if one is
     given. whisper.cpp 1.9.4's first build, in a folder of its own that an
@@ -449,17 +445,18 @@ _TOTAL_TIME = re.compile(r"total time =\s+([\d.]+) ms")
 _LOAD_TIME = re.compile(r"load time =\s+([\d.]+) ms")
 
 
-def _run_timed(cmd, cancel=None, timeout=300):
+def _run_timed(cmd, cancel=None, timeout=300, folder=None):
     """(exit code, stderr) of *cmd*, killed when *cancel* is set (Stop in the
     speed check's window) or after *timeout* seconds: a hung graphics driver
     would otherwise keep the chip and a processor core busy for minutes. A
-    run Stop came before isn't started: on a hung driver it may not die."""
+    run Stop came before isn't started: on a hung driver it may not die.
+    *folder* is the engine build it runs from (default: engine_dir)."""
     if cancel is not None and cancel.is_set():
         raise RuntimeError("speed check stopped")
     deadline = time.monotonic() + timeout
     # Through the launcher like the engine itself: the window running the
     # check, killed mid-run, takes the run (a graphics chip and a core) with it.
-    command, env = engine_process.parent_death_command(cmd, _engine_env())
+    command, env = engine_process.parent_death_command(cmd, _engine_env(folder))
     with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                           text=True, errors="replace", env=env) as proc:
         while True:
@@ -477,9 +474,10 @@ def _run_timed(cmd, cancel=None, timeout=300):
 
 def _time_one(model, extra_args, threads, cli="whisper-cli", cancel=None):
     """Seconds *cli* takes to transcribe the bundled speed-check sample."""
+    folder = engine_dir()       # once: the program and its libraries from one build
     returncode, stderr = _run_timed(
-        [_binary(cli), "-m", model, "-f", _binary("speed-check.wav"),
-         "-t", str(threads), *extra_args], cancel)
+        [os.path.join(folder, cli), "-m", model, "-f", os.path.join(folder, "speed-check.wav"),
+         "-t", str(threads), *extra_args], cancel, folder=folder)
     found = _TOTAL_TIME.search(stderr)
     if returncode != 0 or not found:
         raise RuntimeError(f"speed check run failed (exit {returncode})"

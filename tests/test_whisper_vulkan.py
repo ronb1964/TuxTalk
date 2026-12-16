@@ -500,7 +500,7 @@ def test_graphics_is_used_only_when_clearly_faster(gpu, cpu, worth_it):
 def test_speed_check_reads_whisper_cli_timings(monkeypatch):
     runs = []
 
-    def fake_run(cmd, cancel=None):
+    def fake_run(cmd, cancel=None, folder=None):
         runs.append(cmd)
         seconds = 6.2 if "-ng" in cmd else 0.4
         return 0, f"whisper_print_timings:    total time =  {seconds * 1000:.2f} ms\n"
@@ -509,6 +509,22 @@ def test_speed_check_reads_whisper_cli_timings(monkeypatch):
     monkeypatch.setattr(wv, "model_path", lambda m: "/models/x.bin")
     assert wv.speed_check("large-v3", 1, threads=8) == (0.4, 6.2)
     assert [("-dev" in r, "-ng" in r) for r in runs] == [(True, False), (True, False), (False, True)]
+
+
+def test_a_speed_check_run_takes_program_and_libraries_from_one_build(monkeypatch):
+    """A new engine build unpacked mid-run gave the old program the new
+    libraries, and the check failed as if the card couldn't be used."""
+    builds = iter(["/engines/build-1", "/engines/build-2", "/engines/build-3"])
+    monkeypatch.setattr(wv, "engine_dir", lambda: next(builds))
+    runs = []
+
+    def fake_run(cmd, cancel=None, folder=None):
+        runs.append((cmd, folder))
+        return 0, "whisper_print_timings:    total time =  400.00 ms\n"
+    monkeypatch.setattr(wv, "_run_timed", fake_run)
+    wv._time_one("/models/x.bin", [], 4)
+    (cmd, folder), = runs
+    assert cmd[0] == folder + "/whisper-cli" and cmd[4] == folder + "/speed-check.wav"
 
 
 def test_parakeet_speed_check_uses_parakeet_cli_without_its_load_time(monkeypatch):
@@ -522,7 +538,7 @@ def test_parakeet_speed_check_uses_parakeet_cli_without_its_load_time(monkeypatc
         return 0, (f"parakeet_print_timings:     load time =   {load * 1000:.2f} ms\n"
                    f"parakeet_print_timings:    total time =   {total * 1000:.2f} ms\n")
 
-    def fake_run(cmd, cancel=None):
+    def fake_run(cmd, cancel=None, folder=None):
         runs.append(cmd)
         return timings(0.08, 0.84) if "-ng" in cmd else timings(0.20, 0.26)
 
@@ -537,7 +553,7 @@ def test_stop_ends_a_speed_check_run_at_once(monkeypatch):
     """Stop on a hung graphics driver: the run is killed, not left to keep
     the chip and a core busy for minutes in the background."""
     import threading
-    monkeypatch.setattr(wv, "_engine_env", lambda: None)
+    monkeypatch.setattr(wv, "_engine_env", lambda folder: None)
     cancel = threading.Event()
     threading.Timer(0.2, cancel.set).start()
     started = time.monotonic()
@@ -554,7 +570,7 @@ def test_a_speed_check_run_goes_through_the_engine_launcher(monkeypatch):
     def recording_popen(command, **k):
         started.append(command)
         return real_popen(command, **k)
-    monkeypatch.setattr(wv, "_engine_env", lambda: None)
+    monkeypatch.setattr(wv, "_engine_env", lambda folder: None)
     monkeypatch.setattr(wv.subprocess, "Popen", recording_popen)
     wv._run_timed(["/bin/true"])
     assert started[0][1] == wv.engine_process.engine_launcher.__file__
@@ -572,7 +588,7 @@ def test_no_run_starts_after_stop(monkeypatch):
 
 
 def test_a_finished_run_gives_its_exit_code_and_stderr(monkeypatch):
-    monkeypatch.setattr(wv, "_engine_env", lambda: None)
+    monkeypatch.setattr(wv, "_engine_env", lambda folder: None)
     assert wv._run_timed(["/bin/sh", "-c", "echo timings >&2; exit 3"]) == (3, "timings\n")
 
 
