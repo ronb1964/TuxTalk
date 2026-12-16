@@ -200,7 +200,7 @@ def _recover_from_backup() -> Settings:
     quarantine = f"{CONFIG_PATH}.corrupt-{stamp}"
     quarantined = False
     try:
-        shutil.copy2(CONFIG_PATH, quarantine)
+        _copy_privately(CONFIG_PATH, quarantine)
         quarantined = True
         logger.error(f"Damaged config saved to {quarantine}")
     except OSError as copy_error:
@@ -395,7 +395,7 @@ def write_text_atomic(path: str, text: str | bytes, keep_backup: bool = True,
         # copy with nothing, the one thing that could still recover it.
         if keep_backup and os.path.exists(path) and os.path.getsize(path) > 0:
             try:
-                shutil.copy2(path, f"{path}.bak")
+                _copy_privately(path, f"{path}.bak")
             except OSError as e:
                 # A backup is a bonus, not a precondition for saving.
                 logger.warning(f"Could not back up {path}: {e}")
@@ -408,6 +408,23 @@ def write_text_atomic(path: str, text: str | bytes, keep_backup: bool = True,
         except OSError:
             pass
         raise
+
+
+def _copy_privately(source: str, target: str) -> None:
+    """Copy *source* to *target*, readable by this user only from its first
+    byte: shutil.copy2 makes the copy under the umask (often readable by
+    everyone) and copies the original's permissions over only once it's
+    done, and one that fails part-way stays that way. Settings and snippets
+    can hold an address or a phone number."""
+    fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(target) or ".",
+                                    prefix=os.path.basename(target) + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as copy, open(source, "rb") as original:
+            shutil.copyfileobj(original, copy)
+        os.replace(tmp_path, target)
+    finally:
+        with contextlib.suppress(OSError):      # gone already once it's in place
+            os.unlink(tmp_path)
 
 
 # Which threads hold config.toml's lock now: a save inside an update (or a

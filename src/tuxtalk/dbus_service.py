@@ -365,15 +365,30 @@ class TuxTalkDBusService(dbus.service.Object):
         """Apply a performance preset (recommended/lightest/battery)"""
         self._dispatch('set_performance_preset', preset)
 
-    @dbus.service.method(DBUS_INTERFACE, out_signature='as')
-    def GetRecentDictations(self):
-        """Recent dictations, newest first (see history.py).
+    @dbus.service.method(DBUS_INTERFACE, out_signature='as', sender_keyword='sender')
+    def GetRecentDictations(self, sender=None):
+        """Recent dictations, newest first (see history.py), for the GNOME
+        extension's menu, so only to GNOME Shell: a program that may call
+        TuxTalk on the session bus but not read its files (a Flatpak with
+        the bus open) mustn't get what was said here.
 
         Read straight from the history file rather than dispatched to the app:
         it is a quick file read, and the caller needs the answer back.
         """
+        if not self._is_gnome_shell(sender):
+            logger.warning(f"Recent Dictations not given to {sender}: it isn't GNOME Shell")
+            raise dbus.exceptions.DBusException(
+                "Only GNOME Shell may read Recent Dictations",
+                name=f"{DBUS_INTERFACE}.Error.AccessDenied")
         from .history import get_entries
         return get_entries()
+
+    def _is_gnome_shell(self, sender) -> bool:
+        """Whether *sender*, a caller's unique name on the bus, is GNOME Shell's."""
+        try:
+            return sender is not None and sender == self.bus.get_name_owner("org.gnome.Shell")
+        except dbus.exceptions.DBusException:      # no GNOME Shell on this bus
+            return False
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='s')
     def GetPasteLastHotkey(self):

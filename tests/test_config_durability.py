@@ -72,6 +72,24 @@ def test_save_keeps_a_backup_of_the_previous_settings(config_path):
     assert "base" in backup.read_text()
 
 
+def test_the_backup_and_the_damaged_copy_are_readable_by_this_user_only(config_path):
+    """Whatever the settings file's own permissions: copied with them, under
+    the umask, the copy was readable by everyone until it was done, and for
+    good when the copy failed part-way."""
+    _write(config.Settings())
+    os.chmod(config_path, 0o644)
+    _write(config.Settings())
+    config_path.write_text("garbage {{{")
+    os.chmod(config_path, 0o644)
+    config._config_cache = None
+    config._config_stamp = None
+    config.load_config()
+    copies = [*config_path.parent.glob("config.toml.bak"),
+              *config_path.parent.glob("config.toml.corrupt-*")]
+    assert len(copies) == 2
+    assert [oct(p.stat().st_mode & 0o777) for p in copies] == ["0o600", "0o600"]
+
+
 def test_saved_settings_round_trip(config_path):
     settings = config.Settings()
     settings.model = "small"
@@ -615,13 +633,14 @@ def test_repair_is_skipped_when_the_damaged_file_cannot_be_quarantined(config_pa
     def cannot_copy(*args, **kwargs):
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(config.shutil, "copy2", cannot_copy)
+    monkeypatch.setattr(config.shutil, "copyfileobj", cannot_copy)
     config._config_cache = None
     config._config_stamp = None
     config.load_config()
 
     assert config_path.read_text() == "garbage {{{", \
         "overwrote the damaged file without keeping a copy of it"
+    assert not list(config_path.parent.glob("*.tmp")), "half a copy was left behind"
 
 
 # --- the repair must produce valid TOML -------------------------------------
