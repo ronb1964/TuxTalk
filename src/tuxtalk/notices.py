@@ -22,23 +22,24 @@ from . import (
 from . import live_settings as live
 from . import notify as notify_module
 from .beeps import CANCEL_BEEP
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
 
-SILENT_MIC_TITLE = "No sound from the microphone"
+SILENT_MIC_TITLE = tr("No sound from the microphone")
 
-SILENT_MIC_NOTICE = ("TuxTalk heard only silence. If you spoke, check that the microphone "
-                     "isn't muted or unplugged, and that the right one is picked in "
-                     "Preferences \u2192 Audio.")
+SILENT_MIC_NOTICE = tr("TuxTalk heard only silence. If you spoke, check that the microphone "
+                       "isn't muted or unplugged, and that the right one is picked in "
+                       "Preferences \u2192 Sound.")
 
 
-NO_KEYBOARD_TITLE = "TuxTalk can't read your keyboard"
+NO_KEYBOARD_TITLE = tr("TuxTalk can't read your keyboard")
 
-MIC_NOT_ANSWERING_TITLE = "Microphone isn't answering"
+MIC_NOT_ANSWERING_TITLE = tr("Microphone isn't answering")
 
-MIC_RESTART_TITLE = "Audio system stopped answering"
+MIC_RESTART_TITLE = tr("Audio system stopped answering")
 
 
 def warn_silent_mic():
@@ -53,16 +54,16 @@ def warn_mic_not_answering():
     """The microphone's stream didn't start in time (mic_stream.start): it
     sends no sound. Always said: otherwise the press seems ignored."""
     notify_module.notify(MIC_NOT_ANSWERING_TITLE,
-                         "It sends no sound. If it's plugged in, unplug it and plug "
-                         "it back in.")
+                         tr("It sends no sound. If it's plugged in, unplug it and plug "
+                            "it back in."))
 
 
 def warn_mic_restart(requested: bool):
     """A microphone stream is stuck in the audio system and no other will
     open until the service restarts: the tray was asked to (*requested*), or
     couldn't be, and the user must. Always said, once per stuck stream."""
-    body = ("Restarting the dictation service. Try again in a moment." if requested
-            else "Quit TuxTalk and start it again.")
+    body = (tr("Restarting the dictation service. Try again in a moment.") if requested
+            else tr("Quit TuxTalk and start it again."))
     notify_module.notify(MIC_RESTART_TITLE, body)
 
 
@@ -77,7 +78,8 @@ def warn_no_keyboard(why: str):
 def warn_dictation_key_types(key: str, why: str):
     """Dictation key *key* (Alt+D) won't start dictation: a keyboard option
     makes its modifier type characters (*why*, dictation_keys.types_here)."""
-    notify_module.notify(f"{key} won't start dictation", f"{why} Preferences, Dictation.")
+    notify_module.notify(tr("{key} won't start dictation").format(key=key),
+                         why + " " + tr("Preferences, Dictation."))
 
 
 def device_name(idx) -> str:
@@ -95,11 +97,11 @@ def warn_mic_switched(old_idx, new_idx):
     get silence or room noise with no idea why (a USB headset that stopped
     answering had TuxTalk record from the motherboard's input, unsaid)."""
     old, new = device_name(old_idx), device_name(new_idx)
-    notice = (f"{old or 'Your microphone'} didn't respond, so TuxTalk is recording from "
-              f"{new or 'another input'} instead. Unplugging the microphone and plugging it "
-              "back in usually fixes this.")
+    notice = tr("{old} didn't respond, so TuxTalk is recording from {new} instead. "
+                "Unplugging the microphone and plugging it back in usually fixes this.").format(
+        old=old or tr("Your microphone"), new=new or tr("another input"))
     logger.warning(f"Recording from {new or new_idx!r}: {old or old_idx!r} didn't open")
-    notify_module.notify("Recording from another microphone", notice)
+    notify_module.notify(tr("Recording from another microphone"), notice)
 
 
 def report_undelivered(outcome: str, beeps_on: bool):
@@ -119,12 +121,14 @@ def report_undelivered(outcome: str, beeps_on: bool):
         try:
             reason = uinput_helper.typing_blocked_reason()
             if reason:
-                message = (f"{reason} The dictation is saved in Recent Dictations "
-                           "in the TuxTalk menu: click it to copy, then paste with Ctrl+V.")
+                message = reason + " " + tr(
+                    "The dictation is saved in Recent Dictations in the TuxTalk menu: click "
+                    "it to copy, then paste with Ctrl+V.")
         except Exception as e:
             logger.info(f"Couldn't work out why typing failed: {e}")
     if live.paste_last_hotkey:
-        message += f" Or press {live.paste_last_hotkey} to type it again where your cursor is."
+        message += " " + tr("Or press {key} to type it again where your cursor is.").format(
+            key=live.paste_last_hotkey)
     logger.warning(f"Dictation not delivered ({outcome}); told the user")
     beeps.beep(beeps_on, *CANCEL_BEEP)
     notify_module.notify(delivery_notices.TITLES[outcome], message)

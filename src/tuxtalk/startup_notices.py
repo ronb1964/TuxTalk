@@ -15,6 +15,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import whats_new  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .message_box import show_message  # noqa: E402
 
@@ -24,70 +25,75 @@ logger = setup_logger(__name__)
 # fitting the sentence needs TuxTalk's extension too (uninstall.CONFIG_NAMES).
 EXTENSION_TOLD_FILE = "gnome-extension-for-fitting-told"
 
-OLD_FLATPAK_NOTICE_TITLE = "Stopped the old TalkType Flatpak"
+OLD_FLATPAK_NOTICE_TITLE = tr("Stopped the old TalkType Flatpak")
 OLD_FLATPAK_NOTICE_BODY = (
-    "It was running next to TuxTalk, its new name, so everything you said "
-    "would be typed twice. You can uninstall it from your software center, or "
-    "with: flatpak uninstall io.github.ronb1964.TalkType")
+    tr("It was running next to TuxTalk, its new name, so everything you said "
+       "would be typed twice. You can uninstall it from your software center, or "
+       "with: flatpak uninstall io.github.ronb1964.TalkType"))
 
 
-A11Y_QUESTION_TITLE = "Let dictation fit into your sentences?"
+A11Y_QUESTION_TITLE = tr("Let dictation fit into your sentences?")
 A11Y_QUESTION_BODY = (
-    "TuxTalk can match capitals and spaces to the text around your cursor, so dictating "
-    "into the middle of a sentence doesn't start with a capital. To see that text in most "
-    "apps, it needs your desktop's accessibility switch on, the one screen readers use. "
-    "It stays on until you turn it off in Preferences. Apps use a little more memory with "
-    "it on.")
-A11Y_ON_TITLE = "Turned on"
+    tr("TuxTalk can match capitals and spaces to the text around your cursor, so dictating "
+       "into the middle of a sentence doesn't start with a capital. To see that text in most "
+       "apps, it needs your desktop's accessibility switch on, the one screen readers use. "
+       "It stays on until you turn it off in Preferences. Apps use a little more memory with "
+       "it on."))
+A11Y_ON_TITLE = tr("Turned on")
 A11Y_ON_BODY = (
-    "Dictation now fits the sentence in apps that share the text around the cursor, like "
-    "KDE and GNOME apps, Firefox, Chrome and Claude Desktop. An app that was already open "
-    "may need to be closed and opened once, and Chrome and apps built on it always do. "
-    "Anywhere else, dictation types as before.")
+    tr("Dictation now fits the sentence in apps that share the text around the cursor, like "
+       "KDE and GNOME apps, Firefox, Chrome and Claude Desktop. An app that was already open "
+       "may need to be closed and opened once, and Chrome and apps built on it always do. "
+       "Anywhere else, dictation types as before."))
 # On GNOME under Wayland only the extension says which app has the focus
 # (focused_window.look), and without that no text around the cursor is read.
 # The .deb, .rpm and AUR packages don't install it, so where it's missing
 # the step is installing it, not the Extensions app.
 A11Y_GNOME_EXTENSION = (
-    " On GNOME it also needs TuxTalk's GNOME extension, which tells TuxTalk which app "
-    "you're in: {step}")
-EXTENSION_NEEDED_TITLE = "Dictation can't fit the sentence yet"
+    tr(" On GNOME it also needs TuxTalk's GNOME extension, which tells TuxTalk which app "
+       "you're in: {step}"))
+EXTENSION_NEEDED_TITLE = tr("Dictation can't fit the sentence yet")
 EXTENSION_NEEDED_BODY = (
-    "TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app "
-    "you're in, so dictating into the middle of a sentence still starts with a capital and "
-    "ends with a period. {step}")
+    tr("TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app "
+       "you're in, so dictating into the middle of a sentence still starts with a capital and "
+       "ends with a period. {step}"))
 # The first GNOME version the extension's metadata names (shell-version).
 EXTENSION_FIRST_GNOME = 45
-_OWN_COPY = ("install TuxTalk's own copy, which GNOME uses in its place: Preferences → "
-             "System → Show system check → Install Extension, then log out and back in.")
-_TOO_OLD = (f"GNOME before version {EXTENSION_FIRST_GNOME} can't run it. On a newer GNOME, ")
 # What keeps the extension from running (_gnome_extension_missing): how the
 # notice puts it, and what to do about it. ", system": installed by the
 # distribution, where Preferences can't uninstall or update it.
 EXTENSION_PROBLEMS = {
-    "not installed": ("not installed", "Install it in Preferences → System → Show system "
-                      "check → Install Extension, then log out and back in."),
-    "off": ("off", "Turn it on in the Extensions app, then log out and back in."),
-    "all off": ("off, like all your extensions",
-                "Switch extensions on in the Extensions app, then log out and back in."),
-    "not working": ("not working, often after a GNOME upgrade",
-                    "Install it again in Preferences → System → Show system check: "
-                    "Uninstall Extension, then Install Extension, then log out and back in. "
-                    "Preferences → System → Check for Updates may also have a "
-                    "newer one."),
-    "not working, system": ("not working, often after a GNOME upgrade",
-                            "Your distribution installed it: an update of its package may fix "
-                            "it. Or " + _OWN_COPY),
-    "too old": ("not installed",
-                f"It needs GNOME {EXTENSION_FIRST_GNOME} or newer, so on this GNOME dictation "
-                "types as it always did. In a GNOME on Xorg session TuxTalk can tell which app "
-                "you're in without it."),
-    "out of date": ("not made for this version of GNOME",
-                    _TOO_OLD + "Preferences → System → Check for Updates may have a "
-                    "newer one; then log out and back in."),
-    "out of date, system": ("not made for this version of GNOME",
-                            _TOO_OLD + "an update of your distribution's package may have a "
-                            "newer one, or " + _OWN_COPY),
+    "not installed": (tr("not installed"),
+                      tr("Install it in Preferences → System → Show system check → Install "
+                         "Extension, then log out and back in.")),
+    "off": (tr("off"), tr("Turn it on in the Extensions app, then log out and back in.")),
+    "all off": (tr("off, like all your extensions"),
+                tr("Switch extensions on in the Extensions app, then log out and back in.")),
+    "not working": (tr("not working, often after a GNOME upgrade"),
+                    tr("Install it again in Preferences → System → Show system check: "
+                       "Uninstall Extension, then Install Extension, then log out and back in. "
+                       "Preferences → System → Check for Updates may also have a "
+                       "newer one.")),
+    "not working, system": (tr("not working, often after a GNOME upgrade"),
+                            tr("Your distribution installed it: an update of its package may fix "
+                               "it. Or install TuxTalk's own copy, which GNOME uses in its place: "
+                               "Preferences → System → Show system check → Install Extension, "
+                               "then log out and back in.")),
+    "too old": (tr("not installed"),
+                tr("It needs GNOME {version} or newer, so on this GNOME dictation types as it "
+                   "always did. In a GNOME on Xorg session TuxTalk can tell which app you're in "
+                   "without it.").format(version=EXTENSION_FIRST_GNOME)),
+    "out of date": (tr("not made for this version of GNOME"),
+                    tr("GNOME before version {version} can't run it. On a newer GNOME, "
+                       "Preferences → System → Check for Updates may have a newer one; then "
+                       "log out and back in.").format(version=EXTENSION_FIRST_GNOME)),
+    "out of date, system": (tr("not made for this version of GNOME"),
+                            tr("GNOME before version {version} can't run it. On a newer GNOME, "
+                               "an update of your distribution's package may have a newer one, "
+                               "or install TuxTalk's own copy, which GNOME uses in its place: "
+                               "Preferences → System → Show system check → Install Extension, "
+                               "then log out and back in.").format(
+                                   version=EXTENSION_FIRST_GNOME)),
 }
 
 
@@ -177,8 +183,8 @@ def offer_a11y_switch(parent=None) -> bool:
     if a11y_switch.answer() or a11y_switch.is_on() is not False:
         return False
     answer = show_message(parent, Gtk.MessageType.QUESTION, A11Y_QUESTION_TITLE,
-                          A11Y_QUESTION_BODY, [("Not Now", Gtk.ResponseType.CANCEL),
-                                               ("Turn On", Gtk.ResponseType.OK)],
+                          A11Y_QUESTION_BODY, [(tr("Not Now"), Gtk.ResponseType.CANCEL),
+                                               (tr("Turn On"), Gtk.ResponseType.OK)],
                           keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     if answer != Gtk.ResponseType.OK:
         a11y_switch.decline()
@@ -343,10 +349,10 @@ def _show_update_complete_once():
     just_updated = update_install.check_just_updated()     # read once: it's deleted
     if whats_new.show_once() or not just_updated:
         return
-    show_message(None, Gtk.MessageType.INFO, "Update Complete!",
-                 f"TuxTalk has been updated to <b>v{__version__}</b>\n\n"
-                 "The update was installed automatically and "
-                 "TuxTalk has restarted with the new version.",
+    show_message(None, Gtk.MessageType.INFO, tr("Update Complete!"),
+                 tr("TuxTalk has been updated to <b>v{version}</b>\n\nThe update was "
+                    "installed automatically and TuxTalk has restarted with the new "
+                    "version.").format(version=__version__),
                  keep_above=True, markup=True)
 
 
@@ -355,20 +361,20 @@ def _show_update_complete_once():
 # downloaded but the other one is: the larger one after an update from before
 # 0.26, or the smaller one on a computer with little memory (#63).
 MODEL_OFFERS = {
-    "large": ("A better AI for TuxTalk",
-              "TuxTalk's AI now uses a bigger model that keeps your meaning far better when it "
-              "fixes a self-correction or rewrites your text. It's a one-time download of "
-              "{size}, and the old model is deleted afterwards. It needs about {memory} of "
-              "memory while it's on.\n\n"
-              "Until then the one you have keeps working. Later, it's in Preferences, Text."),
-    "small": ("A lighter AI for this computer",
-              "TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this "
-              "computer, and it can slow dictation down. A smaller model needs about {memory}, "
-              "though it makes more mistakes when it rewrites text. It's a one-time download "
-              "of {size}, and the larger model is deleted afterwards.\n\n"
-              "Until then the one you have keeps working. Later, it's the Download button "
-              "in Preferences, Text. To keep the larger one, pick it in Fine-tuning, "
-              "AI model."),
+    "large": (tr("A better AI for TuxTalk"),
+              tr("TuxTalk's AI now uses a bigger model that keeps your meaning far better when it "
+                 "fixes a self-correction or rewrites your text. It's a one-time download of "
+                 "{size}, and the old model is deleted afterwards. It needs about {memory} of "
+                 "memory while it's on.\n\n"
+                 "Until then the one you have keeps working. Later, it's in Preferences, Text.")),
+    "small": (tr("A lighter AI for this computer"),
+              tr("TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this "
+                 "computer, and it can slow dictation down. A smaller model needs about {memory}, "
+                 "though it makes more mistakes when it rewrites text. It's a one-time download "
+                 "of {size}, and the larger model is deleted afterwards.\n\n"
+                 "Until then the one you have keeps working. Later, it's the Download button "
+                 "in Preferences, Text. To keep the larger one, pick it in Fine-tuning, "
+                 "AI model.")),
 }
 
 
@@ -390,8 +396,8 @@ def _offer_chosen_ai_model_once(restart_service):
     answer = show_message(None, Gtk.MessageType.QUESTION, title,
                           body.format(size=model.size_text, memory=model.memory_text,
                                       other_memory=other.memory_text),
-                          [("Not Now", Gtk.ResponseType.CANCEL),
-                           ("Download", Gtk.ResponseType.OK)],
+                          [(tr("Not Now"), Gtk.ResponseType.CANCEL),
+                           (tr("Download"), Gtk.ResponseType.OK)],
                           keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     with open(marker, "w"):
         pass
@@ -410,10 +416,10 @@ def _show_rename_notice_once():
     folder = os.path.dirname(config.CONFIG_PATH)
     if not rename_migration.notice_pending(folder):
         return
-    show_message(None, Gtk.MessageType.INFO, "TalkType is now TuxTalk", "\n\n".join((
-        "Same app, new name. Your settings, models, snippets and stats all came "
-        "across. Look for TuxTalk in your app menu from now on.",
-        "Why the change: another company owns the name TalkType for dictation "
-        "software.")), [("Got it", Gtk.ResponseType.OK)], keep_above=True)
+    show_message(None, Gtk.MessageType.INFO, tr("TalkType is now TuxTalk"), "\n\n".join((
+        tr("Same app, new name. Your settings, models, snippets and stats all came "
+           "across. Look for TuxTalk in your app menu from now on."),
+        tr("Why the change: another company owns the name TalkType for dictation "
+           "software."))), [(tr("Got it"), Gtk.ResponseType.OK)], keep_above=True)
     rename_migration.notice_shown(folder)
     logger.info("Rename to TuxTalk: showed the one-time notice")

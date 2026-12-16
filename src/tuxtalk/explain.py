@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -30,42 +31,42 @@ logger = setup_logger(__name__)
 # kind -> (title, explanation). The kinds are edit_notices.NOTICES'.
 EXPLANATIONS = {
     "nothing_said": (
-        "Select works right after you dictate",
-        "“Select that” and “select the last sentence” work on what you "
-        "just said, right after you dictate it. TuxTalk only knows what it "
-        "typed itself.\n\n"
-        "For other text, say “select the previous 3 words” or “select the "
-        "line”, or use the mouse."),
+        tr("Select works right after you dictate"),
+        tr("“Select that” and “select the last sentence” work on what you "
+           "just said, right after you dictate it. TuxTalk only knows what it "
+           "typed itself.\n\n"
+           "For other text, say “select the previous 3 words” or “select the "
+           "line”, or use the mouse.")),
     "undo_other_window": (
-        "Delete works right after you dictate",
-        "“Delete last word” and “delete last sentence” remove what you "
-        "just said, right after you dictate it. TuxTalk only knows what it "
-        "typed itself, so it didn't delete anything here.\n\n"
-        "To undo something else, press Ctrl+Z in the app."),
+        tr("Delete works right after you dictate"),
+        tr("“Delete last word” and “delete last sentence” remove what you "
+           "just said, right after you dictate it. TuxTalk only knows what it "
+           "typed itself, so it didn't delete anything here.\n\n"
+           "To undo something else, press Ctrl+Z in the app.")),
     "nav_terminal": (
-        "Select and move don't work in a terminal",
-        "In a terminal, keys like Ctrl+A and Shift+arrows do other things (Ctrl+A "
-        "jumps to the start of the line), so TuxTalk doesn't press them there.\n\n"
-        "Use select and move in text editors, word processors, browsers and chat boxes."),
+        tr("Select and move don't work in a terminal"),
+        tr("In a terminal, keys like Ctrl+A and Shift+arrows do other things (Ctrl+A "
+           "jumps to the start of the line), so TuxTalk doesn't press them there.\n\n"
+           "Use select and move in text editors, word processors, browsers and chat boxes.")),
     "terminal": (
-        "Voice editing doesn't work in a terminal",
-        "A terminal has no selected text to replace, and Ctrl+C there would stop "
-        "the running program.\n\n"
-        "Use voice editing in text editors, word processors, browsers and chat boxes."),
+        tr("Voice editing doesn't work in a terminal"),
+        tr("A terminal has no selected text to replace, and Ctrl+C there would stop "
+           "the running program.\n\n"
+           "Use voice editing in text editors, word processors, browsers and chat boxes.")),
     "no_selection": (
-        "Select the text first",
-        "Voice editing changes the text you've selected. Select it first. Then hold "
-        "Shift, press your dictation key with it, and say how to change it, like “make this "
-        "more formal”."),
+        tr("Select the text first"),
+        tr("Voice editing changes the text you've selected. Select it first. Then hold "
+           "Shift, press your dictation key with it, and say how to change it, like “make this "
+           "more formal”.")),
     "no_shortcuts": (
-        "No bold or italics here",
-        "Bold, italics and underline need a word processor like LibreOffice Writer, "
-        "where TuxTalk presses Ctrl+B, Ctrl+I or Ctrl+U for you. Plain-text apps like "
-        "KWrite, Kate and most chat boxes have no formatting to apply."),
+        tr("No bold or italics here"),
+        tr("Bold, italics and underline need a word processor like LibreOffice Writer, "
+           "where TuxTalk presses Ctrl+B, Ctrl+I or Ctrl+U for you. Plain-text apps like "
+           "KWrite, Kate and most chat boxes have no formatting to apply.")),
     "cant_format": (
-        "Voice editing changes words, not looks",
-        "It can reword, shorten, fix the grammar or change capitals, but it can't "
-        "change the font, size or color. Use the app's own menus for those."),
+        tr("Voice editing changes words, not looks"),
+        tr("It can reword, shorten, fix the grammar or change capitals, but it can't "
+           "change the font, size or color. Use the app's own menus for those.")),
 }
 
 # explained.json, next to the settings: {"never": [the kinds the user ticked
@@ -166,10 +167,10 @@ def build_dialog(kind):
     dialog = message_dialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
                             text=title)
     dialog.format_secondary_text(text)
-    check = Gtk.CheckButton(label="Don't explain this again")
+    check = Gtk.CheckButton(label=tr("Don't explain this again"))
     check.set_margin_start(12)
     dialog.get_message_area().pack_start(check, False, False, 6)
-    dialog.add_button("Got it", Gtk.ResponseType.OK)
+    dialog.add_button(tr("Got it"), Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
     dialog.set_keep_above(True)
     dialog.set_position(Gtk.WindowPosition.CENTER)

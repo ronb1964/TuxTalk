@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:46-0500\n"
+"POT-Creation-Date: 2026-12-16 14:04-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,6 +16,457 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: command_notices.py
+msgid "Doesn't apply in a terminal"
+msgstr "No se aplica en una terminal"
+
+#: command_notices.py
+msgid "This key doesn't apply in a terminal. Use the terminal's own keys."
+msgstr "Esta tecla no se aplica en una terminal. Usa las teclas propias de la terminal."
+
+#: command_notices.py
+#, python-brace-format
+msgid "{app} has no open window"
+msgstr "{app} no tiene ninguna ventana abierta"
+
+#: command_notices.py
+#, python-brace-format
+msgid "There's no {app} window open to do that to. Open one, then try again."
+msgstr "No hay ninguna ventana de {app} abierta para hacer eso. Abre una y vuelve a intentarlo."
+
+#: command_notices.py
+#, python-brace-format
+msgid "{app} isn't open"
+msgstr "{app} no está abierto"
+
+#: command_notices.py
+#, python-brace-format
+msgid "There is no {app} running to do that to. Say \"open {app}\" first."
+msgstr "No hay ningún {app} abierto para hacer eso. Di antes «open {app}»."
+
+#: command_notices.py
+msgid "Can't close windows on this desktop"
+msgstr "No se pueden cerrar ventanas en este escritorio"
+
+#: command_notices.py
+msgid "This desktop doesn't let TuxTalk close a window. Close it yourself."
+msgstr "Este escritorio no deja que TuxTalk cierre una ventana. Ciérrala tú."
+
+#: command_notices.py
+msgid "Can't switch windows on this desktop"
+msgstr "No se puede cambiar de ventana en este escritorio"
+
+#: command_notices.py
+msgid "This desktop doesn't let TuxTalk bring another window forward. Click the window you want."
+msgstr "Este escritorio no deja que TuxTalk traiga otra ventana al frente. Pulsa en la ventana que quieras."
+
+#: command_notices.py
+msgid "Can't minimize here"
+msgstr "No se puede minimizar aquí"
+
+#: command_notices.py
+msgid "This desktop doesn't let TuxTalk minimize a window. Use your desktop's own keys."
+msgstr "Este escritorio no deja que TuxTalk minimice una ventana. Usa las teclas de tu escritorio."
+
+#: command_notices.py
+msgid "Can't minimize or maximize here"
+msgstr "No se puede minimizar ni maximizar aquí"
+
+#: command_notices.py
+msgid "This desktop doesn't let TuxTalk change a window's size. Use the window's own buttons or your desktop's keys."
+msgstr "Este escritorio no deja que TuxTalk cambie el tamaño de una ventana. Usa los botones de la ventana o las teclas de tu escritorio."
+
+#: command_notices.py
+msgid "Couldn't tell which window"
+msgstr "No se sabe qué ventana"
+
+#: command_notices.py
+msgid "TuxTalk couldn't tell which window has the focus, so it did nothing. Click the window and try again."
+msgstr "TuxTalk no pudo saber qué ventana tiene el foco, así que no hizo nada. Pulsa en la ventana y vuelve a intentarlo."
+
+#: command_notices.py
+msgid "TuxTalk couldn't tell which window has the focus, so it did nothing. Turn on the TuxTalk GNOME extension, or click the window and try again."
+msgstr "TuxTalk no pudo saber qué ventana tiene el foco, así que no hizo nada. Activa la extensión de GNOME de TuxTalk, o pulsa en la ventana y vuelve a intentarlo."
+
+#: command_notices.py
+msgid "Log out and back in for this"
+msgstr "Cierra sesión y vuelve a entrar para esto"
+
+#: command_notices.py
+msgid "This needs the newer TuxTalk GNOME extension. Log out and back in once, then try again."
+msgstr "Esto necesita la extensión de GNOME de TuxTalk más reciente. Cierra sesión y vuelve a entrar una vez, y luego inténtalo de nuevo."
+
+#: command_notices.py
+msgid "No web browser is set up"
+msgstr "No hay ningún navegador configurado"
+
+#: command_notices.py
+msgid "TuxTalk found no web browser to search with. Set a default browser in your desktop's settings."
+msgstr "TuxTalk no encontró ningún navegador para buscar. Elige un navegador predeterminado en los ajustes de tu escritorio."
+
+#: command_notices.py
+msgid "Two copies of your browser"
+msgstr "Dos copias de tu navegador"
+
+#: command_notices.py
+msgid "Two copies of your default browser are installed, and TuxTalk can't tell their windows apart, so nothing was searched. Bring the one you want to the front, then say it again."
+msgstr "Hay dos copias de tu navegador predeterminado instaladas, y TuxTalk no distingue sus ventanas, así que no se buscó nada. Trae al frente la que quieras y vuelve a decirlo."
+
+#: command_notices.py
+msgid "Your browser didn't start"
+msgstr "Tu navegador no se abrió"
+
+#: command_notices.py
+msgid "Your browser didn't start, so nothing was searched. Try opening it yourself."
+msgstr "Tu navegador no se abrió, así que no se buscó nada. Prueba a abrirlo tú."
+
+#: command_notices.py
+msgid "The browser didn't come forward"
+msgstr "El navegador no pasó al frente"
+
+#: command_notices.py
+msgid "Nothing was searched. Bring your browser to the front, then say it again."
+msgstr "No se buscó nada. Trae tu navegador al frente y vuelve a decirlo."
+
+#: command_notices.py
+msgid "Couldn't open that address"
+msgstr "No se pudo abrir esa dirección"
+
+#: command_notices.py
+msgid "TuxTalk couldn't hand the address to your browser. Try typing it there."
+msgstr "TuxTalk no pudo pasar la dirección a tu navegador. Prueba a escribirla allí."
+
+#: command_notices.py
+msgid "Can't move windows on this desktop"
+msgstr "No se pueden mover ventanas en este escritorio"
+
+#: command_notices.py
+msgid "This desktop doesn't let TuxTalk snap or move a window. Drag it, or use the desktop's own keys."
+msgstr "Este escritorio no deja que TuxTalk acople o mueva una ventana. Arrástrala, o usa las teclas del escritorio."
+
+#: command_notices.py
+msgid "Can't switch desktops here"
+msgstr "No se puede cambiar de escritorio aquí"
+
+#: command_notices.py
+msgid "This desktop doesn't let TuxTalk show the desktop or switch desktops. Use the desktop's own keys."
+msgstr "Este escritorio no deja que TuxTalk muestre el escritorio ni cambie de escritorio. Usa las teclas del escritorio."
+
+#: command_notices.py
+msgid "Only a floating window can be centered"
+msgstr "Solo se puede centrar una ventana flotante"
+
+#: command_notices.py
+msgid "This window is tiled, so it has no place of its own to center in. Make it float with your desktop's own keys, then say it again."
+msgstr "Esta ventana está en mosaico, así que no tiene un sitio propio donde centrarse. Hazla flotante con las teclas de tu escritorio y vuelve a decirlo."
+
+#: command_notices.py
+msgid "No window overview here"
+msgstr "No hay vista general de ventanas aquí"
+
+#: command_notices.py
+msgid "This desktop has no overview of all windows that TuxTalk can open. Try Alt+Tab."
+msgstr "Este escritorio no tiene una vista general de las ventanas que TuxTalk pueda abrir. Prueba Alt+Tab."
+
+#: command_notices.py
+#, python-brace-format
+msgid "There's no desktop {number}"
+msgstr "No hay escritorio {number}"
+
+#: command_notices.py
+msgid "This computer has fewer desktops than that. Say a smaller number, or add desktops in your desktop's settings."
+msgstr "Este ordenador tiene menos escritorios. Di un número más pequeño, o añade escritorios en los ajustes de tu escritorio."
+
+#: command_notices.py
+msgid "There's only one desktop"
+msgstr "Solo hay un escritorio"
+
+#: command_notices.py
+msgid "This computer has one desktop, so there's nowhere to go. Add desktops in your desktop's settings."
+msgstr "Este ordenador tiene un escritorio, así que no hay adónde ir. Añade escritorios en los ajustes de tu escritorio."
+
+#: command_notices.py
+msgid "No desktop that way"
+msgstr "No hay escritorio por ese lado"
+
+#: command_notices.py
+msgid "You're on the last desktop that way. Say \"next desktop\" or \"previous desktop\" for the other way."
+msgstr "Estás en el último escritorio por ese lado. Di «next desktop» o «previous desktop» para el otro sentido."
+
+#: command_notices.py
+msgid "There's only one screen"
+msgstr "Solo hay una pantalla"
+
+#: command_notices.py
+msgid "TuxTalk sees one screen here, so the window stays where it is."
+msgstr "TuxTalk ve una sola pantalla aquí, así que la ventana se queda donde está."
+
+#: command_notices.py
+msgid "The desktop didn't answer"
+msgstr "El escritorio no respondió"
+
+#: command_notices.py
+msgid "The desktop didn't answer in time. It may still have done it: look before you say it again."
+msgstr "El escritorio no respondió a tiempo. Puede que lo haya hecho igualmente: mira antes de volver a decirlo."
+
+#: command_notices.py
+msgid "Couldn't change the volume"
+msgstr "No se pudo cambiar el volumen"
+
+#: command_notices.py
+msgid "TuxTalk couldn't reach the sound system (PipeWire or PulseAudio). Use your desktop's volume control."
+msgstr "TuxTalk no pudo llegar al sistema de sonido (PipeWire o PulseAudio). Usa el control de volumen de tu escritorio."
+
+#: command_notices.py
+msgid "No music player to control"
+msgstr "No hay reproductor de música que controlar"
+
+#: command_notices.py
+msgid "TuxTalk found no music or video player it can control. Start one, then try again."
+msgstr "TuxTalk no encontró ningún reproductor de música o vídeo que pueda controlar. Abre uno y vuelve a intentarlo."
+
+#: command_notices.py
+msgid "No music is playing"
+msgstr "No suena música"
+
+#: command_notices.py
+msgid "Nothing is playing, so there was nothing to pause."
+msgstr "No suena nada, así que no había nada que pausar."
+
+#: command_notices.py
+#, python-brace-format
+msgid "Several players paused: {players}"
+msgstr "Varios reproductores en pausa: {players}"
+
+#: command_notices.py
+msgid "More than one player is paused, so TuxTalk didn't pick one. Start the one you want yourself."
+msgstr "Hay más de un reproductor en pausa, así que TuxTalk no eligió ninguno. Inicia tú el que quieras."
+
+#: command_notices.py
+#, python-brace-format
+msgid "Several players playing: {players}"
+msgstr "Varios reproductores sonando: {players}"
+
+#: command_notices.py
+msgid "More than one player is playing, so TuxTalk didn't pick one. Pause the others, then try again."
+msgstr "Hay más de un reproductor sonando, así que TuxTalk no eligió ninguno. Pausa los demás y vuelve a intentarlo."
+
+#: command_notices.py
+msgid "The music player didn't answer"
+msgstr "El reproductor de música no respondió"
+
+#: command_notices.py
+msgid "TuxTalk asked the player, but it didn't answer in time. Try again in a moment."
+msgstr "TuxTalk se lo pidió al reproductor, pero no respondió a tiempo. Vuelve a intentarlo en un momento."
+
+#: command_notices.py
+msgid "Couldn't show the voice commands"
+msgstr "No se pudieron mostrar los comandos de voz"
+
+#: command_notices.py
+msgid "TuxTalk's tray didn't answer. Open Voice Commands from the TuxTalk menu, or see Help, Commands."
+msgstr "El icono de TuxTalk no respondió. Abre Comandos de voz desde el menú de TuxTalk, o mira Ayuda, Comandos."
+
+#: command_notices.py
+msgid "Couldn't lock the screen"
+msgstr "No se pudo bloquear la pantalla"
+
+#: command_notices.py
+msgid "The computer didn't take the request to lock. Lock it from your desktop's menu."
+msgstr "El ordenador no aceptó la petición de bloqueo. Bloquéalo desde el menú de tu escritorio."
+
+#: command_notices.py
+msgid "Lock not confirmed"
+msgstr "Bloqueo no confirmado"
+
+#: command_notices.py
+msgid "TuxTalk asked the computer to lock but couldn't confirm it did. Check the screen before you walk away."
+msgstr "TuxTalk pidió al ordenador que se bloqueara pero no pudo confirmarlo. Mira la pantalla antes de irte."
+
+#: command_notices.py
+msgid "Couldn't take a screenshot"
+msgstr "No se pudo hacer una captura de pantalla"
+
+#: command_notices.py
+msgid "TuxTalk found no way to take a screenshot on this desktop. Use your desktop's screenshot tool, often the Print Screen key."
+msgstr "TuxTalk no encontró forma de hacer una captura de pantalla en este escritorio. Usa la herramienta de capturas de tu escritorio, a menudo la tecla Impr Pant."
+
+#: command_notices.py
+msgid "Screenshot not confirmed"
+msgstr "Captura no confirmada"
+
+#: command_notices.py
+msgid "TuxTalk asked for a screenshot, but didn't hear back. It may still be saved where your desktop keeps screenshots."
+msgstr "TuxTalk pidió una captura, pero no recibió respuesta. Puede que se haya guardado igualmente donde tu escritorio guarda las capturas."
+
+#: command_notices.py
+msgid "Screenshot cancelled"
+msgstr "Captura cancelada"
+
+#: command_notices.py
+msgid "The screenshot was cancelled, so nothing was saved."
+msgstr "La captura se canceló, así que no se guardó nada."
+
+#: command_notices.py
+msgid "Screenshot tool already open"
+msgstr "La herramienta de capturas ya está abierta"
+
+#: command_notices.py
+msgid "Choose the window in the screenshot tool that's open, or press Escape there."
+msgstr "Elige la ventana en la herramienta de capturas que está abierta, o pulsa Esc allí."
+
+#: command_notices.py
+msgid "Can't take just the window here"
+msgstr "No se puede capturar solo la ventana aquí"
+
+#: command_notices.py
+msgid "This desktop can't take a screenshot of one window. Say \"take a screenshot\" for the whole screen."
+msgstr "Este escritorio no puede capturar una sola ventana. Di «take a screenshot» para toda la pantalla."
+
+#: command_notices.py
+msgid "The mouse grid needs X (XWayland) here"
+msgstr "La cuadrícula del ratón necesita X (XWayland) aquí"
+
+#: command_notices.py
+msgid "This desktop has no X display for TuxTalk to draw the grid on. \"Left click\" and \"right click\" still click where the pointer is."
+msgstr "Este escritorio no tiene una pantalla X donde TuxTalk pueda dibujar la cuadrícula. «Left click» y «right click» siguen pulsando donde está el puntero."
+
+#: command_notices.py
+msgid "The mouse grid needs see-through windows here"
+msgstr "La cuadrícula del ratón necesita ventanas transparentes aquí"
+
+#: command_notices.py
+msgid "This desktop isn't drawing windows see-through (compositing is off), so the grid would hide the screen. Turn compositing on in the desktop's settings. \"Left click\" and \"right click\" still click where the pointer is."
+msgstr "Este escritorio no dibuja ventanas transparentes (la composición está desactivada), así que la cuadrícula taparía la pantalla. Activa la composición en los ajustes del escritorio. «Left click» y «right click» siguen pulsando donde está el puntero."
+
+#: command_notices.py
+#, python-brace-format
+msgid "No cell {number} here"
+msgstr "No hay casilla {number} aquí"
+
+#: command_notices.py
+#, python-brace-format
+msgid "The grid has no cell {number}. Say one of the numbers on the screen."
+msgstr "La cuadrícula no tiene casilla {number}. Di uno de los números de la pantalla."
+
+#: command_notices.py
+msgid "Say a number first"
+msgstr "Di antes un número"
+
+#: command_notices.py
+msgid "There's more than one screen, so say the number of a cell, or \"click\" and the number."
+msgstr "Hay más de una pantalla, así que di el número de una casilla, o «click» y el número."
+
+#: command_notices.py
+msgid "Say the number of a part first, then \"left\", \"right\", \"up\" or \"down\" to move the dot."
+msgstr "Di antes el número de una parte, y luego «left», «right», «up» o «down» para mover el punto."
+
+#: command_notices.py
+msgid "That's as small as it goes"
+msgstr "No se puede hacer más pequeño"
+
+#: command_notices.py
+msgid "The cells can't get any smaller. Say \"click\" to click the middle, or \"click\" and a number."
+msgstr "Las casillas no pueden ser más pequeñas. Di «click» para pulsar en el centro, o «click» y un número."
+
+#: command_notices.py
+msgid "Can't place the pointer exactly on this screen setup"
+msgstr "No se puede colocar el puntero con exactitud con esta configuración de pantallas"
+
+#: command_notices.py
+msgid "TuxTalk couldn't put the pointer exactly on that spot, so it didn't click. Use the mouse for this one."
+msgstr "TuxTalk no pudo poner el puntero exactamente en ese sitio, así que no pulsó. Usa el ratón para esto."
+
+#: command_notices.py
+msgid "Not clicked: the desktop is still zoomed in"
+msgstr "No se pulsó: el escritorio sigue ampliado"
+
+#: command_notices.py
+msgid "TuxTalk couldn't put the desktop's zoom back, and a click would land where you can't see it. Zoom out with your desktop's own zoom keys, then say it again."
+msgstr "TuxTalk no pudo deshacer el zoom del escritorio, y un clic caería donde no lo ves. Reduce con las teclas de zoom de tu escritorio y vuelve a decirlo."
+
+#: command_notices.py
+msgid "Not clicked: a dictation key stayed down"
+msgstr "No se pulsó: una tecla de dictado se quedó pulsada"
+
+#: command_notices.py
+#, python-brace-format
+msgid "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
+msgstr "Tu tecla de dictado parecía pulsada desde hacía {seconds} segundos, y el clic habría sido un clic con Ctrl o Alt. Suelta la tecla y vuelve a decirlo."
+
+#: command_notices.py
+msgid "The mouse didn't work this time"
+msgstr "El ratón no funcionó esta vez"
+
+#: command_notices.py
+msgid "TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps happening, open Preferences, System, Show system check."
+msgstr "El puntero virtual de TuxTalk no se movió ni pulsó. Vuelve a decirlo; si sigue pasando, abre Preferencias, Sistema, Mostrar comprobación del sistema."
+
+#: command_notices.py
+msgid "Can't see this window's buttons"
+msgstr "No se ven los botones de esta ventana"
+
+#: command_notices.py
+msgid "This window doesn't tell TuxTalk what's in it, so nothing was clicked. Say \"mouse grid\" to click with the grid instead."
+msgstr "Esta ventana no le dice a TuxTalk qué contiene, así que no se pulsó nada. Di «mouse grid» para pulsar con la cuadrícula."
+
+#: command_notices.py
+msgid "Nothing to click here"
+msgstr "No hay nada que pulsar aquí"
+
+#: command_notices.py
+msgid "TuxTalk found nothing it can click in this window. Say \"mouse grid\" to click with the grid instead."
+msgstr "TuxTalk no encontró nada que pulsar en esta ventana. Di «mouse grid» para pulsar con la cuadrícula."
+
+#: command_notices.py
+msgid "Numbers need X (XWayland) here"
+msgstr "Los números necesitan X (XWayland) aquí"
+
+#: command_notices.py
+msgid "This desktop has no X display for TuxTalk to draw the numbers on. \"Click\" and a name still work."
+msgstr "Este escritorio no tiene una pantalla X donde TuxTalk pueda dibujar los números. «Click» y un nombre siguen funcionando."
+
+#: command_notices.py
+#, python-brace-format
+msgid "No number {number} here"
+msgstr "No hay número {number} aquí"
+
+#: command_notices.py
+#, python-brace-format
+msgid "There's no number {number} on the screen. Say one of the numbers shown, or \"hide numbers\"."
+msgstr "No hay ningún número {number} en la pantalla. Di uno de los números que se ven, o «hide numbers»."
+
+#: command_notices.py
+#, python-brace-format
+msgid "Couldn't click “{name}”"
+msgstr "No se pudo pulsar «{name}»"
+
+#: command_notices.py
+msgid "The window didn't take the click. Say \"mouse grid\" to click with the grid instead."
+msgstr "La ventana no aceptó el clic. Di «mouse grid» para pulsar con la cuadrícula."
+
+#: command_notices.py
+#, python-brace-format
+msgid "Volume {percent}%"
+msgstr "Volumen {percent} %"
+
+#: command_notices.py
+msgid "Sound muted"
+msgstr "Sonido silenciado"
+
+#: command_notices.py
+msgid "Sound on"
+msgstr "Sonido activado"
+
+#: command_notices.py
+#, python-brace-format
+msgid "Screenshot saved in {folder}"
+msgstr "Captura guardada en {folder}"
+
+#: command_notices.py
+msgid "Screenshot saved"
+msgstr "Captura guardada"
 
 #: commands_reference.py
 msgid "Voice editing"
@@ -28,6 +479,61 @@ msgstr "Seleccionar y moverse con la voz"
 #: commands_reference.py
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Aplicaciones, ventanas, teclas y ratón con la voz"
+
+#: delivery_notices.py
+msgid "TuxTalk doesn't type into password fields"
+msgstr "TuxTalk no escribe en campos de contraseña"
+
+#: delivery_notices.py
+msgid "Not typed into a password field"
+msgstr "No se escribió en un campo de contraseña"
+
+#: delivery_notices.py
+msgid "TuxTalk doesn't type into password fields, so it stopped there. Type the password on the keyboard."
+msgstr "TuxTalk no escribe en campos de contraseña, así que se detuvo ahí. Escribe la contraseña con el teclado."
+
+#: delivery_notices.py
+msgid "Couldn't type the dictation"
+msgstr "No se pudo escribir el dictado"
+
+#: delivery_notices.py
+msgid "Only part of the dictation was typed"
+msgstr "Solo se escribió parte del dictado"
+
+#: delivery_notices.py
+msgid "Typing stopped: a dictation key stayed down"
+msgstr "Escritura detenida: una tecla de dictado se quedó pulsada"
+
+#: delivery_notices.py
+msgid "Not typed: the window changed while waiting"
+msgstr "No se escribió: la ventana cambió durante la espera"
+
+#: delivery_notices.py
+msgid "It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr "Está guardado en Dictados recientes, en el menú de TuxTalk: pulsa en él para copiarlo y pégalo con Ctrl+V."
+
+#: delivery_notices.py
+msgid "The whole text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr "El texto completo está guardado en Dictados recientes, en el menú de TuxTalk: pulsa en él para copiarlo y pégalo con Ctrl+V."
+
+#: delivery_notices.py
+#, python-brace-format
+msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr "Ctrl derecho o Alt derecho parecía pulsado desde hacía {seconds} segundos, y el texto habría entrado como atajos. Está guardado en Dictados recientes, en el menú de TuxTalk: pulsa en él para copiarlo y pégalo con Ctrl+V."
+
+#: delivery_notices.py
+msgid "Another window or a password field took the focus while TuxTalk waited for Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr "Otra ventana o un campo de contraseña tomó el foco mientras TuxTalk esperaba a que se soltara Ctrl derecho o Alt derecho. El texto está guardado en Dictados recientes, en el menú de TuxTalk: pulsa en él para copiarlo y pégalo con Ctrl+V."
+
+#: delivery_notices.py
+#, python-brace-format
+msgid "{key} not pressed: a dictation key stayed down"
+msgstr "{key} no pulsada: una tecla de dictado se quedó pulsada"
+
+#: delivery_notices.py
+#, python-brace-format
+msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
+msgstr "Ctrl derecho o Alt derecho parecía pulsado desde hacía {seconds} segundos, y {key} habría entrado como atajo. El texto está en el cuadro: pulsa {key} tú cuando estés listo."
 
 #: download_progress_dialog.py
 msgid "CUDA Libraries"
@@ -177,6 +683,294 @@ msgstr ""
 #: download_progress_dialog.py
 msgid "unknown size"
 msgstr "tamaño desconocido"
+
+#: edit_notices.py
+msgid "Voice editing needs its AI. Turn it on in Preferences, Labs."
+msgstr "La edición por voz necesita su IA. Actívala en Preferencias, Labs."
+
+#: edit_notices.py
+msgid "Voice editing's AI is still starting. Try again in a few seconds."
+msgstr "La IA de la edición por voz aún está arrancando. Vuelve a intentarlo en unos segundos."
+
+#: edit_notices.py
+msgid "Select the text to change first. Then hold Shift, press your dictation key with it, and say how to change it."
+msgstr "Selecciona primero el texto que quieres cambiar. Luego mantén Mayús, pulsa a la vez tu tecla de dictado y di cómo cambiarlo."
+
+#: edit_notices.py
+msgid "That's too much text to edit at once. Select a smaller part."
+msgstr "Es demasiado texto para editar de una vez. Selecciona una parte más pequeña."
+
+#: edit_notices.py
+msgid "I didn't catch what to change. Hold Shift, then your dictation key, and say it, like “make this more formal”."
+msgstr "No entendí qué cambiar. Mantén Mayús, luego tu tecla de dictado, y dilo, por ejemplo «make this more formal»."
+
+#: edit_notices.py
+msgid "No change: the text may already read that way. Try saying it another way."
+msgstr "Sin cambios: puede que el texto ya diga eso. Prueba a decirlo de otra forma."
+
+#: edit_notices.py
+msgid "Voice editing doesn't work in a terminal: there's no selection there to replace."
+msgstr "La edición por voz no funciona en una terminal: allí no hay selección que reemplazar."
+
+#: edit_notices.py
+msgid "TuxTalk couldn't use the clipboard to read the selection, so nothing was changed."
+msgstr "TuxTalk no pudo usar el portapapeles para leer la selección, así que no se cambió nada."
+
+#: edit_notices.py
+msgid "Your clipboard is still going back after the last edit, so nothing was changed. Try again in a moment."
+msgstr "Tu portapapeles aún está volviendo tras la última edición, así que no se cambió nada. Vuelve a intentarlo en un momento."
+
+#: edit_notices.py
+msgid "You switched windows while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
+msgstr "Cambiaste de ventana mientras TuxTalk trabajaba en la edición, así que no se escribió la nueva versión. Está en Dictados recientes, en el menú de TuxTalk."
+
+#: edit_notices.py
+msgid "The selection changed while TuxTalk was working on the edit, so the rewrite wasn't typed. It's in Recent Dictations in the TuxTalk menu."
+msgstr "La selección cambió mientras TuxTalk trabajaba en la edición, así que no se escribió la nueva versión. Está en Dictados recientes, en el menú de TuxTalk."
+
+#: edit_notices.py
+msgid "The selection changed before TuxTalk pressed the key, so nothing was changed."
+msgstr "La selección cambió antes de que TuxTalk pulsara la tecla, así que no se cambió nada."
+
+#: edit_notices.py
+msgid "You switched windows before the edit was done, so nothing was changed."
+msgstr "Cambiaste de ventana antes de que terminara la edición, así que no se cambió nada."
+
+#: edit_notices.py
+msgid "TuxTalk couldn't tell which window has the focus, so it didn't press Delete. Press it yourself to delete the selection."
+msgstr "TuxTalk no pudo saber qué ventana tiene el foco, así que no pulsó Supr. Púlsala tú para borrar la selección."
+
+#: edit_notices.py
+msgid "Bold, italics and underline work in LibreOffice and other word processors. This app has no formatting TuxTalk can use."
+msgstr "Negrita, cursiva y subrayado funcionan en LibreOffice y otros procesadores de texto. Esta app no tiene formato que TuxTalk pueda usar."
+
+#: edit_notices.py
+msgid "Voice editing changes the words. It can't change the font, size or color."
+msgstr "La edición por voz cambia las palabras. No puede cambiar la fuente, el tamaño ni el color."
+
+#: edit_notices.py
+msgid "TuxTalk couldn't press the keys for that. Try doing it from the keyboard yourself."
+msgstr "TuxTalk no pudo pulsar las teclas para eso. Prueba a hacerlo tú con el teclado."
+
+#: edit_notices.py
+msgid "TuxTalk's keyboard stopped while pressing Delete, so the selection may or may not be deleted. Check before going on."
+msgstr "El teclado de TuxTalk se detuvo al pulsar Supr, así que puede que la selección se haya borrado o no. Compruébalo antes de seguir."
+
+#: edit_notices.py
+msgid "TuxTalk can only select what you just dictated, right after you dictate it. For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
+msgstr "TuxTalk solo puede seleccionar lo que acabas de dictar, justo después. Para otro texto, di «select the previous 3 words» o «select the line», o usa el ratón."
+
+#: edit_notices.py
+msgid "Select and move by voice doesn't work in a terminal, where those keys mean other things."
+msgstr "Seleccionar y mover por voz no funciona en una terminal, donde esas teclas significan otras cosas."
+
+#: edit_notices.py
+msgid "TuxTalk can only delete what you just dictated, right after you dictate it. Use Ctrl+Z in this app instead."
+msgstr "TuxTalk solo puede borrar lo que acabas de dictar, justo después. Usa Ctrl+Z en esta app."
+
+#: edit_notices.py
+msgid "Say what to change after “edit that”, for example “edit that, make it shorter”."
+msgstr "Di qué cambiar después de «edit that», por ejemplo «edit that, make it shorter»."
+
+#: edit_notices.py
+msgid "That dictation was already sent, so there's nothing to edit."
+msgstr "Ese dictado ya se envió, así que no hay nada que editar."
+
+#: edit_notices.py
+msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change and hold Shift, then your dictation key, instead."
+msgstr "El texto ha cambiado desde que lo dictaste, así que «edit that» no lo tocó. Selecciona lo que quieres cambiar y mantén Mayús, luego tu tecla de dictado."
+
+#: edit_notices.py
+msgid "That dictation was already sent, so there's nothing to edit. With Send each dictation automatically on, tap the dictation hotkey during the countdown to keep it, then say “edit that”."
+msgstr "Ese dictado ya se envió, así que no hay nada que editar. Con el envío automático activado, toca la tecla de dictado durante la cuenta atrás para quedártelo y luego di «edit that»."
+
+#: edit_notices.py
+msgid "TuxTalk couldn't change the tone, so your words are typed as you said them."
+msgstr "TuxTalk no pudo cambiar el tono, así que tus palabras se escriben tal como las dijiste."
+
+#: edit_notices.py
+msgid "The tone wasn't changed: the rewrite changed a number or a “not”, or added too much, so your text stays as it was."
+msgstr "No se cambió el tono: la nueva versión cambiaba un número o un «no», o añadía demasiado, así que tu texto se queda como estaba."
+
+#: edit_notices.py
+msgid "Turn on voice editing's AI in Preferences"
+msgstr "Activa la IA de edición en Preferencias"
+
+#: edit_notices.py
+msgid "The AI is still starting"
+msgstr "La IA aún está arrancando"
+
+#: edit_notices.py
+msgid "Select some text first"
+msgstr "Selecciona antes algo de texto"
+
+#: edit_notices.py
+msgid "Too much text, select less"
+msgstr "Demasiado texto, selecciona menos"
+
+#: edit_notices.py
+msgid "Didn't catch what to change"
+msgstr "No entendí qué cambiar"
+
+#: edit_notices.py
+msgid "No change, try other words"
+msgstr "Sin cambios, prueba otras palabras"
+
+#: edit_notices.py
+msgid "Can't edit in a terminal"
+msgstr "No se edita en una terminal"
+
+#: edit_notices.py
+msgid "Couldn't read the selection"
+msgstr "No se pudo leer la selección"
+
+#: edit_notices.py
+msgid "Clipboard busy, try again"
+msgstr "Portapapeles ocupado, inténtalo de nuevo"
+
+#: edit_notices.py
+msgid "Window changed, see Recent Dictations"
+msgstr "Cambió la ventana, mira Dictados recientes"
+
+#: edit_notices.py
+msgid "Selection changed, see Recent Dictations"
+msgstr "Cambió la selección, mira Dictados recientes"
+
+#: edit_notices.py
+msgid "Selection changed, nothing done"
+msgstr "Cambió la selección, no se hizo nada"
+
+#: edit_notices.py
+msgid "Window changed, nothing done"
+msgstr "Cambió la ventana, no se hizo nada"
+
+#: edit_notices.py
+msgid "Couldn't check the window, nothing deleted"
+msgstr "No se pudo comprobar la ventana, nada borrado"
+
+#: edit_notices.py
+msgid "No bold or italics in this app"
+msgstr "Sin negrita ni cursiva en esta app"
+
+#: edit_notices.py
+msgid "Can't change font, size or color"
+msgstr "No cambia fuente, tamaño ni color"
+
+#: edit_notices.py
+msgid "Couldn't press the keys"
+msgstr "No se pudieron pulsar las teclas"
+
+#: edit_notices.py
+msgid "Delete stopped partway, check the text"
+msgstr "Borrado a medias, revisa el texto"
+
+#: edit_notices.py
+msgid "Works only right after dictating"
+msgstr "Solo justo después de dictar"
+
+#: edit_notices.py
+msgid "Can't select or move in a terminal"
+msgstr "No se selecciona ni mueve en una terminal"
+
+#: edit_notices.py
+msgid "Say what to change"
+msgstr "Di qué cambiar"
+
+#: edit_notices.py
+msgid "Already sent, nothing to edit"
+msgstr "Ya enviado, nada que editar"
+
+#: edit_notices.py
+msgid "Text changed since, nothing done"
+msgstr "El texto cambió, no se hizo nada"
+
+#: edit_notices.py
+msgid "Already sent. Tap the hotkey sooner"
+msgstr "Ya enviado. Toca la tecla antes"
+
+#: edit_notices.py
+msgid "Tone not changed, typed as said"
+msgstr "Tono sin cambiar, escrito tal cual"
+
+#: edit_notices.py
+msgid "Tone not changed, your text kept"
+msgstr "Tono sin cambiar, tu texto se queda"
+
+#: explain.py
+msgid "Select works right after you dictate"
+msgstr "Seleccionar funciona justo después de dictar"
+
+#: explain.py
+msgid ""
+"“Select that” and “select the last sentence” work on what you just said, right after you dictate it. TuxTalk only knows what it typed itself.\n"
+"\n"
+"For other text, say “select the previous 3 words” or “select the line”, or use the mouse."
+msgstr "«Select that» y «select the last sentence» actúan sobre lo que acabas de decir, justo después de dictarlo. TuxTalk solo conoce lo que escribió él mismo.\n\nPara otro texto, di «select the previous 3 words» o «select the line», o usa el ratón."
+
+#: explain.py
+msgid "Delete works right after you dictate"
+msgstr "Borrar funciona justo después de dictar"
+
+#: explain.py
+msgid ""
+"“Delete last word” and “delete last sentence” remove what you just said, right after you dictate it. TuxTalk only knows what it typed itself, so it didn't delete anything here.\n"
+"\n"
+"To undo something else, press Ctrl+Z in the app."
+msgstr "«Delete last word» y «delete last sentence» quitan lo que acabas de decir, justo después de dictarlo. TuxTalk solo conoce lo que escribió él mismo, así que aquí no borró nada.\n\nPara deshacer otra cosa, pulsa Ctrl+Z en la app."
+
+#: explain.py
+msgid "Select and move don't work in a terminal"
+msgstr "Seleccionar y mover no funcionan en una terminal"
+
+#: explain.py
+msgid ""
+"In a terminal, keys like Ctrl+A and Shift+arrows do other things (Ctrl+A jumps to the start of the line), so TuxTalk doesn't press them there.\n"
+"\n"
+"Use select and move in text editors, word processors, browsers and chat boxes."
+msgstr "En una terminal, teclas como Ctrl+A y Mayús+flechas hacen otras cosas (Ctrl+A salta al principio de la línea), así que TuxTalk no las pulsa allí.\n\nUsa seleccionar y mover en editores de texto, procesadores de texto, navegadores y cuadros de chat."
+
+#: explain.py
+msgid "Voice editing doesn't work in a terminal"
+msgstr "La edición por voz no funciona en una terminal"
+
+#: explain.py
+msgid ""
+"A terminal has no selected text to replace, and Ctrl+C there would stop the running program.\n"
+"\n"
+"Use voice editing in text editors, word processors, browsers and chat boxes."
+msgstr "Una terminal no tiene texto seleccionado que reemplazar, y Ctrl+C allí detendría el programa en marcha.\n\nUsa la edición por voz en editores de texto, procesadores de texto, navegadores y cuadros de chat."
+
+#: explain.py
+msgid "Select the text first"
+msgstr "Selecciona primero el texto"
+
+#: explain.py
+msgid "Voice editing changes the text you've selected. Select it first. Then hold Shift, press your dictation key with it, and say how to change it, like “make this more formal”."
+msgstr "La edición por voz cambia el texto que has seleccionado. Selecciónalo primero. Luego mantén Mayús, pulsa a la vez tu tecla de dictado y di cómo cambiarlo, por ejemplo «make this more formal»."
+
+#: explain.py
+msgid "No bold or italics here"
+msgstr "Sin negrita ni cursiva aquí"
+
+#: explain.py
+msgid "Bold, italics and underline need a word processor like LibreOffice Writer, where TuxTalk presses Ctrl+B, Ctrl+I or Ctrl+U for you. Plain-text apps like KWrite, Kate and most chat boxes have no formatting to apply."
+msgstr "Negrita, cursiva y subrayado necesitan un procesador de texto como LibreOffice Writer, donde TuxTalk pulsa Ctrl+B, Ctrl+I o Ctrl+U por ti. Las apps de texto plano como KWrite, Kate y la mayoría de cuadros de chat no tienen formato que aplicar."
+
+#: explain.py
+msgid "Voice editing changes words, not looks"
+msgstr "La edición por voz cambia palabras, no el aspecto"
+
+#: explain.py
+msgid "It can reword, shorten, fix the grammar or change capitals, but it can't change the font, size or color. Use the app's own menus for those."
+msgstr "Puede reformular, acortar, corregir la gramática o cambiar mayúsculas, pero no cambiar la fuente, el tamaño ni el color. Para eso usa los menús de la app."
+
+#: explain.py
+msgid "Don't explain this again"
+msgstr "No volver a explicarlo"
+
+#: explain.py startup_notices.py
+msgid "Got it"
+msgstr "Entendido"
 
 #: extension_helper.py
 msgid "its icon in the top bar"
@@ -622,6 +1416,73 @@ msgstr "la salida de sonido no responde"
 msgid "Playback failed!"
 msgstr "¡Falló la reproducción!"
 
+#: notices.py
+msgid "No sound from the microphone"
+msgstr "No llega sonido del micrófono"
+
+#: notices.py
+msgid "TuxTalk heard only silence. If you spoke, check that the microphone isn't muted or unplugged, and that the right one is picked in Preferences → Sound."
+msgstr "TuxTalk solo oyó silencio. Si hablaste, comprueba que el micrófono no esté silenciado ni desenchufado, y que esté elegido el correcto en Preferencias → Sonido."
+
+#: notices.py
+msgid "TuxTalk can't read your keyboard"
+msgstr "TuxTalk no puede leer tu teclado"
+
+#: notices.py
+msgid "Microphone isn't answering"
+msgstr "El micrófono no responde"
+
+#: notices.py
+msgid "Audio system stopped answering"
+msgstr "El sistema de sonido dejó de responder"
+
+#: notices.py
+msgid "It sends no sound. If it's plugged in, unplug it and plug it back in."
+msgstr "No envía sonido. Si está enchufado, desenchúfalo y vuelve a enchufarlo."
+
+#: notices.py
+msgid "Restarting the dictation service. Try again in a moment."
+msgstr "Reiniciando el servicio de dictado. Vuelve a intentarlo en un momento."
+
+#: notices.py
+msgid "Quit TuxTalk and start it again."
+msgstr "Cierra TuxTalk y vuelve a abrirlo."
+
+#: notices.py
+#, python-brace-format
+msgid "{key} won't start dictation"
+msgstr "{key} no iniciará el dictado"
+
+#: notices.py
+msgid "Preferences, Dictation."
+msgstr "Preferencias, Dictado."
+
+#: notices.py
+#, python-brace-format
+msgid "{old} didn't respond, so TuxTalk is recording from {new} instead. Unplugging the microphone and plugging it back in usually fixes this."
+msgstr "{old} no respondió, así que TuxTalk graba desde {new}. Desenchufar el micrófono y volver a enchufarlo suele arreglarlo."
+
+#: notices.py
+msgid "Your microphone"
+msgstr "Tu micrófono"
+
+#: notices.py
+msgid "another input"
+msgstr "otra entrada"
+
+#: notices.py
+msgid "Recording from another microphone"
+msgstr "Grabando desde otro micrófono"
+
+#: notices.py
+msgid "The dictation is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr "El dictado está guardado en Dictados recientes, en el menú de TuxTalk: pulsa en él para copiarlo y pégalo con Ctrl+V."
+
+#: notices.py
+#, python-brace-format
+msgid "Or press {key} to type it again where your cursor is."
+msgstr "O pulsa {key} para volver a escribirlo donde está tu cursor."
+
 #: plain_words.py
 #, python-brace-format
 msgid "{first} and {last}"
@@ -915,7 +1776,7 @@ msgstr ""
 "\n"
 "Todo funciona en este ordenador. Tu dictado nunca se envía a ninguna parte."
 
-#: prefs_ai.py prefs_text.py
+#: prefs_ai.py prefs_text.py startup_notices.py
 msgid "Download"
 msgstr "Descargar"
 
@@ -1426,7 +2287,7 @@ msgstr "{key} no puede ser tu tecla para mantener"
 msgid "{key} can't be your toggle key"
 msgstr "{key} no puede ser tu tecla de inicio/parada"
 
-#: prefs_dictation.py
+#: prefs_dictation.py startup_notices.py
 msgid "off"
 msgstr "ninguno"
 
@@ -1473,7 +2334,7 @@ msgstr "Puede que aún termine sola. Si no, actualízalo más tarde: pestaña Si
 msgid "The hotkey helper wasn't updated"
 msgstr "El asistente de atajos no se actualizó"
 
-#: prefs_dictation.py prefs_text.py
+#: prefs_dictation.py prefs_text.py startup_notices.py
 msgid "Not Now"
 msgstr "Ahora no"
 
@@ -5119,6 +5980,147 @@ msgstr ""
 #: setup_complete_dialog.py
 msgid "Next, try a first dictation in a practice box"
 msgstr "Después, probar un primer dictado en un cuadro de práctica"
+
+#: startup_notices.py
+msgid "Stopped the old TalkType Flatpak"
+msgstr "Se detuvo el antiguo Flatpak de TalkType"
+
+#: startup_notices.py
+msgid "It was running next to TuxTalk, its new name, so everything you said would be typed twice. You can uninstall it from your software center, or with: flatpak uninstall io.github.ronb1964.TalkType"
+msgstr "Estaba abierto junto a TuxTalk, su nuevo nombre, así que todo lo que dijeras se habría escrito dos veces. Puedes desinstalarlo desde tu centro de software, o con: flatpak uninstall io.github.ronb1964.TalkType"
+
+#: startup_notices.py
+msgid "Let dictation fit into your sentences?"
+msgstr "¿Hacer que el dictado encaje en tus frases?"
+
+#: startup_notices.py
+msgid "TuxTalk can match capitals and spaces to the text around your cursor, so dictating into the middle of a sentence doesn't start with a capital. To see that text in most apps, it needs your desktop's accessibility switch on, the one screen readers use. It stays on until you turn it off in Preferences. Apps use a little more memory with it on."
+msgstr "TuxTalk puede ajustar mayúsculas y espacios al texto alrededor de tu cursor, para que dictar en mitad de una frase no empiece con mayúscula. Para ver ese texto en la mayoría de apps, necesita activar la accesibilidad de tu escritorio, la que usan los lectores de pantalla. Sigue activa hasta que la desactives en Preferencias. Las apps usan algo más de memoria con ella activa."
+
+#: startup_notices.py
+msgid "Turned on"
+msgstr "Activado"
+
+#: startup_notices.py
+msgid "Dictation now fits the sentence in apps that share the text around the cursor, like KDE and GNOME apps, Firefox, Chrome and Claude Desktop. An app that was already open may need to be closed and opened once, and Chrome and apps built on it always do. Anywhere else, dictation types as before."
+msgstr "El dictado ahora encaja en la frase en las apps que comparten el texto alrededor del cursor, como las apps de KDE y GNOME, Firefox, Chrome y Claude Desktop. Puede que una app ya abierta tenga que cerrarse y abrirse una vez; Chrome y las apps basadas en él siempre. En los demás sitios, el dictado escribe como antes."
+
+#: startup_notices.py
+#, python-brace-format
+msgid " On GNOME it also needs TuxTalk's GNOME extension, which tells TuxTalk which app you're in: {step}"
+msgstr " En GNOME también necesita la extensión de GNOME de TuxTalk, que le dice en qué app estás: {step}"
+
+#: startup_notices.py
+msgid "Dictation can't fit the sentence yet"
+msgstr "El dictado aún no puede encajar en la frase"
+
+#: startup_notices.py
+#, python-brace-format
+msgid "TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app you're in, so dictating into the middle of a sentence still starts with a capital and ends with a period. {step}"
+msgstr "La extensión de GNOME de TuxTalk está {state}, y en GNOME es como TuxTalk sabe en qué app estás, así que dictar en mitad de una frase aún empieza con mayúscula y acaba con punto. {step}"
+
+#: startup_notices.py
+msgid "not installed"
+msgstr "sin instalar"
+
+#: startup_notices.py
+msgid "Install it in Preferences → System → Show system check → Install Extension, then log out and back in."
+msgstr "Instálala en Preferencias → Sistema → Mostrar comprobación del sistema → Instalar la extensión, y luego cierra sesión y vuelve a entrar."
+
+#: startup_notices.py
+msgid "Turn it on in the Extensions app, then log out and back in."
+msgstr "Actívala en la app Extensiones, y luego cierra sesión y vuelve a entrar."
+
+#: startup_notices.py
+msgid "off, like all your extensions"
+msgstr "desactivada, como todas tus extensiones"
+
+#: startup_notices.py
+msgid "Switch extensions on in the Extensions app, then log out and back in."
+msgstr "Activa las extensiones en la app Extensiones, y luego cierra sesión y vuelve a entrar."
+
+#: startup_notices.py
+msgid "not working, often after a GNOME upgrade"
+msgstr "sin funcionar, a menudo tras actualizar GNOME"
+
+#: startup_notices.py
+msgid "Install it again in Preferences → System → Show system check: Uninstall Extension, then Install Extension, then log out and back in. Preferences → System → Check for Updates may also have a newer one."
+msgstr "Vuelve a instalarla en Preferencias → Sistema → Mostrar comprobación del sistema: Desinstalar la extensión, luego Instalar la extensión, y después cierra sesión y vuelve a entrar. Puede que Preferencias → Sistema → Buscar actualizaciones tenga también una más nueva."
+
+#: startup_notices.py
+msgid "Your distribution installed it: an update of its package may fix it. Or install TuxTalk's own copy, which GNOME uses in its place: Preferences → System → Show system check → Install Extension, then log out and back in."
+msgstr "La instaló tu distribución: una actualización de su paquete puede arreglarla. O instala la copia propia de TuxTalk, que GNOME usa en su lugar: Preferencias → Sistema → Mostrar comprobación del sistema → Instalar la extensión, y luego cierra sesión y vuelve a entrar."
+
+#: startup_notices.py
+#, python-brace-format
+msgid "It needs GNOME {version} or newer, so on this GNOME dictation types as it always did. In a GNOME on Xorg session TuxTalk can tell which app you're in without it."
+msgstr "Necesita GNOME {version} o más nuevo, así que en este GNOME el dictado escribe como siempre. En una sesión de GNOME sobre Xorg, TuxTalk sabe en qué app estás sin ella."
+
+#: startup_notices.py
+msgid "not made for this version of GNOME"
+msgstr "no hecha para esta versión de GNOME"
+
+#: startup_notices.py
+#, python-brace-format
+msgid "GNOME before version {version} can't run it. On a newer GNOME, Preferences → System → Check for Updates may have a newer one; then log out and back in."
+msgstr "GNOME anterior a la versión {version} no puede ejecutarla. En un GNOME más nuevo, puede que Preferencias → Sistema → Buscar actualizaciones tenga una más nueva; luego cierra sesión y vuelve a entrar."
+
+#: startup_notices.py
+#, python-brace-format
+msgid "GNOME before version {version} can't run it. On a newer GNOME, an update of your distribution's package may have a newer one, or install TuxTalk's own copy, which GNOME uses in its place: Preferences → System → Show system check → Install Extension, then log out and back in."
+msgstr "GNOME anterior a la versión {version} no puede ejecutarla. En un GNOME más nuevo, una actualización del paquete de tu distribución puede traer una más nueva, o instala la copia propia de TuxTalk, que GNOME usa en su lugar: Preferencias → Sistema → Mostrar comprobación del sistema → Instalar la extensión, y luego cierra sesión y vuelve a entrar."
+
+#: startup_notices.py
+msgid "Turn On"
+msgstr "Activar"
+
+#: startup_notices.py
+msgid "Update Complete!"
+msgstr "¡Actualización completada!"
+
+#: startup_notices.py
+#, python-brace-format
+msgid ""
+"TuxTalk has been updated to <b>v{version}</b>\n"
+"\n"
+"The update was installed automatically and TuxTalk has restarted with the new version."
+msgstr "TuxTalk se ha actualizado a la <b>v{version}</b>\n\nLa actualización se instaló sola y TuxTalk se ha reiniciado con la nueva versión."
+
+#: startup_notices.py
+msgid "A better AI for TuxTalk"
+msgstr "Una IA mejor para TuxTalk"
+
+#: startup_notices.py
+#, python-brace-format
+msgid ""
+"TuxTalk's AI now uses a bigger model that keeps your meaning far better when it fixes a self-correction or rewrites your text. It's a one-time download of {size}, and the old model is deleted afterwards. It needs about {memory} of memory while it's on.\n"
+"\n"
+"Until then the one you have keeps working. Later, it's in Preferences, Text."
+msgstr "La IA de TuxTalk usa ahora un modelo más grande que conserva mucho mejor lo que quieres decir cuando corrige una rectificación o reescribe tu texto. Es una descarga única de {size}, y el modelo antiguo se borra después. Necesita unos {memory} de memoria mientras está activo.\n\nHasta entonces, el que tienes sigue funcionando. Más tarde, está en Preferencias, Texto."
+
+#: startup_notices.py
+msgid "A lighter AI for this computer"
+msgstr "Una IA más ligera para este ordenador"
+
+#: startup_notices.py
+#, python-brace-format
+msgid ""
+"TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this computer, and it can slow dictation down. A smaller model needs about {memory}, though it makes more mistakes when it rewrites text. It's a one-time download of {size}, and the larger model is deleted afterwards.\n"
+"\n"
+"Until then the one you have keeps working. Later, it's the Download button in Preferences, Text. To keep the larger one, pick it in Fine-tuning, AI model."
+msgstr "La IA de TuxTalk necesita unos {other_memory} de memoria mientras está activa, mucho para este ordenador, y puede hacer más lento el dictado. Un modelo más pequeño necesita unos {memory}, aunque comete más errores al reescribir. Es una descarga única de {size}, y el modelo más grande se borra después.\n\nHasta entonces, el que tienes sigue funcionando. Más tarde, es el botón Descargar en Preferencias, Texto. Para quedarte con el más grande, elígelo en Ajustes finos, Modelo de IA."
+
+#: startup_notices.py
+msgid "TalkType is now TuxTalk"
+msgstr "TalkType ahora es TuxTalk"
+
+#: startup_notices.py
+msgid "Same app, new name. Your settings, models, snippets and stats all came across. Look for TuxTalk in your app menu from now on."
+msgstr "Misma app, nombre nuevo. Tus ajustes, modelos, fragmentos y estadísticas se han conservado. A partir de ahora busca TuxTalk en tu menú de apps."
+
+#: startup_notices.py
+msgid "Why the change: another company owns the name TalkType for dictation software."
+msgstr "Por qué el cambio: otra empresa es dueña del nombre TalkType para software de dictado."
 
 #: tours.py
 #, python-brace-format
