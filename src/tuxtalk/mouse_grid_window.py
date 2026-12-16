@@ -231,16 +231,19 @@ class _MonitorWindow(Gtk.Window):
 
 class GridWindows:
     """The grid on screen: made by show(), redrawn by redraw(), gone by hide().
-    Not *seen*, its windows draw nothing: a click on a folder by name needs
-    only to see where the pointer lands, which Wayland tells an app only
-    over a window of its own, and a grid flashing up for it looked like a
-    mistake."""
+    *close*(reason) is called on a real click on it, and when the screens
+    change while it shows: its cells and the pointer's fit are the old
+    layout's, so a click would land off the spot. Not *seen*, its windows
+    draw nothing: a click on a folder by name needs only to see where the
+    pointer lands, which Wayland tells an app only over a window of its
+    own, and a grid flashing up for it looked like a mistake."""
 
-    def __init__(self, on_real_click: Callable[[], None], seen: bool = True):
-        self._on_real_click = on_real_click
+    def __init__(self, close: Callable[[str], None], seen: bool = True):
+        self._close = close
         self._seen = seen
         self._windows: list[_MonitorWindow] = []
         self._pointer: tuple[float, tuple[float, float]] | None = None
+        self._screen_watch = None       # (screen, handler id) while shown
 
     def pointer_since(self, after: float) -> tuple[float, float] | None:
         """The last motion's root position if it came after monotonic time
@@ -272,6 +275,8 @@ class GridWindows:
         self.redraw(grid)
         for window in self._windows:
             window.show()
+        self._screen_watch = (screen, screen.connect(
+            "monitors-changed", lambda _screen: self._close("the screens changed")))
         return None
 
     def redraw(self, grid: Grid):
@@ -283,6 +288,10 @@ class GridWindows:
         compositor that picks the window under the pointer only on its next
         motion (COSMIC) would otherwise keep the blank one after a close by
         voice, Esc or the timeout, with the mouse untouched."""
+        if self._screen_watch:
+            screen, handler = self._screen_watch
+            screen.disconnect(handler)
+            self._screen_watch = None
         for window in self._windows:
             if window.get_window() is not None:
                 window.get_window().set_cursor(None)
@@ -297,5 +306,5 @@ class GridWindows:
         return False
 
     def _on_press(self, _window, _event) -> bool:
-        self._on_real_click()
+        self._close("a real mouse click")
         return True

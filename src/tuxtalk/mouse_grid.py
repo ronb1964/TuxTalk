@@ -271,7 +271,7 @@ def _start(beeps_on: bool, magnifier, seen: bool):
     command_notices kind) when it can't be shown, nothing said; (None,
     None) when it closed, after its note if it has one."""
     from . import mouse_grid_window
-    windows = mouse_grid_window.GridWindows(lambda: close("a real mouse click"), seen)
+    windows = mouse_grid_window.GridWindows(close, seen)
     session, refused = gtk_loop.call(_put_up, windows, beeps_on, magnifier)
     if refused:
         return None, refused

@@ -28,9 +28,9 @@ class FakeWindows:
     """The grid's windows: each move of the recording pointer since they
     showed is a motion event when it changes where the pointer is, as on X."""
 
-    def __init__(self, rig, on_real_click, seen=True):
+    def __init__(self, rig, close, seen=True):
         self.rig = rig
-        self.on_real_click = on_real_click
+        self.close = close
         self.seen = seen        # False: the windows draw nothing (click_at)
         self.showing = False
         self.drawn = []
@@ -187,8 +187,8 @@ def rig(pointer, monkeypatch):
     and notes it gave."""
     rig = Rig(pointer)
 
-    def windows(on_real_click, seen=True):
-        made = FakeWindows(rig, on_real_click, seen)
+    def windows(close, seen=True):
+        made = FakeWindows(rig, close, seen)
         rig.windows.append(made)
         return made
 
@@ -416,7 +416,7 @@ def test_cancel_closes_with_the_cancel_beep(rig):
 
 def test_a_real_mouse_click_closes_the_grid(rig):
     act("grid")
-    rig.windows[0].on_real_click()
+    rig.windows[0].close("a real mouse click")
     assert not mouse_grid.showing() and not rig.windows[0].showing
 
 
@@ -522,7 +522,7 @@ def test_a_click_waits_for_a_held_key_with_the_grid_up_then_clicks_the_spot(rig,
 
 def test_a_real_click_while_it_waits_for_a_held_key_cancels(rig, monkeypatch):
     act("grid")
-    _key_held_until_waited(monkeypatch, rig.windows[0].on_real_click)
+    _key_held_until_waited(monkeypatch, lambda: rig.windows[0].close("a real mouse click"))
     assert act("click", 5) is False
     assert rig.buttons() == [] and not mouse_grid.showing()
 
@@ -824,7 +824,7 @@ def _cant_place(rig, monkeypatch):
 @pytest.mark.parametrize("closing", [
     lambda rig, mp: act("cancel"),
     lambda rig, mp: rig.fire_timer(),
-    lambda rig, mp: rig.windows[0].on_real_click(),
+    lambda rig, mp: rig.windows[0].close("a real mouse click"),
     lambda rig, mp: esc(),
     lambda rig, mp: mouse_grid.close("another dictation"),
     lambda rig, mp: mouse_grid.close("a voice edit"),
@@ -853,7 +853,7 @@ def test_a_grid_that_closes_while_the_desktop_zooms_in_puts_the_zoom_back(rig, m
     """A real click as the zoom comes on: the close found nothing to put
     back yet, so the zoom that came on after it is put back too."""
     act("grid")
-    magnifier.while_zooming = rig.windows[0].on_real_click
+    magnifier.while_zooming = lambda: rig.windows[0].close("a real mouse click")
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
         act("zoom", 5)
     assert not mouse_grid.showing()
@@ -1028,7 +1028,7 @@ def test_a_real_click_as_soon_as_the_grid_shows_closes_it(rig, monkeypatch, when
         def show_then_click(func, *args):
             answer = call(func, *args)
             if func is mouse_grid._put_up and rig.windows[0].showing:
-                rig.windows[0].on_real_click()
+                rig.windows[0].close("a real mouse click")
             return answer
         monkeypatch.setattr(mouse_grid.gtk_loop, "call", show_then_click)
     else:
@@ -1036,7 +1036,7 @@ def test_a_real_click_as_soon_as_the_grid_shows_closes_it(rig, monkeypatch, when
 
         def click_then_look(self, after):
             if self.showing:
-                self.on_real_click()
+                self.close("a real mouse click")
             return real_pointer_since(self, after)
         monkeypatch.setattr(FakeWindows, "pointer_since", click_then_look)
     assert act("grid") is False

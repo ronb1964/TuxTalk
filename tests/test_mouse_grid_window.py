@@ -22,9 +22,9 @@ def windows(monkeypatch):
     """The grid's windows, on a screen taken for a composited desktop: Xvfb
     has no compositor, where the grid refuses to show."""
     monkeypatch.setattr(Gdk.Screen, "is_composited", lambda screen: True)
-    clicks = []
-    shown = mgw.GridWindows(lambda: clicks.append(1))
-    shown.clicks = clicks
+    closes = []
+    shown = mgw.GridWindows(closes.append)
+    shown.closes = closes
     yield shown
     shown.hide()
 
@@ -128,7 +128,18 @@ def test_a_real_click_on_the_grid_calls_back(windows):
     windows.show(Grid([mgw.monitors()[0]]))
     event = Gdk.Event.new(Gdk.EventType.BUTTON_PRESS)
     windows._windows[0].emit("button-press-event", event)
-    assert windows.clicks == [1]
+    assert windows.closes == ["a real mouse click"]
+
+
+def test_the_grid_closes_when_the_screens_change(windows):
+    """Its cells and the pointer's fit are the old layout's: a click waiting
+    for a held dictation key would land off the spot."""
+    windows.show(Grid([mgw.monitors()[0]]))
+    Gdk.Display.get_default().get_default_screen().emit("monitors-changed")
+    assert windows.closes == ["the screens changed"]
+    windows.hide()
+    Gdk.Display.get_default().get_default_screen().emit("monitors-changed")
+    assert windows.closes == ["the screens changed"]       # not watched once gone
 
 
 def test_motion_is_reported_in_root_coordinates(windows):
@@ -247,7 +258,7 @@ def test_unseen_the_windows_draw_nothing_but_still_cover_the_monitors(monkeypatc
     """A folder clicked by name needs the windows only to see where the
     pointer lands: drawn, the grid flashed up for it."""
     monkeypatch.setattr(Gdk.Screen, "is_composited", lambda screen: True)
-    unseen = mgw.GridWindows(lambda: None, seen=False)
+    unseen = mgw.GridWindows(lambda reason: None, seen=False)
     try:
         assert unseen.show(Grid(mgw.monitors())) is None
         window = unseen._windows[0]

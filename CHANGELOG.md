@@ -341,6 +341,8 @@ before 0.15.0, so older entries use that name.
 - On X11 desktops (Cinnamon, Xfce, MATE), "close window", "minimize window",
   "snap left" and the other commands for the window you're in act on the window
   you said them in, even if a click moved the focus while they ran.
+- The mouse grid closes when a screen is plugged in or unplugged, rather than clicking
+  where the old layout's cell was.
 
 ## [0.28.0] - 2026-12-11
 
