@@ -53,7 +53,6 @@
  },
  "test_files": {
   "test_chunking.py": 1403,
-  "test_voice_editing.py": 1500,
   "vm/checks_desktop_commands.py": 1497
  }
 }
