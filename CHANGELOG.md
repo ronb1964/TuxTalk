@@ -228,6 +228,10 @@ before 0.15.0, so older entries use that name.
   and a quoted snippet never puts its words in place of text that only
   looked like TuxTalk's own placeholder.
 
+- On Sway or Hyprland without TuxTalk's own keyboard (typing through
+  wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key
+  is still down, so the words no longer go out as shortcuts.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

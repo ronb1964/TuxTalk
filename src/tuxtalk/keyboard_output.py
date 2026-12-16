@@ -545,7 +545,12 @@ def _type_with_wtype(text: str) -> bool:
     the checks the keyboard's claim makes (only into the delivery's window,
     never a password field, not after Esc, and the delivery's last check).
     False when wtype couldn't start typing; StoppedPartway once it typed
-    some and failed or stalled: typing it all again would double that part."""
+    some and failed or stalled: typing it all again would double that part.
+    A Right Ctrl or Right Alt dictation key still down is waited out first,
+    as send_keys does: typed under it, the letters are shortcuts."""
+    wait = modifier_hotkeys.wait_while_held(focused_window.destination)
+    if wait is not None:
+        wait()
     check = checks_before_keys()
     if check is not None:
         check()

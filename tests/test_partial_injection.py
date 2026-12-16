@@ -111,6 +111,29 @@ def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
     assert ran == []
 
 
+def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet):
+    """Typed at a pause with Right Ctrl still held, the letters went out as
+    shortcuts (Ctrl+W closes the tab)."""
+    from tuxtalk import modifier_hotkeys, virtual_keyboard
+    order = []
+    monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
+    monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr(modifier_hotkeys, "wait_while_held",
+                        lambda destination: lambda: order.append("waited"))
+
+    class Wtype:
+        returncode = 0
+
+        def communicate(self, data, timeout):
+            order.append("typed")
+            return b"", b""
+    monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: Wtype())
+    keyboard_output.type_text_raw("hello")
+    assert order == ["waited", "typed"]
+
+
 # --- a terminal's paste falling back to typing --------------------------------
 
 def test_terminal_remainder_never_presses_a_plain_enter(monkeypatch, quiet):
