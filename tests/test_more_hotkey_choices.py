@@ -678,6 +678,28 @@ def test_a_stuck_key_let_go_and_pressed_again_is_waited_for(keyboard, stuck_righ
     assert keyboard.typed_keys() == [ecodes.KEY_A]
 
 
+def test_a_key_let_go_just_as_typing_gives_up_isnt_marked_stuck(keyboard, stuck_right_ctrl):
+    """Its release, read by the hotkey loop after typing's last look, used
+    to be undone by the stuck mark made from that look: the next dictation
+    then gave up on its own key at once."""
+    stuck_right_ctrl()
+    keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
+    gave_up_at = keyboard.clock.now
+    modifier_hotkeys._stuck.clear()
+    keyboard.clock.now = 0.0
+    looks_then = []
+
+    def pressed(look):
+        if keyboard.clock.now < gave_up_at:
+            return True
+        looks_then.append(look)
+        return len(looks_then) == 1               # typing's last look, then up
+    stuck_right_ctrl().pressed = pressed
+    assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a")
+    assert keyboard.typed_keys() == [ecodes.KEY_A]
+    assert not modifier_hotkeys.stuck()
+
+
 def test_a_dictation_stopped_by_a_stuck_key_stays_in_recent_dictations(
         keyboard, stuck_right_ctrl, monkeypatch):
     import numpy as np

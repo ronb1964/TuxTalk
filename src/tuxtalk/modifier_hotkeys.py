@@ -43,7 +43,10 @@ _hidden = (frozenset(), ())
 HELD_LIMIT_S = 30.0
 # Keys found stuck: the next keys give up at once while they stay down,
 # rather than each fallback (paste, then typing) waiting all over again.
+# Taken under _stuck_lock together with the sample that found the keys
+# down, so a release the hotkey loop reads in between isn't added back.
 _stuck = set()
+_stuck_lock = threading.Lock()
 # Right Ctrl or Right Alt when the keyboard options make it Compose, as
 # (code, with Shift) pairs (keyboard_layout.compose_keys), read when the
 # hotkey loop starts watching and after each dictation (read_compose_keys),
@@ -190,7 +193,8 @@ def note_released(code) -> None:
     """The hotkey loop read *code* come up. A key typing had found stuck
     isn't any more: the next typing waits for it again rather than giving
     up at once, also when it's down again by then (a stop tap held)."""
-    _stuck.discard(code)
+    with _stuck_lock:
+        _stuck.discard(code)
 
 
 def stuck() -> bool:
@@ -261,7 +265,7 @@ def wait_until_let_go(cancelled=lambda: False) -> None:
     give_up_at = time.monotonic() + HELD_LIMIT_S
     while (still := _held(keyboards, modifiers)) and not still & _stuck and not cancelled():
         if time.monotonic() >= give_up_at:
-            _note_stuck(still, "TuxTalk stopped waiting for it")
+            _note_stuck(lambda: _held(keyboards, modifiers), "TuxTalk stopped waiting for it")
             return
         time.sleep(0.02)
 
@@ -305,7 +309,7 @@ def wait_while_held(destination=None,
         while still := held():
             if still & _stuck or time.monotonic() >= give_up_at:
                 ctrl_kept.let_go()
-                _give_up(still, gave_up)
+                _give_up(held, gave_up)
             ctrl_kept.let_go(keyboards)     # if the real one is up already
             time.sleep(0.02)
         _stuck.clear()
@@ -494,18 +498,25 @@ def _guard_if_alone(keyboards) -> None:
         guard_alt_tap()
 
 
-def _note_stuck(held, what: str) -> None:
-    """Note the keys *held* as stuck, saying in the log what that stopped
-    (*what*) the first time."""
-    if not held & _stuck:
+def _note_stuck(held_now, what: str) -> bool:
+    """Note the keys *held_now()* finds down as stuck, saying in the log
+    what that stopped (*what*) the first time; False when none is down any
+    more. The keys are sampled again under the lock note_released takes: one
+    read coming up after an earlier sample would otherwise be marked stuck
+    after it was let go."""
+    with _stuck_lock:
+        held = held_now()
+        new = held and not held & _stuck
+        _stuck.update(held)
+    if new:
         names = " and ".join(sorted(_NAMES.get(code, str(code)) for code in held))
         logger.warning(f"{names} has been down for {HELD_LIMIT_S:g} s, so {what}")
-        _stuck.update(held)
+    return bool(held)
 
 
-def _give_up(held, what: str) -> None:
-    _note_stuck(held, what)
-    raise virtual_keyboard.GaveUp("key_held")
+def _give_up(held_now, what: str) -> None:
+    if _note_stuck(held_now, what):
+        raise virtual_keyboard.GaveUp("key_held")
 
 
 def right_alt_alone(event, dictation_keys, held_modifiers) -> bool:
