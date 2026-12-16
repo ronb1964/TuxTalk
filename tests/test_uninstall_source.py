@@ -225,8 +225,9 @@ def test_the_question_names_the_program_for_the_package_installs(home):
     assert "TuxTalk itself" not in uninstall.confirm_text(uninstall.find(home, "package"), 0)
 
 
-def test_the_package_installs_keep_their_words(home):
+def test_the_package_installs_keep_their_words(home, monkeypatch):
     """The packages' closing lines are as they were before system installs came in."""
+    monkeypatch.setattr(uninstall.shutil, "which", lambda name: "/usr/bin/" + name)
     for install_type, command in (("deb", "sudo apt remove tuxtalk"),
                                   ("rpm", "sudo dnf remove tuxtalk"),
                                   ("aur", "sudo pacman -R tuxtalk-appimage")):

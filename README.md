@@ -357,7 +357,7 @@ tuxtalk --uninstall                          # .deb, .rpm and AUR
 ```
 
 Removing only the package (`sudo apt remove tuxtalk`, `sudo dnf remove tuxtalk`,
-`sudo pacman -R tuxtalk-appimage`) takes the hotkey helper with it from 0.17 on,
+`sudo zypper remove tuxtalk`, `sudo pacman -R tuxtalk-appimage`) takes the hotkey helper with it from 0.17 on,
 but leaves your settings and the downloads in your home folder.
 
 <details>
@@ -374,7 +374,7 @@ sudo udevadm control --reload-rules
 ```
 
 Then remove the package if you installed one (`sudo apt remove tuxtalk`,
-`sudo dnf remove tuxtalk` or `sudo pacman -R tuxtalk-appimage`), and what's in
+`sudo dnf remove tuxtalk`, `sudo zypper remove tuxtalk` or `sudo pacman -R tuxtalk-appimage`), and what's in
 your home folder:
 
 ```bash

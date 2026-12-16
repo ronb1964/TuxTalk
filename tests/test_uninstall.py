@@ -558,11 +558,16 @@ def test_the_settings_line_shows_only_when_the_settings_folder_is_there(home):
     assert "Your settings" not in text
 
 
-def test_the_closing_message_says_how_to_finish_a_refused_package(home):
+@pytest.mark.parametrize("tools, command", [({"dnf", "zypper"}, "sudo dnf remove tuxtalk"),
+                                            ({"zypper"}, "sudo zypper remove tuxtalk")])
+def test_the_closing_message_says_how_to_finish_a_refused_package(home, monkeypatch,
+                                                                    tools, command):
+    """openSUSE, which has no dnf, was told to run dnf."""
+    monkeypatch.setattr(uninstall.shutil, "which", lambda name: name if name in tools else None)
     result = uninstall.Result(package_failed=True)
     text = uninstall.done_text(_find(home, "rpm"), delete_personal=True, delete_shared=True,
                                result=result)
-    assert "sudo dnf remove tuxtalk" in text
+    assert command in text
     assert "Log out" not in text
     assert uninstall.done_heading(result) == "TuxTalk couldn't remove everything"
 

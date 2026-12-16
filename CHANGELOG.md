@@ -241,6 +241,9 @@ before 0.15.0, so older entries use that name.
   nothing, as dictation does, and on Plasma's X11 session an edit in Kate
   is no longer refused as if you had switched windows.
 
+- On openSUSE, an uninstall that couldn't remove the package tells you to
+  run zypper, not dnf.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

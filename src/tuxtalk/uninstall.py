@@ -172,6 +172,7 @@ ICON_SIZES = ("256x256", "128x128", "64x64", "48x48", "32x32")
 # pacman says owns its files (Plan.system_package).
 PACKAGES = {"deb": "tuxtalk", "rpm": "tuxtalk", "aur": "tuxtalk-appimage"}
 # How the user removes a package the uninstall couldn't; pacman for the rest.
+# openSUSE has rpm without dnf (_remove_command).
 REMOVE_COMMANDS = {"deb": "sudo apt remove", "rpm": "sudo dnf remove"}
 # pacman, by install type. -s for the tuxtalk package (a system install):
 # without it its own AUR dependencies, hundreds of MB, stay behind as orphans;
@@ -953,15 +954,20 @@ def _venv_elsewhere_text(plan):
             "delete that folder if nothing else is in it.")
 
 
+def _remove_command(install_type):
+    """The command that removes a package of *install_type*, for the user to run."""
+    if install_type == "rpm" and not shutil.which("dnf") and shutil.which("zypper"):
+        return "sudo zypper remove"
+    return REMOVE_COMMANDS.get(install_type) or f"sudo {PACMAN_REMOVE[install_type]}"
+
+
 def _program_text(plan, result):
     """What the closing message says about the program itself when the
     uninstall didn't or couldn't remove it (Pango markup); None when it's
     gone. Nothing is named for deleting whole: a venv elsewhere and a prefix
     outside one may hold other programs."""
     if result.package_failed:
-        remove = (REMOVE_COMMANDS.get(plan.install_type)
-                  or f"sudo {PACMAN_REMOVE[plan.install_type]}")
-        command = f"{remove} {shlex.quote(plan.package)}"
+        command = f"{_remove_command(plan.install_type)} {shlex.quote(plan.package)}"
         return ("The package manager wouldn't remove the program itself (it may be "
                 f"busy with an update). Remove it later with:\n"
                 f"<tt>{GLib.markup_escape_text(command)}</tt>")
