@@ -144,12 +144,30 @@ def test_an_extension_running_on_a_german_french_or_spanish_desktop_is_seen_as_o
     does with the desktop's language; read in German it said the extension
     was off, and the tray icon showed beside the extension's (two menus)."""
     def cli(argv, **k):
+        assert argv == ["gnome-extensions", "info", UUID]
         english = (k.get("env") or {}).get("LC_ALL") == "C"
         return types.SimpleNamespace(
             returncode=0, stderr="",
-            stdout=f"{UUID}\n  Name: TuxTalk\n  {'State' if english else label}: ACTIVE\n")
-    monkeypatch.setenv("LANG", "de_DE.UTF-8")
+            stdout=f"{UUID}\n  Name: TuxTalk Diktat für Linux\n"
+                   f"  {'State' if english else label}: ACTIVE\n")
     monkeypatch.setattr(ge.subprocess, "run", cli)
+    assert ge.is_extension_enabled(UUID) is True
+
+
+def test_an_extension_whose_description_says_active_is_off_when_its_state_says_so(monkeypatch):
+    """Only the State line counts: the description is the author's text."""
+    monkeypatch.setattr(ge.subprocess, "run", lambda argv, **k: types.SimpleNamespace(
+        returncode=0, stderr="",
+        stdout=f"{UUID}\n  Description: State: ACTIVE in two clicks\n  State: INACTIVE\n"))
+    monkeypatch.setattr(ge, "is_enabled_in_shell", lambda uuid: True)
+    assert ge.is_extension_enabled(UUID) is False
+
+
+def test_an_answer_with_no_state_line_asks_the_shell(monkeypatch):
+    """A gnome-extensions that words its answer some other way isn't read as off."""
+    monkeypatch.setattr(ge.subprocess, "run", lambda argv, **k: types.SimpleNamespace(
+        returncode=0, stderr="", stdout=f"{UUID}\n  Enabled: Yes\n"))
+    monkeypatch.setattr(ge, "is_enabled_in_shell", lambda uuid: True)
     assert ge.is_extension_enabled(UUID) is True
 
 
