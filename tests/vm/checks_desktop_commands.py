@@ -827,11 +827,14 @@ def _stream_now(run, index):
 @check(SECTION, "volume_kept_after_sounds_come_back",
        "“volume down” sticks when the other sounds come back up")
 def volume_kept_after_sounds_come_back(run):
-    with _open_apps_on(run), run.settings_put_back("duck_audio"), \
+    """Said in a Type at pause recording, so it's acted on while the other
+    sounds are still turned down; with the hold key alone they come back at
+    key-up, before the words are read, and the check couldn't fail."""
+    with _open_apps_on(run), run.settings_put_back("duck_audio", "chunked_dictation"), \
             _output_restored(run) as why_not:
         if why_not:
             return Outcome("skip", why_not)
-        run.set_config(duck_audio=True)
+        run.set_config(duck_audio=True, chunked_dictation=True)
         run.sink_ready(fresh=True)
         run.vm.ssh(f"setsid -f timeout 25 pw-play ~/{REMOTE}/tone.wav "
                    "> /dev/null 2>&1 < /dev/null")
@@ -842,7 +845,15 @@ def volume_kept_after_sounds_come_back(run):
                 return Outcome("skip", "the playing tone's stream couldn't be read (pactl's "
                                "JSON output)")
             index, start = stream
-            _typed, _heard, mark = run.say("volume_down", wait=False)
+            mark = run.log_mark()
+            run.vm.key_down("f8")
+            try:
+                time.sleep(0.4)
+                run.play("volume_down")
+                run.wait_log(mark, "Voice command: volume down", "Voice command not done",
+                             timeout=15)
+            finally:
+                run.vm.key_up("f8")
             run.wait_log(mark, "sound(s) back", timeout=30)
             time.sleep(2)
             log = run.log_since(mark)
