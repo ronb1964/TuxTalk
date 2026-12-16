@@ -1,0 +1,124 @@
+# French translations for TuxTalk package.
+# Copyright (C) 2026 THE TuxTalk'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the TuxTalk package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TuxTalk\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 12:47-0500\n"
+"PO-Revision-Date: 2026-12-16 12:47-0500\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: history.py
+#, python-brace-format
+msgid "{hotkey} types the newest one again"
+msgstr "{hotkey} retape la plus récente"
+
+#: tray_items.py
+msgid "Resume Wake Word (paused)"
+msgstr "Reprendre le mot d'activation (en pause)"
+
+#: tray_items.py
+msgid "Pause Wake Word (listening)"
+msgstr "Mettre en pause le mot d'activation (à l'écoute)"
+
+#: tray_items.py
+#, python-brace-format
+msgid "Pause Wake Word (waiting: {state})"
+msgstr "Mettre en pause le mot d'activation (en attente : {state})"
+
+#: tray_items.py
+msgid "Turn Dictation On"
+msgstr "Activer la dictée"
+
+#: tray_items.py
+msgid "Turn Dictation Off"
+msgstr "Désactiver la dictée"
+
+#: tray_menu.py
+msgid "Pause Wake Word"
+msgstr "Mettre en pause le mot d'activation"
+
+#: tray_menu.py
+msgid "Loading the speech model..."
+msgstr "Chargement du modèle vocal..."
+
+#: tray_menu.py
+msgid "Fix a Word..."
+msgstr "Corriger un mot..."
+
+#: tray_menu.py
+msgid "Transcribe a File..."
+msgstr "Transcrire un fichier..."
+
+#: tray_menu.py
+msgid "Restart Service"
+msgstr "Redémarrer le service"
+
+#: tray_menu.py
+msgid "Preferences..."
+msgstr "Préférences..."
+
+#: tray_menu.py
+msgid "Voice Commands..."
+msgstr "Commandes vocales..."
+
+#: tray_menu.py
+msgid "Your Stats..."
+msgstr "Vos statistiques..."
+
+#: tray_menu.py
+msgid "Help..."
+msgstr "Aide..."
+
+#: tray_menu.py
+msgid "About TuxTalk..."
+msgstr "À propos de TuxTalk..."
+
+#: tray_menu.py
+msgid "Check for Updates..."
+msgstr "Rechercher des mises à jour..."
+
+#: tray_menu.py
+msgid "Quit TuxTalk"
+msgstr "Quitter TuxTalk"
+
+#: tray_menu.py
+msgid "Speech model: unknown"
+msgstr "Modèle vocal : inconnu"
+
+#: tray_menu.py
+msgid "Performance"
+msgstr "Performances"
+
+#: tray_menu.py
+msgid "Custom (opens Preferences)"
+msgstr "Personnalisé (ouvre les préférences)"
+
+#: tray_menu.py
+msgid "Recent Dictations"
+msgstr "Dictées récentes"
+
+#: tray_menu.py
+msgid "No dictations yet"
+msgstr "Aucune dictée pour l'instant"
+
+#: tray_menu.py
+msgid "Hover to read one, click it to copy, then press Ctrl+V"
+msgstr "Survolez une dictée pour la lire, cliquez pour la copier, puis appuyez sur Ctrl+V"
+
+#: tray_menu.py
+msgid "Clear History"
+msgstr "Effacer l'historique"
+
+#: tray_menu.py
+msgid "Copy"
+msgstr "Copier"

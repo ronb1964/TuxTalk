@@ -8,6 +8,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import tray_presets  # noqa: E402
+from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .tray_items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
 from .ui_style import add_screen_css  # noqa: E402
@@ -72,32 +73,32 @@ class TrayMenu:
         menu = Gtk.Menu()
         self.service_toggle = DictationItem(tray.toggle_service)
         # Shown only with wake words on (show_state).
-        self.wake_item = Gtk.MenuItem(label="Pause Wake Word")
+        self.wake_item = Gtk.MenuItem(label=tr("Pause Wake Word"))
         self.wake_item.connect("activate", tray.toggle_wake_mute)
-        self.engine_item = Gtk.MenuItem(label="Loading the speech model...")
+        self.engine_item = Gtk.MenuItem(label=tr("Loading the speech model..."))
         self.engine_item.set_sensitive(False)
 
         # Submenus
         performance_item = self._performance_submenu()
         history_item = self._history_submenu()
         # Top level, right under Recent Dictations, so it is easy to find.
-        fix_word_item = Gtk.MenuItem(label="Fix a Word...")
+        fix_word_item = Gtk.MenuItem(label=tr("Fix a Word..."))
         fix_word_item.connect("activate", lambda _w: tray.show_fix_word_dialog(0))
-        transcribe_item = Gtk.MenuItem(label="Transcribe a File...")
+        transcribe_item = Gtk.MenuItem(label=tr("Transcribe a File..."))
         transcribe_item.connect("activate", tray.open_transcribe_window)
 
         # For when something's wrong, so it sits with Help, not at the top.
-        restart_item = Gtk.MenuItem(label="Restart Service")
+        restart_item = Gtk.MenuItem(label=tr("Restart Service"))
         restart_item.connect("activate", tray.restart_service)
 
         # Action items. Preferences alone carries a gear so it is easy to spot.
-        prefs_item = _gear_menu_item("Preferences...")
-        voice_cmds_item = Gtk.MenuItem(label="Voice Commands...")
-        stats_item = Gtk.MenuItem(label="Your Stats...")
-        help_item = Gtk.MenuItem(label="Help...")
-        about_item = Gtk.MenuItem(label="About TuxTalk...")
-        updates_item = Gtk.MenuItem(label="Check for Updates...")
-        quit_item = Gtk.MenuItem(label="Quit TuxTalk")
+        prefs_item = _gear_menu_item(tr("Preferences..."))
+        voice_cmds_item = Gtk.MenuItem(label=tr("Voice Commands..."))
+        stats_item = Gtk.MenuItem(label=tr("Your Stats..."))
+        help_item = Gtk.MenuItem(label=tr("Help..."))
+        about_item = Gtk.MenuItem(label=tr("About TuxTalk..."))
+        updates_item = Gtk.MenuItem(label=tr("Check for Updates..."))
+        quit_item = Gtk.MenuItem(label=tr("Quit TuxTalk"))
         prefs_item.connect("activate", tray.open_preferences)
         voice_cmds_item.connect("activate", tray.show_voice_commands)
         stats_item.connect("activate", tray.open_preferences, "stats")
@@ -156,7 +157,7 @@ class TrayMenu:
                 self._presets_shown = (cfg, self._dotted_preset())
         except Exception as e:
             logger.error(f"Failed to update the model and device line: {e}")
-            relabel(self.engine_item, "Speech model: unknown")
+            relabel(self.engine_item, tr("Speech model: unknown"))
 
     # ----- Performance -----
 
@@ -164,7 +165,7 @@ class TrayMenu:
         """The Performance item, its submenu filled by fill_performance."""
         submenu = Gtk.Menu()
         self.preset_radios, self.preset_custom = self.fill_performance(submenu)
-        item = Gtk.MenuItem(label="Performance")
+        item = Gtk.MenuItem(label=tr("Performance"))
         item.set_submenu(submenu)
         return item
 
@@ -185,7 +186,7 @@ class TrayMenu:
 
         # Custom has the dot when the settings match no preset; it opens Preferences.
         menu.append(Gtk.SeparatorMenuItem())
-        custom = Gtk.RadioMenuItem(label="Custom (opens Preferences)", group=group)
+        custom = Gtk.RadioMenuItem(label=tr("Custom (opens Preferences)"), group=group)
         custom.connect("activate", self._on_custom)
         menu.append(custom)
         self._put_dot(radios, custom)
@@ -248,7 +249,7 @@ class TrayMenu:
         kept as the menu's history_item."""
         submenu = Gtk.Menu()
         self.fill_history(submenu)
-        self.history_item = Gtk.MenuItem(label="Recent Dictations")
+        self.history_item = Gtk.MenuItem(label=tr("Recent Dictations"))
         self.history_item.set_submenu(submenu)
         return self.history_item
 
@@ -299,11 +300,11 @@ class TrayMenu:
 
         entries = get_entries()
         if not entries:
-            empty = Gtk.MenuItem(label="No dictations yet")
+            empty = Gtk.MenuItem(label=tr("No dictations yet"))
             empty.set_sensitive(False)
             menu.append(empty)
         else:
-            hint = Gtk.MenuItem(label="Hover to read one, click it to copy, then press Ctrl+V")
+            hint = Gtk.MenuItem(label=tr("Hover to read one, click it to copy, then press Ctrl+V"))
             hint.set_sensitive(False)
             menu.append(hint)
             from .config import load_config
@@ -322,7 +323,7 @@ class TrayMenu:
                 entry.set_submenu(self._history_entry_submenu(text, index))
                 menu.append(entry)
             menu.append(Gtk.SeparatorMenuItem())
-            clear_item = Gtk.MenuItem(label="Clear History")
+            clear_item = Gtk.MenuItem(label=tr("Clear History"))
             clear_item.connect("activate", lambda _w: self._clear_history())
             menu.append(clear_item)
 
@@ -343,10 +344,10 @@ class TrayMenu:
             line_item.connect("activate", lambda _w, t=text: copy_dictation(t))
             submenu.append(line_item)
         submenu.append(Gtk.SeparatorMenuItem())
-        copy_item = Gtk.MenuItem(label="Copy")
+        copy_item = Gtk.MenuItem(label=tr("Copy"))
         copy_item.connect("activate", lambda _w, t=text: copy_dictation(t))
         submenu.append(copy_item)
-        fix_item = Gtk.MenuItem(label="Fix a Word...")
+        fix_item = Gtk.MenuItem(label=tr("Fix a Word..."))
         fix_item.connect("activate", lambda _w, i=index: self.tray.show_fix_word_dialog(i))
         submenu.append(fix_item)
         return submenu

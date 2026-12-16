@@ -1,0 +1,124 @@
+# German translations for TuxTalk package.
+# Copyright (C) 2026 THE TuxTalk'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the TuxTalk package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TuxTalk\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 12:47-0500\n"
+"PO-Revision-Date: 2026-12-16 12:47-0500\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: history.py
+#, python-brace-format
+msgid "{hotkey} types the newest one again"
+msgstr "{hotkey} tippt das neueste noch einmal"
+
+#: tray_items.py
+msgid "Resume Wake Word (paused)"
+msgstr "Aktivierungswort fortsetzen (pausiert)"
+
+#: tray_items.py
+msgid "Pause Wake Word (listening)"
+msgstr "Aktivierungswort pausieren (hört zu)"
+
+#: tray_items.py
+#, python-brace-format
+msgid "Pause Wake Word (waiting: {state})"
+msgstr "Aktivierungswort pausieren (wartet: {state})"
+
+#: tray_items.py
+msgid "Turn Dictation On"
+msgstr "Diktat einschalten"
+
+#: tray_items.py
+msgid "Turn Dictation Off"
+msgstr "Diktat ausschalten"
+
+#: tray_menu.py
+msgid "Pause Wake Word"
+msgstr "Aktivierungswort pausieren"
+
+#: tray_menu.py
+msgid "Loading the speech model..."
+msgstr "Das Sprachmodell wird geladen..."
+
+#: tray_menu.py
+msgid "Fix a Word..."
+msgstr "Ein Wort korrigieren..."
+
+#: tray_menu.py
+msgid "Transcribe a File..."
+msgstr "Eine Datei transkribieren..."
+
+#: tray_menu.py
+msgid "Restart Service"
+msgstr "Dienst neu starten"
+
+#: tray_menu.py
+msgid "Preferences..."
+msgstr "Einstellungen..."
+
+#: tray_menu.py
+msgid "Voice Commands..."
+msgstr "Sprachbefehle..."
+
+#: tray_menu.py
+msgid "Your Stats..."
+msgstr "Ihre Statistik..."
+
+#: tray_menu.py
+msgid "Help..."
+msgstr "Hilfe..."
+
+#: tray_menu.py
+msgid "About TuxTalk..."
+msgstr "Über TuxTalk..."
+
+#: tray_menu.py
+msgid "Check for Updates..."
+msgstr "Nach Updates suchen..."
+
+#: tray_menu.py
+msgid "Quit TuxTalk"
+msgstr "TuxTalk beenden"
+
+#: tray_menu.py
+msgid "Speech model: unknown"
+msgstr "Sprachmodell: unbekannt"
+
+#: tray_menu.py
+msgid "Performance"
+msgstr "Leistung"
+
+#: tray_menu.py
+msgid "Custom (opens Preferences)"
+msgstr "Benutzerdefiniert (öffnet die Einstellungen)"
+
+#: tray_menu.py
+msgid "Recent Dictations"
+msgstr "Letzte Diktate"
+
+#: tray_menu.py
+msgid "No dictations yet"
+msgstr "Noch keine Diktate"
+
+#: tray_menu.py
+msgid "Hover to read one, click it to copy, then press Ctrl+V"
+msgstr "Zum Lesen darauf zeigen, zum Kopieren anklicken, dann Strg+V drücken"
+
+#: tray_menu.py
+msgid "Clear History"
+msgstr "Verlauf löschen"
+
+#: tray_menu.py
+msgid "Copy"
+msgstr "Kopieren"

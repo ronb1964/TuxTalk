@@ -6,6 +6,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
+from .i18n import tr  # noqa: E402
+
 
 def themed_icon(*names):
     """The first of these icon names the current icon theme has, or None."""
@@ -30,10 +32,10 @@ def wake_item_label(wake_state):
     if wake_state == "off":
         return None
     if wake_state == "muted":
-        return "Resume Wake Word (paused)"
+        return tr("Resume Wake Word (paused)")
     if wake_state == "listening":
-        return "Pause Wake Word (listening)"
-    return f"Pause Wake Word (waiting: {wake_state})"
+        return tr("Pause Wake Word (listening)")
+    return tr("Pause Wake Word (waiting: {state})").format(state=wake_state)
 
 
 class DictationItem(Gtk.ImageMenuItem):
@@ -48,7 +50,7 @@ class DictationItem(Gtk.ImageMenuItem):
     only redraws; a click flips the state and calls on_toggle(item)."""
 
     def __init__(self, on_toggle):
-        super().__init__(label="Turn Dictation On")
+        super().__init__(label=tr("Turn Dictation On"))
         self._active = False
         self._on_toggle = on_toggle
         self._check_icon = themed_icon("object-select-symbolic", "emblem-ok-symbolic")
@@ -68,7 +70,7 @@ class DictationItem(Gtk.ImageMenuItem):
         self._on_toggle(self)
 
     def _redraw(self):
-        self.set_label("Turn Dictation Off" if self._active else "Turn Dictation On")
+        self.set_label(tr("Turn Dictation Off") if self._active else tr("Turn Dictation On"))
         if self._active and self._check_icon:
             self.set_image(Gtk.Image.new_from_icon_name(self._check_icon, Gtk.IconSize.MENU))
         else:

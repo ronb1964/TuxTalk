@@ -99,6 +99,7 @@ atexit.register(shutil.rmtree, _LOG_DIR, ignore_errors=True)
 # Only now: importing tuxtalk makes the log's file handler and runs the
 # rename migration, so the settings above must come first.
 from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
+from tuxtalk import i18n  # noqa: E402
 from tuxtalk import live_settings as live  # noqa: E402
 # The guards every test runs with (desktop_guards: off the user's desktop,
 # speakers and services), the fixtures the hotkey helper's tests, the hotkey
@@ -109,6 +110,9 @@ pytest_plugins = ["desktop_guards", "hotkey_helper_fakes", "hotkey_loop_fakes",
                   "desktop_fakes", "voice_command_rig", "graphics_card_fakes",
                   "compositor_fakes"]
 from tuxtalk import recording_state as rs  # noqa: E402
+
+# The windows' texts are checked in English, whatever the desktop's language.
+i18n.use("en")
 
 
 def _not_private(address):
