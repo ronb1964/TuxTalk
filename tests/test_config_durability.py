@@ -244,6 +244,16 @@ def test_a_damaged_commands_file_is_not_replaced_with_an_empty_one(commands_path
     assert commands_path.read_text() == damaged, "damaged file was overwritten"
 
 
+def test_a_damaged_commands_file_keeps_its_snippets_out_of_the_log(commands_path, caplog):
+    """The parser's message quotes the key it tripped on: a snippet the user
+    may not want in a log they share with a bug report."""
+    commands_path.write_text('[commands."my bank pin"]\n[commands."my bank pin"]\n')
+    with caplog.at_level("WARNING", logger=config.logger.name):
+        assert config.load_custom_commands() == {}
+    assert "Could not load the snippets" in caplog.text and "line 2" in caplog.text
+    assert "bank" not in caplog.text
+
+
 def test_commands_can_still_be_saved_after_the_file_is_repaired(commands_path):
     """The refusal must clear itself once the file reads cleanly again."""
     commands_path.write_text('[commands]\nbroken {{{\n')

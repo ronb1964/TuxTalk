@@ -536,8 +536,10 @@ def load_custom_commands() -> dict[str, str]:
         try:
             data = load_toml_file(CUSTOM_COMMANDS_PATH)
             commands = _text_snippets(data.get("commands", {}))
-        except Exception as e:
-            logger.warning(f"Could not load the snippets: {e}")
+        except (OSError, ValueError) as e:     # TOML's errors are ValueErrors
+            # Where, not the message: a parse error can quote a snippet.
+            where = f" at line {e.lineno}" if getattr(e, "lineno", None) else ""
+            logger.warning(f"Could not load the snippets: {type(e).__name__}{where}")
             # Preferences rebuilds its list from whatever this returns and
             # writes it back on every Apply/OK, so a bare {} would delete every
             # custom command. Mark the failure so the writer refuses.
@@ -547,7 +549,7 @@ def load_custom_commands() -> dict[str, str]:
 
 def custom_commands_unreadable() -> bool:
     """Whether the last load_custom_commands() found the file but couldn't
-    read it (a hand edit that broke it, say): the empty list it gave is not
+    read it (a hand edit that broke it, say): the empty dict it gave is not
     the user's, and saving is refused until the file is fixed."""
     return _commands_read_failed and os.path.exists(CUSTOM_COMMANDS_PATH)
 
