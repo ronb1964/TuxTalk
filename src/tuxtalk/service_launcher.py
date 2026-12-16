@@ -17,6 +17,8 @@ import sys
 import threading
 import time
 
+from .launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
+
 logger = logging.getLogger(__name__)
 
 # XWayland first: the recording indicator positions itself with
@@ -429,25 +431,6 @@ def release_desktop_hotkeys() -> None:
         tiling_hotkeys.release()
     except Exception as e:      # the quit goes on; the next start claims the keys afresh
         logger.info(f"Could not release the desktop's hotkeys: {e}")
-
-
-# The GDK_BACKEND the service's own (SERVICE_GDK_BACKEND) took the place of,
-# "" for none, kept in the service's environment.
-USERS_GDK_BACKEND = "TUXTALK_USERS_GDK_BACKEND"
-
-
-def with_users_gdk_backend(environ) -> dict:
-    """A copy of *environ* with the user's GDK_BACKEND in place of the
-    service's, from USERS_GDK_BACKEND, which is dropped: for a window or
-    app the service starts, as under XWayland a dropdown doesn't open on a
-    click. Outside the service, a plain copy."""
-    env = dict(environ)
-    if USERS_GDK_BACKEND in env:
-        users = env.pop(USERS_GDK_BACKEND)
-        env.pop("GDK_BACKEND", None)
-        if users:
-            env["GDK_BACKEND"] = users
-    return env
 
 
 def build_service_env(base_env=None):

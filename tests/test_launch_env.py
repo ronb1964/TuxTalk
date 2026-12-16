@@ -66,6 +66,10 @@ def test_cuda_hidden_by_tuxtalk_only():
     assert "CUDA_VISIBLE_DEVICES" not in env
     assert "TUXTALK_SET_CUDA_VISIBLE_DEVICES" not in env
     assert clean({"CUDA_VISIBLE_DEVICES": "1"})["CUDA_VISIBLE_DEVICES"] == "1"
+    # The user's own value, hidden by TuxTalk with no CUDA it could use.
+    hidden = clean({"CUDA_VISIBLE_DEVICES": "", "TUXTALK_SET_CUDA_VISIBLE_DEVICES": "1",
+                    "TUXTALK_USERS_CUDA_VISIBLE_DEVICES": "1"})
+    assert hidden == {"CUDA_VISIBLE_DEVICES": "1"}
 
 
 def test_certificate_list_set_by_tuxtalk_only():
@@ -128,3 +132,9 @@ def test_every_tuxtalk_process_turns_off_huggingfaces_xet_downloads():
                                " print(c.HF_HUB_DISABLE_XET)"],
         env=env, capture_output=True, text=True, timeout=60)
     assert out.stdout.strip() == "True", out.stderr
+
+
+def test_a_path_of_only_tuxtalks_folders_is_left_unset():
+    """Empty, it would search only the current folder for the app."""
+    env = clean({"APPDIR": "/tmp/.mount_TuxTa1", "PATH": "/tmp/.mount_TuxTa1/usr/bin"}, venv="")
+    assert "PATH" not in env

@@ -11,7 +11,6 @@ import sys
 from collections.abc import Mapping
 
 from . import SSL_CERT_FILE_SET_BY_TUXTALK
-from .service_launcher import with_users_gdk_backend
 
 # Set by TuxTalk or its launchers, never by the user's desktop.
 _TUXTALK_VARIABLES = (
@@ -23,6 +22,9 @@ _TUXTALK_VARIABLES = (
 # cuda_preload.py sets CUDA_VISIBLE_DEVICES='' and this beside it, so that a
 # value the user set themselves is told apart from TuxTalk's.
 CUDA_HIDDEN_BY_TUXTALK = "TUXTALK_SET_CUDA_VISIBLE_DEVICES"
+# The CUDA_VISIBLE_DEVICES the user had set when TuxTalk hid the cards, put
+# back for the programs it starts.
+USERS_CUDA_DEVICES = "TUXTALK_USERS_CUDA_VISIBLE_DEVICES"
 # Set beside CUDA_DEVICE_ORDER when TuxTalk set it (cuda_preload), so the
 # programs it starts keep CUDA's own card order.
 CUDA_ORDER_SET_BY_TUXTALK = "TUXTALK_SET_CUDA_DEVICE_ORDER"
@@ -33,6 +35,25 @@ _SET_BY_TUXTALK = (
     ("CUDA_DEVICE_ORDER", CUDA_ORDER_SET_BY_TUXTALK),
     ("SSL_CERT_FILE", SSL_CERT_FILE_SET_BY_TUXTALK),
 )
+
+
+# The GDK_BACKEND the service's own (service_launcher.SERVICE_GDK_BACKEND)
+# took the place of, "" for none, kept in the service's environment.
+USERS_GDK_BACKEND = "TUXTALK_USERS_GDK_BACKEND"
+
+
+def with_users_gdk_backend(environ) -> dict:
+    """A copy of *environ* with the user's GDK_BACKEND in place of the
+    service's, from USERS_GDK_BACKEND, which is dropped: for a window or
+    app the service starts, as under XWayland a dropdown doesn't open on a
+    click. Outside the service, a plain copy."""
+    env = dict(environ)
+    if USERS_GDK_BACKEND in env:
+        users = env.pop(USERS_GDK_BACKEND)
+        env.pop("GDK_BACKEND", None)
+        if users:
+            env["GDK_BACKEND"] = users
+    return env
 
 
 def _running_venv() -> str:
@@ -75,9 +96,13 @@ def clean(environ: Mapping[str, str], venv: str | None = None) -> dict[str, str]
         for root in ours:
             if name in env:
                 env[name] = _without_under(env[name], root)
-    if not env.get("LD_LIBRARY_PATH"):
-        env.pop("LD_LIBRARY_PATH", None)
+        # An empty PATH searches only the current folder; unset, the
+        # system's default is searched.
+        if not env.get(name):
+            env.pop(name, None)
     for name, marker in _SET_BY_TUXTALK:
         if environ.get(marker):
             env.pop(name, None)
+    if environ.get(CUDA_HIDDEN_BY_TUXTALK) and USERS_CUDA_DEVICES in environ:
+        env["CUDA_VISIBLE_DEVICES"] = environ[USERS_CUDA_DEVICES]
     return env

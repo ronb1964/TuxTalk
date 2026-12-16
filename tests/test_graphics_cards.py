@@ -218,6 +218,15 @@ def test_cuda_settings_an_earlier_tuxtalk_set_are_decided_afresh(monkeypatch):
     assert os.environ == {}
 
 
+def test_a_users_cuda_cards_tuxtalk_hid_come_back_for_the_next_process(monkeypatch):
+    from tuxtalk import cuda_preload, launch_env
+    monkeypatch.setattr(os, "environ", {
+        "CUDA_VISIBLE_DEVICES": "", launch_env.CUDA_HIDDEN_BY_TUXTALK: "1",
+        launch_env.USERS_CUDA_DEVICES: "1"})
+    cuda_preload._forget_what_tuxtalk_set()
+    assert os.environ == {"CUDA_VISIBLE_DEVICES": "1"}
+
+
 def test_cuda_settings_the_user_made_are_never_dropped(monkeypatch):
     from tuxtalk import cuda_preload
     users = {"CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": "1"}

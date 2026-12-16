@@ -14,7 +14,7 @@ import warnings
 from pathlib import Path
 
 from .config import get_data_dir
-from .launch_env import CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK
+from .launch_env import CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK, USERS_CUDA_DEVICES
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -43,6 +43,9 @@ def _forget_what_tuxtalk_set():
                              (CUDA_ORDER_SET_BY_TUXTALK, "CUDA_DEVICE_ORDER")):
         if os.environ.pop(marker, None):
             os.environ.pop(variable, None)
+    users = os.environ.pop(USERS_CUDA_DEVICES, None)
+    if users is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = users
 
 
 def _order_cards_by_pci_bus():
@@ -92,6 +95,8 @@ if not _cuda_lib_dir().exists():
         _has_gpu = False
 
     if not _has_gpu:
+        if "CUDA_VISIBLE_DEVICES" in os.environ:
+            os.environ[USERS_CUDA_DEVICES] = os.environ["CUDA_VISIBLE_DEVICES"]
         os.environ['CUDA_VISIBLE_DEVICES'] = ''
         os.environ[CUDA_HIDDEN_BY_TUXTALK] = '1'
         logger.info("No CUDA libraries found - forcing CPU-only mode")
