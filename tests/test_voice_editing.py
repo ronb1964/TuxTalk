@@ -9,7 +9,6 @@ import pytest
 
 from conftest import KeyEvent
 from tuxtalk import clipboard as cb
-from voice_edit_rig import FakeBoard
 from tuxtalk import keyboard_grab
 from tuxtalk import keyboard_devices
 from tuxtalk import keyboard_output
@@ -19,7 +18,7 @@ from tuxtalk import recording
 from tuxtalk import pipeline
 
 
-# --- 2. the AI engine edits -----------------------------------------------------------
+# --- the AI engine edits -----------------------------------------------------------
 
 import io
 import json
@@ -97,7 +96,7 @@ def test_the_engine_has_room_for_a_selection(monkeypatch):
     assert int(argv[argv.index("-c") + 1]) >= 4096
 
 
-# --- 3. the setting and the engine --------------------------------------------------
+# --- the setting and the engine --------------------------------------------------
 
 from tuxtalk import config
 from tuxtalk import hotkeys
@@ -170,7 +169,7 @@ def test_turning_one_off_keeps_the_engine_for_the_other(no_engine):
     assert live.ai_engine is engine and not engine.stopped.is_set()
 
 
-# --- 4. Shift + the dictation key, and the edit itself --------------------------------
+# --- Shift + the dictation key, and the edit itself --------------------------------
 
 from evdev import ecodes
 import numpy as np
@@ -581,7 +580,7 @@ def test_the_clipboard_comes_back_even_when_typing_fails(edit_env, monkeypatch):
     assert edit_env["put_back"] == 2        # the second look's, then the user's
 
 
-# --- 5. KDE and GNOME hold Shift + the keys back -----------------------------------------
+# --- KDE and GNOME hold Shift + the keys back -----------------------------------------
 
 from tuxtalk import kwin_hotkeys, gnome_hotkeys
 
@@ -1033,18 +1032,6 @@ def test_on_x11_the_selection_is_edited_as_on_wayland(edit_env, monkeypatch):
     assert edit_env["typed"] and edit_env["notices"] == []
 
 
-def test_a_clipboard_that_cannot_be_used_is_not_called_no_selection(monkeypatch):
-    board = FakeBoard()
-    board.install(monkeypatch)
-
-    def broken(text):
-        raise FileNotFoundError("wl-copy")
-    monkeypatch.setattr(cb, "_wl_copy_sensitive", broken)
-    with pytest.raises(cb.ClipboardUnavailable):
-        cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
-    assert board.data == b"what I copied"
-
-
 def test_the_edit_says_the_clipboard_could_not_be_used(edit_env, monkeypatch):
     def unavailable(send, **_):
         raise cb.ClipboardUnavailable("wl-copy failed")
@@ -1260,7 +1247,7 @@ def test_an_edit_says_whether_the_change_went_in(edit_env, monkeypatch, answer, 
 def test_an_edits_clipboard_restore_outlives_the_dictation_worker():
     """The restore a second after a pasted rewrite runs on a timer; made
     from the dictation worker, a daemon thread, it was one too, and quitting
-    meanwhile lost the user's clipboard (release re-check, Codex)."""
+    meanwhile lost the user's clipboard."""
     import threading
     made = []
     worker = threading.Thread(target=lambda: made.append(

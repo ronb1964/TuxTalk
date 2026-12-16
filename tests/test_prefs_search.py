@@ -230,14 +230,15 @@ def test_the_arrows_move_through_the_results_and_escape_comes_back(prefs_window)
     assert window.search.stack.get_visible_child_name() == "tabs"
 
 
-_OUTLINE = (0x8a, 0xb4, 0xf8, 255)         # the search's blue, opaque
+_BLUE = (0x8a, 0xb4, 0xf8)          # the search's blue
+_OUTLINE = (*_BLUE, 255)
 
 
 def _drawn(button, state):
     """A line of pixels down the middle of *button* as GTK draws its
-    background in *state*, each (red, green, blue, alpha) with the alpha
-    multiplied in. The state is set here, so where the test display's
-    pointer rests doesn't count."""
+    background in *state*, top to bottom, each (red, green, blue, alpha)
+    with the alpha multiplied in. The state is set here, so where the test
+    display's pointer rests doesn't count."""
     context = button.get_style_context()
     width, height = 200, 40         # the drawing's size, not the button's: unshown, it has none
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
@@ -246,8 +247,23 @@ def _drawn(button, state):
     Gtk.render_background(context, cairo.Context(surface), 0, 0, width, height)
     context.restore()
     surface.flush()
-    pixels = np.frombuffer(surface.get_data(), np.uint8).reshape(height, surface.get_stride() // 4, 4)
-    return [(r, g, b, a) for b, g, r, a in pixels[:, width // 2].tolist()]   # cairo's order is BGRA
+    # Cairo keeps a pixel as one native 32-bit number, alpha in the top byte.
+    pixels = np.frombuffer(surface.get_data(), np.uint32).reshape(height, surface.get_stride() // 4)
+    return [(p >> 16 & 255, p >> 8 & 255, p & 255, p >> 24) for p in pixels[:, width // 2].tolist()]
+
+
+def _tinted(pixel, alpha):
+    """Whether *pixel* is the search's blue at *alpha*, give or take
+    rounding."""
+    wanted = (*(c * alpha for c in _BLUE), 255 * alpha)
+    return all(abs(got - want) <= 1 for got, want in zip(pixel, wanted, strict=True))
+
+
+def _lit_as_chosen(column):
+    """Filled with the search's blue and outlined in it, two pixels deep at
+    the top and the bottom."""
+    return (_tinted(column[len(column) // 2], 0.18)
+            and column[:5].count(_OUTLINE) == 2 and column[-5:].count(_OUTLINE) == 2)
 
 
 def test_the_result_the_arrows_are_on_is_lit(prefs_window):
@@ -261,29 +277,27 @@ def test_the_result_the_arrows_are_on_is_lit(prefs_window):
         Gtk.main_iteration()
     first = window.search.buttons[0]
     assert window.window.get_focus() == first
-    assert first.get_state_flags() & Gtk.StateFlags.FOCUSED
+    assert _lit_as_chosen(_drawn(first, first.get_state_flags()))
 
 
 @pytest.mark.parametrize("pointer", [False, True])
 def test_the_result_enter_opens_is_lit_and_outlined_with_the_pointer_on_it_or_not(
         prefs_window, pointer):
-    """The result the keyboard is on is filled with the search's blue and
-    outlined in it; the pointer resting on it too changes neither."""
+    """The pointer resting on the result the keyboard is on too doesn't dim it."""
     window = prefs_window()
     search_for(window.search.box, "hotkey")
     state = Gtk.StateFlags.FOCUSED | (Gtk.StateFlags.PRELIGHT if pointer else 0)
-    column = _drawn(window.search.buttons[0], state)
-    assert _OUTLINE in column
-    assert abs(column[20][3] - 0.18 * 255) <= 1      # the fill
+    assert _lit_as_chosen(_drawn(window.search.buttons[0], state))
 
 
-def test_a_result_only_under_the_pointer_is_faintly_tinted_not_outlined(prefs_window):
+def test_a_result_under_the_pointer_is_faintly_tinted_and_the_rest_not_at_all(prefs_window):
     """A pointer resting on the list mustn't make a result look chosen."""
     window = prefs_window()
     search_for(window.search.box, "hotkey")
-    column = _drawn(window.search.buttons[0], Gtk.StateFlags.PRELIGHT)
-    assert _OUTLINE not in column
-    assert abs(column[20][3] - 0.07 * 255) <= 1
+    under_pointer = _drawn(window.search.buttons[0], Gtk.StateFlags.PRELIGHT)
+    assert _OUTLINE not in under_pointer
+    assert _tinted(under_pointer[len(under_pointer) // 2], 0.07)
+    assert set(_drawn(window.search.buttons[1], Gtk.StateFlags.NORMAL)) == {(0, 0, 0, 0)}
 
 
 def test_ctrl_f_puts_the_keyboard_in_the_box(prefs_window):

@@ -59,8 +59,8 @@ def test_a_clipboard_that_cant_be_read_after_ctrl_c_says_so_and_comes_back(monke
     """An app that took the clipboard with its Ctrl+C and doesn't answer is
     no "select some text first": copy_selection raises ClipboardUnavailable,
     which the edit tells as the clipboard that can't be used (see
-    test_the_edit_says_the_clipboard_could_not_be_used), and what the user
-    had copied goes back over the app's copy."""
+    test_voice_editing's test_the_edit_says_the_clipboard_could_not_be_used),
+    and what the user had copied goes back over the app's copy."""
     board = FakeBoard()
     board.install(monkeypatch)
     real_paste = cb._wl_paste
@@ -70,6 +70,18 @@ def test_a_clipboard_that_cant_be_read_after_ctrl_c_says_so_and_comes_back(monke
             raise OSError("wl-paste exited 1")
         return real_paste(mime)
     monkeypatch.setattr(cb, "_wl_paste", paste)
+    with pytest.raises(cb.ClipboardUnavailable):
+        cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
+    assert board.data == b"what I copied"
+
+
+def test_a_clipboard_that_cannot_be_used_is_not_called_no_selection(monkeypatch):
+    board = FakeBoard()
+    board.install(monkeypatch)
+
+    def broken(text):
+        raise FileNotFoundError("wl-copy")
+    monkeypatch.setattr(cb, "_wl_copy_sensitive", broken)
     with pytest.raises(cb.ClipboardUnavailable):
         cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     assert board.data == b"what I copied"
@@ -109,7 +121,7 @@ def test_copied_files_come_back_as_files(monkeypatch):
                         lambda data, mime, sensitive=False: written.append(mime) or board.write(data, mime))
     _, put_back = cb.copy_selection(board.ctrl_c, sleep=lambda s: None)
     put_back()
-    assert written[-1] == "text/uri-list"
+    assert written[-1] == "text/uri-list" and board.data == b"file:///home/ron/a.txt"
 
 
 def test_a_copied_whole_line_without_a_selection_is_not_a_selection(monkeypatch):
@@ -156,7 +168,7 @@ def test_an_app_without_primary_selection_keeps_a_line_selection(monkeypatch):
     assert text == "a triple-clicked line\n"
 
 
-def test_a_copied_link_stays_text(monkeypatch):
+def test_a_copied_link_stays_text():
     """A browser offers a link as text/uri-list and text; a file manager's copy is files."""
     assert cb.best_type(["text/uri-list", "text/plain;charset=utf-8"]) == "text/plain;charset=utf-8"
     assert cb.best_type(["text/uri-list", "x-special/gnome-copied-files", "text/plain"]) == "text/uri-list"

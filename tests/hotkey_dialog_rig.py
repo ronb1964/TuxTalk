@@ -1,7 +1,8 @@
 """The hotkey test window as its tests run it (test_hotkey_test_unreadable_keyboard,
 test_more_hotkey_choices): evdev keyboards, gamepads and mice on pipes, and the
-real dialog shown with the dictation service and the settings left alone."""
+real dialog shown with the dictation service and GNOME's keybindings stubbed."""
 import os
+import time
 from types import SimpleNamespace
 
 import evdev
@@ -70,16 +71,18 @@ def input_device(denied=(), queued=None):
 
 def run_dialog(monkeypatch, evdev_paths, during, denied=(), hotkeys=("F8", "F9"),
                queued=None):
-    """Run the real dialog, with the dictation service and the settings left
-    alone, and call *during(dialog)* while it is up. *hotkeys* are the
-    (hold, toggle) keys it starts with; *queued* as for input_device."""
+    """Run the real dialog, with the dictation service and GNOME's
+    keybindings stubbed, and call *during(dialog)* while it is up. *hotkeys*
+    are the (hold, toggle) keys it starts with, in place of the saved ones;
+    *queued* as for input_device."""
     monkeypatch.setattr(config, "load_config",
                         lambda: SimpleNamespace(hotkey=hotkeys[0], toggle_hotkey=hotkeys[1]))
     monkeypatch.setattr(gnome_keybindings, "disable_for_hotkey_test", lambda: None)
     monkeypatch.setattr(gnome_keybindings, "restore", lambda saved: None)
     monkeypatch.setattr(service_launcher, "stop_dictation_service", lambda force=False: None)
     monkeypatch.setattr(service_launcher, "find_service_pids", lambda: [])
-    monkeypatch.setattr(hkd.time, "sleep", lambda s: None)
+    # The dialog's own time only: time.sleep itself is every thread's.
+    monkeypatch.setattr(hkd, "time", SimpleNamespace(monotonic=time.monotonic, sleep=lambda s: None))
     monkeypatch.setattr(evdev, "list_devices", lambda: evdev_paths)
     monkeypatch.setattr(evdev, "InputDevice", input_device(denied=denied, queued=queued))
     monkeypatch.setattr(uinput_helper, "input_group_pending_restart", lambda: True)

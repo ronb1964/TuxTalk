@@ -22,11 +22,13 @@ class FakeGsettings:
         self.values = dict(values)
         self.fail_keys = set(fail_keys)
         self.sets = []
+        self.timeouts = []
 
     def run(self, cmd, **kwargs):
         _, action, schema, key, value = cmd
         assert action == "set" and schema == G.SCHEMA
         self.sets.append((key, value))
+        self.timeouts.append(kwargs.get("timeout"))
         if key in self.fail_keys:
             raise OSError("transient")
         self.values[key] = value
@@ -61,6 +63,13 @@ def test_restore_puts_both_back_and_removes_the_backup(wm_keys):
     G.restore(saved)
     assert wm_keys.values == {"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"}
     assert not wm_keys.backup.exists()
+
+
+def test_clearing_and_restoring_waits_at_most_five_seconds_a_key(wm_keys):
+    """The hotkey test window waits on these: a gsettings that hangs holds
+    it five seconds a key, not the ten an extension list may take."""
+    G.restore(G.disable_for_hotkey_test())
+    assert wm_keys.timeouts == [5] * 4
 
 
 def test_a_killed_test_is_repaired_at_the_next_start(wm_keys):
