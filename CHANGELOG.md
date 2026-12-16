@@ -237,6 +237,10 @@ before 0.15.0, so older entries use that name.
   keys yourself, and after a "delete everything" that failed partway, undo
   no longer counts back over text that may already be deleted.
 
+- Editing by voice gives the cancel beep when you tapped the key and said
+  nothing, as dictation does, and on Plasma's X11 session an edit in Kate
+  is no longer refused as if you had switched windows.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

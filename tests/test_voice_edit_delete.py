@@ -54,3 +54,12 @@ def test_a_delete_that_may_have_gone_says_so(monkeypatch):
     monkeypatch.setattr(voice_edit.notices, "edit_problem", lambda kind, beeps_on: told.append(kind))
     assert voice_edit._delete_selection("word", "org.kde.kwrite", None, False, None) is False
     assert told == ["delete_partway"]
+
+
+def test_one_app_named_with_and_without_its_domain_is_no_move(monkeypatch):
+    """KWin says "org.kde.kate" and X11 "kate": the edit was refused as if
+    the user had switched windows."""
+    monkeypatch.setattr(voice_edit.focused_window, "window_class", lambda: "kate")
+    assert voice_edit.focus_moved("org.kde.kate") is False
+    monkeypatch.setattr(voice_edit.focused_window, "window_class", lambda: "org.kde.dolphin")
+    assert voice_edit.focus_moved("org.kde.kate") is True

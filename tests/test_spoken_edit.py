@@ -581,3 +581,17 @@ def test_an_edit_right_after_the_last_says_to_try_again_in_a_moment(edit_env, mo
                                    None)
     assert edit_env["typed"] == []
     assert edit_env["notices"] == [edit_notices.NOTICES["clipboard_busy"]]
+
+
+def test_a_voice_edit_with_nothing_said_beeps_like_a_dictation(edit_env, monkeypatch):
+    """A Shift tap with no words did nothing at all, where the same tap for
+    a dictation gives the cancel beep."""
+    from tuxtalk import beeps
+    from tuxtalk.beeps import CANCEL_BEEP
+    played = []
+    monkeypatch.setattr(beeps, "beep", lambda on, *tone: played.append(tone))
+    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda audio, rate: True)
+    frames = [np.zeros(1600, dtype=np.int16).tobytes()]
+    voice_edit.transcribe_and_edit(frames, 16000, True, "", "type", rs.state.current.message,
+                                   None)
+    assert played == [CANCEL_BEEP] and edit_env["typed"] == []

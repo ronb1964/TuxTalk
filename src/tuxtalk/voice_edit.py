@@ -27,7 +27,7 @@ from . import (
 )
 from . import live_settings as live
 from . import recording_state as rs
-from .beeps import READY_BEEP
+from .beeps import CANCEL_BEEP, READY_BEEP
 from .logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
 from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class, is_word_processor
@@ -49,8 +49,9 @@ def focus_moved(focused_class, window=None) -> bool:
     now = focused_window.window_class()
     if now is None and focused_class is not None:
         logger.info("Voice edit: the focused window can't be found now, so it can't be checked")
-    # KWin lowercases the class and X11 doesn't (focused_window.same_window).
-    if (now or "").casefold() != (focused_class or "").casefold():
+    # KWin lowercases the class and X11 doesn't, and names some apps with
+    # their domain ("org.kde.kate" there, "kate" on X11): one app either way.
+    if focused_window.app_name(now or "") != focused_window.app_name(focused_class or ""):
         return True
     return window is not None and focused_window.changed((focused_class, window),
                                                          focused_window.look())
@@ -72,6 +73,9 @@ def transcribe_and_edit(frames, rec_sr, beeps_on, language, injection_mode, mess
     if rec_sr != engine.SAMPLE_RATE:
         audio_f32 = resampling.resample(audio_f32, rec_sr, engine.SAMPLE_RATE)
     if silence.is_speechless_tap(audio_f32, engine.SAMPLE_RATE):
+        # As a dictation with no speech does: a tap that did nothing says so.
+        logger.info("Voice edit: no speech in the recording")
+        beeps.beep(beeps_on, *CANCEL_BEEP)
         return
 
     if where is not None and focused_window.changed(where, focused_window.look()):

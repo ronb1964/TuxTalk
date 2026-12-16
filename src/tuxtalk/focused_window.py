@@ -171,7 +171,7 @@ def same_window(before, after) -> bool | None:
     # app under the same id is a report torn between two windows.
     if (class_a is not None and class_b is not None and class_a.casefold() != class_b.casefold()
             and not (id_a is not None and id_a == id_b
-                     and _app_part(class_a) == _app_part(class_b))):
+                     and app_name(class_a) == app_name(class_b))):
         return False
     if is_own(before) != is_own(after) and None not in (window_a or class_a, window_b or class_b):
         return False
@@ -180,7 +180,7 @@ def same_window(before, after) -> bool | None:
     return id_a == id_b
 
 
-def _app_part(wm_class: str) -> str:
+def app_name(wm_class: str) -> str:
     """The app's own name in a class: "kate" in "org.kde.kate", without case."""
     return wm_class.casefold().rsplit(".", 1)[-1]
 

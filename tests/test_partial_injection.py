@@ -268,3 +268,13 @@ def test_backspacing_over_a_phrase_forgets_where_a_voice_move_left_the_cursor(
     monkeypatch.setattr(rs.state, "nav_context", ("See you ", "at noon. "))
     assert delivery.erase_typed("at noon. ") is not stopped
     assert rs.state.nav_context is None
+
+
+def test_a_paste_without_wl_copy_says_why_in_the_log(monkeypatch, caplog):
+    """Auto mode quietly typed instead of pasting, with nothing in the log to
+    say wl-copy was missing."""
+    monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
+    monkeypatch.setattr(keyboard_output, "which", lambda name: None)
+    with caplog.at_level("INFO"):
+        assert keyboard_output.paste_text("hello") is False
+    assert "wl-copy isn't installed" in caplog.text

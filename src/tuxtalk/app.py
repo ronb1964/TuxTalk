@@ -305,7 +305,8 @@ def _start_dbus_stand_in(cfg):
         logger.info("D-Bus service started successfully (no tray running)")
         return service
     except Exception as e:
-        if type(e).__name__ == "NameExistsException":
+        from dbus.exceptions import NameExistsException     # dbus_service has loaded it
+        if isinstance(e, NameExistsException):
             # The normal case: the tray already owns the name.
             logger.info("The tray owns the D-Bus name; the service doesn't register its own")
         else:

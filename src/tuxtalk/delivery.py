@@ -209,13 +209,7 @@ def deliver_text(text: str, injection_mode: str, one_block: bool = False, *, whe
     # one over ssh, dash or Python's prompt runs the half-said command.
     acting = focused_window.acts_as(focused_class)
     text = line_breaks_for(text, acting)
-    # Determine injection method (auto mode does smart detection)
-    detection_start = time.time()
     actual_mode, reason = determine_injection_method(injection_mode)
-    detection_time = time.time() - detection_start
-    if detection_time > 0.1:
-        logger.warning(f"Injection method detection slow: {detection_time:.2f}s")
-
     injection_start = time.time()
 
     use_paste = (actual_mode == "paste")

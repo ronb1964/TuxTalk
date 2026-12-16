@@ -770,39 +770,41 @@ def paste_text(text: str) -> bool:
         logger.info("Paste unavailable: not a Wayland session — falling back to typing")
         return False
 
+    if not which("wl-copy"):
+        logger.info("Paste unavailable: wl-copy isn't installed, typing instead")
+        return False
     try:
-        if which("wl-copy"):
-            paste_start = time.time()
-            logger.info(f"TIMING: Starting paste operation for {len(text)} chars")
-            # Optionally keep what the user had copied, to put back afterwards
-            # (issue #7). Off by default: a dictation left on the clipboard can
-            # be re-pasted if it landed in the wrong window.
-            from . import clipboard
-            keeping = _keeping()
-            if keeping:
-                _keeper(clipboard.WaylandBoard).before_paste()
-            handed_off = False
-            try:
-                through_shell = _set_in_shell(text, keeping)
-                if not through_shell and not _wl_copy_dictation(text):
-                    return False
-                handed_off = True
-                setter = "GNOME Shell" if through_shell else "wl-copy"
-                set_time = time.time() - paste_start
-                logger.info(f"TIMING: {setter} set the clipboard in {set_time:.3f}s")
-                if not _send_paste(text, keeping, through_shell):
-                    return False
-                total_paste_time = time.time() - paste_start
-                logger.info(f"TIMING: Total paste operation time: {total_paste_time:.3f}s")
-                return True
-            finally:
-                # Restore even after a failed paste, so the user's clipboard
-                # isn't lost either way. A clipboard never set may still hold
-                # an earlier paste, whose restore before_paste() called off.
-                if keeping and handed_off:
-                    _clipboard_keeper.after_paste(text)
-                elif keeping:
-                    _clipboard_keeper.paste_failed()
+        paste_start = time.time()
+        logger.info(f"TIMING: Starting paste operation for {len(text)} chars")
+        # Optionally keep what the user had copied, to put back afterwards
+        # (issue #7). Off by default: a dictation left on the clipboard can
+        # be re-pasted if it landed in the wrong window.
+        from . import clipboard
+        keeping = _keeping()
+        if keeping:
+            _keeper(clipboard.WaylandBoard).before_paste()
+        handed_off = False
+        try:
+            through_shell = _set_in_shell(text, keeping)
+            if not through_shell and not _wl_copy_dictation(text):
+                return False
+            handed_off = True
+            setter = "GNOME Shell" if through_shell else "wl-copy"
+            set_time = time.time() - paste_start
+            logger.info(f"TIMING: {setter} set the clipboard in {set_time:.3f}s")
+            if not _send_paste(text, keeping, through_shell):
+                return False
+            total_paste_time = time.time() - paste_start
+            logger.info(f"TIMING: Total paste operation time: {total_paste_time:.3f}s")
+            return True
+        finally:
+            # Restore even after a failed paste, so the user's clipboard
+            # isn't lost either way. A clipboard never set may still hold
+            # an earlier paste, whose restore before_paste() called off.
+            if keeping and handed_off:
+                _clipboard_keeper.after_paste(text)
+            elif keeping:
+                _clipboard_keeper.paste_failed()
     except (virtual_keyboard.StoppedPartway, virtual_keyboard.GaveUp):
         raise       # the paste may have happened, or must not: nothing may deliver it now
     except Exception as e:
