@@ -24,7 +24,6 @@ import os
 from gi.repository import Gio, GLib
 
 from . import kwin_focus
-from .kwin_focus import load_and_start
 
 log = logging.getLogger(__name__)
 
@@ -188,7 +187,7 @@ def ask(build, plugin_name: str, path: str, timeout: float) -> bool | None:
         # A script left by an attempt that stopped halfway would make
         # loadScript refuse this one.
         _unload(bus, plugin_name)
-        load_and_start(bus, path, plugin_name)
+        kwin_focus.load_and_start(bus, path, plugin_name)
         had_window = answer.wait(timeout)
         if answer.error is not None:
             raise RuntimeError(f"KWin's {plugin_name} script failed: {answer.error}")

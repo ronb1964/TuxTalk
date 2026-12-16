@@ -11,6 +11,8 @@ returns errors per request.
 import ctypes
 from typing import NamedTuple
 
+XCB_ATOM_WM_CLASS = 67          # a predefined atom (xproto)
+
 
 class Cookie(ctypes.Structure):
     _fields_ = [("sequence", ctypes.c_uint)]

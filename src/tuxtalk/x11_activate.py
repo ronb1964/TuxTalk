@@ -19,9 +19,8 @@ import ctypes
 import logging
 import struct
 
-from .compositor_focus import XCB_ATOM_WM_CLASS
-from .xcb_ctypes import (free, geometry, get_image, get_property, intern_atom, randr_monitors,
-                         x11_root, xcb_lib)
+from .xcb_ctypes import (XCB_ATOM_WM_CLASS, free, geometry, get_image, get_property,
+                         intern_atom, randr_monitors, x11_root, xcb_lib)
 
 log = logging.getLogger(__name__)
 

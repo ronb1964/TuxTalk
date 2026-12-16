@@ -48,7 +48,8 @@ from .compositor_ipc import (I3_GET_TREE, TIMEOUT, hyprland_request, i3_request,
                              session_compositor)
 from .logger import FailureNotes, setup_logger
 from .single_instance import session_runtime_dir
-from .xcb_ctypes import get_property, intern_atom, window_owner_pid, x11_root, xcb_lib
+from .xcb_ctypes import (XCB_ATOM_WM_CLASS, get_property, intern_atom, window_owner_pid,
+                         x11_root, xcb_lib)
 
 logger = setup_logger(__name__)
 _failures = FailureNotes()      # asked before every typed chunk: each failure logged once
@@ -312,9 +313,6 @@ def _wayland_socket(env):
 
 
 # --- X11 ----------------------------------------------------------------------------
-
-XCB_ATOM_WM_CLASS = 67          # a predefined atom (xproto)
-
 
 def parse_wm_class(raw):
     """WM_CLASS holds the instance and class names, each ending in a NUL byte.
