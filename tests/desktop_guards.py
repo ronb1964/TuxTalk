@@ -1,7 +1,7 @@
 """The guards every test runs with that keep it off the user's desktop:
 no send countdown on screen, no password check over the accessibility bus,
-no explanation windows, no Hugging Face lookups, no hotkeys in the real
-KWin or X server, no commands to the user's TuxTalk or services, no sound,
+no explanation windows, no Hugging Face lookups, no reads of GNOME's
+settings, no hotkeys in the real KWin or X server, no commands to the user's TuxTalk or services, no sound,
 no browser and no media players. conftest loads this module as a pytest
 plugin, so every fixture here runs, a new one too.
 """
@@ -97,6 +97,15 @@ def _own_hub_cache(monkeypatch, tmp_path):
     not change what the next one finds."""
     import huggingface_hub.constants
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path / "hf-cache"))
+
+
+@pytest.fixture(autouse=True)
+def _no_real_gsettings_reads(monkeypatch):
+    """GNOME's and IBus's settings read as unset: a test reaching the
+    Ctrl+Space or shortcut checks would otherwise go by the computer's own
+    shortcuts and input methods. Tests that need answers set their own."""
+    from tuxtalk import gsettings
+    monkeypatch.setattr(gsettings, "read", lambda *args: "")
 
 
 @pytest.fixture(autouse=True)

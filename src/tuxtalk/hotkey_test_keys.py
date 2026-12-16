@@ -6,6 +6,7 @@ the names the settings use ("F8", "Right Ctrl"). Nothing here opens a
 window, so all of it can be tested without one.
 """
 from . import dictation_keys, secure_input
+from .combo_keys import LEFT_CTRL_SPACE
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
 from .i18n import tr
 
@@ -121,7 +122,6 @@ def evdev_key_action(event, held_modifiers, modifier_codes, code_to_name, pair=N
     if pair is None:
         return _key_action(event, held_modifiers, code_to_name)
     if combo_names is None:
-        from .combo_keys import LEFT_CTRL_SPACE
         combo_names = {LEFT_CTRL_SPACE.code: CTRL_SPACE}
     actions = [_combo_action(each, held_modifiers, pair, combo_names[each.code])
                if each.code in combo_names

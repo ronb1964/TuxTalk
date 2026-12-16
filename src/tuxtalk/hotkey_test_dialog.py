@@ -17,6 +17,7 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
+from . import combo_keys, config, gnome_keybindings, secure_input, service_launcher, uinput_helper
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
 from .hotkey_labels import layout_label
 from .i18n import tr
@@ -105,8 +106,6 @@ def _hotkey_test_notice(service_can_read):
     yet, or None when it can."""
     if service_can_read:
         return None
-    from tuxtalk import uinput_helper
-    from tuxtalk import secure_input
     if uinput_helper.input_group_pending_restart():
         return tr("TuxTalk can't read the keyboard yet. These keys will work "
                   "once you restart your computer to finish the typing setup.")
@@ -129,9 +128,7 @@ def _reading_notice(keyboards, keys):
     if not keyboards:
         return _hotkey_test_notice(False), False
     if all(getattr(k, "helper_keyboards", None) == 0 for k in keyboards):
-        from tuxtalk.uinput_helper import HELPER_SEES_NO_KEYBOARD
-        return f"{HELPER_SEES_NO_KEYBOARD}.", False
-    from tuxtalk import secure_input
+        return f"{uinput_helper.HELPER_SEES_NO_KEYBOARD}.", False
     version = next((k.helper_version for k in keyboards if hasattr(k, "helper_version")), None)
     if not secure_input.needs_update(version, keys):
         return None, False
@@ -166,11 +163,10 @@ def _stop_dictation_service():
     ran (gracefully, before setup): none should be. It would hear F8 and F9
     before the test can."""
     try:
-        from tuxtalk.service_launcher import find_service_pids, stop_dictation_service
-        if not find_service_pids():
+        if not service_launcher.find_service_pids():
             return
         logger.warning("A dictation service started during setup; stopping it")
-        stop_dictation_service(force=True)
+        service_launcher.stop_dictation_service(force=True)
     except Exception as e:
         logger.warning(f"Error killing service: {e}")
 
@@ -466,8 +462,7 @@ class HotkeyTestDialog:
         connection of its own (the one in *reading* carries its key
         reports), and tell GTK's thread when that changed: a keyboard
         plugged in, or the last one gone. Its hello said it only once."""
-        from tuxtalk.secure_input import keyboards_watched
-        count = keyboards_watched()
+        count = secure_input.keyboards_watched()
         if count is None:
             return              # gone a moment, or too old to say: as it was
         changed = [k for k in reading
@@ -488,7 +483,6 @@ class HotkeyTestDialog:
         """{name: combo_keys.ComboKey} for Left Ctrl+Space and the saved
         dictation keys that are combos (Alt+D): Change Key takes only the
         listed keys, so no other combo comes up during the test."""
-        from tuxtalk import combo_keys
         names = (CTRL_SPACE, self.config.hotkey, self.config.toggle_hotkey)
         combos = {name: combo_keys.parse(name) for name in names if name}
         return {name: combo for name, combo in combos.items() if combo}
@@ -498,7 +492,6 @@ class HotkeyTestDialog:
         key to _on_key on GTK's thread; this hears keys the desktop grabs
         before GTK sees them. A keyboard plugged in meanwhile is read too,
         as the service would. Closes the keyboards when done."""
-        from tuxtalk import combo_keys
         ecodes = self._evdev[1]
         reading = list(self.keyboards)  # its own; GTK's thread hears of it (_show_reading)
         logger.info(f"Hotkey test: reading {len(reading)} keyboard(s)")
@@ -550,14 +543,13 @@ class HotkeyTestDialog:
         """Save the keys the test ended with. Whatever closed the dialog, the
         settings never end up without a hotkey: the service then watches no
         key at all."""
-        from tuxtalk.config import save_changes
         hold, toggle = hotkeys_to_save(self.config, self.keys["hold"],
                                        self.keys["toggle"], confirmed)
         if (hold, toggle) == (self.config.hotkey, self.config.toggle_hotkey):
             return
         self.config.hotkey, self.config.toggle_hotkey = hold, toggle
         try:
-            save_changes(hotkey=hold, toggle_hotkey=toggle)
+            config.save_changes(hotkey=hold, toggle_hotkey=toggle)
         except Exception as e:
             # save_changes refuses to write when the settings file could
             # not be read; onboarding still moves on.
@@ -566,7 +558,6 @@ class HotkeyTestDialog:
     def run(self):
         """Show the test until Continue or close, then save the keys. True
         after Continue."""
-        from tuxtalk import gnome_keybindings
         # Clear GNOME's Alt+F8/Alt+F7 bindings before show_all(): GNOME may send a
         # synthetic F8 to whichever window has focus while it applies the change,
         # and that must not be this dialog. gnome_keybindings saves the originals
@@ -612,5 +603,4 @@ class HotkeyTestDialog:
 
 def show_hotkey_test_dialog():
     """Run the first-run hotkey test for the saved keys; True after Continue."""
-    from tuxtalk.config import load_config
-    return HotkeyTestDialog(load_config()).run()
+    return HotkeyTestDialog(config.load_config()).run()
