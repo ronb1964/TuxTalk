@@ -618,9 +618,10 @@ def _download_and_load(model_name, afresh, parent, load_options):
         return None
     if result is None:
         if load_failed and load_options["device"].lower() == "cuda":
-            # The files are in and the card couldn't take them (out of
-            # memory): "not downloaded" would have the caller swap the
-            # user's model for another one.
+            # The files are in and the card wouldn't load them: the
+            # caller's CUDA fallback (engine) takes it from here, where
+            # "not downloaded" would have it swap the user's model for
+            # another one.
             raise load_failed[0]
         # The window shows a failure's reason and waits for Close: a box only
         # when all it could say was "Failed".

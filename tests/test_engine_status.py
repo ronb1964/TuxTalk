@@ -109,6 +109,18 @@ def test_the_service_records_every_load_path(loads, model, device, cuda_fails, r
     assert loads(model, device, cuda_fails) == running
 
 
+def test_parakeet_with_cuda_saved_is_loaded_as_on_the_processor(monkeypatch):
+    """Parakeet runs on the processor whatever the saved device: a load that
+    fails after its download is the model fallback's to answer. Asked for
+    "cuda", the loader raised it as CUDA's, which stopped the service."""
+    from tuxtalk import config, model_helper
+    asked = []
+    monkeypatch.setattr(model_helper, "download_model_with_progress",
+                        lambda name, device, **k: asked.append(device) or "model")
+    engine.build(config.Settings(model="parakeet-v3", device="cuda"))
+    assert asked == ["cpu"]
+
+
 def test_whisper_on_cuda_loads_on_the_card_picked_in_preferences(monkeypatch):
     from tuxtalk import config, cuda_helper, graphics_cards, model_helper
     monkeypatch.setattr(engine, "_running_engine", None)
@@ -196,15 +208,31 @@ def test_a_card_out_of_memory_is_tried_again_at_the_next_start(cuda_fails_with):
     assert "smaller model" in text      # a model too big for the card fails the same way
 
 
+def test_a_card_still_full_after_power_saving_rests_isnt_said_again(cuda_fails_with,
+                                                                     monkeypatch):
+    """Power Saving loads the model again after each rest: the same notice
+    each time would say nothing new."""
+    from tuxtalk import config
+    cuda_fails_with(RuntimeError("CUDA failed with error out of memory"))
+    again = []
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: again.append(a))
+    engine.build(config.load_config())
+    assert engine._running_engine == ("large-v3", "cpu") and again == []
+
+
 @pytest.mark.parametrize("error,card_full", [
     (RuntimeError("CUDA failed with error out of memory"), True),
     (RuntimeError("CUDA_ERROR_OUT_OF_MEMORY"), True),
     (RuntimeError("cuBLAS failed with status CUBLAS_STATUS_ALLOC_FAILED"), True),
     (RuntimeError("CUDA failed to allocate memory"), True),
     (MemoryError(), False),
+    (MemoryError("out of memory"), False),
+    (RuntimeError("CPU out of memory"), False),
+    (RuntimeError("CUDA failed to allocate host memory"), False),
     (RuntimeError("std::bad_alloc"), False),
     (OSError("libcudart.so.12: cannot allocate memory in static TLS block"), False),
 ], ids=["out of memory", "CUDA's code", "cuBLAS", "failed to allocate", "MemoryError",
+        "MemoryError saying out of memory", "the processor's", "CUDA's host memory",
         "bad_alloc", "static TLS"])
 def test_only_the_cards_memory_running_out_keeps_cuda(cuda_fails_with, error, card_full):
     """The computer's own memory, or a library that won't load, isn't fixed
@@ -217,19 +245,24 @@ def test_only_the_cards_memory_running_out_keeps_cuda(cuda_fails_with, error, ca
 def test_out_of_memory_on_the_processor_too_tries_a_smaller_model(monkeypatch):
     """The card full, and the processor fallback out of memory as well:
     build_or_exit's fallback to a smaller downloaded model, not a stopped
-    service."""
+    service, and never to Large-v3, nearer in quality but bigger still."""
     from tuxtalk import config, cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr(model_helper, "is_model_cached_fast",
+                        lambda m: m in ("large-v3", "medium", "tiny"))
+    notices = []
+    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
 
     def download(name, device, **k):
-        raise RuntimeError("CUDA failed with error out of memory") if device == "cuda" \
-            else MemoryError()
+        if name == "medium":
+            raise RuntimeError("CUDA failed with error out of memory") if device == "cuda" \
+                else MemoryError()
+        return f"{name} on {device}"
     monkeypatch.setattr(model_helper, "download_model_with_progress", download)
-    with pytest.raises(engine.ModelWontLoad):
-        engine.build(config.Settings(model="large-v3", device="cuda"))
+    assert engine.build_or_exit(config.Settings(model="medium", device="cuda")) == "tiny on cuda"
+    assert notices[-1][0] == "Using Whisper Tiny for now"
 
 
 def test_a_card_cuda_cant_use_switches_to_the_processor_for_good(cuda_fails_with):

@@ -245,6 +245,10 @@ class ModelWontLoad(ModelUnavailable):
     this run only and the user's choice stays."""
 
 
+class ModelTooBig(ModelWontLoad):
+    """The speech model ran out of memory loading: only a smaller one may fit."""
+
+
 # Speech models from best quality to fastest. When the chosen model is not
 # downloaded, the service falls back to the downloaded model nearest to it here.
 _QUALITY_ORDER = ("large-v3", "parakeet-v3", "medium", "small", "base", "tiny")
@@ -286,16 +290,19 @@ def guard_large_v3_without_cuda(cfg):
         logger.info(f"Could not check large-v3's CUDA files: {e}")
 
 
-def _pick_fallback_model(wanted, downloaded, has_cuda):
+def _pick_fallback_model(wanted, downloaded, has_cuda, smaller=False):
     """The downloaded model closest in quality to *wanted*, or None.
 
     Ties go to the faster model. large-v3 is skipped unless it would run on
-    CUDA (*has_cuda*): on the processor it is too slow to use.
+    CUDA (*has_cuda*): on the processor it is too slow to use. With
+    *smaller* (*wanted* ran out of memory), only one below it in the order:
+    a bigger one wouldn't fit either.
     """
     rank = {m: i for i, m in enumerate(_QUALITY_ORDER)}
     target = rank.get(wanted, rank["small"])
     options = [m for m in downloaded
-               if m in rank and m != wanted and (m != "large-v3" or has_cuda)]
+               if m in rank and m != wanted and (m != "large-v3" or has_cuda)
+               and (not smaller or rank[m] > target)]
     if not options:
         return None
     return min(options, key=lambda m: (abs(rank[m] - target), -rank[m]))
@@ -331,7 +338,8 @@ def build_or_exit(settings: Settings):
             has_cuda = False
         wanted = settings.model
         downloaded = [m for m in VALID_MODELS if is_model_cached_fast(m)]
-        fallback = _pick_fallback_model(wanted, downloaded, has_cuda)
+        fallback = _pick_fallback_model(wanted, downloaded, has_cuda,
+                                        smaller=isinstance(e, ModelTooBig))
         if fallback is None:
             logger.warning(f"Dictation service stopping: {e}, and no other model is downloaded")
             print(f"{e}. Choose a model in Preferences to start dictating.", file=sys.stderr)
@@ -487,21 +495,21 @@ def build(settings: Settings):
         settings = Settings(**{**vars(settings), "device": "cpu"})
     settings = _without_missing_cuda(settings)
 
+    # Parakeet gets here only on the processor (the graphics route returned
+    # above), whatever the saved device says.
     on_cuda = settings.device.lower() == "cuda" and not is_parakeet(settings.model)
-    compute_type = "float16" if on_cuda else "int8"
+    where = "cuda" if on_cuda else "cpu"
     try:
         model = download_model_with_progress(
             settings.model,
-            device=settings.device,
-            compute_type=compute_type,
+            device=where,
+            compute_type="float16" if on_cuda else "int8",
             dialogs=gtk_loop.here(),
             device_index=_cuda_card(settings) if on_cuda else 0,
         )
         if model is None:
             raise ModelUnavailable(
                 f"The {settings.model} model was not downloaded (cancelled or failed)")
-        # Parakeet gets here only on the processor (the graphics route returned above).
-        where = "cpu" if is_parakeet(settings.model) else settings.device
         logger.info(f"Model loaded: {settings.model} on {where}")
         _record_engine(settings.model, where)
         return model
@@ -519,7 +527,7 @@ def build(settings: Settings):
         if out_of_memory(e):
             # The files are fine (nothing is downloaded again); a smaller
             # model may fit, for this run (build_or_exit).
-            raise ModelWontLoad(f"{settings.model} ran out of memory loading: {e}") from e
+            raise ModelTooBig(f"{settings.model} ran out of memory loading: {e}") from e
         raise
 
 
@@ -570,20 +578,23 @@ def _card_tried(settings):
 def _card_out_of_memory(error) -> bool:
     """Whether CUDA said the card's memory ran out: "CUDA failed with error
     out of memory", CUDA_ERROR_OUT_OF_MEMORY, cuBLAS's ALLOC_FAILED. Not the
-    computer's own memory (MemoryError, std::bad_alloc), nor a library that
-    couldn't be loaded ("cannot allocate memory in static TLS block"):
-    freeing the card wouldn't help those."""
+    computer's own memory (MemoryError, std::bad_alloc, "host" or "CPU"
+    memory), nor a library that couldn't be loaded ("cannot allocate memory
+    in static TLS block"): freeing the card wouldn't help those."""
     text = str(error).lower()
+    if isinstance(error, MemoryError) or "host" in text or "cpu" in text:
+        return False
     return ("out of memory" in text or "out_of_memory" in text or "alloc_failed" in text
             or ("cuda" in text and "failed to allocate" in text))
 
 
 def _cuda_failed_notice(picked_card, card_full):
-    """The title and text saying CUDA wasn't used. A *card_full* (out of
-    memory) is tried again the next time the model loads, so the way back is
-    to free it and restart, or a smaller model when nothing else uses it;
-    after any other failure the device is chosen again. A picked card is
-    named: another card or Automatic may work where it didn't."""
+    """The title and text saying CUDA wasn't used. With *card_full* (the
+    card out of memory) CUDA is tried again the next time the model loads,
+    so the way back is to free the card and restart, or a smaller model when
+    nothing else uses it; after any other failure the device is chosen
+    again. A picked card is named: another card or Automatic may work where
+    it didn't."""
     if card_full:
         return (f"{picked_card or 'The NVIDIA graphics card'} is out of memory",
                 "TuxTalk is using the processor for now. Close what else uses the card "
@@ -604,9 +615,10 @@ def _cpu_fallback_after_cuda(settings, error):
     (a game, another model held it), so the saved device stays and the next
     load tries the card again; any other failure would come back at every
     start, so the processor is saved. Out of memory on the processor too,
-    the model won't load at all (ModelWontLoad): build_or_exit tries a
+    the model won't load at all (ModelTooBig): build_or_exit tries a
     smaller one."""
     from .model_helper import BrokenModelFiles, download_model_with_progress, out_of_memory
+    was_running = _running_engine
     logger.error(f"CUDA error: {type(error).__name__}: {error}; falling back to the processor")
     logger.debug("CUDA traceback:", exc_info=error)
     try:
@@ -625,7 +637,7 @@ def _cpu_fallback_after_cuda(settings, error):
     except Exception as cpu_e:
         logger.error(f"CPU fallback failed: {cpu_e}")
         if out_of_memory(cpu_e):
-            raise ModelWontLoad(f"{settings.model} ran out of memory loading: {cpu_e}") from cpu_e
+            raise ModelTooBig(f"{settings.model} ran out of memory loading: {cpu_e}") from cpu_e
         raise
     if model is None:
         logger.error("CPU fallback failed: the model was not downloaded")
@@ -634,7 +646,10 @@ def _cpu_fallback_after_cuda(settings, error):
     logger.info("Model loaded on CPU (fallback from CUDA)")
     _record_engine(settings.model, "cpu")
     card_full = _card_out_of_memory(error)
-    notify_module.notify(*_cuda_failed_notice(_card_tried(settings), card_full))
+    # Power Saving loads the model again after each rest: a card still full
+    # was said already, when the processor took over the last time.
+    if not (card_full and was_running == (settings.model, "cpu")):
+        notify_module.notify(*_cuda_failed_notice(_card_tried(settings), card_full))
     if card_full:
         logger.info("The graphics card was out of memory; CUDA is tried again at the next load")
     else:

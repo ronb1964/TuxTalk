@@ -53,11 +53,12 @@ before 0.15.0, so older entries use that name.
 - When Whisper can't load on an NVIDIA card because its memory is full (a
   game or another AI model using it), TuxTalk uses the processor for now
   and keeps CUDA as your device, so the card is tried again the next time
-  the speech model loads. Before, the processor was saved as your device and
-  the notice didn't say the card was full; now it says to free the card and
-  choose Restart Service, or to pick a smaller model. A model just
-  downloaded that the card can't hold no longer makes TuxTalk switch to
-  another model and say it wasn't downloaded.
+  the speech model loads; before, the processor was saved for good. The
+  notice now says, once a session, that the card is full, and to free it
+  and choose Restart Service or pick a smaller model. A model that doesn't
+  fit on the processor either gives way to a smaller one you've downloaded,
+  never a bigger one, and one just downloaded is no longer taken for a
+  failed download.
 
 - When the speech engine fails on a dictation (Parakeet's graphics helper
   stopped, or the card ran out of memory), TuxTalk keeps the recording
