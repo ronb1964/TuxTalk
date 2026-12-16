@@ -691,7 +691,8 @@ def _ran_as_command(raw: str, job: _Job) -> bool:
                 # "remember that": the words fixed by hand in the last dictation.
                 or voice_commands.handle_remember(raw, job.beeps_on)
                 # "open Firefox", "new tab" (TuxTalk Labs). A phrase cut at a
-                # pause ends its recording when the command acted.
+                # pause ends its recording when the command acted: what was
+                # said after it is dropped, even once the key is up.
                 or voice_commands.handle_voice_action(
                     raw, job.beeps_on, job.message if job.chunk_role == "middle" else None)):
             return True

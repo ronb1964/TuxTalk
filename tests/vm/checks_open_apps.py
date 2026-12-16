@@ -346,6 +346,23 @@ def open_unknown_app(run):
                        typed=typed, screenshot=shot)
 
 
+def _inherited(run, program):
+    """What's wrong with the environment of the running *program*: a list of
+    problems, empty when it has none of TuxTalk's variables. No process, or
+    one whose environment can't be read, is a problem, not a clean start."""
+    answer = run.vm.ssh(
+        f"pid=$(pgrep -nf {_running(program)}) && [ -r /proc/$pid/environ ] "
+        f"|| {{ echo NOT_FOUND; exit 0; }}; "
+        f"tr '\\0' '\\n' < /proc/$pid/environ | grep -E '^({LEAKS})=|^{MOUNT_ON_A_PATH}'; "
+        "echo READ",
+        check=False).stdout
+    if "NOT_FOUND" in answer or "READ" not in answer:
+        return [f"couldn't find {program}'s process to read its environment"]
+    names = sorted(line.split("=", 1)[0] for line in answer.splitlines()
+                   if "=" in line)
+    return [f"{program} started with TuxTalk's {', '.join(names)}"] if names else []
+
+
 @check(SECTION, "open_gtk_app", "A Python or GTK app opened by voice starts clean")
 def open_gtk_app(run):
     program, phrase = next(((p, ph) for p, ph in GTK_APPS
@@ -372,20 +389,3 @@ def open_gtk_app(run):
             "environment and no AppImage folder on LD_LIBRARY_PATH or PATH. Its dropdowns "
             "are Ron's: Step 8's “Open apps by voice (Labs, from the AppImage)”.",
             screenshot=shot)
-
-
-def _inherited(run, program):
-    """What's wrong with the environment of the running *program*: a list of
-    problems, empty when it has none of TuxTalk's variables. No process, or
-    one whose environment can't be read, is a problem, not a clean start."""
-    answer = run.vm.ssh(
-        f"pid=$(pgrep -nf {_running(program)}) && [ -r /proc/$pid/environ ] "
-        f"|| {{ echo NOT_FOUND; exit 0; }}; "
-        f"tr '\\0' '\\n' < /proc/$pid/environ | grep -E '^({LEAKS})=|^{MOUNT_ON_A_PATH}'; "
-        "echo READ",
-        check=False).stdout
-    if "NOT_FOUND" in answer or "READ" not in answer:
-        return [f"couldn't find {program}'s process to read its environment"]
-    names = sorted(line.split("=", 1)[0] for line in answer.splitlines()
-                   if "=" in line)
-    return [f"{program} started with TuxTalk's {', '.join(names)}"] if names else []
