@@ -324,6 +324,23 @@ def test_without_a_model_setup_complete_does_not_say_ready(setup_complete):
     assert "TuxTalk is ready to use." in ready and "Start Using TuxTalk!" in ready
 
 
+def test_setup_complete_says_ready_only_after_a_restart_still_needed(setup_complete):
+    """Typing and the hotkeys work only after the restart the same window asks for."""
+    shown = setup_complete(needs_restart=True)
+    assert "TuxTalk is ready to use." not in shown
+    assert "TuxTalk is ready to use once your computer restarts." in shown
+
+
+def test_the_flatpaks_ready_screen_sends_it_to_the_desktops_shortcuts(setup_complete,
+                                                                      monkeypatch):
+    """The Flatpak's keys are the desktop's shortcut portal's to change."""
+    monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
+    shown = " ".join(setup_complete())
+    assert "System Settings → Keyboard → Shortcuts" in shown
+    assert "to change these keys" not in shown
+
+
 def test_the_ready_screen_names_the_key_the_user_chose(setup_complete, monkeypatch):
     """Not always F8: the hotkey test may have changed the key."""
     monkeypatch.setattr("tuxtalk.config.load_config",

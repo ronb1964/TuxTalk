@@ -535,15 +535,10 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
     if extension:
         from tuxtalk import extension_helper
 
-        def extension_download(progress_callback, cancel_event):
-            """Wrapper for extension installation with progress tracking."""
-            progress_callback("Installing GNOME extension...", 30)
-            success = extension_helper.install_extension()
-            if success:
-                progress_callback("Extension installed successfully!", 100)
-            else:
-                progress_callback("Installation failed", 0)
-            return success
+        def extension_download(progress_callback, _cancel_event):
+            # It can't be stopped part-way; its own steps say how it goes,
+            # and why it failed.
+            return extension_helper.install_extension(progress_callback)
 
         task = DownloadTask(
             name=EXTENSION_TASK,

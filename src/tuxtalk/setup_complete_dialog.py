@@ -9,7 +9,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
-from . import extension_helper
+from . import desktop_detect, extension_helper
 from .config import saved_hold_key
 from .logger import setup_logger
 from .message_box import show_message
@@ -56,7 +56,12 @@ def _ready_tips(is_flatpak):
         tips.append("📋 Typed into the wrong window? Press "
                     f"<b>{GLib.markup_escape_text(cfg.paste_last_hotkey)}</b> to type it again")
     where = GLib.markup_escape_text(extension_helper.menu_location())
-    tips.append(f"⚙️ Open the TuxTalk menu ({where}) to change these keys and more")
+    if is_flatpak:
+        # The desktop's shortcut settings hold the Flatpak's keys, not TuxTalk.
+        tips.append("⚙️ " + GLib.markup_escape_text(desktop_detect.flatpak_hotkey_hint()))
+        tips.append(f"⚙️ Open the TuxTalk menu ({where}) for everything else")
+    else:
+        tips.append(f"⚙️ Open the TuxTalk menu ({where}) to change these keys and more")
     # Onboarding turns on launch at login (appimage_copy._start_at_login) and
     # records it only once its file is written: say so, and where to turn it off.
     if getattr(cfg, "launch_at_login", False):
@@ -283,7 +288,8 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     Returns whether to open Your first dictation (tours.py) once dictation
     is on: a tickbox, ticked, when dictating can work straight away."""
     from .window_fit import fit_dialog_to_screen
-    dialog = Gtk.Dialog(title="TuxTalk - Ready!" if model_ready else "TuxTalk - Setup Complete")
+    ready_now = model_ready and not needs_restart
+    dialog = Gtk.Dialog(title="TuxTalk - Ready!" if ready_now else "TuxTalk - Setup Complete")
     dialog.set_border_width(0)
     fit_dialog_to_screen(dialog, _WIDTH, -1)  # auto-height, resizable; capped when realized
     dialog.set_position(Gtk.WindowPosition.CENTER)
@@ -294,7 +300,9 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
 
     vbox.pack_start(_centered('<span size="x-large"><b>Setup Complete!</b></span>'),
                     False, False, 0)
-    vbox.pack_start(_centered('TuxTalk is ready to use.' if model_ready else
+    ready = ('TuxTalk is ready to use.' if not needs_restart else
+             'TuxTalk is ready to use once your computer restarts.')
+    vbox.pack_start(_centered(ready if model_ready else
                               '<span color="#FF9800"><b>The speech model isn\'t downloaded '
                               'yet.</b>\nTuxTalk asks to download it when it starts.</span>',
                               top=4), False, False, 0)

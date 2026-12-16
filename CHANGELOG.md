@@ -215,6 +215,11 @@ before 0.15.0, so older entries use that name.
 - An AppImage update is checked again as it goes into ~/AppImages: a file
   swapped for the download after its checksum was checked never goes in.
 
+- Setup Complete says TuxTalk is ready once your computer restarts when it
+  still needs that restart, and in the Flatpak it says where your desktop
+  lets you change the dictation keys. A GNOME extension install that fails
+  during setup says why, not only "Installation failed".
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

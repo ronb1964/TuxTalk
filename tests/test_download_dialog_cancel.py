@@ -353,3 +353,19 @@ def test_a_screen_reader_can_tell_each_downloads_bar_and_cancel_apart():
              for t in (engine, model)]
     assert names == [("Cancel Graphics engine", "Graphics engine"),
                      ("Cancel Speech model", "Speech model")]
+
+
+def test_the_extension_task_shows_why_its_install_failed(monkeypatch):
+    """A checksum or turn-on failure read only "Installation failed"."""
+    from tuxtalk import download_progress_dialog, extension_helper
+    tasks, said = [], []
+    monkeypatch.setattr(UnifiedDownloadDialog, "run", lambda self: tasks.extend(self.tasks))
+
+    def install(report):
+        report("Could not verify the extension download", 0)
+        return False
+    monkeypatch.setattr(extension_helper, "install_extension", install)
+    download_progress_dialog.show_unified_download_dialog(extension=True)
+    assert tasks[0].download_func(lambda message, percent: said.append(message),
+                                  tasks[0].cancel_event) is False
+    assert said == ["Could not verify the extension download"]
