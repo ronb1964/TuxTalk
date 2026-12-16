@@ -7,6 +7,7 @@ import re
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
 from .word_cases import WORD
+from .written_numbers import format_times, join_letter_numbers
 
 # A line break in a dictation ("new line"). Typed, it's a Shift+Enter: a plain
 # Enter would send a chat message or run a terminal's half-typed command.
@@ -966,79 +967,6 @@ _FILE_EXTENSIONS = (
 )
 _RE_FILE_EXT = re.compile(rf"\.(?:{_FILE_EXTENSIONS})\b", re.IGNORECASE)
 
-# --- format_times and _join_letter_numbers ---
-# Fix the engines' mangled times: "11. 30 p. m." → "11:30 PM", "11 p. m." → "11 PM".
-# Minutes are optional, and AM/PM may be written "p. m.", "p. M.", "p.m.", "PM",
-# "a. m.", "a.m." or "AM" (any case or spacing). The trailing (?![A-Za-z]) stops
-# the AM/PM group from matching the start of ordinary words: "5 among us" and
-# "3 amazing" are not times.
-# Minutes may also come run together with the hour: Parakeet writes a spoken
-# "six forty-one p.m." as "6.41 p.m." one time and "641 p.m." the next. Only an
-# hour of 1-12 and minutes of 00-59 count, so "2000 pm" is left alone.
-_RE_TIME_FORMAT = re.compile(
-    r'\b(1[0-2]|0?[1-9])(?:[.:]\s*([0-5][0-9])|([0-5][0-9]))?'
-    r'\s+([Pp]\.?\s*[Mm]\.?|[Aa]\.?\s*[Mm]\.?)(?![A-Za-z])',
-    re.IGNORECASE
-)
-
-# "F eight" -> "F8", "B five A seven" -> "B5 A7": a capital letter and a
-# number name one thing (a key, a grid square, a seat, vitamin B12), so the
-# number stays a digit whatever "Write numbers as digits" does with eight on
-# its own. Parakeet writes "F8" one time and "F eight" the next. "A" and "I"
-# are words too ("A five minute walk"), so they are joined only beside
-# another pair ("B five A seven"). A lowercase "f" counts because Whisper
-# writes "f eight". A number counting the word after it is a quantity, not
-# part of a name: "plan B two weeks later" stays as said.
-_LETTER_NUMBERS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
-                   "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
-                   "ten": "10", "eleven": "11", "twelve": "12"}
-_COUNTED = r"(?i:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?|times)"
-_NUM = (r"((?i:" + "|".join(_LETTER_NUMBERS) + r")|\d{1,2})\b"
-        r"(?!\s+" + _COUNTED + r"\b)")
-_RE_LETTER_NUMBER = re.compile(r"(?<![\w'\u2019.-])([B-HJ-Zf])[ -]" + _NUM)
-_RE_A_I_AFTER_PAIR = re.compile(r"(\b[B-HJ-Z]\d{1,2})(\s+)([AI])[ -]" + _NUM)
-_RE_A_I_BEFORE_PAIR = re.compile(r"(?<![\w'\u2019.-])([AI])[ -]" + _NUM + r"(?=\s+[B-HJ-Z]\d)")
-
-
-def _letter_number(letter: str, number: str) -> str:
-    return letter.upper() + _LETTER_NUMBERS.get(number.lower(), number)
-
-
-def _join_letter_numbers(text: str) -> str:
-    text = _RE_LETTER_NUMBER.sub(lambda m: _letter_number(m.group(1), m.group(2)), text)
-    text = _RE_A_I_AFTER_PAIR.sub(
-        lambda m: m.group(1) + m.group(2) + _letter_number(m.group(3), m.group(4)), text)
-    return _RE_A_I_BEFORE_PAIR.sub(lambda m: _letter_number(m.group(1), m.group(2)), text)
-
-
-def _fix_time_ampm(m: re.Match) -> str:
-    """Normalize a matched time string to HH:MM AM/PM or HH AM/PM format.
-
-    The trailing period of "a.m." can double as the sentence's full stop, which
-    rewriting it to "AM" would drop. It is kept only when the abbreviation ends
-    the text. Mid-text it is left out: "9 a.m. We should be early" and "8 a.m.
-    Tuesday" look the same (the engines capitalize names as well as sentence
-    starts), and a wrong sentence break is worse than a missing full stop.
-    """
-    hour = m.group(1)
-    minute = m.group(2) or m.group(3)  # "6.41" / "641"; None if no minutes
-    raw_ampm = m.group(4)
-    ampm = re.sub(r'[\s.]', '', raw_ampm).upper()  # "p. m." / "p. M." → "PM"
-
-    following = m.string[m.end():].strip()
-    ends_sentence = raw_ampm.rstrip().endswith(".") and not following
-    tail = "." if ends_sentence else ""
-
-    if minute:
-        return f"{hour}:{minute} {ampm}{tail}"
-    return f"{hour} {ampm}{tail}"
-
-
-def format_times(text: str) -> str:
-    """Tidy every time in *text*: "7:15 p. m." -> "7:15 PM" (see _fix_time_ampm)."""
-    return _RE_TIME_FORMAT.sub(_fix_time_ampm, text)
-
-
 def _space_after_ender_repl(m: re.Match) -> str:
     """Insert a space after a sentence ender, except a period that belongs
     to the token around it (_dot_binds)."""
@@ -1327,7 +1255,7 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     text = _tidy_punctuation(text)
     # Times before the spacing and capitals, which would otherwise read the
     # "m." of "a. m." as a sentence end ("meet at 9 a. m. Tomorrow").
-    text = _join_letter_numbers(format_times(text))
+    text = join_letter_numbers(format_times(text))
     text = _space_sentences(text).replace(_GERMAN_CLOSE, "\u201c")
     text = _tidy_line_spaces(text)
     # Before the capitals, so they see "I'm" already right.

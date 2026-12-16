@@ -23,7 +23,8 @@ import re
 
 from .language_codes import locale_language
 from .logger import error_without_words
-from .normalize import LINE_BREAK, format_times
+from .normalize import LINE_BREAK
+from .written_numbers import format_times
 
 logger = logging.getLogger(__name__)
 

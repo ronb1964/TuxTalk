@@ -29,7 +29,7 @@ BRAIN = frozenset({
     "mouse_grid_model", "mouse_phrases", "normalize", "parakeet_bias", "resampling",
     "sentence_fit", "settings_schema", "silence", "spoken_numbers", "spoken_quotes", "undo",
     "voice_detector", "voice_edit_rules", "voice_navigation", "wake_spotter", "wake_words",
-    "word_cases", "word_spelling",
+    "word_cases", "word_spelling", "written_numbers",
 })
 
 # What only Linux (or Unix) has, or its desktop: GTK and GLib, D-Bus, the
