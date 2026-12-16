@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:53-0500\n"
+"POT-Creation-Date: 2026-12-16 14:57-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -614,6 +614,21 @@ msgstr "Bildschirmfoto gespeichert in {folder}"
 msgid "Screenshot saved"
 msgstr "Bildschirmfoto gespeichert"
 
+#: commands_cards.py
+#, python-brace-format
+msgid "<b>Labs</b>: the cards tagged Labs need {boxes} ticked in <b>Preferences → Labs</b>."
+msgstr "<b>Labs</b>: Die mit Labs markierten Karten brauchen {boxes}, angehakt unter <b>Einstellungen → Labs</b>."
+
+#: commands_cards.py
+#, python-brace-format
+msgid "Needs {box} ticked in Preferences → Labs"
+msgstr "Braucht {box}, angehakt unter Einstellungen → Labs"
+
+#: commands_cards.py
+#, python-brace-format
+msgid "{title}, needs Labs: {box}"
+msgstr "{title}, braucht Labs: {box}"
+
 #: commands_reference.py
 msgid "Voice editing"
 msgstr "Bearbeiten per Stimme"
@@ -625,6 +640,571 @@ msgstr "Markieren und bewegen per Stimme"
 #: commands_reference.py
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Apps, Fenster, Tasten und Maus per Stimme"
+
+#: commands_reference.py menu_window.py prefs.py
+msgid "Dictation"
+msgstr "Diktat"
+
+#: commands_reference.py
+msgid "Editing"
+msgstr "Bearbeiten"
+
+#: commands_reference.py
+msgid "Fixing"
+msgstr "Korrigieren"
+
+#: commands_reference.py
+msgid "Apps and Windows"
+msgstr "Apps und Fenster"
+
+#: commands_reference.py
+msgid "Keys and Web"
+msgstr "Tasten und Web"
+
+#: commands_reference.py
+msgid "Sound and System"
+msgstr "Ton und System"
+
+#: commands_reference.py
+#, python-brace-format
+msgid "a no-break space and {mark}, as French writes it"
+msgstr "ein geschütztes Leerzeichen und {mark}, wie man es im Französischen schreibt"
+
+#: commands_reference.py
+#, python-brace-format
+msgid "\"{own}\" (not {instead}); the English ways type \"{word}\""
+msgstr "„{own}“ (nicht {instead}); die englischen Formen schreiben „{word}“"
+
+#: commands_reference.py
+#, python-brace-format
+msgid "\"{word}\" (not {result})"
+msgstr "„{word}“ (nicht {result})"
+
+#: commands_reference.py
+msgid "Punctuation"
+msgstr "Satzzeichen"
+
+#: commands_reference.py
+msgid "Said on its own it goes on the end of what's there: \"Is it ready?\" then a period said alone makes \"Is it ready.\"; an exclamation mark after a question mark makes \"?!\""
+msgstr "Allein gesagt, kommt er ans Ende des Vorhandenen: „Is it ready?“, dann ein allein gesagter Punkt ergibt „Is it ready.“; ein Ausrufezeichen nach einem Fragezeichen ergibt „?!“"
+
+#: commands_reference.py
+msgid "quotes around what's between: quote hi quote → “hi”"
+msgstr "Anführungszeichen um das, was dazwischen steht: quote hi quote → “hi”"
+
+#: commands_reference.py
+msgid "Said as a word (\"a quote for the job\", \"to quote him\") it stays the word; a lone one otherwise is a plain \""
+msgstr "Als Wort gesagt („a quote for the job“, „to quote him“) bleibt es das Wort; ein einzelnes ergibt sonst ein einfaches \""
+
+#: commands_reference.py
+msgid "quotes around what's between, in English only: in German, <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
+msgstr "Anführungszeichen um das, was dazwischen steht, nur auf Englisch: auf Deutsch <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
+
+#: commands_reference.py
+msgid "„ (“ when said in English)"
+msgstr "„ (“, wenn auf Englisch gesagt)"
+
+#: commands_reference.py
+msgid "« and a no-break space, as French writes it"
+msgstr "« und ein geschütztes Leerzeichen, wie man es im Französischen schreibt"
+
+#: commands_reference.py
+msgid "\"unquote\" and \"end quote\" with no quote open stay the words (\"the end quote\")"
+msgstr "„unquote“ und „end quote“ ohne offenes Anführungszeichen bleiben die Wörter („the end quote“)"
+
+#: commands_reference.py
+msgid "“ (German's closing quote; ” when said in English)"
+msgstr "“ (das deutsche schließende Anführungszeichen; ” auf Englisch gesagt)"
+
+#: commands_reference.py
+msgid "a no-break space and »"
+msgstr "ein geschütztes Leerzeichen und »"
+
+#: commands_reference.py
+msgid "“next word”"
+msgstr "“nächstes Wort”"
+
+#: commands_reference.py
+msgid "a quote unquote expert → a “expert”"
+msgstr "a quote unquote expert → a “expert”"
+
+#: commands_reference.py
+msgid "“next word”, in English only: German says „in Anführungszeichen“ in everyday speech, so say <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
+msgstr "“nächstes Wort”, nur auf Englisch: Im Alltag sagt man „in Anführungszeichen“, also sagen Sie <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
+
+#: commands_reference.py
+msgid "– (a space each side)"
+msgstr "– (je ein Leerzeichen davor und danach)"
+
+#: commands_reference.py
+msgid "Brackets"
+msgstr "Klammern"
+
+#: commands_reference.py prefs_text.py
+msgid "Formatting"
+msgstr "Formatierung"
+
+#: commands_reference.py
+msgid "line break"
+msgstr "Zeilenumbruch"
+
+#: commands_reference.py
+msgid "a space in a terminal, where a line break would run the line"
+msgstr "ein Leerzeichen im Terminal, wo ein Zeilenumbruch die Zeile ausführen würde"
+
+#: commands_reference.py
+msgid "double line break"
+msgstr "doppelter Zeilenumbruch"
+
+#: commands_reference.py
+msgid "a space in a terminal"
+msgstr "ein Leerzeichen im Terminal"
+
+#: commands_reference.py
+msgid "period, then a double line break"
+msgstr "Punkt, dann ein doppelter Zeilenumbruch"
+
+#: commands_reference.py
+msgid "period, then a line break"
+msgstr "Punkt, dann ein Zeilenumbruch"
+
+#: commands_reference.py
+msgid "tab character (just <b>tab</b> is the word)"
+msgstr "Tabulatorzeichen (nur <b>tab</b> ist das Wort)"
+
+#: commands_reference.py
+msgid "tab character, in English only: mid-sentence „Tab drücken“ is everyday German („du könntest Tab drücken, um ...“)"
+msgstr "Tabulatorzeichen, nur auf Englisch: Mitten im Satz ist „Tab drücken“ Alltagsdeutsch („du könntest Tab drücken, um ...“)"
+
+#: commands_reference.py
+msgid "at the end: presses the Tab key, to the next box in a form (in Claude Desktop, four spaces)"
+msgstr "am Ende: drückt die Tab-Taste, zum nächsten Feld eines Formulars (in Claude Desktop vier Leerzeichen)"
+
+#: commands_reference.py
+msgid "Help → Writing → Filling in a form has the steps"
+msgstr "Hilfe → Schreiben → Ein Formular ausfüllen hat die Schritte"
+
+#: commands_reference.py
+msgid "three spaces"
+msgstr "drei Leerzeichen"
+
+#: commands_reference.py
+msgid "three spaces, in English only: German's „weicher Zeilenumbruch“ is a line break here, as in a word processor"
+msgstr "drei Leerzeichen, nur auf Englisch: „weicher Zeilenumbruch“ ist hier ein Zeilenumbruch, wie in einer Textverarbeitung"
+
+#: commands_reference.py
+msgid "at the end: types it, then presses Enter"
+msgstr "am Ende: schreibt es und drückt dann Enter"
+
+#: commands_reference.py
+msgid "It sends a chat message or runs a command. <b>literal press enter</b> types the words"
+msgstr "Das sendet eine Chatnachricht oder führt einen Befehl aus. <b>literal press enter</b> schreibt die Wörter"
+
+#: commands_reference.py
+msgid "Literal Words"
+msgstr "Wörter wörtlich"
+
+#: commands_reference.py
+#, python-brace-format
+msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>literal virgule</b> types \"virgule\", and <b>le mot virgule</b> types \"le mot virgule\"."
+msgstr "Sagen Sie <b>literal</b> vor einem Satzzeichen- oder Zeilenumbruch-Wort, um das Wort selbst zu schreiben: <b>literal comma</b> schreibt „comma“. Das geht mit: {words}. Mit <b>the word</b> davor wird das Wort mit „the word“ geschrieben, wie Sie es gesagt haben: <b>I don't like the word comma</b> schreibt „I don't like the word comma.“ <b>literal</b> vor einem Befehl aus Markieren und bewegen, Apps und Fenster, Tasten und Web oder Ton und System schreibt ebenfalls seine Wörter (<b>literal open Firefox</b>). Mit deutschen Sprachbefehlen macht <b>wörtlich</b> dasselbe am Anfang, nach einer Pause oder nach einem Zeilenumbruch oder Gedankenstrich: Mitten im Satz ist es das Alltagswort, also schreibt <b>Das meine ich wörtlich Ausrufezeichen</b> „Das meine ich wörtlich!“. Vor <b>Enter drücken</b> oder <b>Tab drücken</b> drückt es nie die Taste, wo immer es gesagt wird; <b>das Wort Komma</b> schreibt „das Wort Komma“. Auf Spanisch schreibt <b>literal coma</b> „coma“ und <b>la palabra coma</b> „la palabra coma“; auf Französisch schreibt <b>literal virgule</b> „virgule“ und <b>le mot virgule</b> „le mot virgule“."
+
+#: commands_reference.py
+msgid "a tab character"
+msgstr "ein Tabulatorzeichen"
+
+#: commands_reference.py
+msgid "the Tab key"
+msgstr "die Tab-Taste"
+
+#: commands_reference.py
+msgid "a line break"
+msgstr "ein Zeilenumbruch"
+
+#: commands_reference.py
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: commands_reference.py
+msgid "delete the last word you dictated"
+msgstr "das zuletzt diktierte Wort löschen"
+
+#: commands_reference.py
+msgid "delete back to the previous sentence"
+msgstr "bis zum vorigen Satz löschen"
+
+#: commands_reference.py
+msgid "delete back to the last line break"
+msgstr "bis zum letzten Zeilenumbruch löschen"
+
+#: commands_reference.py
+msgid "counted undo (1 to 10, in words or digits)"
+msgstr "gezähltes Rückgängig (1 bis 10, als Wort oder Ziffer)"
+
+#: commands_reference.py
+msgid "Clear the Whole Box"
+msgstr "Das ganze Feld leeren"
+
+#: commands_reference.py
+msgid "empty the whole box, including text TuxTalk didn't type; in a terminal, the line you're typing"
+msgstr "das ganze Feld leeren, auch Text, den TuxTalk nicht geschrieben hat; im Terminal die Zeile, die Sie gerade schreiben"
+
+#: commands_reference.py
+msgid "It presses Ctrl+A then Backspace; in a terminal, Ctrl+E then Ctrl+U"
+msgstr "Es drückt Strg+A und dann Rücktaste; im Terminal Strg+E und dann Strg+U"
+
+#: commands_reference.py
+msgid "Fixing a Word"
+msgstr "Ein Wort korrigieren"
+
+#: commands_reference.py
+msgid "open Fix a Word on what you just said, to teach TuxTalk the right spelling for next time"
+msgstr "„Ein Wort korrigieren“ für das gerade Gesagte öffnen, um TuxTalk die richtige Schreibweise für das nächste Mal beizubringen"
+
+#: commands_reference.py
+msgid "remember the names you fixed by hand in your last dictation, as Fix a Word would"
+msgstr "die Namen merken, die Sie in Ihrem letzten Diktat von Hand korrigiert haben, wie „Ein Wort korrigieren“ es täte"
+
+#: commands_reference.py
+msgid "Say it on its own, in the same window, after retyping the word there. It works where TuxTalk can read the text around the cursor, as fitting a dictation into the sentence does, and for now only with English among the languages you dictate in"
+msgstr "Sagen Sie es allein, im selben Fenster, nachdem Sie das Wort dort neu getippt haben. Es geht, wo TuxTalk den Text um den Cursor lesen kann, wie beim Einpassen eines Diktats in den Satz, und vorerst nur mit Englisch unter Ihren Diktiersprachen"
+
+#: commands_reference.py
+msgid "Changing Your Mind"
+msgstr "Sich umentscheiden"
+
+#: commands_reference.py
+#, python-brace-format
+msgid "Needs <b>Fix self-corrections with AI</b> turned on in Preferences → Text (a one-time download of about {ai_size}). English only, even with voice commands in another language"
+msgstr "Braucht <b>Selbstkorrekturen mit KI bereinigen</b>, eingeschaltet unter Einstellungen → Text (ein einmaliger Download von etwa {ai_size}). Nur auf Englisch, auch mit Sprachbefehlen in einer anderen Sprache"
+
+#: commands_reference.py
+msgid "correct yourself mid-sentence: \"meet at 3, no wait, 4\" → \"meet at 4\""
+msgstr "sich mitten im Satz korrigieren: „meet at 3, no wait, 4“ → „meet at 4“"
+
+#: commands_reference.py
+msgid "Editing by Voice"
+msgstr "Bearbeiten per Stimme"
+
+#: commands_reference.py
+msgid "the AI rewrites the selected text: hold Shift, then your dictation key, as you say it"
+msgstr "die KI schreibt den markierten Text neu: Halten Sie Shift und dann Ihre Diktiertaste, während Sie es sagen"
+
+#: commands_reference.py
+msgid "Help → Writing has the details"
+msgstr "Hilfe → Schreiben hat die Einzelheiten"
+
+#: commands_reference.py
+msgid "the same way, done exactly, without the AI"
+msgstr "genauso, exakt erledigt, ohne die KI"
+
+#: commands_reference.py
+msgid "each line a point, without the AI"
+msgstr "jede Zeile ein Punkt, ohne die KI"
+
+#: commands_reference.py
+msgid "One paragraph goes to the AI, which decides where the points are"
+msgstr "Ein einzelner Absatz geht an die KI, die entscheidet, wo die Punkte sind"
+
+#: commands_reference.py
+msgid "takes out just that, or the whole selection"
+msgstr "entfernt genau das oder die ganze Markierung"
+
+#: commands_reference.py
+msgid "presses the app's own shortcut, in LibreOffice and other word processors"
+msgstr "drückt das eigene Tastenkürzel der App, in LibreOffice und anderen Textverarbeitungen"
+
+#: commands_reference.py
+msgid "Font, size and color can't be changed by voice"
+msgstr "Schriftart, Größe und Farbe lassen sich nicht per Stimme ändern"
+
+#: commands_reference.py
+msgid "right after dictating, no keys: changes it"
+msgstr "direkt nach dem Diktat, ohne Tasten: ändert es"
+
+#: commands_reference.py
+msgid "at the end: typed already in that tone; alone: changes what was just typed"
+msgstr "am Ende: gleich in diesem Ton geschrieben; allein: ändert das gerade Geschriebene"
+
+#: commands_reference.py
+msgid "Also professional, casual and polite. Never sent automatically: read it first"
+msgstr "Auch professional, casual und polite. Nie automatisch gesendet: Lesen Sie es zuerst"
+
+#: commands_reference.py
+msgid "at the end: typed already in that tone; alone: changes what was just typed. In English only for now: there are no German tone words yet, and the English ones work with German on"
+msgstr "am Ende: gleich in diesem Ton geschrieben; allein: ändert das gerade Geschriebene. Vorerst nur auf Englisch: Es gibt noch keine deutschen Ton-Wörter, und die englischen funktionieren mit Deutsch"
+
+#: commands_reference.py
+msgid "Select and Move"
+msgstr "Markieren und bewegen"
+
+#: commands_reference.py
+msgid "select what you just said"
+msgstr "das gerade Gesagte markieren"
+
+#: commands_reference.py
+msgid "select on the screen"
+msgstr "auf dem Bildschirm markieren"
+
+#: commands_reference.py
+msgid "select from the cursor to there"
+msgstr "vom Cursor bis dorthin markieren"
+
+#: commands_reference.py
+msgid "move the cursor there"
+msgstr "den Cursor dorthin bewegen"
+
+#: commands_reference.py
+msgid "move the cursor"
+msgstr "den Cursor bewegen"
+
+#: commands_reference.py
+msgid "drop the selection"
+msgstr "die Markierung aufheben"
+
+#: commands_reference.py
+msgid "Apps"
+msgstr "Apps"
+
+#: commands_reference.py
+msgid "opens it, or brings its window to the front"
+msgstr "öffnet sie oder holt ihr Fenster nach vorn"
+
+#: commands_reference.py
+msgid "starts a second one"
+msgstr "startet eine zweite"
+
+#: commands_reference.py
+msgid "that copy of it, when you have more than one"
+msgstr "genau diese Kopie, wenn Sie mehrere haben"
+
+#: commands_reference.py
+msgid "the app your desktop uses for that"
+msgstr "die App, die Ihr Desktop dafür nutzt"
+
+#: commands_reference.py
+msgid "brings its window to the front"
+msgstr "holt ihr Fenster nach vorn"
+
+#: commands_reference.py
+msgid "closes its window (all of them); an app with unsaved work asks to save first"
+msgstr "schließt ihr Fenster (alle); eine App mit ungespeicherter Arbeit fragt zuerst nach dem Speichern"
+
+#: commands_reference.py
+msgid "its window, by name"
+msgstr "ihr Fenster, beim Namen"
+
+#: commands_reference.py
+msgid "Any app on the computer, by the name in its menu entry."
+msgstr "Jede App auf dem Computer, beim Namen aus ihrem Menüeintrag."
+
+#: commands_reference.py
+msgid "The Window You're In"
+msgstr "Das Fenster, in dem Sie sind"
+
+#: commands_reference.py
+msgid "closes it; an app with unsaved work asks to save first"
+msgstr "schließt es; eine App mit ungespeicherter Arbeit fragt zuerst nach dem Speichern"
+
+#: commands_reference.py
+msgid "hides it, fills the screen, or puts it back"
+msgstr "blendet es aus, füllt den Bildschirm oder stellt es wieder her"
+
+#: commands_reference.py
+msgid "fills that half of the screen"
+msgstr "füllt diese Hälfte des Bildschirms"
+
+#: commands_reference.py
+msgid "fills that quarter"
+msgstr "füllt dieses Viertel"
+
+#: commands_reference.py
+msgid "moves it to the middle"
+msgstr "verschiebt es in die Mitte"
+
+#: commands_reference.py
+msgid "moves it to your other screen (with two or more)"
+msgstr "verschiebt es auf Ihren anderen Bildschirm (bei zwei oder mehr)"
+
+#: commands_reference.py
+msgid "On GNOME these need TuxTalk's GNOME extension. Hyprland and Sway have no minimize or snapping; maximize fills the screen (on Sway, full screen), and center needs a floating window. COSMIC says they can't be done there."
+msgstr "Unter GNOME brauchen diese die GNOME-Erweiterung von TuxTalk. Hyprland und Sway haben kein Minimieren und kein Andocken; Maximieren füllt den Bildschirm (unter Sway Vollbild), und Zentrieren braucht ein schwebendes Fenster. COSMIC meldet, dass sie dort nicht gehen."
+
+#: commands_reference.py
+msgid "Clicking by Name"
+msgstr "Beim Namen klicken"
+
+#: commands_reference.py
+msgid "presses the button, link, tab or menu item called that in the window you're in"
+msgstr "drückt die Schaltfläche, den Link, den Reiter oder den Menüeintrag dieses Namens im Fenster, in dem Sie sind"
+
+#: commands_reference.py
+msgid "puts a number beside everything that can be clicked"
+msgstr "setzt eine Nummer neben alles, was sich anklicken lässt"
+
+#: commands_reference.py
+msgid "presses the thing with that number, while numbers show"
+msgstr "drückt das Element mit dieser Nummer, solange Nummern angezeigt werden"
+
+#: commands_reference.py
+msgid "takes the numbers down"
+msgstr "blendet die Nummern aus"
+
+#: commands_reference.py
+msgid "Two things with the same name each get a number: say the one you want. It works where apps tell the desktop's accessibility system what's in them (KDE and GNOME apps, Firefox, Chrome), with Preferences → Text → Fine-tuning → Turn on the desktop's accessibility; apps like Claude Desktop, VS Code and Discord show almost nothing, so use the mouse grid there. On GNOME it needs TuxTalk's GNOME extension, and on Wayland the numbers need XWayland (without it, \"click\" and a name still work). If nothing is called what you said, the words are typed."
+msgstr "Zwei Dinge mit demselben Namen bekommen je eine Nummer: Sagen Sie die gewünschte. Es geht, wo Apps dem Barrierefreiheitssystem des Desktops mitteilen, was sie enthalten (KDE- und GNOME-Apps, Firefox, Chrome), mit Einstellungen → Text → Feinabstimmung → Die Barrierefreiheit des Desktops einschalten; Apps wie Claude Desktop, VS Code und Discord zeigen fast nichts, also nehmen Sie dort das Mausraster. Unter GNOME braucht es die GNOME-Erweiterung von TuxTalk, und unter Wayland brauchen die Nummern XWayland (ohne es gehen „click“ und ein Name trotzdem). Heißt nichts so, wie Sie gesagt haben, werden die Wörter geschrieben."
+
+#: commands_reference.py
+msgid "The Mouse"
+msgstr "Die Maus"
+
+#: commands_reference.py
+msgid "numbers each part of the screen (a second screen carries on from 10)"
+msgstr "nummeriert jeden Teil des Bildschirms (ein zweiter Bildschirm macht ab 10 weiter)"
+
+#: commands_reference.py
+msgid "zooms into that part, with a new grid inside it"
+msgstr "zoomt in diesen Teil, mit einem neuen Raster darin"
+
+#: commands_reference.py
+msgid "clicks the middle of what the grid shows"
+msgstr "klickt in die Mitte dessen, was das Raster zeigt"
+
+#: commands_reference.py
+msgid "clicks that part straight away"
+msgstr "klickt sofort auf diesen Teil"
+
+#: commands_reference.py
+msgid "puts the pointer there without clicking"
+msgstr "setzt den Zeiger dorthin, ohne zu klicken"
+
+#: commands_reference.py
+msgid "moves the click dot a little (a number moves it more)"
+msgstr "verschiebt den Klickpunkt ein wenig (eine Zahl verschiebt ihn weiter)"
+
+#: commands_reference.py
+msgid "closes the grid"
+msgstr "schließt das Raster"
+
+#: commands_reference.py
+msgid "with no grid: clicks where the pointer is"
+msgstr "ohne Raster: klickt dort, wo der Zeiger ist"
+
+#: commands_reference.py
+msgid "Where the desktop's own zoom can be used (KDE, GNOME, Cinnamon) it zooms in about three times on the part you say, and goes back after the click. The pointer hides while the grid shows; a dot marks the spot. With no grid or click numbers showing, a bare number or <b>click</b> is typed as a word. The grid closes by itself after a minute, a click, Esc, or anything else you dictate. If the pointer can't be put exactly there, nothing is clicked."
+msgstr "Wo sich der Zoom des Desktops nutzen lässt (KDE, GNOME, Cinnamon), zoomt es etwa dreifach auf den genannten Teil und geht nach dem Klick zurück. Der Zeiger verschwindet, solange das Raster zu sehen ist; ein Punkt markiert die Stelle. Ohne Raster oder Klicknummern wird eine einzelne Zahl oder <b>click</b> als Wort geschrieben. Das Raster schließt sich nach einer Minute, einem Klick, Esc oder jedem anderen Diktat von selbst. Lässt sich der Zeiger nicht genau dorthin setzen, wird nichts geklickt."
+
+#: commands_reference.py
+msgid "Desktops"
+msgstr "Desktops"
+
+#: commands_reference.py
+msgid "hides the windows; say it again to bring them back"
+msgstr "blendet die Fenster aus; noch einmal sagen holt sie zurück"
+
+#: commands_reference.py
+msgid "every window at once, to pick one"
+msgstr "alle Fenster auf einmal, um eines zu wählen"
+
+#: commands_reference.py
+msgid "changes the desktop (one to nine)"
+msgstr "wechselt den Desktop (eins bis neun)"
+
+#: commands_reference.py
+msgid "sends the window you're in there"
+msgstr "schickt das Fenster, in dem Sie sind, dorthin"
+
+#: commands_reference.py
+msgid "On GNOME these need TuxTalk's GNOME extension. X11 desktops have all but show all windows. On Hyprland and Sway a desktop is a numbered workspace, and there's no show desktop or show all windows. COSMIC says they can't be done there."
+msgstr "Unter GNOME brauchen diese die GNOME-Erweiterung von TuxTalk. X11-Desktops haben alles außer show all windows. Unter Hyprland und Sway ist ein Desktop ein nummerierter Arbeitsbereich, und es gibt weder show desktop noch show all windows. COSMIC meldet, dass sie dort nicht gehen."
+
+#: commands_reference.py
+msgid "Tabs and Pages"
+msgstr "Tabs und Seiten"
+
+#: commands_reference.py
+msgid "in a browser or any app with tabs"
+msgstr "im Browser oder jeder App mit Tabs"
+
+#: commands_reference.py
+msgid "back, forward, reload"
+msgstr "zurück, vor, neu laden"
+
+#: commands_reference.py
+msgid "a screen at a time, or all the way"
+msgstr "einen Bildschirm weit oder ganz"
+
+#: commands_reference.py
+msgid "scrolls what's under the mouse pointer; a number scrolls more"
+msgstr "scrollt, was unter dem Mauszeiger ist; eine Zahl scrollt weiter"
+
+#: commands_reference.py
+msgid "opens the page's search"
+msgstr "öffnet die Suche der Seite"
+
+#: commands_reference.py
+msgid "Everyday Keys"
+msgstr "Alltägliche Tasten"
+
+#: commands_reference.py
+msgid "presses the key in the window you're in"
+msgstr "drückt die Taste im Fenster, in dem Sie sind"
+
+#: commands_reference.py
+msgid "One word alone (copy, paste, save) is typed: people say those as answers."
+msgstr "Ein einzelnes Wort (copy, paste, save) wird geschrieben: Man sagt diese auch als Antworten."
+
+#: commands_reference.py
+msgid "Addresses and Search"
+msgstr "Adressen und Suche"
+
+#: commands_reference.py
+msgid "opens the address; in a browser, in that tab"
+msgstr "öffnet die Adresse; im Browser in diesem Tab"
+
+#: commands_reference.py
+msgid "your browser's own search, in a new tab"
+msgstr "die Suche Ihres Browsers, in einem neuen Tab"
+
+#: commands_reference.py
+msgid "Sound and Music"
+msgstr "Ton und Musik"
+
+#: commands_reference.py
+msgid "louder or quieter; a number for more steps"
+msgstr "lauter oder leiser; eine Zahl für mehr Stufen"
+
+#: commands_reference.py
+msgid "turns the sound off or on"
+msgstr "schaltet den Ton aus oder an"
+
+#: commands_reference.py
+msgid "the player that's playing, or the paused one"
+msgstr "der Player, der gerade spielt, oder der pausierte"
+
+#: commands_reference.py
+msgid "in that player"
+msgstr "in diesem Player"
+
+#: commands_reference.py
+msgid "Lock, Screenshots and Help"
+msgstr "Sperren, Bildschirmfotos und Hilfe"
+
+#: commands_reference.py
+msgid "your desktop's own lock; the ready beep means it's locked"
+msgstr "die Sperre Ihres Desktops; der Fertig-Ton heißt, er ist gesperrt"
+
+#: commands_reference.py
+msgid "the whole screen, saved to your screenshots folder"
+msgstr "der ganze Bildschirm, im Ordner für Bildschirmfotos gespeichert"
+
+#: commands_reference.py
+msgid "just the window you're in (GNOME and COSMIC: pick it in the screenshot tool; not on Hyprland or Sway)"
+msgstr "nur das Fenster, in dem Sie sind (GNOME und COSMIC: im Bildschirmfoto-Werkzeug wählen; nicht unter Hyprland oder Sway)"
+
+#: commands_reference.py
+msgid "opens this list"
+msgstr "öffnet diese Liste"
 
 #: ctrl_space_clashes.py
 #, python-brace-format
@@ -2286,10 +2866,6 @@ msgstr "Dieser Desktop hat keinen Infobereich, daher ist dieses Fenster das TuxT
 #: menu_window.py
 msgid "Turn the dictation service on or off"
 msgstr "Den Diktierdienst ein- oder ausschalten"
-
-#: menu_window.py prefs.py
-msgid "Dictation"
-msgstr "Diktat"
 
 #: menu_window.py
 msgid "Add TuxTalk to the Top Bar..."
@@ -5723,10 +6299,6 @@ msgid "Download {model}"
 msgstr "{model} herunterladen"
 
 #: prefs_text.py
-msgid "Formatting"
-msgstr "Formatierung"
-
-#: prefs_text.py
 msgid "Use smart quotes (“ ”)"
 msgstr "Typografische Anführungszeichen („ “)"
 
@@ -8865,7 +9437,7 @@ msgstr "Schon gemerkt"
 
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or German, Spanish or French as well with Voice commands in set to Deutsch, Español or Français in Preferences → Dictation → Language."
-msgstr "Diktiertaste halten, Befehl sagen, loslassen. Die Befehle sind englische Wörter, egal in welcher Sprache Sie diktieren, oder auch deutsche, spanische oder französische, wenn Sprachbefehle auf unter Einstellungen → Diktat → Sprache auf Deutsch, Español oder Français steht."
+msgstr "Diktiertaste halten, Befehl sagen, loslassen. Die Befehle sind englische Wörter, egal in welcher Sprache Sie diktieren, oder auch deutsche, spanische oder französische, wenn „Sprachbefehle auf“ unter Einstellungen → Diktat → Sprache auf Deutsch, Español oder Français steht."
 
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in German and English: each row shows the German words first, and the English ones after them work just the same. A few rows are English only, and say so."

@@ -169,5 +169,6 @@ def _group_tabs():
     tabs.get_accessible().set_name(tr("Voice command groups"))
     for group in commands_reference.GROUPS:
         extra = SNIPPETS if group == commands_reference.DICTATION else None
-        tabs.append_page(commands_cards.group_page(group, extra), Gtk.Label(label=group))
+        tabs.append_page(commands_cards.group_page(group, extra),
+                         Gtk.Label(label=commands_reference.GROUP_TITLES[group]))
     return tabs

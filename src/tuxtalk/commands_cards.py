@@ -13,7 +13,9 @@ from gi.repository import Gtk
 
 from . import cards
 from . import commands_reference as ref
+from .i18n import tr
 from .logger import setup_logger
+from .plain_words import listed
 
 logger = setup_logger(__name__)
 
@@ -36,9 +38,9 @@ def labs_line(sections):
     boxes = dict.fromkeys(s.labs for s in sections if s.labs)
     if not boxes:
         return ""
-    need = " and ".join(f"<b>{cards.escape(box)}</b>" for box in boxes)
-    return (f"<b>Labs</b>: the cards tagged Labs need {need} ticked in "
-            "<b>Preferences → Labs</b>.")
+    need = listed([f"<b>{cards.escape(box)}</b>" for box in boxes])
+    return tr("<b>Labs</b>: the cards tagged Labs need {boxes} ticked in "
+              "<b>Preferences → Labs</b>.").format(boxes=need)
 
 
 def follow_settings(window, refresh):
@@ -112,7 +114,7 @@ def section_card(section, say_width, lang="en"):
     The card takes the keyboard focus, named for a screen reader by its
     heading and read out as its commands: its rows are labels no key reaches."""
     look, icon = GROUP_LOOK[section.group]
-    labs = (f"Needs {section.labs} ticked in Preferences → Labs"
+    labs = (tr("Needs {box} ticked in Preferences → Labs").format(box=section.labs)
             if section.labs else "")
     head, _labels = cards.card_head(section.title, look, icon, labs=labs)
     rows = cards.card_box(head)
@@ -128,7 +130,8 @@ def section_card(section, say_width, lang="en"):
     card = Gtk.EventBox(visible_window=False, can_focus=True)
     card.get_style_context().add_class("tt-card-focus")
     card.add(rows)
-    name = section.title + (f", needs Labs: {section.labs}" if section.labs else "")
+    name = (tr("{title}, needs Labs: {box}").format(title=section.title, box=section.labs)
+            if section.labs else section.title)
     card.get_accessible().set_name(name)
     card.get_accessible().set_description(spoken(section, lang))
     return card
@@ -173,7 +176,7 @@ def all_groups_page(title, intro, outro, found):
     found[(ref.GROUPS[0], EXAMPLES_TITLE)] = (examples, examples)
     children = [cards.page_title(title), intro_text]
     for group in ref.GROUPS:
-        children.append(cards.group_title(group, GROUP_LOOK[group][0])[0])
+        children.append(cards.group_title(ref.GROUP_TITLES[group], GROUP_LOOK[group][0])[0])
         children.extend(_group_children(group, say_width, found))
     children.append(examples)
     return cards.page(children)
