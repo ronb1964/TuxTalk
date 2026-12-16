@@ -424,20 +424,16 @@ def program_missing(exec_cmd) -> bool:
 
 
 def repair_stale_appimage_autostart() -> bool:
-    """Point an existing launch-at-login entry at the installed AppImage.
-
-    Entries written by older setups launch whichever AppImage the user ran
-    setup from, usually the one in ~/Downloads: an old version, one deleted
-    when Downloads is cleaned, or (on Ubuntu 26.04) one that needs libfuse2
-    and never starts. TuxTalk then silently stops starting at login.
+    """Point an existing launch-at-login entry at the installed AppImage:
+    older setups' entries start the AppImage setup ran from, usually one in
+    ~/Downloads (an old version, one since deleted, or one needing libfuse2
+    on Ubuntu 26.04), and TuxTalk silently stopped starting at login.
 
     Only the AppImage repairs, only when the installed copy exists, and only
-    an enabled entry that launches some other TuxTalk AppImage or a program
-    that isn't there (a source install's venv since deleted), as
-    desktop_launcher.repair_stale_launcher does for the menu. Disabled
-    entries, the dev version, .deb/.rpm and Flatpak installs are never
-    touched. Returns True if the entry was rewritten.
-    """
+    an enabled entry that starts some other TuxTalk AppImage or a program
+    that isn't there (a deleted source venv), as
+    desktop_launcher.repair_stale_launcher does for the menu. True if the
+    entry was rewritten."""
     from . import config
     if installation.get_install_type() != "appimage":
         return False
