@@ -83,6 +83,10 @@ before 0.15.0, so older entries use that name.
   Recent Dictations goes only to GNOME Shell, for TuxTalk's menu in the
   top bar, never to another program that asks for it.
 
+- On GNOME, Check for Updates in the TuxTalk menu with no internet
+  connection says the check failed and why. It said nothing, and the menu
+  showed "Checking..." for half a minute.
+
 - A word or two put into the middle of a sentence now loses its capital by
   the language of that sentence, English or German. On its own a word
   doesn't tell the speech model its language: Whisper heard "ganz" as

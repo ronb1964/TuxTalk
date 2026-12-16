@@ -580,12 +580,14 @@ class TuxTalkDBusService(dbus.service.Object):
                         and hasattr(self.app, "show_update_result")):
                     self.app.show_update_result(result)
 
-                # Also emit the signal so the extension can update its own state/icon.
+                # Also emit the signal so the extension can update its own
+                # state/icon. A check that failed has no latest version
+                # (None), which a D-Bus string can't carry.
                 GLib.idle_add(
                     self.UpdateCheckComplete,
                     result.get("success", False),
-                    result.get("current_version", "unknown"),
-                    result.get("latest_version", "unknown"),
+                    result.get("current_version") or "unknown",
+                    result.get("latest_version") or "unknown",
                     result.get("update_available", False),
                     _version_or_unknown(result.get("extension_current")),
                     _version_or_unknown(result.get("extension_latest")),
