@@ -262,6 +262,9 @@ def test_a_wl_copy_that_stops_reading_doesnt_hold_up_the_dictation(monkeypatch):
     dictation after it, for good."""
     import time
     monkeypatch.setattr(keyboard_output, "WL_COPY_READY_TIMEOUT_S", 0.2)
+    # Asked of wl-copy once a minute, through the same Popen: run alone, the
+    # test's stand-in answered that too.
+    monkeypatch.setattr("tuxtalk.clipboard._sensitive_supported", lambda: True)
     proc = subprocess.Popen(["sleep", "30"], stdin=subprocess.PIPE,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: proc)
