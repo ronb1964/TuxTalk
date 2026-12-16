@@ -10,6 +10,7 @@ import time
 
 from cachyos_flow import (AUR, FOLDER, VERSION, dictate, first_run, setup, started_ok,
                           uninstall_question)
+from checks_prefs import open_fold
 from checks_uninstall import PREFS
 from vmlib import REMOTE
 
@@ -54,10 +55,15 @@ def sync(flow):
 
 def makepkg(flow, package, summary):
     """makepkg -si in ~/rel/*package*: its answer, the lines matching
-    *summary* and its pacman -Qi lines; its whole log is kept."""
-    done = flow.sh(f"cd ~/rel/{package} && makepkg -si --noconfirm > ~/rel/{package}.log 2>&1; "
-                   f"echo makepkg_rc=$?; grep -nE '{summary}' ~/rel/{package}.log | tail -20; "
-                   f"pacman -Qi {package} | grep -E '^(Name|Version|Install Reason|Depends On)'")
+    *summary* and its pacman -Qi lines; its whole log is kept. Tried once
+    more with fresh package lists when pacman couldn't fetch a dependency
+    (makepkg's 8): a mirror behind the others answers 404."""
+    build = (f"cd ~/rel/{package} && makepkg -si --noconfirm > ~/rel/{package}.log 2>&1; "
+             "rc=$?; ")
+    done = flow.sh(build + "if [ $rc = 8 ]; then sudo -n pacman -Syy >/dev/null; " + build
+                   + f"fi; echo makepkg_rc=$rc; grep -nE '{summary}' ~/rel/{package}.log | "
+                   f"tail -20; pacman -Qi {package} | "
+                   "grep -E '^(Name|Version|Install Reason|Depends On)'")
     flow.vm.get(f"rel/{package}.log", FOLDER / f"aur-{package}-build.log")
     return done.stdout
 
@@ -183,14 +189,12 @@ def rs_with_helper(flow):
 
 
 def fix_typing_from_preferences(flow):
-    """Preferences → Advanced → Fix Typing Permissions, answered Yes, then OK."""
+    """Preferences → System → Fix Typing Permissions, answered Yes, then OK."""
     flow.run.dbus("OpenPreferences")
-    flow.vm.ui("find", "page tab", "Advanced", PREFS, timeout=30)
-    flow.vm.ui("tab", "Advanced", PREFS)
+    flow.vm.ui("find", "page tab", "System", PREFS, timeout=30)
+    flow.vm.ui("tab", "System", PREFS)
     time.sleep(2)
-    if flow.vm.ui("find", "button", "Fix Typing Permissions", PREFS, timeout=5) is None:
-        flow.vm.ui("click", "button", "Show system check", PREFS, timeout=5)
-        time.sleep(1)
+    open_fold(flow.run, "Show system check")
     flow.vm.ui("click", "button", "Fix Typing Permissions", PREFS)
     if flow.vm.ui("find", "button", "Yes", "Question", timeout=15) is not None:
         flow.vm.ui("click", "button", "Yes", "Question")
