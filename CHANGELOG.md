@@ -257,6 +257,8 @@ before 0.15.0, so older entries use that name.
   voice commands, instead of beeping as if the window had opened.
 - Volume and mute by voice work on PulseAudio systems that also have
   wpctl installed: when wpctl can't reach PipeWire, pactl is used.
+- The tooltip on Labs' voice commands gives three examples and points to
+  "what can I say" and Help's Commands tab, instead of a long list of its own.
 
 ## [0.28.0] - 2026-12-11
 
