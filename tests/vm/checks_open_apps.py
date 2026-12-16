@@ -358,8 +358,11 @@ def _inherited(run, program):
         check=False).stdout
     if "NOT_FOUND" in answer or "READ" not in answer:
         return [f"couldn't find {program}'s process to read its environment"]
+    # The session's own GDK_BACKEND is the user's, which clean() puts back.
+    session = run.vm.ssh("systemctl --user show-environment", check=False).stdout
+    users = {line for line in session.splitlines() if line.startswith("GDK_BACKEND=")}
     names = sorted(line.split("=", 1)[0] for line in answer.splitlines()
-                   if "=" in line)
+                   if "=" in line and line not in users)
     return [f"{program} started with TuxTalk's {', '.join(names)}"] if names else []
 
 
