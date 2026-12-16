@@ -13,7 +13,7 @@ from tuxtalk import source_install
 def test_the_update_command_installs_the_new_release_into_the_running_venv():
     assert source_install.update_command(
         "0.21.0", prefix="/home/ann/.local/share/TuxTalk/venv", home="/home/ann") == (
-        "~/.local/share/TuxTalk/venv/bin/pip install -c "
+        "~/.local/share/TuxTalk/venv/bin/python -m pip install -c "
         "https://raw.githubusercontent.com/ronb1964/TuxTalk/v0.21.0/packaging/"
         "source-install-constraints.txt "
         "https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.21.0.tar.gz")
@@ -21,13 +21,21 @@ def test_the_update_command_installs_the_new_release_into_the_running_venv():
 
 def test_a_venv_somewhere_else_is_named_as_it_is():
     cmd = source_install.update_command("0.21.0", prefix="/opt/envs/tt", home="/home/ann")
-    assert cmd.startswith("/opt/envs/tt/bin/pip install -c ")
+    assert cmd.startswith("/opt/envs/tt/bin/python -m pip install -c ")
 
 
 def test_a_venv_path_with_a_space_is_quoted_in_full():
     cmd = source_install.update_command("0.21.0", prefix="/home/ann/My Apps/venv",
                                         home="/home/ann")
-    assert cmd.startswith("'/home/ann/My Apps/venv/bin/pip' install -c ")
+    assert cmd.startswith("'/home/ann/My Apps/venv/bin/python' -m pip install -c ")
+
+
+def test_a_release_version_that_isnt_one_cant_run_anything_in_the_terminal():
+    """The version comes from the newest release's tag on GitHub; the
+    command is pasted into a terminal."""
+    cmd = source_install.update_command("1.0;rm -rf ~", prefix="/opt/envs/tt", home="/home/ann")
+    assert "v1.0;rm -rf ~/packaging" in cmd
+    assert cmd.count("'") == 4                    # both addresses quoted whole
 
 
 def test_the_tuxtalk_command_is_the_one_in_the_venv(tmp_path, monkeypatch):

@@ -21,6 +21,8 @@ import sys
 import sysconfig
 from typing import Optional
 
+from .home_paths import shell_path
+
 VENV_NAME = "venv"
 ARCHIVE_URL = "https://github.com/ronb1964/TuxTalk/archive/refs/tags/v{version}.tar.gz"
 CONSTRAINTS_URL = ("https://raw.githubusercontent.com/ronb1964/TuxTalk/v{version}/"
@@ -54,20 +56,19 @@ def command() -> Optional[str]:
     return script if os.path.isfile(script) else None
 
 
-def shell_path(path: str, home: str) -> str:
-    """*path* as a shell takes it: `~/...` when it is under *home* and nothing in
-    it needs quoting, else quoted whole (a `~` inside quotes doesn't expand)."""
-    if path.startswith(home + "/"):
-        under_home = path[len(home):]
-        if shlex.quote(under_home) == under_home:
-            return "~" + under_home
-    return shlex.quote(path)
+def pip_command(prefix: str, home: Optional[str] = None) -> str:
+    """The venv at *prefix*'s pip, as a shell takes it: run by its python,
+    since a venv made without pip (uv's can be) has no bin/pip; *home* is
+    the folder `~` stands for."""
+    return f"{shell_path(f'{prefix}/bin/python', home)} -m pip"
 
 
 def update_command(version: str, prefix: Optional[str] = None,
                    home: Optional[str] = None) -> str:
     """The pip command that installs release *version* into the venv at *prefix*
-    (by default the running one, when in_venv()); *home* is the one `~` stands for."""
-    pip = shell_path(f"{prefix or sys.prefix}/bin/pip", home or os.path.expanduser("~"))
-    return (f"{pip} install -c {CONSTRAINTS_URL.format(version=version)} "
-            f"{ARCHIVE_URL.format(version=version)}")
+    (by default the running one, when in_venv()); *home* is the one `~` stands for.
+    The version comes from the release's tag, so its URLs are quoted should
+    they need it: the command is pasted into a terminal."""
+    urls = (CONSTRAINTS_URL.format(version=version), ARCHIVE_URL.format(version=version))
+    return (f"{pip_command(prefix or sys.prefix, home)} install -c "
+            f"{shlex.quote(urls[0])} {shlex.quote(urls[1])}")

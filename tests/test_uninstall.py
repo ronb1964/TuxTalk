@@ -610,7 +610,7 @@ def test_files_that_wont_go_are_listed_in_the_closing_message(home):
     finally:
         (stuck / "lib").chmod(0o700)
     assert stuck in failed
-    result = uninstall.Result(not_removed=[uninstall._shown(stuck, home)])
+    result = uninstall.Result(not_removed=[uninstall.tilde(stuck, home)])
     text = uninstall.done_text(_find(home), delete_personal=False, delete_shared=False,
                                result=result)
     assert "These are still there:\n•  ~/.local/share/TuxTalk/cuda" in text

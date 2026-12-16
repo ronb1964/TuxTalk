@@ -186,6 +186,10 @@ before 0.15.0, so older entries use that name.
   same), and Help says a pip install outside a venv updates the way you
   installed it, as Check for Updates already did.
 
+- A TuxTalk installed from source updates with `<venv>/bin/python -m pip`,
+  which works in a venv made without pip too (uv's can be); the README,
+  Check for Updates and Uninstall all say so.
+
 ## [0.28.0] - 2026-12-11
 
 - On KDE Plasma, Clear History in the tray's Recent Dictations now works

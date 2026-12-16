@@ -12,6 +12,7 @@ from gi.repository import GLib, Gtk, Pango
 
 from . import installation, source_install
 from .desktop_detect import is_gnome
+from .home_paths import tilde
 from .logger import setup_logger
 from .message_box import show_message
 from .prefs_system_check import SystemCheck
@@ -197,9 +198,7 @@ class SystemTab(Tab):
         from .settings_backup import backup_folder
         folder = backup_folder()
         if folder:
-            home = os.path.expanduser("~")
-            shown = "~" + folder[len(home):] if folder.startswith(home + os.sep) else folder
-            self.backup_folder_label.set_text(shown)
+            self.backup_folder_label.set_text(tilde(folder))
             self.backup_folder_label.set_tooltip_text(folder)
         else:
             self.backup_folder_label.set_markup(

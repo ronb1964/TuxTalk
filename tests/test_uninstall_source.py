@@ -93,8 +93,8 @@ def test_a_venv_elsewhere_is_named_and_never_deleted(home, tmp_path):
     assert plan.venv_elsewhere == venv and venv not in plan.downloads
     # pip takes TuxTalk out; the folder may hold other programs.
     assert (f"TuxTalk was installed in <tt>{venv}</tt>. To finish, remove it with "
-            f"<tt>{venv}/bin/pip uninstall tuxtalk</tt>, or delete that folder if nothing "
-            "else is in it.") in _done(plan)
+            f"<tt>{venv}/bin/python -m pip uninstall tuxtalk</tt>, or delete that folder if "
+            "nothing else is in it.") in _done(plan)
     # The question doesn't promise to remove a program it leaves.
     assert "TuxTalk itself" not in uninstall.confirm_text(plan, 0)
     uninstall.remove_files(plan, delete_personal=False, delete_shared=False)
@@ -104,7 +104,7 @@ def test_a_venv_elsewhere_is_named_and_never_deleted(home, tmp_path):
 def test_a_venv_elsewhere_in_the_home_folder_is_shown_with_a_tilde(home):
     text = _done(_source(home, home / "envs/tuxtalk"))
     assert "installed in <tt>~/envs/tuxtalk</tt>" in text
-    assert "<tt>~/envs/tuxtalk/bin/pip uninstall tuxtalk</tt>" in text
+    assert "<tt>~/envs/tuxtalk/bin/python -m pip uninstall tuxtalk</tt>" in text
 
 
 def test_a_venv_path_that_needs_quoting_is_quoted_whole_for_the_shell(home):
@@ -112,7 +112,8 @@ def test_a_venv_path_that_needs_quoting_is_quoted_whole_for_the_shell(home):
     text = _done(_source(home, venv))
     # Quoted, so a pasted command works; escaped, so the message shows it
     # (Pango shows &apos; as ').
-    assert f"<tt>&apos;{home}/R&amp;D envs/tt/bin/pip&apos; uninstall tuxtalk</tt>" in text
+    assert f"<tt>&apos;{home}/R&amp;D envs/tt/bin/python&apos; -m pip uninstall tuxtalk</tt>" \
+        in text
 
 
 def test_a_readme_venv_that_is_a_link_names_the_venv_it_leads_to(home, tmp_path):
@@ -124,7 +125,7 @@ def test_a_readme_venv_that_is_a_link_names_the_venv_it_leads_to(home, tmp_path)
     plan = _source(home)
     assert plan.venv_elsewhere == real
     assert "TuxTalk itself" not in uninstall.confirm_text(plan, 0)
-    assert f"<tt>{real}/bin/pip uninstall tuxtalk</tt>" in _done(plan)
+    assert f"<tt>{real}/bin/python -m pip uninstall tuxtalk</tt>" in _done(plan)
     uninstall.remove_files(plan, delete_personal=False, delete_shared=False)
     assert not readme.is_symlink() and (real / "bin").is_dir()
 

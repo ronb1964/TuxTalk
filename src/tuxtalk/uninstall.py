@@ -53,6 +53,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
 # closing message's links (web_links.open_web_page) app_launcher, both after
 # the package is gone.
 from . import app_launcher, dbus_calls  # noqa: E402, F401
+from .home_paths import shell_path, tilde  # noqa: E402
 from .logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
 from .plain_words import listed  # noqa: E402
@@ -694,7 +695,7 @@ def undo_desktop_changes(plan):
         # Its result can't tell "removed nothing" from "wasn't there".
         folder = Path(gnome_extensions.extension_folder(extension_helper.EXTENSION_UUID))
         if os.path.lexists(folder):
-            left.append(f"the GNOME extension ({_shown(folder, plan.home)})")
+            left.append(f"the GNOME extension ({tilde(folder, plan.home)})")
     if not kwin_hotkeys.forget_our_components():
         left.append("TuxTalk's entries in KDE's Shortcuts settings")
     if not cosmic_hotkeys.release():
@@ -746,7 +747,7 @@ def _source_venv_line(plan):
     venv = plan.home / ".local" / "share" / config.DATA_DIR / source_install.VENV_NAME
     if _runs_from_readme_venv(plan) or venv not in plan.downloads or venv.is_symlink():
         return None
-    return f"TuxTalk installed from its source code, in {_shown(venv, plan.home)}"
+    return f"TuxTalk installed from its source code, in {tilde(venv, plan.home)}"
 
 
 def confirm_text(plan, size):
@@ -786,14 +787,6 @@ def _other_appimages_line(plan):
     return [f"the {other}TuxTalk AppImage{'s' if len(found) > 1 else ''} in ~/AppImages"]
 
 
-def _shown(path, home):
-    """*path* with the home folder as ~, as people know it."""
-    try:
-        return f"~/{path.relative_to(home)}"
-    except ValueError:
-        return str(path)
-
-
 def _shared_what(plan):
     """What the shared cache holds of TuxTalk's, in words, and whether that's
     more than one thing."""
@@ -815,7 +808,7 @@ def shared_label(plan):
 def shared_text(plan, size):
     """The line under the shared-models box: how big, and where."""
     several = _shared_what(plan)[1]
-    return (f"{_size_text(size)} in {_shown(plan.hub, plan.home)}. Otherwise "
+    return (f"{_size_text(size)} in {tilde(plan.hub, plan.home)}. Otherwise "
             f"{'they stay' if several else 'it stays'} there for other apps, or for TuxTalk "
             "if you install it again.")
 
@@ -952,8 +945,8 @@ def _venv_elsewhere_text(plan):
     venv or pipx's, and deleting it would take their programs too. Paths as
     a shell takes them, since the user may paste the command."""
     home = str(plan.home)
-    venv = source_install.shell_path(str(plan.venv_elsewhere), home)
-    pip = source_install.shell_path(str(plan.venv_elsewhere / "bin" / "pip"), home)
+    venv = shell_path(plan.venv_elsewhere, home)
+    pip = source_install.pip_command(str(plan.venv_elsewhere), home)
     return (f"TuxTalk was installed in <tt>{GLib.markup_escape_text(venv)}</tt>. To finish, "
             f"remove it with <tt>{GLib.markup_escape_text(pip)} uninstall tuxtalk</tt>, or "
             "delete that folder if nothing else is in it.")
@@ -1005,7 +998,7 @@ def done_text(plan, delete_personal, delete_shared, result):
                      f"<tt>~/.config/{config.CONFIG_DIR}</tt>.")
     if not delete_shared and plan.shared:
         what, several = _shared_what(plan)
-        where = GLib.markup_escape_text(_shown(plan.hub, plan.home))
+        where = GLib.markup_escape_text(tilde(plan.hub, plan.home))
         parts.append(f"{what[0].upper() + what[1:]} in the shared download folder "
                      f"{'are' if several else 'is'} kept in <tt>{where}</tt>.")
     if result.not_removed:
@@ -1047,7 +1040,7 @@ def _remove_the_rest(plan, delete_personal, delete_shared, tray, result):
                 + (" and the settings" if delete_personal else ""))
     stop_file_logging()             # the log, and maybe its folder, is about to go
     failed = _wait_for(lambda: remove_files(again, delete_personal, delete_shared))
-    result.not_removed += [_shown(path, home) for path in failed]
+    result.not_removed += [tilde(path, home) for path in failed]
     _wait_for(_refresh_menus)
 
 

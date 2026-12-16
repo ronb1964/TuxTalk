@@ -26,6 +26,7 @@ from datetime import datetime
 from gi.repository import Gio, GLib
 
 from . import command_notices, desktop_detect, portal_common, x11_desktop, x11_screenshot
+from .home_paths import tilde
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -106,14 +107,6 @@ def _path_for_tool() -> str | None:
     except OSError as e:
         logger.warning(f"Screenshot folder could not be made: {type(e).__name__}")
         return None
-
-
-def _shown(directory: str) -> str:
-    """*directory* with the home folder written as ~, as the note shows it."""
-    home = os.path.expanduser("~")
-    if directory == home or directory.startswith(home + os.sep):
-        return "~" + directory[len(home):]
-    return directory
 
 
 def _run_tool(command: list[str]) -> bool:
@@ -435,5 +428,5 @@ def _saved(tool: str, directory: str | None, what: str, beeps_on: bool) -> bool:
     if directory is None:
         command_notices.tell("screenshot_saved_unseen", beeps_on)
     else:
-        command_notices.tell("screenshot_saved", beeps_on, folder=_shown(directory))
+        command_notices.tell("screenshot_saved", beeps_on, folder=tilde(directory))
     return True
