@@ -56,11 +56,13 @@ def sync(flow):
 def makepkg(flow, package, summary):
     """makepkg -si in ~/rel/*package*: its answer, the lines matching
     *summary* and its pacman -Qi lines; its whole log is kept. Tried once
-    more with fresh package lists when pacman couldn't fetch a dependency
-    (makepkg's 8): a mirror behind the others answers 404."""
+    more after a system update when pacman couldn't fetch a dependency
+    (makepkg's 8): a mirror behind the others answers 404. Only the lists
+    refreshed (-Syy) would make it a partial upgrade, which Arch doesn't
+    support: onnxruntime then couldn't find its protobuf library."""
     build = (f"cd ~/rel/{package} && makepkg -si --noconfirm > ~/rel/{package}.log 2>&1; "
              "rc=$?; ")
-    done = flow.sh(build + "if [ $rc = 8 ]; then sudo -n pacman -Syy >/dev/null; " + build
+    done = flow.sh(build + "if [ $rc = 8 ]; then sudo -n pacman -Syu --noconfirm >/dev/null; " + build
                    + f"fi; echo makepkg_rc=$rc; grep -nE '{summary}' ~/rel/{package}.log | "
                    f"tail -20; pacman -Qi {package} | "
                    "grep -E '^(Name|Version|Install Reason|Depends On)'")

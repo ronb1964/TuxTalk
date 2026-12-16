@@ -102,9 +102,8 @@ def prepare():
     copy's sha256 set to the archive's) and DATA_FILES."""
     FOLDER.mkdir(parents=True, exist_ok=True)
     archive = FOLDER / f"TuxTalk-{VERSION}.tar.gz"
-    if not archive.exists():
-        subprocess.run(["git", "-C", str(REPO), "archive", f"--prefix=TuxTalk-{VERSION}/",
-                        "-o", str(archive), "HEAD"], check=True)
+    subprocess.run(["git", "-C", str(REPO), "archive", f"--prefix=TuxTalk-{VERSION}/",
+                    "-o", str(archive), "HEAD"], check=True)
     SERVE.mkdir(exist_ok=True)
     shutil.copy(archive, SERVE / f"v{VERSION}.tar.gz")
     shutil.copy(REPO / "packaging/source-install-constraints.txt", SERVE)

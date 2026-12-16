@@ -36,6 +36,15 @@ def test_makepkg_gets_this_checkouts_archive_with_its_checksum(prepared):
     assert f"sha256sums=('{digest}')" not in (flow.REPO / "aur/tuxtalk/PKGBUILD").read_text()
 
 
+def test_a_second_run_the_same_day_gets_the_new_head(prepared):
+    """The folder is the day's: a run after a fix tested the morning's code."""
+    archive = prepared / f"TuxTalk-{flow.VERSION}.tar.gz"
+    archive.write_bytes(b"this morning's")
+    flow.prepare()
+    assert archive.read_bytes() != b"this morning's"
+    assert (prepared / "serve" / f"v{flow.VERSION}.tar.gz").read_bytes() == archive.read_bytes()
+
+
 def test_the_source_steps_get_the_files_under_githubs_names(prepared):
     served = {path.name for path in (prepared / "serve").iterdir()}
     assert served == {f"v{flow.VERSION}.tar.gz", "source-install-constraints.txt"}
