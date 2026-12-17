@@ -205,7 +205,8 @@ def _type_boundary(message, pending: dict, tail: str, injection_mode: str) -> No
     last_dictation.remember_said(tail, True, message)
     # Only into the phrase's window: the context pass before this can take a while.
     # A failure here costs only the mark or space: the phrase that follows,
-    # not yet in Recent Dictations, must still be typed and kept.
+    # not yet in Recent Dictations, must still be typed and kept, unless it
+    # was refused for a password field (pipeline).
     # Auto mode types it: a key or two take milliseconds where a paste can
     # take a third of a second (wl-copy's window on GNOME), and the phrase
     # that follows waits for them. Not through an input method, which could

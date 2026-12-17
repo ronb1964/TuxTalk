@@ -132,6 +132,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         if outcome not in GAVE_UP_UNTYPED and not (outcome == "password_field"
                                                     and before.password):
             rs.state.last_message = message
+        if outcome == "password_field" and before.password:
+            message.password_seen = True    # the full check found it, not the quick one
         message.add(outcome, landed)
     return outcome
 

@@ -33,8 +33,8 @@ hold up the dictation's own transcription just the same.
 Words said into a password field don't show: the check that keeps them
 from being typed (focused_window.is_password) runs before and after every
 read, and once it has found one, that dictation isn't read again, even
-after the cursor leaves the field. Nor is a recording the look as it
-started found in one (Message.look_for_password). The quick check before
+after the cursor leaves the field. A recording started in a password field
+isn't read either (Message.look_for_password). The quick check before
 showing only hides the words: it can take a background window's field for
 the focused one, so a full look decides for the recording.
 """

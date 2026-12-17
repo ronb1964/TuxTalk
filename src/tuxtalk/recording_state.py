@@ -126,9 +126,10 @@ class Message:
             self.to = landed
         self.has_words = True
         self.complete = self.complete and outcome == "ok"
-        if outcome == "password_field":
-            # Refused by the quick check before a line: a full look decides
-            # whether it counts for the recording (pipeline._in_password).
+        if outcome == "password_field" and not self.password_seen:
+            # Refused by the quick check before a line, which can take a
+            # background window's field for the focused one: a full look
+            # decides whether it counts for the recording.
             self.look_for_password()
 
     def start_over(self) -> None:

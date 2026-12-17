@@ -338,6 +338,19 @@ def test_a_field_found_just_before_typing_counts_for_the_next_phrase(desktop, mo
     assert desktop["typed"] == [] and desktop["history"] == []
 
 
+def test_a_field_the_full_check_at_delivery_found_counts_for_the_next_phrase(desktop,
+                                                                             monkeypatch):
+    """The full check as the words went out found the field and the focus
+    left it at once: taken for the quick check's possible mistake, it was
+    asked about again, and the next phrase went into the new field."""
+    # As the engine starts, before the AI, before the beep, at delivery.
+    desktop["answers"] = [False, False, False, True]
+    dictate(monkeypatch, said="my secret is")
+    dictate(monkeypatch, said="swordfish")
+    assert desktop["typed"] == []
+    assert not any("swordfish" in kept for kept in desktop["history"])
+
+
 def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, monkeypatch):
     """Its 50 ms can take a background browser's login field for the
     focused one: one line refused made every later phrase refused too."""
