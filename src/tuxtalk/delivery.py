@@ -99,6 +99,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     automatic Enter or a key said after them (_note_where_it_went).
     """
     before = focused_window.destination()
+    if message is not None and before.password:
+        message.password_seen = True    # the full check found it, whatever comes of the words
     sends_before, landed = keyboard_output.this_thread.sends, None
     # deliver_text takes the window for this text's before its first key.
     kept_window = (rs.state.last_inserted_window, rs.state.last_inserted_where)
@@ -132,8 +134,6 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         if outcome not in GAVE_UP_UNTYPED and not (outcome == "password_field"
                                                     and before.password):
             rs.state.last_message = message
-        if outcome == "password_field" and before.password:
-            message.password_seen = True    # the full check found it, not the quick one
         message.add(outcome, landed)
     return outcome
 

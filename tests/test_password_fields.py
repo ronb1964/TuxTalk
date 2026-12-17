@@ -351,6 +351,19 @@ def test_a_field_the_full_check_at_delivery_found_counts_for_the_next_phrase(des
     assert not any("swordfish" in kept for kept in desktop["history"])
 
 
+def test_a_field_found_as_keys_for_another_window_are_refused_counts_too(desktop,
+                                                                          monkeypatch):
+    """Type at pause's mark, for the phrase's window only: the focus had
+    moved to a login box, so the keys were refused as "moved" and the full
+    check's find was dropped with them."""
+    message = rs.Message()
+    desktop["answers"] = [True]
+    monkeypatch.setattr(focused_window, "changed", lambda window, now: True)
+    assert delivery.inject_text(".", "auto", into=("brave-browser", "1"),
+                                message=message) == "moved"
+    assert message.password_seen
+
+
 def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, monkeypatch):
     """Its 50 ms can take a background browser's login field for the
     focused one: one line refused made every later phrase refused too."""

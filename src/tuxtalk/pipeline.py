@@ -917,12 +917,15 @@ def _end_of_sentence(words: _Words, audio_f32, job: _Job) -> _Words:
 
 def _press_alone(said: str, in_password: bool, job: _Job) -> None:
     """Only "press enter" or "press tab" was said: press it. Where the words
-    went, unless it's into the password field there now (a login): a field
-    the recording found earlier says nothing about this window."""
+    went, and only if all of them did, a phrase refused for a password field
+    too (even the first: an earlier draft in the box isn't the message);
+    unless it's into the password field there now (a login): a field the
+    recording found earlier says nothing about this window."""
     if job.chunk_role != "middle":
         beeps.beep(job.beeps_on, *READY_BEEP)
     logging_in = in_password and focused_window.is_password()
-    press_said(said, job.chunk_role, after_words=job.message.has_words and not logging_in,
+    said_before = job.message.has_words or job.message.password_seen
+    press_said(said, job.chunk_role, after_words=said_before and not logging_in,
                message=job.message)
 
 

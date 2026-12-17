@@ -688,6 +688,19 @@ def test_a_key_said_after_a_phrase_refused_for_a_password_field_isnt_pressed(
     assert keyboard.events == []
 
 
+@pytest.mark.parametrize("key", ["enter", "tab"])
+def test_a_key_said_after_a_refused_first_phrase_doesnt_send_the_draft_there(
+        chat, keyboard, monkeypatch, key):
+    """The recording's first phrase refused for a login box, then back in
+    the chat with yesterday's draft: "press enter" sent the draft."""
+    focus, heard, typed, notices = chat
+    monkeypatch.setattr(live, "press_enter_after", False)
+    rs.state.current.message.password_seen = True
+    heard.append(f"press {key}")
+    dictate("last")
+    assert keyboard.events == []
+
+
 # --- Where the desktop can't say which window: no automatic Enter, a spoken one goes ----
 
 # What the tray was told and what the compositor says, (reported, compositor),
@@ -900,8 +913,8 @@ def test_a_pause_then_press_enter_alone_in_a_password_field_logs_in(chat, keyboa
 def test_a_password_field_earlier_in_the_recording_doesnt_send_another_window(
         chat, keyboard, monkeypatch):
     """A phrase refused in a password field, then a click into the other
-    Brave window's unsent draft and "press enter": it was sent. Not sent,
-    the notice names the refused phrase, the first reason."""
+    Brave window's unsent draft and "press enter": it was sent. Of the two
+    reasons not to, the notice gives the message's missing part first."""
     focus, heard, typed, notices = chat
     monkeypatch.setattr(live, "press_enter_after", False)
     heard.append("See you at noon.")
