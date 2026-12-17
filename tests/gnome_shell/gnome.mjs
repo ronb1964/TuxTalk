@@ -435,8 +435,12 @@ export class Window extends Signals {
         this.maximized = false;
     }
 
-    get_maximized() {
-        return this.maximized ? 3 : 0;
+    get maximized_horizontally() {
+        return this.maximized;
+    }
+
+    get maximized_vertically() {
+        return this.maximized;
     }
 
     get_compositor_private() {

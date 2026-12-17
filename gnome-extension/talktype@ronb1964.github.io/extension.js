@@ -217,9 +217,11 @@ function cancelPlacing(w) {
     GLib.Source.remove(waiting.timeout);
 }
 
-// GNOME 49 replaced get_maximized() with is_maximized().
+// Whether *w* is maximized either way, a half-screen tiling (vertically) too:
+// GNOME 49's is_maximized() means both ways only, and its get_maximized() is
+// gone; both have the two properties.
 function isMaximized(w) {
-    return w.is_maximized ? w.is_maximized() : w.get_maximized() !== 0;
+    return w.maximized_horizontally || w.maximized_vertically;
 }
 
 // Unmaximize the front window *w* and run *place* to put it where it goes.
