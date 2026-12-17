@@ -48,7 +48,7 @@ NUMBER_WORDS = {
     "hundred", "thousand", "million", "billion", "point", "double", "triple",
     "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun",
     "zehn", "elf", "zwölf", "hundert", "tausend",
-    "zéro", "un", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
+    "zéro", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
     "cent", "mille",
     "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
     "diez", "cien", "mil",

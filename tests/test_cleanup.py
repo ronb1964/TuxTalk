@@ -27,6 +27,8 @@ CLEANED = [
     ("Ummm, maybe.", "Maybe."),
     ("so I I think so", "so I think so"),
     ("Hello. The the end.", "Hello. The end."),
+    # French's "un" is its article too, as German's "ein" is: a stutter.
+    ("c'est un un problème", "c'est un problème"),
 ]
 
 LEFT_ALONE = [
