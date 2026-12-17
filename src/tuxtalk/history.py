@@ -19,6 +19,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import tempfile
 import threading
 
@@ -37,6 +38,9 @@ _no_folder = FailureNotes()
 _came_back: dict[bytes, int] = {}
 
 MAX_ENTRIES = 20
+# What JSON can hold and a menu label, D-Bus and the keyboard can't carry:
+# a lone surrogate ("\ud800" in the file) and NUL.
+_UNUSABLE = re.compile("[\ud800-\udfff\0]")
 PREVIEW_CHARS = 50
 # Behind another change to the list, a dictation goes on without its entry
 # after this.
@@ -128,7 +132,7 @@ def _read_entries():
             entries = json.load(f)
     except FileNotFoundError:
         return []
-    except ValueError:
+    except (ValueError, RecursionError):     # RecursionError: nested too deep to read
         logger.warning("Recent Dictations: the list was damaged; starting it afresh")
         return []
     except OSError as e:
@@ -138,7 +142,7 @@ def _read_entries():
     # TypeError here would fail every dictation, which saves before typing.
     if not isinstance(entries, list):
         return []
-    return [e for e in entries if isinstance(e, str)][:MAX_ENTRIES]
+    return [e for e in entries if isinstance(e, str) and not _UNUSABLE.search(e)][:MAX_ENTRIES]
 
 
 def _clean(text):
@@ -158,13 +162,15 @@ def add_entry(text, replaces=None):
     old = _clean(replaces)
 
     def make():
-        _came_back.pop(_key(text), None)    # said again: the newest, as said
         listed = _read_entries()
         if listed is None:
             return False
         entries = [text] + [e for e in listed if e != text and e != old]
+        if not _save(entries):
+            return False
+        _came_back.pop(_key(text), None)    # said again: the newest, as said
         _keep_only_listed(entries)
-        return _save(entries)
+        return True
     _change(make, LOCK_WAIT_S)
 
 
@@ -200,9 +206,7 @@ def add_older(text, still_wanted, kept_at: int) -> bool:
 
 def _key(text) -> bytes:
     """What _came_back knows *text* by: not the words themselves."""
-    # surrogatepass: a hand-edited file can hold a lone surrogate, which
-    # would otherwise stop every dictation here.
-    return hashlib.blake2b(text.encode(errors="surrogatepass"), digest_size=16).digest()
+    return hashlib.blake2b(text.encode(), digest_size=16).digest()
 
 
 def _keep_only_listed(entries):

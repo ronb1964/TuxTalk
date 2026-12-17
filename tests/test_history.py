@@ -421,12 +421,20 @@ def _until(check, timeout=5):
 
 def test_a_lone_surrogate_in_the_file_doesnt_stop_dictation(monkeypatch):
     """JSON reads "\\ud800" as a string Python can't encode: adding the next
-    dictation raised, before it was typed."""
+    dictation raised, before it was typed, and the menu and D-Bus can't
+    carry it either."""
     monkeypatch.setattr(history, "_came_back", {})
     with open(history.history_path(), "w") as f:
-        f.write('["\\ud800"]')
+        f.write('["\\ud800", "a\\u0000b", "kept"]')
     history.add_entry("hello there")
-    assert history.get_entries()[0] == "hello there"
+    assert history.get_entries() == ["hello there", "kept"]
+
+
+def test_a_list_nested_too_deep_to_read_is_started_afresh():
+    with open(history.history_path(), "w") as f:
+        f.write("[" * 100000 + "]" * 100000)
+    history.add_entry("hello there")
+    assert history.get_entries() == ["hello there"]
 
 
 
