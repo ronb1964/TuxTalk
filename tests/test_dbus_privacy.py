@@ -32,6 +32,9 @@ def _service(shell=SHELL, kwin=None):
 def test_gnome_shell_gets_recent_dictations(monkeypatch):
     monkeypatch.setattr(history, "get_entries", lambda: ["see you at noon"])
     assert _service().GetRecentDictations(sender=SHELL) == ["see you at noon"]
+    # Called straight, the sender is ours to give: over the bus dbus-python
+    # gives it only when asked to, and without it the menu went empty.
+    assert type(_service()).GetRecentDictations._dbus_sender_keyword == "sender"
 
 
 @pytest.mark.parametrize("shell", [SHELL, None], ids=["another program", "no GNOME Shell"])

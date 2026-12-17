@@ -46,7 +46,7 @@ def test_says_restart_when_setup_ran_but_session_is_stale(monkeypatch):
     msg = input_access_advice()
 
     assert "restart" in msg.lower()
-    assert "usermod" not in msg, "already in the group — do not re-run setup"
+    assert "Fix Typing" not in msg, "already in the group: do not run setup again"
 
 
 def test_sends_a_user_outside_the_group_to_fix_typing_and_a_restart(monkeypatch):
