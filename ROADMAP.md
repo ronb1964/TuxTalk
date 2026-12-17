@@ -64,6 +64,7 @@ big ways. Roughly in order:
 
 ## Look and feel
 
+- [ ] An "AI is working" indicator while an AI edit or cleanup runs, like the recording one, so a wait isn't mistaken for nothing happening (Andy's idea on [#71](https://github.com/ronb1964/TuxTalk/issues/71)), in the release after 0.29.
 - [ ] One spacing pass over every window, in the release after 0.29, so they all feel alike. Andy found Preferences roomy ([#71](https://github.com/ronb1964/TuxTalk/issues/71), the Dictation tab); the pass covers every window, not just that one.
 - [ ] A custom symbolic icon for the tray and panel.
 - [ ] Native Wayland positioning for the recording indicator (gtk-layer-shell). Today it uses XWayland to place itself.

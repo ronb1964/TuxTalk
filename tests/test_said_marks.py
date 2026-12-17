@@ -130,6 +130,9 @@ def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     ("Any thoughts on pricing question, Mark?", "Any thoughts on pricing?"),
     ("By the way, any news question, Mark?", "By the way, any news?"),
     ("Okay, next steps question, Mark?", "Okay, next steps?"),
+    # After a greeting too: said far more often than a question put to Mark.
+    ("Hi, any updates question, Mark?", "Hi, any updates?"),
+    ("Hey, great job exclamation, Mark!", "Hey, great job!"),
 ])
 def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     """Parakeet often writes a said "question mark" as a word and a name:
