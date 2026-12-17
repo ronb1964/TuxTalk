@@ -361,8 +361,10 @@ def _joined(kept, words):
 def _may_show(dictation, budget=None):
     """False, with the window closed, in a password field (and the
     dictation not read again) or where the box would end Cinnamon's show
-    desktop. *budget* is how long the accessibility bus may take to answer."""
-    if focused_window.is_password(budget):
+    desktop. *budget* is how long the accessibility bus may take to answer.
+    A recording a look found said into one stays private wherever the
+    focus has gone since."""
+    if dictation.rec.message.password_seen or focused_window.is_password(budget):
         dictation.rec.message.password_seen = True     # a field left before it's typed too
         _stop_reading(dictation)
         return False

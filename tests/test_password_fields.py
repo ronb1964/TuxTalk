@@ -308,6 +308,27 @@ def test_live_text_finding_a_password_field_counts_for_the_dictation(desktop, mo
     assert message.password_seen
 
 
+def test_live_text_shows_nothing_of_a_recording_found_private(desktop, monkeypatch):
+    """The look as the recording started found a password field, and the
+    focus moved to an ordinary one before live text's first read: it
+    showed the password there."""
+    from tuxtalk import live_text
+    rs.state.current.message.password_seen = True
+    desktop["password"] = False
+    monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
+    assert live_text._may_show(types.SimpleNamespace(rec=rs.state.current)) is False
+
+
+def test_a_password_field_found_at_one_phrase_counts_for_the_next(desktop):
+    """Type at pause: a phrase refused for the password field it was said
+    into, then the focus moved on, and the next phrase was typed there."""
+    message = rs.state.current.message
+    desktop["password"] = True
+    assert pipeline._in_password(message)
+    desktop["password"] = False
+    assert pipeline._in_password(message)
+
+
 @pytest.mark.parametrize("answers, counted", [([], 1), ([False, False, False, True], 0)])
 def test_only_a_typed_dictation_counts_toward_the_languages_question(desktop, monkeypatch,
                                                                      answers, counted):

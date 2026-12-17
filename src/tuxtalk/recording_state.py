@@ -107,6 +107,13 @@ class Message:
         self.password_looks.append(thread)
         thread.start()
 
+    def password_known(self) -> bool:
+        """Whether a look found it said into a password field, once the
+        looks still running have answered; those answered are let go."""
+        while self.password_looks:
+            self.password_looks.pop().join()
+        return self.password_seen
+
     def add(self, outcome: str, landed) -> None:
         """Words of it were delivered: delivery.inject_text's *outcome*, and
         where they went (*landed*, None when not all of them did). Words

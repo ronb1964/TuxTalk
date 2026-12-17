@@ -290,10 +290,11 @@ def _failed(error: Exception, job: _Job, unheard) -> None:
 def _in_password(message: rs.Message) -> bool:
     """Whether the phrase was said into a password field: the one with the
     focus as the recording or the engine started (Message.look_for_password),
-    one live text found, or the one now."""
-    for look in list(message.password_looks):
-        look.join()
-    return message.password_seen or focused_window.is_password()
+    one live text found, or the one now, which then counts for its later
+    phrases too."""
+    if not message.password_known() and focused_window.is_password():
+        message.password_seen = True
+    return message.password_seen
 
 
 def _keep_failed(audio_f32, job: _Job) -> bool:
@@ -580,6 +581,7 @@ def _still_wanted(words, job: _Job) -> bool:
     if not words.taken_back and _cancelled(job):
         return False
     if words.text and notices.refuse_password_field(job.beeps_on):
+        job.message.password_seen = True
         if words.taken_back:
             notify_module.notify(tr("A correction wasn't typed"),
                                  tr("The phrase before it was taken back. Check the text."))
@@ -935,6 +937,7 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> str:
         outcome = "failed"
         job.message.add(outcome, None)
     if outcome == "password_field":
+        job.message.password_seen = True
         last_dictation.unsay(job.message, said_before)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
