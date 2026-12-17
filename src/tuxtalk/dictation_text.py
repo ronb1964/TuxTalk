@@ -24,6 +24,7 @@ from .normalize import (
     plain_for_app,
     straight_quotes,
     swiss_spelling,
+    without_french_spaces,
 )
 from .sentence_fit import MARKS, is_abbreviation_stop
 
@@ -305,6 +306,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # literal snippet is typed exactly as written.
     text = numbers_to_digits(text, settings, languages)
 
+    text = without_french_spaces(text, app_kind)
     # Restore quoted (literal) custom command replacements before any further
     # processing so that auto-period/space checks see the real final text.
     text = custom_commands.restore_protected(text, protected)

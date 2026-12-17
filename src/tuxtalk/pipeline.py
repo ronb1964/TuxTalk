@@ -50,7 +50,7 @@ from .i18n import tr
 from .key_commands import auto_send, ends_unfinished, split_key_command
 from .language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
-from .normalize import LINE_BREAK, plain_for_app
+from .normalize import LINE_BREAK, plain_for_app, without_french_spaces
 from .window_classes import app_kind, tab_may_send, why_no_automatic_enter
 
 logger = setup_logger(__name__)
@@ -755,7 +755,8 @@ def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
     if result is None:
         return words
     # Shaped as the words were: "Git status." in a terminal fails as a command.
-    result = plain_for_app(result, _plain_kind())
+    kind = _plain_kind()
+    result = plain_for_app(without_french_spaces(result, kind), kind)
     # The words as said go in Recent Dictations too, before the rewrite:
     # never typed, they'd be nowhere if the AI changed what they meant.
     history.add_entry(core.replace(LINE_BREAK, "\n"))

@@ -1335,6 +1335,16 @@ def straight_quotes(text: str) -> str:
 
 # The no-break space French typography puts before ; : ! ? and » and after «.
 _RE_FRENCH_MARK_SPACE = re.compile("\u00a0(?=[;:!?\u00bb])|(?<=\u00ab)\u00a0")
+# The kinds of app that get plain text (plain_for_app).
+_PLAIN_KINDS = ("terminal", "code")
+
+
+def without_french_spaces(text: str, kind: str) -> str:
+    """*text* without the no-break spaces French typography put in, for an
+    app of *kind* that gets plain text: a shell or a compiler reads one as
+    no space at all ("git add ;"). Before a literal snippet comes back, so
+    one of its own stays."""
+    return _RE_FRENCH_MARK_SPACE.sub("", text) if kind in _PLAIN_KINDS else text
 
 
 def plain_for_app(text: str, kind: str) -> str:
@@ -1344,13 +1354,12 @@ def plain_for_app(text: str, kind: str) -> str:
     isn't typed as "Git status.", nor after a spoken line break, which a
     terminal gets as a space ("git status git log"). Periods between
     sentences, an ellipsis, a question mark and an all-caps word ("PATH")
-    stay, without the no-break space French puts before ; : ! and ?: a
-    shell or a compiler reads it as no space at all. Any other *kind*
-    leaves the text as it is."""
-    if kind not in ("terminal", "code") or not text:
+    stay; a no-break space left (a snippet's) is an ordinary one, French's
+    having gone first (without_french_spaces). Any other *kind* leaves the
+    text as it is."""
+    if kind not in _PLAIN_KINDS or not text:
         return text
-    # Any other no-break space (a snippet's, a number's) is a space there.
-    text = _RE_FRENCH_MARK_SPACE.sub("", text).replace("\u00a0", " ")
+    text = text.replace("\u00a0", " ")
     body = text.rstrip(" ")
     tail = text[len(body):]
     if body.endswith(".") and not body.endswith(".."):
