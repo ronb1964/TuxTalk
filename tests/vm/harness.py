@@ -58,14 +58,16 @@ class Check:
     name: str
     func: object
     desktops: tuple = ()        # empty: every desktop
+    # Run after the section's other checks, wherever its module registers it.
+    last: bool = False
 
 
 CHECKS: list = []
 
 
-def check(section, check_id, name, desktops=()):
+def check(section, check_id, name, desktops=(), last=False):
     def register(func):
-        CHECKS.append(Check(section, check_id, name, func, tuple(desktops)))
+        CHECKS.append(Check(section, check_id, name, func, tuple(desktops), last))
         return func
     return register
 

@@ -378,6 +378,3 @@ def bare_words_and_sentences_typed(run):
             return Outcome("fail", f"the volume changed from {start} to {_output(run)}")
         return Outcome("pass", f"All {len(SENTENCES)} were typed as said; no command ran and "
                        "the volume stayed as it was")
-
-
-# Last in the section: a lock that goes wrong must not hold up another check.

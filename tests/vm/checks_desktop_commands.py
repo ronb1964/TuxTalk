@@ -998,7 +998,9 @@ def _unlock(run, session):
     return False
 
 
-@check(SECTION, "lock_screen", "“lock screen” locks the session")
+# Last in the section, after the sound commands registered with it too: a
+# lock that goes wrong ends in an Abort, which skips every check after it.
+@check(SECTION, "lock_screen", "“lock screen” locks the session", last=True)
 def lock_screen(run):
     session = _session_id(run)
     if not session:

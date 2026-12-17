@@ -134,7 +134,7 @@ def safe_shot(run, name):
 def selected(spec, only=None):
     """The checks that run on the VM of *spec*, in run order: of *only*
     alone when it's given, and only those for that VM's desktop."""
-    ordered = sorted(CHECKS, key=lambda c: SECTION_ORDER.index(c.section))
+    ordered = sorted(CHECKS, key=lambda c: (SECTION_ORDER.index(c.section), c.last))
     return [c for c in ordered if (not only or c.id in only)
             and (not c.desktops or set(spec.tags) & set(c.desktops))]
 

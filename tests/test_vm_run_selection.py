@@ -164,3 +164,11 @@ def test_an_app_already_running_or_missing_is_skipped_not_failed():
                                                        "already open", "editor")
     assert "no editor" in checks._nothing_to_open(checks.NO_MATCH, "editor")
     assert checks._nothing_to_open("Opened org.kde.kate.desktop", "editor") is None
+
+
+def test_the_lock_screen_check_runs_last_in_its_section():
+    """A lock that can't be undone ends the run: every check after it is
+    skipped, so none of its section may come after it."""
+    order = [c.id for c in run.selected(run.VMS["kde"])
+             if c.section == run.checks_desktop_commands.SECTION]
+    assert order[-1] == "lock_screen" and "volume_commands" in order
