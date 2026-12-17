@@ -13,6 +13,7 @@ from tuxtalk import ai_download, hub_pins, model_helper as M, whisper_vulkan
 
 _COMMIT = "f" * 40
 _REPO = "org/model"
+_FOLDER = "models--org--model"     # _REPO's folder in the Hub's cache
 _LOOK_IN_CACHE = huggingface_hub.hf_hub_download
 
 
@@ -38,7 +39,7 @@ def test_every_model_file_tuxtalk_downloads_has_a_checksum():
 def _snapshot(cache, commit, filename, content=b"weights"):
     """*filename* in the cache as huggingface_hub keeps it: a blob, and a link
     to it in the folder of the commit it came from."""
-    folder = cache / ("models--" + _REPO.replace("/", "--"))
+    folder = cache / _FOLDER
     blob = folder / "blobs" / ("b" * 64)
     blob.parent.mkdir(parents=True, exist_ok=True)
     blob.write_bytes(content)
@@ -102,10 +103,10 @@ def test_a_model_file_is_checked_against_its_checksum(pinned, monkeypatch, arriv
                           lambda text, percent: reports.append(text), threading.Event())
     assert asked == [_COMMIT]
     assert done is ok
-    link = pinned / ("models--" + _REPO.replace("/", "--")) / "snapshots" / _COMMIT / "model.gguf"
-    assert link.exists() is ok and (pinned / "models--org--model" / "blobs").exists()
+    link = pinned / _FOLDER / "snapshots" / _COMMIT / "model.gguf"
+    assert link.exists() is ok and (pinned / _FOLDER / "blobs").exists()
     if not ok:
-        assert not list((pinned / "models--org--model" / "blobs").iterdir())
+        assert not list((pinned / _FOLDER / "blobs").iterdir())
         assert "damaged" in reports[-1]
 
 
@@ -139,7 +140,7 @@ def _cached_hub(cache, content, checked):
     every byte already there): no progress reported."""
     def download(repo_id, filename, tqdm_class, force_download, revision):
         checked.append(filename)
-        link = cache / "models--org--model" / "snapshots" / revision / filename
+        link = cache / _FOLDER / "snapshots" / revision / filename
         return str(link if link.exists() else _snapshot(cache, revision, filename, content)[1])
     return download
 
@@ -205,7 +206,8 @@ def test_a_damaged_file_in_a_cache_without_links_is_removed_without_a_warning(
     """With HF_HUB_DISABLE_SYMLINKS the snapshot holds the file itself."""
     import logging
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"), "0" * 64)
-    damaged = pinned / "model.gguf"
+    damaged = pinned / _FOLDER / "snapshots" / _COMMIT / "model.gguf"
+    damaged.parent.mkdir(parents=True)
     damaged.write_bytes(b"tampered")
     with caplog.at_level(logging.WARNING), pytest.raises(M.ChecksumMismatch):
         M._check_download(_REPO, "model.gguf", str(damaged), threading.Event())
@@ -247,7 +249,7 @@ def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, m
                           lambda text, percent: None, threading.Event()) is False
     assert download_utils.check_owed(_REPO, "model.gguf")
     # The Hub links the blob it finds again, with no new bytes: still checked.
-    blob = pinned / ("models--" + _REPO.replace("/", "--")) / "blobs" / ("b" * 64)
+    blob = pinned / _FOLDER / "blobs" / ("b" * 64)
     assert blob.exists()
 
     def relinked(repo_id, filename, tqdm_class, force_download, revision):
@@ -266,7 +268,7 @@ def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp
     elsewhere = tmp_path / "mine" / "blobs" / "keep.bin"
     elsewhere.parent.mkdir(parents=True)
     elsewhere.write_bytes(b"tampered")
-    link = (pinned / ("models--" + _REPO.replace("/", "--")) / "snapshots" / _COMMIT
+    link = (pinned / _FOLDER / "snapshots" / _COMMIT
             / "model.gguf")
     link.parent.mkdir(parents=True)
     link.symlink_to(elsewhere)
@@ -292,7 +294,7 @@ def test_a_blob_another_program_left_in_the_cache_is_checked(pinned, monkeypatch
     and the model counted as downloaded, unchecked."""
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
-    blob = pinned / ("models--" + _REPO.replace("/", "--")) / "blobs" / ("b" * 64)
+    blob = pinned / _FOLDER / "blobs" / ("b" * 64)
     blob.parent.mkdir(parents=True)
     blob.write_bytes(b"tampered")
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", _cached_hub(pinned, b"x", []))
@@ -308,7 +310,7 @@ def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path,
     elsewhere.mkdir()
     keep = elsewhere / ("b" * 64)
     keep.write_bytes(b"tampered")
-    folder = pinned / ("models--" + _REPO.replace("/", "--"))
+    folder = pinned / _FOLDER
     folder.mkdir()
     (folder / "blobs").symlink_to(elsewhere)
     link = folder / "snapshots" / _COMMIT / "model.gguf"
@@ -325,7 +327,7 @@ def test_a_repository_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path
     elsewhere = tmp_path / "mine"
     _, link = _snapshot(elsewhere, _COMMIT, "model.gguf", b"tampered")
     keep = link.resolve()
-    (pinned / ("models--" + _REPO.replace("/", "--"))).symlink_to(link.parents[2])
+    (pinned / _FOLDER).symlink_to(link.parents[2])
     link = pinned / link.relative_to(elsewhere)
     _check_fails(monkeypatch, link)
     assert keep.exists() and not os.path.lexists(link)
@@ -345,9 +347,22 @@ def test_a_file_in_a_repository_folder_linked_elsewhere_isnt_deleted(pinned, tmp
     kept = folder / "snapshots" / _COMMIT / "model.gguf"
     kept.parent.mkdir(parents=True)
     kept.write_bytes(b"tampered")
-    linked = pinned / ("models--" + _REPO.replace("/", "--"))
+    linked = pinned / _FOLDER
     linked.symlink_to(folder)
     _check_fails(monkeypatch, linked / kept.relative_to(folder))
+    assert kept.exists()
+
+
+def test_a_file_in_a_snapshot_folder_linked_elsewhere_isnt_deleted(pinned, tmp_path,
+                                                                   monkeypatch):
+    """The repository's own folder, its commit's folder a link elsewhere."""
+    kept = tmp_path / "mine" / "model.gguf"
+    kept.parent.mkdir()
+    kept.write_bytes(b"tampered")
+    commit = pinned / _FOLDER / "snapshots" / _COMMIT
+    commit.parent.mkdir(parents=True)
+    commit.symlink_to(kept.parent)
+    _check_fails(monkeypatch, commit / "model.gguf")
     assert kept.exists()
 
 
@@ -355,7 +370,7 @@ def test_a_broken_link_in_the_snapshot_is_checked_once_it_leads_somewhere(pinned
                                                                           monkeypatch):
     """A link whose blob was gone counted as a file there, trusted: the Hub
     put a damaged blob back under it with no bytes reported, unchecked."""
-    folder = pinned / ("models--" + _REPO.replace("/", "--"))
+    folder = pinned / _FOLDER
     blob = folder / "blobs" / ("b" * 64)
     link = folder / "snapshots" / _COMMIT / "model.gguf"
     link.parent.mkdir(parents=True)
@@ -368,8 +383,10 @@ def test_a_broken_link_in_the_snapshot_is_checked_once_it_leads_somewhere(pinned
         blob.write_bytes(b"tampered")
         return str(link)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", put_back)
+    reports = []
     assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: None, threading.Event()) is False
+                          lambda text, percent: reports.append(text), threading.Event()) is False
+    assert "damaged" in reports[-1]
 
 
 def _check_fails(monkeypatch, link):
