@@ -295,7 +295,7 @@ class SystemTab(Tab):
         if point is None:
             return
         try:
-            backup = settings_backup.read_backup(point.path)
+            backup = settings_backup.read_backup(point.path, own_copy=point.kind == "auto")
         except settings_backup.BackupError as e:
             show_message(self.window, Gtk.MessageType.ERROR, tr("That copy can't be restored"),
                          str(e))

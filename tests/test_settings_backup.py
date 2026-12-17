@@ -567,10 +567,34 @@ def test_a_restore_over_a_damaged_snippets_file_can_be_undone(home):
     sb.restore(backup)
     assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
 
-    sb.restore(sb.read_backup(sb.list_snapshots()[0].path))
+    sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
 
     assert read(config.CUSTOM_COMMANDS_PATH) == damaged
     assert read(config.CONFIG_PATH) == 'hotkey = "F9"\n'
+
+
+def test_snippets_that_arent_utf8_come_back_as_they_were(home):
+    """Saved in Latin-1 by an older editor: the copy was turned away whole."""
+    backup = sb.read_backup(_saved(home))
+    latin = '[commands]\n"gruss" = "Grüße"\n'.encode("latin-1")
+    with open(config.CUSTOM_COMMANDS_PATH, "wb") as f:
+        f.write(latin)
+    sb.restore(backup)
+
+    sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
+
+    with open(config.CUSTOM_COMMANDS_PATH, "rb") as f:
+        assert f.read() == latin
+
+
+def test_only_earlier_settings_takes_a_copy_as_one_of_its_own(home):
+    """A file named like a copy is still a file when loaded as a backup:
+    one put there by hand would write its damaged snippets over good ones."""
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write('[commands]\n"a" = "x"\n[commands.a]\n')
+    sb.snapshot_if_changed()
+    with pytest.raises(sb.BackupError):
+        sb.read_backup(sb.list_snapshots()[0].path)
 
 
 def test_a_backup_file_with_damaged_snippets_is_still_turned_away(home):

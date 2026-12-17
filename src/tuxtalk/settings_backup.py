@@ -240,10 +240,11 @@ def write_backup(path):
         logger.warning(f"Could not note when the backup was saved: {e}")
 
 
-def read_backup(path):
-    """Open a backup file or automatic copy. Raises BackupError when it isn't
-    one, or its settings are damaged, before anything is changed."""
-    return _checked(*_read_zip(path), own_copy=_is_copy(path))
+def read_backup(path, own_copy=False):
+    """Open a backup file, or with *own_copy* one of the automatic copies
+    (_checked). Raises BackupError when it isn't one, or its settings are
+    damaged, before anything is changed."""
+    return _checked(*_read_zip(path), own_copy=own_copy)
 
 
 def _read_zip(path):
@@ -274,31 +275,23 @@ def _read_zip(path):
     return manifest, files
 
 
-def _is_copy(path):
-    """Whether *path* is one of the automatic copies."""
-    return os.path.dirname(os.path.abspath(path)) == os.path.abspath(snapshots_dir()) \
-        and _COPY_NAME.match(os.path.basename(path)) is not None
-
-
 def _checked(manifest, files, own_copy=False):
     """The Backup read_backup read, as *manifest* and *files*. Raises
     BackupError when it isn't one of ours, or its settings are damaged.
-    An automatic copy's (*own_copy*) snippets that aren't valid TOML go
-    back as they were: this computer had them so, and turning the copy
-    away would leave a restore taken over them, or one cut off part-way,
-    with no way back."""
+    An automatic copy's (*own_copy*) snippets and Your Words go back as
+    they were, damaged or not: this computer had them so, and turning the
+    copy away would leave a restore taken over them, or one cut off
+    part-way, with no way back."""
     if _SETTINGS not in files:
         raise BackupError(tr("This backup has no settings in it."))
-    for name in (_SETTINGS, _COMMANDS):
+    for name in (_SETTINGS,) if own_copy else (_SETTINGS, _COMMANDS):
         if name in files:
             try:
-                text = files[name].decode("utf-8")
-                if not (own_copy and name == _COMMANDS):
-                    _parse_toml(text)
+                _parse_toml(files[name].decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
                 raise BackupError(
                     tr("The settings in this backup are damaged ({file}).").format(file=name))
-    if _WORDS in files:
+    if _WORDS in files and not own_copy:
         try:
             files[_WORDS].decode("utf-8")
         except UnicodeDecodeError:
@@ -444,8 +437,8 @@ def _optional_paths():
 def _holds_entries(name, data):
     """Whether *data*, the bytes of the _OPTIONAL file *name* (None: no
     file), holds a snippet or a word. One that can't be read counts as
-    holding some: here, this computer's, so the note never misses a loss
-    (a backup's own files were read already, by _checked)."""
+    holding some: here, this computer's, so the note never misses a loss,
+    and an automatic copy's, put back as it was (_checked)."""
     from . import custom_words
     if data is None:
         return False
@@ -492,11 +485,12 @@ def removal_note(backup, done=False):
 
 
 def _writes(backup, settings_text):
-    """What restoring *backup* writes, as (path, text or None to remove),
-    with *settings_text* for its settings."""
+    """What restoring *backup* writes, as (path, text or bytes, or None to
+    remove), with *settings_text* for its settings. The others as bytes:
+    an automatic copy's may not be UTF-8 (_checked)."""
     paths = _optional_paths()
     return [(config.CONFIG_PATH, settings_text)] + [
-        (paths[name], backup.files[name].decode("utf-8") if name in backup.files else None)
+        (paths[name], backup.files.get(name))
         for name in _OPTIONAL if name in backup.files or name in backup.absent]
 
 
@@ -606,7 +600,7 @@ def _recover_cut_off_restore():
     try:
         if not _COPY_NAME.match(name):
             raise BackupError(f"the note names no copy ({name!r})")
-        copy = read_backup(os.path.join(snapshots_dir(), name))
+        copy = read_backup(os.path.join(snapshots_dir(), name), own_copy=True)
         # Taken from these very files just before: what it lacks wasn't
         # there, whatever an older manifest says.
         copy.absent = tuple(n for n in _OPTIONAL if n not in copy.files)
