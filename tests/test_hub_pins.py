@@ -335,3 +335,21 @@ def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path):
     finally:
         del hub_pins.SHA256[(_REPO, "model.gguf")]
     assert keep.exists() and not os.path.lexists(link)
+
+
+def test_a_repository_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path):
+    """The whole repository's folder a link to another one, with a blobs
+    folder of its own: the file there was taken for the cache's."""
+    import hashlib
+    elsewhere = tmp_path / "mine"
+    _, link = _snapshot(elsewhere, _COMMIT, "model.gguf", b"tampered")
+    keep = link.resolve()
+    (pinned / ("models--" + _REPO.replace("/", "--"))).symlink_to(link.parents[2])
+    link = pinned / link.relative_to(elsewhere)
+    hub_pins.SHA256[(_REPO, "model.gguf")] = hashlib.sha256(b"weights").hexdigest()
+    try:
+        with pytest.raises(M.ChecksumMismatch):
+            M._check_download(_REPO, "model.gguf", str(link), threading.Event())
+    finally:
+        del hub_pins.SHA256[(_REPO, "model.gguf")]
+    assert keep.exists() and not os.path.lexists(link)

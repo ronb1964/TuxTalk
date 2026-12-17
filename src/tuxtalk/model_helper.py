@@ -399,7 +399,7 @@ def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
     snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots",
                             _revision(repo) or "", filename)
     checked = (pinned and not download_utils.check_owed(repo, filename)
-               and os.path.lexists(snapshot))
+               and os.path.isfile(snapshot))
     if pinned:
         download_utils.set_check_owed(repo, filename, True)
     path = download_utils.with_retries(fetch, filename, cancel_event,
@@ -433,11 +433,14 @@ def _check_download(repo, filename, path, cancel_event):
         return
     # The snapshot's link and the cache's blob it leads to; the same path
     # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). A link leading
-    # anywhere but a blob in this repo's own blobs folder (not itself a
-    # link elsewhere) goes alone: what it points at isn't the cache's.
+    # anywhere but a blob in this repo's own blobs folder (neither it nor
+    # the repo's folder a link elsewhere) goes alone: what it points at
+    # isn't the cache's.
     target = os.path.realpath(path)
-    blobs = os.path.join(os.path.realpath(download_utils.repo_folder(repo)), "blobs")
-    own = (os.path.dirname(target) == blobs and not os.path.islink(blobs)
+    folder = download_utils.repo_folder(repo)
+    blobs = os.path.join(folder, "blobs")
+    own = (not os.path.islink(folder) and not os.path.islink(blobs)
+           and os.path.dirname(target) == os.path.realpath(blobs)
            and _BLOB_NAME.fullmatch(os.path.basename(target)))
     blob = target if own else path
     for gone in dict.fromkeys((path, blob)):
