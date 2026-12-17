@@ -1,9 +1,9 @@
 # first_dictation: Your first dictation
 ## Say a sentence
-Click in the practice box below. Hold <b>{hold}</b>, say <i>"this is my first dictation period"</i>, and let go. Your words are typed where the cursor is.
+Click in the practice box below. Hold <b>{hold}</b>, say <i>"{say_first}"</i>, and let go. Your words are typed where the cursor is.
 check: \w.*\.
 ## Commas and new lines
-Say the punctuation as you talk. Hold <b>{hold}</b> and say <i>"dear Sam comma new line thanks for your help period"</i>.
+Say the punctuation as you talk. Hold <b>{hold}</b> and say <i>"{say_commas}"</i>.
 check: ,[\s\S]*\n
 ## Start and stop with a tap
 For something longer, tap <b>{toggle}</b> once, talk as long as you like, and tap it again when you're done.
@@ -12,7 +12,7 @@ check: \w
 # hands_free: Hands-free
 needs: auto_stop_silence | Double-tap {toggle} for hands-free, in Preferences → Dictation
 ## Double-tap, talk, stop
-Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>"I can talk without holding a key period"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of.
+Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>"{say_hands_free}"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of.
 check: \w
 
 # voice_editing: Edit by voice

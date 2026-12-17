@@ -183,3 +183,14 @@ def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch)
     for _ in range(2):          # a service restarted later doesn't bring it again
         tray.DictationTray.service_ready(fake_tray, 4242)
     assert happened == ["seen", "service", "first_dictation"]
+
+
+def test_the_first_dictation_tour_asks_for_the_command_languages_words(monkeypatch):
+    """With voice commands in German, the tour asked for "comma" and
+    "period", which a German speaker may not say: it asks for Komma, neue
+    Zeile and Punkt."""
+    from tuxtalk import config, help_text
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
+    page = help_text.filled_page("tours")
+    assert "liebe Sam Komma neue Zeile danke für deine Hilfe Punkt" in page
+    assert "comma" not in page.split("# hands_free")[0]

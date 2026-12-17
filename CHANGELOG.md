@@ -252,6 +252,10 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- The Show me tours ask you to say their practice sentences in the language
+  your voice commands are in ("liebe Sam Komma neue Zeile …" with German
+  commands), so "comma" and "period" work there.
+
 - Preferences' "What works with what" window is in French, German and Spanish
   too, its notes and "Your computer" line included, and French texts keep
   the no-break space before ":", ";", "!" and "?".

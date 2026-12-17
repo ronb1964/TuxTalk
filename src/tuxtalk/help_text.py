@@ -24,7 +24,7 @@ import os
 
 from gi.repository import GLib
 
-from . import ai_download, help_outline
+from . import ai_download, config, help_outline
 from .dictation_keys import CTRL_SPACE
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import help_tr, tr
@@ -200,6 +200,31 @@ def _mouse_tip(hold: str, is_flatpak: bool) -> str:
               "number and\n    <b>click</b> (Writing → The mouse).").format(hold=hold) + "\n"
 
 
+# What the tours ask people to say, in the language voice commands are said
+# in, so its "comma" and "period" work: (first dictation, commas and new
+# lines, hands-free).
+_TOUR_SENTENCES = {
+    "en": ("this is my first dictation period",
+           "dear Sam comma new line thanks for your help period",
+           "I can talk without holding a key period"),
+    "de": ("das ist mein erstes Diktat Punkt",
+           "liebe Sam Komma neue Zeile danke für deine Hilfe Punkt",
+           "ich kann ohne Taste sprechen Punkt"),
+    "es": ("este es mi primer dictado punto",
+           "querida Sam coma nueva línea gracias por tu ayuda punto",
+           "puedo hablar sin mantener una tecla punto"),
+    "fr": ("ceci est ma première dictée point",
+           "chère Sam virgule à la ligne merci pour ton aide point",
+           "je peux parler sans tenir de touche point"),
+}
+
+
+def _tour_values() -> dict:
+    """The tours' sentences to say, for the command language set."""
+    said = _TOUR_SENTENCES.get(config.load_config().command_language, _TOUR_SENTENCES["en"])
+    return dict(zip(("say_first", "say_commas", "say_hands_free"), said))
+
+
 def _values():
     """What the sections' {placeholders} say on this computer."""
     f = install_facts()
@@ -247,7 +272,7 @@ def _values():
             "cfg_dir": f["cfg_dir"], "cache_dir": f["cache_dir"],
             "FEEDBACK_URL": FEEDBACK_URL, "ISSUES_URL": ISSUES_URL, "REPORT_LINK": REPORT_LINK,
             "ENGINE_SIZE_TEXT": ENGINE_SIZE_TEXT,
-            "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **_ai_values(), **examples()}
+            "CUDA_SIZE_TEXT": CUDA_SIZE_TEXT, **_ai_values(), **examples(), **_tour_values()}
 
 
 def _typing_para(is_flatpak):

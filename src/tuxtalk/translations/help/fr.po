@@ -913,16 +913,16 @@ msgid "## Say a sentence"
 msgstr "## Dites une phrase"
 
 #: help/tours.txt
-msgid "Click in the practice box below. Hold <b>{hold}</b>, say <i>\"this is my first dictation period\"</i>, and let go. Your words are typed where the cursor is."
-msgstr "Cliquez dans la zone d'essai ci-dessous. Maintenez <b>{hold}</b>, dites <i>« this is my first dictation period »</i>, et relâchez. Vos mots s'écrivent là où est le curseur."
+msgid "Click in the practice box below. Hold <b>{hold}</b>, say <i>\"{say_first}\"</i>, and let go. Your words are typed where the cursor is."
+msgstr "Cliquez dans la zone d'essai ci-dessous. Maintenez <b>{hold}</b>, dites <i>« {say_first} »</i>, et relâchez. Vos mots s'écrivent là où est le curseur."
 
 #: help/tours.txt
 msgid "## Commas and new lines"
 msgstr "## Virgules et nouvelles lignes"
 
 #: help/tours.txt
-msgid "Say the punctuation as you talk. Hold <b>{hold}</b> and say <i>\"dear Sam comma new line thanks for your help period\"</i>."
-msgstr "Dites la ponctuation en parlant. Maintenez <b>{hold}</b> et dites <i>« dear Sam comma new line thanks for your help period »</i>."
+msgid "Say the punctuation as you talk. Hold <b>{hold}</b> and say <i>\"{say_commas}\"</i>."
+msgstr "Dites la ponctuation en parlant. Maintenez <b>{hold}</b> et dites <i>« {say_commas} »</i>."
 
 #: help/tours.txt
 msgid "## Start and stop with a tap"
@@ -945,8 +945,8 @@ msgid "## Double-tap, talk, stop"
 msgstr "## Deux appuis, parlez, arrêtez"
 
 #: help/tours.txt
-msgid "Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>\"I can talk without holding a key period\"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of."
-msgstr "Cliquez dans la zone d'essai. Appuyez deux fois sur <b>{toggle}</b> (avec les bips, un petit bip aigu le confirme), puis dites <i>« I can talk without holding a key period »</i> et arrêtez de parler. Après un moment de calme, l'enregistrement s'arrête tout seul et vos mots s'écrivent. Pas de touche à relâcher."
+msgid "Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>\"{say_hands_free}\"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of."
+msgstr "Cliquez dans la zone d'essai. Appuyez deux fois sur <b>{toggle}</b> (avec les bips, un petit bip aigu le confirme), puis dites <i>« {say_hands_free} »</i> et arrêtez de parler. Après un moment de calme, l'enregistrement s'arrête tout seul et vos mots s'écrivent. Pas de touche à relâcher."
 
 #: help/tours.txt
 msgid "# voice_editing: Edit by voice"
