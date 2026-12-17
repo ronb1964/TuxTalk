@@ -25,7 +25,7 @@ import json
 import os
 
 from .command_phrases import numbered_desktop_after
-from .compositor_ipc import hyprland_request, hyprland_text
+from .compositor_ipc import Refused, hyprland_request, hyprland_text
 from .tiling_windows import is_apps
 
 # j/clients' "fullscreen", a set of bits: 1 maximized, 2 full screen, 3 both
@@ -55,14 +55,14 @@ def _lua(dispatcher: str, **fields) -> str:
 
 def _dispatch(lua: str, old_words: str) -> None:
     """Have Hyprland do *lua*, or *old_words* where it takes no Lua. Raises
-    RuntimeError, with Hyprland's reply, when it takes neither."""
+    Refused, with Hyprland's reply, when it takes neither."""
     replies = []
     for command in (lua, old_words):
         reply = hyprland_text(_signature(), f"dispatch {command}".encode())
         if reply == "ok":
             return
         replies.append(reply)
-    raise RuntimeError(f"Hyprland refused the dispatch: {' / '.join(replies)}")
+    raise Refused(f"Hyprland refused the dispatch: {' / '.join(replies)}")
 
 
 def _window(client: dict) -> str:

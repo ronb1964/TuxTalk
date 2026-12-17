@@ -106,13 +106,18 @@ def i3_request(path, kind, payload=b""):
                     _i3_reply)
 
 
+class Refused(RuntimeError):
+    """A compositor said no to a command, with its reason: it answered, so
+    unlike a timeout nothing was done."""
+
+
 def sway_command(path, command: str) -> None:
     """Have the Sway on the IPC socket at *path* run *command*. Raises
-    RuntimeError, with Sway's reason, when it refuses."""
+    Refused, with Sway's reason, when it refuses."""
     refused = [r.get("error", "") for r in i3_request(path, I3_RUN_COMMAND, command.encode())
                if not r.get("success")]
     if refused:
-        raise RuntimeError(f"Sway refused {command!r}: {'; '.join(refused)}")
+        raise Refused(f"Sway refused {command!r}: {'; '.join(refused)}")
 
 
 def i3_events(path, kinds):

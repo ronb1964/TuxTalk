@@ -23,8 +23,9 @@ import re
 
 import dbus
 
-from . import (app_focus, app_match, beeps, command_notices, desktop_detect, focused_window,
-               keyboard_output, kwin_windows, notices, tiling_windows, x11_windows)
+from . import (app_focus, app_match, beeps, command_notices, compositor_ipc, desktop_detect,
+               focused_window, keyboard_output, kwin_windows, notices, tiling_windows,
+               x11_windows)
 from .beeps import READY_BEEP
 from .command_phrases import WindowRequest
 from .i18n import tr
@@ -217,7 +218,8 @@ def heard_in(where, told_by: str):
 
 
 def refusal(cant: str, error: Exception) -> str:
-    """The note for a desktop that couldn't be asked: "desktop_no_answer"
+    """The note for a desktop that couldn't be asked: "desktop_refused" when
+    Sway or Hyprland answered no (compositor_ipc.Refused), "desktop_no_answer"
     when it can do it but didn't, this time (KWin's TimeoutError, a KWin
     script that failed with RuntimeError, the NoReply of a D-Bus call to
     KWin or GNOME Shell that timed out, or Hyprland's or Sway's socket gone
@@ -227,6 +229,8 @@ def refusal(cant: str, error: Exception) -> str:
     out and back in. No extension at all fails the same way, so GNOME Shell
     is asked whether TuxTalk's is enabled, never the error's wording, which
     is translated."""
+    if isinstance(error, compositor_ipc.Refused):
+        return "desktop_refused"
     dbus_name = getattr(error, "get_dbus_name", lambda: None)()
     if (isinstance(error, (TimeoutError, RuntimeError, ConnectionError, FileNotFoundError))
             or dbus_name == _NO_REPLY):

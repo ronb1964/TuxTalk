@@ -108,6 +108,10 @@ NOTES = {
         tr("The desktop didn't answer"),
         tr("The desktop didn't answer in time. It may still have done it: look before you "
            "say it again.")),
+    # Sway or Hyprland answered and said no, so nothing was done.
+    "desktop_refused": (
+        tr("The desktop said no"),
+        tr("The desktop refused to do that, so nothing changed.")),
     "no_sound_control": (
         tr("Couldn't change the volume"),
         tr("TuxTalk couldn't reach the sound system (PipeWire or PulseAudio). Use your "

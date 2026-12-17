@@ -224,12 +224,14 @@ def test_open_firefox_not_open_on_hyprland_starts_it(hyprland):
     assert app_focus.focus_running(FIREFOX) is False and hyprland.dispatched == []
 
 
-def test_hyprland_refusing_says_the_desktop_didnt_answer(hyprland, apps, actions_on, caplog):
+def test_hyprland_refusing_says_it_said_no(hyprland, apps, actions_on, caplog):
+    """It answered, so "didn't answer in time, it may still have done it"
+    was wrong: nothing was done."""
     hyprland.window("0xa1", "firefox", 0)
     hyprland.refuse = True
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
         assert window_actions.run(close("firefox"), CHAT_WINDOW, False) is False
-    assert actions_on == ["The desktop didn't answer"]
+    assert actions_on == ["The desktop said no"]
     assert "no such window" in caplog.text
 
 
@@ -380,11 +382,11 @@ def test_switch_to_an_app_not_open_on_sway_says_so(sway, apps, actions_on):
     assert actions_on == ["Firefox isn't open"] and sway.commands == []
 
 
-def test_sway_refusing_says_the_desktop_didnt_answer(sway, apps, actions_on):
+def test_sway_refusing_says_it_said_no(sway, apps, actions_on):
     sway.tiled = [_con(7, "firefox")]
     sway.refuse = True
     assert window_actions.run(close("firefox"), CHAT_WINDOW, False) is False
-    assert actions_on == ["The desktop didn't answer"]
+    assert actions_on == ["The desktop said no"]
 
 
 def test_desktops_on_sway_go_by_number(sway, actions_on):

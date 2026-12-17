@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- On Sway and Hyprland, a window command the desktop refuses says it said no,
+  instead of "didn't answer in time, it may still have done it".
+
 - Preferences' search names a fold's settings by the fold ("Feinabstimmung"),
   not by its button's "Feinabstimmung ausblenden".
 

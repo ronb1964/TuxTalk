@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:14-0500\n"
+"POT-Creation-Date: 2026-12-16 20:15-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -379,6 +379,14 @@ msgstr "Der Desktop hat nicht geantwortet"
 #: command_notices.py
 msgid "The desktop didn't answer in time. It may still have done it: look before you say it again."
 msgstr "Der Desktop hat nicht rechtzeitig geantwortet. Vielleicht hat er es trotzdem getan: Schauen Sie nach, bevor Sie es erneut sagen."
+
+#: command_notices.py
+msgid "The desktop said no"
+msgstr "Der Desktop hat abgelehnt"
+
+#: command_notices.py
+msgid "The desktop refused to do that, so nothing changed."
+msgstr "Der Desktop hat das abgelehnt, also hat sich nichts geändert."
 
 #: command_notices.py
 msgid "Couldn't change the volume"
