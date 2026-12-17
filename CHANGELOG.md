@@ -19,7 +19,7 @@ before 0.15.0, so older entries use that name.
   guillemets" or "appuie sur entrée", with French spacing before ; : ! and ?
   and inside « ». "Tiret" types a hyphen, in an address too ("jean tiret
   pierre arobase gmail point fr", and Spanish "guion" the same), and "mot
-  virgule" types the word. Punctuation, line breaks, Enter and Tab only for now.
+  virgule" types the word "virgule". Punctuation, line breaks, Enter and Tab only for now.
 
 - Show me tours: short practice runs with a box TuxTalk types into, for
   your first dictation (offered at the end of setup), hands-free and

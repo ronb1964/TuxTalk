@@ -106,6 +106,7 @@ def test_an_address_said_alone_in_spanish_is_the_address():
     ("ana arroba correo punto ar", "ana@correo.ar"),
     ("juan arroba gmail punto dev", "juan@gmail.dev"),
     ("juan guion perez arroba gmail punto com", "juan-perez@gmail.com"),
+    ("juan guion bajo perez arroba gmail punto com", "Juan guion bajo perez@gmail.com."),
     # After a spoken line break, still the address on its own, no full stop.
     ("Nueva línea juan arroba gmail punto com", LINE_BREAK + "juan@gmail.com"),
 ])

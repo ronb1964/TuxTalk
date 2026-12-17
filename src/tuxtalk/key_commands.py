@@ -23,6 +23,7 @@ sending half a sentence can't be taken back (auto_send).
 import re
 
 from .logger import setup_logger
+from .french_marks import MOT
 from .normalize import LITERAL_REPLACEMENTS, WOERTLICH
 
 logger = setup_logger(__name__)
@@ -51,7 +52,7 @@ _LITERAL = r"(?:literal|the\s+words?)"
 # The words before a command that only say "type it": these go, while "the
 # word" and its German, Spanish and French kin are typed with it. A French
 # engine writes "literal" as "littéral".
-_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|wörtlich),?\s", re.IGNORECASE)
+_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|wörtlich|mot),?\s", re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
 # mid-sentence may be the everyday word ("Ich meine das wörtlich Enter
@@ -90,7 +91,7 @@ _SPANISH_TRAILING = re.compile(
     r"(?P<key>intro|enter|tabulador|tab)[\s.!?,]*$",
     re.IGNORECASE)
 # French: "appuie sur entrée", "appuyez sur la touche tabulation".
-_FRENCH_LITERAL = r"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots)"
+_FRENCH_LITERAL = rf"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots|{MOT})"
 _FRENCH_TRAILING = re.compile(
     rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_FRENCH_LITERAL},?\s+)?"
     r"(?:appuie|appuyez|appuyer|tape|tapez),?\s+(?:sur\s+)?(?:la\s+touche\s+)?"

@@ -11,9 +11,13 @@ import re
 from .said_marks import MarkWords, address_joiner, phrases
 
 _APOSTROPHE = r"['’]\s*"
+# "tiret bas" (or "tiret du 8") is the underscore, and "sans tiret" or
+# "avec tiret" says how a word is written: left as words.
+_FR_TIRET = r"(?<!\bsans )(?<!\bavec )tiret(?!\s+(?:bas|du)\b)"
+_FR_HYPHEN = rf"trait\s+d{_APOSTROPHE}union|{_FR_TIRET}"
 _FR_MARK = (rf"point(?:[\s-]+virgule|\s+final|\s+d{_APOSTROPHE}(?:interrogation|exclamation)|"
             r"\s+[àa]\s+la\s+ligne)?|"
-            r"virgule|tiret|deux[\s-]+points|points\s+de\s+suspension|nouveau\s+paragraphe|"
+            rf"virgule|{_FR_TIRET}|deux[\s-]+points|points\s+de\s+suspension|nouveau\s+paragraphe|"
             r"nouvelle\s+ligne|retour\s+[àa]\s+la\s+ligne")
 _FR_DETERMINER = (r"un|une|le|la|les|ce|cet|cette|ces|mon|ma|ton|ta|son|sa|notre|votre|leur|"
                   r"du|au|chaque|quel|quelle|aucun|aucune")
@@ -25,15 +29,18 @@ _FR_ADJECTIVE = (r"tout|dernier|premier|seul|même|bon|mauvais|autre|petit|petit
 _FR_NUMBER = (r"zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|"
               r"quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille")
 # Every mark phrase "le mot" can type as words, the opening and closing ones too.
-_FR_LITERAL_MARK = (_FR_MARK + rf"|[àa]\s+la\s+ligne|trait\s+d{_APOSTROPHE}union|"
+_FR_LITERAL_MARK = (_FR_MARK + rf"|[àa]\s+la\s+ligne|{_FR_HYPHEN}|"
                     r"(?:ouvr(?:ez|ir|e)|ferm(?:ez|er|e))\s+(?:la\s+parenth[eè]se|"
                     r"les\s+guillemets|parenth[eè]se|guillemets)")
 # "mot virgule" or "literal virgule" types the word alone (a French engine
 # writes "littéral"); "le mot virgule" keeps "le mot", part of what was
-# said, and so does "mot" after another determiner ("un mot", "ce mot").
-_NOT_AFTER_DETERMINER = "".join(rf"(?<!\b{word} )" for word in _FR_DETERMINER.split("|"))
+# said. After another determiner or an adjective ("un mot", "le dernier
+# mot", "mot à mot") "mot" is just the word, and the mark stays a mark.
+_WORDS_BEFORE_A_MOT = (_FR_DETERMINER + "|" + _FR_ADJECTIVE
+                       + "|à|pour|gros|nouveau|vieux|beau|vrai|seul|dit")
+MOT = "".join(rf"(?<!\b{word} )" for word in _WORDS_BEFORE_A_MOT.split("|")) + r"\bmot"
 _RE_FRENCH_LITERAL = re.compile(
-    rf"(?:\b(?:literal|littéral),?\s+|{_NOT_AFTER_DETERMINER}\bmot\s+|(\ble\s+mot\s+))"
+    rf"(?:\b(?:literal|littéral),?\s+|{MOT}\s+|(\ble\s+mot\s+))"
     rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)
 _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # "un virgule deux" is a number, left to the decimal rule below.
@@ -75,11 +82,11 @@ FRENCH = MarkWords(
         (r"nouveau\s+paragraphe", "new paragraph"),
         # "a la ligne" alone is the verb: "Il a la ligne directe du patron".
         (r"retour\s+[àa]\s+la\s+ligne|à\s+la\s+ligne|nouvelle\s+ligne", "new line"),
-        (rf"trait\s+d{_APOSTROPHE}union|tiret", "hyphen"),
+        (_FR_HYPHEN, "hyphen"),
         (r"virgule", "comma"), (r"point", "period"),
     )),
     # "jean arobase gmail point fr": an address, not a full stop. "ca" can be
     # "ça" written without its cedilla, so it ends an address only at the end.
-    join_addresses=address_joiner("arr?obase", "point", rf"tiret|trait\s+d{_APOSTROPHE}union",
+    join_addresses=address_joiner("arr?obase", "point", _FR_HYPHEN,
                                   r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
 )

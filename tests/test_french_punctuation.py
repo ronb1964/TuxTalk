@@ -107,10 +107,21 @@ def test_literal_types_the_word_itself_and_le_mot_keeps_its_words():
 
 @pytest.mark.parametrize("said, typed", [
     ("Il manque un mot virgule puis la suite", "Il manque un mot, puis la suite."),
+    ("Il a eu le dernier mot point", "Il a eu le dernier mot."),
+    ("Traduire mot à mot virgule puis relire", "Traduire mot à mot, puis relire."),
+    ("mot pour mot point", "Mot pour mot."),
+    ("Écris sans tiret ici", "Écris sans tiret ici."),
+    # A command word inside another word is that word.
+    ("Écris à jean tiret paul arobase sanstiret point fr",
+     "Écris à jean-paul@sanstiret.fr."),
+    # "tiret bas" is the underscore, and "un tiret" before a name a word.
+    ("Écris tiret bas ici", "Écris tiret bas ici."),
+    ("jean tiret bas dupont arobase gmail point com", "Jean tiret bas dupont@gmail.com."),
+    ("Mettez un tiret pierre arobase gmail point fr", "Mettez un tiret pierre@gmail.fr."),
     ("Mettez un tiret entre les deux", "Mettez un tiret entre les deux."),
 ])
-def test_mot_or_tiret_after_a_determiner_is_the_word(said, typed):
-    """"un mot", "un tiret": a word in the sentence, not the command."""
+def test_mot_or_tiret_in_a_sentence_is_the_word(said, typed):
+    """"un mot", "le dernier mot", "un tiret": words, not the commands."""
     assert normalize_text(said, lang="fr") == typed
 
 
@@ -133,6 +144,8 @@ def test_words_in_french_quotes_stay_french():
      "attends", ""),
     ("Écris le mot appuie sur entrée", "Écris le mot appuie sur entrée", ""),
     ("Écris littéral appuie sur entrée", "Écris appuie sur entrée", ""),
+    ("Écris mot appuie sur entrée", "Écris appuie sur entrée", ""),
+    ("Il manque un mot appuie sur entrée", "Il manque un mot", "ENTER"),
     ("See you, press enter", "See you", "ENTER"),       # English still works
 ])
 def test_appuie_sur_entree_presses_enter_at_the_end(said, kept, key):

@@ -68,7 +68,8 @@ def give_back(held: str) -> str:
 def phrases(pairs) -> tuple:
     """(said, English) pairs as (pattern, English) pairs, each said phrase a
     whole word or words, any case."""
-    return tuple((re.compile(rf"\b{said}\b", re.IGNORECASE), english) for said, english in pairs)
+    return tuple((re.compile(rf"\b(?:{said})\b", re.IGNORECASE), english)
+                 for said, english in pairs)
 
 
 # French and Spanish articles, before a "point" or "punto" that isn't a dot.
@@ -84,8 +85,10 @@ def address_joiner(at: str, dot: str, hyphen: str, endings: str,
     (normalize._EMAIL_TLDS_ALL), or the address is taken apart again after.
     *end_only* is an ending that is also an everyday word ("es", "is"):
     without *at*, it ends an address only at the end of what's said. An
-    article is no host: "le point info du jour" is a French office phrase."""
-    address = re.compile(rf"\b(\w[\w.]*(?:\s+(?:{hyphen})\s+\w[\w.]*)*)\s+{at}\s+(\w+)\s+{dot}\s+"
+    article is no host or name: "le point info du jour" is a French office
+    phrase, and "un tiret" in "mettez un tiret pierre arobase ..." a word."""
+    address = re.compile(rf"\b(?!{_ARTICLE}\b)(\w[\w.]*(?:\s+(?:{hyphen})\s+\w[\w.]*)*)\s+{at}\s+"
+                         rf"(\w+)\s+{dot}\s+"
                          rf"({endings})\b", re.IGNORECASE)
     name_hyphen = re.compile(rf"\s+(?:{hyphen})\s+", re.IGNORECASE)
     domain = re.compile(rf"\b(?!{_ARTICLE}\b)(\w+)\s+{dot}\s+((?!{end_only}\b)(?:{endings})\b|"

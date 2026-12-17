@@ -11,7 +11,9 @@ import re
 
 from .said_marks import MarkWords, address_joiner, phrases
 
-_ES_MARK = (r"coma|punto(?:\s+y\s+(?:coma|aparte|seguido)|\s+final)?|dos\s+puntos|gui[oó]n|"
+# "guion bajo" is the underscore: left as words.
+_ES_HYPHEN = r"gui[oó]n(?!\s+bajo\b)"
+_ES_MARK = (rf"coma|punto(?:\s+y\s+(?:coma|aparte|seguido)|\s+final)?|dos\s+puntos|{_ES_HYPHEN}|"
             r"nuev[oa]\s+(?:l[ií]nea|p[aá]rrafo)|salto\s+de\s+l[ií]nea|puntos\s+suspensivos")
 _ES_DETERMINER = (r"un|una|el|la|los|las|este|esta|ese|esa|aquel|aquella|cada|otro|otra|"
                   r"ning[uú]n|ninguna|alg[uú]n|alguna|sin|con|mi|tu|su|nuestro|nuestra|al|del|"
@@ -61,10 +63,10 @@ SPANISH = MarkWords(
         (r"cierra\s+par[eé]ntesis", "close parenthesis"),
         (r"nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea", "new line"),
         (r"nuevo\s+p[aá]rrafo", "new paragraph"),
-        (r"gui[oó]n", "hyphen"), (r"coma", "comma"), (r"punto", "period"),
+        (_ES_HYPHEN, "hyphen"), (r"coma", "comma"), (r"punto", "period"),
     )),
     # "juan arroba gmail punto com": an address, not a full stop. "es" is also
     # "is": "Ya terminé punto es hora de irnos" is a full stop and a sentence.
-    join_addresses=address_joiner("arroba", "punto", r"gui[oó]n",
+    join_addresses=address_joiner("arroba", "punto", _ES_HYPHEN,
                                   r"com|es|org|net|mx|ar|co|cl|pe|io|edu|info|dev", "es"),
 )

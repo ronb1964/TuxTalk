@@ -268,7 +268,9 @@ def _unsaved_change(run, app):
     if app.startswith("soffice") and _until(
             3, lambda: _focused_title(run, app).startswith(FIRST_START_TIP)):
         run.vm.tap("esc")
-        time.sleep(1)
+        # Its going would count as a changed title: the document first.
+        _until(5, lambda: (title := _focused_title(run, app))
+               and not title.startswith(FIRST_START_TIP))
     for new_document in (False, True):
         if new_document:
             run.vm.tap("ctrl", "n")

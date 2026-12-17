@@ -241,8 +241,9 @@ SECTIONS = (
                  "<b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, "
                  "wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In "
                  "Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> "
-                 "types \"la palabra coma\"; in French, <b>literal virgule</b> types "
-                 "\"virgule\", and <b>le mot virgule</b> types \"le mot virgule\".")
+                 "types \"la palabra coma\"; in French, <b>mot virgule</b> types "
+                 "\"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> "
+                 "types \"le mot virgule\".")
             .format(words=", ".join(LITERAL_REPLACEMENTS)),
             commands=(
                 _literal("period", ".", de="Punkt", es="punto", fr="point"),
