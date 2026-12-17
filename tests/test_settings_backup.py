@@ -211,13 +211,29 @@ def test_save_backup_refuses_empty_settings_as_the_loader_does(home):
         sb.write_backup(str(home / "b.zip"))
 
 
-def test_settings_too_deep_to_write_back_are_turned_away_before_any_change(home):
-    """Logging turned off here meant writing them out again, which raised
-    RecursionError under the lock."""
+def test_a_copy_of_empty_settings_still_undoes_a_restore(home):
+    """Empty settings went in the copy a restore took, and the copy was
+    then refused: the snippets beside them were lost."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0",
+                                         "absent": ["custom_commands.toml"]}),
+                "config.toml": CONFIG_TEXT})
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write("# nothing\n")
+    sb.restore(sb.read_backup(str(dest)))
+    assert not os.path.exists(config.CUSTOM_COMMANDS_PATH)
+    sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
+    assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
+
+
+@pytest.mark.parametrize("log", ["false", "true"])
+def test_settings_too_deep_to_save_again_are_refused_fitted_or_not(home, log):
+    """Restored as they were, the next Preferences save raised
+    RecursionError writing them out."""
     dest = home / "b.zip"
     deep = "[" + ".".join(["a"] * 600) + "]\nb = 1\n"
     _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
-                "config.toml": "log_transcripts = true\n" + deep})
+                "config.toml": f"log_transcripts = {log}\n" + deep})
     with pytest.raises(sb.BackupError):
         sb.restore(sb.read_backup(str(dest)))
     assert read(config.CONFIG_PATH) == CONFIG_TEXT

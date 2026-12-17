@@ -8475,8 +8475,8 @@ msgstr "{file} est trop volumineux pour être sauvegardé : plus de 4 Mo. Réd
 
 #: settings_backup.py
 #, python-brace-format
-msgid "Your {file} can't be read, so no backup was saved. Fix it or move it out of TuxTalk's folder first."
-msgstr "Votre fichier {file} ne peut pas être lu, aucune sauvegarde n'a donc été enregistrée. Réparez-le ou sortez-le d'abord du dossier de TuxTalk."
+msgid "Your {file} can't be read, so no backup was saved. Fix it, or move it out of TuxTalk's folder and restart TuxTalk."
+msgstr "Votre fichier {file} ne peut pas être lu, aucune sauvegarde n'a donc été enregistrée. Réparez-le, ou sortez-le du dossier de TuxTalk et redémarrez TuxTalk."
 
 #: settings_backup.py
 #, python-brace-format

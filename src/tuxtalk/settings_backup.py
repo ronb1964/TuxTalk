@@ -235,11 +235,16 @@ def write_backup(path):
     if _SETTINGS not in files:
         raise BackupError(tr("There are no settings to back up yet."))
     # One Load Backup would refuse isn't saved.
-    damaged = next((name for name in files if name != _STATS and _damaged(name, files[name])),
+    # Empty settings too, as the loader takes them: one restored would be
+    # put back to the defaults. (A copy of them is no loss, so _checked
+    # lets them through.)
+    damaged = next((name for name in files if name != _STATS and _damaged(name, files[name])
+                    or name == _SETTINGS and not _parse_toml(files[name].decode("utf-8"))),
                    None)
     if damaged:
-        raise BackupError(tr("Your {file} can't be read, so no backup was saved. Fix it or "
-                             "move it out of TuxTalk's folder first.").format(file=damaged))
+        raise BackupError(tr("Your {file} can't be read, so no backup was saved. Fix it, or "
+                             "move it out of TuxTalk's folder and restart TuxTalk.").format(
+            file=damaged))
     _write_zip(path, files)
     try:
         os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
@@ -306,16 +311,14 @@ def _checked(manifest, files, own_copy=False):
 
 def _damaged(name, data):
     """Whether *data*, the file *name* of a backup, can't be read: settings
-    that aren't TOML or hold none, snippets that aren't TOML or not a table
-    of them, or anything that isn't UTF-8."""
+    that aren't TOML, snippets that aren't TOML or not a table of them, or
+    anything that isn't UTF-8."""
     try:
         text = data.decode("utf-8")
         if name in (_SETTINGS, _COMMANDS):
             parsed = _parse_toml(text)
             if name == _COMMANDS:
                 config.snippets_in(parsed)
-            elif not parsed:        # as the loader takes it: an empty file is damaged
-                return True
     except (UnicodeDecodeError, ValueError):
         return True
     return False
@@ -351,18 +354,19 @@ def _fit_here(text, notes):
     computer, loaded on one without). Fitted, the rest comes across as
     Preferences writes it: comments go, dates become text."""
     values, here = _parse_toml(text), _current_settings()
-    if not _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes):
-        return text
+    changed = _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes)
+    # Written out as here, or by the next Preferences save, settings nested
+    # past what writing can follow raise RecursionError, and escaping can
+    # grow a value past what a copy may hold, so the copy taken before the
+    # next restore is refused: no way back.
     try:
         fitted = settings_schema.settings_text(values)
-    except RecursionError:          # nested past what writing it can follow
+    except RecursionError:
         fitted = None
-    # Escaped, a value can grow past what a copy may hold, and the copy
-    # taken before the next restore would be refused: no way back.
     if fitted is None or len(fitted.encode("utf-8")) > _MAX_MEMBER_BYTES:
         raise BackupError(tr("The settings in this backup are damaged ({file}).").format(
             file=_SETTINGS))
-    return fitted
+    return fitted if changed else text
 
 
 def _logging_kept_off(values, here, notes):
