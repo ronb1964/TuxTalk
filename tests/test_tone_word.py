@@ -376,14 +376,15 @@ def test_a_rewrite_refused_as_it_was_typed_takes_the_words_as_said_out_again(dic
     """The password field found only by the check as the rewrite went out:
     the words as said were in Recent Dictations already."""
     from tuxtalk import delivery, history
-    kept = []
-    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
+    kept, added = [], []
+    monkeypatch.setattr(history, "add_entry",
+                        lambda text, replaces=None: kept.append(text) or added.append(text))
     monkeypatch.setattr(history, "forget",
                         lambda text, put_back="": kept.remove(text) if text in kept else None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, message=None: "password_field")
     dictate("tell him the van is ready, make that formal",
             _FakeAI("Please inform him the van is ready."))
-    assert not any("van" in text for text in kept)
+    assert added[0] == "tell him the van is ready" and kept == []
 
 
 @pytest.mark.parametrize("answer, kept", [

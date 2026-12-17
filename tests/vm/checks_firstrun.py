@@ -292,11 +292,13 @@ def ready(run):
 
 
 def _closes(run, title, timeout=10):
-    """Whether TuxTalk's window called *title* is gone within *timeout* seconds."""
+    """Whether TuxTalk's window called *title* is gone within *timeout*
+    seconds, by a list of the windows that came back (None is no answer)."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if not any(w["title"] == title for w in run.vm.ui("windows") or []
-                   if w["app"] in TUXTALK_APPS):
+        windows = run.vm.ui("windows")
+        if windows is not None and not any(w["title"] == title for w in windows
+                                           if w["app"] in TUXTALK_APPS):
             return True
         time.sleep(1)
     return False
