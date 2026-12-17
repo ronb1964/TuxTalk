@@ -15,7 +15,7 @@ import pytest
 from conftest import CHAT_WINDOW, esc
 from desktop_fakes import FakeShell, set_desktop
 from type_at_pause_rig import service_tick_runs
-from tuxtalk import (app_finder, app_focus, app_launcher, app_match, command_phrases,
+from tuxtalk import (app_finder, app_focus, app_launcher, app_match, command_phrases, i18n,
                      kwin_windows, voice_actions, window_actions, x11_windows)
 from tuxtalk import recording_state as rs
 from tuxtalk.app_commands import OpenRequest
@@ -724,3 +724,13 @@ def test_a_refused_window_command_mid_recording_keeps_it_going(actions_on, recor
 def test_voice_actions_hands_a_window_request_over(kde, apps, kwin_calls, actions_on):
     assert voice_actions.run("close all Firefox", False) is True
     assert kwin_calls == [("close", "firefox", frozenset({"firefox"}), True)]
+
+
+def test_the_note_when_two_apps_fit_is_in_the_windows_language():
+    files = [GNOME_FILES, NEMO]
+    try:
+        i18n.use("de")
+        assert app_match.tie_label(files) == "Zwei Apps passen: Files, Files."
+    finally:
+        i18n.use("en")
+    assert app_match.tie_label(files * 2) == "Several apps fit: Files, Files, Files and more."

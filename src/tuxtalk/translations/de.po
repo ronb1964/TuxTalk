@@ -10703,3 +10703,49 @@ msgstr "der Geschwindigkeitstest dauerte zu lange"
 #, python-brace-format
 msgid "speed check run failed (exit {code})"
 msgstr "der Geschwindigkeitstest ist fehlgeschlagen (Exit-Code {code})"
+
+#: open_app.py
+msgid "Nothing was opened."
+msgstr "Nichts wurde geöffnet."
+
+#: window_actions.py
+msgid "Nothing was done."
+msgstr "Nichts wurde getan."
+
+#: open_app.py
+#, python-brace-format
+msgid "Couldn't open {name}"
+msgstr "{name} konnte nicht geöffnet werden"
+
+#: open_app.py
+#, python-brace-format
+msgid "{name} didn't start. Try opening it from the menu."
+msgstr "{name} ist nicht gestartet. Bitte öffnen Sie es über das Menü."
+
+#: open_app.py
+msgid "The recording ended with the command."
+msgstr "Die Aufnahme endete mit dem Befehl."
+
+#: app_match.py
+msgid "Say the full name."
+msgstr "Bitte sagen Sie den ganzen Namen."
+
+#: app_match.py
+#, python-brace-format
+msgid "{names} and more"
+msgstr "{names} und weitere"
+
+#: app_match.py
+#, python-brace-format
+msgid "Two apps fit: {names}."
+msgstr "Zwei Apps passen: {names}."
+
+#: app_match.py
+#, python-brace-format
+msgid "Three apps fit: {names}."
+msgstr "Drei Apps passen: {names}."
+
+#: app_match.py
+#, python-brace-format
+msgid "Several apps fit: {names}."
+msgstr "Mehrere Apps passen: {names}."

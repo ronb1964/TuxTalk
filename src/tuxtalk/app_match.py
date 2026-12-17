@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from . import app_finder, keyboard_output, notices
 from .app_commands import OpenRequest
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -51,13 +52,17 @@ def say_tie(match: Match, action: str, nothing_done: str, beeps_on: bool) -> Non
         return
     logger.info(f"Voice command: {action}, but these fit equally: "
                 + ", ".join(e.app_id for e in match.entries))
-    label = tie_label(match.entries) + " Say the full name."
+    label = tie_label(match.entries) + " " + tr("Say the full name.")
     notices.command_refused(label, f"{label} {nothing_done}", beeps_on)
 
 
 def tie_label(entries) -> str:
     """"Two apps fit: Konsole, Kitty." Up to three names, so it stays short."""
-    names = [e.name for e in entries]
-    count = {2: "Two", 3: "Three"}.get(len(names), "Several")
-    shown = ", ".join(names[:3]) + (" and more" if len(names) > 3 else "")
-    return f"{count} apps fit: {shown}."
+    names = ", ".join(e.name for e in entries[:3])
+    if len(entries) > 3:
+        names = tr("{names} and more").format(names=names)
+    if len(entries) == 2:
+        return tr("Two apps fit: {names}.").format(names=names)
+    if len(entries) == 3:
+        return tr("Three apps fit: {names}.").format(names=names)
+    return tr("Several apps fit: {names}.").format(names=names)

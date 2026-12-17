@@ -13,11 +13,12 @@ from . import app_focus, app_launcher, app_match, beeps, keyboard_output
 from . import notices
 from .app_commands import OpenRequest
 from .beeps import READY_BEEP
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
-NOTHING_OPENED = "Nothing was opened."
+NOTHING_OPENED = tr("Nothing was opened.")
 
 
 def open_request(request: OpenRequest, beeps_on: bool, ongoing=None) -> bool | None:
@@ -64,10 +65,12 @@ def _open(entry, new: bool, beeps_on: bool, ongoing, exact: bool) -> bool:
         return False
     if not app_launcher.launch(entry):
         # The recording it was said in has already ended (above).
-        ended = " The recording ended with the command." if ongoing is not None else ""
-        notices.command_refused(f"Couldn't open {entry.name}",
-                                f"{entry.name} didn't start. Try opening it from the menu."
-                                f"{ended}", beeps_on)
+        sentence = tr("{name} didn't start. Try opening it from the menu.").format(
+            name=entry.name)
+        if ongoing is not None:
+            sentence += " " + tr("The recording ended with the command.")
+        notices.command_refused(tr("Couldn't open {name}").format(name=entry.name), sentence,
+                                beeps_on)
         return False
     beeps.beep(beeps_on, *READY_BEEP)
     return True

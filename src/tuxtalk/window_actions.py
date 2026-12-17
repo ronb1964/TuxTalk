@@ -27,12 +27,13 @@ from . import (app_focus, app_match, beeps, command_notices, desktop_detect, foc
                keyboard_output, kwin_windows, notices, tiling_windows, x11_windows)
 from .beeps import READY_BEEP
 from .command_phrases import WindowRequest
+from .i18n import tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
 
 TIMEOUT_S = 1.0
-NOTHING_DONE = "Nothing was done."
+NOTHING_DONE = tr("Nothing was done.")
 
 _NO_REPLY = "org.freedesktop.DBus.Error.NoReply"
 # A method, or the whole object, that the extension GNOME Shell runs lacks.
