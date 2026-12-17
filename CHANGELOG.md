@@ -61,8 +61,7 @@ before 0.15.0, so older entries use that name.
   Parakeet sometimes heard it as a word and a name, so "Is that right
   question mark" came out "Is that right question, Mark?". "Exclamation
   mark" too. After a word that makes it a question asked, it stays as
-  written: "Can I ask you a quick question, Mark?", and after a greeting
-  too: "Hi, quick budget question, Mark?".
+  written: "Can I ask you a quick question, Mark?".
 
 - With Numbers as digits, a time Parakeet writes with a dot in English,
   "at 7.30", is typed with a colon: "at 7:30". Only at a quarter past, half

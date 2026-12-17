@@ -265,10 +265,6 @@ _ARTICLES = frozenset({"a", "an", "the", "my", "your", "his", "her", "our", "the
 # budget question, Mark?"): mid-sentence they begin what is asked ("Do you
 # have any plans question mark", "Can you get more milk question mark").
 _OPENS_A_NOUN_PHRASE = _ASKS_SOMEONE_AFTER - {"this", "that", "what", "which", "one", "no"}
-# A greeting and its comma before one starts the sentence all the same: "Hi,
-# quick budget question, Mark?" (not "Okay," or "By the way,", after which
-# "next steps question mark" is asked as often).
-_GREETED = frozenset({"hi,", "hey,", "hello,", "morning,", "bonjour,", "salut,"})
 # Words that end a clause, so none of that makes "question" a noun after
 # them: "Did you finish the report right question, Mark?" asks nothing.
 _ENDS_A_CLAUSE = frozenset({"it", "you", "me", "him", "them", "us", "this", "that", "there",
@@ -281,15 +277,14 @@ def _mark_heard_as_a_name(m):
     Mark!", or the words as written when they ask someone: after a word of
     _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number
     ("1 question"), with a noun phrase begun just before (an article, or
-    _OPENS_A_NOUN_PHRASE starting the sentence or after a greeting) unless the word before ends
+    _OPENS_A_NOUN_PHRASE starting the sentence) unless the word before ends
     a clause, or when the engine's own mark
     isn't the one said ("Good question, Mark!")."""
     before, said, written = m[1], m[2].lower(), m[3]
     mark = "?" if said == "question" else "!"
     prior = m.string[:m.start(1)].split()
-    starts = len(prior) == 1 or len(prior) > 1 and (
-        prior[-2].endswith((".", "!", "?")) or prior[-2].lower() in _GREETED)
-    opens = starts and prior[-1].lower() in _OPENS_A_NOUN_PHRASE
+    opens = (len(prior) == 1 or len(prior) > 1 and prior[-2].endswith((".", "!", "?"))) \
+        and prior[-1].lower() in _OPENS_A_NOUN_PHRASE
     noun_phrase = opens or {w.lower() for w in prior[-2:]} & _ARTICLES
     if (written != mark or before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
             or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
