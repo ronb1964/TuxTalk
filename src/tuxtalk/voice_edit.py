@@ -30,7 +30,7 @@ from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
 from .logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
-from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class, is_word_processor
+from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor
 
 logger = setup_logger(__name__)
 
@@ -101,8 +101,7 @@ def _refused_window(focused_class, beeps_on) -> bool:
     window has the focus, the accessibility bus is asked; an edit it can't
     tell about either goes ahead, or voice editing would be off wherever
     the window is never known."""
-    terminal = (is_terminal_class(focused_window.acts_as(focused_class))
-                or focused_class is None and focused_window.unknown_is_terminal() is True)
+    terminal = focused_window.is_terminal(focused_window.acts_as(focused_class))
     if terminal:
         notices.edit_problem("terminal", beeps_on)
     return terminal

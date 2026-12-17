@@ -39,7 +39,7 @@ import threading
 from typing import NamedTuple
 
 from .logger import setup_logger
-from .window_classes import TERMINAL_PANEL_HOSTS_LOWER
+from .window_classes import TERMINAL_PANEL_HOSTS_LOWER, is_terminal_class
 
 logger = setup_logger(__name__)
 
@@ -295,6 +295,16 @@ def unknown_is_terminal() -> bool | None:
     can't be told either."""
     from . import atspi_helper
     return atspi_helper.lone_active_is_terminal()
+
+
+def is_terminal(acting) -> bool:
+    """Whether keys go into a terminal, in a window whose rules are
+    *acting*'s (acts_as). Where the desktop can't name the window (None:
+    GNOME without TuxTalk's extension, COSMIC), only when the accessibility
+    bus is sure it's one."""
+    if acting is None:
+        return unknown_is_terminal() is True
+    return is_terminal_class(acting)
 
 
 def _password_prompt_has_focus() -> bool:

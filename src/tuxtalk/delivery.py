@@ -25,8 +25,7 @@ from . import recording_state as rs
 from .i18n import tr
 from .logger import setup_logger
 from .normalize import LINE_BREAK
-from .window_classes import (KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, is_terminal_class,
-                             tab_may_send)
+from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, tab_may_send
 
 logger = setup_logger(__name__)
 
@@ -39,20 +38,12 @@ def line_breaks_for(text: str, window_class) -> str:
     # \r too: a snippet saved with Windows line endings, and a terminal
     # without bracketed paste takes a pasted carriage return as Enter.
     joined = re.sub(r"[ \t]*(?:" + re.escape(LINE_BREAK) + r"|\r\n|\r|\n)+[ \t]*", " ", text)
-    if joined == text or not _into_a_terminal(window_class):
+    # Only with a line break to change is a window the desktop can't name
+    # asked about: that goes over the accessibility bus.
+    if joined == text or not focused_window.is_terminal(window_class):
         return text
     logger.info("Into a terminal: line breaks become spaces")
     return joined
-
-
-def _into_a_terminal(window_class) -> bool:
-    """Whether keys go into a terminal. Where the desktop can't name the
-    window (GNOME without TuxTalk's extension, COSMIC), the accessibility
-    bus may know it for one, asked only when a line break would run the
-    half-said command there."""
-    if window_class is None:
-        return focused_window.unknown_is_terminal() is True
-    return is_terminal_class(window_class)
 
 
 def determine_injection_method(injection_mode: str) -> tuple[str, str]:
