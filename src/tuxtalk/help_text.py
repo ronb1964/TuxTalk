@@ -222,7 +222,7 @@ _TOUR_SENTENCES = {
 def _tour_values() -> dict:
     """The tours' sentences to say, for the command language set."""
     said = _TOUR_SENTENCES.get(config.load_config().command_language, _TOUR_SENTENCES["en"])
-    return dict(zip(("say_first", "say_commas", "say_hands_free"), said))
+    return dict(zip(("say_first", "say_commas", "say_hands_free"), said, strict=True))
 
 
 def _values():

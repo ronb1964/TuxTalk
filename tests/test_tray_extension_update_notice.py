@@ -1,8 +1,9 @@
 """The daily check's extension-update notice points to where it installs.
 
-Extension updates are installed from Preferences → System. "Check
-for Updates" covers only the app, so pointing there would answer "You're up to
-date".
+Extension updates are installed from Preferences → System, whose Update
+Extension button shows once its own Check for Updates has run. The tray's
+Check for Updates covers only the app, so pointing there would answer
+"You're up to date".
 """
 from tuxtalk import update_ui
 
@@ -12,7 +13,7 @@ def test_the_notice_points_to_the_system_tab(monkeypatch):
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append((title, body)))
     assert update_ui.extension_update_notice() is False
     (title, body), = shown
-    assert "Preferences → System" in body and "Check for Updates" not in body
+    assert "Preferences → System" in body and "Update Extension" in body
 
 
 def _daily_check_finds(monkeypatch, app, extension):
