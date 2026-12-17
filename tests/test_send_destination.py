@@ -673,6 +673,21 @@ def test_words_dictated_into_a_tuxtalk_box_get_only_the_key_said_after_them(
         assert keyboard.typed_keys() == [getattr(ecodes, f"KEY_{key.upper()}")]
 
 
+@pytest.mark.parametrize("key", ["enter", "tab"])
+def test_a_key_said_after_a_phrase_refused_for_a_password_field_isnt_pressed(
+        tray, keyboard, monkeypatch, key):
+    """Type at pause: "I agree." typed, "except Friday" refused for a login
+    box that took the focus, then "press enter" back in the chat sent the
+    message without it."""
+    monkeypatch.setattr(send_countdown, "show_notice", lambda notice: None)
+    tray("brave-browser", "{5c1d0e2a}")
+    message = rs.Message(focused_window.destination(), has_words=True)
+    message.password_seen = True
+    assert not send_countdown.press_where_sent(key.upper(), "test", message,
+                                               keyboard_output.press_key)
+    assert keyboard.events == []
+
+
 # --- Where the desktop can't say which window: no automatic Enter, a spoken one goes ----
 
 # What the tray was told and what the compositor says, (reported, compositor),
@@ -885,7 +900,8 @@ def test_a_pause_then_press_enter_alone_in_a_password_field_logs_in(chat, keyboa
 def test_a_password_field_earlier_in_the_recording_doesnt_send_another_window(
         chat, keyboard, monkeypatch):
     """A phrase refused in a password field, then a click into the other
-    Brave window's unsent draft and "press enter": it was sent."""
+    Brave window's unsent draft and "press enter": it was sent. Not sent,
+    the notice names the refused phrase, the first reason."""
     focus, heard, typed, notices = chat
     monkeypatch.setattr(live, "press_enter_after", False)
     heard.append("See you at noon.")
@@ -894,7 +910,7 @@ def test_a_password_field_earlier_in_the_recording_doesnt_send_another_window(
     focus[:] = SECOND
     heard.append("press enter")
     dictate("last")
-    assert keyboard.events == [] and notices == [send_countdown.SWITCHED_WINDOW_NOTICE]
+    assert keyboard.events == [] and notices == [send_countdown.INCOMPLETE_NOTICE]
 
 
 def test_a_click_while_the_pause_is_heard_again_keeps_its_mark_out_of_the_other_window(

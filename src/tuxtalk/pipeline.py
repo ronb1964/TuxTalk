@@ -664,8 +664,7 @@ def _in_the_language_heard(job: _Job, raw: str) -> _Job:
 def _before_the_words(raw: str, audio_f32, job: _Job):
     """(raw, in a password field) once what goes before the words is dealt
     with; raw is None when a password field refuses them."""
-    rest, said = split_key_command(raw, live.command_language)
-    key_only = not rest.strip() and said
+    key_only = _key_alone(raw)
     # A password field gets nothing: not the words, nor what Type at
     # pause would type first (the mark held back from the last phrase, a
     # held "No wait.", backspaces for a correction), and the local AI
@@ -692,10 +691,20 @@ def _before_the_words(raw: str, audio_f32, job: _Job):
             raw = type_at_pause.resolve_boundary(job.message, audio_f32, job.language,
                                                  job.injection_mode, raw, job.auto_period)
             # Its mark refused for a password field the focus moved to
-            # meanwhile (Message.add): this phrase is said there too.
-            if job.message.password_known() and _refused_for_password(raw, key_only, job):
-                return None, True
+            # meanwhile (Message.add): this phrase is said there too, as
+            # the context pass left it (it can make a short one a key).
+            if job.message.password_known():
+                if _refused_for_password(raw, _key_alone(raw), job):
+                    return None, True
+                in_password = True
     return raw, in_password
+
+
+def _key_alone(raw: str):
+    """The key *raw* says to press when that's all it says ("press enter"),
+    else a false value."""
+    rest, said = split_key_command(raw, live.command_language)
+    return not rest.strip() and said
 
 
 def _refused_for_password(raw: str, key_only, job: _Job) -> bool:

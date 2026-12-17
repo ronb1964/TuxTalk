@@ -123,10 +123,12 @@ def configure(cfg) -> None:
 def _not_whole(message: Message) -> str | None:
     """Why nothing may follow *message*'s words whatever the window:
     "cancelled" when Esc cancelled it as its words went in, "incomplete"
-    when part of it didn't go in; else None."""
+    when part of it didn't go in, a phrase refused for a password field
+    among them (refused before delivery, nothing of it marks it
+    incomplete); else None."""
     if message.cancelled:
         return "cancelled"
-    return None if message.complete else "incomplete"
+    return None if message.complete and not message.password_seen else "incomplete"
 
 
 def _not_sent_by_itself(message: Message) -> str | None:
