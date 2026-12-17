@@ -423,13 +423,13 @@ _RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b", re.IGNORECASE),
 # number text2num left as one (zero, or below 10 with small numbers as
 # words). A hundred the engine wrote ("5 pour 100,50", "por cien") was
 # never said so, and stays.
-_RE_SAID_PER_CENT = {"fr": re.compile(r"\bpour(?= cent\b)", re.IGNORECASE),
-                     "es": re.compile(r"\bpor(?= ciento\b)", re.IGNORECASE)}
+_RE_SAID_PER_CENT = {"fr": re.compile(r"\bpour(?= +cent\b)", re.IGNORECASE),
+                     "es": re.compile(r"\bpor(?= +ciento\b)", re.IGNORECASE)}
 _RE_PER_CENT = {
     "fr": (re.compile(r"((?:\d|\b(?:zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf))"
-                      r" pour)\u2060 100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 cent"),
+                      r" pour\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1cent"),
     "es": (re.compile(r"((?:\d|\b(?:cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho"
-                      r"|nueve)) por)\u2060 100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 ciento")}
+                      r"|nueve)) por\u2060 +)100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1ciento")}
 _RE_PER_CENT_MARK = re.compile(r"\b(pour|por)\u2060", re.IGNORECASE)
 
 

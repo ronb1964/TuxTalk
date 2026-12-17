@@ -286,6 +286,8 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("cinco por cien son quinientos", "es", "5 por 100 son 500"),     # "cien" isn't "ciento"
     ("5 pour  100 euros", "fr", "5 pour  100 euros"),
     ("cinq pour\tcent", "fr", "5 pour\t100"),       # the Tab said stays
+    ("cinq pour  cent", "fr", "5 pour  cent"),
+    ("cinco por  ciento", "es", "5 por  ciento"),
     ("trois VIRGULE 25", "fr", "3,25"),
     # Not after a number, it's "for a hundred".
     ("Un billet pour cent euros", "fr", "Un billet pour 100 euros"),
