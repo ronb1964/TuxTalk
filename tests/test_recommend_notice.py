@@ -59,6 +59,15 @@ def test_silent_when_already_on_the_recommendation(env):
     assert notes == [] and saved == [True]
 
 
+def test_every_language_dictated_counts_not_only_the_usual_one(env):
+    """English and Japanese ticked: Parakeet, which has no Japanese, was
+    recommended from English alone."""
+    cfg, notes, saved = env
+    cfg.auto_languages = "en,ja"
+    update_offers.maybe_show_recommend_notice()
+    assert len(notes) == 1 and notes[0].startswith("Whisper Large-v3")
+
+
 def test_never_on_first_run_or_flatpak(env, monkeypatch):
     cfg, notes, saved = env
     monkeypatch.setattr("tuxtalk.first_run_marker.is_first_run", lambda: True)

@@ -1246,6 +1246,8 @@ def test_waiting_for_keys_up_isnt_stretched_by_the_clock_set_back(monkeypatch):
     def sleep(seconds):
         now["monotonic"] += seconds
         now["wall"] -= 3600         # set back at every look
+        # Failing, not hanging, when the wait goes by the wall clock again.
+        assert now["monotonic"] < 10, "still waiting after the clock was set back"
     monkeypatch.setattr(keyboard_grab, "time", SimpleNamespace(
         monotonic=lambda: now["monotonic"], time=lambda: now["wall"], sleep=sleep))
     monkeypatch.setattr(keyboard_devices, "is_keyboard_device", lambda d: True)
