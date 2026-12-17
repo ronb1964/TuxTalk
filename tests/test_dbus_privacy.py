@@ -54,7 +54,7 @@ def test_gnome_shell_gets_recent_dictations(monkeypatch, on_gnome):
 
 
 @pytest.mark.parametrize("shell", [SHELL, None], ids=["another program", "no GNOME Shell"])
-def test_any_other_caller_is_refused(monkeypatch, shell):
+def test_any_other_caller_is_refused(monkeypatch, on_gnome, shell):
     monkeypatch.setattr(history, "get_entries", lambda: ["see you at noon"])
     with pytest.raises(dbus.exceptions.DBusException, match="Only GNOME Shell"):
         _service(shell).GetRecentDictations(sender=":1.42")

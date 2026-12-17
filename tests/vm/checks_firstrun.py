@@ -275,6 +275,8 @@ def ready(run):
     # it whose window opened behind it (xed on Cinnamon).
     if run.vm.ui("click", "button", "Close", FIRST_DICTATION, timeout=30) is None:
         problems.append(f"{FIRST_DICTATION} never opened, with its box ticked")
+    elif not _closes(run, FIRST_DICTATION):
+        problems.append(f"{FIRST_DICTATION} stayed open after Close")
     else:
         seen += f"; {FIRST_DICTATION} opened, and was closed"
     if not run.vm.spec.tray:
@@ -283,10 +285,21 @@ def ready(run):
             problems.append(problem)
         else:
             seen = ("Menu window opened by itself (log: “No system tray and no extension "
-                    f"running”); {question}")
+                    "running”); " + seen.removeprefix("Dictation service ready; "))
     if problems:
         return Outcome("fail", "; ".join(problems), screenshot=problem_shot or shot)
     return Outcome("pass", seen, screenshot=shot)
+
+
+def _closes(run, title, timeout=10):
+    """Whether TuxTalk's window called *title* is gone within *timeout* seconds."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not any(w["title"] == title for w in run.vm.ui("windows") or []
+                   if w["app"] in TUXTALK_APPS):
+            return True
+        time.sleep(1)
+    return False
 
 
 @check("First run", "defaults", "Default settings are right")

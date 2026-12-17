@@ -12,6 +12,7 @@ import dbus.service
 import dbus.mainloop.glib
 
 from . import desktop_detect, extension_words
+from .desktop_identity import is_clipboard_tool_class
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -86,7 +87,6 @@ def _remember_focus(wm_class, window_id, geometry):
     """Keep what the desktop told of the focused window ("" for nothing
     known), unless it's a clipboard tool's."""
     global _focus, _clipboard_tool_focused
-    from .desktop_identity import is_clipboard_tool_class
     _clipboard_tool_focused = is_clipboard_tool_class(wm_class)
     if _clipboard_tool_focused:
         return
