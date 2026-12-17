@@ -172,7 +172,9 @@ class DictationTab(Tab):
         # First on the first tab: the keys are the one thing most people change.
         keys = page.card(tr("Dictation keys"), "⌨️")
         row = self._build_keys(keys)
-        self._build_shortcuts(keys, row)
+        if not os.environ.get("FLATPAK_ID"):
+            # The portal binds the two dictation keys alone (input_backends).
+            self._build_shortcuts(keys, row)
         language = page.card(tr("Language"), "🌐")
         self.speech = SpeechSection(self.win)
         self.speech.build(page.card(tr("Speech model"), "🧠"), language)
@@ -278,8 +280,14 @@ class DictationTab(Tab):
         where the keys live. The dropdowns still exist, hidden, so saving
         reads them as everywhere else. Returns the next free row."""
         from .desktop_detect import flatpak_hotkey_hint, get_desktop_environment
-        for widget in (self.hotkey_label, self.hotkey_combo,
-                       self.toggle_label, self.toggle_combo, test_btn):
+        # Each key's whole row: its label's box holds the line saying what
+        # the key does, which would stand there alone.
+        rows = []
+        for widget in (self.hotkey_label, self.toggle_label):
+            while widget.get_parent() is not grid:
+                widget = widget.get_parent()
+            rows.append(widget)
+        for widget in (*rows, self.hotkey_combo, self.toggle_combo, test_btn):
             widget.set_no_show_all(True)
             widget.hide()
         note = Gtk.Label()

@@ -238,6 +238,14 @@ before 0.15.0, so older entries use that name.
   position only when the TuxTalk extension is on to place it, and
   otherwise says to turn the extension on.
 
+- In the Flatpak, Preferences no longer shows More shortcuts, which the
+  desktop's shortcut portal never sets up there, nor the lines under the
+  dictation keys it hides.
+
+- When the hotkey helper can't watch every shortcut (two combination
+  dictation keys and all the More shortcuts), a notification says which
+  setting to change, instead of a shortcut quietly doing nothing.
+
 - A snippet whose trigger Whisper heard with a Turkish dotless "ı" goes in,
   and a quoted snippet never puts its words in place of text that only
   looked like TuxTalk's own placeholder.

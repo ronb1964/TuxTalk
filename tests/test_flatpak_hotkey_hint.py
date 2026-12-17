@@ -23,3 +23,23 @@ def test_hint_unknown_desktop_is_generic(monkeypatch):
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "XFCE")
     hint = flatpak_hotkey_hint()
     assert "shortcut" in hint.lower()
+
+
+def test_preferences_on_the_flatpak_shows_no_key_it_cant_set(monkeypatch, prefs_window):
+    """The portal binds the two dictation keys alone: the More shortcuts
+    looked usable and did nothing, and the hidden keys' lines saying what
+    each does stood there without them."""
+    from gi.repository import Gtk
+    from gtk_text import widgets
+    monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
+    window = prefs_window()
+    window.window.show_all()
+    shown = [w.get_text() for w in widgets(window.window)
+             if isinstance(w, Gtk.Label) and w.is_drawable()]
+    assert not any("Hold it, talk, let go" in text or "Tap it once to start" in text
+                   for text in shown)
+    assert not any(isinstance(w, Gtk.Button) and w.is_drawable()
+                   and "more shortcuts" in (w.get_label() or "")
+                   for w in widgets(window.window))
+    assert any("set by your desktop" in text for text in shown)
