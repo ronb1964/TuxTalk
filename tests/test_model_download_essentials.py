@@ -201,6 +201,10 @@ def hub(monkeypatch, tmp_path):
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda repo_id, filename, **k: fetched.append(filename))
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path))
+    # One that goes on from a part, whatever is installed (Arch has a later
+    # one, which starts again and frees the part's room); tests of a later
+    # one set it themselves.
+    monkeypatch.setattr(huggingface_hub, "__version__", "1.17.2")
     # Each file's current ETag, which its blob is named after.
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata", lambda url, **k: (
         types.SimpleNamespace(etag=_etag(url.rsplit("/", 1)[1]))))
