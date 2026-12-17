@@ -196,7 +196,9 @@ def update_waiting() -> bool:
     71), so System check offers the update (prefs_system_check). Not only
     with update checks off: the service's own download can fail, offline
     say, and the earlier build runs on meanwhile."""
-    return engine_dir() == os.path.join(_engines_root(), _build_folder(1), ENGINE_NAME)
+    running = engine_dir()
+    return running != _engine_dir() and running == os.path.join(
+        _engines_root(), _build_folder(1), ENGINE_NAME)
 
 
 def _can_run(folder, model_name=None) -> bool:

@@ -96,6 +96,16 @@ def test_the_engine_waits_for_this_build_only_while_an_earlier_one_runs(tmp_path
     assert whisper_vulkan.update_waiting()
 
 
+def test_a_new_engine_versions_first_build_isnt_offered_as_an_update(tmp_path, monkeypatch):
+    """A new whisper.cpp version starts again at build 1, whose folder is
+    then this build's own: System check offered its update forever."""
+    from tuxtalk import whisper_vulkan
+    monkeypatch.setattr(whisper_vulkan, "ENGINE_BUILD", 1)
+    monkeypatch.setattr(whisper_vulkan, "_engines_root", lambda: str(tmp_path))
+    monkeypatch.setattr(whisper_vulkan, "_can_run", lambda folder, model=None: True)
+    assert not whisper_vulkan.update_waiting()
+
+
 def test_a_build_after_the_security_fix_isnt_called_a_security_update(tmp_path, monkeypatch):
     from tuxtalk import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "_engines_root", lambda: str(tmp_path))
