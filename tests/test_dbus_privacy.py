@@ -115,6 +115,24 @@ def test_a_reporter_is_let_go_once_the_desktop_gives_up_its_name(monkeypatch):
     assert tuple(dbus_service._focus) == ("", "", "")
 
 
+def test_a_reporter_whose_name_couldnt_be_watched_is_asked_about_again(monkeypatch):
+    """Trusted unwatched, it stayed trusted after the shell gave the name
+    up, and a program taking it could name the window Enter goes to."""
+    from tuxtalk import dbus_service
+    monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
+    service = _service()
+
+    def refused(name, callback):
+        raise dbus.exceptions.DBusException("match rules full")
+    monkeypatch.setattr(service.bus, "watch_name_owner", refused)
+    service.SetFocusedWindow("org.kde.konsole", "7", "", sender=SHELL)
+    assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+    service.bus.owners["org.gnome.Shell"] = ":1.50"         # gone, unseen
+    service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=SHELL)
+    assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+
+
 def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):
     from tuxtalk import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)

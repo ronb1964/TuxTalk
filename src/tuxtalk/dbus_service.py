@@ -351,22 +351,30 @@ class TuxTalkDBusService(dbus.service.Object):
             return True
         for name in _REPORTERS.get(desktop_detect.get_desktop_environment(), ()):
             if self._owns(sender, name):
-                self._focus_reporter = sender
-                self._watch_reporter(name)
+                # Kept only once watched: unwatched, a program that later
+                # took the name would still be trusted. Asked again next time.
+                if self._watch_reporter(name):
+                    self._focus_reporter = sender
                 return True
         logger.warning(f"Focus report from {sender} ignored: it isn't GNOME Shell or KWin")
         return False
 
-    def _watch_reporter(self, name):
+    def _watch_reporter(self, name) -> bool:
         """Forget the reporter once *name* has another owner, or none (the
-        desktop's shell restarted): a program could take the name then."""
+        desktop's shell restarted): a program could take the name then.
+        Whether *name* is watched."""
         def moved(owner):
             if owner != self._focus_reporter:
                 self._focus_reporter = None
                 _remember_focus("", "", "")     # its last window may be long gone
         if name not in self._reporters_watched:
+            try:
+                self.bus.watch_name_owner(name, moved)
+            except dbus.exceptions.DBusException as e:
+                logger.warning(f"Couldn't watch who holds {name}: {e}")
+                return False
             self._reporters_watched.add(name)
-            self.bus.watch_name_owner(name, moved)
+        return True
 
     @dbus.service.method(DBUS_INTERFACE, in_signature='sss', sender_keyword='sender')
     def SetFocusedWindow(self, wm_class: str, window_id: str, geometry: str, sender=None):
@@ -448,8 +456,10 @@ class TuxTalkDBusService(dbus.service.Object):
         """Whether *sender*, a caller's unique name on the bus, owns *name*."""
         try:
             return sender is not None and sender == self.bus.get_name_owner(name)
-        except dbus.exceptions.DBusException:      # no owner: not this desktop
-            return False
+        except dbus.exceptions.DBusException as e:
+            if e.get_dbus_name() != "org.freedesktop.DBus.Error.NameHasNoOwner":
+                logger.info(f"Couldn't ask the bus who holds {name}: {e}")
+            return False                # no owner: not this desktop
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='s')
     def GetPasteLastHotkey(self):
