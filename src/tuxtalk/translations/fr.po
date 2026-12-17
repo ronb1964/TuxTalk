@@ -8470,6 +8470,11 @@ msgstr "Cette sauvegarde ne contient aucun réglage."
 
 #: settings_backup.py
 #, python-brace-format
+msgid "{file} is too large to back up."
+msgstr "{file} est trop volumineux pour être sauvegardé."
+
+#: settings_backup.py
+#, python-brace-format
 msgid "The settings in this backup are damaged ({file})."
 msgstr "Les réglages de cette sauvegarde sont abîmés ({file})."
 

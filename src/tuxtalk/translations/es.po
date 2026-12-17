@@ -8466,6 +8466,11 @@ msgstr "Esta copia no tiene ajustes."
 
 #: settings_backup.py
 #, python-brace-format
+msgid "{file} is too large to back up."
+msgstr "{file} es demasiado grande para hacer una copia de seguridad."
+
+#: settings_backup.py
+#, python-brace-format
 msgid "The settings in this backup are damaged ({file})."
 msgstr "Los ajustes de esta copia están dañados ({file})."
 

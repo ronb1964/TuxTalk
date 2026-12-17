@@ -330,6 +330,10 @@ before 0.15.0, so older entries use that name.
 - Loading a backup made while "Log transcribed text" was on no longer turns
   it on here without Preferences' warning: it stays off, and a note says
   where to turn it on.
+- Earlier settings keeps your last 10 real settings changes again: the
+  daily check for updates no longer counts as one, which filled the list
+  with copies of nothing after ten days. A snippets file that dictation
+  can't use is no longer taken from a backup over working ones.
 
 - On Sway or Hyprland without TuxTalk's own keyboard (typing through
   wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key

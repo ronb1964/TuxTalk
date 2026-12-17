@@ -220,6 +220,33 @@ def test_a_damaged_snippets_file_is_copied_once_not_at_every_start(home, monkeyp
     assert len(copies) == 2 and copies[-1].path == good
 
 
+def test_the_daily_update_check_alone_takes_no_new_copy(home, monkeypatch):
+    """Its time, saved in the settings each day, made every start a change:
+    in ten days the copies held only update checks."""
+    clock = [datetime.datetime(2026, 10, 1, 8, 0, 0)]
+    monkeypatch.setattr(sb, "_now", lambda: clock[0])
+    sb.snapshot_if_changed()
+    for day in range(1, 4):
+        clock[0] += datetime.timedelta(days=1)
+        with open(config.CONFIG_PATH, "w") as f:
+            f.write(CONFIG_TEXT + f'last_update_check = "2026-10-0{day + 1}T08:00:00"\n')
+        sb.snapshot_if_changed()
+    assert len(sb.list_snapshots()) == 1
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write(CONFIG_TEXT.replace("F8", "F9"))
+    assert sb.snapshot_if_changed() is not None
+
+
+def test_a_file_too_large_to_read_back_is_never_saved(home, monkeypatch):
+    """Saved, every copy was refused when read, and none ever matched."""
+    monkeypatch.setattr(sb, "_MAX_MEMBER_BYTES", 100)
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write('[commands]\n"a" = "' + "x" * 200 + '"\n')
+    with pytest.raises(sb.BackupError, match="custom_commands.toml"):
+        sb.write_backup(str(home / "b.zip"))
+    assert sb.snapshot_if_changed() is None and sb.list_snapshots() == []
+
+
 def test_restoring_saves_the_current_settings_first_so_it_can_be_undone(home):
     sb.snapshot_if_changed()
     old = sb.list_snapshots()[0]
@@ -610,6 +637,27 @@ def test_snippets_that_arent_utf8_come_back_as_they_were(home):
 
     with open(config.CUSTOM_COMMANDS_PATH, "rb") as f:
         assert f.read() == latin
+
+
+def test_a_backup_whose_snippets_arent_a_table_is_turned_away(home):
+    """Valid TOML, so it passed, and counted as holding snippets, though
+    dictation reads none from it: the working ones went, unwarned."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": CONFIG_TEXT, "custom_commands.toml": 'commands = ["a"]\n'})
+    with pytest.raises(sb.BackupError):
+        sb.read_backup(str(dest))
+
+
+def test_restoring_a_copy_with_damaged_snippets_says_the_ones_here_go(home):
+    """Its snippets counted as some, so nothing said the working ones go."""
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write('[commands]\n"a" = "x"\n[commands.a]\n')
+    sb.snapshot_if_changed()
+    copy = sb.read_backup(sb.list_snapshots()[0].path, own_copy=True)
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write(COMMANDS_TEXT)
+    assert "snippets" in sb.removal_note(copy)
 
 
 def test_only_earlier_settings_takes_a_copy_as_one_of_its_own(home):

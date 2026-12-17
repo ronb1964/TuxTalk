@@ -26,7 +26,7 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 
-from . import config, stats
+from . import config, custom_words, stats
 from .i18n import tr
 from .logger import setup_logger
 from .plain_words import clock_said, date_said
@@ -49,6 +49,7 @@ _OPTIONAL = (_COMMANDS, _WORDS)
 _OPTIONAL_WORDS = {_COMMANDS: tr("snippets and voice commands"), _WORDS: tr("Your Words")}
 _COPY_NAME = re.compile(r"^settings-(\d{8}-\d{6})\.zip$")
 _DEVICE_LINE = re.compile(r'^device\s*=.*$', re.MULTILINE)
+_UPDATE_CHECK_LINE = re.compile(rb'^last_update_check\s*=.*\n?', re.MULTILINE)
 _LOGGING_LINE = re.compile(r'^log_transcripts\s*=.*$', re.MULTILINE)
 _DEVICE_NAMES = {"cuda": "CUDA", "vulkan": "Vulkan"}
 # Largest member read from a backup. Real ones are a few kilobytes; the cap
@@ -110,9 +111,7 @@ def suggested_name():
 def _setting_files():
     """The settings files by their name inside a backup. Read at call time,
     so the paths follow DEV_MODE and Flatpak like the rest of config."""
-    from . import custom_words
-    return {_SETTINGS: config.CONFIG_PATH, _COMMANDS: config.CUSTOM_COMMANDS_PATH,
-            _WORDS: custom_words.path()}
+    return {_SETTINGS: config.CONFIG_PATH, **_optional_paths()}
 
 
 def snapshots_dir():
@@ -153,6 +152,11 @@ def _current_files(with_stats):
     files = {}
     for name, path in _setting_files().items():
         data = _read_bytes(path)
+        if data is not None and len(data) > _MAX_MEMBER_BYTES:
+            # Saved, it would be refused when read back: every copy then
+            # unusable, and a copy taken at each start for none matching.
+            raise BackupError(tr("{file} is too large to back up.").format(
+                file=os.path.basename(path)))
         if data is not None:
             files[name] = data
     if with_stats:
@@ -288,7 +292,9 @@ def _checked(manifest, files, own_copy=False):
     for name in (_SETTINGS,) if own_copy else (_SETTINGS, _COMMANDS):
         if name in files:
             try:
-                _parse_toml(files[name].decode("utf-8"))
+                data = _parse_toml(files[name].decode("utf-8"))
+                if name == _COMMANDS:
+                    config.snippets_in(data)
             except (UnicodeDecodeError, ValueError):
                 raise BackupError(
                     tr("The settings in this backup are damaged ({file}).").format(file=name))
@@ -447,31 +453,29 @@ def _put_back(path, old) -> bool:
 
 def _optional_paths():
     """Where each of _OPTIONAL is on this computer."""
-    from . import custom_words
     return {_COMMANDS: config.CUSTOM_COMMANDS_PATH, _WORDS: custom_words.path()}
 
 
-def _holds_entries(name, data):
+def _holds_entries(name, data, unreadable):
     """Whether *data*, the bytes of the _OPTIONAL file *name* (None: no
-    file), holds a snippet or a word. One that can't be read counts as
-    holding some: here, this computer's, so the note never misses a loss,
-    and an automatic copy's, put back as it was (_checked)."""
-    from . import custom_words
+    file), holds a snippet or a word: *unreadable* for one that can't be
+    read. This computer's counts as holding some, so the note never misses
+    a loss; an automatic copy's (_checked) as none, as it types none."""
     if data is None:
         return False
     try:
         text = data.decode("utf-8")
         if name == _WORDS:
             return bool(custom_words.parse(text))
-        return bool(_parse_toml(text).get("commands"))
+        return bool(config.snippets_in(_parse_toml(text)))
     except (UnicodeDecodeError, ValueError):
-        return True
+        return unreadable
 
 
 def _held_here(name):
     """Whether this computer's _OPTIONAL file *name* holds a snippet or a word."""
     try:
-        return _holds_entries(name, _read_bytes(_optional_paths()[name]))
+        return _holds_entries(name, _read_bytes(_optional_paths()[name]), unreadable=True)
     except OSError:
         return True             # can't be read: it may
 
@@ -483,7 +487,8 @@ def _removed_here(backup):
     none, so a file in the backup can be as empty as one it lacks."""
     return [_OPTIONAL_WORDS[name] for name in _OPTIONAL
             if (name in backup.files or name in backup.absent)
-            and not _holds_entries(name, backup.files.get(name)) and _held_here(name)]
+            and not _holds_entries(name, backup.files.get(name), unreadable=False)
+            and _held_here(name)]
 
 
 def removal_note(backup, done=False):
@@ -715,10 +720,11 @@ def _snapshot():
         # As written, unchecked: a copy of a damaged file is damaged too,
         # and one more each start would push the good ones out.
         try:
-            if _read_zip(copies[0].path)[1] == files:
+            if _without_bookkeeping(_read_zip(copies[0].path)[1]) == _without_bookkeeping(files):
                 return None
-        except BackupError:
-            pass                    # an unreadable newest copy: take a fresh one
+        except BackupError as e:
+            logger.warning(f"The newest settings copy can't be read, so a new one is "
+                           f"taken: {os.path.basename(copies[0].path)}: {e}")
     # Named by the second, and a copy taken the same second as the last
     # one (a restore right after startup) must not overwrite it.
     when = _now()
@@ -747,6 +753,15 @@ def _snapshot():
         except OSError as e:
             logger.warning(f"Could not remove an old settings copy: {e}")
     return path
+
+
+def _without_bookkeeping(files):
+    """*files* with the settings' daily update-check time left out: alone,
+    it took a copy each day, and ten days pushed out every real change."""
+    settings = files.get(_SETTINGS)
+    if settings is None:
+        return files
+    return {**files, _SETTINGS: _UPDATE_CHECK_LINE.sub(b"", settings)}
 
 
 def snapshot_if_changed():

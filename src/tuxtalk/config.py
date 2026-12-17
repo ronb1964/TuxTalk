@@ -537,10 +537,7 @@ def load_custom_commands() -> dict[str, str]:
     commands = {}
     if os.path.exists(CUSTOM_COMMANDS_PATH):
         try:
-            table = load_toml_file(CUSTOM_COMMANDS_PATH).get("commands", {})
-            if not isinstance(table, dict):     # `commands = [...]`: valid TOML, no snippets
-                raise ValueError("commands isn't a table")
-            commands = _text_snippets(table)
+            commands = snippets_in(load_toml_file(CUSTOM_COMMANDS_PATH))
         except (OSError, ValueError) as e:     # TOML's errors are ValueErrors
             # Where, not the message: a parse error can quote a snippet.
             # tomllib before Python 3.14 has no lineno, only "(at line N" in it.
@@ -562,10 +559,14 @@ def custom_commands_unreadable() -> bool:
     return _commands_read_failed and os.path.exists(CUSTOM_COMMANDS_PATH)
 
 
-def _text_snippets(table) -> dict[str, str]:
-    """The snippets of a hand-editable table that can be typed: a number
-    as its text (`answer = 42`), anything else (a list, a table) left out,
-    since a dictation with that phrase would fail on it."""
+def snippets_in(data: dict) -> dict[str, str]:
+    """The snippets of custom_commands.toml read as *data* that can be
+    typed: a number as its text (`answer = 42`), anything else (a list, a
+    table) left out, since a dictation with that phrase would fail on it.
+    Raises ValueError when `commands` isn't a table (`commands = [...]`)."""
+    table = data.get("commands", {})
+    if not isinstance(table, dict):
+        raise ValueError("commands isn't a table")
     snippets = {}
     for phrase, text in table.items():
         if isinstance(text, (int, float)) and not isinstance(text, bool):
