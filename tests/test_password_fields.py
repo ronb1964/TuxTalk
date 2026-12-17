@@ -1223,3 +1223,13 @@ def test_the_first_question_waits_for_a_quick_connection(no_connection_yet, monk
     fake.is_closed = lambda: False
     monkeypatch.setattr(atspi_helper, "_open_bus", lambda: fake)
     assert atspi_helper.focused_is_password() is True
+
+
+def test_live_texts_quick_recheck_doesnt_make_the_recording_private(desktop, monkeypatch):
+    """Its 50 ms budget can take a background browser's login field for the
+    focused one: counted, the whole dictation was dropped."""
+    from tuxtalk import live_text
+    desktop["password"] = True
+    monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
+    assert live_text._may_show(types.SimpleNamespace(rec=rs.state.current), 0.05) is False
+    assert not rs.state.current.message.password_seen

@@ -365,7 +365,11 @@ def _may_show(dictation, budget=None):
     A recording a look found said into one stays private wherever the
     focus has gone since."""
     if dictation.rec.message.password_seen or focused_window.is_password(budget):
-        dictation.rec.message.password_seen = True     # a field left before it's typed too
+        if budget is None:
+            # A field left before it's typed gets nothing either. Not from
+            # the quick recheck, whose budget can take a background
+            # window's field for the focused one (atspi_helper).
+            dictation.rec.message.password_seen = True
         _stop_reading(dictation)
         return False
     if x11_desktop.popup_ends_show_desktop():
