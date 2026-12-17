@@ -983,3 +983,15 @@ def test_quit_waits_for_an_update_going_in_but_not_for_its_download():
     worker.join(5)
     assert result == [(True, "")]
     assert seen == {"daemon": False, "tracked": True}
+
+
+def test_voice_commands_asked_of_the_service_stand_in_is_refused():
+    """With no tray, the service holding the bus name has no Voice Commands
+    window: the call was taken and nothing opened, so "what can I say"
+    beeped ready instead of saying why."""
+    import dbus
+    from tuxtalk.dbus_service import TuxTalkDBusService
+    service = TuxTalkDBusService.__new__(TuxTalkDBusService)
+    service.app = object()
+    with pytest.raises(dbus.exceptions.DBusException, match="No Voice Commands window"):
+        TuxTalkDBusService.ShowVoiceCommands(service)

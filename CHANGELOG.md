@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- With no tray running, "what can I say" says the Voice Commands window
+  can't open, instead of beeping as if it had.
+
 - Your Stats writes its times ("2 Std. 5 Min.") and numbers ("1.234") as
   your language does, and so does the graphics speed check.
 

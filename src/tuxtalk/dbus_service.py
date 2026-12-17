@@ -488,7 +488,13 @@ class TuxTalkDBusService(dbus.service.Object):
 
     @dbus.service.method(DBUS_INTERFACE)
     def ShowVoiceCommands(self):
-        """Show the voice commands quick reference popup"""
+        """Show the Voice Commands window. Refused with an error where this
+        process has none (the service standing in for a missing tray), so
+        "what can I say" tells the user instead of beeping and showing nothing."""
+        if not self._can('show_voice_commands'):
+            raise dbus.exceptions.DBusException(
+                "No Voice Commands window here",
+                name=f"{DBUS_INTERFACE}.Error.NoWindow")
         self._dispatch('show_voice_commands')
 
     @dbus.service.method(DBUS_INTERFACE)
