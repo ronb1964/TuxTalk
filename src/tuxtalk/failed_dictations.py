@@ -77,7 +77,8 @@ def _folder(base: str | None = None, make: bool = False, strict: bool = False) -
     folder by default), made when missing with *make*; None when there's
     none, or it isn't a folder of the user's own no one else can read (a
     link to another folder, say): Clear History deletes what's in it. With
-    *strict*, one that's there but can't be looked at raises its OSError."""
+    *strict*, one that's there but can't be looked at, or a folder that
+    isn't private, raises OSError."""
     base = private_session_dir() if base is None else base
     if base is None:
         return None
@@ -98,6 +99,11 @@ def _folder(base: str | None = None, make: bool = False, strict: bool = False) -
             and not found.st_mode & 0o077):
         return folder
     _failed("use their folder", f"{folder} isn't a private folder of this user's")
+    if strict and stat.S_ISDIR(found.st_mode):
+        # A real folder that may hold recordings: not looked in, and not
+        # taken for empty, as they'd be heard again once it's private again.
+        # A file or a link in its place holds none of them.
+        raise PermissionError(f"{folder} isn't a private folder of this user's")
     return None
 
 

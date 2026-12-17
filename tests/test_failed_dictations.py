@@ -556,3 +556,17 @@ def test_a_hand_edited_language_still_gives_a_recording_tried_and_cleared(desk, 
     assert path is not None and os.path.dirname(path) == failed_dictations._folder()
     assert _kept() == [path]
     assert failed_dictations.discard_all() and _kept() == []
+
+
+def test_clear_history_isnt_called_done_with_their_folder_made_unprivate(desk):
+    """A folder others could read isn't looked in, and was taken for empty:
+    Clear History said done, and the recordings were heard again once the
+    folder was private again."""
+    path = failed_dictations.keep(np.zeros(160, np.float32).tobytes(), "en")
+    folder = os.path.dirname(path)
+    os.chmod(folder, 0o750)
+    try:
+        assert failed_dictations.discard_all() is False
+    finally:
+        os.chmod(folder, 0o700)
+    assert _kept() == [path]
