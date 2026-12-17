@@ -691,7 +691,9 @@ def restore_points():
     backup folder they picked."""
     points = list_snapshots()
     folder = backup_folder()
-    if folder:
+    # The copies' own folder picked as the backup folder: they're listed
+    # once, as copies, not again as files (refused over damaged snippets).
+    if folder and os.path.realpath(folder) != os.path.realpath(snapshots_dir()):
         try:
             names = os.listdir(folder)
         except OSError:

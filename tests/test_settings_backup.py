@@ -660,6 +660,13 @@ def test_restoring_a_copy_with_damaged_snippets_says_the_ones_here_go(home):
     assert "snippets" in sb.removal_note(copy)
 
 
+def test_the_copies_folder_picked_for_backups_lists_each_copy_once(home, monkeypatch):
+    sb.snapshot_if_changed()
+    monkeypatch.setattr(sb, "backup_folder", sb.snapshots_dir)
+    points = sb.restore_points()
+    assert [p.kind for p in points] == ["auto"]
+
+
 def test_only_earlier_settings_takes_a_copy_as_one_of_its_own(home):
     """A file named like a copy is still a file when loaded as a backup:
     one put there by hand would write its damaged snippets over good ones."""
