@@ -9,6 +9,7 @@ What faster-whisper actually needs is already spelled out in this module:
 model.bin, config.json, tokenizer.json.
 """
 
+import hashlib
 import os
 import threading
 import types
@@ -202,7 +203,7 @@ def hub(monkeypatch, tmp_path):
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path))
     # Each file's current ETag, which its blob is named after.
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata", lambda url, **k: (
-        types.SimpleNamespace(etag="etag-" + url.rsplit("/", 1)[1])))
+        types.SimpleNamespace(etag=_etag(url.rsplit("/", 1)[1]))))
     monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 100 * MB)
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0.0, 0.0))
     return fetched, cached
@@ -224,6 +225,11 @@ def test_files_already_downloaded_need_no_more_disk_space(hub):
     assert fetched == ["model.bin", "config.json", "tokenizer.json", "vocabulary.txt"]
 
 
+def _etag(name):
+    """A blob name as Hugging Face gives one, its file's git SHA-1."""
+    return hashlib.sha1(name.encode()).hexdigest()
+
+
 def _partial(tmp_path, blob, size, link=False):
     """A cut-off download's part in the fake cache: sparse, so it takes no room."""
     blobs = tmp_path / "models--Systran--faster-whisper-small" / "blobs"
@@ -241,15 +247,15 @@ def test_a_download_cut_off_partway_goes_on_when_the_rest_fits(hub, tmp_path):
     which it resumes, but the whole 400 MB was asked for and refused with
     100 MB free."""
     fetched = hub[0]
-    _partial(tmp_path, "etag-model.bin", 350 * MB)
+    _partial(tmp_path, _etag("model.bin"), 350 * MB)
     assert _download([]) is True
     assert "model.bin" in fetched
 
 
 @pytest.mark.parametrize("blob, link", [
-    ("etag-of-an-older-model.bin", False),    # another version, or another model's file
-    ("etag-config.json", False),              # another file's part: config.json is 2 bytes
-    ("etag-model.bin", True),                 # a link, not a part Hugging Face wrote
+    (_etag("of-an-older-model.bin"), False),    # another version, or another model's file
+    (_etag("config.json"), False),              # another file's part: config.json is 2 bytes
+    (_etag("model.bin"), True),                 # a link, not a part Hugging Face wrote
 ])
 def test_a_part_that_isnt_this_files_own_doesnt_count(hub, tmp_path, blob, link):
     """Any .incomplete in the repo's folder was subtracted, so a stale 350 MB
@@ -266,7 +272,7 @@ def test_with_room_for_the_whole_download_the_hub_isnt_asked_about_parts(hub, tm
     """Any leftover part held a start-up for a lookup per file, plenty of room or not."""
     import huggingface_hub
     from tuxtalk import download_utils
-    _partial(tmp_path, "etag-model.bin", 350 * MB)
+    _partial(tmp_path, _etag("model.bin"), 350 * MB)
     monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 10 * 1024 * MB)
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
                         lambda url, **k: pytest.fail("asked the Hub"))
@@ -283,11 +289,11 @@ def test_the_part_lookups_stop_at_a_cancel_and_use_the_hubs_timeout(tmp_path, mo
     def metadata(url, timeout):
         asked.append(timeout)
         cancel.set()                    # Cancel pressed during the first lookup
-        return types.SimpleNamespace(etag="etag-" + url.rsplit("/", 1)[1])
+        return types.SimpleNamespace(etag=_etag(url.rsplit("/", 1)[1]))
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata", metadata)
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_ETAG_TIMEOUT", 3)
-    _partial(tmp_path, "etag-model.bin", 300 * MB)
-    _partial(tmp_path, "etag-tokenizer.json", 1 * MB)
+    _partial(tmp_path, _etag("model.bin"), 300 * MB)
+    _partial(tmp_path, _etag("tokenizer.json"), 1 * MB)
     missing = [("model.bin", 400 * MB), ("tokenizer.json", 2 * MB)]
     assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small", missing,
                             cancel) == 300 * MB
@@ -305,8 +311,8 @@ def test_a_part_the_hub_wont_go_on_from_is_removed_for_the_room(tmp_path, monkey
     from tuxtalk import model_helper as M
     monkeypatch.setattr(huggingface_hub, "__version__", version)
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
-                        lambda url, timeout: types.SimpleNamespace(etag="etag-model.bin"))
-    part = _partial(tmp_path, "etag-model.bin", 300 * MB)
+                        lambda url, timeout: types.SimpleNamespace(etag=_etag("model.bin")))
+    part = _partial(tmp_path, _etag("model.bin"), 300 * MB)
     assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small",
                             [("model.bin", 400 * MB)]) == 300 * MB
     assert os.path.exists(part) is kept
@@ -357,3 +363,19 @@ def test_an_unexpected_error_says_why_in_its_window(hub, monkeypatch):
     reports = []
     assert _download(reports) is False
     assert failure_reason(*reports[-1]) == "Download failed: the cache folder went away"
+
+
+def test_an_etag_that_isnt_a_blob_name_never_makes_a_path(tmp_path, monkeypatch):
+    """The part's path is built from the ETag the Hub sends: one with a
+    folder in it ("../x") named a file outside the cache to delete."""
+    import huggingface_hub
+    from tuxtalk import model_helper as M
+    monkeypatch.setattr(huggingface_hub, "__version__", "1.18.0")
+    monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
+                        lambda url, timeout: types.SimpleNamespace(etag="../../outside"))
+    _partial(tmp_path, _etag("model.bin"), 1 * MB)
+    outside = tmp_path / "outside.incomplete"
+    outside.write_bytes(b"not the cache's")
+    assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small",
+                            [("model.bin", 400 * MB)]) == 0
+    assert outside.exists()

@@ -1,5 +1,6 @@
 """Downloading and loading the speech models (Whisper and Parakeet), with progress UI."""
 import os
+import re
 
 import gi
 gi.require_version('Gtk', '3.0')
@@ -224,6 +225,10 @@ def _hub_resumes() -> bool:
     return version < (1, 18)
 
 
+# What Hugging Face names a blob: the file's git SHA-1 or its SHA-256.
+_BLOB_NAME = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
 def _partial_bytes(cache, repo, missing, cancel_event=None):
     """The room a cut-off download's parts of the *missing* files ((name,
     size) pairs) make up: each file's own ".incomplete" blob, up to that
@@ -268,17 +273,19 @@ def _partial_bytes(cache, repo, missing, cancel_event=None):
 
 def _current_etag(repo, name):
     """The ETag Hugging Face names *name*'s blob after, or None when it
-    can't be had (offline: nothing then counts as resumable). Asked with
-    the timeout huggingface_hub uses for its own ETag lookups
+    can't be had (offline: nothing then counts as resumable) or isn't a
+    blob's name, which could take the path made of it out of the cache.
+    Asked with the timeout huggingface_hub uses for its own ETag lookups
     (HF_HUB_ETAG_TIMEOUT)."""
     from huggingface_hub import get_hf_file_metadata, hf_hub_url
     from huggingface_hub.constants import HF_HUB_ETAG_TIMEOUT
     try:
-        return get_hf_file_metadata(hf_hub_url(repo, name, revision=_revision(repo)),
+        etag = get_hf_file_metadata(hf_hub_url(repo, name, revision=_revision(repo)),
                                     timeout=HF_HUB_ETAG_TIMEOUT).etag
     except Exception as e:
         logger.info(f"Couldn't look up {name} for a partial download: {e}")
         return None
+    return etag if etag and _BLOB_NAME.fullmatch(etag) else None
 
 
 def _fetch_unlisted(repo, model_name, progress_callback, cancel_event, force=False):
@@ -413,7 +420,6 @@ def _check_download(repo, filename, path, cancel_event):
     cut short (InterruptedError, OSError) leaves the file and its owed mark
     (download_utils.set_check_owed), so it isn't loaded either."""
     import hashlib
-    from .download_utils import set_check_owed
     expected = _HUB_SHA256[(repo, filename)]
     sha = hashlib.sha256()
     with open(path, "rb") as f:
@@ -425,18 +431,18 @@ def _check_download(repo, filename, path, cancel_event):
         return
     # The snapshot's link and the cache's blob it leads to; the same path
     # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). A link leading
-    # anywhere but a blobs folder goes alone: what it points at isn't the
-    # cache's to delete.
+    # anywhere but this repo's own blobs folder goes alone: what it points
+    # at isn't the cache's to delete.
     target = os.path.realpath(path)
-    blob = target if os.path.basename(os.path.dirname(target)) == "blobs" else path
+    blobs = os.path.realpath(os.path.join(path.split(f"{os.sep}snapshots{os.sep}")[0], "blobs"))
+    blob = target if os.path.dirname(target) == blobs else path
     for gone in dict.fromkeys((path, blob)):
         try:
             os.remove(gone)
         except OSError as e:
             logger.warning(f"Couldn't remove the damaged download {gone}: {e}")
-    # Owed while the damaged file is still there: never loaded, checked again.
-    if not os.path.lexists(path):
-        set_check_owed(repo, filename, False)
+    # The owed mark _fetch_and_check set stays until a check passes: a blob
+    # left behind is linked again with no new bytes, and checked again then.
     raise ChecksumMismatch(
         tr("{file} arrived damaged (its checksum doesn't match)").format(file=filename))
 

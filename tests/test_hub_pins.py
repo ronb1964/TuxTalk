@@ -233,3 +233,39 @@ def test_whisper_loads_from_the_commit_it_was_downloaded_at(monkeypatch):
     M.load_model("small")
     assert asked["name"] == "small"
     assert asked["revision"] == hub_pins.revision(M.MODEL_REPOS["small"])
+
+
+def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, monkeypatch):
+    """The snapshot's link went and its blob couldn't: the owed check was
+    cleared, and the Hub, linking the cached blob again with no new bytes,
+    had it counted as downloaded unchecked."""
+    import hashlib
+    from tuxtalk import download_utils
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fake_hub(pinned, b"tampered", []))
+    real_remove = os.remove
+    monkeypatch.setattr(os, "remove", lambda path: (_ for _ in ()).throw(
+        PermissionError(path)) if "blobs" in str(path) else real_remove(path))
+    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                          lambda text, percent: None, threading.Event()) is False
+    assert download_utils.check_owed(_REPO, "model.gguf")
+
+
+def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp_path):
+    """Only this repository's own blobs folder is the cache's to delete from."""
+    import hashlib
+    elsewhere = tmp_path / "mine" / "blobs" / "keep.bin"
+    elsewhere.parent.mkdir(parents=True)
+    elsewhere.write_bytes(b"tampered")
+    link = (pinned / ("models--" + _REPO.replace("/", "--")) / "snapshots" / _COMMIT
+            / "model.gguf")
+    link.parent.mkdir(parents=True)
+    link.symlink_to(elsewhere)
+    hub_pins.SHA256[(_REPO, "model.gguf")] = hashlib.sha256(b"weights").hexdigest()
+    try:
+        with pytest.raises(M.ChecksumMismatch):
+            M._check_download(_REPO, "model.gguf", str(link), threading.Event())
+    finally:
+        del hub_pins.SHA256[(_REPO, "model.gguf")]
+    assert elsewhere.exists() and not os.path.lexists(link)
