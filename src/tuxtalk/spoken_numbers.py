@@ -416,17 +416,15 @@ def _one_and_two(text: str) -> str:
 # kept the word only where it is one, not a list.
 _RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b", re.IGNORECASE),
                     "es": re.compile(r"\b(\d+) coma (\d+)\b", re.IGNORECASE)}
-# "Per cent" in words after a number (group 2), which text2num reads as a
-# hundred ("5 pour 100"). Not after another word: "pour cent euros" is 100
-# of them, "pour cent vingt personnes" 120.
+# "Per cent" said after a number, which text2num reads as a hundred:
+# "5 pour 100" is put back. After a word it is 100 ("pour cent euros"),
+# unless the word is a number text2num left as one (zero, or below 10
+# with small numbers as words).
 _RE_PER_CENT = {
-    "fr": re.compile(r"(\b(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze"
-                     r"|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante"
-                     r"|soixante|cents?|mille)\s+)(pour\s+cent)\b", re.IGNORECASE),
-    "es": re.compile(r"(\b(?:\d+|\w*(?:uno|una|un|dos|tr[eé]s|cuatro|cinco|s[eé]is|siete|ocho"
-                     r"|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta"
-                     r"|cincuenta|sesenta|setenta|ochenta|noventa|cien|cientos|mil))\s+)"
-                     r"(por\s+ciento)\b", re.IGNORECASE)}
+    "fr": (re.compile(r"((?:\d|\b(?:zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf))"
+                      r" pour) 100\b", re.IGNORECASE), r"\1 cent"),
+    "es": (re.compile(r"((?:\d|\b(?:cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho"
+                      r"|nueve)) por) 100\b", re.IGNORECASE), r"\1 ciento")}
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
@@ -451,15 +449,13 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     # which text2num reads as ordinary non-number words.
     hidden: list[str] = []
 
-    def hide(m: re.Match, group: int = 0) -> str:
-        hidden.append(m.group(group))
+    def hide(m: re.Match) -> str:
+        hidden.append(m.group())
         return chr(0xE000 + len(hidden) - 1)
 
     if english:
         text = _RE_FRACTION.sub(hide, text)
         text = _RE_A_HUNDRED.sub(hide, text)
-    elif lang in _RE_PER_CENT:
-        text = _RE_PER_CENT[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
@@ -484,6 +480,9 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
             lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
     if lang in _RE_DECIMAL_WORD:
         text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
+    if lang in _RE_PER_CENT:
+        pattern, kept = _RE_PER_CENT[lang]
+        text = pattern.sub(kept, text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)

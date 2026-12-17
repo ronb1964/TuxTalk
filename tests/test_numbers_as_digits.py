@@ -275,6 +275,9 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("Sube tres coma 25 por ciento", "es", "Sube 3,25 por ciento"),
     ("cinq pour cent", "fr", "5 pour cent"),
     ("veinticinco por ciento", "es", "25 por ciento"),
+    ("veintidós por ciento", "es", "22 por ciento"),
+    ("un million pour cent", "fr", "1000000 pour cent"),
+    ("zéro pour cent", "fr", "zéro pour cent"),
     # Not after a number, it's "for a hundred".
     ("Un billet pour cent euros", "fr", "Un billet pour 100 euros"),
     ("Une salle pour cent vingt personnes", "fr", "Une salle pour 120 personnes"),
@@ -282,6 +285,11 @@ def test_as_digits_leaves_the_engines_digits_alone():
 ])
 def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected
+
+
+def test_per_cent_after_a_small_number_kept_as_a_word_stays_words():
+    assert to_digits("cinq pour cent", "fr", small_as_words=True) == "cinq pour cent"
+    assert to_digits("cinco por ciento", "es", small_as_words=True) == "cinco por ciento"
 
 
 def test_an_unsupported_language_is_left_alone():
