@@ -125,9 +125,11 @@ def _grabbed(lib, conn, root, key, keycode, mask, cookies) -> bool:
             free(e)
     if not codes:
         return True
-    for lock, error in zip(_LOCK_VARIANTS, errors, strict=True):
-        if not error:
-            lib.xcb_ungrab_key(conn, keycode, root, mask | lock)
+    # Checked, so the key is free for others before the warning is logged.
+    for cookie in [lib.xcb_ungrab_key_checked(conn, keycode, root, mask | lock)
+                   for lock, error in zip(_LOCK_VARIANTS, errors, strict=True) if not error]:
+        if error := lib.xcb_request_check(conn, cookie):
+            free(error)
     if codes == {_BAD_ACCESS}:
         logger.warning(f"Another program already takes {key} (a desktop shortcut, "
                        f"most likely), so pressing {key} will do that as well as dictating")

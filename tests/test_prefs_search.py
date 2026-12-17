@@ -331,7 +331,7 @@ def test_the_result_enter_opens_is_lit_and_outlined_with_the_pointer_on_it_or_no
     """The pointer resting on the result the keyboard is on too doesn't dim it."""
     window = prefs_window()
     search_for(window.search.box, "hotkey")
-    state = Gtk.StateFlags.FOCUSED | (Gtk.StateFlags.PRELIGHT if pointer else 0)
+    state = Gtk.StateFlags.FOCUSED | (Gtk.StateFlags.PRELIGHT if pointer else Gtk.StateFlags.NORMAL)
     assert _lit_as_chosen(_drawn(window.search.buttons[0], state))
 
 

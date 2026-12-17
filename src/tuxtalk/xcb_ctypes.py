@@ -117,6 +117,8 @@ def xcb_lib():
         lib.xcb_grab_key_checked.argtypes = [P, U8, U32, U16, U8, U8, U8]
         lib.xcb_ungrab_key.restype = Cookie
         lib.xcb_ungrab_key.argtypes = [P, U8, U32, U16]
+        lib.xcb_ungrab_key_checked.restype = Cookie
+        lib.xcb_ungrab_key_checked.argtypes = [P, U8, U32, U16]
         lib.xcb_request_check.restype = ctypes.POINTER(_Error)
         lib.xcb_request_check.argtypes = [P, Cookie]
         lib.xcb_ungrab_keyboard.restype = Cookie
