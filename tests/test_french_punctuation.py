@@ -75,6 +75,16 @@ def test_a_decimal_said_with_digits_takes_the_french_comma():
     assert normalize_text("Il fait 3 virgule 5 degrés", lang="fr") == "Il fait 3,5 degrés."
 
 
+@pytest.mark.parametrize("said, typed", [
+    ("Cinq virgule six virgule sept", "Cinq, six, sept."),
+    ("Trois virgule deuxième essai", "Trois, deuxième essai."),
+])
+def test_number_words_with_virgule_that_arent_a_decimal_get_commas(said, typed):
+    """A chain is a list, and a word that only starts like a number
+    ("deuxième") isn't one."""
+    assert normalize_text(said, lang="fr") == typed
+
+
 @pytest.mark.parametrize("said", ["Il est 14:30", "Va sur https://example.com"])
 def test_a_time_or_address_gets_no_french_space(said):
     assert normalize_text(said, lang="fr") == said + "."
