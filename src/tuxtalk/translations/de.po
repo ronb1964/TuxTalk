@@ -49,7 +49,7 @@ msgstr "Früher TalkType"
 
 #: about_dialog.py
 msgid "Voice dictation for Linux: hold a key, talk, and your words are typed for you."
-msgstr "Sprachdiktat für Linux: Taste halten, sprechen, und Ihre Worte werden für Sie getippt."
+msgstr "Spracherkennung für Linux: Taste halten, sprechen, und Ihre Worte werden für Sie getippt."
 
 #: about_dialog.py
 msgid "AI cleanup uses llama.cpp (MIT) and Qwen3.5 or Qwen2.5 by Alibaba Cloud (Apache 2.0)."
@@ -726,7 +726,7 @@ msgstr "Allein gesagt, kommt er ans Ende des Vorhandenen: „Is it ready?“, da
 
 #: commands_reference.py
 msgid "quotes around what's between: quote hi quote → “hi”"
-msgstr "Anführungszeichen um das, was dazwischen steht: quote hi quote → “hi”"
+msgstr "Anführungszeichen um das, was dazwischen steht: quote hi quote → “hi” (auch auf Deutsch mit dem englischen Wort quote)"
 
 #: commands_reference.py
 msgid "Said as a word (\"a quote for the job\", \"to quote him\") it stays the word; a lone one otherwise is a plain \""
@@ -826,7 +826,7 @@ msgstr "am Ende: drückt die Tab-Taste, zum nächsten Feld eines Formulars (in C
 
 #: commands_reference.py
 msgid "Help → Writing → Filling in a form has the steps"
-msgstr "Hilfe → Schreiben → Ein Formular ausfüllen hat die Schritte"
+msgstr "Hilfe → Schreiben → Ein Formular ausfüllen zeigt die Schritte"
 
 #: commands_reference.py
 msgid "three spaces"
@@ -842,7 +842,7 @@ msgstr "am Ende: schreibt es und drückt dann Enter"
 
 #: commands_reference.py
 msgid "It sends a chat message or runs a command. <b>literal press enter</b> types the words"
-msgstr "Das sendet eine Chatnachricht oder führt einen Befehl aus. <b>literal press enter</b> schreibt die Wörter"
+msgstr "Das sendet eine Chatnachricht oder führt einen Befehl aus. <b>wörtlich Enter drücken</b> schreibt die Wörter"
 
 #: commands_reference.py
 msgid "Literal Words"
@@ -851,7 +851,7 @@ msgstr "Wörter wörtlich"
 #: commands_reference.py
 #, python-brace-format
 msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>mot virgule</b> types \"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> types \"le mot virgule\"."
-msgstr "Sagen Sie <b>literal</b> vor einem Satzzeichen- oder Zeilenumbruch-Wort, um das Wort selbst zu schreiben: <b>literal comma</b> schreibt „comma“. Das geht mit: {words}. Mit <b>the word</b> davor wird das Wort mit „the word“ geschrieben, wie Sie es gesagt haben: <b>I don't like the word comma</b> schreibt „I don't like the word comma.“ <b>literal</b> vor einem Befehl aus Markieren und bewegen, Apps und Fenster, Tasten und Web oder Ton und System schreibt ebenfalls seine Wörter (<b>literal open Firefox</b>). Mit deutschen Sprachbefehlen macht <b>wörtlich</b> dasselbe am Anfang, nach einer Pause oder nach einem Zeilenumbruch oder Gedankenstrich: Mitten im Satz ist es das Alltagswort, also schreibt <b>Das meine ich wörtlich Ausrufezeichen</b> „Das meine ich wörtlich!“. Vor <b>Enter drücken</b> oder <b>Tab drücken</b> drückt es nie die Taste, wo immer es gesagt wird; <b>das Wort Komma</b> schreibt „das Wort Komma“. Auf Spanisch schreibt <b>literal coma</b> „coma“ und <b>la palabra coma</b> „la palabra coma“; auf Französisch schreibt <b>mot virgule</b> „virgule“ (wie <b>literal virgule</b>) und <b>le mot virgule</b> „le mot virgule“."
+msgstr "Sagen Sie <b>wörtlich</b> vor einem Satzzeichen- oder Zeilenumbruch-Wort, um das Wort selbst zu schreiben: <b>wörtlich Komma</b> schreibt „Komma“. Das gilt am Anfang, nach einer Pause oder nach einem Zeilenumbruch oder Gedankenstrich: Mitten im Satz ist es das Alltagswort, also schreibt <b>Das meine ich wörtlich Ausrufezeichen</b> „Das meine ich wörtlich!“. Mit <b>das Wort</b> davor wird das Wort mit „das Wort“ geschrieben, wie Sie es gesagt haben: <b>Ich mag das Wort Komma nicht</b> schreibt „Ich mag das Wort Komma nicht.“ <b>wörtlich</b> vor einem Befehl aus Markieren und bewegen, Apps und Fenster, Tasten und Web oder Ton und System schreibt ebenfalls seine Wörter (<b>wörtlich öffne Firefox</b>); vor <b>Enter drücken</b> oder <b>Tab drücken</b> drückt es nie die Taste, wo immer es gesagt wird. Mit englischen Sprachbefehlen heißt es <b>literal</b> (<b>literal comma</b>, <b>literal open Firefox</b>) und <b>the word</b> (<b>I don't like the word comma</b>), das geht mit: {words}; „das Wort“ heißt auf Spanisch <b>la palabra</b> und auf Französisch <b>le mot</b>."
 
 #: commands_reference.py
 msgid "a tab character"
@@ -932,7 +932,7 @@ msgstr "Bearbeiten per Stimme"
 
 #: commands_reference.py
 msgid "the AI rewrites the selected text: hold Shift, then your dictation key, as you say it"
-msgstr "die KI schreibt den markierten Text neu: Halten Sie Shift und dann Ihre Diktiertaste, während Sie es sagen"
+msgstr "die KI schreibt den markierten Text neu: Halten Sie Umschalt und dann Ihre Diktiertaste, während Sie es sagen"
 
 #: commands_reference.py
 msgid "Help → Writing has the details"
@@ -972,7 +972,7 @@ msgstr "am Ende: gleich in diesem Ton geschrieben; allein: ändert das gerade Ge
 
 #: commands_reference.py
 msgid "Also professional, casual and polite. Never sent automatically: read it first"
-msgstr "Auch professional, casual und polite. Nie automatisch gesendet: Lesen Sie es zuerst"
+msgstr "Auch „professional“, „casual“ und „polite“, auf Englisch gesagt. Nie automatisch gesendet: Lesen Sie es zuerst"
 
 #: commands_reference.py
 msgid "at the end: typed already in that tone; alone: changes what was just typed. In English only for now: there are no German tone words yet, and the English ones work with German on"
@@ -1032,7 +1032,7 @@ msgstr "holt ihr Fenster nach vorn"
 
 #: commands_reference.py
 msgid "closes its window (all of them); an app with unsaved work asks to save first"
-msgstr "schließt ihr Fenster (alle); eine App mit ungespeicherter Arbeit fragt zuerst nach dem Speichern"
+msgstr "schließt ihr(e) Fenster (alle); eine App mit ungespeicherter Arbeit fragt zuerst nach dem Speichern"
 
 #: commands_reference.py
 msgid "its window, by name"
@@ -1136,7 +1136,7 @@ msgstr "ohne Raster: klickt dort, wo der Zeiger ist"
 
 #: commands_reference.py
 msgid "Where the desktop's own zoom can be used (KDE, GNOME, Cinnamon) it zooms in about three times on the part you say, and goes back after the click. The pointer hides while the grid shows; a dot marks the spot. With no grid or click numbers showing, a bare number or <b>click</b> is typed as a word. The grid closes by itself after a minute, a click, Esc, or anything else you dictate. If the pointer can't be put exactly there, nothing is clicked."
-msgstr "Wo sich der Zoom des Desktops nutzen lässt (KDE, GNOME, Cinnamon), zoomt es etwa dreifach auf den genannten Teil und geht nach dem Klick zurück. Der Zeiger verschwindet, solange das Raster zu sehen ist; ein Punkt markiert die Stelle. Ohne Raster oder Klicknummern wird eine einzelne Zahl oder <b>click</b> als Wort geschrieben. Das Raster schließt sich nach einer Minute, einem Klick, Esc oder jedem anderen Diktat von selbst. Lässt sich der Zeiger nicht genau dorthin setzen, wird nichts geklickt."
+msgstr "Wo sich der Zoom des Desktops nutzen lässt (KDE, GNOME, Cinnamon), zoomt es etwa dreifach auf den genannten Teil und geht nach dem Klick zurück. Der Zeiger verschwindet, solange das Raster zu sehen ist; ein Punkt markiert die Stelle. Ohne Raster oder Klicknummern wird eine einzelne Zahl oder <b>Klick</b> als Wort geschrieben. Das Raster schließt sich nach einer Minute, einem Klick, Esc oder jedem anderen Diktat von selbst. Lässt sich der Zeiger nicht genau dorthin setzen, wird nichts geklickt."
 
 #: commands_reference.py
 msgid "Desktops"
@@ -1160,7 +1160,7 @@ msgstr "schickt das Fenster, in dem Sie sind, dorthin"
 
 #: commands_reference.py
 msgid "On GNOME these need TuxTalk's GNOME extension. X11 desktops have all but show all windows. On Hyprland and Sway a desktop is a numbered workspace, and there's no show desktop or show all windows. COSMIC says they can't be done there."
-msgstr "Unter GNOME brauchen diese die GNOME-Erweiterung von TuxTalk. X11-Desktops haben alles außer show all windows. Unter Hyprland und Sway ist ein Desktop ein nummerierter Arbeitsbereich, und es gibt weder show desktop noch show all windows. COSMIC meldet, dass sie dort nicht gehen."
+msgstr "Unter GNOME brauchen diese die GNOME-Erweiterung von TuxTalk. X11-Desktops haben alles außer „alle Fenster anzeigen“. Unter Hyprland und Sway ist ein Desktop ein nummerierter Arbeitsbereich, und es gibt weder „Desktop anzeigen“ noch „alle Fenster anzeigen“. COSMIC meldet, dass sie dort nicht gehen."
 
 #: commands_reference.py
 msgid "Tabs and Pages"
@@ -1196,7 +1196,7 @@ msgstr "drückt die Taste im Fenster, in dem Sie sind"
 
 #: commands_reference.py
 msgid "One word alone (copy, paste, save) is typed: people say those as answers."
-msgstr "Ein einzelnes Wort (copy, paste, save) wird geschrieben: Man sagt diese auch als Antworten."
+msgstr "Ein einzelnes Wort (kopieren, einfügen, speichern) wird geschrieben: Man sagt diese auch als Antworten."
 
 #: commands_reference.py
 msgid "Addresses and Search"
@@ -1253,7 +1253,7 @@ msgstr "öffnet diese Liste"
 #: ctrl_space_clashes.py
 #, python-brace-format
 msgid "{who} already uses Ctrl+Space"
-msgstr "{who} nutzt Ctrl+Space bereits"
+msgstr "{who} nutzt Strg+Leertaste bereits"
 
 #: ctrl_space_clashes.py
 #, python-brace-format
@@ -1263,12 +1263,12 @@ msgstr "geben Sie {who} ein anderes Tastenkürzel"
 #: ctrl_space_clashes.py
 #, python-brace-format
 msgid "{who} already uses Ctrl+Space {what}"
-msgstr "{who} nutzt Ctrl+Space bereits, {what}"
+msgstr "{who} nutzt Strg+Leertaste bereits, {what}"
 
 #: ctrl_space_clashes.py
 #, python-brace-format
 msgid "{clash}, so pressing Left Ctrl+Space may do that instead of dictating. Pick another key, or {fix} ({where})."
-msgstr "{clash}, daher macht Left Ctrl+Space vielleicht das statt zu diktieren. Wählen Sie eine andere Taste, oder {fix} ({where})."
+msgstr "{clash}, daher macht Strg links+Leertaste vielleicht das statt zu diktieren. Wählen Sie eine andere Taste, oder {fix} ({where})."
 
 #: ctrl_space_clashes.py
 msgid "IBus Preferences, Next input method"
@@ -1313,7 +1313,7 @@ msgstr "Ihre Tastaturoptionen"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options change Left Ctrl"
-msgstr "Ihre Tastaturoptionen ändern Left Ctrl"
+msgstr "Ihre Tastaturoptionen ändern Strg links"
 
 #: ctrl_space_clashes.py
 msgid "change those keyboard options"
@@ -1321,39 +1321,39 @@ msgstr "ändern Sie diese Tastaturoptionen"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Super"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Super wirken"
+msgstr "Ihre Tastaturoptionen lassen Strg links als Super wirken"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl switch the layout"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl das Layout wechseln"
+msgstr "Ihre Tastaturoptionen lassen Strg links das Layout wechseln"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Ctrl+Space switch the layout"
-msgstr "Ihre Tastaturoptionen lassen Ctrl+Space das Layout wechseln"
+msgstr "Ihre Tastaturoptionen lassen Strg+Leertaste das Layout wechseln"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options use Ctrl+Space"
-msgstr "Ihre Tastaturoptionen nutzen Ctrl+Space"
+msgstr "Ihre Tastaturoptionen nutzen Strg+Leertaste"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl start a Compose sequence"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl eine Compose-Folge beginnen"
+msgstr "Ihre Tastaturoptionen lassen Strg links eine Compose-Folge beginnen"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Caps Lock"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Caps Lock wirken"
+msgstr "Ihre Tastaturoptionen lassen Strg links als Feststelltaste wirken"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Alt"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Alt wirken"
+msgstr "Ihre Tastaturoptionen lassen Strg links als Alt wirken"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Meta"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Meta wirken"
+msgstr "Ihre Tastaturoptionen lassen Strg links als Meta wirken"
 
 #: ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Hyper"
-msgstr "Ihre Tastaturoptionen lassen Left Ctrl als Hyper wirken"
+msgstr "Ihre Tastaturoptionen lassen Strg links als Hyper wirken"
 
 #: cuda_download.py
 msgid "the download"
@@ -1502,12 +1502,12 @@ msgstr "{desktop} nutzt {key} bereits"
 #: desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key} for one of its shortcuts ({setting}), so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
-msgstr "{desktop} nutzt {key} bereits für eines seiner Tastenkürzel ({setting}), daher macht ein Druck darauf vielleicht das zusätzlich zum Diktieren. Wählen Sie eine andere Taste, oder ändern Sie das Tastenkürzel unter {where}."
+msgstr "{desktop} nutzt {key} bereits für eines seiner Tastenkürzel ({setting}), daher löst ein Druck darauf vielleicht zusätzlich zum Diktieren auch dieses Tastenkürzel aus. Wählen Sie eine andere Taste, oder ändern Sie das Tastenkürzel unter {where}."
 
 #: desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key} for one of its shortcuts, so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
-msgstr "{desktop} nutzt {key} bereits für eines seiner Tastenkürzel, daher macht ein Druck darauf vielleicht das zusätzlich zum Diktieren. Wählen Sie eine andere Taste, oder ändern Sie das Tastenkürzel unter {where}."
+msgstr "{desktop} nutzt {key} bereits für eines seiner Tastenkürzel, daher löst ein Druck darauf vielleicht zusätzlich zum Diktieren auch dieses Tastenkürzel aus. Wählen Sie eine andere Taste, oder ändern Sie das Tastenkürzel unter {where}."
 
 #: desktop_shortcut_clashes.py
 msgid "COSMIC Settings, Keyboard, Shortcuts"
@@ -1520,7 +1520,7 @@ msgstr "die Windows-Taste"
 #: dictation_keys.py
 #, python-brace-format
 msgid "{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt or the Windows key with it (Alt+D), or pick a key that doesn't type."
-msgstr "{key} tippt ein Zeichen und kann daher allein keine Diktiertaste sein. Halten Sie Ctrl, Alt oder die Windows-Taste dazu (Alt+D), oder wählen Sie eine Taste, die nichts tippt."
+msgstr "{key} tippt ein Zeichen und kann daher allein keine Diktiertaste sein. Halten Sie Strg, Alt oder die Windows-Taste dazu (Alt+D), oder wählen Sie eine Taste, die nichts tippt."
 
 #: dictation_keys.py
 #, python-brace-format
@@ -1535,12 +1535,12 @@ msgstr "{key}: Eine Kombination endet mit einem Buchstaben oder einer F-Taste."
 #: dictation_keys.py
 #, python-brace-format
 msgid "Shift alone doesn't make a combination. Hold Ctrl, Alt or the Windows key with {key}, or use {key} on its own."
-msgstr "Shift allein ergibt keine Kombination. Halten Sie Ctrl, Alt oder die Windows-Taste mit {key}, oder nutzen Sie {key} allein."
+msgstr "Umschalt allein ergibt keine Kombination. Halten Sie Strg, Alt oder die Windows-Taste mit {key}, oder nutzen Sie {key} allein."
 
 #: dictation_keys.py
 #, python-brace-format
 msgid "{key} types, so it can't be a dictation key. Hold Ctrl, Alt or the Windows key with it."
-msgstr "{key} tippt ein Zeichen und kann daher keine Diktiertaste sein. Halten Sie Ctrl, Alt oder die Windows-Taste dazu."
+msgstr "{key} tippt ein Zeichen und kann daher keine Diktiertaste sein. Halten Sie Strg, Alt oder die Windows-Taste dazu."
 
 #: dictation_keys.py
 #, python-brace-format
@@ -1554,11 +1554,11 @@ msgstr "Ihre andere Diktiertaste, {key}, endet mit derselben Taste."
 
 #: dictation_keys.py
 msgid "Right Ctrl and a combination with Ctrl can't be your two dictation keys."
-msgstr "Right Ctrl und eine Kombination mit Ctrl können nicht Ihre beiden Diktiertasten sein."
+msgstr "Strg rechts und eine Kombination mit Strg können nicht Ihre beiden Diktiertasten sein."
 
 #: dictation_keys.py
 msgid "Voice editing uses Shift with your dictation key, so the key can't have Shift in it."
-msgstr "Das Bearbeiten per Sprache nutzt Shift mit Ihrer Diktiertaste, daher darf die Taste kein Shift enthalten."
+msgstr "Das Bearbeiten per Sprache nutzt Umschalt mit Ihrer Diktiertaste, daher darf die Taste kein Umschalt enthalten."
 
 #: dictation_keys.py
 #, python-brace-format
@@ -2780,10 +2780,10 @@ msgstr ""
 "• Eine andere App nutzt vielleicht dieselbe Taste: Wählen Sie unter Einstellungen →\n"
 "  Diktat eine andere und probieren Sie sie mit Tastenkürzel testen aus.\n"
 "• Auf vielen Laptops und kleinen Tastaturen gehen die F-Tasten nur mit gedrückter Fn.\n"
-"  Halten Sie Fn mit Ihrer Taste, oder wählen Sie Right Ctrl, Right Alt, Scroll Lock\n"
-"  oder Left Ctrl+Space unter Einstellungen → Diktat: Wo ein Laptop sie hat, brauchen\n"
-"  sie kein Fn. Oder wählen Sie dort Andere Taste oder Kombination… und drücken Sie die\n"
-"  gewünschten Tasten, etwa Alt+D."
+"  Halten Sie Fn mit Ihrer Taste, oder wählen Sie Right Ctrl (Strg rechts), Right Alt,\n"
+"  Scroll Lock oder Left Ctrl+Space (Strg links+Leertaste) unter Einstellungen → Diktat:\n"
+"  Wo ein Laptop sie hat, brauchen sie kein Fn. Oder wählen Sie dort Andere Taste oder\n"
+"  Kombination… und drücken Sie die gewünschten Tasten, etwa Alt+D."
 
 #: help_text.py
 msgid ""
@@ -2854,7 +2854,8 @@ msgid ""
 "    the list says which characters you'd lose, like @ or €. Or pick <b>Other key or\n"
 "    combination…</b> and press the keys you want, such as <b>Alt+D</b>."
 msgstr ""
-"Wählen Sie <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> oder <b>Left Ctrl+Space</b> als Taste unter\n"
+"Wählen Sie <b>Right Alt</b>, <b>Right Ctrl</b> (Strg rechts), <b>Scroll Lock</b> oder\n"
+"    <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste unter\n"
 "    <b>Einstellungen → Diktat</b>: Auf einem Laptop, der sie hat, brauchen sie kein Fn.\n"
 "    Wo Right Alt AltGr ist, sagt die Liste, welche Zeichen Sie verlören, etwa @ oder €.\n"
 "    Oder wählen Sie <b>Andere Taste oder Kombination…</b> und drücken Sie die gewünschten\n"
@@ -2892,11 +2893,11 @@ msgid ""
 "    (anything but KDE, GNOME with the TuxTalk extension, COSMIC, Sway, Hyprland\n"
 "    with a Lua config and X11), the app gets Ctrl+Space as well."
 msgstr ""
-"  • Mit <b>Left Ctrl+Space</b> als Taste erreicht Ctrl+Space (und Right Ctrl+Space)\n"
-"    Ihre Apps nicht, solange das Diktat an ist, also wartet eine Code-Vervollständigung\n"
-"    darauf, bis Sie das Diktat ausschalten. Auf einem Desktop, wo TuxTalk Tasten nicht\n"
+"  • Mit <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste erreicht Strg+Leertaste\n"
+"    (und Strg rechts+Leertaste) Ihre Apps nicht, solange das Diktat an ist, also wartet\n"
+"    eine Code-Vervollständigung darauf, bis Sie das Diktat ausschalten. Auf einem Desktop, wo TuxTalk Tasten nicht\n"
 "    zurückhalten kann (alles außer KDE, GNOME mit der TuxTalk-Erweiterung, COSMIC, Sway,\n"
-"    Hyprland mit Lua-Konfiguration und X11), bekommt die App Ctrl+Space zusätzlich."
+"    Hyprland mit Lua-Konfiguration und X11), bekommt die App Strg+Leertaste zusätzlich."
 
 #: help_text.py
 #, python-brace-format
@@ -2904,8 +2905,8 @@ msgid ""
 "  • No mouse? Hold <b>{hold}</b>, say <b>mouse grid</b>, let go, then say a number and\n"
 "    <b>click</b> (Writing → The mouse)."
 msgstr ""
-"  • Keine Maus? Halten Sie <b>{hold}</b>, sagen Sie <b>mouse grid</b>, loslassen, dann\n"
-"    eine Zahl und <b>click</b> (Schreiben → Die Maus)."
+"  • Keine Maus? Halten Sie <b>{hold}</b>, sagen Sie <b>Mausraster</b>, loslassen, dann\n"
+"    eine Zahl und <b>Klick</b> (Schreiben → Die Maus)."
 
 #: help_text.py
 msgid "your desktop's <b>System Settings → Keyboard → Shortcuts</b> (find <b>TuxTalk</b> under Applications)"
@@ -3115,7 +3116,7 @@ msgstr "Ihre AltGr-Taste"
 
 #: hotkey_labels.py
 msgid "your Compose key: stops working as Compose"
-msgstr "Ihre Compose-Taste: funktioniert nicht mehr als Compose"
+msgstr "Ihre Compose-Taste für Sonderzeichen: funktioniert nicht mehr als solche"
 
 #: hotkey_labels.py
 msgid "; asks for your password once"
@@ -3242,7 +3243,7 @@ msgstr "Mit Esc abgebrochen"
 
 #: hotkeys.py
 msgid "Voice edit cancelled: let go of Shift to finish it"
-msgstr "Sprachbearbeitung abgebrochen: Lassen Sie Shift los, um sie abzuschließen"
+msgstr "Sprachbearbeitung abgebrochen: Lassen Sie Umschalt los, um sie abzuschließen"
 
 #: hotkeys.py
 #, python-brace-format
@@ -4974,7 +4975,8 @@ msgstr ""
 "praktisch bei freihändig und Bei Pause schreiben, und der Weg, wenn Ihre\n"
 "Diktiertaste schon Umschalt enthält (Strg+Umschalt+K).\n"
 "Oder beenden Sie ein Diktat mit einem Ton, „..., make that formal“, und es wird\n"
-"schon umgeschrieben geschrieben (auch professional, friendlier, casual, polite).\n"
+"schon umgeschrieben (auch „professional“, „friendlier“, „casual“, „polite“, auf\n"
+"Englisch gesagt).\n"
 "\n"
 "Nutzt dieselbe KI wie die Selbstkorrekturen (ein gemeinsamer Download von {size}),\n"
 "auf diesem Computer. Einfache, klare Änderungen klappen am besten."
@@ -10413,7 +10415,7 @@ msgstr "<span size=\"x-large\"><b>🎙️ Willkommen bei TuxTalk!</b></span>"
 
 #: welcome_dialog.py
 msgid "<span size=\"medium\">Voice dictation for Linux</span>"
-msgstr "<span size=\"medium\">Sprachdiktat für Linux</span>"
+msgstr "<span size=\"medium\">Spracherkennung für Linux</span>"
 
 #: welcome_dialog.py
 msgid "<span size=\"medium\">Private dictation that runs entirely on your computer.</span>"
