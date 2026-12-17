@@ -269,8 +269,9 @@ def _unsaved_change(run, app):
             3, lambda: _focused_title(run, app).startswith(FIRST_START_TIP)):
         run.vm.tap("esc")
         # Its going would count as a changed title: the document first.
-        _until(5, lambda: (title := _focused_title(run, app))
-               and not title.startswith(FIRST_START_TIP))
+        if not _until(5, lambda: (title := _focused_title(run, app))
+                      and not title.startswith(FIRST_START_TIP)):
+            return f"{app}'s {FIRST_START_TIP} didn't close on Esc"
     for new_document in (False, True):
         if new_document:
             run.vm.tap("ctrl", "n")
