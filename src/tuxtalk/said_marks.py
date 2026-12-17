@@ -76,21 +76,21 @@ def phrases(pairs) -> tuple:
 _ARTICLE = r"(?:le|la|les|un|une|au|du|ce|el|los|las|una|del|al)"
 
 
-def address_joiner(at: str, dot: str, name_marks: dict[str, str], endings: str,
-                   end_only: str) -> Callable[[str], str]:
+def address_joiner(at: str, dot: str, name_marks: dict[str, str], not_names: str,
+                   endings: str, end_only: str) -> Callable[[str], str]:
     """What writes a language's spoken addresses: "name *at* host *dot*
     ending" is name@host.ending, and "host *dot* ending" host.ending; a
     name may be words joined by the spoken *name_marks* (a mark: the
-    pattern for its words), "jean tiret pierre" or "jean tiret bas pierre".
+    pattern for its words), "jean tiret pierre" or "jean tiret bas pierre",
+    unless the word before the mark is one of *not_names*, which make it a
+    word ("un tiret", "sans tiret bas", "littéral tiret bas").
     Each of *endings* must be one the English rules know as one
     (normalize._EMAIL_TLDS_ALL), or the address is taken apart again after.
     *end_only* is an ending that is also an everyday word ("es", "is"):
     without *at*, it ends an address only at the end of what's said. An
-    article is no host, and no name before a mark: "le point info du jour"
-    is a French office phrase, "mettez un tiret pierre arobase ..." a word
-    and an address."""
+    article is no host: "le point info du jour" is a French office phrase."""
     marks = "|".join(name_marks.values())
-    address = re.compile(rf"\b(?!{_ARTICLE}\s+(?:{marks})\s)"
+    address = re.compile(rf"\b(?!(?:{not_names})\s+(?:{marks})\s)"
                          rf"(?P<name>\w[\w.]*(?:\s+(?:{marks})\s+\w[\w.]*)*)"
                          rf"\s+{at}\s+(?P<host>\w+)\s+{dot}\s+(?P<ending>{endings})\b",
                          re.IGNORECASE)

@@ -13,9 +13,9 @@ from .said_marks import MarkWords, address_joiner, phrases
 _APOSTROPHE = r"['’]\s*"
 # "tiret bas" (or "tiret du 8") is the underscore, in an address; "sans
 # tiret" or "avec trait d'union" says how a word is written: left as words.
-_FR_UNDERSCORE = r"tiret\s+(?:bas|du\s+(?:8|huit))"
+_FR_UNDERSCORE = r"tiret\s+(?:bas|du\s+(?:bas|8|huit))"
 _FR_HYPHEN = (rf"(?<!\bsans )(?<!\bavec )(?:trait\s+d{_APOSTROPHE}union|"
-              r"tiret(?!\s+(?:bas|du\s+(?:8|huit))\b))")
+              r"tiret(?!\s+(?:bas|du\s+(?:bas|8|huit))\b))")
 _FR_MARK = (rf"point(?:[\s-]+virgule|\s+final|\s+d{_APOSTROPHE}(?:interrogation|exclamation)|"
             r"\s+[àa]\s+la\s+ligne)?|"
             rf"virgule|{_FR_HYPHEN}|deux[\s-]+points|points\s+de\s+suspension|nouveau\s+paragraphe|"
@@ -90,5 +90,6 @@ FRENCH = MarkWords(
     # "jean arobase gmail point fr": an address, not a full stop. "ca" can be
     # "ça" written without its cedilla, so it ends an address only at the end.
     join_addresses=address_joiner("arr?obase", "point", {"-": _FR_HYPHEN, "_": _FR_UNDERSCORE},
+                                  rf"{_FR_DETERMINER}|sans|avec|literal|littéral|mot",
                                   r"com|fr|org|net|be|ch|ca|eu|io|edu|info|dev", "ca"),
 )

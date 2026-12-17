@@ -71,5 +71,6 @@ SPANISH = MarkWords(
     # "is": "Ya terminé punto es hora de irnos" is a full stop and a sentence.
     join_addresses=address_joiner("arroba", "punto",
                                   {"-": _ES_HYPHEN, "_": _ES_UNDERSCORE},
+                                  rf"{_ES_DETERMINER}|literal|palabra",
                                   r"com|es|org|net|mx|ar|co|cl|pe|io|edu|info|dev", "es"),
 )
