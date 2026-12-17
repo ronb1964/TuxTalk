@@ -417,28 +417,30 @@ class ChecksumMismatch(Exception):
 
 def _check_download(repo, filename, path, cancel_event):
     """Raise ChecksumMismatch when *path*, *filename* fetched from *repo*,
-    isn't the file hub_pins' SHA256 names, after taking it out of the cache,
-    so that it is never loaded and the next try fetches it again. A check
+    isn't the file hub_pins' SHA256 names, after taking it out of the cache
+    where that is the cache's own, so that it is never loaded: the next try
+    checks whatever it finds again (_fetch_and_check). A check
     cut short (InterruptedError, OSError) leaves the file and its owed mark
     (download_utils.set_check_owed), so it isn't loaded either."""
     if download_utils.file_sha256(path, cancel_event) == _HUB_SHA256[(repo, filename)]:
         return
     # The snapshot's link and the cache's blob it leads to; the same path
-    # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). A link leading
-    # anywhere but a blob in this repo's own blobs folder (neither it nor
-    # the repo's folder a link elsewhere) goes alone: what it points at
-    # isn't the cache's.
+    # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). Only the cache's
+    # own files go: a blob in this repo's blobs folder, and the snapshot's
+    # entry when it's a link or in the repo's folder (neither of them a
+    # link elsewhere, whose files aren't the cache's).
     target = os.path.realpath(path)
     folder = download_utils.repo_folder(repo)
     blobs = os.path.join(folder, "blobs")
-    own = (not os.path.islink(folder) and not os.path.islink(blobs)
+    in_place = not os.path.islink(folder)
+    own = (in_place and not os.path.islink(blobs)
            and os.path.dirname(target) == os.path.realpath(blobs)
            and _BLOB_NAME.fullmatch(os.path.basename(target)))
-    blob = target if own else path
-    if not own and target != os.path.abspath(path):
-        logger.warning(f"The damaged {filename} is left where its cache link leads, "
-                       f"outside the model's own cache folder: {target}")
-    for gone in dict.fromkeys((path, blob)):
+    doomed = ([path] if in_place or os.path.islink(path) else []) + ([target] if own else [])
+    if not any(os.path.realpath(p) == target for p in doomed if not os.path.islink(p)):
+        logger.warning(f"The damaged {filename} is left where it is, outside the model's "
+                       f"own cache folder: {target}")
+    for gone in dict.fromkeys(doomed):
         try:
             os.remove(gone)
         except OSError as e:

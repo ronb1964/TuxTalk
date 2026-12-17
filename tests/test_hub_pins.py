@@ -1,6 +1,7 @@
 """Models from Hugging Face come from one commit of each repository and are
 checked against their SHA256 as they arrive, and a model already downloaded
 at that commit is found without downloading it again."""
+import hashlib
 import os
 import threading
 
@@ -93,7 +94,6 @@ def test_a_model_file_is_checked_against_its_checksum(pinned, monkeypatch, arriv
     """huggingface_hub checks only the size. A file that isn't the one its
     commit names is refused and taken out of the cache, so the engine never
     parses it and the next try downloads it again."""
-    import hashlib
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
     asked, reports = [], []
@@ -114,7 +114,6 @@ def test_a_damaged_file_that_cant_be_removed_is_never_counted_as_downloaded(
     """Its removal failed (a folder that forbids it) and the owed check was
     cleared all the same: the damaged file then counted as downloaded and
     could be loaded."""
-    import hashlib
     from tuxtalk import download_utils
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
@@ -158,7 +157,6 @@ def test_a_check_cut_short_leaves_the_file_unused_until_it_is_checked(pinned, mo
     the file is in the cache but unchecked, so it doesn't count as
     downloaded. The next try checks it without downloading it again, and a
     file already in the cache with no check owed isn't read again."""
-    import hashlib
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fake_hub(pinned, b"weights", []))
@@ -186,7 +184,6 @@ def test_a_check_cut_short_leaves_the_file_unused_until_it_is_checked(pinned, mo
 def test_a_resumed_download_that_brings_no_new_bytes_is_still_checked(pinned, monkeypatch):
     """Cancelled with every byte in: picked up again, Hugging Face finishes
     the file without reporting any progress."""
-    import hashlib
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
 
@@ -239,7 +236,6 @@ def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, m
     """The snapshot's link went and its blob couldn't: the owed check was
     cleared, and the Hub, linking the cached blob again with no new bytes,
     had it counted as downloaded unchecked."""
-    import hashlib
     from tuxtalk import download_utils
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
@@ -282,23 +278,18 @@ def test_a_cache_inside_a_folder_named_snapshots_still_deletes_its_own_blob(
         monkeypatch, tmp_path):
     """The blobs folder was found by the first "snapshots" in the path, so
     a cache under ~/snapshots looked for ~/blobs and left its damaged blob."""
-    import hashlib
     cache = tmp_path / "snapshots" / "hub"
     cache.mkdir(parents=True)
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(cache))
     _, link = _snapshot(cache, _COMMIT, "model.gguf", b"tampered")
     blob = link.resolve()
-    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
-                        hashlib.sha256(b"weights").hexdigest())
-    with pytest.raises(M.ChecksumMismatch):
-        M._check_download(_REPO, "model.gguf", str(link), threading.Event())
+    _check_fails(monkeypatch, link)
     assert not blob.exists() and not os.path.lexists(link)
 
 
 def test_a_blob_another_program_left_in_the_cache_is_checked(pinned, monkeypatch):
     """No check was owed and no bytes came: the Hub linked the blob it found
     and the model counted as downloaded, unchecked."""
-    import hashlib
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
     blob = pinned / ("models--" + _REPO.replace("/", "--")) / "blobs" / ("b" * 64)
@@ -346,9 +337,43 @@ def test_every_checksum_is_for_a_pinned_commit():
     assert {repo for repo, _name in hub_pins.SHA256} <= set(hub_pins.REVISIONS)
 
 
+def test_a_file_in_a_repository_folder_linked_elsewhere_isnt_deleted(pinned, tmp_path,
+                                                                     monkeypatch):
+    """Without symlinks in the cache the snapshot holds the file itself:
+    through the linked folder, that was a file outside the cache."""
+    folder = tmp_path / "mine"
+    kept = folder / "snapshots" / _COMMIT / "model.gguf"
+    kept.parent.mkdir(parents=True)
+    kept.write_bytes(b"tampered")
+    linked = pinned / ("models--" + _REPO.replace("/", "--"))
+    linked.symlink_to(folder)
+    _check_fails(monkeypatch, linked / kept.relative_to(folder))
+    assert kept.exists()
+
+
+def test_a_broken_link_in_the_snapshot_is_checked_once_it_leads_somewhere(pinned,
+                                                                          monkeypatch):
+    """A link whose blob was gone counted as a file there, trusted: the Hub
+    put a damaged blob back under it with no bytes reported, unchecked."""
+    folder = pinned / ("models--" + _REPO.replace("/", "--"))
+    blob = folder / "blobs" / ("b" * 64)
+    link = folder / "snapshots" / _COMMIT / "model.gguf"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(blob)
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+
+    def put_back(repo_id, filename, tqdm_class, force_download, revision):
+        blob.parent.mkdir(exist_ok=True)
+        blob.write_bytes(b"tampered")
+        return str(link)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", put_back)
+    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                          lambda text, percent: None, threading.Event()) is False
+
+
 def _check_fails(monkeypatch, link):
     """Check *link*, model.gguf of _REPO, against a checksum it doesn't have."""
-    import hashlib
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
     with pytest.raises(M.ChecksumMismatch):
