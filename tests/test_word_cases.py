@@ -169,12 +169,15 @@ def test_a_name_keeps_its_capital_after_a_said_comma_in_another_language(monkeyp
         == "Merci, Pierre viendra."
 
 
-@pytest.mark.parametrize("word, small", [
-    ("Unförmlich", "unförmlich"),     # too rare for the list (#71)
-    ("Jugendliche", "Jugendliche"),   # an inflected -lich word is often a noun
-    ("Lich", "Lich"),
+@pytest.mark.parametrize("before, word, written", [
+    ("Wieder sehr ", "Unförmlich", "unförmlich"),     # too rare for the list (#71)
+    ("Das war ", "Unhöflich", "unhöflich"),
+    ("Wir treffen Frau ", "Fröhlich", "Fröhlich"),    # a surname
+    ("Ich wohne in ", "Jülich", "Jülich"),            # a town
+    ("Viele ", "Jugendliche", "Jugendliche"),
 ])
-def test_a_rare_german_word_ending_in_lich_goes_small(word, small):
+def test_a_rare_un_adjective_goes_small_and_a_name_in_lich_keeps_its_capital(
+        before, word, written):
     """Said again into a German sentence ("Wieder sehr Unförmlich"), a rare
-    adjective kept the engine's capital: no -lich word is a noun."""
-    assert word_cases.lowercased(word, english=False, nouns=True) == small
+    adjective kept the engine's capital."""
+    assert word_cases.lowercased(word, english=False, nouns=True, before=before) == written

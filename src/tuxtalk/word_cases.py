@@ -20,8 +20,9 @@ Your Words. Where nouns have capitals (German), only a word that is seldom
 or never a noun loses it: one German writers put small at least nine times
 in ten inside a sentence (words/de-lowercase.txt.gz, built by
 packaging/build-german-cases.py from the Leipzig Corpora Collection: "gut",
-"nächste", about 11,000 words, and any ending in -lich), one of a short list of German pronouns,
-articles, conjunctions, prepositions, adverbs and verb forms
+"nächste", about 11,000 words), the un- of one of its -lich words
+("unförmlich"), one of a short list of German pronouns, articles,
+conjunctions, prepositions, adverbs and verb forms
 (_GERMAN_NEVER_NOUNS), or of English ones where the dictation may be
 English. So "und Hand" and "der Morgen" keep their capitals, "ganz Gut"
 and "und Dann" go small. A word on the German list keeps its capital where
@@ -164,16 +165,22 @@ def lowercased(word: str, your_words=(), english: bool = True, text: str = "",
     return word[0].lower() + word[1:]
 
 
+def _negated_on_list(key: str) -> bool:
+    """An un- adjective in -lich too rare for the list whose positive is on
+    it ("unförmlich", from "förmlich"). Not any -lich word: the list keeps
+    "fröhlich" off for the surname, and towns end in it ("Jülich")."""
+    return key.startswith("un") and key.endswith("lich") \
+        and key[2:] in _german_lowercase_words()
+
+
 def _small_in_german(key: str, before: str) -> bool:
     """Whether German writes *key* (a word in small letters) small after
-    *before*: never a noun, or seldom one and not made a noun by the word
-    before it ("alles Gute", "etwas Neues")."""
+    *before*: never a noun, or seldom one (on the list, or the un- of a
+    -lich word on it) and not made a noun by the word before it ("alles
+    Gute", "etwas Neues")."""
     if key in _GERMAN_NEVER_NOUNS:
         return True
-    # A word ending in -lich is an adjective or adverb, never a noun: the
-    # rare ones the list can't hold ("unförmlich") too. Not its inflected
-    # forms, which are often nouns ("Jugendliche", "Verantwortlicher").
-    if key not in _german_lowercase_words() and not (key.endswith("lich") and len(key) > 5):
+    if key not in _german_lowercase_words() and not _negated_on_list(key):
         return False
     # The end only: *before* can be a whole document.
     words = re.findall(WORD, before[-40:])

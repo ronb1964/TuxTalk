@@ -147,8 +147,8 @@ before 0.15.0, so older entries use that name.
   went small, so most English words kept theirs. Now the sentence at the
   cursor decides, between the languages you dictate in, and where it's
   too short to tell, the nearest sentences of its paragraph, then of the
-  text around it, and a rare German word ending in -lich ("unförmlich")
-  goes small too. Thanks to sxe and ETH1166 (#71).
+  text around it, and a rare German "un-" word like "unförmlich" goes
+  small too. Thanks to sxe and ETH1166 (#71).
 
 - A dictation waits up to 0.4 seconds, not 0.1, for the app to say
   what's around the cursor, and the log says when it didn't. Without an
