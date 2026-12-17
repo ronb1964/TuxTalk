@@ -12,9 +12,10 @@ from tuxtalk import recording_state as rs
 
 def fake_desktop(monkeypatch):
     """What's typed, the window class, and the text around the cursor the
-    app reports (*around*, None: the app doesn't say); *reads* counts the
-    questions. English is the usual language, whatever the computer's."""
-    seen = {"typed": [], "around": None, "reads": 0, "class": None}
+    app reports (*around*, None: the app doesn't say) and whether some is
+    selected; *reads* counts the questions. English is the usual language,
+    whatever the computer's."""
+    seen = {"typed": [], "around": None, "reads": 0, "class": None, "selected": False}
 
     class Keyboard:
         def typeable(self, text):
@@ -41,6 +42,7 @@ def fake_desktop(monkeypatch):
     monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
     monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])
     monkeypatch.setattr(focused_window, "text_around_cursor", read)
+    monkeypatch.setattr(focused_window, "has_selection", lambda: seen["selected"])
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(live, "words", [], raising=False)

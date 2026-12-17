@@ -190,6 +190,14 @@ def test_a_mark_said_on_its_own_joins_the_text_before(desktop, monkeypatch, befo
     assert desktop["typed"] == typed
 
 
+def test_a_mark_said_with_text_selected_takes_nothing_back(desktop, monkeypatch):
+    """"Ready. [next]" with "next" selected: the first Backspace would take
+    the selection, the second the space, leaving "Ready.?"."""
+    desktop["around"], desktop["selected"] = ("Ready. ", ""), True
+    dictate(monkeypatch, "Question mark.")
+    assert desktop["typed"] == ["? "]
+
+
 def test_where_the_app_doesnt_say_a_mark_takes_nothing_back(desktop, monkeypatch):
     """The last dictation's text isn't enough: the user may have typed or
     clicked since, and backspaces there would delete their text."""

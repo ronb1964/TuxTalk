@@ -557,9 +557,9 @@ def _join_said_mark(text: str, job: _Job) -> None:
     a full stop said, of a question or exclamation mark there too.
     Only that text as the app reports it now, read again right before the
     keys, so what was typed or clicked since counts; where the app doesn't
-    say (a terminal, an app without accessibility), nothing is taken back.
-    Inside the recording's Esc (_deliver): nothing is erased once it's
-    cancelled."""
+    say (a terminal, an app without accessibility) or text is selected,
+    nothing is taken back. Inside the recording's Esc (_deliver): nothing
+    is erased once it's cancelled."""
     if job.chunk_role is not None or not sentence_fit.starts_with_said_mark(text) \
             or job.message.cancelled:
         return
@@ -570,7 +570,9 @@ def _join_said_mark(text: str, job: _Job) -> None:
     if around is None or job.message.cancelled:
         return
     tail = sentence_fit.taken_by_mark(around[0], text[0])
-    if tail:
+    # With text selected, the first Backspace would delete the selection
+    # instead: the mark replaces it as typing does.
+    if tail and focused_window.has_selection() is False:
         delivery.erase_typed(tail, "Fitting the mark", read_in=where)
 
 
