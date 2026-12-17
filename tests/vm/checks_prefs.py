@@ -307,14 +307,19 @@ def prefs_model_switch(run):
 
 
 @check("Preferences", "prefs_key",
-       "Ctrl+Alt+O opens Preferences, the keyboard in its search box, and brings it forward")
+       "Ctrl+Alt+O opens Preferences, typing goes into its search box, and brings it forward")
 def prefs_key(run):
     """Pressed in the test window, the key opens Preferences and types
-    nothing there; pressed again with the test window clicked in front, it
-    brings Preferences back in front, the keyboard in the search box both
-    times. The tray says which it did in the log."""
+    nothing there, and a letter typed next goes into the search box (the
+    keyboard starts on the tabs, so the box shows its hint); pressed again
+    with the test window clicked in front, it brings Preferences back in
+    front, the keyboard in the search box. The tray says which it did in
+    the log."""
+    def search_box():
+        return run.vm.ui("find", "text|entry", "Search Preferences", PREFS, timeout=3)
+
     def search_focused():
-        found = run.vm.ui("find", "text|entry", "Search Preferences", PREFS, timeout=3)
+        found = search_box()
         return found is not None and "focused" in found["states"]
 
     def prefs_in_front():
@@ -334,8 +339,10 @@ def prefs_key(run):
     problems = []
     try:
         time.sleep(1)
-        if not search_focused():
-            problems.append("opened, the keyboard wasn't in the search box")
+        run.vm.tap("w")
+        time.sleep(0.5)
+        if (search_box() or {}).get("text") != "w":
+            problems.append("opened, a letter typed didn't go into the search box")
         # Read before sink_ready, which empties the test window.
         if typed := run.sink_text():
             problems.append(f"the first press typed {typed!r} into the test window")
@@ -354,8 +361,8 @@ def prefs_key(run):
         run.vm.ui("click", "button", "Cancel", PREFS, timeout=5)
     if typed := run.sink_text():
         problems.append(f"the second press typed {typed!r} into the test window")
-    outcome = verdict(problems, "Ctrl+Alt+O opened Preferences with the keyboard in the search "
-                                "box; pressed again it came back in front, the keyboard in the "
-                                "box; nothing typed into the test window")
+    outcome = verdict(problems, "Ctrl+Alt+O opened Preferences, a letter typed went into the "
+                                "search box; pressed again it came back in front, the keyboard "
+                                "in the box; nothing typed into the test window")
     outcome.screenshot = shot
     return outcome
