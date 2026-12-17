@@ -128,6 +128,8 @@ def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     ("Do you have any plans question, Mark?", "Do you have any plans?"),
     ("Can you get more milk question, Mark?", "Can you get more milk?"),
     ("Any thoughts on pricing question, Mark?", "Any thoughts on pricing?"),
+    ("By the way, any news question, Mark?", "By the way, any news?"),
+    ("Okay, next steps question, Mark?", "Okay, next steps?"),
 ])
 def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     """Parakeet often writes a said "question mark" as a word and a name:
@@ -143,7 +145,7 @@ def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     "That's an excellent question, Mark?", "Can I ask a quick work question, Mark?",
     "Quelle question, Mark?",
     "Did you see Sarah's question, Mark?", "Quick budget question, Mark?",
-    "Hi. Quick budget question, Mark?", "Hi, quick budget question, Mark?",
+    "Hi. Quick budget question, Mark?",
 ])
 def test_a_question_put_to_mark_keeps_its_words(heard, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)

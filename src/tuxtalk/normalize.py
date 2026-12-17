@@ -277,13 +277,13 @@ def _mark_heard_as_a_name(m):
     Mark!", or the words as written when they ask someone: after a word of
     _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number
     ("1 question"), with a noun phrase begun just before (an article, or
-    _OPENS_A_NOUN_PHRASE starting the sentence or a clause) unless the word before ends
+    _OPENS_A_NOUN_PHRASE starting the sentence) unless the word before ends
     a clause, or when the engine's own mark
     isn't the one said ("Good question, Mark!")."""
     before, said, written = m[1], m[2].lower(), m[3]
     mark = "?" if said == "question" else "!"
     prior = m.string[:m.start(1)].split()
-    opens = (len(prior) == 1 or len(prior) > 1 and prior[-2].endswith((".", "!", "?", ","))) \
+    opens = (len(prior) == 1 or len(prior) > 1 and prior[-2].endswith((".", "!", "?"))) \
         and prior[-1].lower() in _OPENS_A_NOUN_PHRASE
     noun_phrase = opens or {w.lower() for w in prior[-2:]} & _ARTICLES
     if (written != mark or before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
