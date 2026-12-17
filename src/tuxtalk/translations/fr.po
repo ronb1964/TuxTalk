@@ -8448,10 +8448,6 @@ msgid "{date}, {clock}"
 msgstr "{date}, {clock}"
 
 #: settings_backup.py
-msgid "There are no settings to back up yet."
-msgstr "Il n'y a pas encore de réglages à sauvegarder."
-
-#: settings_backup.py
 msgid "This file isn't a TuxTalk settings backup."
 msgstr "Ce fichier n'est pas une sauvegarde des réglages de TuxTalk."
 
@@ -8475,8 +8471,8 @@ msgstr "{file} est trop volumineux pour être sauvegardé : plus de 4 Mo. Réd
 
 #: settings_backup.py
 #, python-brace-format
-msgid "Your {file} can't be read, so no backup was saved. Fix it, or move it out of TuxTalk's folder and restart TuxTalk."
-msgstr "Votre fichier {file} ne peut pas être lu, aucune sauvegarde n'a donc été enregistrée. Réparez-le, ou sortez-le du dossier de TuxTalk et redémarrez TuxTalk."
+msgid "Your {file} can't be read, so no backup was saved. Fix it or move it out of TuxTalk's folder first."
+msgstr "Votre fichier {file} ne peut pas être lu, aucune sauvegarde n'a donc été enregistrée. Réparez-le ou sortez-le d'abord du dossier de TuxTalk."
 
 #: settings_backup.py
 #, python-brace-format

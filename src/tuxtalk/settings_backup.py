@@ -232,19 +232,13 @@ def set_backup_folder(folder):
 def write_backup(path):
     """Save the settings, commands and stats to the backup file *path*."""
     files = _current_files(with_stats=True)
-    if _SETTINGS not in files:
-        raise BackupError(tr("There are no settings to back up yet."))
+    files.setdefault(_SETTINGS, _defaults_text())
     # One Load Backup would refuse isn't saved.
-    # Empty settings too, as the loader takes them: one restored would be
-    # put back to the defaults. (A copy of them is no loss, so _checked
-    # lets them through.)
-    damaged = next((name for name in files if name != _STATS and _damaged(name, files[name])
-                    or name == _SETTINGS and not _parse_toml(files[name].decode("utf-8"))),
+    damaged = next((name for name in files if name != _STATS and _damaged(name, files[name])),
                    None)
     if damaged:
-        raise BackupError(tr("Your {file} can't be read, so no backup was saved. Fix it, or "
-                             "move it out of TuxTalk's folder and restart TuxTalk.").format(
-            file=damaged))
+        raise BackupError(tr("Your {file} can't be read, so no backup was saved. Fix it or "
+                             "move it out of TuxTalk's folder first.").format(file=damaged))
     _write_zip(path, files)
     try:
         os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
@@ -299,7 +293,7 @@ def _checked(manifest, files, own_copy=False):
     if _SETTINGS not in files:
         raise BackupError(tr("This backup has no settings in it."))
     for name in (_SETTINGS,) if own_copy else (_SETTINGS, _COMMANDS, _WORDS):
-        if name in files and _damaged(name, files[name]):
+        if name in files and _damaged(name, files[name], strict=not own_copy):
             raise BackupError(
                 tr("The settings in this backup are damaged ({file}).").format(file=name))
     absent = manifest.get("absent")
@@ -309,19 +303,40 @@ def _checked(manifest, files, own_copy=False):
                   created=str(manifest.get("created", "")), files=files, absent=absent)
 
 
-def _damaged(name, data):
+def _damaged(name, data, strict=True):
     """Whether *data*, the file *name* of a backup, can't be read: settings
     that aren't TOML, snippets that aren't TOML or not a table of them, or
-    anything that isn't UTF-8."""
+    anything that isn't UTF-8. *strict*: settings the app can't use either
+    (_unusable); an automatic copy's go back as this computer had them."""
     try:
         text = data.decode("utf-8")
         if name in (_SETTINGS, _COMMANDS):
             parsed = _parse_toml(text)
             if name == _COMMANDS:
                 config.snippets_in(parsed)
+            elif strict:
+                return _unusable(parsed)
     except (UnicodeDecodeError, ValueError):
         return True
     return False
+
+
+def _unusable(values):
+    """Whether settings *values* would break the app once in: empty, which
+    the loader puts back to the defaults; nested past what writing them out
+    can follow (RecursionError at every Preferences save); a number past
+    Python's digit limit; or written out past what a copy may hold, so the
+    copy before the next restore is refused and there's no way back."""
+    try:
+        text = settings_schema.settings_text(values)
+    except (RecursionError, ValueError):
+        return True
+    return not values or len(text.encode("utf-8")) > _MAX_MEMBER_BYTES
+
+
+def _defaults_text():
+    """This computer's default settings, as config.toml's bytes."""
+    return settings_schema.settings_text(dataclasses.asdict(config.defaults())).encode("utf-8")
 
 
 def _lacks(device):
@@ -352,21 +367,16 @@ def _fit_here(text, notes):
     the warning Preferences gives first), and the device swapped for this
     computer's own when it can't use the backup's (one from an NVIDIA
     computer, loaded on one without). Fitted, the rest comes across as
-    Preferences writes it: comments go, dates become text."""
-    values, here = _parse_toml(text), _current_settings()
-    changed = _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes)
-    # Written out as here, or by the next Preferences save, settings nested
-    # past what writing can follow raise RecursionError, and escaping can
-    # grow a value past what a copy may hold, so the copy taken before the
-    # next restore is refused: no way back.
-    try:
-        fitted = settings_schema.settings_text(values)
-    except RecursionError:
-        fitted = None
-    if fitted is None or len(fitted.encode("utf-8")) > _MAX_MEMBER_BYTES:
-        raise BackupError(tr("The settings in this backup are damaged ({file}).").format(
-            file=_SETTINGS))
-    return fitted if changed else text
+    Preferences writes it: comments go, dates become text. An automatic
+    copy's settings that can't be written out (_unusable) go back as
+    they were, unfitted: this computer had them so."""
+    values, here, earlier = _parse_toml(text), _current_settings(), len(notes)
+    if not _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes):
+        return text
+    if _unusable(values):
+        del notes[earlier:]
+        return text
+    return settings_schema.settings_text(values)
 
 
 def _logging_kept_off(values, here, notes):
@@ -763,8 +773,7 @@ def _snapshot(for_restore=False):
         # No settings file here means the defaults: in the copy a restore
         # takes, so the snippets and words beside it go in it too, where
         # none was taken and the restore removed them for good.
-        files[_SETTINGS] = settings_schema.settings_text(
-            dataclasses.asdict(config.defaults())).encode("utf-8")
+        files[_SETTINGS] = _defaults_text()
     copies = list_snapshots()
     if copies:
         # As written, unchecked: a copy of a damaged file is damaged too,

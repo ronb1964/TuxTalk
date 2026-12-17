@@ -204,13 +204,6 @@ def test_save_backup_refuses_snippets_load_backup_would(home):
         sb.write_backup(str(home / "b.zip"))
 
 
-def test_save_backup_refuses_empty_settings_as_the_loader_does(home):
-    with open(config.CONFIG_PATH, "w") as f:
-        f.write("# nothing\n")
-    with pytest.raises(sb.BackupError, match="config.toml"):
-        sb.write_backup(str(home / "b.zip"))
-
-
 def test_a_copy_of_empty_settings_still_undoes_a_restore(home):
     """Empty settings went in the copy a restore took, and the copy was
     then refused: the snippets beside them were lost."""
@@ -224,6 +217,45 @@ def test_a_copy_of_empty_settings_still_undoes_a_restore(home):
     assert not os.path.exists(config.CUSTOM_COMMANDS_PATH)
     sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
     assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
+
+
+@pytest.mark.parametrize("settings", ["# nothing\n", "a = 0x" + "f" * 4000 + "\n",
+                                      "[" + ".".join(["a"] * 600) + "]\nb = 1\n"],
+                         ids=["empty", "a number too long to write", "nested too deep"])
+def test_settings_the_app_cant_use_are_refused_by_load_and_save_backup(home, settings):
+    """Empty ones were put back to the defaults by the loader after the
+    restore had removed the snippets; the others broke every Preferences
+    save."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": settings})
+    with pytest.raises(sb.BackupError):
+        sb.read_backup(str(dest))
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write(settings)
+    with pytest.raises(sb.BackupError, match="Your config.toml can't be read"):
+        sb.write_backup(str(home / "c.zip"))
+
+
+def test_a_copy_of_settings_too_deep_to_write_still_undoes_a_restore(home):
+    """Logging on in them, but off now: fitting them raised, and the copy
+    was refused, with the snippets the restore had removed."""
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write("log_transcripts = true\n[" + ".".join(["a"] * 600) + "]\nb = 1\n")
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0",
+                                         "absent": ["custom_commands.toml"]}),
+                "config.toml": CONFIG_TEXT})
+    sb.restore(sb.read_backup(str(dest)))
+    sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
+    assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
+
+
+def test_save_backup_with_no_settings_file_saves_the_defaults(home):
+    os.remove(config.CONFIG_PATH)
+    sb.write_backup(str(home / "b.zip"))
+    restored = sb.read_backup(str(home / "b.zip"))
+    assert b"hotkey" in restored.files["config.toml"]
 
 
 @pytest.mark.parametrize("log", ["false", "true"])
