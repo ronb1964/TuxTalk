@@ -1,5 +1,6 @@
 """Settings backup: a file to move to another computer, and automatic copies
 to undo a mistake (settings_backup.py)."""
+import contextlib
 import datetime
 import json
 import os
@@ -436,6 +437,25 @@ def test_a_restore_cut_off_between_its_files_is_undone_at_the_next_start(home, m
     assert read(config.CONFIG_PATH) == CONFIG_TEXT
     assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
     assert not os.path.exists(sb._pending_path())
+
+
+def test_a_restore_that_couldnt_start_leaves_nothing_for_the_next_start(home, monkeypatch):
+    """The settings' lock refused (a full disk): nothing was written, so the
+    next start mustn't put back the copy over the settings changed since."""
+    dest = home / "b.zip"
+    sb.write_backup(str(dest))
+    backup = sb.read_backup(str(dest))
+    backup.files["config.toml"] = b'hotkey = "F6"\n'
+
+    @contextlib.contextmanager
+    def no_lock():
+        raise OSError(28, "No space left on device")
+        yield
+    monkeypatch.setattr(config, "locked", no_lock)
+    with pytest.raises(sb.BackupError):
+        sb.restore(backup)
+    assert not os.path.exists(sb._pending_path())
+    assert read(config.CONFIG_PATH) == CONFIG_TEXT
 
 
 def test_a_cut_off_restore_takes_away_the_file_it_added(home, monkeypatch):

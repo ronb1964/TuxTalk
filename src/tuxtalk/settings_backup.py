@@ -505,6 +505,34 @@ def restore(backup):
     Returns notes for the user, such as a device kept for this computer.
     """
     notes = []
+    writes = _writes(backup, _fit_device(backup.files[_SETTINGS].decode("utf-8"), notes))
+    removing = removal_note(backup, done=True)
+    # Under the settings' lock from the copy to the last write: a save by
+    # another process in between would be in neither, and lost.
+    try:
+        with config.locked():
+            _replace_files(writes)
+    except OSError as e:        # the lock itself: nothing was done
+        raise _nothing_changed(e) from e
+    if removing:
+        notes.append(removing)
+    if _STATS in backup.files:
+        _merge_stats(backup.files[_STATS], notes)
+    logger.info(f"Settings restored from a backup made {backup.created} "
+                f"by TuxTalk {backup.version}")
+    return notes
+
+
+def _nothing_changed(error):
+    """The BackupError for a restore stopped before it changed anything."""
+    return BackupError(tr("Your current settings couldn't be saved as a copy first, "
+                          "so nothing was changed ({error}).").format(error=error))
+
+
+def _replace_files(writes):
+    """restore()'s work under the lock: the copy to undo it, the record
+    naming that copy, *writes*, and the record forgotten unless a file
+    couldn't be put back (the next start puts the copy back then)."""
     try:
         # The copy just taken, or when none was needed the newest, which
         # holds these very files. Not simply the newest by name: names are
@@ -518,10 +546,7 @@ def restore(backup):
             config.write_text_atomic(_pending_path(), os.path.basename(undo),
                                      keep_backup=False)
     except Exception as e:
-        raise BackupError(tr("Your current settings couldn't be saved as a copy first, "
-                             "so nothing was changed ({error}).").format(error=e)) from e
-    writes = _writes(backup, _fit_device(backup.files[_SETTINGS].decode("utf-8"), notes))
-    removing = removal_note(backup, done=True)
+        raise _nothing_changed(e) from e
     try:
         _write_all_or_none(writes)
     except _HalfRestored:
@@ -530,13 +555,6 @@ def restore(backup):
         _forget_pending()       # every file was put back
         raise
     _forget_pending()
-    if removing:
-        notes.append(removing)
-    if _STATS in backup.files:
-        _merge_stats(backup.files[_STATS], notes)
-    logger.info(f"Settings restored from a backup made {backup.created} "
-                f"by TuxTalk {backup.version}")
-    return notes
 
 
 def _forget_pending():
