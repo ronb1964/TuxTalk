@@ -8470,8 +8470,8 @@ msgstr "Diese Sicherung enthält keine Einstellungen."
 
 #: settings_backup.py
 #, python-brace-format
-msgid "{file} is too large to back up."
-msgstr "{file} ist zu groß für eine Sicherung."
+msgid "{file} is too large to back up: over 4 MB. Make it smaller by removing snippets or words you don't use."
+msgstr "{file} ist zu groß für eine Sicherung: über 4 MB. Verkleinern Sie die Datei, indem Sie Textbausteine oder Wörter entfernen, die Sie nicht nutzen."
 
 #: settings_backup.py
 #, python-brace-format
@@ -8484,8 +8484,8 @@ msgid "The backup uses {device}, which this computer doesn't have, so the Device
 msgstr "Die Sicherung nutzt {device}, das dieser Computer nicht hat, daher bleibt das Gerät auf {kept}."
 
 #: settings_backup.py
-msgid "The backup logs what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
-msgstr "Die Sicherung protokolliert, was Sie diktieren; das bleibt hier aus. Schalten Sie bei Bedarf „Abgeschriebenen Text protokollieren“ unter Einstellungen, Text, Feinabstimmung ein."
+msgid "These settings log what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
+msgstr "Diese Einstellungen protokollieren, was Sie diktieren; das bleibt hier aus. Schalten Sie bei Bedarf „Abgeschriebenen Text protokollieren“ unter Einstellungen, Text, Feinabstimmung ein."
 
 #: settings_backup.py
 #, python-brace-format

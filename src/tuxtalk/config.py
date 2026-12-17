@@ -537,7 +537,11 @@ def load_custom_commands() -> dict[str, str]:
     commands = {}
     if os.path.exists(CUSTOM_COMMANDS_PATH):
         try:
-            commands = snippets_in(load_toml_file(CUSTOM_COMMANDS_PATH))
+            data = load_toml_file(CUSTOM_COMMANDS_PATH)
+            commands = snippets_in(data)
+            if len(commands) < len(data.get("commands", {})):
+                logger.warning("A snippet in custom_commands.toml isn't text; it's left out, "
+                               "and goes from the file the next time snippets are saved")
         except (OSError, ValueError) as e:     # TOML's errors are ValueErrors
             # Where, not the message: a parse error can quote a snippet.
             # tomllib before Python 3.14 has no lineno, only "(at line N" in it.
@@ -573,9 +577,6 @@ def snippets_in(data: dict) -> dict[str, str]:
             text = str(text)
         if isinstance(text, str):
             snippets[phrase] = text
-        else:
-            logger.warning("A snippet in custom_commands.toml isn't text; it's left out, and "
-                           "goes from the file the next time snippets are saved")
     return snippets
 
 

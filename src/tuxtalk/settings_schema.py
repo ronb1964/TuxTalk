@@ -405,6 +405,15 @@ def _to_bool(value):
     raise ValueError("not true or false")
 
 
+def is_on(value) -> bool:
+    """Whether a setting's *value* is on, as the settings loader reads it:
+    true, or the word a hand edit may have quoted; anything else is off."""
+    try:
+        return _to_bool(value)
+    except ValueError:
+        return False
+
+
 def _to_int(value):
     """A TOML integer, or a number a hand edit may have quoted: "5" or "5.0"."""
     return int(float(value)) if isinstance(value, str) else int(value)

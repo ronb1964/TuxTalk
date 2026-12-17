@@ -26,7 +26,7 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 
-from . import config, custom_words, stats
+from . import config, custom_words, settings_schema, stats
 from .i18n import tr
 from .logger import setup_logger
 from .plain_words import clock_said, date_said
@@ -48,9 +48,7 @@ _STATS = "stats.json"
 _OPTIONAL = (_COMMANDS, _WORDS)
 _OPTIONAL_WORDS = {_COMMANDS: tr("snippets and voice commands"), _WORDS: tr("Your Words")}
 _COPY_NAME = re.compile(r"^settings-(\d{8}-\d{6})\.zip$")
-_DEVICE_LINE = re.compile(r'^device\s*=.*$', re.MULTILINE)
 _UPDATE_CHECK_LINE = re.compile(rb'^last_update_check\s*=.*\n?', re.MULTILINE)
-_LOGGING_LINE = re.compile(r'^log_transcripts\s*=.*$', re.MULTILINE)
 _DEVICE_NAMES = {"cuda": "CUDA", "vulkan": "Vulkan"}
 # Largest member read from a backup. Real ones are a few kilobytes; the cap
 # keeps a damaged or crafted zip from filling memory while Preferences waits.
@@ -155,7 +153,8 @@ def _current_files(with_stats):
         if data is not None and len(data) > _MAX_MEMBER_BYTES:
             # Saved, it would be refused when read back: every copy then
             # unusable, and a copy taken at each start for none matching.
-            raise BackupError(tr("{file} is too large to back up.").format(
+            raise BackupError(tr("{file} is too large to back up: over 4 MB. Make it smaller "
+                                 "by removing snippets or words you don't use.").format(
                 file=os.path.basename(path)))
         if data is not None:
             files[name] = data
@@ -332,21 +331,44 @@ def _lacks(device):
     return None
 
 
-def _fit_device(text, notes):
-    """The restored settings *text*, with the device swapped for this
-    computer's own when this computer can't use the one in the backup (a
-    backup from an NVIDIA computer, loaded on one without). The rest of the
-    settings come across unchanged."""
-    wanted = _parse_toml(text).get("device")
+def _fit_here(text, notes):
+    """The restored settings *text*, fitted to this computer, with a note
+    for each change: saving what you dictate to the log left off when it's
+    off here (a backup made while troubleshooting turned it on with none of
+    the warning Preferences gives first), and the device swapped for this
+    computer's own when it can't use the backup's (one from an NVIDIA
+    computer, loaded on one without). The rest comes across unchanged."""
+    values, here = _parse_toml(text), _current_settings()
+    fitted = _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes)
+    return settings_schema.settings_text(values) if fitted else text
+
+
+def _logging_kept_off(values, here, notes):
+    """Turn log_transcripts off in *values* if it's on there and not *here*.
+    Whether a change was made."""
+    if not settings_schema.is_on(values.get("log_transcripts")) \
+            or settings_schema.is_on(here.get("log_transcripts")):
+        return False
+    values["log_transcripts"] = False
+    notes.append(tr("These settings log what you dictate, which stays off here: turn on Log "
+                    "transcribed text in Preferences, Text, Fine-tuning, if you need it."))
+    return True
+
+
+def _device_fitted(values, here, notes):
+    """Swap the device in *values* for this computer's (*here*) or the CPU
+    when this computer can't use it. Whether a change was made."""
+    wanted = values.get("device")
     lacks = _lacks(wanted) if wanted else None
     if lacks is None:
-        return text
-    keep = _current_settings().get("device") or "cpu"
+        return False
+    keep = here.get("device") or "cpu"
     if keep == wanted or _lacks(keep) is not None:
         keep = "cpu"
-    name = _DEVICE_NAMES.get(wanted, wanted)
-    notes.append(lacks.format(device=name, kept=_DEVICE_NAMES.get(keep, "CPU")))
-    return _DEVICE_LINE.sub(f'device = "{keep}"', text, count=1)
+    values["device"] = keep
+    notes.append(lacks.format(device=_DEVICE_NAMES.get(wanted, wanted),
+                              kept=_DEVICE_NAMES.get(keep, "CPU")))
+    return True
 
 
 def _current_settings():
@@ -357,18 +379,6 @@ def _current_settings():
         return _parse_toml(current.decode("utf-8")) if current is not None else {}
     except (UnicodeDecodeError, ValueError):
         return {}
-
-
-def _keep_logging_off(text, notes):
-    """The restored settings *text*, with saving what you dictate to the log
-    left off when it's off here: a backup made while troubleshooting would
-    turn it on with none of the warning Preferences gives first."""
-    if _parse_toml(text).get("log_transcripts") is not True \
-            or _current_settings().get("log_transcripts") is True:
-        return text
-    notes.append(tr("The backup logs what you dictate, which stays off here: turn on Log "
-                    "transcribed text in Preferences, Text, Fine-tuning, if you need it."))
-    return _LOGGING_LINE.sub("log_transcripts = false", text, count=1)
 
 
 def _merge_stats(data, notes):
@@ -456,10 +466,10 @@ def _optional_paths():
     return {_COMMANDS: config.CUSTOM_COMMANDS_PATH, _WORDS: custom_words.path()}
 
 
-def _holds_entries(name, data, unreadable):
+def _holds_entries(name, data, if_unreadable):
     """Whether *data*, the bytes of the _OPTIONAL file *name* (None: no
-    file), holds a snippet or a word: *unreadable* for one that can't be
-    read. This computer's counts as holding some, so the note never misses
+    file), holds a snippet or a word: *if_unreadable* for one that can't
+    be read. This computer's counts as holding some, so the note never misses
     a loss; an automatic copy's (_checked) as none, as it types none."""
     if data is None:
         return False
@@ -469,13 +479,13 @@ def _holds_entries(name, data, unreadable):
             return bool(custom_words.parse(text))
         return bool(config.snippets_in(_parse_toml(text)))
     except (UnicodeDecodeError, ValueError):
-        return unreadable
+        return if_unreadable
 
 
 def _held_here(name):
     """Whether this computer's _OPTIONAL file *name* holds a snippet or a word."""
     try:
-        return _holds_entries(name, _read_bytes(_optional_paths()[name]), unreadable=True)
+        return _holds_entries(name, _read_bytes(_optional_paths()[name]), if_unreadable=True)
     except OSError:
         return True             # can't be read: it may
 
@@ -487,7 +497,7 @@ def _removed_here(backup):
     none, so a file in the backup can be as empty as one it lacks."""
     return [_OPTIONAL_WORDS[name] for name in _OPTIONAL
             if (name in backup.files or name in backup.absent)
-            and not _holds_entries(name, backup.files.get(name), unreadable=False)
+            and not _holds_entries(name, backup.files.get(name), if_unreadable=False)
             and _held_here(name)]
 
 
@@ -539,8 +549,7 @@ def restore(backup):
     Returns notes for the user, such as a device kept for this computer.
     """
     notes = []
-    settings = _keep_logging_off(backup.files[_SETTINGS].decode("utf-8"), notes)
-    writes = _writes(backup, _fit_device(settings, notes))
+    writes = _writes(backup, _fit_here(backup.files[_SETTINGS].decode("utf-8"), notes))
     # Under the settings' lock from the note and the copy to the last
     # write: a save by another process in between would be in neither, and
     # lost, or the note would tell of files the copy doesn't hold.
@@ -571,7 +580,8 @@ def _replace_files(writes):
     couldn't be put back (the next start puts the copy back then)."""
     try:
         # The copy just taken, or when none was needed the newest, which
-        # holds these very files. Not simply the newest by name: names are
+        # holds these very files (but for an older update-check time,
+        # which only makes the next check come sooner). Not simply the newest by name: names are
         # local times, and in the hour repeated when the clocks go back an
         # older copy can sort newer.
         undo = _snapshot()
@@ -692,15 +702,18 @@ def restore_points():
     backup folder they picked."""
     points = list_snapshots()
     folder = backup_folder()
-    # The copies' own folder picked as the backup folder: they're listed
-    # once, as copies, not again as files (refused over damaged snippets).
-    if folder and os.path.realpath(folder) != os.path.realpath(snapshots_dir()):
+    if folder:
+        # The copies' own folder picked as the backup folder: they're listed
+        # once, as copies, not again as files (refused over damaged snippets).
+        copies_here = os.path.realpath(folder) == os.path.realpath(snapshots_dir())
         try:
             names = os.listdir(folder)
         except OSError:
             names = []
         for name in names:
             path = os.path.join(folder, name)
+            if copies_here and _COPY_NAME.match(name):
+                continue
             if name.lower().endswith(".zip") and os.path.isfile(path):
                 when = _made_at(path)
                 if when:
@@ -711,10 +724,10 @@ def restore_points():
 
 def _snapshot():
     """Save the settings and commands as an automatic copy, unless they are
-    the same as in the newest copy. Keeps the last KEEP, the new one and
-    the one a restore under way names among them. Returns the new
-    copy's path, or None when nothing needed saving. Raises when the copy
-    could not be written."""
+    the same as in the newest copy, the update check's time aside. Keeps
+    the last KEEP, the new one and the one a restore under way names among
+    them. Returns the new copy's path, or None when nothing needed saving.
+    Raises when the copy could not be written."""
     files = _current_files(with_stats=False)
     if _SETTINGS not in files:
         return None
@@ -723,7 +736,8 @@ def _snapshot():
         # As written, unchecked: a copy of a damaged file is damaged too,
         # and one more each start would push the good ones out.
         try:
-            if _without_bookkeeping(_read_zip(copies[0].path)[1]) == _without_bookkeeping(files):
+            newest = _read_zip(copies[0].path)[1]
+            if _without_bookkeeping(newest) == _without_bookkeeping(files):
                 return None
         except BackupError as e:
             logger.warning(f"The newest settings copy can't be read, so a new one is "

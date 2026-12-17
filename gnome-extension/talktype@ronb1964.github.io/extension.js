@@ -185,12 +185,12 @@ function spanPart(start, size, part) {
 }
 
 // Put the front window *w* in the part of its monitor's work area (the screen
-// without the top bar) that *place* names, at that size.
-function snapWindow(w, place) {
+// without the top bar) that *parts* names (SNAP_PLACES), at that size.
+function snapWindow(w, parts) {
     placeUnmaximized(w, () => {
         const area = w.get_work_area_current_monitor();
-        const [x, width] = spanPart(area.x, area.width, place[0]);
-        const [y, height] = spanPart(area.y, area.height, place[1]);
+        const [x, width] = spanPart(area.x, area.width, parts[0]);
+        const [y, height] = spanPart(area.y, area.height, parts[1]);
         const frame = w.get_frame_rect();
         if (frame.x !== x || frame.y !== y || frame.width !== width || frame.height !== height)
             w.move_resize_frame(true, x, y, width, height);
@@ -220,12 +220,13 @@ function cancelPlacing() {
 // size and place arrive once the app has drawn it, after this returns:
 // placed then, "snap left" ended half wide but centred where the window had
 // been before it was maximized. So *place* runs again at each size change
-// for a moment, until it returns true; it must do nothing once the window
-// is where it goes.
+// for a moment, until it returns true (at once: no wait); it must do nothing
+// once the window is where it goes.
 function placeUnmaximized(w, place) {
     cancelPlacing();
     WINDOW_ACTIONS.unmaximize(w);
-    place();
+    if (place())
+        return;
     const sized = w.connect('size-changed', () => {
         if (place())
             cancelPlacing();

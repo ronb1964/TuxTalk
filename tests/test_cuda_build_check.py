@@ -377,8 +377,8 @@ def test_the_restore_note_there_blames_the_speech_library_not_the_card(
                         lambda: asked.append(1) or "NVIDIA GeForce RTX 4070")
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     notes = []
-    text = settings_backup._fit_device('device = "cuda"\n', notes)
-    assert text == 'device = "cpu"\n'
+    text = settings_backup._fit_here('device = "cuda"\n', notes)
+    assert 'device = "cpu"' in text
     assert notes == ["The backup uses CUDA, which the speech library installed here "
                      "can't use, so the Device stays on CPU."]
     assert len(asked) == 1
@@ -477,6 +477,6 @@ def test_the_restore_note_on_a_computer_without_nvidia_blames_the_missing_card(
     monkeypatch.setattr(cuda_helper, "probe_ctranslate2_cuda", _no_probe)
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))
     notes = []
-    assert settings_backup._fit_device('device = "cuda"\n', notes) == 'device = "cpu"\n'
+    assert 'device = "cpu"' in settings_backup._fit_here('device = "cuda"\n', notes)
     assert notes == ["The backup uses CUDA, which this computer doesn't have, so the Device "
                      "stays on CPU."]

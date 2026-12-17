@@ -145,6 +145,18 @@ def test_a_backup_made_while_troubleshooting_leaves_logging_off(home):
     assert any("Log transcribed text" in n for n in notes)
 
 
+@pytest.mark.parametrize("written", ['log_transcripts = "true"', '  log_transcripts = true'])
+def test_logging_written_by_hand_in_a_backup_stays_off_too(home, written):
+    """Quoted, or indented, it went through: the loader reads both as on."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": CONFIG_TEXT + written + "\n"})
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write('hotkey = "F12"\n')
+    notes = sb.restore(sb.read_backup(str(dest)))
+    assert config.load_config().log_transcripts is False and notes
+
+
 def test_logging_already_on_here_stays_on_without_a_note(home):
     dest = home / "b.zip"
     with open(config.CONFIG_PATH, "w") as f:
@@ -663,8 +675,9 @@ def test_restoring_a_copy_with_damaged_snippets_says_the_ones_here_go(home):
 def test_the_copies_folder_picked_for_backups_lists_each_copy_once(home, monkeypatch):
     sb.snapshot_if_changed()
     monkeypatch.setattr(sb, "backup_folder", sb.snapshots_dir)
+    sb.write_backup(os.path.join(sb.snapshots_dir(), "TuxTalk-settings-2026-12-17-1200.zip"))
     points = sb.restore_points()
-    assert [p.kind for p in points] == ["auto"]
+    assert sorted(p.kind for p in points) == ["auto", "file"]
 
 
 def test_only_earlier_settings_takes_a_copy_as_one_of_its_own(home):

@@ -8470,8 +8470,8 @@ msgstr "Cette sauvegarde ne contient aucun réglage."
 
 #: settings_backup.py
 #, python-brace-format
-msgid "{file} is too large to back up."
-msgstr "{file} est trop volumineux pour être sauvegardé."
+msgid "{file} is too large to back up: over 4 MB. Make it smaller by removing snippets or words you don't use."
+msgstr "{file} est trop volumineux pour être sauvegardé : plus de 4 Mo. Réduisez-le en supprimant les extraits ou les mots que vous n'utilisez pas."
 
 #: settings_backup.py
 #, python-brace-format
@@ -8484,8 +8484,8 @@ msgid "The backup uses {device}, which this computer doesn't have, so the Device
 msgstr "La sauvegarde utilise {device}, que cet ordinateur n'a pas, donc l'appareil reste sur {kept}."
 
 #: settings_backup.py
-msgid "The backup logs what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
-msgstr "La sauvegarde note dans le journal ce que vous dictez, ce qui reste désactivé ici : activez « Noter le texte transcrit dans le journal » dans Préférences, Texte, Réglages fins, si vous en avez besoin."
+msgid "These settings log what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
+msgstr "Ces réglages notent dans le journal ce que vous dictez, ce qui reste désactivé ici : activez « Noter le texte transcrit dans le journal » dans Préférences, Texte, Réglages fins, si vous en avez besoin."
 
 #: settings_backup.py
 #, python-brace-format

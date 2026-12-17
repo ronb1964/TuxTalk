@@ -123,9 +123,21 @@ def test_a_window_that_wasnt_maximized_is_left_alone_after_the_wait():
     assert answer == [[5, 560, 256]]
 
 
-def test_turning_the_extension_off_stops_the_wait():
+def test_a_window_centred_at_once_isnt_moved_by_a_resize_right_after():
+    """Not maximized, it's in the middle at once: there's nothing to wait
+    for, and a resize of the person's own in the next second stays put."""
     answer, _logs = run(ENABLED + FOCUSED + """
         ask('center');
+        kwrite.frame = {x: 100, y: 100, width: 300, height: 200};
+        kwrite.emit('size-changed');
+        t.report([t.shell.placed, t.shell.timeouts.length]);
+    """)
+    assert answer == [[[5, 560, 256]], 0]
+
+
+def test_turning_the_extension_off_stops_the_wait():
+    answer, _logs = run(ENABLED + FOCUSED + """
+        ask('snap left');
         extension.disable();
         kwrite.emit('size-changed');
         t.report([t.shell.placed.length, t.shell.timeouts.length]);
