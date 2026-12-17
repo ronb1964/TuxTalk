@@ -382,7 +382,8 @@ class SystemTab(Tab):
         if is_gnome():
             ext_version = update_checker.get_extension_version()
             versions += "  ·  " + (tr("GNOME extension {version}").format(version=ext_version)
-                                   if ext_version else tr("GNOME extension not installed"))
+                                   if ext_version is not None
+                                   else tr("GNOME extension not installed"))
         row.pack_start(Gtk.Label(label=versions, xalign=0), True, True, 0)
         check_btn = Gtk.Button(label=tr("Check for Updates"))
         check_btn.connect("clicked", self._on_check_updates_clicked)
@@ -523,6 +524,10 @@ class SystemTab(Tab):
                         current=esc(str(ext_current)), latest=ext_latest))
                 status_lines.append(
                     tr("<span size='small'>Note: Extension updates require logout/login</span>"))
+            elif result.get("extension_latest") is None:
+                # GitHub's release answered and its extension file didn't.
+                status_lines.append(tr("Extension: Version {version} (couldn't check for "
+                                       "an update)").format(version=esc(str(ext_current))))
             else:
                 status_lines.append(tr("Extension: Version {version} (up to date)").format(
                     version=esc(str(ext_current))))

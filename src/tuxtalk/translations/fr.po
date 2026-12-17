@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:15-0500\n"
+"POT-Creation-Date: 2026-12-16 20:19-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -6032,6 +6032,11 @@ msgstr "Extension : {current} → <b>{latest}</b> (mise à jour disponible)"
 #: prefs_system.py
 msgid "<span size='small'>Note: Extension updates require logout/login</span>"
 msgstr "<span size='small'>Remarque : une mise à jour de l'extension demande de se déconnecter puis reconnecter</span>"
+
+#: prefs_system.py
+#, python-brace-format
+msgid "Extension: Version {version} (couldn't check for an update)"
+msgstr "Extension : version {version} (impossible de vérifier les mises à jour)"
 
 #: prefs_system.py
 #, python-brace-format

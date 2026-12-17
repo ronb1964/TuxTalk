@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- Check for Updates no longer calls the GNOME extension up to date when its
+  newest version couldn't be read from GitHub.
+
 - The first-run model choices say Parakeet downloads about 700 MB with the
   graphics card ticked, as the recommendation above them does.
 
