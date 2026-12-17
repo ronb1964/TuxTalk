@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- In a translated Help, searching a Voice Commands group's heading as it
+  reads ("Touches et web") finds that group first.
+
 - German "am" after um, ab, bis or gegen and a number stays the word ("um
   12 am Montag"), no longer typed as the English "AM".
 

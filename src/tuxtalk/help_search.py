@@ -99,8 +99,12 @@ def index(sections):
 
 def _rank(entry, query):
     """How well *entry* answers *query* (word_search.rank): its page, feature
-    and card titles are its heading."""
-    return word_search.rank(f"{entry.page} {entry.part} {entry.title}",
+    and card titles are its heading; a command card's group by the name its
+    heading shows, not the English key it's found by."""
+    part = entry.part
+    if entry.tab == COMMANDS_TITLE:
+        part = ref.GROUP_TITLES.get(part, part)
+    return word_search.rank(f"{entry.page} {part} {entry.title}",
                             f"{entry.note} {entry.text} {entry.tab}", query, entry.labs)
 
 
