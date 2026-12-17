@@ -541,11 +541,12 @@ def restore(backup):
     notes = []
     settings = _keep_logging_off(backup.files[_SETTINGS].decode("utf-8"), notes)
     writes = _writes(backup, _fit_device(settings, notes))
-    removing = removal_note(backup, done=True)
-    # Under the settings' lock from the copy to the last write: a save by
-    # another process in between would be in neither, and lost.
+    # Under the settings' lock from the note and the copy to the last
+    # write: a save by another process in between would be in neither, and
+    # lost, or the note would tell of files the copy doesn't hold.
     try:
         with config.locked():
+            removing = removal_note(backup, done=True)
             _replace_files(writes)
     except OSError as e:        # the lock itself: nothing was done
         raise _nothing_changed(e) from e
