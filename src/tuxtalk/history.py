@@ -30,7 +30,7 @@ from .normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
 # Said once: the path is looked up on every dictation.
-_no_folder = FailureNotes()
+_failures = FailureNotes()
 # The entries add_older put in since the service started, and when each was
 # kept, while they're listed and not said again: where the next one goes
 # among them.
@@ -59,7 +59,7 @@ def history_path():
     from .single_instance import private_session_dir
     base = private_session_dir()
     if base is None:
-        if _no_folder.failed("history", "no private runtime folder"):
+        if _failures.failed("history", "no private runtime folder"):
             logger.info("Recent Dictations keeps nothing: this session has no private "
                         "runtime folder")
         return None
@@ -136,8 +136,11 @@ def _read_entries():
         logger.warning("Recent Dictations: the list was damaged; starting it afresh")
         return []
     except OSError as e:
-        logger.error(f"Recent Dictations: the list couldn't be read ({e.strerror})")
+        # The tray reads it each time its menu opens: said once, not each time.
+        if _failures.failed("read", e.strerror):
+            logger.error(f"Recent Dictations: the list couldn't be read ({e.strerror})")
         return None
+    _failures.worked("read")
     # Valid JSON of another shape (null, a number) reads as none: a
     # TypeError here would fail every dictation, which saves before typing.
     if not isinstance(entries, list):

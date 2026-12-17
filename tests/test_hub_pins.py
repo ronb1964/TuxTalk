@@ -264,9 +264,9 @@ def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, m
                           lambda text, percent: None, threading.Event()) is False
 
 
-def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp_path):
+def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp_path,
+                                                                     monkeypatch):
     """Only this repository's own blobs folder is the cache's to delete from."""
-    import hashlib
     elsewhere = tmp_path / "mine" / "blobs" / "keep.bin"
     elsewhere.parent.mkdir(parents=True)
     elsewhere.write_bytes(b"tampered")
@@ -274,12 +274,7 @@ def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp
             / "model.gguf")
     link.parent.mkdir(parents=True)
     link.symlink_to(elsewhere)
-    hub_pins.SHA256[(_REPO, "model.gguf")] = hashlib.sha256(b"weights").hexdigest()
-    try:
-        with pytest.raises(M.ChecksumMismatch):
-            M._check_download(_REPO, "model.gguf", str(link), threading.Event())
-    finally:
-        del hub_pins.SHA256[(_REPO, "model.gguf")]
+    _check_fails(monkeypatch, link)
     assert elsewhere.exists() and not os.path.lexists(link)
 
 
@@ -314,10 +309,10 @@ def test_a_blob_another_program_left_in_the_cache_is_checked(pinned, monkeypatch
                           lambda text, percent: None, threading.Event()) is False
 
 
-def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path):
+def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path,
+                                                           monkeypatch):
     """The repository's blobs folder a link to another folder: the damaged
     file it led to was deleted there."""
-    import hashlib
     elsewhere = tmp_path / "mine"
     elsewhere.mkdir()
     keep = elsewhere / ("b" * 64)
@@ -328,28 +323,33 @@ def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path):
     link = folder / "snapshots" / _COMMIT / "model.gguf"
     link.parent.mkdir(parents=True)
     link.symlink_to(folder / "blobs" / ("b" * 64))
-    hub_pins.SHA256[(_REPO, "model.gguf")] = hashlib.sha256(b"weights").hexdigest()
-    try:
-        with pytest.raises(M.ChecksumMismatch):
-            M._check_download(_REPO, "model.gguf", str(link), threading.Event())
-    finally:
-        del hub_pins.SHA256[(_REPO, "model.gguf")]
+    _check_fails(monkeypatch, link)
     assert keep.exists() and not os.path.lexists(link)
 
 
-def test_a_repository_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path):
+def test_a_repository_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path,
+                                                                monkeypatch):
     """The whole repository's folder a link to another one, with a blobs
     folder of its own: the file there was taken for the cache's."""
-    import hashlib
     elsewhere = tmp_path / "mine"
     _, link = _snapshot(elsewhere, _COMMIT, "model.gguf", b"tampered")
     keep = link.resolve()
     (pinned / ("models--" + _REPO.replace("/", "--"))).symlink_to(link.parents[2])
     link = pinned / link.relative_to(elsewhere)
-    hub_pins.SHA256[(_REPO, "model.gguf")] = hashlib.sha256(b"weights").hexdigest()
-    try:
-        with pytest.raises(M.ChecksumMismatch):
-            M._check_download(_REPO, "model.gguf", str(link), threading.Event())
-    finally:
-        del hub_pins.SHA256[(_REPO, "model.gguf")]
+    _check_fails(monkeypatch, link)
     assert keep.exists() and not os.path.lexists(link)
+
+
+def test_every_checksum_is_for_a_pinned_commit():
+    """A checksum names one commit's file: without the commit the download
+    could fetch another version, and the snapshot to look in is unknown."""
+    assert {repo for repo, _name in hub_pins.SHA256} <= set(hub_pins.REVISIONS)
+
+
+def _check_fails(monkeypatch, link):
+    """Check *link*, model.gguf of _REPO, against a checksum it doesn't have."""
+    import hashlib
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    with pytest.raises(M.ChecksumMismatch):
+        M._check_download(_REPO, "model.gguf", str(link), threading.Event())

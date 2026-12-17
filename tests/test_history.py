@@ -437,7 +437,6 @@ def test_a_list_nested_too_deep_to_read_is_started_afresh():
     assert history.get_entries() == ["hello there"]
 
 
-
 def _unreadable(monkeypatch):
     """Reading the list fails as a disk error would; writing still works."""
     real_open = open

@@ -389,22 +389,22 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
 def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
     """*fetch*() *filename* from *repo*, with retries, then check its SHA256
     (_check_download) if hub_pins names one, unless it was in the commit's
-    snapshot already, checked, and no bytes *arrived*(): the Hub links a
-    blob already in the cache (an earlier try cut short, another program's
-    download) without fetching it. Until the check passes the file is
-    marked owed one (download_utils.check_owed), so it isn't loaded.
+    snapshot already with no check owed, and no bytes *arrived*(): such a
+    file is trusted, as is_model_cached_fast trusts it. One the Hub links
+    from a blob already in the cache (an earlier try cut short, another
+    program's download) without fetching it is checked. Until the check
+    passes the file is marked owed one (download_utils.check_owed), so it
+    isn't loaded.
     Raises what the fetch or the check raised."""
     from huggingface_hub.errors import RemoteEntryNotFoundError
     pinned = (repo, filename) in _HUB_SHA256
-    snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots",
-                            _revision(repo) or "", filename)
-    checked = (pinned and not download_utils.check_owed(repo, filename)
-               and os.path.isfile(snapshot))
+    trusted = pinned and not download_utils.check_owed(repo, filename) and os.path.isfile(
+        os.path.join(download_utils.repo_folder(repo), "snapshots", _revision(repo), filename))
     if pinned:
         download_utils.set_check_owed(repo, filename, True)
     path = download_utils.with_retries(fetch, filename, cancel_event,
                                        give_up_on=(RemoteEntryNotFoundError,))
-    if pinned and (arrived() or not checked):
+    if pinned and (arrived() or not trusted):
         report(tr("Checking {file}...").format(file=filename))
         _check_download(repo, filename, path, cancel_event)
     if pinned:
@@ -435,6 +435,9 @@ def _check_download(repo, filename, path, cancel_event):
            and os.path.dirname(target) == os.path.realpath(blobs)
            and _BLOB_NAME.fullmatch(os.path.basename(target)))
     blob = target if own else path
+    if not own and target != os.path.abspath(path):
+        logger.warning(f"The damaged {filename} is left where its cache link leads, "
+                       f"outside the model's own cache folder: {target}")
     for gone in dict.fromkeys((path, blob)):
         try:
             os.remove(gone)
