@@ -48,13 +48,16 @@ NUMBER_WORDS = {
     "hundred", "thousand", "million", "billion", "point", "double", "triple",
     "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun",
     "zehn", "elf", "zwölf", "hundert", "tausend",
-    "zéro", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
+    "zéro", "un", "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
     "cent", "mille",
     "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
     "diez", "cien", "mil",
 }
 # German writes its bigger numbers as one word, too many to list.
 _RE_GERMAN_NUMBER = re.compile(GERMAN_NUMBER_PATTERN)
+# Also French's and Spanish's article ("c'est un un problème"): repeated,
+# a number only beside another number ("cinq un un sept").
+_ALSO_AN_ARTICLE = frozenset({"un"})
 
 
 def is_number_word(word: str) -> bool:
@@ -133,6 +136,14 @@ def _is_name(m) -> bool:
     return bool(before) and not before.endswith((".", "?", "!", "…", "\xa7", "\n"))
 
 
+def _beside_a_number(m) -> bool:
+    """Whether the word before or after the repeat *m* is a number."""
+    before = m.string[:m.start()].split()[-1:]
+    after = m.string[m.end():].split()[:1]
+    return any(w[0].isdigit() or is_number_word(w.lower().strip(",.;:!?"))
+               for w in before + after)
+
+
 def _collapse_repeats(text: str) -> str:
     """Collapse accidental repeats, keeping numbers, names and words meant twice."""
     def repl(m):
@@ -140,6 +151,8 @@ def _collapse_repeats(text: str) -> str:
         if phrase.lower() in LEGIT_DOUBLES:
             return m.group(0)
         words = phrase.lower().split()
+        if set(words) <= _ALSO_AN_ARTICLE and not _beside_a_number(m):
+            return phrase
         if any(c.isdigit() for c in phrase) or any(is_number_word(w) for w in words):
             return m.group(0)
         if _is_name(m):

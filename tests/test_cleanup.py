@@ -51,6 +51,7 @@ LEFT_ALONE = [
     "call 555 555 1234",
     "it was a 50 50 chance",
     "mon code est cinq cinq sept",
+    "mon code est cinq un un sept",
     "mi código es cinco cinco siete",
     # A capitalized repeat in mid-sentence is a name.
     "We went to Walla Walla.",
