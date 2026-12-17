@@ -264,6 +264,19 @@ def test_a_damaged_commands_file_keeps_its_snippets_out_of_the_log(commands_path
     assert "bank" not in caplog.text
 
 
+def test_a_parser_with_only_its_message_still_logs_the_line(commands_path, caplog, monkeypatch):
+    """tomllib before Python 3.14 (the .deb and .rpm on Ubuntu 24.04, Fedora
+    42) gives the line only inside its message, next to the snippet."""
+    commands_path.write_text("damaged\n")
+
+    def parse_error(path):
+        raise ValueError("Cannot declare ('commands', 'my bank pin') twice (at line 2, column 26)")
+    monkeypatch.setattr(config, "load_toml_file", parse_error)
+    with caplog.at_level("WARNING", logger=config.logger.name):
+        assert config.load_custom_commands() == {}
+    assert "line 2" in caplog.text and "bank" not in caplog.text
+
+
 def test_commands_can_still_be_saved_after_the_file_is_repaired(commands_path):
     """The refusal must clear itself once the file reads cleanly again."""
     commands_path.write_text('[commands]\nbroken {{{\n')

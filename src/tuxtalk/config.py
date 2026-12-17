@@ -7,6 +7,7 @@ import contextlib
 import dataclasses
 import fcntl
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -536,7 +537,9 @@ def load_custom_commands() -> dict[str, str]:
             commands = _text_snippets(table)
         except (OSError, ValueError) as e:     # TOML's errors are ValueErrors
             # Where, not the message: a parse error can quote a snippet.
-            where = f" at line {e.lineno}" if getattr(e, "lineno", None) else ""
+            # tomllib before Python 3.14 has no lineno, only "(at line N" in it.
+            line = getattr(e, "lineno", None) or re.search(r"\(at line (\d+)", str(e))
+            where = f" at line {line if isinstance(line, int) else line[1]}" if line else ""
             logger.warning(f"Could not load the snippets: {type(e).__name__}{where}")
             # Preferences rebuilds its list from whatever this returns and
             # writes it back on every Apply/OK, so a bare {} would delete every
