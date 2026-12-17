@@ -151,9 +151,10 @@ def _collapse_repeats(text: str) -> str:
         if phrase.lower() in LEGIT_DOUBLES:
             return m.group(0)
         words = phrase.lower().split()
-        if set(words) <= _ALSO_AN_ARTICLE and not _beside_a_number(m):
-            return phrase
-        if any(c.isdigit() for c in phrase) or any(is_number_word(w) for w in words):
+        if set(words) <= _ALSO_AN_ARTICLE:
+            return m.group(0) if _beside_a_number(m) else phrase
+        numbers = [w for w in words if is_number_word(w) and w not in _ALSO_AN_ARTICLE]
+        if numbers or any(c.isdigit() for c in phrase):
             return m.group(0)
         if _is_name(m):
             return m.group(0)

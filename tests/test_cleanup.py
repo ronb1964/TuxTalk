@@ -29,6 +29,8 @@ CLEANED = [
     ("Hello. The the end.", "Hello. The end."),
     # French's "un" is its article too, as German's "ein" is: a stutter.
     ("c'est un un problème", "c'est un problème"),
+    ("je veux un café un café", "je veux un café"),
+    ("quiero un café un café", "quiero un café"),
 ]
 
 LEFT_ALONE = [
