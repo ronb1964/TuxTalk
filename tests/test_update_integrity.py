@@ -78,6 +78,17 @@ def test_a_published_checksum_is_passed_through_to_the_downloader(no_real_downlo
     assert no_real_downloads[0]["expected_sha256"] == "a" * 64
 
 
+def test_two_downloads_of_one_release_dont_share_a_file(no_real_downloads, monkeypatch):
+    """The tray's and Preferences' update windows at once: the first to
+    install deleted the file the second was about to copy."""
+    monkeypatch.setattr(update_install, "fetch_expected_sha256",
+                        lambda url, filename: "a" * 64)
+    paths = [update_install.download_update(
+        "https://example.invalid/tuxtalk_0.29.0_amd64.deb", "tuxtalk_0.29.0_amd64.deb",
+        checksums_url="https://example.invalid/SHA256SUMS.txt").path for _ in range(2)]
+    assert paths[0] != paths[1] and all(p.endswith(".deb") for p in paths)
+
+
 def test_a_release_without_a_checksums_file_isnt_installed(no_real_downloads):
     """Every release since 0.5.17 publishes SHA256SUMS.txt and only a newer
     one is offered, so one without it was published by mistake: its .deb or

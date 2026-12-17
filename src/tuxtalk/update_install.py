@@ -6,6 +6,7 @@ same safe copy."""
 
 import logging
 import os
+import secrets
 import subprocess
 import threading
 from typing import Callable, NamedTuple, Optional, Tuple
@@ -66,7 +67,10 @@ def download_update(
         os.makedirs(UPDATE_DIR, exist_ok=True)
         # A package whose installer outlived TuxTalk is never deleted by it.
         remove_stale_files(UPDATE_DIR, "*", STALE_UPDATE_S)
-        dest_path = os.path.join(UPDATE_DIR, filename)
+        # A name of its own: the tray and Preferences may each download this
+        # release, and the first to install it deletes its file.
+        stem, extension = os.path.splitext(filename)
+        dest_path = os.path.join(UPDATE_DIR, f"{stem}.{secrets.token_hex(4)}{extension}")
 
         if progress_callback:
             progress_callback(tr("Starting download..."), 0)
