@@ -548,8 +548,8 @@ def _type_with_wtype(text: str) -> bool:
     some and failed or stalled: typing it all again would double that part.
     A Right Ctrl or Right Alt dictation key still down is waited out first,
     as send_keys does: typed under it, the letters are shortcuts."""
-    wait = modifier_hotkeys.wait_while_held(focused_window.destination)
-    if wait is not None:
+    before_press = modifier_hotkeys.wait_while_held(focused_window.destination)
+    while before_press is not None and (wait := before_press()):
         wait()
     check = checks_before_keys()
     if check is not None:

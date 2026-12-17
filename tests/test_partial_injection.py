@@ -120,8 +120,11 @@ def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
+    # wait_while_held's before_press: the wait while the key is down, then
+    # nothing once it's up.
+    asked = iter([lambda: order.append("waited"), None])
     monkeypatch.setattr(modifier_hotkeys, "wait_while_held",
-                        lambda destination: lambda: order.append("waited"))
+                        lambda destination: lambda: next(asked))
 
     class Wtype:
         returncode = 0

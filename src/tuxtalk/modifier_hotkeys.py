@@ -276,12 +276,13 @@ def wait_while_held(destination=None,
                     gave_up="typing stopped; the dictation is in Recent Dictations"):
     """A check for virtual_keyboard.send to make before each key: None when
     no dictation modifier (note) the desktop can see is down and no compose
-    one began is left to end, otherwise a function that waits until none is
-    and ends it (end_compose), which send runs with the keyboard free for
-    other threads. It gives up after HELD_LIMIT_S and raises
-    virtual_keyboard.GaveUp("key_held"). wait_while_held itself returns
-    None when no dictation modifier is noted and no compose is left to end
-    (one whose ending failed, from before the keys changed).
+    one began is left to end, otherwise before_press, which returns what to
+    run before the key (a wait until none is down, or end_compose), None
+    once nothing is: call it, and what it returns, until it returns None.
+    send runs them with the keyboard free for other threads. The wait gives
+    up after HELD_LIMIT_S and raises virtual_keyboard.GaveUp("key_held").
+    A compose left to end may be one whose ending failed, from before the
+    keys changed.
 
     *destination*, if given, says where the keys go (focused_window.destination: the
     focused window's class, which window it is, and whether the cursor is in
