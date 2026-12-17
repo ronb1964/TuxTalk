@@ -29,6 +29,9 @@ from .normalize import LINE_BREAK
 logger = setup_logger(__name__)
 # Said once: the path is looked up on every dictation.
 _no_folder = FailureNotes()
+# The entries add_older put in since the service started, and when each was
+# kept: where the next one goes among them.
+_came_back: dict[str, int] = {}
 
 MAX_ENTRIES = 20
 PREVIEW_CHARS = 50
@@ -141,12 +144,14 @@ def add_entry(text, replaces=None):
             LOCK_WAIT_S)
 
 
-def add_older(text, still_wanted) -> bool:
-    """Put *text* in second, below the newest entry: words said before it
-    that only came back now (failed_dictations), so Paste Last Dictation
-    still types the newest. Only while *still_wanted*() holds, asked under
-    the lock, so a Clear History meanwhile isn't undone. Whether it's in:
-    the newest already, said again since, it stays where it is."""
+def add_older(text, still_wanted, kept_at: int) -> bool:
+    """Put *text*, words kept at *kept_at* (time_ns) that only came back
+    now (failed_dictations), below the newest entry, so Paste Last
+    Dictation still types it, and below the entries that came back the
+    same way and were said after it: two heard again after a restart go
+    in the order said. Only while *still_wanted*() holds, asked under the
+    lock, so a Clear History meanwhile isn't undone. Whether it's in: the
+    newest already, said again since, it stays where it is."""
     text = _clean(text)
 
     def make():
@@ -155,7 +160,14 @@ def add_older(text, still_wanted) -> bool:
         entries = get_entries()
         if entries[:1] == [text]:
             return True
-        return _save(entries[:1] + [text] + [e for e in entries[1:] if e != text])
+        entries = [e for e in entries if e != text]
+        at = 1 if entries and entries[0] not in _came_back else 0
+        while at < len(entries) and _came_back.get(entries[at], 0) > kept_at:
+            at += 1
+        if not _save(entries[:at] + [text] + entries[at:]):
+            return False
+        _came_back[text] = kept_at
+        return True
     return bool(text) and bool(_change(make, LOCK_WAIT_S))
 
 

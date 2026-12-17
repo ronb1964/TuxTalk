@@ -361,7 +361,8 @@ def hear_kept_dictation(cfg) -> None:
         notify_module.notify(tr("Nothing to keep from a dictation TuxTalk kept"),
                              tr("It was heard again and left no words for Recent Dictations, "
                                 "so it's deleted."))
-    elif history.add_older(words, lambda: failed_dictations.still_kept(kept.path)):
+    elif history.add_older(words, lambda: failed_dictations.still_kept(kept.path),
+                           kept.kept_at):
         failed_dictations.discard(kept.path)
         notify_module.notify(tr("What you said is in Recent Dictations"),
                              tr("It couldn't be transcribed before; now it was. Click it in "

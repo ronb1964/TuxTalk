@@ -30,6 +30,7 @@ def desk(monkeypatch):
                         lambda title, body: seen["notices"].append((title, body)))
     monkeypatch.setattr("tuxtalk.focused_window.is_password", lambda budget=None: False)
     monkeypatch.setattr(engine, "model", "a model")
+    monkeypatch.setattr(history, "_came_back", {})      # a new service's
     failed_dictations.ready_to_retry.set()
     return seen
 
@@ -152,6 +153,22 @@ def test_after_restart_service_it_comes_back_with_nothing_said(monkeypatch, desk
     _Service().idle_a_while()
     assert history.get_entries() == ["Call me back."]
     assert desk["typed"] == []
+
+
+def test_several_after_restart_service_come_back_in_the_order_said(monkeypatch, desk):
+    """Nothing newer on top: the newest of them is, for Paste Last Dictation.
+    The newest tried first too, as one that failed again more often is."""
+    for loudness in (1000, 2000, 3000):
+        _fail_a_dictation(monkeypatch, loudness)
+    first, *_ = sorted(_kept())
+    os.rename(first, first.replace("-0-", "-1-"))     # it needed a try more
+    failed_dictations.ready_to_retry.set()
+    monkeypatch.setattr(engine, "transcribe",
+                        _hearing({1000: "first", 2000: "second", 3000: "third"}))
+    service = _Service()
+    for _ in range(3):
+        service.idle_a_while()
+    assert history.get_entries() == ["Third.", "Second.", "First."]
 
 
 def test_a_comma_said_takes_the_capital_after_it_as_when_typed(monkeypatch, desk):
