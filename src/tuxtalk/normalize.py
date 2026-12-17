@@ -1333,6 +1333,10 @@ def straight_quotes(text: str) -> str:
     return _RE_CURLY_QUOTE.sub('"', text)
 
 
+# The no-break space French typography puts before ; : ! ? and » and after «.
+_RE_FRENCH_MARK_SPACE = re.compile("\u00a0(?=[;:!?\u00bb])|(?<=\u00ab)\u00a0")
+
+
 def plain_for_app(text: str, kind: str) -> str:
     """*text* as a terminal or code editor wants it ("Plain text in terminals
     and code editors"): no period at the very end (the engines add one
@@ -1345,7 +1349,8 @@ def plain_for_app(text: str, kind: str) -> str:
     leaves the text as it is."""
     if kind not in ("terminal", "code") or not text:
         return text
-    text = text.replace("\u00a0", "")
+    # Any other no-break space (a snippet's, a number's) is a space there.
+    text = _RE_FRENCH_MARK_SPACE.sub("", text).replace("\u00a0", " ")
     body = text.rstrip(" ")
     tail = text[len(body):]
     if body.endswith(".") and not body.endswith(".."):

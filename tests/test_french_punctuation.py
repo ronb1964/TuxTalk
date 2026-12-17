@@ -181,3 +181,11 @@ def test_a_french_mark_said_on_its_own_types_the_mark(said, typed):
     live.apply(Settings(command_language="fr"))
     assert prepare_text(said, True, True, False, ai=False, settings=live,
                         languages={"fr"}).strip() == typed
+
+
+@pytest.mark.parametrize("kind", ["terminal", "code"])
+def test_a_no_break_space_french_didnt_put_there_stays_a_space(kind):
+    """Plain text took out every no-break space, so a snippet's "10 km"
+    was typed "10km"; only French's before its marks and inside « » go."""
+    from tuxtalk.normalize import plain_for_app
+    assert plain_for_app("ls ; echo 10 km", kind) == "ls; echo 10 km"
