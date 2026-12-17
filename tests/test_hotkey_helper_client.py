@@ -247,6 +247,9 @@ def test_after_the_helper_restarts_the_dictation_keys_work_again(rig):
         serving.set()
         t.join(5)
     assert client.sock is not None
+    for _ in range(3):
+        helper.run_once(timeout=0)      # the WATCH sent on connecting, before a key
+    client.active_keys()
     kb.press(F8)
     loop()
     assert calls == [("start", False)]
