@@ -13,14 +13,16 @@ _NOT_HERE = ("show desktop", "overview")
 
 def is_apps(classes: set, pid, desktop_file: str, names) -> bool:
     """Whether a window of *classes* (without case), drawn by the process
-    *pid*, is the app's: a Flatpak's window is only the menu entry's of the
-    same id, since the distro's Firefox and Flathub's both say "firefox";
-    any other's, by its class, the menu entry (a Wayland app's id) or one of
-    *names*."""
-    flatpak = flatpak_app(pid) if pid else None
-    if flatpak:
-        return flatpak.casefold() == desktop_file.casefold()
-    return desktop_file.casefold() in classes or bool(classes & names)
+    *pid*, is the app's: a Flatpak's window is only a menu entry's of that
+    Flatpak (its id, or its id and a suffix: LibreOffice's
+    "org.libreoffice.LibreOffice.writer"), since the distro's Firefox and
+    Flathub's both say "firefox"; then, as any other's, by its class, the
+    menu entry (a Wayland app's id) or one of *names*."""
+    entry = desktop_file.casefold()
+    flatpak = ((flatpak_app(pid) if pid else None) or "").casefold()
+    if flatpak and entry != flatpak and not entry.startswith(flatpak + "."):
+        return False
+    return (flatpak and entry == flatpak) or entry in classes or bool(classes & names)
 
 
 def act(compositor, action: str, desktop_file: str, names, every: bool,

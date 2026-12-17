@@ -137,6 +137,22 @@ def test_close_the_flatpak_firefox_closes_only_its_window(hyprland, actions_on, 
     assert hyprland.done() == ['hl.dsp.window.close({ window = "address:0xb2" })']
 
 
+def test_a_flatpak_whose_menu_entry_adds_to_its_id_is_found_by_class(hyprland, actions_on,
+                                                                     flatpaks, monkeypatch):
+    """Flathub's LibreOffice: Writer's entry is org.libreoffice.LibreOffice.writer,
+    its window says libreoffice-writer, and Calc's window is Calc's."""
+    writer = AppEntry("org.libreoffice.LibreOffice.writer.desktop", "LibreOffice Writer",
+                      "LibreOffice Writer", "Word Processor", "flatpak", "flatpak",
+                      wm_class="libreoffice-writer")
+    monkeypatch.setattr(app_finder, "installed_apps", lambda: [writer])
+    monkeypatch.setattr(app_finder, "default_apps", lambda: {})
+    hyprland.window("0xa1", "libreoffice-calc", 0, pid=100)
+    hyprland.window("0xb2", "libreoffice-writer", 1, pid=100)
+    flatpaks[100] = "org.libreoffice.LibreOffice"
+    assert window_actions.run(close("libreoffice writer"), CHAT_WINDOW, False) is True
+    assert hyprland.done() == ['hl.dsp.window.close({ window = "address:0xb2" })']
+
+
 def test_hyprland_gone_says_the_desktop_didnt_answer(hyprland, apps, actions_on):
     """A Hyprland restarted since TuxTalk started has no socket at the old
     place: that isn't "can't on this desktop"."""
