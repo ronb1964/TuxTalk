@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- German "am" after um, ab, bis or gegen and a number stays the word ("um
+  12 am Montag"), no longer typed as the English "AM".
+
 - On GNOME, a screenshot by voice you said no to stays a no: TuxTalk no
   longer tries again with gnome-screenshot.
 

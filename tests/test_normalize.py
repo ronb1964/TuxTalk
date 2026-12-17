@@ -316,9 +316,16 @@ def test_am_prefixed_words_not_time_formatted():
     assert normalize_text("I ate 3 amazing tacos") == "I ate 3 amazing tacos."
 
 
+@pytest.mark.parametrize("said", ["Wir treffen uns um 12 am Montag", "Um 5 am Bahnhof"])
+def test_german_am_after_a_time_word_stays_the_word(said):
+    """In German "am" is a word ("on the"), not the English a.m."""
+    assert normalize_text(said, lang="de") == said + "."
+
+
 def test_time_formatting_still_works():
     """Real times keep getting normalized alongside the rule above."""
     assert "11:30 PM" in normalize_text("meet me at 11. 30 p. m. sharp")
+    assert normalize_text("meet at 5 am Monday") == "Meet at 5 AM Monday."
     assert "5 PM" in normalize_text("the store closes at 5 p. m. tonight")
 
 

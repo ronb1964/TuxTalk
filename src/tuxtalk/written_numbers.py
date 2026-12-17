@@ -55,6 +55,11 @@ def join_letter_numbers(text: str) -> str:
     return _RE_A_I_BEFORE_PAIR.sub(lambda m: _letter_number(m.group(1), m.group(2)), text)
 
 
+# German "am" is a word ("um 12 am Montag", "um 5 am Bahnhof"): after one of
+# German's time words it isn't the English "a.m.".
+_GERMAN_BEFORE_HOUR = re.compile(r"\b(?:um|ab|bis|gegen|vor|nach|seit|von)\s+$", re.IGNORECASE)
+
+
 def _fix_time_ampm(m: re.Match) -> str:
     """Normalize a matched time string to HH:MM AM/PM or HH AM/PM format.
 
@@ -67,6 +72,8 @@ def _fix_time_ampm(m: re.Match) -> str:
     hour = m.group(1)
     minute = m.group(2) or m.group(3)  # "6.41" / "641"; None if no minutes
     raw_ampm = m.group(4)
+    if raw_ampm == "am" and _GERMAN_BEFORE_HOUR.search(m.string, 0, m.start()):
+        return m.group(0)
     ampm = re.sub(r'[\s.]', '', raw_ampm).upper()  # "p. m." / "p. M." → "PM"
 
     following = m.string[m.end():].strip()
