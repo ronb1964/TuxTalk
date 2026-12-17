@@ -440,7 +440,7 @@ def cached_hub_snapshot(repo: str):
                                              local_files_only=True), repo)
 
 
-def _repo_folder(repo):
+def repo_folder(repo):
     """*repo*'s folder in the Hugging Face cache."""
     from huggingface_hub import constants
     from huggingface_hub.file_download import repo_folder_name
@@ -451,7 +451,7 @@ def cached_repo_files(repo: str) -> list:
     """The files of Hugging Face *repo* in the cache, by their names in the
     repository, once per snapshot they're in: what another app may have
     fetched too, another revision of the same file included."""
-    snapshots = os.path.join(_repo_folder(repo), "snapshots")
+    snapshots = os.path.join(repo_folder(repo), "snapshots")
     return sorted(os.path.relpath(os.path.join(root, f), snapshots).split(os.sep, 1)[-1]
                   for root, _dirs, files in os.walk(snapshots) for f in files)
 
@@ -459,7 +459,7 @@ def cached_repo_files(repo: str) -> list:
 def remove_cached_repo(repo: str) -> bool:
     """Delete Hugging Face *repo* from the cache, every file of it: a model
     TuxTalk no longer uses. True when it's gone (or was never there)."""
-    folder = _repo_folder(repo)
+    folder = repo_folder(repo)
     try:
         shutil.rmtree(folder)
     except FileNotFoundError:
@@ -476,7 +476,7 @@ def remove_cached_repo(repo: str) -> bool:
 # check was cut short (cancelled, a read error, TuxTalk stopped meanwhile)
 # then counts as not downloaded, and the next download checks it again.
 def _check_mark(repo, filename):
-    return os.path.join(_repo_folder(repo), "tuxtalk-unchecked", filename.replace("/", "%"))
+    return os.path.join(repo_folder(repo), "tuxtalk-unchecked", filename.replace("/", "%"))
 
 
 def set_check_owed(repo: str, filename: str, owed: bool) -> None:

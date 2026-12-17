@@ -250,6 +250,18 @@ def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, m
     assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
                           lambda text, percent: None, threading.Event()) is False
     assert download_utils.check_owed(_REPO, "model.gguf")
+    # The Hub links the blob it finds again, with no new bytes: still checked.
+    blob = pinned / ("models--" + _REPO.replace("/", "--")) / "blobs" / ("b" * 64)
+    assert blob.exists()
+
+    def relinked(repo_id, filename, tqdm_class, force_download, revision):
+        link = blob.parent.parent / "snapshots" / revision / filename
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(blob)
+        return str(link)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", relinked)
+    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                          lambda text, percent: None, threading.Event()) is False
 
 
 def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp_path):
@@ -269,3 +281,20 @@ def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp
     finally:
         del hub_pins.SHA256[(_REPO, "model.gguf")]
     assert elsewhere.exists() and not os.path.lexists(link)
+
+
+def test_a_cache_inside_a_folder_named_snapshots_still_deletes_its_own_blob(
+        monkeypatch, tmp_path):
+    """The blobs folder was found by the first "snapshots" in the path, so
+    a cache under ~/snapshots looked for ~/blobs and left its damaged blob."""
+    import hashlib
+    cache = tmp_path / "snapshots" / "hub"
+    cache.mkdir(parents=True)
+    monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(cache))
+    _, link = _snapshot(cache, _COMMIT, "model.gguf", b"tampered")
+    blob = link.resolve()
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    with pytest.raises(M.ChecksumMismatch):
+        M._check_download(_REPO, "model.gguf", str(link), threading.Event())
+    assert not blob.exists() and not os.path.lexists(link)

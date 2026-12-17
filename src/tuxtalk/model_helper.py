@@ -5,6 +5,7 @@ import re
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
+from . import download_utils
 from .message_box import show_message
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
 from .i18n import tr
@@ -434,7 +435,7 @@ def _check_download(repo, filename, path, cancel_event):
     # anywhere but this repo's own blobs folder goes alone: what it points
     # at isn't the cache's to delete.
     target = os.path.realpath(path)
-    blobs = os.path.realpath(os.path.join(path.split(f"{os.sep}snapshots{os.sep}")[0], "blobs"))
+    blobs = os.path.realpath(os.path.join(download_utils.repo_folder(repo), "blobs"))
     blob = target if os.path.dirname(target) == blobs else path
     for gone in dict.fromkeys((path, blob)):
         try:
