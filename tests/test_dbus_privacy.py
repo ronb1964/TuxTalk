@@ -36,6 +36,7 @@ def _service(shell=SHELL, kwin=None):
     service.bus = _Bus(shell, kwin)
     service._focus_reporter = None
     service._reporters_watched = set()
+    service._unwatchable = set()
     return service
 
 
@@ -123,14 +124,19 @@ def test_a_reporter_whose_name_couldnt_be_watched_is_asked_about_again(monkeypat
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
     service = _service()
 
+    tried = []
+
     def refused(name, callback):
+        tried.append(name)
         raise dbus.exceptions.DBusException("match rules full")
     monkeypatch.setattr(service.bus, "watch_name_owner", refused)
+    service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=SHELL)
     service.SetFocusedWindow("org.kde.konsole", "7", "", sender=SHELL)
     assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
     service.bus.owners["org.gnome.Shell"] = ":1.50"         # gone, unseen
     service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=SHELL)
     assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+    assert tried == ["org.gnome.Shell"]     # once: each try left a receiver behind
 
 
 def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):

@@ -131,6 +131,7 @@ class TuxTalkDBusService(dbus.service.Object):
         # of when its well-known name changes owner (_watch_reporter).
         self._focus_reporter = None
         self._reporters_watched = set()
+        self._unwatchable = set()       # names the bus refused to watch: not tried again
         # Hotkeys the running service asked the GNOME extension to hold back.
         self.claimed_hotkeys = []
         # (model, device) the running service really loaded; None until it says.
@@ -367,11 +368,16 @@ class TuxTalkDBusService(dbus.service.Object):
             if owner != self._focus_reporter:
                 self._focus_reporter = None
                 _remember_focus("", "", "")     # its last window may be long gone
+        if name in self._unwatchable:
+            return False
         if name not in self._reporters_watched:
+            # Once: dbus-python adds its receiver before asking the bus, so
+            # each try left one more behind.
             try:
                 self.bus.watch_name_owner(name, moved)
             except dbus.exceptions.DBusException as e:
                 logger.warning(f"Couldn't watch who holds {name}: {e}")
+                self._unwatchable.add(name)
                 return False
             self._reporters_watched.add(name)
         return True
