@@ -421,7 +421,7 @@ def said_again(sentence, word):
 
 @pytest.mark.parametrize("sentence, word", [
     *[(ANDYS_GERMAN, w) for w in ("schon", "ganz", "gut", "funktioniert", "also", "nächste",
-                                  "länger", "wieder", "sehr")],
+                                  "länger", "wieder", "sehr", "unförmlich")],
     *[(ANDYS_ENGLISH, w) for w in ("really", "happy", "with", "how", "turned", "works", "well")],
 ])
 def test_a_word_selected_and_said_again_fits_with_english_and_german_ticked(desktop, monkeypatch,
