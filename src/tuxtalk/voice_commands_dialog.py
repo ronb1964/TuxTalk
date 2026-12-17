@@ -40,15 +40,15 @@ INTRO_GERMAN = tr("Hold your dictation key, say the command, let go. Voice comma
 INTRO_SPANISH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                    "Spanish and English: rows with Spanish words show them first, and the "
                    "English ones work just the same. Spanish is a first try, written without a "
-                   "Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the "
-                   "rest are English only for now. If a word sounds wrong, say so in "
+                   "Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; "
+                   "the rest are English only for now. If a word sounds wrong, say so in "
                    "Discussion #60 on TuxTalk's GitHub.")
 INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                   "French and English: rows with French words show them first, and the "
                   "English ones work just the same. French is a first try, from a French "
-                  "speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are "
-                  "English only for now. If a word sounds wrong, say so in Discussion #75 on "
-                  "TuxTalk's GitHub.")
+                  "speaker's list, and has most punctuation, line breaks, Enter and Tab; the "
+                  "rest are English only for now. If a word sounds wrong, say so in "
+                  "Discussion #75 on TuxTalk's GitHub.")
 INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
 SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
               "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "
