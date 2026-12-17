@@ -47,7 +47,7 @@ Before <b>Enter drücken</b> or <b>Tab drücken</b>, <b>wörtlich</b> anywhere k
 from being pressed, so a message is never sent by mistake: the words are typed.
 
 ### Voice commands in Spanish (a first try)
-Punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,
+Most punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,
 written without a Spanish speaker yet, so some words may not be the ones you'd say:
   1. Open <b>Preferences → Dictation → Language</b>.
   2. Set <b>Voice commands in</b> to <b>Español (first try)</b>.
@@ -66,7 +66,7 @@ An address works too:
 for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub.
 
 ### Voice commands in French (a first try)
-Punctuation, line breaks, Enter and Tab can be said in French too, from a list a French
+Most punctuation, line breaks, Enter and Tab can be said in French too, from a list a French
 speaker gave. It's a first try that a French speaker hasn't checked yet:
   1. Open <b>Preferences → Dictation → Language</b>.
   2. Set <b>Voice commands in</b> to <b>Français (first try)</b>.
@@ -127,9 +127,10 @@ you said).
 ### Numbers
 <b>Preferences → Text → Numbers</b>: as the speech model writes them, as digits
 ("twenty-five chickens" → 25 chickens), or digits from 10 up ("three cats",
-"25 chickens"). With digits, "seven thirty" after at becomes 7:30, as does a 7.30 the
-speech model wrote (in German
-after um, ab, bis or gegen, in Spanish after a las), "nineteen eighty four"
+"25 chickens"). With digits, "seven thirty" after at becomes 7:30 (in German
+after um, ab, bis or gegen, in Spanish after a las), and so does a 7.15, 7.30 or 7.45
+the speech model wrote after at, by, until, before, after or around, though not
+"sold at 3.15 each". "Nineteen eighty four" becomes
 1984, and "october fifteenth" becomes october 15th. "One" and "two" become digits where they
 number or count something ("test 1", "number 2", "2 cats") and stay words
 elsewhere ("this one", "one of them"), as fractions do. A decimal can start
@@ -185,7 +186,7 @@ One box at a time, each box a dictation of its own:
     <b>{hold}</b>, say only "press tab", let go: the cursor moves to the next box.
 
 ### Optional: cleaner text (Preferences → Text)
-  • <b>Remove "um", "uh" and accidentally repeated words.</b> Instant, nothing
+  • <b>Remove "um", "uh" and repeated words.</b> Instant, nothing
     to download. Where "um" is a word, in German ("um 14 Uhr") and Portuguese
     ("um carro"), a plain "um" stays and "äh" and "ähm" still go. With a
     Whisper model that's when Whisper hears you speak one of those.
@@ -528,8 +529,9 @@ Hold <b>{hold}</b>, say <b>lock screen</b>, let go. Your desktop's own lock come
 need your password to come back. TuxTalk then checks that the computer says it's locked:
 the ready beep means it is. If that can't be confirmed, a note says so: check the screen.
 
-Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE it is saved in
-Pictures/Screenshots; elsewhere, where your desktop keeps them. GNOME may ask once.
+Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE, and on X11 desktops
+with no screenshot tool (MATE), it is saved in Pictures/Screenshots; elsewhere, where your
+desktop keeps them. GNOME may ask once.
 
 Hold <b>{hold}</b>, say <b>take a screenshot of this window</b>, let go. Just the window
 you're working in is saved. On GNOME and COSMIC your desktop's screenshot tool opens

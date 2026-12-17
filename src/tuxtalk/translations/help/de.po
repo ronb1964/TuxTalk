@@ -120,12 +120,12 @@ msgid ""
 "<b>Voice commands in</b> to Deutsch, and say <b>Komma</b>, <b>neue Zeile</b>,\n"
 "<b>Enter drücken</b>, <b>das letzte Wort löschen</b> or <b>Wort korrigieren</b>,\n"
 "and with voice editing, <b>alles in Großbuchstaben</b>. English commands keep working\n"
-"(Writing → Voice commands in German). Punctuation, line breaks, Enter and Tab can be\n"
-"said in Spanish or French as a first try: set it to Español or Français (Writing →\n"
-"Voice commands in Spanish, Voice commands in French).\n"
+"(Writing → Voice commands in German). Most punctuation, line breaks, Enter and Tab can\n"
+"be said in Spanish or French as a first try: set it to Español or Français (Writing →\n"
+"Voice commands in Spanish (a first try), Voice commands in French (a first try)).\n"
 "Changing your mind mid-sentence (\"no wait\") and the tone word (\"make that formal\")\n"
 "stay English."
-msgstr "Die Befehle sind englische Wörter, egal in welcher Sprache Sie diktieren, und die meisten\nlassen sich auch auf Deutsch sagen: Stellen Sie unter Einstellungen → Diktat → Sprache\n<b>Sprachbefehle auf</b> auf Deutsch, und sagen Sie <b>Komma</b>, <b>neue Zeile</b>,\n<b>Enter drücken</b>, <b>das letzte Wort löschen</b> oder <b>Wort korrigieren</b>,\nund mit Bearbeiten per Stimme <b>alles in Großbuchstaben</b>. Englische Befehle gehen\nweiter (Schreiben → Sprachbefehle auf Deutsch). Satzzeichen, Zeilenumbrüche, Enter und\nTab lassen sich als erster Versuch auch auf Spanisch oder Französisch sagen: Stellen Sie\nes auf Español oder Français (Schreiben → Sprachbefehle auf Spanisch, Sprachbefehle auf\nFranzösisch).\nSich mitten im Satz umentscheiden („no wait“) und das Ton-Wort („make that formal“)\nbleiben Englisch."
+msgstr "Die Befehle sind englische Wörter, egal in welcher Sprache Sie diktieren, und die meisten\nlassen sich auch auf Deutsch sagen: Stellen Sie unter Einstellungen → Diktat → Sprache\n<b>Sprachbefehle auf</b> auf Deutsch, und sagen Sie <b>Komma</b>, <b>neue Zeile</b>,\n<b>Enter drücken</b>, <b>das letzte Wort löschen</b> oder <b>Wort korrigieren</b>,\nund mit Bearbeiten per Stimme <b>alles in Großbuchstaben</b>. Englische Befehle gehen\nweiter (Schreiben → Sprachbefehle auf Deutsch). Die meisten Satzzeichen, Zeilenumbrüche,\nEnter und Tab lassen sich als erster Versuch auch auf Spanisch oder Französisch sagen:\nStellen Sie es auf Español oder Français (Schreiben → Sprachbefehle auf Spanisch (ein\nerster Versuch), Sprachbefehle auf Französisch (ein erster Versuch)).\nSich mitten im Satz umentscheiden („no wait“) und das Ton-Wort („make that formal“)\nbleiben Englisch."
 
 #: help/commands_intro.txt
 msgid ""
@@ -146,11 +146,11 @@ msgstr "### {toggle} zweimal tippen"
 msgid ""
 "Turn it on in Preferences → Dictation (\"Double-tap {toggle} for hands-free\"). Then\n"
 "double-tap the toggle key, talk, and when you stop talking the recording ends and\n"
-"your text is typed. A short high beep confirms the double-tap. Say nothing at all\n"
-"for 10 seconds and it stops without typing anything. A single tap stays a plain\n"
-"on/off toggle. The seconds box beside it sets how long a pause ends it.\n"
+"your text is typed. With beeps on, a short high beep confirms the double-tap. Say\n"
+"nothing at all for 10 seconds and it stops without typing anything. A single tap\n"
+"stays a plain on/off toggle. The seconds box beside it sets how long a pause ends it.\n"
 "<a href=\"tour:hands_free\">Show me hands-free</a> in a practice box."
-msgstr "Schalten Sie es unter Einstellungen → Diktat ein („{toggle} zweimal tippen für freihändig“).\nDann tippen Sie die Start/Stopp-Taste zweimal, sprechen, und wenn Sie aufhören zu\nsprechen, endet die Aufnahme und Ihr Text wird geschrieben. Ein kurzer hoher Piepton\nbestätigt das doppelte Tippen. Sagen Sie 10 Sekunden lang gar nichts, hört es auf, ohne\netwas zu schreiben. Einmal tippen bleibt ein einfaches An/Aus. Das Sekundenfeld daneben\nstellt ein, wie lange eine Pause es beendet.\n<a href=\"tour:hands_free\">Freihändig ausprobieren</a> in einem Übungsfeld."
+msgstr "Schalten Sie es unter Einstellungen → Diktat ein („{toggle} zweimal tippen für freihändig“).\nDann tippen Sie die Start/Stopp-Taste zweimal, sprechen, und wenn Sie aufhören zu\nsprechen, endet die Aufnahme und Ihr Text wird geschrieben. Mit Pieptönen bestätigt ein\nkurzer hoher Piepton das doppelte Tippen. Sagen Sie 10 Sekunden lang gar nichts, hört es\nauf, ohne etwas zu schreiben. Einmal tippen bleibt ein einfaches An/Aus. Das Sekundenfeld\ndaneben stellt ein, wie lange eine Pause es beendet.\n<a href=\"tour:hands_free\">Freihändig ausprobieren</a> in einem Übungsfeld."
 
 #: help/hands_free.txt
 msgid "## 🧪 Type at Pause"
@@ -764,10 +764,14 @@ msgid ""
 "  and the line under the switch says which speech model runs, and where.\n"
 "• <b>Preferences → Dictation</b>: your keys, Launch TuxTalk at login, and the speech\n"
 "  setup. On first run TuxTalk recommends a setup for your computer (the speech model,\n"
-"  on your graphics card if it's faster) for the languages you speak. \"Change model,\n"
-"  device or language\" is there if you ever want something else.\n"
+"  on your graphics card if it's faster) for the languages you speak. \"Change model or\n"
+"  device\" is there if you ever want something else.\n"
 "• <b>Dictate in more than one language?</b> In that same place, pick <b>Two or more\n"
 "  languages</b> under Language and tick yours, so TuxTalk knows which ones you speak.\n"
+"• <b>TuxTalk in your language</b>: its windows, menus and Help follow your desktop's\n"
+"  language, in French, German and Spanish, with English where a text isn't translated\n"
+"  yet. The language of voice commands is its own setting: <b>Preferences → Dictation →\n"
+"  Language → Voice commands in</b>.\n"
 "• <b>Search Help</b>: type in the box at the top of this window (or press Ctrl+F) to\n"
 "  find anything Help shows: a card, a voice command, a line of text, TuxTalk Labs\n"
 "  features too.\n"
@@ -775,8 +779,8 @@ msgid ""
 "  the top of Preferences (or press Ctrl+F there): a setting's name or any word about\n"
 "  it, like \"quotes\" or \"clipboard\". Pick one from the list with a click, or the arrow\n"
 "  keys and Enter, and Preferences opens its tab and fold and lights it up. Esc\n"
-"  empties the box.{prefs_open}"
-msgstr "• <b>Das TuxTalk-Menü</b>: das Symbol im Systembereich, TuxTalk in GNOMEs oberer Leiste,\n  oder öffnen Sie TuxTalk erneut aus Ihren Apps. Es hat Einstellungen, Hilfe, Letzte\n  Diktate und Ein Wort korrigieren, und die Zeile unter dem Schalter sagt, welches\n  Sprachmodell läuft, und wo.\n• <b>Einstellungen → Diktat</b>: Ihre Tasten, TuxTalk bei der Anmeldung starten und die\n  Spracheinrichtung. Beim ersten Start empfiehlt TuxTalk eine Einrichtung für Ihren\n  Computer (das Sprachmodell, auf Ihrer Grafikkarte, wenn das schneller ist) für die\n  Sprachen, die Sie sprechen. „Modell oder Gerät ändern“ ist dort, falls Sie einmal\n  etwas anderes wollen.\n• <b>Diktieren Sie in mehr als einer Sprache?</b> An derselben Stelle wählen Sie unter\n  Sprache <b>Zwei oder mehr Sprachen</b> und haken Ihre an, damit TuxTalk weiß, welche\n  Sie sprechen.\n• <b>Hilfe durchsuchen</b>: Tippen Sie in das Feld oben in diesem Fenster (oder drücken\n  Sie Strg+F), um alles zu finden, was die Hilfe zeigt: eine Karte, einen Sprachbefehl,\n  eine Textzeile, auch Funktionen von TuxTalk Labs.\n• <b>Einstellungen durchsuchen</b>: Nicht sicher, auf welchem Reiter eine Einstellung\n  ist? Tippen Sie in das Feld oben in den Einstellungen (oder drücken Sie dort Strg+F):\n  den Namen einer Einstellung oder irgendein Wort dazu, etwa „Anführungszeichen“ oder\n  „Zwischenablage“. Wählen Sie eine aus der Liste per Klick oder mit den Pfeiltasten und\n  Enter, und die Einstellungen öffnen ihren Reiter und Bereich und heben sie hervor. Esc\n  leert das Feld.{prefs_open}"
+"  empties the box, and Search Help for … takes the same words to Help.{prefs_open}"
+msgstr "• <b>Das TuxTalk-Menü</b>: das Symbol im Systembereich, TuxTalk in GNOMEs oberer Leiste,\n  oder öffnen Sie TuxTalk erneut aus Ihren Apps. Es hat Einstellungen, Hilfe, Letzte\n  Diktate und Ein Wort korrigieren, und die Zeile unter dem Schalter sagt, welches\n  Sprachmodell läuft, und wo.\n• <b>Einstellungen → Diktat</b>: Ihre Tasten, TuxTalk bei der Anmeldung starten und die\n  Spracheinrichtung. Beim ersten Start empfiehlt TuxTalk eine Einrichtung für Ihren\n  Computer (das Sprachmodell, auf Ihrer Grafikkarte, wenn das schneller ist) für die\n  Sprachen, die Sie sprechen. „Modell oder Gerät ändern“ ist dort, falls Sie einmal\n  etwas anderes wollen.\n• <b>Diktieren Sie in mehr als einer Sprache?</b> An derselben Stelle wählen Sie unter\n  Sprache <b>Zwei oder mehr Sprachen</b> und haken Ihre an, damit TuxTalk weiß, welche\n  Sie sprechen.\n• <b>TuxTalk in Ihrer Sprache</b>: Seine Fenster, Menüs und die Hilfe folgen der Sprache\n  Ihres Desktops, auf Französisch, Deutsch und Spanisch, mit Englisch, wo ein Text noch\n  nicht übersetzt ist. Die Sprache der Sprachbefehle ist eine eigene Einstellung:\n  <b>Einstellungen → Diktat → Sprache → Sprachbefehle auf</b>.\n• <b>Hilfe durchsuchen</b>: Tippen Sie in das Feld oben in diesem Fenster (oder drücken\n  Sie Strg+F), um alles zu finden, was die Hilfe zeigt: eine Karte, einen Sprachbefehl,\n  eine Textzeile, auch Funktionen von TuxTalk Labs.\n• <b>Einstellungen durchsuchen</b>: Nicht sicher, auf welchem Reiter eine Einstellung\n  ist? Tippen Sie in das Feld oben in den Einstellungen (oder drücken Sie dort Strg+F):\n  den Namen einer Einstellung oder irgendein Wort dazu, etwa „Anführungszeichen“ oder\n  „Zwischenablage“. Wählen Sie eine aus der Liste per Klick oder mit den Pfeiltasten und\n  Enter, und die Einstellungen öffnen ihren Reiter und Bereich und heben sie hervor. Esc\n  leert das Feld, und In der Hilfe nach … suchen nimmt dieselben Wörter mit in die\n  Hilfe.{prefs_open}"
 
 #: help/terminals.txt
 msgid "# Terminals and Code Editors"
@@ -937,20 +941,12 @@ msgid "needs: auto_stop_silence | Double-tap {toggle} for hands-free, in Prefere
 msgstr "needs: auto_stop_silence | {toggle} zweimal tippen für freihändig, unter Einstellungen → Diktat"
 
 #: help/tours.txt
-msgid "## Double-tap and talk"
-msgstr "## Zweimal tippen und sprechen"
+msgid "## Double-tap, talk, stop"
+msgstr "## Zweimal tippen, sprechen, aufhören"
 
 #: help/tours.txt
-msgid "Click in the practice box. Double-tap <b>{toggle}</b> and wait for the short high beep. Then say <i>\"I can talk without holding a key period\"</i>."
-msgstr "Klicken Sie in das Übungsfeld. Tippen Sie <b>{toggle}</b> zweimal und warten Sie auf den kurzen hohen Piepton. Dann sagen Sie <i>„I can talk without holding a key period“</i>."
-
-#: help/tours.txt
-msgid "## Just stop talking"
-msgstr "## Einfach aufhören zu sprechen"
-
-#: help/tours.txt
-msgid "Stop talking and wait. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of."
-msgstr "Hören Sie auf zu sprechen und warten Sie. Nach einem Moment Stille endet die Aufnahme von selbst, und Ihre Wörter werden geschrieben. Keine Taste zum Loslassen."
+msgid "Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>\"I can talk without holding a key period\"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of."
+msgstr "Klicken Sie in das Übungsfeld. Tippen Sie <b>{toggle}</b> zweimal (mit Pieptönen bestätigt es ein kurzer hoher Piepton), dann sagen Sie <i>„I can talk without holding a key period“</i> und hören auf zu sprechen. Nach einem Moment Stille endet die Aufnahme von selbst, und Ihre Wörter werden geschrieben. Keine Taste zum Loslassen."
 
 #: help/tours.txt
 msgid "# voice_editing: Edit by voice"
@@ -973,8 +969,8 @@ msgid "## Change it by saying how"
 msgstr "## Ändern Sie es, indem Sie sagen wie"
 
 #: help/tours.txt
-msgid "Right away, hold <b>{hold}</b> again and say <i>\"edit that, make it friendlier\"</i>. A moment later your message is rewritten. Press Ctrl+Z to get the original back."
-msgstr "Gleich danach halten Sie <b>{hold}</b> erneut und sagen <i>„edit that, make it friendlier“</i>. Einen Moment später ist Ihre Nachricht umgeschrieben. Drücken Sie Strg+Z, um das Original zurückzubekommen."
+msgid "Right away, hold <b>{hold}</b> again and say <i>\"edit that, make it friendlier\"</i>. A moment later your message is rewritten. In your own apps, Ctrl+Z gets the original back (this practice box can't undo)."
+msgstr "Gleich danach halten Sie <b>{hold}</b> erneut und sagen <i>„edit that, make it friendlier“</i>. Einen Moment später ist Ihre Nachricht umgeschrieben. In Ihren eigenen Apps holt Strg+Z das Original zurück (dieses Übungsfeld kann nichts rückgängig machen)."
 
 #: help/tours.txt
 msgid "## A tone at the end"
@@ -1064,7 +1060,7 @@ msgstr "### Sprachbefehle auf Spanisch (ein erster Versuch)"
 
 #: help/writing.txt
 msgid ""
-"Punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,\n"
+"Most punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,\n"
 "written without a Spanish speaker yet, so some words may not be the ones you'd say:\n"
 "  1. Open <b>Preferences → Dictation → Language</b>.\n"
 "  2. Set <b>Voice commands in</b> to <b>Español (first try)</b>.\n"
@@ -1072,7 +1068,7 @@ msgid ""
 "     <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva línea</b>,\n"
 "     <b>punto y aparte</b> or <b>pulsa intro</b> in them, let go.\n"
 "{examples_spanish}"
-msgstr "Satzzeichen, Zeilenumbrüche, Enter und Tab lassen sich auch auf Spanisch sagen. Es ist\nein erster Versuch, bisher ohne spanische Muttersprachler geschrieben, also sind manche\nWörter vielleicht nicht die, die Sie sagen würden:\n  1. Öffnen Sie <b>Einstellungen → Diktat → Sprache</b>.\n  2. Stellen Sie <b>Sprachbefehle auf</b> auf <b>Español (erster Versuch)</b>.\n  3. Halten Sie <b>{hold}</b>, sagen Sie Ihre Wörter mit <b>coma</b>, <b>punto</b>, <b>dos\n     puntos</b>, <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva\n     línea</b>, <b>punto y aparte</b> oder <b>pulsa intro</b> darin, loslassen.\n{examples_spanish}"
+msgstr "Die meisten Satzzeichen, Zeilenumbrüche, Enter und Tab lassen sich auch auf Spanisch\nsagen. Es ist ein erster Versuch, bisher ohne spanische Muttersprachler geschrieben, also\nsind manche Wörter vielleicht nicht die, die Sie sagen würden:\n  1. Öffnen Sie <b>Einstellungen → Diktat → Sprache</b>.\n  2. Stellen Sie <b>Sprachbefehle auf</b> auf <b>Español (erster Versuch)</b>.\n  3. Halten Sie <b>{hold}</b>, sagen Sie Ihre Wörter mit <b>coma</b>, <b>punto</b>, <b>dos\n     puntos</b>, <b>abre interrogación</b> … <b>cierra interrogación</b>, <b>nueva\n     línea</b>, <b>punto y aparte</b> oder <b>pulsa intro</b> darin, loslassen.\n{examples_spanish}"
 
 #: help/writing.txt
 msgid ""
@@ -1095,7 +1091,7 @@ msgstr "### Sprachbefehle auf Französisch (ein erster Versuch)"
 
 #: help/writing.txt
 msgid ""
-"Punctuation, line breaks, Enter and Tab can be said in French too, from a list a French\n"
+"Most punctuation, line breaks, Enter and Tab can be said in French too, from a list a French\n"
 "speaker gave. It's a first try that a French speaker hasn't checked yet:\n"
 "  1. Open <b>Preferences → Dictation → Language</b>.\n"
 "  2. Set <b>Voice commands in</b> to <b>Français (first try)</b>.\n"
@@ -1104,7 +1100,7 @@ msgid ""
 "     <b>fermez les guillemets</b>, <b>à la ligne</b>, <b>nouveau paragraphe</b> or\n"
 "     <b>appuie sur entrée</b> in them, let go.\n"
 "{examples_french}"
-msgstr "Satzzeichen, Zeilenumbrüche, Enter und Tab lassen sich auch auf Französisch sagen, nach\neiner Liste eines französischen Muttersprachlers. Es ist ein erster Versuch, den noch\nniemand mit Französisch als Muttersprache geprüft hat:\n  1. Öffnen Sie <b>Einstellungen → Diktat → Sprache</b>.\n  2. Stellen Sie <b>Sprachbefehle auf</b> auf <b>Français (erster Versuch)</b>.\n  3. Halten Sie <b>{hold}</b>, sagen Sie Ihre Wörter mit <b>virgule</b>, <b>point</b>,\n     <b>point d'interrogation</b>, <b>deux points</b>, <b>ouvrez les guillemets</b> …\n     <b>fermez les guillemets</b>, <b>à la ligne</b>, <b>nouveau paragraphe</b> oder\n     <b>appuie sur entrée</b> darin, loslassen.\n{examples_french}"
+msgstr "Die meisten Satzzeichen, Zeilenumbrüche, Enter und Tab lassen sich auch auf Französisch\nsagen, nach einer Liste eines französischen Muttersprachlers. Es ist ein erster Versuch,\nden noch niemand mit Französisch als Muttersprache geprüft hat:\n  1. Öffnen Sie <b>Einstellungen → Diktat → Sprache</b>.\n  2. Stellen Sie <b>Sprachbefehle auf</b> auf <b>Français (erster Versuch)</b>.\n  3. Halten Sie <b>{hold}</b>, sagen Sie Ihre Wörter mit <b>virgule</b>, <b>point</b>,\n     <b>point d'interrogation</b>, <b>deux points</b>, <b>ouvrez les guillemets</b> …\n     <b>fermez les guillemets</b>, <b>à la ligne</b>, <b>nouveau paragraphe</b> oder\n     <b>appuie sur entrée</b> darin, loslassen.\n{examples_french}"
 
 #: help/writing.txt
 msgid ""
@@ -1171,9 +1167,10 @@ msgstr "### Zahlen"
 msgid ""
 "<b>Preferences → Text → Numbers</b>: as the speech model writes them, as digits\n"
 "(\"twenty-five chickens\" → 25 chickens), or digits from 10 up (\"three cats\",\n"
-"\"25 chickens\"). With digits, \"seven thirty\" after at becomes 7:30, as does a 7.30 the\n"
-"speech model wrote (in German\n"
-"after um, ab, bis or gegen, in Spanish after a las), \"nineteen eighty four\"\n"
+"\"25 chickens\"). With digits, \"seven thirty\" after at becomes 7:30 (in German\n"
+"after um, ab, bis or gegen, in Spanish after a las), and so does a 7.15, 7.30 or 7.45\n"
+"the speech model wrote after at, by, until, before, after or around, though not\n"
+"\"sold at 3.15 each\". \"Nineteen eighty four\" becomes\n"
 "1984, and \"october fifteenth\" becomes october 15th. \"One\" and \"two\" become digits where they\n"
 "number or count something (\"test 1\", \"number 2\", \"2 cats\") and stay words\n"
 "elsewhere (\"this one\", \"one of them\"), as fractions do. A decimal can start\n"
@@ -1184,7 +1181,7 @@ msgid ""
 "can tell which: the one Whisper heard you speak, the one you picked, or the only one on\n"
 "your list of languages. Otherwise they're read in your usual language.\n"
 "{examples_numbers}"
-msgstr "<b>Einstellungen → Text → Zahlen</b>: so, wie das Sprachmodell sie schreibt, als Ziffern\n(„twenty-five chickens“ → 25 chickens) oder als Ziffern ab 10 („three cats“,\n„25 chickens“). Mit Ziffern wird „seven thirty“ nach at zu 7:30, ebenso eine 7.30, die das\nSprachmodell geschrieben hat (im Deutschen\nnach um, ab, bis oder gegen, im Spanischen nach a las), „nineteen eighty four“ zu 1984,\nund „october fifteenth“ wird october 15th. „One“ und „two“ werden Ziffern, wo sie etwas\nnummerieren oder zählen („test 1“, „number 2“, „2 cats“), und bleiben sonst Wörter\n(„this one“, „one of them“), wie Brüche auch. Eine Dezimalzahl kann mit „point“ beginnen\n(„fix it for point two six, please“ wird .26, „it's point zero six“ .06), nach Wörtern\nwie for, to, up, at oder is oder am Anfang einer Wendung, wenn die Zahl die Wendung\nbeendet oder „percent“ folgt. Sonst bleibt „point“ ein Wort, wie in „at that point five\npeople left“, ebenso „point five“ allein. Zahlen werden in der Sprache gelesen, in der Sie\ndiktieren, wenn TuxTalk erkennen kann, welche: die, in der Whisper Sie sprechen hörte, die\ngewählte oder die einzige auf Ihrer Sprachliste. Sonst werden sie in Ihrer üblichen\nSprache gelesen.\n{examples_numbers}"
+msgstr "<b>Einstellungen → Text → Zahlen</b>: so, wie das Sprachmodell sie schreibt, als Ziffern\n(„twenty-five chickens“ → 25 chickens) oder als Ziffern ab 10 („three cats“,\n„25 chickens“). Mit Ziffern wird „seven thirty“ nach at zu 7:30 (im Deutschen nach um,\nab, bis oder gegen, im Spanischen nach a las), ebenso eine 7.15, 7.30 oder 7.45, die das\nSprachmodell nach at, by, until, before, after oder around geschrieben hat, nicht aber in\n„sold at 3.15 each“. „Nineteen eighty four“ wird zu 1984,\nund „october fifteenth“ wird october 15th. „One“ und „two“ werden Ziffern, wo sie etwas\nnummerieren oder zählen („test 1“, „number 2“, „2 cats“), und bleiben sonst Wörter\n(„this one“, „one of them“), wie Brüche auch. Eine Dezimalzahl kann mit „point“ beginnen\n(„fix it for point two six, please“ wird .26, „it's point zero six“ .06), nach Wörtern\nwie for, to, up, at oder is oder am Anfang einer Wendung, wenn die Zahl die Wendung\nbeendet oder „percent“ folgt. Sonst bleibt „point“ ein Wort, wie in „at that point five\npeople left“, ebenso „point five“ allein. Zahlen werden in der Sprache gelesen, in der Sie\ndiktieren, wenn TuxTalk erkennen kann, welche: die, in der Whisper Sie sprechen hörte, die\ngewählte oder die einzige auf Ihrer Sprachliste. Sonst werden sie in Ihrer üblichen\nSprache gelesen.\n{examples_numbers}"
 
 #: help/writing.txt
 msgid "### Email and web addresses"
@@ -1253,7 +1250,7 @@ msgstr "### Optional: saubererer Text (Einstellungen → Text)"
 
 #: help/writing.txt
 msgid ""
-"  • <b>Remove \"um\", \"uh\" and accidentally repeated words.</b> Instant, nothing\n"
+"  • <b>Remove \"um\", \"uh\" and repeated words.</b> Instant, nothing\n"
 "    to download. Where \"um\" is a word, in German (\"um 14 Uhr\") and Portuguese\n"
 "    (\"um carro\"), a plain \"um\" stays and \"äh\" and \"ähm\" still go. With a\n"
 "    Whisper model that's when Whisper hears you speak one of those.\n"
@@ -1773,9 +1770,10 @@ msgstr "Halten Sie <b>{hold}</b>, sagen Sie <b>lock screen</b>, loslassen. Die S
 
 #: help/writing.txt
 msgid ""
-"Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE it is saved in\n"
-"Pictures/Screenshots; elsewhere, where your desktop keeps them. GNOME may ask once."
-msgstr "Halten Sie <b>{hold}</b>, sagen Sie <b>take a screenshot</b>, loslassen. Unter KDE wird es\nin Bilder/Bildschirmfotos gespeichert; anderswo dort, wo Ihr Desktop sie ablegt. GNOME\nfragt vielleicht einmal."
+"Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE, and on X11 desktops\n"
+"with no screenshot tool (MATE), it is saved in Pictures/Screenshots; elsewhere, where your\n"
+"desktop keeps them. GNOME may ask once."
+msgstr "Halten Sie <b>{hold}</b>, sagen Sie <b>take a screenshot</b>, loslassen. Unter KDE und auf\nX11-Desktops ohne Bildschirmfoto-Programm (MATE) wird es in Bilder/Bildschirmfotos\ngespeichert; anderswo dort, wo Ihr Desktop sie ablegt. GNOME fragt vielleicht einmal."
 
 #: help/writing.txt
 msgid ""

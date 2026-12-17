@@ -60,8 +60,8 @@ before 0.15.0, so older entries use that name.
   written: "Can I ask you a quick question, Mark?".
 
 - With Numbers as digits, a time Parakeet writes with a dot in English,
-  "at 7.30", is typed with a colon: "at 7:30". Only on the quarter hour
-  after at, by, until, till, before, after or around, and not when it reads
+  "at 7.30", is typed with a colon: "at 7:30". Only at a quarter past, half
+  past or a quarter to, after at, by, until, till, before, after or around, and not when it reads
   as an amount ("sold at 3.15 each", "closed at 2.30", "at 1.30 percent").
 
 - On Ubuntu MATE and other X11 desktops with no screenshot tool TuxTalk can
@@ -86,7 +86,7 @@ before 0.15.0, so older entries use that name.
   is on (Ubuntu), and the welcome screen offered an extension that was
   already running. Thanks to ETH1166 (#66).
 
-- With "Remove um, uh and accidentally repeated words" on, French keeps its
+- With "Remove um, uh and repeated words" on, French keeps its
   "nous nous" and "vous vous" ("Nous nous sommes vus hier"), and "si si"
   stays in French, Spanish and Italian. They were taken for a stutter and
   one of the two went, which changed what was said. Fix self-corrections
@@ -241,6 +241,10 @@ before 0.15.0, so older entries use that name.
 - In the Flatpak, Preferences no longer shows More shortcuts, which the
   desktop's shortcut portal never sets up there, nor the lines under the
   dictation keys it hides.
+
+- Help says TuxTalk's windows come in French, German and Spanish, and
+  that Search Help for … in Preferences takes your words to Help. The
+  hands-free practice run is one step, so its tick shows.
 
 - Notices, tooltips, What's new and the Voice Commands list name the places
   0.29's Preferences has, and say where window commands by app name don't

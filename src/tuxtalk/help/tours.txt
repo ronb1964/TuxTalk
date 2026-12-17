@@ -11,10 +11,8 @@ check: \w
 
 # hands_free: Hands-free
 needs: auto_stop_silence | Double-tap {toggle} for hands-free, in Preferences → Dictation
-## Double-tap and talk
-Click in the practice box. Double-tap <b>{toggle}</b> and wait for the short high beep. Then say <i>"I can talk without holding a key period"</i>.
-## Just stop talking
-Stop talking and wait. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of.
+## Double-tap, talk, stop
+Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>"I can talk without holding a key period"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of.
 check: \w
 
 # voice_editing: Edit by voice
@@ -23,7 +21,7 @@ needs: voice_editing | Voice editing, in Preferences → Labs
 Click in the practice box. Hold <b>{hold}</b> and say <i>"tell him the cabinets are a week late"</i>.
 check: \w
 ## Change it by saying how
-Right away, hold <b>{hold}</b> again and say <i>"edit that, make it friendlier"</i>. A moment later your message is rewritten. Press Ctrl+Z to get the original back.
+Right away, hold <b>{hold}</b> again and say <i>"edit that, make it friendlier"</i>. A moment later your message is rewritten. In your own apps, Ctrl+Z gets the original back (this practice box can't undo).
 check: changed
 ## A tone at the end
 Say the change with the message: hold <b>{hold}</b> and say <i>"tell her the van is ready on Friday, make that formal"</i>. It's typed already rewritten.
