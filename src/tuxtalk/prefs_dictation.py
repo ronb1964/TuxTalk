@@ -17,6 +17,7 @@ from .logger import setup_logger
 from .message_box import message_dialog, show_message
 from .plain_words import listed
 from .prefs_hotkey_test import run_hotkey_test
+from .prefs_key_capture import refusal_for
 from .prefs_speech import SpeechSection
 from .prefs_system_check import UPDATE_HELPER_LABEL
 from .prefs_tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
@@ -453,10 +454,31 @@ class DictationTab(Tab):
             entries = [*entries, (current, current)]
         combo = self._hotkey_combo(label, entries)
         combo.set_active_id(current)
-        combo.connect("changed", lambda c: (
-            self.update_config(setting, c.get_active_id() or ""),
-            self._update_shortcuts_summary()))
+        combo.connect("changed", self._on_shortcut_picked, setting)
         return combo
+
+    def _on_shortcut_picked(self, combo, setting):
+        """A More shortcuts key picked: refused, and the dropdown put back,
+        when a dictation key that worked would stop because the shortcut
+        answers first (prefs_key_capture.refusal_for), as picking the
+        dictation key after the shortcut is refused."""
+        shortcut, before = combo.get_active_id() or "", self.config.get(setting, "")
+        if shortcut == before:
+            return      # put back after a refusal
+        after = {**self.config, setting: shortcut}
+        for key, other, mine in (("hotkey", "toggle_hotkey", tr("{key} is already your hold key")),
+                                 ("toggle_hotkey", "hotkey",
+                                  tr("{key} is already your toggle key"))):
+            dictation_key, beside = self.config.get(key) or "", self.config.get(other) or ""
+            why = shortcut and dictation_key and refusal_for(dictation_key, beside, after)
+            if why and not refusal_for(dictation_key, beside, self.config):
+                combo.popdown()
+                show_message(self.window, Gtk.MessageType.WARNING,
+                             mine.format(key=dictation_key), why)
+                combo.set_active_id(before)
+                return
+        self.update_config(setting, shortcut)
+        self._update_shortcuts_summary()
 
     def _apply_hotkey_fallbacks(self, hotkeys):
         """Select the saved hotkeys. A blank one (first run closed early)
@@ -511,7 +533,6 @@ class DictationTab(Tab):
                         tr("Pick another key, or give the toggle key another one first."))
             return (tr("{key} is already your hold key").format(key=key),
                     tr("Pick another key, or give the hold key another one first."))
-        from .prefs_key_capture import refusal_for
         why = refusal_for(key, other, self.config)
         if not why:
             return None

@@ -473,6 +473,23 @@ def test_a_listed_key_ending_in_the_other_keys_key_is_refused(monkeypatch):
     assert d.config == {"hotkey": "F8", "toggle_hotkey": "Ctrl+F9"}
 
 
+def test_a_shortcut_that_would_answer_before_the_hold_key_is_refused(monkeypatch):
+    """Preferences' shortcut off, Ctrl+Alt+O picked for the hold key, then
+    the shortcut turned on again: both were taken, and the shortcut
+    answered the key first. The other way round was refused already."""
+    d = _keys_tab(monkeypatch, hold="Ctrl+Alt+O")
+    d.config["preferences_hotkey"] = ""
+    d._update_shortcuts_summary = lambda: None
+    shortcut = FakeCombo(("", "Ctrl+Alt+O"))
+    shortcut.active_id = ""
+    shortcut.connect("changed", DictationTab._on_shortcut_picked.__get__(d), "preferences_hotkey")
+
+    shortcut.set_active_id("Ctrl+Alt+O")
+
+    assert d.told == ["Ctrl+Alt+O is already your hold key"]
+    assert shortcut.get_active_id() == "" and d.config["preferences_hotkey"] == ""
+
+
 # --- "Launch at login" must follow the save, not the click ------------------
 
 def test_toggling_launch_at_login_does_not_take_effect_immediately(monkeypatch):

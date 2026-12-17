@@ -3,7 +3,7 @@
   "broad_except": 347,
   "global": 149,
   "import_cycle": 44,
-  "import_inside": 931,
+  "import_inside": 930,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
