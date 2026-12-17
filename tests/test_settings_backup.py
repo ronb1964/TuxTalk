@@ -204,6 +204,25 @@ def test_save_backup_refuses_snippets_load_backup_would(home):
         sb.write_backup(str(home / "b.zip"))
 
 
+def test_save_backup_refuses_empty_settings_as_the_loader_does(home):
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write("# nothing\n")
+    with pytest.raises(sb.BackupError, match="config.toml"):
+        sb.write_backup(str(home / "b.zip"))
+
+
+def test_settings_too_deep_to_write_back_are_turned_away_before_any_change(home):
+    """Logging turned off here meant writing them out again, which raised
+    RecursionError under the lock."""
+    dest = home / "b.zip"
+    deep = "[" + ".".join(["a"] * 600) + "]\nb = 1\n"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": "log_transcripts = true\n" + deep})
+    with pytest.raises(sb.BackupError):
+        sb.restore(sb.read_backup(str(dest)))
+    assert read(config.CONFIG_PATH) == CONFIG_TEXT
+
+
 def test_stats_too_large_to_read_back_are_never_saved(home, monkeypatch):
     monkeypatch.setattr(sb, "_MAX_MEMBER_BYTES", 300)
     set_stats({f"2026-10-{d:02}": day(d) for d in range(1, 29)})

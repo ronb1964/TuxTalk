@@ -478,7 +478,7 @@ def _toml_key(key) -> str:
 
 def settings_text(values: dict) -> str:
     """config.toml's text for *values* ({key: value}), as every process
-    writes it (a backup's restore puts back the file it saved)."""
+    writes it: comments go, and a date or time becomes text."""
     lines = ["# TuxTalk config"]
     lines += [f"{_toml_key(key)} = {_toml_value(value)}" for key, value in values.items()]
     return "\n".join(lines) + "\n"

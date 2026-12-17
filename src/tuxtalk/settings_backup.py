@@ -306,14 +306,16 @@ def _checked(manifest, files, own_copy=False):
 
 def _damaged(name, data):
     """Whether *data*, the file *name* of a backup, can't be read: settings
-    or snippets that aren't TOML (or snippets not a table of them), or
-    anything that isn't UTF-8."""
+    that aren't TOML or hold none, snippets that aren't TOML or not a table
+    of them, or anything that isn't UTF-8."""
     try:
         text = data.decode("utf-8")
         if name in (_SETTINGS, _COMMANDS):
             parsed = _parse_toml(text)
             if name == _COMMANDS:
                 config.snippets_in(parsed)
+            elif not parsed:        # as the loader takes it: an empty file is damaged
+                return True
     except (UnicodeDecodeError, ValueError):
         return True
     return False
@@ -346,10 +348,21 @@ def _fit_here(text, notes):
     off here (a backup made while troubleshooting turned it on with none of
     the warning Preferences gives first), and the device swapped for this
     computer's own when it can't use the backup's (one from an NVIDIA
-    computer, loaded on one without). The rest comes across unchanged."""
+    computer, loaded on one without). Fitted, the rest comes across as
+    Preferences writes it: comments go, dates become text."""
     values, here = _parse_toml(text), _current_settings()
-    fitted = _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes)
-    return settings_schema.settings_text(values) if fitted else text
+    if not _logging_kept_off(values, here, notes) | _device_fitted(values, here, notes):
+        return text
+    try:
+        fitted = settings_schema.settings_text(values)
+    except RecursionError:          # nested past what writing it can follow
+        fitted = None
+    # Escaped, a value can grow past what a copy may hold, and the copy
+    # taken before the next restore would be refused: no way back.
+    if fitted is None or len(fitted.encode("utf-8")) > _MAX_MEMBER_BYTES:
+        raise BackupError(tr("The settings in this backup are damaged ({file}).").format(
+            file=_SETTINGS))
+    return fitted
 
 
 def _logging_kept_off(values, here, notes):
