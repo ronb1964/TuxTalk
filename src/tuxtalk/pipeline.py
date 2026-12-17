@@ -977,6 +977,9 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> str:
         outcome = "failed"
         job.message.add(outcome, None)
     if outcome == "password_field":
+        # The look the refusal started is over before the next phrase's
+        # own: two at once, one gets no answer (atspi_helper).
+        job.message.password_known()
         last_dictation.unsay(job.message, said_before)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
