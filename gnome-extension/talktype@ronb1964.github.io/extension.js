@@ -233,8 +233,9 @@ function isMaximized(w) {
 // (a later one is the person's own resize); *place* must do nothing once
 // the window is where it goes. Another window's wait goes on.
 function placeUnmaximized(w, once, place) {
+    // Said again while it waits: still waiting for the restored size.
+    const wasMaximized = isMaximized(w) || placing.has(w);
     cancelPlacing(w);
-    const wasMaximized = isMaximized(w);
     WINDOW_ACTIONS.unmaximize(w);
     place();
     if (!wasMaximized)

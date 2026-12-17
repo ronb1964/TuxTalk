@@ -189,6 +189,20 @@ def test_snapping_another_window_leaves_the_first_ones_wait():
     assert answer == [[5, 0], [8, 960], [5, 0]]
 
 
+def test_a_snap_said_again_while_waiting_still_waits():
+    """The second snap found it unmaximized and didn't wait: the restored
+    size then undid it."""
+    answer, _logs = run(ENABLED + FOCUSED + """
+        kwrite.maximized = true;
+        ask('snap left');
+        ask('snap right');
+        kwrite.frame = {x: 480, y: 100, width: 960, height: 1048};
+        kwrite.emit('size-changed');
+        t.report(t.shell.placed.map(p => p.slice(0, 2)));
+    """)
+    assert answer == [[5, 0], [5, 960], [5, 960]]
+
+
 def test_snap_moves_the_focused_window_and_no_other():
     answer, _logs = run(ENABLED + FOCUSED + """
         ask('snap left');
