@@ -85,6 +85,14 @@ def send_shortcut(shortcut: str) -> None:
                     "invokeShortcut", "s", (shortcut,))
 
 
+def shortcuts_reachable(timeout: float) -> bool:
+    """Whether kglobalaccel is on the bus: send_shortcut goes out whether
+    or not anything is there to take it. Raises the D-Bus error when
+    there's no bus."""
+    return bool(_call("/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", "s",
+                      (KGLOBALACCEL,), "org.freedesktop.DBus", timeout))
+
+
 def effect_loaded(effect: str, timeout: float) -> bool:
     """Whether KWin's *effect* ("zoom", ...) is on. Raises the D-Bus error
     when KWin can't be reached."""

@@ -29,6 +29,7 @@ import os
 import threading
 from typing import NamedTuple
 
+import dbus
 from gi.repository import Gio
 
 from . import config, desktop_detect, kwin_desktop
@@ -254,11 +255,26 @@ def _kwin_step(shortcut: str) -> bool:
         return False
 
 
+def _kglobalaccel_up() -> bool:
+    """Whether KDE's shortcut service can take a zoom step; why not logged."""
+    try:
+        if kwin_desktop.shortcuts_reachable(_DBUS_TIMEOUT_S):
+            return True
+        log.warning("Desktop zoom: KDE's shortcut service isn't running; the zoom stays owed")
+    except dbus.exceptions.DBusException as e:
+        log.warning(f"Desktop zoom: KDE's shortcut service couldn't be asked: {e}")
+    return False
+
+
 def _kwin_put_back(steps: int) -> int:
     """Step KWin's zoom out *steps* times; how many are still owed. The
     restore file counts down before each step, so a stop at any point
     leaves it owing no more than is still in (one out-step too many would
-    take away a zoom the user had); it goes once none are."""
+    take away a zoom the user had); it goes once none are. Not counted
+    down while kglobalaccel is off the bus: each step would go out to
+    nothing and the zoom stay in."""
+    if steps and not _kglobalaccel_up():
+        return steps
     while steps:
         _owe_kwin(steps - 1)
         if not _kwin_step("view_zoom_out"):

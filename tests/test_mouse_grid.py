@@ -904,6 +904,7 @@ def test_a_zoom_an_earlier_grid_left_on_stops_the_next_grids_click(rig, monkeypa
             kwin.steps.append(shortcut)
         return kwin.answers
     monkeypatch.setattr(desktop_zoom, "_kwin_step", step)
+    monkeypatch.setattr(desktop_zoom, "_kglobalaccel_up", lambda: True)
 
     rig.magnifier = desktop_zoom.KWinZoom(1.2, "proportional")
     act("grid")

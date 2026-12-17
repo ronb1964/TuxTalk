@@ -29,12 +29,15 @@ class FakeKWin:
         self.shortcuts = []
         self.failing = None
         self.calls = 0
+        self.kglobalaccel_up = True
 
     def call(self, path, interface, method, signature, args, service, timeout):
         self.calls += 1
         if method == "isEffectLoaded":
             assert (path, interface, args) == ("/Effects", "org.kde.kwin.Effects", ("zoom",))
             return self.zoom_loaded
+        if method == "NameHasOwner":
+            return self.kglobalaccel_up
         assert (path, method) == ("/component/kwin", "invokeShortcut")
         if self.failing and args[0] == self.failing[0] \
                 and self.shortcuts.count(args[0]) >= self.failing[1]:
@@ -366,6 +369,21 @@ def test_a_failed_put_back_keeps_what_is_still_owed(kwin, caplog):
     zoom.restore()
     assert kwin.shortcuts.count("view_zoom_out") == 6
     assert not os.path.exists(_restore_file())
+
+
+def test_a_put_back_with_kdes_shortcut_service_gone_stays_owed(kwin):
+    """Each step goes out unanswered, so with kglobalaccel off the bus all
+    of them went to nothing, the restore file went, and the grid's click
+    landed on a desktop still zoomed in."""
+    zoom = desktop_zoom.find()
+    zoom.zoom_in()
+    kwin.kglobalaccel_up = False
+    assert zoom.restore() is False
+    assert "view_zoom_out" not in kwin.shortcuts
+    with open(_restore_file(), encoding="utf-8") as f:
+        assert json.load(f)["steps"] == kwin.shortcuts.count("view_zoom_in")
+    kwin.kglobalaccel_up = True
+    assert zoom.restore() is True
 
 
 def test_restore_says_whether_the_zoom_is_back(kwin):
