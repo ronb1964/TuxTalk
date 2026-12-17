@@ -8,14 +8,13 @@ Things I'd like to add or fix, roughly grouped. Nothing here has a date on it. W
 
 From 0.25 on, each release gets one bigger feature, plus fixes and a few small things. This is the order I'm planning, and it can still change:
 
-German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. Next:
+German voice commands came in 0.25, the AI styles (the tone word) in 0.26, learning from your corrections with Spanish voice commands in 0.27, and clicking what you see by its name ("click Save", in TuxTalk Labs) in 0.28. 0.29 went to the basics: faster speech on the processor, fewer lost endings, window commands on more desktops, TuxTalk's windows and Help in French, German and Spanish, and French voice commands as a first try. Next:
 
-1. 0.29 is about the basics rather than one big feature: faster dictation, fewer mistakes, every desktop TuxTalk claims working as well as KDE does, and the bugs you've reported. TuxTalk's windows also come in your desktop's language, following the system locale with English when there's no translation, in French, German and Spanish to start, each checked by a native speaker before it ships. French voice commands come in the same release ("virgule", "à la ligne", "nouveau paragraphe"; Joffrey's full list of phrasings is [here](https://github.com/ronb1964/TuxTalk/discussions/75#discussioncomment-20422572), and he'll look over the French before it ships) ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)).
-2. A history you can search, kept on disk, only if you turn it on.
-3. Formatting mode, in TuxTalk Labs: the AI turns a spoken list into a list, drops repeated words and splits a long dictation into paragraphs, never in a terminal ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)).
-4. Live text out of TuxTalk Labs.
+1. A history you can search, kept on disk, only if you turn it on.
+2. Formatting mode, in TuxTalk Labs: the AI turns a spoken list into a list, drops repeated words and splits a long dictation into paragraphs, never in a terminal ([#73](https://github.com/ronb1964/TuxTalk/discussions/73)).
+3. Live text out of TuxTalk Labs.
 
-Later: wake words. Say "Hey TuxTalk" (or "Okay Tux") and dictation starts with no key, with TuxTalk's own sound and background noise kept out (see Dictation). It's mostly built and worked well in testing, but it waits for a later release so 0.29 can go to the basics first.
+Later: wake words. Say "Hey TuxTalk" (or "Okay Tux") and dictation starts with no key, with TuxTalk's own sound and background noise kept out (see Dictation). It's mostly built and worked well in testing, but it waited so 0.29 could go to the basics first.
 
 Small ones that can ride along with any release: translating what you say into English, and help for quiet or whispered speech.
 
@@ -44,7 +43,7 @@ big ways. Roughly in order:
 
 - [ ] Importable packs of snippets, like a "Linux developer" pack that turns "why do tool" into ydotool and "dee bus" into D-Bus, so people don't have to build their list from scratch. Could grow into a library people send in by pull request.
 - [~] Per-app profiles, picked by the window you're typing into: the tone word applied by itself (casual in a chat app, a proper email in a mail app, plain in a terminal), plus cleanup on or off, paste mode, maybe a different model. Changeable or off per app. Window class only. TuxTalk won't read the screen or take screenshots. Started: terminals get no capital or closing period, and code editors no closing period. Full profiles aren't done.
-- [ ] "Try that again": TuxTalk keeps the sound of the last dictation in memory for a minute or two, and "try that again" hears it again with the bigger model (Whisper Large when you dictate with Parakeet), replacing what it typed. If the speech engine stops partway through a dictation, the words are typed once it's back instead of being lost. Nothing is written to disk.
+- [~] "Try that again": TuxTalk keeps the sound of the last dictation in memory for a minute or two, and "try that again" hears it again with the bigger model (Whisper Large when you dictate with Parakeet), replacing what it typed. Since 0.29, a dictation the speech engine fails on is kept and heard again once it's back, its words put in Recent Dictations (never typed by themselves, since the window may be gone). Still to add: "try that again" itself.
 - [ ] Hooks for developers: a setting that hands each dictation to a program of your choice instead of typing it, a prompt mode for terminals running AI coding tools (full sentences with punctuation, then Enter), and, with history on, a way for an AI assistant to read your recent dictations if you allow it. Start, stop and toggle are already on the command line.
 - [ ] Language quick switch in the tray menu. The setting exists, but only in Preferences.
 - [ ] Ignore background noise that gets transcribed as a word or two (a confidence threshold).
@@ -52,7 +51,7 @@ big ways. Roughly in order:
 - [ ] "Make this bold" and the other formatting commands in plain text boxes too, as Markdown (`**word**` in a GitHub comment or a text editor). Today they press the app's own Ctrl+B, which only word processors have ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)).
 - [ ] Keep both AI models on disk and switch between them, so trying the bigger one doesn't mean deleting the smaller one first ([#52](https://github.com/ronb1964/TuxTalk/discussions/52)), and delete either one, or both, from Preferences to free the space, with each one's size shown. Today turning the AI off leaves it on disk, and only Uninstall removes it.
 
-- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French is planned for 0.29, next to the translated interface ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)).
+- [~] Voice commands in other languages ([#45](https://github.com/ronb1964/TuxTalk/discussions/45), [#46](https://github.com/ronb1964/TuxTalk/discussions/46)). German came in 0.25, with the command language as its own setting. Spanish came in 0.27 as a first try, written without a Spanish speaker yet; Discussion #60 asks for one to check the words. French came in 0.29 as a first try, next to TuxTalk's windows in French ([#75](https://github.com/ronb1964/TuxTalk/discussions/75)).
 - [ ] Start and stop dictation with spoken words ("wake up", "go to sleep"), for people who can't press a key ([#45](https://github.com/ronb1964/TuxTalk/discussions/45)). The microphone would stay on, all on your own computer, so it has to never wake up from a TV or other voices and never miss you in noise. Off unless you turn it on, in TuxTalk Labs first.
 
 ## Audio
@@ -83,7 +82,7 @@ big ways. Roughly in order:
 
 ## First run
 
-- [ ] A short practice at the end of setup, and any time from Help: say a sentence, "new paragraph", "three, no wait, four", fix a word, each checked in a practice box, so people find more than the basics. It doubles as the check that text really lands in another window (there's a hotkey test, not a typing one). Skippable, never shown twice.
+- [~] A short practice at the end of setup, and any time from Help. Show me tours came in 0.29 (first dictation, hands-free, editing by voice, each with a practice box). Still to add: "three, no wait, four" and fixing a word. It doubles as the check that text really lands in another window (there's a hotkey test, not a typing one). Skippable, never shown twice.
 - [ ] A short summary of the computer at setup: graphics card, processor, memory, free space, and what's recommended for it. TuxTalk shares the computer with a browser and everything else, so a recommendation always leaves room to spare.
 - [~] Check free space and memory before the big downloads, and say plainly what won't fit and why. Free space is checked before every download since 0.27; memory isn't checked before a download yet.
 - [ ] A "What this computer can do" place in Preferences: each optional feature shows it fits, or why not, with a hint like "with 8 GB of memory you could use the AI".

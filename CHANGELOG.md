@@ -61,8 +61,9 @@ before 0.15.0, so older entries use that name.
 
 - With Numbers as digits, a time Parakeet writes with a dot in English,
   "at 7.30", is typed with a colon: "at 7:30". Only at a quarter past, half
-  past or a quarter to, after at, by, until, till, before, after or around, and not when it reads
-  as an amount ("sold at 3.15 each", "closed at 2.30", "at 1.30 percent").
+  past or a quarter to, after at, by, until, till, before, after or around,
+  and not when it reads as an amount ("sold at 3.15 each", "closed at
+  2.30", "at 1.30 percent").
 
 - On Ubuntu MATE and other X11 desktops with no screenshot tool TuxTalk can
   use, "take a screenshot" and "take a screenshot of this window" now save

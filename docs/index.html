@@ -228,7 +228,7 @@
       <div class="say-row" role="row">
         <p class="heard" role="cell">"I have three cats and twenty five chickens"</p>
         <svg role="presentation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-        <p class="typed" role="cell">I have 3 cats and 25 chickens.<small>with Write numbers as digits turned on</small></p>
+        <p class="typed" role="cell">I have 3 cats and 25 chickens.<small>with Numbers set to As digits</small></p>
       </div>
       <div class="say-row" role="row">
         <p class="heard" role="cell">"git status", in a terminal</p>
@@ -398,6 +398,8 @@
       <div><h3>Dictate without the clipboard</h3><p>If you'd rather your dictations never pass through the clipboard, pick Keystroke Typing (No Clipboard) in Preferences, Text, Fine-tuning, and TuxTalk types every letter instead. The one thing it can't type is a character your keyboard layout doesn't have, like an emoji. Voice editing in Labs still copies the text you select to read it, then puts your clipboard back. Christian Reiß asked for this one.</p></div>
       <div><h3>Help you can search</h3><p>Type in the box at the top of Help, or just start typing, and you get every card and voice command that matches, with your own keys in them. Help's sorted by situation, so this is how you find a feature you only know by its name.</p></div>
       <div><h3>Preferences you can search</h3><p>Not sure which tab a setting is on? Type in the box at the top of Preferences, or press Ctrl+F, and you get every setting that matches, with where it is and what it does. Pick one and Preferences opens that tab, opens the fold it's in and lights the setting up for a couple of seconds. Ctrl+Alt+O opens Preferences from any window, ready to type.</p></div>
+      <div><h3>Show me</h3><p>Not sure how something works? A Show me button beside the setting, or in Help, opens a short practice run with a box TuxTalk types into: your first dictation, hands-free, editing by voice. After an update, a What's new window shows once, with a button to try each new thing.</p></div>
+      <div><h3>In your language</h3><p>TuxTalk's windows, menus and Help come in French, German and Spanish, following your desktop's language, with English where a text isn't translated yet.</p></div>
       <div><h3>It tells you why</h3><p>If a dictation can't be typed into a window, TuxTalk says why and what fixes it instead of just doing nothing.</p></div>
       <div><h3>Report a Problem</h3><p>Help, Problems has a button that puts together what I'd ask you for anyway, your system and settings, the end of TuxTalk's log and the hotkey helper's own log. Your username's taken out and none of what you dictated is in it. You see all of it first, then you can copy it or save it, or open a GitHub issue with it already filled in. Nothing gets sent unless you do that yourself.</p></div>
       <div><h3>No tray? Still works</h3><p>On a desktop with no system tray, like plain GNOME, opening TuxTalk from your apps brings up its menu in a small window.</p></div>
@@ -542,8 +544,13 @@
         <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk#fedora--rhel-dnf-repository" target="_blank" rel="noopener">Details</a>
       </div>
       <div class="dl-row">
-        <div><h3>.rpm</h3><p class="for">openSUSE, or Fedora without the repository</p></div>
+        <div><h3>.rpm</h3><p class="for">Fedora without the repository</p></div>
         <div class="cmd"><code>sudo dnf install ./tuxtalk-*.x86_64.rpm</code><button class="copy" type="button">Copy</button></div>
+        <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+      <div class="dl-row">
+        <div><h3>.rpm on openSUSE</h3><p class="for">openSUSE Tumbleweed and Leap</p></div>
+        <div class="cmd"><code>sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk && sudo zypper install ./tuxtalk-*.x86_64.rpm</code><button class="copy" type="button">Copy</button></div>
         <a class="btn btn-main" href="https://github.com/ronb1964/TuxTalk/releases/latest" target="_blank" rel="noopener">Download</a>
       </div>
       <div class="dl-row">
@@ -574,8 +581,8 @@
 
     <div class="prose" id="uninstall" style="margin-top:64px">
       <h3>Uninstalling</h3>
-      <p>Open Preferences, go to Updates &amp; Backup and click <strong>Uninstall TuxTalk&hellip;</strong> at the bottom. It takes out TuxTalk and everything it set up on your computer: the program, the hotkey helper and the typing permission, its own downloads (the graphics and AI engines and the CUDA libraries), starting at login, its menu entry and the GNOME extension, and it turns your desktop's accessibility off again if TuxTalk turned it on. It may ask for your password once. The speech and AI models sit in a download folder other apps can share, so they go only if you tick that box too. Your settings and word list stay unless you tick the box to delete them.</p>
-      <p>If TuxTalk won't open, the same thing runs from a terminal. For the AppImage it's <code>~/AppImages/TuxTalk.AppImage --uninstall</code>, and for the .deb, .rpm and AUR:</p>
+      <p>Open Preferences, go to the System tab and click <strong>Uninstall TuxTalk&hellip;</strong> at the bottom. It takes out TuxTalk and everything it set up on your computer: the program, the hotkey helper and the typing permission, its own downloads (the graphics and AI engines and the CUDA libraries), starting at login, its menu entry and the GNOME extension, and it turns your desktop's accessibility off again if TuxTalk turned it on. It may ask for your password once. The speech and AI models sit in a download folder other apps can share, so they go only if you tick that box too. Your settings and word list stay unless you tick the box to delete them.</p>
+      <p>If TuxTalk won't open, the same thing runs from a terminal. For the AppImage it's <code>~/AppImages/TuxTalk.AppImage --uninstall</code> (installed with appimg, the AppImage where appimg keeps it), and for the .deb, .rpm and AUR:</p>
     </div>
     <div class="cmd" style="max-width:62ch;margin-top:14px"><code>tuxtalk --uninstall</code><button class="copy" type="button">Copy</button></div>
     <div class="prose" style="margin-top:14px">

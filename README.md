@@ -163,7 +163,7 @@ I'm Ron, and I don't write code. TuxTalk is written by Claude, Anthropic's AI, a
 
 I know what a lot of people think of AI-written apps, and plenty of the time they've earned it. Thing is, I don't want TuxTalk to be one of those. Keeping the code clean matters to me as much as the app working. That means nothing left lying around that isn't used, no two pieces of code doing the same job, comments that explain why something is there, and a [written checklist](CLAUDE.md#code-a-human-reviewer-would-respect--every-change) every change has to meet before it goes in. The goal is that an experienced developer can open any file and think it's well put together, not just that it happens to work.
 
-And it's not only my word. Over 10,000 automated tests run on every change. Before a release it gets tested in virtual machines on Ubuntu, Linux Mint, Fedora Silverblue, Fedora KDE, Zorin, Pop!_OS, openSUSE Tumbleweed, Debian and CachyOS (on Hyprland and on Sway), plus Nobara, which I use it on every day. The hotkey helper had a security review from another developer, guelz, who went on to contribute a feature too. If you read the code and something looks off, open an issue. I'd rather hear it.
+And it's not only my word. Over 10,000 automated tests run on every change. Before a release it gets tested in virtual machines on Ubuntu, Linux Mint, Fedora Silverblue, Fedora KDE, Zorin, Pop!_OS, openSUSE Tumbleweed, Debian, Kubuntu, Ubuntu MATE and CachyOS (on Hyprland and on Sway), plus Nobara, which I use it on every day. The hotkey helper had a security review from another developer, guelz, who went on to contribute a feature too. If you read the code and something looks off, open an issue. I'd rather hear it.
 
 There's more about who's behind TuxTalk on the [About page](https://tuxtalk.app/about.html).
 
@@ -354,7 +354,7 @@ If TuxTalk won't open, the same thing runs from a terminal:
 
 ```bash
 tuxtalk --uninstall                          # .deb, .rpm and AUR
-~/AppImages/TuxTalk.AppImage --uninstall     # AppImage
+~/AppImages/TuxTalk.AppImage --uninstall     # AppImage (with appimg, the AppImage where appimg keeps it)
 ```
 
 Removing only the package (`sudo apt remove tuxtalk`, `sudo dnf remove tuxtalk`,
@@ -444,8 +444,8 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **See the words while you talk (Labs).** A box by the recording indicator shows what you've said so far, on a graphics card. Or pick Type at pause instead, and each phrase is typed as soon as you pause.
 - **Corrections.** Say "no wait", "scratch that", "I mean" or "actually" and the optional AI fixes it. A separate setting with no AI drops "um", "uh" and stutters. The AI is Qwen3.5-4B, a one-time 2.8 GB download that needs about 3 GB of memory while it's on. On a computer with less than 12 GB of memory TuxTalk picks the smaller Qwen2.5-1.5B instead (1.1 GB, about 1.5 GB of memory, but it makes more mistakes when it rewrites), and Preferences, Text, Fine-tuning lets you pick either. With only the other model downloaded, TuxTalk offers yours once.
 - **Voice commands.** "comma", "period", "new paragraph", "undo last word", "delete last three sentences" and more. See the full list below.
-- **Voice commands in German.** Set Voice commands in to Deutsch (Preferences → Dictation → Change model or device) and say "Komma", "neue Zeile", "Enter drücken" or "das letzte Wort löschen", the verb last or first. English commands keep working beside them, and the command language is its own setting, apart from the language you dictate. A new install set up for German starts with them on.
-- **Voice commands in Spanish, a first try.** Set Voice commands in to Español (first try) and say "coma", "punto", "dos puntos", "abre interrogación" … "cierra interrogación", "nueva línea", "punto y aparte" or "pulsa intro". It covers punctuation, line breaks, Enter and Tab only, and it was written without a Spanish speaker yet, so if a word sounds wrong, say so in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60).
+- **Voice commands in German.** Set Voice commands in to Deutsch (Preferences → Dictation → Language) and say "Komma", "neue Zeile", "Enter drücken" or "das letzte Wort löschen", the verb last or first. English commands keep working beside them, and the command language is its own setting, apart from the language you dictate. A new install set up for German starts with them on.
+- **Voice commands in Spanish, a first try.** Set Voice commands in to Español (first try) and say "coma", "punto", "dos puntos", "abre interrogación" … "cierra interrogación", "nueva línea", "punto y aparte" or "pulsa intro". It covers most punctuation, line breaks, Enter and Tab only, and it was written without a Spanish speaker yet, so if a word sounds wrong, say so in [Discussion #60](https://github.com/ronb1964/TuxTalk/discussions/60).
 - **Voice commands in French, a first try.** Set Voice commands in to Français (first try) and say "virgule", "point d'interrogation", "à la ligne", "ouvrez les guillemets" … "fermez les guillemets" or "appuie sur entrée", with French spacing before ; : ! and ?. It's from a French speaker's list and covers punctuation, line breaks, Enter and Tab only; if a word sounds wrong, say so in [Discussion #75](https://github.com/ronb1964/TuxTalk/discussions/75).
 - **Windows in French, German and Spanish.** TuxTalk follows your desktop's language: the menu, Preferences, every window and message, the Voice Commands list and Help. A text with no translation yet shows in English.
 - **Email and web addresses.** "john at gmail dot com" types john@gmail.com, and "github dot com" types github.com. Said on its own, an address gets no period after it. Only the word right before "at" is the name; say the marks in a longer one: "john dot doe at gmail dot com" types john.doe@gmail.com, and "underscore" and "no space" work the same way ("john no space doe" is johndoe).
@@ -477,7 +477,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Tells you why when it can't type.** If a dictation can't be typed into the window, TuxTalk says why and what fixes it.
 - **Private.** Everything runs on your computer, and what you dictate is never written to a log unless you turn that on for troubleshooting. Keystroke Typing (No Clipboard) keeps it off the clipboard too.
 - **GNOME extension.** A native panel menu on GNOME that also draws the recording indicator, sharp on a scaled screen, and sets the clipboard itself, so pasting doesn't flash a window. A tray icon everywhere else.
-- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage, or through your AUR helper on Arch.
+- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command).
 
 ---
 
