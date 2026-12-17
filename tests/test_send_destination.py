@@ -146,6 +146,33 @@ def test_a_phrase_refused_in_a_password_field_isnt_sent_without_it(chat, keyboar
     assert ENTER not in keyboard.typed_keys()
 
 
+def test_a_mark_refused_for_a_password_field_keeps_the_next_phrase_out(chat, keyboard,
+                                                                       monkeypatch):
+    """The held period refused before its line, the focus in a login field
+    for a moment, then back: the phrase after it was typed as usual."""
+    focus, heard, typed, notices = chat
+    monkeypatch.setattr(live, "chunk_context_marks", True)
+    monkeypatch.setattr(service_notices, "password_field_refused", lambda beeps: None)
+    heard.append("My password is.")
+    dictate("middle")
+    field = {"password": False}
+    monkeypatch.setattr(focused_window, "is_password", lambda **k: field["password"])
+    inject = delivery.inject_text
+
+    def refused_at_the_mark(text, mode, *a, message=None, **k):
+        if text.strip() != ".":
+            return inject(text, mode, *a, message=message, **k)
+        field["password"] = True
+        message.add("password_field", None)
+        message.password_known()
+        field["password"] = False
+        return "password_field"
+    monkeypatch.setattr(delivery, "inject_text", refused_at_the_mark)
+    heard.extend(["swordfish", "My password is. Swordfish"])
+    dictate("middle")
+    assert not any("wordfish" in text for text, _ in typed)
+
+
 def test_a_pause_at_the_end_in_the_same_window_types_the_mark_and_sends(chat, keyboard,
                                                                         monkeypatch):
     focus, heard, typed, notices = chat

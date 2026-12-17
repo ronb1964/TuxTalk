@@ -674,12 +674,8 @@ def _before_the_words(raw: str, audio_f32, job: _Job):
     # between the boxes. A command that types nothing (a click, "open
     # Firefox") goes ahead: it may be how a voice user leaves the box.
     in_password = _in_password(job.message)
-    if in_password:
-        job.message.held_mark, job.message.held_cue = None, ""
-        job.message.sentence_audio = []
-        if not key_only and not voice_actions.types_nothing(raw):
-            notices.password_field_refused(job.beeps_on)
-            return None, True
+    if in_password and _refused_for_password(raw, key_only, job):
+        return None, True
 
     # Chunked dictation: the chunk before this one held back its final
     # mark; decide it now, before a command acts on what was typed.
@@ -694,7 +690,23 @@ def _before_the_words(raw: str, audio_f32, job: _Job):
         elif not key_only:
             raw = type_at_pause.resolve_boundary(job.message, audio_f32, job.language,
                                                  job.injection_mode, raw, job.auto_period)
+            # Its mark refused for a password field the focus moved to
+            # meanwhile (Message.add): this phrase is said there too.
+            if job.message.password_known() and _refused_for_password(raw, key_only, job):
+                return None, True
     return raw, in_password
+
+
+def _refused_for_password(raw: str, key_only, job: _Job) -> bool:
+    """Said into a password field: drop what Type at pause holds for the
+    sentence, and whether the words are refused, saying so. A spoken key
+    alone, or a command that types nothing, goes ahead."""
+    job.message.held_mark, job.message.held_cue = None, ""
+    job.message.sentence_audio = []
+    if key_only or voice_actions.types_nothing(raw):
+        return False
+    notices.password_field_refused(job.beeps_on)
+    return True
 
 
 def _ran_as_command(raw: str, job: _Job) -> bool:

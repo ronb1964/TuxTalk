@@ -126,6 +126,10 @@ class Message:
             self.to = landed
         self.has_words = True
         self.complete = self.complete and outcome == "ok"
+        if outcome == "password_field":
+            # Refused by the quick check before a line: a full look decides
+            # whether it counts for the recording (pipeline._in_password).
+            self.look_for_password()
 
     def start_over(self) -> None:
         """Enter or Tab ended it: what's typed next is a new message."""
