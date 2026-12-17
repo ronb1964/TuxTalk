@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- With your desktop's animations turned off, the splash at first run no
+  longer glows up or fades out.
+
 - An open Voice Commands window shows the key you just set for it in its
   tip, not the old one.
 

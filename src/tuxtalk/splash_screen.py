@@ -162,11 +162,16 @@ class SplashScreen:
     def show_and_fade(self, callback):
         """Show the splash, then fade it out and call *callback* (no arguments)
         once it has gone. A splash closed early (Alt+F4 under some window
-        managers) calls it too: the welcome screen waits on it."""
+        managers) calls it too: the welcome screen waits on it. With the
+        desktop's animations off it shows at full glow and closes at once
+        after the hold."""
         self.window.connect("destroy", self._on_destroy, callback)
         self.window.set_opacity(0.0)
         self.window.show_all()
-        GLib.timeout_add(100, self._animate_glow)
+        if animations_on():
+            GLib.timeout_add(100, self._animate_glow)
+        elif self.image_widget:
+            self.image_widget.get_style_context().add_class(f'glow-{_FULL_GLOW}')
         # Held for 2.5 s at full while the glow grows, then faded out.
         fade_in(self.window,
                 lambda: GLib.timeout_add(2500, lambda: self._fade_out(1.0)))
@@ -176,7 +181,7 @@ class SplashScreen:
         the splash."""
         if self._stop_glow:         # closed already
             return
-        opacity -= 0.05
+        opacity = opacity - 0.05 if animations_on() else 0.0
         self.window.set_opacity(opacity)
         if opacity > 0.0:
             GLib.timeout_add(25, lambda: self._fade_out(opacity))

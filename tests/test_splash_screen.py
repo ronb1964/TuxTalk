@@ -64,3 +64,17 @@ def test_the_fade_in_reaches_full_opacity_then_goes_on(monkeypatch):
         assert done == [pytest.approx(1.0, abs=0.01)]
     finally:
         window.destroy()
+
+
+def test_with_animations_off_the_splash_neither_glows_nor_fades_out(monkeypatch):
+    """Reduced motion on, the splash still grew its glow and faded out over
+    half a second; it shows at full glow and closes after the hold, its
+    callback run once."""
+    monkeypatch.setattr(ss, "animations_on", lambda: False)
+    steps, done = [], []
+    monkeypatch.setattr(ss.GLib, "timeout_add", lambda ms, fn: steps.append(ms) or fn())
+    monkeypatch.setattr(ss.GLib, "idle_add", lambda fn: fn())
+    splash = ss.SplashScreen()
+    splash.show_and_fade(lambda: done.append(True))
+    assert steps == [2500]
+    assert done == [True]
