@@ -5541,8 +5541,8 @@ msgid "Delete all usage stats and start counting from zero"
 msgstr "Effacer toutes les statistiques et recommencer à zéro"
 
 #: prefs_stats.py
-msgid "Only these numbers are kept, on this computer. TuxTalk never saves what you said."
-msgstr "Seuls ces chiffres sont gardés, sur cet ordinateur. TuxTalk n'enregistre jamais ce que vous avez dit."
+msgid "Only these numbers are kept, on this computer: the stats hold none of what you said."
+msgstr "Seuls ces chiffres sont gardés, sur cet ordinateur : les statistiques ne contiennent rien de ce que vous avez dit."
 
 #: prefs_stats.py
 msgid "Your stats file couldn't be read, so nothing is being counted. Reset Stats below starts it fresh."
