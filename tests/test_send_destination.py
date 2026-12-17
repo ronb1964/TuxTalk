@@ -838,6 +838,21 @@ def test_a_pause_then_press_enter_alone_in_a_password_field_logs_in(chat, keyboa
     assert keyboard.typed_keys() == [ENTER] and notices == []
 
 
+def test_a_password_field_earlier_in_the_recording_doesnt_send_another_window(
+        chat, keyboard, monkeypatch):
+    """A phrase refused in a password field, then a click into the other
+    Brave window's unsent draft and "press enter": it was sent."""
+    focus, heard, typed, notices = chat
+    monkeypatch.setattr(live, "press_enter_after", False)
+    heard.append("See you at noon.")
+    dictate("middle")
+    rs.state.current.message.password_seen = True
+    focus[:] = SECOND
+    heard.append("press enter")
+    dictate("last")
+    assert keyboard.events == [] and notices == [send_countdown.SWITCHED_WINDOW_NOTICE]
+
+
 def test_a_click_while_the_pause_is_heard_again_keeps_its_mark_out_of_the_other_window(
         chat, keyboard, monkeypatch):
     """Type at pause hears the end of a phrase again with the start of the

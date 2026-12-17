@@ -883,10 +883,13 @@ def _end_of_sentence(words: _Words, audio_f32, job: _Job) -> _Words:
 
 
 def _press_alone(said: str, in_password: bool, job: _Job) -> None:
-    """Only "press enter" or "press tab" was said: press it."""
+    """Only "press enter" or "press tab" was said: press it. Where the words
+    went, unless it's into the password field there now (a login): a field
+    the recording found earlier says nothing about this window."""
     if job.chunk_role != "middle":
         beeps.beep(job.beeps_on, *READY_BEEP)
-    press_said(said, job.chunk_role, after_words=job.message.has_words and not in_password,
+    logging_in = in_password and focused_window.is_password()
+    press_said(said, job.chunk_role, after_words=job.message.has_words and not logging_in,
                message=job.message)
 
 
@@ -938,7 +941,10 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> str:
         outcome = "failed"
         job.message.add(outcome, None)
     if outcome == "password_field":
-        job.message.password_seen = True
+        # Noted for the recording's later phrases only once the full check
+        # agrees: the quick one before each line can take a background
+        # window's field for the focused one (atspi_helper).
+        _in_password(job.message)
         last_dictation.unsay(job.message, said_before)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)

@@ -88,8 +88,9 @@ class Message:
     # read: where the dictation starts and ends, for correction_watch. Kept
     # in memory only.
     edges: tuple | None = field(default=None, repr=False)
-    # It was said into a password field, as a look found (look_for_password,
-    # live text's): a field left before its words are typed still gets
+    # It was said into a password field, as a full check found (the looks,
+    # live text's, the check before typing, pipeline._in_password; never a
+    # quick one): a field left before its words are typed still gets
     # nothing, nor Recent Dictations its words. Never set back for the
     # recording's later phrases.
     password_seen: bool = False

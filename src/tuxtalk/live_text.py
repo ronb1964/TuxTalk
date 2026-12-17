@@ -33,11 +33,10 @@ hold up the dictation's own transcription just the same.
 Words said into a password field don't show: the check that keeps them
 from being typed (focused_window.is_password) runs before and after every
 read, and once it has found one, that dictation isn't read again, even
-after the cursor leaves the field. One case gets past it: a recording
-started in a password field while the worker is still typing the one
-before gets no read, so no check, and if the cursor is in an ordinary
-field by its first read, that audio shows. Typing has the same gap: it
-checks the field only when it types, not where the recording started.
+after the cursor leaves the field. Nor is a recording the look as it
+started found in one (Message.look_for_password). The quick check before
+showing only hides the words: it can take a background window's field for
+the focused one, so a full look decides for the recording.
 """
 import threading
 import time
@@ -366,10 +365,12 @@ def _may_show(dictation, budget=None):
     focus has gone since."""
     if dictation.rec.message.password_seen or focused_window.is_password(budget):
         if budget is None:
-            # A field left before it's typed gets nothing either. Not from
-            # the quick recheck, whose budget can take a background
-            # window's field for the focused one (atspi_helper).
+            # A field left before it's typed gets nothing either.
             dictation.rec.message.password_seen = True
+        elif not dictation.rec.message.password_seen:
+            # The quick recheck can take a background window's field for
+            # the focused one (atspi_helper): the full look decides.
+            dictation.rec.message.look_for_password()
         _stop_reading(dictation)
         return False
     if x11_desktop.popup_ends_show_desktop():

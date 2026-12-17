@@ -329,6 +329,37 @@ def test_a_password_field_found_at_one_phrase_counts_for_the_next(desktop):
     assert pipeline._in_password(message)
 
 
+def test_a_field_found_just_before_typing_counts_for_the_next_phrase(desktop, monkeypatch):
+    """Found by the check right before the words were typed, then the focus
+    moved on: the recording's next phrase went into the new field."""
+    desktop["answers"] = [False, False, True]
+    dictate(monkeypatch, said="my secret is")
+    dictate(monkeypatch, said="swordfish")
+    assert desktop["typed"] == [] and desktop["history"] == []
+
+
+def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, monkeypatch):
+    """Its 50 ms can take a background browser's login field for the
+    focused one: one line refused made every later phrase refused too."""
+    quick = [True]
+    monkeypatch.setattr(atspi_helper, "focused_is_password",
+                        lambda budget, *a: budget == atspi_helper.RECHECK_BUDGET_S
+                        and bool(quick) and quick.pop())
+    typing = keyboard_output.output_backend()
+
+    class CheckedEachLine:
+        def typeable(self, text):
+            return text
+
+        def type_text(self, text):
+            keyboard_output.refuse_password_field()
+            return typing.type_text(text)
+    monkeypatch.setattr(keyboard_output, "output_backend", CheckedEachLine)
+    dictate(monkeypatch, said="first part")
+    dictate(monkeypatch, said="second part")
+    assert quick == [] and desktop["typed"] == ["Second part. "]
+
+
 @pytest.mark.parametrize("answers, counted", [([], 1), ([False, False, False, True], 0)])
 def test_only_a_typed_dictation_counts_toward_the_languages_question(desktop, monkeypatch,
                                                                      answers, counted):
@@ -1229,7 +1260,23 @@ def test_live_texts_quick_recheck_doesnt_make_the_recording_private(desktop, mon
     """Its 50 ms budget can take a background browser's login field for the
     focused one: counted, the whole dictation was dropped."""
     from tuxtalk import live_text
+    monkeypatch.setattr(atspi_helper, "focused_is_password",
+                        lambda budget, *a: budget == atspi_helper.RECHECK_BUDGET_S)
+    monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
+    rec = rs.state.current
+    assert live_text._may_show(types.SimpleNamespace(rec=rec), atspi_helper.RECHECK_BUDGET_S) \
+        is False
+    assert not rec.message.password_known()
+
+
+def test_a_password_field_live_texts_quick_recheck_finds_is_looked_at_fully(desktop,
+                                                                          monkeypatch):
+    """Moved into a password field mid-recording and out again before
+    letting go: the quick recheck hid the words but nothing noted the field,
+    and the recording was typed and kept."""
+    from tuxtalk import live_text
+    message = rs.state.current.message
     desktop["password"] = True
     monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
-    assert live_text._may_show(types.SimpleNamespace(rec=rs.state.current), 0.05) is False
-    assert not rs.state.current.message.password_seen
+    live_text._may_show(types.SimpleNamespace(rec=rs.state.current), 0.05)
+    assert message.password_known()
