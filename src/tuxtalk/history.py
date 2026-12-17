@@ -33,7 +33,7 @@ _no_folder = FailureNotes()
 # The entries add_older put in since the service started, and when each was
 # kept, while they're listed and not said again: where the next one goes
 # among them.
-# Keyed by _key, so no words are kept here once they're out of the list.
+# Keyed by _key, a digest, so the words themselves are never kept here.
 _came_back: dict[bytes, int] = {}
 
 MAX_ENTRIES = 20
@@ -113,14 +113,27 @@ def _take_lock(wait_s):
 
 def get_entries():
     """Recent dictations, newest first. Never raises."""
+    return _read_entries() or []
+
+
+def _read_entries():
+    """The list as saved, or None when the file is there but can't be read
+    (logged): a change then mustn't write over it as if it were empty. A
+    damaged one reads as empty, so the next dictation starts it afresh."""
     path = history_path()
     if path is None:
         return []
     try:
         with open(path, encoding="utf-8") as f:
             entries = json.load(f)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return []
+    except ValueError:
+        logger.warning("Recent Dictations: the list was damaged; starting it afresh")
+        return []
+    except OSError as e:
+        logger.error(f"Recent Dictations: the list couldn't be read ({e.strerror})")
+        return None
     # Valid JSON of another shape (null, a number) reads as none: a
     # TypeError here would fail every dictation, which saves before typing.
     if not isinstance(entries, list):
@@ -146,7 +159,10 @@ def add_entry(text, replaces=None):
 
     def make():
         _came_back.pop(_key(text), None)    # said again: the newest, as said
-        entries = [text] + [e for e in get_entries() if e != text and e != old]
+        listed = _read_entries()
+        if listed is None:
+            return False
+        entries = [text] + [e for e in listed if e != text and e != old]
         _keep_only_listed(entries)
         return _save(entries)
     _change(make, LOCK_WAIT_S)
@@ -164,9 +180,9 @@ def add_older(text, still_wanted, kept_at: int) -> bool:
 
     def make():
         """Under the lock: put it in its place; whether it's there."""
-        if not still_wanted():
+        entries = _read_entries() if still_wanted() else None
+        if entries is None:
             return False
-        entries = get_entries()
         if entries[:1] == [text]:
             return True
         entries = [e for e in entries if e != text]
@@ -205,7 +221,10 @@ def forget(text, put_back=""):
     text, put_back = _clean(text), _clean(put_back)
 
     def make():
-        entries = get_entries()
+        entries = _read_entries()
+        if entries is None:     # it may be there: none of the list is kept
+            _drop_all()
+            return
         if text not in entries:
             return
         entries = [e for e in entries if e != text]

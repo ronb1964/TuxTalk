@@ -261,7 +261,7 @@ def test_clear_history_is_not_undone_by_a_dictation_finishing_meanwhile(monkeypa
     import threading
     import time
     history.add_entry("something private")
-    read_list = history.get_entries
+    read_list = history._read_entries
     cleared = threading.Event()
 
     def read_while_someone_clears():
@@ -270,9 +270,9 @@ def test_clear_history_is_not_undone_by_a_dictation_finishing_meanwhile(monkeypa
         clearing.start()
         time.sleep(0.2)             # Clear History, while the dictation is saved
         return entries
-    monkeypatch.setattr(history, "get_entries", read_while_someone_clears)
+    monkeypatch.setattr(history, "_read_entries", read_while_someone_clears)
     history.add_entry("the newest dictation")
-    monkeypatch.setattr(history, "get_entries", read_list)
+    monkeypatch.setattr(history, "_read_entries", read_list)
     assert cleared.wait(5)
     assert "something private" not in history.get_entries()
 
@@ -427,3 +427,34 @@ def test_a_lone_surrogate_in_the_file_doesnt_stop_dictation(monkeypatch):
         f.write('["\\ud800"]')
     history.add_entry("hello there")
     assert history.get_entries()[0] == "hello there"
+
+
+
+def _unreadable(monkeypatch):
+    """Reading the list fails as a disk error would; writing still works."""
+    real_open = open
+
+    def opened(path, *a, **k):
+        if str(path) == history.history_path() and not a:
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, *a, **k)
+    monkeypatch.setattr("builtins.open", opened)
+
+
+def test_a_list_that_cant_be_read_isnt_written_over(monkeypatch):
+    """A read that failed (not a missing file) looked like an empty list,
+    and the next dictation saved over all the others."""
+    history.add_entry("first")
+    with monkeypatch.context() as m:
+        _unreadable(m)
+        history.add_entry("second")
+    assert history.get_entries() == ["first"]
+
+
+def test_a_refused_dictation_in_a_list_that_cant_be_read_takes_it_all(monkeypatch):
+    """forget() read it as empty, so the password said there was 'not in it'."""
+    history.add_entry("swordfish")
+    with monkeypatch.context() as m:
+        _unreadable(m)
+        history.forget("swordfish")
+    assert history.get_entries() == []
