@@ -488,7 +488,9 @@ def end_in_a_pause(message, beeps_on, auto_space, auto_period, injection_mode,
     enter_sends = live.press_enter_after and not why_no_automatic_enter(
         focused_window.acts_as(focused_window.window_class()))
     cut_off = _cut_off(message, enter_sends)
-    sends = enter_sends and message.has_words and message.complete
+    # A phrase refused for a password field isn't in, though nothing of it
+    # was delivered to say so (pipeline._still_wanted).
+    sends = enter_sends and message.has_words and message.complete and not message.password_seen
     if sends and not cut_off:
         flush_boundary(message, auto_period, False, injection_mode, language)
         if message.cancelled:

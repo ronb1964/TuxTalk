@@ -129,6 +129,23 @@ def test_a_pause_then_another_window_of_the_app_gets_neither_mark_nor_enter(chat
     assert keyboard.events == [] and notices == [send_countdown.SWITCHED_WINDOW_NOTICE]
 
 
+def test_a_phrase_refused_in_a_password_field_isnt_sent_without_it(chat, keyboard,
+                                                                   monkeypatch):
+    """"I agree", then "except Friday" refused for a password field, back to
+    the chat, and the recording ends in a pause: "I agree" was sent."""
+    focus, heard, typed, notices = chat
+    monkeypatch.setattr(live, "chunk_context_marks", True)
+    heard.append("I agree.")
+    dictate("middle")
+    # Found by the check right before its words were typed, then gone.
+    monkeypatch.setattr(service_notices, "refuse_password_field", lambda beeps: True)
+    heard.append("except Friday.")
+    dictate("middle")
+    monkeypatch.setattr(service_notices, "refuse_password_field", lambda beeps: False)
+    dictate("last", audio=False)
+    assert ENTER not in keyboard.typed_keys()
+
+
 def test_a_pause_at_the_end_in_the_same_window_types_the_mark_and_sends(chat, keyboard,
                                                                         monkeypatch):
     focus, heard, typed, notices = chat
