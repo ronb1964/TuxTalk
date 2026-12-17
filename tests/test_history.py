@@ -49,6 +49,28 @@ def test_repeating_a_dictation_moves_it_to_the_top_instead_of_duplicating():
     assert history.get_entries() == ["one", "two"]
 
 
+def test_one_that_came_back_then_said_again_is_the_newest_as_said(monkeypatch):
+    """A recording heard again (A), then A said again, then one kept after
+    A's and heard again (B): B went above A, so Paste Last Dictation typed
+    B, though A was the last thing said."""
+    monkeypatch.setattr(history, "_came_back", {})
+    history.add_entry("first")
+    assert history.add_older("A", lambda: True, kept_at=200)
+    history.add_entry("A")
+    assert history.add_older("B", lambda: True, kept_at=300)
+    assert history.get_entries()[0] == "A"
+
+
+def test_what_came_back_is_let_go_once_cleared(monkeypatch):
+    monkeypatch.setattr(history, "_came_back", {})
+    history.add_entry("first")
+    assert history.add_older("A", lambda: True, kept_at=200)
+    history.clear()
+    history.add_entry("second")
+    assert history.add_older("B", lambda: True, kept_at=100)
+    assert "A" not in history._came_back
+
+
 def test_an_entry_can_replace_the_one_it_grew_out_of():
     """Type at pause: a recording's entry grows phrase by phrase."""
     history.add_entry("earlier")
