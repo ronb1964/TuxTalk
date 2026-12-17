@@ -225,7 +225,7 @@ lang = "fr"
 
 [[example]]
 group = "french"
-say = "jean arobase gmail point fr"
-get = "jean@gmail.fr"
+say = "jean tiret pierre arobase gmail point fr"
+get = "jean-pierre@gmail.fr"
 when = "Voice commands in set to Français"
 lang = "fr"

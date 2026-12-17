@@ -177,7 +177,7 @@ SECTIONS = (
                                   "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
                 fr=Ways(result=tr("« next word », as French writes it"))),
         _inline("hyphen", "dash", result="-", de=("Bindestrich",), es=("guion",),
-                fr=("trait d'union",)),
+                fr=("trait d'union", "tiret")),
         _inline("em dash", result="—", de=("Geviertstrich",)),
         _inline(result=tr("– (a space each side)"), de=("Gedankenstrich",)),
         _inline("dot dot dot", "ellipsis", result="…",

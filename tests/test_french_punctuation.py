@@ -26,6 +26,9 @@ NBSP = " "
     ("Un, deux point-virgule trois", f"Un, deux{NBSP}; trois."),
     ("Et alors points de suspension", "Et alors…"),
     ("Jean trait d'union Pierre", "Jean-Pierre."),
+    ("Jean tiret Pierre", "Jean-Pierre."),
+    ("Écris à jean tiret pierre arobase gmail point fr demain",
+     "Écris à jean-pierre@gmail.fr demain."),
     ("ouvrez la parenthèse note fermez la parenthèse", "(Note)."),
     ("Il a dit ouvrez les guillemets oui fermez les guillemets point",
      f"Il a dit «{NBSP}oui{NBSP}»."),
@@ -95,9 +98,20 @@ def test_a_time_or_address_gets_no_french_space(said):
 
 def test_literal_types_the_word_itself_and_le_mot_keeps_its_words():
     assert normalize_text("Écris littéral virgule ici", lang="fr") == "Écris virgule ici."
+    assert normalize_text("Écris mot virgule ici", lang="fr") == "Écris virgule ici."
+    assert normalize_text("Écris mot tiret ici", lang="fr") == "Écris tiret ici."
     assert normalize_text("Écris le mot virgule ici", lang="fr") == "Écris le mot virgule ici."
     assert normalize_text("Écris le mot point d'interrogation ici", lang="fr") == (
         "Écris le mot point d'interrogation ici.")
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("Il manque un mot virgule puis la suite", "Il manque un mot, puis la suite."),
+    ("Mettez un tiret entre les deux", "Mettez un tiret entre les deux."),
+])
+def test_mot_or_tiret_after_a_determiner_is_the_word(said, typed):
+    """"un mot", "un tiret": a word in the sentence, not the command."""
+    assert normalize_text(said, lang="fr") == typed
 
 
 def test_french_words_are_words_with_english_commands():
