@@ -322,6 +322,45 @@ def test_settings_move_even_when_both_folders_have_a_log(tmp_path):
         assert fh.read() == "old\nnew\n"
 
 
+def test_one_log_by_two_names_isnt_appended_to_itself(tmp_path):
+    """A hard link between the two logs: copied into itself, it grew until
+    the disk was full."""
+    h = str(tmp_path)
+    _mk(f"{h}/.config/talktype", "config.toml")
+    with open(f"{h}/.config/talktype/tuxtalk.log", "w") as fh:
+        fh.write("one log\n")
+    os.makedirs(f"{h}/.config/tuxtalk")
+    os.link(f"{h}/.config/talktype/tuxtalk.log", f"{h}/.config/tuxtalk/tuxtalk.log")
+    rm.migrate(home=h)
+    with open(f"{h}/.config/talktype/tuxtalk.log") as fh:
+        assert fh.read() == "one log\n"
+
+
+def test_a_link_in_the_new_folder_isnt_taken_for_a_log_tuxtalk_made(tmp_path):
+    os.makedirs(f"{tmp_path}/elsewhere")
+    with open(f"{tmp_path}/elsewhere/notes", "w") as fh:
+        fh.write("mine\n")
+    os.makedirs(f"{tmp_path}/new")
+    os.symlink(f"{tmp_path}/elsewhere/notes", f"{tmp_path}/new/tuxtalk.log")
+    assert not rm._only_auto_created(f"{tmp_path}/new")
+
+
+def test_a_log_copied_to_another_disk_is_private_from_its_first_byte(tmp_path, monkeypatch):
+    """Under a umask of 022 shutil.copy2 made it readable by all until done."""
+    with open(tmp_path / "tuxtalk.log", "w") as fh:
+        fh.write("dictated words\n")
+    modes = []
+    real = rm.shutil.copyfileobj
+    monkeypatch.setattr(rm.shutil, "copyfileobj", lambda read, write: (
+        modes.append(os.stat(write.fileno()).st_mode & 0o777), real(read, write)))
+    umask = os.umask(0o022)
+    try:
+        rm._copy_privately(str(tmp_path / "tuxtalk.log"), str(tmp_path / "copy.log"))
+    finally:
+        os.umask(umask)
+    assert modes == [0o600] and (tmp_path / "copy.log").read_text() == "dictated words\n"
+
+
 def test_a_move_whose_link_failed_isnt_called_a_failed_move(tmp_path, monkeypatch):
     """The folder had moved, but the log said it couldn't be."""
     h = str(tmp_path)

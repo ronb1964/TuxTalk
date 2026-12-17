@@ -26,12 +26,14 @@ _AUTO_CREATED = {"tuxtalk.log", "tuxtalk.log.old"}
 
 
 def _only_auto_created(folder):
-    """True if *folder* holds nothing but files TuxTalk made by itself on start."""
+    """True if *folder* holds nothing but files TuxTalk made by itself on
+    start: plain files, never a link, which could be the old log itself."""
     try:
         names = os.listdir(folder)
     except OSError:
         return False
-    return all(n in _AUTO_CREATED and os.path.isfile(os.path.join(folder, n)) for n in names)
+    return all(n in _AUTO_CREATED and os.path.isfile(path := os.path.join(folder, n))
+               and not os.path.islink(path) for n in names)
 
 
 # Left in the new settings folder when this start converted an old TalkType
@@ -69,6 +71,15 @@ def PAIRS(dev=False):
             (f".local/share/TalkType{s}", f".local/share/TuxTalk{s}")]
 
 
+def _copy_privately(src, dst):
+    """Copy the log *src* to *dst*, readable by its owner alone from the
+    first byte: one cut off halfway must not be left for others to read
+    (the log may hold dictated text)."""
+    with open(src, "rb") as read, \
+            os.fdopen(os.open(dst, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as write:
+        shutil.copyfileobj(read, write)
+
+
 def _fold_log(new, old, done):
     """Put the log a TuxTalk start already wrote in *new* into *old*, so the
     move below keeps it, and remove *new*. Copied when *old* is on another
@@ -79,16 +90,19 @@ def _fold_log(new, old, done):
         src, dst = os.path.join(new, n), os.path.join(old, n)
         try:
             if os.path.exists(dst):
-                with open(src, "rb") as read, open(dst, "ab") as append:
-                    shutil.copyfileobj(read, append)
-                os.remove(src)
+                # One file by two names (a hard link): appended to itself,
+                # it would grow until the disk is full.
+                if not os.path.samefile(src, dst):
+                    with open(src, "rb") as read, open(dst, "ab") as append:
+                        shutil.copyfileobj(read, append)
+                    os.remove(src)
                 continue
             try:
                 os.rename(src, dst)
             except OSError as e:
                 if e.errno not in (errno.EXDEV, errno.EBUSY):
                     raise
-                shutil.copy2(src, dst)
+                _copy_privately(src, dst)
                 os.remove(src)
         except OSError as e:
             done.append(f"could not move {src} into {old}: {e}")
