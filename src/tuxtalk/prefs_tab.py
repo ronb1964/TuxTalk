@@ -73,6 +73,7 @@ def described(widget, text, control=None):
     if isinstance(widget, Gtk.CheckButton):
         line.set_margin_start(28)       # under the tickbox's words, not its box
     box.pack_start(line, False, False, 0)
+    box.description = line      # for a setting whose line follows its choice
     (control or widget).get_accessible().set_description(text)
     return box
 

@@ -212,10 +212,10 @@ class SetupCard(Gtk.Box):
         pickers don't offer can't go on the list, and a list without it would
         keep auto-detect from it: no list then, so it picks from them all."""
         setup, languages = self.setup(), self.languages()
-        listed = len(languages) > 1 and all(map(language_limit.offered_code, languages))
+        as_list = len(languages) > 1 and all(map(language_limit.offered_code, languages))
         return {'model': setup.model, 'device': setup.device,
                 'dictation_language': languages[0],
-                'auto_languages': language_limit.to_setting(languages) if listed else ""}
+                'auto_languages': language_limit.to_setting(languages) if as_list else ""}
 
     def _on_model_radio(self, radio, model):
         if radio.get_active() and not self._syncing:

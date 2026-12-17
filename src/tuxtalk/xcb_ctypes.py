@@ -274,17 +274,18 @@ def _visual_masks(lib, conn, visual_id):
     return None
 
 
-_randr = None
+_randr = None   # False once it's known not to be installed
 
 
 def _randr_lib():
     """libxcb-randr with the monitor calls' signatures, loaded once; None
-    when it isn't installed."""
+    when it isn't installed, which is looked for once too."""
     global _randr
     if _randr is None:
         try:
             lib = ctypes.CDLL("libxcb-randr.so.0")
         except OSError:
+            _randr = False
             return None
         P, U32 = ctypes.c_void_p, ctypes.c_uint32
         lib.xcb_randr_get_monitors.restype = Cookie
@@ -295,7 +296,7 @@ def _randr_lib():
         lib.xcb_randr_get_monitors_monitors_iterator.argtypes = [P]
         lib.xcb_randr_monitor_info_next.argtypes = [ctypes.POINTER(_MonitorIterator)]
         _randr = lib
-    return _randr
+    return _randr or None
 
 
 def _has_extension(ext_lib, conn, id_name) -> bool:

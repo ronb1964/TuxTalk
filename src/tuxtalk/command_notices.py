@@ -11,8 +11,8 @@ from .modifier_hotkeys import HELD_LIMIT_S
 
 logger = setup_logger(__name__)
 
-# kind -> (label, sentence). {app}, {number} and {players} are filled from
-# say()'s keyword names.
+# kind -> (label, sentence). Names in braces ({app}, {folder}) are filled
+# from say()'s keyword names.
 NOTES = {
     "terminal": (
         tr("Doesn't apply in a terminal"),
@@ -248,7 +248,7 @@ def say(kind: str, beeps_on: bool, **names) -> None:
     """Tell the user the command of *kind* (a NOTES key) wasn't done: the
     cancel beep, the label over the window and the sentence in a
     notification, but for a slip in the mouse grid (_GRID_SLIPS). *names*
-    fill the {app}, {number} or {players} in the texts."""
+    fill the names in braces in the texts."""
     label, sentence = NOTES[kind]
     logger.info(f"Voice command not done: {kind}")
     notices.command_refused(label.format(**names), sentence.format(**names), beeps_on,

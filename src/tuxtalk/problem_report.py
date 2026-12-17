@@ -158,7 +158,8 @@ def _tuxtalk(cfg):
     lines = [
         f"Version: {__version__}",
         f"Installed as: {fact(get_install_type)}",
-        # Not engine_line: that is in the windows' language, this is read in English.
+        # Not engine_line, which is all in the windows' language: here only a
+        # reason the engine fell back ("Parakeet can't use CUDA") may be.
         f"Speech: {fact(lambda: ' on '.join(recommend.engine_status(cfg.model, cfg.device)))}",
         f"Hotkey helper: {fact(_helper_state)}",
         f"Typing: {fact(_typing_state)}",

@@ -257,11 +257,11 @@ def _in_a_list(asker, node, lists: dict) -> bool:
     parent = _parent(asker, node)
     if parent not in lists:
         lists[parent] = (_SELECTION in asker.call(parent, _ACCESSIBLE, "GetInterfaces")[0]
-                         and not _a_closed_dropdowns(asker, parent))
+                         and not _closed_dropdown_options(asker, parent))
     return lists[parent]
 
 
-def _a_closed_dropdowns(asker, entries) -> bool:
+def _closed_dropdown_options(asker, entries) -> bool:
     """Whether the list *entries* is a closed dropdown's options: Qt says
     they're showing whether it's open or not (Dolphin's filter dropdown),
     and only the dropdown says which, expandable and not expanded. GTK 4

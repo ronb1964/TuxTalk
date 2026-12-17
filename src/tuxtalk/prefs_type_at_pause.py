@@ -146,7 +146,7 @@ class TypeAtPause(Tab):
         row = setting(grid, row, label, WHILE_TALKING[combo.get_active_id()][3], combo)
         # The line under the setting says what the choice picked does
         # (show_choice keeps it up to date).
-        self.while_talking_note = label.get_parent().get_children()[-1]
+        self.while_talking_note = label.get_parent().description
         return row
 
     def _model_on_processor(self):
