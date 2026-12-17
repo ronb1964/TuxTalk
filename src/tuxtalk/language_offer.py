@@ -197,8 +197,12 @@ def _show_now(usual, heard, report):
 
 
 def _build(usual, heard, Gtk):
-    """(the note's window, finish), as FloatingNote.build."""
+    """(the note's window, finish), as FloatingNote.build. Its buttons take
+    no keyboard focus, which the dictation needs: the last line names
+    where the keyboard reaches the same choice."""
     return _note.build(((question(usual, heard), "100%"),
-                        (tr("TuxTalk then listens for either one."), "65%")),
+                        (tr("TuxTalk then listens for either one."), "65%"),
+                        (tr("Or set it under I speak in Preferences → Dictation → Language."),
+                         "65%")),
                        ((tr("No"), False), (tr("Yes, use both"), True)),
                        lambda yes: answer(usual, heard, yes), Gtk)

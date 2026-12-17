@@ -3237,6 +3237,10 @@ msgstr "Para que TuxTalk escuche {first} y {second}, elige Dos o más idiomas en
 msgid "TuxTalk then listens for either one."
 msgstr "TuxTalk escuchará entonces cualquiera de los dos."
 
+#: language_offer.py
+msgid "Or set it under I speak in Preferences → Dictation → Language."
+msgstr "O cámbialo en Hablo, en Preferencias → Dictado → Idioma."
+
 #: language_offer.py remember_note.py
 msgid "No"
 msgstr "No"

@@ -147,6 +147,9 @@ def test_the_question_names_both_languages(offer):
                for w in widgets(win))
     assert list(buttons) == ["No", "Yes, use both"]
     assert win.get_accept_focus() is False and not any(b.get_can_focus() for b in buttons.values())
+    # Out of the keyboard's reach: it names where the keyboard gets there.
+    assert any(isinstance(w, Gtk.Label) and "Preferences → Dictation → Language" in w.get_text()
+               for w in widgets(win))
 
 
 @pytest.mark.parametrize("by_hand", [False, True])
