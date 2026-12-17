@@ -8466,8 +8466,13 @@ msgstr "Esta copia no tiene ajustes."
 
 #: settings_backup.py
 #, python-brace-format
-msgid "{file} is too large to back up: over 4 MB. Make it smaller by removing snippets or words you don't use."
-msgstr "{file} es demasiado grande para hacer una copia de seguridad: más de 4 MB. Redúcelo quitando los fragmentos o las palabras que no uses."
+msgid "{file} is too large to back up: over 4 MB. Make it smaller first."
+msgstr "{file} es demasiado grande para hacer una copia de seguridad: más de 4 MB. Redúcelo primero."
+
+#: settings_backup.py
+#, python-brace-format
+msgid "Your {file} can't be read, so no backup was saved. Fix it or move it out of TuxTalk's folder first."
+msgstr "No se puede leer tu archivo {file}, así que no se guardó ninguna copia. Arréglalo o sácalo primero de la carpeta de TuxTalk."
 
 #: settings_backup.py
 #, python-brace-format

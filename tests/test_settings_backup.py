@@ -177,7 +177,7 @@ def test_this_computers_logging_is_read_under_the_settings_lock(home, monkeypatc
     assert held and all(held)
 
 
-def test_a_restore_with_no_settings_file_here_can_bring_the_snippets_back(home):
+def test_a_restore_with_no_settings_file_here_can_bring_the_snippets_back(home, monkeypatch):
     """No settings file, so no copy was taken, and the snippets beside it
     went for good, though the note said Earlier settings had them."""
     dest = home / "b.zip"
@@ -185,19 +185,22 @@ def test_a_restore_with_no_settings_file_here_can_bring_the_snippets_back(home):
                                          "absent": ["custom_commands.toml"]}),
                 "config.toml": CONFIG_TEXT})
     os.remove(config.CONFIG_PATH)
+    monkeypatch.setattr(config, "has_battery", lambda: True)
     sb.restore(sb.read_backup(str(dest)))
     assert not os.path.exists(config.CUSTOM_COMMANDS_PATH)
 
     sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
 
     assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
+    # This computer's defaults: on a laptop, Power Saving on.
+    assert config.load_config().auto_timeout_enabled is True
 
 
 def test_save_backup_refuses_snippets_load_backup_would(home):
     """Saved as fine, the file was then turned away on the new computer."""
     with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
         f.write('commands = ["x"]\n')
-    with pytest.raises(sb.BackupError):
+    with pytest.raises(sb.BackupError, match="Your custom_commands.toml can't be read"):
         sb.write_backup(str(home / "b.zip"))
 
 
@@ -214,7 +217,8 @@ def test_a_backup_with_an_endless_number_in_its_stats_restores(home):
     dest = home / "b.zip"
     _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
                 "config.toml": CONFIG_TEXT,
-                "stats.json": '{"days": {"2026-10-01": {"words": 1e999}}}'})
+                "stats.json": '{"days": {"2026-10-01": {"words": 1e999, "seconds": 1'
+                              + "0" * 400 + '}}}'})
     with open(config.CONFIG_PATH, "w") as f:
         f.write('hotkey = "F12"\n')
     sb.restore(sb.read_backup(str(dest)))

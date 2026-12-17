@@ -157,9 +157,8 @@ def _current_files(with_stats):
         if data is not None and len(data) > _MAX_MEMBER_BYTES:
             # Saved, it would be refused when read back: every copy then
             # unusable, and a copy taken at each start for none matching.
-            raise BackupError(tr("{file} is too large to back up: over 4 MB. Make it smaller "
-                                 "by removing snippets or words you don't use.").format(
-                file=os.path.basename(path)))
+            raise BackupError(tr("{file} is too large to back up: over 4 MB. Make it "
+                                 "smaller first.").format(file=os.path.basename(path)))
         if data is not None:
             files[name] = data
     return files
@@ -235,7 +234,12 @@ def write_backup(path):
     files = _current_files(with_stats=True)
     if _SETTINGS not in files:
         raise BackupError(tr("There are no settings to back up yet."))
-    _checked({"app": "TuxTalk"}, files)     # one Load Backup would refuse isn't saved
+    # One Load Backup would refuse isn't saved.
+    damaged = next((name for name in files if name != _STATS and _damaged(name, files[name])),
+                   None)
+    if damaged:
+        raise BackupError(tr("Your {file} can't be read, so no backup was saved. Fix it or "
+                             "move it out of TuxTalk's folder first.").format(file=damaged))
     _write_zip(path, files)
     try:
         os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
@@ -289,26 +293,30 @@ def _checked(manifest, files, own_copy=False):
     part-way, with no way back."""
     if _SETTINGS not in files:
         raise BackupError(tr("This backup has no settings in it."))
-    for name in (_SETTINGS,) if own_copy else (_SETTINGS, _COMMANDS):
-        if name in files:
-            try:
-                data = _parse_toml(files[name].decode("utf-8"))
-                if name == _COMMANDS:
-                    config.snippets_in(data)
-            except (UnicodeDecodeError, ValueError):
-                raise BackupError(
-                    tr("The settings in this backup are damaged ({file}).").format(file=name))
-    if _WORDS in files and not own_copy:
-        try:
-            files[_WORDS].decode("utf-8")
-        except UnicodeDecodeError:
+    for name in (_SETTINGS,) if own_copy else (_SETTINGS, _COMMANDS, _WORDS):
+        if name in files and _damaged(name, files[name]):
             raise BackupError(
-                tr("The settings in this backup are damaged ({file}).").format(file=_WORDS))
+                tr("The settings in this backup are damaged ({file}).").format(file=name))
     absent = manifest.get("absent")
     absent = tuple(name for name in _OPTIONAL if name not in files
                    and isinstance(absent, list) and name in absent)
     return Backup(version=str(manifest.get("version", "")),
                   created=str(manifest.get("created", "")), files=files, absent=absent)
+
+
+def _damaged(name, data):
+    """Whether *data*, the file *name* of a backup, can't be read: settings
+    or snippets that aren't TOML (or snippets not a table of them), or
+    anything that isn't UTF-8."""
+    try:
+        text = data.decode("utf-8")
+        if name in (_SETTINGS, _COMMANDS):
+            parsed = _parse_toml(text)
+            if name == _COMMANDS:
+                config.snippets_in(parsed)
+    except (UnicodeDecodeError, ValueError):
+        return True
+    return False
 
 
 def _lacks(device):
@@ -581,20 +589,14 @@ def _replace_files(writes):
     naming that copy, *writes*, and the record forgotten unless a file
     couldn't be put back (the next start puts the copy back then)."""
     try:
-        # No settings file here means the defaults: written out, so the
-        # snippets and words beside it go in the copy too, where none was
-        # taken and the restore removed them for good.
-        if not os.path.exists(config.CONFIG_PATH):
-            config.write_text_atomic(config.CONFIG_PATH, settings_schema.settings_text(
-                dataclasses.asdict(settings_schema.Settings())))
         # The copy just taken, or when none was needed the newest, which
         # holds these very files (but for an older update-check time, which
         # only makes the next check come sooner). Not simply the newest by
         # name: names are local times, and in the hour repeated when the
         # clocks go back an older copy can sort newer.
-        undo = _snapshot()
+        undo = _snapshot(for_restore=True)
         copies = list_snapshots()
-        if undo is None and copies and os.path.exists(config.CONFIG_PATH):
+        if undo is None and copies:
             undo = copies[0].path
         if undo is not None:
             config.write_text_atomic(_pending_path(), os.path.basename(undo),
@@ -730,15 +732,22 @@ def restore_points():
     return sorted(points, key=lambda p: (p.when, p.kind == "file"), reverse=True)[:LIST_MAX]
 
 
-def _snapshot():
+def _snapshot(for_restore=False):
     """Save the settings and commands as an automatic copy, unless they are
     the same as in the newest copy, the update check's time aside. Keeps
     the last KEEP, the new one and the one a restore under way names among
     them. Returns the new copy's path, or None when nothing needed saving.
-    Raises when the copy could not be written."""
+    Raises when the copy could not be written. *for_restore*: the one a
+    restore takes, of the defaults where there's no settings file."""
     files = _current_files(with_stats=False)
     if _SETTINGS not in files:
-        return None
+        if not for_restore:
+            return None
+        # No settings file here means the defaults: in the copy a restore
+        # takes, so the snippets and words beside it go in it too, where
+        # none was taken and the restore removed them for good.
+        files[_SETTINGS] = settings_schema.settings_text(
+            dataclasses.asdict(config.defaults())).encode("utf-8")
     copies = list_snapshots()
     if copies:
         # As written, unchecked: a copy of a damaged file is damaged too,

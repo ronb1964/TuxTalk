@@ -14,7 +14,6 @@ the file, so two at once can't lose a count or bring a reset one back.
 import contextlib
 import datetime
 import json
-import math
 import os
 import re
 import tempfile
@@ -57,12 +56,18 @@ def count_words(text):
     return len(_WORD_RE.findall((text or "").replace(LINE_BREAK, " ")))
 
 
+# More than any count a day of dictation reaches.
+_MOST = 10 ** 12
+
+
 def _clean_day(value):
     """One day's counts, with anything malformed read as zero."""
     def num(key, kind):
         v = value.get(key, 0) if isinstance(value, dict) else 0
-        usable = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
-        return kind(v) if usable else kind(0)      # 1e999 in JSON is infinite: int() raises
+        # Bounded: JSON's 1e999 is infinite, and int() of it, or float() of
+        # 1 with 400 zeros, raises.
+        usable = isinstance(v, (int, float)) and not isinstance(v, bool) and -_MOST <= v <= _MOST
+        return kind(v) if usable else kind(0)
     return {"dictations": num("dictations", int), "words": num("words", int),
             "seconds": num("seconds", float)}
 
