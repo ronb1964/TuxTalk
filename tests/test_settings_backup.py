@@ -166,6 +166,69 @@ def test_logging_already_on_here_stays_on_without_a_note(home):
     assert "log_transcripts = true" in read(config.CONFIG_PATH)
 
 
+def test_this_computers_logging_is_read_under_the_settings_lock(home, monkeypatch):
+    """Read before it, a change made in between (logging turned off in
+    Preferences) was undone by the restore."""
+    held = []
+    read_here = sb._current_settings
+    monkeypatch.setattr(sb, "_current_settings",
+                        lambda: held.append(getattr(config._held, "depth", 0)) or read_here())
+    sb.restore(sb.read_backup(_saved(home)))
+    assert held and all(held)
+
+
+def test_a_restore_with_no_settings_file_here_can_bring_the_snippets_back(home):
+    """No settings file, so no copy was taken, and the snippets beside it
+    went for good, though the note said Earlier settings had them."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0",
+                                         "absent": ["custom_commands.toml"]}),
+                "config.toml": CONFIG_TEXT})
+    os.remove(config.CONFIG_PATH)
+    sb.restore(sb.read_backup(str(dest)))
+    assert not os.path.exists(config.CUSTOM_COMMANDS_PATH)
+
+    sb.restore(sb.read_backup(sb.list_snapshots()[0].path, own_copy=True))
+
+    assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
+
+
+def test_save_backup_refuses_snippets_load_backup_would(home):
+    """Saved as fine, the file was then turned away on the new computer."""
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write('commands = ["x"]\n')
+    with pytest.raises(sb.BackupError):
+        sb.write_backup(str(home / "b.zip"))
+
+
+def test_stats_too_large_to_read_back_are_never_saved(home, monkeypatch):
+    monkeypatch.setattr(sb, "_MAX_MEMBER_BYTES", 300)
+    set_stats({f"2026-10-{d:02}": day(d) for d in range(1, 29)})
+    with pytest.raises(sb.BackupError, match="stats"):
+        sb.write_backup(str(home / "b.zip"))
+
+
+def test_a_backup_with_an_endless_number_in_its_stats_restores(home):
+    """JSON's 1e999 is infinite: the restore raised once the settings were
+    already in, and Preferences never said it was done."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": CONFIG_TEXT,
+                "stats.json": '{"days": {"2026-10-01": {"words": 1e999}}}'})
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write('hotkey = "F12"\n')
+    sb.restore(sb.read_backup(str(dest)))
+    assert 'hotkey = "F8"' in read(config.CONFIG_PATH)
+
+
+def test_settings_nested_too_deep_to_read_are_damaged_not_a_crash(home):
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": "a = " + "[" * 100000 + "]" * 100000 + "\n"})
+    with pytest.raises(sb.BackupError):
+        sb.read_backup(str(dest))
+
+
 # --- stats -------------------------------------------------------------------
 
 def test_loading_a_backup_merges_stats_and_keeps_the_higher_count(home):

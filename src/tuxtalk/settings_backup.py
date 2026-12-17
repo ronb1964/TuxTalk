@@ -17,6 +17,7 @@ leaves them be.
 Models and the CUDA / Vulkan files are not included: they are large and
 download again by themselves.
 """
+import dataclasses
 import datetime
 import json
 import os
@@ -147,8 +148,11 @@ def _read_bytes(path):
 
 def _current_files(with_stats):
     """This computer's settings files (and stats, if *with_stats*) by their name in a backup."""
+    paths = _setting_files()
+    if with_stats:
+        paths[_STATS] = stats.stats_path()
     files = {}
-    for name, path in _setting_files().items():
+    for name, path in paths.items():
         data = _read_bytes(path)
         if data is not None and len(data) > _MAX_MEMBER_BYTES:
             # Saved, it would be refused when read back: every copy then
@@ -158,10 +162,6 @@ def _current_files(with_stats):
                 file=os.path.basename(path)))
         if data is not None:
             files[name] = data
-    if with_stats:
-        data = _read_bytes(stats.stats_path())
-        if data is not None:
-            files[_STATS] = data
     return files
 
 
@@ -235,6 +235,7 @@ def write_backup(path):
     files = _current_files(with_stats=True)
     if _SETTINGS not in files:
         raise BackupError(tr("There are no settings to back up yet."))
+    _checked({"app": "TuxTalk"}, files)     # one Load Backup would refuse isn't saved
     _write_zip(path, files)
     try:
         os.makedirs(snapshots_dir(), mode=0o700, exist_ok=True)
@@ -373,7 +374,7 @@ def _device_fitted(values, here, notes):
 
 def _current_settings():
     """This computer's settings as a dict, empty when there are none or
-    they can't be read."""
+    they aren't valid TOML. Raises OSError when the file can't be read."""
     current = _read_bytes(config.CONFIG_PATH)
     try:
         return _parse_toml(current.decode("utf-8")) if current is not None else {}
@@ -549,14 +550,15 @@ def restore(backup):
     Returns notes for the user, such as a device kept for this computer.
     """
     notes = []
-    writes = _writes(backup, _fit_here(backup.files[_SETTINGS].decode("utf-8"), notes))
-    # Under the settings' lock from the note and the copy to the last
-    # write: a save by another process in between would be in neither, and
-    # lost, or the note would tell of files the copy doesn't hold.
+    # Under the settings' lock from reading this computer's settings to the
+    # last write: a save by another process in between would be in neither,
+    # and lost (logging turned off there, back on here), or the note would
+    # tell of files the copy doesn't hold.
     try:
         with config.locked():
+            settings = _fit_here(backup.files[_SETTINGS].decode("utf-8"), notes)
             removing = removal_note(backup, done=True)
-            _replace_files(writes)
+            _replace_files(_writes(backup, settings))
     except OSError as e:        # the lock itself: nothing was done
         raise _nothing_changed(e) from e
     if removing:
@@ -579,11 +581,17 @@ def _replace_files(writes):
     naming that copy, *writes*, and the record forgotten unless a file
     couldn't be put back (the next start puts the copy back then)."""
     try:
+        # No settings file here means the defaults: written out, so the
+        # snippets and words beside it go in the copy too, where none was
+        # taken and the restore removed them for good.
+        if not os.path.exists(config.CONFIG_PATH):
+            config.write_text_atomic(config.CONFIG_PATH, settings_schema.settings_text(
+                dataclasses.asdict(settings_schema.Settings())))
         # The copy just taken, or when none was needed the newest, which
-        # holds these very files (but for an older update-check time,
-        # which only makes the next check come sooner). Not simply the newest by name: names are
-        # local times, and in the hour repeated when the clocks go back an
-        # older copy can sort newer.
+        # holds these very files (but for an older update-check time, which
+        # only makes the next check come sooner). Not simply the newest by
+        # name: names are local times, and in the hour repeated when the
+        # clocks go back an older copy can sort newer.
         undo = _snapshot()
         copies = list_snapshots()
         if undo is None and copies and os.path.exists(config.CONFIG_PATH):

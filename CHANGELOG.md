@@ -332,10 +332,11 @@ before 0.15.0, so older entries use that name.
   where to turn it on.
 - Earlier settings keeps your last 10 real settings changes: the daily
   check for updates no longer counts as one, which filled the list with
-  copies of nothing after ten days. A snippets file that dictation can't
-  use is no longer taken from a backup over working ones, and a snippets or
-  Your Words file over 4 MB is refused when saving a backup, with what to
-  do, instead of saving one that can't be loaded.
+  copies of nothing after ten days. A snippets file whose snippets dictation
+  can't read at all is no longer taken from a backup over working ones, nor
+  saved in one; a file over 4 MB is refused when saving a backup, with what
+  to do, instead of saving one that can't be loaded; and a restore with no
+  settings file here can still be undone, snippets and words included.
 
 - On Sway or Hyprland without TuxTalk's own keyboard (typing through
   wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key

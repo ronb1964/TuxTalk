@@ -14,6 +14,7 @@ the file, so two at once can't lose a count or bring a reset one back.
 import contextlib
 import datetime
 import json
+import math
 import os
 import re
 import tempfile
@@ -60,7 +61,8 @@ def _clean_day(value):
     """One day's counts, with anything malformed read as zero."""
     def num(key, kind):
         v = value.get(key, 0) if isinstance(value, dict) else 0
-        return kind(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else kind(0)
+        usable = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+        return kind(v) if usable else kind(0)      # 1e999 in JSON is infinite: int() raises
     return {"dictations": num("dictations", int), "words": num("words", int),
             "seconds": num("seconds", float)}
 
