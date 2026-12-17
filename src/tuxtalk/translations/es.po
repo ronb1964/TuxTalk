@@ -8517,12 +8517,6 @@ msgstr "Esta copia no tiene {items}, así que se quitó lo que había en este or
 msgid "This backup has no {items}, so the ones on this computer are removed. Earlier settings, on the System tab, can bring them back."
 msgstr "Esta copia no tiene {items}, así que se quita lo que hay en este ordenador. Ajustes anteriores, en la pestaña Sistema, puede recuperarlo."
 
-msgid "This backup has no {items}, so the ones on this computer were removed. Earlier settings can't bring them back, as the file holding them here was damaged."
-msgstr "Esta copia no tiene {items}, así que se quitó lo que había en este ordenador. Ajustes anteriores no puede recuperarlo, porque el archivo que lo guardaba aquí estaba dañado."
-
-msgid "This backup has no {items}, so the ones on this computer are removed. Earlier settings can't bring them back, as the file holding them here is damaged."
-msgstr "Esta copia no tiene {items}, así que se quita lo que hay en este ordenador. Ajustes anteriores no puede recuperarlo, porque el archivo que lo guarda aquí está dañado."
-
 #: settings_backup.py
 #, python-brace-format
 msgid "Your current settings couldn't be saved as a copy first, so nothing was changed ({error})."

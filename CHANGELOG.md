@@ -326,8 +326,8 @@ before 0.15.0, so older entries use that name.
   for a group) no longer stops the AppImage's dictation from starting: it's
   set aside as unreadable and kept as it was, as other broken files are.
   Such a file no longer takes a new settings copy at every start, which
-  pushed out the good copies after ten starts, and a restore that removes
-  its snippets no longer promises Earlier settings can bring them back.
+  pushed out the good copies after ten starts, and a restore taken over it
+  can be undone through Earlier settings, as the dialog says.
 
 - On Sway or Hyprland without TuxTalk's own keyboard (typing through
   wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key

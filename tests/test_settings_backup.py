@@ -456,6 +456,41 @@ def test_a_restore_cut_off_between_its_files_is_undone_at_the_next_start(home, m
     assert not os.path.exists(sb._pending_path())
 
 
+def test_a_cut_off_restore_over_damaged_snippets_is_undone_too(home, monkeypatch):
+    """The copy it took held the damaged snippets and was turned away, so
+    the next start left the mix of old and new files for good."""
+    backup = sb.read_backup(_saved(home))
+    damaged = '[commands]\n"a" = "x"\n[commands.a]\n'
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write(damaged)
+    backup.files["config.toml"] = b'hotkey = "F6"\n'
+    write = config.write_text_atomic
+
+    def killed_on_the_commands(path, text, **kw):
+        if path == config.CUSTOM_COMMANDS_PATH:
+            raise SystemExit("killed")
+        write(path, text, **kw)
+    monkeypatch.setattr(config, "write_text_atomic", killed_on_the_commands)
+    with pytest.raises(SystemExit):
+        sb.restore(backup)
+    monkeypatch.setattr(config, "write_text_atomic", write)
+    sb.recover_cut_off_restore()
+    assert read(config.CONFIG_PATH) == CONFIG_TEXT
+    assert read(config.CUSTOM_COMMANDS_PATH) == damaged
+
+
+def test_a_copy_with_a_wrong_manifest_isnt_taken_for_the_settings(home):
+    """Compared unchecked, a newest copy that isn't one of ours matched
+    the files, so no real copy was taken and a restore had no way back."""
+    sb.snapshot_if_changed()
+    newest = sb.list_snapshots()[0].path
+    with zipfile.ZipFile(newest) as z:
+        files = {n: z.read(n) for n in z.namelist()}
+    files[sb.MANIFEST] = json.dumps({"app": "Other"}).encode()
+    _zip(newest, files)
+    assert sb.snapshot_if_changed() is not None
+
+
 def test_a_restore_that_couldnt_start_leaves_nothing_for_the_next_start(home, monkeypatch):
     """The settings' lock refused (a full disk): nothing was written, so the
     next start mustn't put back the copy over the settings changed since."""
@@ -520,19 +555,32 @@ def test_a_backup_without_your_words_says_it_removes_this_computers(home):
     assert any("so the ones on this computer were removed" in note for note in notes)
 
 
-def test_snippets_removed_from_a_damaged_file_are_not_promised_back(home):
-    """The copy taken first holds the damaged file, which Earlier settings
-    then turns away: the note promised an undo that couldn't happen."""
-    os.remove(config.CUSTOM_COMMANDS_PATH)
-    backup = sb.read_backup(_saved(home))        # a computer with no snippets
+def test_a_restore_over_a_damaged_snippets_file_can_be_undone(home):
+    """The copy taken first held the damaged file and was turned away, so
+    neither the settings nor the snippets from before could come back."""
+    backup = sb.read_backup(_saved(home))
+    damaged = '[commands]\n"a" = "x"\n[commands.a]\n'
     with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
-        f.write('[commands]\n"a" = "x"\n[commands.a]\n')
-    assert sb.removal_note(backup) == (
-        "This backup has no snippets and voice commands, so the ones on this computer are "
-        "removed. Earlier settings can't bring them back, as the file holding them here "
-        "is damaged.")
-    notes = sb.restore(backup)
-    assert any("as the file holding them here was damaged" in note for note in notes)
+        f.write(damaged)
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write('hotkey = "F9"\n')
+    sb.restore(backup)
+    assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
+
+    sb.restore(sb.read_backup(sb.list_snapshots()[0].path))
+
+    assert read(config.CUSTOM_COMMANDS_PATH) == damaged
+    assert read(config.CONFIG_PATH) == 'hotkey = "F9"\n'
+
+
+def test_a_backup_file_with_damaged_snippets_is_still_turned_away(home):
+    """Only this computer's own copies go back as they were: a file from
+    elsewhere would put damaged snippets over good ones."""
+    dest = home / "b.zip"
+    _zip(dest, {sb.MANIFEST: json.dumps({"app": "TuxTalk", "version": "0.29.0"}),
+                "config.toml": CONFIG_TEXT, "custom_commands.toml": "[commands]\n[commands]\n"})
+    with pytest.raises(sb.BackupError):
+        sb.read_backup(str(dest))
 
 
 def test_a_backup_with_your_words_removes_nothing_and_says_nothing(home):
