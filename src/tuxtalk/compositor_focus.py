@@ -74,12 +74,15 @@ def _focused_i3_node(path):
     return node if node and node.get("type") in ("con", "floating_con") else None
 
 
-def _from_i3(path):
+def _from_i3(path, x11_ids=False):
+    """(class or app_id, id) of the focused window. *x11_ids* on i3: its
+    windows are acted on through X11 (x11_windows), by the X window, never
+    i3's con id, which is too big for an X11 request."""
     node = _focused_i3_node(path)
     if not node:
         return None, None
     return (node.get("app_id") or (node.get("window_properties") or {}).get("class"),
-            node.get("id"))
+            node.get("window") if x11_ids else node.get("id"))
 
 
 # --- Hyprland ------------------------------------------------------------------------
@@ -389,7 +392,8 @@ def _ask_focused_window(env):
     if source == "niri":
         return _from_niri(env["NIRI_SOCKET"])
     if source == "i3":
-        return _from_i3(env.get("SWAYSOCK") or env.get("I3SOCK"))
+        return _from_i3(env.get("SWAYSOCK") or env.get("I3SOCK"),
+                        x11_ids=session_compositor(env) == "i3")
     if source == "cosmic":
         return _from_cosmic(_wayland_socket(env)), None
     return _from_x11() if source == "x11" else (None, None)
@@ -401,7 +405,7 @@ def window_pid(window):
     anywhere else. The password check tells by it which app on the
     accessibility bus has the focus, where their names differ
     (atspi_helper)."""
-    if _source(os.environ) != "x11":
+    if _source(os.environ) != "x11" and session_compositor(os.environ) != "i3":
         return None
     try:
         return _x11_pid(window)

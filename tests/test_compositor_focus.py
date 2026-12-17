@@ -57,7 +57,8 @@ def _clear_env(monkeypatch):
 def _tree(focused):
     foot = {"type": "con", "id": 7, "app_id": "foot", "focused": focused == "foot",
             "nodes": [], "floating_nodes": []}
-    xterm = {"type": "con", "app_id": None, "focused": focused == "xterm",
+    xterm = {"type": "con", "id": 94120458032640, "window": 0x1A00003, "app_id": None,
+             "focused": focused == "xterm",
              "window_properties": {"class": "XTerm", "instance": "xterm"},
              "nodes": [], "floating_nodes": []}
     workspace = {"type": "workspace", "focused": focused == "workspace",
@@ -287,6 +288,19 @@ def test_i3_on_x11_uses_its_own_socket_first(tmp_path, monkeypatch):
     done.join(1)
 
 
+def test_i3_gives_the_x_window_not_its_con_id(tmp_path, monkeypatch):
+    """Window commands on i3 go through X11: a con id (a pointer, far over
+    2**32) made "close window" fail to pack its X11 request."""
+    _clear_env(monkeypatch)
+    monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+    monkeypatch.setenv("DISPLAY", ":0")
+    path = tmp_path / "i3.sock"
+    done = _serve(path, _i3_server(_tree("xterm")))
+    monkeypatch.setenv("I3SOCK", str(path))
+    assert cf.focused_window() == ("XTerm", 0x1A00003)
+    done.join(1)
+
+
 @pytest.fixture
 def own_x11_window(monkeypatch):
     """A real window of this process on the tests' own X server (the one
@@ -334,11 +348,11 @@ def test_without_x_resource_the_process_isnt_known(own_x11_window, monkeypatch):
 
 
 def test_other_compositors_tell_no_process(monkeypatch):
-    """i3's and Sway's ids aren't X11 windows, even in an X11 session."""
+    """Sway's ids aren't X11 windows, even with an X11 session set."""
     _clear_env(monkeypatch)
     monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
     monkeypatch.setenv("DISPLAY", ":0")
-    monkeypatch.setenv("I3SOCK", "/nonexistent")
+    monkeypatch.setenv("SWAYSOCK", "/nonexistent")
     monkeypatch.setattr(cf, "_x11_pid", lambda window: pytest.fail("asked X11"))
     assert cf.window_pid(94120458032640) is None
 
