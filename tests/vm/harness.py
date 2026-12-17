@@ -75,9 +75,12 @@ def check(section, check_id, name, desktops=(), last=False):
 def _sink_pid(name):
     """Shell that sets $p to the test window *name*'s PID, failing when its
     PID file is gone or names another process: sink.py leaves the file
-    behind, and after a reboot its number can be any program's."""
+    behind, and after a reboot its number can be any program's, or another
+    test window's. Its arguments must be sink.py and this window's file."""
+    args = "tr '\\0' '\\n' < /proc/$p/cmdline 2>/dev/null"
     return (f"p=$(cat ~/{REMOTE}/{name}.txt.pid 2>/dev/null) && "
-            f"grep -qa sink.py /proc/$p/cmdline 2>/dev/null")
+            f"{args} | grep -qxF \"$HOME/{REMOTE}/sink.py\" && "
+            f"{args} | grep -qxF \"$HOME/{REMOTE}/{name}.txt\"")
 
 
 def _toml(value):
