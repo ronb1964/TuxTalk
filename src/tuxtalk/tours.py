@@ -123,7 +123,7 @@ class TourWindow:
         if tour.needs and not getattr(load_config(), tour.needs, False):
             needs = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
             needs.set_markup('<span color="#FF9800">' + tr(
-                "Turn on <b>{where}</b> first, then Apply.").format(where=tour.where)
+                "Turn on <b>{where}</b> first, and click Apply there.").format(where=tour.where)
                 + '</span>')
             box.pack_start(needs, False, False, 0)
         # Tab leaves the box for the buttons, as everywhere else.

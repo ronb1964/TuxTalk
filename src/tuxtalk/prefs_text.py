@@ -349,7 +349,7 @@ class TextTab(Tab):
     def _fine_ai_model(self, fine, frow):
         """The AI's model: Automatic, or one of the two by hand."""
         from . import ai_download
-        fine.attach(subheading("AI"), 0, frow, 2, 1)
+        fine.attach(subheading(tr("AI")), 0, frow, 2, 1)
         frow += 1
         large, small = ai_download.MODELS[ai_download.LARGE], ai_download.MODELS[ai_download.SMALL]
         label = tip_label(

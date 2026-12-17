@@ -78,7 +78,7 @@ def test_a_settings_error_is_logged_not_shown_as_no_key(monkeypatch, caplog):
         raise OSError("settings unreadable")
     monkeypatch.setattr("tuxtalk.config.load_config", broken)
     caplog.set_level(logging.INFO)
-    assert vcd._hint_markup().startswith("Tip: Set a hotkey")
+    assert vcd._hint_markup().startswith("Tip: Set a key for it")
     assert any("settings unreadable" in r.getMessage() for r in caplog.records)
 
 

@@ -154,7 +154,9 @@ SECTIONS = (
                 note=tr('Said as a word ("a quote for the job", "to quote him") it stays '
                         'the word; a lone one otherwise is a plain "'),
                 de=Ways(result=tr("quotes around what's between, in English only: in German, "
-                                  "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"))),
+                                  "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
+                fr=Ways(result=tr("« and » around what's between, with a no-break space "
+                                  "inside, as French writes it: quote hi quote → « hi »"))),
         _inline("open quote", "begin quote", result="“",
                 de=Ways(("Anführungszeichen unten", "Anführungszeichen auf"),
                         tr("„ (“ when said in English)")), es=("abre comillas",),
@@ -169,10 +171,11 @@ SECTIONS = (
                 fr=Ways(("fermez les guillemets", "fermer les guillemets"),
                         tr("a no-break space and »"))),
         _inline("quote unquote", result=tr("“next word”"),
-                note=tr("a quote unquote expert → a “expert”"),
+                note=tr("Just the next word: a quote unquote expert"),
                 de=Ways(result=tr("“next word”, in English only: German says „in "
                                   "Anführungszeichen“ in everyday speech, so say "
-                                  "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"))),
+                                  "<b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>")),
+                fr=Ways(result=tr("« next word », as French writes it"))),
         _inline("hyphen", "dash", result="-", de=("Bindestrich",), es=("guion",),
                 fr=("trait d'union",)),
         _inline("em dash", result="—", de=("Geviertstrich",)),
@@ -373,7 +376,11 @@ SECTIONS = (
         _command(("minimize Firefox", "maximize Firefox", "restore Firefox"),
                  tr("its window, by name"), "action",
                  de=("Firefox minimieren", "Firefox maximieren")),
-    ), note=tr("Any app on the computer, by the name in its menu entry.")),
+    ), note=tr("Any app on the computer, by the name in its menu entry. On GNOME, bringing a "
+               "window forward, closing, minimizing, maximizing and restoring need TuxTalk's "
+               "GNOME extension. Hyprland and Sway have no minimize, and on Sway maximize is "
+               "full screen. On COSMIC, open starts the app again instead of bringing its "
+               "window forward, and the others say they can't be done there.")),
     Section(tr("The Window You're In"), APPS, labs=LABS_ACTIONS, commands=(
         _command(("close window", "close this window"),
                  tr("closes it; an app with unsaved work asks to save first"), "action",

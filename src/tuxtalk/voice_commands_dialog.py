@@ -40,13 +40,13 @@ INTRO_GERMAN = tr("Hold your dictation key, say the command, let go. Voice comma
 INTRO_SPANISH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                    "Spanish and English: rows with Spanish words show them first, and the "
                    "English ones work just the same. Spanish is a first try, written without a "
-                   "Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the "
+                   "Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the "
                    "rest are English only for now. If a word sounds wrong, say so in "
                    "Discussion #60 on TuxTalk's GitHub.")
 INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                   "French and English: rows with French words show them first, and the "
                   "English ones work just the same. French is a first try, from a French "
-                  "speaker's list, and has punctuation, line breaks, Enter and Tab; the rest are "
+                  "speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are "
                   "English only for now. If a word sounds wrong, say so in Discussion #75 on "
                   "TuxTalk's GitHub.")
 INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}
@@ -158,7 +158,8 @@ def _hint_markup():
     if hotkey:
         return tr("Tip: Press <b>{key}</b> anytime to open this reference").format(
             key=GLib.markup_escape_text(hotkey))
-    return tr("Tip: Set a hotkey in Preferences → Dictation to open this with a keypress")
+    return tr("Tip: Set a key for it in Preferences → Dictation → Show more shortcuts → "
+              "Commands cheat sheet")
 
 
 def _group_tabs():

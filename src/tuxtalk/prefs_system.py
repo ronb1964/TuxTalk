@@ -150,7 +150,7 @@ class SystemTab(Tab):
         self._restore_points = {p.path: p for p in settings_backup.restore_points()}
         self.earlier_combo.remove_all()
         for point in self._restore_points.values():
-            what = tr("your backup") if point.kind == "file" else "automatic"
+            what = tr("your backup") if point.kind == "file" else tr("automatic")
             self.earlier_combo.append(
                 point.path, f"{settings_backup.when_label(point.when)} — {what}")
         if not self._restore_points:
@@ -497,8 +497,8 @@ class SystemTab(Tab):
         # Versions from GitHub go into markup: a tag with & or < in it would
         # blank the whole label.
         esc = GLib.markup_escape_text
-        current = esc(str(result.get("current_version", "unknown")))
-        latest = result.get("latest_version", "unknown")
+        current = esc(str(result.get("current_version", tr("unknown"))))
+        latest = result.get("latest_version", tr("unknown"))
         ext_current = result.get("extension_current")
         ext_latest = esc(str(result.get("extension_latest")))
         release = result.get("release", {})

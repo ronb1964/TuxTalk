@@ -242,6 +242,11 @@ before 0.15.0, so older entries use that name.
   desktop's shortcut portal never sets up there, nor the lines under the
   dictation keys it hides.
 
+- Notices, tooltips, What's new and the Voice Commands list name the places
+  0.29's Preferences has, and say where window commands by app name don't
+  work; "AI", "automatic" and "unknown" no longer show in English in a
+  translated window.
+
 - On GNOME, a screenshot by voice you said no to stays a no: TuxTalk no
   longer tries again with gnome-screenshot.
 

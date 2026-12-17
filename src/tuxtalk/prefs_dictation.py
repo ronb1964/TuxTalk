@@ -261,13 +261,12 @@ class DictationTab(Tab):
         box.pack_start(tours.show_me("hands_free", tr("hands-free")), False, False, 6)
         tip = (
             tr("Double-tap your toggle key (two quick taps), talk, and when you stop\n"
-               "talking the recording ends and your text is typed by itself. A short\n"
-               "high beep confirms the double-tap.\n\n"
+               "talking the recording ends and your text is typed by itself. With beeps\n"
+               "on, a short high beep confirms the double-tap.\n\n"
                "A single tap is still a plain on/off toggle that runs until you tap\n"
                "again, however long you pause. Hands-free waits until you have actually\n"
                "started talking, and a pause shorter than this setting does not stop it.\n"
-               "Hold-to-talk is not affected. A dictation the wake word starts (TuxTalk\n"
-               "Labs) stops after the same silence."))
+               "Hold-to-talk is not affected."))
         check.set_tooltip_text(tip)
         box.set_tooltip_text(tip)
         return setting(grid, row, check, tr("Double-tap the key and talk: the recording stops "

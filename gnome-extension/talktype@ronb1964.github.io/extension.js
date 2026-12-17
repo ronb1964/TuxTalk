@@ -895,11 +895,12 @@ class TuxTalkIndicator extends PanelMenu.Button {
             return;
         if (updateAvailable) {
             Main.notify(this._t('TuxTalk extension update available'),
-                this._t('After updating TuxTalk, install it from Preferences → System, '
-                + 'then log out and back in.'));
+                this._t('After updating TuxTalk, open Preferences → System, click Check for '
+                + 'Updates, then Update Extension, and log out and back in.'));
         } else {
             Main.notify(this._t('TuxTalk extension update available'),
-                this._t('Opening Preferences → System to install it.'));
+                this._t('Opening Preferences → System: click Check for Updates, then Update '
+                + 'Extension.'));
             this._proxy?.OpenPreferencesUpdatesRemote();
         }
     }

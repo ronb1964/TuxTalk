@@ -45,11 +45,12 @@ def words() -> dict:
         "TuxTalk update check failed": tr("TuxTalk update check failed"),
         "Unknown error": tr("Unknown error"),
         "TuxTalk extension update available": tr("TuxTalk extension update available"),
-        "After updating TuxTalk, install it from Preferences → System, then log out and back "
-        "in.": tr("After updating TuxTalk, install it from Preferences → System, then log out "
-                  "and back in."),
-        "Opening Preferences → System to install it.":
-            tr("Opening Preferences → System to install it."),
+        "After updating TuxTalk, open Preferences → System, click Check for Updates, then "
+        "Update Extension, and log out and back in.":
+            tr("After updating TuxTalk, open Preferences → System, click Check for Updates, "
+               "then Update Extension, and log out and back in."),
+        "Opening Preferences → System: click Check for Updates, then Update Extension.":
+            tr("Opening Preferences → System: click Check for Updates, then Update Extension."),
         "TuxTalk, recording": tr("TuxTalk, recording"),
         "TuxTalk, dictation on, wake word waiting": tr("TuxTalk, dictation on, wake word waiting"),
         "TuxTalk, dictation off": tr("TuxTalk, dictation off"),

@@ -73,4 +73,4 @@ def test_the_swap_is_told_to_the_user(monkeypatch):
     engine.guard_large_v3_without_cuda(_cfg("cuda"))
     assert notes and "Medium" in notes[0]
     # The CUDA download is offered under Device; Text only shows status.
-    assert "Dictation, Change model or device, Device" in notes[0]
+    assert "Device in Preferences → Dictation → Change model or device" in notes[0]

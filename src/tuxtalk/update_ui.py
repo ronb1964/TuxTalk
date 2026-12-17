@@ -215,7 +215,8 @@ def extension_update_notice():
     covers only the app, so point to the tab that installs it."""
     from .notify import notify
     notify(tr("GNOME extension update available"),
-           tr("Open Preferences → System to install it."))
+           tr("Open Preferences → System and click Check for Updates, then Update "
+              "Extension."))
     logger.info("Showed extension update notification")
     return False
 

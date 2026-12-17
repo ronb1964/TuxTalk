@@ -37,18 +37,22 @@ class Item(NamedTuple):
 NEWS = {
     "0.29": (
         Item(tr("Preferences, sorted by what you do"),
-             tr("Tabs named Dictation, Sound, Text, Words, Labs, Stats and System, and a short "
-                "line under every setting saying what it does. The search understands "
-                "everyday words too, and can pass a search on to Help."),
+             tr("Tabs named for what you do, from Dictation to System, and a short line "
+                "under every setting saying what it does. The search understands everyday "
+                "words too, and can pass a search on to Help."),
              tr("Open Preferences"), ("preferences", "dictation")),
         Item(tr("Speak two languages?"),
              tr("Pick “Two or more languages” under I speak, in Preferences → Dictation → "
                 "Language, and TuxTalk listens for each of them."),
              tr("Go there"), ("preferences", "dictation")),
         Item(tr("Show me tours"),
-             tr("Short practice runs, with a box to try things in: hands-free, and editing "
-                "by voice. Also in Help."),
+             tr("Short practice runs, with a box to try things in, like hands-free. "
+                "Also in Help."),
              tr("Try hands-free"), ("tour", "hands_free")),
+        Item(tr("TuxTalk in your language"),
+             tr("Windows, menus and Help in French, German and Spanish, following your "
+                "desktop's language, and voice commands in French as a first try."),
+             tr("Go there"), ("preferences", "dictation")),
     ),
 }
 

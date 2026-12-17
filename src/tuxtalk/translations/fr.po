@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 15:19-0500\n"
+"POT-Creation-Date: 2026-12-16 19:43-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -96,9 +96,33 @@ msgid "Could not unpack the download"
 msgstr "Impossible de décompresser le téléchargement"
 
 #: ai_download.py download_progress_dialog.py parakeet_ultra.py
-#: prefs_indicator.py tours.py whisper_vulkan.py
+#: prefs_indicator.py tours.py wake_models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Terminé"
+
+#: app_match.py
+msgid "Say the full name."
+msgstr "Dites le nom complet."
+
+#: app_match.py
+#, python-brace-format
+msgid "{names} and more"
+msgstr "{names} et d'autres"
+
+#: app_match.py
+#, python-brace-format
+msgid "Two apps fit: {names}."
+msgstr "Deux applications correspondent : {names}."
+
+#: app_match.py
+#, python-brace-format
+msgid "Three apps fit: {names}."
+msgstr "Trois applications correspondent : {names}."
+
+#: app_match.py
+#, python-brace-format
+msgid "Several apps fit: {names}."
+msgstr "Plusieurs applications correspondent : {names}."
 
 #: appimage_copy.py
 msgid "Finishing install…"
@@ -705,6 +729,10 @@ msgid "quotes around what's between, in English only: in German, <b>Anführungsz
 msgstr "des guillemets autour de ce qui est entre, en anglais seulement : en allemand, <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 
 #: commands_reference.py
+msgid "« and » around what's between, with a no-break space inside, as French writes it: quote hi quote → « hi »"
+msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
+
+#: commands_reference.py
 msgid "„ (“ when said in English)"
 msgstr "„ (“ quand c'est dit en anglais)"
 
@@ -729,12 +757,16 @@ msgid "“next word”"
 msgstr "“mot suivant”"
 
 #: commands_reference.py
-msgid "a quote unquote expert → a “expert”"
-msgstr "a quote unquote expert → a “expert”"
+msgid "Just the next word: a quote unquote expert"
+msgstr "Seulement le mot suivant : a quote unquote expert"
 
 #: commands_reference.py
 msgid "“next word”, in English only: German says „in Anführungszeichen“ in everyday speech, so say <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
 msgstr "“mot suivant”, en anglais seulement : l'allemand dit „in Anführungszeichen“ dans la langue de tous les jours, alors dites <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
+
+#: commands_reference.py
+msgid "« next word », as French writes it"
+msgstr "« mot suivant », comme on l'écrit en français"
 
 #: commands_reference.py
 msgid "– (a space each side)"
@@ -999,8 +1031,8 @@ msgid "its window, by name"
 msgstr "sa fenêtre, par son nom"
 
 #: commands_reference.py
-msgid "Any app on the computer, by the name in its menu entry."
-msgstr "N'importe quelle application de l'ordinateur, par le nom de son entrée de menu."
+msgid "Any app on the computer, by the name in its menu entry. On GNOME, bringing a window forward, closing, minimizing, maximizing and restoring need TuxTalk's GNOME extension. Hyprland and Sway have no minimize, and on Sway maximize is full screen. On COSMIC, open starts the app again instead of bringing its window forward, and the others say they can't be done there."
+msgstr "N'importe quelle application de l'ordinateur, par le nom de son entrée de menu. Sous GNOME, ramener une fenêtre au premier plan, fermer, réduire, agrandir et restaurer demandent l'extension GNOME de TuxTalk. Hyprland et Sway n'ont pas de réduction, et sous Sway agrandir passe en plein écran. Sous COSMIC, ouvrir relance l'application au lieu de ramener sa fenêtre, et les autres disent qu'elles n'y sont pas possibles."
 
 #: commands_reference.py
 msgid "The Window You're In"
@@ -1676,6 +1708,7 @@ msgid "unknown size"
 msgstr "taille inconnue"
 
 #: download_utils.py model_helper.py parakeet_ultra.py update_install.py
+#: wake_models.py
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Échec du téléchargement : {error}"
@@ -1685,7 +1718,7 @@ msgstr "Échec du téléchargement : {error}"
 msgid "the download was cut short ({done} of {size} bytes)"
 msgstr "le téléchargement a été interrompu ({done} sur {size} octets)"
 
-#: download_utils.py
+#: download_utils.py wake_models.py
 msgid "the file didn't match its checksum"
 msgstr "le fichier ne correspondait pas à sa somme de contrôle"
 
@@ -1920,12 +1953,12 @@ msgid "Choose Restart Service in the TuxTalk menu, or pick a model in Preference
 msgstr "Choisissez Redémarrer le service dans le menu de TuxTalk, ou choisissez un modèle dans les Préférences."
 
 #: engine.py
-msgid "Large-v3 needs CUDA, which the speech library installed here can't use. With a graphics card, pick Vulkan under Preferences, Dictation, Change model or device, Device to use Large-v3."
-msgstr "Large-v3 a besoin de CUDA, que la bibliothèque vocale installée ici ne peut pas utiliser. Avec une carte graphique, choisissez Vulkan dans Préférences, Dictée, Changer de modèle ou d'appareil, Appareil pour utiliser Large-v3."
+msgid "Large-v3 needs CUDA, which the speech library installed here can't use. With a graphics card, pick Vulkan as the Device in Preferences → Dictation → Change model or device to use Large-v3."
+msgstr "Large-v3 a besoin de CUDA, que la bibliothèque vocale installée ici ne peut pas utiliser. Avec une carte graphique, choisissez Vulkan comme Appareil dans Préférences → Dictée → Changer de modèle ou d'appareil pour utiliser Large-v3."
 
 #: engine.py
-msgid "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA under Preferences, Dictation, Change model or device, Device to download them and use Large-v3 again."
-msgstr "Large-v3 a besoin des fichiers CUDA, qui ne sont pas installés. Choisissez CUDA dans Préférences, Dictée, Changer de modèle ou d'appareil, Appareil pour les télécharger et utiliser de nouveau Large-v3."
+msgid "Large-v3 needs the CUDA files, which aren't installed. Pick CUDA as the Device in Preferences → Dictation → Change model or device to download them and use Large-v3 again."
+msgstr "Large-v3 a besoin des fichiers CUDA, qui ne sont pas installés. Choisissez CUDA comme Appareil dans Préférences → Dictée → Changer de modèle ou d'appareil pour les télécharger et utiliser de nouveau Large-v3."
 
 #: engine.py
 msgid "Using Medium instead of Large-v3"
@@ -1963,8 +1996,8 @@ msgid "The CUDA files are missing"
 msgstr "Les fichiers CUDA sont manquants"
 
 #: engine.py
-msgid "TuxTalk is using the processor for now. Pick CUDA under Preferences, Dictation, Change model or device, Device to download them again."
-msgstr "TuxTalk utilise le processeur pour l'instant. Choisissez CUDA dans Préférences, Dictée, Changer de modèle ou d'appareil, Appareil pour les télécharger de nouveau."
+msgid "TuxTalk is using the processor for now. Pick CUDA as the Device in Preferences → Dictation → Change model or device to download them again."
+msgstr "TuxTalk utilise le processeur pour l'instant. Choisissez CUDA comme Appareil dans Préférences → Dictée → Changer de modèle ou d'appareil pour les télécharger de nouveau."
 
 #: engine.py
 #, python-brace-format
@@ -2277,12 +2310,12 @@ msgid "TuxTalk extension update available"
 msgstr "Mise à jour de l'extension TuxTalk disponible"
 
 #: extension_words.py
-msgid "After updating TuxTalk, install it from Preferences → System, then log out and back in."
-msgstr "Après la mise à jour de TuxTalk, installez-la depuis Préférences → Système, puis fermez et rouvrez votre session."
+msgid "After updating TuxTalk, open Preferences → System, click Check for Updates, then Update Extension, and log out and back in."
+msgstr "Après la mise à jour de TuxTalk, ouvrez Préférences → Système, cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension, et fermez et rouvrez votre session."
 
 #: extension_words.py
-msgid "Opening Preferences → System to install it."
-msgstr "Ouverture de Préférences → Système pour l'installer."
+msgid "Opening Preferences → System: click Check for Updates, then Update Extension."
+msgstr "Ouverture de Préférences → Système : cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension."
 
 #: extension_words.py
 msgid "TuxTalk, recording"
@@ -3536,6 +3569,14 @@ msgid "Preferences, Dictation."
 msgstr "Préférences, Dictée."
 
 #: notices.py
+msgid "A TuxTalk shortcut is off"
+msgstr "Un raccourci de TuxTalk est désactivé"
+
+#: notices.py
+msgid "The hotkey helper watches 4 key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgstr "L'assistant de raccourcis surveille au plus 4 combinaisons de touches, vos touches de dictée comprises. Donnez une seule touche à la dictée, ou désactivez un raccourci, dans Préférences → Dictée."
+
+#: notices.py
 #, python-brace-format
 msgid "{old} didn't respond, so TuxTalk is recording from {new} instead. Unplugging the microphone and plugging it back in usually fixes this."
 msgstr "{old} n'a pas répondu, TuxTalk enregistre donc depuis {new}. Débrancher le micro et le rebrancher règle souvent cela."
@@ -3592,6 +3633,24 @@ msgstr "<b>🔔 Désactiver la notification de dictée</b>"
 #: notification_help.py
 msgid "KDE pops a <b>“Remote control session started”</b> notice after every dictation. To switch it off (keep this window open — it stays on top):"
 msgstr "KDE affiche une notification <b>« Session de contrôle à distance démarrée »</b> après chaque dictée. Pour la désactiver (gardez cette fenêtre ouverte, elle reste au premier plan) :"
+
+#: open_app.py
+msgid "Nothing was opened."
+msgstr "Rien n'a été ouvert."
+
+#: open_app.py
+#, python-brace-format
+msgid "{name} didn't start. Try opening it from the menu."
+msgstr "{name} n'a pas démarré. Essayez de l'ouvrir depuis le menu."
+
+#: open_app.py
+msgid "The recording ended with the command."
+msgstr "L'enregistrement s'est arrêté avec la commande."
+
+#: open_app.py
+#, python-brace-format
+msgid "Couldn't open {name}"
+msgstr "Impossible d'ouvrir {name}"
 
 #: parakeet_gpu.py
 msgid "Parakeet stopped working on the graphics card. Choose Restart Service in the TuxTalk menu."
@@ -4254,24 +4313,22 @@ msgstr "mains libres"
 #: prefs_dictation.py
 msgid ""
 "Double-tap your toggle key (two quick taps), talk, and when you stop\n"
-"talking the recording ends and your text is typed by itself. A short\n"
-"high beep confirms the double-tap.\n"
+"talking the recording ends and your text is typed by itself. With beeps\n"
+"on, a short high beep confirms the double-tap.\n"
 "\n"
 "A single tap is still a plain on/off toggle that runs until you tap\n"
 "again, however long you pause. Hands-free waits until you have actually\n"
 "started talking, and a pause shorter than this setting does not stop it.\n"
-"Hold-to-talk is not affected. A dictation the wake word starts (TuxTalk\n"
-"Labs) stops after the same silence."
+"Hold-to-talk is not affected."
 msgstr ""
-"Appuyez deux fois rapidement sur votre touche marche/arrêt, parlez, et quand vous\n"
-"vous taisez, l'enregistrement s'arrête et votre texte s'écrit tout seul. Un bip court\n"
-"et aigu confirme le double appui.\n"
+"Appuyez deux fois sur votre touche marche/arrêt (deux appuis rapides), parlez, et quand\n"
+"vous cessez de parler, l'enregistrement s'arrête et votre texte s'écrit tout seul. Avec\n"
+"les bips, un petit bip aigu confirme les deux appuis.\n"
 "\n"
-"Un seul appui reste un simple marche/arrêt qui continue jusqu'au prochain appui,\n"
-"quelle que soit la longueur de vos pauses. Le mode mains libres attend que vous ayez\n"
-"vraiment commencé à parler, et une pause plus courte que ce réglage ne l'arrête pas.\n"
-"La touche à maintenir n'est pas concernée. Une dictée lancée par le mot d'activation\n"
-"(TuxTalk Labs) s'arrête après le même silence."
+"Un seul appui reste un simple marche/arrêt qui tourne jusqu'à ce que vous appuyiez\n"
+"de nouveau, quelle que soit la pause. Les mains libres attendent que vous ayez vraiment\n"
+"commencé à parler, et une pause plus courte que ce réglage ne les arrête pas.\n"
+"Maintenir pour parler n'est pas concerné."
 
 #: prefs_dictation.py
 msgid "Double-tap the key and talk: the recording stops by itself when you go quiet."
@@ -4411,17 +4468,17 @@ msgstr "Vos touches fonctionnent toujours. La première dictée après un repos 
 
 #: prefs_dictation.py
 #, python-brace-format
+msgid "{key} is already your hold key"
+msgstr "{key} est déjà votre touche à maintenir"
+
+#: prefs_dictation.py
+#, python-brace-format
 msgid "{key} is already your toggle key"
 msgstr "{key} est déjà votre touche marche/arrêt"
 
 #: prefs_dictation.py
 msgid "Pick another key, or give the toggle key another one first."
 msgstr "Choisissez une autre touche, ou donnez d'abord une autre touche à la touche marche/arrêt."
-
-#: prefs_dictation.py
-#, python-brace-format
-msgid "{key} is already your hold key"
-msgstr "{key} est déjà votre touche à maintenir"
 
 #: prefs_dictation.py
 msgid "Pick another key, or give the hold key another one first."
@@ -5702,6 +5759,10 @@ msgid "Restore earlier settings"
 msgstr "Restaurer des réglages précédents"
 
 #: prefs_system.py
+msgid "automatic"
+msgstr "automatique"
+
+#: prefs_system.py
 msgid "your backup"
 msgstr "votre sauvegarde"
 
@@ -5912,6 +5973,10 @@ msgstr "Recherche de mises à jour..."
 #, python-brace-format
 msgid "Check failed: {error}"
 msgstr "Échec de la recherche : {error}"
+
+#: prefs_system.py
+msgid "unknown"
+msgstr "inconnue"
 
 #: prefs_system.py
 msgid "<span color='#4CAF50'><b>Update available!</b></span>"
@@ -6908,6 +6973,10 @@ msgid "TuxTalk's log says why. You can change it in your desktop's own accessibi
 msgstr "Le journal de TuxTalk dit pourquoi. Vous pouvez la changer dans les réglages d'accessibilité de votre bureau."
 
 #: prefs_text.py
+msgid "AI"
+msgstr "IA"
+
+#: prefs_text.py
 #, python-brace-format
 msgid ""
 "The model behind self-corrections and voice editing.\n"
@@ -7368,6 +7437,22 @@ msgstr "écoute malgré le son"
 #, python-brace-format
 msgid "Start dictating hands-free by saying “{phrase}”"
 msgstr "Dicter en mains libres en disant « {phrase} »"
+
+#: prefs_wake_words.py
+msgid "Downloading the wake word"
+msgstr "Téléchargement du mot d'activation"
+
+#: prefs_wake_words.py
+msgid "One-time download of the two small models it listens with. Everything runs on this computer."
+msgstr "Un seul téléchargement des deux petits modèles avec lesquels il écoute. Tout fonctionne sur cet ordinateur."
+
+#: prefs_wake_words.py
+msgid "The wake word download did not finish"
+msgstr "Le téléchargement du mot d'activation n'a pas abouti"
+
+#: prefs_wake_words.py
+msgid "Check your internet connection and try ticking it again."
+msgstr "Vérifiez votre connexion Internet et cochez-le de nouveau."
 
 #: prefs_words.py
 msgid "<small>Click a snippet to edit it. Use \\n in the text for a line break, and wrap it in \"quotes\" to type it exactly as written. Snippets are saved when you click Apply or OK; words are saved right away. Both work from your next dictation.</small>"
@@ -8496,8 +8581,8 @@ msgid "Let dictation fit into your sentences?"
 msgstr "Accorder la dictée à vos phrases ?"
 
 #: startup_notices.py
-msgid "TuxTalk can match capitals and spaces to the text around your cursor, so dictating into the middle of a sentence doesn't start with a capital. To see that text in most apps, it needs your desktop's accessibility switch on, the one screen readers use. It stays on until you turn it off in Preferences. Apps use a little more memory with it on."
-msgstr "TuxTalk peut accorder majuscules et espaces au texte autour de votre curseur, pour qu'une dictée au milieu d'une phrase ne commence pas par une majuscule. Pour voir ce texte dans la plupart des applis, il faut activer l'accessibilité de votre bureau, celle qu'utilisent les lecteurs d'écran. Elle reste active jusqu'à ce que vous la coupiez dans les Préférences. Les applis utilisent un peu plus de mémoire quand elle est active."
+msgid "TuxTalk can match capitals and spaces to the text around your cursor, so dictating into the middle of a sentence doesn't start with a capital. To see that text in most apps, it needs your desktop's accessibility switch on, the one screen readers use. It stays on until you turn it off in Preferences → Text → Fine-tuning. Apps use a little more memory with it on."
+msgstr "TuxTalk peut accorder majuscules et espaces au texte autour de votre curseur, pour qu'une dictée au milieu d'une phrase ne commence pas par une majuscule. Pour voir ce texte dans la plupart des applis, il faut activer l'accessibilité de votre bureau, celle qu'utilisent les lecteurs d'écran. Elle reste active jusqu'à ce que vous la coupiez dans Préférences → Texte → Réglages fins. Les applis utilisent un peu plus de mémoire quand elle est active."
 
 #: startup_notices.py
 msgid "Turned on"
@@ -8635,8 +8720,8 @@ msgstr "Pourquoi ce changement : une autre société possède le nom TalkType p
 
 #: tours.py
 #, python-brace-format
-msgid "Turn on <b>{where}</b> first, then Apply."
-msgstr "Activez d'abord <b>{where}</b>, puis Appliquer."
+msgid "Turn on <b>{where}</b> first, and click Apply there."
+msgstr "Activez d'abord <b>{where}</b>, et cliquez là sur Appliquer."
 
 #: tours.py
 msgid "Practice box"
@@ -9711,8 +9796,8 @@ msgid "GNOME extension update available"
 msgstr "Mise à jour de l'extension GNOME disponible"
 
 #: update_ui.py
-msgid "Open Preferences → System to install it."
-msgstr "Ouvrez Préférences → Système pour l'installer."
+msgid "Open Preferences → System and click Check for Updates, then Update Extension."
+msgstr "Ouvrez Préférences → Système et cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension."
 
 #: update_ui.py
 msgid "You're Up to Date!"
@@ -9885,12 +9970,12 @@ msgid "Hold your dictation key, say the command, let go. Voice commands are in G
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en allemand et en anglais : chaque ligne montre d'abord les mots allemands, et les mots anglais qui suivent marchent tout autant. Quelques lignes sont seulement en anglais, et le disent."
 
 #: voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
 
 #: voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
 
 #: voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."
@@ -9906,8 +9991,8 @@ msgid "Tip: Press <b>{key}</b> anytime to open this reference"
 msgstr "Astuce : appuyez sur <b>{key}</b> à tout moment pour ouvrir cette liste"
 
 #: voice_commands_dialog.py
-msgid "Tip: Set a hotkey in Preferences → Dictation to open this with a keypress"
-msgstr "Astuce : définissez un raccourci dans Préférences → Dictée pour l'ouvrir d'une touche"
+msgid "Tip: Set a key for it in Preferences → Dictation → Show more shortcuts → Commands cheat sheet"
+msgstr "Astuce : définissez-lui une touche dans Préférences → Dictée → Afficher plus de raccourcis → Aide-mémoire des commandes"
 
 #: voice_commands_dialog.py
 msgid "Voice command groups"
@@ -10086,6 +10171,19 @@ msgstr "Mot d'activation activé"
 #, python-brace-format
 msgid "Listening for “{phrase}” again."
 msgstr "De nouveau à l'écoute de « {phrase} »."
+
+#: wake_models.py
+#, python-brace-format
+msgid "the download had no {file}"
+msgstr "le téléchargement n'avait pas {file}"
+
+#: wake_models.py
+msgid "the wake word"
+msgstr "le mot d'activation"
+
+#: wake_models.py
+msgid "Downloading the wake word..."
+msgstr "Téléchargement du mot d'activation..."
 
 #: wake_pauses.py
 msgid "on battery"
@@ -10646,8 +10744,8 @@ msgid "Preferences, sorted by what you do"
 msgstr "Des Préférences classées selon ce que vous faites"
 
 #: whats_new.py
-msgid "Tabs named Dictation, Sound, Text, Words, Labs, Stats and System, and a short line under every setting saying what it does. The search understands everyday words too, and can pass a search on to Help."
-msgstr "Des onglets nommés Dictée, Son, Texte, Mots, Labs, Statistiques et Système, et une courte ligne sous chaque réglage qui dit ce qu'il fait. La recherche comprend aussi les mots de tous les jours et peut transmettre une recherche à l'aide."
+msgid "Tabs named for what you do, from Dictation to System, and a short line under every setting saying what it does. The search understands everyday words too, and can pass a search on to Help."
+msgstr "Des onglets nommés d'après ce que vous faites, de Dictée à Système, et une courte ligne sous chaque réglage qui dit ce qu'il fait. La recherche comprend aussi les mots de tous les jours et peut transmettre une recherche à l'aide."
 
 #: whats_new.py
 msgid "Speak two languages?"
@@ -10666,12 +10764,20 @@ msgid "Show me tours"
 msgstr "Visites guidées"
 
 #: whats_new.py
-msgid "Short practice runs, with a box to try things in: hands-free, and editing by voice. Also in Help."
-msgstr "De courts exercices, avec une zone pour faire des essais : mains libres, et modifier à la voix. Aussi dans l'aide."
+msgid "Short practice runs, with a box to try things in, like hands-free. Also in Help."
+msgstr "De courts exercices, avec une zone pour faire des essais, comme les mains libres. Aussi dans l'aide."
 
 #: whats_new.py
 msgid "Try hands-free"
 msgstr "Essayer les mains libres"
+
+#: whats_new.py
+msgid "TuxTalk in your language"
+msgstr "TuxTalk dans votre langue"
+
+#: whats_new.py
+msgid "Windows, menus and Help in French, German and Spanish, following your desktop's language, and voice commands in French as a first try."
+msgstr "Fenêtres, menus et aide en français, en allemand et en espagnol, selon la langue de votre bureau, et commandes vocales en français en premier essai."
 
 #: whats_new.py
 msgid "What's new in TuxTalk"
@@ -10708,56 +10814,6 @@ msgstr "le test de vitesse a pris trop de temps"
 msgid "speed check run failed (exit {code})"
 msgstr "le test de vitesse a échoué (code {code})"
 
-#: open_app.py
-msgid "Nothing was opened."
-msgstr "Rien n'a été ouvert."
-
 #: window_actions.py
 msgid "Nothing was done."
 msgstr "Rien n'a été fait."
-
-#: open_app.py
-#, python-brace-format
-msgid "Couldn't open {name}"
-msgstr "Impossible d'ouvrir {name}"
-
-#: open_app.py
-#, python-brace-format
-msgid "{name} didn't start. Try opening it from the menu."
-msgstr "{name} n'a pas démarré. Essayez de l'ouvrir depuis le menu."
-
-#: open_app.py
-msgid "The recording ended with the command."
-msgstr "L'enregistrement s'est arrêté avec la commande."
-
-#: app_match.py
-msgid "Say the full name."
-msgstr "Dites le nom complet."
-
-#: app_match.py
-#, python-brace-format
-msgid "{names} and more"
-msgstr "{names} et d'autres"
-
-#: app_match.py
-#, python-brace-format
-msgid "Two apps fit: {names}."
-msgstr "Deux applications correspondent : {names}."
-
-#: app_match.py
-#, python-brace-format
-msgid "Three apps fit: {names}."
-msgstr "Trois applications correspondent : {names}."
-
-#: app_match.py
-#, python-brace-format
-msgid "Several apps fit: {names}."
-msgstr "Plusieurs applications correspondent : {names}."
-
-#: notices.py
-msgid "A TuxTalk shortcut is off"
-msgstr "Un raccourci de TuxTalk est désactivé"
-
-#: notices.py
-msgid "The hotkey helper watches 4 key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
-msgstr "L'assistant de raccourcis surveille au plus 4 combinaisons de touches, vos touches de dictée comprises. Donnez une seule touche à la dictée, ou désactivez un raccourci, dans Préférences → Dictée."

@@ -37,7 +37,7 @@ A11Y_QUESTION_BODY = (
     tr("TuxTalk can match capitals and spaces to the text around your cursor, so dictating "
        "into the middle of a sentence doesn't start with a capital. To see that text in most "
        "apps, it needs your desktop's accessibility switch on, the one screen readers use. "
-       "It stays on until you turn it off in Preferences. Apps use a little more memory with "
+       "It stays on until you turn it off in Preferences → Text → Fine-tuning. Apps use a little more memory with "
        "it on."))
 A11Y_ON_TITLE = tr("Turned on")
 A11Y_ON_BODY = (
