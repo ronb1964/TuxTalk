@@ -344,15 +344,16 @@ def test_no_x_server_means_launch(monkeypatch):
 # --- everywhere else ----------------------------------------------------------------------
 
 def test_other_desktops_say_launch(cosmic, nobody_is_asked):
-    """COSMIC, Sway, Hyprland: no way to bring a window forward is known, so
-    the app is started; most then show their window."""
+    """COSMIC (or a compositor TuxTalk doesn't know): no way to bring a
+    window forward is known, so the app is started; most then show their
+    window. Sway and Hyprland are test_tiling_windows'."""
     assert app_focus.focus_running(FIREFOX) is False
 
 
 def test_wayland_on_another_desktop_never_asks_xwayland(monkeypatch, nobody_is_asked):
     """XWayland knows only the X11 apps, and can't move the focus to them
     under a Wayland compositor."""
-    set_desktop(monkeypatch, "sway", "wayland")
+    set_desktop(monkeypatch, "labwc", "wayland")
     monkeypatch.setenv("DISPLAY", ":0")
     assert app_focus.focus_running(FIREFOX) is False
 

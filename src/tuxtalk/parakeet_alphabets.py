@@ -19,10 +19,7 @@ import unicodedata
 
 import numpy as np
 
-from .logger import setup_logger
 from .parakeet_engine import PARAKEET_LANGUAGES
-
-logger = setup_logger(__name__)
 
 # The alphabets that can be held back, and Parakeet's languages written in them.
 ALPHABETS = {"CYRILLIC": frozenset({"bg", "ru", "uk"}), "GREEK": frozenset({"el"})}

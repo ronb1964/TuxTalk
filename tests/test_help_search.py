@@ -161,8 +161,8 @@ def test_uninstalling_says_the_shared_models_go_only_when_their_box_is_ticked(en
     assert "only if you tick that box" in card.text
 
 
-def _shown_by_destination(window):
-    """Every line Help's tabs show, by the place a search jumps to for it:
+def _shown_by_destination():
+    """Every line the open Help's tabs show, by the place a search jumps to for it:
     the card or paragraph it's in, or for a line between them (a page's
     title, a feature's, a Labs line over a group of commands) the next one
     down, or the last one on the page."""
@@ -205,7 +205,7 @@ def test_everything_help_shows_can_be_searched_where_it_is(language, monkeypatch
     try:
         entries = help_dialog._open_help.entries
         missing = []
-        for key, texts in _shown_by_destination(window).items():
+        for key, texts in _shown_by_destination().items():
             here = [e for e in entries if (e.tab, e.part, e.title) == key]
             searched = " ".join(" ".join(f"{e.tab} {e.page} {e.part} {e.title} {e.note} "
                                          f"{e.text} {'Labs' if e.labs else ''}".split()) for e in here)

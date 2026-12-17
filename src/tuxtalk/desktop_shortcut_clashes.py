@@ -14,9 +14,6 @@ from . import cosmic_hotkeys, desktop_detect, gnome_shortcuts
 from .dictation_keys import CTRL_SPACE
 from .hotkey_claims import qt_key_sequence
 from .i18n import tr
-from .logger import setup_logger
-
-logger = setup_logger(__name__)
 
 # The longest clashes() can take.
 LOOKUP_BUDGET_S = gnome_shortcuts.LOOKUP_BUDGET_S
