@@ -942,7 +942,7 @@ def restore_by_name(run):
         if tiling.kind(run):
             # No minimizing there: it must say so. Then the editor goes behind
             # the test window, or the restore below would find it in front.
-            if "cant_size_here" not in log:
+            if "cant_minimize_here" not in log:
                 return Outcome("fail", "“minimize the text editor” didn't say this desktop "
                                "can't do it", screenshot=run.shot("minimize-editor"))
             if (refused := tiling.focus(run, SINK)) or \

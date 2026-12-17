@@ -453,7 +453,7 @@ def _tiling_sizes(run):
         mark = _command(run, "minimize_window", "Voice command", fresh=False)
         if misheard := _unheard(run, mark, "minimize_window"):
             return misheard
-        if run.wait_log(mark, "cant_size_here", timeout=10) is None:
+        if run.wait_log(mark, "cant_minimize_here", timeout=10) is None:
             return Outcome("fail", "“minimize window” didn't say this desktop can't do it",
                            screenshot=run.shot("size-minimize_window"))
         return Outcome("pass", "; ".join(steps) + "; minimize: said it can't here (tiled)")
