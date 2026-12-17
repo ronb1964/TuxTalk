@@ -241,7 +241,8 @@ before 0.15.0, so older entries use that name.
 
 - In the Flatpak, Preferences no longer shows More shortcuts, which the
   desktop's shortcut portal never sets up there, nor the lines under the
-  dictation keys it hides.
+  dictation keys it hides; nor do Voice Commands and Recent Dictations
+  name a shortcut key there.
 
 - Help says TuxTalk's windows come in French, German and Spanish, and
   that Search Help for … in Preferences takes your words to Help. The

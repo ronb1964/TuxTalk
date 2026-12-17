@@ -6,7 +6,7 @@ import os
 import threading
 
 from . import config as config_module
-from . import send_countdown
+from . import desktop_detect, send_countdown
 from .config import load_custom_commands
 from .logger import redact_text, setup_logger
 
@@ -134,7 +134,7 @@ def apply(cfg, start_ai=True):
     no_clipboard = cfg.injection_mode.lower() == "type_only"
     pause_media = cfg.pause_media
     duck_audio = cfg.duck_audio
-    paste_last_hotkey = cfg.paste_last_hotkey
+    paste_last_hotkey = desktop_detect.more_shortcut(cfg, "paste_last_hotkey")
     auto_stop_seconds = float(cfg.auto_stop_seconds) if cfg.auto_stop_silence else 0.0
     settings = cfg
     chunk_context_marks = bool(cfg.chunk_context_marks)

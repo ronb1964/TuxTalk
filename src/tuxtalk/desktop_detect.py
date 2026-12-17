@@ -90,6 +90,14 @@ def flatpak_hotkey_hint() -> str:
               "and set “Hold to talk” and “Toggle dictation”.")
 
 
+def more_shortcut(cfg, name: str) -> str:
+    """The More shortcuts key *name* (a setting: "paste_last_hotkey", say)
+    as it works here: "" when it's off, and always on the Flatpak, where
+    the portal binds the two dictation keys alone, so a window never names
+    a saved one that does nothing there."""
+    return "" if os.environ.get("FLATPAK_ID") else getattr(cfg, name, "") or ""
+
+
 def is_gnome() -> bool:
     """Check if running GNOME desktop"""
     return get_desktop_environment() == 'gnome'

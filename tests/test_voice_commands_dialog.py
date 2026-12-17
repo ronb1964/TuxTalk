@@ -303,3 +303,20 @@ def test_an_open_window_shows_the_key_set_for_it_since(monkeypatch):
         assert any("F7" in text for text in tree_text(dialog))
     finally:
         dialog.destroy()
+
+
+def test_the_flatpak_names_no_shortcut_it_cant_register(monkeypatch):
+    """The portal binds the two dictation keys alone: the tip named a saved
+    Ctrl+Alt+V that did nothing, or a fold Preferences doesn't show there,
+    and Recent Dictations a Ctrl+Alt+P."""
+    import types
+    from tuxtalk import voice_commands_dialog as vcd
+    from tuxtalk.desktop_detect import more_shortcut
+    saved = types.SimpleNamespace(voice_commands_hotkey="Ctrl+Alt+V",
+                                  paste_last_hotkey="Ctrl+Alt+P")
+    monkeypatch.setattr("tuxtalk.config.load_config", lambda: saved)
+    monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    assert vcd._hint_markup() == ""
+    assert more_shortcut(saved, "paste_last_hotkey") == ""
+    monkeypatch.delenv("FLATPAK_ID")
+    assert more_shortcut(saved, "paste_last_hotkey") == "Ctrl+Alt+P"

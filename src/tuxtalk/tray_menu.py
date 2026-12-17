@@ -9,6 +9,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from . import tray_presets  # noqa: E402
 from .i18n import tr  # noqa: E402
+from .desktop_detect import more_shortcut  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .tray_items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
 from .ui_style import add_screen_css  # noqa: E402
@@ -309,7 +310,7 @@ class TrayMenu:
             menu.append(hint)
             from .config import load_config
             from .history import paste_last_hint
-            paste_hint = paste_last_hint(getattr(load_config(), "paste_last_hotkey", ""))
+            paste_hint = paste_last_hint(more_shortcut(load_config(), "paste_last_hotkey"))
             if paste_hint:
                 hint2 = Gtk.MenuItem(label=paste_hint)
                 hint2.set_sensitive(False)

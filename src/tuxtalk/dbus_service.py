@@ -448,7 +448,7 @@ class TuxTalkDBusService(dbus.service.Object):
         """The Paste Last Dictation combo ("" when off), so the GNOME
         extension's Recent Dictations menu can mention it like the tray's."""
         from . import config
-        return getattr(config.load_config(), "paste_last_hotkey", "") or ""
+        return desktop_detect.more_shortcut(config.load_config(), "paste_last_hotkey")
 
     @dbus.service.method(DBUS_INTERFACE, sender_keyword='sender')
     def ClearRecentDictations(self, sender=None):
