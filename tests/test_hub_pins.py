@@ -298,3 +298,40 @@ def test_a_cache_inside_a_folder_named_snapshots_still_deletes_its_own_blob(
     with pytest.raises(M.ChecksumMismatch):
         M._check_download(_REPO, "model.gguf", str(link), threading.Event())
     assert not blob.exists() and not os.path.lexists(link)
+
+
+def test_a_blob_another_program_left_in_the_cache_is_checked(pinned, monkeypatch):
+    """No check was owed and no bytes came: the Hub linked the blob it found
+    and the model counted as downloaded, unchecked."""
+    import hashlib
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    blob = pinned / ("models--" + _REPO.replace("/", "--")) / "blobs" / ("b" * 64)
+    blob.parent.mkdir(parents=True)
+    blob.write_bytes(b"tampered")
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _cached_hub(pinned, b"x", []))
+    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                          lambda text, percent: None, threading.Event()) is False
+
+
+def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path):
+    """The repository's blobs folder a link to another folder: the damaged
+    file it led to was deleted there."""
+    import hashlib
+    elsewhere = tmp_path / "mine"
+    elsewhere.mkdir()
+    keep = elsewhere / ("b" * 64)
+    keep.write_bytes(b"tampered")
+    folder = pinned / ("models--" + _REPO.replace("/", "--"))
+    folder.mkdir()
+    (folder / "blobs").symlink_to(elsewhere)
+    link = folder / "snapshots" / _COMMIT / "model.gguf"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(folder / "blobs" / ("b" * 64))
+    hub_pins.SHA256[(_REPO, "model.gguf")] = hashlib.sha256(b"weights").hexdigest()
+    try:
+        with pytest.raises(M.ChecksumMismatch):
+            M._check_download(_REPO, "model.gguf", str(link), threading.Event())
+    finally:
+        del hub_pins.SHA256[(_REPO, "model.gguf")]
+    assert keep.exists() and not os.path.lexists(link)

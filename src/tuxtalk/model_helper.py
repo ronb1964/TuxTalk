@@ -391,19 +391,22 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
 
 def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
     """*fetch*() *filename* from *repo*, with retries, then check its SHA256
-    (_check_download) if hub_pins names one and the file *arrived*() now or
-    its check is owed from an earlier try cut short: its file may be in the
-    cache since, or arrive with no new bytes when it's resumed (before
-    huggingface_hub 1.18). Raises what
-    the fetch or the check raised."""
+    (_check_download) if hub_pins names one, unless it was in the commit's
+    snapshot already, checked, and no bytes *arrived*(): the Hub links a
+    blob already in the cache (an earlier try cut short, another program's
+    download) without fetching it. Until the check passes the file is
+    marked owed one (download_utils.check_owed), so it isn't loaded.
+    Raises what the fetch or the check raised."""
     from huggingface_hub.errors import RemoteEntryNotFoundError
     from .download_utils import check_owed, set_check_owed, with_retries
     pinned = (repo, filename) in _HUB_SHA256
-    owed = pinned and check_owed(repo, filename)
+    snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots",
+                            _revision(repo) or "", filename)
+    checked = pinned and not check_owed(repo, filename) and os.path.lexists(snapshot)
     if pinned:
         set_check_owed(repo, filename, True)
     path = with_retries(fetch, filename, cancel_event, give_up_on=(RemoteEntryNotFoundError,))
-    if pinned and (arrived() or owed):
+    if pinned and (arrived() or not checked):
         report(tr("Checking {file}...").format(file=filename))
         _check_download(repo, filename, path, cancel_event)
     if pinned:
@@ -432,11 +435,13 @@ def _check_download(repo, filename, path, cancel_event):
         return
     # The snapshot's link and the cache's blob it leads to; the same path
     # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). A link leading
-    # anywhere but this repo's own blobs folder goes alone: what it points
-    # at isn't the cache's to delete.
+    # anywhere but a blob in this repo's own blobs folder (not itself a
+    # link elsewhere) goes alone: what it points at isn't the cache's.
     target = os.path.realpath(path)
-    blobs = os.path.realpath(os.path.join(download_utils.repo_folder(repo), "blobs"))
-    blob = target if os.path.dirname(target) == blobs else path
+    blobs = os.path.join(os.path.realpath(download_utils.repo_folder(repo)), "blobs")
+    own = (os.path.dirname(target) == blobs and not os.path.islink(blobs)
+           and _BLOB_NAME.fullmatch(os.path.basename(target)))
+    blob = target if own else path
     for gone in dict.fromkeys((path, blob)):
         try:
             os.remove(gone)

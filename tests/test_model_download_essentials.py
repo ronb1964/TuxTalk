@@ -150,6 +150,7 @@ def test_one_dropped_connection_doesnt_sink_the_download(monkeypatch):
         if len(tries) == 1:
             raise OSError("Read timed out")
         return "/cache/model.bin"
+    monkeypatch.setattr(M, "_HUB_SHA256", {})       # no file to check: the retry is tested
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", flaky)
     monkeypatch.setattr(M, "_files_to_download", lambda repo: [("model.bin", 10)])
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0, 0))
@@ -175,6 +176,7 @@ def test_a_model_that_looked_downloaded_but_wont_load_is_fetched_afresh(monkeypa
     monkeypatch.setattr(M, "_files_are_sound", lambda name, error: False)
     monkeypatch.setattr(M, "load_model", load)
     monkeypatch.setattr(M, "_files_to_download", lambda repo: [("model.bin", 10)])
+    monkeypatch.setattr(M, "_HUB_SHA256", {})       # no file to check: the refetch is tested
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda **kwargs: fetched.append(kwargs) or "/cache/model.bin")
     assert M.download_model_with_progress("small", show_confirmation=False) == "model"
@@ -210,6 +212,7 @@ def hub(monkeypatch, tmp_path):
         types.SimpleNamespace(etag=_etag(url.rsplit("/", 1)[1]))))
     monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 100 * MB)
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0.0, 0.0))
+    monkeypatch.setattr(M, "_HUB_SHA256", {})       # fetches no files: test_hub_pins checks them
     return fetched, cached
 
 
