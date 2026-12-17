@@ -278,14 +278,21 @@ def test_a_parser_with_only_its_message_still_logs_the_line(commands_path, caplo
     assert "line 2" in caplog.text and "4931" not in caplog.text and "pin" not in caplog.text
 
 
+@pytest.mark.parametrize("damaged", [
+    '[commands]\nfoo = "text"\n[commands.foo.bar]\n',
+    '[commands]\nfoo = ""\n[commands.foo.bar]\n',
+    '[commands]\nfoo = "text"\n[[commands.foo]]\n',
+    '[commands]\nfoo = {a = }\n',
+    '[commands]\nfoo = "x"\n[[commands]]\n',
+])
 def test_a_value_and_a_table_of_the_same_name_is_unreadable_not_a_crash(
-        commands_path, monkeypatch):
+        commands_path, monkeypatch, damaged):
     """The toml package (the AppImage's Python 3.10) raised a TypeError for
     it, which stopped the dictation service starting."""
     toml = pytest.importorskip("toml")
     monkeypatch.setattr(config, "tomllib", toml)
     monkeypatch.setattr(config, "_USE_TOMLLIB", False)
-    commands_path.write_text('[commands]\nfoo = "text"\n[commands.foo.bar]\n')
+    commands_path.write_text(damaged)
     assert config.load_custom_commands() == {}
     assert config.custom_commands_unreadable()
     with pytest.raises(config.ConfigNotLoadedError):

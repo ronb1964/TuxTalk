@@ -116,9 +116,10 @@ def parse_toml_text(text: str) -> dict:
     Python 3.10). Raises a ValueError if *text* is not valid TOML."""
     try:
         return tomllib.loads(text)
-    except TypeError as e:
+    except (TypeError, IndexError, AttributeError) as e:
         # The toml package trips over a key that is both a value and a table
-        # ("foo = 1" then "[foo.bar]") with a TypeError, not its parse error.
+        # ("foo = 1" then "[foo.bar]" or "[[foo]]") with these, not its parse
+        # error; the try holds only the parse, so they can't be our bugs.
         raise ValueError("not valid TOML") from e
 
 
