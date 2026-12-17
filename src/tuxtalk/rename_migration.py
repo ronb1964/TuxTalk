@@ -6,8 +6,10 @@ trademark for dictation software. Users should notice nothing but the new name.
 Runs first in every entry point (tray, dictation service, Preferences), before
 anything reads a path. Each old folder is renamed to its new name and replaced
 by a symlink, so an old TalkType copy that is still installed keeps working on
-the same settings and models. Nothing is ever deleted, copied or overwritten:
-- both names exist   -> leave both, log it, use the new one
+the same settings and models. Nothing is ever deleted, copied or overwritten,
+but for a log a TuxTalk start already wrote (_fold_log):
+- both names exist   -> leave both, log it, use the new one (a new folder
+  holding only that log is folded into the old one and moved)
 - other disk (EXDEV) -> point the NEW name at the old folder instead of moving
 """
 import errno
