@@ -269,7 +269,7 @@ def ready(run):
         problem_shot = run.shot("no-a11y-question")
     question = ("ready with the accessibility question unanswered, then Not Now" if asked
                 else "no accessibility question: the desktop's switch is on already")
-    seen = f"Dictation service ready; {question}"
+    seen = ["Dictation service ready", question]
     # Its box is ticked on the Ready screen: the practice run opens once
     # dictation is on. Left open, it took the words of every check after
     # it whose window opened behind it (xed on Cinnamon).
@@ -278,17 +278,17 @@ def ready(run):
     elif not _closes(run, FIRST_DICTATION):
         problems.append(f"{FIRST_DICTATION} stayed open after Close")
     else:
-        seen += f"; {FIRST_DICTATION} opened, and was closed"
+        seen.append(f"{FIRST_DICTATION} opened, and was closed")
     if not run.vm.spec.tray:
         problem, shot = _menu_window(run, mark)
         if problem:
             problems.append(problem)
         else:
-            seen = ("Menu window opened by itself (log: “No system tray and no extension "
-                    "running”); " + seen.removeprefix("Dictation service ready; "))
+            seen[0] = ("Menu window opened by itself (log: “No system tray and no "
+                       "extension running”)")
     if problems:
         return Outcome("fail", "; ".join(problems), screenshot=problem_shot or shot)
-    return Outcome("pass", seen, screenshot=shot)
+    return Outcome("pass", "; ".join(seen), screenshot=shot)
 
 
 def _closes(run, title, timeout=10):

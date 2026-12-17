@@ -29,7 +29,8 @@ from .logger import FailureNotes, setup_logger
 from .normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
-# Said once: the path is looked up on every dictation.
+# Each failure said once: the path is looked up on every dictation, and the
+# list read each time the tray's menu opens.
 _failures = FailureNotes()
 # The entries add_older put in since the service started, and when each was
 # kept, while they're listed and not said again: where the next one goes
