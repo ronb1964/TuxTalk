@@ -1,7 +1,7 @@
 {
  "counts": {
   "broad_except": 346,
-  "global": 149,
+  "global": 148,
   "import_cycle": 41,
   "import_inside": 928,
   "long_function_docstring": 46,

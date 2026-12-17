@@ -333,7 +333,7 @@ def _told(monkeypatch):
     told = []
     monkeypatch.setattr(wake_listener.tray_link, "call",
                         lambda method, *args, **kw: told.append((method, *args)))
-    monkeypatch.setattr(wake_listener, "_state_told", "off")
+    monkeypatch.setattr(wake_listener.listener, "_state_told", "off")
     monkeypatch.setattr(wake_listener.listener, "ensure_running", lambda: None)
     monkeypatch.setattr(wake_listener.listener, "settings", wake_listener._Settings())
     return told
@@ -351,18 +351,29 @@ def test_the_tray_is_told_only_when_what_the_menu_shows_changes(monkeypatch):
                     ("NotifyWakeState", "listening")]
 
 
+def test_turning_the_wake_word_off_tells_the_tray(monkeypatch):
+    """The service loop stops handing the listener its settings once both
+    are off, so the tray kept "Pause Wake Word (listening)" until a restart."""
+    from tuxtalk.settings_schema import Settings
+    told = _told(monkeypatch)
+    monkeypatch.setattr(wake_listener.listener, "paused_for", None)
+    wake_listener.tick(Settings(wake_words=True), device=None)
+    wake_listener.tick(Settings(wake_words=False), device=None)
+    assert told == [("NotifyWakeState", "listening"), ("NotifyWakeState", "off")]
+
+
 def test_the_trays_pause_item_toggles_mute_without_a_notice(monkeypatch):
     from tuxtalk.settings_schema import Settings
     _told(monkeypatch)
     said = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: said.append(a))
     monkeypatch.setattr(wake_listener.listener, "muted", False)
-    monkeypatch.setattr(wake_listener, "_mutes_seen", wake_listener.mutes_asked)
-    monkeypatch.setattr(wake_listener, "mutes_asked", wake_listener.mutes_asked + 1)
+    monkeypatch.setattr(wake_listener.listener, "_mutes_seen", 0)
+    monkeypatch.setattr(wake_listener.listener, "mutes_asked", 1)
     wake_listener.tick(Settings(wake_words=True), device=None)
     assert wake_listener.listener.muted
     # Two clicks before the service got round to them: no change.
-    monkeypatch.setattr(wake_listener, "mutes_asked", wake_listener.mutes_asked + 2)
+    monkeypatch.setattr(wake_listener.listener, "mutes_asked", 3)
     wake_listener.tick(Settings(wake_words=True), device=None)
     assert wake_listener.listener.muted
     assert said == []

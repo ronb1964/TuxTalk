@@ -101,6 +101,10 @@ class Listener:
         self._last_voice = None
         self._feeding = False
         self.paused_for = "off"         # read by the tray's state; set here alone
+        # The tray's pause item: SIGUSR2s counted by app's handler, taken by tick().
+        self.mutes_asked = 0
+        self._mutes_seen = 0
+        self._state_told = "off"
 
     # The service loop's side.
 
@@ -319,16 +323,15 @@ listener = Listener()
 
 # What the tray shows (state): listening, or why not.
 LISTENING = "listening"
-# The tray's pause item: SIGUSR2s counted by app's handler, taken by tick().
-mutes_asked = 0
-_mutes_seen = 0
-_state_told = "off"
 
 
 def state() -> str:
     """What the tray shows of the listener: "off", LISTENING (while a
     dictation it started runs too), or why it waits (wake_pauses' reasons,
-    UNAVAILABLE)."""
+    UNAVAILABLE). Off as soon as its settings are: its thread sets
+    paused_for a pass later."""
+    if not listener.settings.on:
+        return "off"
     why = listener.paused_for
     return LISTENING if why in (None, STARTING, DICTATING) else why
 
@@ -358,17 +361,11 @@ def tick(cfg, device) -> bool:
     word settings and the microphone (*device*), starting it the first time
     they're on, take the tray's pause item, and tell the tray what it shows
     when that changed; whether it asks for a dictation now."""
-    global _mutes_seen, _state_told
-    if mutes_asked != _mutes_seen:
-        if (mutes_asked - _mutes_seen) % 2:     # two before one pass undo each other
+    asked = listener.mutes_asked
+    if asked != listener._mutes_seen:
+        if (asked - listener._mutes_seen) % 2:      # two before one pass undo each other
             toggle_mute(say=False)
-        _mutes_seen = mutes_asked
-    now = state()
-    if now != _state_told:
-        # Not again when the tray doesn't answer: with none running, each
-        # pass would log it.
-        _state_told = now
-        tray_link.call("NotifyWakeState", now, what="tell the tray the wake word's state")
+        listener._mutes_seen = asked
     on = bool(getattr(cfg, "wake_words", False)) and wake_words.offered()
     if on:
         listener.settings = _Settings(on, cfg.wake_phrase, cfg.wake_sensitivity,
@@ -376,6 +373,14 @@ def tick(cfg, device) -> bool:
         listener.ensure_running()
     elif listener.settings.on:
         listener.settings = _Settings()
+    # After the settings: turned off, this is the last pass the service
+    # loop hands it (service_tick._take_wake), so the tray hears it now.
+    now = state()
+    if now != listener._state_told:
+        # Not again when the tray doesn't answer: with none running, each
+        # pass would log it.
+        listener._state_told = now
+        tray_link.call("NotifyWakeState", now, what="tell the tray the wake word's state")
     # Taken either way, so a phrase heard just before a pause or turning it
     # off is dropped, not started later.
     return listener.take_start() and on and not listener.muted

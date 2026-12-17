@@ -66,7 +66,7 @@ def _handle_sigusr1(signum, frame):
 def _handle_sigusr2(signum, frame):
     """SIGUSR2 = pause the wake word or resume it: the tray's menu item.
     Counted like SIGUSR1; the service tick toggles it."""
-    wake_listener.mutes_asked += 1
+    wake_listener.listener.mutes_asked += 1
 
 
 def _handle_sigterm(signum, frame):

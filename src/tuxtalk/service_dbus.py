@@ -55,7 +55,7 @@ class AppInstance:
 
     def toggle_wake_mute(self):
         """Pause the wake word or resume it, as the tray's SIGUSR2 does."""
-        wake_listener.mutes_asked += 1
+        wake_listener.listener.mutes_asked += 1
 
     def control(self, action):
         """tuxtalk --toggle/--start/--stop with no tray running."""
