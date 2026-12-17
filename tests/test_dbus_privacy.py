@@ -39,7 +39,13 @@ def _service(shell=SHELL, kwin=None):
     return service
 
 
-def test_gnome_shell_gets_recent_dictations(monkeypatch):
+@pytest.fixture
+def on_gnome(monkeypatch):
+    from tuxtalk import dbus_service
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
+
+
+def test_gnome_shell_gets_recent_dictations(monkeypatch, on_gnome):
     monkeypatch.setattr(history, "get_entries", lambda: ["see you at noon"])
     assert _service().GetRecentDictations(sender=SHELL) == ["see you at noon"]
     # Called straight, the sender is ours to give: over the bus dbus-python
@@ -54,7 +60,7 @@ def test_any_other_caller_is_refused(monkeypatch, shell):
         _service(shell).GetRecentDictations(sender=":1.42")
 
 
-def test_only_gnome_shell_clears_recent_dictations(monkeypatch):
+def test_only_gnome_shell_clears_recent_dictations(monkeypatch, on_gnome):
     cleared = []
     monkeypatch.setattr(history, "clear_in_background", lambda: cleared.append(True))
     with pytest.raises(dbus.exceptions.DBusException, match="Only GNOME Shell"):
@@ -62,6 +68,18 @@ def test_only_gnome_shell_clears_recent_dictations(monkeypatch):
     assert cleared == []
     _service().ClearRecentDictations(sender=SHELL)
     assert cleared == [True]
+
+
+def test_off_gnome_whoever_holds_gnome_shells_name_gets_no_dictations(monkeypatch):
+    """On KDE no GNOME Shell runs, and any program may take its name."""
+    from tuxtalk import dbus_service
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "kde")
+    monkeypatch.setattr(history, "get_entries", lambda: ["see you at noon"])
+    monkeypatch.setattr(history, "clear_in_background", lambda: pytest.fail("cleared"))
+    with pytest.raises(dbus.exceptions.DBusException, match="Only GNOME Shell"):
+        _service().GetRecentDictations(sender=SHELL)
+    with pytest.raises(dbus.exceptions.DBusException, match="Only GNOME Shell"):
+        _service().ClearRecentDictations(sender=SHELL)
 
 
 @pytest.mark.parametrize("desktop, shell, kwin, reporter",
@@ -84,15 +102,17 @@ def test_only_the_desktop_says_which_window_has_the_focus(monkeypatch, desktop, 
 
 def test_a_reporter_is_let_go_once_the_desktop_gives_up_its_name(monkeypatch):
     """GNOME Shell restarted: the connection that had reported the focus
-    stayed trusted, though another program could hold the name by then."""
+    stayed trusted, though another program could hold the name by then,
+    and the window it last named stayed the focused one."""
     from tuxtalk import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
     service = _service()
     service.SetFocusedWindow("org.kde.konsole", "7", "", sender=SHELL)
     service.bus.give("org.gnome.Shell", ":1.50")
+    assert tuple(dbus_service._focus) == ("", "", "")
     service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=SHELL)
-    assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+    assert tuple(dbus_service._focus) == ("", "", "")
 
 
 def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):

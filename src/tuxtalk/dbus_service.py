@@ -82,6 +82,23 @@ def _version_or_unknown(version):
 _REPORTERS = {"gnome": ("org.gnome.Shell",), "kde": ("org.kde.KWin",)}
 
 
+def _remember_focus(wm_class, window_id, geometry):
+    """Keep what the desktop told of the focused window ("" for nothing
+    known), unless it's a clipboard tool's."""
+    global _focus, _clipboard_tool_focused
+    from .desktop_identity import is_clipboard_tool_class
+    _clipboard_tool_focused = is_clipboard_tool_class(wm_class)
+    if _clipboard_tool_focused:
+        return
+    # TuxTalk's own windows are kept as told: focused_window.look knows
+    # them by their class, with or without an id.
+    if not wm_class:
+        window_id = ""
+    if wm_class != _focus.wm_class:
+        logger.info(f"Focused window class: {wm_class or None!r}")
+    _focus = FocusReport(str(wm_class), str(window_id or ""), str(geometry or ""))
+
+
 class TuxTalkDBusService(dbus.service.Object):
     """
     D-Bus service interface for TuxTalk
@@ -349,6 +366,7 @@ class TuxTalkDBusService(dbus.service.Object):
         def moved(owner):
             if owner != self._focus_reporter:
                 self._focus_reporter = None
+                _remember_focus("", "", "")     # its last window may be long gone
         if name not in self._reporters_watched:
             self._reporters_watched.add(name)
             self.bus.watch_name_owner(name, moved)
@@ -359,20 +377,8 @@ class TuxTalkDBusService(dbus.service.Object):
         every focus change: its class, the compositor's id for it and its
         frame (FocusReport), in one call, so a look can't pair one window's
         class with the next one's id."""
-        global _focus, _clipboard_tool_focused
-        if not self._from_the_desktop(sender):
-            return
-        from .desktop_identity import is_clipboard_tool_class
-        _clipboard_tool_focused = is_clipboard_tool_class(wm_class)
-        if _clipboard_tool_focused:
-            return
-        # TuxTalk's own windows are kept as told: focused_window.look knows
-        # them by their class, with or without an id.
-        if not wm_class:
-            window_id = ""
-        if wm_class != _focus.wm_class:
-            logger.info(f"Focused window class: {wm_class or None!r}")
-        _focus = FocusReport(str(wm_class), str(window_id or ""), str(geometry or ""))
+        if self._from_the_desktop(sender):
+            _remember_focus(wm_class, window_id, geometry)
 
     @dbus.service.method(DBUS_INTERFACE, in_signature='s', sender_keyword='sender')
     def SetFocusedWindowClass(self, wm_class: str, sender=None):
@@ -437,7 +443,10 @@ class TuxTalkDBusService(dbus.service.Object):
         return get_entries()
 
     def _is_gnome_shell(self, sender) -> bool:
-        """Whether *sender*, a caller's unique name on the bus, is GNOME Shell's."""
+        """Whether *sender*, a caller's unique name on the bus, is GNOME Shell's:
+        on GNOME only, since elsewhere any program may take its name."""
+        if not desktop_detect.is_gnome():
+            return False
         try:
             return sender is not None and sender == self.bus.get_name_owner("org.gnome.Shell")
         except dbus.exceptions.DBusException:      # no GNOME Shell on this bus
