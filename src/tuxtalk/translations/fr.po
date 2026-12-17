@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:03-0500\n"
+"POT-Creation-Date: 2026-12-16 20:08-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -8789,6 +8789,25 @@ msgstr "Même appli, nouveau nom. Vos réglages, modèles, extraits et statistiq
 #: startup_notices.py
 msgid "Why the change: another company owns the name TalkType for dictation software."
 msgstr "Pourquoi ce changement : une autre société possède le nom TalkType pour les logiciels de dictée."
+
+#: stats.py
+msgid "under a minute"
+msgstr "moins d'une minute"
+
+#: stats.py
+#, python-brace-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: stats.py
+#, python-brace-format
+msgid "{hours} hr"
+msgstr "{hours} h"
+
+#: stats.py
+#, python-brace-format
+msgid "{hours} hr {minutes} min"
+msgstr "{hours} h {minutes} min"
 
 #: tours.py
 #, python-brace-format

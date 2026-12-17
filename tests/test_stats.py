@@ -370,3 +370,19 @@ def test_a_translated_preferences_opens_the_tab_asked_for(prefs_window, lang):
         assert window.notebook.get_menu_label_text(page) != "Words"     # really translated
     finally:
         i18n.use("en")
+
+
+def test_a_translated_stats_tab_writes_times_and_numbers_its_own_way():
+    """The durations were English in every language, and 1,234 read as
+    one point two in German."""
+    from tuxtalk import i18n
+    try:
+        i18n.use("de")
+        assert i18n.number(1234) == "1.234" and i18n.number(2.5, 1) == "2,5"
+        assert stats.format_duration(3600 * 1234 + 300) == i18n.tr("{hours} hr {minutes} min") \
+            .format(hours="1.234", minutes=5) != "1234 hr 5 min"
+        i18n.use("fr")
+        assert i18n.number(1234) == "1 234"
+    finally:
+        i18n.use("en")
+    assert i18n.number(1234) == "1,234"

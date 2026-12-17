@@ -5,7 +5,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import stats as stats_module
-from .i18n import tr
+from .i18n import number, tr
 from .message_box import show_message
 from .plain_words import date_said
 from .prefs_tab import Page, Tab, subheading
@@ -128,7 +128,7 @@ class StatsTab(Tab):
             if field in ("seconds", "saved"):
                 cell.set_text(stats_module.format_duration(value))
             else:
-                cell.set_text(f"{value:,}")
+                cell.set_text(number(value))
 
         if stats_module.is_damaged():
             self.subtitle.set_text(
@@ -152,7 +152,7 @@ class StatsTab(Tab):
         if data["wpm"]:
             times = data["wpm"] / typing_wpm
             compare = (tr("That's about {times} times as fast as you type.").format(
-                times=f"{times:.1f}") if times >= 1.2
+                times=number(times, 1)) if times >= 1.2
                 else tr("Your typing speed is set to {wpm}.").format(wpm=typing_wpm))
             self.speed.set_text(tr("You dictate about {wpm} words a minute, pauses included.")
                                 .format(wpm=data["wpm"]) + " " + compare)
@@ -219,7 +219,7 @@ class StatsTab(Tab):
             cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.6)
             cr.move_to(2, 11)
             cr.show_text(tr("most: 1 word") if most == 1
-                         else tr("most: {count} words").format(count=f"{most:,}"))
+                         else tr("most: {count} words").format(count=number(most)))
         return False
 
     def _on_reset(self, _button):

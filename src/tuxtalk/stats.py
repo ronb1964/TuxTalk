@@ -18,6 +18,7 @@ import os
 import re
 import tempfile
 
+from .i18n import number, tr
 from .logger import setup_logger
 from .normalize import LINE_BREAK
 
@@ -256,12 +257,11 @@ def summary(days, today=None, typing_wpm=TYPING_WPM):
 def format_duration(seconds):
     """Short, readable duration: "under a minute", "12 min", "1 hr 25 min"."""
     seconds = int(round(seconds))
-    if seconds == 0:
-        return "0 min"
-    if seconds < 60:
-        return "under a minute"
-    minutes = seconds // 60
-    hours, minutes = divmod(minutes, 60)
+    if 0 < seconds < 60:
+        return tr("under a minute")
+    hours, minutes = divmod(seconds // 60, 60)
     if not hours:
-        return f"{minutes} min"
-    return f"{hours} hr" + (f" {minutes} min" if minutes else "")
+        return tr("{minutes} min").format(minutes=minutes)
+    if not minutes:
+        return tr("{hours} hr").format(hours=number(hours))
+    return tr("{hours} hr {minutes} min").format(hours=number(hours), minutes=minutes)

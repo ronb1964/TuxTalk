@@ -20,6 +20,10 @@ HELP_FOLDER = os.path.join(FOLDER, "help")
 # The text -> translation of the language in use; empty for English.
 _TRANSLATIONS: dict = {}
 _HELP: dict = {}
+# The thousands separator and decimal point of the language in use, where
+# they aren't English's: 1.234,5 in German, 1 234,5 in French.
+_NUMBER_MARKS = {"de": (".", ","), "es": (".", ","), "fr": ("\u202f", ",")}
+_marks = [",", "."]
 
 
 def read_po(path: str) -> dict:
@@ -51,6 +55,7 @@ def read_po(path: str) -> dict:
 def use(lang: str) -> None:
     """Show the windows in *lang* ("fr"), or English when it has no
     translation."""
+    _marks[:] = _NUMBER_MARKS.get(lang, (",", "."))
     for catalog, folder in ((_TRANSLATIONS, FOLDER), (_HELP, HELP_FOLDER)):
         path = os.path.join(folder, f"{lang}.po")
         catalog.clear()
@@ -61,6 +66,14 @@ def use(lang: str) -> None:
 def tr(text: str) -> str:
     """*text* in the desktop's language, or as written."""
     return _TRANSLATIONS.get(text, text)
+
+
+def number(value, decimals: int = 0) -> str:
+    """*value* written as the language in use writes numbers: 1,234.5 in
+    English, 1.234,5 in German."""
+    thousands, point = _marks
+    return (f"{value:,.{decimals}f}".replace(",", "\0").replace(".", point)
+            .replace("\0", thousands))
 
 
 def help_tr(text: str) -> str:

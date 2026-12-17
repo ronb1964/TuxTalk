@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- Your Stats writes its times ("2 Std. 5 Min.") and numbers ("1.234") as
+  your language does, and so does the graphics speed check.
+
 - The Show me tours ask you to say their practice sentences in the language
   your voice commands are in ("liebe Sam Komma neue Zeile …" with German
   commands), so "comma" and "period" work there.

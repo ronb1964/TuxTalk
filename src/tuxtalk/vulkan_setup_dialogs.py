@@ -15,7 +15,7 @@ from .message_box import show_message
 
 from . import whisper_vulkan as wv
 from .download_utils import failure_reason
-from .i18n import tr
+from .i18n import number, tr
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .logger import setup_logger
 from .plain_words import listed
@@ -218,13 +218,13 @@ def run_speed_check(parent, model, card=None):
         message(parent, Gtk.MessageType.INFO, tr("Your graphics chip is faster"),
                 tr("It transcribed the test in {gpu} seconds, your processor in {cpu}, about "
                    "{times} times faster. TuxTalk will use your graphics chip.").format(
-                    gpu=f"{gpu:.1f}", cpu=f"{cpu:.1f}", times=f"{cpu / gpu:.0f}"))
+                    gpu=number(gpu, 1), cpu=number(cpu, 1), times=number(cpu / gpu)))
         return True
     _remember_speed_result(True)
     message(parent, Gtk.MessageType.INFO, tr("Your processor is faster here"),
             tr("Your processor transcribed the test in {cpu} seconds and your graphics chip in "
                "{gpu}. The graphics built into some processors is too small to help, so TuxTalk "
-               "will keep using the processor.").format(cpu=f"{cpu:.1f}", gpu=f"{gpu:.1f}"))
+               "will keep using the processor.").format(cpu=number(cpu, 1), gpu=number(gpu, 1)))
     return False
 
 
