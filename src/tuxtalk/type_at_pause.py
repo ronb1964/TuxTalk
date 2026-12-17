@@ -511,14 +511,19 @@ def end_in_a_pause(message, beeps_on, auto_space, auto_period, injection_mode,
 def _type_held_cue(message, auto_period, auto_space, injection_mode) -> None:
     """A "no wait" held back at the end of *message*, nothing said after it:
     typed as said, where the phrase before it went, as its mark
-    (flush_boundary)."""
+    (flush_boundary), and kept in Recent Dictations and the screen copy
+    voice editing reads, as every phrase is (pipeline._deliver)."""
     if not message.held_cue:
         return
     cue, message.held_cue = message.held_cue, ""
     if auto_period and cue[-1] not in ".?!":
         cue += "."
-    delivery.inject_text(cue + (" " if auto_space else ""), injection_mode,
-                         into=rs.state.last_inserted_where, message=message)
+    said_before = last_dictation.remember_said(cue, True, message)
+    outcome = delivery.inject_text(cue + (" " if auto_space else ""), injection_mode,
+                                   into=rs.state.last_inserted_where, message=message)
+    if outcome == "password_field":
+        last_dictation.unsay(message, said_before)
+    last_dictation.remember_shown(rs.state.last_inserted_text, True, outcome == "ok", message)
 
 
 def _drop_unfinished_edit(message, beeps_on) -> bool:

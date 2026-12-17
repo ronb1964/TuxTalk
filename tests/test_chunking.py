@@ -335,9 +335,8 @@ def test_chunk_setting_follows_config(monkeypatch):
 def test_chunk_pause_stays_below_auto_stop(monkeypatch):
     from tuxtalk.config import Settings
     monkeypatch.setattr(live, "ai_engine", None)
-    live.apply(Settings(
-        chunked_dictation=True, chunk_pause_seconds=1.5,
-        auto_stop_silence=True, auto_stop_seconds=1.0))
+    live.apply(Settings(chunked_dictation=True, chunk_pause_seconds=1.5,
+                        auto_stop_silence=True, auto_stop_seconds=1.0))
     assert live.chunk_pause_seconds == pytest.approx(0.8)
     live.apply(Settings(chunked_dictation=False))
 
@@ -971,8 +970,9 @@ def test_a_bare_cue_said_last_is_typed(ai_on):
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)
     type_chunk([], "last", auto_period=True)
-    assert typed == ["Meet at three", ". ", "No wait. "]
-    assert erased == [] and rs.state.current.message.held_cue == ""
+    assert (typed, erased) == (["Meet at three", ". ", "No wait. "], [])
+    message = rs.state.current.message      # in Recent Dictations too
+    assert message.held_cue == "" and message.said == "Meet at three. No wait."
 
 
 def test_a_bare_cue_said_last_stays_in_its_window(ai_on, monkeypatch):
