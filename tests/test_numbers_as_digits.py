@@ -270,6 +270,10 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("Er ist zwölf fünfzig Meter gelaufen", "de", "Er ist 12 50 Meter gelaufen"),
     ("rendez-vous à onze quarante-cinq", "fr", "rendez-vous à 11 45"),
     ("J'ai vingt-cinq ans", "fr", "J'ai 25 ans"),
+    # A decimal the engine wrote partly in digits, and "per cent" kept.
+    ("Il fait trois virgule 25 degrés", "fr", "Il fait 3,25 degrés"),
+    ("Sube tres coma 25 por ciento", "es", "Sube 3,25 por ciento"),
+    ("cinq pour cent", "fr", "5 pour cent"),
 ])
 def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected

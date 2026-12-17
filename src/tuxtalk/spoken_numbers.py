@@ -411,6 +411,16 @@ def _one_and_two(text: str) -> str:
     return "".join(out) + text[pos:]
 
 
+# A decimal the engine wrote partly in digits ("trois virgule 25"), which
+# text2num leaves split; the spoken marks (french_marks, spanish_marks)
+# kept the word only where it is one, not a list.
+_RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b"),
+                    "es": re.compile(r"\b(\d+) coma (\d+)\b")}
+# "Per cent" in words, which text2num reads as a hundred ("5 pour 100").
+_RE_PER_CENT = {"fr": re.compile(r"\bpour\s+cent\b", re.IGNORECASE),
+                "es": re.compile(r"\bpor\s+ciento\b", re.IGNORECASE)}
+
+
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     """*text* with its spoken numbers written as digits.
 
@@ -440,6 +450,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     if english:
         text = _RE_FRACTION.sub(hide, text)
         text = _RE_A_HUNDRED.sub(hide, text)
+    elif lang in _RE_PER_CENT:
+        text = _RE_PER_CENT[lang].sub(hide, text)
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
@@ -462,6 +474,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     elif lang in _RE_TIME_AFTER_WORD_ELSEWHERE:
         text = _RE_TIME_AFTER_WORD_ELSEWHERE[lang].sub(
             lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
+    if lang in _RE_DECIMAL_WORD:
+        text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)

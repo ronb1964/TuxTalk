@@ -65,6 +65,10 @@ before 0.15.0, so older entries use that name.
   and not when it reads as an amount ("sold at 3.15 each", "closed at
   2.30", "at 1.30 percent").
 
+- With Numbers as digits in French or Spanish, a decimal written partly in
+  digits ("trois virgule 25") comes out "3,25", and "pour cent" or "por
+  ciento" stays as words instead of becoming "pour 100".
+
 - On Ubuntu MATE and other X11 desktops with no screenshot tool TuxTalk can
   use, "take a screenshot" and "take a screenshot of this window" now save
   the picture in Pictures/Screenshots instead of saying they couldn't.
