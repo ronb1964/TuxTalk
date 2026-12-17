@@ -278,6 +278,11 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("veintidós por ciento", "es", "22 por ciento"),
     ("un million pour cent", "fr", "1000000 pour cent"),
     ("zéro pour cent", "fr", "zéro pour cent"),
+    # A hundred the engine wrote as digits stays one.
+    ("cinq pour 100 euros", "fr", "5 pour 100 euros"),
+    ("5 pour 100,50 euros", "fr", "5 pour 100,50 euros"),
+    ("5 por 100,50 euros", "es", "5 por 100,50 euros"),
+    ("trois VIRGULE 25", "fr", "3,25"),
     # Not after a number, it's "for a hundred".
     ("Un billet pour cent euros", "fr", "Un billet pour 100 euros"),
     ("Une salle pour cent vingt personnes", "fr", "Une salle pour 120 personnes"),

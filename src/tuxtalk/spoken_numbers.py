@@ -419,12 +419,23 @@ _RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b", re.IGNORECASE),
 # "Per cent" said after a number, which text2num reads as a hundred:
 # "5 pour 100" is put back. After a word it is 100 ("pour cent euros"),
 # unless the word is a number text2num left as one (zero, or below 10
-# with small numbers as words).
+# with small numbers as words). A "pour" the engine wrote before digits
+# ("5 pour 100,50 euros") is hidden first: that 100 was never "cent".
 _RE_PER_CENT = {
     "fr": (re.compile(r"((?:\d|\b(?:zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf))"
-                      r" pour) 100\b", re.IGNORECASE), r"\1 cent"),
+                      r" pour) 100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 cent"),
     "es": (re.compile(r"((?:\d|\b(?:cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho"
-                      r"|nueve)) por) 100\b", re.IGNORECASE), r"\1 ciento")}
+                      r"|nueve)) por) 100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 ciento")}
+_RE_FOR_DIGITS = {"fr": re.compile(r"\bpour(?=\s+\d)", re.IGNORECASE),
+                  "es": re.compile(r"\bpor(?=\s+\d)", re.IGNORECASE)}
+
+
+def _decimal_and_per_cent(text: str, lang: str) -> str:
+    """French or Spanish *text* from text2num with a decimal it left split
+    joined, and "per cent" it made "pour 100" put back."""
+    text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
+    pattern, kept = _RE_PER_CENT[lang]
+    return pattern.sub(kept, text)
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
@@ -456,6 +467,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     if english:
         text = _RE_FRACTION.sub(hide, text)
         text = _RE_A_HUNDRED.sub(hide, text)
+    elif lang in _RE_FOR_DIGITS:
+        text = _RE_FOR_DIGITS[lang].sub(hide, text)
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
@@ -479,10 +492,7 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
         text = _RE_TIME_AFTER_WORD_ELSEWHERE[lang].sub(
             lambda m: f"{m.group(1)} {m.group(2)}:{m.group(3)}", text)
     if lang in _RE_DECIMAL_WORD:
-        text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
-    if lang in _RE_PER_CENT:
-        pattern, kept = _RE_PER_CENT[lang]
-        text = pattern.sub(kept, text)
+        text = _decimal_and_per_cent(text, lang)
     text = _RE_DIGIT_RUN.sub(lambda m: m.group().replace(" ", ""), text)
     if english and small_as_words:
         text = _small_digits_as_words(text)
