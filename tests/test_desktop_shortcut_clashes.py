@@ -66,6 +66,23 @@ def test_a_shortcut_made_in_gnome_settings_is_found_by_its_name(on, monkeypatch)
     assert [(c.key, c.setting) for c in dsc.clashes(["Alt+D"])] == [("Alt+D", "Browser")]
 
 
+@pytest.mark.parametrize("listing", ["'not a list'", "[1, 2]", "['unclosed"])
+def test_an_unreadable_custom_list_leaves_gnomes_own_shortcuts_checked(
+        on, monkeypatch, caplog, listing):
+    """A changed or broken custom-keybindings value said nothing, or a
+    number in it stopped the whole check with a TypeError."""
+    on("gnome")
+    answers = {
+        ("get", "org.gnome.settings-daemon.plugins.media-keys", "custom-keybindings"): listing,
+        ("list-recursively", "org.gnome.desktop.wm.keybindings"):
+            "org.gnome.desktop.wm.keybindings close ['<Alt>F4']",
+    }
+    monkeypatch.setattr(gnome_shortcuts.gsettings, "read", lambda *args: answers.get(args, ""))
+    with caplog.at_level("WARNING"):
+        assert [(c.key, c.setting) for c in dsc.clashes(["Alt+F4"])] == [("Alt+F4", "close")]
+    assert "custom shortcuts couldn't be read" in caplog.text
+
+
 def test_left_ctrl_space_is_left_to_its_own_list(on, monkeypatch):
     """ctrl_space_clashes already names GNOME's Ctrl+Space: said twice before."""
     on("gnome")

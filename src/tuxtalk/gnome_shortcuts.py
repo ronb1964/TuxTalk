@@ -55,6 +55,10 @@ def custom_bindings() -> dict:
         paths = ast.literal_eval(gsettings.read("get", _CUSTOM_LIST, "custom-keybindings")
                                  .removeprefix("@as").strip() or "[]")
     except (ValueError, SyntaxError):
+        paths = None
+    if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+        logger.warning("GNOME's list of custom shortcuts couldn't be read; only its own "
+                       "shortcuts are checked")
         return {}
     if len(paths) > MAX_CUSTOM:
         logger.info(f"Only the first {MAX_CUSTOM} of {len(paths)} GNOME custom shortcuts "
