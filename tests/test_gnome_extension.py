@@ -493,7 +493,8 @@ def test_an_extension_update_opens_the_system_tab():
     """)
     assert shown == [0, "OpenPreferencesUpdates",
                      ["TuxTalk extension update available",
-                      "Opening Preferences → System to install it."]]
+                      "Opening Preferences → System: click Check for Updates, then Update "
+                      "Extension."]]
 
 
 def test_an_extension_update_found_with_an_app_update_is_still_pointed_to():
@@ -506,8 +507,8 @@ def test_an_extension_update_found_with_an_app_update_is_still_pointed_to():
         t.report([tux.calls.slice(before).map(c => c[0]), t.shell.notifications.at(-1)]);
     """)
     assert shown == [[], ["TuxTalk extension update available",
-                          "After updating TuxTalk, install it from Preferences → System,"
-                          " then log out and back in."]]
+                          "After updating TuxTalk, open Preferences → System, click Check "
+                          "for Updates, then Update Extension, and log out and back in."]]
 
 
 # --- the stand-ins hold the extension to what GNOME Shell and TuxTalk accept ---------
