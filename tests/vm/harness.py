@@ -72,6 +72,14 @@ def check(section, check_id, name, desktops=(), last=False):
     return register
 
 
+def _sink_pid(name):
+    """Shell that sets $p to the test window *name*'s PID, failing when its
+    PID file is gone or names another process: sink.py leaves the file
+    behind, and after a reboot its number can be any program's."""
+    return (f"p=$(cat ~/{REMOTE}/{name}.txt.pid 2>/dev/null) && "
+            f"grep -qa sink.py /proc/$p/cmdline 2>/dev/null")
+
+
 def _toml(value):
     """*value* as config.toml writes it."""
     if isinstance(value, bool):
@@ -191,11 +199,9 @@ class Run:
         (a tall text; its scroll position goes to <name>.txt.scroll) or "ask"
         (a close is answered with a "Save changes?" question); see sink.py."""
         mode = mode or ("password" if password else None)
-        pid_file = f"~/{REMOTE}/{name}.txt.pid"
         if fresh:
             self.close_sink(name)
-        alive = f"kill -0 $(cat {pid_file} 2>/dev/null) 2>/dev/null"
-        if self.vm.ssh(alive, check=False).returncode:
+        if self.vm.ssh(_sink_pid(name), check=False).returncode:
             path = f"{self.vm.home}/{REMOTE}/{name}.txt"
             self.vm.ssh(f"rm -f {path} {path}.pid")
             self.vm.session_background(name, "python3", f"{self.vm.home}/{REMOTE}/sink.py",
@@ -204,14 +210,14 @@ class Run:
                 raise Abort(f"the test window {title!r} didn't open")
             time.sleep(1)
         else:
-            self.vm.ssh(f"kill -USR1 $(cat {pid_file})")
+            self.vm.ssh(f"{_sink_pid(name)} && kill -USR1 $p")
         # A click puts it in front whatever opened since; in an empty text
         # box it can only land the cursor at the start.
         self.vm.click_centre()
         time.sleep(0.5)
 
     def close_sink(self, name="sink"):
-        self.vm.ssh(f"kill $(cat ~/{REMOTE}/{name}.txt.pid) 2>/dev/null", check=False)
+        self.vm.ssh(f"{_sink_pid(name)} && kill $p", check=False)
         time.sleep(1)
 
     def sink_text(self, name="sink"):
