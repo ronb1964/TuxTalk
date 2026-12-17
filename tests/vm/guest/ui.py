@@ -95,6 +95,9 @@ def extents(obj):
 
 
 def children(obj):
+    """*obj*'s children. One that fails to answer is passed over, unlogged:
+    an app closing a window while it's walked does that, and a check that
+    needs what it held fails on not finding it, saying what it looked for."""
     try:
         count = obj.get_child_count()
     except gi.repository.GLib.Error:

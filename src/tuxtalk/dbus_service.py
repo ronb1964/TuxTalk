@@ -350,13 +350,10 @@ class TuxTalkDBusService(dbus.service.Object):
         if sender is None or sender == self._focus_reporter:
             return True
         for name in _REPORTERS.get(desktop_detect.get_desktop_environment(), ()):
-            try:
-                if sender == self.bus.get_name_owner(name):
-                    self._focus_reporter = sender
-                    self._watch_reporter(name)
-                    return True
-            except dbus.exceptions.DBusException:      # not this desktop
-                continue
+            if self._owns(sender, name):
+                self._focus_reporter = sender
+                self._watch_reporter(name)
+                return True
         logger.warning(f"Focus report from {sender} ignored: it isn't GNOME Shell or KWin")
         return False
 
@@ -445,11 +442,13 @@ class TuxTalkDBusService(dbus.service.Object):
     def _is_gnome_shell(self, sender) -> bool:
         """Whether *sender*, a caller's unique name on the bus, is GNOME Shell's:
         on GNOME only, since elsewhere any program may take its name."""
-        if not desktop_detect.is_gnome():
-            return False
+        return desktop_detect.is_gnome() and self._owns(sender, "org.gnome.Shell")
+
+    def _owns(self, sender, name) -> bool:
+        """Whether *sender*, a caller's unique name on the bus, owns *name*."""
         try:
-            return sender is not None and sender == self.bus.get_name_owner("org.gnome.Shell")
-        except dbus.exceptions.DBusException:      # no GNOME Shell on this bus
+            return sender is not None and sender == self.bus.get_name_owner(name)
+        except dbus.exceptions.DBusException:      # no owner: not this desktop
             return False
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='s')
