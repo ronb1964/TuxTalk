@@ -291,12 +291,13 @@ def _ask_focused_text(what, budget, focused_app, read):
         widget = None if bus is None else _focused_widget(bus, focused_app, deadline)
         return None if widget is None else read(bus, widget, deadline)
     # At info: what's typed then takes no notice of the text there, and only
-    # the log can say why. Neither message holds any of the text.
+    # the log can say why. No error's message: the app answering writes it,
+    # and may quote the text in it.
     except OutOfTime:
         logger.info(f"{what}: no answer in {budget * 1000:.0f} ms")
         return None
     except GLib.Error as e:
-        logger.info(f"{what}: no answer ({e.message})")
+        logger.info(f"{what}: no answer ({e.domain} {e.code})")
         return None
     except Exception as e:
         # An answer in a shape nobody expected: things go on as they always did.

@@ -213,6 +213,18 @@ def test_an_app_that_doesnt_answer_in_time_is_named_in_the_log(bus, caplog):
     assert "Text around the cursor: no answer" in caplog.text
 
 
+def test_an_apps_error_quoting_the_text_stays_out_of_the_log(bus, caplog, monkeypatch):
+    """The app writes the error's message, and may put the text in it."""
+    bus.app("gedit", "Dear Sam, the code is 4471", caret=7)
+
+    def refused(*args):
+        raise GLib.Error("Can't read 'Dear Sam, the code is 4471'")
+    monkeypatch.setattr(atspi_helper, "_around", refused)
+    with caplog.at_level(logging.DEBUG, logger=atspi_helper.__name__):
+        assert around() is None
+    assert "Text around the cursor: no answer" in caplog.text and "4471" not in caplog.text
+
+
 def test_a_dictation_reads_enough_to_tell_its_language_and_waits_longer(monkeypatch):
     """A word or two said into a sentence takes the sentence's language
     (text_language); on a slow computer Firefox's answer took over 0.1 s now
