@@ -64,6 +64,21 @@ def test_a_maximized_window_is_unmaximized_before_snapping():
     assert answer == ["done", [[5, 3]], [[5, 960, 32, 960, 1048]]]
 
 
+def test_a_maximized_window_snapped_is_placed_again_at_its_restored_size():
+    """On Wayland the restored size and place came after the snap's move:
+    the window ended half wide in the middle (Ubuntu and Silverblue VMs)."""
+    answer, _logs = run(ENABLED + FOCUSED + """
+        kwrite.frame = {x: 0, y: 32, width: 1920, height: 1048};
+        ask('snap left');
+        kwrite.frame = {x: 480, y: 100, width: 960, height: 1048};
+        kwrite.emit('size-changed');
+        kwrite.frame = {x: 0, y: 32, width: 960, height: 1048};
+        kwrite.emit('size-changed');       // where it goes: left alone
+        t.report(t.shell.placed);
+    """)
+    assert answer == [[5, 0, 32, 960, 1048], [5, 0, 32, 960, 1048]]
+
+
 def test_snap_works_on_a_shell_that_dropped_the_maximize_flags():
     """GNOME 49 removed Meta.MaximizeFlags; the window is still unmaximized."""
     answer, _logs = run(ENABLED + FOCUSED + """
@@ -93,7 +108,7 @@ def test_a_maximized_window_is_centred_at_its_restored_size():
         kwrite.emit('size-changed');       // a later resize of the person's own
         t.report([said, t.shell.unmaximized, t.shell.placed, t.shell.timeouts.length]);
     """)
-    assert answer == ["done", [[5, 3]], [[5, 0, 32], [5, 660, 356]], 0]
+    assert answer == ["done", [[5, 3]], [[5, 660, 356]], 0]
 
 
 def test_a_window_that_wasnt_maximized_is_left_alone_after_the_wait():

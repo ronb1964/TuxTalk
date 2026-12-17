@@ -194,6 +194,7 @@ function snapWindow(w, place) {
         const frame = w.get_frame_rect();
         if (frame.x !== x || frame.y !== y || frame.width !== width || frame.height !== height)
             w.move_resize_frame(true, x, y, width, height);
+        return false;       // its own new size comes too, before or after the restored one
     });
     return 'done';
 }
@@ -219,12 +220,16 @@ function cancelPlacing() {
 // size and place arrive once the app has drawn it, after this returns:
 // placed then, "snap left" ended half wide but centred where the window had
 // been before it was maximized. So *place* runs again at each size change
-// for a moment; it must do nothing once the window is where it goes.
+// for a moment, until it returns true; it must do nothing once the window
+// is where it goes.
 function placeUnmaximized(w, place) {
     cancelPlacing();
     WINDOW_ACTIONS.unmaximize(w);
     place();
-    const sized = w.connect('size-changed', place);
+    const sized = w.connect('size-changed', () => {
+        if (place())
+            cancelPlacing();
+    });
     const gone = w.connect('unmanaged', cancelPlacing);
     const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PLACE_AGAIN_MS, () => {
         placing = null;
@@ -242,8 +247,10 @@ function centerWindow(w) {
         const frame = w.get_frame_rect();
         const x = area.x + Math.floor((area.width - frame.width) / 2);
         const y = area.y + Math.floor((area.height - frame.height) / 2);
-        if (frame.x !== x || frame.y !== y)
-            w.move_frame(true, x, y);
+        if (frame.x === x && frame.y === y)
+            return false;
+        w.move_frame(true, x, y);
+        return true;        // at its restored size: a later one is the person's own
     });
     return 'done';
 }
