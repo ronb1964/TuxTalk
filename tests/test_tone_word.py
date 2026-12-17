@@ -359,6 +359,18 @@ def test_the_words_as_said_are_kept_in_recent_dictations(dictate, monkeypatch):
     assert kept[0] == "tell him the van is ready"
 
 
+def test_a_rewrite_refused_for_a_password_field_keeps_nothing(dictate, monkeypatch):
+    """The words as said went into Recent Dictations before the check right
+    before typing found a password field: they stayed there."""
+    from tuxtalk import history, notices
+    kept = []
+    monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
+    monkeypatch.setattr(notices, "refuse_password_field", lambda beeps: True)
+    dictate("tell him the van is ready, make that formal",
+            _FakeAI("Please inform him the van is ready."))
+    assert kept == []
+
+
 @pytest.mark.parametrize("answer, kept", [
     ("Please pay promptly.", False),                # the 1500 is gone
     ("Kindly remit $1500.", True),

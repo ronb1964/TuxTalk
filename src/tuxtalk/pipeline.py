@@ -408,8 +408,9 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> b
         words = _shape_text(raw, said, key, job)
         if words is None:
             return False
+        as_said = ""
         if tone and not on_screen:
-            words = _restyled(words, tone, job)
+            words, as_said = _restyled(words, tone, job)
         # Before _still_wanted: hearing the whole sentence takes a moment too.
         words = _end_of_sentence(words, audio_f32, job)
         # Last, once a question carried across a pause or a rewrite has the end.
@@ -418,7 +419,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> b
             return False
         words = _fit_to_cursor(words, around, job)
         _tell_done(words.text, job)
-        typed = bool(words.text) and _deliver(words, audio_f32, job) == "ok"
+        typed = _typed(words, as_said, audio_f32, job)
         if on_screen:
             _tone_on_screen(tone, said_after_edit, job)
         return typed
@@ -751,28 +752,39 @@ def _tone_said(raw: str, job: _Job) -> tuple[str, str]:
     return found
 
 
-def _restyled(words: _Words, instruction: str, job: _Job) -> _Words:
+def _typed(words: _Words, as_said: str, audio_f32, job: _Job) -> bool:
+    """Deliver *words*; whether they were typed. A rewrite's words *as_said*
+    go in Recent Dictations first, so the rewrite is the newest: never
+    typed, they'd be nowhere if the AI changed what they meant. Out again
+    when a password field refused them."""
+    if as_said:
+        history.add_entry(as_said)
+    outcome = _deliver(words, audio_f32, job) if words.text else None
+    if as_said and outcome == "password_field":
+        history.forget(as_said)
+    return outcome == "ok"
+
+
+def _restyled(words: _Words, instruction: str, job: _Job) -> tuple[_Words, str]:
     """A whole dictation that ended in a tone, rewritten in it before it's
-    typed; as spoken when the AI can't (voice_edit.restyle tells the user).
-    The spaces _shape_text put around the words stay where they were, the
-    rewrite is shaped for the app as they were (plain text in a terminal),
-    and the words as said are kept in Recent Dictations."""
+    typed, and the words as said ("" when they're typed as spoken: the AI
+    couldn't, and voice_edit.restyle tells the user). The spaces
+    _shape_text put around the words stay where they were, and the rewrite
+    is shaped for the app as they were (plain text in a terminal)."""
     # Line breaks said at either end ("new paragraph ..., make that formal")
     # stay outside what the AI rewrites: its answer came back without them.
     ends = _RE_END_BREAKS.fullmatch(words.text)
     core = ends.group(2)
     if not core:
-        return words
+        return words, ""
     result = voice_edit.restyle(core, instruction, job.beeps_on)
     if result is None:
-        return words
+        return words, ""
     # Shaped as the words were: "Git status." in a terminal fails as a command.
     kind = _plain_kind()
     result = plain_for_app(without_french_spaces(result, kind), kind)
-    # The words as said go in Recent Dictations too, before the rewrite:
-    # never typed, they'd be nowhere if the AI changed what they meant.
-    history.add_entry(core.replace(LINE_BREAK, "\n"))
-    return words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):])
+    return (words._replace(text=words.text[:ends.start(2)] + result + words.text[ends.end(2):]),
+            core.replace(LINE_BREAK, "\n"))
 
 
 def _plain_kind() -> str:
