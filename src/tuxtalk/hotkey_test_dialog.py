@@ -291,13 +291,22 @@ class HotkeyTestDialog:
         for _label, button, _status in self.rows.values():
             button.set_sensitive(True)
         if which is not None:
-            self._announce(which, self.status_words[which])
+            self._announce_status(which)
 
     def _announce(self, which, words):
         """Tell a screen reader what *which*'s row says now: the status and
         the Change Key prompt are plain labels, which it isn't told about,
         so they go in the row's button description, which it reads out."""
         self.rows[which][1].get_accessible().set_description(words)
+
+    def _announce_status(self, which):
+        """_announce *which*'s status, and after it the notice when the
+        helper reading the keys is too old for them, which says why: shown
+        as a label, it's read out only from here."""
+        words = self.status_words[which]
+        notice = (_reading_notice(self._reading_now, list(self.keys.values()))[0]
+                  if self._reading_now else None)
+        self._announce(which, f"{words}. {notice}" if notice else words)
 
     def _show_status(self, which, keyname):
         """Show how *keyname*, *which*'s key, tested: working only once the
@@ -306,7 +315,7 @@ class HotkeyTestDialog:
         markup, words = _key_seen(heard)
         self.rows[which][2].set_markup(markup)
         self.status_words[which] = words
-        self._announce(which, words)
+        self._announce_status(which)
 
     def _on_key(self, keyname, action="press", from_reader=False):
         """A key pressed or released, on GTK's thread, where Change Key's
@@ -357,13 +366,8 @@ class HotkeyTestDialog:
         label.set_markup(f'<b>{_title(self.capturing)}:</b> {layout_label(keyname)}')
         self._show_status(self.capturing, keyname)
         if self._reading_now:
-            # A key the helper reading them is too old for brings the notice,
-            # read out after the row's status (a label isn't).
+            # A key the helper reading them is too old for brings the notice.
             self._show_reading(self._reading_now)
-            notice = _reading_notice(self._reading_now, list(self.keys.values()))[0]
-            if notice:
-                self._announce(self.capturing,
-                               f"{self.status_words[self.capturing]}. {notice}")
         self._end_capture()
 
     def _mark_working(self, keyname):

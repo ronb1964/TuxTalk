@@ -111,6 +111,9 @@ class _ChangeKey:
     def set_description(self, words):
         self.description = words
 
+    def set_sensitive(self, sensitive):
+        pass
+
 
 class _Notice:
     """The dialog's notice label: what it shows, and whether."""
@@ -198,17 +201,20 @@ def test_left_ctrl_space_picked_with_a_helper_too_old_for_it_brings_the_notice()
                              _heard_by_reader=set(), keys=dict(TEST_KEYS), capturing="hold",
                              rows={"hold": (_Notice(), _ChangeKey(), _Notice())},
                              _reading_now=[helper], status_words={},
-                             _end_capture=lambda: None)
-    dialog._show_status = lambda which, key: hkd.HotkeyTestDialog._show_status(dialog, which, key)
-    dialog._show_reading = lambda kbs: hkd.HotkeyTestDialog._show_reading(dialog, kbs)
-    dialog._announce = lambda which, words: hkd.HotkeyTestDialog._announce(dialog, which, words)
+                             capture_instruction=SimpleNamespace(hide=lambda: None,
+                                                                 set_markup=lambda m: None))
+    for name in ("_show_status", "_show_reading", "_announce", "_announce_status",
+                 "_end_capture"):
+        setattr(dialog, name, getattr(hkd.HotkeyTestDialog, name).__get__(dialog))
     dialog._show_reading([helper])
     assert not dialog.keyboard_notice.shown
     hkd.HotkeyTestDialog._capture(dialog, CTRL_SPACE)
     assert dialog.keys["hold"] == CTRL_SPACE
     assert dialog.keyboard_notice.shown and "too old" in dialog.keyboard_notice.markup
-    said = dialog.rows["hold"][1].description           # what Orca reads out
+    said = dialog.rows["hold"][1].description           # what Orca reads out, capture ended
     assert said.startswith("Seen, not active yet.") and "too old" in said
+    hkd.HotkeyTestDialog._show_status(dialog, "hold", CTRL_SPACE)      # the key let go
+    assert "too old" in dialog.rows["hold"][1].description
 
 
 def test_the_helpers_count_is_asked_again_while_the_test_is_open(monkeypatch):
