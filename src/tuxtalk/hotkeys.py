@@ -44,7 +44,7 @@ from .config import Settings
 from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
                           dictation_keycode, keys_down, track_modifier)
 from .i18n import tr
-from .logger import quietly, setup_logger
+from .logger import FailureNotes, quietly, setup_logger
 from .normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
@@ -63,6 +63,8 @@ _combo_presses = combo_keys.Presses()
 _clash_lookup_for = None
 # The dictation keys the user was last told type on this layout (_use_combos).
 _said_typing_keys = ()
+# The shortcuts left out of the hotkey helper's watch, said once.
+_left_out_told = FailureNotes()
 # How often the idle hotkey loop reads the keyboard options again (_Level3Watch).
 LAYOUT_RECHECK_S = 20
 
@@ -661,19 +663,22 @@ def _specs_within_limit(dictation_keys, letters, shortcuts) -> list[str]:
     combo *letters*), Esc and *shortcuts* ((name, combo) each). The helper
     refuses a whole WATCH with too many shortcuts, and then reports no key
     at all: the last shortcuts listed are left out until it fits, and the
-    user is told."""
+    user is told, once until what's left out changes (this runs on every
+    settings reload)."""
     from .hotkey_helper import MAX_COMBOS
     from .hotkey_helper_client import watch_specs
-    shortcuts, left_out = list(shortcuts), False
+    shortcuts, left_out = list(shortcuts), []
     while True:
         specs = watch_specs(*dictation_keys, ecodes.KEY_ESC,
                             [combo for _, combo in shortcuts], letters)
         if sum(_helper_counts_it(spec) for spec in specs) <= MAX_COMBOS:
-            if left_out:
-                notices.warn_shortcut_left_out()
+            if not left_out:
+                _left_out_told.worked("shortcuts")
+            elif _left_out_told.failed("shortcuts", left_out):
+                notices.warn_shortcut_left_out(MAX_COMBOS)
             return specs
         what, _ = shortcuts.pop()
-        left_out = True
+        left_out.append(what)
         logger.warning(f"The {what} shortcut won't work with the hotkey helper: it "
                        f"watches {MAX_COMBOS} shortcuts at most, dictation keys included")
 

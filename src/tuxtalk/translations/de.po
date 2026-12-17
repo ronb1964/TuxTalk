@@ -3594,8 +3594,8 @@ msgid "A TuxTalk shortcut is off"
 msgstr "Ein TuxTalk-Tastenkürzel ist aus"
 
 #: notices.py
-msgid "The hotkey helper watches 4 key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
-msgstr "Der Tastenkürzel-Helfer überwacht höchstens 4 Tastenkombinationen, Ihre Diktiertasten eingeschlossen. Geben Sie dem Diktat eine einzelne Taste, oder schalten Sie ein Tastenkürzel aus, unter Einstellungen → Diktat."
+msgid "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgstr "Der Tastenkürzel-Helfer überwacht höchstens {count} Tastenkombinationen, Ihre Diktiertasten eingeschlossen. Geben Sie dem Diktat eine einzelne Taste, oder schalten Sie ein Tastenkürzel aus, unter Einstellungen → Diktat."
 
 #: notices.py
 #, python-brace-format

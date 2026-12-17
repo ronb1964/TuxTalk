@@ -3590,8 +3590,8 @@ msgid "A TuxTalk shortcut is off"
 msgstr "Un atajo de TuxTalk está desactivado"
 
 #: notices.py
-msgid "The hotkey helper watches 4 key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
-msgstr "El asistente de atajos vigila como mucho 4 combinaciones de teclas, incluidas tus teclas de dictado. Da una sola tecla al dictado, o desactiva un atajo, en Preferencias → Dictado."
+msgid "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgstr "El asistente de atajos vigila como mucho {count} combinaciones de teclas, incluidas tus teclas de dictado. Da una sola tecla al dictado, o desactiva un atajo, en Preferencias → Dictado."
 
 #: notices.py
 #, python-brace-format

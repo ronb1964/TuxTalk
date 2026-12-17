@@ -246,15 +246,19 @@ def test_too_many_shortcuts_for_the_helper_drop_the_last_not_every_key(tmp_path,
     from tuxtalk import notices
     from tuxtalk.hotkey_helper import MAX_COMBOS
     told = []
-    monkeypatch.setattr(notices, "warn_shortcut_left_out", lambda: told.append(True))
+    monkeypatch.setattr(notices, "warn_shortcut_left_out", lambda most: told.append(most))
+    monkeypatch.setattr(hotkeys, "_left_out_told", hotkeys.FailureNotes())
     kb = helper(tmp_path)
     shortcut = ({"CTRL", "ALT"}, ecodes.KEY_H)
     hotkeys._helper_watch([kb], SPACE, F9, shortcut, ({"CTRL", "ALT"}, ecodes.KEY_V),
                           ({"CTRL", "ALT"}, ecodes.KEY_P), ({"CTRL", "ALT"}, ecodes.KEY_W))
     assert "L:57" in kb.specs and sum(":" in spec for spec in kb.specs) == MAX_COMBOS
-    assert f"CA:{ecodes.KEY_W}" not in kb.specs and told == [True]
+    assert f"CA:{ecodes.KEY_W}" not in kb.specs and told == [MAX_COMBOS]
+    hotkeys._helper_watch([kb], SPACE, F9, shortcut, ({"CTRL", "ALT"}, ecodes.KEY_V),
+                          ({"CTRL", "ALT"}, ecodes.KEY_P), ({"CTRL", "ALT"}, ecodes.KEY_W))
+    assert told == [MAX_COMBOS], "not said again on every settings reload"
     hotkeys._helper_watch([kb], SPACE, F9, shortcut, None, None)
-    assert told == [True], "said only when one is left out"
+    assert told == [MAX_COMBOS], "said only when one is left out"
 
 
 # --- what typing waits for -----------------------------------------------------------

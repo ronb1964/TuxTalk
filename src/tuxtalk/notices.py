@@ -82,14 +82,14 @@ def warn_dictation_key_types(key: str, why: str):
                          why + " " + tr("Preferences, Dictation."))
 
 
-def warn_shortcut_left_out():
-    """A More shortcuts combination didn't fit in what the hotkey helper
-    watches (hotkeys._specs_within_limit): it does nothing, and only the
-    log named it."""
+def warn_shortcut_left_out(most: int):
+    """A More shortcuts combination didn't fit in the *most* the hotkey
+    helper watches (hotkeys._specs_within_limit): it does nothing, and only
+    the log named it."""
     notify_module.notify(tr("A TuxTalk shortcut is off"),
-                         tr("The hotkey helper watches 4 key combinations at most, your "
+                         tr("The hotkey helper watches {count} key combinations at most, your "
                             "dictation keys included. Give dictation a single key, or turn "
-                            "a shortcut off, in Preferences → Dictation."))
+                            "a shortcut off, in Preferences → Dictation.").format(count=most))
 
 
 def device_name(idx) -> str:
