@@ -274,6 +274,11 @@ def test_as_digits_leaves_the_engines_digits_alone():
     ("Il fait trois virgule 25 degrés", "fr", "Il fait 3,25 degrés"),
     ("Sube tres coma 25 por ciento", "es", "Sube 3,25 por ciento"),
     ("cinq pour cent", "fr", "5 pour cent"),
+    ("veinticinco por ciento", "es", "25 por ciento"),
+    # Not after a number, it's "for a hundred".
+    ("Un billet pour cent euros", "fr", "Un billet pour 100 euros"),
+    ("Une salle pour cent vingt personnes", "fr", "Une salle pour 120 personnes"),
+    ("Lo vendió por ciento veinte euros", "es", "Lo vendió por 120 euros"),
 ])
 def test_other_languages(text, lang, expected):
     assert to_digits(text, lang) == expected

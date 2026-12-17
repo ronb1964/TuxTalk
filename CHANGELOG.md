@@ -67,7 +67,7 @@ before 0.15.0, so older entries use that name.
 
 - With Numbers as digits in French or Spanish, a decimal written partly in
   digits ("trois virgule 25") comes out "3,25", and "pour cent" or "por
-  ciento" stays as words instead of becoming "pour 100".
+  ciento" after a number stays as words instead of becoming "5 pour 100".
 
 - On Ubuntu MATE and other X11 desktops with no screenshot tool TuxTalk can
   use, "take a screenshot" and "take a screenshot of this window" now save

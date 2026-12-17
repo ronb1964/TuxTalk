@@ -416,9 +416,17 @@ def _one_and_two(text: str) -> str:
 # kept the word only where it is one, not a list.
 _RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b"),
                     "es": re.compile(r"\b(\d+) coma (\d+)\b")}
-# "Per cent" in words, which text2num reads as a hundred ("5 pour 100").
-_RE_PER_CENT = {"fr": re.compile(r"\bpour\s+cent\b", re.IGNORECASE),
-                "es": re.compile(r"\bpor\s+ciento\b", re.IGNORECASE)}
+# "Per cent" in words after a number (group 2), which text2num reads as a
+# hundred ("5 pour 100"). Not after another word: "pour cent euros" is 100
+# of them, "pour cent vingt personnes" 120.
+_RE_PER_CENT = {
+    "fr": re.compile(r"(\b(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze"
+                     r"|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante"
+                     r"|soixante|cents?|mille)\s+)(pour\s+cent)\b", re.IGNORECASE),
+    "es": re.compile(r"(\b(?:\d+|\w*(?:uno|una|un|dos|tr[eé]s|cuatro|cinco|s[eé]is|siete|ocho"
+                     r"|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta"
+                     r"|cincuenta|sesenta|setenta|ochenta|noventa|cien|cientos|mil))\s+)"
+                     r"(por\s+ciento)\b", re.IGNORECASE)}
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
@@ -443,15 +451,15 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     # which text2num reads as ordinary non-number words.
     hidden: list[str] = []
 
-    def hide(m: re.Match) -> str:
-        hidden.append(m.group())
+    def hide(m: re.Match, group: int = 0) -> str:
+        hidden.append(m.group(group))
         return chr(0xE000 + len(hidden) - 1)
 
     if english:
         text = _RE_FRACTION.sub(hide, text)
         text = _RE_A_HUNDRED.sub(hide, text)
     elif lang in _RE_PER_CENT:
-        text = _RE_PER_CENT[lang].sub(hide, text)
+        text = _RE_PER_CENT[lang].sub(lambda m: m.group(1) + hide(m, 2), text)
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
