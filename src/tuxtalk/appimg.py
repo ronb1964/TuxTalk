@@ -12,6 +12,7 @@ import re
 from typing import Dict, Optional
 
 from . import installation
+from .exec_line import exec_program
 
 # The line that marks an entry as appimg's.
 MANAGED_LINE = "X-AppImg-Managed=true"
@@ -55,7 +56,6 @@ def running_entry() -> Optional[Dict[str, str]]:
     """The keys of appimg's menu entry for the AppImage this TuxTalk runs
     from, or None when appimg didn't install it. Its entry is usually
     tuxtalk.desktop, but the name follows the file appimg was given."""
-    from .autostart import exec_program
     running = installation.get_running_appimage_path()
     if not running:
         return None
@@ -89,3 +89,12 @@ def update_command(entry: Dict[str, str]) -> str:
     if entry.get(_UPDATE_INFO) or entry.get(_UPDATE_SOURCE, "manual") != "manual":
         return update
     return f"appimg update-source {slug} {REPO_SOURCE} && {update}"
+
+
+def installed_appimage_path() -> str:
+    """The AppImage that launch at login and the menu start: the copy in
+    ~/AppImages, or the running AppImage when appimg installed it (appimg
+    keeps its own copy, and the menu entry is appimg's)."""
+    if running_entry():
+        return installation.get_running_appimage_path()
+    return installation.APPIMAGE_PATH

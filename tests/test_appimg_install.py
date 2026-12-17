@@ -147,7 +147,7 @@ def test_another_appimage_beside_an_appimg_install_isnt_taken_for_it(home, tmp_p
     before = entry.read_text()
 
     assert appimg.running_entry() is None
-    assert installation.installed_appimage_path() == str(copy)
+    assert appimg.installed_appimage_path() == str(copy)
     assert update_ui.get_update_guidance("appimage", "0.29.0")["can_auto_update"] is True
     assert desktop_launcher.repair_stale_launcher() is False
     assert entry.read_text() == before

@@ -17,7 +17,8 @@ import sys
 import glob
 import subprocess
 
-from . import installation, source_install
+from . import appimg, installation, source_install
+from .exec_line import desktop_exec_program, exec_program
 from .i18n import tr
 from .logger import setup_logger
 
@@ -32,23 +33,6 @@ def _project_root() -> str:
 # How long the Flatpak waits for the Background portal's answer. Long enough
 # for the user to read and answer the desktop's question.
 _PORTAL_TIMEOUT_S = 60
-
-
-# Characters the desktop-entry spec says an Exec argument must be quoted for.
-_EXEC_RESERVED = set(' \t\n"\'\\><~|&;$*?#()`')
-
-
-def desktop_exec_program(path: str) -> str:
-    """*path* as the program of an Exec= line. GLib drops an entry whose
-    program it can't find, so a path with a space must be quoted; inside the
-    quotes ", `, $ and \\ are backslash-escaped, then every backslash is
-    escaped again as the key file's string rule requires, which also keeps a
-    newline from ending the line. % is doubled because it starts a field code."""
-    path = path.replace("%", "%%")
-    if not any(c in _EXEC_RESERVED for c in path):
-        return path
-    quoted = "".join("\\" + c if c in '"`$\\' else c for c in path)
-    return '"' + quoted.replace("\\", "\\\\").replace("\n", "\\n") + '"'
 
 
 def get_launch_command(prefer_installed_appimage: bool = False) -> str | None:
@@ -120,7 +104,7 @@ def _appimage_command(prefer_installed_appimage):
     appimage_path = installation.get_running_appimage_path()
     if (install_type == "appimage" and appimage_path and os.path.isfile(appimage_path)
             and os.access(appimage_path, os.X_OK)):
-        installed = installation.installed_appimage_path()
+        installed = appimg.installed_appimage_path()
         if prefer_installed_appimage or os.path.isfile(installed):
             return desktop_exec_program(installed)
         return desktop_exec_program(appimage_path)
@@ -370,42 +354,16 @@ def refresh_autostart_comment() -> bool:
     return True
 
 
-def exec_program(exec_cmd):
-    """(the program an Exec= value runs, whether the desktop can run it as
-    written), reading back what desktop_exec_program writes. An AppImage
-    path with a space that isn't quoted (written before 0.19) can't be run,
-    whether or not the file is still there: the desktop looks for the part
-    before the space, which is no program ("/home/Jo"). A hand-made
-    "/usr/bin/env A=1 .../TuxTalk.AppImage" starts with one, and runs."""
-    whole = exec_cmd.strip()
-    if (" " in whole and not whole.startswith('"') and whole.lower().endswith(".appimage")
-            and not os.path.isfile(whole.split()[0])):
-        return whole, False
-    # The key file's escaping first (\\ is one backslash), then the
-    # desktop-entry quoting: inside the quotes a backslash takes the next
-    # character as it is.
-    text = whole.replace("\\\\", "\\").replace("%%", "%")
-    if not text.startswith('"'):
-        return (text.split()[0] if text.split() else ""), True
-    program, i = [], 1
-    while i < len(text) and text[i] != '"':
-        if text[i] == "\\" and i + 1 < len(text):
-            i += 1
-        program.append(text[i])
-        i += 1
-    return "".join(program), True
-
-
 def stale_appimage_target(exec_cmd):
     """The TuxTalk AppImage the Exec= value *exec_cmd* starts, when that
-    isn't the installed copy (installation.installed_appimage_path) or
+    isn't the installed copy (appimg.installed_appimage_path) or
     can't be run as written; None when it starts the installed copy, or
     something else."""
     target, runnable = exec_program(exec_cmd)
     name = os.path.basename(target).lower()
     if not (name.endswith(".appimage") and ("tuxtalk" in name or "talktype" in name)):
         return None
-    installed = installation.installed_appimage_path()
+    installed = appimg.installed_appimage_path()
     if runnable and os.path.realpath(target) == os.path.realpath(installed):
         return None
     return target
@@ -438,7 +396,7 @@ def repair_stale_appimage_autostart() -> bool:
     from . import config
     if installation.get_install_type() != "appimage":
         return False
-    installed = installation.installed_appimage_path()
+    installed = appimg.installed_appimage_path()
     if config.DEV_MODE or not os.path.isfile(installed):
         return False
     lines = _enabled_entry()

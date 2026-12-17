@@ -13,7 +13,7 @@ from typing import Optional, Tuple
 
 from . import appimg, installation, menu_cache, source_install
 from .app_icon import user_icon_file
-from .autostart import desktop_exec_program
+from .exec_line import desktop_exec_program
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -116,7 +116,7 @@ def _launcher_program() -> Optional[str]:
     installed AppImage."""
     if installation.get_install_type(pkg_query=lambda: "package") == "source":
         return source_install.command()
-    return installation.installed_appimage_path()
+    return appimg.installed_appimage_path()
 
 
 def create_desktop_launcher(exec_path: Optional[str] = None) -> Tuple[bool, str]:
@@ -220,7 +220,7 @@ def repair_stale_launcher() -> bool:
     from .autostart import program_missing, stale_appimage_target
     if (config.DEV_MODE
             or installation.get_install_type(pkg_query=lambda: "package") != "appimage"
-            or not os.path.isfile(installation.installed_appimage_path())
+            or not os.path.isfile(appimg.installed_appimage_path())
             or appimg.is_managed_entry(DESKTOP_FILE_PATH)):
         return False
     try:

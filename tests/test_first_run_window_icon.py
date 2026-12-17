@@ -12,7 +12,7 @@ import pytest
 
 from tuxtalk import desktop_launcher
 from tuxtalk import installation
-from tuxtalk.autostart import desktop_exec_program
+from tuxtalk.exec_line import desktop_exec_program
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
