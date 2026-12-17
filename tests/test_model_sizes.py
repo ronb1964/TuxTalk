@@ -50,7 +50,8 @@ def test_option_rows_follow_the_graphics_card_choice():
     off = {o.model: o.size for o in r.option_states(["ja"], NVIDIA, use_gpu=False)}
     assert on["small"] == "about 290 MB" and off["small"] == "about 490 MB"
     assert on["large-v3"] == "about 1.1 GB"
-    assert on["parakeet-v3"] == off["parakeet-v3"] == "about 670 MB"
+    # The same as the recommendation says: the graphics card's engine is extra.
+    assert on["parakeet-v3"] == "about 700 MB" and off["parakeet-v3"] == "about 670 MB"
 
 
 def test_help_readme_and_preferences_show_the_real_sizes(help_pages, prefs_window):

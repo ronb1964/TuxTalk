@@ -290,16 +290,17 @@ def option_states(languages, hw, use_gpu=None):
     beyond = beyond_parakeet(languages)
     parakeet_ok = beyond is None
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
+    device = "vulkan" if gpu else "cpu"
     return [
-        OptionState(PARAKEET, "Parakeet", _about("670 MB"),
+        OptionState(PARAKEET, "Parakeet", _about(_DOWNLOAD[(PARAKEET, device)]),
                     tr("The most accurate for English and 24 European languages. "
                        "Fast even without a graphics card."),
                     parakeet_ok, "" if parakeet_ok else
                     tr("Doesn't understand {language}.").format(language=language_name(beyond))),
-        OptionState("small", "Whisper Small", _about("290 MB" if gpu else "490 MB"),
+        OptionState("small", "Whisper Small", _about(_DOWNLOAD[("small", device)]),
                     tr("Knows 99 languages. A good choice on an older or slower computer."),
                     True, ""),
-        OptionState("large-v3", "Whisper Large-v3", _about("1.1 GB"),
+        OptionState("large-v3", "Whisper Large-v3", _about(_DOWNLOAD[("large-v3", "vulkan")]),
                     tr("Whisper's most accurate, for languages Parakeet doesn't know. "
                        "Needs a graphics card."),
                     gpu, "" if gpu else (tr("Needs the graphics card ticked.") if hw.gpu
