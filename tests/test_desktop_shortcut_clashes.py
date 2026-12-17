@@ -71,3 +71,13 @@ def test_left_ctrl_space_is_left_to_its_own_list(on, monkeypatch):
     on("gnome")
     monkeypatch.setattr(gnome_shortcuts.gsettings, "read", lambda *args: pytest.fail("asked gsettings"))
     assert dsc.clashes(["Left Ctrl+Space"]) == []
+
+
+def test_left_ctrl_space_cosmic_binds_is_named(on, monkeypatch):
+    """Nothing else looks at COSMIC's shortcuts: TuxTalk left it to the
+    other action and never said why."""
+    on("cosmic")
+    monkeypatch.setattr(cosmic_hotkeys, "others_bindings",
+                        lambda: {(frozenset({"Ctrl"}), "space")})
+    assert [c.title() for c in dsc.clashes(["Left Ctrl+Space"])] == [
+        "COSMIC already uses Left Ctrl+Space"]

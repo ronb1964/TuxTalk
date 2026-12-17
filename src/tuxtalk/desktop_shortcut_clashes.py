@@ -61,13 +61,14 @@ def _binding(name: str):
 
 def clashes(names) -> list:
     """A ShortcutClash for each dictation key in *names* this desktop binds."""
-    # Left Ctrl+Space is ctrl_space_clashes' to look up, GNOME's use included.
+    desktop = desktop_detect.get_desktop_environment()
+    # On GNOME, ctrl_space_clashes already names GNOME's own Ctrl+Space.
     bindings = {binding: name for binding, name in
-                ((_binding(name), name) for name in names if name and name != CTRL_SPACE)
+                ((_binding(name), name) for name in names
+                 if name and (name != CTRL_SPACE or desktop != "gnome"))
                 if binding}
     if not bindings:
         return []
-    desktop = desktop_detect.get_desktop_environment()
     if desktop == "gnome":
         taken = gnome_shortcuts.taken()
         return [ShortcutClash("GNOME", name, taken[binding],
