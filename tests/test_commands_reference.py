@@ -101,7 +101,7 @@ def _own_phrases(lang):
             for c in s.commands for phrase in c.said_in(lang)]
 
 
-GERMAN, SPANISH = _own_phrases("de"), _own_phrases("es")
+GERMAN, SPANISH, FRENCH = _own_phrases("de"), _own_phrases("es"), _own_phrases("fr")
 
 
 @pytest.mark.parametrize("kind,phrase,result", GERMAN)
@@ -668,6 +668,30 @@ def test_each_spanish_phrase_listed_works_with_spanish_commands_on(kind, phrase,
         word = phrase.removeprefix("literal ")
         assert normalize.normalize_text(f"Escribe {phrase} aquí", lang="es") == (
             f"Escribe {word} aquí.")
+
+
+@pytest.mark.parametrize("kind,phrase,result", FRENCH)
+def test_each_french_phrase_listed_works_with_french_commands_on(kind, phrase, result):
+    """As Spanish's: each phrase types what its row shows, mid-sentence and
+    twice, or presses its key at the end."""
+    if kind == "inline":
+        typed = normalize.normalize_text(f"pomme {phrase} poire {phrase} cerise", lang="fr")
+        left = [word for word in re.split(r"[\s']", phrase.lower())
+                if re.search(rf"\b{re.escape(word)}\b", typed.lower())]
+        assert not left, typed
+        if "line break" in result:
+            breaks = 2 if result.startswith("double") else 1
+            assert typed.count(normalize.LINE_BREAK) == 2 * breaks, typed
+        else:
+            mark = re.search(r"^[,.]|[?!;:«»()…-]", result.replace("no-break", ""))[0]
+            assert typed.count(mark) == 2 + (mark == "."), typed
+    elif kind == "key":
+        key = "TAB" if "tabulation" in phrase else "ENTER"
+        assert key_commands.split_key_command(f"À demain, {phrase}", "fr")[1] == key
+    else:
+        assert kind == "literal"
+        word = phrase.removeprefix("literal ")
+        assert normalize.normalize_text(f"Écris {phrase} ici", lang="fr") == f"Écris {word} ici."
 
 
 def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_its_a_first_try(

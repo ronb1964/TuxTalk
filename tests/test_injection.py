@@ -704,10 +704,10 @@ def test_what_a_failed_wtype_says_about_a_letter_stays_out_of_the_log(monkeypatc
         def communicate(self, input=None, timeout=None):
             return b"", b"Unable to map character 'Zebulon'"
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: Failed())
-    caplog.set_level("ERROR")
+    caplog.set_level("DEBUG")
     with pytest.raises(virtual_keyboard.StoppedPartway):
         keyboard_output.type_text_raw("Zebulon")
-    assert "wtype exited with 1" in caplog.text and "Zebulon" not in caplog.text
+    assert "wtype exited with 1" in caplog.text and "zebulon" not in caplog.text.lower()
 
 
 def test_no_clipboard_turned_on_mid_dictation_holds_for_it(monkeypatch, wayland):

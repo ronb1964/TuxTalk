@@ -5,7 +5,7 @@ A test module makes its fixture of fake_desktop."""
 import numpy as np
 
 from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, keyboard_output,
-                     pipeline, screen_message)
+                     pipeline, screen_message, sentence_fit, text_language)
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
@@ -30,9 +30,15 @@ def fake_desktop(monkeypatch):
             return True
 
     def read(cancelled=lambda: False, for_dictation=False):
+        """As much of seen["around"] as the real read asks for: a dictation's
+        read takes enough to tell its language, others a few characters."""
         seen["reads"] += 1
         seen["cancelled"] = cancelled
-        return seen["around"]
+        if seen["around"] is None:
+            return None
+        chars = text_language.CHARS if for_dictation else sentence_fit.WINDOW
+        before, after = seen["around"]
+        return before[-chars:], after[:chars]
 
     monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
