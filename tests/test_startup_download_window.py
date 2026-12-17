@@ -145,6 +145,24 @@ def test_a_model_just_downloaded_that_the_card_cant_hold_is_the_callers_to_handl
                                   0)
 
 
+@pytest.mark.parametrize("model", ["large-v3", "parakeet-v3"])
+@pytest.mark.parametrize("cached", [False, True])
+def test_a_model_the_computers_memory_cant_hold_is_the_callers_to_handle(
+        monkeypatch, model, cached):
+    """Out of memory on the processor, just downloaded or already there:
+    the error goes to engine.build, which tries a smaller model for this
+    run. Read as a failed download or broken files, the service saved
+    another model in place of the user's."""
+    def full(*a, **k):
+        raise MemoryError("std::bad_alloc")
+    monkeypatch.setattr(mh, "is_model_cached_fast", lambda name: cached)
+    monkeypatch.setattr(mh, "make_model_download_func", lambda *a, **k: (
+        lambda report, cancel: True))
+    monkeypatch.setattr(mh, "load_model", full)
+    with pytest.raises(MemoryError):
+        mh.download_model_with_progress(model, device="cpu", show_confirmation=False)
+
+
 @pytest.mark.parametrize("percent", [40, 1])
 def test_a_failure_the_window_couldnt_explain_gets_a_box(monkeypatch, window, percent):
     """At 1 %, scaled to the window's 95 %, progress turned into 0 %, which

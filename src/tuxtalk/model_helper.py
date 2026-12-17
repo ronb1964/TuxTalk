@@ -585,7 +585,8 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
             # files were hash-checked as they arrived, and a download skips
             # files that are there, so fetching again can't mend them: the
             # caller falls back to another model.
-            if not is_parakeet(model_name) and _files_are_sound(model_name, e):
+            if out_of_memory(e) or (not is_parakeet(model_name)
+                                    and _files_are_sound(model_name, e)):
                 raise
             if not dialogs or is_parakeet(model_name):
                 raise BrokenModelFiles(
@@ -652,11 +653,12 @@ def _download_and_load(model_name, afresh, parent, load_options):
         logger.info(f"User cancelled model download: {model_name}")
         return None
     if result is None:
-        if load_failed and load_options["device"].lower() == "cuda":
-            # The files are in and the card wouldn't load them: the
-            # caller's CUDA fallback (engine) takes it from here, where
-            # "not downloaded" would have it swap the user's model for
-            # another one.
+        if load_failed and (load_options["device"].lower() == "cuda"
+                            or out_of_memory(load_failed[0])):
+            # The files are in and the card, or the computer's memory,
+            # wouldn't hold them: the caller (engine) takes it from here
+            # (on the processor; a smaller model for this run), where "not
+            # downloaded" would have it save another model in its place.
             raise load_failed[0]
         # The window shows a failure's reason and waits for Close: a box only
         # when all it could say was "Failed".
