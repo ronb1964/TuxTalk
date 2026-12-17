@@ -261,10 +261,10 @@ _ASKS_SOMEONE_AFTER = frozenset({
 # as often ("Is that right question mark").
 _ARTICLES = frozenset({"a", "an", "the", "my", "your", "his", "her", "our", "their", "its",
                        "une", "la", "ma", "ta", "sa", "notre", "votre", "leur", "cette"})
-# The same two words back for these, which start a noun phrase too ("quick
-# budget question, Mark?", "thoughts on pricing question, Mark?").
-_NOUN_PHRASE_LEAD = _ARTICLES | (_ASKS_SOMEONE_AFTER - {"this", "that", "what", "which", "one",
-                                                        "no"}) | {"on", "about", "for", "of"}
+# These start a noun phrase too, but only at the sentence's start ("Quick
+# budget question, Mark?"): mid-sentence they begin what is asked ("Do you
+# have any plans question mark", "Can you get more milk question mark").
+_OPENS_A_NOUN_PHRASE = _ASKS_SOMEONE_AFTER - {"this", "that", "what", "which", "one", "no"}
 # Words that end a clause, so none of that makes "question" a noun after
 # them: "Did you finish the report right question, Mark?" asks nothing.
 _ENDS_A_CLAUSE = frozenset({"it", "you", "me", "him", "them", "us", "this", "that", "there",
@@ -276,15 +276,19 @@ def _mark_heard_as_a_name(m):
     """The said mark for "right question, Mark?" or "done exclamation,
     Mark!", or the words as written when they ask someone: after a word of
     _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number
-    ("1 question"), with a noun phrase begun just before (_NOUN_PHRASE_LEAD)
-    unless the word before ends a clause, or when the engine's own mark
+    ("1 question"), with a noun phrase begun just before (an article, or
+    _OPENS_A_NOUN_PHRASE starting the sentence) unless the word before ends
+    a clause, or when the engine's own mark
     isn't the one said ("Good question, Mark!")."""
     before, said, written = m[1], m[2].lower(), m[3]
     mark = "?" if said == "question" else "!"
-    words_before = {w.lower() for w in m.string[:m.start(1)].split()[-2:]}
+    prior = m.string[:m.start(1)].split()
+    opens = (len(prior) == 1 or len(prior) > 1 and prior[-2].endswith((".", "!", "?"))) \
+        and prior[-1].lower() in _OPENS_A_NOUN_PHRASE
+    noun_phrase = opens or {w.lower() for w in prior[-2:]} & _ARTICLES
     if (written != mark or before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
             or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
-            or (words_before & _NOUN_PHRASE_LEAD and before.lower() not in _ENDS_A_CLAUSE)):
+            or (noun_phrase and before.lower() not in _ENDS_A_CLAUSE)):
         return m[0]
     return before + mark
 
