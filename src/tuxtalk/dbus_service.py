@@ -11,7 +11,7 @@ import dbus
 import dbus.service
 import dbus.mainloop.glib
 
-from . import extension_words
+from . import desktop_detect, extension_words
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -76,6 +76,11 @@ def _version_or_unknown(version):
     return -1 if version is None else version
 
 
+# The bus name that reports the focus on each desktop: on GNOME any other
+# program could take KWin's free name, and on KDE GNOME Shell's.
+_REPORTERS = {"gnome": ("org.gnome.Shell",), "kde": ("org.kde.KWin",)}
+
+
 class TuxTalkDBusService(dbus.service.Object):
     """
     D-Bus service interface for TuxTalk
@@ -104,8 +109,10 @@ class TuxTalkDBusService(dbus.service.Object):
         """
         self.app = app_instance
         # The bus name GNOME Shell or KWin last reported the focus from,
-        # checked once rather than on every move of the window.
+        # checked once rather than on every move of the window, and let go
+        # of when its well-known name changes owner (_watch_reporter).
         self._focus_reporter = None
+        self._reporters_watched = set()
         # Hotkeys the running service asked the GNOME extension to hold back.
         self.claimed_hotkeys = []
         # (model, device) the running service really loaded; None until it says.
@@ -324,15 +331,27 @@ class TuxTalkDBusService(dbus.service.Object):
         None is a call from inside this process, never over the bus."""
         if sender is None or sender == self._focus_reporter:
             return True
-        for name in ("org.gnome.Shell", "org.kde.KWin"):
+        for name in _REPORTERS.get(desktop_detect.get_desktop_environment(),
+                                   ("org.gnome.Shell", "org.kde.KWin")):
             try:
                 if sender == self.bus.get_name_owner(name):
                     self._focus_reporter = sender
+                    self._watch_reporter(name)
                     return True
             except dbus.exceptions.DBusException:      # not this desktop
                 continue
         logger.warning(f"Focus report from {sender} ignored: it isn't GNOME Shell or KWin")
         return False
+
+    def _watch_reporter(self, name):
+        """Forget the reporter once *name* has another owner, or none (the
+        desktop's shell restarted): a program could take the name then."""
+        def moved(owner):
+            if owner != self._focus_reporter:
+                self._focus_reporter = None
+        if name not in self._reporters_watched:
+            self._reporters_watched.add(name)
+            self.bus.watch_name_owner(name, moved)
 
     @dbus.service.method(DBUS_INTERFACE, in_signature='sss', sender_keyword='sender')
     def SetFocusedWindow(self, wm_class: str, window_id: str, geometry: str, sender=None):

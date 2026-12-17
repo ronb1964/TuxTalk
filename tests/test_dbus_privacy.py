@@ -14,6 +14,15 @@ SHELL, KWIN = ":1.7", ":1.9"
 class _Bus:
     def __init__(self, shell, kwin=None):
         self.owners = {"org.gnome.Shell": shell, "org.kde.KWin": kwin}
+        self.watchers = {}
+
+    def watch_name_owner(self, name, callback):
+        self.watchers[name] = callback
+
+    def give(self, name, owner):
+        """*name* changes owner, as the bus tells its watchers."""
+        self.owners[name] = owner
+        self.watchers[name](owner or "")
 
     def get_name_owner(self, name):
         if self.owners[name] is None:
@@ -26,6 +35,7 @@ def _service(shell=SHELL, kwin=None):
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)     # no real bus
     service.bus = _Bus(shell, kwin)
     service._focus_reporter = None
+    service._reporters_watched = set()
     return service
 
 
@@ -66,4 +76,27 @@ def test_only_the_desktop_says_which_window_has_the_focus(monkeypatch, shell, kw
     service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=":1.42")
     service.SetFocusedWindowClass("org.kde.kwrite", sender=":1.42")      # 0.18's extension
     service.SetFocusedWindowGeometry("1,2,3,4|DP-1|0,0,10,10", sender=":1.42")
+    assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+
+
+def test_a_reporter_is_let_go_once_the_desktop_gives_up_its_name(monkeypatch):
+    """GNOME Shell restarted: the connection that had reported the focus
+    stayed trusted, though another program could hold the name by then."""
+    from tuxtalk import dbus_service
+    monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
+    service = _service()
+    service.SetFocusedWindow("org.kde.konsole", "7", "", sender=SHELL)
+    service.bus.give("org.gnome.Shell", ":1.50")
+    service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=SHELL)
+    assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+
+
+def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):
+    from tuxtalk import dbus_service
+    monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
+    service = _service(SHELL, kwin=":1.42")
+    service.SetFocusedWindow("org.kde.konsole", "7", "", sender=SHELL)
+    service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=":1.42")
     assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
