@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:12-0500\n"
+"POT-Creation-Date: 2026-12-16 20:14-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2408,6 +2408,10 @@ msgstr "Dicta algo primero. Luego, si TuxTalk se equivoca en una palabra, elige 
 #: fix_word_dialog.py
 msgid "Fix a Word"
 msgstr "Corregir una palabra"
+
+#: fix_word_dialog.py
+msgid "_Dictation:"
+msgstr "_Dictado:"
 
 #: fix_word_dialog.py
 msgid "Click the word it got wrong, or drag across it if it's more than one word."

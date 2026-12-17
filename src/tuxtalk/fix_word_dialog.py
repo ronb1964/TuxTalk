@@ -107,7 +107,7 @@ class _FixWordDialog:
             self.combo.append_text(preview(text, 70))
         self.combo.connect("changed", lambda c: self._load(c.get_active()))
         self.combo_row = Gtk.Box(spacing=8)
-        self.combo_row.pack_start(_named("_Dictation:", self.combo), False, False, 0)
+        self.combo_row.pack_start(_named(tr("_Dictation:"), self.combo), False, False, 0)
         self.combo_row.pack_start(self.combo, True, True, 0)
         box.pack_start(self.combo_row, False, False, 0)
 
