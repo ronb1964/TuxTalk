@@ -428,7 +428,9 @@ before 0.15.0, so older entries use that name.
 - KDevelop on X11 gets the same care as Kate: line breaks that don't copy
   symbols onto the next line, and no period at the end of code.
 - "Centre window" on GNOME now works on a maximized window: it is restored
-  to its own size and put in the middle, where before nothing moved.
+  to its own size and put in the middle, where before nothing moved. "Snap
+  left" and the other snaps on a maximized window put it at the edge too,
+  where on Wayland it ended half wide but in the middle.
 - On KDE, the mouse grid's zoom no longer gets undone when a busy desktop is
   slow to answer.
 - On X11 desktops, "snap left" and the other snaps keep clear of an older

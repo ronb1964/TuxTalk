@@ -185,60 +185,66 @@ function spanPart(start, size, part) {
 }
 
 // Put the front window *w* in the part of its monitor's work area (the screen
-// without the top bar) that *place* names. Unmaximized first: a maximized
-// window ignores a new size.
+// without the top bar) that *place* names, at that size.
 function snapWindow(w, place) {
-    WINDOW_ACTIONS.unmaximize(w);
-    const area = w.get_work_area_current_monitor();
-    const [x, width] = spanPart(area.x, area.width, place[0]);
-    const [y, height] = spanPart(area.y, area.height, place[1]);
-    w.move_resize_frame(true, x, y, width, height);
+    placeUnmaximized(w, () => {
+        const area = w.get_work_area_current_monitor();
+        const [x, width] = spanPart(area.x, area.width, place[0]);
+        const [y, height] = spanPart(area.y, area.height, place[1]);
+        const frame = w.get_frame_rect();
+        if (frame.x !== x || frame.y !== y || frame.width !== width || frame.height !== height)
+            w.move_resize_frame(true, x, y, width, height);
+    });
     return 'done';
 }
 
-// How long a centred window's new size is waited for: an unmaximized
+// How long a placed window's restored size is waited for: an unmaximized
 // window's comes within a frame or two; one that wasn't maximized gets none.
-const RECENTRE_WAIT_MS = 1000;
-let recentre = null;
+const PLACE_AGAIN_MS = 1000;
+let placing = null;
 
-// Stop waiting for a centred window's new size.
-function cancelRecentre() {
-    if (!recentre)
+// Stop placing a window again when its size changes.
+function cancelPlacing() {
+    if (!placing)
         return;
-    const {w, sized, gone, timeout} = recentre;
-    recentre = null;
+    const {w, sized, gone, timeout} = placing;
+    placing = null;
     w.disconnect(sized);
     w.disconnect(gone);
     GLib.Source.remove(timeout);
 }
 
-// Put the front window *w* in the middle of its work area at its own size.
-// Mutter ignores a move of a maximized window, so it's unmaximized first,
-// and centred again when its restored size arrives: on Wayland that's once
-// the app has drawn it, after this returns.
-function centerWindow(w) {
-    cancelRecentre();
-    const centre = () => {
-        const area = w.get_work_area_current_monitor();
-        const frame = w.get_frame_rect();
-        w.move_frame(true,
-            area.x + Math.floor((area.width - frame.width) / 2),
-            area.y + Math.floor((area.height - frame.height) / 2));
-    };
+// Unmaximize the front window *w* and run *place* to put it where it goes.
+// Mutter ignores a move of a maximized window, and on Wayland the restored
+// size and place arrive once the app has drawn it, after this returns:
+// placed then, "snap left" ended half wide but centred where the window had
+// been before it was maximized. So *place* runs again at each size change
+// for a moment; it must do nothing once the window is where it goes.
+function placeUnmaximized(w, place) {
+    cancelPlacing();
     WINDOW_ACTIONS.unmaximize(w);
-    centre();
-    const sized = w.connect('size-changed', () => {
-        cancelRecentre();
-        centre();
-    });
-    const gone = w.connect('unmanaged', cancelRecentre);
-    const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, RECENTRE_WAIT_MS, () => {
-        recentre = null;
+    place();
+    const sized = w.connect('size-changed', place);
+    const gone = w.connect('unmanaged', cancelPlacing);
+    const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PLACE_AGAIN_MS, () => {
+        placing = null;
         w.disconnect(sized);
         w.disconnect(gone);
         return GLib.SOURCE_REMOVE;
     });
-    recentre = {w, sized, gone, timeout};
+    placing = {w, sized, gone, timeout};
+}
+
+// Put the front window *w* in the middle of its work area at its own size.
+function centerWindow(w) {
+    placeUnmaximized(w, () => {
+        const area = w.get_work_area_current_monitor();
+        const frame = w.get_frame_rect();
+        const x = area.x + Math.floor((area.width - frame.width) / 2);
+        const y = area.y + Math.floor((area.height - frame.height) / 2);
+        if (frame.x !== x || frame.y !== y)
+            w.move_frame(true, x, y);
+    });
     return 'done';
 }
 
@@ -1205,7 +1211,7 @@ export default class TuxTalkExtension extends Extension {
 
     disable() {
         hiddenByShowDesktop.clear();
-        cancelRecentre();
+        cancelPlacing();
         if (this._appFocus) {
             this._appFocus.unexport();
             this._appFocus = null;
