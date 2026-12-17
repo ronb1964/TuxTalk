@@ -524,7 +524,9 @@ def _fitting_rule(around: tuple[str, str], job: _Job):
     context = text_language.of(*around)
     if context in job.context_languages:
         logger.info(f"Capitals: {context}, the language of the text at the cursor")
-        return _capitals(frozenset({context})).fitting
+        # English words said into German text ("Really cool") still go by
+        # English's never-nouns when the dictation may be English.
+        return _capitals(frozenset({context}) | (job.languages & {"en"})).fitting
     return job.capitals.fitting
 
 

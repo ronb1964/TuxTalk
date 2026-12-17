@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- With English and German ticked, English words said into a German sentence
+  go small again ("wirklich really cool"), as in 0.28.
+
 - With no tray running, "what can I say" says the Voice Commands window
   can't open, instead of beeping as if it had.
 

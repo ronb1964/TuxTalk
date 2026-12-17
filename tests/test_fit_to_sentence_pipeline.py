@@ -380,6 +380,16 @@ def test_a_german_noun_in_german_text_keeps_its_capital_with_english_ticked(desk
     assert desktop["typed"] == ["Hand"]
 
 
+def test_an_english_word_in_german_text_goes_small_with_both_ticked(desktop, monkeypatch):
+    """German text took German's rules alone, which keep any word's capital
+    that might be a noun: "Really cool" kept its capital, where 0.28 gave
+    "really"."""
+    monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
+    desktop["around"] = ("Ich finde das Konzert wirklich ", " und laut.")
+    dictate(monkeypatch, "Really cool.")
+    assert desktop["typed"] == ["really cool"]
+
+
 def test_the_text_picks_only_a_language_the_user_dictates_in(desktop, monkeypatch):
     """German picked alone: English text around the cursor doesn't bring
     English's rules, so a word that may be a German noun keeps its capital."""
