@@ -36,6 +36,7 @@ def hub(monkeypatch):
     monkeypatch.setattr(model_helper, "_files_to_download", no_list)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", hf_hub_download)
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0.0, 0.0))
+    monkeypatch.setattr(model_helper, "_HUB_SHA256", {})    # no files: test_hub_pins checks them
     return raises, fetched, tries
 
 

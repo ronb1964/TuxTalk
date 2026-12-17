@@ -171,6 +171,7 @@ def test_a_damaged_download_record_doesnt_stop_a_download(monkeypatch, tmp_path)
         (snapshot / filename).write_text("x")
         return str(snapshot / filename)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub_download)
+    monkeypatch.setattr(M, "_HUB_SHA256", {})       # "x" files: test_hub_pins checks them
 
     done = M.make_model_download_func("small")(lambda text, percent: None, threading.Event())
     assert done is True

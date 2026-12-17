@@ -299,10 +299,11 @@ def test_the_part_lookups_stop_at_a_cancel_and_use_the_hubs_timeout(tmp_path, mo
         return types.SimpleNamespace(etag=_etag(url.rsplit("/", 1)[1]))
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata", metadata)
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_ETAG_TIMEOUT", 3)
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path))
     _partial(tmp_path, _etag("model.bin"), 300 * MB)
     _partial(tmp_path, _etag("tokenizer.json"), 1 * MB)
     missing = [("model.bin", 400 * MB), ("tokenizer.json", 2 * MB)]
-    assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small", missing,
+    assert M._partial_bytes("Systran/faster-whisper-small", missing,
                             cancel) == 300 * MB
     assert asked == [3]
 
@@ -319,8 +320,9 @@ def test_a_part_the_hub_wont_go_on_from_is_removed_for_the_room(tmp_path, monkey
     monkeypatch.setattr(huggingface_hub, "__version__", version)
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
                         lambda url, timeout: types.SimpleNamespace(etag=_etag("model.bin")))
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path))
     part = _partial(tmp_path, _etag("model.bin"), 300 * MB)
-    assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small",
+    assert M._partial_bytes("Systran/faster-whisper-small",
                             [("model.bin", 400 * MB)]) == 300 * MB
     assert os.path.exists(part) is kept
 
@@ -380,9 +382,10 @@ def test_an_etag_that_isnt_a_blob_name_never_makes_a_path(tmp_path, monkeypatch)
     monkeypatch.setattr(huggingface_hub, "__version__", "1.18.0")
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
                         lambda url, timeout: types.SimpleNamespace(etag="../../outside"))
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path))
     _partial(tmp_path, _etag("model.bin"), 1 * MB)
     outside = tmp_path / "outside.incomplete"
     outside.write_bytes(b"not the cache's")
-    assert M._partial_bytes(str(tmp_path), "Systran/faster-whisper-small",
+    assert M._partial_bytes("Systran/faster-whisper-small",
                             [("model.bin", 400 * MB)]) == 0
     assert outside.exists()

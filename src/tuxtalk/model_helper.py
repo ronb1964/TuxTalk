@@ -138,9 +138,8 @@ def is_model_cached_fast(model_name):
     cancelled partway reports False. Safe to call on every Apply/OK click."""
     if is_parakeet(model_name):
         return _parakeet_cached_dir() is not None
-    from .download_utils import cached_hub_snapshot, check_owed
     repo_id = MODEL_REPOS.get(model_name)
-    snapshot_path = cached_hub_snapshot(repo_id) if repo_id else None
+    snapshot_path = download_utils.cached_hub_snapshot(repo_id) if repo_id else None
     if snapshot_path is None:
         return False
     # Offline, snapshot_download does not check completeness: it returns a
@@ -150,7 +149,7 @@ def is_model_cached_fast(model_name):
     # unless the check of their checksum is still owed.
     def has(name):
         return (os.path.isfile(os.path.join(snapshot_path, name))
-                and not check_owed(repo_id, name))
+                and not download_utils.check_owed(repo_id, name))
     return (all(map(has, ESSENTIAL_MODEL_FILES)) and any(map(has, VOCABULARY_FILES))
             and (model_name != "large-v3" or has(PREPROCESSOR_FILE)))
 
@@ -197,8 +196,7 @@ def _disk_space_problem(repo, files, force=False, cancel_event=None):
     part resumed, so then all of them count."""
     from huggingface_hub import try_to_load_from_cache
     from huggingface_hub.constants import HF_HUB_CACHE
-    from .download_utils import free_space_bytes
-    free = free_space_bytes(HF_HUB_CACHE)
+    free = download_utils.free_space_bytes(HF_HUB_CACHE)
     if force:
         missing = list(files)
     else:
@@ -207,7 +205,7 @@ def _disk_space_problem(repo, files, force=False, cancel_event=None):
                                      str)]
     needed = sum(size for _, size in missing) * 1.1
     if not force and free and free < needed:
-        needed -= _partial_bytes(HF_HUB_CACHE, repo, missing, cancel_event) * 1.1
+        needed -= _partial_bytes(repo, missing, cancel_event) * 1.1
     if not (needed and free and free < needed):
         return None
     return tr("Not enough disk space: model needs ~{needed} GB free, only {free} GB "
@@ -230,7 +228,7 @@ def _hub_resumes() -> bool:
 _BLOB_NAME = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
-def _partial_bytes(cache, repo, missing, cancel_event=None):
+def _partial_bytes(repo, missing, cancel_event=None):
     """The room a cut-off download's parts of the *missing* files ((name,
     size) pairs) make up: each file's own ".incomplete" blob, up to that
     file's size. huggingface_hub before 1.18 goes on from it; a later one,
@@ -240,8 +238,7 @@ def _partial_bytes(cache, repo, missing, cancel_event=None):
     another model in the repo or an older version isn't touched; looked up
     only when there are parts at all, and no more once *cancel_event* is set."""
     import stat
-    from huggingface_hub.file_download import repo_folder_name
-    blobs = os.path.join(cache, repo_folder_name(repo_id=repo, repo_type="model"), "blobs")
+    blobs = os.path.join(download_utils.repo_folder(repo), "blobs")
     try:
         if not any(name.endswith(".incomplete") for name in os.listdir(blobs)):
             return 0
@@ -398,19 +395,20 @@ def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived):
     marked owed one (download_utils.check_owed), so it isn't loaded.
     Raises what the fetch or the check raised."""
     from huggingface_hub.errors import RemoteEntryNotFoundError
-    from .download_utils import check_owed, set_check_owed, with_retries
     pinned = (repo, filename) in _HUB_SHA256
     snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots",
                             _revision(repo) or "", filename)
-    checked = pinned and not check_owed(repo, filename) and os.path.lexists(snapshot)
+    checked = (pinned and not download_utils.check_owed(repo, filename)
+               and os.path.lexists(snapshot))
     if pinned:
-        set_check_owed(repo, filename, True)
-    path = with_retries(fetch, filename, cancel_event, give_up_on=(RemoteEntryNotFoundError,))
+        download_utils.set_check_owed(repo, filename, True)
+    path = download_utils.with_retries(fetch, filename, cancel_event,
+                                       give_up_on=(RemoteEntryNotFoundError,))
     if pinned and (arrived() or not checked):
         report(tr("Checking {file}...").format(file=filename))
         _check_download(repo, filename, path, cancel_event)
     if pinned:
-        set_check_owed(repo, filename, False)
+        download_utils.set_check_owed(repo, filename, False)
 
 
 class ChecksumMismatch(Exception):
@@ -628,7 +626,6 @@ def _download_and_load(model_name, afresh, parent, load_options):
     progress to 95 %, the load the rest. None when cancelled or failed; a
     load on CUDA that fails raises its error once the window is closed."""
     from .download_progress_dialog import DownloadTask, run_downloads
-    from .download_utils import failure_reason
     loaded, load_failed = [], []
 
     def scaled(report):
@@ -674,7 +671,7 @@ def _download_and_load(model_name, afresh, parent, load_options):
             raise load_failed[0]
         # The window shows a failure's reason and waits for Close: a box only
         # when all it could say was "Failed".
-        if failure_reason(*task.last_report) is None:
+        if download_utils.failure_reason(*task.last_report) is None:
             show_message(parent, Gtk.MessageType.ERROR, tr("Model Download Failed"),
                          tr("Could not download the {model} model.\n\nCheck your internet "
                             "connection and try again.").format(model=model_title(model_name)))
