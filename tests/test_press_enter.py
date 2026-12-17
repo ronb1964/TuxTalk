@@ -159,6 +159,19 @@ def test_press_enter_after_each_dictation(monkeypatch):
                       ("enter", "Send each dictation automatically is on")]
 
 
+@pytest.mark.parametrize("commands", ["de", "fr"])
+def test_english_heard_with_german_or_french_commands_holds_a_cut_off_send(monkeypatch,
+                                                                           commands):
+    """German's and French's lists leave out "an" for their own sentences
+    ("Ich rufe dich an."), and an English message cut off on it was sent."""
+    from tuxtalk.language_limit import Heard
+    monkeypatch.setattr(live, "press_enter_after", True)
+    monkeypatch.setattr(live, "command_language", commands)
+    events = _dictate(monkeypatch, Heard("Please send me an", "en"),
+                      prepared=lambda r: r + " ")
+    assert not any(e[0] == "enter" for e in events if isinstance(e, tuple))
+
+
 def test_a_recording_that_lost_audio_is_typed_but_not_sent(monkeypatch):
     """The computer stalled while it recorded and the microphone dropped
     audio: a word may be missing, and a sent message can't be taken back."""

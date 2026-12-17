@@ -784,6 +784,15 @@ _BREAK_OR_SPACE = f"(?:{re.escape(LINE_BREAK)}| )*"
 _RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.DOTALL)
 
 
+def _ending_language(job: _Job) -> str:
+    """The language whose words a cut-off dictation ends on: the one Whisper
+    heard, else the voice commands'. English said with German commands set
+    ends on English's "an" ("Please send me an"), which German's list leaves
+    out for its separable verbs."""
+    heard = next(iter(job.heard), "") if len(job.heard) == 1 else ""
+    return heard or live.command_language
+
+
 def _key_to_press(raw: str, said: str, job: _Job):
     """(key to press after the words, the "and" they were cut off on, the
     "and" the automatic send was held back by: only where it would have
@@ -795,7 +804,7 @@ def _key_to_press(raw: str, said: str, job: _Job):
     if said or not live.press_enter_after or job.chunk_role == "middle":
         return said, "", ""
     why_not = why_no_automatic_enter(focused_window.acts_as(focused_window.window_class()))
-    sending, cut_off = auto_send(raw, why_not, live.command_language)
+    sending, cut_off = auto_send(raw, why_not, _ending_language(job))
     # Only where it would have sent does a cut-off say why it wasn't.
     return ("ENTER" if sending else ""), cut_off, ("" if why_not else cut_off)
 
@@ -941,7 +950,7 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> str:
         last_dictation.unsay(job.message, said_before)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
-    job.message.ends_on = ends_unfinished(words.raw, live.command_language)
+    job.message.ends_on = ends_unfinished(words.raw, _ending_language(job))
     if outcome == "ok":
         _keep_for_the_sentence(words, text, audio_f32, job)
     _after_the_words(outcome, words.said, words.press, words.space_left_off, job.chunk_role,
