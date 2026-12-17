@@ -8479,6 +8479,10 @@ msgid "The backup uses {device}, which this computer doesn't have, so the Device
 msgstr "Die Sicherung nutzt {device}, das dieser Computer nicht hat, daher bleibt das Gerät auf {kept}."
 
 #: settings_backup.py
+msgid "The backup logs what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
+msgstr "Die Sicherung protokolliert, was Sie diktieren; das bleibt hier aus. Schalten Sie bei Bedarf „Abgeschriebenen Text protokollieren“ unter Einstellungen, Text, Feinabstimmung ein."
+
+#: settings_backup.py
 #, python-brace-format
 msgid "The backup uses {device}, which the speech library installed here can't use, so the Device stays on {kept}."
 msgstr "Die Sicherung nutzt {device}, das die hier installierte Sprachbibliothek nicht nutzen kann, daher bleibt das Gerät auf {kept}."

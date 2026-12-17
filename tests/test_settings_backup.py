@@ -129,6 +129,31 @@ def test_a_device_that_works_here_comes_across(home):
     assert 'device = "vulkan"' in read(config.CONFIG_PATH)
 
 
+def test_a_backup_made_while_troubleshooting_leaves_logging_off(home):
+    """It turned on saving everything dictated to the log, unwarned."""
+    dest = home / "b.zip"
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write(CONFIG_TEXT + "log_transcripts = true\n")
+    sb.write_backup(str(dest))
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write('hotkey = "F12"\n')
+
+    notes = sb.restore(sb.read_backup(str(dest)))
+
+    text = read(config.CONFIG_PATH)
+    assert "log_transcripts = false" in text and 'hotkey = "F8"' in text
+    assert any("Log transcribed text" in n for n in notes)
+
+
+def test_logging_already_on_here_stays_on_without_a_note(home):
+    dest = home / "b.zip"
+    with open(config.CONFIG_PATH, "w") as f:
+        f.write(CONFIG_TEXT + "log_transcripts = true\n")
+    sb.write_backup(str(dest))
+    assert sb.restore(sb.read_backup(str(dest))) == []
+    assert "log_transcripts = true" in read(config.CONFIG_PATH)
+
+
 # --- stats -------------------------------------------------------------------
 
 def test_loading_a_backup_merges_stats_and_keeps_the_higher_count(home):

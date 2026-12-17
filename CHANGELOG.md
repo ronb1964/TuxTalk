@@ -327,6 +327,9 @@ before 0.15.0, so older entries use that name.
   Such a file no longer takes a new settings copy at every start, which
   pushed out the good copies after ten starts, and a restore taken over it
   can be undone through Earlier settings, as the dialog says.
+- Loading a backup made while "Log transcribed text" was on no longer turns
+  it on here without Preferences' warning: it stays off, and a note says
+  where to turn it on.
 
 - On Sway or Hyprland without TuxTalk's own keyboard (typing through
   wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key

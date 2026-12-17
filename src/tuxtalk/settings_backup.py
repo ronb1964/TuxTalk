@@ -49,6 +49,7 @@ _OPTIONAL = (_COMMANDS, _WORDS)
 _OPTIONAL_WORDS = {_COMMANDS: tr("snippets and voice commands"), _WORDS: tr("Your Words")}
 _COPY_NAME = re.compile(r"^settings-(\d{8}-\d{6})\.zip$")
 _DEVICE_LINE = re.compile(r'^device\s*=.*$', re.MULTILINE)
+_LOGGING_LINE = re.compile(r'^log_transcripts\s*=.*$', re.MULTILINE)
 _DEVICE_NAMES = {"cuda": "CUDA", "vulkan": "Vulkan"}
 # Largest member read from a backup. Real ones are a few kilobytes; the cap
 # keeps a damaged or crafted zip from filling memory while Preferences waits.
@@ -334,18 +335,34 @@ def _fit_device(text, notes):
     lacks = _lacks(wanted) if wanted else None
     if lacks is None:
         return text
-    current = _read_bytes(config.CONFIG_PATH)
-    keep = "cpu"
-    if current is not None:
-        try:
-            keep = _parse_toml(current.decode("utf-8")).get("device") or "cpu"
-        except (UnicodeDecodeError, ValueError):
-            pass
+    keep = _current_settings().get("device") or "cpu"
     if keep == wanted or _lacks(keep) is not None:
         keep = "cpu"
     name = _DEVICE_NAMES.get(wanted, wanted)
     notes.append(lacks.format(device=name, kept=_DEVICE_NAMES.get(keep, "CPU")))
     return _DEVICE_LINE.sub(f'device = "{keep}"', text, count=1)
+
+
+def _current_settings():
+    """This computer's settings as a dict, empty when there are none or
+    they can't be read."""
+    current = _read_bytes(config.CONFIG_PATH)
+    try:
+        return _parse_toml(current.decode("utf-8")) if current is not None else {}
+    except (UnicodeDecodeError, ValueError):
+        return {}
+
+
+def _keep_logging_off(text, notes):
+    """The restored settings *text*, with saving what you dictate to the log
+    left off when it's off here: a backup made while troubleshooting would
+    turn it on with none of the warning Preferences gives first."""
+    if _parse_toml(text).get("log_transcripts") is not True \
+            or _current_settings().get("log_transcripts") is True:
+        return text
+    notes.append(tr("The backup logs what you dictate, which stays off here: turn on Log "
+                    "transcribed text in Preferences, Text, Fine-tuning, if you need it."))
+    return _LOGGING_LINE.sub("log_transcripts = false", text, count=1)
 
 
 def _merge_stats(data, notes):
@@ -517,7 +534,8 @@ def restore(backup):
     Returns notes for the user, such as a device kept for this computer.
     """
     notes = []
-    writes = _writes(backup, _fit_device(backup.files[_SETTINGS].decode("utf-8"), notes))
+    settings = _keep_logging_off(backup.files[_SETTINGS].decode("utf-8"), notes)
+    writes = _writes(backup, _fit_device(settings, notes))
     removing = removal_note(backup, done=True)
     # Under the settings' lock from the copy to the last write: a save by
     # another process in between would be in neither, and lost.

@@ -8479,6 +8479,10 @@ msgid "The backup uses {device}, which this computer doesn't have, so the Device
 msgstr "La sauvegarde utilise {device}, que cet ordinateur n'a pas, donc l'appareil reste sur {kept}."
 
 #: settings_backup.py
+msgid "The backup logs what you dictate, which stays off here: turn on Log transcribed text in Preferences, Text, Fine-tuning, if you need it."
+msgstr "La sauvegarde note dans le journal ce que vous dictez, ce qui reste désactivé ici : activez « Noter le texte transcrit dans le journal » dans Préférences, Texte, Réglages fins, si vous en avez besoin."
+
+#: settings_backup.py
 #, python-brace-format
 msgid "The backup uses {device}, which the speech library installed here can't use, so the Device stays on {kept}."
 msgstr "La sauvegarde utilise {device}, que la bibliothèque vocale installée ici ne peut pas utiliser, donc l'appareil reste sur {kept}."
