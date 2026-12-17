@@ -416,18 +416,20 @@ def _one_and_two(text: str) -> str:
 # kept the word only where it is one, not a list.
 _RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b", re.IGNORECASE),
                     "es": re.compile(r"\b(\d+) coma (\d+)\b", re.IGNORECASE)}
-# "Per cent" said after a number, which text2num reads as a hundred:
-# "5 pour 100" is put back. After a word it is 100 ("pour cent euros"),
-# unless the word is a number text2num left as one (zero, or below 10
-# with small numbers as words). A "pour" the engine wrote before digits
-# ("5 pour 100,50 euros") is hidden first: that 100 was never "cent".
+# "Per cent" said ("pour cent", "por ciento"), marked by a second space
+# before text2num, which reads it as a hundred: after a number, "5 pour
+# 100" is put back. After a word it is 100 ("pour cent euros"), unless the
+# word is a number text2num left as one (zero, or below 10 with small
+# numbers as words). A hundred the engine wrote ("5 pour 100,50", "por
+# cien") was never said so, and stays.
+_RE_SAID_PER_CENT = {"fr": re.compile(r"\b(pour)\s+(cent)\b", re.IGNORECASE),
+                     "es": re.compile(r"\b(por)\s+(ciento)\b", re.IGNORECASE)}
 _RE_PER_CENT = {
     "fr": (re.compile(r"((?:\d|\b(?:zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf))"
-                      r" pour) 100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 cent"),
+                      r" pour)  100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 cent"),
     "es": (re.compile(r"((?:\d|\b(?:cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho"
-                      r"|nueve)) por) 100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 ciento")}
-_RE_FOR_DIGITS = {"fr": re.compile(r"\bpour(?=\s+\d)", re.IGNORECASE),
-                  "es": re.compile(r"\bpor(?=\s+\d)", re.IGNORECASE)}
+                      r"|nueve)) por)  100(?![\d]|[,.]\d)", re.IGNORECASE), r"\1 ciento")}
+_RE_PER_CENT_MARK = re.compile(r"\b(pour|por)  ", re.IGNORECASE)
 
 
 def _decimal_and_per_cent(text: str, lang: str) -> str:
@@ -435,7 +437,7 @@ def _decimal_and_per_cent(text: str, lang: str) -> str:
     joined, and "per cent" it made "pour 100" put back."""
     text = _RE_DECIMAL_WORD[lang].sub(r"\1,\2", text)
     pattern, kept = _RE_PER_CENT[lang]
-    return pattern.sub(kept, text)
+    return _RE_PER_CENT_MARK.sub(r"\1 ", pattern.sub(kept, text))
 
 
 def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
@@ -467,8 +469,8 @@ def to_digits(text: str, language: str, small_as_words: bool = False) -> str:
     if english:
         text = _RE_FRACTION.sub(hide, text)
         text = _RE_A_HUNDRED.sub(hide, text)
-    elif lang in _RE_FOR_DIGITS:
-        text = _RE_FOR_DIGITS[lang].sub(hide, text)
+    elif lang in _RE_SAID_PER_CENT:
+        text = _RE_SAID_PER_CENT[lang].sub(r"\1  \2", text)
 
     threshold = _SMALL_AS_WORDS_THRESHOLD if small_as_words else _ALL_THRESHOLD
     try:
