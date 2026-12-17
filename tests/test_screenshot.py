@@ -191,8 +191,17 @@ def test_a_cancelled_portal_saves_nothing_and_tries_no_tool(gnome, fake_portal, 
     assert tools.commands == []
 
 
-def test_a_portal_that_failed_falls_back_to_the_desktops_tool(gnome, fake_portal, tools,
-                                                              home, actions_on):
+def test_gnomes_portal_answering_it_couldnt_runs_no_tool(gnome, fake_portal, tools, home,
+                                                         actions_on):
+    """GNOME's portal answers so when the user said no to screenshots: no
+    other tool takes one after that no."""
+    fake_portal.code = 2
+    assert screenshot.take(False) is False
+    assert tools.commands == [] and actions_on == ["Couldn't take a screenshot"]
+
+
+def test_a_portal_that_failed_elsewhere_falls_back_to_the_desktops_tool(
+        x11_session, fake_portal, tools, home, actions_on):
     fake_portal.code = 2
     assert screenshot.take(False) is True
     assert tools.commands[0][:2] == ["gnome-screenshot", "-f"]

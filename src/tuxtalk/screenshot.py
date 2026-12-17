@@ -331,7 +331,9 @@ def _from_portal(interactive: bool, tools: list[list[str]], what: str, beeps_on:
         command_notices.say("screenshot_cancelled" if outcome == "cancelled"
                             else "screenshot_unconfirmed", beeps_on)
         return False
-    if outcome == "refused":
+    # GNOME's portal answers "failed" when the user said no to screenshots,
+    # and gnome-screenshot would only ask that portal again.
+    if outcome == "refused" or (outcome == "failed" and desktop_detect.is_gnome()):
         return _nothing_saved(what, beeps_on)
     installed = _installed(tools)
     if installed:

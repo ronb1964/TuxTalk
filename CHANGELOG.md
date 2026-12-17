@@ -242,6 +242,9 @@ before 0.15.0, so older entries use that name.
   desktop's shortcut portal never sets up there, nor the lines under the
   dictation keys it hides.
 
+- On GNOME, a screenshot by voice you said no to stays a no: TuxTalk no
+  longer tries again with gnome-screenshot.
+
 - When the hotkey helper can't watch every shortcut (two combination
   dictation keys and all the More shortcuts), a notification says which
   setting to change, instead of a shortcut quietly doing nothing.
