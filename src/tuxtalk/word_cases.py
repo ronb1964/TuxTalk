@@ -20,7 +20,7 @@ Your Words. Where nouns have capitals (German), only a word that is seldom
 or never a noun loses it: one German writers put small at least nine times
 in ten inside a sentence (words/de-lowercase.txt.gz, built by
 packaging/build-german-cases.py from the Leipzig Corpora Collection: "gut",
-"nächste", about 11,000 words), one of a short list of German pronouns,
+"nächste", about 11,000 words, and any ending in -lich), one of a short list of German pronouns,
 articles, conjunctions, prepositions, adverbs and verb forms
 (_GERMAN_NEVER_NOUNS), or of English ones where the dictation may be
 English. So "und Hand" and "der Morgen" keep their capitals, "ganz Gut"
@@ -170,7 +170,10 @@ def _small_in_german(key: str, before: str) -> bool:
     before it ("alles Gute", "etwas Neues")."""
     if key in _GERMAN_NEVER_NOUNS:
         return True
-    if key not in _german_lowercase_words():
+    # A word ending in -lich is an adjective or adverb, never a noun: the
+    # rare ones the list can't hold ("unförmlich") too. Not its inflected
+    # forms, which are often nouns ("Jugendliche", "Verantwortlicher").
+    if key not in _german_lowercase_words() and not (key.endswith("lich") and len(key) > 5):
         return False
     # The end only: *before* can be a whole document.
     words = re.findall(WORD, before[-40:])
