@@ -417,3 +417,13 @@ def _until(check, timeout=5):
     while not check() and time.monotonic() < deadline:
         time.sleep(0.02)
     return check()
+
+
+def test_a_lone_surrogate_in_the_file_doesnt_stop_dictation(monkeypatch):
+    """JSON reads "\\ud800" as a string Python can't encode: adding the next
+    dictation raised, before it was typed."""
+    monkeypatch.setattr(history, "_came_back", {})
+    with open(history.history_path(), "w") as f:
+        f.write('["\\ud800"]')
+    history.add_entry("hello there")
+    assert history.get_entries()[0] == "hello there"

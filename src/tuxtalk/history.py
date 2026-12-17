@@ -184,7 +184,9 @@ def add_older(text, still_wanted, kept_at: int) -> bool:
 
 def _key(text) -> bytes:
     """What _came_back knows *text* by: not the words themselves."""
-    return hashlib.blake2b(text.encode(), digest_size=16).digest()
+    # surrogatepass: a hand-edited file can hold a lone surrogate, which
+    # would otherwise stop every dictation here.
+    return hashlib.blake2b(text.encode(errors="surrogatepass"), digest_size=16).digest()
 
 
 def _keep_only_listed(entries):
