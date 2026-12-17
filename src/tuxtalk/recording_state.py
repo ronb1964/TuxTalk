@@ -1,6 +1,7 @@
 """What the dictation service remembers between key presses: one Recording
 and one Message per dictation, new each time, and RecordingState, what the
 service keeps across recordings, read as recording_state.state."""
+import threading
 from dataclasses import dataclass, field
 
 from . import focused_window
@@ -87,11 +88,24 @@ class Message:
     # read: where the dictation starts and ends, for correction_watch. Kept
     # in memory only.
     edges: tuple | None = field(default=None, repr=False)
-    # Its phrase being heard was said into a password field, as the look
-    # started when the engine did found (pipeline._in_password): a field
-    # left meanwhile still gets nothing, nor Recent Dictations its words.
+    # It was said into a password field, as a look found (look_for_password,
+    # live text's): a field left before its words are typed still gets
+    # nothing, nor Recent Dictations its words. Never set back for the
+    # recording's later phrases.
     password_seen: bool = False
-    password_look: object = field(default=None, repr=False)
+    password_looks: list = field(default_factory=list, repr=False)
+
+    def look_for_password(self) -> None:
+        """Ask, beside the caller, whether the cursor is in a password field
+        now: as the recording starts and as the engine starts on a phrase,
+        so a field left while the user talks or the engine hears still
+        counts (pipeline._in_password)."""
+        def look():
+            if focused_window.is_password():
+                self.password_seen = True
+        thread = threading.Thread(target=look, daemon=True, name="tt-password-look")
+        self.password_looks.append(thread)
+        thread.start()
 
     def add(self, outcome: str, landed) -> None:
         """Words of it were delivered: delivery.inject_text's *outcome*, and

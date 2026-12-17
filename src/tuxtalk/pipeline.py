@@ -5,7 +5,6 @@ then press the key said after it or send it automatically. Type at pause
 runs each phrase through here too (type_at_pause.py)."""
 import functools
 import re
-import threading
 import time
 from collections.abc import Callable
 from typing import NamedTuple
@@ -229,7 +228,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
                _context_languages(language, languages))
     t0 = time.time()
     logger.info("Recording stopped, starting transcription")
-    _look_for_password_meanwhile(message)
+    message.look_for_password()
     unheard = None      # the audio while the engine has it: kept if it fails there
     try:
         # Once before the engine hears it, once after: a phrase can be
@@ -288,23 +287,12 @@ def _failed(error: Exception, job: _Job, unheard) -> None:
         failed_dictations.ready_to_retry.clear()
 
 
-def _look_for_password_meanwhile(message: rs.Message) -> None:
-    """Ask whether the cursor is in a password field while the engine hears
-    the phrase: one moved from before it's done still counts (_in_password)."""
-    message.password_seen = False
-
-    def look():
-        if focused_window.is_password():
-            message.password_seen = True
-    message.password_look = threading.Thread(target=look, daemon=True, name="tt-password-look")
-    message.password_look.start()
-
-
 def _in_password(message: rs.Message) -> bool:
     """Whether the phrase was said into a password field: the one with the
-    focus as the engine started on it, or the one now."""
-    if message.password_look is not None:
-        message.password_look.join()
+    focus as the recording or the engine started (Message.look_for_password),
+    one live text found, or the one now."""
+    for look in list(message.password_looks):
+        look.join()
     return message.password_seen or focused_window.is_password()
 
 

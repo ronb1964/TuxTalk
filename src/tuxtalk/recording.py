@@ -484,6 +484,7 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
             return None
 
     type_at_pause.arm_chunker(rec)
+    rec.message.look_for_password()
     focused_window.wake_text_reading()
     threading.Thread(target=correction_watch.check_last_dictation, daemon=True,
                      name="tt-corrections").start()

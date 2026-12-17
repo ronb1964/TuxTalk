@@ -385,8 +385,8 @@ def test_a_password_field_left_while_the_engine_failed_keeps_nothing(monkeypatch
     message = rs.state.current.message
 
     def broken(audio, language):
-        if getattr(message, "password_look", None):     # the look started with the engine
-            message.password_look.join()
+        for look in getattr(message, "password_looks", ()):     # the looks started beside it
+            look.join()
         field["password"] = False          # the focus moves on meanwhile
         raise RuntimeError("Parakeet stopped working on the graphics card.")
     monkeypatch.setattr("tuxtalk.focused_window.is_password",

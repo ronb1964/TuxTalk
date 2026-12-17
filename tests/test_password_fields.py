@@ -270,8 +270,8 @@ def test_a_password_field_left_while_the_engine_hears_gets_nothing(desktop, monk
     message = rs.state.current.message
 
     def engine_slower_than_the_look(audio, language):
-        if getattr(message, "password_look", None):     # the look started with the engine
-            message.password_look.join()
+        for look in getattr(message, "password_looks", ()):     # the looks started beside it
+            look.join()
         desktop["password"] = False        # the focus moves on meanwhile
         return "my secret is swordfish"
     desktop["password"] = True
@@ -280,6 +280,32 @@ def test_a_password_field_left_while_the_engine_hears_gets_nothing(desktop, monk
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
                                    smart_quotes=False, notify_on=False, message=message)
     assert desktop["typed"] == [] and desktop["history"] == []
+
+
+def test_a_password_field_left_before_the_key_comes_up_gets_nothing(desktop, monkeypatch):
+    """Said into a password field, then the focus moved on while still
+    talking: the look as the engine started found the new field, and the
+    password was typed there."""
+    message = rs.state.current.message
+    desktop["password"] = True
+    message.look_for_password()             # as the recording starts
+    for look in message.password_looks:
+        look.join()
+    desktop["password"] = False             # moved on before letting go
+    monkeypatch.setattr(engine, "transcribe", lambda audio, language: "my secret is swordfish")
+    frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
+    pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
+                                   smart_quotes=False, notify_on=False, message=message)
+    assert desktop["typed"] == [] and desktop["history"] == []
+
+
+def test_live_text_finding_a_password_field_counts_for_the_dictation(desktop, monkeypatch):
+    from tuxtalk import live_text
+    message = rs.state.current.message
+    desktop["password"] = True
+    monkeypatch.setattr(live_text, "_stop_reading", lambda dictation: None)
+    assert live_text._may_show(types.SimpleNamespace(rec=rs.state.current)) is False
+    assert message.password_seen
 
 
 @pytest.mark.parametrize("answers, counted", [([], 1), ([False, False, False, True], 0)])
