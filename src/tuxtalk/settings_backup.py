@@ -243,6 +243,12 @@ def write_backup(path):
 def read_backup(path):
     """Open a backup file or automatic copy. Raises BackupError when it isn't
     one, or its settings are damaged, before anything is changed."""
+    return _checked(*_read_zip(path))
+
+
+def _read_zip(path):
+    """A backup file's manifest and files as they are, unchecked. Raises
+    BackupError when it isn't one, or can't be read."""
     try:
         with zipfile.ZipFile(path) as z:
             names = set(z.namelist())
@@ -263,7 +269,7 @@ def read_backup(path):
         raise BackupError(
             tr("This file isn't a TuxTalk settings backup, or it's damaged ({error}).").format(
                 error=e)) from e
-    return _checked(manifest, files)
+    return manifest, files
 
 
 def _checked(manifest, files):
@@ -423,19 +429,23 @@ def _optional_paths():
     return {_COMMANDS: config.CUSTOM_COMMANDS_PATH, _WORDS: custom_words.path()}
 
 
+def _entries(name, data):
+    """The snippets or words in *data*, the bytes of the _OPTIONAL file
+    *name*. Raises UnicodeDecodeError or ValueError when they can't be read."""
+    from . import custom_words
+    text = data.decode("utf-8")
+    return custom_words.parse(text) if name == _WORDS else _parse_toml(text).get("commands")
+
+
 def _holds_entries(name, data):
     """Whether *data*, the bytes of the _OPTIONAL file *name* (None: no
     file), holds a snippet or a word. One that can't be read counts as
     holding some: here, this computer's, so the note never misses a loss
     (a backup's own files were read already, by _checked)."""
-    from . import custom_words
     if data is None:
         return False
     try:
-        text = data.decode("utf-8")
-        if name == _WORDS:
-            return bool(custom_words.parse(text))
-        return bool(_parse_toml(text).get("commands"))
+        return bool(_entries(name, data))
     except (UnicodeDecodeError, ValueError):
         return True
 
@@ -448,28 +458,52 @@ def _held_here(name):
         return True             # can't be read: it may
 
 
+def _damaged_here(name):
+    """Whether this computer's _OPTIONAL file *name* is there but can't be
+    read: the copy taken before a restore then can't be restored either,
+    as read_backup turns it away."""
+    try:
+        data = _read_bytes(_optional_paths()[name])
+        if data is not None:
+            _entries(name, data)
+    except OSError:
+        return False            # unreadable on disk: not copied at all
+    except (UnicodeDecodeError, ValueError):
+        return True
+    return False
+
+
 def _removed_here(backup):
     """What restoring *backup* takes away from this computer, in words: the
     snippets or Your Words this computer has and the backup has none of.
     Preferences writes both files with only their header when there are
     none, so a file in the backup can be as empty as one it lacks."""
-    return [_OPTIONAL_WORDS[name] for name in _OPTIONAL
+    return [name for name in _OPTIONAL
             if (name in backup.files or name in backup.absent)
             and not _holds_entries(name, backup.files.get(name)) and _held_here(name)]
 
 
 def removal_note(backup, done=False):
     """The sentence saying what restoring *backup* removes here (or, once
-    *done*, removed), or ""."""
+    *done*, removed), or "". Whether Earlier settings can bring them back:
+    not when a file of them here is damaged."""
     removed = _removed_here(backup)
     if not removed:
         return ""
-    items = tr("{first} or {last}").format(first=removed[0], last=removed[-1]) \
-        if len(removed) == 2 else removed[0]
-    note = tr("This backup has no {items}, so the ones on this computer were removed. Earlier "
-              "settings, on the System tab, can bring them back.") if done else tr(
-        "This backup has no {items}, so the ones on this computer are removed. Earlier "
-        "settings, on the System tab, can bring them back.")
+    words = [_OPTIONAL_WORDS[name] for name in removed]
+    items = tr("{first} or {last}").format(first=words[0], last=words[-1]) \
+        if len(words) == 2 else words[0]
+    if any(_damaged_here(name) for name in removed):
+        note = tr("This backup has no {items}, so the ones on this computer were removed. "
+                  "Earlier settings can't bring them back, as the file holding them here "
+                  "was damaged.") if done else tr(
+            "This backup has no {items}, so the ones on this computer are removed. Earlier "
+            "settings can't bring them back, as the file holding them here is damaged.")
+    else:
+        note = tr("This backup has no {items}, so the ones on this computer were removed. "
+                  "Earlier settings, on the System tab, can bring them back.") if done else tr(
+            "This backup has no {items}, so the ones on this computer are removed. Earlier "
+            "settings, on the System tab, can bring them back.")
     return note.format(items=items)
 
 
@@ -682,11 +716,13 @@ def _snapshot():
         return None
     copies = list_snapshots()
     if copies:
+        # As written, unchecked: a copy of a damaged snippets file is
+        # damaged too, and one more each start would push the good ones out.
         try:
-            if read_backup(copies[0].path).files == files:
+            if _read_zip(copies[0].path)[1] == files:
                 return None
         except BackupError:
-            pass                    # a damaged newest copy: take a fresh one
+            pass                    # an unreadable newest copy: take a fresh one
     # Named by the second, and a copy taken the same second as the last
     # one (a restore right after startup) must not overwrite it.
     when = _now()

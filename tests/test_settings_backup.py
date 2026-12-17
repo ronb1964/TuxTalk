@@ -178,6 +178,23 @@ def test_only_the_last_ten_copies_are_kept(home, monkeypatch):
     assert "# change 12" in sb.read_backup(copies[0].path).files["config.toml"].decode()
 
 
+def test_a_damaged_snippets_file_is_copied_once_not_at_every_start(home, monkeypatch):
+    """The copy of a damaged file is damaged too, so it never counted as
+    the same: every start took one, and ten starts pushed out every good
+    copy."""
+    clock = [datetime.datetime(2026, 10, 1, 8, 0, 0)]
+    monkeypatch.setattr(sb, "_now", lambda: clock[0])
+    sb.snapshot_if_changed()
+    good = sb.list_snapshots()[0].path
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write('[commands]\n"a" = "x"\n[commands.a]\n')     # a hand edit gone wrong
+    for _ in range(12):
+        clock[0] += datetime.timedelta(minutes=1)
+        sb.snapshot_if_changed()
+    copies = sb.list_snapshots()
+    assert len(copies) == 2 and copies[-1].path == good
+
+
 def test_restoring_saves_the_current_settings_first_so_it_can_be_undone(home):
     sb.snapshot_if_changed()
     old = sb.list_snapshots()[0]
@@ -501,6 +518,21 @@ def test_a_backup_without_your_words_says_it_removes_this_computers(home):
         "bring them back.")
     notes = sb.restore(backup)
     assert any("so the ones on this computer were removed" in note for note in notes)
+
+
+def test_snippets_removed_from_a_damaged_file_are_not_promised_back(home):
+    """The copy taken first holds the damaged file, which Earlier settings
+    then turns away: the note promised an undo that couldn't happen."""
+    os.remove(config.CUSTOM_COMMANDS_PATH)
+    backup = sb.read_backup(_saved(home))        # a computer with no snippets
+    with open(config.CUSTOM_COMMANDS_PATH, "w") as f:
+        f.write('[commands]\n"a" = "x"\n[commands.a]\n')
+    assert sb.removal_note(backup) == (
+        "This backup has no snippets and voice commands, so the ones on this computer are "
+        "removed. Earlier settings can't bring them back, as the file holding them here "
+        "is damaged.")
+    notes = sb.restore(backup)
+    assert any("as the file holding them here was damaged" in note for note in notes)
 
 
 def test_a_backup_with_your_words_removes_nothing_and_says_nothing(home):
