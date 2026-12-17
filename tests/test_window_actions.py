@@ -275,6 +275,16 @@ def test_close_window_on_gnome_closes_nothing_once_another_window_has_the_focus(
     assert fake_extension.window_calls == [("close", "{5c1d0e2a}")]
 
 
+def test_minimize_on_gnome_still_acts_when_the_tray_gave_no_window_id(gnome, fake_extension,
+                                                                     actions_on, monkeypatch):
+    """The tray didn't answer in time, or the window has no class: 0.28
+    minimized the focused window, and the id check refused it."""
+    unnamed = ("brave-browser", ("tray", ""))
+    monkeypatch.setattr(window_actions.focused_window, "look", lambda: unnamed)
+    assert window_actions.run(WindowRequest("minimize"), unnamed, False) is True
+    assert fake_extension.window_calls == [("minimize", "", False)]
+
+
 @pytest.mark.parametrize("request_, done", [(WindowRequest("minimize"), True),
                                             (close(), False)])
 def test_an_extension_from_before_logging_out_minimizes_but_closes_nothing(
