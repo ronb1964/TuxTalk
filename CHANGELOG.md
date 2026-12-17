@@ -252,6 +252,9 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- An open Voice Commands window shows the key you just set for it in its
+  tip, not the old one.
+
 - On GNOME, picking Left Ctrl+Space when a shortcut of your own already has
   Ctrl+Space names that shortcut, instead of saying GNOME switches the input
   source with it.

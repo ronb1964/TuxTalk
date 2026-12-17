@@ -287,3 +287,19 @@ def test_an_open_window_shows_the_ai_model_picked_since(monkeypatch):
         assert isinstance(dialog.get_focus(), Gtk.Notebook)    # the new tabs have the keys
     finally:
         dialog.destroy()
+
+
+def test_an_open_window_shows_the_key_set_for_it_since(monkeypatch):
+    """With the window open, setting its key in Preferences left the old tip."""
+    from gtk_text import tree_text
+    from tuxtalk import config
+    refreshes = _following(monkeypatch)
+    monkeypatch.setattr(config, "load_config", config.Settings)
+    dialog = _open_window(monkeypatch)
+    try:
+        monkeypatch.setattr(config, "load_config",
+                            lambda: config.Settings(voice_commands_hotkey="F7"))
+        refreshes[0]()
+        assert any("F7" in text for text in tree_text(dialog))
+    finally:
+        dialog.destroy()

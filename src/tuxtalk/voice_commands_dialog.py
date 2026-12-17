@@ -118,12 +118,14 @@ def _refresh(dialog) -> None:
 
 def _show_body(dialog):
     """Put the intro, a tab per group and the tip in *dialog*, the commands
-    in the language set now, unless it already shows them so; a body built
-    again stays on the tab shown. Returns the tabs."""
+    in the language set now and the tip with the key set now, unless it
+    already shows them so; a body built again stays on the tab shown.
+    Returns the tabs."""
     global _active_tabs, _active_shows
     from . import ai_download
     lang = commands_cards.command_language()
-    shows = (lang, ai_download.chosen())
+    hint_markup = _hint_markup()
+    shows = (lang, ai_download.chosen(), hint_markup)
     shown = 0
     if _active_tabs is not None:
         if shows == _active_shows:
@@ -135,7 +137,7 @@ def _show_body(dialog):
     tabs = _group_tabs()
     body.pack_start(tabs, True, True, 0)
     hint = Gtk.Label()
-    hint.set_markup(f'<span size="small" color="#888888">{_hint_markup()}</span>')
+    hint.set_markup(f'<span size="small" color="#888888">{hint_markup}</span>')
     hint.set_xalign(0.5)
     hint.set_margin_top(6)
     hint.set_margin_bottom(4)
