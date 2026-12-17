@@ -769,8 +769,13 @@ def _typed(words: _Words, as_said: str, audio_f32, job: _Job) -> bool:
     if as_said:
         history.add_entry(as_said)
     outcome = _deliver(words, audio_f32, job) if words.text else None
-    if as_said and outcome == "password_field":
-        history.forget(as_said)
+    if outcome == "password_field":
+        if as_said:
+            history.forget(as_said)
+        # Once the words are out of Recent Dictations: the look the refusal
+        # started is over before the next phrase's own, as two at once
+        # leave one with no answer (atspi_helper).
+        job.message.password_known()
     return outcome == "ok"
 
 
@@ -977,9 +982,6 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> str:
         outcome = "failed"
         job.message.add(outcome, None)
     if outcome == "password_field":
-        # The look the refusal started is over before the next phrase's
-        # own: two at once, one gets no answer (atspi_helper).
-        job.message.password_known()
         last_dictation.unsay(job.message, said_before)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
