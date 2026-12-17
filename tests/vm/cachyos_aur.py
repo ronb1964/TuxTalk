@@ -37,7 +37,8 @@ def sync(flow):
     # The disk is small: the old package cache goes first, and the update
     # isn't tried under 5 GB free (a full disk mid-update left a kernel
     # that wouldn't boot).
-    done = flow.sh("sudo -n pacman -Scc --noconfirm >/dev/null 2>&1; "
+    # Not --noconfirm: it takes the default of -Scc's question, which is No.
+    done = flow.sh("yes | sudo -n pacman -Scc >/dev/null 2>&1; "
                    "df -BG --output=avail / | tail -1")
     free = int(re.sub(r"\D", "", done.stdout.strip().splitlines()[-1]) or 0)
     if free < 5:
@@ -62,7 +63,10 @@ def makepkg(flow, package, summary):
     support: onnxruntime then couldn't find its protobuf library."""
     build = (f"cd ~/rel/{package} && makepkg -si --noconfirm > ~/rel/{package}.log 2>&1; "
              "rc=$?; ")
-    done = flow.sh(build + "if [ $rc = 8 ]; then sudo -n pacman -Syu --noconfirm >/dev/null; " + build
+    # The update before the retry gets sync's 5 GB guard too.
+    roomy = "[ $(df -BG --output=avail / | tail -1 | tr -dc 0-9) -ge 5 ]"
+    done = flow.sh(build + f"if [ $rc = 8 ] && {roomy}; then "
+                   "sudo -n pacman -Syu --noconfirm >/dev/null; " + build
                    + f"fi; echo makepkg_rc=$rc; grep -nE '{summary}' ~/rel/{package}.log | "
                    f"tail -20; pacman -Qi {package} | "
                    "grep -E '^(Name|Version|Install Reason|Depends On)'")
@@ -183,8 +187,11 @@ def rs_with_helper(flow):
     ok = ("package 'tuxtalk' was not found" in out and "could not be found" in out
           and "70-tuxtalk" not in out.split("RULES:")[1] and "config.toml" in out)
     onnx_gone = "package 'python-onnx-asr' was not found" in out
+    # Fix Typing's failures are its own to log: without this the helper's
+    # removal passed when it had never been set up.
+    set_up = before[:1] == ["active"] and any("70-tuxtalk" in rule for rule in before[1:])
     flow.record("sudo pacman -Rs tuxtalk with the helper set up, python-onnx-asr a dependency",
-                "pass" if ok and onnx_gone else "fail",
+                "pass" if set_up and ok and onnx_gone else "fail",
                 f"before: helper {before[0] if before else '?'}, rules {before[1:]}; after: "
                 f"tuxtalk, helper and rule gone={ok}; python-onnx-asr gone={onnx_gone} || "
                 + " | ".join(out.strip().splitlines()))
