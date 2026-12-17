@@ -235,6 +235,7 @@ def hugging_face(monkeypatch):
 
     monkeypatch.setattr(download_progress_dialog, "UnifiedDownloadDialog", _DownloadWindow)
     monkeypatch.setattr(model_helper, "_files_to_download", lambda repo: list(_WHISPER_SMALL))
+    monkeypatch.setattr(model_helper, "_HUB_SHA256", {})    # no files: test_hub_pins checks them
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda repo_id, filename, **k: fetched.append(filename))
     monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)

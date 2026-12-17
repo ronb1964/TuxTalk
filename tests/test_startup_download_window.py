@@ -53,6 +53,7 @@ def test_without_a_file_list_the_files_are_fetched_by_name(monkeypatch):
         raise OSError("rate limited")
 
     monkeypatch.setattr(mh, "_files_to_download", no_list)
+    monkeypatch.setattr(mh, "_HUB_SHA256", {})      # no files: test_hub_pins checks them
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda repo_id, filename, **k: fetched.append(filename))
     monkeypatch.setattr(mh, "load_model", lambda *a, **k: loaded)
