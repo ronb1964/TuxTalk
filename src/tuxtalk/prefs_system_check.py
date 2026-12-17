@@ -248,8 +248,8 @@ class SystemCheck(Tab):
             _hide_widgets(vulkan_hint)
             crow += 1
 
-        # A newer graphics engine waiting, with a security fix, when the
-        # user turned update checks off (whisper_vulkan.update_waiting).
+        # A newer graphics engine waiting, with a security fix
+        # (whisper_vulkan.update_waiting).
         self.engine_update_label = Gtk.Label(xalign=0)
         self.engine_update_label.set_line_wrap(True)
         self.engine_update_label.set_margin_start(10)
@@ -395,15 +395,15 @@ class SystemCheck(Tab):
         return False  # Don't repeat
 
     def _check_engine_update(self):
-        """Show the graphics engine update while an older build is what runs
+        """Show the graphics engine update while build 1 is what runs
         whisper-server, the part with the security fix: Vulkan with a
-        Whisper model (Parakeet talks to its engine over pipes), and update
-        checks off (on, the service downloads it by itself)."""
+        Whisper model (Parakeet talks to its engine over pipes). With
+        update checks on the service downloads it too; the two downloads
+        don't get in each other's way."""
         from . import whisper_vulkan
         model = self.config.get("model", "")
         waiting = (self.config.get("device") == "vulkan" and model != whisper_vulkan.PARAKEET_MODEL
                    and whisper_vulkan.supports_model(model)
-                   and not self.config.get("auto_check_updates", True)
                    and self.win.vulkan_offered() and whisper_vulkan.update_waiting())
         for widget in (self.engine_update_label, self.engine_update_button):
             widget.set_visible(waiting)

@@ -191,11 +191,12 @@ def engine_dir():
 
 
 def update_waiting() -> bool:
-    """Whether an earlier build is what runs (engine_dir) because this one
-    hasn't downloaded. With checking for updates at start off it never does
-    by itself, and build 1's whisper-server has the keyless /load route
-    (CODE_HEALTH 71), so System check offers it (prefs_system_check)."""
-    return engine_dir() != _engine_dir()
+    """Whether build 1 is what runs (engine_dir) because this one hasn't
+    downloaded: its whisper-server has the keyless /load route (CODE_HEALTH
+    71), so System check offers the update (prefs_system_check). Not only
+    with update checks off: the service's own download can fail, offline
+    say, and the earlier build runs on meanwhile."""
+    return engine_dir() == os.path.join(_engines_root(), _build_folder(1), ENGINE_NAME)
 
 
 def _can_run(folder, model_name=None) -> bool:
