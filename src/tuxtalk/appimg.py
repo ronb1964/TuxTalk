@@ -11,7 +11,7 @@ import os
 import re
 from typing import Dict, Optional
 
-from . import installation
+from . import desktop_detect, installation
 from .exec_line import exec_program
 
 # The line that marks an entry as appimg's.
@@ -23,12 +23,6 @@ _SLUG_SHAPE = re.compile(r"[a-z0-9][a-z0-9._-]*", re.IGNORECASE)
 _UPDATE_INFO = "X-AppImg-UpdateInfo"
 _UPDATE_SOURCE = "X-AppImg-UpdateSource"
 REPO_SOURCE = "github:ronb1964/TuxTalk"
-
-
-def _entries_dir() -> str:
-    """The folder appimg writes its menu entries to."""
-    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    return os.path.join(data, "applications")
 
 
 def _main_group(text: str) -> Dict[str, str]:
@@ -43,11 +37,16 @@ def _main_group(text: str) -> Dict[str, str]:
     return keys
 
 
+def _managed(keys: Dict[str, str]) -> bool:
+    """Whether a desktop entry's main-group *keys* are appimg's."""
+    return keys.get("X-AppImg-Managed") == "true"
+
+
 def is_managed_entry(path: str) -> bool:
     """Whether the desktop entry at *path* is one appimg wrote."""
     try:
         with open(path, encoding="utf-8") as f:
-            return _main_group(f.read()).get("X-AppImg-Managed") == "true"
+            return _managed(_main_group(f.read()))
     except (OSError, UnicodeDecodeError):
         return False
 
@@ -60,15 +59,16 @@ def running_entry() -> Optional[Dict[str, str]]:
     if not running:
         return None
     running = os.path.realpath(running)
-    for path in sorted(glob.glob(os.path.join(_entries_dir(), "*.desktop"))):
+    entries = os.path.join(desktop_detect.data_home(), "applications")
+    for path in sorted(glob.glob(os.path.join(glob.escape(entries), "*.desktop"))):
         try:
             with open(path, encoding="utf-8") as f:
                 text = f.read()
         except (OSError, UnicodeDecodeError):
             continue            # not ours to read; another entry may be
-        if MANAGED_LINE not in text:
-            continue
         keys = _main_group(text)
+        if not _managed(keys):
+            continue
         program, _ = exec_program(keys.get("Exec", ""))
         if program and os.path.realpath(program) == running:
             return keys

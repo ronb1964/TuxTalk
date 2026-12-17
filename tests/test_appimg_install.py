@@ -161,3 +161,22 @@ def test_tuxtalks_own_launcher_is_still_repaired(home):
 
     assert desktop_launcher.repair_stale_launcher() is True
     assert f"Exec={copy}\n" in entry.read_text()
+
+
+@pytest.mark.parametrize("marker", ["# X-AppImg-Managed=true\n",
+                                    "[Desktop Action new]\nX-AppImg-Managed=true\n"])
+def test_an_entry_only_mentioning_appimgs_mark_isnt_appimgs(home, marker):
+    """A comment or an action group that says X-AppImg-Managed doesn't make
+    the menu entry appimg's, so updates aren't sent to appimg for it."""
+    binary, entry, _copy = home
+    entry.write_text(_appimg_entry(binary).replace("X-AppImg-Managed=true\n", "") + marker)
+    assert appimg.running_entry() is None
+
+
+def test_appimgs_entry_is_found_under_a_data_folder_with_brackets(home, tmp_path, monkeypatch):
+    binary, entry, _copy = home
+    data = tmp_path / "data [1]"
+    (data / "applications").mkdir(parents=True)
+    (data / "applications/tuxtalk.desktop").write_text(entry.read_text())
+    monkeypatch.setenv("XDG_DATA_HOME", str(data))
+    assert appimg.running_entry() is not None
