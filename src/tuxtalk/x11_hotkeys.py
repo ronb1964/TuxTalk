@@ -126,10 +126,12 @@ def _grabbed(lib, conn, root, key, keycode, mask, cookies) -> bool:
     if not codes:
         return True
     # Checked, so the key is free for others before the warning is logged.
-    for cookie in [lib.xcb_ungrab_key_checked(conn, keycode, root, mask | lock)
-                   for lock, error in zip(_LOCK_VARIANTS, errors, strict=True) if not error]:
-        if error := lib.xcb_request_check(conn, cookie):
-            free(error)
+    ungrabs = [lib.xcb_ungrab_key_checked(conn, keycode, root, mask | lock)
+               for lock, error in zip(_LOCK_VARIANTS, errors, strict=True) if not error]
+    for cookie in ungrabs:
+        if failed := lib.xcb_request_check(conn, cookie):
+            logger.warning(f"Could not let go of {key}: error {failed.contents.error_code}")
+            free(failed)
     if codes == {_BAD_ACCESS}:
         logger.warning(f"Another program already takes {key} (a desktop shortcut, "
                        f"most likely), so pressing {key} will do that as well as dictating")
@@ -152,7 +154,8 @@ def claim(cfg) -> bool:
         lib = xcb_lib()
         lib.xcb_ungrab_key(conn, _ANY_KEY, root, _ANY_MODIFIER)
         # Every request goes out before the first answer is read, so this
-        # costs one round trip however many keys there are.
+        # costs one round trip however many keys there are (one more for a
+        # key held in only some lock states, let go of).
         cookies = []
         for _role, _what, key in keys_to_claim(cfg):
             keycode, mask = x_grab(key)

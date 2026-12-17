@@ -219,9 +219,15 @@ def test_a_crashed_service_gives_the_keys_back(app, xserver):
     assert app.try_grab(_F8)
 
 
+def _taken_by_another_program(app, mods):
+    """F8 grabbed on *app*'s connection, the X server done with it before
+    TuxTalk asks."""
+    assert not app.lib.xcb_request_check(app.conn, app.lib.xcb_grab_key_checked(
+        app.conn, 0, app.root, mods, _F8, 1, 1))
+
+
 def test_a_key_another_program_took_is_named_in_the_log(app, caplog):
-    app.lib.xcb_grab_key_checked(app.conn, 0, app.root, 0, _F8, 1, 1)
-    app.lib.xcb_flush(app.conn)
+    _taken_by_another_program(app, 0)
     with caplog.at_level(logging.WARNING, logger=xh.logger.name):
         assert xh.claim(_cfg())              # F9 is still held
     assert "Another program already takes F8" in caplog.text
@@ -231,8 +237,7 @@ def test_a_key_another_program_took_is_named_in_the_log(app, caplog):
 def test_a_key_taken_only_with_num_lock_is_let_go_of_entirely(app):
     """Held back with Num Lock off and not on, F8 reached the app or not by
     a light on the keyboard, while the log said it wasn't held."""
-    app.lib.xcb_grab_key_checked(app.conn, 0, app.root, _NUM_LOCK, _F8, 1, 1)
-    app.lib.xcb_flush(app.conn)
+    _taken_by_another_program(app, _NUM_LOCK)
     xh.claim(_cfg())
     assert app.try_grab(_F8)
 

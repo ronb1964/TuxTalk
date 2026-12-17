@@ -108,13 +108,18 @@ def load_toml_file(path: str) -> dict:
         with open(path, "rb") as f:
             return tomllib.load(f)
     with open(path, encoding="utf-8") as f:
-        return tomllib.load(f)
+        return parse_toml_text(f.read())
 
 
 def parse_toml_text(text: str) -> dict:
     """Parse TOML from a string (tomllib, or the toml fallback's loads() on
-    Python 3.10). Raises if *text* is not valid TOML."""
-    return tomllib.loads(text)
+    Python 3.10). Raises a ValueError if *text* is not valid TOML."""
+    try:
+        return tomllib.loads(text)
+    except TypeError as e:
+        # The toml package trips over a key that is both a value and a table
+        # ("foo = 1" then "[foo.bar]") with a TypeError, not its parse error.
+        raise ValueError("not valid TOML") from e
 
 
 # Set once a repair has been attempted in this process, so the tray's
@@ -538,8 +543,9 @@ def load_custom_commands() -> dict[str, str]:
         except (OSError, ValueError) as e:     # TOML's errors are ValueErrors
             # Where, not the message: a parse error can quote a snippet.
             # tomllib before Python 3.14 has no lineno, only "(at line N" in it.
-            line = getattr(e, "lineno", None) or re.search(r"\(at line (\d+)", str(e))
-            where = f" at line {line if isinstance(line, int) else line[1]}" if line else ""
+            said = re.search(r"\(at line (\d+), column \d+\)$", str(e))
+            line = getattr(e, "lineno", None) or (said and said[1])
+            where = f" at line {line}" if line else ""
             logger.warning(f"Could not load the snippets: {type(e).__name__}{where}")
             # Preferences rebuilds its list from whatever this returns and
             # writes it back on every Apply/OK, so a bare {} would delete every

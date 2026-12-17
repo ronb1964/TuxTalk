@@ -320,6 +320,10 @@ before 0.15.0, so older entries use that name.
   and a quoted snippet never puts its words in place of text that only
   looked like TuxTalk's own placeholder.
 
+- A snippets file broken by a hand edit (a name used both for a snippet and
+  for a group) no longer stops the AppImage's dictation from starting: it's
+  set aside as unreadable and kept as it was, as other broken files are.
+
 - On Sway or Hyprland without TuxTalk's own keyboard (typing through
   wtype), Type at pause waits while a Right Ctrl or Right Alt dictation key
   is still down, so the words no longer go out as shortcuts.

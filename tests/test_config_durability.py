@@ -270,11 +270,26 @@ def test_a_parser_with_only_its_message_still_logs_the_line(commands_path, caplo
     commands_path.write_text("damaged\n")
 
     def parse_error(path):
-        raise ValueError("Cannot declare ('commands', 'my bank pin') twice (at line 2, column 26)")
+        raise ValueError("Cannot declare ('commands', 'pin (at line 4931)') twice "
+                         "(at line 2, column 26)")
     monkeypatch.setattr(config, "load_toml_file", parse_error)
     with caplog.at_level("WARNING", logger=config.logger.name):
         assert config.load_custom_commands() == {}
-    assert "line 2" in caplog.text and "bank" not in caplog.text
+    assert "line 2" in caplog.text and "4931" not in caplog.text and "pin" not in caplog.text
+
+
+def test_a_value_and_a_table_of_the_same_name_is_unreadable_not_a_crash(
+        commands_path, monkeypatch):
+    """The toml package (the AppImage's Python 3.10) raised a TypeError for
+    it, which stopped the dictation service starting."""
+    toml = pytest.importorskip("toml")
+    monkeypatch.setattr(config, "tomllib", toml)
+    monkeypatch.setattr(config, "_USE_TOMLLIB", False)
+    commands_path.write_text('[commands]\nfoo = "text"\n[commands.foo.bar]\n')
+    assert config.load_custom_commands() == {}
+    assert config.custom_commands_unreadable()
+    with pytest.raises(config.ConfigNotLoadedError):
+        config.save_custom_commands({})
 
 
 def test_commands_can_still_be_saved_after_the_file_is_repaired(commands_path):
