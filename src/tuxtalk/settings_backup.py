@@ -232,7 +232,8 @@ def set_backup_folder(folder):
 def write_backup(path):
     """Save the settings, commands and stats to the backup file *path*."""
     files = _current_files(with_stats=True)
-    files.setdefault(_SETTINGS, _defaults_text())
+    if _SETTINGS not in files:
+        raise BackupError(tr("There are no settings to back up yet."))
     # One Load Backup would refuse isn't saved.
     damaged = next((name for name in files if name != _STATS and _damaged(name, files[name])),
                    None)

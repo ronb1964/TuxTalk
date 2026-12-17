@@ -251,11 +251,12 @@ def test_a_copy_of_settings_too_deep_to_write_still_undoes_a_restore(home):
     assert read(config.CUSTOM_COMMANDS_PATH) == COMMANDS_TEXT
 
 
-def test_save_backup_with_no_settings_file_saves_the_defaults(home):
+def test_save_backup_with_no_settings_file_saves_nothing(home):
+    """Not the defaults: the running app may still hold settings of its own."""
     os.remove(config.CONFIG_PATH)
-    sb.write_backup(str(home / "b.zip"))
-    restored = sb.read_backup(str(home / "b.zip"))
-    assert b"hotkey" in restored.files["config.toml"]
+    with pytest.raises(sb.BackupError, match="no settings"):
+        sb.write_backup(str(home / "b.zip"))
+    assert not os.path.exists(home / "b.zip")
 
 
 @pytest.mark.parametrize("log", ["false", "true"])
