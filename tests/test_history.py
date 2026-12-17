@@ -68,7 +68,17 @@ def test_what_came_back_is_let_go_once_cleared(monkeypatch):
     history.clear()
     history.add_entry("second")
     assert history.add_older("B", lambda: True, kept_at=100)
-    assert "A" not in history._came_back
+    assert history._key("A") not in history._came_back
+
+
+def test_what_came_back_is_let_go_once_pushed_off_the_end(monkeypatch):
+    """Its words stayed in the service's memory after they'd left the list."""
+    monkeypatch.setattr(history, "_came_back", {})
+    history.add_entry("first")
+    assert history.add_older("A", lambda: True, kept_at=200)
+    for i in range(history.MAX_ENTRIES):
+        history.add_entry(f"dictation {i}")
+    assert history._came_back == {}
 
 
 def test_an_entry_can_replace_the_one_it_grew_out_of():

@@ -16,6 +16,7 @@ separate processes. Each change to it is made holding a lock they share
 (_change).
 """
 import contextlib
+import hashlib
 import json
 import os
 import tempfile
@@ -32,7 +33,8 @@ _no_folder = FailureNotes()
 # The entries add_older put in since the service started, and when each was
 # kept, while they're listed and not said again: where the next one goes
 # among them.
-_came_back: dict[str, int] = {}
+# Keyed by _key, so no words are kept here once they're out of the list.
+_came_back: dict[bytes, int] = {}
 
 MAX_ENTRIES = 20
 PREVIEW_CHARS = 50
@@ -143,8 +145,10 @@ def add_entry(text, replaces=None):
     old = _clean(replaces)
 
     def make():
-        _came_back.pop(text, None)          # said again: the newest, as said
-        return _save([text] + [e for e in get_entries() if e != text and e != old])
+        _came_back.pop(_key(text), None)    # said again: the newest, as said
+        entries = [text] + [e for e in get_entries() if e != text and e != old]
+        _keep_only_listed(entries)
+        return _save(entries)
     _change(make, LOCK_WAIT_S)
 
 
@@ -166,21 +170,28 @@ def add_older(text, still_wanted, kept_at: int) -> bool:
         if entries[:1] == [text]:
             return True
         entries = [e for e in entries if e != text]
-        _keep_only_listed(entries)
-        at = 1 if entries and entries[0] not in _came_back else 0
-        while at < len(entries) and _came_back.get(entries[at], 0) > kept_at:
+        at = 1 if entries and _key(entries[0]) not in _came_back else 0
+        while at < len(entries) and _came_back.get(_key(entries[at]), 0) > kept_at:
             at += 1
-        if not _save(entries[:at] + [text] + entries[at:]):
+        entries[at:at] = [text]
+        if not _save(entries):
             return False
-        _came_back[text] = kept_at
+        _came_back[_key(text)] = kept_at
+        _keep_only_listed(entries)
         return True
     return bool(text) and bool(_change(make, LOCK_WAIT_S))
 
 
+def _key(text) -> bytes:
+    """What _came_back knows *text* by: not the words themselves."""
+    return hashlib.blake2b(text.encode(), digest_size=16).digest()
+
+
 def _keep_only_listed(entries):
-    """Let go of what came back and is no longer among *entries*: cleared
-    (from the tray's process too) or pushed off the end."""
-    for gone in set(_came_back).difference(entries):
+    """Let go of what came back and is no longer among *entries*, the list
+    as saved (cut to MAX_ENTRIES): cleared (from the tray's process too),
+    taken out or pushed off the end."""
+    for gone in set(_came_back).difference(_key(e) for e in entries[:MAX_ENTRIES]):
         del _came_back[gone]
 
 
@@ -200,6 +211,7 @@ def forget(text, put_back=""):
             entries = [put_back] + [e for e in entries if e != put_back]
         if not _save(entries):
             _drop_all()
+        _keep_only_listed(entries)
     _change(make, REMOVAL_WAIT_S, removal=True)
 
 
