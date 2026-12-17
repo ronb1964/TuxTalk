@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:43-0500\n"
+"POT-Creation-Date: 2026-12-16 19:55-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1285,6 +1285,15 @@ msgstr "para cambiar la fuente de entrada"
 #: ctrl_space_clashes.py desktop_shortcut_clashes.py
 msgid "Settings, Keyboard, View and Customize Shortcuts"
 msgstr "Configuración, Teclado, Ver y personalizar los atajos"
+
+#: ctrl_space_clashes.py
+#, python-brace-format
+msgid "for the shortcut “{name}”"
+msgstr "para el atajo «{name}»"
+
+#: ctrl_space_clashes.py
+msgid "unnamed"
+msgstr "sin nombre"
 
 #: ctrl_space_clashes.py
 msgid "Settings, Keyboard, Keyboard options"

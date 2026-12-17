@@ -90,7 +90,9 @@ def test_a_ctrl_space_shortcut_made_in_gnome_settings_counts(desktop, monkeypatc
     }
     desktop(gnome=True)
     monkeypatch.setattr(csc.gsettings, "read", lambda *args: answers.get(args, ""))
-    assert csc.clashes() == [csc.GNOME]
+    [clash] = csc.clashes()
+    assert "Launcher" in clash.paragraph()
+    assert "input source" not in clash.paragraph()
 
 
 def test_gnome_counts_only_on_gnome_with_a_ctrl_space_binding(desktop):

@@ -57,6 +57,16 @@ FCITX5 = Clash("Fcitx 5", tr("to turn the input method on and off"),
                tr("Fcitx 5 Configuration, Global Options, Trigger Input Method"))
 GNOME = Clash("GNOME", tr("to switch the input source"),
               tr("Settings, Keyboard, View and Customize Shortcuts"))
+_GNOME_INPUT_SOURCE = ("switch-input-source", "switch-input-source-backward")
+
+
+def _gnome_clash(setting: str) -> Clash:
+    """GNOME's clash, named by the shortcut (*setting*, or a custom
+    shortcut's own name) that has Ctrl+Space."""
+    if setting in _GNOME_INPUT_SOURCE:
+        return GNOME
+    return Clash("GNOME", tr("for the shortcut “{name}”").format(name=setting or tr("unnamed")),
+                 GNOME.where)
 
 
 def _keyboard_options(sentence: str, headline: str = "") -> Clash:
@@ -161,8 +171,9 @@ def clashes() -> list[Clash]:
         found.append(IBUS)
     if running_programs.is_running("fcitx5") and fcitx5_triggers_ctrl_space(_fcitx5_config()):
         found.append(FCITX5)
-    if gnome and _CTRL_SPACE in gnome_shortcuts.taken():
-        found.append(GNOME)
+    setting = gnome_shortcuts.taken().get(_CTRL_SPACE) if gnome else None
+    if setting is not None:
+        found.append(_gnome_clash(setting))
     options = keyboard_options_clash(_xkb_options())
     if options:
         found.append(options)

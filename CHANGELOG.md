@@ -252,6 +252,10 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- On GNOME, picking Left Ctrl+Space when a shortcut of your own already has
+  Ctrl+Space names that shortcut, instead of saying GNOME switches the input
+  source with it.
+
 - In a translated Help, searching a Voice Commands group's heading as it
   reads ("Touches et web") finds that group first.
 
