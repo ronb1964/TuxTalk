@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:55-0500\n"
+"POT-Creation-Date: 2026-12-16 20:03-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5259,7 +5259,7 @@ msgstr "No se pudo descargar el modelo de voz. Comprueba tu conexión a internet
 msgid "fastest, least accurate"
 msgstr "el más rápido, el menos preciso"
 
-#: prefs_speech.py
+#: prefs_speech.py recommend.py
 msgid "fast"
 msgstr "rápido"
 
@@ -8044,6 +8044,69 @@ msgstr "Ahorro de batería"
 #: recommend.py
 msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
 msgstr "Whisper Tiny en el procesador, descansa tras 2 minutos sin uso"
+
+#: recommend.py
+msgid "fastest"
+msgstr "el más rápido"
+
+#: recommend.py
+msgid "runs on the processor"
+msgstr "funciona en el procesador"
+
+#: recommend.py
+msgid "slower"
+msgstr "más lento"
+
+#: recommend.py
+msgid "too slow"
+msgstr "demasiado lento"
+
+#: recommend.py
+msgid "Languages: Parakeet knows English and 24 European languages. Whisper models know about 99."
+msgstr "Idiomas: Parakeet conoce el inglés y 24 idiomas europeos. Los modelos Whisper conocen unos 99."
+
+#: recommend.py
+#, python-brace-format
+msgid "Vulkan is a {engine} engine, and each model needs its own copy for it the first time. CUDA is a one-time {cuda} download."
+msgstr "Vulkan es un motor de {engine}, y cada modelo necesita su propia copia para él la primera vez. CUDA es una descarga única de {cuda}."
+
+#: recommend.py
+msgid "a graphics card"
+msgstr "una tarjeta gráfica"
+
+#: recommend.py
+#, python-brace-format
+msgid "Your computer: {name}, so all three columns work here."
+msgstr "Tu ordenador: {name}, así que las tres columnas funcionan aquí."
+
+#: recommend.py
+msgid "The speech library installed here can't use CUDA."
+msgstr "La biblioteca de voz instalada aquí no puede usar CUDA."
+
+#: recommend.py
+msgid "CUDA needs an NVIDIA card."
+msgstr "CUDA necesita una tarjeta NVIDIA."
+
+#: recommend.py
+#, python-brace-format
+msgid "Your computer: {name}, so the processor and Vulkan columns work here. {why}"
+msgstr "Tu ordenador: {name}, así que las columnas del procesador y de Vulkan funcionan aquí. {why}"
+
+#: recommend.py
+msgid "Your computer: an NVIDIA card, but your processor was faster through Vulkan in TuxTalk's speed check, so the processor and CUDA columns apply here."
+msgstr "Tu ordenador: una tarjeta NVIDIA, pero tu procesador fue más rápido que Vulkan en la prueba de velocidad de TuxTalk, así que se aplican las columnas del procesador y de CUDA."
+
+#: recommend.py
+msgid "Your computer: its graphics chip was slower than the processor in TuxTalk's speed check, so the processor column applies here."
+msgstr "Tu ordenador: su chip gráfico fue más lento que el procesador en la prueba de velocidad de TuxTalk, así que se aplica la columna del procesador."
+
+#: recommend.py
+msgid "Your computer: an NVIDIA card, but Vulkan isn't working on it, so the processor and CUDA columns apply here."
+msgstr "Tu ordenador: una tarjeta NVIDIA, pero Vulkan no funciona en ella, así que se aplican las columnas del procesador y de CUDA."
+
+#: recommend.py
+msgid "Your computer: no graphics chip TuxTalk can use, so the processor column applies here."
+msgstr "Tu ordenador: ningún chip gráfico que TuxTalk pueda usar, así que se aplica la columna del procesador."
 
 #: recording.py
 msgid "Microphone unavailable"

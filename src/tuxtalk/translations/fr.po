@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:55-0500\n"
+"POT-Creation-Date: 2026-12-16 20:03-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -730,7 +730,7 @@ msgstr "des guillemets autour de ce qui est entre, en anglais seulement : en al
 
 #: commands_reference.py
 msgid "« and » around what's between, with a no-break space inside, as French writes it: quote hi quote → « hi »"
-msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
+msgstr "« et » autour de ce qui est entre, avec une espace insécable à l'intérieur, comme on l'écrit en français : quote hi quote → « hi »"
 
 #: commands_reference.py
 msgid "„ (“ when said in English)"
@@ -758,7 +758,7 @@ msgstr "“mot suivant”"
 
 #: commands_reference.py
 msgid "Just the next word: a quote unquote expert"
-msgstr "Seulement le mot suivant : a quote unquote expert"
+msgstr "Seulement le mot suivant : a quote unquote expert"
 
 #: commands_reference.py
 msgid "“next word”, in English only: German says „in Anführungszeichen“ in everyday speech, so say <b>Anführungszeichen auf</b> … <b>Anführungszeichen zu</b>"
@@ -2324,7 +2324,7 @@ msgstr "Après la mise à jour de TuxTalk, ouvrez Préférences → Système, cl
 
 #: extension_words.py
 msgid "Opening Preferences → System: click Check for Updates, then Update Extension."
-msgstr "Ouverture de Préférences → Système : cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension."
+msgstr "Ouverture de Préférences → Système : cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension."
 
 #: extension_words.py
 msgid "TuxTalk, recording"
@@ -5263,7 +5263,7 @@ msgstr "Impossible de télécharger le modèle vocal. Vérifiez votre connexion 
 msgid "fastest, least accurate"
 msgstr "le plus rapide, le moins précis"
 
-#: prefs_speech.py
+#: prefs_speech.py recommend.py
 msgid "fast"
 msgstr "rapide"
 
@@ -5612,7 +5612,7 @@ msgstr "Effacer toutes les statistiques et recommencer à zéro"
 
 #: prefs_stats.py
 msgid "Only these numbers are kept, on this computer: the stats hold none of what you said."
-msgstr "Seuls ces chiffres sont gardés, sur cet ordinateur : les statistiques ne contiennent rien de ce que vous avez dit."
+msgstr "Seuls ces chiffres sont gardés, sur cet ordinateur : les statistiques ne contiennent rien de ce que vous avez dit."
 
 #: prefs_stats.py
 msgid "Your stats file couldn't be read, so nothing is being counted. Reset Stats below starts it fresh."
@@ -8049,6 +8049,69 @@ msgstr "Économie de batterie"
 msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
 msgstr "Whisper Tiny sur le processeur, se met en pause après 2 minutes d'inactivité"
 
+#: recommend.py
+msgid "fastest"
+msgstr "le plus rapide"
+
+#: recommend.py
+msgid "runs on the processor"
+msgstr "tourne sur le processeur"
+
+#: recommend.py
+msgid "slower"
+msgstr "plus lent"
+
+#: recommend.py
+msgid "too slow"
+msgstr "trop lent"
+
+#: recommend.py
+msgid "Languages: Parakeet knows English and 24 European languages. Whisper models know about 99."
+msgstr "Langues : Parakeet connaît l'anglais et 24 langues européennes. Les modèles Whisper en connaissent environ 99."
+
+#: recommend.py
+#, python-brace-format
+msgid "Vulkan is a {engine} engine, and each model needs its own copy for it the first time. CUDA is a one-time {cuda} download."
+msgstr "Vulkan est un moteur de {engine}, et chaque modèle a besoin de sa propre copie pour lui la première fois. CUDA est un téléchargement unique de {cuda}."
+
+#: recommend.py
+msgid "a graphics card"
+msgstr "une carte graphique"
+
+#: recommend.py
+#, python-brace-format
+msgid "Your computer: {name}, so all three columns work here."
+msgstr "Votre ordinateur : {name}, donc les trois colonnes fonctionnent ici."
+
+#: recommend.py
+msgid "The speech library installed here can't use CUDA."
+msgstr "La bibliothèque vocale installée ici ne peut pas utiliser CUDA."
+
+#: recommend.py
+msgid "CUDA needs an NVIDIA card."
+msgstr "CUDA nécessite une carte NVIDIA."
+
+#: recommend.py
+#, python-brace-format
+msgid "Your computer: {name}, so the processor and Vulkan columns work here. {why}"
+msgstr "Votre ordinateur : {name}, donc les colonnes processeur et Vulkan fonctionnent ici. {why}"
+
+#: recommend.py
+msgid "Your computer: an NVIDIA card, but your processor was faster through Vulkan in TuxTalk's speed check, so the processor and CUDA columns apply here."
+msgstr "Votre ordinateur : une carte NVIDIA, mais votre processeur a été plus rapide que Vulkan au test de vitesse de TuxTalk, donc les colonnes processeur et CUDA s'appliquent ici."
+
+#: recommend.py
+msgid "Your computer: its graphics chip was slower than the processor in TuxTalk's speed check, so the processor column applies here."
+msgstr "Votre ordinateur : sa puce graphique a été plus lente que le processeur au test de vitesse de TuxTalk, donc la colonne processeur s'applique ici."
+
+#: recommend.py
+msgid "Your computer: an NVIDIA card, but Vulkan isn't working on it, so the processor and CUDA columns apply here."
+msgstr "Votre ordinateur : une carte NVIDIA, mais Vulkan n'y fonctionne pas, donc les colonnes processeur et CUDA s'appliquent ici."
+
+#: recommend.py
+msgid "Your computer: no graphics chip TuxTalk can use, so the processor column applies here."
+msgstr "Votre ordinateur : aucune puce graphique que TuxTalk puisse utiliser, donc la colonne processeur s'applique ici."
+
 #: recording.py
 msgid "Microphone unavailable"
 msgstr "Microphone indisponible"
@@ -9980,11 +10043,11 @@ msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les com
 
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
 
 #: voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
+msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
 
 #: voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."
@@ -10001,7 +10064,7 @@ msgstr "Astuce : appuyez sur <b>{key}</b> à tout moment pour ouvrir cette list
 
 #: voice_commands_dialog.py
 msgid "Tip: Set a key for it in Preferences → Dictation → Show more shortcuts → Commands cheat sheet"
-msgstr "Astuce : définissez-lui une touche dans Préférences → Dictée → Afficher plus de raccourcis → Aide-mémoire des commandes"
+msgstr "Astuce : définissez-lui une touche dans Préférences → Dictée → Afficher plus de raccourcis → Aide-mémoire des commandes"
 
 #: voice_commands_dialog.py
 msgid "Voice command groups"

@@ -362,20 +362,21 @@ def differs_from_recommendation(cfg, languages, hw):
 # whisper_vulkan.MODEL_FILES, so the help can't drift from what really runs.
 COMPATIBILITY = (
     ("Parakeet", (PARAKEET,),
-     (True, "fast"), (True, "fastest"), (False, "runs on the processor")),
+     (True, tr("fast")), (True, tr("fastest")), (False, tr("runs on the processor"))),
     ("Tiny, Base", ("tiny", "base"),
      (True, ""), (True, ""), (True, "")),
     ("Small, Medium", ("small", "medium"),
-     (True, "slower"), (True, ""), (True, "")),
+     (True, tr("slower")), (True, ""), (True, "")),
     ("Large-v3", ("large-v3",),
-     (False, "too slow"), (True, ""), (True, "")),
+     (False, tr("too slow")), (True, ""), (True, "")),
 )
 
 COMPATIBILITY_NOTES = (
-    "Languages: Parakeet knows English and 24 European languages. "
-    "Whisper models know about 99.",
-    f"Vulkan is a {ENGINE_SIZE_TEXT} engine, and each model needs its own copy for it the "
-    f"first time. CUDA is a one-time {CUDA_SIZE_TEXT} download.",
+    tr("Languages: Parakeet knows English and 24 European languages. "
+       "Whisper models know about 99."),
+    tr("Vulkan is a {engine} engine, and each model needs its own copy for it the "
+       "first time. CUDA is a one-time {cuda} download.").format(
+        engine=ENGINE_SIZE_TEXT, cuda=CUDA_SIZE_TEXT),
 )
 
 
@@ -384,24 +385,26 @@ def this_computer(hw, slower=False):
     the speed check found the processor faster than the graphics chip, which
     detect_hardware reports as no chip at all."""
     from .cuda_helper import ctranslate2_has_cuda
-    name = hw.gpu_name if hw.gpu_name not in (None, "graphics card") else "a graphics card"
+    name = (hw.gpu_name if hw.gpu_name not in (None, tr("graphics card"))
+            else tr("a graphics card"))
     # A distro's speech library may be built without CUDA: the card alone isn't enough.
     cuda = hw.has_nvidia and ctranslate2_has_cuda()
     if hw.gpu and cuda:
-        return f"Your computer: {name}, so all three columns work here."
+        return tr("Your computer: {name}, so all three columns work here.").format(name=name)
     if hw.gpu:
-        why = ("The speech library installed here can't use CUDA." if hw.has_nvidia
-               else "CUDA needs an NVIDIA card.")
-        return f"Your computer: {name}, so the processor and Vulkan columns work here. {why}"
+        why = (tr("The speech library installed here can't use CUDA.") if hw.has_nvidia
+               else tr("CUDA needs an NVIDIA card."))
+        return tr("Your computer: {name}, so the processor and Vulkan columns work here. "
+                  "{why}").format(name=name, why=why)
     if slower and cuda:
-        return ("Your computer: an NVIDIA card, but your processor was faster through "
-                "Vulkan in TuxTalk's speed check, so the processor and CUDA columns "
-                "apply here.")
+        return tr("Your computer: an NVIDIA card, but your processor was faster through "
+                  "Vulkan in TuxTalk's speed check, so the processor and CUDA columns "
+                  "apply here.")
     if slower:
-        return ("Your computer: its graphics chip was slower than the processor in "
-                "TuxTalk's speed check, so the processor column applies here.")
+        return tr("Your computer: its graphics chip was slower than the processor in "
+                  "TuxTalk's speed check, so the processor column applies here.")
     if cuda:
-        return ("Your computer: an NVIDIA card, but Vulkan isn't working on it, so the "
-                "processor and CUDA columns apply here.")
-    return ("Your computer: no graphics chip TuxTalk can use, so the processor "
-            "column applies here.")
+        return tr("Your computer: an NVIDIA card, but Vulkan isn't working on it, so the "
+                  "processor and CUDA columns apply here.")
+    return tr("Your computer: no graphics chip TuxTalk can use, so the processor "
+              "column applies here.")

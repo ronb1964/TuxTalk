@@ -252,6 +252,10 @@ before 0.15.0, so older entries use that name.
   work; "AI", "automatic" and "unknown" no longer show in English in a
   translated window.
 
+- Preferences' "What works with what" window is in French, German and Spanish
+  too, its notes and "Your computer" line included, and French texts keep
+  the no-break space before ":", ";", "!" and "?".
+
 - With your desktop's animations turned off, the splash at first run no
   longer glows up or fades out.
 
