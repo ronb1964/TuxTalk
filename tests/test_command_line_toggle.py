@@ -215,6 +215,7 @@ def tray_ns(monkeypatch):
         _quitting=False,
         _ready_pid=None,
         _waiting_start=WaitingStart(),
+        practice_when_ready=False,
         dbus_service=types.SimpleNamespace(app=app),
         running=False,
         services=services,

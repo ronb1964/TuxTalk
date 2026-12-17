@@ -114,6 +114,8 @@ class DictationTray(ServiceLifecycle, Presets):
         from .control import WaitingStart
         self._ready_pid = None
         self._waiting_start = WaitingStart()
+        # Setup's first dictation (tours), shown once the service listens.
+        self.practice_when_ready = False
 
         # The tray's D-Bus service (see DBUS_AVAILABLE above)
         self.dbus_service = None
@@ -413,6 +415,11 @@ class DictationTray(ServiceLifecycle, Presets):
         if self._waiting_start.take():
             logger.info("Starting the recording the command line asked for")
             self._signal_toggle(pid)
+        if self.practice_when_ready:
+            # Not on a timer: on a slow computer the model took longer to
+            # load, and the key held in the practice box did nothing.
+            self.practice_when_ready = False
+            tours.show("first_dictation")
 
     @staticmethod
     def _signal_toggle(pid, sig=signal.SIGUSR1):
@@ -800,9 +807,7 @@ def _finish_first_run(tray, result):
         # No tray and no extension running yet: without this
         # the user would see no menu at all.
         GLib.timeout_add(2500, tray.show_menu_window_if_no_tray)
-        if result.get("practice"):
-            # Once the service below is listening for the keys.
-            GLib.timeout_add(4000, lambda: tours.show("first_dictation") and False)
+        tray.practice_when_ready = bool(result.get("practice"))
         # Once the service below is starting, so nothing waits on its answer,
         # and after KDE's notification help (first_run_setup, at 3 s).
         GLib.timeout_add(6000, startup_notices.offer_a11y_switch_after_setup)

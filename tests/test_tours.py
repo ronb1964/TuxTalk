@@ -154,10 +154,12 @@ def test_setup_complete_offers_a_first_dictation_ticked(setup_complete, options,
 
 
 def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch):
-    """After the service starts, which listens for the keys; and setup marks
-    this release's What's new seen, so a new user isn't shown it."""
+    """Once the service says it's ready, which listens for the keys: on a
+    timer, a slow computer's model was still loading and the practice
+    key did nothing. And setup marks this release's What's new seen, so a
+    new user isn't shown it."""
     import types
-    from tuxtalk import first_run_marker, menu_cache, startup_notices, tray, whats_new
+    from tuxtalk import control, first_run_marker, menu_cache, startup_notices, tray, whats_new
     timers, happened = [], []
 
     def timeout_add(ms, fn, *args):
@@ -175,4 +177,9 @@ def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch)
     tray._finish_first_run(fake_tray, {"continue": True, "practice": True})
     for _ms, _n, fn, args in sorted(timers):
         fn(*args)
+    assert happened == ["seen", "service"]
+    vars(fake_tray).update(_check_pid_is_service=lambda pid: True,
+                           _waiting_start=control.WaitingStart())
+    for _ in range(2):          # a service restarted later doesn't bring it again
+        tray.DictationTray.service_ready(fake_tray, 4242)
     assert happened == ["seen", "service", "first_dictation"]
