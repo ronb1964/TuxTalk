@@ -54,6 +54,7 @@ def test_spanish_marks_and_breaks_are_typed(said, typed):
     "Leí el guion de la película",
     "Lanzamos una nueva línea de productos",
     "Hace tres coma cinco grados",      # a decimal said in words
+    "Sube tres coma 25 por ciento",     # its decimals as digits
     "Volvemos al mismo punto",
 ])
 def test_everyday_spanish_keeps_its_words(said):

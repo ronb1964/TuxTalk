@@ -57,6 +57,8 @@ def test_french_marks_and_breaks_are_typed(said, typed):
     "On a deux points d'avance",
     "Il manque une virgule",
     "Il fait trois virgule cinq degrés",          # a decimal said in words
+    "Il fait trois virgule 25 degrés",            # its decimals as digits
+    "Il fait un virgule deux degrés",
     "Mettez un point final à cette histoire",
     "Une nouvelle ligne de produits",
     "Un bon point pour toi",
@@ -77,6 +79,7 @@ def test_a_decimal_said_with_digits_takes_the_french_comma():
 
 @pytest.mark.parametrize("said, typed", [
     ("Cinq virgule six virgule sept", "Cinq, six, sept."),
+    ("Un virgule deux virgule trois", "Un, deux, trois."),
     ("Trois virgule deuxième essai", "Trois, deuxième essai."),
 ])
 def test_number_words_with_virgule_that_arent_a_decimal_get_commas(said, typed):

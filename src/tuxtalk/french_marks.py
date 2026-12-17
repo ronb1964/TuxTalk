@@ -33,7 +33,9 @@ _FR_LITERAL_MARK = (_FR_MARK + rf"|[àa]\s+la\s+ligne|trait\s+d{_APOSTROPHE}unio
 _RE_FRENCH_LITERAL = re.compile(rf"(?:\b(?:literal|littéral),?\s+|(\ble\s+mot\s+))"
                                 rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)
 _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    rf"(\b(?:{_FR_DETERMINER})\s+(?:(?:{_FR_ADJECTIVE})\s+)?)({_FR_MARK})\b",
+    # "un virgule deux" is a number, left to the decimal rule below.
+    rf"(\b(?!un\s+virgule\s+(?:{_FR_NUMBER}|\d+)\b)(?:{_FR_DETERMINER})\s+"
+    rf"(?:(?:{_FR_ADJECTIVE})\s+)?)({_FR_MARK})\b",
     # "Il a la ligne directe", "à la ligne d'arrivée", "à la ligne trois"
     # name a line; "à la ligne" before anything else is the line break.
     rf"()(?<!retour )(?<!point )([àa]\s+la\s+ligne)(?=\s+(?:(?:de|du|des|{_FR_NUMBER})\b|"
@@ -42,7 +44,7 @@ _FRENCH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     # after it ("deux", not "deuxième"), and not in a chain ("un virgule deux
     # virgule trois"), which is a list.
     rf"(?<!\bvirgule\s)(\b(?:{_FR_NUMBER})\s+)(virgule)"
-    rf"(?=\s+(?:{_FR_NUMBER}|\d)\b(?!\s+virgule\s+(?:{_FR_NUMBER}|\d)\b))",
+    rf"(?=\s+(?:{_FR_NUMBER}|\d+)\b(?!\s+virgule\s+(?:{_FR_NUMBER}|\d+)\b))",
     r"(\b(?:à|au|aux|en)\s+)(point)\b",
     rf"()(point(?:\s+final)?)(?=\s+(?:(?:de|du|des|commun|fort|faible|par)\b|"
     rf"d{_APOSTROPHE}(?!interrogation|exclamation)))",
