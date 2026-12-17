@@ -170,22 +170,20 @@ def _gsettings_get(key, timeout):
     be read within *timeout* seconds, which is logged the first time it
     fails that way (_failures)."""
     try:
-        result = subprocess.run(
-            ['gsettings', 'get', 'org.gnome.shell', key],
-            capture_output=True, text=True, errors="replace", timeout=timeout)
+        value = gsettings.output('get', 'org.gnome.shell', key, timeout=timeout)
     except subprocess.TimeoutExpired:
         problem = f"gsettings took over {timeout} s"
     except FileNotFoundError:
         problem = "there is no gsettings here"
     except OSError as e:        # a gsettings that can't be run (PermissionError)
         problem = str(e)
-    else:
-        if result.returncode == 0:
-            if _failures.worked(key):
-                logger.info(f"GNOME's {key} can be read again")
-            return result.stdout.strip()
+    except subprocess.CalledProcessError as e:
         # The Flatpak's runtime has no org.gnome.shell schema.
-        problem = result.stderr.strip()
+        problem = e.stderr.strip()
+    else:
+        if _failures.worked(key):
+            logger.info(f"GNOME's {key} can be read again")
+        return value.strip()
     if _failures.failed(key, problem):
         logger.info(f"Could not read GNOME's {key}: {problem}")
     return None

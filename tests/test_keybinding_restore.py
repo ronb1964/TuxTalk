@@ -25,6 +25,8 @@ class FakeGsettings:
         self.timeouts = []
 
     def run(self, cmd, **kwargs):
+        if cmd[1] == "get":
+            return self.get(cmd, **kwargs)
         _, action, schema, key, value = cmd
         assert action == "set" and schema == G.SCHEMA
         self.sets.append((key, value))
@@ -34,17 +36,16 @@ class FakeGsettings:
         self.values[key] = value
         return type("R", (), {"returncode": 0})()
 
-    def check_output(self, cmd, **kwargs):
+    def get(self, cmd, **kwargs):
         _, action, schema, key = cmd
-        assert action == "get"
-        return self.values[key] + "\n"
+        assert action == "get" and kwargs["errors"] == "strict"
+        return type("R", (), {"returncode": 0, "stdout": self.values[key] + "\n"})()
 
 
 @pytest.fixture
 def wm_keys(monkeypatch, tmp_path):
     fake = FakeGsettings({"begin-resize": "['<Alt>F8']", "begin-move": "['<Alt>F7']"})
     monkeypatch.setattr(G.subprocess, "run", fake.run)
-    monkeypatch.setattr(G.subprocess, "check_output", fake.check_output)
     monkeypatch.setattr(G, "_backup_path", lambda: str(tmp_path / G.BACKUP_NAME))
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
     fake.backup = tmp_path / G.BACKUP_NAME

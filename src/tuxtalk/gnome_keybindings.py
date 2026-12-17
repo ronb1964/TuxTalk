@@ -102,8 +102,7 @@ def disable_for_hotkey_test():
         logger.warning("Not clearing GNOME keybindings: earlier ones aren't back yet")
         return None
     try:
-        saved = {key: subprocess.check_output(["gsettings", "get", SCHEMA, key],
-                                              text=True, timeout=5).strip()
+        saved = {key: gsettings.output("get", SCHEMA, key, timeout=5, errors="strict").strip()
                  for key in KEYS}
     except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as e:
         # Undecodable is unreadable too: a value that can't be read back

@@ -54,7 +54,8 @@ import shutil
 import subprocess
 import unicodedata
 
-from . import compositor_ipc, desktop_detect, running_programs, sway_config, virtual_keyboard
+from . import (compositor_ipc, desktop_detect, gsettings, running_programs, sway_config,
+               virtual_keyboard)
 from .key_commands import US_LETTER_KEYS
 from .logger import FailureNotes, setup_logger
 
@@ -419,9 +420,7 @@ def _note_unreadable_options(problem):
 
 
 def _gsettings(key):
-    return subprocess.run(["gsettings", "get", "org.gnome.desktop.input-sources", key],
-                          capture_output=True, text=True, errors="replace", timeout=2,
-                          check=True).stdout
+    return gsettings.output("get", "org.gnome.desktop.input-sources", key)
 
 
 def _gnome_source():

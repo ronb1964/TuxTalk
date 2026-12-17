@@ -1,7 +1,7 @@
 """Reading and writing GNOME's settings through the gsettings command: its
 shortcuts (gnome_shortcuts) and IBus's, the extension lists
-(gnome_extensions) and the window keybindings the hotkey test clears
-(gnome_keybindings)."""
+(gnome_extensions), the window keybindings the hotkey test clears
+(gnome_keybindings) and the input sources (keyboard_layout)."""
 import subprocess
 
 from .logger import setup_logger
@@ -11,12 +11,19 @@ logger = setup_logger(__name__)
 READ_TIMEOUT_S = 2
 
 
+def output(*args: str, timeout: float = READ_TIMEOUT_S, errors: str = "replace") -> str:
+    """What `gsettings` prints for *args*. Raises OSError or SubprocessError
+    when it can't say (no gsettings, an unknown schema, too slow: a
+    CalledProcessError carries gsettings' reason), and with errors="strict"
+    UnicodeDecodeError for a value that couldn't be written back as it was."""
+    return subprocess.run(["gsettings", *args], capture_output=True, text=True,
+                          errors=errors, timeout=timeout, check=True).stdout
+
+
 def read(*args: str) -> str:
-    """What `gsettings` prints for *args*; "" when it can't say (no gsettings,
-    an unknown schema, too slow)."""
+    """What `gsettings` prints for *args*; "" when it can't say, logged."""
     try:
-        return subprocess.run(["gsettings", *args], capture_output=True, text=True,
-                              errors="replace", timeout=READ_TIMEOUT_S, check=True).stdout
+        return output(*args)
     except (OSError, subprocess.SubprocessError) as e:
         logger.info(f"gsettings {' '.join(args)} gave no answer: {e}")
         return ""
