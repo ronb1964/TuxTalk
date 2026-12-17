@@ -77,7 +77,8 @@ def _version_or_unknown(version):
 
 
 # The bus name that reports the focus on each desktop: on GNOME any other
-# program could take KWin's free name, and on KDE GNOME Shell's.
+# program could take KWin's free name, and on KDE GNOME Shell's. Elsewhere
+# neither reports, and both names are free to take.
 _REPORTERS = {"gnome": ("org.gnome.Shell",), "kde": ("org.kde.KWin",)}
 
 
@@ -331,8 +332,7 @@ class TuxTalkDBusService(dbus.service.Object):
         None is a call from inside this process, never over the bus."""
         if sender is None or sender == self._focus_reporter:
             return True
-        for name in _REPORTERS.get(desktop_detect.get_desktop_environment(),
-                                   ("org.gnome.Shell", "org.kde.KWin")):
+        for name in _REPORTERS.get(desktop_detect.get_desktop_environment(), ()):
             try:
                 if sender == self.bus.get_name_owner(name):
                     self._focus_reporter = sender

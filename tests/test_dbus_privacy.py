@@ -64,13 +64,16 @@ def test_only_gnome_shell_clears_recent_dictations(monkeypatch):
     assert cleared == [True]
 
 
-@pytest.mark.parametrize("shell, kwin, reporter", [(SHELL, None, SHELL), (None, KWIN, KWIN)],
+@pytest.mark.parametrize("desktop, shell, kwin, reporter",
+                         [("gnome", SHELL, None, SHELL), ("kde", None, KWIN, KWIN)],
                          ids=["GNOME Shell", "KWin"])
-def test_only_the_desktop_says_which_window_has_the_focus(monkeypatch, shell, kwin, reporter):
+def test_only_the_desktop_says_which_window_has_the_focus(monkeypatch, desktop, shell, kwin,
+                                                          reporter):
     """A focus report names the window Enter and pastes go to, and whether
     it's a terminal: another program could name a harmless one."""
     from tuxtalk import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: desktop)
     service = _service(shell, kwin)
     service.SetFocusedWindow("org.kde.konsole", "7", "", sender=reporter)
     service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=":1.42")
@@ -100,3 +103,16 @@ def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):
     service.SetFocusedWindow("org.kde.konsole", "7", "", sender=SHELL)
     service.SetFocusedWindow("org.kde.kwrite", "8", "", sender=":1.42")
     assert tuple(dbus_service._focus) == ("org.kde.konsole", "7", "")
+
+
+def test_where_neither_desktop_reports_no_one_holding_their_names_does(monkeypatch):
+    """On Cinnamon, say, both names are free for any program to take."""
+    from tuxtalk import dbus_service
+    monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
+    monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment",
+                        lambda: "cinnamon")
+    before = tuple(dbus_service._focus)
+    service = _service(":1.42", kwin=":1.43")
+    service.SetFocusedWindow("org.kde.konsole", "7", "", sender=":1.42")
+    service.SetFocusedWindow("org.kde.konsole", "7", "", sender=":1.43")
+    assert tuple(dbus_service._focus) == before
