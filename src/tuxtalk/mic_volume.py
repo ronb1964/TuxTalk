@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from .logger import setup_logger
-from .sound_tools import PACTL_PERCENT, WPCTL_VOLUME, run_sound_tool
+from .sound_tools import read_percent, run_sound_tool, volume_value
 
 logger = setup_logger(__name__)
 
@@ -43,7 +43,8 @@ def list_sources():
                                 env={**os.environ, "LC_ALL": "C"})
         if result.returncode == 0:
             return parse_pactl_sources(result.stdout)
-    except Exception as e:
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        # ValueError: pactl's JSON cut short or malformed.
         logger.warning(f"Could not list audio sources: {e}")
     return []
 
@@ -109,19 +110,16 @@ def get_volume(source=DEFAULT_SOURCE):
     """*source*'s volume in percent, or None when neither wpctl nor pactl
     can tell. wpctl knows only the default, by name; a named source goes
     to pactl."""
-    if source == DEFAULT_SOURCE:
-        out = run_sound_tool(["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"])
-        if out and (found := WPCTL_VOLUME.search(out)):
-            return round(float(found.group(1)) * 100)
-    out = run_sound_tool(["pactl", "get-source-volume", source])
-    if out and (found := PACTL_PERCENT.search(out)):
-        return int(found.group(1))
-    return None
+    if source == DEFAULT_SOURCE and (
+            found := read_percent(["wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@"])) is not None:
+        return found
+    return read_percent(["pactl", "get-source-volume", source])
 
 
 def set_volume(percent, source=DEFAULT_SOURCE) -> bool:
     """Set *source*'s volume to *percent*; False when neither tool did."""
-    if source == DEFAULT_SOURCE and run_sound_tool(
-            ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", f"{percent / 100}"]) is not None:
+    if source == DEFAULT_SOURCE and run_sound_tool(["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@",
+                                                    volume_value("wpctl", percent)]) is not None:
         return True
-    return run_sound_tool(["pactl", "set-source-volume", source, f"{percent}%"]) is not None
+    return run_sound_tool(["pactl", "set-source-volume", source,
+                           volume_value("pactl", percent)]) is not None

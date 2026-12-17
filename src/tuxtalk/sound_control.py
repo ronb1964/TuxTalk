@@ -11,7 +11,7 @@ import shutil
 from . import command_notices, keyboard_output
 from .command_phrases import SoundRequest
 from .logger import setup_logger
-from .sound_tools import PACTL_PERCENT, WPCTL_VOLUME, run_sound_tool
+from .sound_tools import read_percent, run_sound_tool, volume_value
 
 logger = setup_logger(__name__)
 
@@ -41,21 +41,14 @@ def _tools() -> tuple:
 def output_volume(tool: str) -> int | None:
     """The default output's level in percent, through *tool*; None when it
     can't tell."""
-    if tool == "wpctl":
-        out = run_sound_tool(["wpctl", "get-volume", _WPCTL_SINK])
-        found = out and WPCTL_VOLUME.search(out)
-        return round(float(found.group(1)) * 100) if found else None
-    out = run_sound_tool(["pactl", "get-sink-volume", _PACTL_SINK])
-    found = out and PACTL_PERCENT.search(out)
-    return int(found.group(1)) if found else None
+    return read_percent(["wpctl", "get-volume", _WPCTL_SINK] if tool == "wpctl"
+                        else ["pactl", "get-sink-volume", _PACTL_SINK])
 
 
 def _set_volume(tool: str, percent: int) -> bool:
-    if tool == "wpctl":
-        cmd = ["wpctl", "set-volume", _WPCTL_SINK, f"{percent / 100:.2f}"]
-    else:
-        cmd = ["pactl", "set-sink-volume", _PACTL_SINK, f"{percent}%"]
-    return run_sound_tool(cmd) is not None
+    sink = _WPCTL_SINK if tool == "wpctl" else _PACTL_SINK
+    verb = "set-volume" if tool == "wpctl" else "set-sink-volume"
+    return run_sound_tool([tool, verb, sink, volume_value(tool, percent)]) is not None
 
 
 def _set_mute(tool: str, muted: bool) -> bool:

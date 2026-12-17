@@ -1,5 +1,6 @@
-"""Asking PipeWire (wpctl) or PulseAudio (pactl) about volumes, for the
-microphone's (mic_volume, microphones) and the output's (sound_control)."""
+"""Running PipeWire's wpctl and PulseAudio's pactl: volumes for the
+microphone's (mic_volume) and the output's (sound_control), and the
+sources microphones and mic_volume list."""
 import re
 import subprocess
 
@@ -31,3 +32,19 @@ def run_sound_tool(cmd):
                        f"{result.stderr.strip()[:200]}")
         return None
     return result.stdout
+
+
+def read_percent(cmd) -> int | None:
+    """The volume in percent that *cmd* (wpctl get-volume, or pactl's
+    get-sink-volume or get-source-volume) prints; None when it can't tell."""
+    out = run_sound_tool(cmd)
+    if cmd[0] == "wpctl":
+        found = out and WPCTL_VOLUME.search(out)
+        return round(float(found.group(1)) * 100) if found else None
+    found = out and PACTL_PERCENT.search(out)
+    return int(found.group(1)) if found else None
+
+
+def volume_value(tool: str, percent: int) -> str:
+    """*percent* as *tool*'s set-volume takes it: wpctl a fraction, pactl a percentage."""
+    return f"{percent / 100:.2f}" if tool == "wpctl" else f"{percent}%"
