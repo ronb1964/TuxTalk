@@ -660,16 +660,20 @@ def _specs_within_limit(dictation_keys, letters, shortcuts) -> list[str]:
     """The WATCH specs for *dictation_keys* (hold, toggle; with their
     combo *letters*), Esc and *shortcuts* ((name, combo) each). The helper
     refuses a whole WATCH with too many shortcuts, and then reports no key
-    at all: the last shortcuts listed are left out until it fits."""
+    at all: the last shortcuts listed are left out until it fits, and the
+    user is told."""
     from .hotkey_helper import MAX_COMBOS
     from .hotkey_helper_client import watch_specs
-    shortcuts = list(shortcuts)
+    shortcuts, left_out = list(shortcuts), False
     while True:
         specs = watch_specs(*dictation_keys, ecodes.KEY_ESC,
                             [combo for _, combo in shortcuts], letters)
         if sum(_helper_counts_it(spec) for spec in specs) <= MAX_COMBOS:
+            if left_out:
+                notices.warn_shortcut_left_out()
             return specs
         what, _ = shortcuts.pop()
+        left_out = True
         logger.warning(f"The {what} shortcut won't work with the hotkey helper: it "
                        f"watches {MAX_COMBOS} shortcuts at most, dictation keys included")
 

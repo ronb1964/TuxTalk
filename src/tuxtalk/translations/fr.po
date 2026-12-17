@@ -10753,3 +10753,11 @@ msgstr "Trois applications correspondent : {names}."
 #, python-brace-format
 msgid "Several apps fit: {names}."
 msgstr "Plusieurs applications correspondent : {names}."
+
+#: notices.py
+msgid "A TuxTalk shortcut is off"
+msgstr "Un raccourci de TuxTalk est désactivé"
+
+#: notices.py
+msgid "The hotkey helper watches 4 key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgstr "L'assistant de raccourcis surveille au plus 4 combinaisons de touches, vos touches de dictée comprises. Donnez une seule touche à la dictée, ou désactivez un raccourci, dans Préférences → Dictée."

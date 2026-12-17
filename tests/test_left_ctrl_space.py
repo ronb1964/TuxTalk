@@ -238,17 +238,23 @@ def test_the_helper_is_asked_for_space_only_under_left_ctrl(tmp_path):
     assert "L:57" in kb.specs and "57" not in kb.specs
 
 
-def test_too_many_shortcuts_for_the_helper_drop_the_last_not_every_key(tmp_path):
+def test_too_many_shortcuts_for_the_helper_drop_the_last_not_every_key(tmp_path, monkeypatch):
     """The helper refuses a whole WATCH over its limit and then reports no
     key, F8 included: Left Ctrl+Space with the three shortcuts and the wake
-    word's pause key is one too many, so the pause key is left out."""
+    word's pause key is one too many, so the pause key is left out, and
+    the user is told: only the log said so, and the key did nothing."""
+    from tuxtalk import notices
     from tuxtalk.hotkey_helper import MAX_COMBOS
+    told = []
+    monkeypatch.setattr(notices, "warn_shortcut_left_out", lambda: told.append(True))
     kb = helper(tmp_path)
     shortcut = ({"CTRL", "ALT"}, ecodes.KEY_H)
     hotkeys._helper_watch([kb], SPACE, F9, shortcut, ({"CTRL", "ALT"}, ecodes.KEY_V),
                           ({"CTRL", "ALT"}, ecodes.KEY_P), ({"CTRL", "ALT"}, ecodes.KEY_W))
     assert "L:57" in kb.specs and sum(":" in spec for spec in kb.specs) == MAX_COMBOS
-    assert f"CA:{ecodes.KEY_W}" not in kb.specs
+    assert f"CA:{ecodes.KEY_W}" not in kb.specs and told == [True]
+    hotkeys._helper_watch([kb], SPACE, F9, shortcut, None, None)
+    assert told == [True], "said only when one is left out"
 
 
 # --- what typing waits for -----------------------------------------------------------
