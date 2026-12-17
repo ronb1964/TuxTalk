@@ -430,6 +430,14 @@ def test_a_lone_surrogate_in_the_file_doesnt_stop_dictation(monkeypatch):
     assert history.get_entries() == ["hello there", "kept"]
 
 
+def test_text_the_list_cant_carry_is_left_out_of_a_new_entry(monkeypatch):
+    """An AI's JSON answer can hold "\\ud800": saved, its digest then raised."""
+    monkeypatch.setattr(history, "_came_back", {})
+    history.add_entry("hello\ud800 there\0")
+    history.add_older("older\ud800 one", lambda: True, 0)
+    assert history.get_entries() == ["hello there", "older one"]
+
+
 def test_a_list_nested_too_deep_to_read_is_started_afresh():
     with open(history.history_path(), "w") as f:
         f.write("[" * 100000 + "]" * 100000)

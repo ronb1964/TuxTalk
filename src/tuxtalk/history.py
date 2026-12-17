@@ -132,11 +132,12 @@ def _read_entries():
             entries = json.load(f)
     except FileNotFoundError:
         return []
+    # The tray reads it each time its menu opens: each failure is said once.
     except (ValueError, RecursionError):     # RecursionError: nested too deep to read
-        logger.warning("Recent Dictations: the list was damaged; starting it afresh")
+        if _failures.failed("read", "damaged"):
+            logger.warning("Recent Dictations: the list was damaged; starting it afresh")
         return []
     except OSError as e:
-        # The tray reads it each time its menu opens: said once, not each time.
         if _failures.failed("read", e.strerror):
             logger.error(f"Recent Dictations: the list couldn't be read ({e.strerror})")
         return None
@@ -150,8 +151,9 @@ def _read_entries():
 
 def _clean(text):
     """*text* as kept: a spoken "new line" as a real newline, so the copied
-    text pastes the way it was meant to look."""
-    return (text or "").replace(LINE_BREAK, "\n").strip()
+    text pastes the way it was meant to look, without what the list can't
+    carry (_UNUSABLE: an AI's answer can hold an escaped lone surrogate)."""
+    return _UNUSABLE.sub("", (text or "").replace(LINE_BREAK, "\n")).strip()
 
 
 def add_entry(text, replaces=None):
