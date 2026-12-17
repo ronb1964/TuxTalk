@@ -93,10 +93,13 @@ def _fold_log(new, old, done):
         try:
             if os.path.exists(dst):
                 # One file by two names (a hard link): appended to itself,
-                # it would grow until the disk is full.
+                # it would grow until the disk is full. The new name alone
+                # goes, so the folder can.
                 if not os.path.samefile(src, dst):
                     with open(src, "rb") as read, open(dst, "ab") as append:
                         shutil.copyfileobj(read, append)
+                    os.remove(src)
+                elif not os.path.islink(src) and not os.path.islink(dst):
                     os.remove(src)
                 continue
             try:

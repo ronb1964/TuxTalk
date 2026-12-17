@@ -334,6 +334,8 @@ def test_one_log_by_two_names_isnt_appended_to_itself(tmp_path):
     rm.migrate(home=h)
     with open(f"{h}/.config/talktype/tuxtalk.log") as fh:
         assert fh.read() == "one log\n"
+    # And the settings still moved: the link's name left behind stopped it.
+    assert os.path.isfile(f"{h}/.config/tuxtalk/config.toml")
 
 
 def test_a_link_in_the_new_folder_isnt_taken_for_a_log_tuxtalk_made(tmp_path):
