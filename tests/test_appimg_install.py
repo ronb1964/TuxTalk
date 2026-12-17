@@ -119,6 +119,21 @@ def test_an_install_appimg_can_update_gets_the_update_command_alone(home):
         "appimg update tuxtalk")
 
 
+@pytest.mark.parametrize("slug, used", [
+    ("tux-talk_2.0", "tux-talk_2.0"),
+    ("tuxtalk; rm -rf ~", "tuxtalk"),
+    ("tux talk", "tuxtalk"),
+    ("--all", "tuxtalk"),
+])
+def test_the_update_command_carries_only_a_slug_of_appimgs_shape(home, slug, used):
+    """It's pasted into a terminal: a hand-edited slug can't add a command."""
+    binary, entry, _copy = home
+    entry.write_text(_appimg_entry(binary, "X-AppImg-UpdateInfo=gh-releases-zsync|a|b|latest|c\n")
+                     .replace("X-AppImg-Slug=tuxtalk", f"X-AppImg-Slug={slug}"))
+    assert update_ui.get_update_guidance("appimage", "0.29.0")["command"] == (
+        f"appimg update {used}")
+
+
 def test_another_appimage_beside_an_appimg_install_isnt_taken_for_it(home, tmp_path,
                                                                     monkeypatch):
     """A download run while appimg keeps another copy: TuxTalk's own update
