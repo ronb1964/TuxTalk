@@ -240,6 +240,7 @@ def _discard(run, app, question):
 # Typed into the editor as its unsaved change: letters no label or menu of
 # an editor holds, so finding them in its text means they arrived.
 UNSAVED = "zqxj"
+FIRST_START_TIP = "Tip of the Day"
 
 
 def _focused_title(run, app):
@@ -262,6 +263,12 @@ def _unsaved_change(run, app):
     when the first typing showed no change."""
     if not _in_front(run, app):
         return f"{app}'s window couldn't be given the focus to type a line into it"
+    # LibreOffice's first start opens its Tip of the Day over the document
+    # a moment later (Kubuntu), and takes the keys.
+    if app.startswith("soffice") and _until(
+            3, lambda: _focused_title(run, app).startswith(FIRST_START_TIP)):
+        run.vm.tap("esc")
+        time.sleep(1)
     for new_document in (False, True):
         if new_document:
             run.vm.tap("ctrl", "n")
