@@ -14,6 +14,8 @@ WELCOME = "Welcome to TuxTalk!"
 # package installs it system-wide (the AUR's).
 TUXTALK_APPS = ("tuxtalk", "io.github.ronb1964.TuxTalk")
 A11Y_QUESTION = "Let dictation fit into your sentences?"
+# The practice run's window title (tours.txt).
+FIRST_DICTATION = "Your first dictation"
 FLAGS = re.compile("[\U0001F1E6-\U0001F1FF]")   # regional-indicator letters make flag emoji
 
 
@@ -268,6 +270,13 @@ def ready(run):
     question = ("ready with the accessibility question unanswered, then Not Now" if asked
                 else "no accessibility question: the desktop's switch is on already")
     seen = f"Dictation service ready; {question}"
+    # Its box is ticked on the Ready screen: the practice run opens once
+    # dictation is on. Left open, it took the words of every check after
+    # it whose window opened behind it (xed on Cinnamon).
+    if run.vm.ui("click", "button", "Close", FIRST_DICTATION, timeout=30) is None:
+        problems.append(f"{FIRST_DICTATION} never opened, with its box ticked")
+    else:
+        seen += f"; {FIRST_DICTATION} opened, and was closed"
     if not run.vm.spec.tray:
         problem, shot = _menu_window(run, mark)
         if problem:
