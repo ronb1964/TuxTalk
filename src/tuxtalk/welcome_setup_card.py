@@ -118,6 +118,7 @@ class SetupCard(Gtk.Box):
         # No summary beside the button: the card above says how it's set.
         fold = self.options_fold = ui_style.Fold(tr("Change language, model or graphics card"),
                                                  tr("Hide language, model and graphics card"),
+                                                 tr("Language, model and graphics card"),
                                                  on_toggle=self._on_options_toggled)
         other = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         other.pack_start(self._build_language_row(), False, False, 0)

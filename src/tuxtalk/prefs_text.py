@@ -74,7 +74,7 @@ class TextTab(Tab):
         # Each of these already does the sensible thing; they're here for the
         # day something looks off.
         fine_fold = fold(page.card(tr("Fine-tuning"), "🎛️"), 0, tr("Show fine-tuning"),
-                         tr("Hide fine-tuning"))
+                         tr("Hide fine-tuning"), tr("Fine-tuning"))
         fine_fold.set_summary(tr("formatting, inserting text, accessibility, privacy, AI"))
         fine = fine_fold.content
         frow = self._fine_formatting(fine, 0)

@@ -12,7 +12,7 @@ from tuxtalk.ui_style import Fold
 
 
 def _window():
-    w = SimpleNamespace(fold=Fold("Show system check", "Hide system check"),
+    w = SimpleNamespace(fold=Fold("Show system check", "Hide system check", "System check"),
                         _system_problems=set())
     w.report = lambda part, ok: SystemCheck.report(w, part, ok)
     w.summary = lambda: w.fold.summary.get_text()

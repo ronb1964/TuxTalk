@@ -20,7 +20,7 @@ SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
 
 def test_the_button_opens_the_settings_and_says_hide():
     opened = []
-    fold = Fold("Show fine-tuning", "Hide fine-tuning", on_toggle=opened.append)
+    fold = Fold("Show fine-tuning", "Hide fine-tuning", "Fine-tuning", on_toggle=opened.append)
     fold.button.clicked()
     assert fold.is_open() and fold.button.get_label() == "Hide fine-tuning"
     fold.button.clicked()
@@ -30,7 +30,7 @@ def test_the_button_opens_the_settings_and_says_hide():
 
 def test_showing_the_window_leaves_it_closed():
     window = Gtk.Window()
-    fold = Fold("Show more shortcuts", "Hide more shortcuts")
+    fold = Fold("Show more shortcuts", "Hide more shortcuts", "More shortcuts")
     fold.content.attach(Gtk.Label(label="Paste Last Dictation:"), 0, 0, 1, 1)
     window.add(fold)
     window.show_all()
@@ -41,13 +41,13 @@ def test_showing_the_window_leaves_it_closed():
 def test_a_screen_reader_hears_the_summary_with_the_button():
     """The dim line beside the button ("⚠ something needs your attention")
     wasn't tied to it, so a screen reader never said it."""
-    fold = Fold("Show system check", "Hide system check")
+    fold = Fold("Show system check", "Hide system check", "System check")
     fold.set_summary("<b>cheat sheet</b> Ctrl+Alt+V")
     assert fold.button.get_accessible().get_description() == "cheat sheet Ctrl+Alt+V"
 
 
 def test_a_warning_beside_the_button_is_not_dimmed():
-    fold = Fold("Show system check", "Hide system check")
+    fold = Fold("Show system check", "Hide system check", "System check")
     fold.set_summary("✓ everything is set up")
     assert fold.summary.get_opacity() < 1
     fold.set_summary("⚠ something needs your attention", dim=False)
@@ -61,8 +61,8 @@ def test_no_window_uses_the_expander_arrow():
 
 def _prefs(config):
     w = SimpleNamespace(config=config)
-    w.shortcuts_fold = Fold("Show more shortcuts", "Hide more shortcuts")
-    w.position_fold = Fold("Show fine position", "Hide fine position")
+    w.shortcuts_fold = Fold("Show more shortcuts", "Hide more shortcuts", "More shortcuts")
+    w.position_fold = Fold("Show fine position", "Hide fine position", "Fine position")
     return w
 
 

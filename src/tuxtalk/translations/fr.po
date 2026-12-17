@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:08-0500\n"
+"POT-Creation-Date: 2026-12-16 20:12-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4364,6 +4364,10 @@ msgid "Hide more shortcuts"
 msgstr "Masquer les autres raccourcis"
 
 #: prefs_dictation.py
+msgid "More shortcuts"
+msgstr "Autres raccourcis"
+
+#: prefs_dictation.py
 msgid "Commands cheat sheet:"
 msgstr "Aide-mémoire des commandes :"
 
@@ -4802,6 +4806,10 @@ msgstr ""
 #: prefs_indicator.py
 msgid "Show fine position"
 msgstr "Afficher le réglage fin"
+
+#: prefs_indicator.py
+msgid "Fine position"
+msgstr "Réglage fin"
 
 #: prefs_indicator.py
 msgid "Hide fine position"
@@ -5308,6 +5316,10 @@ msgstr "Changer de modèle ou d'appareil"
 #: prefs_speech.py
 msgid "Hide model and device"
 msgstr "Masquer le modèle et l'appareil"
+
+#: prefs_speech.py
+msgid "Model and device"
+msgstr "Modèle et appareil"
 
 #: prefs_speech.py
 msgid "What works with what?"
@@ -5903,7 +5915,7 @@ msgstr "La dictée n'a pas redémarré"
 msgid "Use Restart Service in the tray menu to start it with the restored settings."
 msgstr "Utilisez Redémarrer le service dans le menu de la barre système pour la lancer avec les réglages restaurés."
 
-#: prefs_system.py uinput_helper.py
+#: prefs_system.py prefs_system_check.py uinput_helper.py
 msgid "System check"
 msgstr "Vérification du système"
 
@@ -7272,6 +7284,10 @@ msgid "Hide Type at pause"
 msgstr "Masquer Écrire à chaque pause"
 
 #: prefs_type_at_pause.py
+msgid "Type at pause"
+msgstr "Écrire à chaque pause"
+
+#: prefs_type_at_pause.py
 msgid "While you talk"
 msgstr "Pendant que vous parlez"
 
@@ -7409,6 +7425,10 @@ msgstr "Régler le mot d'activation"
 #: prefs_wake_words.py
 msgid "Hide wake word settings"
 msgstr "Masquer les réglages du mot d'activation"
+
+#: prefs_wake_words.py
+msgid "Wake word settings"
+msgstr "Réglages du mot d'activation"
 
 #: prefs_wake_words.py
 msgid "What you say to start dictating."
@@ -10791,6 +10811,10 @@ msgstr "Changer de langue, de modèle ou de carte graphique"
 #: welcome_setup_card.py
 msgid "Hide language, model and graphics card"
 msgstr "Masquer la langue, le modèle et la carte graphique"
+
+#: welcome_setup_card.py
+msgid "Language, model and graphics card"
+msgstr "Langue, modèle et carte graphique"
 
 #: welcome_setup_card.py
 msgid "More models (Tiny, Base, Medium) are in Preferences."

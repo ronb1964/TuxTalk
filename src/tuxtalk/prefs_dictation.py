@@ -321,7 +321,7 @@ class DictationTab(Tab):
         work out of the box, so they stay folded and the card shows only the
         keys people dictate with."""
         self.shortcuts_fold = fold(grid, row, tr("Show more shortcuts"),
-                                             tr("Hide more shortcuts"))
+                                             tr("Hide more shortcuts"), tr("More shortcuts"))
         shortcuts = self.shortcuts_fold.content
 
         label = Gtk.Label(label=tr("Commands cheat sheet:"), xalign=0)

@@ -184,7 +184,8 @@ class SpeechSection(Tab):
         """Fill the Speech model card *grid* and the *language* card."""
         row = self._build_status(grid, 0)
         # No summary: the bold line above already says how it's set.
-        setup = fold(grid, row, tr("Change model or device"), tr("Hide model and device")).content
+        setup = fold(grid, row, tr("Change model or device"), tr("Hide model and device"),
+                     tr("Model and device")).content
         # Which models run on which device: too many combinations to remember.
         compat_btn = Gtk.Button(label=tr("What works with what?"))
         compat_btn.set_halign(Gtk.Align.START)

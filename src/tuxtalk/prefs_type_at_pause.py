@@ -107,7 +107,8 @@ class TypeAtPause(Tab):
 
         # Several settings, so a fold with their values beside its button (one
         # setting would sit by its tickbox, like Power Saving's minutes).
-        self.tap_fold = fold(grid, row, tr("Adjust Type at pause"), tr("Hide Type at pause"))
+        self.tap_fold = fold(grid, row, tr("Adjust Type at pause"), tr("Hide Type at pause"),
+                             tr("Type at pause"))
         self.tap_fold.set_no_show_all(True)     # shown only with Type at pause
         # Hiding the settings hides the test's meter, so the test stops.
         self.tap_fold.button.connect(

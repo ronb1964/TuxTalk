@@ -114,14 +114,15 @@ def show_all_of(widget):
     widget.set_no_show_all(True)
 
 
-def fold(grid, row, show_label, hide_label):
+def fold(grid, row, show_label, hide_label, title):
     """A closed Fold across *grid* at *row*, for settings most people never
-    need; fill its .content. Opened, it scrolls its settings into view."""
+    need, named *title* in search; fill its .content. Opened, it scrolls its
+    settings into view."""
     def toggled(opening):
         if opening:
             # After the slide-down, so its full height is known.
             scroll_into_view(folded.revealer, folded.revealer.get_transition_duration() + 60)
-    folded = Fold(show_label, hide_label, on_toggle=toggled)
+    folded = Fold(show_label, hide_label, title, on_toggle=toggled)
     folded.set_margin_top(6)
     grid.attach(folded, 0, row, 2, 1)
     return folded

@@ -58,7 +58,8 @@ class WakeWords(Tab):
             grid.attach(missing, 0, row, 2, 1)
             row += 1
 
-        self.wake_fold = fold(grid, row, tr("Adjust wake word"), tr("Hide wake word settings"))
+        self.wake_fold = fold(grid, row, tr("Adjust wake word"), tr("Hide wake word settings"),
+                              tr("Wake word settings"))
         self.wake_fold.set_no_show_all(True)     # shown only while ticked
         row += 1
         self._build_settings(self.wake_fold.content)

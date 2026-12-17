@@ -276,7 +276,7 @@ class IndicatorSettings(Tab):
         """The offsets from the chosen position and Reset to 0. So rarely
         wanted that they're in a closed fold."""
         self.position_fold = fold(grid, row, tr("Show fine position"),
-                                            tr("Hide fine position"))
+                                            tr("Hide fine position"), tr("Fine position"))
         fine = self.position_fold.content
         across = self._offset_row(fine, 0, tr("Horizontal offset (pixels):"),
                                   "indicator_offset_x", tr("+ moves it right, − moves it left"))

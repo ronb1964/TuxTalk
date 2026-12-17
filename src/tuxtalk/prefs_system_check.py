@@ -202,7 +202,8 @@ class SystemCheck(Tab):
         # The graphics card, typing and GNOME extension status. Closed while
         # all is well; it opens and says so when something needs fixing
         # (report).
-        self.fold = fold(grid, row, tr("Show system check"), tr("Hide system check"))
+        self.fold = fold(grid, row, tr("Show system check"), tr("Hide system check"),
+                         tr("System check"))
         check = self.fold.content
         self._system_problems = set()
         self.report(None, True)
