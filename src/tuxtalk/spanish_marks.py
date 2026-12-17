@@ -11,7 +11,8 @@ import re
 
 from .said_marks import MarkWords, address_joiner, phrases
 
-# "guion bajo" is the underscore: left as words.
+# "guion bajo" is the underscore, in an address.
+_ES_UNDERSCORE = r"gui[oó]n\s+bajo"
 _ES_HYPHEN = r"gui[oó]n(?!\s+bajo\b)"
 _ES_MARK = (rf"coma|punto(?:\s+y\s+(?:coma|aparte|seguido)|\s+final)?|dos\s+puntos|{_ES_HYPHEN}|"
             r"nuev[oa]\s+(?:l[ií]nea|p[aá]rrafo)|salto\s+de\s+l[ií]nea|puntos\s+suspensivos")
@@ -25,8 +26,9 @@ _ES_NUMBER = (r"cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|on
               r"trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|"
               r"ochenta|noventa|cien|ciento|mil")
 # Every mark phrase "la palabra" can type as words, the opening and closing ones too.
-_ES_LITERAL_MARK = (_ES_MARK + r"|(?:abre|cierra)\s+(?:interrogaci[oó]n|exclamaci[oó]n|comillas|"
-                    r"par[eé]ntesis)|signo\s+de\s+(?:interrogaci[oó]n|exclamaci[oó]n)")
+_ES_LITERAL_MARK = (_ES_MARK + rf"|{_ES_UNDERSCORE}|(?:abre|cierra)\s+(?:interrogaci[oó]n|"
+                    r"exclamaci[oó]n|comillas|par[eé]ntesis)|"
+                    r"signo\s+de\s+(?:interrogaci[oó]n|exclamaci[oó]n)")
 # "literal coma" types the word, without "literal"; "la palabra coma" keeps
 # "la palabra", which is part of what was said.
 _RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral,?\s+|(\bla\s+palabra\s+))"
@@ -67,6 +69,7 @@ SPANISH = MarkWords(
     )),
     # "juan arroba gmail punto com": an address, not a full stop. "es" is also
     # "is": "Ya terminé punto es hora de irnos" is a full stop and a sentence.
-    join_addresses=address_joiner("arroba", "punto", _ES_HYPHEN,
+    join_addresses=address_joiner("arroba", "punto",
+                                  {"-": _ES_HYPHEN, "_": _ES_UNDERSCORE},
                                   r"com|es|org|net|mx|ar|co|cl|pe|io|edu|info|dev", "es"),
 )

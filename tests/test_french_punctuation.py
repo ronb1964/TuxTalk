@@ -116,7 +116,15 @@ def test_literal_types_the_word_itself_and_le_mot_keeps_its_words():
      "Écris à jean-paul@sanstiret.fr."),
     # "tiret bas" is the underscore, and "un tiret" before a name a word.
     ("Écris tiret bas ici", "Écris tiret bas ici."),
-    ("jean tiret bas dupont arobase gmail point com", "Jean tiret bas dupont@gmail.com."),
+    ("jean tiret bas dupont arobase gmail point com", "jean_dupont@gmail.com."),
+    ("Jean tiret Du arobase exemple point fr", "Jean-Du@exemple.fr."),
+    ("al arobase exemple point fr", "al@exemple.fr."),
+    ("Écris littéral tiret bas ici", "Écris tiret bas ici."),
+    ("Écris sans trait d'union ici", "Écris sans trait d'union ici."),
+    ("Mettez un trait d'union pierre arobase gmail point fr",
+     "Mettez un trait d'union pierre@gmail.fr."),
+    ("Traduire mot a mot virgule puis relire", "Traduire mot a mot, puis relire."),
+    ("Écris le deuxième mot point", "Écris le deuxième mot."),
     ("Mettez un tiret pierre arobase gmail point fr", "Mettez un tiret pierre@gmail.fr."),
     ("Mettez un tiret entre les deux", "Mettez un tiret entre les deux."),
 ])

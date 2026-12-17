@@ -22,8 +22,8 @@ sending half a sentence can't be taken back (auto_send).
 
 import re
 
+from .french_marks import MOT_ALONE
 from .logger import setup_logger
-from .french_marks import MOT
 from .normalize import LITERAL_REPLACEMENTS, WOERTLICH
 
 logger = setup_logger(__name__)
@@ -91,7 +91,7 @@ _SPANISH_TRAILING = re.compile(
     r"(?P<key>intro|enter|tabulador|tab)[\s.!?,]*$",
     re.IGNORECASE)
 # French: "appuie sur entrée", "appuyez sur la touche tabulation".
-_FRENCH_LITERAL = rf"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots|{MOT})"
+_FRENCH_LITERAL = rf"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots|{MOT_ALONE})"
 _FRENCH_TRAILING = re.compile(
     rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_FRENCH_LITERAL},?\s+)?"
     r"(?:appuie|appuyez|appuyer|tape|tapez),?\s+(?:sur\s+)?(?:la\s+touche\s+)?"
