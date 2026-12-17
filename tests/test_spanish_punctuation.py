@@ -31,6 +31,9 @@ from tuxtalk.normalize import LINE_BREAK, normalize_text
     ("visita google punto com", "Visita google.com."),
     ("Es lo mismo punto", "Es lo mismo."),
     ("3 coma 5 grados", "3,5 grados."),       # a decimal said with digits
+    # A chain of them is a list, not a decimal.
+    ("Uno coma dos coma tres", "Uno, dos, tres."),
+    ("Los números son cinco coma seis coma siete", "Los números son cinco, seis, siete."),
 ])
 def test_spanish_marks_and_breaks_are_typed(said, typed):
     assert normalize_text(said, lang="es") == typed

@@ -31,8 +31,10 @@ _RE_SPANISH_LITERAL = re.compile(rf"(?:\bliteral,?\s+|(\bla\s+palabra\s+))"
                                  rf"({_ES_LITERAL_MARK})\b", re.IGNORECASE)
 _SPANISH_HOLD = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
     rf"(\b(?:{_ES_DETERMINER})\s+(?:(?:{_ES_ADJECTIVE})\s+)?)({_ES_MARK})\b",
-    # A decimal said in words: "tres coma cinco".
-    rf"(\b(?:{_ES_NUMBER})\s+)(coma)(?=\s+(?:{_ES_NUMBER}|\d))",
+    # A decimal said in words: "tres coma cinco". Not in a chain ("uno coma
+    # dos coma tres"), which is a list.
+    rf"(?<!\bcoma\s)(\b(?:{_ES_NUMBER})\s+)(coma)"
+    rf"(?=\s+(?:{_ES_NUMBER}|\d)\b(?!\s+coma\s+(?:{_ES_NUMBER}|\d)\b))",
     # "coma" the verb ("que coma", "no se lo coma") and the medical word.
     r"(\b(?:que|no|se|lo|le|les|me|te|nos|en|de)\s+)(coma)\b",
     r"(\b(?:en|a|hasta)\s+)(punto)\b",
