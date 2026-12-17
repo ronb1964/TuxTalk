@@ -1,6 +1,7 @@
 """Performance presets: Recommended, Lightest and Battery saver for this
 computer, and applying one (with the Vulkan setup and downloads it needs), a
 mixin of tray.DictationTray. The menu's radio items are tray_menu.py's."""
+from . import language_limit, recommend
 from .i18n import tr
 from .logger import setup_logger
 
@@ -34,7 +35,6 @@ def _gpu_offered():
 def current_presets():
     """The Performance presets for this computer and the languages dictated
     in (recommend.py)."""
-    from . import language_limit, recommend
     from .config import load_config
     cfg = load_config()
     return recommend.presets(language_limit.dictated(cfg), recommend.detect_hardware(cfg))
@@ -125,7 +125,6 @@ class Presets:
             if not run_speed_check(None, model):
                 # On the processor, use what Recommended means there:
                 # Large-v3 needs a graphics card, so it becomes Small.
-                from . import language_limit, recommend
                 device = "cpu"
                 model = recommend.recommend(language_limit.dictated(load_config()),
                                             recommend.Hardware(None), model=model).model

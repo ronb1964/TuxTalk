@@ -26,6 +26,7 @@ is used instead where it does.
 """
 from . import recommend
 from .i18n import tr
+from .language_codes import locale_language
 from .logger import setup_logger
 from .plain_words import listed
 from .recommend import LANGUAGES
@@ -51,7 +52,6 @@ def chosen_languages(cfg, language) -> frozenset[str] | None:
     """The languages ("en", "de") the user said a dictation by *cfg* is in:
     *language*, its own (None or "": auto-detect's), else *cfg*'s auto-detect
     list; None where auto-detect may pick any language."""
-    from .language_codes import locale_language
     if language:
         return frozenset({locale_language(language)})
     return frozenset(parse(getattr(cfg, "auto_languages", ""))) or None

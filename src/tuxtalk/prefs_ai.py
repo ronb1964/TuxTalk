@@ -7,6 +7,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import ai_download
+from .download_progress_dialog import DownloadTask, run_downloads
 from .i18n import tr
 from .message_box import show_message
 from .prefs_tab import Tab
@@ -56,7 +57,6 @@ class AiSwitch(Tab):
             self._untick(check, key)
             return
 
-        from .download_progress_dialog import DownloadTask, run_downloads
         with self.win.busy():           # as the speech models' downloads
             result = run_downloads(
                 self.window, tr("Downloading the AI"),

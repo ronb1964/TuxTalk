@@ -8,6 +8,8 @@ back (restore_protected).
 """
 import re
 
+from .word_spelling import fix_spelling
+
 
 def _expand_escapes(replacement: str) -> str:
     """Expand the two escapes the Preferences hint documents, and nothing else.
@@ -101,7 +103,6 @@ def apply(text: str, custom_commands: dict[str, str],
     # with TuxTalk in Your Words, Whisper is steered to hear it joined.
     commands = dict(custom_commands)
     if your_words:
-        from .word_spelling import fix_spelling
         for phrase, replacement in custom_commands.items():
             commands.setdefault(fix_spelling(phrase, your_words), replacement)
 

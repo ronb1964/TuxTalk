@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import tours, wake_words
+from . import explain, help_dialog, tours, wake_words
 from .commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
 from .i18n import tr
 from .prefs_ai import ai_model
@@ -59,7 +59,6 @@ class LabsTab(Tab):
 
     def _editing(self, grid):
         """Editing by voice: voice editing, select and move, Show tips again."""
-        from . import explain
         # Voice editing (voice_edit.transcribe_and_edit): the AI that fixes
         # self-corrections rewrites the selected text the way the user says.
         check = self.win.ai.add("voice_editing", LABS_EDIT,
@@ -145,14 +144,13 @@ class LabsTab(Tab):
 
     def _links(self, page):
         """How these work and Send feedback, at the end of Labs."""
-        from .help_dialog import FEEDBACK_URL, show_help_dialog
         labs_links = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         labs_links.set_margin_top(16)
         labs_help = Gtk.Button(label=tr("How these work"))
         labs_help.set_tooltip_text(tr("Open Help at Writing, where Labs starts"))
-        labs_help.connect("clicked", lambda _b: show_help_dialog(tab=tr("Writing")))
+        labs_help.connect("clicked", lambda _b: help_dialog.show_help_dialog(tab=tr("Writing")))
         labs_links.pack_start(labs_help, False, False, 0)
-        labs_feedback = Gtk.LinkButton.new_with_label(FEEDBACK_URL, tr("Send feedback"))
+        labs_feedback = Gtk.LinkButton.new_with_label(help_dialog.FEEDBACK_URL, tr("Send feedback"))
         follow_links(labs_feedback)
         labs_feedback.set_tooltip_text(tr("Tell us how the Labs features work for you "
                                           "(TuxTalk Discussions on GitHub)"))
