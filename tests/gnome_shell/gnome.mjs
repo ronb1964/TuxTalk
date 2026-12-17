@@ -432,6 +432,11 @@ export class Window extends Signals {
         this.minimized = false;
         this.managed = true;    // false once the window is closed: GNOME Shell drops it
         this.frame = {x: 10, y: 20, width: 800, height: 600};
+        this.maximized = false;
+    }
+
+    get_maximized() {
+        return this.maximized ? 3 : 0;
     }
 
     get_compositor_private() {
@@ -500,6 +505,7 @@ export class Window extends Signals {
 
     unmaximize(flags) {
         shell.unmaximized.push([this.id, flags]);
+        this.maximized = false;
     }
 }
 

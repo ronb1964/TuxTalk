@@ -69,6 +69,7 @@ def test_a_maximized_window_snapped_is_placed_again_at_its_restored_size():
     the window ended half wide in the middle (Ubuntu and Silverblue VMs)."""
     answer, _logs = run(ENABLED + FOCUSED + """
         kwrite.frame = {x: 0, y: 32, width: 1920, height: 1048};
+        kwrite.maximized = true;
         ask('snap left');
         kwrite.frame = {x: 480, y: 100, width: 960, height: 1048};
         kwrite.emit('size-changed');
@@ -101,6 +102,7 @@ def test_a_maximized_window_is_centred_at_its_restored_size():
     centred again once its restored size arrives."""
     answer, _logs = run(ENABLED + FOCUSED + """
         kwrite.frame = {x: 0, y: 32, width: 1920, height: 1048};
+        kwrite.maximized = true;
         const said = ask('center');
         kwrite.frame = {x: 100, y: 100, width: 600, height: 400};
         kwrite.emit('size-changed');
@@ -137,12 +139,54 @@ def test_a_window_centred_at_once_isnt_moved_by_a_resize_right_after():
 
 def test_turning_the_extension_off_stops_the_wait():
     answer, _logs = run(ENABLED + FOCUSED + """
+        kwrite.maximized = true;
         ask('snap left');
         extension.disable();
         kwrite.emit('size-changed');
         t.report([t.shell.placed.length, t.shell.timeouts.length]);
     """)
     assert answer == [1, 0]
+
+
+def test_a_window_snapped_that_wasnt_maximized_keeps_a_resize_right_after():
+    """Nothing to wait for: a resize of the person's own stays."""
+    answer, _logs = run(ENABLED + FOCUSED + """
+        ask('snap left');
+        kwrite.frame = {x: 0, y: 32, width: 1000, height: 1048};
+        kwrite.emit('size-changed');
+        t.report([t.shell.placed, t.shell.timeouts.length]);
+    """)
+    assert answer == [[[5, 0, 32, 960, 1048]], 0]
+
+
+def test_a_window_restored_already_centred_keeps_a_resize_right_after():
+    answer, _logs = run(ENABLED + FOCUSED + """
+        kwrite.frame = {x: 0, y: 32, width: 1920, height: 1048};
+        kwrite.maximized = true;
+        ask('center');
+        kwrite.frame = {x: 660, y: 356, width: 600, height: 400};
+        kwrite.emit('size-changed');
+        kwrite.frame = {x: 660, y: 356, width: 620, height: 400};
+        kwrite.emit('size-changed');
+        t.report(t.shell.placed);
+    """)
+    assert answer == []
+
+
+def test_snapping_another_window_leaves_the_first_ones_wait():
+    """One wait for all windows: the first window's restored size came
+    after the second's snap, and it ended in the middle."""
+    answer, _logs = run(ENABLED + FOCUSED + """
+        const other = t.shell.workspaceWindows[1];
+        kwrite.maximized = true;
+        ask('snap left');
+        t.focus(other);
+        ask('snap right');
+        kwrite.frame = {x: 480, y: 100, width: 960, height: 1048};
+        kwrite.emit('size-changed');
+        t.report(t.shell.placed.map(p => p.slice(0, 2)));
+    """)
+    assert answer == [[5, 0], [8, 960], [5, 0]]
 
 
 def test_snap_moves_the_focused_window_and_no_other():

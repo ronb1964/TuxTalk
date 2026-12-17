@@ -185,73 +185,82 @@ function spanPart(start, size, part) {
 }
 
 // Put the front window *w* in the part of its monitor's work area (the screen
-// without the top bar) that *parts* names (SNAP_PLACES), at that size.
+// without the top bar) that *parts* names (SNAP_PLACES), at that size. Placed
+// again for the whole wait: its own new size can come before or after the
+// restored one.
 function snapWindow(w, parts) {
-    placeUnmaximized(w, () => {
+    placeUnmaximized(w, false, () => {
         const area = w.get_work_area_current_monitor();
         const [x, width] = spanPart(area.x, area.width, parts[0]);
         const [y, height] = spanPart(area.y, area.height, parts[1]);
         const frame = w.get_frame_rect();
         if (frame.x !== x || frame.y !== y || frame.width !== width || frame.height !== height)
             w.move_resize_frame(true, x, y, width, height);
-        return false;       // its own new size comes too, before or after the restored one
     });
     return 'done';
 }
 
-// How long a placed window's restored size is waited for: an unmaximized
-// window's comes within a frame or two; one that wasn't maximized gets none.
+// How long a maximized window's restored size is waited for: it comes within
+// a frame or two.
 const PLACE_AGAIN_MS = 1000;
-let placing = null;
+// Each window waiting for it: {sized, gone, timeout}.
+const placing = new Map();
 
-// Stop placing a window again when its size changes.
-function cancelPlacing() {
-    if (!placing)
+// Stop placing *w* again when its size changes.
+function cancelPlacing(w) {
+    const waiting = placing.get(w);
+    if (!waiting)
         return;
-    const {w, sized, gone, timeout} = placing;
-    placing = null;
-    w.disconnect(sized);
-    w.disconnect(gone);
-    GLib.Source.remove(timeout);
+    placing.delete(w);
+    w.disconnect(waiting.sized);
+    w.disconnect(waiting.gone);
+    GLib.Source.remove(waiting.timeout);
+}
+
+// GNOME 49 replaced get_maximized() with is_maximized().
+function isMaximized(w) {
+    return w.is_maximized ? w.is_maximized() : w.get_maximized() !== 0;
 }
 
 // Unmaximize the front window *w* and run *place* to put it where it goes.
 // Mutter ignores a move of a maximized window, and on Wayland the restored
 // size and place arrive once the app has drawn it, after this returns:
 // placed then, "snap left" ended half wide but centred where the window had
-// been before it was maximized. So *place* runs again at each size change
-// for a moment, until it returns true (at once: no wait); it must do nothing
-// once the window is where it goes.
-function placeUnmaximized(w, place) {
-    cancelPlacing();
+// been before it was maximized. So a window that was maximized is placed
+// again at its size changes for a moment, or only at the first if *once*
+// (a later one is the person's own resize); *place* must do nothing once
+// the window is where it goes. Another window's wait goes on.
+function placeUnmaximized(w, once, place) {
+    cancelPlacing(w);
+    const wasMaximized = isMaximized(w);
     WINDOW_ACTIONS.unmaximize(w);
-    if (place())
+    place();
+    if (!wasMaximized)
         return;
     const sized = w.connect('size-changed', () => {
-        if (place())
-            cancelPlacing();
+        place();
+        if (once)
+            cancelPlacing(w);
     });
-    const gone = w.connect('unmanaged', cancelPlacing);
+    const gone = w.connect('unmanaged', () => cancelPlacing(w));
     const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PLACE_AGAIN_MS, () => {
-        placing = null;
+        placing.delete(w);
         w.disconnect(sized);
         w.disconnect(gone);
         return GLib.SOURCE_REMOVE;
     });
-    placing = {w, sized, gone, timeout};
+    placing.set(w, {sized, gone, timeout});
 }
 
 // Put the front window *w* in the middle of its work area at its own size.
 function centerWindow(w) {
-    placeUnmaximized(w, () => {
+    placeUnmaximized(w, true, () => {
         const area = w.get_work_area_current_monitor();
         const frame = w.get_frame_rect();
         const x = area.x + Math.floor((area.width - frame.width) / 2);
         const y = area.y + Math.floor((area.height - frame.height) / 2);
-        if (frame.x === x && frame.y === y)
-            return false;
-        w.move_frame(true, x, y);
-        return true;        // at its restored size: a later one is the person's own
+        if (frame.x !== x || frame.y !== y)
+            w.move_frame(true, x, y);
     });
     return 'done';
 }
@@ -1219,7 +1228,7 @@ export default class TuxTalkExtension extends Extension {
 
     disable() {
         hiddenByShowDesktop.clear();
-        cancelPlacing();
+        [...placing.keys()].forEach(cancelPlacing);
         if (this._appFocus) {
             this._appFocus.unexport();
             this._appFocus = null;
