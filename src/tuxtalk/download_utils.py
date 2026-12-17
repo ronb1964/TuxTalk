@@ -201,11 +201,14 @@ def _fetch_to_temp(url, dest_path, timeout, cancel_event, progress_hook,
     return tmp_path
 
 
-def file_sha256(path: str) -> str:
-    """The SHA256 of the file at *path*, in hex."""
+def file_sha256(path: str, cancel_event=None) -> str:
+    """The SHA256 of the file at *path*, in hex. Raises InterruptedError
+    once *cancel_event* is set: a model's file takes seconds."""
     sha = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(_CHUNK_SIZE), b""):
+            if cancel_event is not None and cancel_event.is_set():
+                raise InterruptedError("Download cancelled")
             sha.update(chunk)
     return sha.hexdigest()
 

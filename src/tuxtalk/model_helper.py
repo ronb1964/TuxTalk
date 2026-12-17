@@ -421,15 +421,7 @@ def _check_download(repo, filename, path, cancel_event):
     so that it is never loaded and the next try fetches it again. A check
     cut short (InterruptedError, OSError) leaves the file and its owed mark
     (download_utils.set_check_owed), so it isn't loaded either."""
-    import hashlib
-    expected = _HUB_SHA256[(repo, filename)]
-    sha = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            if cancel_event.is_set():
-                raise InterruptedError("Download cancelled")
-            sha.update(chunk)
-    if sha.hexdigest() == expected:
+    if download_utils.file_sha256(path, cancel_event) == _HUB_SHA256[(repo, filename)]:
         return
     # The snapshot's link and the cache's blob it leads to; the same path
     # twice without symlinks (HF_HUB_DISABLE_SYMLINKS). A link leading

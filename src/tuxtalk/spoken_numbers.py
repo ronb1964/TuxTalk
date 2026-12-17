@@ -414,8 +414,8 @@ def _one_and_two(text: str) -> str:
 # A decimal the engine wrote partly in digits ("trois virgule 25"), which
 # text2num leaves split; the spoken marks (french_marks, spanish_marks)
 # kept the word only where it is one, not a list.
-_RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b"),
-                    "es": re.compile(r"\b(\d+) coma (\d+)\b")}
+_RE_DECIMAL_WORD = {"fr": re.compile(r"\b(\d+) virgule (\d+)\b", re.IGNORECASE),
+                    "es": re.compile(r"\b(\d+) coma (\d+)\b", re.IGNORECASE)}
 # "Per cent" in words after a number (group 2), which text2num reads as a
 # hundred ("5 pour 100"). Not after another word: "pour cent euros" is 100
 # of them, "pour cent vingt personnes" 120.
