@@ -16,17 +16,20 @@ import difflib
 import logging
 import math
 import os
+import subprocess
 from dataclasses import dataclass
 
 import gi
 from gi.repository import Gio, GLib
 
-from . import launch_match, xfce_helpers
+from . import launch_env, launch_match, xfce_helpers
 from .launch_match import install_kind, program_name
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
 log = logging.getLogger(__name__)
+# xdg-mime on KDE asks KDE's service cache, which answers at once when warm.
+_XDG_MIME_TIMEOUT_S = 2
 
 
 def _desktop_app_info():
@@ -393,12 +396,34 @@ def default_apps():
 def _desktop_defaults():
     """The desktop's own default apps' ids, as GLib reads them (mimeapps.list)."""
     lookups = {
-        "browser": Gio.AppInfo.get_default_for_uri_scheme("https"),
-        "email": Gio.AppInfo.get_default_for_uri_scheme("mailto"),
+        "browser": default_for_scheme("https"),
+        "email": default_for_scheme("mailto"),
         "files": Gio.AppInfo.get_default_for_type("inode/directory", False),
         "text editor": Gio.AppInfo.get_default_for_type("text/plain", False),
     }
     return {kind: app.get_id() for kind, app in lookups.items() if app}
+
+
+def default_for_scheme(scheme):
+    """The app that opens *scheme* addresses: GLib's default, from
+    mimeapps.list; else xdg-mime's, which on KDE follows KDE's own choice
+    where no list names one, as on a fresh Kubuntu (Firefox). None when
+    neither has one."""
+    info = Gio.AppInfo.get_default_for_uri_scheme(scheme)
+    if info is not None:
+        return info
+    try:
+        app_id = subprocess.run(["xdg-mime", "query", "default", f"x-scheme-handler/{scheme}"],
+                                capture_output=True, text=True, errors="replace",
+                                timeout=_XDG_MIME_TIMEOUT_S,
+                                env=launch_env.clean(os.environ)).stdout.strip()
+    except (OSError, subprocess.SubprocessError) as exc:
+        log.info("Couldn't ask xdg-mime for the %s app: %s", scheme, exc)
+        return None
+    try:
+        return DesktopAppInfo.new(app_id) if app_id.endswith(".desktop") else None
+    except TypeError:       # no such entry: PyGObject's constructor got NULL
+        return None
 
 
 def _app_behind_xfce_launcher(app_id, apps):

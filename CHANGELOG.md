@@ -239,6 +239,9 @@ before 0.15.0, so older entries use that name.
   position only when the TuxTalk extension is on to place it, and
   otherwise says to turn the extension on.
 
+- "Go to" and "web search" find your browser where only KDE names it, as on
+  a fresh Kubuntu, instead of saying there's no browser.
+
 - In the Flatpak, Preferences no longer shows More shortcuts, which the
   desktop's shortcut portal never sets up there, nor the lines under the
   dictation keys it hides; nor do Voice Commands and Recent Dictations

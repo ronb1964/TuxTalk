@@ -174,13 +174,20 @@ def default_browser(monkeypatch, fake_gio):
     """Firefox as the default app for https addresses, as Gio would give it;
     *handler* None: no app is set up for them."""
     from gi.repository import Gio
+    from tuxtalk import app_finder
     state = types.SimpleNamespace(handler=FakeAppInfo(fake_gio.pid, False, fake_gio.launched),
-                                  asked=[])
+                                  asked=[], xdg_mime="")
 
     def default_for(scheme):
         state.asked.append(scheme)
         return state.handler
     monkeypatch.setattr(Gio.AppInfo, "get_default_for_uri_scheme", default_for)
+    # xdg-mime's answer where GLib has none: KDE's own choice.
+    monkeypatch.setattr(app_finder.subprocess, "run",
+                        lambda *a, **k: types.SimpleNamespace(stdout=state.xdg_mime + "\n"))
+    monkeypatch.setattr(app_finder.DesktopAppInfo, "new", lambda app_id: (
+        FakeAppInfo(fake_gio.pid, False, fake_gio.launched) if app_id == state.xdg_mime
+        else None))
     return state
 
 
@@ -213,3 +220,14 @@ def test_an_address_no_app_is_set_up_for_is_false(default_browser, fake_gio, cap
     with caplog.at_level(logging.DEBUG):
         assert app_launcher.open_uri("https://youtube.com") is False
     assert fake_gio.launched == [] and "youtube" not in caplog.text
+
+
+def test_an_address_opens_where_only_kde_names_the_browser(default_browser, fake_gio,
+                                                           fake_systemd):
+    """A fresh Kubuntu has no mimeapps.list: GLib knows no default browser,
+    KDE opens links in Firefox, and "go to" and "web search" said there
+    was no browser."""
+    default_browser.handler = None
+    default_browser.xdg_mime = "firefox_firefox.desktop"
+    assert app_launcher.open_uri("https://youtube.com") is True
+    assert fake_gio.launched[0]["uris"] == ["https://youtube.com"]

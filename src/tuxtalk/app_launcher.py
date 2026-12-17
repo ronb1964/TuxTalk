@@ -13,7 +13,7 @@ import re
 from gi.repository import Gio, GLib
 
 from . import launch_env
-from .app_finder import AppEntry, DesktopAppInfo
+from .app_finder import AppEntry, DesktopAppInfo, default_for_scheme
 from .kwin_focus import DBUS_TIMEOUT_S
 
 log = logging.getLogger(__name__)
@@ -134,7 +134,7 @@ def open_uri(url: str) -> bool:
     True when Gio handed it over. Neither the address nor Gio's message,
     which can quote it, is logged: it is what the user said."""
     scheme = GLib.Uri.peek_scheme(url)
-    info = Gio.AppInfo.get_default_for_uri_scheme(scheme) if scheme else None
+    info = default_for_scheme(scheme) if scheme else None
     if info is None:
         log.info("Couldn't open the address: no app is set up for %s addresses", scheme)
         return False
