@@ -202,15 +202,13 @@ def _gnome_focused(action: str, window: str) -> bool:
     maximizes unbound; close is refused there (refusal: log out). With no
     id for it (the tray didn't say), only close is refused: the others act
     on the focused window as before."""
-    if not window and action != "close":
-        return bool(app_focus.call_extension("WindowAction", "ssb", (action, "", False),
-                                             TIMEOUT_S))
-    try:
-        return bool(app_focus.call_extension("FocusedWindowAction", "ss", (action, window),
-                                             TIMEOUT_S))
-    except dbus.exceptions.DBusException as e:
-        if action == "close" or e.get_dbus_name() not in _NOTHING_THERE:
-            raise
+    if window or action == "close":
+        try:
+            return bool(app_focus.call_extension("FocusedWindowAction", "ss", (action, window),
+                                                 TIMEOUT_S))
+        except dbus.exceptions.DBusException as e:
+            if action == "close" or e.get_dbus_name() not in _NOTHING_THERE:
+                raise
     return bool(app_focus.call_extension("WindowAction", "ssb", (action, "", False), TIMEOUT_S))
 
 

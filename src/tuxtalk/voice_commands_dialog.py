@@ -12,7 +12,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
-from . import cards, commands_cards, commands_reference, desktop_detect, ui_style, window_fit
+from . import cards, commands_cards, commands_reference, ui_style, window_fit
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import close_on_escape
@@ -159,7 +159,7 @@ def _hint_markup():
         return ""
     try:
         from .config import load_config
-        hotkey = desktop_detect.more_shortcut(load_config(), "voice_commands_hotkey")
+        hotkey = getattr(load_config(), "voice_commands_hotkey", "")
     except Exception as e:
         logger.warning(f"Could not read the Voice Commands key from the settings: {e}")
         hotkey = ""

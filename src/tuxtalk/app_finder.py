@@ -394,7 +394,8 @@ def default_apps():
 
 
 def _desktop_defaults():
-    """The desktop's own default apps' ids, as GLib reads them (mimeapps.list)."""
+    """The desktop's own default apps' ids, as GLib reads them (mimeapps.list),
+    and for addresses as xdg-mime does where GLib finds none (default_for_scheme)."""
     lookups = {
         "browser": default_for_scheme("https"),
         "email": default_for_scheme("mailto"),
