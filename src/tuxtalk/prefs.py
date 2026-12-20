@@ -331,11 +331,10 @@ class PreferencesWindow:
         main_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
         # Each tab scrolls on its own (_scrollable_tab).
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        vbox.set_margin_start(20)
-        vbox.set_margin_end(20)
-        vbox.set_margin_top(20)
-        vbox.set_margin_bottom(20)
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        vbox.set_margin_start(12)
+        vbox.set_margin_end(12)
+        vbox.set_margin_top(12)
 
         title = Gtk.Label()
         title.set_markup(tr("<big><b>TuxTalk Preferences</b></big>"))
@@ -345,15 +344,6 @@ class PreferencesWindow:
         self.search = search_box(self.window, self._build_tabs())
         vbox.pack_start(self.search.box, False, False, 0)
         vbox.pack_start(self.search.stack, True, True, 0)
-
-        from . import __version__
-        version_label = Gtk.Label()
-        version_label.set_markup(
-            f'<span size="small" color="#888888">TuxTalk v{__version__}</span>')
-        version_label.set_halign(Gtk.Align.END)
-        version_label.set_margin_top(5)
-        version_label.set_margin_end(5)
-        vbox.pack_start(version_label, False, False, 0)
 
         main_vbox.pack_start(vbox, True, True, 0)
         main_vbox.pack_start(self._button_row(), False, False, 0)
@@ -415,12 +405,13 @@ class PreferencesWindow:
         return notebook
 
     def _button_row(self):
-        """Help, Cancel, Apply and OK, below the tabs so they always show."""
+        """Help, the version, Cancel, Apply and OK, below the tabs so they
+        always show."""
         button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        button_box.set_margin_start(20)
-        button_box.set_margin_end(20)
-        button_box.set_margin_top(10)
-        button_box.set_margin_bottom(15)
+        button_box.set_margin_start(12)
+        button_box.set_margin_end(12)
+        button_box.set_margin_top(8)
+        button_box.set_margin_bottom(12)
 
         help_btn = Gtk.Button(label=tr("Help"))
         help_btn.connect("clicked", self.on_help)
@@ -428,7 +419,12 @@ class PreferencesWindow:
         help_btn.set_tooltip_text(tr("Open TuxTalk help documentation"))
         button_box.pack_start(help_btn, False, False, 0)
 
-        button_box.pack_start(Gtk.Label(), True, True, 0)     # the rest to the right
+        # The version in the space between Help and the rest, not a row of its own.
+        from . import __version__
+        version_label = Gtk.Label()
+        version_label.set_markup(
+            f'<span size="small" color="#888888">TuxTalk v{__version__}</span>')
+        button_box.pack_start(version_label, True, True, 0)
 
         cancel_btn = Gtk.Button(label=tr("Cancel"))
         cancel_btn.connect("clicked", self.on_cancel)
@@ -470,9 +466,9 @@ class PreferencesWindow:
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         # The scrollbar gets its own strip beside the page. Drawn over the
-        # page (overlay scrolling) it would sit inside the 20 px right margin,
-        # up against the dropdowns.
+        # page (overlay scrolling) it would cover the dropdowns' right ends.
         sw.set_overlay_scrolling(False)
+        widget.set_margin_end(10)           # clear of the scrollbar
         sw.add(widget)
         if capture_wheel:
             self._install_capture_scroll(sw)

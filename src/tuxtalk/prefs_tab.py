@@ -34,7 +34,7 @@ class Page(Gtk.Box):
         page; returns the grid to fill: names in column 0, controls in 1."""
         label = section_title(title, icon)
         self.pack_start(label, False, False, 0)
-        grid = Gtk.Grid(column_spacing=16, row_spacing=12)
+        grid = Gtk.Grid(column_spacing=16, row_spacing=10)
         self._titles[grid] = label
         frame = Gtk.Frame()
         frame.set_shadow_type(Gtk.ShadowType.NONE)

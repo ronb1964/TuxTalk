@@ -11,6 +11,11 @@ before 0.15.0, so older entries use that name.
   nothing is happening (Discussion #79, thanks to sxe). On GNOME, the
   TuxTalk extension draws it from version 35.
 
+- Preferences has less empty space: smaller tabs, buttons, boxes and
+  margins, and the version number beside Help instead of on a row of its
+  own, so more of each tab shows without scrolling. Help and Voice
+  Commands are tightened the same way (#71, thanks to sxe).
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

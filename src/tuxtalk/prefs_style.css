@@ -24,7 +24,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs notebook > header {
     background: #252525;
     border-bottom: 1px solid #3a3a3a;
-    padding: 8px;
+    padding: 4px 6px 0;
 }
 
 .talktype-prefs notebook > header > tabs > tab {
@@ -35,9 +35,8 @@ window.talktype-prefs, dialog.talktype-prefs {
        edge, the header's line is there. */
     border: 1px solid #3a3a3a;
     border-bottom-width: 0;
-    /* 18px, not 24: room for "Updates & Backup" at the same window width */
-    padding: 12px 18px;
-    margin: 0 4px;
+    padding: 7px 14px;
+    margin: 0 3px;
     border-radius: 6px 6px 0 0;
     /* No transition here: Preferences picks its tab (--tab, tray -> Your
        Stats) before the first frame, and on KDE a transition started then
@@ -60,7 +59,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* Notebook content area */
 .talktype-prefs notebook > stack {
     background: #1e1e1e;
-    padding: 20px;
+    padding: 12px 4px 12px 14px;
 }
 
 /* Section frames */
@@ -96,7 +95,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: mix(@theme_selected_bg_color, #ffffff, 0.6);
     font-weight: 700;
     font-size: 130%;
-    margin: 22px 0 8px 2px;
+    margin: 16px 0 6px 2px;
 }
 
 /* A card (prefs_tab.Page.card): the settings of one section in a panel of
@@ -105,7 +104,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     background: #262626;
     border: 1px solid #3d3d3d;
     border-radius: 10px;
-    padding: 16px 18px;
+    padding: 12px 16px;
     margin: 0 0 4px 0;
 }
 
@@ -142,7 +141,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: #d4d4d4;
     border: 1px solid #505050;
     border-radius: 6px;
-    padding: 8px 16px;
+    padding: 5px 14px;
     font-weight: 500;
     transition: all 150ms ease;
 }
@@ -224,7 +223,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     color: #d4d4d4;
     border: 1px solid #454545;
     border-radius: 4px;
-    padding: 8px 12px;
+    padding: 5px 10px;
     transition: all 150ms ease;
 }
 
