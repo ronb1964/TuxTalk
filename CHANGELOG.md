@@ -8,7 +8,8 @@ before 0.15.0, so older entries use that name.
 - While the AI tidies or rewrites what you said (a self-correction, a tone
   word, an edit by voice), the recording indicator stays up as three dots
   taking turns, in a color of its own, so a pause no longer looks like
-  nothing is happening (Discussion #79, thanks to sxe).
+  nothing is happening (Discussion #79, thanks to sxe). On GNOME, the
+  TuxTalk extension draws it from version 35.
 
 ## [0.29.0] - 2026-12-21
 

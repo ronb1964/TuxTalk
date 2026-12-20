@@ -9,7 +9,9 @@
  * follows the focused window when requested. Fixed positions use the primary
  * monitor, matching the X11 indicator and live text.
  * The dictation service drives it over D-Bus (shell_indicator.py); the
- * drawing mirrors recording_indicator.py and indicator_styles.py.
+ * drawing mirrors recording_indicator.py and indicator_styles.py. Shown with
+ * the style "working", it draws the local AI working instead: the look for
+ * the chosen style ("look"), in the color it was sent.
  */
 
 import Cairo from 'cairo';
@@ -57,6 +59,15 @@ const CYAN = [0.30, 0.70, 1.0];
 const BACKING_CORE = 0.50;
 const RADIAL_MAX_R = 0.42;
 const RADIAL_BASE = 0.42;
+const LOOKS = ['orb', 'waveform', 'bars', 'radial'];
+// The AI working (indicator_styles): its fade in, the radial arc's turn, the
+// orbs' dots going round, each of the three dots' turn, and the waveform or
+// bars becoming the dots, in seconds.
+const WORKING_FADE_S = 0.25;
+const ARC_PERIOD_S = 2.0;
+const WHEEL_PERIOD_S = 1.15;
+const DOTS_PERIOD_S = 1.1;
+const MORPH_S = 0.3;
 
 function clamp(value, low, high) {
     return Math.max(low, Math.min(value, high));
@@ -172,6 +183,79 @@ function drawBacking(cr, cx, cy, rx, ry) {
     cr.restore();
 }
 
+// indicator_styles._ease.
+function ease(x) {
+    return 0.5 - 0.5 * Math.cos(Math.PI * clamp(x, 0, 1));
+}
+
+// indicator_styles._bar_layout: left edge, bar width, gap and baseline.
+function barLayout(w, h, n) {
+    const iw = w * 0.52;
+    // At most 4 pixels, and a share of the width below Medium's, so 20
+    // bands keep a positive width at Small.
+    const gap = Math.min(4, w * 0.02);
+    return [(w - iw) / 2, (iw - gap * (n - 1)) / n, gap, h / 2 + h * 0.40 / 2];
+}
+
+// indicator_styles._draw_glow_core.
+function glowCore(cr, x, y, size, palette) {
+    const core = new Cairo.RadialGradient(x, y, 0, x, y, size * 1.3);
+    const stops = palette ? palette.core : [[0, [1, 1, 1], 1], [0.4, [0.5, 0.9, 1], 0.9],
+        [0.7, [0.2, 0.6, 0.9], 0.6], [0.9, [0.2, 0.5, 0.8], 0.3], [1, [0.2, 0.5, 0.8], 0]];
+    for (const [stop, color, alpha] of stops)
+        core.addColorStopRGBA(stop, ...color, alpha);
+    cr.setSource(core);
+    cr.arc(x, y, size * 1.3, 0, 2 * Math.PI);
+    cr.fill();
+}
+
+// indicator_styles._draw_crisp_core.
+function crispCore(cr, x, y, size, palette) {
+    cr.setSourceRGBA(...palette.outer, 1);
+    cr.arc(x, y, size * 0.85, 0, 2 * Math.PI);
+    cr.fill();
+    cr.setSourceRGBA(...palette.inner, 1);
+    cr.arc(x, y, size * 0.45, 0, 2 * Math.PI);
+    cr.fill();
+}
+
+// indicator_styles._spinner_arc: a faint ring with a bright arc chasing
+// round it clockwise from the top, its tail thinning as it fades.
+function spinnerArc(cr, cx, cy, radius, width, rgb, t, faint = 0.22) {
+    if (faint) {
+        cr.setSourceRGBA(...rgb, faint);
+        cr.setLineWidth(width);
+        cr.arc(cx, cy, radius, 0, 2 * Math.PI);
+        cr.stroke();
+    }
+    const head = t / ARC_PERIOD_S * 2 * Math.PI - Math.PI / 2;
+    const steps = 48;
+    const tail = 2.0;
+    cr.setLineCap(Cairo.LineCap.ROUND);
+    for (let k = 0; k < steps; k++) {
+        const fade = (1 - k / steps) ** 1.7;
+        const [r, g, b] = foreground(rgb, fade);
+        cr.setSourceRGBA(r, g, b, fade);
+        cr.setLineWidth(width * (1.7 - 0.7 * k / steps));
+        cr.arc(cx, cy, radius, head - tail * (k + 1) / steps, head - tail * k / steps);
+        cr.stroke();
+    }
+    cr.setLineCap(Cairo.LineCap.BUTT);
+}
+
+// indicator_styles._typing_dots.
+function typingDots(cr, x, y, radius, rgb, t, appear = 1) {
+    for (let k = 0; k < 3; k++) {
+        const phase = (((t / DOTS_PERIOD_S - k * 0.18) % 1) + 1) % 1;
+        const lift = phase < 0.5 ? Math.sin(phase * 2 * Math.PI) : 0;
+        const [r, g, b] = foreground(rgb, lift);
+        cr.setSourceRGBA(r, g, b, (0.45 + 0.55 * lift) * appear);
+        cr.arc(x + (k - 1) * radius * 3.6, y - radius * 1.3 * lift,
+            radius * (0.6 + 0.4 * appear), 0, 2 * Math.PI);
+        cr.fill();
+    }
+}
+
 function pillPath(cr, x, y, width, height) {
     const r = height / 2;
     cr.newSubPath();
@@ -218,6 +302,7 @@ export class ShellIndicator {
         const scale = value('scale') ?? 1.0;
         const position = value('position') ?? 'center';
         const style = value('style') ?? 'orb';
+        const look = value('look') ?? (style === 'working' ? 'orb' : style);
         const crisp = value('crisp') ?? false;
         const follow = value('follow') ?? false;
         const offsetX = value('offset_x') ?? 0;
@@ -226,13 +311,15 @@ export class ShellIndicator {
             rgb.some(v => !Number.isFinite(v) || v < 0 || v > 1) ||
             !Number.isFinite(scale) || scale < 0.5 || scale > 2 ||
             typeof position !== 'string' || position.length > 32 ||
-            !['orb', 'waveform', 'bars', 'radial'].includes(style) || typeof follow !== 'boolean' ||
+            ![...LOOKS, 'working'].includes(style) || !LOOKS.includes(look) ||
+            typeof follow !== 'boolean' ||
             typeof crisp !== 'boolean' ||
             !Number.isInteger(offsetX) || Math.abs(offsetX) > 10000 ||
             !Number.isInteger(offsetY) || Math.abs(offsetY) > 10000)
             throw new Error('Invalid indicator settings');
         this._settings = {
             style,
+            look,
             crisp,
             rgb,
             scale,
@@ -379,7 +466,9 @@ export class ShellIndicator {
                 return;
             const [width, height] = area.get_surface_size();
             const {style, rgb} = this._settings;
-            if (style === 'waveform')
+            if (style === 'working')
+                this._drawWorking(cr, width, height, rgb);
+            else if (style === 'waveform')
                 this._drawWaveform(cr, width, height, rgb);
             else if (style === 'bars')
                 this._drawBars(cr, width, height, rgb);
@@ -484,6 +573,115 @@ export class ShellIndicator {
         this._drawTimer(cr, x + 32 * scale, y, elapsed);
     }
 
+    // indicator_styles.draw_working, faded in as recording_indicator's.
+    _drawWorking(cr, w, h, rgb) {
+        const t = (GLib.get_monotonic_time() - this._startTime) / 1e6;
+        cr.pushGroup();
+        const look = this._settings.look;
+        if (look === 'orb')
+            this._drawOrbWorking(cr, w, h, rgb, t);
+        else if (look === 'waveform')
+            this._drawLineWorking(cr, w, h, rgb, t);
+        else if (look === 'bars')
+            this._drawBarsWorking(cr, w, h, rgb, t);
+        else
+            this._drawRadialWorking(cr, w, h, rgb, t);
+        cr.popGroupToSource();
+        cr.paintWithAlpha(Math.min(1, t / WORKING_FADE_S));
+    }
+
+    // indicator_styles._draw_radial_working.
+    _drawRadialWorking(cr, w, h, rgb, t) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * RADIAL_MAX_R;
+        const base = maxR * RADIAL_BASE;
+        drawBacking(cr, cx, cy, maxR * 1.15, maxR * 1.15);
+        spinnerArc(cr, cx, cy, base + 0.38 * (maxR - base), 2.2 + maxR * 0.015, rgb, t);
+        typingDots(cr, cx, cy, h * 0.03, rgb, t);
+    }
+
+    // indicator_styles._draw_line_working.
+    _drawLineWorking(cr, w, h, rgb, t) {
+        drawBacking(cr, w / 2, h / 2, w * 0.48, h * 0.44);
+        const grown = ease(t / MORPH_S);
+        const radius = h * 0.03;
+        if (grown < 1) {
+            const half = w * 0.30 * (1 - grown) + radius * 3.6 * grown;
+            cr.setSourceRGBA(...rgb, 0.45 * (1 - grown));
+            cr.setLineWidth(2.6);
+            cr.setLineCap(Cairo.LineCap.ROUND);
+            cr.moveTo(w / 2 - half, h / 2);
+            cr.lineTo(w / 2 + half, h / 2);
+            cr.stroke();
+            cr.setLineCap(Cairo.LineCap.BUTT);
+        }
+        typingDots(cr, w / 2, h / 2, radius, rgb, t, grown);
+    }
+
+    // indicator_styles._draw_bars_working.
+    _drawBarsWorking(cr, w, h, rgb, t) {
+        const n = 20;
+        drawBacking(cr, w / 2, h / 2, w * 0.49, h * 0.46);
+        const grown = ease(t / MORPH_S);
+        const radius = h * 0.03;
+        if (grown < 1) {
+            const [x0, bw, gap, baseline] = barLayout(w, h, n);
+            const y = baseline + (h / 2 - baseline) * grown;
+            const width = bw * (1 - 0.6 * grown);
+            cr.setSourceRGBA(...rgb, 0.6 * (1 - grown));
+            for (let i = 0; i < n; i++) {
+                const x = x0 + i * (bw + gap) + bw / 2;
+                const dot = w / 2 + (Math.floor(i * 3 / n) - 1) * radius * 3.6;
+                cr.rectangle(x + (dot - x) * grown - width / 2, y - 2, width, 2);
+            }
+            cr.fill();
+        }
+        typingDots(cr, w / 2, h / 2, radius, rgb, t, grown);
+    }
+
+    // indicator_styles._draw_orb_working: the orb, its 16 dots lighting up
+    // one after another round it, and three dots where the timer was.
+    _drawOrbWorking(cr, w, h, rgb, t) {
+        const {scale, crisp} = this._settings;
+        const x = w * 0.3;
+        const y = h * 0.5;
+        const pillHeight = 55 * scale;
+        pillPath(cr, x - 32 * scale, y - pillHeight / 2, 130 * scale, pillHeight);
+        cr.setSourceRGBA(0.1, 0.1, 0.15, 0.85);
+        cr.fillPreserve();
+        cr.setSourceRGBA(...rgb, 0.75);
+        cr.setLineWidth(2.5 * scale);
+        cr.stroke();
+        const size = 15 * scale * (1 + 0.08 * Math.sin(2 * Math.PI * t / 1.4));
+        if (crisp)
+            crispCore(cr, x, y, size, this._palette);
+        else
+            glowCore(cr, x, y, size, this._palette);
+        const distance = 15 * scale * 1.8 * (crisp ? 0.76 : 0.78);
+        const head = t / WHEEL_PERIOD_S * 16;
+        const light = mix(rgb, [1, 1, 1], 0.5);
+        for (let i = 0; i < 16; i++) {
+            const lit = Math.max(0, 1 - (((head - i) % 16) + 16) % 16 / 7) ** 1.6;
+            const angle = i * 2 * Math.PI / 16 - Math.PI / 2;
+            const px = x + distance * Math.cos(angle);
+            const py = y + distance * Math.sin(angle);
+            const radius = (crisp ? 1.9 : 2.3) * scale * (1 + 0.6 * lit);
+            if (crisp) {
+                cr.setSourceRGBA(...mix(rgb, [1, 1, 1], 0.5 * lit), 0.3 + 0.7 * lit);
+                cr.arc(px, py, radius, 0, 2 * Math.PI);
+            } else {
+                const glow = new Cairo.RadialGradient(px, py, 0, px, py, radius * 2.2);
+                glow.addColorStopRGBA(0, ...light, 0.35 + 0.65 * lit);
+                glow.addColorStopRGBA(1, ...rgb, 0);
+                cr.setSource(glow);
+                cr.arc(px, py, radius * 2.2, 0, 2 * Math.PI);
+            }
+            cr.fill();
+        }
+        typingDots(cr, x + 49 * scale, y, 3.6 * scale, rgb, t);
+    }
+
     // indicator_styles._draw_glow_orb.
     _drawGlowOrbCore(cr, x, y, baseSize) {
         const palette = this._palette;
@@ -499,14 +697,7 @@ export class ShellIndicator {
             cr.arc(x, y, radius, 0, 2 * Math.PI);
             cr.fill();
         }
-        const core = new Cairo.RadialGradient(x, y, 0, x, y, size * 1.3);
-        const stops = palette ? palette.core : [[0, [1, 1, 1], 1], [0.4, [0.5, 0.9, 1], 0.9],
-            [0.7, [0.2, 0.6, 0.9], 0.6], [0.9, [0.2, 0.5, 0.8], 0.3], [1, [0.2, 0.5, 0.8], 0]];
-        for (const [stop, color, alpha] of stops)
-            core.addColorStopRGBA(stop, ...color, alpha);
-        cr.setSource(core);
-        cr.arc(x, y, size * 1.3, 0, 2 * Math.PI);
-        cr.fill();
+        glowCore(cr, x, y, size, palette);
     }
 
     // indicator_styles._draw_glow_particles.
@@ -544,12 +735,7 @@ export class ShellIndicator {
         cr.setLineWidth(1.5 * this._settings.scale);
         cr.arc(x, y, size * (1.05 + 0.3 * level), 0, 2 * Math.PI);
         cr.stroke();
-        cr.setSourceRGBA(...palette.outer, 1);
-        cr.arc(x, y, size * 0.85, 0, 2 * Math.PI);
-        cr.fill();
-        cr.setSourceRGBA(...palette.inner, 1);
-        cr.arc(x, y, size * 0.45, 0, 2 * Math.PI);
-        cr.fill();
+        crispCore(cr, x, y, size, palette);
     }
 
     // indicator_styles._draw_crisp_particles.
