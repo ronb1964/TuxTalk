@@ -94,6 +94,9 @@ auto_languages = ()
 ai_engine = None
 ai_corrections = False
 voice_editing = False
+# Told when the engine starts and ends each request, for the indicator's AI
+# working look (ai_working.AIWorking.busy); app.main sets it.
+on_ai_busy = None
 
 # Seconds of silence that end a toggle recording (0 = auto-stop off).
 auto_stop_seconds = 0.0
@@ -206,7 +209,8 @@ def _apply_ai(model_setting, want_ai):
     from . import ai_cleanup
     from .ai_server import AIServer
     ai_engine = ai_cleanup.CorrectionEngine(
-        AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting))
+        AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting,
+                 on_busy=on_ai_busy))
     _ai_model_file = model_file
     ai_engine.start()
 

@@ -1,6 +1,7 @@
 """The recording indicator: shows the recording, drawn in the chosen style,
 at a fixed place on the screen or near the window being dictated into, while
-it records (held, toggled or hands-free).
+it records (held, toggled or hands-free), and the local AI working on a
+request (ai_working) once the recording is over.
 """
 
 import gi
@@ -40,6 +41,9 @@ BASE_WIDTH = 200
 BASE_HEIGHT = 180
 
 SIZE_SCALES = {"small": 0.6, "medium": 1.0, "large": 1.4}
+
+# How long the AI working look takes to fade in.
+WORKING_FADE_S = 0.25
 
 
 def _scale_for_size(size):
@@ -214,6 +218,12 @@ class RecordingIndicator(Gtk.Window):
         self.particle_pulse_phase = 0.0  # For individual particle pulsing
         self.is_recording = False
         self.audio_level = 0.0  # Real-time audio level (0-1)
+        # On GTK's thread: shown for a recording, from its show to its hide,
+        # and the AI working (show_working to hide_working). The recording
+        # has the window while both are; the AI working look follows it.
+        self._recording_shown = False
+        self.working = False
+        self._working_since = 0.0
 
         self.drawing_area = Gtk.DrawingArea()
         self.drawing_area.connect('draw', self.on_draw)
@@ -236,36 +246,9 @@ class RecordingIndicator(Gtk.Window):
         """Show the indicator at the configured position. Safe from any
         thread: the work is queued on GTK's."""
         def _do_show():
-            """Place the window, show it without taking the focus and start the
-            animation, on GTK's thread."""
-            try:
-                # Window dimensions — same expression used to size the window,
-                # so the maths and the real window cannot disagree.
-                window_width = int(BASE_WIDTH * self.scale)
-                window_height = int(BASE_HEIGHT * self.scale)
-
-                follow = self._follow_target(window_width, window_height)
-                if follow:
-                    # In the window being dictated into, at the chosen
-                    # position; the screen offsets don't apply there.
-                    window_x, window_y = follow
-                else:
-                    window_x, window_y = fixed_position(
-                        self.position, window_width, window_height,
-                        main_monitor_rect(), self.offset_x, self.offset_y)
-
-                # Moved before it's shown: no window manager places a popup,
-                # so it appears exactly there. Shown first, it appeared in
-                # the screen's top-left corner and jumped a frame later.
-                self.move(window_x, window_y)
-                self.show_all()
-
-                self._color_cache = None
+            if self._place_and_show():
+                self._recording_shown = True
                 self.start_time = time.monotonic()
-                if self.animation_timeout_id is None:
-                    self.animation_timeout_id = GLib.timeout_add(16, self.update_animation)
-            except Exception:
-                logger.exception("Error showing indicator")
             return False  # Don't repeat
 
         # Asked on the caller's thread (the recording's), so an X server
@@ -274,6 +257,71 @@ class RecordingIndicator(Gtk.Window):
             logger.info("Recording indicator not shown: it would end show desktop")
             return
         GLib.idle_add(_do_show)
+
+    def _place_and_show(self) -> bool:
+        """Place the window, show it without taking the focus and start the
+        animation, on GTK's thread; False, logged, if it couldn't be shown."""
+        try:
+            # Window dimensions — same expression used to size the window,
+            # so the maths and the real window cannot disagree.
+            window_width = int(BASE_WIDTH * self.scale)
+            window_height = int(BASE_HEIGHT * self.scale)
+
+            follow = self._follow_target(window_width, window_height)
+            if follow:
+                # In the window being dictated into, at the chosen
+                # position; the screen offsets don't apply there.
+                window_x, window_y = follow
+            else:
+                window_x, window_y = fixed_position(
+                    self.position, window_width, window_height,
+                    main_monitor_rect(), self.offset_x, self.offset_y)
+
+            # Moved before it's shown: no window manager places a popup,
+            # so it appears exactly there. Shown first, it appeared in
+            # the screen's top-left corner and jumped a frame later.
+            self.move(window_x, window_y)
+            self.show_all()
+        except Exception:
+            logger.exception("Error showing indicator")
+            return False
+
+        self._color_cache = None
+        if self.animation_timeout_id is None:
+            self.animation_timeout_id = GLib.timeout_add(16, self.update_animation)
+        return True
+
+    def show_working(self):
+        """Show the local AI working on a request: now, or once the
+        recording showing ends. Safe from any thread."""
+        if x11_desktop.popup_ends_show_desktop():
+            return
+        GLib.idle_add(self._do_show_working)
+
+    def _do_show_working(self):
+        if not self.working:
+            self.working = True
+            self._working_since = time.monotonic()
+            if not self._recording_shown:
+                self._place_and_show()
+        return False
+
+    def hide_working(self):
+        """The AI answered: take its look down, leaving a recording showing."""
+        GLib.idle_add(self._do_hide_working)
+
+    def _do_hide_working(self):
+        self.working = False
+        if not self._recording_shown:
+            self._hide_window()
+        return False
+
+    def _hide_window(self):
+        """Hide the window and stop its animation, on GTK's thread."""
+        self.hide()
+        if self.animation_timeout_id is not None:
+            GLib.source_remove(self.animation_timeout_id)
+            self.animation_timeout_id = None
 
     def _follow_target(self, width, height):
         """Where to show when following the active window, or None to use the
@@ -289,17 +337,19 @@ class RecordingIndicator(Gtk.Window):
         return follow_position(rect, width, height, monitor, self.position)
 
     def hide_indicator(self):
-        """Hide the indicator and stop animation"""
+        """The recording ended: hide the indicator, or show the AI working
+        if it is."""
         with self._sound_lock:
             self._ended = True
 
         def _do_hide():
-            """Hide the window, stop its animation and clear the recording's
-            sound, on GTK's thread."""
-            self.hide()
-            if self.animation_timeout_id is not None:
-                GLib.source_remove(self.animation_timeout_id)
-                self.animation_timeout_id = None
+            """Hide the window, or turn it to the AI working while that goes
+            on, and clear the recording's sound, on GTK's thread."""
+            self._recording_shown = False
+            if self.working:
+                self._working_since = time.monotonic()
+            else:
+                self._hide_window()
             # The app calls only hide_indicator(), so clear the recording state
             # and buffers here, or the last dictation's sound could flash up
             # when the next one begins.
@@ -479,6 +529,15 @@ class RecordingIndicator(Gtk.Window):
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
 
+        if self.working and not self._recording_shown:
+            since = time.monotonic() - self._working_since
+            cr.push_group()
+            indicator_styles.draw_working(cr, width, height, self.style,
+                                          self._resolved_color(), since, self.scale)
+            cr.pop_group_to_source()
+            cr.paint_with_alpha(min(1.0, since / WORKING_FADE_S))
+            return
+
         # Non-orb styles are drawn by indicator_styles from the fed data. The
         # orb keeps its own draw path below.
         if self.style not in indicator_styles.ORB_STYLES:
@@ -504,8 +563,9 @@ class RecordingIndicator(Gtk.Window):
         orb_x = width * 0.3
         orb_y = height * 0.5
 
-        # Draw pill-shaped background container
-        self.draw_pill_background(cr, orb_x, orb_y)
+        # Red edged while it records.
+        indicator_styles.draw_pill(cr, orb_x, orb_y, self.scale,
+                                   (1.0, 0.2, 0.2, 0.9) if self.is_recording else None)
 
         frame = indicator_styles.OrbFrame(
             self.base_size, self.scale, self._orb_level if self.is_recording else 0.0,
@@ -520,40 +580,6 @@ class RecordingIndicator(Gtk.Window):
         """Whole seconds since the recording started, on a clock that the
         computer's clock being set (an internet time update) doesn't move."""
         return int(time.monotonic() - self.start_time)
-
-    def draw_pill_background(self, cr, orb_x, orb_y):
-        """Draw semi-transparent pill-shaped background"""
-        # Pill dimensions - scaled
-        pill_width = 130 * self.scale
-        pill_height = 55 * self.scale
-        pill_radius = pill_height / 2
-        pill_x = orb_x - 32 * self.scale
-        pill_y = orb_y - pill_height / 2
-
-        # The centres of the pill's four rounded corners.
-        left, right = pill_x + pill_radius, pill_x + pill_width - pill_radius
-        top, bottom = pill_y + pill_radius, pill_y + pill_height - pill_radius
-
-        def pill_path():
-            cr.new_sub_path()
-            cr.arc(left, top, pill_radius, math.pi, 3 * math.pi / 2)
-            cr.arc(right, top, pill_radius, 3 * math.pi / 2, 0)
-            cr.arc(right, bottom, pill_radius, 0, math.pi / 2)
-            cr.arc(left, bottom, pill_radius, math.pi / 2, math.pi)
-            cr.close_path()
-
-        pill_path()
-
-        # Semi-transparent dark background - more opaque
-        cr.set_source_rgba(0.1, 0.1, 0.15, 0.85)
-        cr.fill()
-
-        # Red border when recording (push-to-talk active)
-        if self.is_recording:
-            pill_path()
-            cr.set_source_rgba(1.0, 0.2, 0.2, 0.9)  # Bright red
-            cr.set_line_width(2.5 * self.scale)
-            cr.stroke()
 
     def draw_timer(self, cr, x, y, seconds):
         """Draw the timer text centered vertically with orb"""

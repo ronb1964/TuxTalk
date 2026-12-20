@@ -289,3 +289,42 @@ def test_the_waveform_follows_sensitivity():
     quiet = S.waveform_points([0.1] * 10, 10, 1.0)
     assert quiet[0] == pytest.approx(0.3)
     assert S.waveform_points([0.1] * 10, 10, 2.0)[0] == pytest.approx(0.6)
+
+
+# --- the AI working -----------------------------------------------------------
+
+def test_the_ai_working_is_violet_beside_tuxtalks_blue():
+    blue = S.resolve_color("custom", "#4db3ff", None)
+    assert S.working_color(blue) == S.WORKING_VIOLET
+
+
+def test_a_purple_recording_color_gets_an_amber_working_look():
+    """GNOME's purple accent beside a violet spinner would look the same."""
+    purple = S.resolve_color("custom", "#9141ac", None)
+    assert S.working_color(purple) == S.WORKING_AMBER
+    assert S.working_color(S.WORKING_VIOLET) == S.WORKING_AMBER
+
+
+def test_a_grey_recording_color_keeps_the_violet():
+    assert S.working_color((0.6, 0.6, 0.62)) == S.WORKING_VIOLET
+
+
+def _spinner_frame(t, w=200, h=180):
+    import cairo
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    S.draw_working(cairo.Context(surface), w, h, "radial", S.CYAN, t, 1.0)
+    return np.ndarray((h, w, 4), np.uint8, surface.get_data()).copy()
+
+
+def test_the_radials_arc_turns_while_the_ai_works():
+    """The bright arc's head is at the top at the start and at the bottom
+    half a turn later."""
+    start, half = _spinner_frame(0.0), _spinner_frame(S.ARC_PERIOD_S / 2)
+    ring_top = (90 - 48, 100)
+    ring_bottom = (90 + 48, 100)
+
+    def brightness(frame, at):
+        y, x = at
+        return int(frame[y - 3:y + 4, x - 3:x + 4, :3].max())
+    assert brightness(start, ring_top) > brightness(start, ring_bottom) + 60
+    assert brightness(half, ring_bottom) > brightness(half, ring_top) + 60

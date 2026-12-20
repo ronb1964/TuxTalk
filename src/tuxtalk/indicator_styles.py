@@ -1,9 +1,11 @@
 """Cairo drawing for the recording indicator's non-orb styles and the soft
-backing, the orbs' palettes, and LevelGain, which scales each style to the mic.
+backing, the orbs' palettes, every style's look while the local AI works, and
+LevelGain, which scales each style to the mic.
 
 Pure cairo (no GTK widget), so every renderer is testable by drawing onto an
 ImageSurface with no display.
 """
+import colorsys
 import math
 import random
 from dataclasses import dataclass
@@ -111,6 +113,26 @@ class OrbFrame:
     particle_pulse_phase: float
 
 
+def draw_pill(cr, orb_x, orb_y, scale, edge=None):
+    """The dark pill the orbs sit in, around the orb at (*orb_x*, *orb_y*)
+    and what's beside it, edged in *edge* (r, g, b, a) if given."""
+    width, height = 130 * scale, 55 * scale
+    radius = height / 2
+    left, right = orb_x - 32 * scale + radius, orb_x - 32 * scale + width - radius
+    cr.new_sub_path()
+    cr.arc(left, orb_y, radius, math.pi / 2, 3 * math.pi / 2)
+    cr.arc(right, orb_y, radius, 3 * math.pi / 2, math.pi / 2)
+    cr.close_path()
+    cr.set_source_rgba(0.1, 0.1, 0.15, 0.85)
+    if edge is None:
+        cr.fill()
+        return
+    cr.fill_preserve()
+    cr.set_source_rgba(*edge)
+    cr.set_line_width(2.5 * scale)
+    cr.stroke()
+
+
 def draw_orb(cr, style, x, y, palette, frame):
     """Draw the orb of *style* (ORB_STYLES), the glowing one or the crisp
     one, centred on (*x*, *y*). *palette* is orb_palette_for's for the style."""
@@ -147,17 +169,20 @@ def _draw_glow_orb(cr, x, y, palette, frame):
         cr.arc(x, y, glow_radius, 0, 2 * math.pi)
         cr.fill()
 
-    # Core orb with a soft, hazy edge
-    core_gradient = cairo.RadialGradient(x, y, 0, x, y, current_size * 1.3)
+    _draw_glow_core(cr, x, y, current_size, palette)
+    # Particles keep to the fixed base_size, not the pulsing size.
+    _draw_glow_particles(cr, x, y, frame.base_size * 1.8, palette, frame)
+
+
+def _draw_glow_core(cr, x, y, size, palette):
+    """The glowing orb's core, with a soft, hazy edge."""
+    core_gradient = cairo.RadialGradient(x, y, 0, x, y, size * 1.3)
     stops = palette["core"] if palette else _CLASSIC_GLOW_CORE
     for stop, rgb, a in stops:
         core_gradient.add_color_stop_rgba(stop, rgb[0], rgb[1], rgb[2], a)
     cr.set_source(core_gradient)
-    cr.arc(x, y, current_size * 1.3, 0, 2 * math.pi)
+    cr.arc(x, y, size * 1.3, 0, 2 * math.pi)
     cr.fill()
-
-    # Particles keep to the fixed base_size, not the pulsing size.
-    _draw_glow_particles(cr, x, y, frame.base_size * 1.8, palette, frame)
 
 
 def _draw_glow_particles(cr, center_x, center_y, base_radius, palette, frame):
@@ -208,14 +233,18 @@ def _draw_crisp_orb(cr, x, y, palette, frame):
     cr.arc(x, y, size * (1.05 + 0.3 * level), 0, 2 * math.pi)
     cr.stroke()
 
+    _draw_crisp_core(cr, x, y, size, palette)
+    _draw_crisp_particles(cr, x, y, frame.base_size * 1.8, palette, frame)
+
+
+def _draw_crisp_core(cr, x, y, size, palette):
+    """The crisp orb's solid core: its color, and a lighter middle."""
     cr.set_source_rgb(*palette["outer"])
     cr.arc(x, y, size * 0.85, 0, 2 * math.pi)
     cr.fill()
     cr.set_source_rgb(*palette["inner"])
     cr.arc(x, y, size * 0.45, 0, 2 * math.pi)
     cr.fill()
-
-    _draw_crisp_particles(cr, x, y, frame.base_size * 1.8, palette, frame)
 
 
 def _draw_crisp_particles(cr, center_x, center_y, base_radius, palette, frame):
@@ -319,6 +348,15 @@ def waveform_points(samples, width, sensitivity):
     return [max(-1.0, min(1.0, float(v) * 3.0 * sensitivity)) for v in samples[::step][:count]]
 
 
+def _bar_layout(w, h, n):
+    """(left edge, bar width, gap, baseline) of *n* bars in a w x h window."""
+    iw = w * 0.52
+    # At most 4 pixels, and a share of the width below Medium's 200, so the
+    # 20 bands keep a positive width at Small.
+    gap = min(4, w * 0.02)
+    return (w - iw) / 2, (iw - gap * (n - 1)) / n, gap, h / 2 + h * 0.40 / 2
+
+
 def draw_bars(cr, w, h, spectrum, color_rgb, sensitivity=1.0):
     """The bars style: one bar per spectrum band, rising from a baseline,
     each band's level scaled by *sensitivity* (Animation response)."""
@@ -326,14 +364,8 @@ def draw_bars(cr, w, h, spectrum, color_rgb, sensitivity=1.0):
     n = len(spectrum)
     if n == 0:
         return
-    iw = w * 0.52
-    x0 = (w - iw) / 2
-    # At most 4 pixels, and a share of the width below Medium's 200, so the
-    # 20 bands keep a positive width at Small.
-    gap = min(4, w * 0.02)
-    bw = (iw - gap * (n - 1)) / n
+    x0, bw, gap, baseline = _bar_layout(w, h, n)
     ch = h * 0.40
-    baseline = h / 2 + ch / 2
     for i, mag in enumerate(spectrum):
         mag = min(1.0, mag * sensitivity)
         x = x0 + i * (bw + gap)
@@ -487,3 +519,166 @@ def draw_radial(cr, w, h, samples, level, color_rgb, sensitivity, gain=None):
     cr.set_source_rgba(*_fg(color_rgb, level, 0.8))
     cr.arc(cx, cy, base * (0.6 + 0.15 * level), 0, 2 * math.pi)
     cr.fill()
+
+
+# --- The AI working -----------------------------------------------------------
+# While the local AI answers (a self-correction, a tone word, a voice edit),
+# every style shows three dots taking turns, as a chat app does while the
+# other side types, in a color of its own, so it can't be taken for a
+# recording still going on. Around them the radial's arc turns and the
+# orbs' dots go round like a loading wheel; the waveform and bars go flat
+# and become the dots, as nothing moving there could look like it still
+# hears sound.
+
+WORKING_VIOLET = (0.70, 0.55, 1.0)
+# For a recording color already near violet (a purple desktop accent).
+WORKING_AMBER = (1.0, 0.72, 0.15)
+ARC_PERIOD_S = 2.0          # one turn of the radial's arc
+WHEEL_PERIOD_S = 1.15       # the orbs' dots lighting up once round
+DOTS_PERIOD_S = 1.1         # each of the three dots has its turn
+MORPH_S = 0.3               # the waveform or bars becoming the dots
+_SPIN_TAIL = 2.0            # radians of fading tail behind the arc's head
+_SPIN_STEPS = 48
+
+
+def working_color(recording_rgb):
+    """The working look's color: violet, or amber when the recording's own
+    color is a purple within about 30 degrees of it."""
+    hue, saturation, _ = colorsys.rgb_to_hsv(*recording_rgb)
+    violet_hue = colorsys.rgb_to_hsv(*WORKING_VIOLET)[0]
+    apart = abs(hue - violet_hue)
+    near = saturation >= 0.2 and min(apart, 1 - apart) < 0.09
+    return WORKING_AMBER if near else WORKING_VIOLET
+
+
+def _spinner_arc(cr, cx, cy, radius, width, color, t, faint=0.22):
+    """A faint full ring with a bright arc chasing round it clockwise from
+    the top, one turn every ARC_PERIOD_S, its tail thinning as it fades."""
+    if faint:
+        cr.set_source_rgba(*color, faint)
+        cr.set_line_width(width)
+        cr.arc(cx, cy, radius, 0, 2 * math.pi)
+        cr.stroke()
+    head = t / ARC_PERIOD_S * 2 * math.pi - math.pi / 2
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k in range(_SPIN_STEPS):
+        fade = (1 - k / _SPIN_STEPS) ** 1.7
+        cr.set_source_rgba(*_fg(color, fade)[:3], fade)
+        cr.set_line_width(width * (1.7 - 0.7 * k / _SPIN_STEPS))
+        cr.arc(cx, cy, radius, head - _SPIN_TAIL * (k + 1) / _SPIN_STEPS,
+               head - _SPIN_TAIL * k / _SPIN_STEPS)
+        cr.stroke()
+    cr.set_line_cap(cairo.LINE_CAP_BUTT)
+
+
+def _draw_radial_working(cr, w, h, color, t):
+    """The radial's working look: the arc chasing slowly round its ring, the
+    three dots in the middle."""
+    cx, cy = w / 2, h / 2
+    max_r = min(w, h) * RADIAL_MAX_R
+    base = max_r * RADIAL_BASE
+    draw_backing(cr, cx, cy, max_r * 1.15, max_r * 1.15)
+    _spinner_arc(cr, cx, cy, base + 0.38 * (max_r - base), 2.2 + max_r * 0.015, color, t)
+    _typing_dots(cr, cx, cy, h * 0.03, color, t)
+
+
+def _ease(x):
+    """0 to 1 over *x* from 0 to 1, slow at both ends."""
+    return 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, x)))
+
+
+def _typing_dots(cr, x, y, radius, color, t, appear=1.0):
+    """Three dots centred on (*x*, *y*), each rising and brightening in its
+    turn; *appear*, 0 to 1, grows them in."""
+    for k in range(3):
+        phase = (t / DOTS_PERIOD_S - k * 0.18) % 1.0
+        lift = math.sin(phase * 2 * math.pi) if phase < 0.5 else 0.0
+        cr.set_source_rgba(*_fg(color, lift)[:3], (0.45 + 0.55 * lift) * appear)
+        cr.arc(x + (k - 1) * radius * 3.6, y - radius * 1.3 * lift,
+               radius * (0.6 + 0.4 * appear), 0, 2 * math.pi)
+        cr.fill()
+
+
+def _draw_line_working(cr, w, h, color, t):
+    """The waveform's working look: its line, flat and dim, shrinking into
+    the three dots."""
+    draw_backing(cr, w / 2, h / 2, w * 0.48, h * 0.44)
+    grown = _ease(t / MORPH_S)
+    radius = h * 0.03
+    if grown < 1.0:
+        half = w * 0.30 * (1 - grown) + radius * 3.6 * grown
+        cr.set_source_rgba(*color, 0.45 * (1 - grown))
+        cr.set_line_width(2.6)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.move_to(w / 2 - half, h / 2)
+        cr.line_to(w / 2 + half, h / 2)
+        cr.stroke()
+        cr.set_line_cap(cairo.LINE_CAP_BUTT)
+    _typing_dots(cr, w / 2, h / 2, radius, color, t, grown)
+
+
+def _draw_bars_working(cr, w, h, color, t, n=20):
+    """The bars' working look: flat and dim, sliding together into the
+    three dots."""
+    draw_backing(cr, w / 2, h / 2, w * 0.49, h * 0.46)
+    grown = _ease(t / MORPH_S)
+    radius = h * 0.03
+    if grown < 1.0:
+        x0, bw, gap, baseline = _bar_layout(w, h, n)
+        y = baseline + (h / 2 - baseline) * grown
+        width = bw * (1 - 0.6 * grown)
+        cr.set_source_rgba(*color, 0.6 * (1 - grown))
+        for i in range(n):
+            x = x0 + i * (bw + gap) + bw / 2
+            dot = w / 2 + (i * 3 // n - 1) * radius * 3.6
+            cr.rectangle(x + (dot - x) * grown - width / 2, y - 2, width, 2)
+        cr.fill()
+    _typing_dots(cr, w / 2, h / 2, radius, color, t, grown)
+
+
+def _draw_orb_working(cr, w, h, style, color, t, scale):
+    """The orbs' working look: the orb in *color*, its 16 dots lighting up
+    one after another round it like a loading wheel, and three dots taking
+    their turn where the timer was, in a pill edged in *color*."""
+    x, y = w * 0.3, h * 0.5
+    draw_pill(cr, x, y, scale, (*color, 0.75))
+    palette = orb_palette_for(style, color)
+    size = 15 * scale * (1.0 + 0.08 * math.sin(2 * math.pi * t / 1.4))
+    crisp = style == "crisp_orb"
+    if crisp:
+        _draw_crisp_core(cr, x, y, size, palette)
+    else:
+        _draw_glow_core(cr, x, y, size, palette)
+    distance = 15 * scale * 1.8 * (0.76 if crisp else 0.78)
+    head = t / WHEEL_PERIOD_S * 16
+    light = mix(color, (1.0, 1.0, 1.0), 0.5)
+    for i in range(16):
+        lit = max(0.0, 1 - (head - i) % 16 / 7) ** 1.6     # the head, then its tail
+        angle = i * 2 * math.pi / 16 - math.pi / 2
+        px, py = x + distance * math.cos(angle), y + distance * math.sin(angle)
+        radius = (1.9 if crisp else 2.3) * scale * (1.0 + 0.6 * lit)
+        if crisp:
+            cr.set_source_rgba(*mix(color, (1.0, 1.0, 1.0), 0.5 * lit), 0.3 + 0.7 * lit)
+            cr.arc(px, py, radius, 0, 2 * math.pi)
+        else:
+            glow = cairo.RadialGradient(px, py, 0, px, py, radius * 2.2)
+            glow.add_color_stop_rgba(0, *light, 0.35 + 0.65 * lit)
+            glow.add_color_stop_rgba(1, *color, 0)
+            cr.set_source(glow)
+            cr.arc(px, py, radius * 2.2, 0, 2 * math.pi)
+        cr.fill()
+    _typing_dots(cr, x + 49 * scale, y, 3.6 * scale, color, t)
+
+
+def draw_working(cr, w, h, style, recording_rgb, t, scale):
+    """The AI working look for the indicator style *style* at *scale*, in
+    working_color's color for *recording_rgb*, *t* seconds in."""
+    color = working_color(recording_rgb)
+    if style in ORB_STYLES:
+        _draw_orb_working(cr, w, h, style, color, t, scale)
+    elif style == "waveform":
+        _draw_line_working(cr, w, h, color, t)
+    elif style == "bars":
+        _draw_bars_working(cr, w, h, color, t)
+    else:
+        _draw_radial_working(cr, w, h, color, t)

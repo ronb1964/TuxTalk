@@ -54,11 +54,15 @@ class AIServer:
     real one.
     """
 
-    def __init__(self, warm_up, model_setting=None):
-        # The ai_model setting live_settings applied (None: the saved one), so
-        # the server runs the model it decided on (ai_download.model_path).
+    def __init__(self, warm_up, model_setting=None, on_busy=None):
+        """Nothing runs until start(). *model_setting*: the ai_model setting
+        live_settings applied (None: the saved one), so the server runs the
+        model it decided on (ai_download.model_path). *on_busy* is told True
+        as each request goes out and False once it's answered or failed, for
+        the indicator's AI working look (ai_working)."""
         self._model_setting = model_setting
         self._warm_up = warm_up
+        self._on_busy = on_busy or (lambda busy: None)
         self._proc = None
         self._port = None
         self._key = None
@@ -204,7 +208,11 @@ class AIServer:
         server is ready or on any problem. *what* names the request in the log."""
         if not self.is_ready():
             return None
-        return self._post(messages, max_tokens, timeout, what)
+        self._on_busy(True)
+        try:
+            return self._post(messages, max_tokens, timeout, what)
+        finally:
+            self._on_busy(False)
 
     def _post(self, messages, max_tokens, timeout, what):
         """Send a chat request; the answer's text, or None on any problem."""

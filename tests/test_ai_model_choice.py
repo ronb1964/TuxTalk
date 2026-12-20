@@ -352,7 +352,7 @@ def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
     monkeypatch.setattr(ai_cleanup, "CorrectionEngine", Engine)
     monkeypatch.setattr(ai_cleanup, "warm_up_messages", lambda: [])
-    monkeypatch.setattr(ai_server, "AIServer", lambda warm_up, model_setting=None: None)
+    monkeypatch.setattr(ai_server, "AIServer", lambda warm_up, model_setting=None, on_busy=None: None)
     monkeypatch.setattr(threading, "Thread",
                         lambda target, **k: SimpleNamespace(start=target))
     monkeypatch.setattr(live, "ai_engine", None)

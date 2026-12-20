@@ -13,8 +13,8 @@ import signal
 import sys
 import threading
 
-from . import (desktop_zoom, engine, gtk_loop, keyboard_output, recording, single_instance,
-               tray_link, virtual_keyboard, voice_detector, wake_listener)
+from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, recording,
+               single_instance, tray_link, virtual_keyboard, voice_detector, wake_listener)
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands
@@ -173,7 +173,9 @@ def main():
     gtk_ok = _start_gtk(cfg)
     _load_model(cfg, gtk_ok)
     # The AI engine (if on) loads in the background, sized to the graphics
-    # memory the speech model left (live_settings.start_ai).
+    # memory the speech model left (live_settings.start_ai). The indicator
+    # shows it working on a request that takes a while.
+    live.on_ai_busy = ai_working.AIWorking(lambda: recording.indicator).busy
     live.start_ai()
     # The voice detector hears every recording (silence.py), and Type at
     # pause and hands-free judge it as it arrives: loaded now, the first

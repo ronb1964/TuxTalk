@@ -58,6 +58,7 @@ def shell(bus):
         disconnected = False
         defer_show = False
         fail_hide = False
+        refused_style = None      # as an extension from before that style
         pending = None
 
         def disconnect(self):
@@ -73,7 +74,9 @@ def shell(bus):
 
     def on_call(_bus, _sender, _path, _iface, method, params, invocation):
         calls.append((method, params.unpack()))
-        if method == "Show" and calls.defer_show:
+        if method == "Show" and params.unpack()[0].get("style") == calls.refused_style:
+            invocation.return_dbus_error("org.gnome.gjs.JSError.Error", "Invalid indicator settings")
+        elif method == "Show" and calls.defer_show:
             calls.pending = invocation
         elif method == "Hide" and calls.fail_hide:
             invocation.return_dbus_error("org.freedesktop.DBus.Error.Failed", "no hide")
@@ -132,6 +135,7 @@ def test_showing_tells_the_shell_where_and_how_to_draw(shell):
     (settings,) = dict(shell)["Show"]
     assert settings == {
         "style": "orb",
+        "look": "orb",
         "crisp": False,
         "rgb": [1.0, 0.0, 0.0],
         "scale": 1.4,
@@ -554,3 +558,63 @@ def test_a_hide_refused_before_the_shows_reply_is_logged_too(shell, caplog):
     shell.pending.return_value(None)
     assert _wait_for(lambda: not ind._fallback_warned)
 
+
+
+# --- the AI working -----------------------------------------------------------
+
+def _shows(calls):
+    return [args[0] for method, args in calls if method == "Show"]
+
+
+def test_the_shell_draws_the_ai_working_in_its_own_color(shell):
+    ind = si.ShellIndicator(style="crisp_orb", custom_color="#4db3ff")
+    ind.show_working()
+    assert _wait_for(lambda: "Update" in _methods(shell))
+    (settings,) = _shows(shell)
+    assert (settings["style"], settings["look"], settings["crisp"]) == ("working", "orb", True)
+    assert settings["rgb"] == pytest.approx(list(si.indicator_styles.WORKING_VIOLET))
+    assert ("Update", (0.0, [])) in shell        # word that it goes on, no sound
+    ind.hide_working()
+    assert _wait_for(lambda: "Hide" in _methods(shell))
+
+
+def test_a_recording_ending_while_the_ai_works_turns_into_its_look(shell):
+    """Type at pause asks the AI about a phrase mid-recording: the recording
+    keeps the indicator, and the AI working follows it."""
+    ind = si.ShellIndicator(style="radial")
+    ind.show_at_position()
+    assert _wait_for(lambda: "Show" in _methods(shell))
+    ind.show_working()
+    ind.hide_indicator()
+    assert _wait_for(lambda: len(_shows(shell)) == 2)
+    assert [settings["style"] for settings in _shows(shell)] == ["radial", "working"]
+    ind.hide_working()
+    assert _wait_for(lambda: _methods(shell)[-1] == "Hide")
+
+
+def test_the_ai_answering_mid_recording_leaves_the_recording_up(shell):
+    ind = si.ShellIndicator()
+    ind.show_at_position()
+    assert _wait_for(lambda: "Show" in _methods(shell))
+    ind.show_working()
+    ind.hide_working()
+    _wait_for(lambda: False, seconds=0.2)
+    assert "Hide" not in _methods(shell) and ind.get_visible()
+    ind.hide_indicator()
+
+
+def test_an_extension_from_before_it_leaves_the_ai_working_to_the_x11_window(shell):
+    shell.refused_style = "working"
+    existing = set(Gtk.Window.list_toplevels())
+    ind = si.ShellIndicator(style="bars")
+    ind.show_working()
+
+    def fallback():
+        return next((window for window in set(Gtk.Window.list_toplevels()) - existing
+                     if window.get_visible()), None)
+
+    assert _wait_for(lambda: fallback() is not None)
+    window = fallback()
+    assert window.working and window.style == "bars"
+    ind.hide_working()
+    assert _wait_for(lambda: not window.get_visible())

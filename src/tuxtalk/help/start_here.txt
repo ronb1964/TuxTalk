@@ -23,6 +23,10 @@ The Hands-free section has a way to make it stop by itself when you stop talking
   the Crisp orb (sharp on a scaled screen), a waveform, frequency bars or a
   radial ring.
 • If the microphone heard nothing but silence, TuxTalk says so and types nothing.
+• When the AI takes a moment (fixing a self-correction, a tone word, an edit
+  by voice), the indicator stays up as three dots taking turns, in a color of
+  their own, until your words are typed. The radial and the orbs keep turning
+  around them.
 • On GNOME, the TuxTalk extension (version 32 or newer) draws the indicator
   itself: it's sharp on a scaled screen and sits where Preferences puts it.
   The Crisp orb needs version 33. After the extension updates, log out and

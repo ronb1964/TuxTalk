@@ -30,9 +30,12 @@ class _Ind:
     start_recording = ri.RecordingIndicator.start_recording
     stop_recording = ri.RecordingIndicator.stop_recording
     elapsed_s = ri.RecordingIndicator.elapsed_s
+    _hide_window = ri.RecordingIndicator._hide_window
 
     def __init__(self):
         self.is_recording = False
+        self._recording_shown = False
+        self.working = False
         self.animation_timeout_id = None
         self.style = "orb"
         self._sound_lock = threading.Lock()

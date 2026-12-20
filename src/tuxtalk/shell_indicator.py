@@ -6,6 +6,11 @@ TuxTalk extension draws it in the Shell at the monitor's own scale: the
 service sends Show with the appearance settings, then Update with the
 audio-driven shapes about 30 times a second. Without the extension, or an
 older one, each dictation falls back to the X11 window.
+
+The AI working look (show_working) is a showing of its own: Show with the
+style "working", the chosen style as "look", and Updates that only keep it
+up. An extension from before it refuses that style, and the X11 window
+shows it instead.
 """
 
 import threading
@@ -113,6 +118,12 @@ class ShellIndicator:
         self._session = 0
         self._visible = False
         self._recording = False
+        # The AI is working (show_working to hide_working), and the showing
+        # now is its look. Set from the input thread and the AI's timer
+        # thread, so a showing begins and ends under _show_lock.
+        self._working = False
+        self._shown_working = False
+        self._show_lock = threading.Lock()
         # The first switch to X11 since the Shell last drew is a warning, the
         # rest debug: without the extension it would be one per dictation.
         self._fallback_warned = False
@@ -157,12 +168,22 @@ class ShellIndicator:
         )
 
     def show_at_position(self):
+        with self._show_lock:
+            self._begin(working=False)
+
+    def _begin(self, working: bool) -> None:
+        """A new showing, of the recording or of the AI working; under
+        _show_lock. A recording beginning ends the AI working's showing
+        first, so an X11 window standing in for it goes too."""
+        if self._shown_working:
+            self._end()
         self._session += 1
         self._shown = self._settings
         self._visible = True
-        GLib.idle_add(self._do_show, self._session)
+        self._shown_working = working
+        GLib.idle_add(self._do_show, self._session, working)
 
-    def _do_show(self, session: int) -> bool:
+    def _do_show(self, session: int, working: bool) -> bool:
         """Each dictation tries Shell, including the first one after the extension returns."""
         if session != self._session:
             return False
@@ -174,8 +195,12 @@ class ShellIndicator:
         # before it (loaded until the user logs out) refuses a style it doesn't
         # know, and ignores a key it doesn't, so it draws the glowing orb.
         crisp = shown.style == "crisp_orb"
+        look = "orb" if crisp else shown.style
+        if working:
+            rgb = indicator_styles.working_color(rgb)
         settings = {
-            "style": GLib.Variant("s", "orb" if crisp else shown.style),
+            "style": GLib.Variant("s", "working" if working else look),
+            "look": GLib.Variant("s", look),
             "crisp": GLib.Variant("b", crisp),
             "rgb": GLib.Variant("ad", rgb),
             "scale": GLib.Variant("d", shown.scale),
@@ -251,16 +276,10 @@ class ShellIndicator:
                 self._x11 = RecordingIndicator(**settings)
             else:
                 self._x11.apply_settings(**settings)
-            # What the orb has learned of this mic goes with it: a fresh gain
-            # reads the first level as the room's noise and holds the orb still.
-            self._x11.orb_gain = self._orb_gain
-            # The level only: the gain has followed it, and the audio thread
-            # may be following the next one until _fallback is set below.
-            self._x11.audio_level = self._level
-            self._x11.set_spectrum(self._spectrum)
-            self._x11.show_at_position()
-            if self._recording:
-                self._x11.start_recording()
+            if self._shown_working:
+                self._x11.show_working()
+            else:
+                self._hand_over_recording()
             with self._audio_lock:
                 self._x11.set_waveform(self._wave_history)
                 self._fallback = self._x11
@@ -273,6 +292,19 @@ class ShellIndicator:
             if self._x11 is not None:
                 self._x11.hide_indicator()
 
+    def _hand_over_recording(self):
+        """Show the recording on the X11 window, with what the Shell's showing learned."""
+        # What the orb has learned of this mic goes with it: a fresh gain
+        # reads the first level as the room's noise and holds the orb still.
+        self._x11.orb_gain = self._orb_gain
+        # The level only: the gain has followed it, and the audio thread
+        # may be following the next one until _fallback is set below.
+        self._x11.audio_level = self._level
+        self._x11.set_spectrum(self._spectrum)
+        self._x11.show_at_position()
+        if self._recording:
+            self._x11.start_recording()
+
     def _stop_updates(self):
         if self._geometry_id is not None:
             self._bus.signal_unsubscribe(self._geometry_id)
@@ -283,7 +315,12 @@ class ShellIndicator:
             self._update_id = None
 
     def _send_update(self, session: int) -> bool:
-        if session == self._session:
+        """Send the sound's level and shape, or, for the AI working, only
+        word that the showing goes on: the extension hides one that stops
+        hearing from TuxTalk."""
+        if session == self._session and self._shown_working:
+            self._call("Update", GLib.Variant("(dad)", (0.0, [])), session)
+        elif session == self._session:
             level = (
                 indicator_styles.orb_level(self._orb_gain, self._level, self._shown.sensitivity)
                 if self.style in indicator_styles.ORB_STYLES
@@ -326,17 +363,42 @@ class ShellIndicator:
         return False
 
     def hide_indicator(self):
+        """The recording ended: hide it, and show the AI working if it is."""
+        with self._show_lock:
+            self._end()
+            with self._audio_lock:
+                self._level = 0.0
+                self._wave_history = []
+                self._spectrum = []
+            if self._working:
+                self._begin(working=True)
+
+    def show_working(self):
+        """Show the local AI working on a request: now, or once the
+        recording showing ends. Safe from any thread."""
+        with self._show_lock:
+            self._working = True
+            if not self._visible:
+                self._begin(working=True)
+
+    def hide_working(self):
+        """The AI answered: take its look down, leaving a recording showing."""
+        with self._show_lock:
+            self._working = False
+            if self._shown_working:
+                self._end()
+
+    def _end(self) -> None:
+        """End the showing on screen; under _show_lock."""
         self._visible = False
+        self._shown_working = False
         self._session += 1
-        with self._audio_lock:
-            self._level = 0.0
-            self._wave_history = []
-            self._spectrum = []
         GLib.idle_add(self._do_hide, self.style)
 
     def _do_hide(self, style: str) -> bool:
         """Queue the X11 hide after any show that was building the fallback window."""
         if self._fallback is not None:
+            self._fallback.hide_working()
             self._fallback.hide_indicator()
             self._fallback = None
         self._stop_updates()

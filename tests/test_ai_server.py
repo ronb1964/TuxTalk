@@ -261,3 +261,41 @@ def test_turning_the_ai_off_ends_its_launcher_thread(dead_engine):
     for thread in launcher:
         thread.join(2)
         assert not thread.is_alive()
+
+
+# --- the indicator is told while a request is under way ----------------------------------------
+
+def _ready_engine(monkeypatch, said):
+    """A ready engine that reports to *said* when it's busy, its request faked."""
+    e = ai_server.AIServer(warm_up=ASKED, on_busy=said.append)
+    e._proc, e._port, e._key = _Proc(), 1234, "k"
+    e._ready.set()
+    return e
+
+
+def test_the_indicator_hears_of_each_request_from_start_to_answer(monkeypatch):
+    said = []
+    e = _ready_engine(monkeypatch, said)
+    monkeypatch.setattr(e, "_post", lambda *a, **k: said.append("asking") or "two")
+    assert e.ask(ASKED, 200, 6.0, "test") == "two"
+    assert said == [True, "asking", False]
+
+
+def test_a_request_that_fails_still_ends_the_busy_look(monkeypatch):
+    """Left on, the indicator would spin until the next request."""
+    said = []
+    e = _ready_engine(monkeypatch, said)
+
+    def broken(*_args, **_kwargs):
+        raise KeyError("choices")
+    monkeypatch.setattr(e, "_post", broken)
+    with pytest.raises(KeyError):
+        e.ask(ASKED, 200, 6.0, "test")
+    assert said == [True, False]
+
+
+def test_nothing_is_shown_before_the_engine_is_ready(dead_engine):
+    said = []
+    dead_engine._on_busy = said.append
+    assert dead_engine.ask(ASKED, 200, 6.0, "test") is None
+    assert said == []
