@@ -32,7 +32,8 @@ before 0.15.0, so older entries use that name.
 - Preferences' search understands everyday words ("filler", "bilingual",
   "music"), leaves out settings that match only part of what you typed,
   names each button for what it works on (Remove Word, Change Folder…),
-  and can pass a search on to Help.
+  and can pass a search on to Help. What it goes to stays lit for a few
+  seconds, long enough to find after the page scrolls.
 
 - Preferences is easier to find your way around. Its tabs are named for
   what you do (Dictation, Sound, Text, Words, Labs, Stats, System), each

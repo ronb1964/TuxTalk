@@ -15,8 +15,9 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from .i18n import tr  # noqa: E402
 
-# How long what a search went to stays lit: Help's card, Preferences' setting.
-FOUND_MS = 2500
+# How long what a search went to stays lit (Help's card, Preferences' setting):
+# long enough for the eye to find it after the page scrolls.
+FOUND_MS = 4500
 # Under the count when a search found nothing.
 NOTHING_FOUND_TIP = tr("Try a shorter word, or another name for it.")
 # Where a typed letter is the widget's own: text boxes (the search box
