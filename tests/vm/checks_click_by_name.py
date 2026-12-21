@@ -234,7 +234,9 @@ def click_folder_by_name(run):
 
 
 def _plasma_5(run):
-    version = run.vm.ssh("plasmashell --version", check=False).stdout.split()
+    # Without a display Qt aborts before it prints the version.
+    version = run.vm.ssh("QT_QPA_PLATFORM=offscreen plasmashell --version 2>/dev/null",
+                         check=False).stdout.split()
     return "kde" in run.vm.spec.tags and bool(version) and version[-1].startswith("5.")
 
 

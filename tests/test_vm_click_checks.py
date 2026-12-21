@@ -98,7 +98,7 @@ class FakeVM:
 
     def ssh(self, command, check=True):
         self.ssh_calls.append(command)
-        if command.startswith("plasmashell"):
+        if "plasmashell --version" in command:
             return types.SimpleNamespace(returncode=0, stdout=self.plasma, stderr="")
         if command.startswith("pgrep"):
             running = any(w["app"] == self.files_window["app"] for w in self.windows)
