@@ -38,6 +38,28 @@ _OPENS_A_NOUN_PHRASE = _ASKS_SOMEONE_AFTER - {"this", "that", "what", "which", "
 _ENDS_A_CLAUSE = frozenset({"it", "you", "me", "him", "them", "us", "this", "that", "there",
                             "here", "now", "then", "right", "ok", "okay", "yet", "too", "again",
                             "well", "already", "done", "ready", "true"})
+# A describing word just after one of these is what something is, not the
+# start of a noun: "That is great exclamation, Mark!" and "Is that good
+# question, Mark?" end on the mark. Not "so" or "really", which open one
+# too ("So quick question, Mark?").
+_SAYS_WHAT_IT_IS = frozenset({"is", "was", "are", "were", "be", "been", "am", "looks", "look",
+                              "sounds", "sound", "seems", "seem", "feels", "feel", "that's",
+                              "it's", "he's", "she's", "they're", "you're", "we're", "i'm",
+                              "that\u2019s", "it\u2019s"})
+_SUBJECTS = frozenset({"it", "that", "this", "he", "she", "they", "you", "we", "i", "there"})
+# The words of _ASKS_SOMEONE_AFTER that point at a thing rather than describe it.
+_POINTERS = _ARTICLES | {"another", "any", "no", "one", "some", "this", "that", "what", "which",
+                         "every", "each", "literal", "word", "words"}
+
+
+def _says_what_it_is(prior, before):
+    """True when *before* describes what something is ("is great", "is that
+    good"), so it doesn't start a noun phrase with "question" after it."""
+    if before in _POINTERS or not prior:
+        return False
+    words = [w.lower() for w in prior[-2:]]
+    return words[-1] in _SAYS_WHAT_IT_IS or (
+        len(words) == 2 and words[0] in _SAYS_WHAT_IT_IS and words[1] in _SUBJECTS)
 
 
 def _mark_heard_as_a_name(m):
@@ -54,6 +76,8 @@ def _mark_heard_as_a_name(m):
     opens = (len(prior) == 1 or len(prior) > 1 and prior[-2].endswith((".", "!", "?"))) \
         and prior[-1].lower() in _OPENS_A_NOUN_PHRASE
     noun_phrase = opens or {w.lower() for w in prior[-2:]} & _ARTICLES
+    if written == mark and not noun_phrase and _says_what_it_is(prior, before.lower()):
+        return before + mark
     if (written != mark or before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
             or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
             or (noun_phrase and before.lower() not in _ENDS_A_CLAUSE)):

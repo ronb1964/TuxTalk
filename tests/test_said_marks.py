@@ -133,6 +133,10 @@ def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     # After a greeting too: said far more often than a question put to Mark.
     ("Hi, any updates question, Mark?", "Hi, any updates?"),
     ("Hey, great job exclamation, Mark!", "Hey, great job!"),
+    # "great" after "is" says what it is: the release test's own sentence.
+    ("That is great exclamation, Mark!", "That is great!"),
+    ("Is that good question, Mark?", "Is that good?"),
+    ("It sounds fair question, Mark?", "It sounds fair?"),
 ])
 def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     """Parakeet often writes a said "question mark" as a word and a name:
@@ -149,6 +153,8 @@ def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     "Quelle question, Mark?",
     "Did you see Sarah's question, Mark?", "Quick budget question, Mark?",
     "Hi. Quick budget question, Mark?",
+    "So quick question, Mark?", "Really quick question, Mark?",
+    "That's a great question, Mark?", "This is my question, Mark?",
 ])
 def test_a_question_put_to_mark_keeps_its_words(heard, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
