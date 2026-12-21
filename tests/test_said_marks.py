@@ -133,10 +133,11 @@ def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     # After a greeting too: said far more often than a question put to Mark.
     ("Hi, any updates question, Mark?", "Hi, any updates?"),
     ("Hey, great job exclamation, Mark!", "Hey, great job!"),
-    # "great" after "is" says what it is: the release test's own sentence.
+    # A describing word after "is" says what something is, so the mark is meant.
     ("That is great exclamation, Mark!", "That is great!"),
     ("Is that good question, Mark?", "Is that good?"),
-    ("It sounds fair question, Mark?", "It sounds fair?"),
+    ("That looks good exclamation, Mark!", "That looks good!"),
+    ("You\u2019re great exclamation, Mark!", "You\u2019re great!"),
 ])
 def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     """Parakeet often writes a said "question mark" as a word and a name:
@@ -155,6 +156,11 @@ def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
     "Hi. Quick budget question, Mark?",
     "So quick question, Mark?", "Really quick question, Mark?",
     "That's a great question, Mark?", "This is my question, Mark?",
+    # Only a describing word says what something is: these point at a question.
+    "That's trick question, Mark?", "Is that last question, Mark?", "It is 1 question, Mark?",
+    "What was that last question, Mark?", "What was this technical question, Mark?",
+    "What was that tricky question, Mark?", "Is there 1 question, Mark?",
+    "Is there one question, Mark?",
 ])
 def test_a_question_put_to_mark_keeps_its_words(heard, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
@@ -163,5 +169,5 @@ def test_a_question_put_to_mark_keeps_its_words(heard, monkeypatch):
 
 def test_a_said_tab_before_question_mark_heard_as_a_name_stays(monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
-    assert "\t" in typed("Start press tab question, Mark?")
+    assert typed("Start press tab question, Mark?") == "Start\t?"
 

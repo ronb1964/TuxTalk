@@ -57,12 +57,10 @@ before 0.15.0, so older entries use that name.
   It kept the most memory any one dictation had needed for as long as it
   ran: about 700 MB more after a single 60-second dictation.
 
-- Saying "question mark" at the end types the question mark more often.
-  Parakeet sometimes heard it as a word and a name, so "Is that right
-  question mark" came out "Is that right question, Mark?". "Exclamation
-  mark" too. After a word that makes it a question asked, it stays as
-  written: "Can I ask you a quick question, Mark?". After "is" or "was"
-  it's the mark too: "That is great exclamation mark" types "That is great!".
+- Saying "question mark" or "exclamation mark" at the end types the mark
+  more often. Parakeet sometimes wrote it as a word and a name: "Is that
+  right question, Mark?" or "That is great exclamation, Mark!". A question
+  put to Mark stays as written: "Can I ask you a quick question, Mark?".
 
 - With Numbers as digits, a time Parakeet writes with a dot in English,
   "at 7.30", is typed with a colon: "at 7:30". Only at a quarter past, half
