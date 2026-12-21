@@ -21,10 +21,10 @@ _POINTERS = frozenset({
 # And the describing ones, which can also say what something is: "That is
 # great exclamation, Mark!" ends on the mark (_says_what_it_is).
 _DESCRIBING = frozenset({
-    "good", "great", "simple", "real", "honest", "serious", "big", "small", "little",
-    "stupid", "dumb", "silly", "important", "different", "interesting", "fair", "tough",
-    "hard", "easy", "odd", "weird", "strange", "random", "personal", "technical", "general",
-    "related", "new", "basic", "obvious", "valid", "nice", "bonne", "petite", "vraie",
+    "good", "great", "simple", "real", "honest", "serious", "big", "small", "little", "stupid",
+    "dumb", "silly", "important", "different", "interesting", "fair", "tough", "hard", "easy",
+    "odd", "weird", "strange", "random", "personal", "technical", "general", "related", "new",
+    "basic", "obvious", "valid", "nice", "tricky", "excellent", "bonne", "petite", "vraie",
     "grande",
 })
 _ASKS_SOMEONE_AFTER = _POINTERS | _DESCRIBING
@@ -55,10 +55,11 @@ _SUBJECTS = frozenset({"it", "that", "this", "he", "she", "they", "you", "we", "
 # was that great question, Mark?", "What was that tricky question, Mark?".
 _ASKING_WORDS = frozenset({"what", "which", "how", "who", "where", "when", "why"})
 
+
 def _says_what_it_is(prior, before):
     """True when *before* describes what something is ("is great", "is that
     good"), so it doesn't start a noun phrase with "question" after it."""
-    if before not in _DESCRIBING or not prior:
+    if before not in _DESCRIBING or not prior or _points_at_one(prior):
         return False
     words = [w.lower().replace("\u2019", "'") for w in prior[-2:]]
     return words[-1] in _SAYS_WHAT_IT_IS or (
@@ -85,17 +86,14 @@ def _mark_heard_as_a_name(m):
     Mark!", or the words as written when the engine's own mark isn't the one
     said ("Good question, Mark!") or they ask someone: after a word of
     _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number ("1
-    question"), after "what was that" (_points_at_one), or in a noun phrase
-    unless the word before ends a clause. A describing word that says what
-    something is, with no noun phrase begun, is the mark ("That is great
-    exclamation, Mark!")."""
+    question"), or in a noun phrase unless the word before ends a clause. A
+    describing word that says what something is, with no noun phrase begun,
+    is the mark ("That is great exclamation, Mark!")."""
     before, said, written = m[1], m[2].lower(), m[3]
     mark = "?" if said == "question" else "!"
     if written != mark:
         return m[0]
     prior = m.string[:m.start(1)].split()
-    if _points_at_one(prior):
-        return m[0]
     noun_phrase = _begins_noun_phrase(prior)
     if not noun_phrase and _says_what_it_is(prior, before.lower()):
         return before + mark

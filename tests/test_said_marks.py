@@ -137,6 +137,8 @@ def test_a_dictation_starting_with_a_dotted_word_gets_its_space():
     ("That is great exclamation, Mark!", "That is great!"),
     ("Is that good question, Mark?", "Is that good?"),
     ("That looks good exclamation, Mark!", "That looks good!"),
+    ("What is that noise question, Mark?", "What is that noise?"),
+    ("How does that work question, Mark?", "How does that work?"),
     ("You\u2019re great exclamation, Mark!", "You\u2019re great!"),
 ])
 def test_a_said_mark_heard_as_a_name_is_the_mark(heard, meant, monkeypatch):
