@@ -842,7 +842,7 @@ msgstr "am Ende: schreibt es und drückt dann Enter"
 
 #: commands_reference.py
 msgid "It sends a chat message or runs a command. <b>literal press enter</b> types the words"
-msgstr "Das sendet eine Chatnachricht oder führt einen Befehl aus. <b>wörtlich Enter drücken</b> schreibt die Wörter"
+msgstr "Das sendet eine Chatnachricht oder führt einen Befehl aus. <b>wörtlich Enter drücken</b> (englisch: literal press enter) schreibt die Wörter"
 
 #: commands_reference.py
 msgid "Literal Words"
@@ -851,7 +851,7 @@ msgstr "Wörter wörtlich"
 #: commands_reference.py
 #, python-brace-format
 msgid "Say <b>literal</b> before a punctuation or line-break word to type the word itself: <b>literal comma</b> types \"comma\". It works with: {words}. Said with <b>the word</b> before it, the mark word is typed with \"the word\", as you said it: <b>I don't like the word comma</b> types \"I don't like the word comma.\" <b>literal</b> before a command from Select and Move, Apps and Windows, Keys and Web or Sound and System types its words too (<b>literal open Firefox</b>). With voice commands in German, <b>wörtlich</b> does the same at the start, after a pause or after a line break or dash: in the middle of a sentence it's the everyday word, so <b>Das meine ich wörtlich Ausrufezeichen</b> types \"Das meine ich wörtlich!\". Before <b>Enter drücken</b> or <b>Tab drücken</b> it never presses the key, wherever it's said; <b>das Wort Komma</b> types \"das Wort Komma\". In Spanish, <b>literal coma</b> types \"coma\", and <b>la palabra coma</b> types \"la palabra coma\"; in French, <b>mot virgule</b> types \"virgule\" (so does <b>literal virgule</b>), and <b>le mot virgule</b> types \"le mot virgule\"."
-msgstr "Sagen Sie <b>wörtlich</b> vor einem Satzzeichen- oder Zeilenumbruch-Wort, um das Wort selbst zu schreiben: <b>wörtlich Komma</b> schreibt „Komma“. Das gilt am Anfang, nach einer Pause oder nach einem Zeilenumbruch oder Gedankenstrich: Mitten im Satz ist es das Alltagswort, also schreibt <b>Das meine ich wörtlich Ausrufezeichen</b> „Das meine ich wörtlich!“. Mit <b>das Wort</b> davor wird das Wort mit „das Wort“ geschrieben, wie Sie es gesagt haben: <b>Ich mag das Wort Komma nicht</b> schreibt „Ich mag das Wort Komma nicht.“ <b>wörtlich</b> vor einem Befehl aus Markieren und bewegen, Apps und Fenster, Tasten und Web oder Ton und System schreibt ebenfalls seine Wörter (<b>wörtlich öffne Firefox</b>); vor <b>Enter drücken</b> oder <b>Tab drücken</b> drückt es nie die Taste, wo immer es gesagt wird. Mit englischen Sprachbefehlen heißt es <b>literal</b> (<b>literal comma</b>, <b>literal open Firefox</b>) und <b>the word</b> (<b>I don't like the word comma</b>), das geht mit: {words}; „das Wort“ heißt auf Spanisch <b>la palabra</b> und auf Französisch <b>le mot</b>."
+msgstr "Sagen Sie <b>wörtlich</b> vor einem Satzzeichen- oder Zeilenumbruch-Wort, um das Wort selbst zu schreiben: <b>wörtlich Komma</b> schreibt „Komma“. Das gilt am Anfang, nach einer Pause oder nach einem Zeilenumbruch oder Gedankenstrich: Mitten im Satz ist es das Alltagswort, also schreibt <b>Das meine ich wörtlich Ausrufezeichen</b> „Das meine ich wörtlich!“. Mit <b>das Wort</b> davor wird das Satzzeichen-Wort samt „das Wort“ geschrieben, wie Sie es gesagt haben: <b>Ich mag das Wort Komma nicht</b> schreibt „Ich mag das Wort Komma nicht.“ <b>wörtlich</b> vor einem Befehl aus Markieren und bewegen, Apps und Fenster, Tasten und Web oder Ton und System schreibt ebenfalls seine Wörter (<b>wörtlich öffne Firefox</b>); vor <b>Enter drücken</b> oder <b>Tab drücken</b> drückt es nie die Taste, wo immer es gesagt wird. Mit englischen Sprachbefehlen heißt es <b>literal</b> (<b>literal comma</b>, <b>literal open Firefox</b>) und <b>the word</b> (<b>I don't like the word comma</b>); literal geht mit: {words}; „das Wort“ heißt auf Spanisch <b>la palabra</b> und auf Französisch <b>le mot</b>."
 
 #: commands_reference.py
 msgid "a tab character"
@@ -936,7 +936,7 @@ msgstr "die KI schreibt den markierten Text neu: Halten Sie Umschalt und dann Ih
 
 #: commands_reference.py
 msgid "Help → Writing has the details"
-msgstr "Hilfe → Schreiben hat die Einzelheiten"
+msgstr "Hilfe → Schreiben zeigt die Einzelheiten"
 
 #: commands_reference.py
 msgid "the same way, done exactly, without the AI"
@@ -1268,7 +1268,7 @@ msgstr "{who} nutzt Strg+Leertaste bereits, {what}"
 #: ctrl_space_clashes.py
 #, python-brace-format
 msgid "{clash}, so pressing Left Ctrl+Space may do that instead of dictating. Pick another key, or {fix} ({where})."
-msgstr "{clash}, daher macht Strg links+Leertaste vielleicht das statt zu diktieren. Wählen Sie eine andere Taste, oder {fix} ({where})."
+msgstr "{clash}, daher löst Strg links+Leertaste vielleicht das aus, statt zu diktieren. Wählen Sie eine andere Taste, oder {fix} ({where})."
 
 #: ctrl_space_clashes.py
 msgid "IBus Preferences, Next input method"
@@ -2855,8 +2855,8 @@ msgid ""
 "    combination…</b> and press the keys you want, such as <b>Alt+D</b>."
 msgstr ""
 "Wählen Sie <b>Right Alt</b>, <b>Right Ctrl</b> (Strg rechts), <b>Scroll Lock</b> oder\n"
-"    <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste unter\n"
-"    <b>Einstellungen → Diktat</b>: Auf einem Laptop, der sie hat, brauchen sie kein Fn.\n"
+"    <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste unter <b>Einstellungen →\n"
+"    Diktat</b>: Auf einem Laptop, der sie hat, brauchen sie kein Fn.\n"
 "    Wo Right Alt AltGr ist, sagt die Liste, welche Zeichen Sie verlören, etwa @ oder €.\n"
 "    Oder wählen Sie <b>Andere Taste oder Kombination…</b> und drücken Sie die gewünschten\n"
 "    Tasten, etwa <b>Alt+D</b>."
@@ -2895,9 +2895,10 @@ msgid ""
 msgstr ""
 "  • Mit <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste erreicht Strg+Leertaste\n"
 "    (und Strg rechts+Leertaste) Ihre Apps nicht, solange das Diktat an ist, also wartet\n"
-"    eine Code-Vervollständigung darauf, bis Sie das Diktat ausschalten. Auf einem Desktop, wo TuxTalk Tasten nicht\n"
-"    zurückhalten kann (alles außer KDE, GNOME mit der TuxTalk-Erweiterung, COSMIC, Sway,\n"
-"    Hyprland mit Lua-Konfiguration und X11), bekommt die App Strg+Leertaste zusätzlich."
+"    eine Code-Vervollständigung darauf, bis Sie das Diktat ausschalten. Auf einem\n"
+"    Desktop, wo TuxTalk Tasten nicht zurückhalten kann (alles außer KDE, GNOME mit der\n"
+"    TuxTalk-Erweiterung, COSMIC, Sway, Hyprland mit Lua-Konfiguration und X11), bekommt\n"
+"    die App Strg+Leertaste zusätzlich."
 
 #: help_text.py
 #, python-brace-format
@@ -2905,8 +2906,8 @@ msgid ""
 "  • No mouse? Hold <b>{hold}</b>, say <b>mouse grid</b>, let go, then say a number and\n"
 "    <b>click</b> (Writing → The mouse)."
 msgstr ""
-"  • Keine Maus? Halten Sie <b>{hold}</b>, sagen Sie <b>Mausraster</b>, loslassen, dann\n"
-"    eine Zahl und <b>Klick</b> (Schreiben → Die Maus)."
+"  • Keine Maus? Halten Sie <b>{hold}</b>, sagen Sie <b>Mausraster</b> (englisch: mouse\n"
+"    grid), loslassen, dann eine Zahl und <b>Klick</b> (Schreiben → Die Maus)."
 
 #: help_text.py
 msgid "your desktop's <b>System Settings → Keyboard → Shortcuts</b> (find <b>TuxTalk</b> under Applications)"
@@ -4966,8 +4967,9 @@ msgid ""
 "Uses the same AI as self-corrections (one shared {size} download),\n"
 "on this computer. Simple, clear changes work best."
 msgstr ""
-"Markieren Sie Text in einer beliebigen App, halten Sie Umschalt+{key} (erst Umschalt, dann Ihre\n"
-"Halte-Taste; oder halten Sie Umschalt und tippen Sie Ihre Start/Stopp-Taste) und sagen Sie, was Sie möchten:\n"
+"Markieren Sie Text in einer beliebigen App, halten Sie Umschalt+{key} (erst Umschalt,\n"
+"dann Ihre Halte-Taste; oder halten Sie Umschalt und tippen Sie Ihre Start/Stopp-Taste)\n"
+"und sagen Sie, was Sie möchten:\n"
 "„mach es förmlicher“, „mach es kürzer“, „korrigiere die Grammatik“,\n"
 "„als Aufzählung“.\n"
 "Die Markierung wird durch die Neufassung ersetzt. Strg+Z holt sie zurück.\n"
@@ -4975,7 +4977,7 @@ msgstr ""
 "praktisch bei freihändig und Bei Pause schreiben, und der Weg, wenn Ihre\n"
 "Diktiertaste schon Umschalt enthält (Strg+Umschalt+K).\n"
 "Oder beenden Sie ein Diktat mit einem Ton, „..., make that formal“, und es wird\n"
-"schon umgeschrieben (auch „professional“, „friendlier“, „casual“, „polite“, auf\n"
+"gleich umgeschrieben getippt (auch „professional“, „friendlier“, „casual“, „polite“, auf\n"
 "Englisch gesagt).\n"
 "\n"
 "Nutzt dieselbe KI wie die Selbstkorrekturen (ein gemeinsamer Download von {size}),\n"
