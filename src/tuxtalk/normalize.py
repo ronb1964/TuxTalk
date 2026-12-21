@@ -6,6 +6,7 @@ import re
 
 from . import said_marks
 from .french_marks import FRENCH
+from .marks_heard_as_names import marks_heard_as_names
 from .spanish_marks import SPANISH
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
@@ -239,69 +240,6 @@ def _said_mark(mark: str):
 _SPACE = r"[^\S\t]"
 _PAUSE_AFTER_OPEN = r"(?:(?P<stop>\.(?=\s+[^\W\d_]))|,|\.(?![\w.]))?"
 _PAUSE_BEFORE_CLOSE = rf"(?:,|{_SPACE})*"
-
-# A word before "question" or "exclamation" that makes it a thing, not a
-# mark: "a question, Mark?", "quick question, Mark?" ask Mark something.
-# French writes the same word: "une question, Mark ?".
-_ASKS_SOMEONE_AFTER = frozenset({
-    "a", "an", "the", "another", "any", "no", "one", "some", "this", "that", "what",
-    "which", "my", "your", "his", "her", "our", "their", "its", "every", "each",
-    "quick", "last", "final", "more", "good", "great", "simple", "real", "honest",
-    "serious", "big", "small", "little", "stupid", "dumb", "silly", "important", "other",
-    "different", "side", "interesting", "fair", "tough", "hard", "easy", "odd", "weird",
-    "strange", "random", "personal", "technical", "general", "related", "first", "second",
-    "next", "same", "new", "follow-up", "trick", "basic", "obvious", "valid", "nice",
-    "une", "la", "cette", "ma", "ta", "sa", "notre", "votre", "leur", "bonne", "petite",
-    "autre", "dernière", "seule", "vraie", "grande", "première", "quel", "quelle",
-    "literal", "word", "words",
-})
-# An article or a possessive up to three words before "question" makes it a
-# thing whatever the words between say: "an excellent question, Mark?", "a
-# quick work question, Mark?". Not "this" or "that", which end a question
-# as often ("Is that right question mark").
-_ARTICLES = frozenset({"a", "an", "the", "my", "your", "his", "her", "our", "their", "its",
-                       "une", "la", "ma", "ta", "sa", "notre", "votre", "leur", "cette"})
-# These start a noun phrase too, but only at the sentence's start ("Quick
-# budget question, Mark?"): mid-sentence they begin what is asked ("Do you
-# have any plans question mark", "Can you get more milk question mark").
-_OPENS_A_NOUN_PHRASE = _ASKS_SOMEONE_AFTER - {"this", "that", "what", "which", "one", "no"}
-# Words that end a clause, so none of that makes "question" a noun after
-# them: "Did you finish the report right question, Mark?" asks nothing.
-_ENDS_A_CLAUSE = frozenset({"it", "you", "me", "him", "them", "us", "this", "that", "there",
-                            "here", "now", "then", "right", "ok", "okay", "yet", "too", "again",
-                            "well", "already", "done", "ready", "true"})
-
-
-def _mark_heard_as_a_name(m):
-    """The said mark for "right question, Mark?" or "done exclamation,
-    Mark!", or the words as written when they ask someone: after a word of
-    _ASKS_SOMEONE_AFTER, a possessive ("Sarah's question") or a number
-    ("1 question"), with a noun phrase begun just before (an article, or
-    _OPENS_A_NOUN_PHRASE starting the sentence) unless the word before ends
-    a clause, or when the engine's own mark
-    isn't the one said ("Good question, Mark!")."""
-    before, said, written = m[1], m[2].lower(), m[3]
-    mark = "?" if said == "question" else "!"
-    prior = m.string[:m.start(1)].split()
-    opens = (len(prior) == 1 or len(prior) > 1 and prior[-2].endswith((".", "!", "?"))) \
-        and prior[-1].lower() in _OPENS_A_NOUN_PHRASE
-    noun_phrase = opens or {w.lower() for w in prior[-2:]} & _ARTICLES
-    if (written != mark or before.isdigit() or before.lower() in _ASKS_SOMEONE_AFTER
-            or m.string[:m.end(1)].lower().endswith(("'s", "\u2019s"))
-            or (noun_phrase and before.lower() not in _ENDS_A_CLAUSE)):
-        return m[0]
-    return before + mark
-
-
-# Parakeet often hears a said mark as a word and a name ("Is that right
-# question, Mark?"), sometimes after its own period ("right. Question,
-# Mark?"). With the engine's own mark after the name it is the mark, unless
-# the word before makes it a question asked ("a quick question, Mark?").
-# With no word before, Mark is asked too; a dictation of nothing else is the
-# mark (dictation_text reads it after a made-up word). Never across a Tab.
-_RE_MARK_HEARD_AS_A_NAME = re.compile(
-    rf"\b([\w-]+)(?:(?<=[^\W\d_])\.)?{_SPACE}+(question|exclamation),{_SPACE}+mark([?!])",
-    re.IGNORECASE)
 
 
 _MULTI_WORD_REPLACEMENTS = [
@@ -1127,7 +1065,7 @@ def _spoken_marks_to_symbols(text: str, lang: str, uncapitalise=None,
     text = _GREETING_COMMA.get(lang, _GREETING_COMMA["en"]).sub(r"\1\2 comma ", text)
     text = mark_spoken_quotes(text, quote_open)
     german = _GERMAN_MARKS if lang == "de" else ()
-    text = _RE_MARK_HEARD_AS_A_NAME.sub(_mark_heard_as_a_name, text)
+    text = marks_heard_as_names(text)
     for pat, repl in (*german, *_MULTI_WORD_REPLACEMENTS, *_SINGLE_WORD_REPLACEMENTS):
         text = pat.sub(repl, text)
     return _uncapitalise_after_restored(text, uncapitalise)

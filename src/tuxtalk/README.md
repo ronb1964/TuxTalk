@@ -64,7 +64,8 @@ is for.
   command to paste).
 - **The portable brain:** the text rules (`normalize.py`, `spanish_marks.py` and
   `french_marks.py` for Spanish and French voice commands, read as English by
-  `said_marks.py`, `spoken_numbers.py`,
+  `said_marks.py`, `marks_heard_as_names.py` for a said mark Parakeet wrote
+  as a name, `spoken_numbers.py`,
   `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
   `word_cases.py` for common English words that are never a name and German
   ones seldom a noun,
