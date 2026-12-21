@@ -471,6 +471,8 @@ menu item called that in the window you're in, as if you clicked it.
     <b>Preferences → Text → Fine-tuning → Turn on the desktop's accessibility</b>, and
     an app opened before it was turned on needs opening again. Apps like Claude Desktop,
     VS Code and Discord show almost nothing: use the mouse grid there.
+  • Dolphin in Plasma 5, as on Kubuntu 24.04, doesn't tell TuxTalk which of its folders
+    can be clicked, so their names are typed there: use the mouse grid. Plasma 6's works.
   • On GNOME it also needs TuxTalk's GNOME extension on, which tells TuxTalk which app
     you're in. Without it a note says so, and the mouse grid still works.
   • On Wayland desktops the numbers need X (XWayland), which most have. Without it

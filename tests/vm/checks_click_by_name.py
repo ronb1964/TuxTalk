@@ -214,6 +214,9 @@ def _make_folder(run):
 def click_folder_by_name(run):
     if why := run.window_blind():
         return Outcome("skip", why)
+    if _plasma_5(run):
+        return Outcome("skip", "Dolphin in Plasma 5 doesn't say its folders can be selected, as "
+                       "Help says (CODE_HEALTH row 195)")
     manager = next(v for k, v in FILE_MANAGERS.items() if k in run.vm.spec.tags)
     # Its quit or pkill afterwards would end a file manager already running
     # too (the VM user's, with --as-is), and GNOME Files opens the check's
@@ -228,6 +231,11 @@ def click_folder_by_name(run):
             return _click_in_file_manager(run, *manager)
     finally:
         run.vm.ssh(f"rmdir ~/{FOLDER}", check=False)
+
+
+def _plasma_5(run):
+    version = run.vm.ssh("plasmashell --version", check=False).stdout.split()
+    return "kde" in run.vm.spec.tags and bool(version) and version[-1].startswith("5.")
 
 
 def _click_in_file_manager(run, program, quit_it, names):

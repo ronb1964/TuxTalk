@@ -426,6 +426,10 @@ before 0.15.0, so older entries use that name.
   its sentence with a capital: "Done. New line", not "Done. new line".
 - An update message for TuxTalk installed by another package manager now says
   to quit TuxTalk first, as the AUR one does.
+- Clicking by name doesn't reach the folders of Dolphin in Plasma 5, as on
+  Kubuntu 24.04, which doesn't say they can be selected: Help says to use
+  the mouse grid there. Plasma 6's Dolphin works.
+
 - "Show numbers" no longer puts numbers on the options of a closed dropdown
   (Dolphin's filter bar), and "click plain text" no longer picks one you can't see.
 - KDevelop on X11 gets the same care as Kate: line breaks that don't copy
