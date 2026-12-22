@@ -1056,7 +1056,7 @@ def test_recordings_kept_to_be_heard_again_go_too(home, monkeypatch, linked):
 _AFTER_THE_PACKAGE_IS_GONE = """
 import sys
 from pathlib import Path
-from tuxtalk import uninstall
+import tuxtalk.uninstall as uninstall
 
 class Gone:
     missed = []

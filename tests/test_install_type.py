@@ -71,9 +71,10 @@ def test_generic_package_when_manager_unknown():
 
 
 def test_dev_checkout():
-    assert get_install_type(appimage_env="", flatpak_env="",
-                            module_path="/home/ron/Projects/TalkType/src/tuxtalk/installation.py",
-                            pkg_query=lambda: None) == "dev"
+    assert get_install_type(
+        appimage_env="", flatpak_env="",
+        module_path="/home/ron/Projects/TalkType/src/tuxtalk/installation.py",
+        pkg_query=lambda: None) == "dev"
 
 
 def test_guidance_appimage_swaps_in_place():
@@ -171,7 +172,8 @@ def test_a_venv_in_the_home_folder_is_a_source_install():
 def test_debians_sudo_pip_into_usr_local_is_a_source_install_too():
     """Debian's Python sends pip to /usr/local/lib/python3.X/dist-packages
     (a venv never has dist-packages)."""
-    assert _type("/usr/local/lib/python3.11/dist-packages/tuxtalk/installation.py") == "source"
+    path = "/usr/local/lib/python3.11/dist-packages/tuxtalk/installation.py"
+    assert _type(path) == "source"
 
 
 def test_tuxtalk_in_the_systems_site_packages_is_a_system_install():
@@ -180,7 +182,8 @@ def test_tuxtalk_in_the_systems_site_packages_is_a_system_install():
 
 
 def test_pip_into_usr_local_is_not_taken_for_a_package():
-    assert _type("/usr/local/lib/python3.14/site-packages/tuxtalk/installation.py") == "source"
+    path = "/usr/local/lib/python3.14/site-packages/tuxtalk/installation.py"
+    assert _type(path) == "source"
 
 
 def test_a_venv_under_opt_is_a_source_install_not_a_package():

@@ -50,8 +50,8 @@ def test_a_package_started_from_another_appimage_doesnt_copy_that_program_in(
         first_run, monkeypatch):
     """Copied to ~/AppImages/TuxTalk.AppImage, the editor started at every
     login in TuxTalk's place, and one of two TuxTalk menu entries opened it."""
-    monkeypatch.setattr(installation, "__file__",
-                        "/opt/talktype/usr/lib/python3/site-packages/tuxtalk/installation.py")
+    packaged = "/opt/talktype/usr/lib/python3/site-packages/tuxtalk/installation.py"
+    monkeypatch.setattr(installation, "__file__", packaged)
     monkeypatch.setattr(installation, "_detect_system_package_manager", lambda: "deb")
     monkeypatch.setenv("APPIMAGE", "/home/u/Applications/Cursor.AppImage")
     monkeypatch.setenv("APPDIR", "/tmp/.mount_CursorAb12")
