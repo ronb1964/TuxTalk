@@ -7,7 +7,7 @@ live prototyping.
 import numpy as np
 import pytest
 
-from tuxtalk import indicator_styles as S
+from tuxtalk.indicator import styles as S
 
 
 def test_backing_alpha_endpoints_and_monotonic():

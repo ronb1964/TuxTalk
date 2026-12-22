@@ -16,7 +16,7 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from tuxtalk import click_numbers, language_offer, remember_note, screen_message  # noqa: E402
 from tuxtalk import send_countdown  # noqa: E402
-from tuxtalk import recording_indicator  # noqa: E402
+from tuxtalk.indicator import recording_indicator  # noqa: E402
 from tuxtalk.correction_watch import Correction  # noqa: E402
 
 # The window types both compositors leave the keyboard alone for; NORMAL,

@@ -19,17 +19,17 @@ import os
 import threading
 import time
 
-from . import (
+from tuxtalk import (
     desktop_detect,
     extension_helper,
     gnome_extensions,
-    indicator_styles,
     ui_style,
     x11_desktop,
 )
-from .window_geometry import main_monitor_rect, monitor_rect_at
-from .indicator_styles import LevelGain
-from .logger import setup_logger
+from . import styles as indicator_styles
+from tuxtalk.window_geometry import main_monitor_rect, monitor_rect_at
+from .styles import LevelGain
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -333,7 +333,7 @@ class RecordingIndicator(Gtk.Window):
         window is)."""
         if not self.follow_window:
             return None
-        from . import window_geometry
+        from tuxtalk import window_geometry
         rect = window_geometry.active_window_rect()
         if not rect:
             return None

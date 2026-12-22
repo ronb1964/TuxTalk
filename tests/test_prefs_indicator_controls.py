@@ -104,7 +104,8 @@ def test_swatch_mirrors_the_desktop_accent_in_system_mode(window):
 def test_preview_and_indicator_agree_when_the_theme_names_no_accent(window, monkeypatch):
     """Preferences promised to show what the indicator paints, but each had
     its own fallback green (#4caf50 and 0.30, 0.72, 0.42)."""
-    from tuxtalk import recording_indicator, ui_style
+    from tuxtalk.indicator import recording_indicator
+    from tuxtalk import ui_style
     monkeypatch.setattr(Gtk.StyleContext, "lookup_color", lambda self, name: (False, Gdk.RGBA()))
     _combo(window, "system").set_active_id("system")
     swatch = find(window.audio_tab.indicator.grid, Gtk.ColorButton).get_rgba()

@@ -17,8 +17,8 @@ import cairo
 import numpy as np
 import pytest
 
-from tuxtalk import indicator_styles
-from tuxtalk.recording_indicator import RecordingIndicator, fixed_position
+from tuxtalk.indicator import styles as indicator_styles
+from tuxtalk.indicator.recording_indicator import RecordingIndicator, fixed_position
 from tuxtalk.window_geometry import main_monitor_rect
 
 

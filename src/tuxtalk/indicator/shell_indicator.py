@@ -19,10 +19,10 @@ from dataclasses import asdict, dataclass, replace
 
 from gi.repository import Gio, GLib
 
-from . import indicator_styles
-from .desktop_detect import is_gnome
-from .indicator_styles import LevelGain
-from .logger import setup_logger
+from . import styles as indicator_styles
+from tuxtalk.desktop_detect import is_gnome
+from .styles import LevelGain
+from tuxtalk.logger import setup_logger
 from .recording_indicator import (
     BASE_HEIGHT,
     BASE_WIDTH,
@@ -31,8 +31,8 @@ from .recording_indicator import (
     fixed_position,
     follow_position,
 )
-from .ui_style import desktop_accent_rgb
-from .window_geometry import (
+from tuxtalk.ui_style import desktop_accent_rgb
+from tuxtalk.window_geometry import (
     Rect,
     active_window_rect,
     main_monitor_rect,

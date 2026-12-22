@@ -6,7 +6,8 @@ import types
 
 import pytest
 
-from tuxtalk import config, recording_indicator as ri, window_geometry as wg
+from tuxtalk import config, window_geometry as wg
+from tuxtalk.indicator import recording_indicator as ri
 from tuxtalk.window_geometry import Rect
 from tuxtalk import service_tick
 
@@ -165,7 +166,7 @@ def test_the_tickbox_is_in_the_indicator_window_not_labs(prefs_window):
 
 
 def test_the_tickbox_sits_under_position_and_goes_grey_with_it(prefs_window, monkeypatch):
-    from tuxtalk import recording_indicator
+    from tuxtalk.indicator import recording_indicator
     monkeypatch.setattr(recording_indicator, "positioning_available", lambda: False)
     box, grid = _follow_box(prefs_window())
     assert not box.get_sensitive()

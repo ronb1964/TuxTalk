@@ -15,7 +15,7 @@ import pytest
 
 
 def test_positioning_available_follows_the_x_display(monkeypatch):
-    from tuxtalk.recording_indicator import positioning_available
+    from tuxtalk.indicator.recording_indicator import positioning_available
 
     monkeypatch.setenv("DISPLAY", ":0")
     assert positioning_available() is True, (
@@ -44,7 +44,7 @@ def test_on_gnome_without_an_x_display_only_the_extension_places_it(monkeypatch,
     "XWayland is not available, so the indicator always appears centred";
     without it, the position offered there was never honoured."""
     from tuxtalk import gnome_extensions
-    from tuxtalk.recording_indicator import positioning_available
+    from tuxtalk.indicator.recording_indicator import positioning_available
     monkeypatch.delenv("DISPLAY", raising=False)
     monkeypatch.setattr("tuxtalk.desktop_detect.is_gnome", lambda: True)
     monkeypatch.setattr(gnome_extensions, "extension_info", lambda uuid: info)
@@ -54,7 +54,7 @@ def test_on_gnome_without_an_x_display_only_the_extension_places_it(monkeypatch,
 def test_positioning_does_not_depend_on_the_gnome_extension(monkeypatch):
     """The indicator's own window is placed through XWayland, extension or
     not."""
-    from tuxtalk.recording_indicator import positioning_available
+    from tuxtalk.indicator.recording_indicator import positioning_available
 
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
@@ -72,7 +72,7 @@ def test_prefs_uses_the_helper_rather_than_guessing_from_the_session(
     works exactly when positioning_available() says it does."""
     from gi.repository import Gtk
     from gtk_text import beside, find, shown_text
-    from tuxtalk import recording_indicator
+    from tuxtalk.indicator import recording_indicator
     monkeypatch.setattr(recording_indicator, "positioning_available", lambda: available)
     window = prefs_window()
     find(window.window, Gtk.Button, "Customize…").clicked()
@@ -87,7 +87,7 @@ def test_on_gnome_the_greyed_position_says_to_turn_the_extension_on(prefs_window
     GNOME user nothing to do."""
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import recording_indicator
+    from tuxtalk.indicator import recording_indicator
     monkeypatch.setattr(recording_indicator, "positioning_available", lambda: False)
     monkeypatch.setattr("tuxtalk.desktop_detect.is_gnome", lambda: True)
     window = prefs_window()

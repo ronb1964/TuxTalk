@@ -6,8 +6,8 @@ used).
 """
 import pytest
 
-from tuxtalk import indicator_styles as S
-from tuxtalk import recording_indicator as ri
+from tuxtalk.indicator import styles as S
+from tuxtalk.indicator import recording_indicator as ri
 
 
 class _Ind:

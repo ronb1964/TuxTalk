@@ -1,6 +1,6 @@
 """Preferences, Sound tab, Customize…: the Recording Indicator window, with
 the indicator's size, style, color, animation response and place on the
-screen. recording_indicator.py draws it from these settings."""
+screen. indicator/recording_indicator.py draws it from these settings."""
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
@@ -65,7 +65,7 @@ class IndicatorSettings(Tab):
     def build(self):
         """The window's settings, in a grid."""
         # Imported here: recording_indicator pulls in cairo and the drawing code.
-        from .recording_indicator import positioning_available
+        from tuxtalk.indicator.recording_indicator import positioning_available
         can_move = positioning_available()
         grid = self.grid = Gtk.Grid()
         grid.set_column_spacing(10)

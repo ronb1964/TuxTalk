@@ -74,7 +74,7 @@ def _reload_live_settings(cfg, indicator):
         live.apply(cfg)
 
         if indicator is not None:
-            from .recording_indicator import settings_in
+            from tuxtalk.indicator.recording_indicator import settings_in
             indicator.apply_settings(**settings_in(cfg))
 
         return hotkey_keys.Hotkeys.from_settings(cfg)

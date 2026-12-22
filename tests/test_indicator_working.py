@@ -3,7 +3,7 @@ its own while the AI answers, kept behind a recording that is showing, and
 the window left up for it once that recording ends."""
 import threading
 
-from tuxtalk import recording_indicator as ri
+from tuxtalk.indicator import recording_indicator as ri
 
 
 class FakeGLib:

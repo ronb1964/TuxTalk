@@ -7,7 +7,7 @@ pulse instead of following the voice.
 """
 import threading
 
-from tuxtalk import recording_indicator as ri
+from tuxtalk.indicator import recording_indicator as ri
 
 
 class FakeGLib:

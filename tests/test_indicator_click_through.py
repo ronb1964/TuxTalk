@@ -9,7 +9,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from tuxtalk import recording_indicator as ri  # noqa: E402
+from tuxtalk.indicator import recording_indicator as ri  # noqa: E402
 
 
 def test_the_indicator_is_click_through(monkeypatch):

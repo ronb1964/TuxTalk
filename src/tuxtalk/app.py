@@ -13,16 +13,17 @@ import signal
 import sys
 import threading
 
-from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, microphones, recording,
+from tuxtalk.indicator import ai_working
+from . import (desktop_zoom, engine, gtk_loop, keyboard_output, microphones, recording,
                service_signals, single_instance, tray_link, virtual_keyboard, voice_detector)
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands
 from .logger import setup_logger
-from .recording_indicator import settings_in
+from tuxtalk.indicator.recording_indicator import settings_in
 from .service_launcher import QUIT_LIMIT_S, QUIT_WAIT_S
-from .shell_indicator import create_recording_indicator
+from tuxtalk.indicator.shell_indicator import create_recording_indicator
 
 logger = setup_logger(__name__)
 

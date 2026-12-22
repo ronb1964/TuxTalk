@@ -3,7 +3,7 @@ answered at once, put up for one that takes a while, held between requests
 made one after another, and taken down once the AI is done."""
 import time
 
-from tuxtalk import ai_working
+from tuxtalk.indicator import ai_working
 
 SHOW_AFTER = 0.05
 KEEP = 0.05

@@ -8,8 +8,8 @@
  * the monitor's own scale, and the Shell knows the focused window, so it
  * follows the focused window when requested. Fixed positions use the primary
  * monitor, matching the X11 indicator and live text.
- * The dictation service drives it over D-Bus (shell_indicator.py); the
- * drawing mirrors recording_indicator.py and indicator_styles.py. Shown with
+ * The dictation service drives it over D-Bus (indicator/shell_indicator.py); the
+ * drawing mirrors indicator/recording_indicator.py and indicator/styles.py. Shown with
  * the style "working", it draws the local AI working instead: the look for
  * the chosen style ("look"), in the color it was sent.
  */
