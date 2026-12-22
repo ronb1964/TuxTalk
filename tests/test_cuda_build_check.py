@@ -21,11 +21,11 @@ except ImportError:
 import pytest
 
 from conftest import FakeCombo
-from tuxtalk import (config, cuda_helper, engine, installation, kept_answers, prefs_speech,
-                     settings_backup)
-from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_speech import SpeechSection
-from tuxtalk.prefs_system_check import SystemCheck
+from tuxtalk import config, cuda_helper, engine, installation, kept_answers, settings_backup
+from tuxtalk.prefs import speech as prefs_speech
+from tuxtalk.prefs.prefs import PreferencesWindow
+from tuxtalk.prefs.speech import SpeechSection
+from tuxtalk.prefs.system_check import SystemCheck
 
 
 @pytest.fixture(autouse=True)

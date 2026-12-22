@@ -6,10 +6,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from tuxtalk.wake import models as wake_models, spotter as wake_spotter
-from .download_progress_dialog import DownloadTask, run_downloads
-from .i18n import tr
-from .message_box import show_message
-from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
+from tuxtalk.download_progress_dialog import DownloadTask, run_downloads
+from tuxtalk.i18n import tr
+from tuxtalk.message_box import show_message
+from .tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, STRICT
 
 # Under the phrase dropdown: what to expect of each.

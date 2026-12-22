@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from tuxtalk.sound import mic_volume as V
-from tuxtalk.prefs_audio import AudioTab
+from tuxtalk.prefs.audio import AudioTab
 
 SOURCES = [
     {"name": "alsa_output.pci-0000_14_00.6.analog-stereo.monitor",

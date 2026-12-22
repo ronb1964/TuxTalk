@@ -11,7 +11,7 @@
  * Every selector below is scoped to .talktype-prefs. That is required, not
  * cosmetic: this sheet must be installed screen-wide to reach child widgets
  * at all (a window-scoped provider does not), so without the scope it would
- * restyle every other GTK window in the process. See prefs.py::_load_css and
+ * restyle every other GTK window in the process. See prefs/prefs.py::_load_css and
  * tests/test_prefs_stylesheet.py.
  */
 

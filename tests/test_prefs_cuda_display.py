@@ -12,8 +12,8 @@ except ImportError:
 from types import SimpleNamespace
 
 from conftest import FakeCombo
-from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_speech import SpeechSection
+from tuxtalk.prefs.prefs import PreferencesWindow
+from tuxtalk.prefs.speech import SpeechSection
 
 
 def test_an_unrelated_ok_keeps_the_saved_cuda_choice(tmp_path, monkeypatch):

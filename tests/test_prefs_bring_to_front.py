@@ -8,7 +8,7 @@ import signal
 
 import pytest
 
-from tuxtalk import prefs_ipc
+from tuxtalk.prefs import ipc as prefs_ipc
 
 
 def test_running_pid_reads_a_live_preferences_pid(tmp_path, monkeypatch):
@@ -82,7 +82,7 @@ def test_prefs_handles_the_signal_before_it_announces_its_pid(prefs_main):
 
 
 def test_a_second_launch_forwards_and_exits(tmp_path, monkeypatch):
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     pidfile = tmp_path / "talktype-prefs.pid"
     pidfile.write_text("4242")
     monkeypatch.setattr(prefs.prefs_ipc, "pidfile_path", lambda: str(pidfile))
@@ -100,7 +100,8 @@ def test_a_second_launch_forwards_and_exits(tmp_path, monkeypatch):
 @pytest.fixture
 def one_window(tmp_path, monkeypatch):
     """Preferences' pidfile and lock in a folder of their own."""
-    from tuxtalk import prefs, single_instance
+    from tuxtalk.prefs import prefs
+    from tuxtalk import single_instance
     run = tmp_path / "run"
     run.mkdir(mode=0o700)
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(run))

@@ -14,7 +14,7 @@ Three things are easy to get wrong here, and all are covered below:
    but a future GTK could drop it, and this test says so plainly rather than
    leaving a silent cosmetic regression.
 
-2. Scope. prefs.py attaches prefs_style.css to the WINDOW's style context, and
+2. Scope. prefs/prefs.py attaches prefs_style.css to the WINDOW's style context, and
    a window-scoped provider does NOT reach child widgets — measured: the child
    combo still read False. The style must be installed for the whole screen or
    it silently does nothing.

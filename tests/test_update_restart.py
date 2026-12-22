@@ -875,7 +875,8 @@ def test_preferences_is_let_go_once_its_extension_update_is_over(prefs_update, m
                                                                  idle_queue, updated):
     """Held while the extension downloads, and let go after a failed update
     as after one that worked: left greyed out, Preferences took no clicks."""
-    from tuxtalk import extension_helper, prefs_system
+    from tuxtalk import extension_helper
+    from tuxtalk.prefs import system as prefs_system
     held, told = [], []
     monkeypatch.setattr(extension_helper, "download_and_install_extension",
                         lambda progress=None: held.append(prefs_update.win._busy) or updated)

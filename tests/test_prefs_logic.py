@@ -13,10 +13,10 @@ from types import SimpleNamespace
 import pytest
 
 from tuxtalk import keyboard_layout
-from tuxtalk import prefs as P
-from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_dictation import DictationTab
-from tuxtalk.prefs_system import SystemTab
+from tuxtalk.prefs import prefs as P
+from tuxtalk.prefs.prefs import PreferencesWindow
+from tuxtalk.prefs.dictation import DictationTab
+from tuxtalk.prefs.system import SystemTab
 
 
 def _dummy(config=None):
@@ -208,7 +208,7 @@ def test_save_config_roundtrips_through_config_loader(tmp_path, monkeypatch):
 def _commands_window(rows, loaded=None):
     """A stand-in Words tab with just the snippets list."""
     import types
-    from tuxtalk.prefs_words import WordsTab
+    from tuxtalk.prefs.words import WordsTab
     d = SimpleNamespace(commands_store=rows, _commands_loaded=loaded or {},
                         words_store=P.Gtk.ListStore(str, str), window=None,
                         read_problem=P.Gtk.Label())
@@ -225,7 +225,7 @@ def test_saving_commands_over_a_damaged_file_does_not_raise(tmp_path, monkeypatc
     window would not even close. It must degrade, not wedge.
     """
     from tuxtalk import config as C
-    from tuxtalk import prefs_words
+    from tuxtalk.prefs import words as prefs_words
     monkeypatch.setattr(prefs_words, "show_message", lambda *a, **k: None)
 
     path = tmp_path / "custom_commands.toml"
@@ -411,7 +411,7 @@ def test_on_the_flatpak_a_blank_hotkey_is_not_a_change(monkeypatch):
 def _keys_tab(monkeypatch, hold="F8", toggle="F9"):
     """The two dictation key dropdowns, connected as the Dictation tab connects
     them; the warnings shown go to .told."""
-    from tuxtalk import prefs_dictation
+    from tuxtalk.prefs import dictation as prefs_dictation
     told = []
     monkeypatch.setattr(prefs_dictation, "show_message",
                         lambda parent, kind, title, text="", **k: told.append(title))

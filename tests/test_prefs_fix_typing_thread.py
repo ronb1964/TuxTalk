@@ -11,9 +11,9 @@ from types import SimpleNamespace
 import pytest
 
 from stand_ins import ShownWidget
-from tuxtalk import prefs_system_check as P
+from tuxtalk.prefs import system_check as P
 from tuxtalk import uinput_helper
-from tuxtalk.prefs_system_check import SystemCheck
+from tuxtalk.prefs.system_check import SystemCheck
 
 
 @pytest.fixture

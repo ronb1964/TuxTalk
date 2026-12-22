@@ -19,8 +19,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from tuxtalk.help import word_search
-from .prefs_tab import description
-from .ui_style import Fold
+from .tab import description
+from tuxtalk.ui_style import Fold
 
 # What a person changes or presses. Their insides (a dropdown's button, a
 # tickbox's label) aren't settings of their own.

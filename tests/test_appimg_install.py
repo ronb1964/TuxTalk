@@ -12,7 +12,8 @@ import types
 import pytest
 
 from tuxtalk import (appimage_copy, appimg, autostart, config, desktop_launcher, installation,
-                     prefs_system, update_ui)
+                     update_ui)
+from tuxtalk.prefs import system as prefs_system
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
 CODE = str(pathlib.Path(installation.__file__).resolve().parent)

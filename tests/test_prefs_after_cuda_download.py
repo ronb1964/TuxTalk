@@ -19,19 +19,19 @@ from gtk_text import widgets
 
 @pytest.fixture
 def prefs():
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     return prefs
 
 
 def _asks(monkeypatch, stub, answer):
     """The Whisper-model question answers *answer*, and is counted."""
-    from tuxtalk import prefs_speech
+    from tuxtalk.prefs import speech as prefs_speech
     monkeypatch.setattr(prefs_speech, "ask_whisper_model_for_cuda",
                         lambda parent: stub.asked.append(True) or answer)
 
 
 def _speech():
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.speech import SpeechSection
     return SpeechSection
 
 
@@ -44,8 +44,8 @@ def nvidia(prefs_window, monkeypatch):
     Whisper-model question answers, and build.download_both() fakes
     large-v3's window of two downloads."""
     from gi.repository import Gtk
-    from tuxtalk import (download_progress_dialog, model_helper, prefs,
-                         prefs_speech, recommend)
+    from tuxtalk import download_progress_dialog, model_helper, recommend
+    from tuxtalk.prefs import prefs, speech as prefs_speech
     from tuxtalk.download_progress_dialog import CUDA_TASK, model_task
     happened, installed, missing = [], [], set()
 
@@ -99,7 +99,7 @@ def nvidia(prefs_window, monkeypatch):
 def _pick_cuda_device(section, monkeypatch):
     """Pick CUDA in the Device dropdown, and run the setup it leaves for
     the dropdown's closing (an idle callback) at once."""
-    from tuxtalk import prefs_speech
+    from tuxtalk.prefs import speech as prefs_speech
     queued = []
     monkeypatch.setattr(prefs_speech.GLib, "idle_add", lambda fn, *a: queued.append((fn, a)))
     section.device_combo.set_active_id("cuda")
@@ -212,7 +212,7 @@ def test_a_switch_that_cant_be_saved_says_so(nvidia, monkeypatch):
 def test_rebuilding_the_device_dropdown_is_no_pick(nvidia, monkeypatch):
     """With CUDA chosen on Parakeet, a live "changed" would ask which
     Whisper model to use; the rebuild after a download must not."""
-    from tuxtalk import prefs_speech
+    from tuxtalk.prefs import speech as prefs_speech
     section = nvidia("parakeet-v3")
     nvidia.download_both(model_arrives=False)
     section.model_combo.set_active_id("large-v3")       # CUDA's files are here now
@@ -237,7 +237,7 @@ def test_keep_parakeet_after_the_download_changes_nothing(nvidia, monkeypatch):
 
 def test_a_refused_cuda_download_puts_the_device_back(nvidia, monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import prefs_speech
+    from tuxtalk.prefs import speech as prefs_speech
     section = nvidia("small")
     monkeypatch.setattr(prefs_speech, "show_message",
                         lambda *a, **k: nvidia.happened.append(a[2]) or Gtk.ResponseType.NO)
@@ -250,7 +250,7 @@ def test_a_refused_cuda_download_puts_the_device_back(nvidia, monkeypatch):
 def test_large_v3_with_cuda_switches_at_once_like_the_device_dropdown(nvidia):
     """Picking large-v3 downloads CUDA's files and the model in one window,
     then ends as CUDA from the Device dropdown does: saved, restarted."""
-    from tuxtalk.prefs_speech import MODEL_TEXT
+    from tuxtalk.prefs.speech import MODEL_TEXT
     section = nvidia("small")
     nvidia.download_both()
     section.model_combo.set_active_id("large-v3")
@@ -264,7 +264,7 @@ def test_large_v3_with_cuda_switches_at_once_like_the_device_dropdown(nvidia):
 def test_cuda_downloaded_but_large_v3_not_keeps_the_old_model(nvidia):
     """CUDA's files are there now, so large-v3 and the CUDA entry lose their
     download notes; the model itself didn't arrive, so nothing switches."""
-    from tuxtalk.prefs_speech import MODEL_TEXT
+    from tuxtalk.prefs.speech import MODEL_TEXT
     section = nvidia("small")
     nvidia.download_both(model_arrives=False)
     section.model_combo.set_active_id("large-v3")
@@ -308,7 +308,7 @@ def test_the_question_offers_every_whisper_model_with_large_v3_picked(prefs, mon
         return prefs.Gtk.ResponseType.YES
 
     monkeypatch.setattr(prefs.Gtk.Dialog, "run", run_and_record)
-    from tuxtalk.prefs_speech import ask_whisper_model_for_cuda
+    from tuxtalk.prefs.speech import ask_whisper_model_for_cuda
     chosen = ask_whisper_model_for_cuda(None)
     assert chosen == "large-v3"
     assert [label.split(",")[0] for label in shown["labels"]] == \

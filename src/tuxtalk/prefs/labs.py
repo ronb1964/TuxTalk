@@ -1,23 +1,23 @@
 """Preferences, Labs tab: the experiments, each in a card of its own:
 editing by voice, apps and windows by voice, While you talk (Type at pause,
-prefs_type_at_pause.py) and the wake word (prefs_wake_words.py). Not built
+prefs/type_at_pause.py) and the wake word (prefs/wake_words.py). Not built
 on the Flatpak: its portal input can't see Shift or send Ctrl+C, so none of
 them work there yet."""
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import explain
+from tuxtalk import explain
 from tuxtalk.help import dialog as help_dialog, tours
 from tuxtalk.wake import words as wake_words
-from .commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
-from .dictation_keys import shown_name
-from .i18n import tr
-from .prefs_ai import ai_model
-from .prefs_tab import Page, Tab, setting
-from .prefs_type_at_pause import TypeAtPause
-from .prefs_wake_words import WakeWords
-from .web_links import follow_links
+from tuxtalk.commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
+from tuxtalk.dictation_keys import shown_name
+from tuxtalk.i18n import tr
+from .ai import ai_model
+from .tab import Page, Tab, setting
+from .type_at_pause import TypeAtPause
+from .wake_words import WakeWords
+from tuxtalk.web_links import follow_links
 
 
 class LabsTab(Tab):

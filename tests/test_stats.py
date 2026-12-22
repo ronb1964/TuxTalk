@@ -202,7 +202,7 @@ def test_preferences_finds_tabs_by_name_not_position():
     """A Stats tab sits before System, so --tab=system and bring_to_front
     find tabs by name, not by the icon beside it; a hard-coded position
     would open another tab after a tab is added."""
-    from tuxtalk.prefs import PreferencesWindow
+    from tuxtalk.prefs.prefs import PreferencesWindow
     window = tabbed_window("Dictation", "Sound", "Text", "Words", "Labs", "Stats", "System")
     notebook = window.notebook
 
@@ -290,7 +290,7 @@ def test_typing_speed_is_40_words_a_minute_by_default():
 def test_the_tabs_former_names_still_open_them():
     """--tab=updates or --tab=advanced from an older launcher or script
     lands on the tab that holds those settings now."""
-    from tuxtalk.prefs import PreferencesWindow
+    from tuxtalk.prefs.prefs import PreferencesWindow
     window = tabbed_window("Dictation", "Sound", "Text", "Words", "Labs", "Stats", "System")
     for asked, tab in (("general", 0), ("audio", 1), ("advanced", 2), ("Updates", 6),
                        ("backup", 6)):

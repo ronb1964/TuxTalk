@@ -2,7 +2,7 @@
 
 tomllib only exists from 3.11, so a bare import crashes the AppImage at
 startup while every test passes on the newer Pythons. Importing it is fine
-inside a try with the toml package as the fallback, as config.py and prefs.py
+inside a try with the toml package as the fallback, as config.py and prefs/prefs.py
 do. The CI also runs on Ubuntu 22.04's Python 3.10.
 """
 import re
@@ -12,7 +12,7 @@ from places import ROOT, SRC
 
 def test_no_module_imports_tomllib_without_a_fallback():
     # At the left margin = not inside a try with a 3.10 fallback (config.py
-    # and prefs.py do it that way, indented under try:).
+    # and prefs/prefs.py do it that way, indented under try:).
     offenders = [p.name for p in SRC.rglob("*.py")
                  if re.search(r"^(import tomllib|from tomllib)", p.read_text(), re.M)]
     assert not offenders, (

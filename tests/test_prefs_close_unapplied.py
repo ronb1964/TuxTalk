@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import prefs
+from tuxtalk.prefs import prefs
 
 
 def _window(unapplied, answer):

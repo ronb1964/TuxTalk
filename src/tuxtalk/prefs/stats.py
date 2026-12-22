@@ -4,11 +4,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import stats as stats_module
-from .i18n import ntr, number, tr
-from .message_box import show_message
-from .plain_words import date_said
-from .prefs_tab import Page, Tab, subheading
+from tuxtalk import stats as stats_module
+from tuxtalk.i18n import ntr, number, tr
+from tuxtalk.message_box import show_message
+from tuxtalk.plain_words import date_said
+from .tab import Page, Tab, subheading
 
 _PERIODS = [("today", tr("Today")), ("week", tr("Last 7 days")), ("all", tr("All time"))]
 _ROWS = [("words", tr("Words")), ("dictations", tr("Dictations")),

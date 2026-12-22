@@ -12,8 +12,8 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from gtk_keys import search_for  # noqa: E402
 from gtk_text import is_shown, widgets  # noqa: E402
-from tuxtalk import prefs_search  # noqa: E402
-from tuxtalk.prefs_search_box import count_line  # noqa: E402
+from tuxtalk.prefs import search as prefs_search  # noqa: E402
+from tuxtalk.prefs.search_box import count_line  # noqa: E402
 from tuxtalk.ui_style import Fold  # noqa: E402
 
 # What a person changes or presses in Preferences.
@@ -212,7 +212,7 @@ def test_each_button_found_says_what_it_works_on(prefs_window):
 
 
 def test_the_results_pass_the_search_on_to_help(prefs_window, monkeypatch):
-    from tuxtalk import prefs_search_box
+    from tuxtalk.prefs import search_box as prefs_search_box
     asked = []
     monkeypatch.setattr(prefs_search_box, "show_help_dialog", lambda **kw: asked.append(kw))
     window = prefs_window()

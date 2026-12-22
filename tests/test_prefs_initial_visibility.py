@@ -7,8 +7,8 @@ that does nothing. Hiding it later on a timer makes it flash on screen first.
 from types import SimpleNamespace
 
 from stand_ins import ShownWidget
-from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_dictation import DictationTab
+from tuxtalk.prefs.prefs import PreferencesWindow
+from tuxtalk.prefs.dictation import DictationTab
 
 
 class FakeWindow:
@@ -60,7 +60,7 @@ def test_turning_power_saving_on_scrolls_its_settings_into_view(monkeypatch):
     shows were below the window's edge (Ron, 2026-10-17)."""
     shown = []
     tab = _stub({"auto_timeout_enabled": True}).dictation_tab
-    monkeypatch.setattr("tuxtalk.prefs_dictation.scroll_into_view",
+    monkeypatch.setattr("tuxtalk.prefs.dictation.scroll_into_view",
                         lambda widget, delay_ms=60: shown.append(widget))
     on = SimpleNamespace(get_active=lambda: True)
     off = SimpleNamespace(get_active=lambda: False)

@@ -8,11 +8,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import a11y_switch, languages, startup_notices
-from .i18n import ntr, tr
-from .message_box import show_message
-from .prefs_ai import ai_model
-from .prefs_tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
+from tuxtalk import a11y_switch, languages, startup_notices
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.message_box import show_message
+from .ai import ai_model
+from .tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -45,7 +45,7 @@ def number_choice(config):
 def swiss_spelling_offered(config, env=None):
     """Whether Swiss German spelling belongs in Preferences: German is the
     computer's language or one the user dictates in, or it's already on."""
-    from . import language_limit
+    from tuxtalk import language_limit
     if config.get("swiss_spelling", False):
         return True
     spoken = {languages.system_language(env), config.get("dictation_language", "")}
@@ -152,7 +152,7 @@ class TextTab(Tab):
 
     def _on_chosen_model_clicked(self, _button, box):
         """Download the chosen model, then restart the service onto it."""
-        from .download_progress_dialog import download_chosen_ai_model
+        from tuxtalk.download_progress_dialog import download_chosen_ai_model
         with self.win.busy():           # as the speech models' downloads
             done = download_chosen_ai_model(self.win.window, self.config["ai_model"])
         if done:
@@ -398,7 +398,7 @@ class TextTab(Tab):
                    size=model.size_text),
             [(tr("Not Now"), Gtk.ResponseType.CANCEL), (tr("Download"), Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
-        from .download_progress_dialog import download_chosen_ai_model
+        from tuxtalk.download_progress_dialog import download_chosen_ai_model
         if answer != Gtk.ResponseType.OK:
             return
         with self.win.busy():           # as the speech models' downloads
@@ -600,7 +600,7 @@ class TextTab(Tab):
             default=Gtk.ResponseType.CANCEL, destructive=Gtk.ResponseType.OK)
 
         if response == Gtk.ResponseType.OK:
-            from .logger import clear_log
+            from tuxtalk.logger import clear_log
             cleared = clear_log()
             show_message(self.window,
                          Gtk.MessageType.INFO if cleared else Gtk.MessageType.ERROR, tr(

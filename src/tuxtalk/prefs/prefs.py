@@ -20,21 +20,22 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Atk, Gtk, Gdk, GLib
 
-from . import config, prefs_ipc, ui_style
-from .config import ConfigNotLoadedError, rewrite_config
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
-from .prefs_ai import AiSwitch
-from .prefs_audio import AudioTab
-from .prefs_dictation import DictationTab
-from .prefs_labs import LabsTab
-from .prefs_search_box import search_box
-from .prefs_stats import StatsTab
-from .prefs_system import SystemTab
-from .prefs_text import TextTab
-from .prefs_words import WordsTab
-from .settings_schema import changed_keys, merge_changed_keys
+from tuxtalk import config, ui_style
+from . import ipc as prefs_ipc
+from tuxtalk.config import ConfigNotLoadedError, rewrite_config
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
+from .ai import AiSwitch
+from .audio import AudioTab
+from .dictation import DictationTab
+from .labs import LabsTab
+from .search_box import search_box
+from .stats import StatsTab
+from .system import SystemTab
+from .text import TextTab
+from .words import WordsTab
+from tuxtalk.settings_schema import changed_keys, merge_changed_keys
 
 logger = setup_logger(__name__)
 
@@ -48,7 +49,7 @@ def _acquire_prefs_singleton(tab=None):
     """Give way to a Preferences window already open, bringing it to the
     front (on *tab*) and exiting, or claim the window for this one."""
     global _window_lock
-    from . import single_instance
+    from tuxtalk import single_instance
     go_on, lock = single_instance.claim_window(
         WINDOW_LOCK, lambda wait_s: _brought_open_window_forward(tab, wait_s), "Preferences")
     if not go_on:
@@ -79,7 +80,7 @@ def _other_window_pid():
 def _brought_open_window_forward(tab, wait_s):
     """Whether an open Preferences window (from its pidfile, waited for up
     to *wait_s* while one starts) took the request to come to the front."""
-    from .single_instance import wait_for_pid
+    from tuxtalk.single_instance import wait_for_pid
     pid = wait_for_pid(_other_window_pid, wait_s)
     return pid is not None and prefs_ipc.bring_to_front(pid, tab)
 
@@ -106,8 +107,9 @@ def _restart_without_tray():
     recording indicator always centred. Whether the new service got ready:
     True, False, or None when it was still loading at the wait's end
     (_came_up)."""
-    from . import single_instance
-    from .service_launcher import QUIT_WAIT_S, end_dictation_service, launch_dictation_service
+    from tuxtalk import single_instance
+    from tuxtalk.service_launcher import (QUIT_WAIT_S, end_dictation_service,
+                                          launch_dictation_service)
     try:
         with single_instance.open_lock(single_instance.TRAY_LOCK) as lock:
             if not single_instance.claim(lock, wait_s=QUIT_WAIT_S):
@@ -132,7 +134,7 @@ def _came_up(service):
     after _READY_WAIT_S, or when the window has closed (_window_closed):
     it may be asking to download its model, so it isn't called a failure,
     but the change stays owed."""
-    from .service_launcher import read_ready_pid
+    from tuxtalk.service_launcher import read_ready_pid
     deadline = time.monotonic() + _READY_WAIT_S
     while time.monotonic() < deadline and not _window_closed.is_set():
         if read_ready_pid() == service.pid:
@@ -211,7 +213,7 @@ class PreferencesWindow:
         """TuxTalk's own look (ui_style.use_tuxtalk_style), and dropdowns that
         open below their button. List mode must be installed screen-wide: a
         provider on this window's context does not reach its child combos."""
-        from .ui_style import apply_dropdown_list_style, use_tuxtalk_style
+        from tuxtalk.ui_style import apply_dropdown_list_style, use_tuxtalk_style
         apply_dropdown_list_style()
         use_tuxtalk_style(self.window)
 
@@ -226,7 +228,7 @@ class PreferencesWindow:
     def cuda_files_present(self):
         """Whether CUDA libraries (downloaded or system-wide) are present."""
         try:
-            from . import cuda_helper
+            from tuxtalk import cuda_helper
             return cuda_helper.has_cuda_libraries()
         except Exception as e:
             logger.warning(f"Could not check for CUDA's files: {e}")
@@ -235,14 +237,14 @@ class PreferencesWindow:
     def cuda_ready(self):
         """Whether dictation can run on CUDA now: the speech library was built
         with it and CUDA's files are here."""
-        from .cuda_helper import ctranslate2_has_cuda
+        from tuxtalk.cuda_helper import ctranslate2_has_cuda
         return self.cuda_files_present() and ctranslate2_has_cuda()
 
     def cuda_offered(self):
         """Whether the Device dropdown lists CUDA: its files are here, or an
         NVIDIA card could use the download, and the speech library was built
         with CUDA. The cheap checks come first: the library's is a program."""
-        from .cuda_helper import ctranslate2_has_cuda
+        from tuxtalk.cuda_helper import ctranslate2_has_cuda
         return (self.cuda_files_present() or self.has_nvidia()) and ctranslate2_has_cuda()
 
     def nvidia_gpu(self):
@@ -252,7 +254,7 @@ class PreferencesWindow:
         hundreds of milliseconds while the card wakes up.
         """
         if not hasattr(self, "_nvidia_found"):
-            from .cuda_helper import detect_nvidia_gpu
+            from tuxtalk.cuda_helper import detect_nvidia_gpu
             self._nvidia_found = detect_nvidia_gpu() or False
         return self._nvidia_found
 
@@ -263,7 +265,7 @@ class PreferencesWindow:
     def vulkan_offered(self):
         """Whether Vulkan is offered on this computer (whisper_vulkan.is_offered)."""
         try:
-            from . import whisper_vulkan
+            from tuxtalk import whisper_vulkan
             return whisper_vulkan.is_offered()
         except Exception as e:
             logger.warning(f"Could not check for Vulkan graphics: {e}")
@@ -420,7 +422,7 @@ class PreferencesWindow:
         button_box.pack_start(help_btn, False, False, 0)
 
         # The version in the space between Help and the rest, not a row of its own.
-        from . import __version__
+        from tuxtalk import __version__
         version_label = Gtk.Label()
         version_label.set_markup(
             f'<span size="small" color="#888888">TuxTalk v{__version__}</span>')
@@ -449,7 +451,7 @@ class PreferencesWindow:
         is the content's natural height: the whole Words tab, the tallest
         page that is not expected to scroll.
         """
-        from .window_fit import fit_dialog_to_screen
+        from tuxtalk.window_fit import fit_dialog_to_screen
         # Hidden widgets measure as zero; window.show_all() follows anyway.
         content.show_all()
         desired = content.get_preferred_height()[1]
@@ -519,7 +521,7 @@ class PreferencesWindow:
         if tab:
             self.search.clear()
             self.select_tab(tab)
-        from .raise_window import raise_window
+        from tuxtalk.raise_window import raise_window
         raise_window(self.window)
         self.search.box.grab_focus()
 
@@ -548,7 +550,7 @@ class PreferencesWindow:
         download), which Cancel can't undo. The window's other changes stay
         unsaved. True when written; if they can't be, they stay changes for
         Apply to save."""
-        from .config import ConfigNotLoadedError, save_changes
+        from tuxtalk.config import ConfigNotLoadedError, save_changes
         self.config.update(settings)
         try:
             save_changes(**settings)
@@ -602,7 +604,7 @@ class PreferencesWindow:
         the Flatpak's background request denied), it's said, and stays a
         change, *before* being what it was, so Apply tries again (OK stays
         open for that); the settings just saved are kept either way."""
-        from . import autostart
+        from tuxtalk import autostart
         enable = bool(self.config.get("launch_at_login", False))
         try:
             done = autostart.set_autostart(enable)
@@ -741,7 +743,7 @@ class PreferencesWindow:
         the hotkey silently does nothing, so a change like auto-punctuation
         must not cause one.
         """
-        from .settings_schema import needs_service_restart
+        from tuxtalk.settings_schema import needs_service_restart
 
         if not needs_service_restart(changed):
             logger.info(f"Applied without restart: {sorted(changed) or tr('no changes')}")
@@ -792,8 +794,8 @@ class PreferencesWindow:
         "off" can only mean no service runs, so one turned off from the
         GNOME extension and still typing what it held is restarted
         (CODE_HEALTH row 70(d))."""
-        from . import single_instance, update_ui
-        from .service_launcher import find_service_pids
+        from tuxtalk import single_instance, update_ui
+        from tuxtalk.service_launcher import find_service_pids
         if not find_service_pids():
             logger.info("Dictation is off; the new settings apply when it's turned on")
             return True
@@ -872,7 +874,7 @@ class PreferencesWindow:
                 changed, saved_at):
             # (A hotkey question stands in for this.) Whether the service
             # really restarted, not just that the change applied.
-            from .settings_schema import needs_service_restart
+            from tuxtalk.settings_schema import needs_service_restart
             show_message(self.window, Gtk.MessageType.INFO, tr("Settings applied successfully!"),
                          tr("Dictation is restarting with the new settings.")
                          if needs_service_restart(changed)
@@ -926,7 +928,7 @@ class PreferencesWindow:
 def main():
     """Open Preferences (python -m tuxtalk.prefs [--tab TAB]), or bring the
     one already open to the front."""
-    from . import desktop_identity
+    from tuxtalk import desktop_identity
     desktop_identity.apply()        # TuxTalk's icon on its windows, not KDE's generic one
     ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     # Before anything opens the shared D-Bus connection, as in the tray: one

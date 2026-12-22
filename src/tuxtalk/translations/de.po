@@ -32,7 +32,7 @@ msgid "About TuxTalk"
 msgstr "Über TuxTalk"
 
 #: help/about_dialog.py download_progress_dialog.py help/dialog.py
-#: first_run/notification_help.py prefs_hotkey_test.py prefs_speech.py
+#: first_run/notification_help.py prefs/hotkey_test.py prefs/speech.py
 #: help/problem_report_window.py help/tours.py update_ui.py help/voice_commands_dialog.py
 #: help/whats_new.py
 msgid "Close"
@@ -96,7 +96,7 @@ msgid "Could not unpack the download"
 msgstr "Der Download ließ sich nicht entpacken"
 
 #: ai/download.py download_progress_dialog.py parakeet_ultra.py
-#: prefs_indicator.py help/tours.py wake/models.py whisper_vulkan.py
+#: prefs/indicator.py help/tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Fertig"
 
@@ -675,7 +675,7 @@ msgstr "Markieren und bewegen per Stimme"
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Apps, Fenster, Tasten und Maus per Stimme"
 
-#: commands_reference.py menu_window.py prefs.py
+#: commands_reference.py menu_window.py prefs/prefs.py
 msgid "Dictation"
 msgstr "Diktat"
 
@@ -798,7 +798,7 @@ msgstr "– (je ein Leerzeichen davor und danach)"
 msgid "Brackets"
 msgstr "Klammern"
 
-#: commands_reference.py prefs_text.py
+#: commands_reference.py prefs/text.py
 msgid "Formatting"
 msgstr "Formatierung"
 
@@ -1655,9 +1655,9 @@ msgstr "Optionale Komponenten werden heruntergeladen..."
 msgid "Can't stop"
 msgstr "Nicht abbrechbar"
 
-#: download_progress_dialog.py fix_word_dialog.py prefs.py prefs_ai.py
-#: prefs_key_capture.py prefs_language.py prefs_stats.py prefs_text.py
-#: prefs_words.py first_run/setup_complete_dialog.py transcribe_window.py uninstall.py
+#: download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
+#: prefs/key_capture.py prefs/language.py prefs/stats.py prefs/text.py
+#: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py uninstall.py
 #: vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -1716,7 +1716,7 @@ msgstr "{model} wird heruntergeladen"
 msgid "One-time download. Everything runs on this computer, and the other model is deleted afterwards."
 msgstr "Einmaliger Download. Alles läuft auf diesem Computer, und das andere Modell wird danach gelöscht."
 
-#: download_progress_dialog.py prefs_ai.py prefs_text.py
+#: download_progress_dialog.py prefs/ai.py prefs/text.py
 msgid "AI model"
 msgstr "KI-Modell"
 
@@ -2218,7 +2218,7 @@ msgstr "GNOME wollte die Erweiterung nicht einschalten"
 msgid "Extension installed successfully!"
 msgstr "Erweiterung erfolgreich installiert!"
 
-#: extension_helper.py prefs_system.py
+#: extension_helper.py prefs/system.py
 msgid "Downloading extension..."
 msgstr "Erweiterung wird heruntergeladen..."
 
@@ -2276,7 +2276,7 @@ msgstr "Aktivierungswort pausieren (wartet: {state})"
 msgid "Recent Dictations"
 msgstr "Letzte Diktate"
 
-#: extension_words.py menu_window.py prefs_words.py tray_menu.py
+#: extension_words.py menu_window.py prefs/words.py tray_menu.py
 msgid "Fix a Word..."
 msgstr "Ein Wort korrigieren..."
 
@@ -2316,7 +2316,7 @@ msgstr "Über TuxTalk..."
 msgid "Check for Updates..."
 msgstr "Nach Updates suchen..."
 
-#: extension_words.py prefs_system_check.py
+#: extension_words.py prefs/system_check.py
 msgid "Checking..."
 msgstr "Prüfe..."
 
@@ -2369,7 +2369,7 @@ msgstr "Das Ergebnis erscheint gleich."
 msgid "TuxTalk update check failed"
 msgstr "TuxTalk-Update-Suche fehlgeschlagen"
 
-#: extension_words.py sound/portaudio_setup.py prefs_system.py uinput_helper.py
+#: extension_words.py sound/portaudio_setup.py prefs/system.py uinput_helper.py
 #: update_ui.py
 msgid "Unknown error"
 msgstr "Unbekannter Fehler"
@@ -2717,7 +2717,7 @@ msgstr "Erste Schritte"
 msgid "Chatting"
 msgstr "Chatten"
 
-#: help/help_pages.py help/text.py prefs_labs.py
+#: help/help_pages.py help/text.py prefs/labs.py
 msgid "Writing"
 msgstr "Schreiben"
 
@@ -3246,7 +3246,7 @@ msgstr "{reason}, daher erreichen einige dieser Tasten TuxTalk vielleicht noch n
 msgid "Configure Your Hotkeys"
 msgstr "Tastenkürzel einrichten"
 
-#: hotkey_test_dialog.py prefs_hotkey_test.py
+#: hotkey_test_dialog.py prefs/hotkey_test.py
 msgid "Test Your Hotkeys"
 msgstr "Tastenkürzel testen"
 
@@ -3498,7 +3498,7 @@ msgstr "Griechisch"
 msgid "Maltese"
 msgstr "Maltesisch"
 
-#: live_settings.py prefs_text.py
+#: live_settings.py prefs/text.py
 msgid "the hotkey"
 msgstr "das Tastenkürzel"
 
@@ -3703,7 +3703,7 @@ msgstr "Das kann je nach Verbindung ein paar Minuten dauern."
 msgid "Updating Parakeet"
 msgstr "Parakeet wird aktualisiert"
 
-#: model_helper.py prefs_ai.py vulkan_setup_dialogs.py
+#: model_helper.py prefs/ai.py vulkan_setup_dialogs.py
 msgid "One-time download. Everything runs on this computer."
 msgstr "Einmaliger Download. Alles läuft auf diesem Computer."
 
@@ -4060,131 +4060,131 @@ msgstr "Die Installation hat zu lange gedauert. Versuchen Sie es erneut oder ins
 msgid "pkexec not found. Please install polkit or install PortAudio manually."
 msgstr "pkexec nicht gefunden. Installieren Sie polkit oder installieren Sie PortAudio selbst."
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "TuxTalk Preferences"
 msgstr "TuxTalk-Einstellungen"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Your settings file could not be read:"
 msgstr "Ihre Einstellungsdatei konnte nicht gelesen werden:"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "<big><b>TuxTalk Preferences</b></big>"
 msgstr "<big><b>TuxTalk-Einstellungen</b></big>"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Sound"
 msgstr "Ton"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Text"
 msgstr "Text"
 
-#: prefs.py prefs_stats.py
+#: prefs/prefs.py prefs/stats.py
 msgid "Words"
 msgstr "Wörter"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Labs"
 msgstr "Labs"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Stats"
 msgstr "Statistik"
 
-#: prefs.py uinput_helper.py
+#: prefs/prefs.py uinput_helper.py
 msgid "System"
 msgstr "System"
 
-#: prefs.py uinput_helper.py
+#: prefs/prefs.py uinput_helper.py
 msgid "Help"
 msgstr "Hilfe"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Open TuxTalk help documentation"
 msgstr "Die Hilfe von TuxTalk öffnen"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Apply"
 msgstr "Übernehmen"
 
-#: prefs.py prefs_dictation.py prefs_language.py
+#: prefs/prefs.py prefs/dictation.py prefs/language.py
 msgid "OK"
 msgstr "OK"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Start at login wasn't turned on"
 msgstr "Der Start bei der Anmeldung wurde nicht eingeschaltet"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Start at login wasn't turned off"
 msgstr "Der Start bei der Anmeldung wurde nicht ausgeschaltet"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Your other settings are saved. Apply tries this again; TuxTalk's log says what went wrong."
 msgstr "Ihre anderen Einstellungen sind gespeichert. Übernehmen versucht es erneut; das Protokoll von TuxTalk sagt, was schiefging."
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Failed to save settings!"
 msgstr "Die Einstellungen konnten nicht gespeichert werden!"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Settings saved, but service restart failed!"
 msgstr "Einstellungen gespeichert, aber der Dienst konnte nicht neu starten!"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "You may need to manually restart the service."
 msgstr "Eventuell müssen Sie den Dienst selbst neu starten."
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Apply your changes before closing?"
 msgstr "Ihre Änderungen vor dem Schließen übernehmen?"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "You changed some settings but haven't applied them. If you close without applying, they're lost."
 msgstr "Sie haben Einstellungen geändert, aber nicht übernommen. Wenn Sie ohne Übernehmen schließen, gehen sie verloren."
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Keep Editing"
 msgstr "Weiter bearbeiten"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "no changes"
 msgstr "keine Änderungen"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Settings applied successfully!"
 msgstr "Einstellungen übernommen!"
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Dictation is restarting with the new settings."
 msgstr "Das Diktat startet mit den neuen Einstellungen neu."
 
-#: prefs.py
+#: prefs/prefs.py
 msgid "Your changes are already in effect."
 msgstr "Ihre Änderungen gelten bereits."
 
-#: prefs_ai.py
+#: prefs/ai.py
 msgid "Downloading the AI"
 msgstr "Die KI wird heruntergeladen"
 
-#: prefs_ai.py
+#: prefs/ai.py
 msgid "AI engine"
 msgstr "KI-Engine"
 
-#: prefs_ai.py
+#: prefs/ai.py
 msgid "The AI download did not finish"
 msgstr "Der Download der KI wurde nicht fertig"
 
-#: prefs_ai.py
+#: prefs/ai.py
 msgid "Check your internet connection and try turning the option on again."
 msgstr "Prüfen Sie Ihre Internetverbindung und schalten Sie die Option erneut ein."
 
-#: prefs_ai.py
+#: prefs/ai.py
 #, python-brace-format
 msgid ""
 "This downloads an AI model ({model}, {size}). It is a one-time download, and the AI needs about {memory} of memory while it's on.\n"
@@ -4195,7 +4195,7 @@ msgstr ""
 "\n"
 "Alles läuft auf diesem Computer. Ihr Diktat wird nie irgendwohin gesendet."
 
-#: prefs_ai.py
+#: prefs/ai.py
 #, python-brace-format
 msgid ""
 "This downloads an AI model ({model}, {size}) and the llama.cpp engine that runs it ({engine_size}). It is a one-time download, and the AI needs about {memory} of memory while it's on.\n"
@@ -4206,72 +4206,72 @@ msgstr ""
 "\n"
 "Alles läuft auf diesem Computer. Ihr Diktat wird nie irgendwohin gesendet."
 
-#: prefs_ai.py prefs_text.py startup_notices.py
+#: prefs/ai.py prefs/text.py startup_notices.py
 msgid "Download"
 msgstr "Herunterladen"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Pause music and videos"
 msgstr "Musik und Videos pausieren"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Pause music and videos, turn the rest down"
 msgstr "Musik und Videos pausieren, den Rest leiser stellen"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Turn everything down"
 msgstr "Alles leiser stellen"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Leave it alone"
 msgstr "Nichts ändern"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "While you dictate"
 msgstr "Während Sie diktieren"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "The one TuxTalk listens to. System Default follows your desktop's sound settings."
 msgstr "Das, dem TuxTalk zuhört. Systemstandard folgt den Toneinstellungen Ihres Desktops."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Microphone test"
 msgstr "Mikrofontest"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Start Recording, say a sentence, and see if the level stays green. Replay plays back what TuxTalk heard."
 msgstr "Klicken Sie auf Aufnahme starten, sagen Sie einen Satz und sehen Sie, ob der Pegel grün bleibt. Wiedergeben spielt ab, was TuxTalk gehört hat."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "System Default"
 msgstr "Systemstandard"
 
-#: prefs_audio.py
+#: prefs/audio.py
 #, python-brace-format
 msgid "{microphone} (not plugged in)"
 msgstr "{microphone} (nicht angeschlossen)"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Input Volume:"
 msgstr "Eingangslautstärke:"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Input volume of the microphone chosen above (PipeWire/PulseAudio)"
 msgstr "Eingangslautstärke des oben gewählten Mikrofons (PipeWire/PulseAudio)"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "<small>Set this microphone's volume in your desktop's sound settings.</small>"
 msgstr "<small>Stellen Sie die Lautstärke dieses Mikrofons in den Toneinstellungen Ihres Desktops ein.</small>"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Play beeps for start/stop/ready"
 msgstr "Signaltöne bei Start, Stopp und Fertig"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid ""
 "Play audio beeps to confirm when recording starts, stops, and when transcription is ready.\n"
 "Helps you know the system is responding."
@@ -4279,15 +4279,15 @@ msgstr ""
 "Spielt Signaltöne, wenn die Aufnahme beginnt und endet und wenn die Abschrift fertig ist.\n"
 "So wissen Sie, dass alles reagiert."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "A short beep when recording starts and stops, and when your text is ready."
 msgstr "Ein kurzer Ton, wenn die Aufnahme beginnt und endet und wenn Ihr Text fertig ist."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Show desktop notifications"
 msgstr "Desktop-Benachrichtigungen anzeigen"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid ""
 "Show desktop notifications with transcribed text preview.\n"
 "Useful to confirm what was transcribed without switching windows."
@@ -4295,15 +4295,15 @@ msgstr ""
 "Zeigt eine Benachrichtigung mit einer Vorschau des abgeschriebenen Texts.\n"
 "Praktisch, um das Ergebnis zu prüfen, ohne das Fenster zu wechseln."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "A popup with what was typed, to check it without switching windows."
 msgstr "Ein Hinweis mit dem geschriebenen Text, um ihn zu prüfen, ohne das Fenster zu wechseln."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Other sound while you dictate"
 msgstr "Anderer Ton beim Diktieren"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid ""
 "Pause: YouTube, Spotify and other players pause while you talk, so the\n"
 "microphone hears only you. Only what TuxTalk paused starts again.\n"
@@ -4321,15 +4321,15 @@ msgstr ""
 "nicht pausieren lässt. Ein Anruf hört Ihr Mikrofon weiterhin, schalten Sie sich dort stumm.\n"
 "Eine Lautstärke, die Sie in der Zwischenzeit selbst ändern, bleibt, wie Sie sie eingestellt haben."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Music and videos can pause while you talk, so the microphone hears only you."
 msgstr "Musik und Videos können pausieren, während Sie sprechen, damit das Mikrofon nur Sie hört."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Show recording indicator"
 msgstr "Aufnahmeanzeige zeigen"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid ""
 "Show an animated visual indicator while recording.\n"
 "Helps you see that dictation is active and responding to your voice."
@@ -4337,129 +4337,129 @@ msgstr ""
 "Zeigt während der Aufnahme eine animierte Anzeige.\n"
 "So sehen Sie, dass das Diktat läuft und auf Ihre Stimme reagiert."
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Customize…"
 msgstr "Anpassen…"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Its style, size, color and where it appears"
 msgstr "Stil, Größe, Farbe und wo sie erscheint"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "Customize the recording indicator"
 msgstr "Die Aufnahmeanzeige anpassen"
 
-#: prefs_audio.py
+#: prefs/audio.py
 msgid "A small moving shape on the screen while TuxTalk listens."
 msgstr "Eine kleine bewegte Form auf dem Bildschirm, während TuxTalk zuhört."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "None (disabled)"
 msgstr "Keins (aus)"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Ctrl+Alt+V (recommended)"
 msgstr "Strg+Alt+V (empfohlen)"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Ctrl+Alt+P (recommended)"
 msgstr "Strg+Alt+P (empfohlen)"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Ctrl+Alt+O (recommended)"
 msgstr "Strg+Alt+O (empfohlen)"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Ctrl+Alt+W (recommended)"
 msgstr "Strg+Alt+W (empfohlen)"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "Your hold-to-talk key is now {key}."
 msgstr "Ihre Halte-Taste zum Sprechen ist jetzt {key}."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "Your tap-to-start key is now {key}."
 msgstr "Ihre Start/Stopp-Taste ist jetzt {key}."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "The hotkey helper on this computer is older than this TuxTalk and doesn't report {keys}, so it does nothing yet. Update Helper updates it now: one password prompt, no restart. Then try the key in the test."
 msgstr "Der Tastenkürzel-Helfer auf diesem Computer ist älter als dieses TuxTalk und meldet {keys} nicht, daher tut die Taste noch nichts. Helfer aktualisieren aktualisiert ihn jetzt: eine Passwortabfrage, kein Neustart. Probieren Sie die Taste danach im Test aus."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "The hotkey helper on this computer is older than this TuxTalk and doesn't report {keys}, so they do nothing yet. Update Helper updates it now: one password prompt, no restart. Then try the keys in the test."
 msgstr "Der Tastenkürzel-Helfer auf diesem Computer ist älter als dieses TuxTalk und meldet {keys} nicht, daher tun die Tasten noch nichts. Helfer aktualisieren aktualisiert ihn jetzt: eine Passwortabfrage, kein Neustart. Probieren Sie die Tasten danach im Test aus."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Try it once in the test to make sure it reaches TuxTalk. On some laptops the F-keys change the brightness or volume unless you hold Fn; Right Ctrl, Right Alt, Scroll Lock and Left Ctrl+Space never need it."
 msgstr "Probieren Sie sie einmal im Test aus, um sicherzugehen, dass sie TuxTalk erreicht. Auf manchen Laptops ändern die F-Tasten Helligkeit oder Lautstärke, wenn Sie nicht Fn halten; Strg rechts, Alt rechts, Rollen und Strg links+Leertaste brauchen das nie."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "You can also test it later with Test Hotkeys, under the hotkeys on the Dictation tab."
 msgstr "Sie können sie auch später mit Tastenkürzel testen prüfen, unter den Tastenkürzeln im Tab Diktat."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "KDE opens {app} with {key}, so pressing {key} does that too. Pick another key, or change that shortcut in System Settings, Keyboard, Shortcuts."
 msgstr "KDE öffnet {app} mit {key}, daher tut ein Druck auf {key} das auch. Wählen Sie eine andere Taste oder ändern Sie dieses Kürzel in den Systemeinstellungen unter Tastatur, Kurzbefehle."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "KDE already uses {key} for one of its own shortcuts, so pressing it does that too. Pick another key if that gets in the way."
 msgstr "KDE nutzt {key} schon für eines seiner eigenen Kürzel, daher löst ein Druck darauf auch das aus. Wählen Sie eine andere Taste, wenn das stört."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "KDE already uses some of these keys"
 msgstr "KDE nutzt einige dieser Tasten schon"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{key} also opens {app}"
 msgstr "{key} öffnet auch {app}"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "KDE already uses {key}"
 msgstr "KDE nutzt {key} schon"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{keys} needs a newer hotkey helper"
 msgstr "{keys} braucht einen neueren Tastenkürzel-Helfer"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{keys} need a newer hotkey helper"
 msgstr "{keys} brauchen einen neueren Tastenkürzel-Helfer"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Try your new hotkey?"
 msgstr "Ihr neues Tastenkürzel ausprobieren?"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Dictation keys"
 msgstr "Diktiertasten"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Language"
 msgstr "Sprache"
 
-#: prefs_dictation.py vulkan_setup_dialogs.py first_run/welcome_setup_card.py
+#: prefs/dictation.py vulkan_setup_dialogs.py first_run/welcome_setup_card.py
 msgid "Speech model"
 msgstr "Sprachmodell"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Start-up and power"
 msgstr "Start und Energie"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Hold-to-talk key"
 msgstr "Halte-Taste zum Sprechen"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Hold this key while speaking — release to stop and transcribe.\n"
 "Both hotkeys are always active simultaneously.\n"
@@ -4477,19 +4477,19 @@ msgstr ""
 "die nichts schreibt, oder Strg, Alt oder die Windows-Taste mit einem Buchstaben\n"
 "oder einer F-Taste, etwa Alt+D."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Other key or combination…"
 msgstr "Andere Taste oder Kombination…"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Hold it, talk, let go: your words are typed where the cursor is."
 msgstr "Halten, sprechen, loslassen: Ihre Worte werden dort geschrieben, wo der Cursor steht."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Tap-to-start key"
 msgstr "Start/Stopp-Taste"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Press once to start recording, press again to stop.\n"
 "Double-tap it for hands-free (the option under this row):\n"
@@ -4503,35 +4503,35 @@ msgstr ""
 "Beide Tastenkürzel sind immer gleichzeitig aktiv.\n"
 "Empfohlen: F9 (Standard)."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Tap it once to start and again to stop: for longer dictations."
 msgstr "Einmal tippen zum Starten, noch einmal zum Stoppen: für längere Diktate."
 
-#: prefs_dictation.py prefs_hotkey_test.py
+#: prefs/dictation.py prefs/hotkey_test.py
 msgid "Test Hotkeys"
 msgstr "Tastenkürzel testen"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Test your configured hotkeys to make sure they work"
 msgstr "Testen Sie Ihre Tastenkürzel, um sicherzugehen, dass sie funktionieren"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "seconds of silence"
 msgstr "Sekunden Stille"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Seconds of silence before hands-free stops"
 msgstr "Sekunden Stille, bevor freihändig endet"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Stop after"
 msgstr "Stoppen nach"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "hands-free"
 msgstr "freihändig"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Double-tap your toggle key (two quick taps), talk, and when you stop\n"
 "talking the recording ends and your text is typed by itself. With beeps\n"
@@ -4551,39 +4551,39 @@ msgstr ""
 "sprechen, und eine Pause kürzer als diese Einstellung beendet es nicht.\n"
 "Halten zum Sprechen ist davon nicht betroffen."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Double-tap the key and talk: the recording stops by itself when you go quiet."
 msgstr "Tippen Sie die Taste zweimal und sprechen Sie: Die Aufnahme endet von selbst, wenn Sie still werden."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "🔒 <b>Dictation keys are set by your desktop, not here.</b>\n"
 msgstr "🔒 <b>Diktiertasten werden in Ihrem Desktop eingestellt, nicht hier.</b>\n"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "🔔 Turn off the “remote control” notification…"
 msgstr "🔔 Die Benachrichtigung „Fernsteuerung“ ausschalten…"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "KDE shows a popup after every dictation. Opens step-by-step instructions in a window that stays on top while you do it."
 msgstr "KDE zeigt nach jedem Diktat einen Hinweis. Öffnet eine Schritt-für-Schritt-Anleitung in einem Fenster, das im Vordergrund bleibt, während Sie sie befolgen."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Show more shortcuts"
 msgstr "Mehr Tastenkürzel zeigen"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Hide more shortcuts"
 msgstr "Weitere Tastenkürzel ausblenden"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "More shortcuts"
 msgstr "Weitere Tastenkürzel"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Commands cheat sheet:"
 msgstr "Befehlsübersicht:"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Press this key combo to pop up a quick reference of all voice commands.\n"
 "Leave set to 'None' to disable the shortcut.\n"
@@ -4593,11 +4593,11 @@ msgstr ""
 "Lassen Sie „Keins“ stehen, um das Kürzel auszuschalten.\n"
 "Die Übersicht gibt es auch im Menü des Infobereichs."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Paste Last Dictation:"
 msgstr "Letztes Diktat einfügen:"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Press this key combo to type your last dictation again where the cursor is,\n"
 "for when it went to the wrong window. It types once you let go of the keys.\n"
@@ -4607,11 +4607,11 @@ msgstr ""
 "falls es im falschen Fenster gelandet ist. Es wird geschrieben, sobald Sie die Tasten loslassen.\n"
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Open Preferences:"
 msgstr "Einstellungen öffnen:"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Press this key combo to open Preferences, ready to type in its search box.\n"
 "With Preferences open behind other windows, it brings it to the front.\n"
@@ -4621,11 +4621,11 @@ msgstr ""
 "Sind die Einstellungen hinter anderen Fenstern offen, holt sie sie nach vorn.\n"
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Pause wake word:"
 msgstr "Aktivierungswort pausieren:"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "With the wake word on (TuxTalk Labs), press this key combo to stop\n"
 "listening for it, and again to listen again. The tray menu does the same.\n"
@@ -4637,11 +4637,11 @@ msgstr ""
 "Ohne Aktivierungswort tut die Kombination nichts und bleibt den Apps.\n"
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Launch TuxTalk at login"
 msgstr "TuxTalk bei der Anmeldung starten"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Automatically start TuxTalk when you log in to your desktop.\n"
 "Useful for having dictation always available."
@@ -4649,15 +4649,15 @@ msgstr ""
 "Startet TuxTalk automatisch, wenn Sie sich an Ihrem Desktop anmelden.\n"
 "Praktisch, damit das Diktat immer bereitsteht."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "TuxTalk starts with your desktop, so your keys always work."
 msgstr "TuxTalk startet mit Ihrem Desktop, damit Ihre Tasten immer funktionieren."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Save power when dictation isn't used for a while"
 msgstr "Energie sparen, wenn eine Weile nicht diktiert wird"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid ""
 "Saves battery on a laptop: after the minutes below without dictating, the\n"
 "speech model lets go of the processor and the graphics card. Your keys keep\n"
@@ -4671,118 +4671,118 @@ msgstr ""
 "\n"
 "Auf Laptops standardmäßig an, auf Desktop-Computern aus."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Lets the processor and graphics card rest after a while without dictating. On by default on laptops."
 msgstr "Lässt Prozessor und Grafikkarte nach einer Weile ohne Diktat ruhen. Auf Laptops standardmäßig an."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "After"
 msgstr "Nach"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Minutes without dictating before the speech model rests."
 msgstr "Minuten ohne Diktat, bevor das Sprachmodell ruht."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "minutes without dictating"
 msgstr "Minuten ohne Diktat"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Your keys keep working. The first dictation after a rest takes a few seconds longer while the speech model loads again."
 msgstr "Ihre Tasten funktionieren weiter. Das erste Diktat nach einer Ruhepause dauert ein paar Sekunden länger, während das Sprachmodell wieder lädt."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{key} is already your hold key"
 msgstr "{key} ist schon Ihre Halte-Taste"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{key} is already your toggle key"
 msgstr "{key} ist schon Ihre Start/Stopp-Taste"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Pick another key, or give the toggle key another one first."
 msgstr "Wählen Sie eine andere Taste oder geben Sie zuerst der Start/Stopp-Taste eine andere."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Pick another key, or give the hold key another one first."
 msgstr "Wählen Sie eine andere Taste oder geben Sie zuerst der Halte-Taste eine andere."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{key} can't be your hold key"
 msgstr "{key} kann nicht Ihre Halte-Taste sein"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{key} can't be your toggle key"
 msgstr "{key} kann nicht Ihre Start/Stopp-Taste sein"
 
-#: prefs_dictation.py startup_notices.py
+#: prefs/dictation.py startup_notices.py
 msgid "off"
 msgstr "aus"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "cheat sheet {key}"
 msgstr "Befehlsübersicht {key}"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "paste last {key}"
 msgstr "letztes einfügen {key}"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "Preferences {key}"
 msgstr "Einstellungen {key}"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "wake word {key}"
 msgstr "Aktivierungswort {key}"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{keys} needs it. You can update it later: System tab, Show system check, {button}."
 msgstr "{keys} braucht ihn. Sie können ihn später aktualisieren: Tab System, Systemprüfung anzeigen, {button}."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "{keys} need it. You can update it later: System tab, Show system check, {button}."
 msgstr "{keys} brauchen ihn. Sie können ihn später aktualisieren: Tab System, Systemprüfung anzeigen, {button}."
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "The update is taking a while"
 msgstr "Die Aktualisierung dauert eine Weile"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 #, python-brace-format
 msgid "It may still finish by itself. If it doesn't, update it later: System tab, Show system check, {button}."
 msgstr "Sie kann noch von selbst fertig werden. Wenn nicht, aktualisieren Sie ihn später: Tab System, Systemprüfung anzeigen, {button}."
 
-#: prefs_dictation.py update_offers.py
+#: prefs/dictation.py update_offers.py
 msgid "The hotkey helper wasn't updated"
 msgstr "Der Tastenkürzel-Helfer wurde nicht aktualisiert"
 
-#: prefs_dictation.py prefs_text.py startup_notices.py update_offers.py
+#: prefs/dictation.py prefs/text.py startup_notices.py update_offers.py
 msgid "Not Now"
 msgstr "Nicht jetzt"
 
-#: prefs_dictation.py
+#: prefs/dictation.py
 msgid "Test Now"
 msgstr "Jetzt testen"
 
-#: prefs_dictation.py update_offers.py first_run/welcome_dialog.py
+#: prefs/dictation.py update_offers.py first_run/welcome_dialog.py
 msgid "Update Helper"
 msgstr "Helfer aktualisieren"
 
-#: prefs_graphics_card.py prefs_system_check.py
+#: prefs/graphics_card.py prefs/system_check.py
 msgid "Graphics card"
 msgstr "Grafikkarte"
 
-#: prefs_graphics_card.py
+#: prefs/graphics_card.py
 msgid ""
 "The card the speech model runs on, for computers with more than one.\n"
 "Automatic lets TuxTalk choose, as it always has. Applying a change\n"
@@ -4792,44 +4792,44 @@ msgstr ""
 "Automatisch lässt TuxTalk wählen, wie bisher. Eine Änderung zu übernehmen\n"
 "startet das Diktat neu."
 
-#: prefs_graphics_card.py
+#: prefs/graphics_card.py
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: prefs_graphics_card.py
+#: prefs/graphics_card.py
 #, python-brace-format
 msgid "{card} (not usable here, Automatic is used)"
 msgstr "{card} (hier nicht nutzbar, Automatisch wird verwendet)"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "<span color=\"#999999\">Not tested</span>"
 msgstr "<span color=\"#999999\">Nicht getestet</span>"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "<span color=\"#4CAF50\">✓ Working!</span>"
 msgstr "<span color=\"#4CAF50\">✓ Funktioniert!</span>"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "Apply your hotkey change first"
 msgstr "Übernehmen Sie zuerst Ihre Tastenänderung"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "You changed a hotkey but haven't applied it yet. Click Apply, then test — otherwise the test checks your previous hotkeys and the wrong row will light up."
 msgstr "Sie haben ein Tastenkürzel geändert, aber noch nicht übernommen. Klicken Sie auf Übernehmen und testen Sie dann: sonst prüft der Test Ihre alten Tastenkürzel und die falsche Zeile leuchtet auf."
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "Press each hotkey to verify it works:"
 msgstr "Drücken Sie jedes Tastenkürzel, um es zu prüfen:"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "Hold-to-talk"
 msgstr "Halten zum Sprechen"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid "Tap-to-toggle"
 msgstr "Start/Stopp"
 
-#: prefs_hotkey_test.py
+#: prefs/hotkey_test.py
 msgid ""
 "Dictation is paused while testing.\n"
 "Close this dialog to resume."
@@ -4837,83 +4837,83 @@ msgstr ""
 "Das Diktat ist während des Tests pausiert.\n"
 "Schließen Sie dieses Fenster, um fortzufahren."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Medium (100%)"
 msgstr "Mittel (100 %)"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Small (60%)"
 msgstr "Klein (60 %)"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Large (140%)"
 msgstr "Groß (140 %)"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Crisp orb"
 msgstr "Scharfe Kugel"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Glowing orb"
 msgstr "Leuchtende Kugel"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Frequency bars"
 msgstr "Frequenzbalken"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Radial"
 msgstr "Radial"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Waveform"
 msgstr "Wellenform"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Center"
 msgstr "Mitte"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Top Left"
 msgstr "Oben links"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Top Center"
 msgstr "Oben Mitte"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Bottom Left"
 msgstr "Unten links"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Top Right"
 msgstr "Oben rechts"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Bottom Center"
 msgstr "Unten Mitte"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Bottom Right"
 msgstr "Unten rechts"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Left Center"
 msgstr "Links Mitte"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Right Center"
 msgstr "Rechts Mitte"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Recording Indicator"
 msgstr "Aufnahmeanzeige"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Size"
 msgstr "Größe"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid ""
 "Choose the size of the recording indicator.\n"
 "Medium is the default size."
@@ -4921,7 +4921,7 @@ msgstr ""
 "Wählen Sie die Größe der Aufnahmeanzeige.\n"
 "Mittel ist die Standardgröße."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid ""
 "Choose how the recording indicator looks.\n"
 "Glowing orb is the default; Crisp orb\n"
@@ -4931,47 +4931,47 @@ msgstr ""
 "Leuchtende Kugel ist Standard; Scharfe Kugel\n"
 "bleibt auf einem skalierten Bildschirm scharf."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Style"
 msgstr "Stil"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Custom color"
 msgstr "Eigene Farbe"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Use system accent color"
 msgstr "Akzentfarbe des Systems"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Color:"
 msgstr "Farbe:"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Custom color:"
 msgstr "Eigene Farbe:"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Click to choose a custom color"
 msgstr "Klicken, um eine Farbe zu wählen"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "← click to choose"
 msgstr "← zum Wählen klicken"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Reset to classic cyan"
 msgstr "Auf klassisches Cyan zurücksetzen"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Set the color back to TuxTalk's original cyan"
 msgstr "Die Farbe auf das ursprüngliche Cyan von TuxTalk zurücksetzen"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Animation response:"
 msgstr "Reaktion der Animation:"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid ""
 "How strongly the indicator's animation moves with your voice.\n"
 "It doesn't change what the microphone hears."
@@ -4979,31 +4979,31 @@ msgstr ""
 "Wie stark sich die Animation der Anzeige mit Ihrer Stimme bewegt.\n"
 "Es ändert nicht, was das Mikrofon hört."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Position:"
 msgstr "Position:"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Choose where the recording indicator appears on screen."
 msgstr "Wählen Sie, wo die Aufnahmeanzeige auf dem Bildschirm erscheint."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Position cannot be set on this system. The indicator appears centred instead."
 msgstr "Die Position lässt sich auf diesem System nicht einstellen. Die Anzeige erscheint stattdessen in der Mitte."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "⚠️ The indicator appears centred until the TuxTalk GNOME extension is on"
 msgstr "⚠️ Die Anzeige erscheint in der Mitte, bis die GNOME-Erweiterung von TuxTalk eingeschaltet ist"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "⚠️ XWayland is not available, so the indicator always appears centred"
 msgstr "⚠️ XWayland ist nicht verfügbar, daher erscheint die Anzeige immer in der Mitte"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Follows the window you’re dictating into"
 msgstr "Folgt dem Fenster, in das Sie diktieren"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid ""
 "Shows the recording indicator in the window you're dictating into, wherever it\n"
 "is on the screen. The position above applies inside that window; the offset\n"
@@ -5015,95 +5015,95 @@ msgstr ""
 "nicht. Wenn TuxTalk nicht erkennt, wo das Fenster ist, werden die übliche Position\n"
 "und der Versatz verwendet."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Show fine position"
 msgstr "Feinposition zeigen"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Fine position"
 msgstr "Feinposition"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Hide fine position"
 msgstr "Feinposition ausblenden"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Horizontal offset (pixels):"
 msgstr "Waagerechter Versatz (Pixel):"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "+ moves it right, − moves it left"
 msgstr "+ verschiebt sie nach rechts, − nach links"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Vertical offset (pixels):"
 msgstr "Senkrechter Versatz (Pixel):"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "+ moves it up, − moves it down"
 msgstr "+ verschiebt sie nach oben, − nach unten"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Reset to 0"
 msgstr "Auf 0 zurücksetzen"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "Put the indicator back exactly at the chosen position."
 msgstr "Setzt die Anzeige genau an die gewählte Position zurück."
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 #, python-brace-format
 msgid "{count} px left"
 msgstr "{count} px nach links"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 #, python-brace-format
 msgid "{count} px right"
 msgstr "{count} px nach rechts"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 #, python-brace-format
 msgid "{count} px down"
 msgstr "{count} px nach unten"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 #, python-brace-format
 msgid "{count} px up"
 msgstr "{count} px nach oben"
 
-#: prefs_indicator.py
+#: prefs/indicator.py
 msgid "not moved"
 msgstr "nicht verschoben"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "cheat sheet"
 msgstr "Befehlsübersicht"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "paste last dictation"
 msgstr "letztes Diktat einfügen"
 
-#: prefs_key_capture.py prefs_system.py uinput_helper.py
+#: prefs/key_capture.py prefs/system.py uinput_helper.py
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "pause the wake word"
 msgstr "Aktivierungswort pausieren"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "Your hold key"
 msgstr "Ihre Halte-Taste"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "Your toggle key"
 msgstr "Ihre Start/Stopp-Taste"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "Use This Key"
 msgstr "Diese Taste verwenden"
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid ""
 "Press the key or keys you want to hold for dictation,\n"
 "for example Alt+D or Ctrl+Shift+K. Tab goes to the buttons."
@@ -5111,7 +5111,7 @@ msgstr ""
 "Drücken Sie die Taste oder Tasten, die Sie zum Diktieren halten möchten,\n"
 "zum Beispiel Alt+D oder Strg+Umschalt+K. Tab führt zu den Knöpfen."
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid ""
 "Press the key or keys you want to toggle for dictation,\n"
 "for example Alt+D or Ctrl+Shift+K. Tab goes to the buttons."
@@ -5119,35 +5119,35 @@ msgstr ""
 "Drücken Sie die Taste oder Tasten, die das Diktat starten und stoppen sollen,\n"
 "zum Beispiel Alt+D oder Strg+Umschalt+K. Tab führt zu den Knöpfen."
 
-#: prefs_key_capture.py
+#: prefs/key_capture.py
 msgid "Waiting for keys…"
 msgstr "Warte auf Tasten…"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Experimental features we’re still shaping, so they may change and won’t always get it right. If you try one, we’d love to hear how it went or what you’d change: use Send feedback below. Your ideas help make TuxTalk better."
 msgstr "Experimentelle Funktionen, an denen wir noch arbeiten: Sie können sich ändern und klappen nicht immer. Wenn Sie eine ausprobieren, erzählen Sie uns gern, wie es lief oder was Sie ändern würden: mit Rückmeldung senden unten. Ihre Ideen machen TuxTalk besser."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Editing by voice"
 msgstr "Bearbeiten per Stimme"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Controlling your computer"
 msgstr "Den Computer steuern"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Seeing your words as you talk"
 msgstr "Ihre Worte beim Sprechen sehen"
 
-#: prefs_labs.py prefs_wake_words.py
+#: prefs/labs.py prefs/wake_words.py
 msgid "Wake word"
 msgstr "Aktivierungswort"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Download the AI for voice editing?"
 msgstr "Die KI für das Bearbeiten per Stimme herunterladen?"
 
-#: prefs_labs.py
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"
@@ -5180,16 +5180,16 @@ msgstr ""
 "Nutzt dieselbe KI wie die Selbstkorrekturen (ein gemeinsamer Download von {size}),\n"
 "auf diesem Computer. Einfache, klare Änderungen klappen am besten."
 
-#: prefs_labs.py
+#: prefs/labs.py
 #, python-brace-format
 msgid "Select some text, hold Shift and {key}, and say how to change it: “make it shorter”, “more formal”."
 msgstr "Markieren Sie Text, halten Sie Umschalt und {key} und sagen Sie, wie er sich ändern soll: „make it shorter“, „more formal“."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "voice editing"
 msgstr "Bearbeiten per Stimme"
 
-#: prefs_labs.py
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "When a dictation is only one of these commands, TuxTalk does it instead of\n"
@@ -5222,15 +5222,15 @@ msgstr ""
 "„den letzten Satz markieren“, dann Umschalt+{key} „mach es förmlicher“.\n"
 "Nicht in Terminals. Die ganze Liste steht in der Hilfe auf der Seite Schreiben."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Say “select the last sentence” or “go to the end”."
 msgstr "Bitte sagen Sie „den letzten Satz markieren“ oder „geh zum Ende“."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Show tips again"
 msgstr "Tipps wieder zeigen"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid ""
 "Bring back the small windows that explain how voice editing and select\n"
 "and move work, for any you ticked “Don't explain this again”."
@@ -5238,11 +5238,11 @@ msgstr ""
 "Holt die kleinen Fenster zurück, die Bearbeiten, Markieren und Bewegen per\n"
 "Stimme erklären, bei denen Sie „Nicht mehr erklären“ angehakt haben."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "✓ Tips will show again"
 msgstr "✓ Die Tipps erscheinen wieder"
 
-#: prefs_labs.py
+#: prefs/labs.py
 #, python-brace-format
 msgid ""
 "Hold {key}, say a command, let go: it happens and nothing is typed.\n"
@@ -5259,27 +5259,27 @@ msgstr ""
 "In einem längeren Satz werden die Worte wie gewohnt geschrieben, und „wörtlich“\n"
 "vor einem Befehl schreibt stattdessen die Worte."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "“open Firefox”, “new tab”, “click Save”, “mouse grid”: said alone, they're done, not typed."
 msgstr "„Firefox öffnen“, „neuer Tab“, „klick auf Speichern“, „Mausraster“: allein gesagt, werden sie ausgeführt, nicht geschrieben."
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "How these work"
 msgstr "So funktionieren sie"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Open Help at Writing, where Labs starts"
 msgstr "Die Hilfe bei Schreiben öffnen, wo Labs beginnt"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Send feedback"
 msgstr "Rückmeldung senden"
 
-#: prefs_labs.py
+#: prefs/labs.py
 msgid "Tell us how the Labs features work for you (TuxTalk Discussions on GitHub)"
 msgstr "Erzählen Sie uns, wie die Labs-Funktionen bei Ihnen laufen (TuxTalk Discussions auf GitHub, auf Englisch)"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid ""
 "The language you speak.\n"
 "Detect automatically works for most people. Picking your language\n"
@@ -5299,27 +5299,27 @@ msgstr ""
 "vor allem, nach welchen Sprachregeln TuxTalk Großschreibung\n"
 "und Zahlen behandelt."
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Two or more languages…"
 msgstr "Zwei oder mehr Sprachen…"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "detects the language"
 msgstr "erkennt die Sprache"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "I speak"
 msgstr "Ich spreche"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Change…"
 msgstr "Ändern…"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Change the languages"
 msgstr "Die Sprachen ändern"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid ""
 "Tick the languages you dictate in: Whisper picks only from them,\n"
 "Parakeet keeps to their alphabets."
@@ -5327,23 +5327,23 @@ msgstr ""
 "Haken Sie die Sprachen an, in denen Sie diktieren: Whisper wählt nur aus ihnen,\n"
 "Parakeet hält sich an ihre Alphabete."
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Dictate in more than one? Pick “Two or more languages” and tick yours."
 msgstr "Sie diktieren in mehreren? Wählen Sie „Zwei oder mehr Sprachen“ und haken Sie Ihre an."
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Detect automatically"
 msgstr "Automatisch erkennen"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Two or More Languages"
 msgstr "Zwei oder mehr Sprachen"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "You’re using Parakeet, which always picks the language by itself. With Parakeet these ticks only keep it to their alphabets: it holds back Russian, Ukrainian and Bulgarian letters unless one of those is ticked, and Greek unless Greek is."
 msgstr "Sie verwenden Parakeet, das die Sprache immer selbst wählt. Mit Parakeet halten diese Haken es nur bei ihren Alphabeten: Es lässt russische, ukrainische und bulgarische Buchstaben weg, wenn keine dieser Sprachen angehakt ist, und griechische, wenn Griechisch es nicht ist."
 
-#: prefs_language.py
+#: prefs/language.py
 msgid ""
 "Tick the languages you dictate in. Auto-detect then picks only from these.\n"
 "To let it pick any language, leave them all unticked (<b>Untick all</b>); Parakeet then keeps to the alphabet of the language you set TuxTalk up in."
@@ -5351,19 +5351,19 @@ msgstr ""
 "Haken Sie die Sprachen an, in denen Sie diktieren. Die automatische Erkennung wählt dann nur aus diesen.\n"
 "Um jede Sprache zuzulassen, lassen Sie alle leer (<b>Alle abwählen</b>); Parakeet hält sich dann an das Alphabet der Sprache, in der Sie TuxTalk eingerichtet haben."
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Untick all"
 msgstr "Alle abwählen"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "<small>With the Whisper models: when Whisper thinks it hears a language that isn’t ticked, it listens again in the likeliest one that is. Tick just one and it’s the same as choosing that language by hand.</small>"
 msgstr "<small>Mit den Whisper-Modellen: Wenn Whisper eine Sprache zu hören meint, die nicht angehakt ist, hört es noch einmal in der wahrscheinlichsten angehakten. Nur eine anzuhaken ist dasselbe, wie diese Sprache von Hand zu wählen.</small>"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "Voice commands in"
 msgstr "Sprachbefehle auf"
 
-#: prefs_language.py
+#: prefs/language.py
 msgid ""
 "The language you say voice commands in, like \"press enter\" or\n"
 "\"new line\" (\"Enter drücken\", \"neue Zeile\" in German).\n"
@@ -5377,132 +5377,132 @@ msgstr ""
 "nur mit Satzzeichen, Zeilenumbrüchen, Enter und Tab („coma“, „virgule“,\n"
 "„pulsa intro“, „appuie sur entrée“)."
 
-#: prefs_language.py
+#: prefs/language.py
 msgid "The language you say “new line” and “period” in. English ones always work too."
 msgstr "Die Sprache, in der Sie „neue Zeile“ und „Punkt“ sagen. Englische funktionieren immer auch."
 
-#: prefs_search_box.py
+#: prefs/search_box.py
 #, python-brace-format
 msgid "No settings for '{query}'"
 msgstr "Keine Einstellungen für „{query}“"
 
-#: prefs_search_box.py
+#: prefs/search_box.py
 #, python-brace-format
 msgid "{count} setting for '{query}'"
 msgid_plural "{count} settings for '{query}'"
 msgstr[0] "{count} Einstellung für „{query}“"
 msgstr[1] "{count} Einstellungen für „{query}“"
 
-#: prefs_search_box.py
+#: prefs/search_box.py
 #, python-brace-format
 msgid "Search Help for “{query}”"
 msgstr "In der Hilfe nach „{query}“ suchen"
 
-#: prefs_search_box.py
+#: prefs/search_box.py
 msgid "Search settings, like “microphone” or “numbers”"
 msgstr "Einstellungen suchen, etwa „Mikrofon“ oder „Zahlen“"
 
-#: prefs_search_box.py
+#: prefs/search_box.py
 msgid "Search Preferences"
 msgstr "Einstellungen durchsuchen"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "tiny — fastest, lowest accuracy"
 msgstr "tiny – am schnellsten, am ungenauesten"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "base — fast, basic accuracy"
 msgstr "base – schnell, einfache Genauigkeit"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "small — good balance, 99 languages"
 msgstr "small – gute Balance, 99 Sprachen"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "medium — better accuracy"
 msgstr "medium – genauer"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "large-v3 — best accuracy"
 msgstr "large-v3 – am genauesten"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Parakeet — recommended: most accurate, English + 24 European languages"
 msgstr "Parakeet – empfohlen: am genauesten, Englisch + 24 europäische Sprachen"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Parakeet can't use CUDA, so it runs on the processor. To use your graphics card, set the Device to Vulkan (any GPU)."
 msgstr "Parakeet kann CUDA nicht nutzen und läuft daher auf dem Prozessor. Um Ihre Grafikkarte zu nutzen, stellen Sie das Gerät auf Vulkan (jede GPU)."
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "Parakeet doesn't understand {language}. It knows English and 24 European languages. For {language}, choose one of the Whisper models."
 msgstr "Parakeet versteht {language} nicht. Es kennt Englisch und 24 europäische Sprachen. Für {language} wählen Sie eines der Whisper-Modelle."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Parakeet always picks the language by itself. With it, “Two or more languages” only keeps it to these languages' alphabets: it holds back Russian, Ukrainian and Bulgarian letters unless one of those is ticked, and Greek unless Greek is. The Whisper models keep to the languages themselves."
 msgstr "Parakeet wählt die Sprache immer selbst. Mit ihm hält „Zwei oder mehr Sprachen“ es nur bei den Alphabeten dieser Sprachen: Es lässt russische, ukrainische und bulgarische Buchstaben weg, wenn keine dieser Sprachen angehakt ist, und griechische, wenn Griechisch es nicht ist. Die Whisper-Modelle halten sich an die Sprachen selbst."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "CUDA (Parakeet runs on the processor)"
 msgstr "CUDA (Parakeet läuft auf dem Prozessor)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "CUDA ({size} download, Parakeet runs on the processor)"
 msgstr "CUDA ({size} Download, Parakeet läuft auf dem Prozessor)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "CUDA (NVIDIA)"
 msgstr "CUDA (NVIDIA)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "CUDA (NVIDIA, {size} download)"
 msgstr "CUDA (NVIDIA, {size} Download)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Model Downloaded Successfully!"
 msgstr "Modell heruntergeladen!"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "The {model} model has been downloaded and is ready to use."
 msgstr "Das Modell {model} ist heruntergeladen und einsatzbereit."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Model download failed!"
 msgstr "Der Download des Modells ist fehlgeschlagen!"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Failed to download the speech model. Please check your internet connection."
 msgstr "Das Sprachmodell konnte nicht heruntergeladen werden. Bitte prüfen Sie Ihre Internetverbindung."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "fastest, least accurate"
 msgstr "am schnellsten, am ungenauesten"
 
-#: prefs_speech.py recommend.py
+#: prefs/speech.py recommend.py
 msgid "fast"
 msgstr "schnell"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "a good balance"
 msgstr "eine gute Balance"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "more accurate"
 msgstr "genauer"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "most accurate"
 msgstr "am genauesten"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "CUDA is ready"
 msgstr "CUDA ist bereit"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid ""
 "CUDA speeds up the Whisper models. Parakeet can't use it, and it stays as fast as it is now.\n"
 "\n"
@@ -5512,43 +5512,43 @@ msgstr ""
 "\n"
 "Zu einem Whisper-Modell mit CUDA wechseln?"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Keep Parakeet"
 msgstr "Parakeet behalten"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Switch"
 msgstr "Wechseln"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Change model or device"
 msgstr "Modell oder Gerät ändern"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Hide model and device"
 msgstr "Modell und Gerät ausblenden"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Model and device"
 msgstr "Modell und Gerät"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "What works with what?"
 msgstr "Was passt zu was?"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Use Recommended"
 msgstr "Empfehlung verwenden"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "A more accurate Parakeet is available."
 msgstr "Ein genaueres Parakeet ist verfügbar."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Model"
 msgstr "Modell"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid ""
 "Speech model - choose based on your needs:\n"
 "\n"
@@ -5590,73 +5590,73 @@ msgstr ""
 "• Bessere Zeichensetzung und mehr Gespür für den Zusammenhang\n"
 "• Besseren Umgang mit Akzenten und Hintergrundgeräuschen"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "large-v3 — click to download required CUDA libraries"
 msgstr "large-v3 – klicken, um die nötigen CUDA-Bibliotheken herunterzuladen"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "large-v3 — Whisper's best, on your graphics card (Vulkan)"
 msgstr "large-v3 – das beste Whisper, auf Ihrer Grafikkarte (Vulkan)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "large-v3 — needs CUDA, which the speech library installed here can't use"
 msgstr "large-v3 – braucht CUDA, das die hier installierte Sprachbibliothek nicht nutzen kann"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "large-v3 — needs a graphics card (none found)"
 msgstr "large-v3 – braucht eine Grafikkarte (keine gefunden)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Device:"
 msgstr "Gerät:"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Couldn't look at this computer's hardware"
 msgstr "Die Hardware dieses Computers konnte nicht geprüft werden"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "TuxTalk couldn't check the graphics card just now. Try again in a moment."
 msgstr "TuxTalk konnte die Grafikkarte gerade nicht prüfen. Versuchen Sie es gleich noch einmal."
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "You're on the recommended setup ({setup})"
 msgstr "Sie nutzen die empfohlene Einrichtung ({setup})"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Recommended for this computer:"
 msgstr "Empfohlen für diesen Computer:"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "Update Parakeet ({size})"
 msgstr "Parakeet aktualisieren ({size})"
 
-#: prefs_speech.py vulkan_setup_dialogs.py
+#: prefs/speech.py vulkan_setup_dialogs.py
 msgid "The download did not finish"
 msgstr "Der Download wurde nicht fertig"
 
-#: prefs_speech.py vulkan_setup_dialogs.py
+#: prefs/speech.py vulkan_setup_dialogs.py
 msgid "Check your internet connection and try again."
 msgstr "Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "What works with what"
 msgstr "Was zu was passt"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Processor (CPU)"
 msgstr "Prozessor (CPU)"
 
-#: prefs_speech.py whisper_vulkan.py
+#: prefs/speech.py whisper_vulkan.py
 msgid "Vulkan (any GPU)"
 msgstr "Vulkan (jede GPU)"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Large Model Selected"
 msgstr "Großes Modell gewählt"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid ""
 "The large-v3 model is approximately 3 GB in size.\n"
 "\n"
@@ -5680,20 +5680,20 @@ msgstr ""
 "\n"
 "Mit diesem Modell fortfahren?"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Large-v3 needs your graphics card"
 msgstr "Large-v3 braucht Ihre Grafikkarte"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "Large-v3 can run on your graphics card through Vulkan. That's a one-time download of a {size} graphics engine and Large-v3 in its format (1 GB), then a quick check that your graphics chip is really faster than your processor."
 msgstr "Large-v3 kann über Vulkan auf Ihrer Grafikkarte laufen. Dafür werden einmalig eine Grafik-Engine von {size} und Large-v3 in ihrem Format (1 GB) heruntergeladen, dann wird kurz geprüft, ob Ihr Grafikchip wirklich schneller ist als Ihr Prozessor."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Graphics Card Required"
 msgstr "Grafikkarte erforderlich"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid ""
 "The 'large-v3' model needs a graphics card to run at a usable speed.\n"
 "\n"
@@ -5703,11 +5703,11 @@ msgstr ""
 "\n"
 "TuxTalk hat auf diesem Computer keine gefunden, die es nutzen kann."
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Downloads Required"
 msgstr "Downloads erforderlich"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid ""
 "The 'large-v3' model needs two downloads:\n"
@@ -5728,7 +5728,7 @@ msgstr ""
 "\n"
 "Beide jetzt herunterladen?"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid ""
 "Processing device for AI transcription:\n"
 "• CPU: works on all computers, slower"
@@ -5736,21 +5736,21 @@ msgstr ""
 "Gerät für die Abschrift:\n"
 "• CPU: läuft auf allen Computern, langsamer"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "• CUDA (NVIDIA): much faster for the Whisper models, a one-time {size} download. Parakeet can't use it"
 msgstr "• CUDA (NVIDIA): viel schneller für die Whisper-Modelle, einmaliger Download von {size}. Parakeet kann es nicht nutzen"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid "• Vulkan (any GPU): AMD, Intel or NVIDIA. On NVIDIA about as fast as CUDA for a {size} download (one-time, with a speed check). Also runs Parakeet on the graphics chip"
 msgstr "• Vulkan (jede GPU): AMD, Intel oder NVIDIA. Auf NVIDIA etwa so schnell wie CUDA bei einem Download von {size} (einmalig, mit Geschwindigkeitstest). Führt auch Parakeet auf dem Grafikchip aus"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Download CUDA Libraries?"
 msgstr "CUDA-Bibliotheken herunterladen?"
 
-#: prefs_speech.py
+#: prefs/speech.py
 #, python-brace-format
 msgid ""
 "CUDA runs the Whisper models on your NVIDIA graphics card. It needs about {size} of NVIDIA's files, a one-time download.\n"
@@ -5765,298 +5765,298 @@ msgstr ""
 "\n"
 "Download starten?"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "Couldn't switch to CUDA"
 msgstr "Wechsel zu CUDA nicht möglich"
 
-#: prefs_speech.py
+#: prefs/speech.py
 msgid "CUDA is downloaded, but the setting couldn't be saved. Click Apply to try again."
 msgstr "CUDA ist heruntergeladen, aber die Einstellung konnte nicht gespeichert werden. Klicken Sie auf Übernehmen, um es erneut zu versuchen."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "All time"
 msgstr "Insgesamt"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Today"
 msgstr "Heute"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Dictations"
 msgstr "Diktate"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Time dictating"
 msgstr "Diktierzeit"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Time saved *"
 msgstr "Gesparte Zeit *"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Your Dictation Stats"
 msgstr "Ihre Diktat-Statistik"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Words per day, last 2 weeks"
 msgstr "Wörter pro Tag, letzte 2 Wochen"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Your typing speed:"
 msgstr "Ihre Tippgeschwindigkeit:"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Most people type 35 to 45 words a minute. A free online typing test will tell you yours. Used only to work out time saved."
 msgstr "Die meisten tippen 35 bis 45 Wörter pro Minute. Ein kostenloser Tipptest im Internet verrät Ihnen Ihre. Dient nur zur Berechnung der gesparten Zeit."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "words a minute"
 msgstr "Wörter pro Minute"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Keep usage stats"
 msgstr "Nutzungsstatistik führen"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Count words, dictations and speaking time per day. Turning this off stops counting; the stats you already have stay until you reset them."
 msgstr "Zählt Wörter, Diktate und Sprechzeit pro Tag. Ausschalten beendet das Zählen; die vorhandene Statistik bleibt, bis Sie sie zurücksetzen."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Reset Stats..."
 msgstr "Statistik zurücksetzen..."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Delete all usage stats and start counting from zero"
 msgstr "Die ganze Nutzungsstatistik löschen und bei null neu zählen"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Only these numbers are kept, on this computer: the stats hold none of what you said."
 msgstr "Nur diese Zahlen werden gespeichert, auf diesem Computer: Die Statistik enthält nichts von dem, was Sie gesagt haben."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Your stats file couldn't be read, so nothing is being counted. Reset Stats below starts it fresh."
 msgstr "Ihre Statistikdatei konnte nicht gelesen werden, daher wird nichts gezählt. Statistik zurücksetzen unten fängt neu an."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Nothing counted yet. Dictate something and your stats show up here."
 msgstr "Noch nichts gezählt. Diktieren Sie etwas, dann erscheint Ihre Statistik hier."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "Counting since {date}."
 msgstr "Gezählt seit {date}."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "You've dictated {count} day in a row."
 msgid_plural "You've dictated {count} days in a row."
 msgstr[0] "Sie haben {count} Tag hintereinander diktiert."
 msgstr[1] "Sie haben {count} Tage hintereinander diktiert."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "* Time saved is how long typing the same words would take at your typing speed ({wpm} word a minute), minus the time you spent dictating."
 msgid_plural "* Time saved is how long typing the same words would take at your typing speed ({wpm} words a minute), minus the time you spent dictating."
 msgstr[0] "* Die gesparte Zeit ist, wie lange das Tippen derselben Wörter in Ihrem Tempo ({wpm} Wort pro Minute) dauern würde, abzüglich der Zeit, die Sie diktiert haben."
 msgstr[1] "* Die gesparte Zeit ist, wie lange das Tippen derselben Wörter in Ihrem Tempo ({wpm} Wörter pro Minute) dauern würde, abzüglich der Zeit, die Sie diktiert haben."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "That's about {times} times as fast as you type."
 msgstr "Das ist etwa {times}-mal so schnell, wie Sie tippen."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "Your typing speed is set to {wpm}."
 msgstr "Ihre Tippgeschwindigkeit ist auf {wpm} eingestellt."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "You dictate about {wpm} word a minute, pauses included."
 msgid_plural "You dictate about {wpm} words a minute, pauses included."
 msgstr[0] "Sie diktieren etwa {wpm} Wort pro Minute, Pausen eingerechnet."
 msgstr[1] "Sie diktieren etwa {wpm} Wörter pro Minute, Pausen eingerechnet."
 
-#: prefs_stats.py
+#: prefs/stats.py
 #, python-brace-format
 msgid "most: {count} word"
 msgid_plural "most: {count} words"
 msgstr[0] "höchstens: {count} Wort"
 msgstr[1] "höchstens: {count} Wörter"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Reset your usage stats?"
 msgstr "Ihre Nutzungsstatistik zurücksetzen?"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "This deletes every count so far and starts again from zero. It can't be undone."
 msgstr "Damit werden alle bisherigen Zählungen gelöscht und es beginnt bei null. Das lässt sich nicht rückgängig machen."
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Reset Stats"
 msgstr "Statistik zurücksetzen"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "Your stats couldn't be reset"
 msgstr "Ihre Statistik konnte nicht zurückgesetzt werden"
 
-#: prefs_stats.py
+#: prefs/stats.py
 msgid "A stats file couldn't be deleted, or a dictation was being counted. Try again; the log says why."
 msgstr "Eine Statistikdatei konnte nicht gelöscht werden, oder ein Diktat wurde gerade gezählt. Versuchen Sie es erneut; das Protokoll sagt, warum."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Check for Updates installs the new .deb or .rpm through your package manager, with your password."
 msgstr "Nach Updates suchen installiert das neue .deb oder .rpm über Ihre Paketverwaltung, mit Ihrem Passwort."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed with appimg: update TuxTalk with appimg update."
 msgstr "Mit appimg installiert: Aktualisieren Sie TuxTalk mit appimg update."
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Installed from the AUR: update with your AUR helper (yay -S {package})."
 msgstr "Aus dem AUR installiert: Aktualisieren Sie mit Ihrem AUR-Helfer (yay -S {package})."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed by your system's package manager: update TuxTalk with it."
 msgstr "Mit der Paketverwaltung Ihres Systems installiert: Aktualisieren Sie TuxTalk damit."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed from source: update it the way you installed it."
 msgstr "Aus dem Quellcode installiert: Aktualisieren Sie es so, wie Sie es installiert haben."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Updates install and TuxTalk restarts by itself."
 msgstr "Updates werden installiert und TuxTalk startet von selbst neu."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed from a package: update TuxTalk with your system's package manager, or from the release page."
 msgstr "Aus einem Paket installiert: Aktualisieren Sie TuxTalk mit der Paketverwaltung Ihres Systems oder über die Release-Seite."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed from source: Check for Updates shows the command that installs the new version."
 msgstr "Aus dem Quellcode installiert: Nach Updates suchen zeigt den Befehl, der die neue Version installiert."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed from the AUR: update with your AUR helper (yay -S tuxtalk-appimage)."
 msgstr "Aus dem AUR installiert: Aktualisieren Sie mit Ihrem AUR-Helfer (yay -S tuxtalk-appimage)."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Installed as a Flatpak: update with flatpak update or your software center."
 msgstr "Als Flatpak installiert: Aktualisieren Sie mit flatpak update oder Ihrer Softwareverwaltung."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Development version: update with git pull."
 msgstr "Entwicklerversion: Aktualisieren Sie mit git pull."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Full changelog"
 msgstr "Vollständige Änderungen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Your settings, snippets, Your Words and stats in one file, to keep or to load on another computer."
 msgstr "Ihre Einstellungen, Textbausteine, Ihre Wörter und Statistik in einer Datei, zum Aufheben oder für einen anderen Computer."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Save Backup…"
 msgstr "Sicherung speichern…"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Load Backup…"
 msgstr "Sicherung laden…"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Backup folder:"
 msgstr "Sicherungsordner:"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Change Folder…"
 msgstr "Ordner ändern…"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Earlier settings"
 msgstr "Frühere Einstellungen"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Your backups in the backup folder, and the copies TuxTalk saves by itself when it starts (the last {count}). Go back to one if a change or an update went wrong."
 msgstr "Ihre Sicherungen im Sicherungsordner und die Kopien, die TuxTalk beim Start von selbst anlegt (die letzten {count}). Gehen Sie zu einer zurück, wenn eine Änderung oder ein Update schiefging."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Restore"
 msgstr "Wiederherstellen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Restore earlier settings"
 msgstr "Frühere Einstellungen wiederherstellen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "automatic"
 msgstr "automatisch"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "your backup"
 msgstr "Ihre Sicherung"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "None yet"
 msgstr "Noch keine"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Last saved: {when}"
 msgstr "Zuletzt gesichert: {when}"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Last saved: never"
 msgstr "Zuletzt gesichert: nie"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "TuxTalk backups (*.zip)"
 msgstr "TuxTalk-Sicherungen (*.zip)"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "<span color=\"#888888\">the folder you save your first backup to</span>"
 msgstr "<span color=\"#888888\">der Ordner Ihrer ersten Sicherung</span>"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Pick one now with Change Folder…, or save a backup and its folder is used"
 msgstr "Wählen Sie jetzt einen mit Ordner ändern… oder speichern Sie eine Sicherung, dann wird deren Ordner verwendet"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Choose the Folder for TuxTalk Backups"
 msgstr "Ordner für TuxTalk-Sicherungen wählen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "The folder wasn't saved"
 msgstr "Der Ordner wurde nicht gespeichert"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Save TuxTalk Backup"
 msgstr "TuxTalk-Sicherung speichern"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Replace the existing backup?"
 msgstr "Die vorhandene Sicherung ersetzen?"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "{path} already exists. Saving replaces it."
 msgstr "{path} gibt es schon. Speichern ersetzt es."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "The backup wasn't saved"
 msgstr "Die Sicherung wurde nicht gespeichert"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Backup saved"
 msgstr "Sicherung gespeichert"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid ""
 "Your settings, snippets, Your Words and stats are in:\n"
@@ -6065,19 +6065,19 @@ msgstr ""
 "Ihre Einstellungen, Textbausteine, Ihre Wörter und Statistik liegen in:\n"
 "{path}"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Load TuxTalk Backup"
 msgstr "TuxTalk-Sicherung laden"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "That file can't be loaded"
 msgstr "Diese Datei lässt sich nicht laden"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Load these settings?"
 msgstr "Diese Einstellungen laden?"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid ""
 "This backup was made {when} by TuxTalk {version}.\n"
@@ -6088,61 +6088,61 @@ msgstr ""
 "\n"
 "Ihre Einstellungen sowie ihre Textbausteine, Sprachbefehle und Ihre Wörter ersetzen Ihre. Ihre Statistik wird zu Ihrer hinzugezählt. Ihre jetzigen Einstellungen werden vorher als Kopie aufbewahrt, sodass Frühere Einstellungen in diesem Tab das rückgängig machen kann."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "(unknown version)"
 msgstr "(unbekannte Version)"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "That copy can't be restored"
 msgstr "Diese Kopie lässt sich nicht wiederherstellen"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Your settings, snippets and voice commands, and Your Words go back to how they were {when}. Its stats are added to yours, and your current settings are kept as a copy first."
 msgstr "Ihre Einstellungen, Textbausteine, Sprachbefehle und Ihre Wörter kehren zum Stand von {when} zurück. Ihre Statistik wird zu Ihrer hinzugezählt, und Ihre jetzigen Einstellungen werden vorher als Kopie aufbewahrt."
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Your settings, snippets and voice commands, and Your Words go back to how they were {when}. Your stats stay as they are, and your current settings are kept as a copy first."
 msgstr "Ihre Einstellungen, Textbausteine, Sprachbefehle und Ihre Wörter kehren zum Stand von {when} zurück. Ihre Statistik bleibt, wie sie ist, und Ihre jetzigen Einstellungen werden vorher als Kopie aufbewahrt."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Go back to these settings?"
 msgstr "Zu diesen Einstellungen zurückkehren?"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "The settings weren't restored"
 msgstr "Die Einstellungen wurden nicht wiederhergestellt"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Settings restored"
 msgstr "Einstellungen wiederhergestellt"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Dictation restarts with them now, and Preferences closes. Open it again to see them."
 msgstr "Das Diktat startet jetzt damit neu, und die Einstellungen schließen sich. Öffnen Sie sie wieder, um sie zu sehen."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Dictation didn't restart"
 msgstr "Das Diktat ist nicht neu gestartet"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Use Restart Service in the tray menu to start it with the restored settings."
 msgstr "Nutzen Sie Dienst neu starten im Menü des Infobereichs, um es mit den wiederhergestellten Einstellungen zu starten."
 
-#: prefs_system.py prefs_system_check.py uinput_helper.py
+#: prefs/system.py prefs/system_check.py uinput_helper.py
 msgid "System check"
 msgstr "Systemprüfung"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Updates"
 msgstr "Updates"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Check automatically when TuxTalk starts"
 msgstr "Beim Start von TuxTalk automatisch suchen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid ""
 "When enabled, TuxTalk will check for updates once per day when it starts.\n"
 "If an update is found, a window says what's new and how to install it;\n"
@@ -6152,105 +6152,105 @@ msgstr ""
 "Findet es eines, sagt ein Fenster, was neu ist und wie man es installiert;\n"
 "ein Update der GNOME-Erweiterung meldet eine Benachrichtigung."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Backup"
 msgstr "Sicherung"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Remove TuxTalk and everything it set up on this computer."
 msgstr "TuxTalk und alles, was es auf diesem Computer eingerichtet hat, entfernen."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Uninstall TuxTalk…"
 msgstr "TuxTalk deinstallieren…"
 
-#: prefs_system.py uninstall.py
+#: prefs/system.py uninstall.py
 msgid "Uninstall"
 msgstr "Deinstallieren"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "GNOME extension {version}"
 msgstr "GNOME-Erweiterung {version}"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "GNOME extension not installed"
 msgstr "GNOME-Erweiterung nicht installiert"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Check for Updates"
 msgstr "Nach Updates suchen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Update Status"
 msgstr "Update-Status"
 
-#: prefs_system.py update_ui.py
+#: prefs/system.py update_ui.py
 msgid "Download & Install"
 msgstr "Herunterladen und installieren"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Download the update and automatically install & restart TuxTalk"
 msgstr "Das Update herunterladen, automatisch installieren und TuxTalk neu starten"
 
-#: prefs_system.py update_ui.py
+#: prefs/system.py update_ui.py
 msgid "View on GitHub"
 msgstr "Auf GitHub ansehen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Update Extension"
 msgstr "Erweiterung aktualisieren"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Checking for updates..."
 msgstr "Suche nach Updates..."
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Check failed: {error}"
 msgstr "Suche fehlgeschlagen: {error}"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "unknown"
 msgstr "unbekannt"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "<span color='#4CAF50'><b>Update available!</b></span>"
 msgstr "<span color='#4CAF50'><b>Update verfügbar!</b></span>"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "<span color='#4CAF50'>You're up to date!</span>"
 msgstr "<span color='#4CAF50'>Sie sind auf dem neuesten Stand!</span>"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "TuxTalk {version} is the latest version."
 msgstr "TuxTalk {version} ist die neueste Version."
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Extension: {current} → <b>{latest}</b> (update available)"
 msgstr "Erweiterung: {current} → <b>{latest}</b> (Update verfügbar)"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "<span size='small'>Note: Extension updates require logout/login</span>"
 msgstr "<span size='small'>Hinweis: Updates der Erweiterung brauchen eine Ab- und Anmeldung</span>"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Extension: Version {version} (couldn't check for an update)"
 msgstr "Erweiterung: Version {version} (Suche nach Updates nicht möglich)"
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Extension: Version {version} (up to date)"
 msgstr "Erweiterung: Version {version} (aktuell)"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Download & Install Update?"
 msgstr "Update herunterladen und installieren?"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid ""
 "TuxTalk will:\n"
 "1. Download the new version\n"
@@ -6266,20 +6266,20 @@ msgstr ""
 "\n"
 "Nicht gespeicherte Änderungen in den Einstellungen werden vorher gespeichert."
 
-#: prefs_system.py
+#: prefs/system.py
 #, python-brace-format
 msgid "Update failed: {error}"
 msgstr "Update fehlgeschlagen: {error}"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Please try again or download manually from GitHub."
 msgstr "Bitte versuchen Sie es erneut oder laden Sie es selbst von GitHub herunter."
 
-#: prefs_system.py update_ui.py
+#: prefs/system.py update_ui.py
 msgid "Update Failed"
 msgstr "Update fehlgeschlagen"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid ""
 "Failed to update the GNOME extension.\n"
 "Check the log file for details."
@@ -6287,11 +6287,11 @@ msgstr ""
 "Die GNOME-Erweiterung konnte nicht aktualisiert werden.\n"
 "Details stehen in der Protokolldatei."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Extension Updated!"
 msgstr "Erweiterung aktualisiert!"
 
-#: prefs_system.py
+#: prefs/system.py
 msgid ""
 "The GNOME extension has been updated.\n"
 "\n"
@@ -6301,7 +6301,7 @@ msgstr ""
 "\n"
 "Melden Sie sich ab und wieder an, damit die Änderungen wirken."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid ""
 "<span color='#4CAF50'>Extension updated!</span>\n"
 "Log out and log back in to activate the new version."
@@ -6309,27 +6309,27 @@ msgstr ""
 "<span color='#4CAF50'>Erweiterung aktualisiert!</span>\n"
 "Melden Sie sich ab und wieder an, um die neue Version zu aktivieren."
 
-#: prefs_system.py
+#: prefs/system.py
 msgid "Updating Extension"
 msgstr "Erweiterung wird aktualisiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Switch to Hotkey Helper"
 msgstr "Zum Tastenkürzel-Helfer wechseln"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Update Hotkey Helper"
 msgstr "Tastenkürzel-Helfer aktualisieren"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Update Graphics Engine"
 msgstr "Grafik-Engine aktualisieren"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Leave the 'input' Group"
 msgstr "Die Gruppe „input“ verlassen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "  • A panel icon that shows when you're dictating\n"
 "  • Start or stop dictation, Recent Dictations and Fix a Word\n"
@@ -6341,11 +6341,11 @@ msgstr ""
 "  • Leistungsvorgaben und Einstellungen\n"
 "  • Die Aufnahmeanzeige dort, wo Sie sie hinsetzen, auch unter Wayland"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Log out and log back in."
 msgstr "Melden Sie sich ab und wieder an."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "\n"
 "On X11 you can instead press Alt+F2, type r and press Enter."
@@ -6353,122 +6353,122 @@ msgstr ""
 "\n"
 "Unter X11 können Sie stattdessen Alt+F2 drücken, r eingeben und Enter drücken."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "✓ Ready"
 msgstr "✓ Bereit"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "; updating it is up to you"
 msgstr "; ob Sie ihn aktualisieren, liegt bei Ihnen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "; updating it fixes both"
 msgstr "; ein Update behebt beides"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "; updating it fixes that"
 msgstr "; ein Update behebt das"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "A newer hotkey helper comes with this TuxTalk {versions}"
 msgstr "Mit diesem TuxTalk kommt ein neuerer Tastenkürzel-Helfer {versions}"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "This TuxTalk needs a newer hotkey helper {versions}. Update it to get the fixes your dictation keys need"
 msgstr "Dieses TuxTalk braucht einen neueren Tastenkürzel-Helfer {versions}. Aktualisieren Sie ihn, um die Korrekturen zu bekommen, die Ihre Diktiertasten brauchen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "TuxTalk uses its hotkey helper, but you're still in the 'input' group, so other programs can still read your keyboard"
 msgstr "TuxTalk nutzt seinen Tastenkürzel-Helfer, aber Sie sind noch in der Gruppe „input“, daher können andere Programme Ihre Tastatur weiter mitlesen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or the Windows key. Pick one from the list in Dictation → Show more shortcuts"
 msgstr "{keys} funktioniert nicht: Mit dem Tastenkürzel-Helfer braucht ein Kürzel Strg, Alt oder die Windows-Taste. Wählen Sie eines aus der Liste unter Diktat → Mehr Tastenkürzel zeigen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ Ready. Only TuxTalk's hotkey helper reads the keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (except AltGr characters where a keyboard option puts AltGr on Left Alt, Super or Right Ctrl)</span>"
 msgstr "<span color=\"#4CAF50\">✓ Bereit. Nur der Tastenkürzel-Helfer von TuxTalk liest die Tastatur, und er meldet TuxTalk nur seine Tastenkürzel, das Drücken von Strg rechts oder Alt rechts und das Drücken und Loslassen von Strg links, solange Strg links+Leertaste eine Diktiertaste ist, nie was Sie tippen (außer AltGr-Zeichen, wenn eine Tastaturoption AltGr auf Alt links, Super oder Strg rechts legt)</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "TuxTalk isn't allowed to open the keyboard {keyboard}, so its keys never reach TuxTalk"
 msgstr "TuxTalk darf die Tastatur {keyboard} nicht öffnen, daher erreichen ihre Tasten TuxTalk nie"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "TuxTalk isn't allowed to open the keyboards {keyboards}, so their keys never reach TuxTalk"
 msgstr "TuxTalk darf die Tastaturen {keyboards} nicht öffnen, daher erreichen ihre Tasten TuxTalk nie"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "The hotkey helper reads every keyboard"
 msgstr "Der Tastenkürzel-Helfer liest jede Tastatur"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "{where} has what's needed to find out why"
 msgstr "{where} enthält, was nötig ist, um den Grund zu finden"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ Working</span>, through permissions your system gives you for each keyboard"
 msgstr "<span color=\"#4CAF50\">✓ Funktioniert</span>, über die Berechtigungen, die Ihr System Ihnen für jede Tastatur gibt"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ Working</span>, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
 msgstr "<span color=\"#4CAF50\">✓ Funktioniert</span>, über die Gruppe „input“. Der Tastenkürzel-Helfer von TuxTalk ist sicherer: Mit ihm können andere Programme nicht mitlesen, was Sie tippen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ Typing permissions configured correctly</span>"
 msgstr "<span color=\"#4CAF50\">✓ Berechtigungen zum Tippen richtig eingerichtet</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#FF9800\">⚠ Permissions configured - please restart your computer</span>"
 msgstr "<span color=\"#FF9800\">⚠ Berechtigungen eingerichtet – bitte starten Sie den Computer neu</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "✓ Configured"
 msgstr "✓ Eingerichtet"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "TuxTalk can't type until you run Fix Typing"
 msgstr "TuxTalk kann nicht tippen, bis Sie Tippen reparieren ausführen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "The dictation key won't work until you run Fix Typing"
 msgstr "Die Diktiertaste funktioniert nicht, bis Sie Tippen reparieren ausführen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "TuxTalk can't type until you run Fix Typing and restart"
 msgstr "TuxTalk kann nicht tippen, bis Sie Tippen reparieren ausführen und neu starten"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "The dictation key won't work until you run Fix Typing and restart"
 msgstr "Die Diktiertaste funktioniert nicht, bis Sie Tippen reparieren ausführen und neu starten"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Hide system check"
 msgstr "Systemprüfung ausblenden"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Show system check"
 msgstr "Systemprüfung anzeigen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "Lighter option: choose Vulkan (any GPU) as the Device in Dictation → Change model or device. It's a {vulkan_size} download instead of {cuda_size}, works on AMD, Intel and NVIDIA, and was about as fast as CUDA in our tests."
 msgstr "Leichtere Wahl: Wählen Sie Vulkan (jede GPU) als Gerät unter Diktat → Modell oder Gerät ändern. Das ist ein Download von {vulkan_size} statt {cuda_size}, läuft auf AMD, Intel und NVIDIA und war in unseren Tests etwa so schnell wie CUDA."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Typing setup"
 msgstr "Einrichtung zum Tippen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span size='small'>Typing works automatically through your desktop's secure input portal — nothing to set up.</span>"
 msgstr "<span size='small'>Das Tippen läuft automatisch über das sichere Eingabeportal Ihres Desktops – nichts einzurichten.</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "Configure system permissions for keystroke injection.\n"
 "Required for typing mode to work. Uses /dev/uinput.\n"
@@ -6478,15 +6478,15 @@ msgstr ""
 "Nötig, damit TuxTalk tippen kann. Nutzt /dev/uinput.\n"
 "Fragt nach dem Administratorpasswort."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "GNOME extension"
 msgstr "GNOME-Erweiterung"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Install Extension"
 msgstr "Erweiterung installieren"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "Download and install the GNOME Shell extension\n"
 "Adds TuxTalk's menu to the top bar, and keeps the dictation keys from reaching other apps"
@@ -6494,119 +6494,119 @@ msgstr ""
 "Die GNOME-Shell-Erweiterung herunterladen und installieren\n"
 "Fügt das Menü von TuxTalk zur oberen Leiste hinzu und hält die Diktiertasten von anderen Apps fern"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Uninstall Extension"
 msgstr "Erweiterung deinstallieren"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Remove GNOME Shell extension"
 msgstr "GNOME-Shell-Erweiterung entfernen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Restart Info"
 msgstr "Neustart-Hinweise"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "How to restart GNOME Shell to activate extension"
 msgstr "Wie Sie GNOME Shell neu starten, um die Erweiterung zu aktivieren"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "something needs your attention"
 msgstr "etwas braucht Ihre Aufmerksamkeit"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ everything is set up</span>"
 msgstr "<span color=\"#4CAF50\">✓ alles ist eingerichtet</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "A graphics engine update with a security fix is waiting. Without it, another account on this computer could make the engine unload its model or load a file. It's a {size} download."
 msgstr "Ein Update der Grafik-Engine mit einer Sicherheitskorrektur wartet. Ohne es könnte ein anderes Konto auf diesem Computer die Engine dazu bringen, ihr Modell zu entladen oder eine Datei zu laden. Es ist ein Download von {size}."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Graphics engine updated"
 msgstr "Grafik-Engine aktualisiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "It's used once dictation restarts: Restart Service in the TuxTalk menu does that now."
 msgstr "Sie wird genutzt, sobald das Diktat neu startet: Dienst neu starten im TuxTalk-Menü tut das sofort."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "The graphics engine didn't update"
 msgstr "Die Grafik-Engine wurde nicht aktualisiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "The download stopped"
 msgstr "Der Download wurde abgebrochen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Try again later."
 msgstr "Versuchen Sie es später erneut."
 
-#: prefs_system_check.py update_install.py update_ui.py
+#: prefs/system_check.py update_install.py update_ui.py
 msgid "Starting download..."
 msgstr "Download startet..."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Updating Graphics Engine"
 msgstr "Grafik-Engine wird aktualisiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "NVIDIA GPU detected: {name}"
 msgstr "NVIDIA-GPU erkannt: {name}"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ NVIDIA GPU detected</span>"
 msgstr "<span color=\"#4CAF50\">✓ NVIDIA-GPU erkannt</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "CUDA isn't available: the speech library installed here was built without it."
 msgstr "CUDA ist nicht verfügbar: Die hier installierte Sprachbibliothek wurde ohne CUDA gebaut."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid " Vulkan runs the models on your graphics card instead."
 msgstr " Vulkan führt die Modelle stattdessen auf Ihrer Grafikkarte aus."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ CUDA libraries installed</span>"
 msgstr "<span color=\"#4CAF50\">✓ CUDA-Bibliotheken installiert</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "CUDA is another way to use this card ({size} download): choose it as the Device in Dictation → Change model or device."
 msgstr "CUDA ist ein anderer Weg, diese Karte zu nutzen ({size} Download): Wählen Sie es als Gerät unter Diktat → Modell oder Gerät ändern."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "CUDA libraries not installed. To download them ({size}), choose CUDA as the Device in Dictation → Change model or device."
 msgstr "CUDA-Bibliotheken nicht installiert. Um sie herunterzuladen ({size}), wählen Sie CUDA als Gerät unter Diktat → Modell oder Gerät ändern."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#9E9E9E\">⊘ No NVIDIA GPU detected</span>"
 msgstr "<span color=\"#9E9E9E\">⊘ Keine NVIDIA-GPU erkannt</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "CUDA needs an NVIDIA graphics card."
 msgstr "CUDA braucht eine NVIDIA-Grafikkarte."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Error checking GPU:"
 msgstr "Fehler beim Prüfen der GPU:"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Error checking typing:"
 msgstr "Fehler beim Prüfen des Tippens:"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Switch to the hotkey helper?"
 msgstr "Zum Tastenkürzel-Helfer wechseln?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Configure Typing Permissions?"
 msgstr "Berechtigungen zum Tippen einrichten?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "This sets TuxTalk up so the hotkeys and typing work without the 'input' group, and takes you out of that group, so other programs can't read your keyboard. (If another program you use needs the group, a key remapper for instance, add yourself back.)\n"
 "\n"
@@ -6614,7 +6614,7 @@ msgstr ""
 "Damit wird TuxTalk so eingerichtet, dass Tastenkürzel und Tippen ohne die Gruppe „input“ funktionieren, und Sie werden aus dieser Gruppe genommen, damit andere Programme Ihre Tastatur nicht mitlesen können. (Braucht ein anderes Programm die Gruppe, etwa eines zum Umbelegen von Tasten, fügen Sie sich wieder hinzu.)\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "This sets TuxTalk up so its hotkey helper reads the keyboards for it, the ones you can't open yourself included.\n"
 "\n"
@@ -6622,7 +6622,7 @@ msgstr ""
 "Damit liest der Tastenkürzel-Helfer die Tastaturen für TuxTalk, auch die, die Sie selbst nicht öffnen können.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "This updates TuxTalk's hotkey helper.\n"
 "\n"
@@ -6630,7 +6630,7 @@ msgstr ""
 "Damit wird der Tastenkürzel-Helfer von TuxTalk aktualisiert.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "This will configure system permissions to allow TuxTalk to type directly into applications.\n"
 "\n"
@@ -6638,11 +6638,11 @@ msgstr ""
 "Damit werden die Systemberechtigungen eingerichtet, damit TuxTalk direkt in Anwendungen tippen kann.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "What this does:\n"
 msgstr "Was das tut:\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "\n"
 "You will be prompted for your admin password.\n"
@@ -6652,7 +6652,7 @@ msgstr ""
 "Sie werden nach dem Administratorpasswort gefragt.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "After setup, restart your computer for the changes to take effect. Logging out and back in is often not enough — a background session can keep the old permissions alive.\n"
 "\n"
@@ -6660,7 +6660,7 @@ msgstr ""
 "Starten Sie nach der Einrichtung den Computer neu, damit die Änderungen wirken. Ab- und wieder Anmelden reicht oft nicht – eine Sitzung im Hintergrund kann die alten Berechtigungen behalten.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "No restart is needed.\n"
 "\n"
@@ -6668,19 +6668,19 @@ msgstr ""
 "Kein Neustart nötig.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Continue?"
 msgstr "Fortfahren?"
 
-#: prefs_system_check.py first_run/welcome_dialog.py
+#: prefs/system_check.py first_run/welcome_dialog.py
 msgid "Setting up..."
 msgstr "Wird eingerichtet..."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Leave the 'input' group?"
 msgstr "Die Gruppe „input“ verlassen?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "TuxTalk doesn't need it any more: its hotkey helper reads the hotkeys. Leaving it means other programs can't read your keyboard.\n"
 "\n"
@@ -6694,43 +6694,43 @@ msgstr ""
 "\n"
 "Es wirkt nach einem Neustart des Computers. Sie werden nach dem Administratorpasswort gefragt."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "You're still in the 'input' group"
 msgstr "Sie sind noch in der Gruppe „input“"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "TuxTalk couldn't take you out of it. Your system may keep that group somewhere TuxTalk can't change."
 msgstr "TuxTalk konnte Sie nicht herausnehmen. Ihr System verwaltet diese Gruppe vielleicht an einer Stelle, die TuxTalk nicht ändern kann."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "You've left the 'input' group"
 msgstr "Sie haben die Gruppe „input“ verlassen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Restart your computer to finish. Until then, programs that started before keep the old access."
 msgstr "Starten Sie den Computer neu, um abzuschließen. Bis dahin behalten bereits gestartete Programme den alten Zugriff."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "That didn't work"
 msgstr "Das hat nicht geklappt"
 
-#: prefs_system_check.py update_offers.py
+#: prefs/system_check.py update_offers.py
 msgid "Hotkey helper updated"
 msgstr "Tastenkürzel-Helfer aktualisiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Your dictation keys use it straight away. No restart is needed."
 msgstr "Ihre Diktiertasten nutzen ihn sofort. Kein Neustart nötig."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "TuxTalk couldn't take you out of the 'input' group, so other programs can still read your keyboard. Your system may keep that group somewhere TuxTalk can't change. Your hotkeys work either way."
 msgstr "TuxTalk konnte Sie nicht aus der Gruppe „input“ nehmen, daher können andere Programme Ihre Tastatur weiter mitlesen. Ihr System verwaltet diese Gruppe vielleicht an einer Stelle, die TuxTalk nicht ändern kann. Ihre Tastenkürzel funktionieren so oder so."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Hotkeys and Typing Set Up!"
 msgstr "Tastenkürzel und Tippen eingerichtet!"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "TuxTalk's hotkey helper is installed, and TuxTalk can type into your applications. No restart is needed.\n"
 "\n"
@@ -6738,19 +6738,19 @@ msgstr ""
 "Der Tastenkürzel-Helfer von TuxTalk ist installiert, und TuxTalk kann in Ihre Anwendungen tippen. Kein Neustart nötig.\n"
 "\n"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "You've also left the 'input' group. Restart your computer when it suits you: until then, programs that were already running keep the old access."
 msgstr "Sie haben auch die Gruppe „input“ verlassen. Starten Sie den Computer neu, wann es Ihnen passt: Bis dahin behalten laufende Programme den alten Zugriff."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Dictation restarts now to use it."
 msgstr "Das Diktat startet jetzt neu, um ihn zu nutzen."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Typing Permissions Configured!"
 msgstr "Berechtigungen zum Tippen eingerichtet!"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "The system has been configured for keystroke injection.\n"
 "\n"
@@ -6768,48 +6768,48 @@ msgstr ""
 "\n"
 "Danach kann TuxTalk direkt in Ihre Anwendungen tippen."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid "Setup cancelled. Click {button} to try again"
 msgstr "Einrichtung abgebrochen. Klicken Sie auf {button}, um es erneut zu versuchen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Setup Failed"
 msgstr "Einrichtung fehlgeschlagen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#9E9E9E\">⊘ Not available (requires GNOME desktop)</span>"
 msgstr "<span color=\"#9E9E9E\">⊘ Nicht verfügbar (braucht den GNOME-Desktop)</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#4CAF50\">✓ Extension installed and enabled</span>"
 msgstr "<span color=\"#4CAF50\">✓ Erweiterung installiert und eingeschaltet</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#FF9800\">⚠ Extension installed but not enabled</span>"
 msgstr "<span color=\"#FF9800\">⚠ Erweiterung installiert, aber nicht eingeschaltet</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "✓ Installed"
 msgstr "✓ Installiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "<span color=\"#FF9800\">⊘ Extension not installed</span>"
 msgstr "<span color=\"#FF9800\">⊘ Erweiterung nicht installiert</span>"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Error checking extension:"
 msgstr "Fehler beim Prüfen der Erweiterung:"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Only applies to GNOME Shell, which this desktop is not running"
 msgstr "Gilt nur für GNOME Shell, das auf diesem Desktop nicht läuft"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Install GNOME Extension?"
 msgstr "GNOME-Erweiterung installieren?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid ""
 "<b>TuxTalk GNOME Shell Extension</b>\n"
@@ -6830,11 +6830,11 @@ msgstr ""
 "\n"
 "Jetzt installieren?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Extension Installed Successfully!"
 msgstr "Erweiterung installiert!"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 #, python-brace-format
 msgid ""
 "<b>Next Steps:</b>\n"
@@ -6855,11 +6855,11 @@ msgstr ""
 "3. Das Symbol bietet Ihnen:\n"
 "{features}"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Installation Failed"
 msgstr "Installation fehlgeschlagen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "TuxTalk couldn't install the GNOME extension, or GNOME wouldn't turn it on; the log says which.\n"
 "\n"
@@ -6869,19 +6869,19 @@ msgstr ""
 "\n"
 "Ist sie nicht installiert, prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Ist sie es, öffnen Sie die App Erweiterungen von GNOME und schalten Sie TuxTalk dort ein."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Installing Extension"
 msgstr "Erweiterung wird installiert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Preparing installation..."
 msgstr "Installation wird vorbereitet..."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Uninstall GNOME Extension?"
 msgstr "GNOME-Erweiterung deinstallieren?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "This will remove the TuxTalk GNOME Shell extension.\n"
 "\n"
@@ -6895,11 +6895,11 @@ msgstr ""
 "\n"
 "Deinstallieren?"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Extension Uninstalled"
 msgstr "Erweiterung deinstalliert"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "The GNOME extension has been removed.\n"
 "\n"
@@ -6909,19 +6909,19 @@ msgstr ""
 "\n"
 "Zum Abschluss: "
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Uninstall Failed"
 msgstr "Deinstallation fehlgeschlagen"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "Failed to uninstall the extension."
 msgstr "Die Erweiterung konnte nicht deinstalliert werden."
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid "How to Restart GNOME Shell"
 msgstr "GNOME Shell neu starten"
 
-#: prefs_system_check.py
+#: prefs/system_check.py
 msgid ""
 "<b>To activate or update the extension:</b>\n"
 "\n"
@@ -6929,71 +6929,71 @@ msgstr ""
 "<b>Um die Erweiterung zu aktivieren oder zu aktualisieren:</b>\n"
 "\n"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Always"
 msgstr "Immer"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "As heard"
 msgstr "Wie gehört"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Never"
 msgstr "Nie"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "As the speech model writes them"
 msgstr "Wie das Sprachmodell sie schreibt"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "As digits (3 cats, 25 chickens)"
 msgstr "Als Ziffern (3 Katzen, 25 Hühner)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Digits from 10 up (three cats, 25 chickens)"
 msgstr "Ziffern ab 10 (drei Katzen, 25 Hühner)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Turn on the desktop's accessibility, so dictation fits the text around the cursor in more apps"
 msgstr "Die Barrierefreiheit des Desktops einschalten, damit das Diktat in mehr Apps zum Text um den Cursor passt"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "It's on in your desktop's own settings, or for a screen reader, so it's turned off there, not here."
 msgstr "Sie ist in den Einstellungen Ihres Desktops oder für einen Bildschirmleser eingeschaltet und wird daher dort ausgeschaltet, nicht hier."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "The accessibility change couldn't be completed"
 msgstr "Die Änderung der Barrierefreiheit konnte nicht abgeschlossen werden"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "A screen reader is using it"
 msgstr "Ein Bildschirmleser nutzt sie"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Typing your words"
 msgstr "Ihre Worte schreiben"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Fine-tuning"
 msgstr "Feinabstimmung"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Show fine-tuning"
 msgstr "Feinabstimmung zeigen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Hide fine-tuning"
 msgstr "Feinabstimmung ausblenden"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "formatting, inserting text, accessibility, privacy, AI"
 msgstr "Formatierung, Text einfügen, Barrierefreiheit, Datenschutz, KI"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Remove “um”, “uh” and repeated words"
 msgstr "„äh“, „ähm“ und doppelte Wörter entfernen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "“Um, so the the van is ready” becomes “So the van is ready”.\n"
 "\n"
@@ -7013,19 +7013,19 @@ msgstr ""
 "bleibt es: bei Whisper, wenn es Sie eine dieser Sprachen sprechen hört, bei\n"
 "Parakeet, wenn eine davon zu Ihren Diktiersprachen gehört, auch auf Englisch."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "“So the the van is um ready” becomes “So the van is ready”."
 msgstr "„Also der der Van ist äh fertig“ wird zu „Also der Van ist fertig“."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Fix self-corrections with AI"
 msgstr "Selbstkorrekturen mit KI bereinigen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Download the AI for self-corrections?"
 msgstr "Die KI für Selbstkorrekturen herunterladen?"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid ""
 "When you correct yourself mid-sentence (“no wait”, “I mean”, “scratch that”),\n"
@@ -7048,31 +7048,31 @@ msgstr ""
 "\n"
 "Braucht einen einmaligen Download von etwa {size} und rund {memory} Arbeitsspeicher, solange sie eingeschaltet ist."
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "“at 3, no wait, 4” becomes “at 4”. Runs on your computer, nothing is sent online. One-time download of about {size}."
 msgstr "„at 3, no wait, 4“ wird zu „at 4“. Läuft auf Ihrem Computer, nichts wird ins Internet gesendet. Einmaliger Download von etwa {size}."
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "A better AI model is ready: it keeps your meaning far better when it rewrites. One-time download of {size}; the old one is deleted after. It needs about {memory} of memory while on."
 msgstr "Ein besseres KI-Modell ist bereit: Es trifft Ihre Absicht beim Umschreiben viel besser. Einmaliger Download von {size}; das alte wird danach gelöscht. Es braucht etwa {memory} Arbeitsspeicher, solange es eingeschaltet ist."
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "A lighter AI model for this computer: about {memory} of memory while on, though it makes more mistakes when it rewrites. One-time download of {size}; the larger one is deleted after."
 msgstr "Ein leichteres KI-Modell für diesen Computer: etwa {memory} Arbeitsspeicher, solange es eingeschaltet ist, macht aber beim Umschreiben mehr Fehler. Einmaliger Download von {size}; das größere wird danach gelöscht."
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "Download {model}"
 msgstr "{model} herunterladen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Use smart quotes (“ ”)"
 msgstr "Typografische Anführungszeichen („ “)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "Convert spoken quotes to curved 'smart quotes' instead of straight \"quotes\".\n"
 "Say 'open quote' and 'close quote' when dictating."
@@ -7080,11 +7080,11 @@ msgstr ""
 "Schreibt gesprochene Anführungszeichen als typografische statt als gerade \"Zeichen\".\n"
 "Bitte sagen Sie beim Diktieren „Anführungszeichen auf“ und „Anführungszeichen zu“ (oder „open quote“ und „close quote“)."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Auto-space between utterances"
 msgstr "Automatisches Leerzeichen zwischen Diktaten"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "Add a space after each dictation, so the next one doesn't run into it.\n"
 "Where an app tells TuxTalk the text around the cursor, a space goes in\n"
@@ -7098,11 +7098,11 @@ msgstr ""
 "Diktieren selbst tippen, sein eigenes Leerzeichen.\n"
 "Schalten Sie es aus, wenn Sie das Leerzeichen nach jedem Diktat selbst setzen wollen."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Plain text in terminals and code editors"
 msgstr "Reiner Text in Terminals und Code-Editoren"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "In a terminal, a dictation starts without a capital and ends without a period,\n"
 "so “git status” is typed as git status, not Git status.\n"
@@ -7116,11 +7116,11 @@ msgstr ""
 "\n"
 "Überall sonst, auch in Chat-Apps, ist die Zeichensetzung wie gewohnt."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Text Injection"
 msgstr "Texteingabe"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "How to insert transcribed text:\n"
 "• Auto (Smart Detection): pastes on Wayland (Ctrl+Shift+V in a terminal),\n"
@@ -7170,31 +7170,31 @@ msgstr ""
 "\n"
 "Nutzen Sie Tastenanschläge, wenn das Einfügen in besonderen Anwendungen nicht klappt."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Auto (Smart Detection)"
 msgstr "Auto (intelligente Erkennung)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Keystroke Typing"
 msgstr "Tastenanschläge"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Keystroke Typing (No Clipboard)"
 msgstr "Tastenanschläge (ohne Zwischenablage)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Clipboard Paste"
 msgstr "Einfügen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Inserting text"
 msgstr "Text einfügen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Put back what I'd copied after pasting a dictation"
 msgstr "Nach dem Einfügen eines Diktats wiederherstellen, was ich kopiert hatte"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "Pasting a dictation puts it on the clipboard, replacing whatever you'd copied.\n"
 "With this on, TuxTalk puts your copied item back half a second after pasting.\n"
@@ -7220,11 +7220,11 @@ msgstr ""
 "wl-clipboard 2.3 oder neuer). Unter GNOME blinkt mit dieser Option bei jedem Einfügen\n"
 "kurz ein Fenster auf."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "With it on, more apps, like KDE's, Firefox and Chrome, tell TuxTalk the text around the cursor,\n"
 "so a dictation into the middle of a sentence doesn't start with a capital, and what's in\n"
@@ -7236,19 +7236,19 @@ msgstr ""
 "ihren Fenstern ist, sodass „klick auf Speichern“ einen Knopf bei seinem Namen drücken kann. Unter GNOME braucht es auch die GNOME-Erweiterung von TuxTalk.\n"
 "Apps brauchen etwas mehr Arbeitsspeicher."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "So the desktop's accessibility stays on. Turn it off in your desktop's own settings if you need to."
 msgstr "Daher bleibt die Barrierefreiheit des Desktops an. Schalten Sie sie bei Bedarf in den Einstellungen Ihres Desktops aus."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "TuxTalk's log says why. You can change it in your desktop's own accessibility settings."
 msgstr "Das Protokoll von TuxTalk sagt, warum. Sie können sie in den Barrierefreiheitseinstellungen Ihres Desktops ändern."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "AI"
 msgstr "KI"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid ""
 "The model behind self-corrections and voice editing.\n"
@@ -7271,40 +7271,40 @@ msgstr ""
 "Mit eingeschalteter KI wird ein gewähltes Modell einmal heruntergeladen und das andere\n"
 "danach gelöscht. Bis dahin funktioniert Ihr bisheriges weiter."
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "Automatic ({model} for this computer)"
 msgstr "Automatisch ({model} für diesen Computer)"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "{model}, better"
 msgstr "{model}, besser"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "{model}, lighter"
 msgstr "{model}, leichter"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "Download {model}?"
 msgstr "{model} herunterladen?"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "It's a one-time download of {size}, and the other model is deleted after. Until it's here, the AI keeps using the one you have."
 msgstr "Es ist ein einmaliger Download von {size}, und das andere Modell wird danach gelöscht. Bis es da ist, nutzt die KI weiter Ihr bisheriges."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Log transcribed text (for troubleshooting)"
 msgstr "Abgeschriebenen Text protokollieren (zur Fehlersuche)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "Off by default for your privacy — TuxTalk does not write what you dictate to its log.\n"
 "Turn this on only when troubleshooting a dictation problem: it saves the full text of\n"
@@ -7316,19 +7316,19 @@ msgstr ""
 "allem, was Sie diktieren, im Klartext in der Protokolldatei von TuxTalk auf der Festplatte gespeichert. Ausschalten\n"
 "beendet das; was protokolliert ist, bleibt, bis Sie auf Protokoll jetzt löschen klicken."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Clear log now"
 msgstr "Protokoll jetzt löschen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Erase the current TuxTalk log file (and its backup) from disk."
 msgstr "Löscht die aktuelle Protokolldatei von TuxTalk (und ihre Sicherung) von der Festplatte."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Period at the end"
 msgstr "Punkt am Ende"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "How a dictation ends.\n"
 "Always: a period is added when the speech model leaves one out.\n"
@@ -7344,11 +7344,11 @@ msgstr ""
 "Ein gesagter Punkt („Punkt“) wird trotzdem geschrieben, ebenso Frage-\n"
 "und Ausrufezeichen und die Punkte zwischen Sätzen."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Swiss German spelling (ß → ss)"
 msgstr "Schweizer Rechtschreibung (ß → ss)"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "Write ss wherever the speech model writes ß, as Swiss Standard German does\n"
 "(Strasse, gross). On by default when the system is set to Swiss German."
@@ -7356,11 +7356,11 @@ msgstr ""
 "Schreibt ss, wo das Sprachmodell ß schreibt, wie im Schweizer Hochdeutsch\n"
 "(Strasse, gross). Standardmäßig an, wenn das System auf Schweizerdeutsch steht."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Numbers"
 msgstr "Zahlen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "Digits: \"twenty-five chickens\" becomes \"25 chickens\", \"october fifteenth\"\n"
 "becomes \"october 15th\" and \"seven thirty\" after at becomes \"7:30\".\n"
@@ -7378,15 +7378,15 @@ msgstr ""
 "Viele Schreibstile schreiben eins bis neun aus und nutzen Ziffern ab 10.\n"
 "Funktioniert auf Englisch, Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch und Dänisch."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "“twenty-five” as 25, or as the speech model writes it."
 msgstr "„fünfundzwanzig“ als 25 oder so, wie das Sprachmodell es schreibt."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Send each dictation automatically (press Enter)"
 msgstr "Nach jedem Diktat Enter drücken"
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid ""
 "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
@@ -7423,34 +7423,34 @@ msgstr ""
 "\n"
 "Ist dies aus, beenden Sie ein Diktat mit „Enter drücken“, um nur dieses zu senden."
 
-#: prefs_text.py
+#: prefs/text.py
 #, python-brace-format
 msgid "After {count} second"
 msgid_plural "After {count} seconds"
 msgstr[0] "Nach {count} Sekunde"
 msgstr[1] "Nach {count} Sekunden"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Right away"
 msgstr "Sofort"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Send:"
 msgstr "Senden:"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "When to send"
 msgstr "Wann senden"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Presses Enter after you talk, so a chat message is sent. Never in terminals or text editors."
 msgstr "Drückt nach dem Sprechen Enter, damit eine Chatnachricht gesendet wird. Nie in Terminals oder Texteditoren."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Log all transcribed text?"
 msgstr "Den ganzen abgeschriebenen Text protokollieren?"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid ""
 "This saves the full text of EVERYTHING you dictate to TuxTalk's log file on disk, in plain text. Turning this off stops future logging; what's already logged stays until you click Clear log now, below it.\n"
 "\n"
@@ -7460,83 +7460,83 @@ msgstr ""
 "\n"
 "Schalten Sie es nur zur Fehlersuche bei einem Diktierproblem ein."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Yes, log everything I dictate"
 msgstr "Ja, alles protokollieren, was ich diktiere"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Clear the TuxTalk log?"
 msgstr "Das TuxTalk-Protokoll löschen?"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "This permanently deletes the current log file and its backup from disk, including any past transcriptions recorded there. This cannot be undone."
 msgstr "Damit werden die aktuelle Protokolldatei und ihre Sicherung endgültig von der Festplatte gelöscht, samt allen dort protokollierten Abschriften. Das lässt sich nicht rückgängig machen."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Clear log"
 msgstr "Protokoll löschen"
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Log cleared."
 msgstr "Protokoll gelöscht."
 
-#: prefs_text.py
+#: prefs/text.py
 msgid "Some of the log couldn't be erased."
 msgstr "Ein Teil des Protokolls konnte nicht gelöscht werden."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."
 msgstr "Der Test kann nicht laufen: Die Spracherkennung von TuxTalk wurde nicht geladen, daher hört auch Bei Pause schreiben keine Pausen. Das Protokoll sagt, warum."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "The test stopped: TuxTalk's voice detector failed while it listened. The log says why."
 msgstr "Der Test wurde beendet: Die Spracherkennung von TuxTalk ist beim Zuhören ausgefallen. Das Protokoll sagt, warum."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Nothing extra"
 msgstr "Nichts weiter"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Your words are typed when you let go."
 msgstr "Ihre Worte werden geschrieben, wenn Sie loslassen."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Show the words in a box"
 msgstr "Die Worte in einem Feld zeigen"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "A box by the recording indicator shows what you've said so far. Your words are typed when you let go. Needs the speech model on a graphics card."
 msgstr "Ein Feld neben der Aufnahmeanzeige zeigt, was Sie bisher gesagt haben. Ihre Worte werden geschrieben, wenn Sie loslassen. Braucht das Sprachmodell auf einer Grafikkarte."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Type each phrase when you pause"
 msgstr "Jeden Satzteil bei einer Pause schreiben"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Each phrase is typed as soon as you pause. Nothing typed is changed afterwards. Works on the processor too."
 msgstr "Jeder Satzteil wird geschrieben, sobald Sie eine Pause machen. Geschriebenes wird danach nicht mehr geändert. Läuft auch auf dem Prozessor."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Your speech model runs on the processor, so the box won't open: it needs the model on a graphics card (Dictation → Change model or device)."
 msgstr "Ihr Sprachmodell läuft auf dem Prozessor, daher öffnet sich das Feld nicht: Es braucht das Modell auf einer Grafikkarte (Diktat → Modell oder Gerät ändern)."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Adjust Type at pause"
 msgstr "Bei Pause schreiben anpassen"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Hide Type at pause"
 msgstr "Bei Pause schreiben ausblenden"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Type at pause"
 msgstr "Bei Pause schreiben"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "While you talk"
 msgstr "Während Sie sprechen"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid ""
 "Show the words in a box: see what you've said so far, then it's all\n"
 "typed when you let go.\n"
@@ -7548,15 +7548,15 @@ msgstr ""
 "Jeden Satzteil bei einer Pause schreiben: Jeder Satzteil kommt gleich in die App.\n"
 "Ob eine Pause einen Satz beendet, wird entschieden, sobald die nächsten Worte zu hören sind."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Punctuation from context: decide the mark at a pause by hearing both sides (slower on a weak graphics chip)"
 msgstr "Satzzeichen aus dem Zusammenhang: das Zeichen an einer Pause entscheiden, indem beide Seiten gehört werden (langsamer auf einem schwachen Grafikchip)"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Pause length:"
 msgstr "Pausenlänge:"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid ""
 "How long you stay quiet before the phrase so far is typed.\n"
 "It's always kept shorter than the hands-free stop."
@@ -7564,11 +7564,11 @@ msgstr ""
 "Wie lange Sie still sind, bevor der bisherige Satzteil geschrieben wird.\n"
 "Es bleibt immer kürzer als das Ende von freihändig."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Test"
 msgstr "Testen"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid ""
 "Try the pause length without typing anything. Talk, and stop now and\n"
 "then: the bar moves with your voice and flashes green wherever a phrase\n"
@@ -7578,76 +7578,76 @@ msgstr ""
 "ab und zu inne: Der Balken bewegt sich mit Ihrer Stimme und blinkt grün, wo ein Satzteil\n"
 "geschrieben würde. Er nutzt das Mikrofon aus dem Tab Ton."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Press Test, then talk and stop now and then. A green flash means a phrase would be typed."
 msgstr "Drücken Sie Testen, sprechen Sie dann und halten Sie ab und zu inne. Ein grünes Blinken heißt, dass ein Satzteil geschrieben würde."
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 #, python-brace-format
 msgid "pause {seconds} s"
 msgstr "Pause {seconds} s"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "punctuation from context on"
 msgstr "Satzzeichen aus dem Zusammenhang an"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "punctuation from context off"
 msgstr "Satzzeichen aus dem Zusammenhang aus"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Couldn't open the microphone:"
 msgstr "Das Mikrofon ließ sich nicht öffnen:"
 
-#: prefs_type_at_pause.py transcribe_window.py vulkan_setup_dialogs.py
+#: prefs/type_at_pause.py transcribe_window.py vulkan_setup_dialogs.py
 msgid "Stop"
 msgstr "Stopp"
 
-#: prefs_type_at_pause.py
+#: prefs/type_at_pause.py
 msgid "Listening… talk, then pause."
 msgstr "Hört zu… sprechen Sie, dann eine Pause."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Rarely starts by mistake: few everyday words sound like it."
 msgstr "Startet selten aus Versehen: Wenige Alltagswörter klingen so."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Shorter to say, but it starts by mistake more often, since “okay, tucks” sounds the same."
 msgstr "Kürzer zu sagen, startet aber öfter aus Versehen, weil „okay, tucks“ gleich klingt."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Normal"
 msgstr "Normal"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Strict"
 msgstr "Streng"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Works even with a TV or radio on in the room."
 msgstr "Funktioniert auch, wenn im Raum Fernseher oder Radio laufen."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Starts by mistake even less often, but works best in a quiet room."
 msgstr "Startet noch seltener aus Versehen, klappt aber am besten in einem ruhigen Raum."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Needs sherpa-onnx, which isn't installed: on Arch, install python-sherpa-onnx from the AUR, then restart TuxTalk."
 msgstr "Braucht sherpa-onnx, das nicht installiert ist: Installieren Sie unter Arch python-sherpa-onnx aus dem AUR und starten Sie TuxTalk dann neu."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "So a voice in a video, a song or a call can't start a dictation."
 msgstr "Damit eine Stimme in einem Video, einem Lied oder einem Anruf kein Diktat startet."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "It also stops listening on battery, while the screen is locked and while another app uses the microphone. To stop it yourself, use Pause Wake Word in the tray menu, or the key under Dictation, More shortcuts."
 msgstr "Es hört auch im Akkubetrieb, bei gesperrtem Bildschirm und während eine andere App das Mikrofon nutzt, nicht zu. Um es selbst anzuhalten, nutzen Sie Aktivierungswort pausieren im Menü des Infobereichs oder die Taste unter Diktat, Mehr Tastenkürzel zeigen."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Start dictating by saying “Hey TuxTalk”"
 msgstr "Mit „Hey TuxTalk“ das Diktat starten"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid ""
 "Say the wake word, hear the beep, then say what you want typed. Stop talking\n"
 "and it's typed, as with hands-free. Nothing said after the beep: nothing typed.\n"
@@ -7659,31 +7659,31 @@ msgstr ""
 "Alles wird auf diesem Computer gehört. Beim Warten braucht es etwa 2 % eines\n"
 "Prozessorkerns."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Hands-free, without touching a key: say it, hear the beep, then say what you want typed."
 msgstr "Freihändig, ohne eine Taste: Sagen Sie es, warten Sie auf den Ton und sagen Sie dann, was geschrieben werden soll."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Adjust wake word"
 msgstr "Aktivierungswort anpassen"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Hide wake word settings"
 msgstr "Einstellungen zum Aktivierungswort ausblenden"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Wake word settings"
 msgstr "Einstellungen zum Aktivierungswort"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "What you say to start dictating."
 msgstr "Was Sie sagen, um das Diktat zu starten."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "How strict"
 msgstr "Wie streng"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid ""
 "Normal starts when either of its two listeners hears the wake word,\n"
 "Strict only when both do."
@@ -7691,96 +7691,96 @@ msgstr ""
 "Normal startet, wenn einer seiner beiden Zuhörer das Aktivierungswort hört,\n"
 "Streng nur, wenn beide es hören."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Stop listening while music or videos play"
 msgstr "Nicht zuhören, während Musik oder Videos laufen"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Untick it to keep listening over music, if your speakers aren't loud."
 msgstr "Haken Sie es ab, um trotz Musik zuzuhören, wenn Ihre Lautsprecher nicht laut sind."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "stops while sound plays"
 msgstr "hört nicht zu, während Ton läuft"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "listens over sound"
 msgstr "hört trotz Ton zu"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 #, python-brace-format
 msgid "Start dictating hands-free by saying “{phrase}”"
 msgstr "Freihändig diktieren mit „{phrase}“"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Downloading the wake word"
 msgstr "Das Aktivierungswort wird heruntergeladen"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "One-time download of the two small models it listens with. Everything runs on this computer."
 msgstr "Einmaliger Download der zwei kleinen Modelle, mit denen es zuhört. Alles läuft auf diesem Computer."
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "The wake word download did not finish"
 msgstr "Der Download des Aktivierungsworts wurde nicht fertig"
 
-#: prefs_wake_words.py
+#: prefs/wake_words.py
 msgid "Check your internet connection and try ticking it again."
 msgstr "Prüfen Sie Ihre Internetverbindung und haken Sie es erneut an."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "<small>Click a snippet to edit it. Use \\n in the text for a line break, and wrap it in \"quotes\" to type it exactly as written. Snippets are saved when you click Apply or OK; words are saved right away. Both work from your next dictation.</small>"
 msgstr "<small>Klicken Sie auf einen Textbaustein, um ihn zu bearbeiten. Schreiben Sie \\n für einen Zeilenumbruch, und setzen Sie den Text in \"Anführungszeichen\", damit er genau so geschrieben wird. Textbausteine werden mit Übernehmen oder OK gespeichert, Wörter sofort. Beide wirken ab Ihrem nächsten Diktat.</small>"
 
-#: prefs_words.py settings_backup.py
+#: prefs/words.py settings_backup.py
 msgid "Your Words"
 msgstr "Ihre Wörter"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Names and terms TuxTalk spells your way. Add what it hears them as, and it fixes those too."
 msgstr "Namen und Begriffe, die TuxTalk so schreibt, wie Sie es wollen. Fügen Sie hinzu, was es stattdessen hört, dann korrigiert es auch das."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Spelled"
 msgstr "Geschrieben"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Also fixes when it hears"
 msgstr "Korrigiert auch, wenn es hört"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Add Word"
 msgstr "Wort hinzufügen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Add a name or term to spell your way"
 msgstr "Einen Namen oder Begriff hinzufügen, den es Ihrer Schreibweise nach schreibt"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Change the selected word or what TuxTalk hears it as"
 msgstr "Das markierte Wort ändern oder was TuxTalk stattdessen hört"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Edit Word..."
 msgstr "Wort bearbeiten..."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Remove Word"
 msgstr "Wort entfernen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Remove the selected word"
 msgstr "Das markierte Wort entfernen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Teach TuxTalk a word from one of your recent dictations"
 msgstr "TuxTalk ein Wort aus einem Ihrer letzten Diktate beibringen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Offer to remember a word I fix by hand after dictating"
 msgstr "Anbieten, ein Wort zu merken, das ich nach dem Diktat von Hand korrigiere"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid ""
 "Retype a name TuxTalk got wrong (“cooper netties” to “Kubernetes”) and start\n"
 "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
@@ -7800,176 +7800,176 @@ msgstr ""
 "Es liest den Text um den Cursor, in Apps, die das erlauben, wie das Einpassen\n"
 "in den Satz. Vorerst nur auf Englisch."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Snippets"
 msgstr "Textbausteine"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Say a short phrase and TuxTalk types the full text. For example, say \"my email\" and it types user@example.com."
 msgstr "Sagen Sie einen kurzen Ausdruck, und TuxTalk schreibt den ganzen Text. Sagen Sie zum Beispiel „meine E-Mail“, und es schreibt user@example.com."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "You Say"
 msgstr "Sie sagen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "new phrase"
 msgstr "neuer Ausdruck"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "TuxTalk Types"
 msgstr "TuxTalk schreibt"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "replacement text"
 msgstr "Ersatztext"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Add Snippet"
 msgstr "Textbaustein hinzufügen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Add a new snippet"
 msgstr "Einen neuen Textbaustein hinzufügen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Change the selected snippet"
 msgstr "Den markierten Textbaustein ändern"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Edit Snippet..."
 msgstr "Textbaustein bearbeiten..."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Remove Snippet"
 msgstr "Textbaustein entfernen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Remove the selected snippet"
 msgstr "Den markierten Textbaustein entfernen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "That phrase already fixes a word"
 msgstr "Dieser Ausdruck korrigiert schon ein Wort"
 
-#: prefs_words.py
+#: prefs/words.py
 #, python-brace-format
 msgid "“{phrase}” is how TuxTalk hears {word}, under Your Words. Change it there, or pick a different phrase."
 msgstr "„{phrase}“ ist, wie TuxTalk {word} hört, unter Ihre Wörter. Ändern Sie es dort, oder wählen Sie einen anderen Ausdruck."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "That phrase is already a snippet"
 msgstr "Dieser Ausdruck ist schon ein Textbaustein"
 
-#: prefs_words.py
+#: prefs/words.py
 #, python-brace-format
 msgid "You already have a snippet for “{phrase}”. Change that one, or pick a different phrase."
 msgstr "Sie haben schon einen Textbaustein für „{phrase}“. Ändern Sie diesen, oder wählen Sie einen anderen Ausdruck."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "That snippet changed elsewhere"
 msgstr "Dieser Textbaustein wurde anderswo geändert"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "It was changed or removed outside this window while you edited it. Copy your words, press Cancel, and edit it again."
 msgstr "Er wurde außerhalb dieses Fensters geändert oder entfernt, während Sie ihn bearbeitet haben. Kopieren Sie Ihre Worte, drücken Sie Abbrechen und bearbeiten Sie ihn erneut."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Pick a snippet first"
 msgstr "Wählen Sie zuerst einen Textbaustein"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Click a snippet in the list, then Edit."
 msgstr "Klicken Sie auf einen Textbaustein in der Liste, dann auf Bearbeiten."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Snippet"
 msgstr "Textbaustein"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Save"
 msgstr "Speichern"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "You say"
 msgstr "Sie sagen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "TuxTalk types"
 msgstr "TuxTalk schreibt"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "<small>Use \\n in the text for a line break, and wrap it in \"quotes\" to type it exactly as written.</small>"
 msgstr "<small>Schreiben Sie \\n für einen Zeilenumbruch, und setzen Sie den Text in \"Anführungszeichen\", damit er genau so geschrieben wird.</small>"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Type what you'll say"
 msgstr "Tippen Sie, was Sie sagen werden"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "A snippet needs a phrase to say."
 msgstr "Ein Textbaustein braucht einen Ausdruck zum Sagen."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Pick a word first"
 msgstr "Wählen Sie zuerst ein Wort"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Click a word in the list, then Edit. Double-clicking it works too."
 msgstr "Klicken Sie auf ein Wort in der Liste, dann auf Bearbeiten. Ein Doppelklick geht auch."
 
-#: prefs_words.py
+#: prefs/words.py
 #, python-brace-format
 msgid "Remove {word}?"
 msgstr "{word} entfernen?"
 
-#: prefs_words.py
+#: prefs/words.py
 #, python-brace-format
 msgid "TuxTalk stops spelling it your way, and stops fixing what it hears instead ({phrases})."
 msgstr "TuxTalk schreibt es nicht mehr Ihrer Schreibweise nach und korrigiert nicht mehr, was es stattdessen hört ({phrases})."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "TuxTalk stops spelling it your way."
 msgstr "TuxTalk schreibt es nicht mehr Ihrer Schreibweise nach."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "That word wasn't removed"
 msgstr "Das Wort wurde nicht entfernt"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Add a Word"
 msgstr "Ein Wort hinzufügen"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Your Word"
 msgstr "Ihr Wort"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "What TuxTalk hears instead, <b>one per line</b> (if anything)"
 msgstr "Was TuxTalk stattdessen hört, <b>eines pro Zeile</b> (falls etwas)"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "<small>Whisper models are told about your words before they listen. Every model, Parakeet included, fixes them when they come out split up or with the wrong capitals (“tux talk” becomes TuxTalk), and fixes what you list above.</small>"
 msgstr "<small>Whisper-Modelle kennen Ihre Wörter, bevor sie zuhören. Jedes Modell, auch Parakeet, korrigiert sie, wenn sie getrennt oder falsch großgeschrieben herauskommen („tux talk“ wird zu TuxTalk), und korrigiert, was Sie oben angeben.</small>"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "That word wasn't saved"
 msgstr "Das Wort wurde nicht gespeichert"
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Your snippets file can't be read, so its snippets don't show here and nothing can be saved to it."
 msgstr "Ihre Textbaustein-Datei lässt sich nicht lesen, daher erscheinen ihre Textbausteine hier nicht, und nichts kann darin gespeichert werden."
 
-#: prefs_words.py
+#: prefs/words.py
 #, python-brace-format
 msgid "Fix or move {path} and they come back."
 msgstr "Reparieren oder verschieben Sie {path}, dann sind sie wieder da."
 
-#: prefs_words.py
+#: prefs/words.py
 msgid "Your snippets weren't saved"
 msgstr "Ihre Textbausteine wurden nicht gespeichert"
 
-#: prefs_words.py
+#: prefs/words.py
 #, python-brace-format
 msgid "TuxTalk can't read {path}, and saving over it would delete the snippets in it. Fix or move that file, then click Apply again. Your edits stay here until then."
 msgstr "TuxTalk kann {path} nicht lesen, und Überschreiben würde die Textbausteine darin löschen. Reparieren oder verschieben Sie die Datei und klicken Sie dann erneut auf Übernehmen. Ihre Änderungen bleiben bis dahin hier."

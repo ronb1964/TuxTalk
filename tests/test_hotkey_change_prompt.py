@@ -6,7 +6,7 @@ import pytest
 from tuxtalk.dictation_keys import CTRL_SPACE
 from tuxtalk.shortcuts.ctrl_space_clashes import GNOME, IBUS, KEYBOARD_OPTIONS
 from tuxtalk.hotkey_labels import hands_free_label, hotkey_label
-from tuxtalk.prefs_dictation import hotkey_change_message
+from tuxtalk.prefs.dictation import hotkey_change_message
 
 
 @pytest.fixture(autouse=True)
@@ -135,7 +135,8 @@ def right_ctrl_question(prefs_window, monkeypatch):
     """Preferences with Right Ctrl just applied and a hotkey helper too old
     for it: (the Dictation tab, the steps taken, the warnings shown)."""
     from gi.repository import Gtk
-    from tuxtalk import prefs_dictation, secure_input
+    from tuxtalk.prefs import dictation as prefs_dictation
+    from tuxtalk import secure_input
     win = prefs_window(hotkey="Right Ctrl")
     tab, steps, warnings = win.dictation_tab, [], []
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: ["Right Ctrl"])
@@ -175,7 +176,7 @@ def test_a_cancelled_update_says_where_to_do_it_later_and_offers_no_test(
 
 def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import prefs_dictation
+    from tuxtalk.prefs import dictation as prefs_dictation
     buttons = []
 
     class Dialog:

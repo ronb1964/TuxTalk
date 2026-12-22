@@ -16,9 +16,9 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from tuxtalk.shortcuts import (cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys,  # noqa: E402
                                x11_hotkeys)
-from . import desktop_detect, dictation_keys
+from tuxtalk import desktop_detect, dictation_keys
 from tuxtalk.wake import words as wake_words  # noqa: E402
-from .i18n import tr
+from tuxtalk.i18n import tr
 
 # The modifiers GTK reports with a key, in the order dictation_keys names them.
 _MASKS = (("Ctrl", Gdk.ModifierType.CONTROL_MASK), ("Alt", Gdk.ModifierType.MOD1_MASK),
@@ -49,7 +49,7 @@ def key_name(keyval: int, state: int, hardware_keycode: int = 0) -> str | None:
     elif len(name) == 1 and name.isalpha():
         name = name.upper()
     elif Gdk.keyval_to_unicode(keyval) and chr(Gdk.keyval_to_unicode(keyval)).isalpha():
-        from .key_commands import US_LETTER_KEYS
+        from tuxtalk.key_commands import US_LETTER_KEYS
         by_code = {code: letter.upper() for letter, code in US_LETTER_KEYS.items()}
         name = by_code.get(hardware_keycode - _EVDEV_OFFSET, name)
     mods = [mod for mod, mask in _MASKS if state & mask]
@@ -76,8 +76,8 @@ def refusal_for(name: str, other: str, config, typing_mods=None) -> str | None:
 def typing_modifiers() -> frozenset:
     """The combo modifiers that type characters on the active layout
     (hotkey_keys.typing_modifiers)."""
-    from . import hotkey_keys
-    from .keyboard_layout import level3_keys
+    from tuxtalk import hotkey_keys
+    from tuxtalk.keyboard_layout import level3_keys
     return hotkey_keys.typing_modifiers(level3_keys())
 
 
@@ -92,8 +92,8 @@ def _desktop_holds_keys() -> bool:
         return True
     if not desktop_detect.is_gnome():
         return False
-    from .extension_helper import EXTENSION_UUID
-    from .gnome_extensions import is_extension_enabled
+    from tuxtalk.extension_helper import EXTENSION_UUID
+    from tuxtalk.gnome_extensions import is_extension_enabled
     return is_extension_enabled(EXTENSION_UUID)
 
 

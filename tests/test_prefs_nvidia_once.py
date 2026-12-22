@@ -7,7 +7,7 @@ window on a card in a low-power state.
 from types import SimpleNamespace
 
 from tuxtalk import cuda_helper
-from tuxtalk.prefs import PreferencesWindow
+from tuxtalk.prefs.prefs import PreferencesWindow
 
 
 def test_the_card_is_detected_once(monkeypatch):

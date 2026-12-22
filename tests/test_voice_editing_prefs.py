@@ -8,7 +8,7 @@ from tuxtalk.ai import download as ai_download
 def _switch(saved):
     """An AiSwitch whose setting changes land in *saved*."""
     import types
-    from tuxtalk.prefs_ai import AiSwitch
+    from tuxtalk.prefs.ai import AiSwitch
     win = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)), window=None,
                                 config={"ai_model": "large"})
     return AiSwitch(win)

@@ -6,7 +6,7 @@ Parakeet runs on the processor rather than "CUDA (GPU)".
 """
 import pytest
 
-from tuxtalk.prefs_speech import SpeechSection, device_label
+from tuxtalk.prefs.speech import SpeechSection, device_label
 
 
 def test_cuda_not_downloaded_names_the_download():

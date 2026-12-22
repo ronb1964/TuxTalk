@@ -394,7 +394,7 @@ FUNCTION_LIMITS = {"lines": FUNCTION_LINES, "decisions": FUNCTION_DECISIONS}
 
 def _rest(key):
     """A key without its file: what stays the same when code moves. A file's
-    own key keeps its name, so prefs.py moved into a folder is the same file."""
+    own key keeps its name, so prefs/prefs.py moved into a folder is the same file."""
     path, _, rest = key.partition("::")
     return rest or path.rsplit("/", 1)[-1]
 

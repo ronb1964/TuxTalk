@@ -147,8 +147,8 @@ def _fake_check(active):
 
 def test_checking_the_box_without_confirming_does_not_enable_logging(message_boxes):
     import types
-    from tuxtalk import prefs
-    from tuxtalk.prefs_text import TextTab
+    from tuxtalk.prefs import prefs
+    from tuxtalk.prefs.text import TextTab
     message_boxes.answer = prefs.Gtk.ResponseType.CANCEL
     saved = []
     window = object()  # stands in for the real Gtk.Window at self.window
@@ -170,8 +170,8 @@ def test_checking_the_box_without_confirming_does_not_enable_logging(message_box
 
 def test_confirming_the_warning_enables_logging(message_boxes):
     import types
-    from tuxtalk import prefs
-    from tuxtalk.prefs_text import TextTab
+    from tuxtalk.prefs import prefs
+    from tuxtalk.prefs.text import TextTab
     message_boxes.answer = prefs.Gtk.ResponseType.OK
     saved = []
     self = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)),
@@ -186,7 +186,7 @@ def test_confirming_the_warning_enables_logging(message_boxes):
 
 def test_unchecking_needs_no_dialog_and_disables(message_boxes):
     import types
-    from tuxtalk.prefs_text import TextTab
+    from tuxtalk.prefs.text import TextTab
     saved = []
     self = types.SimpleNamespace(update_config=lambda k, v: saved.append((k, v)),
                                  _on_log_transcripts_toggled=lambda *a: None)

@@ -667,7 +667,7 @@ def test_an_uninstall_without_the_tray_holds_its_lock(tmp_path, monkeypatch):
 def test_preferences_restart_waits_for_an_uninstall(tmp_path, monkeypatch, started):
     """The other half: a restart from Preferences with no tray waits for the
     lock, and starts nothing while an uninstall holds it."""
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(service_launcher, "QUIT_WAIT_S", 0.2)
     launched = []
@@ -711,7 +711,7 @@ class _Started:
 def started(monkeypatch):
     """What launching the service gives, with the ready file it writes,
     and a Preferences window still open (another test may have closed one)."""
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(prefs, "_window_closed", threading.Event())
     service = {"now": _Started()}
     monkeypatch.setattr(service_launcher, "launch_dictation_service", lambda: service["now"])
@@ -727,7 +727,7 @@ def started(monkeypatch):
     (False, True, 0, False)])       # the old one wouldn't go
 def test_preferences_restart_says_whether_it_worked(tmp_path, monkeypatch, started, ended,
                                                     ready, checks, restarted):
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(prefs, "_READY_WAIT_S", 2)
     monkeypatch.setattr(service_launcher, "end_dictation_service", lambda: ended)
@@ -739,7 +739,7 @@ def test_a_closed_preferences_stops_waiting_for_the_service(tmp_path, monkeypatc
     """No one is left to tell, and a process still waiting looked to an
     uninstall like an open Preferences window with changes in it."""
     import threading
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(service_launcher, "end_dictation_service", lambda: True)
     closed = threading.Event()
@@ -756,7 +756,7 @@ def test_a_closed_preferences_stops_waiting_for_the_service(tmp_path, monkeypatc
 def test_uninstall_asks_about_changes_not_applied(answer, goes_ahead, saved):
     """An edited snippet, not applied yet, vanished when the uninstall closed
     Preferences (settings kept): it asks first, as closing the window does."""
-    from tuxtalk.prefs_system import SystemTab
+    from tuxtalk.prefs.system import SystemTab
     done = []
     win = types.SimpleNamespace(
         has_unapplied_changes=lambda: True, ask_apply_before_closing=lambda: answer,
@@ -797,7 +797,7 @@ def test_an_uninstall_removes_nothing_while_preferences_stays_open(monkeypatch):
     told = []
     uninstall = _uninstall_up_to_the_root_step(monkeypatch, told)
     monkeypatch.setattr(uninstall, "_hold_tray_lock", lambda: None)
-    monkeypatch.setattr("tuxtalk.prefs_ipc.ask_to_close", lambda wait_s: False)     # Keep Editing
+    monkeypatch.setattr("tuxtalk.prefs.ipc.ask_to_close", lambda wait_s: False)     # Keep Editing
     assert uninstall.run() is False and told == ["Uninstall stopped"]
 
 
@@ -834,7 +834,7 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
                                                       tmp_path, monkeypatch):
     """An older Preferences (no "close" in its pidfile) is never sent CLOSE,
     which would end it with its changes: the uninstall stops instead."""
-    from tuxtalk import prefs_ipc
+    from tuxtalk.prefs import ipc as prefs_ipc
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     window = _stand_in_preferences(on_close)
     try:
@@ -855,7 +855,7 @@ def test_preferences_that_runs_the_uninstall_takes_no_edits_meanwhile(monkeypatc
     """With no tray, Preferences runs the uninstall itself; an edit made
     while it waited for the password was thrown away at the end."""
     from tuxtalk import control, uninstall
-    from tuxtalk.prefs_system import SystemTab
+    from tuxtalk.prefs.system import SystemTab
     states = []
 
     class Window:
@@ -893,7 +893,8 @@ def test_an_uninstall_stops_while_a_preferences_window_it_couldnt_reach_is_open(
     """An older Preferences, or one whose pidfile couldn't be written: the
     close request never reached it, and the sweep after the package was
     removed ended it with its changes."""
-    from tuxtalk import prefs_ipc, uninstall
+    from tuxtalk.prefs import ipc as prefs_ipc
+    from tuxtalk import uninstall
     monkeypatch.setattr(prefs_ipc, "ask_to_close", lambda wait_s: True)   # no pidfile
     monkeypatch.setattr(prefs_ipc, "open_windows", lambda: [4242])
     monkeypatch.setattr(uninstall, "_is_dev", lambda pid: False)
@@ -925,7 +926,8 @@ def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monk
     not applied), and is handled before the pidfile tells anyone where to
     send it."""
     import dbus.mainloop.glib
-    from tuxtalk import desktop_identity, prefs, prefs_ipc, ui_style
+    from tuxtalk import desktop_identity, ui_style
+    from tuxtalk.prefs import prefs, ipc as prefs_ipc
     handlers, steps = {}, []
 
     class Window:
@@ -952,7 +954,7 @@ def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monk
 def test_every_preferences_window_of_the_users_is_found_whatever_the_pidfile(monkeypatch):
     """Found in /proc: an older window, or one that couldn't write its
     pidfile, is never ended by an uninstall without its changes asked about."""
-    from tuxtalk import prefs_ipc
+    from tuxtalk.prefs import ipc as prefs_ipc
     me = os.getuid()
     # Made-up PIDs above the kernel's highest (2**22): 42 to 45 were the
     # tests' own PID now and then in a container, which numbers from 1.

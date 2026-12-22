@@ -7,7 +7,8 @@ import pytest
 from gi.repository import Gtk
 from gtk_text import find
 
-from tuxtalk import a11y_switch, prefs_text
+from tuxtalk import a11y_switch
+from tuxtalk.prefs import text as prefs_text
 
 LABEL = prefs_text.A11Y_SWITCH_LABEL
 

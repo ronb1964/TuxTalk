@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from gi.repository import Gtk
 
 from tuxtalk import settings_backup
-from tuxtalk.prefs_system import SystemTab
+from tuxtalk.prefs.system import SystemTab
 
 
 def _window(monkeypatch, typed, answer):
     asked = []
-    monkeypatch.setattr("tuxtalk.prefs_system.show_message",
+    monkeypatch.setattr("tuxtalk.prefs.system.show_message",
                         lambda parent, kind, title, text="", buttons=None: asked.append(title) or answer)
     d = SimpleNamespace(
         window=None, _pick_file=lambda title, save_name=None: typed,

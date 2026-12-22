@@ -5,14 +5,14 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import config
-from .config import (ConfigNotLoadedError, load_custom_commands, merge_custom_command_edits,
-                     save_custom_commands)
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
-from .prefs_tab import Page, Tab
-from .ui_style import WARNING_AMBER
+from tuxtalk import config
+from tuxtalk.config import (ConfigNotLoadedError, load_custom_commands, merge_custom_command_edits,
+                            save_custom_commands)
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
+from .tab import Page, Tab
+from tuxtalk.ui_style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 
@@ -77,7 +77,7 @@ class WordsTab(Tab):
         then the Snippets. Underneath, every mishearing and snippet is a
         custom voice command (custom_commands.toml); the ones that type one of
         Your Words (custom_words.txt) are that word's (vocabulary.py)."""
-        from . import vocabulary
+        from tuxtalk import vocabulary
         page = Page()
 
         # Once: word fixes saved before this tab existed are listed with
@@ -377,7 +377,7 @@ class WordsTab(Tab):
         """Follow custom_commands.toml and custom_words.txt, which Fix a Word
         writes from outside this window."""
         from gi.repository import Gio
-        from . import config, custom_words
+        from tuxtalk import config, custom_words
         self._file_monitors = []
         for path in (config.CUSTOM_COMMANDS_PATH, custom_words.path()):
             try:
@@ -427,7 +427,7 @@ class WordsTab(Tab):
 
     def _on_remove_word(self, _button):
         """Remove the selected word, after asking, with what it fixes."""
-        from . import vocabulary
+        from tuxtalk import vocabulary
         row = self._selected_word()
         if row is None:
             return
@@ -451,7 +451,7 @@ class WordsTab(Tab):
     def _edit_word_dialog(self, old, phrases):
         """Add a word (*old* None) or change one: its spelling and the phrases
         TuxTalk hears instead, one per line. Saved straight away."""
-        from . import vocabulary
+        from tuxtalk import vocabulary
         dialog = Gtk.Dialog(title=tr("Your Word") if old else tr("Add a Word"),
                             transient_for=self.window, modal=True)
         dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)
@@ -513,7 +513,7 @@ class WordsTab(Tab):
         self._on_commands_file_changed()
 
     def _on_fix_word(self, _button):
-        from .fix_word_dialog import show_fix_word_dialog
+        from tuxtalk.fix_word_dialog import show_fix_word_dialog
         show_fix_word_dialog(0)
 
     def _commands_from_store(self):
@@ -527,7 +527,7 @@ class WordsTab(Tab):
 
     def _split_commands(self, commands):
         """*commands* as (Your Words rows, snippets): see vocabulary.split_commands."""
-        from . import custom_words, vocabulary
+        from tuxtalk import custom_words, vocabulary
         return vocabulary.split_commands(custom_words.load(), commands)
 
     def _fill_words_store(self, rows):

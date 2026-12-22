@@ -7,9 +7,9 @@ from gi.repository import Gtk  # noqa: E402
 
 import pytest  # noqa: E402
 
-from tuxtalk import prefs_wake_words  # noqa: E402
-from tuxtalk.prefs import PreferencesWindow  # noqa: E402
-from tuxtalk.prefs_wake_words import WakeWords  # noqa: E402
+from tuxtalk.prefs import wake_words as prefs_wake_words  # noqa: E402
+from tuxtalk.prefs.prefs import PreferencesWindow  # noqa: E402
+from tuxtalk.prefs.wake_words import WakeWords  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

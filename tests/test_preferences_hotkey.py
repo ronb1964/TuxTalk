@@ -182,7 +182,7 @@ def test_the_gnome_extension_is_sent_it():
 def test_kde_already_using_it_is_said_after_a_change():
     """KDE Connect's Ctrl+Alt+S is why the default isn't S: an app's launch
     shortcut on the key picked is named, as for the other shortcuts."""
-    from tuxtalk.prefs_dictation import hotkey_change_message
+    from tuxtalk.prefs.dictation import hotkey_change_message
     cfg = {"hotkey": "F8", "toggle_hotkey": "F9", "preferences_hotkey": "Ctrl+Alt+S"}
     title, text, offer_test, clash = hotkey_change_message(
         cfg, {"preferences_hotkey"}, ["Ctrl+Alt+S"], {"Ctrl+Alt+S": "KDE Connect SMS"})
@@ -193,7 +193,7 @@ def test_kde_already_using_it_is_said_after_a_change():
 
 def test_a_dictation_key_on_it_is_refused():
     """The shortcut answers first, so the dictation key would never dictate."""
-    from tuxtalk.prefs_key_capture import refusal_for
+    from tuxtalk.prefs.key_capture import refusal_for
     why = refusal_for("Ctrl+Alt+O", "F9", {"preferences_hotkey": "Ctrl+Alt+O"},
                       typing_mods=frozenset())
     assert why == "Ctrl+Alt+O is your Preferences shortcut, and it would answer first."

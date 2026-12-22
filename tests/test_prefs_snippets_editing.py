@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import prefs_words as W
-from tuxtalk.prefs import PreferencesWindow
+from tuxtalk.prefs import words as W
+from tuxtalk.prefs.prefs import PreferencesWindow
 
 
 class FakeStore(list):

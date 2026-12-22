@@ -8,8 +8,8 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import (config, model_helper, prefs, prefs_speech, recommend,
-                     vulkan_setup_dialogs)
+from tuxtalk import config, model_helper, recommend, vulkan_setup_dialogs
+from tuxtalk.prefs import prefs, speech as prefs_speech
 
 
 @pytest.fixture

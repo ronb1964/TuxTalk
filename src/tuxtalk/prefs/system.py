@@ -1,4 +1,4 @@
-"""Preferences, System tab: the System check (prefs_system_check.py),
+"""Preferences, System tab: the System check (prefs/system_check.py),
 checking for a new version, a backup file of the settings, the automatic
 copies (settings_backup.py), and Uninstall."""
 import datetime
@@ -10,17 +10,17 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import GLib, Gtk, Pango
 
-from . import installation, source_install
-from .desktop_detect import is_gnome
-from .home_paths import tilde
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
-from .prefs_system_check import SystemCheck
-from .prefs_tab import Page, Tab, dropdown, subheading
-from .progress_window import run_with_progress
-from .ui_style import WARNING_AMBER
-from .web_links import follow_links
+from tuxtalk import installation, source_install
+from tuxtalk.desktop_detect import is_gnome
+from tuxtalk.home_paths import tilde
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
+from .system_check import SystemCheck
+from .tab import Page, Tab, dropdown, subheading
+from tuxtalk.progress_window import run_with_progress
+from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.web_links import follow_links
 
 logger = setup_logger(__name__)
 
@@ -45,7 +45,7 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     package a system install belongs to (the AUR's, on Arch), if one does.
     Whether Check for Updates installs a package itself is
     update_ui.get_update_guidance's decision, so the two never disagree."""
-    from . import update_ui
+    from tuxtalk import update_ui
     method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
     if method == "pkexec_package":
         return tr("Check for Updates installs the new .deb or .rpm through your package "
@@ -75,7 +75,7 @@ def how_it_updates_text(install_type, owner=installation.system_package):
 def _how_it_updates(install_type):
     """One dim line on how this install updates (the way it was installed
     decides), with the changelog link at its end."""
-    from . import update_checker
+    from tuxtalk import update_checker
     row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     row.pack_start(_dim(how_it_updates_text(install_type)), False, True, 0)
     changelog_link = Gtk.LinkButton.new_with_label(
@@ -122,7 +122,7 @@ class SystemTab(Tab):
         """Earlier settings, part of Backup (no line between them): the
         backups in the backup folder and the copies the tray takes when it
         starts (settings_backup.py), to go back to."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         heading = subheading(tr("Earlier settings"))
         heading.set_margin_top(10)
         vbox.pack_start(heading, False, False, 0)
@@ -146,7 +146,7 @@ class SystemTab(Tab):
     def _fill_restore_list(self):
         """The Earlier settings dropdown: backup files and automatic copies,
         newest first. Refilled after Save Backup or a new backup folder."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         self._restore_points = {p.path: p for p in settings_backup.restore_points()}
         self.earlier_combo.remove_all()
         for point in self._restore_points.values():
@@ -161,7 +161,7 @@ class SystemTab(Tab):
 
     def _show_last_backup(self):
         """'Last saved: never' in amber as a nudge, or when it was."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         when = settings_backup.last_saved()
         if when:
             self.last_backup_label.set_markup(
@@ -175,7 +175,7 @@ class SystemTab(Tab):
         """The desktop's own file dialog (a portal in the Flatpak), starting
         in the backup folder. Saves when *save_name* is given, picks a folder
         with *folder_only*, opens a file otherwise. The chosen path, or None."""
-        from .settings_backup import backup_folder
+        from tuxtalk.settings_backup import backup_folder
         if folder_only:
             action = Gtk.FileChooserAction.SELECT_FOLDER
         else:
@@ -199,7 +199,7 @@ class SystemTab(Tab):
     def _show_backup_folder(self):
         """Show the backup folder (home shortened to ~), or what happens
         while there isn't one yet."""
-        from .settings_backup import backup_folder
+        from tuxtalk.settings_backup import backup_folder
         folder = backup_folder()
         if folder:
             self.backup_folder_label.set_text(tilde(folder))
@@ -212,7 +212,7 @@ class SystemTab(Tab):
 
     def _on_change_backup_folder_clicked(self, _button):
         """Browse to a folder; saved straight away, like Save Backup itself."""
-        from .settings_backup import set_backup_folder
+        from tuxtalk.settings_backup import set_backup_folder
         folder = self._pick_file(tr("Choose the Folder for TuxTalk Backups"), folder_only=True)
         if not folder:
             return
@@ -227,7 +227,7 @@ class SystemTab(Tab):
     def _on_save_backup_clicked(self, _button):
         """Save Backup…: the settings, snippets, Your Words and stats in one
         .zip, whose folder becomes the backup folder."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         name = settings_backup.suggested_name()
         path = self._pick_file(tr("Save TuxTalk Backup"), save_name=name)
         if not path:
@@ -261,7 +261,7 @@ class SystemTab(Tab):
     def _on_load_backup_clicked(self, _button):
         """Load Backup…: after saying when and by which version it was made,
         and asking, the backup replaces the settings (_restore_backup)."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         path = self._pick_file(tr("Load TuxTalk Backup"))
         if not path:
             return
@@ -290,7 +290,7 @@ class SystemTab(Tab):
 
     def _on_restore_earlier_clicked(self, _button):
         """Restore: go back to the copy picked in Earlier settings, after asking."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         point = self._restore_points.get(self.earlier_combo.get_active_id() or "")
         if point is None:
             return
@@ -322,7 +322,7 @@ class SystemTab(Tab):
         """Put *backup* in place, restart dictation on it, and close without
         saving: this window's own copy of the settings is now out of date and
         would overwrite what was just restored."""
-        from . import settings_backup
+        from tuxtalk import settings_backup
         try:
             notes = settings_backup.restore(backup)
         except (OSError, settings_backup.BackupError) as e:
@@ -376,7 +376,7 @@ class SystemTab(Tab):
 
     def _build_version_row(self, vbox):
         """TuxTalk's version, and the extension's on GNOME, with Check for Updates."""
-        from . import update_checker
+        from tuxtalk import update_checker
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         versions = f"TuxTalk {update_checker.get_current_version()}"
         if is_gnome():
@@ -435,13 +435,13 @@ class SystemTab(Tab):
         closes once the uninstall goes ahead."""
         if not self._settle_unapplied_changes():
             return
-        from . import control
+        from tuxtalk import control
         try:
             if control.open_in_running("uninstall"):
                 return
         except Exception as e:
             logger.warning(f"Could not ask TuxTalk to uninstall: {e}")
-        from . import uninstall
+        from tuxtalk import uninstall
         with self.win.busy():           # no edits made meanwhile, nothing to lose at the end
             done = uninstall.run()
         if done:
@@ -461,7 +461,7 @@ class SystemTab(Tab):
 
     def _on_check_updates_clicked(self, button):
         """Check GitHub for a newer TuxTalk, off the GTK thread."""
-        from . import update_checker
+        from tuxtalk import update_checker
 
         # Update status and hide action buttons. The status box is hidden
         # until the first check; show_all skips a no_show_all widget, so
@@ -540,7 +540,7 @@ class SystemTab(Tab):
         # (a source install the command to paste) and the release link, never
         # an AppImage download (which fails on package installs, e.g. missing
         # libfuse.so.2).
-        from . import update_install, update_ui
+        from tuxtalk import update_install, update_ui
         install_type = installation.get_install_type()
         guidance = update_ui.get_update_guidance(install_type, latest)
 
@@ -574,7 +574,7 @@ class SystemTab(Tab):
     def _restart_after_package_update(self):
         """The package is installed and Restart Now was clicked: what isn't
         saved yet is saved first, as before the AppImage's restart."""
-        from . import update_ui
+        from tuxtalk import update_ui
         if self.win.save_before_restart():
             update_ui.restart_via_tray()
 
@@ -582,7 +582,7 @@ class SystemTab(Tab):
         """Download & Install, by how TuxTalk was installed: a package update
         through the shared pkexec flow, the release page (AUR, Flatpak, the
         development version), or a self-managed AppImage installed here."""
-        from . import update_checker, update_ui
+        from tuxtalk import update_checker, update_ui
         if not self._current_release:
             return
         install_type = installation.get_install_type()
@@ -638,7 +638,7 @@ class SystemTab(Tab):
 
     def _on_view_release_clicked(self, button):
         """Open the release page on GitHub."""
-        from . import update_checker
+        from tuxtalk import update_checker
 
         if self._current_release and self._current_release.get("html_url"):
             update_checker.open_release_page(self._current_release["html_url"])
@@ -650,7 +650,7 @@ class SystemTab(Tab):
 
     def _update_extension(self, done):
         """Start the extension's download and install; *done()* once it's over."""
-        from . import extension_helper
+        from tuxtalk import extension_helper
 
         def finish(success):
             done()

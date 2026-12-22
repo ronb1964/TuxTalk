@@ -7,16 +7,16 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
-from .desktop_detect import is_gnome, is_x11_session
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
-from .prefs_tab import Tab, fold, subheading
-from .progress_window import run_with_progress
-from .uinput_helper import FIX_TYPING_LABEL
-from .ui_style import WARNING_AMBER
-from .whisper_vulkan import ENGINE_SIZE_TEXT
+from tuxtalk.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.desktop_detect import is_gnome, is_x11_session
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
+from .tab import Tab, fold, subheading
+from tuxtalk.progress_window import run_with_progress
+from tuxtalk.uinput_helper import FIX_TYPING_LABEL
+from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)
 
@@ -62,7 +62,7 @@ def _newer_helper_offer(running, versions):
     *running*, which works: what the question at start says it fixes
     (secure_input.lock_lights_reason, stuck_shift_reason), else that it's
     up to them."""
-    from . import secure_input
+    from tuxtalk import secure_input
     fixes = [GLib.markup_escape_text(reason) for reason in (
         secure_input.lock_lights_reason(running), secure_input.stuck_shift_reason(running))
         if reason]
@@ -80,7 +80,7 @@ def _access(hello):
     alone do), with the helper's *hello*. Both halves, not just uinput: on
     Fedora a logind ACL can grant /dev/uinput while /dev/input, which the
     hotkeys need, stays unreadable."""
-    from . import uinput_helper
+    from tuxtalk import uinput_helper
     hotkeys_ok, _ = uinput_helper.check_input_read_permission(hello)
     return hotkeys_ok and uinput_helper.check_uinput_permission()[0], hotkeys_ok
 
@@ -91,8 +91,8 @@ def _typing_state(refused_shortcuts, keys=()):
     it's offered, whether all is well).
     *refused_shortcuts* are the shortcuts the hotkey helper won't take, and
     *keys* the dictation keys set (secure_input.needs_update)."""
-    from . import secure_input, uinput_helper
-    from .hotkey_helper import VERSION as HELPER_VERSION
+    from tuxtalk import secure_input, uinput_helper
+    from tuxtalk.hotkey_helper import VERSION as HELPER_VERSION
     installed = secure_input.is_installed()
     # One ask of the helper for the whole check: each is a connection GTK's
     # thread waits on.
@@ -136,7 +136,7 @@ def _typing_state(refused_shortcuts, keys=()):
 
 def _helper_state(refused_shortcuts):
     """_typing_state with the hotkey helper running."""
-    from . import uinput_helper
+    from tuxtalk import uinput_helper
     if uinput_helper.check_user_in_input_group():
         return (f'<span color="{WARNING_AMBER}">⚠ '
                 + tr("TuxTalk uses its hotkey helper, but you're still in the 'input' group, "
@@ -163,7 +163,7 @@ def _reading_keyboards_state():
     what lets it read them: the 'input' group, which lets every program read
     the keyboard, so the helper is offered where it can go; or permissions
     given for each device, which the helper wouldn't take from anyone."""
-    from . import helper_keyboard_access, secure_input, uinput_helper
+    from tuxtalk import helper_keyboard_access, secure_input, uinput_helper
     helper_fits = secure_input.can_install()[0]
     out_of_reach = [f"“{name or node}”" for node, name, _st
                     in helper_keyboard_access.keyboards_out_of_reach()]
@@ -197,7 +197,7 @@ def _no_access_state(hotkeys_ok):
     is only true when BOTH halves of setup were done: the udev rule (uinput,
     typing) AND 'input' group membership in the system database (hotkey
     reading). With only the rule, Fix Typing stays offered: it runs usermod."""
-    from . import secure_input, uinput_helper
+    from tuxtalk import secure_input, uinput_helper
     if uinput_helper.check_udev_rule_exists() and uinput_helper.check_user_in_input_group():
         return (tr('<span color="#FF9800">⚠ Permissions configured - '
                    'please restart your computer</span>'), tr("✓ Configured"), False, False)
@@ -423,7 +423,7 @@ class SystemCheck(Tab):
         Whisper model (Parakeet talks to its engine over pipes). With
         update checks on the service downloads it too; the two downloads
         don't get in each other's way."""
-        from . import whisper_vulkan
+        from tuxtalk import whisper_vulkan
         model = self.config.get("model", "")
         waiting = (self.config.get("device") == "vulkan" and model != whisper_vulkan.PARAKEET_MODEL
                    and whisper_vulkan.supports_model(model)
@@ -442,7 +442,7 @@ class SystemCheck(Tab):
 
     def _on_update_engine_clicked(self, button):
         """Download the graphics engine's newer build, with a progress window."""
-        from . import whisper_vulkan
+        from tuxtalk import whisper_vulkan
         button.set_sensitive(False)
 
         reports = []
@@ -454,7 +454,7 @@ class SystemCheck(Tab):
             return whisper_vulkan.make_engine_download_func()(report, None)
 
         def finish(done):
-            from .download_utils import failure_reason
+            from tuxtalk.download_utils import failure_reason
             button.set_sensitive(True)
             if done:
                 show_message(self.window, Gtk.MessageType.INFO, tr("Graphics engine updated"),
@@ -478,7 +478,7 @@ class SystemCheck(Tab):
         if self.vulkan_hint is not None:
             self.vulkan_hint.set_visible(not on_vulkan)
         try:
-            from . import cuda_helper
+            from tuxtalk import cuda_helper
             gpu_name = self.win.nvidia_gpu()
             # TuxTalk's own download only, not a system-wide CUDA install
             has_cuda = cuda_helper.has_own_cuda_download()
@@ -556,7 +556,7 @@ class SystemCheck(Tab):
             self._leave_input_group(button)
             return
         try:
-            from . import secure_input, uinput_helper
+            from tuxtalk import secure_input, uinput_helper
 
             lines, restarts = secure_input.fix_description()
             note = secure_input.fallback_note()     # on the "input" group path
@@ -594,7 +594,7 @@ class SystemCheck(Tab):
             button.set_sensitive(False)
             button.set_label(tr("Setting up..."))
             if updating:
-                from .update_offers import update_helper
+                from tuxtalk.update_offers import update_helper
                 update_helper(lambda ok, message: self._finish_update(button, ok, message))
                 return
         except Exception as e:
@@ -623,21 +623,21 @@ class SystemCheck(Tab):
 
     def _dictation_keys(self):
         """The hold and toggle keys set."""
-        from .settings_schema import HOTKEY_KEYS
+        from tuxtalk.settings_schema import HOTKEY_KEYS
         return [self.config.get(key, "") or "" for key in HOTKEY_KEYS]
 
     def _shortcuts_the_helper_refuses(self):
         """The More shortcuts (only a hand-edited setting can be one) that
         the hotkey helper won't report."""
-        from .hotkey_helper_client import refused_shortcut
-        from .settings_schema import SHORTCUT_KEYS
+        from tuxtalk.hotkey_helper_client import refused_shortcut
+        from tuxtalk.settings_schema import SHORTCUT_KEYS
         config = self.config
         return [value for value in (config.get(key, "") or "" for key in SHORTCUT_KEYS)
                 if refused_shortcut(value)]
 
     def _leave_input_group(self, button):
         """Take the user out of the input group once the helper is doing its job."""
-        from . import secure_input
+        from tuxtalk import secure_input
         answer = show_message(
             self.window,
             Gtk.MessageType.QUESTION,
@@ -661,7 +661,7 @@ class SystemCheck(Tab):
 
     def _finish_leave_group(self, button, ok, message):
         """Tell how leaving the 'input' group went, then check typing again."""
-        from .secure_input import STILL_IN_GROUP
+        from tuxtalk.secure_input import STILL_IN_GROUP
         if ok and message == STILL_IN_GROUP:
             show_message(self.window, Gtk.MessageType.WARNING,
                          tr("You're still in the 'input' group"),
@@ -689,7 +689,7 @@ class SystemCheck(Tab):
 
     def _finish_fix_typing(self, button, success, message, needs_restart=True, left_group=False):
         """Back on the GTK thread: report how Fix Typing Permissions went."""
-        from .secure_input import STILL_IN_GROUP
+        from tuxtalk.secure_input import STILL_IN_GROUP
         still_in_group = success and message == STILL_IN_GROUP
         still_in_group_text = (
             tr("TuxTalk couldn't take you out of the 'input' group, so other programs "
@@ -750,7 +750,7 @@ class SystemCheck(Tab):
         screen, and System check opens on Install Extension (the no-tray menu
         window's "Add TuxTalk to the Top Bar" brings the user here)."""
         try:
-            from . import extension_helper
+            from tuxtalk import extension_helper
             status = extension_helper.get_extension_status()
 
             if not status['available']:
@@ -783,7 +783,7 @@ class SystemCheck(Tab):
             self.install_extension_button.set_sensitive(True)
             self.uninstall_extension_button.set_sensitive(False)
             self._set_restart_info_sensitive(True)
-            from .desktop_detect import tray_host_available
+            from tuxtalk.desktop_detect import tray_host_available
             return tray_host_available()
 
         except Exception as e:
@@ -814,7 +814,7 @@ class SystemCheck(Tab):
     def _install_extension(self, button):
         """Download and install the extension with a progress window, then
         say how to make GNOME load it."""
-        from . import extension_helper
+        from tuxtalk import extension_helper
         button.set_sensitive(False)
 
         def finish(success):
@@ -843,7 +843,7 @@ class SystemCheck(Tab):
 
     def _on_uninstall_extension_clicked(self, button):
         """Remove the GNOME extension, once the user says yes."""
-        from . import extension_helper
+        from tuxtalk import extension_helper
         response = show_message(
             self.window, Gtk.MessageType.WARNING, tr("Uninstall GNOME Extension?"),
             tr("This will remove the TuxTalk GNOME Shell extension.\n\n"

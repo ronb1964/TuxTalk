@@ -673,7 +673,8 @@ def prefs_window(monkeypatch):
     removed, so a later test that runs the loop never runs them."""
     from dataclasses import asdict
     from gi.repository import GLib
-    from tuxtalk import config, prefs, prefs_words
+    from tuxtalk import config
+    from tuxtalk.prefs import prefs, words as prefs_words
     built, timers = [], []
 
     def scheduled(add):
@@ -758,7 +759,8 @@ def prefs_main(monkeypatch):
     """Preferences' main(): its window and the tab asked for on the command line."""
     import sys
     import dbus.mainloop.glib
-    from tuxtalk import desktop_identity, prefs, ui_style
+    from tuxtalk import desktop_identity, ui_style
+    from tuxtalk.prefs import prefs
     done = []
 
     class Window:
@@ -1146,7 +1148,7 @@ def app():
 @pytest.fixture
 def prefs_cls():
     """The Preferences window's class, for calling its methods on a stand-in."""
-    from tuxtalk.prefs import PreferencesWindow
+    from tuxtalk.prefs.prefs import PreferencesWindow
     return PreferencesWindow
 
 

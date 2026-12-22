@@ -17,11 +17,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
-from .ui_style import framed_dialog
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
+from tuxtalk.ui_style import framed_dialog
 
 logger = setup_logger(__name__)
 
@@ -34,8 +34,8 @@ def run_hotkey_test(parent, config):
     # The service tests against the SAVED hotkeys, but this window labels its
     # rows from the dropdowns. Changed without Apply, the wrong row would
     # light up, so the change is applied first.
-    from .config import load_config
-    from .settings_schema import unapplied_hotkeys
+    from tuxtalk.config import load_config
+    from tuxtalk.settings_schema import unapplied_hotkeys
     if unapplied_hotkeys(config, load_config().__dict__):
         show_message(parent,
                      Gtk.MessageType.INFO,
@@ -108,7 +108,7 @@ def _hearing_hotkeys(on_key):
 def _test_mode():
     """Hotkey test mode, for as long as the flag is fresh: kept fresh while
     inside, and taken away after, whatever happened (service_launcher)."""
-    from .service_launcher import HOTKEY_TEST_REFRESH_S, hotkey_test_flag_path
+    from tuxtalk.service_launcher import HOTKEY_TEST_REFRESH_S, hotkey_test_flag_path
     flag = hotkey_test_flag_path()
 
     def refresh():

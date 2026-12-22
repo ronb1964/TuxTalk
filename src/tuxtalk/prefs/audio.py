@@ -7,12 +7,12 @@ from gi.repository import GLib, Gtk
 import sounddevice as sd
 
 from tuxtalk.sound import mic_volume
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
 from tuxtalk.sound.mic_test import MicTest
-from .prefs_indicator import IndicatorSettings
-from .prefs_tab import Page, Tab, dropdown, setting, tip_label
+from .indicator import IndicatorSettings
+from .tab import Page, Tab, dropdown, setting, tip_label
 
 logger = setup_logger(__name__)
 

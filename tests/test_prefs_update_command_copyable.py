@@ -10,7 +10,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from tuxtalk import installation, source_install  # noqa: E402
-from tuxtalk.prefs_system import SystemTab  # noqa: E402
+from tuxtalk.prefs.system import SystemTab  # noqa: E402
 
 
 def _tab_with_a_real_status_label():

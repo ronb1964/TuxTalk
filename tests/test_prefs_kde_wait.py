@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 from tuxtalk.shortcuts import kwin_hotkeys
 from tuxtalk import service_launcher
-from tuxtalk import prefs as P
-from tuxtalk.prefs import PreferencesWindow
-from tuxtalk.prefs_dictation import DictationTab
+from tuxtalk.prefs import prefs as P
+from tuxtalk.prefs.prefs import PreferencesWindow
+from tuxtalk.prefs.dictation import DictationTab
 
 
 def _tab(window):

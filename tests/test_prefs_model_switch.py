@@ -11,7 +11,8 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import prefs, prefs_language, prefs_speech, prefs_words
+from tuxtalk.prefs import (prefs, language as prefs_language, speech as prefs_speech,
+                           words as prefs_words)
 from tuxtalk.config import Settings
 
 

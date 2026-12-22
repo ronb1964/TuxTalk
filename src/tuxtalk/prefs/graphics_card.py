@@ -7,10 +7,10 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import graphics_cards, whisper_vulkan
-from .i18n import tr
-from .logger import setup_logger
-from .prefs_tab import Tab, dropdown, tip_label
+from tuxtalk import graphics_cards, whisper_vulkan
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from .tab import Tab, dropdown, tip_label
 
 logger = setup_logger(__name__)
 

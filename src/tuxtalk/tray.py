@@ -491,7 +491,7 @@ class DictationTray(ServiceLifecycle, Presets):
         open when it was behind other windows."""
         try:
             if self._preferences_open():
-                from . import prefs_ipc
+                from tuxtalk.prefs import ipc as prefs_ipc
                 pid = prefs_ipc.running_pid()
                 if pid and prefs_ipc.bring_to_front(pid, tab):
                     logger.info("Preferences already open; brought it to the front")

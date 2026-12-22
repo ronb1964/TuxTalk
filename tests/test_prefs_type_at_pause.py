@@ -13,12 +13,13 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 import gtk_text  # noqa: E402
-from tuxtalk import mic_stream, prefs_type_at_pause, voice_detector  # noqa: E402
+from tuxtalk import mic_stream, voice_detector  # noqa: E402
+from tuxtalk.prefs import type_at_pause as prefs_type_at_pause  # noqa: E402
 from tuxtalk.sound.mic_test import MicTest  # noqa: E402
-from tuxtalk.prefs import PreferencesWindow  # noqa: E402
-from tuxtalk.prefs_audio import AudioTab  # noqa: E402
-from tuxtalk.prefs_labs import LabsTab  # noqa: E402
-from tuxtalk.prefs_type_at_pause import TypeAtPause  # noqa: E402
+from tuxtalk.prefs.prefs import PreferencesWindow  # noqa: E402
+from tuxtalk.prefs.audio import AudioTab  # noqa: E402
+from tuxtalk.prefs.labs import LabsTab  # noqa: E402
+from tuxtalk.prefs.type_at_pause import TypeAtPause  # noqa: E402
 
 
 class FakeStream:
@@ -460,7 +461,7 @@ def test_the_title_follows_the_settings(win):
 
 def test_opening_the_settings_scrolls_them_into_view(win, monkeypatch):
     shown = []
-    monkeypatch.setattr("tuxtalk.prefs_tab.scroll_into_view",
+    monkeypatch.setattr("tuxtalk.prefs.tab.scroll_into_view",
                         lambda widget, delay_ms=60: shown.append(widget))
     win.while_talking.set_active_id("pause")
     win.tap_fold.button.clicked()

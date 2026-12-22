@@ -109,7 +109,7 @@ check the change against this list:
   before new code goes in, never squeezed to fit. A diff can't show this,
   since it shows the lines added and never how long the file has grown:
   the 2026-10-12 audit noted three huge files, and by 0.18 app.py was
-  5,900 lines and prefs.py 7,100.
+  5,900 lines and prefs/prefs.py 7,100.
 - **Folders for groups.** Eight or so modules about one thing (the hotkeys,
   window control, Preferences) live in a subfolder of src/tuxtalk, their
   tests in the matching folder under tests/. A new module goes in its

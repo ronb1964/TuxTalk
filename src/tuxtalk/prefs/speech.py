@@ -2,7 +2,7 @@
 
 One bold line says how dictation is set up, with the recommended setup a
 click away; a fold holds the Model and Device dropdowns. The Language card
-beside it holds the language rows (prefs_language.py), which the setup line
+beside it holds the language rows (prefs/language.py), which the setup line
 and the warnings follow. Picking a model or device that needs files first sets
 them up: CUDA's download (which then switches to CUDA at once,
 _cuda_downloaded), or Vulkan's download and speed check. The model itself
@@ -13,20 +13,20 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import languages, recommend
-from .config import Settings
-from .i18n import tr
-from .settings_schema import VALID_MODELS
-from .logger import setup_logger
-from .message_box import message_dialog, show_message
-from .parakeet_alphabets import PARAKEET_LANGUAGES
-from .parakeet_engine import PARAKEET_MODEL, is_parakeet
-from .prefs_graphics_card import GraphicsCardRow
-from .prefs_language import CommandLanguageRow, LanguageRow, language_summary
-from .prefs_tab import Tab, dropdown, fold, tip_label
-from .ui_style import WARNING_AMBER
-from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
-from .whisper_vulkan import ENGINE_SIZE_TEXT
+from tuxtalk import languages, recommend
+from tuxtalk.config import Settings
+from tuxtalk.i18n import tr
+from tuxtalk.settings_schema import VALID_MODELS
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import message_dialog, show_message
+from tuxtalk.parakeet_alphabets import PARAKEET_LANGUAGES
+from tuxtalk.parakeet_engine import PARAKEET_MODEL, is_parakeet
+from .graphics_card import GraphicsCardRow
+from .language import CommandLanguageRow, LanguageRow, language_summary
+from .tab import Tab, dropdown, fold, tip_label
+from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)
 
@@ -85,11 +85,11 @@ def device_label(device, model, cuda_ready):
     promising the graphics card.
     """
     if device == "vulkan":
-        from .whisper_vulkan import DEVICE_LABEL
+        from tuxtalk.whisper_vulkan import DEVICE_LABEL
         return DEVICE_LABEL
     if device != "cuda":
         return "CPU"
-    from .parakeet_engine import is_parakeet
+    from tuxtalk.parakeet_engine import is_parakeet
     if is_parakeet(model):
         return (tr("CUDA (Parakeet runs on the processor)") if cuda_ready
                 else tr("CUDA ({size} download, Parakeet runs on the processor)").format(
@@ -101,7 +101,7 @@ def device_label(device, model, cuda_ready):
 def download_model(parent, model):
     """Download *model*'s files for the processor or CUDA, unless they're
     here already, and say so when they came: (here now, cancelled)."""
-    from .model_helper import download_model_files, is_model_cached_fast
+    from tuxtalk.model_helper import download_model_files, is_model_cached_fast
     # A file check, no model loading: this runs on every Apply and OK. A
     # partial cache left by a cancelled download reports "not cached".
     if is_model_cached_fast(model):
@@ -133,7 +133,7 @@ def ask_whisper_model_for_cuda(parent):
     only to want another one. Large-v3 is preselected: getting CUDA for an
     NVIDIA card is usually about the best accuracy.
     """
-    from .model_download import MODEL_DISPLAY_SIZES
+    from tuxtalk.model_download import MODEL_DISPLAY_SIZES
     names = [("tiny", "Tiny", tr("fastest, least accurate")),
              ("base", "Base", tr("fast")),
              ("small", "Small", tr("a good balance")),
@@ -330,7 +330,7 @@ class SpeechSection(Tab):
         """The device the Graphics card row lists cards for: the one the
         Device dropdown shows, but none for Parakeet on CUDA, which runs on
         the processor."""
-        from .parakeet_engine import is_parakeet
+        from tuxtalk.parakeet_engine import is_parakeet
         device = self.device_combo.get_active_id()
         if device == "cuda" and is_parakeet(self.selected_model()):
             return "cpu"
@@ -338,7 +338,7 @@ class SpeechSection(Tab):
 
     def _picked_card(self):
         """The Graphics card setting as this window has it."""
-        from .graphics_cards import AUTOMATIC
+        from tuxtalk.graphics_cards import AUTOMATIC
         return self.config.get("graphics_card", AUTOMATIC)
 
     def selected_model(self):
@@ -359,7 +359,7 @@ class SpeechSection(Tab):
         self.graphics_card.follow_device(self._card_device())
         self.language.show_list_button()
         self._update_recommended_row(model)
-        from . import language_limit
+        from tuxtalk import language_limit
         code = self.config.get("language", "")
         message = model_setting_warning(
             model, self.device_combo.get_active_id() or "",
@@ -378,7 +378,7 @@ class SpeechSection(Tab):
     def _recommendation(self):
         """(hardware, the setup recommend.py picks) for the languages chosen
         in this window right now, not only the saved ones."""
-        from . import language_limit
+        from tuxtalk import language_limit
         shown = self._shown_language()
         hw = recommend.detect_hardware(shown)
         return hw, recommend.recommend(language_limit.dictated(shown), hw)
@@ -445,7 +445,7 @@ class SpeechSection(Tab):
         """Where the setup shown here would still run the original Parakeet
         (model_helper.parakeet_update_needed), or None."""
         from types import SimpleNamespace
-        from .model_helper import parakeet_update_needed
+        from tuxtalk.model_helper import parakeet_update_needed
         return parakeet_update_needed(SimpleNamespace(
             model=model, device=self.device_combo.get_active_id() or "cpu"))
 
@@ -455,14 +455,14 @@ class SpeechSection(Tab):
         if device is None:
             self.parakeet_update_row.hide()
             return
-        from .model_helper import parakeet_update_size
+        from tuxtalk.model_helper import parakeet_update_size
         self.parakeet_update_btn.set_label(tr("Update Parakeet ({size})").format(
             size=parakeet_update_size(device)))
         self.parakeet_update_row.show()
 
     def _on_update_parakeet_clicked(self, _button):
         """Download Parakeet Ultra, then restart dictation onto it."""
-        from .model_helper import download_parakeet_update
+        from tuxtalk.model_helper import download_parakeet_update
         model = self.model_combo.get_active_id()
         device = self._parakeet_update_device(model)
         if device is None:
@@ -481,8 +481,8 @@ class SpeechSection(Tab):
         Recommended does: on Vulkan, its download and speed check first, and
         the processor version if the graphics chip turns out slower. OK or
         Apply puts it in effect, like any other choice."""
-        from . import language_limit
-        from .vulkan_setup_dialogs import ensure_files, run_speed_check
+        from tuxtalk import language_limit
+        from tuxtalk.vulkan_setup_dialogs import ensure_files, run_speed_check
         looked = self._recommendation_or_say()
         if looked is None:
             return
@@ -564,7 +564,7 @@ class SpeechSection(Tab):
         # without NVIDIA's CUDA files, and its own model file is fetched on
         # Apply (download_selected_model).
         if self.config.get("device") == "vulkan":
-            from . import whisper_vulkan
+            from tuxtalk import whisper_vulkan
             if whisper_vulkan.supports_model(model):
                 self._choose_model(model)
                 return
@@ -587,7 +587,7 @@ class SpeechSection(Tab):
         """Whether to go on with large-v3, which isn't downloaded yet and is
         slow to load; True at once when it's already here (a file check, no
         model loading on the main thread)."""
-        from .model_helper import is_model_cached_fast
+        from tuxtalk.model_helper import is_model_cached_fast
         if is_model_cached_fast("large-v3"):
             return True
         return show_message(
@@ -632,7 +632,7 @@ class SpeechSection(Tab):
         the same speed measured on an RTX 4070 Super) or CUDA (TuxTalk's
         long-standing NVIDIA setup). Without Vulkan, CUDA is asked about
         before its download."""
-        from .vulkan_setup_dialogs import FULL, LIGHT, choose_light_or_full
+        from tuxtalk.vulkan_setup_dialogs import FULL, LIGHT, choose_light_or_full
         if self.win.vulkan_offered():
             choice = choose_light_or_full(self.window, "large-v3")
         else:
@@ -652,8 +652,8 @@ class SpeechSection(Tab):
     def _download_cuda_and_large_v3(self):
         """CUDA's files and large-v3 in one window. With both there, TuxTalk
         switches to them; with only CUDA's, nothing switches."""
-        from .download_progress_dialog import (CUDA_TASK, model_task,
-                                               show_unified_download_dialog, succeeded)
+        from tuxtalk.download_progress_dialog import (CUDA_TASK, model_task,
+                                                      show_unified_download_dialog, succeeded)
         # Busy, so an uninstall's close can't close the window under the
         # download, and its end doesn't save and restart after that.
         with self.win.busy():
@@ -700,7 +700,7 @@ class SpeechSection(Tab):
         # option on AMD / Intel, and the light one on NVIDIA. Offered when a
         # graphics chip is present, and kept if it is already the setting.
         if self.win.vulkan_offered() or self.config["device"] == "vulkan":
-            from .whisper_vulkan import DEVICE_LABEL
+            from tuxtalk.whisper_vulkan import DEVICE_LABEL
             combo.append("vulkan", DEVICE_LABEL)
             tooltip += "\n" + tr("• Vulkan (any GPU): AMD, Intel or NVIDIA. On NVIDIA about "
                                  "as fast as CUDA for a {size} download (one-time, with a "
@@ -745,7 +745,7 @@ class SpeechSection(Tab):
         device = combo.get_active_id()
         if device is None:
             return
-        from .parakeet_engine import is_parakeet
+        from tuxtalk.parakeet_engine import is_parakeet
         if device == "cuda" and not self._cuda_ready:
             then = self._finish_switch_to_cuda
         elif device == "cuda" and is_parakeet(self.config.get("model")):
@@ -795,7 +795,7 @@ class SpeechSection(Tab):
     def _setup_vulkan(self, model, confirm=True):
         """Download and speed-check Vulkan for *model* (vulkan_setup_dialogs).
         True if TuxTalk should use the graphics chip."""
-        from .vulkan_setup_dialogs import set_up
+        from tuxtalk.vulkan_setup_dialogs import set_up
         with self.win.busy():           # as CUDA's download
             ready = set_up(self.window, model, confirm=confirm, card=self._picked_card())
         if ready:
@@ -819,7 +819,7 @@ class SpeechSection(Tab):
     def _download_cuda(self):
         """Ask, then download CUDA's files with a progress bar; once they're
         here, _cuda_downloaded() switches the selected model to CUDA."""
-        from . import cuda_helper, download_progress_dialog
+        from tuxtalk import cuda_helper, download_progress_dialog
         cuda_path = cuda_helper.get_appdir_cuda_path()
         if show_message(
                 self.window, Gtk.MessageType.QUESTION, tr("Download CUDA Libraries?"),
@@ -852,7 +852,7 @@ class SpeechSection(Tab):
         first (Keep Parakeet switches nothing), downloaded here if it isn't
         yet: dictation can't restart onto a model that isn't there.
         """
-        from .parakeet_engine import is_parakeet
+        from tuxtalk.parakeet_engine import is_parakeet
         self.win.refresh_gpu_status()
         self._relabel_large_v3()
         self._refill_device_options()
@@ -920,13 +920,13 @@ class SpeechSection(Tab):
             return True
         with self.win.busy():           # as CUDA's download
             if self.config.get("device") == "vulkan":
-                from . import whisper_vulkan
+                from tuxtalk import whisper_vulkan
                 if whisper_vulkan.supports_model(model):
                     # Here already: the card list stays, as asking for it again
                     # starts the engine (and wakes every graphics card).
                     if whisper_vulkan.is_installed(model):
                         return True
-                    from .vulkan_setup_dialogs import ensure_files
+                    from tuxtalk.vulkan_setup_dialogs import ensure_files
                     ready = ensure_files(self.window, model, False)
                     if ready:
                         self._vulkan_files_ready()

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 def test_a_vulkan_model_download_reports_success(monkeypatch):
     from tuxtalk import vulkan_setup_dialogs
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.speech import SpeechSection
     downloads = []
     monkeypatch.setattr(vulkan_setup_dialogs, "ensure_files",
                         lambda parent, m, confirm: downloads.append(m) or True)
@@ -23,7 +23,7 @@ def test_a_vulkan_model_download_reports_success(monkeypatch):
 
 def test_ok_closes_after_a_model_download(prefs_cls, monkeypatch):
     """Pick Small, click OK, it downloads: the window then closes by itself."""
-    from tuxtalk import prefs
+    from tuxtalk.prefs import prefs
     quit_calls = []
     monkeypatch.setattr(prefs.Gtk, "main_quit", lambda: quit_calls.append(True))
 

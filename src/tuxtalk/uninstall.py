@@ -1188,7 +1188,7 @@ def _close_preferences():
     older version, a pidfile that couldn't be written), which ending later
     would lose its changes. A development copy's is never counted. Off GTK's
     thread: it waits while the user answers."""
-    from . import prefs_ipc
+    from tuxtalk.prefs import ipc as prefs_ipc
     if not prefs_ipc.ask_to_close(PREFS_CLOSE_WAIT_S):
         return False
     return not [pid for pid in prefs_ipc.open_windows() if not _is_dev(pid)]

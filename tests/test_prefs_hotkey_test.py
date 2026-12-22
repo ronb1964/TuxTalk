@@ -4,7 +4,8 @@ opened here: its test mode reaches the real dictation service."""
 import pytest
 
 import gtk_text
-from tuxtalk import prefs_hotkey_test, service_launcher
+from tuxtalk.prefs import hotkey_test as prefs_hotkey_test
+from tuxtalk import service_launcher
 
 
 def test_a_key_the_service_hears_lights_its_row():

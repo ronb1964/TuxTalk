@@ -13,7 +13,7 @@ from gi.repository import Gtk
 from stand_ins import tabbed_window
 from gtk_text import find, shown_text, tree_text, widgets
 from tuxtalk import custom_words
-from tuxtalk.prefs import PreferencesWindow
+from tuxtalk.prefs.prefs import PreferencesWindow
 
 
 def shown_buttons(root):

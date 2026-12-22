@@ -54,22 +54,22 @@ class StubPrefs:
     def _changed_since_open(self):
         # The real implementation: the rollback depends on this baseline
         # behaviour, so it must not be stubbed out with something simpler.
-        from tuxtalk.prefs import PreferencesWindow
+        from tuxtalk.prefs.prefs import PreferencesWindow
 
         return PreferencesWindow._changed_since_open(self)
 
     def _save_and_download(self):
-        from tuxtalk.prefs import PreferencesWindow
+        from tuxtalk.prefs.prefs import PreferencesWindow
 
         return PreferencesWindow._save_and_download(self)
 
     def _apply_settings(self):
-        from tuxtalk.prefs import PreferencesWindow
+        from tuxtalk.prefs.prefs import PreferencesWindow
 
         return PreferencesWindow._apply_settings(self)
 
     def save_before_restart(self):
-        from tuxtalk.prefs import PreferencesWindow
+        from tuxtalk.prefs.prefs import PreferencesWindow
 
         return PreferencesWindow.save_before_restart(self)
 
@@ -78,7 +78,7 @@ class StubPrefs:
         return True
 
     def put_in_force(self, changed):
-        from tuxtalk.prefs import PreferencesWindow
+        from tuxtalk.prefs.prefs import PreferencesWindow
 
         return PreferencesWindow.put_in_force(self, changed)
 
@@ -93,7 +93,7 @@ class StubPrefs:
 def _speech(win, model, device):
     """The real speech settings (rollback_download and set_choice are the
     code under test), with stand-in dropdowns and no download."""
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.speech import SpeechSection
 
     speech = SpeechSection.__new__(SpeechSection)
     speech.win = win
@@ -300,7 +300,7 @@ class TestAFailedRestartIsStillOwed:
                                                                     monkeypatch):
         """The save moved the baseline on, so the second Apply found nothing
         changed and said "already in effect" though nothing had restarted."""
-        from tuxtalk import prefs
+        from tuxtalk.prefs import prefs
         monkeypatch.setattr(prefs, "show_message", lambda *a, **k: None)
         stub = StubPrefs(on_disk_model="small", chosen_model="medium")
         stub.download_result = True
@@ -324,7 +324,7 @@ class TestWhatsSavedButNotInForceStaysOwed:
 
     @pytest.fixture(autouse=True)
     def _no_messages(self, monkeypatch):
-        from tuxtalk import prefs
+        from tuxtalk.prefs import prefs
         monkeypatch.setattr(prefs, "show_message", lambda *a, **k: None)
 
     def _stub(self):
@@ -383,7 +383,7 @@ class TestWhatStillRunsIsForgottenOnceItChanges:
 
     @pytest.fixture(autouse=True)
     def _no_messages(self, monkeypatch):
-        from tuxtalk import prefs
+        from tuxtalk.prefs import prefs
         monkeypatch.setattr(prefs, "show_message", lambda *a, **k: None)
 
     def _after_a_cancelled_uninstall_and_download(self, prefs_cls):

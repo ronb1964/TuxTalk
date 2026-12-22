@@ -8,7 +8,7 @@ from typing_rig import dictate, fake_desktop
 
 from tuxtalk.dictation_text import without_final_period
 from tuxtalk.normalize import LINE_BREAK
-from tuxtalk.prefs_text import TextTab, period_choice
+from tuxtalk.prefs.text import TextTab, period_choice
 
 
 @pytest.mark.parametrize(("typed", "heard", "left"), [

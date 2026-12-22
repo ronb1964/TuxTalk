@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import pytest
 from gi.repository import Gtk
 
-from tuxtalk import prefs_stats, stats
+from tuxtalk.prefs import stats as prefs_stats
+from tuxtalk import stats
 
 
 @pytest.fixture

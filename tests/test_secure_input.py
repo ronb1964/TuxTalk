@@ -115,7 +115,8 @@ def test_every_place_that_says_what_the_helper_reports_names_left_ctrl(monkeypat
     """Helper 1.14 reports Left Ctrl's own press and release to TuxTalk while
     Left Ctrl+Space is a dictation key: the screens, the README and the
     service's description say so, not only Right Ctrl and Right Alt."""
-    from tuxtalk import prefs_system_check, uinput_helper
+    from tuxtalk.prefs import system_check as prefs_system_check
+    from tuxtalk import uinput_helper
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     readme = " ".join((ROOT / "README.md").read_text().split())
@@ -181,7 +182,8 @@ def test_first_run_fix_with_the_helper_asks_for_no_restart(monkeypatch):
 
 
 def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
-    from tuxtalk import prefs_system_check as P, uinput_helper
+    from tuxtalk.prefs import system_check as P
+    from tuxtalk import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -204,7 +206,8 @@ def _reading_keyboards(monkeypatch, *, in_group, out_of_reach=(), helper_fits=Tr
     """System check while the service reads the keyboards itself, the session
     *in_group* or not, the keyboards named in *out_of_reach* closed to it:
     (prefs_system_check, the check, whether all is well)."""
-    from tuxtalk import prefs_system_check as P, uinput_helper
+    from tuxtalk.prefs import system_check as P
+    from tuxtalk import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -260,7 +263,8 @@ def test_where_the_helper_cant_go_a_keyboard_out_of_reach_points_to_report_a_pro
 
 def _typing_prefs(monkeypatch, *, running, installed=True, in_group=False, read_only=(),
                   also_mice=(), watched=None, config=None):
-    from tuxtalk import prefs_system_check as P, uinput_helper
+    from tuxtalk.prefs import system_check as P
+    from tuxtalk import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -432,7 +436,8 @@ def test_which_shortcuts_the_helper_refuses(shortcut, refused):
 
 
 def test_a_hand_edited_shortcut_that_cant_work_is_warned_about(monkeypatch):
-    from tuxtalk import prefs_system_check as P, uinput_helper
+    from tuxtalk.prefs import system_check as P
+    from tuxtalk import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -551,7 +556,8 @@ def test_system_check_asks_for_a_restart_only_where_fix_typing_needs_one(
         monkeypatch, helper_possible, wording):
     """The hotkey helper takes effect at once; only the input group needs a
     restart, so "and restart" would send helper users to reboot for nothing."""
-    from tuxtalk import prefs_system_check as P, uinput_helper
+    from tuxtalk.prefs import system_check as P
+    from tuxtalk import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (False, ""))
     monkeypatch.setattr(uinput_helper, "check_udev_rule_exists", lambda: False)
@@ -651,7 +657,8 @@ def test_the_screens_name_the_altgr_exception(monkeypatch):
     """Where a keyboard option makes Left Alt, Super or Right Ctrl AltGr, a
     program could learn which such characters were typed: the screens that
     offer the helper say so, not a plain "never what you type"."""
-    from tuxtalk import prefs_system_check, uinput_helper
+    from tuxtalk.prefs import system_check as prefs_system_check
+    from tuxtalk import uinput_helper
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     for text in (si.fix_description()[0][0], prefs_system_check._helper_state([])[0]):

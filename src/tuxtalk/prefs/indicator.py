@@ -6,10 +6,10 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk
 
-from . import desktop_detect, ui_style
-from .i18n import tr
-from .prefs_tab import Tab, dropdown, fold, tip_label
-from .settings_schema import CLASSIC_CYAN_HEX
+from tuxtalk import desktop_detect, ui_style
+from tuxtalk.i18n import tr
+from .tab import Tab, dropdown, fold, tip_label
+from tuxtalk.settings_schema import CLASSIC_CYAN_HEX
 
 _SIZES = (("small", tr("Small (60%)")), ("medium", tr("Medium (100%)")),
           ("large", tr("Large (140%)")))

@@ -1,4 +1,4 @@
-"""The Graphics card row in Preferences (prefs_graphics_card.py)."""
+"""The Graphics card row in Preferences (prefs/graphics_card.py)."""
 from types import SimpleNamespace
 
 import gi
@@ -7,7 +7,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from tuxtalk.graphics_cards import parse_nvidia_smi
-from tuxtalk.prefs_graphics_card import GraphicsCardRow
+from tuxtalk.prefs.graphics_card import GraphicsCardRow
 
 TWO_CARDS = parse_nvidia_smi("00000000:01:00.0, NVIDIA GeForce RTX 5090, 31641, 32607\n"
                              "00000000:02:00.0, NVIDIA GeForce RTX 5070 Ti, 13824, 16303\n")
@@ -130,7 +130,7 @@ def test_no_cards_yet_is_asked_again_once_the_engine_is_set_up():
 
 def test_parakeet_on_cuda_gets_no_card_choice():
     """It runs on the processor there, so a card choice would do nothing."""
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.speech import SpeechSection
     for model, device, lists in (("parakeet-v3", "cuda", "cpu"), ("large-v3", "cuda", "cuda"),
                                  ("parakeet-v3", "vulkan", "vulkan")):
         section = SimpleNamespace(device_combo=SimpleNamespace(get_active_id=lambda d=device: d),

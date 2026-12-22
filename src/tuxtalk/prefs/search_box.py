@@ -12,10 +12,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from tuxtalk.help import cards, search_pane, word_search
-from . import prefs_search
+from . import search as prefs_search
 from tuxtalk.help.dialog import show_help_dialog
-from .i18n import ntr, tr
-from .prefs_tab import description
+from tuxtalk.i18n import ntr, tr
+from .tab import description
 
 # A setting gone to is lit a moment (prefs_style.css's .prefs-found).
 _FOUND_CLASS = "prefs-found"

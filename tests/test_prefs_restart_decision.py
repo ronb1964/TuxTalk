@@ -90,7 +90,8 @@ class TestApplyOrRestart:
         assert stub._restart_owed == {"model"} and said == []
 
     def test_the_restart_thread_reports_a_failed_start(self, prefs_cls, monkeypatch):
-        from tuxtalk import prefs, service_launcher, single_instance
+        from tuxtalk.prefs import prefs
+        from tuxtalk import service_launcher, single_instance
         failed = []
         monkeypatch.setattr(service_launcher, "find_service_pids", lambda: [42])
 
@@ -114,7 +115,8 @@ class TestApplyOrRestart:
         with Dictation off they turned it on, through the tray or, with no
         tray, by starting a service here. Nothing is owed: the service reads
         the settings when it starts."""
-        from tuxtalk import prefs, service_launcher, single_instance, update_ui
+        from tuxtalk.prefs import prefs
+        from tuxtalk import service_launcher, single_instance, update_ui
         asked = []
         monkeypatch.setattr(service_launcher, "find_service_pids", lambda: [])
         monkeypatch.setattr(single_instance, "held_elsewhere", lambda lock: tray_running)

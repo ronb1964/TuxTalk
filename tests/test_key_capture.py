@@ -3,7 +3,7 @@ picked by pressing it, Alt+D or Ctrl+Shift+K, beyond what the lists hold."""
 import pytest
 from gi.repository import Gdk, Gtk
 
-from tuxtalk import prefs_key_capture
+from tuxtalk.prefs import key_capture as prefs_key_capture
 
 
 def _key(name):

@@ -46,7 +46,7 @@ def test_the_line_saying_what_a_setting_does_is_read_with_it(prefs_window):
     """A screen reader on a dropdown or tickbox hears its name, then the
     dim line under it, as a sighted person reads them together."""
     from gtk_text import widgets
-    from tuxtalk.prefs_tab import description
+    from tuxtalk.prefs.tab import description
     window = prefs_window()
     named = [w for w in widgets(window.window)
              if w.get_style_context().has_class("setting-name")]

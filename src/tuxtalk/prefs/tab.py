@@ -8,7 +8,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
-from .ui_style import Fold, forward_combo_scroll
+from tuxtalk.ui_style import Fold, forward_combo_scroll
 
 # The keys a closed GTK dropdown answers by picking another entry at once.
 _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (

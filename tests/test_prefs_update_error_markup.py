@@ -9,7 +9,7 @@ import gi
 gi.require_version("Pango", "1.0")
 from gi.repository import Pango  # noqa: E402
 
-from tuxtalk.prefs_system import SystemTab  # noqa: E402
+from tuxtalk.prefs.system import SystemTab  # noqa: E402
 
 
 def test_a_check_error_with_markup_characters_stays_readable():

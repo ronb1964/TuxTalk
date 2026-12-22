@@ -262,7 +262,7 @@ def test_the_language_heard_is_kept_with_the_windows_in_german():
 # --- Preferences ----------------------------------------------------------------------
 
 def test_parakeet_says_the_list_only_keeps_it_to_their_alphabets():
-    from tuxtalk.prefs_speech import model_setting_warning
+    from tuxtalk.prefs.speech import model_setting_warning
     note = model_setting_warning("parakeet-v3", "vulkan", "auto", "", auto_languages=("en", "es"))
     assert "picks the language by itself" in note and "alphabets" in note
     assert model_setting_warning("parakeet-v3", "vulkan", "auto", "") == ""

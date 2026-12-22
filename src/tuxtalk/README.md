@@ -14,13 +14,13 @@ is for.
   carrying on), `recording.py`, `dictation_worker.py`, `service_tick.py`
   (which takes the requests to start, stop and quit in `service_signals.py`)
   and `service_launcher.py` (the one place that starts and stops it).
-- **Preferences:** `prefs.py`, with one `prefs_*.py` file per tab or part
-  (`prefs_dictation.py`, `prefs_speech.py`, `prefs_audio.py` for Sound,
-  `prefs_text.py`, `prefs_words.py`, `prefs_labs.py`, `prefs_stats.py`,
-  `prefs_system.py` and the rest); `prefs_tab.py` holds what the tabs share
+- **Preferences:** `prefs/prefs.py`, with one `prefs_*.py` file per tab or part
+  (`prefs/dictation.py`, `prefs/speech.py`, `prefs/audio.py` for Sound,
+  `prefs/text.py`, `prefs/words.py`, `prefs/labs.py`, `prefs/stats.py`,
+  `prefs/system.py` and the rest); `prefs/tab.py` holds what the tabs share
   (a page of cards, a setting with the line saying what it does, folds),
-  `prefs_ai.py` the AI switch two tabs use, and `prefs_search.py` (the
-  settings read from the window) with `prefs_search_box.py` (the box above
+  `prefs/ai.py` the AI switch two tabs use, and `prefs/search.py` (the
+  settings read from the window) with `prefs/search_box.py` (the box above
   the tabs) searches them.
 - **Hotkeys and the hotkey helper:** `hotkeys.py`, with `hotkey_helper.py` (the
   helper that reads the keyboards), `hotkey_helper_client.py`,

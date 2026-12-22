@@ -131,7 +131,7 @@ def test_the_offer_leaves_the_keyboard_in_the_window_being_dictated_into(disk,
 def prefs_row(monkeypatch):
     """Preferences' Update Parakeet row with only what it needs."""
     from types import SimpleNamespace
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.speech import SpeechSection
     w = SpeechSection.__new__(SpeechSection)
     w.win = SimpleNamespace(window=None, restart_service=lambda: w.restarts.append(True),
                             busy=nullcontext)
@@ -147,7 +147,7 @@ def prefs_row(monkeypatch):
     monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_needed", lambda cfg: need["device"])
     monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_size", lambda device: "669 MB")
     w.restarts, w.messages = [], []
-    monkeypatch.setattr("tuxtalk.prefs_speech.show_message",
+    monkeypatch.setattr("tuxtalk.prefs.speech.show_message",
                         lambda parent, kind, title, text: w.messages.append(title))
     return w, need
 

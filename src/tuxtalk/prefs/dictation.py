@@ -1,5 +1,5 @@
 """Preferences, Dictation tab: the dictation keys, the language and the
-speech model (prefs_speech.py), start at login and Power Saving, and the
+speech model (prefs/speech.py), start at login and Power Saving, and the
 question after OK or Apply when a hotkey changed."""
 import os
 import threading
@@ -11,18 +11,18 @@ from gi.repository import GLib, Gtk
 
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
-from .dictation_keys import HOTKEY_CHOICES, shown_name
-from .hotkey_labels import dropdown_entries, hands_free_label
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import message_dialog, show_message
-from .plain_words import listed
-from .prefs_hotkey_test import run_hotkey_test
-from .prefs_key_capture import refusal_for
-from .prefs_speech import SpeechSection
-from .prefs_system_check import UPDATE_HELPER_LABEL
-from .prefs_tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
-from .ui_style import WARNING_AMBER, one_column
+from tuxtalk.dictation_keys import HOTKEY_CHOICES, shown_name
+from tuxtalk.hotkey_labels import dropdown_entries, hands_free_label
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import message_dialog, show_message
+from tuxtalk.plain_words import listed
+from .hotkey_test import run_hotkey_test
+from .key_capture import refusal_for
+from .speech import SpeechSection
+from .system_check import UPDATE_HELPER_LABEL
+from .tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
+from tuxtalk.ui_style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
 
@@ -103,7 +103,7 @@ def _kde_clashes(cfg, changed, refused, apps):
     and shortcuts KDE already uses."""
     # KDE reports keys in Qt's spelling (Super is "Meta"): map back to ours.
     from tuxtalk.shortcuts.hotkey_claims import qt_key_sequence
-    from .settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
+    from tuxtalk.settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
     all_keys = (*HOTKEY_KEYS, *SHORTCUT_KEYS)
     if not changed & set(all_keys):
         return []
@@ -279,7 +279,7 @@ class DictationTab(Tab):
         which the sandbox blocks: the key controls are hidden and a note says
         where the keys live. The dropdowns still exist, hidden, so saving
         reads them as everywhere else. Returns the next free row."""
-        from .desktop_detect import flatpak_hotkey_hint, get_desktop_environment
+        from tuxtalk.desktop_detect import flatpak_hotkey_hint, get_desktop_environment
         # Each key's whole row: its label's box holds the line saying what
         # the key does, which would stand there alone.
         rows = []
@@ -552,7 +552,7 @@ class DictationTab(Tab):
         """"Other key or combination…": ask for the key by pressing it
         (prefs_key_capture), and pick it in *combo*, added to its list when
         it isn't there; else *combo* goes back to *shown*."""
-        from .prefs_key_capture import ask
+        from .key_capture import ask
         combo.popdown()
         role = "hold" if setting == "hotkey" else "toggle"
         picked = ask(self.window, role, other.get_active_id() or "", self.config)
@@ -592,11 +592,11 @@ class DictationTab(Tab):
         """After OK or Apply with a changed hotkey: offer the hotkey test,
         and say so if KDE already uses the key. True when it asked, so Apply
         doesn't also say "Settings applied"."""
-        from .settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
+        from tuxtalk.settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
         if not set(changed) & {*HOTKEY_KEYS, *SHORTCUT_KEYS}:
             return False
         from tuxtalk.shortcuts.kwin_hotkeys import app_shortcuts_since
-        from .secure_input import unheard_keys
+        from tuxtalk.secure_input import unheard_keys
         refused = self._kde_refused(since)
         keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed]
         unheard = unheard_keys(keys)
@@ -618,7 +618,7 @@ class DictationTab(Tab):
         with the window drawn and locked; no answer within their longest
         possible time (each LOOKUP_BUDGET_S) counts as no clash."""
         from tuxtalk.shortcuts import ctrl_space_clashes, desktop_shortcut_clashes
-        from .dictation_keys import CTRL_SPACE
+        from tuxtalk.dictation_keys import CTRL_SPACE
         found = []
 
         def look():
@@ -640,7 +640,7 @@ class DictationTab(Tab):
         waiting for it with the window drawn: pkexec waits for the password,
         and after OK the window closes as soon as this returns. True when it
         was updated; otherwise it's said why, and where to update it later."""
-        from . import pkexec_runner, update_offers
+        from tuxtalk import pkexec_runner, update_offers
         answer, gave_up = {}, []
 
         def done(ok, message):
@@ -722,7 +722,7 @@ class DictationTab(Tab):
         off, or no answer within a few seconds."""
         from tuxtalk.shortcuts import kwin_hotkeys
         try:
-            from .service_launcher import find_service_pids
+            from tuxtalk.service_launcher import find_service_pids
             if not kwin_hotkeys.should_claim() or not find_service_pids():
                 return None
         except Exception as e:

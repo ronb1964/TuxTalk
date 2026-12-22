@@ -17,7 +17,7 @@ to terminate, so signalling a process that is still starting would kill it.
 import os
 import signal
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from tuxtalk.apps.running_programs import own_pids
 
 logger = setup_logger(__name__)
@@ -30,7 +30,7 @@ def pidfile_path():
     """Where the open Preferences window keeps its pid: the private runtime
     folder, or its fallback (single_instance). Raises OSError when there's
     neither; callers treat that as no pidfile."""
-    from .single_instance import runtime_dir
+    from tuxtalk.single_instance import runtime_dir
     return os.path.join(runtime_dir(), "talktype-prefs.pid")
 
 
@@ -73,7 +73,7 @@ def is_prefs_argv(argv) -> bool:
     (service_launcher.interpreter_target): a pidfile left by a crashed
     Preferences can name a PID another program has since, and FRONT's and
     CLOSE's default action ends a process."""
-    from .service_launcher import interpreter_target
+    from tuxtalk.service_launcher import interpreter_target
     return interpreter_target(list(argv)) in (("module", "tuxtalk.prefs"),
                                               ("module", "talktype.prefs"))
 
@@ -87,7 +87,7 @@ def is_prefs_pid(pid) -> bool:
     """
     if pid <= 0:
         return False
-    from .service_launcher import read_argv
+    from tuxtalk.service_launcher import read_argv
     argv = read_argv(pid)       # None: gone (or not ours to inspect): never signal it
     return bool(argv) and is_prefs_argv(argv)
 
@@ -143,7 +143,7 @@ def bring_to_front(pid, tab=None):
         if tab:
             # Whole or not at all: the window reads it the moment the signal
             # comes, and a second request may be writing it just then.
-            from .config import write_text_atomic
+            from tuxtalk.config import write_text_atomic
             write_text_atomic(_tab_request_path(), tab, keep_backup=False)
         else:
             os.remove(_tab_request_path())        # don't act on a stale request
@@ -166,7 +166,7 @@ def ask_to_close(wait_s) -> bool:
     it. Never this process's own window. It sleeps: never on a GTK main
     thread."""
     import time
-    from .service_launcher import HeldProcess
+    from tuxtalk.service_launcher import HeldProcess
     pid, can_close = _read_pidfile()
     if pid is None or pid == os.getpid():
         return True

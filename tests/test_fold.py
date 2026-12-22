@@ -11,8 +11,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from tuxtalk.wake import words as wake_words  # noqa: E402
-from tuxtalk.prefs_dictation import DictationTab  # noqa: E402
-from tuxtalk.prefs_indicator import IndicatorSettings  # noqa: E402
+from tuxtalk.prefs.dictation import DictationTab  # noqa: E402
+from tuxtalk.prefs.indicator import IndicatorSettings  # noqa: E402
 from tuxtalk.ui_style import Fold  # noqa: E402
 
 

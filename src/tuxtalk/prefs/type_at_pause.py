@@ -8,13 +8,13 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 import sounddevice as sd
 
-from . import mic_stream
-from .chunk_meter import PauseTest, level_to_fraction
-from .i18n import tr
+from tuxtalk import mic_stream
+from tuxtalk.chunk_meter import PauseTest, level_to_fraction
+from tuxtalk.i18n import tr
 from tuxtalk.sound.mic_test import MicReopen, SegmentedVUMeter
-from .logger import setup_logger
-from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
-from .voice_detector import Unavailable
+from tuxtalk.logger import setup_logger
+from .tab import Tab, dropdown, fold, setting, show_all_of, tip_label
+from tuxtalk.voice_detector import Unavailable
 
 logger = setup_logger(__name__)
 
@@ -153,7 +153,7 @@ class TypeAtPause(Tab):
         """Whether the speech model runs on the processor with the settings
         in this window: Device set to it, or Parakeet with Device on CUDA
         (recommend.effective_device)."""
-        from .recommend import effective_device
+        from tuxtalk.recommend import effective_device
         return effective_device(self.config.get("model", ""),
                                 self.config.get("device", "cpu")) == "cpu"
 

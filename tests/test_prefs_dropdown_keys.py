@@ -14,7 +14,7 @@ import pytest
 from gi.repository import Gdk, Gtk
 
 from gtk_text import find
-from tuxtalk import prefs_tab
+from tuxtalk.prefs import tab as prefs_tab
 from tuxtalk.config import Settings
 
 
@@ -123,7 +123,7 @@ def test_ctrl_page_keys_on_a_dropdown_still_change_the_tab(shown, key):
 def _speech(model, device):
     """The real Speech model and Language cards of the Dictation tab, in one
     grid, for an NVIDIA card without CUDA's files and no Vulkan."""
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.speech import SpeechSection
     config = dict(dataclasses.asdict(Settings()), model=model, device=device)
     win = SimpleNamespace(config=config, window=None, cuda_ready=lambda: False,
                           cuda_offered=lambda: True, vulkan_offered=lambda: False)
@@ -139,8 +139,8 @@ def _speech(model, device):
 @pytest.fixture
 def no_setups(monkeypatch):
     """What the dropdowns would start when picked, recorded instead of run."""
-    from tuxtalk.prefs_language import LanguageRow
-    from tuxtalk.prefs_speech import SpeechSection
+    from tuxtalk.prefs.language import LanguageRow
+    from tuxtalk.prefs.speech import SpeechSection
     started = []
     monkeypatch.setattr(SpeechSection, "_update_recommended_row", lambda self, model: None)
     monkeypatch.setattr(SpeechSection, "_set_up_large_v3",

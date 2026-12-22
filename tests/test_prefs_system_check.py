@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk.prefs_system_check import SystemCheck
+from tuxtalk.prefs.system_check import SystemCheck
 from tuxtalk.ui_style import Fold
 
 
