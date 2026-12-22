@@ -31,9 +31,9 @@ import commit_size
 # Paths that are the app itself: a change here can change what users see.
 CODE = ("src/tuxtalk/*", "gnome-extension/*")
 # What users read, wherever it lives. Changing only these needs no Docs line.
-# Help's pages and examples, not its code: modules move into help/ too.
+# Help's pages and examples, not its code, which is in help/ too.
 DOCS = ("CHANGELOG.md", "README.md", "docs/*.html", "io.github.ronb1964.TuxTalk.appdata.xml",
-        "src/tuxtalk/help/*.txt", "src/tuxtalk/help/*.toml", "src/tuxtalk/help_text.py",
+        "src/tuxtalk/help/pages/*", "src/tuxtalk/help_text.py",
         "src/tuxtalk/help_pages.py", "src/tuxtalk/commands_reference.py")
 _DOCS_LINE = re.compile(r"^docs:[ \t]*(.*)$", re.IGNORECASE | re.MULTILINE)
 _NONE = re.compile(r"none\b[\s,:;-]*(.*)", re.IGNORECASE)
