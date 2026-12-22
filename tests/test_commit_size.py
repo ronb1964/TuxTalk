@@ -1,0 +1,97 @@
+"""The commit size check (.githooks/commit_size.py), run by the commit hook
+on commits staged in a small repository of its own: past 20 files a commit
+gets a warning, unless it is marked Moves-only and holds only moves, which
+the check confirms."""
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from git_repo import ENV, edit, git, make_repo
+
+HOOK = Path(__file__).resolve().parent.parent / ".githooks" / "docs_in_commit.py"
+MARKED = ("Move the garden's beds into garden/\n\n"
+          "Docs: none, modules moved into folders\nMoves-only: yes\n")
+
+FILES = {
+    "src/tuxtalk/__init__.py": '"""TuxTalk."""\n',
+    "src/tuxtalk/config.py": "APP_ID = 'tuxtalk'\n",
+    "src/tuxtalk/garden_beds.py": (
+        '"""The beds."""\nfrom . import config\n\n\n'
+        "def build(size):\n    return config.APP_ID * size\n"),
+    "src/tuxtalk/porch.py": (
+        '"""The porch."""\nimport sys\n\nfrom . import config, garden_beds\n\n\n'
+        "def menu():\n    # garden_beds.build makes the tab\n"
+        "    return garden_beds.build(2), config.APP_ID, sys.argv\n"),
+    "tests/test_garden_beds.py": (
+        "def test_build(monkeypatch):\n"
+        '    monkeypatch.setattr("tuxtalk.garden_beds.config.APP_ID", "x")\n'),
+    "tests/code_health_baseline.json": '{"garden_beds.py::build": 1}\n',
+}
+
+
+@pytest.fixture
+def repo(tmp_path):
+    return make_repo(tmp_path, FILES)
+
+
+def _move(repo):
+    """garden_beds moved into garden/ by hand: the file renamed, its
+    folder's __init__.py, and every line that names it rewritten."""
+    (repo / "src/tuxtalk/garden").mkdir()
+    git(repo, "mv", "src/tuxtalk/garden_beds.py", "src/tuxtalk/garden/beds.py")
+    (repo / "src/tuxtalk/garden/__init__.py").write_text('"""The garden."""\n')
+    edit(repo, "src/tuxtalk/garden/beds.py", "from . import config", "from .. import config")
+    edit(repo, "src/tuxtalk/porch.py", "from . import config, garden_beds",
+         "from . import config\nfrom .garden import beds")
+    edit(repo, "src/tuxtalk/porch.py", "garden_beds.build", "beds.build", count=2)
+    edit(repo, "tests/test_garden_beds.py", "tuxtalk.garden_beds",
+         "tuxtalk.garden.beds")
+    edit(repo, "tests/code_health_baseline.json", "garden_beds.py", "garden/beds.py")
+
+
+def _check(repo, message):
+    git(repo, "add", "-A")
+    (repo / "message").write_text(message)
+    return subprocess.run([sys.executable, HOOK, repo / "message"], cwd=repo, env=ENV,
+                          capture_output=True, text=True, check=False)
+
+
+def test_a_commit_that_only_moves_a_module_passes(repo):
+    _move(repo)
+    checked = _check(repo, MARKED)
+    assert checked.returncode == 0, checked.stderr
+
+
+@pytest.mark.parametrize("path, old, new, why", [
+    ("src/tuxtalk/porch.py", "beds.build(2)", "beds.build(3)", "more than the moved"),
+    ("src/tuxtalk/porch.py", "import sys\n", "import os\nimport sys\n", "load other modules"),
+    ("src/tuxtalk/garden/beds.py", "from .. import config", "from .. import config as c",
+     "bind new names"),
+    ("tests/code_health_baseline.json", ": 1}", ": 2}", "more than the moved"),
+])
+def test_a_marked_commit_that_changes_more_is_refused(repo, path, old, new, why):
+    """A number raised in a baseline, a new import or a changed call hides
+    among hundreds of renamed lines, so the mark has to be checked."""
+    _move(repo)
+    edit(repo, path, old, new)
+    checked = _check(repo, MARKED)
+    assert checked.returncode == 1 and path in checked.stderr and why in checked.stderr
+
+
+def test_a_new_file_or_no_move_at_all_is_refused(repo):
+    _move(repo)
+    (repo / "src/tuxtalk/garden/sounds.py").write_text("VOLUME = 1\n")
+    assert "sounds.py is new" in _check(repo, MARKED).stderr
+    (repo / "src/tuxtalk/garden/sounds.py").unlink()
+    git(repo, "reset", "-q", "--hard")
+    edit(repo, "src/tuxtalk/config.py", "'tuxtalk'", "'TuxTalk'")
+    assert "renames no file" in _check(repo, MARKED).stderr
+
+
+@pytest.mark.parametrize("count, warned", [(20, False), (21, True)])
+def test_past_20_files_an_unmarked_commit_is_warned_about(repo, count, warned):
+    for number in range(count):
+        (repo / f"tests/test_{number}.py").write_text("")
+    checked = _check(repo, "Many tests\n")
+    assert checked.returncode == 0 and ("past about 20" in checked.stderr) is warned

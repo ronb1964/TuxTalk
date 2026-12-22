@@ -166,7 +166,10 @@ check the change against this list:
   or two (RELEASE.md, Step 1b, 4).
 - **Small, focused commits** with a message that says what changed for the
   user and why. A feature lands as a series of commits, each a step that
-  passes the tests, none over about 20 files.
+  passes the tests, none over about 20 files. A commit that only moves
+  files may pass that, marked with a line `Moves-only: yes`:
+  `.githooks/commit_size.py` warns past 20 files and checks that a marked
+  commit holds nothing but the moves and the lines naming the moved files.
 - **No models in git.** A speech, wake-word or AI model is never committed:
   it downloads on first use, as the speech models do. Git keeps every
   version of every file forever, so one model in the history makes every

@@ -4,11 +4,14 @@ with Help, the README or the Voice Commands list out of date because those
 were left for a check before the build."""
 import importlib.util
 import os
+import sys
 from pathlib import Path
 
 import pytest
 
 HOOKS = Path(__file__).resolve().parent.parent / ".githooks"
+# It imports commit_size from its own folder, as the hook running it there does.
+sys.path.insert(0, str(HOOKS))
 _spec = importlib.util.spec_from_file_location("docs_in_commit", HOOKS / "docs_in_commit.py")
 check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check)
@@ -23,6 +26,7 @@ def test_a_change_to_the_app_without_a_docs_line_is_refused():
 @pytest.mark.parametrize("staged", [
     ["gnome-extension/talktype@ronb1964.github.io/extension.js"],
     ["src/tuxtalk/fonts/tuxtalk-emoji.txt", APP],
+    ["src/tuxtalk/help/outline.py"],              # code moved into Help's folder
 ])
 def test_the_gnome_extension_and_every_app_file_count(staged):
     assert check.problem("Change\n", staged)
