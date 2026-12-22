@@ -70,6 +70,7 @@ BRAIN = frozenset({
     "tuxtalk.spanish_marks",
     "tuxtalk.spoken_numbers",
     "tuxtalk.spoken_quotes",
+    "tuxtalk.text_language",
     "tuxtalk.undo",
     "tuxtalk.voice_detector",
     "tuxtalk.voice_edit_rules",
