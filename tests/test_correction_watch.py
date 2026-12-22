@@ -289,7 +289,7 @@ def watch(monkeypatch, tmp_path):
     as *text*; returns what was offered, the settings and the text to change."""
     from types import SimpleNamespace
 
-    from tuxtalk import atspi_helper, config, focused_window, last_dictation, remember_note
+    from tuxtalk import atspi_helper, config, focused_window, last_dictation
     from tuxtalk import live_settings as live
     from tuxtalk import recording_state as rs
     from tuxtalk import vocabulary
@@ -305,33 +305,32 @@ def watch(monkeypatch, tmp_path):
     monkeypatch.setattr(atspi_helper, "text_around_cursor",
                         lambda chars, focused_app=None: (text["now"], ""))
     monkeypatch.setattr(vocabulary, "existing_fix", lambda phrase: None)
-    monkeypatch.setattr(remember_note, "offer", offered.append)
     return SimpleNamespace(offered=offered, settings=settings, text=text)
 
 
 def test_a_corrected_dictation_is_offered_once(watch):
-    cw.check_last_dictation()
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == [[cw.Correction("cooper netties", "Kubernetes")]]
 
 
 def test_nothing_is_offered_with_the_setting_off(watch):
     watch.settings.offer_to_remember = False
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == []
 
 
 def test_nothing_is_offered_in_another_window(watch):
     """The fix might be text that only looks like the dictation."""
     watch.text["same"] = None
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == []
 
 
 def test_nothing_is_offered_when_dictating_in_german_only(watch):
     """The list that tells a name from an everyday word is English."""
     watch.settings.language, watch.settings.language_mode = "de", "manual"
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == []
 
 
@@ -343,13 +342,13 @@ def test_a_name_fixed_at_the_end_with_words_typed_after_it_is_offered_alone(watc
     monkeypatch.setattr(rs.state, "last_message", message)
     monkeypatch.setattr(last_dictation, "on_screen", lambda: END_TYPED)
     watch.text["now"] = "Hi Bob. Send the report to Kubernetes. Thanks"
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == [[cw.Correction("cooper netties", "Kubernetes")]]
 
 
 def test_a_declined_fix_isnt_offered_again(watch):
     cw.decline(cw.Correction("cooper netties", "Kubernetes"))
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == []
 
 
@@ -425,7 +424,7 @@ def test_the_declined_list_is_this_users_alone(watch, tmp_path):
 
 def test_an_unreadable_declined_list_offers_nothing_and_says_why(watch, tmp_path, caplog):
     (tmp_path / cw.DECLINED_FILE).write_bytes(b"\xff\xfe not text")
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == [] and "declined fixes" in caplog.text
 
 
@@ -438,7 +437,7 @@ def test_a_dictation_typed_while_reading_isnt_taken_for_a_fix(watch, monkeypatch
         monkeypatch.setattr(rs.state, "last_message", rs.Message())
         return watch.text["now"], ""
     monkeypatch.setattr(atspi_helper, "text_around_cursor", read_meanwhile)
-    cw.check_last_dictation()
+    cw.check_last_dictation(watch.offered.append)
     assert watch.offered == []
 
 

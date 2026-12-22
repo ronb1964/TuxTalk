@@ -396,13 +396,14 @@ def worth_offering(correction) -> bool:
             and vocabulary.existing_fix(correction.heard) != correction.meant)
 
 
-def check_last_dictation() -> None:
+def check_last_dictation(offer) -> None:
     """Look once at the last dictation, if the focus is still on the window it
-    went to, and offer to remember the words the user corrected in it. Run on
-    a thread of its own as a recording starts: it reads over D-Bus. A problem
-    is logged, never raised: nothing would catch it on that thread."""
+    went to, and hand the words the user corrected in it to *offer*, which
+    offers to remember them (remember_note.offer). Run on a thread of its own
+    as a recording starts: it reads over D-Bus. A problem is logged, never
+    raised: nothing would catch it on that thread."""
     try:
-        _check_last_dictation()
+        _check_last_dictation(offer)
     except Exception as e:
         logger.warning(f"Couldn't look for a corrected word ({type(e).__name__})")
 
@@ -418,7 +419,7 @@ def _first_look(message) -> bool:
     return True
 
 
-def _check_last_dictation():
+def _check_last_dictation(offer):
     """check_last_dictation's work."""
     from . import recording_state as rs
     message = rs.state.last_message
@@ -429,8 +430,7 @@ def _check_last_dictation():
         return
     logger.info(f"The last dictation was corrected by hand ({len(fixes)} fixes); offering "
                 "to remember the fixes")
-    from . import remember_note
-    remember_note.offer(fixes)
+    offer(fixes)
 
 
 def dictating_in_english() -> bool:

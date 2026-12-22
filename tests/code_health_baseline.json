@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 148,
-  "import_inside": 906,
+  "import_inside": 903,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -53,7 +53,6 @@
   "combo_keys.py",
   "compositor_focus.py",
   "control.py",
-  "correction_watch.py",
   "ctrl_kept.py",
   "cuda_preload.py",
   "dbus_service.py",
@@ -75,7 +74,6 @@
   "parakeet_engine.py",
   "recommend.py",
   "recording.py",
-  "remember_note.py",
   "secure_input.py",
   "send_countdown.py",
   "tray_instance.py",

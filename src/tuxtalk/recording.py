@@ -25,6 +25,7 @@ from . import (
     keyboard_grab,
     mic_stream,
     notices,
+    remember_note,
     send_countdown,
     silence,
     tray_link,
@@ -486,8 +487,8 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
     type_at_pause.arm_chunker(rec)
     rec.message.look_for_password()
     focused_window.wake_text_reading()
-    threading.Thread(target=correction_watch.check_last_dictation, daemon=True,
-                     name="tt-corrections").start()
+    threading.Thread(target=correction_watch.check_last_dictation, args=(remember_note.offer,),
+                     daemon=True, name="tt-corrections").start()
     pause_media_players()
     rec.start_beep = beeps.beep(beeps_on, *START_BEEP)
     if notify_on:

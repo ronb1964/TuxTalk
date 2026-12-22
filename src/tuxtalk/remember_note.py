@@ -9,6 +9,7 @@ newer note, it goes, to be offered again the next time it's corrected:
 someone who can't reach the buttons declines nothing. It floats low over
 the active window without taking the keyboard (floating_note).
 """
+from . import correction_watch
 from .floating_note import FloatingNote, gtk_if_it_floats
 from .i18n import tr
 from .logger import setup_logger
@@ -59,7 +60,6 @@ def answer(corrections, remember: bool | None) -> bool:
     nothing, so they're offered again the next time they're corrected.
     False when the fixes couldn't be saved (a full disk), which the screen
     says."""
-    from . import correction_watch
     if remember is None:
         return True
     if not remember:
@@ -107,8 +107,7 @@ def _show_now(corrections, report):
         logger.info("Not offering to remember the fix: no X display, so the note would take "
                     "the keyboard")
         return False
-    from .correction_watch import worth_offering
-    corrections = [fix for fix in corrections if worth_offering(fix)]
+    corrections = [fix for fix in corrections if correction_watch.worth_offering(fix)]
     if corrections:
         _note.show(*_build(corrections, Gtk), report)
     return False
