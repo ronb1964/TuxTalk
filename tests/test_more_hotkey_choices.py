@@ -13,7 +13,7 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import (cosmic_hotkeys, delivery_notices, focused_window, gnome_hotkeys,
+from tuxtalk import (after_words, cosmic_hotkeys, delivery_notices, focused_window, gnome_hotkeys,
                      keyboard_layout, modifier_hotkeys, send_countdown, virtual_keyboard,
                      x11_hotkeys)
 from tuxtalk import hotkey_claims
@@ -758,7 +758,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append((title, body)))
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
     if enter == "said":
-        pipeline.press_said("ENTER", None)
+        after_words.press_said("ENTER", None)
         assert notes == [delivery_notices.key_not_pressed("ENTER")]
         assert notes[0][0] == "Enter not pressed: a dictation key stayed down"
     else:

@@ -6,7 +6,7 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW, QueuedWorker, esc
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
-from tuxtalk import (delivery, dictation_worker, keyboard_output, pipeline,
+from tuxtalk import (after_words, delivery, dictation_worker, keyboard_output,
                      send_countdown, type_at_pause)
 from tuxtalk import recording_state as rs
 
@@ -116,7 +116,7 @@ def test_esc_partway_through_a_dictation_brings_no_paste_it_notice(monkeypatch):
     monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
     message = rs.Message()
     message.cancelled = True
-    pipeline._after_the_words("partial", "", "ENTER", " ", None, False, "type", message)
+    after_words.after_delivery("partial", "", "ENTER", " ", None, False, "type", message)
     assert told == []
 
 

@@ -20,7 +20,7 @@ from tuxtalk import last_dictation
 from tuxtalk import recording as capture
 from tuxtalk import delivery
 from tuxtalk import type_at_pause
-from tuxtalk import dictation_worker
+from tuxtalk import after_words, dictation_worker
 from tuxtalk import pipeline as dictation_pipeline
 from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk import service_tick
@@ -482,7 +482,7 @@ def test_esc_during_the_context_pass_presses_no_enter(pipeline, monkeypatch):
     meanwhile: the Enter still went out and sent the message."""
     texts, typed, _ = pipeline
     pressed = []
-    monkeypatch.setattr(dictation_pipeline, "press_said", lambda *a, **k: pressed.append(a))
+    monkeypatch.setattr(after_words, "press_said", lambda *a, **k: pressed.append(a))
     texts.extend(["we meet.", "press center.", "we meet. Press enter."])
     esc_during_the_context_pass(monkeypatch, texts)
     type_chunk(frames_of(speech(1.0)), "middle")
@@ -1395,7 +1395,7 @@ def test_period_at_the_end_never_leaves_it_off_a_phrase_a_key_said_ends(
     monkeypatch.setattr(live, "no_final_period", True)
     texts, typed, _ = pipeline
     pressed = []
-    monkeypatch.setattr(dictation_pipeline, "press_said", lambda *a, **k: pressed.append(a[0]))
+    monkeypatch.setattr(after_words, "press_said", lambda *a, **k: pressed.append(a[0]))
     texts.extend([f"see you at noon. Press {key}.", "bye."])
     type_chunk(frames_of(speech(1.0)), "middle")
     type_chunk(frames_of(speech(1.0)), "last")

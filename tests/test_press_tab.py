@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from tuxtalk import libei_ctypes
-from tuxtalk import pipeline
+from tuxtalk import after_words, pipeline
 from tuxtalk import engine
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
@@ -224,7 +224,7 @@ def test_four_spaces_kept_back_by_a_stuck_key_say_so(monkeypatch):
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "com.anthropic.Claude")
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: "key_held")
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append((title, body)))
-    pipeline.press_said("TAB", None)
+    after_words.press_said("TAB", None)
     assert notes == [delivery_notices.key_not_pressed("TAB")]
 
 
@@ -245,6 +245,6 @@ def test_four_spaces_said_alone_are_their_own_undo_record(monkeypatch):
     monkeypatch.setattr(focused_window, "destination",
                         lambda: focused_window.Destination("com.anthropic.Claude", None, False))
     monkeypatch.setattr(focused_window, "look", lambda: ("com.anthropic.Claude", None))
-    pipeline.press_said("TAB", None)
+    after_words.press_said("TAB", None)
     assert rs.state.last_inserted_text == "    "
     assert rs.state.last_inserted_window == "com.anthropic.Claude"

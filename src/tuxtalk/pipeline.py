@@ -1,8 +1,8 @@
 """The dictation pipeline: from a recording's audio to text in the focused
 window. Transcribe, drop what isn't speech, run what was said as a command
 ("undo that", "press enter", "edit that") or shape it into text, type it,
-then press the key said after it or send it automatically. Type at pause
-runs each phrase through here too (type_at_pause.py)."""
+then press the key said after it or send it automatically (after_words.py).
+Type at pause runs each phrase through here too (type_at_pause.py)."""
 import functools
 import re
 import time
@@ -10,9 +10,9 @@ import time
 import numpy as np
 
 from . import (
+    after_words,
     beeps,
     delivery,
-    delivery_notices,
     dictation_text,
     dictation_worker,
     engine,
@@ -43,14 +43,14 @@ from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
-from .chunk_text import carry_question, engine_period, hold_back_boundary
+from .chunk_text import carry_question, hold_back_boundary
 from .dictation_job import Capitals, Job, Words
 from .i18n import tr
-from .key_commands import auto_send, ends_unfinished, split_key_command
+from .key_commands import ends_unfinished, split_key_command
 from .language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK, plain_for_app, without_french_spaces
-from .window_classes import app_kind, tab_may_send, why_no_automatic_enter
+from .window_classes import app_kind
 
 logger = setup_logger(__name__)
 
@@ -58,65 +58,6 @@ logger = setup_logger(__name__)
 def _shortened(text, limit):
     """*text* cut to *limit* characters for a notification, with … if cut."""
     return f"{text[:limit]}{'…' if len(text) > limit else ''}"
-
-
-def press_said(key: str, chunk_role, after_words: bool = False, message=None) -> None:
-    """Press the key said at the end of a dictation ("press enter"). In Type
-    at pause that ends the message, and what's said next starts afresh; not
-    pressed (a key stuck down), the message is still in the box, to carry
-    on in and for "edit that" to reach whole. In Claude Desktop "press tab"
-    types four spaces, as a tab said mid-sentence does there: its Tab key
-    jumps to the Send button, and the next space typed would press it; after
-    words, they go where the Tab would. A password field there gets the
-    real Tab: spaces would be refused.
-
-    *after_words*: words of *message* (the recording's) were delivered
-    first, or tried, and the key goes only where they went, and only if all
-    of them did (send_countdown.press_where_sent), as an automatic Enter
-    does. Said alone it goes wherever the focus is: people type a password
-    by hand, then say "press enter" to log in; Esc a moment before stops it
-    at its first key (keyboard_output.until_cancelled), and says so itself."""
-    why = f'said "press {key.lower()}"'
-    if (key == "TAB" and tab_may_send(focused_window.window_class())
-            and not focused_window.is_password()):
-        if after_words:
-            outcome = send_countdown.type_where_sent("    ", key, message,
-                                                     delivery.type_onto_dictation)
-        else:
-            # Not onto the last dictation's undo record: that may be in
-            # another window, and "undo that" here would count its text.
-            with keyboard_output.until_cancelled(message):
-                outcome = delivery.inject_text("    ", "type")
-        if outcome not in (None, "ok", "cancelled"):
-            logger.warning(f"Tab not typed as four spaces ({outcome})")
-            if outcome == "key_held":
-                notify_module.notify(*delivery_notices.key_not_pressed(key))
-        return
-    if after_words:
-        pressed = send_countdown.press_where_sent(key, why, message, delivery.press_key)
-    else:
-        with keyboard_output.until_cancelled(message):
-            pressed = delivery.press_key(key, why)
-    if pressed and chunk_role is not None:
-        type_at_pause.start_afresh(message)
-
-
-def _after_the_words(outcome: str, said: str, press: str, space: str, chunk_role,
-                     beeps_on: bool, injection_mode: str, message) -> None:
-    """What follows a dictation's words, by delivery.inject_text's *outcome*: a
-    notice when they didn't all go in; else the key *said* after them, or
-    the automatic send's Enter when *press*. *space* is the auto-space left
-    off before the key."""
-    if outcome == "cancelled" or (outcome == "partial" and message.cancelled):
-        return              # Esc said so itself (recording.cancel_finishing)
-    if outcome in delivery_notices.NOTICES:
-        notices.report_undelivered(outcome, beeps_on)
-    elif said:
-        press_said(said, chunk_role, after_words=True, message=message)
-    elif press:
-        delivery.send_automatically(space, injection_mode, message)
-        if chunk_role is not None:
-            type_at_pause.start_afresh(message)
 
 
 def _languages(language: str | None) -> frozenset[str]:
@@ -341,7 +282,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bo
     # The AI can change what a sentence means ("under a van" made formal
     # came out "under the influence"), so a rewrite is never sent before the
     # user has read it: no automatic Enter. A key said with the tone is theirs.
-    key = ("", "", "") if tone and not said else _key_to_press(raw, said, job)
+    key = ("", "", "") if tone and not said else after_words.key_to_press(raw, said, job)
     if _nothing_to_type(raw, said, in_password, job):
         return False
     carried = rs.state.continue_mid_sentence
@@ -382,7 +323,7 @@ def _tone_on_screen(tone: str, said: str, job: Job) -> None:
             and voice_edit.edit_last_dictation(tone, job.beeps_on, job.injection_mode,
                                                job.message)
             and said and not job.message.cancelled):
-        press_said(said, job.chunk_role, after_words=True, message=job.message)
+        after_words.press_said(said, job.chunk_role, after_words=True, message=job.message)
 
 
 def _nothing_to_type(raw: str, said: str, in_password: bool, job: Job) -> bool:
@@ -392,7 +333,7 @@ def _nothing_to_type(raw: str, said: str, in_password: bool, job: Job) -> bool:
     but its grid closed before it ran, or a "click" and a name named
     nothing (the words aren't seen by the AI either)."""
     if said and not raw.strip():
-        _press_alone(said, in_password, job)
+        after_words.press_alone(said, in_password, job)
         return True
     if in_password:
         notices.password_field_refused(job.beeps_on)
@@ -758,31 +699,6 @@ _BREAK_OR_SPACE = f"(?:{re.escape(LINE_BREAK)}| )*"
 _RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.DOTALL)
 
 
-def _ending_language(job: Job) -> str:
-    """The language whose words a cut-off dictation ends on: the one Whisper
-    heard, else the voice commands'. English said with German commands set
-    ends on English's "an" ("Please send me an"), which German's list leaves
-    out for its separable verbs."""
-    heard = next(iter(job.heard), "") if len(job.heard) == 1 else ""
-    return heard or live.command_language
-
-
-def _key_to_press(raw: str, said: str, job: Job):
-    """(key to press after the words, the "and" they were cut off on, the
-    "and" the automatic send was held back by: only where it would have
-    sent). "... press enter" types the words, then a real Enter that sends
-    the message or runs the command; "... press tab" moves on to the next
-    box (key_commands.py). Or Enter every time, when "Send each dictation
-    automatically" is on, but only at the end of the recording, not each
-    phrase of Type at pause."""
-    if said or not live.press_enter_after or job.chunk_role == "middle":
-        return said, "", ""
-    why_not = why_no_automatic_enter(focused_window.acts_as(focused_window.window_class()))
-    sending, cut_off = auto_send(raw, why_not, _ending_language(job))
-    # Only where it would have sent does a cut-off say why it wasn't.
-    return ("ENTER" if sending else ""), cut_off, ("" if why_not else cut_off)
-
-
 def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     """dictation_text.prepare_text for *raw*, with the live settings and
     whether it carries on the last sentence. Text prepared ends that
@@ -790,7 +706,7 @@ def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     before; only no text at all leaves it open."""
     text = dictation_text.prepare_text(raw, job.smart_quotes, auto_period, job.auto_space,
                                        app_kind=kind, ai=ai, whole=job.chunk_role is None,
-                                       settings=live, continues=_continues_sentence,
+                                       settings=live, continues=after_words.continues_sentence,
                                        after_comma=job.capitals.after_comma,
                                        carry_on=job.capitals.carrying_on,
                                        languages=job.languages, heard=job.heard,
@@ -802,18 +718,9 @@ def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     return text
 
 
-def _continues_sentence() -> bool:
-    """Whether this dictation carries on the sentence the last one left
-    unfinished (it ended on "and", or undo took back its end): not when it
-    goes to another window, where it's a new sentence (a message after
-    "meet me at noon and" in KWrite mustn't begin with a small letter)."""
-    return (rs.state.continue_mid_sentence
-            and not keyboard_output.not_where_typed(focused_window.window_class()))
-
-
 def _shape_text(raw: str, said: str, key, job: Job):
     """The words as they'll be typed (Words); None when a phrase is only a
-    correction cue, held for the next one. *key* is _key_to_press's answer."""
+    correction cue, held for the next one. *key* is after_words.key_to_press's answer."""
     press, cut_off, held_back = key
     # Normalize text (voice commands, punctuation, spacing), plainer for a
     # terminal or code editor.
@@ -863,20 +770,6 @@ def _end_of_sentence(words: Words, audio_f32, job: Job) -> Words:
         return words
     return words._replace(text=type_at_pause.end_sentence(words.text, words.raw, job.message,
                                                           audio_f32, job.language))
-
-
-def _press_alone(said: str, in_password: bool, job: Job) -> None:
-    """Only "press enter" or "press tab" was said: press it. Where the words
-    went, and only if all of them did, a phrase refused for a password field
-    too (even the first: an earlier draft in the box isn't the message);
-    unless it's into the password field there now (a login): a field the
-    recording found earlier says nothing about this window."""
-    if job.chunk_role != "middle":
-        beeps.beep(job.beeps_on, *READY_BEEP)
-    logging_in = in_password and focused_window.is_password()
-    said_before = job.message.has_words or job.message.password_seen
-    press_said(said, job.chunk_role, after_words=said_before and not logging_in,
-               message=job.message)
 
 
 def _tell_done(text: str, job: Job) -> None:
@@ -930,15 +823,15 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         last_dictation.unsay(job.message, said_before)
     last_dictation.remember_shown(rs.state.last_inserted_text, chunked, outcome == "ok",
                                   job.message)
-    job.message.ends_on = ends_unfinished(words.raw, _ending_language(job))
+    job.message.ends_on = ends_unfinished(words.raw, after_words.ending_language(job))
     if outcome == "ok":
-        _keep_for_the_sentence(words, text, audio_f32, job)
-    _after_the_words(outcome, words.said, words.press, words.space_left_off, job.chunk_role,
-                     job.beeps_on, job.injection_mode, job.message)
+        after_words.keep_for_the_sentence(words, text, audio_f32, job)
+    after_words.after_delivery(outcome, words.said, words.press, words.space_left_off,
+                               job.chunk_role, job.beeps_on, job.injection_mode, job.message)
     if outcome == "ok" and words.held_back:
         send_countdown.say_held_back(words.held_back, job.message)
     if outcome == "ok":
-        _carry_on_after(words, text, audio_f32, job)
+        after_words.carry_on_after(words, text, audio_f32, job)
     if live.usage_stats and not job.message.cancelled:
         # After typing, so saving the counts never delays the text.
         # Counts only (words, seconds dictating); see stats.py. A correction
@@ -947,42 +840,6 @@ def _deliver(words: Words, audio_f32, job: Job) -> str:
         record(count_words(text), len(audio_f32) / engine.SAMPLE_RATE,
                taken_back=count_words(words.taken_back))
     return outcome
-
-
-def _keep_for_the_sentence(words: Words, text: str, audio_f32, job: Job) -> None:
-    """A Type at pause phrase went in, and its sentence goes on: the engine
-    hears all of it for its final mark (type_at_pause.keep_sentence_audio).
-    Kept before the key said after it is pressed: an Enter or Tab that goes
-    begins the next message (type_at_pause.start_afresh), and one that
-    doesn't (Claude Desktop's four spaces for Tab, a key that failed)
-    leaves this phrase in the sentence."""
-    if job.chunk_role == "middle" and (
-            words.held_mark is not None
-            or not text.rstrip().endswith(type_at_pause.SENTENCE_ENDS)):
-        type_at_pause.keep_sentence_audio(job.message, audio_f32)
-
-
-def _carry_on_after(words: Words, text: str, audio_f32, job: Job) -> None:
-    """The words went in: how the next phrase or dictation carries on from
-    them. Not before: one cut off on "and" that Esc kept out would make the
-    next begin in lowercase."""
-    if words.cut_off:
-        rs.state.continue_mid_sentence = True
-    if job.chunk_role == "middle" and not live.chunk_context_marks and not words.press:
-        # Without the context pass the engine's own mark decides: after
-        # a comma or none, the next chunk carries on lowercase.
-        rs.state.continue_mid_sentence = not text.rstrip().endswith(type_at_pause.SENTENCE_ENDS)
-    if words.held_mark is not None:
-        # Only the end of the phrase is kept, a copy, so the rest of it
-        # can go: the engine hears it with the start of the next one to
-        # decide the mark between them.
-        job.message.held_mark = {"mark": words.held_mark,
-                                 "audio": audio_f32[-type_at_pause.context_samples():].copy(),
-                                 "raw": words.raw, "typed": rs.state.last_inserted_text,
-                                 "where": rs.state.last_inserted_where,
-                                 # No mark held: the period, if any, is the auto-period.
-                                 "may_change": (not words.held_mark or engine_period(
-                                     words.text + words.held_mark, words.raw))}
 
 
 def stop_recording(

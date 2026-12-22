@@ -16,7 +16,7 @@ Elsewhere the first word carries on small but for I, an acronym and Your Words.
 import pytest
 
 from dictation_jobs import job
-from tuxtalk import dictation_text, keyboard_output, pipeline, word_cases
+from tuxtalk import after_words, dictation_text, keyboard_output, pipeline, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
@@ -59,7 +59,7 @@ def test_the_dictation_s_language_decides_what_carries_on_small(monkeypatch, lan
     seldom or never a noun ("Dann"); a noun keeps its capital
     (test_a_german_noun_keeps_its_capital_carrying_on)."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
-    monkeypatch.setattr(pipeline, "_continues_sentence", lambda: True)
+    monkeypatch.setattr(after_words, "continues_sentence", lambda: True)
     monkeypatch.setattr(live, "ai_engine", None)
     assert pipeline._prepared(said, job(language), True, "", ai=False) == typed
 
@@ -75,8 +75,8 @@ def test_a_sentence_carries_on_only_in_the_window_it_was_left_in(
     small letter."""
     monkeypatch.setattr(rs.state, "continue_mid_sentence", True)
     monkeypatch.setattr(keyboard_output, "not_where_typed", lambda focused: elsewhere)
-    monkeypatch.setattr(pipeline.focused_window, "window_class", lambda: "kwrite")
-    assert pipeline._continues_sentence() is carries_on
+    monkeypatch.setattr(after_words.focused_window, "window_class", lambda: "kwrite")
+    assert after_words.continues_sentence() is carries_on
 
 
 @pytest.mark.parametrize("said, still_open", [("The cat sat", False), ("", True)])

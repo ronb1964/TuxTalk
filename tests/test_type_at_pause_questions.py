@@ -242,8 +242,8 @@ def test_the_whole_pass_hears_the_phrases_with_no_silence_put_between(pipeline, 
 def test_a_question_sent_with_press_enter_gets_its_question_mark(pipeline, monkeypatch):
     """The main chat case: heard whole, the sentence ends "... Press enter.";
     the key said after it isn't part of it."""
-    from tuxtalk import pipeline as dictation_pipeline
-    monkeypatch.setattr(dictation_pipeline, "press_said", lambda *a, **k: None)
+    from tuxtalk import after_words
+    monkeypatch.setattr(after_words, "press_said", lambda *a, **k: None)
     texts, typed = pipeline
     texts.extend(["don't you think", "it would be smart, press enter.",
                   "don't you think it would be smart",
@@ -358,13 +358,13 @@ def test_a_key_that_doesnt_end_the_message_leaves_the_phrase_in_the_sentence(
     """"don't you think, press tab" in Claude Desktop types four spaces (or
     the Tab didn't go): the message, and its sentence, go on, and the whole
     pass must hear this phrase too. A Tab that went begins the next one."""
-    from tuxtalk import pipeline as dictation_pipeline
+    from tuxtalk import after_words
     texts, typed = pipeline
 
     def press_said(key, chunk_role, after_words=False, message=None):
         if key_goes:
             type_at_pause.start_afresh(message)
-    monkeypatch.setattr(dictation_pipeline, "press_said", press_said)
+    monkeypatch.setattr(after_words, "press_said", press_said)
     texts.extend(["don't you think press tab"])
     type_chunk(frames_of(speech(1.0)), "middle")
     assert bool(rs.state.current.message.sentence_audio) is not key_goes
