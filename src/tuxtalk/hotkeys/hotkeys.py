@@ -24,7 +24,7 @@ from . import (
     modifier_hotkeys,
     uinput_helper,
 )
-from tuxtalk import (
+from . import (
     compose_key,
     noted_keys,
 )

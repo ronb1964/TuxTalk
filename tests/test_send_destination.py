@@ -23,7 +23,7 @@ from tuxtalk.desktop import atspi_helper, compositor_focus, focused_window
 from tuxtalk.service import history, send_countdown
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.tray import dbus_service
-from tuxtalk import noted_keys
+from tuxtalk.hotkeys import noted_keys
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import live_settings as live
 from tuxtalk.hotkeys import keyboard_grab

@@ -20,7 +20,7 @@ from tuxtalk.hotkeys import combo_keys, ctrl_kept, hotkeys, keyboard_grab, modif
 from tuxtalk.output import keyboard_layout, keyboard_output
 from tuxtalk.shortcuts import (cosmic_hotkeys, ctrl_space_clashes, gnome_hotkeys, hotkey_claims,
                                x11_hotkeys)
-from tuxtalk import compose_key, noted_keys
+from tuxtalk.hotkeys import compose_key, noted_keys
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard

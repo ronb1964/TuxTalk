@@ -17,7 +17,7 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import hotkeys, keyboard_grab
 from tuxtalk.audio import mic_stream
 from tuxtalk.sound import microphones
-from tuxtalk import noted_keys
+from tuxtalk.hotkeys import noted_keys
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 

@@ -10,7 +10,7 @@ import pytest
 from conftest import KeyEvent
 from tuxtalk.output import clipboard as cb
 from tuxtalk.hotkeys import keyboard_grab
-from tuxtalk import noted_keys
+from tuxtalk.hotkeys import noted_keys
 from tuxtalk.hotkeys import keyboard_devices
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends

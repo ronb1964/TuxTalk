@@ -33,7 +33,7 @@ import threading
 import time
 from collections import deque, namedtuple
 
-from tuxtalk import compose_key
+from . import compose_key
 from .hotkey_helper import KEY_SPACE, LEFT_CTRL, PROTOCOL, SOCKET_PATH
 from .hotkey_keys import KeyEvent
 from tuxtalk.logger import setup_logger

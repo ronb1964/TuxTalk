@@ -13,7 +13,7 @@ import types
 import pytest
 
 from hotkey_helper_fakes import FakeKeyboard
-from tuxtalk import compose_key, noted_keys
+from tuxtalk.hotkeys import compose_key, noted_keys
 from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import hotkey_helper as hh
 from tuxtalk.hotkeys import hotkeys, keyboard_devices

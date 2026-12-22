@@ -25,8 +25,8 @@ is for.
 - **Hotkeys and the hotkey helper:** `hotkeys/hotkeys.py`, with `hotkeys/hotkey_helper.py` (the
   helper that reads the keyboards), `hotkeys/hotkey_helper_client.py`,
   `hotkeys/modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space: typing waits
-  while they're down), `noted_keys.py` (the keyboards and keys it waits on),
-  `compose_key.py` (a dictation key that's the Compose key),
+  while they're down), `hotkeys/noted_keys.py` (the keyboards and keys it waits on),
+  `hotkeys/compose_key.py` (a dictation key that's the Compose key),
   `hotkeys/secure_input.py`, the desktop hold-backs (`shortcuts/kwin_hotkeys.py`,
   `shortcuts/cosmic_hotkeys.py`, `shortcuts/tiling_hotkeys.py` for Hyprland and Sway,
   `shortcuts/x11_hotkeys.py`) and the first-run test

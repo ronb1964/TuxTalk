@@ -15,7 +15,7 @@ import pytest
 from evdev import InputDevice, ecodes
 
 from conftest import KeyEvent
-from tuxtalk import compose_key, noted_keys
+from tuxtalk.hotkeys import compose_key, noted_keys
 from tuxtalk.service import send_countdown
 from tuxtalk.hotkeys import hotkeys
 from tuxtalk.service import tray_link

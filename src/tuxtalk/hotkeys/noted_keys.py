@@ -1,7 +1,7 @@
 """What the hotkey loop tells typing about the keys: the keyboards it reads
 and which of its dictation keys are modifiers (note), and which keys a grab
 hides from the desktop now (note_hidden). The waits for a held modifier
-(hotkeys/modifier_hotkeys.py) and the Compose key's handling (compose_key.py) read
+(hotkeys/modifier_hotkeys.py) and the Compose key's handling (hotkeys/compose_key.py) read
 them.
 """
 from evdev import ecodes

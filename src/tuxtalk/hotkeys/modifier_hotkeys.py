@@ -3,9 +3,9 @@ dictation key is held with (Left Ctrl of Left Ctrl+Space, Alt of Alt+D).
 
 All are modifiers: a key TuxTalk presses while one is down arrives as a
 shortcut (Ctrl+W closes the tab), and a lone tap of Alt opens an app's menu
-bar. The hotkey loop notes its keyboards and dictation keys (noted_keys.py),
+bar. The hotkey loop notes its keyboards and dictation keys (hotkeys/noted_keys.py),
 and typing asks here before each key whether it must wait, or end a compose
-a Compose dictation key began (compose_key.py); the text beside the cursor
+a Compose dictation key began (hotkeys/compose_key.py); the text beside the cursor
 is read only once they're up too (wait_until_let_go).
 """
 import threading
@@ -13,7 +13,7 @@ import time
 
 from evdev import ecodes
 
-from tuxtalk import compose_key, noted_keys
+from . import compose_key, noted_keys
 from tuxtalk.desktop import focused_window
 from . import ctrl_kept
 from tuxtalk.output import virtual_keyboard

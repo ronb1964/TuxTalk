@@ -24,7 +24,7 @@ from . import (
     send_countdown,
     type_at_pause,
 )
-from tuxtalk import compose_key
+from tuxtalk.hotkeys import compose_key
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from tuxtalk.commands import (

@@ -18,7 +18,7 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_layout, virtual_keyboard
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_hotkeys, x11_hotkeys
-from tuxtalk import compose_key, noted_keys
+from tuxtalk.hotkeys import compose_key, noted_keys
 from tuxtalk.shortcuts import hotkey_claims
 from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES
 from tuxtalk.hotkeys.hotkey_keys import keycode_from_name, track_modifier

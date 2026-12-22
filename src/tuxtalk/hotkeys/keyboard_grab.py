@@ -33,7 +33,7 @@ import time
 
 from evdev import InputDevice, ecodes
 
-from tuxtalk import compose_key, noted_keys
+from . import compose_key, noted_keys
 from . import ctrl_kept, keyboard_devices
 from tuxtalk.service import recording_state as rs
 from .hotkey_keys import MODIFIER_CODES, keys_down
