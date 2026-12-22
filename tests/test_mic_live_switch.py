@@ -19,6 +19,7 @@ import types
 from tuxtalk import service_tick
 from tuxtalk import live_settings as live
 from tuxtalk import recording
+from tuxtalk import microphones
 from tuxtalk import service_signals
 
 
@@ -33,7 +34,7 @@ class TestResolvingTheMic:
     def test_a_changed_mic_is_re_resolved(self, monkeypatch):
         cfg = _cfg(mic="Built-in")
         svc = service_tick.ServiceState(cfg, input_device_idx=3)
-        monkeypatch.setattr(recording, "pick_input_device", lambda name: 7)
+        monkeypatch.setattr(microphones, "pick_input_device", lambda name: 7)
 
         cfg.mic = "Sennheiser"  # what _reload_live_settings does
         svc.refresh_input_device()
@@ -45,7 +46,7 @@ class TestResolvingTheMic:
         cfg = _cfg(mic="Built-in")
         svc = service_tick.ServiceState(cfg, input_device_idx=3)
         calls = []
-        monkeypatch.setattr(recording, "pick_input_device",
+        monkeypatch.setattr(microphones, "pick_input_device",
                             lambda name: calls.append(name) or 7)
 
         svc.refresh_input_device()
@@ -61,7 +62,7 @@ class TestResolvingTheMic:
         def boom(name):
             raise RuntimeError("no such device")
 
-        monkeypatch.setattr(recording, "pick_input_device", boom)
+        monkeypatch.setattr(microphones, "pick_input_device", boom)
 
         cfg.mic = "Unplugged USB"
         svc.refresh_input_device()
@@ -74,7 +75,7 @@ class TestTheNextDictationUsesIt:
         """End to end through the tick both backends share."""
         monkeypatch.setattr(live, "config_file_changed", lambda: False)
         monkeypatch.setattr(live, "commands_file_changed", lambda: False)
-        monkeypatch.setattr(recording, "pick_input_device", lambda name: 7)
+        monkeypatch.setattr(microphones, "pick_input_device", lambda name: 7)
 
         cfg = _cfg(mic="Built-in")
         svc = service_tick.ServiceState(cfg, input_device_idx=3)

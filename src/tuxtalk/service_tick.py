@@ -15,6 +15,7 @@ from . import (
     keyboard_grab,
     keyboard_output,
     live_text,
+    microphones,
     mouse_grid,
     pipeline,
     recording,
@@ -119,7 +120,7 @@ class ServiceState:
         if mic == self._resolved_mic:
             return
         try:
-            self.input_device_idx = recording.pick_input_device(mic)
+            self.input_device_idx = microphones.pick_input_device(mic)
             logger.info(f"Microphone changed to {mic!r} (device {self.input_device_idx})")
         except Exception as e:
             logger.warning(f"Could not resolve microphone {mic!r}, keeping current: {e}")
@@ -221,7 +222,7 @@ def _take_wake(cfg, svc: ServiceState, now: float) -> None:
         return          # off, and the listener knows it
     if wake_listener.listener.settings.on and now - svc.wake_device_at >= FOLLOW_DEFAULT_S:
         svc.wake_device_at = now
-        svc.wake_device = recording.follow_system_default(svc.input_device_idx)
+        svc.wake_device = microphones.follow_system_default(svc.input_device_idx)
     if not wake_listener.tick(cfg, svc.wake_device) or rs.state.is_recording:
         return
     rec = recording.start_recording(cfg.beeps, cfg.notify, svc.input_device_idx)

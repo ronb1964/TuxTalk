@@ -125,6 +125,7 @@ from tuxtalk import i18n  # noqa: E402
 # language: set before the modules that build texts as they load.
 i18n.use("en")
 from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
+from tuxtalk import microphones
 from tuxtalk import service_signals
 from tuxtalk import live_settings as live  # noqa: E402
 # The guards every test runs with (desktop_guards: off the user's desktop,
@@ -357,10 +358,10 @@ def _no_voice_edit_put_back_waiting(monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_followed_default_mic(monkeypatch):
     """Start each test without a tracked System Default mic. A test that runs
-    the real _pick_input_device("") records the user's PipeWire default, and
-    start_recording would then record from that instead of the device the
-    next test passes in."""
-    monkeypatch.setattr(recording, "_system_default_mic", None)
+    the real microphones.pick_input_device("") records the user's PipeWire
+    default, and start_recording would then record from that instead of the
+    device the next test passes in."""
+    monkeypatch.setattr(microphones, "_system_default_mic", None)
 
 
 @pytest.fixture(autouse=True)
@@ -932,7 +933,7 @@ def service_main(monkeypatch):
     monkeypatch.setattr(live, "apply", lambda cfg, start_ai=True: done.append(
         "applies the settings" if start_ai else "applies the settings, AI held"))
     monkeypatch.setattr(live, "start_ai", step("starts the AI"))
-    monkeypatch.setattr(recording, "pick_input_device", lambda mic: None)
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: None)
     monkeypatch.setattr(app, "load_custom_commands", lambda: {})
     monkeypatch.setattr(custom_words, "load", lambda: [])
     monkeypatch.setattr(virtual_keyboard, "start", lambda: None)

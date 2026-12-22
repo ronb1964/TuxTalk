@@ -31,6 +31,7 @@ from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import notices as service_notices
 from tuxtalk import recording
+from tuxtalk import microphones
 from tuxtalk import delivery
 from tuxtalk import type_at_pause
 from tuxtalk import dictation_worker
@@ -469,7 +470,7 @@ def test_a_hold_key_press_whose_recording_cant_start_says_the_send_is_held(
     def no_microphone(rec, idx):
         raise OSError("Device unavailable")
     monkeypatch.setattr(recording, "open_input_stream", no_microphone)
-    monkeypatch.setattr(recording, "pick_input_device", lambda mic: 0)
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 0)
     monkeypatch.setattr(recording, "stop_stream_safely", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)

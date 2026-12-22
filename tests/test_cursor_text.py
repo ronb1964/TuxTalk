@@ -9,6 +9,7 @@ from conftest import FakeClock
 from gi.repository import Gio, GLib
 
 from tuxtalk import atspi_helper
+from tuxtalk import microphones
 
 ACTIVE, EDITABLE, FOCUSED, SHOWING = 1 << 1, 1 << 7, 1 << 12, 1 << 25
 # AT-SPI roles (atspi-constants.h)
@@ -532,7 +533,7 @@ def test_a_recording_start_wakes_the_app_with_the_focus(monkeypatch):
     monkeypatch.setattr(focused_window, "wake_text_reading", lambda: woken.append(True))
     monkeypatch.setattr(rs.state, "is_recording", False)
     monkeypatch.setattr(engine, "model", object())
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: idx)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: idx)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr(recording, "pause_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)

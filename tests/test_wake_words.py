@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from tuxtalk import audio_duck, wake_listener, wake_pauses, wake_words
+from tuxtalk import microphones
 from tuxtalk.wake_words import Judge
 
 
@@ -464,12 +465,12 @@ def test_a_dictation_the_wake_word_starts_counts_a_word_said_before_it_could_lis
 
 
 def test_the_wake_word_follows_a_switched_default_microphone(monkeypatch):
-    from tuxtalk import recording, service_tick
+    from tuxtalk import service_tick
     from tuxtalk.settings_schema import Settings
     cfg = Settings(wake_words=True)
     svc = service_tick.ServiceState(cfg, input_device_idx=3)
     monkeypatch.setattr(wake_listener.listener, "settings", wake_listener._Settings(on=True))
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: 7)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: 7)
     handed = []
     monkeypatch.setattr(wake_listener, "tick", lambda cfg, device: handed.append(device))
     service_tick._take_wake(cfg, svc, now=100.0)

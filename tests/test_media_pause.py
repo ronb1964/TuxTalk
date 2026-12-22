@@ -17,6 +17,7 @@ from tuxtalk.media_pause import MediaPauser
 from tuxtalk import keyboard_grab
 from tuxtalk import tray_link
 from tuxtalk import recording
+from tuxtalk import microphones
 from tuxtalk import mic_stream
 
 
@@ -202,7 +203,7 @@ def test_switched_off_pauses_nothing(service, monkeypatch):
 def test_a_microphone_failure_pauses_nothing(service, monkeypatch):
     monkeypatch.setattr(recording.sd, "InputStream",
                         lambda *a, **k: (_ for _ in ()).throw(Exception("no mic")))
-    monkeypatch.setattr(recording, "pick_input_device", lambda mic: 0)
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 0)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
     assert recording.start_recording(False, False, 0) is None
     assert service.calls == []

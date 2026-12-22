@@ -34,60 +34,60 @@ def desktop(monkeypatch):
         return state.idx_for.get(source, 2)
     monkeypatch.setattr(microphones, "default_microphone", default)
     monkeypatch.setattr(microphones, "find_input_device", lambda mic: 9)
-    monkeypatch.setattr(recording, "_system_default_mic", None)
+    monkeypatch.setattr(microphones, "_system_default_mic", None)
     return state
 
 
 def test_a_switched_default_is_used_by_the_next_recording(desktop):
-    assert recording.pick_input_device("") == 4
+    assert microphones.pick_input_device("") == 4
 
     desktop.source = "alsa_input.usb-TONOR_TD520S"   # Quick Settings → TONOR
 
-    assert recording.follow_system_default(4) == 6
+    assert microphones.follow_system_default(4) == 6
 
 
 def test_an_unchanged_default_is_not_re_resolved(desktop):
-    recording.pick_input_device("")
+    microphones.pick_input_device("")
     desktop.resolves.clear()
 
-    assert recording.follow_system_default(4) == 4
+    assert microphones.follow_system_default(4) == 4
     assert desktop.resolves == []
 
 
 def test_a_mic_chosen_by_name_is_kept(desktop):
-    assert recording.pick_input_device("Fast Track") == 9
+    assert microphones.pick_input_device("Fast Track") == 9
 
     desktop.source = "alsa_input.usb-TONOR_TD520S"
 
-    assert recording.follow_system_default(9) == 9
+    assert microphones.follow_system_default(9) == 9
 
 
 def test_back_on_system_default_follows_again(desktop):
-    recording.pick_input_device("Fast Track")
-    recording.pick_input_device("")
+    microphones.pick_input_device("Fast Track")
+    microphones.pick_input_device("")
     desktop.source = "alsa_input.usb-TONOR_TD520S"
 
-    assert recording.follow_system_default(4) == 6
+    assert microphones.follow_system_default(4) == 6
 
 
 def test_without_wpctl_the_device_in_use_is_kept(desktop):
-    recording.pick_input_device("")
+    microphones.pick_input_device("")
     desktop.source = None                              # wpctl missing or failed
     desktop.resolves.clear()
 
-    assert recording.follow_system_default(4) == 4
+    assert microphones.follow_system_default(4) == 4
     assert desktop.resolves == []
 
 
 def test_a_failed_re_resolve_keeps_the_device_in_use(desktop, monkeypatch):
-    recording.pick_input_device("")
+    microphones.pick_input_device("")
     desktop.source = "alsa_input.usb-TONOR_TD520S"
 
     def boom(source):
         raise RuntimeError("PortAudio went away")
     monkeypatch.setattr(microphones, "default_microphone", boom)
 
-    assert recording.follow_system_default(4) == 4
+    assert microphones.follow_system_default(4) == 4
 
 
 def _start_recording(monkeypatch, idx):
@@ -109,7 +109,7 @@ def _start_recording(monkeypatch, idx):
 
 
 def test_start_recording_opens_the_new_default(desktop, monkeypatch):
-    recording.pick_input_device("")
+    microphones.pick_input_device("")
     desktop.source = "alsa_input.usb-TONOR_TD520S"
     assert _start_recording(monkeypatch, 4) == [6]
 
@@ -133,7 +133,7 @@ def pipewire(monkeypatch):
     monkeypatch.setattr(mic_volume.subprocess, "run", wpctl)
     monkeypatch.setitem(sys.modules, "sounddevice",
                         types.SimpleNamespace(query_devices=lambda: [C920, TONOR]))
-    monkeypatch.setattr(recording, "_system_default_mic", None)
+    monkeypatch.setattr(microphones, "_system_default_mic", None)
     return state
 
 
@@ -142,14 +142,14 @@ def test_system_default_asks_pipewire_once(pipewire, monkeypatch):
     stream fails to open, and again by a recording after the default was
     switched: one wpctl answer names the default source and finds its device
     each time (it was asked twice, once for each)."""
-    assert recording.pick_input_device("") == 0
+    assert microphones.pick_input_device("") == 0
     assert pipewire.calls == 1
-    assert recording._system_default_mic == ("alsa_input.C920", 0)
+    assert microphones._system_default_mic == ("alsa_input.C920", 0)
 
     pipewire.default, pipewire.calls = "TONOR TD510", 0
     assert _start_recording(monkeypatch, 0) == [1]
     assert pipewire.calls == 1
-    assert recording._system_default_mic == ("alsa_input.TONOR TD510", 1)
+    assert microphones._system_default_mic == ("alsa_input.TONOR TD510", 1)
 
 
 def test_without_a_device_list_the_default_is_still_followed_by_name(pipewire, monkeypatch):
@@ -162,8 +162,8 @@ def test_without_a_device_list_the_default_is_still_followed_by_name(pipewire, m
         raise OSError("PortAudio isn't running")
     monkeypatch.setitem(sys.modules, "sounddevice",
                         types.SimpleNamespace(query_devices=cannot_list))
-    assert recording.pick_input_device("") is None
-    assert recording._system_default_mic == ("alsa_input.C920", None)
+    assert microphones.pick_input_device("") is None
+    assert microphones._system_default_mic == ("alsa_input.C920", None)
 
 
 class TestSourceName:

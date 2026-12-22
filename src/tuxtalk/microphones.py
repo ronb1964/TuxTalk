@@ -1,5 +1,6 @@
 """Which microphone to record from: the one named in Preferences, or the
-desktop's default as PipeWire (or PulseAudio) reports it. PortAudio's own
+desktop's default as PipeWire (or PulseAudio) reports it, followed as the
+desktop switches it. PortAudio's own
 "default" can't be trusted for that: on PipeWire it is a virtual
 128-channel device that can record clipped noise instead of the microphone.
 """
@@ -162,6 +163,57 @@ def default_microphone(source) -> int | None:
     if found is None:
         found = _hardware_mic(devices)
     return found
+
+
+def pick_input_device(mic_substring: str | None):
+    """The device the service records from (find_input_device), the
+    desktop's default kept with its name when no mic is named, so
+    follow_system_default can notice the desktop switching it."""
+    global _system_default_mic
+    if mic_substring:
+        _system_default_mic = None      # a mic chosen by name stays put
+        return find_input_device(mic_substring)
+    return _use_system_default(default_source())
+
+
+# (PipeWire default source name, device index) while the mic is on System
+# Default; None when a mic was chosen by name. See follow_system_default.
+_system_default_mic = None
+
+
+def _use_system_default(source):
+    """The device for the default source *source* (one wpctl answer), kept
+    with its name so follow_system_default can notice a switch."""
+    global _system_default_mic
+    idx = default_microphone(source)
+    _system_default_mic = (source_name(source), idx)
+    return idx
+
+
+def follow_system_default(input_device_idx):
+    """The device to record from, following a switched desktop default.
+
+    The default mic is turned into a device number when it's resolved, so
+    switching inputs in GNOME's Quick Settings or KDE's applet used to need a
+    restart (issue #14). Asking PipeWire costs about a millisecond, so it's
+    done on every recording, and devices are re-resolved only on a change,
+    from the same answer. Anything that goes wrong keeps the device already
+    in use.
+    """
+    tracked = _system_default_mic
+    if tracked is None:
+        return input_device_idx
+    source = default_source()
+    name = source_name(source)
+    if name is None or name == tracked[0]:
+        return tracked[1]
+    try:
+        idx = _use_system_default(source)
+    except Exception as e:
+        logger.warning(f"Could not follow the new default microphone {name!r}: {e}")
+        return tracked[1]
+    logger.info(f"The system's default microphone changed to {name!r} (device {idx})")
+    return idx
 
 
 def _sound_devices():

@@ -13,9 +13,9 @@ import signal
 import sys
 import threading
 
-from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, recording,
-               service_signals, single_instance, tray_link, virtual_keyboard, voice_detector,
-               wake_listener)
+from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, microphones,
+               recording, service_signals, single_instance, tray_link, virtual_keyboard,
+               voice_detector, wake_listener)
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands
@@ -170,7 +170,7 @@ def main():
     run the input loop for the life of the process."""
     _dbus_main_loop_first()     # before anything can make the shared bus
     cfg = _load_settings()
-    input_device_idx = recording.pick_input_device(cfg.mic)
+    input_device_idx = microphones.pick_input_device(cfg.mic)
     gtk_ok = _start_gtk(cfg)
     _load_model(cfg, gtk_ok)
     # The AI engine (if on) loads in the background, sized to the graphics

@@ -14,6 +14,7 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
 from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab,
                      mic_stream, recording, send_countdown, tray_link)
+from tuxtalk import microphones
 from tuxtalk import noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
@@ -30,8 +31,8 @@ def mic(monkeypatch):
     it's first tried. mic.not_answering(error) makes it raise *error*, a
     mic_stream.NotAnswering."""
     monkeypatch.setattr(rs.state, "is_recording", False)
-    for name in ("pick_input_device", "stop_stream_safely", "pause_media_players",
-                 "resume_media_players"):
+    monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 0)
+    for name in ("stop_stream_safely", "pause_media_players", "resume_media_players"):
         monkeypatch.setattr(recording, name, lambda *a, **k: 0)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr(recording, "indicator", None)

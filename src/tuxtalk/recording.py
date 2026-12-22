@@ -2,9 +2,8 @@
 starting, cancelling and finishing it (with the double-tap to hands-free
 and the recording indicator; the requests to start and stop are
 service_signals'), the audio
-callback, which input device to record from (following the system's
-default as it changes), pausing music and turning other sound down
-meanwhile, stopping a stream safely, and trimming what a recording ends
+callback (the input device is microphones'), pausing music and turning
+other sound down meanwhile, stopping a stream safely, and trimming what a recording ends
 with (the auto-stop's silence, a speechless rest) before it is
 transcribed."""
 import atexit
@@ -97,60 +96,6 @@ def feed_indicator(indicator, indata, spectrum_processor, generation=None):
     elif style == "bars" and spectrum_processor is not None:
         indicator.set_spectrum(spectrum_processor.process(audio.astype(np.float32) / 32768.0),
                                generation)
-
-
-def pick_input_device(mic_substring: str | None):
-    """Return device index for the best matching input device.
-
-    Delegates to microphones, which finds the desktop's default microphone
-    when no mic name is configured. This avoids the broken ALSA "default"
-    virtual device that returns garbage audio on PipeWire systems.
-    """
-    global _system_default_mic
-    if mic_substring:
-        _system_default_mic = None      # a mic chosen by name stays put
-        return microphones.find_input_device(mic_substring)
-    return _use_system_default(microphones.default_source())
-
-
-# (PipeWire default source name, device index) while the mic is on System
-# Default; None when a mic was chosen by name. See follow_system_default.
-_system_default_mic = None
-
-
-def _use_system_default(source):
-    """The device for the default source *source* (one wpctl answer), kept
-    with its name so follow_system_default can notice a switch."""
-    global _system_default_mic
-    idx = microphones.default_microphone(source)
-    _system_default_mic = (microphones.source_name(source), idx)
-    return idx
-
-
-def follow_system_default(input_device_idx):
-    """The device to record from, following a switched desktop default.
-
-    The default mic is turned into a device number when it's resolved, so
-    switching inputs in GNOME's Quick Settings or KDE's applet used to need a
-    restart (issue #14). Asking PipeWire costs about a millisecond, so it's
-    done on every recording, and devices are re-resolved only on a change,
-    from the same answer. Anything that goes wrong keeps the device already
-    in use.
-    """
-    tracked = _system_default_mic
-    if tracked is None:
-        return input_device_idx
-    source = microphones.default_source()
-    name = microphones.source_name(source)
-    if name is None or name == tracked[0]:
-        return tracked[1]
-    try:
-        idx = _use_system_default(source)
-    except Exception as e:
-        logger.warning(f"Could not follow the new default microphone {name!r}: {e}")
-        return tracked[1]
-    logger.info(f"The system's default microphone changed to {name!r} (device {idx})")
-    return idx
 
 
 def stop_stream_safely(rec):
@@ -398,7 +343,7 @@ def _open_on_second_try(rec, beeps_on: bool, notify_on: bool, input_device_idx) 
     # try's open_input_stream says so instead of hanging on it.
     stop_stream_safely(rec)
     try:
-        fresh_idx = pick_input_device(load_config().mic)
+        fresh_idx = microphones.pick_input_device(load_config().mic)
         open_input_stream(rec, fresh_idx)
     except mic_stream.NotAnswering as e:
         _not_answering(rec, beeps_on, isinstance(e, mic_stream.StillStuck))
@@ -449,7 +394,7 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
         # Power Saving let the model go: load it while the user talks.
         threading.Thread(target=engine.wake, kwargs={"fresh": True}, daemon=True,
                          name="tt-wake-model").start()
-    input_device_idx = follow_system_default(input_device_idx)
+    input_device_idx = microphones.follow_system_default(input_device_idx)
     try:
         open_input_stream(rec, input_device_idx)
     except mic_stream.NotAnswering as e:

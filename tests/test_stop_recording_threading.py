@@ -17,6 +17,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import service_tick
 from tuxtalk import tray_link
 from tuxtalk import recording
+from tuxtalk import microphones
 from tuxtalk import pipeline
 
 
@@ -38,7 +39,7 @@ def test_finish_capture_snapshots_frames_surviving_next_recording(monkeypatch):
 
     # The next recording starts at once and its microphone delivers audio:
     # the snapshot the worker will transcribe must not take it in.
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: idx)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: idx)
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
     monkeypatch.setattr(recording, "pause_media_players", lambda *a, **k: None)
@@ -65,7 +66,7 @@ def streams(monkeypatch):
     monkeypatch.setattr(recording.sd, "InputStream", Stream)
     monkeypatch.setattr(recording.mic_stream, "input_samplerate", lambda idx, rate: rate)
     monkeypatch.setattr(recording.mic_stream, "close", lambda stream: False)   # stuck
-    monkeypatch.setattr(recording, "follow_system_default", lambda idx: idx)
+    monkeypatch.setattr(microphones, "follow_system_default", lambda idx: idx)
     monkeypatch.setattr(recording, "pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr(recording, "resume_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
