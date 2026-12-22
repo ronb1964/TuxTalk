@@ -14,7 +14,7 @@ import tempfile
 from typing import NamedTuple
 
 from . import cuda_helper, download_utils
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -157,7 +157,8 @@ def _unpack_wheel(archive, so_files, report, done, of):
             shutil.copyfileobj(source, dest)
         os.chmod(target, 0o755)
         share = (done + (j + 1) / len(so_files)) / of
-        report(tr("Extracting {file}... ({done}/{count} files)").format(
+        report(ntr("Extracting {file}... ({done}/{count} file)",
+                   "Extracting {file}... ({done}/{count} files)", len(so_files)).format(
                    file=wheel_file, done=j + 1, count=len(so_files)),
                _DOWNLOAD_SHARE + int(share * _UNPACK_SHARE))
     report(tr("Extracted {file} ({done}/{count})").format(file=wheel_file, done=done + 1,

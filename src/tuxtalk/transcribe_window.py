@@ -33,7 +33,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 from . import file_transcribe as ft  # noqa: E402
 from . import transcript_history as history  # noqa: E402
 from .language_limit import possible_languages  # noqa: E402
-from .i18n import tr  # noqa: E402
+from .i18n import ntr, tr  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
 from .plain_words import clock_said, date_said  # noqa: E402
 
@@ -184,8 +184,9 @@ class TranscribeWindow:
         self.earlier_btn = Gtk.MenuButton()
         self.earlier_btn.set_label(tr("Earlier Transcripts"))
         self.earlier_btn.set_tooltip_text(
-            tr("Your last {count} transcripts, to open again and save another way").format(
-                count=history.MAX_RECENT))
+            ntr("Your last {count} transcript, to open again and save another way",
+                "Your last {count} transcripts, to open again and save another way",
+                history.MAX_RECENT).format(count=history.MAX_RECENT))
         self.earlier_menu = Gtk.Menu()
         self.earlier_btn.set_popup(self.earlier_menu)
         top.pack_end(self.earlier_btn, False, False, 0)
@@ -539,9 +540,13 @@ class TranscribeWindow:
         self.earlier_btn.set_sensitive(not self.busy and kept)
 
     def _on_clear_earlier(self):
+        """Clear earlier transcripts: asks first, deletes the kept copies (never
+        the files saved from them), and says if any couldn't be deleted."""
         if self._ask(tr("Clear earlier transcripts?"),
-                     tr("The last {count} transcripts kept here are deleted. Files you saved "
-                        "aren't touched.").format(count=history.MAX_RECENT),
+                     ntr("The last {count} transcript kept here is deleted. Files you saved "
+                         "aren't touched.",
+                         "The last {count} transcripts kept here are deleted. Files you saved "
+                         "aren't touched.", history.MAX_RECENT).format(count=history.MAX_RECENT),
                      [(tr("Cancel"), Gtk.ResponseType.CANCEL),
                       (tr("Clear"), Gtk.ResponseType.ACCEPT)]) != Gtk.ResponseType.ACCEPT:
             return

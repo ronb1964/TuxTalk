@@ -380,7 +380,7 @@ def test_a_failed_download_says_why_in_its_window(hub, monkeypatch):
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", refused)
     reports = []
     assert _download(reports) is False
-    assert failure_reason(*reports[-1]) == "Download failed: Connection refused (4 file(s))"
+    assert failure_reason(*reports[-1]) == "Download failed: Connection refused (4 files)"
 
 
 def test_an_unexpected_error_says_why_in_its_window(hub, monkeypatch):

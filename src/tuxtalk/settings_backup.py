@@ -28,7 +28,7 @@ import zlib
 from dataclasses import dataclass
 
 from . import config, custom_words, settings_schema, stats
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import setup_logger
 from .plain_words import clock_said, date_said
 
@@ -476,10 +476,13 @@ def _write_each(writes):
         stuck = [path for path in reversed(written) if not _put_back(path, before[path])]
         if stuck:
             raise _HalfRestored(
-                tr("The backup couldn't be loaded ({error}), and {count} of your settings "
-                   "files couldn't be put back either. The copy saved just before is under "
-                   "Earlier settings: restore it once there's room.").format(
-                       error=e, count=len(stuck))) from e
+                ntr("The backup couldn't be loaded ({error}), and {count} of your settings "
+                    "files couldn't be put back either. The copy saved just before is under "
+                    "Earlier settings: restore it once there's room.",
+                    "The backup couldn't be loaded ({error}), and {count} of your settings "
+                    "files couldn't be put back either. The copy saved just before is under "
+                    "Earlier settings: restore it once there's room.", len(stuck)).format(
+                        error=e, count=len(stuck))) from e
         raise BackupError(tr("The backup couldn't be loaded, so your settings are as they "
                              "were ({error}).").format(error=e)) from e
 

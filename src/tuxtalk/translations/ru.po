@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:20-0500\n"
+"POT-Creation-Date: 2026-12-22 15:25-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -568,8 +568,11 @@ msgstr "Без щелчка: клавиша диктовки осталась н
 
 #: command_notices.py
 #, python-brace-format
-msgid "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
-msgstr "Клавиша диктовки считалась нажатой уже {seconds} с, и щелчок вышел бы с Ctrl или Alt. Отпустите клавишу и скажите снова."
+msgid "Your dictation key read as held down for {seconds} second, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
+msgid_plural "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
+msgstr[0] "Клавиша диктовки считалась нажатой уже {seconds} с, и щелчок вышел бы с Ctrl или Alt. Отпустите клавишу и скажите снова."
+msgstr[1] "Клавиша диктовки считалась нажатой уже {seconds} с, и щелчок вышел бы с Ctrl или Alt. Отпустите клавишу и скажите снова."
+msgstr[2] "Клавиша диктовки считалась нажатой уже {seconds} с, и щелчок вышел бы с Ctrl или Alt. Отпустите клавишу и скажите снова."
 
 #: command_notices.py
 msgid "The mouse didn't work this time"
@@ -1399,8 +1402,11 @@ msgstr "Загрузка {package} не удалась или поврежден
 
 #: cuda_download.py
 #, python-brace-format
-msgid "Extracting {file}... ({done}/{count} files)"
-msgstr "Распаковка {file}... ({done}/{count})"
+msgid "Extracting {file}... ({done}/{count} file)"
+msgid_plural "Extracting {file}... ({done}/{count} files)"
+msgstr[0] "Распаковка {file}... ({done}/{count})"
+msgstr[1] "Распаковка {file}... ({done}/{count})"
+msgstr[2] "Распаковка {file}... ({done}/{count})"
 
 #: cuda_download.py
 #, python-brace-format
@@ -1479,8 +1485,11 @@ msgstr "Весь текст сохранён в «Недавних диктов�
 
 #: delivery_notices.py
 #, python-brace-format
-msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
-msgstr "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и текст ушёл бы как сочетания клавиш. Он сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
+msgid "Right Ctrl or Right Alt read as held down for {seconds} second, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr[0] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и текст ушёл бы как сочетания клавиш. Он сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
+msgstr[1] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и текст ушёл бы как сочетания клавиш. Он сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
+msgstr[2] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и текст ушёл бы как сочетания клавиш. Он сохранён в «Недавних диктовках» в меню TuxTalk: щёлкните, чтобы скопировать, затем вставьте с помощью Ctrl+V."
 
 #: delivery_notices.py
 msgid "Another window or a password field took the focus while TuxTalk waited for Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
@@ -1493,8 +1502,11 @@ msgstr "{key} не нажата: клавиша диктовки осталас�
 
 #: delivery_notices.py
 #, python-brace-format
-msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
-msgstr "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и {key} сработала бы как сочетание клавиш. Текст в поле: нажмите {key} сами, когда будете готовы."
+msgid "Right Ctrl or Right Alt read as held down for {seconds} second, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
+msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
+msgstr[0] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и {key} сработала бы как сочетание клавиш. Текст в поле: нажмите {key} сами, когда будете готовы."
+msgstr[1] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и {key} сработала бы как сочетание клавиш. Текст в поле: нажмите {key} сами, когда будете готовы."
+msgstr[2] "Right Ctrl или Right Alt считалась нажатой уже {seconds} с, и {key} сработала бы как сочетание клавиш. Текст в поле: нажмите {key} сами, когда будете готовы."
 
 #: desktop_detect.py
 msgid "Open System Settings → Keyboard → Shortcuts, find TuxTalk under Applications, and set “Hold to talk” and “Toggle dictation”."
@@ -3633,8 +3645,11 @@ msgstr "Загружено из кэша: {file}"
 
 #: model_download.py
 #, python-brace-format
-msgid "{error} ({count} file(s))"
-msgstr "{error} (файлов: {count})"
+msgid "{error} ({count} file)"
+msgid_plural "{error} ({count} files)"
+msgstr[0] "{error} ({count} файл)"
+msgstr[1] "{error} ({count} файла)"
+msgstr[2] "{error} ({count} файлов)"
 
 #: model_download.py
 msgid "All files downloaded!"
@@ -3780,8 +3795,11 @@ msgstr "Сочетание клавиш TuxTalk отключено"
 
 #: notices.py
 #, python-brace-format
-msgid "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
-msgstr "Помощник клавиш отслеживает не больше {count} сочетаний клавиш, включая клавиши диктовки. Назначьте диктовке одну клавишу или отключите какое-нибудь сочетание в Параметры → Диктовка."
+msgid "The hotkey helper watches {count} key combination at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgid_plural "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgstr[0] "Помощник клавиш отслеживает самое большее {count} сочетание клавиш, включая клавиши диктовки. Назначьте диктовке одну клавишу или отключите какое-нибудь сочетание в Параметры → Диктовка."
+msgstr[1] "Помощник клавиш отслеживает самое большее {count} сочетания клавиш, включая клавиши диктовки. Назначьте диктовке одну клавишу или отключите какое-нибудь сочетание в Параметры → Диктовка."
+msgstr[2] "Помощник клавиш отслеживает самое большее {count} сочетаний клавиш, включая клавиши диктовки. Назначьте диктовке одну клавишу или отключите какое-нибудь сочетание в Параметры → Диктовка."
 
 #: notices.py
 #, python-brace-format
@@ -8588,9 +8606,12 @@ msgid "Your current settings couldn't be read, so nothing was changed ({error}).
 msgstr "Не удалось прочитать текущие настройки, поэтому ничего не изменено ({error})."
 
 #: settings_backup.py
-#, python-brace-format
+#, fuzzy, python-brace-format
 msgid "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
-msgstr "Копию не удалось загрузить ({error}), и вернуть не удалось также файлов настроек: {count}. Копия, сохранённая прямо перед этим, есть в «Прежних настройках»: восстановите её, когда появится место."
+msgid_plural "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
+msgstr[0] "Копию не удалось загрузить ({error}), и также не удалось вернуть {count} файл настроек. Копия, сохранённая прямо перед этим, есть в «Прежних настройках»: восстановите её, когда появится место."
+msgstr[1] "Копию не удалось загрузить ({error}), и также не удалось вернуть {count} файла настроек. Копия, сохранённая прямо перед этим, есть в «Прежних настройках»: восстановите её, когда появится место."
+msgstr[2] "Копию не удалось загрузить ({error}), и также не удалось вернуть {count} файлов настроек. Копия, сохранённая прямо перед этим, есть в «Прежних настройках»: восстановите её, когда появится место."
 
 #: settings_backup.py
 #, python-brace-format
@@ -9034,8 +9055,11 @@ msgstr "Прежние расшифровки"
 
 #: transcribe_window.py
 #, python-brace-format
-msgid "Your last {count} transcripts, to open again and save another way"
-msgstr "Ваши последние расшифровки ({count}), чтобы снова открыть и сохранить по-другому"
+msgid "Your last {count} transcript, to open again and save another way"
+msgid_plural "Your last {count} transcripts, to open again and save another way"
+msgstr[0] "Ваша последняя {count} расшифровка, чтобы снова открыть и сохранить по-другому"
+msgstr[1] "Ваши последние {count} расшифровки, чтобы снова открыть и сохранить по-другому"
+msgstr[2] "Ваши последние {count} расшифровок, чтобы снова открыть и сохранить по-другому"
 
 #: transcribe_window.py
 msgid "Show times"
@@ -9173,8 +9197,11 @@ msgstr "Очистить прежние расшифровки?"
 
 #: transcribe_window.py
 #, python-brace-format
-msgid "The last {count} transcripts kept here are deleted. Files you saved aren't touched."
-msgstr "Последние расшифровки, хранящиеся здесь ({count}), будут удалены. Сохранённые вами файлы не затрагиваются."
+msgid "The last {count} transcript kept here is deleted. Files you saved aren't touched."
+msgid_plural "The last {count} transcripts kept here are deleted. Files you saved aren't touched."
+msgstr[0] "Последняя {count} расшифровка, хранящаяся здесь, будет удалена. Сохранённые вами файлы не затрагиваются."
+msgstr[1] "Последние {count} расшифровки, хранящиеся здесь, будут удалены. Сохранённые вами файлы не затрагиваются."
+msgstr[2] "Последние {count} расшифровок, хранящихся здесь, будут удалены. Сохранённые вами файлы не затрагиваются."
 
 #: transcribe_window.py
 msgid "Clear"

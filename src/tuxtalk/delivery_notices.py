@@ -3,7 +3,7 @@ delivery ended (delivery.inject_text's outcome): a title for the notification
 and the sentence under it, and the label a password field gets over the
 window.
 """
-from .i18n import tr
+from .i18n import ntr, tr
 from .modifier_hotkeys import HELD_LIMIT_S
 
 PASSWORD_FIELD_LABEL = tr("TuxTalk doesn't type into password fields")
@@ -27,10 +27,13 @@ NOTICES = {
                   "it to copy, then paste with Ctrl+V."),
     # Said its own way, with a label over the window (notices.password_field_refused).
     "password_field": PASSWORD_FIELD_NOTICE,
-    "key_held": tr("Right Ctrl or Right Alt read as held down for {seconds} seconds, and the "
-                   "text would have gone in as shortcuts. It's saved in Recent Dictations in "
-                   "the TuxTalk menu: click it to copy, then paste with Ctrl+V.").format(
-                       seconds=f"{HELD_LIMIT_S:g}"),
+    "key_held": ntr("Right Ctrl or Right Alt read as held down for {seconds} second, and the "
+                    "text would have gone in as shortcuts. It's saved in Recent Dictations in "
+                    "the TuxTalk menu: click it to copy, then paste with Ctrl+V.",
+                    "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the "
+                    "text would have gone in as shortcuts. It's saved in Recent Dictations in "
+                    "the TuxTalk menu: click it to copy, then paste with Ctrl+V.",
+                    int(HELD_LIMIT_S)).format(seconds=f"{HELD_LIMIT_S:g}"),
     "moved": tr("Another window or a password field took the focus while TuxTalk waited for "
                 "Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations "
                 "in the TuxTalk menu: click it to copy, then paste with Ctrl+V."),
@@ -42,6 +45,10 @@ def key_not_pressed(key: str) -> tuple[str, str]:
     dictation key stuck down kept back. The text is in the box."""
     name = key.title()
     return (tr("{key} not pressed: a dictation key stayed down").format(key=name),
-            tr("Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} "
-               "would have gone in as a shortcut. The text is in the box: press {key} "
-               "yourself when you're ready.").format(seconds=f"{HELD_LIMIT_S:g}", key=name))
+            ntr("Right Ctrl or Right Alt read as held down for {seconds} second, and {key} "
+                "would have gone in as a shortcut. The text is in the box: press {key} "
+                "yourself when you're ready.",
+                "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} "
+                "would have gone in as a shortcut. The text is in the box: press {key} "
+                "yourself when you're ready.", int(HELD_LIMIT_S)).format(
+                    seconds=f"{HELD_LIMIT_S:g}", key=name))

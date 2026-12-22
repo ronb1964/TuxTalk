@@ -11,7 +11,7 @@ import re
 
 from . import download_utils, parakeet_ultra
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 
@@ -307,7 +307,8 @@ def _fetch_files(repo, model_name, files, all_needed, progress_callback, cancel_
         # At 0 %, so the window shows the reason (download_utils.failure_reason):
         # a file the model lacks (the other vocabulary file) didn't cause it.
         cause = next((f for f in failed_files if f not in absent), failed_files[0])
-        progress_callback(tr("{error} ({count} file(s))").format(
+        progress_callback(ntr("{error} ({count} file)", "{error} ({count} files)",
+                              len(failed_files)).format(
             error=_failure_text(errors[cause]), count=len(failed_files)), 0)
         return False
     if failed_files:

@@ -5,7 +5,7 @@ notification, each saying what happened and what to do; and for one that
 was, the log line and the ready beep, with a short label where the result
 isn't seen on the screen."""
 from . import app_focus, beeps, desktop_detect, notices, screen_message
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import setup_logger
 from .modifier_hotkeys import HELD_LIMIT_S
 
@@ -197,9 +197,11 @@ NOTES = {
            "can't see it. Zoom out with your desktop's own zoom keys, then say it again.")),
     "click_key_held": (
         tr("Not clicked: a dictation key stayed down"),
-        tr("Your dictation key read as held down for {seconds} seconds, and the click "
-           "would have been a Ctrl or Alt click. Let go of the key and say it again.").format(
-               seconds=f"{HELD_LIMIT_S:g}")),
+        ntr("Your dictation key read as held down for {seconds} second, and the click "
+            "would have been a Ctrl or Alt click. Let go of the key and say it again.",
+            "Your dictation key read as held down for {seconds} seconds, and the click "
+            "would have been a Ctrl or Alt click. Let go of the key and say it again.",
+            int(HELD_LIMIT_S)).format(seconds=f"{HELD_LIMIT_S:g}")),
     "pointer_failed": (
         tr("The mouse didn't work this time"),
         tr("TuxTalk's virtual pointer didn't move or click. Say it again; if it keeps "

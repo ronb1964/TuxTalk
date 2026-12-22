@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:20-0500\n"
+"POT-Creation-Date: 2026-12-22 15:25-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -566,8 +566,10 @@ msgstr "Nessun clic: un tasto di dettatura è rimasto premuto"
 
 #: command_notices.py
 #, python-brace-format
-msgid "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
-msgstr "Il tuo tasto di dettatura risultava premuto da {seconds} secondi, e il clic sarebbe stato un clic con Ctrl o Alt. Rilascia il tasto e ripetilo."
+msgid "Your dictation key read as held down for {seconds} second, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
+msgid_plural "Your dictation key read as held down for {seconds} seconds, and the click would have been a Ctrl or Alt click. Let go of the key and say it again."
+msgstr[0] "Il tuo tasto di dettatura risultava premuto da {seconds} secondo, e il clic sarebbe stato un clic con Ctrl o Alt. Rilascia il tasto e ripetilo."
+msgstr[1] "Il tuo tasto di dettatura risultava premuto da {seconds} secondi, e il clic sarebbe stato un clic con Ctrl o Alt. Rilascia il tasto e ripetilo."
 
 #: command_notices.py
 msgid "The mouse didn't work this time"
@@ -1397,8 +1399,10 @@ msgstr "Il download di {package} non è riuscito o è danneggiato"
 
 #: cuda_download.py
 #, python-brace-format
-msgid "Extracting {file}... ({done}/{count} files)"
-msgstr "Estrazione di {file}... ({done}/{count} file)"
+msgid "Extracting {file}... ({done}/{count} file)"
+msgid_plural "Extracting {file}... ({done}/{count} files)"
+msgstr[0] "Estrazione di {file}... ({done}/{count} file)"
+msgstr[1] "Estrazione di {file}... ({done}/{count} file)"
 
 #: cuda_download.py
 #, python-brace-format
@@ -1477,8 +1481,10 @@ msgstr "Tutto il testo è salvato in Dettature recenti nel menu di TuxTalk: fai 
 
 #: delivery_notices.py
 #, python-brace-format
-msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
-msgstr "Right Ctrl o Right Alt risultava premuto da {seconds} secondi, e il testo sarebbe entrato come scorciatoie. È salvato in Dettature recenti nel menu di TuxTalk: fai clic per copiarlo, poi incollalo con Ctrl+V."
+msgid "Right Ctrl or Right Alt read as held down for {seconds} second, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, and the text would have gone in as shortcuts. It's saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
+msgstr[0] "Right Ctrl o Right Alt risultava premuto da {seconds} secondo, e il testo sarebbe entrato come scorciatoie. È salvato in Dettature recenti nel menu di TuxTalk: fai clic per copiarlo, poi incollalo con Ctrl+V."
+msgstr[1] "Right Ctrl o Right Alt risultava premuto da {seconds} secondi, e il testo sarebbe entrato come scorciatoie. È salvato in Dettature recenti nel menu di TuxTalk: fai clic per copiarlo, poi incollalo con Ctrl+V."
 
 #: delivery_notices.py
 msgid "Another window or a password field took the focus while TuxTalk waited for Right Ctrl or Right Alt to come up. The text is saved in Recent Dictations in the TuxTalk menu: click it to copy, then paste with Ctrl+V."
@@ -1491,8 +1497,10 @@ msgstr "{key} non premuto: un tasto di dettatura è rimasto premuto"
 
 #: delivery_notices.py
 #, python-brace-format
-msgid "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
-msgstr "Right Ctrl o Right Alt risultava premuto da {seconds} secondi, e {key} sarebbe entrato come scorciatoia. Il testo è nella casella: premi tu {key} quando sei pronto."
+msgid "Right Ctrl or Right Alt read as held down for {seconds} second, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
+msgid_plural "Right Ctrl or Right Alt read as held down for {seconds} seconds, and {key} would have gone in as a shortcut. The text is in the box: press {key} yourself when you're ready."
+msgstr[0] "Right Ctrl o Right Alt risultava premuto da {seconds} secondo, e {key} sarebbe entrato come scorciatoia. Il testo è nella casella: premi tu {key} quando sei pronto."
+msgstr[1] "Right Ctrl o Right Alt risultava premuto da {seconds} secondi, e {key} sarebbe entrato come scorciatoia. Il testo è nella casella: premi tu {key} quando sei pronto."
 
 #: desktop_detect.py
 msgid "Open System Settings → Keyboard → Shortcuts, find TuxTalk under Applications, and set “Hold to talk” and “Toggle dictation”."
@@ -3629,8 +3637,10 @@ msgstr "Caricato dalla cache: {file}"
 
 #: model_download.py
 #, python-brace-format
-msgid "{error} ({count} file(s))"
-msgstr "{error} ({count} file)"
+msgid "{error} ({count} file)"
+msgid_plural "{error} ({count} files)"
+msgstr[0] "{error} ({count} file)"
+msgstr[1] "{error} ({count} file)"
 
 #: model_download.py
 msgid "All files downloaded!"
@@ -3776,8 +3786,10 @@ msgstr "Una scorciatoia di TuxTalk è spenta"
 
 #: notices.py
 #, python-brace-format
-msgid "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
-msgstr "L'assistente dei tasti controlla al massimo {count} combinazioni di tasti, compresi i tasti di dettatura. Dai alla dettatura un solo tasto, o spegni una scorciatoia, in Preferenze → Dettatura."
+msgid "The hotkey helper watches {count} key combination at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgid_plural "The hotkey helper watches {count} key combinations at most, your dictation keys included. Give dictation a single key, or turn a shortcut off, in Preferences → Dictation."
+msgstr[0] "L'assistente dei tasti controlla al massimo {count} combinazione di tasti, compresi i tasti di dettatura. Dai alla dettatura un solo tasto, o spegni una scorciatoia, in Preferenze → Dettatura."
+msgstr[1] "L'assistente dei tasti controlla al massimo {count} combinazioni di tasti, compresi i tasti di dettatura. Dai alla dettatura un solo tasto, o spegni una scorciatoia, in Preferenze → Dettatura."
 
 #: notices.py
 #, python-brace-format
@@ -8578,9 +8590,11 @@ msgid "Your current settings couldn't be read, so nothing was changed ({error}).
 msgstr "Le tue impostazioni attuali non si sono potute leggere, quindi non è cambiato nulla ({error})."
 
 #: settings_backup.py
-#, python-brace-format
+#, fuzzy, python-brace-format
 msgid "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
-msgstr "Il backup non si è potuto caricare ({error}), e anche {count} dei tuoi file di impostazioni non si sono potuti rimettere. La copia salvata subito prima è in Impostazioni precedenti: ripristinala quando ci sarà spazio."
+msgid_plural "The backup couldn't be loaded ({error}), and {count} of your settings files couldn't be put back either. The copy saved just before is under Earlier settings: restore it once there's room."
+msgstr[0] "Il backup non si è potuto caricare ({error}), e anche {count} dei tuoi file di impostazioni non si è potuto rimettere. La copia salvata subito prima è in Impostazioni precedenti: ripristinala quando ci sarà spazio."
+msgstr[1] "Il backup non si è potuto caricare ({error}), e anche {count} dei tuoi file di impostazioni non si sono potuti rimettere. La copia salvata subito prima è in Impostazioni precedenti: ripristinala quando ci sarà spazio."
 
 #: settings_backup.py
 #, python-brace-format
@@ -9024,8 +9038,10 @@ msgstr "Trascrizioni precedenti"
 
 #: transcribe_window.py
 #, python-brace-format
-msgid "Your last {count} transcripts, to open again and save another way"
-msgstr "Le tue ultime {count} trascrizioni, da riaprire e salvare in un altro modo"
+msgid "Your last {count} transcript, to open again and save another way"
+msgid_plural "Your last {count} transcripts, to open again and save another way"
+msgstr[0] "La tua ultima {count} trascrizione, da riaprire e salvare in un altro modo"
+msgstr[1] "Le tue ultime {count} trascrizioni, da riaprire e salvare in un altro modo"
 
 #: transcribe_window.py
 msgid "Show times"
@@ -9163,8 +9179,10 @@ msgstr "Cancellare le trascrizioni precedenti?"
 
 #: transcribe_window.py
 #, python-brace-format
-msgid "The last {count} transcripts kept here are deleted. Files you saved aren't touched."
-msgstr "Le ultime {count} trascrizioni conservate qui vengono eliminate. I file che hai salvato non vengono toccati."
+msgid "The last {count} transcript kept here is deleted. Files you saved aren't touched."
+msgid_plural "The last {count} transcripts kept here are deleted. Files you saved aren't touched."
+msgstr[0] "L'ultima {count} trascrizione conservata qui viene eliminata. I file che hai salvato non vengono toccati."
+msgstr[1] "Le ultime {count} trascrizioni conservate qui vengono eliminate. I file che hai salvato non vengono toccati."
 
 #: transcribe_window.py
 msgid "Clear"

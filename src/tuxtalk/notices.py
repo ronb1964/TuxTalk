@@ -22,7 +22,7 @@ from . import (
 from . import live_settings as live
 from . import notify as notify_module
 from .beeps import CANCEL_BEEP
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -87,9 +87,13 @@ def warn_shortcut_left_out(most: int):
     helper watches (hotkeys._specs_within_limit): it does nothing, and only
     the log named it."""
     notify_module.notify(tr("A TuxTalk shortcut is off"),
-                         tr("The hotkey helper watches {count} key combinations at most, your "
-                            "dictation keys included. Give dictation a single key, or turn "
-                            "a shortcut off, in Preferences → Dictation.").format(count=most))
+                         ntr("The hotkey helper watches {count} key combination at most, your "
+                             "dictation keys included. Give dictation a single key, or turn "
+                             "a shortcut off, in Preferences → Dictation.",
+                             "The hotkey helper watches {count} key combinations at most, your "
+                             "dictation keys included. Give dictation a single key, or turn "
+                             "a shortcut off, in Preferences → Dictation.", most).format(
+                                 count=most))
 
 
 def device_name(idx) -> str:
