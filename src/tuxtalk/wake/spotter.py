@@ -1,11 +1,11 @@
-"""The two phrase spotters wake words listen with (wake_words.py says why
+"""The two phrase spotters wake words listen with (wake/words.py says why
 two), run by sherpa-onnx (Apache-2.0, an optional dependency: without it
 wake words say they can't listen). Each takes 16 kHz audio as it arrives and
 says when it heard the phrase; together they use about 2% of one processor
 core, measured on an hour of TV audio.
 
 The models are downloaded the first time the wake word is turned on
-(wake_models.py says from where)."""
+(wake/models.py says from where)."""
 import ctypes
 import importlib.metadata
 import importlib.util
@@ -14,8 +14,8 @@ import tempfile
 
 import numpy as np
 
-from .logger import setup_logger
-from .wake_words import PHRASES, SAMPLE_RATE, SPOTTER_SETTINGS
+from tuxtalk.logger import setup_logger
+from .words import PHRASES, SAMPLE_RATE, SPOTTER_SETTINGS
 
 logger = setup_logger(__name__)
 

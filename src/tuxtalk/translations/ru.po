@@ -96,7 +96,7 @@ msgid "Could not unpack the download"
 msgstr "Не удалось распаковать загрузку"
 
 #: ai_download.py download_progress_dialog.py parakeet_ultra.py
-#: prefs_indicator.py tours.py wake_models.py whisper_vulkan.py
+#: prefs_indicator.py tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Готово"
 
@@ -1783,7 +1783,7 @@ msgid "unknown size"
 msgstr "размер неизвестен"
 
 #: download_utils.py model_download.py parakeet_ultra.py update_install.py
-#: wake_models.py
+#: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Загрузка не удалась: {error}"
@@ -1793,7 +1793,7 @@ msgstr "Загрузка не удалась: {error}"
 msgid "the download was cut short ({done} of {size} bytes)"
 msgstr "загрузка оборвалась ({done} из {size} байт)"
 
-#: download_utils.py wake_models.py
+#: download_utils.py wake/models.py
 msgid "the file didn't match its checksum"
 msgstr "файл не совпал со своей контрольной суммой"
 
@@ -10416,73 +10416,73 @@ msgstr ""
 "\n"
 "Чтобы использовать графический чип, выберите Parakeet или модель Whisper (Small, Medium или Large-v3), а затем снова выберите Vulkan."
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "starting a dictation"
 msgstr "начинается диктовка"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "a dictation is under way"
 msgstr "идёт диктовка"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "the phrase spotter isn't available"
 msgstr "распознаватель фраз недоступен"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "the microphone won't open"
 msgstr "микрофон не открывается"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "Press the key again to listen again."
 msgstr "Нажмите клавишу ещё раз, чтобы снова слушать."
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "Wake word paused"
 msgstr "Слово активации на паузе"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "Wake word on"
 msgstr "Слово активации включено"
 
-#: wake_listener.py
+#: wake/listener.py
 #, python-brace-format
 msgid "Listening for “{phrase}” again."
 msgstr "Снова слушаю «{phrase}»."
 
-#: wake_models.py
+#: wake/models.py
 #, python-brace-format
 msgid "the download had no {file}"
 msgstr "в загрузке не было {file}"
 
-#: wake_models.py
+#: wake/models.py
 msgid "the wake word"
 msgstr "слово активации"
 
-#: wake_models.py
+#: wake/models.py
 msgid "Downloading the wake word..."
 msgstr "Загрузка слова активации..."
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "on battery"
 msgstr "работа от батареи"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "the screen is locked"
 msgstr "экран заблокирован"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "sound is playing"
 msgstr "играет звук"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "another app is using the microphone"
 msgstr "микрофон занят другим приложением"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "an app"
 msgstr "приложение"
 
-#: wake_pauses.py
+#: wake/pauses.py
 #, python-brace-format
 msgid "sound is playing in {app}"
 msgstr "играет звук в {app}"

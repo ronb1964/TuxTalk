@@ -13,9 +13,9 @@ import signal
 import sys
 import threading
 
-from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, microphones,
-               recording, service_signals, single_instance, tray_link, virtual_keyboard,
-               voice_detector, wake_listener)
+from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, microphones, recording,
+               service_signals, single_instance, tray_link, virtual_keyboard, voice_detector)
+from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands

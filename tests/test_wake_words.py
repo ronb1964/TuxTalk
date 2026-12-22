@@ -4,9 +4,10 @@ handing only speech, with the moment before it, to the phrase spotters."""
 import numpy as np
 import pytest
 
-from tuxtalk import audio_duck, wake_listener, wake_pauses, wake_words
+from tuxtalk import audio_duck
+from tuxtalk.wake import listener as wake_listener, pauses as wake_pauses, words as wake_words
 from tuxtalk import microphones
-from tuxtalk.wake_words import Judge
+from tuxtalk.wake.words import Judge
 
 
 @pytest.fixture(autouse=True)

@@ -2,7 +2,7 @@
 when said, how each of the two phrase spotters writes them, and the rule
 that turns what the spotters heard into a start.
 
-Two small keyword-spotting models listen side by side (wake_spotter.py):
+Two small keyword-spotting models listen side by side (wake/spotter.py):
 "sounds", which hears words as their sounds (k2-fsa's zipformer zh-en 3M),
 and "pieces", which hears them as pieces of spelling (its GigaSpeech 3.3M).
 A wake phrase is plain text to both, so no phrase needed training. They

@@ -91,8 +91,8 @@ is for.
   (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `app_commands.py`,
   `mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
   detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's
-  phrases and judge (`wake_words.py`; `wake_spotter.py` runs its two listeners,
-  `wake_pauses.py` says when it waits, `wake_listener.py` ties them to the
+  phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,
+  `wake/pauses.py` says when it waits, `wake/listener.py` ties them to the
   service and the tray), long audio cut at
   its quiet moments for the engines (`audio_pieces.py`) and the
   settings' fields and the values each accepts (`settings_schema.py`;

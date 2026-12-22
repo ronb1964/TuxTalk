@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from tuxtalk import wake_models, wake_spotter
+from tuxtalk.wake import models as wake_models, spotter as wake_spotter
 
 
 @pytest.fixture
@@ -122,7 +122,7 @@ def test_the_spotters_wait_until_the_models_are_downloaded(data_dir):
 
 
 def test_the_listener_tries_again_once_the_models_may_have_arrived(monkeypatch):
-    from tuxtalk import wake_listener
+    from tuxtalk.wake import listener as wake_listener
     tries = []
 
     def not_yet(phrase, folders):

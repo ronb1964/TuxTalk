@@ -8,10 +8,10 @@ listening does."""
 import os
 import time
 
-from . import audio_duck, system_actions
-from .config import has_battery
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import audio_duck, system_actions
+from tuxtalk.config import has_battery
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

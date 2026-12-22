@@ -77,7 +77,7 @@ def test_the_summary_beside_the_button_follows_the_settings():
 def test_without_sherpa_onnx_it_says_what_to_install_and_cant_be_ticked(monkeypatch):
     """The AUR package leaves sherpa-onnx optional: a tickbox that did
     nothing would look broken."""
-    monkeypatch.setattr("tuxtalk.wake_spotter.installed", lambda: False)
+    monkeypatch.setattr("tuxtalk.wake.spotter.installed", lambda: False)
     _w, entry = _labs({})
     assert not entry.check.get_sensitive()
     texts = [c.get_text() for c in entry.grid.get_children() if isinstance(c, Gtk.Label)]

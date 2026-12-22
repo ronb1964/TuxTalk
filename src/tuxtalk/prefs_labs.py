@@ -7,7 +7,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import explain, help_dialog, tours, wake_words
+from . import explain, help_dialog, tours
+from tuxtalk.wake import words as wake_words
 from .commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
 from .dictation_keys import shown_name
 from .i18n import tr

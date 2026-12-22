@@ -39,7 +39,7 @@ BRAIN = frozenset({
     "tuxtalk.said_marks", "tuxtalk.sentence_fit", "tuxtalk.settings_schema", "tuxtalk.silence",
     "tuxtalk.spanish_marks", "tuxtalk.spoken_numbers", "tuxtalk.spoken_quotes", "tuxtalk.undo",
     "tuxtalk.voice_detector", "tuxtalk.voice_edit_rules", "tuxtalk.voice_navigation",
-    "tuxtalk.wake_spotter", "tuxtalk.wake_words", "tuxtalk.word_cases", "tuxtalk.word_spelling",
+    "tuxtalk.wake.spotter", "tuxtalk.wake.words", "tuxtalk.word_cases", "tuxtalk.word_spelling",
     "tuxtalk.written_numbers"
 })
 

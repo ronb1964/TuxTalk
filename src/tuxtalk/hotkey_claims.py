@@ -15,7 +15,7 @@ as well while dictation is on. Keys are named the way Qt names them
 others turn into their own syntax, the key by its X keysym (keysym);
 qt_key_code gives the number KDE reports a key in, for kwin_hotkeys alone.
 """
-from . import wake_words
+from tuxtalk.wake import words as wake_words
 
 # TuxTalk's modifier names -> Qt's.
 _QT_MODIFIERS = {"CTRL": "Ctrl", "SHIFT": "Shift", "ALT": "Alt", "SUPER": "Meta"}

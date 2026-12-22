@@ -7,7 +7,7 @@ import os
 import signal
 
 from . import recording_state as rs
-from . import wake_listener
+from tuxtalk.wake import listener as wake_listener
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

@@ -38,8 +38,8 @@ from . import (
     service_tick,
     tray_link,
     uinput_helper,
-    wake_listener,
 )
+from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP

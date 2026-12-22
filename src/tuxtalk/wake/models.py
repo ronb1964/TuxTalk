@@ -7,17 +7,18 @@ They come from sherpa-onnx's "kws-models" release as k2-fsa published them
 exports; only the four files a spotter loads are taken from it, renamed, and
 each is checked against its SHA256 below before it lands, so a file that's
 there is whole. "sounds" is their zipformer zh-en 3M and "pieces" their
-zipformer GigaSpeech 3.3M (wake_words.py says why two)."""
+zipformer GigaSpeech 3.3M (wake/words.py says why two)."""
 import functools
 import os
 import tarfile
 import tempfile
 
-from .config import get_data_dir
-from .download_utils import DownloadError, fetch_file, file_sha256, space_problem, with_retries
-from .i18n import tr
-from .logger import setup_logger
-from .wake_spotter import FILES
+from tuxtalk.config import get_data_dir
+from tuxtalk.download_utils import (DownloadError, fetch_file, file_sha256, space_problem,
+                                    with_retries)
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from .spotter import FILES
 
 logger = setup_logger(__name__)
 

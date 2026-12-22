@@ -32,8 +32,8 @@ from . import (
     silence,
     tray_link,
     type_at_pause,
-    wake_listener,
 )
+from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import microphones
 from . import notify as notify_module

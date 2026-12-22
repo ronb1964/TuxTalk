@@ -136,7 +136,7 @@ def list_recorders(run=subprocess.run):
     """The pids of the apps recording a microphone now (a call, a voice
     message), 0 where unknown. Recordings of what plays (a screen recorder's
     desktop sound) and volume meters' peak readings aren't anyone talking, so
-    they don't count. Wake words pause for these (wake_pauses.py)."""
+    they don't count. Wake words pause for these (wake/pauses.py)."""
     out = _pactl("-f", "json", "list", "source-outputs", run=run)
     try:
         recorders = json.loads(out) if out else []

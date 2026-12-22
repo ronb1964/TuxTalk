@@ -22,9 +22,11 @@ from . import (
     service_signals,
     settings_schema,
     virtual_pointer,
-    wake_listener,
-    wake_words,
     x11_clipboard,
+)
+from tuxtalk.wake import (
+    listener as wake_listener,
+    words as wake_words,
 )
 from . import live_settings as live
 from . import recording_state as rs

@@ -11,7 +11,7 @@ from .dictation_keys import same_last_key, problem as dictation_key_problem
 from .i18n import tr
 from .language_codes import swiss_german_locale
 from .logger import setup_logger
-from .wake_words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
+from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
 
 logger = setup_logger(__name__)
 
@@ -233,11 +233,11 @@ class Settings:
     pause_media: bool = True
     # turn other apps' sound down while dictating, back after (audio_duck.py)
     duck_audio: bool = False
-    # TuxTalk Labs: a spoken phrase starts a hands-free dictation (wake_listener.py)
+    # TuxTalk Labs: a spoken phrase starts a hands-free dictation (wake/listener.py)
     wake_words: bool = False
     wake_phrase: str = DEFAULT_PHRASE         # a key of wake_words.PHRASES
     wake_sensitivity: str = NORMAL            # "normal" or "strict" (wake_words.Judge)
-    # don't listen while another app plays sound (wake_pauses.py)
+    # don't listen while another app plays sound (wake/pauses.py)
     wake_pause_for_sound: bool = True
     # pauses listening or resumes it ("" = off); held back from apps only
     # while wake words are on (hotkey_claims.wake_mute_hotkey)

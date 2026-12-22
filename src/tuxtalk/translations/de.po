@@ -96,7 +96,7 @@ msgid "Could not unpack the download"
 msgstr "Der Download ließ sich nicht entpacken"
 
 #: ai_download.py download_progress_dialog.py parakeet_ultra.py
-#: prefs_indicator.py tours.py wake_models.py whisper_vulkan.py
+#: prefs_indicator.py tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Fertig"
 
@@ -1777,7 +1777,7 @@ msgid "unknown size"
 msgstr "unbekannte Größe"
 
 #: download_utils.py model_download.py parakeet_ultra.py update_install.py
-#: wake_models.py
+#: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
 msgstr "Download fehlgeschlagen: {error}"
@@ -1787,7 +1787,7 @@ msgstr "Download fehlgeschlagen: {error}"
 msgid "the download was cut short ({done} of {size} bytes)"
 msgstr "der Download brach vorzeitig ab ({done} von {size} Bytes)"
 
-#: download_utils.py wake_models.py
+#: download_utils.py wake/models.py
 msgid "the file didn't match its checksum"
 msgstr "die Datei passte nicht zu ihrer Prüfsumme"
 
@@ -10402,73 +10402,73 @@ msgstr ""
 "\n"
 "Um Ihren Grafikchip zu nutzen, wählen Sie Parakeet oder ein Whisper-Modell (Small, Medium oder Large-v3) und dann wieder Vulkan."
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "starting a dictation"
 msgstr "ein Diktat startet"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "a dictation is under way"
 msgstr "ein Diktat läuft"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "the phrase spotter isn't available"
 msgstr "die Phrasenerkennung ist nicht verfügbar"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "the microphone won't open"
 msgstr "das Mikrofon lässt sich nicht öffnen"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "Press the key again to listen again."
 msgstr "Drücken Sie die Taste erneut, um wieder zuzuhören."
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "Wake word paused"
 msgstr "Aktivierungswort pausiert"
 
-#: wake_listener.py
+#: wake/listener.py
 msgid "Wake word on"
 msgstr "Aktivierungswort an"
 
-#: wake_listener.py
+#: wake/listener.py
 #, python-brace-format
 msgid "Listening for “{phrase}” again."
 msgstr "Hört wieder auf „{phrase}“."
 
-#: wake_models.py
+#: wake/models.py
 #, python-brace-format
 msgid "the download had no {file}"
 msgstr "im Download fehlte {file}"
 
-#: wake_models.py
+#: wake/models.py
 msgid "the wake word"
 msgstr "das Aktivierungswort"
 
-#: wake_models.py
+#: wake/models.py
 msgid "Downloading the wake word..."
 msgstr "Das Aktivierungswort wird heruntergeladen..."
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "on battery"
 msgstr "im Akkubetrieb"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "the screen is locked"
 msgstr "der Bildschirm ist gesperrt"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "sound is playing"
 msgstr "es wird Ton abgespielt"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "another app is using the microphone"
 msgstr "eine andere App nutzt das Mikrofon"
 
-#: wake_pauses.py
+#: wake/pauses.py
 msgid "an app"
 msgstr "eine App"
 
-#: wake_pauses.py
+#: wake/pauses.py
 #, python-brace-format
 msgid "sound is playing in {app}"
 msgstr "in {app} wird Ton abgespielt"

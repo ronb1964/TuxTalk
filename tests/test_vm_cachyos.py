@@ -54,7 +54,7 @@ def test_the_data_files_listed_are_the_ones_the_repo_ships(prepared):
     listed = (prepared / "data-files.txt").read_text().split()
     assert "fonts/tuxtalk-emoji.ttf" in listed
     assert not [name for name in listed if name.endswith(".py")]
-    # The wake word's models are downloaded on first use (wake_models.py), never shipped.
+    # The wake word's models are downloaded on first use (wake/models.py), never shipped.
     assert not [name for name in listed if name.startswith("models/wake/")]
 
 

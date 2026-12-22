@@ -14,7 +14,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from . import dictation_keys, wake_words  # noqa: E402
+from . import dictation_keys  # noqa: E402
+from tuxtalk.wake import words as wake_words  # noqa: E402
 from .i18n import tr
 
 # The modifiers GTK reports with a key, in the order dictation_keys names them.

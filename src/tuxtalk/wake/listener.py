@@ -1,7 +1,7 @@
 """Wake words' listener (TuxTalk Labs, off unless turned on; outside the
 Flatpak). While TuxTalk waits, a microphone stream of its own feeds the
 voice detector, and while someone talks, the two phrase spotters
-(wake_spotter.py). When the wake phrase is heard (wake_words.Judge), the
+(wake/spotter.py). When the wake phrase is heard (wake_words.Judge), the
 listener lets go of the microphone and asks for a hands-free dictation,
 which the service tick starts (service_tick._take_wake): it ends when the
 speaker goes quiet, with nothing typed when nothing is said after the beep.
@@ -25,11 +25,12 @@ import time
 import numpy as np
 import sounddevice as sd
 
-from . import (dictation_worker, mic_stream, tray_link, voice_detector, wake_models, wake_pauses,
-               wake_spotter, wake_words)
-from . import recording_state as rs
-from .i18n import tr
-from .logger import error_without_words, setup_logger
+from tuxtalk import dictation_worker, mic_stream, tray_link, voice_detector
+from . import (models as wake_models, pauses as wake_pauses, spotter as wake_spotter,
+               words as wake_words)
+from tuxtalk import recording_state as rs
+from tuxtalk.i18n import tr
+from tuxtalk.logger import error_without_words, setup_logger
 
 logger = setup_logger(__name__)
 
@@ -344,7 +345,7 @@ def toggle_mute(say: bool = True) -> None:
     listener.muted = muted = not listener.muted
     logger.info("Wake words: muted" if muted else "Wake words: unmuted")
     if say:
-        from .notify import notify
+        from tuxtalk.notify import notify
         name = wake_words.PHRASES[listener.settings.phrase].name
         if muted:
             title, body = tr("Wake word paused"), tr("Press the key again to listen again.")

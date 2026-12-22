@@ -9,7 +9,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import tours, wake_words
+from . import tours
+from tuxtalk.wake import words as wake_words
 from .dictation_keys import HOTKEY_CHOICES, shown_name
 from .hotkey_labels import dropdown_entries, hands_free_label
 from .i18n import tr
