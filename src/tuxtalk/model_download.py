@@ -170,8 +170,11 @@ def _partial_bytes(repo, missing, cancel_event=None):
     try:
         if not any(name.endswith(".incomplete") for name in os.listdir(blobs)):
             return 0
-    except OSError:
-        return 0        # no blobs folder: nothing of this repo downloaded yet
+    except FileNotFoundError:
+        return 0        # nothing of this repo downloaded yet
+    except OSError as e:
+        logger.info(f"Couldn't look for partial downloads in {blobs}: {e}")
+        return 0
     held, resumes = 0, _hub_resumes()
     for name, size in missing:
         if cancel_event is not None and cancel_event.is_set():
