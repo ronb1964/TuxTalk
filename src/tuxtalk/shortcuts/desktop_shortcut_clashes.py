@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from . import cosmic_hotkeys, gnome_shortcuts
 from tuxtalk import desktop_detect
-from tuxtalk.dictation_keys import CTRL_SPACE, shown_name
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, shown_name
 from .hotkey_claims import qt_key_sequence
 from tuxtalk.i18n import tr
 

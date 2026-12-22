@@ -415,7 +415,7 @@ def test_the_extension_words_the_wake_item_as_the_tray_does():
 
 
 def test_the_pause_key_is_kept_from_apps_only_while_wake_words_are_on():
-    from tuxtalk import hotkey_keys
+    from tuxtalk.hotkeys import hotkey_keys
     from tuxtalk.shortcuts.hotkey_claims import keys_to_claim
     from tuxtalk.settings_schema import Settings
     off = Settings(hotkey="F8", wake_words=False)
@@ -429,8 +429,8 @@ def test_the_pause_key_is_kept_from_apps_only_while_wake_words_are_on():
 def test_the_pause_key_pauses_listening_and_doesnt_reach_the_app(monkeypatch):
     from evdev import ecodes
 
-    from tuxtalk import hotkeys, keyboard_grab
-    from tuxtalk.hotkey_keys import parse_hotkey_combo
+    from tuxtalk.hotkeys import hotkeys, keyboard_grab
+    from tuxtalk.hotkeys.hotkey_keys import parse_hotkey_combo
     hidden = []
     monkeypatch.setattr(keyboard_grab, "hidden_briefly", lambda devices, keys: (
         hidden.append(keys), __import__("contextlib").nullcontext())[1])

@@ -13,8 +13,8 @@ from tuxtalk import pkexec_runner
 from tuxtalk.install import update_offers
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
-from tuxtalk.dictation_keys import HOTKEY_CHOICES, shown_name
-from tuxtalk.hotkey_labels import dropdown_entries, hands_free_label
+from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES, shown_name
+from tuxtalk.hotkeys.hotkey_labels import dropdown_entries, hands_free_label
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.message_box import message_dialog, show_message
@@ -598,7 +598,7 @@ class DictationTab(Tab):
         if not set(changed) & {*HOTKEY_KEYS, *SHORTCUT_KEYS}:
             return False
         from tuxtalk.shortcuts.kwin_hotkeys import app_shortcuts_since
-        from tuxtalk.secure_input import unheard_keys
+        from tuxtalk.hotkeys.secure_input import unheard_keys
         refused = self._kde_refused(since)
         keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed]
         unheard = unheard_keys(keys)
@@ -620,7 +620,7 @@ class DictationTab(Tab):
         with the window drawn and locked; no answer within their longest
         possible time (each LOOKUP_BUDGET_S) counts as no clash."""
         from tuxtalk.shortcuts import ctrl_space_clashes, desktop_shortcut_clashes
-        from tuxtalk.dictation_keys import CTRL_SPACE
+        from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE
         found = []
 
         def look():

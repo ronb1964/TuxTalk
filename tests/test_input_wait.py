@@ -8,7 +8,7 @@ on an idle laptop.
 import os
 import time
 
-from tuxtalk import keyboard_devices
+from tuxtalk.hotkeys import keyboard_devices
 
 
 class PipeDevice:

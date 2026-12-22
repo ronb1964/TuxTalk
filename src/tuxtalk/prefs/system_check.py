@@ -14,7 +14,7 @@ from tuxtalk.logger import setup_logger
 from tuxtalk.message_box import show_message
 from .tab import Tab, fold, subheading
 from tuxtalk.progress_window import run_with_progress
-from tuxtalk.uinput_helper import FIX_TYPING_LABEL
+from tuxtalk.hotkeys.uinput_helper import FIX_TYPING_LABEL
 from tuxtalk.ui_style import WARNING_AMBER
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
@@ -62,7 +62,7 @@ def _newer_helper_offer(running, versions):
     *running*, which works: what the question at start says it fixes
     (secure_input.lock_lights_reason, stuck_shift_reason), else that it's
     up to them."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     fixes = [GLib.markup_escape_text(reason) for reason in (
         secure_input.lock_lights_reason(running), secure_input.stuck_shift_reason(running))
         if reason]
@@ -80,7 +80,7 @@ def _access(hello):
     alone do), with the helper's *hello*. Both halves, not just uinput: on
     Fedora a logind ACL can grant /dev/uinput while /dev/input, which the
     hotkeys need, stays unreadable."""
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     hotkeys_ok, _ = uinput_helper.check_input_read_permission(hello)
     return hotkeys_ok and uinput_helper.check_uinput_permission()[0], hotkeys_ok
 
@@ -91,8 +91,8 @@ def _typing_state(refused_shortcuts, keys=()):
     it's offered, whether all is well).
     *refused_shortcuts* are the shortcuts the hotkey helper won't take, and
     *keys* the dictation keys set (secure_input.needs_update)."""
-    from tuxtalk import secure_input, uinput_helper
-    from tuxtalk.hotkey_helper import VERSION as HELPER_VERSION
+    from tuxtalk.hotkeys import secure_input, uinput_helper
+    from tuxtalk.hotkeys.hotkey_helper import VERSION as HELPER_VERSION
     installed = secure_input.is_installed()
     # One ask of the helper for the whole check: each is a connection GTK's
     # thread waits on.
@@ -136,7 +136,7 @@ def _typing_state(refused_shortcuts, keys=()):
 
 def _helper_state(refused_shortcuts):
     """_typing_state with the hotkey helper running."""
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     if uinput_helper.check_user_in_input_group():
         return (f'<span color="{WARNING_AMBER}">⚠ '
                 + tr("TuxTalk uses its hotkey helper, but you're still in the 'input' group, "
@@ -163,7 +163,7 @@ def _reading_keyboards_state():
     what lets it read them: the 'input' group, which lets every program read
     the keyboard, so the helper is offered where it can go; or permissions
     given for each device, which the helper wouldn't take from anyone."""
-    from tuxtalk import helper_keyboard_access, secure_input, uinput_helper
+    from tuxtalk.hotkeys import helper_keyboard_access, secure_input, uinput_helper
     helper_fits = secure_input.can_install()[0]
     out_of_reach = [f"“{name or node}”" for node, name, _st
                     in helper_keyboard_access.keyboards_out_of_reach()]
@@ -197,7 +197,7 @@ def _no_access_state(hotkeys_ok):
     is only true when BOTH halves of setup were done: the udev rule (uinput,
     typing) AND 'input' group membership in the system database (hotkey
     reading). With only the rule, Fix Typing stays offered: it runs usermod."""
-    from tuxtalk import secure_input, uinput_helper
+    from tuxtalk.hotkeys import secure_input, uinput_helper
     if uinput_helper.check_udev_rule_exists() and uinput_helper.check_user_in_input_group():
         return (tr('<span color="#FF9800">⚠ Permissions configured - '
                    'please restart your computer</span>'), tr("✓ Configured"), False, False)
@@ -556,7 +556,7 @@ class SystemCheck(Tab):
             self._leave_input_group(button)
             return
         try:
-            from tuxtalk import secure_input, uinput_helper
+            from tuxtalk.hotkeys import secure_input, uinput_helper
 
             lines, restarts = secure_input.fix_description()
             note = secure_input.fallback_note()     # on the "input" group path
@@ -629,7 +629,7 @@ class SystemCheck(Tab):
     def _shortcuts_the_helper_refuses(self):
         """The More shortcuts (only a hand-edited setting can be one) that
         the hotkey helper won't report."""
-        from tuxtalk.hotkey_helper_client import refused_shortcut
+        from tuxtalk.hotkeys.hotkey_helper_client import refused_shortcut
         from tuxtalk.settings_schema import SHORTCUT_KEYS
         config = self.config
         return [value for value in (config.get(key, "") or "" for key in SHORTCUT_KEYS)
@@ -637,7 +637,7 @@ class SystemCheck(Tab):
 
     def _leave_input_group(self, button):
         """Take the user out of the input group once the helper is doing its job."""
-        from tuxtalk import secure_input
+        from tuxtalk.hotkeys import secure_input
         answer = show_message(
             self.window,
             Gtk.MessageType.QUESTION,
@@ -661,7 +661,7 @@ class SystemCheck(Tab):
 
     def _finish_leave_group(self, button, ok, message):
         """Tell how leaving the 'input' group went, then check typing again."""
-        from tuxtalk.secure_input import STILL_IN_GROUP
+        from tuxtalk.hotkeys.secure_input import STILL_IN_GROUP
         if ok and message == STILL_IN_GROUP:
             show_message(self.window, Gtk.MessageType.WARNING,
                          tr("You're still in the 'input' group"),
@@ -689,7 +689,7 @@ class SystemCheck(Tab):
 
     def _finish_fix_typing(self, button, success, message, needs_restart=True, left_group=False):
         """Back on the GTK thread: report how Fix Typing Permissions went."""
-        from tuxtalk.secure_input import STILL_IN_GROUP
+        from tuxtalk.hotkeys.secure_input import STILL_IN_GROUP
         still_in_group = success and message == STILL_IN_GROUP
         still_in_group_text = (
             tr("TuxTalk couldn't take you out of the 'input' group, so other programs "

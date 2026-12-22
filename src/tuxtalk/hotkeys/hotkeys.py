@@ -15,18 +15,21 @@ from evdev import InputDevice, ecodes, list_devices
 from tuxtalk.audio import beeps
 from . import (
     combo_keys,
-    compose_key,
     ctrl_kept,
-    delivery,
-    delivery_notices,
-    desktop_detect,
     dictation_keys,
-    dictation_worker,
     helper_keyboard_access,
     hotkey_keys,
     keyboard_devices,
     keyboard_grab,
     modifier_hotkeys,
+    uinput_helper,
+)
+from tuxtalk import (
+    compose_key,
+    delivery,
+    delivery_notices,
+    desktop_detect,
+    dictation_worker,
     noted_keys,
     notices,
     pipeline,
@@ -34,20 +37,19 @@ from . import (
     send_countdown,
     service_tick,
     tray_link,
-    uinput_helper,
 )
 from tuxtalk.first_run import marker as first_run_marker
 from tuxtalk.shortcuts import ctrl_space_clashes
 from tuxtalk.pointer import mouse_grid
 from tuxtalk.wake import listener as wake_listener
-from . import live_settings as live
-from . import recording_state as rs
+from tuxtalk import live_settings as live
+from tuxtalk import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP
-from .config import Settings
-from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
-                          dictation_keycode, keys_down, track_modifier)
-from .i18n import tr
-from .logger import FailureNotes, quietly, setup_logger
+from tuxtalk.config import Settings
+from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held, dictation_keycode,
+                          keys_down, track_modifier)
+from tuxtalk.i18n import tr
+from tuxtalk.logger import FailureNotes, quietly, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
@@ -75,7 +77,7 @@ LAYOUT_RECHECK_S = 20
 def _hotkey_test_active() -> bool:
     """Whether the Test Hotkeys dialog is open: its flag exists and is fresh."""
     global _hotkey_test_flag, _hotkey_test_was_on
-    from . import service_launcher
+    from tuxtalk import service_launcher
     if _hotkey_test_flag is None:
         _hotkey_test_flag = service_launcher.hotkey_test_flag_path()
     try:
@@ -254,7 +256,7 @@ def _edit_shift(held_modifiers, key) -> set:
 def _paste_last_dictation(cfg) -> None:
     """Type the newest Recent Dictations entry again, the way a dictation is
     typed (line breaks, injection mode, the trailing space)."""
-    from .history import get_entries
+    from tuxtalk.history import get_entries
     entries = get_entries()
     if not entries:
         logger.info("Paste last dictation: nothing dictated yet")
@@ -748,7 +750,7 @@ def run(cfg: Settings, input_device_idx, keyboards=None):
     # The desktop holds the hotkeys back from the focused app until
     # stop_dictation_service, the tray or this exit hook releases them;
     # registered even if the claim failed, since a later change can succeed.
-    from .service_launcher import release_desktop_hotkeys
+    from tuxtalk.service_launcher import release_desktop_hotkeys
     atexit.register(release_desktop_hotkeys)
 
     # Which modifier keys are held now, for combo detection.

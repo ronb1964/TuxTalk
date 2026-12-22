@@ -7,7 +7,7 @@ therefore never terminates: it spins a thread at 100% CPU and never reaches
 the monitoring loop below it, so the hotkey test detects nothing.
 """
 
-from tuxtalk.hotkey_test_devices import flush_pending_events, read_ready
+from tuxtalk.hotkeys.hotkey_test_devices import flush_pending_events, read_ready
 
 
 class Spinning(BaseException):

@@ -8,8 +8,8 @@ Keyboards are pipes, as in test_hotkey_helper.py (hotkey_helper_fakes).
 import pytest
 
 from hotkey_helper_fakes import FakeKeyboard, ready_client
-from tuxtalk import hotkey_helper as hh
-from tuxtalk import secure_input
+from tuxtalk.hotkeys import hotkey_helper as hh
+from tuxtalk.hotkeys import secure_input
 
 SPACE, LCTRL, RCTRL, LALT, LSHIFT, A = 57, 29, 97, 56, 42, 30
 WITH_PAIR = "66 67 1 CA:25 L:57"

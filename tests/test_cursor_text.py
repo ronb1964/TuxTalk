@@ -231,7 +231,7 @@ def test_a_dictation_reads_enough_to_tell_its_language_and_waits_longer(monkeypa
     (text_language); on a slow computer Firefox's answer took over 0.1 s now
     and then, and the word came out with a capital."""
     from tuxtalk.output import keyboard_output
-    from tuxtalk import modifier_hotkeys
+    from tuxtalk.hotkeys import modifier_hotkeys
     from tuxtalk.text import language as text_language
     asked = []
     monkeypatch.setattr(modifier_hotkeys, "wait_until_let_go", lambda cancelled: None)

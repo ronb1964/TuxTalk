@@ -1,5 +1,5 @@
 """The dictation service's shell: one process that loads the speech model,
-reads the hotkeys (hotkeys.py) and runs each dictation through the pipeline
+reads the hotkeys (hotkeys/hotkeys.py) and runs each dictation through the pipeline
 (pipeline.py). Here are its single-instance lock and signals, the
 command-line toggle when no tray runs, and main(); the tick both input
 backends run each pass is service_tick.py's."""
@@ -197,7 +197,7 @@ def main():
 
     # Run the input backend chosen by FLATPAK_ID: evdev everywhere
     # (EvdevInputBackend -> hotkeys.run), portals inside a Flatpak.
-    from .input_backends import get_input_backend
+    from tuxtalk.hotkeys.input_backends import get_input_backend
     get_input_backend(cfg=cfg, input_device_idx=input_device_idx).start()
 
 

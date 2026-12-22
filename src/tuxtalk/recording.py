@@ -27,7 +27,6 @@ from . import (
     engine,
     failed_dictations,
     focused_window,
-    keyboard_grab,
     live_text,
     notices,
     remember_note,
@@ -35,6 +34,7 @@ from . import (
     tray_link,
     type_at_pause,
 )
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from tuxtalk.sound import microphones

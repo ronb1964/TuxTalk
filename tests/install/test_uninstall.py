@@ -16,7 +16,7 @@ import pytest
 
 from shell_stubs import recorders, stub
 from tuxtalk.tray import control
-from tuxtalk import secure_input
+from tuxtalk.hotkeys import secure_input
 from tuxtalk.install import uninstall
 from places import ROOT
 

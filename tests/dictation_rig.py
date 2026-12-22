@@ -9,7 +9,8 @@ import numpy as np
 import pytest
 from evdev import ecodes
 
-from tuxtalk import engine, hotkeys, recording
+from tuxtalk import engine, recording
+from tuxtalk.hotkeys import hotkeys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 

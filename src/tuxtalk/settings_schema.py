@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, fields
 
-from .dictation_keys import same_last_key, problem as dictation_key_problem
+from tuxtalk.hotkeys.dictation_keys import same_last_key, problem as dictation_key_problem
 from .i18n import tr
 from .language_codes import swiss_german_locale
 from .logger import setup_logger

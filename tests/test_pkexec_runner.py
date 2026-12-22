@@ -8,7 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import pkexec_runner, uinput_helper
+from tuxtalk import pkexec_runner
+from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.sound import portaudio_setup
 
 

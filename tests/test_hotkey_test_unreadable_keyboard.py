@@ -13,8 +13,8 @@ import pytest
 
 from gtk_text import widgets
 from hotkey_dialog_rig import EV_KEY, FakeDevice, emit_key, input_device, run_dialog
-from tuxtalk import keyboard_devices, uinput_helper
-from tuxtalk import hotkey_test_dialog as hkd
+from tuxtalk.hotkeys import keyboard_devices, uinput_helper
+from tuxtalk.hotkeys import hotkey_test_dialog as hkd
 
 def test_keyboards_are_opened():
     paths = ["/dev/input/kbd", "/dev/input/mouse"]
@@ -79,7 +79,7 @@ def test_a_key_only_gtk_saw_does_not_claim_working():
 
 def test_with_the_hotkey_helper_the_notice_asks_for_no_restart(monkeypatch):
     """Fix Typing installs the helper there, and its hotkeys work at once."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(uinput_helper, "input_group_pending_restart", lambda: False)
     monkeypatch.setattr(secure_input, "can_install", lambda: (True, ""))
     notice = hkd._hotkey_test_notice(False)
@@ -88,7 +88,7 @@ def test_with_the_hotkey_helper_the_notice_asks_for_no_restart(monkeypatch):
 
 def test_without_the_hotkey_helper_the_notice_names_fix_typing_and_a_restart(monkeypatch):
     """The same path as System check and the notices, so nobody looks for two places."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(uinput_helper, "input_group_pending_restart", lambda: False)
     monkeypatch.setattr(secure_input, "can_install", lambda: (False, "no systemd"))
     notice = hkd._hotkey_test_notice(False)
@@ -158,7 +158,7 @@ def test_a_helper_too_old_for_the_keyboard_says_why_keys_arent_active(monkeypatc
     """A 1.11 helper skips a keyboard that may only be read: its keys
     showed "Seen, not active yet" with nothing saying why."""
     import threading
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
     helper = SimpleNamespace(helper_keyboards=None, helper_version="1.11")
     dialog = SimpleNamespace(_stop=threading.Event(), keyboard_notice=_Notice(),
@@ -180,7 +180,7 @@ def test_an_old_helpers_notice_goes_once_a_key_was_heard_only_where_it_may_not_a
     after F8 reached the helper said two things at once. A read-only
     keyboard's keys certainly don't reach it, whatever another keyboard's do."""
     import threading
-    monkeypatch.setattr(f"tuxtalk.helper_keyboard_access.{kind}",
+    monkeypatch.setattr(f"tuxtalk.hotkeys.helper_keyboard_access.{kind}",
                         lambda: ["/dev/input/event5"])
     helper = SimpleNamespace(helper_keyboards=4, helper_version=version)
     dialog = SimpleNamespace(_stop=threading.Event(), keyboard_notice=_Notice(),
@@ -196,7 +196,7 @@ def test_left_ctrl_space_picked_with_a_helper_too_old_for_it_brings_the_notice()
     """Helper 1.13 doesn't report the pair: Change Key saved it without a
     word, and the key showed "Seen, not active yet" with nothing saying why."""
     import threading
-    from tuxtalk.dictation_keys import CTRL_SPACE
+    from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE
     helper = SimpleNamespace(helper_keyboards=1, helper_version="1.13")
     dialog = SimpleNamespace(_stop=threading.Event(), keyboard_notice=_Notice(),
                              _heard_by_reader=set(), keys=dict(TEST_KEYS), capturing="hold",
@@ -223,7 +223,7 @@ def test_the_helpers_count_is_asked_again_while_the_test_is_open(monkeypatch):
     Working beside "can't see your keyboard", and the last one unplugged
     never brought the notice."""
     import threading
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     helper = SimpleNamespace(helper_keyboards=0)
     dialog = SimpleNamespace(_stop=threading.Event(), keyboard_notice=_Notice(),
                              _heard_by_reader=set(), keys=dict(TEST_KEYS))
@@ -487,7 +487,7 @@ def test_keys_still_queued_when_the_test_closes_change_nothing(monkeypatch):
 def _pair_dialog(monkeypatch, during, paths=None, queued=None, hotkeys=("Left Ctrl+Space", "F9")):
     """The real dialog, by default with Left Ctrl+Space as the hold key, and
     no hotkey helper asked about it."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(secure_input, "running_version", lambda: None)
     run_dialog(monkeypatch, paths or ["/dev/input/event3"], during, hotkeys=hotkeys,
                 queued=queued)

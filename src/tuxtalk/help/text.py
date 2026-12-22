@@ -27,7 +27,7 @@ from gi.repository import GLib
 from tuxtalk.ai import download as ai_download
 from tuxtalk import config
 from . import outline as help_outline
-from tuxtalk.dictation_keys import CTRL_SPACE, shown_name
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE, shown_name
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.i18n import help_tr, tr
 from tuxtalk.package_files import package_file

@@ -14,7 +14,7 @@ import shutil
 
 import pytest
 
-from tuxtalk import hotkey_keys
+from tuxtalk.hotkeys import hotkey_keys
 from tuxtalk.output import keyboard_layout as kl
 from tuxtalk import live_settings as live
 from tuxtalk.output import keyboard_output

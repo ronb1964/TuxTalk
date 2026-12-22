@@ -11,12 +11,12 @@ from stand_ins import held_timers
 from tuxtalk import config, focused_window, send_countdown, settings_schema
 from tuxtalk.commands import key_commands
 from tuxtalk import window_classes
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 from tuxtalk import pipeline
 from tuxtalk import engine
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.commands.key_commands import split_key_command

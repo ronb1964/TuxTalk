@@ -19,13 +19,13 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
 from hotkey_loop_fakes import quick_time
 from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
-from tuxtalk import (atspi_helper, compositor_focus, focused_window, history, modifier_hotkeys,
-                     send_countdown)
+from tuxtalk import atspi_helper, compositor_focus, focused_window, history, send_countdown
+from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.tray import dbus_service
 from tuxtalk import noted_keys
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
 from tuxtalk import engine
@@ -37,7 +37,7 @@ from tuxtalk import delivery
 from tuxtalk import type_at_pause
 from tuxtalk import dictation_worker
 from tuxtalk import pipeline
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 
 ENTER, RCTRL, F8, F9 = ecodes.KEY_ENTER, ecodes.KEY_RIGHTCTRL, ecodes.KEY_F8, ecodes.KEY_F9
 # Taken before conftest runs "Right away" on the test's own thread, and

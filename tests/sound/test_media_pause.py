@@ -14,7 +14,7 @@ from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk import config as C
 from tuxtalk.sound.media_pause import MediaPauser
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk import tray_link
 from tuxtalk import recording
 from tuxtalk.sound import microphones

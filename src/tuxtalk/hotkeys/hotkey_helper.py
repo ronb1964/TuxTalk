@@ -10,7 +10,7 @@ included: a keylogger permission, given to everything.
 
 This helper is the only thing that reads the keyboards. It runs as a system
 service under a throwaway user that can do nothing else (see the unit in
-secure_input.py: no network, no home folder, read-only system, no way to gain
+hotkeys/secure_input.py: no network, no home folder, read-only system, no way to gain
 privileges), and it only ever tells anyone about hotkeys.
 
 The rule it keeps
@@ -93,7 +93,7 @@ then, and TuxTalk mustn't type under it. A keyboard the helper may only read
 reported, and a held hotkey reaches the desktop as it is.
 
 What the helper can't stop: TuxTalk types through /dev/uinput, which the
-user at the screen gets (secure_input.py), so any program they run can type
+user at the screen gets (hotkeys/secure_input.py), so any program they run can type
 too, anywhere, the lock screen included. It can't read anything through it.
 
 This file must stay self-contained: it is copied to a root-owned place

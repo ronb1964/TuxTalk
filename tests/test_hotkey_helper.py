@@ -1,4 +1,4 @@
-"""The hotkey helper (hotkey_helper.py): it reads the keyboards so TuxTalk
+"""The hotkey helper (hotkeys/hotkey_helper.py): it reads the keyboards so TuxTalk
 needn't be in the "input" group, and tells only the user at the screen about
 hotkeys, never about typing.
 
@@ -14,7 +14,7 @@ import pytest
 
 from hotkey_helper_fakes import FakeKeyboard
 from hotkey_helper_fakes import ready_client as _ready
-from tuxtalk import hotkey_helper as hh
+from tuxtalk.hotkeys import hotkey_helper as hh
 
 F8, F9, ESC, P, A = 66, 67, 1, 25, 30
 LCTRL, LALT, LSHIFT, RSHIFT = 29, 56, 42, 54
@@ -316,7 +316,7 @@ def test_the_helper_starts_with_nothing_but_the_standard_library():
     top-level imports are tried this way; the helper has none inside its
     functions, and its docstring says to keep it so."""
     import subprocess
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     if not os.path.exists(secure_input.PYTHON):
         pytest.skip(f"no {secure_input.PYTHON} here")
     result = subprocess.run([secure_input.PYTHON, "-I", "-S", hh.__file__, "--unknown"],

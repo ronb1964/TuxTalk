@@ -62,7 +62,7 @@ def offer_helper_update() -> bool:
     brings, with nothing wrong here, is left to System check, which offers
     it without asking. The Flatpak has no helper to update."""
     try:
-        from tuxtalk import secure_input
+        from tuxtalk.hotkeys import secure_input
         if os.environ.get("FLATPAK_ID") or not secure_input.is_installed():
             return False
         running = secure_input.running_version()
@@ -82,8 +82,8 @@ def offer_helper_update() -> bool:
 def helper_update_text(running, reason) -> str:
     """What the offer says to someone running helper version *running*,
     asked about for *reason* (secure_input.update_reason)."""
-    from tuxtalk import secure_input
-    from tuxtalk.hotkey_helper import VERSION
+    from tuxtalk.hotkeys import secure_input
+    from tuxtalk.hotkeys.hotkey_helper import VERSION
     # Only this person's own keys: one they don't use says nothing to them.
     keys = [key for key in dict.fromkeys(secure_input.saved_keys())
             if key and not secure_input.hears_key(running, key)]
@@ -130,7 +130,7 @@ def update_helper(done) -> None:
     GTK's thread. Dictation needn't restart: the service's helper connection
     comes back within a second (hotkey_helper_client) and asks for its keys
     again, and a restart would throw away a dictation under way."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
 
     def work():
         try:

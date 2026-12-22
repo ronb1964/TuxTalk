@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from tuxtalk import hotkey_helper as hh
+from tuxtalk.hotkeys import hotkey_helper as hh
 
 
 class FakeKeyboard(hh.Keyboard):

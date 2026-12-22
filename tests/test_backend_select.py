@@ -3,7 +3,7 @@ evdev and TuxTalk's own virtual keyboard everywhere else."""
 from tuxtalk.output.backends import (
     get_output_backend, VirtualKeyboardOutputBackend, LibeiOutputBackend,
 )
-from tuxtalk.input_backends import (
+from tuxtalk.hotkeys.input_backends import (
     get_input_backend, EvdevInputBackend, PortalInputBackend,
 )
 from tuxtalk import recording_state as rs

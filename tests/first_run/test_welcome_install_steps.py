@@ -10,7 +10,7 @@ import threading
 import pytest
 from gi.repository import Gdk, GLib, Gtk
 
-from tuxtalk import hotkey_helper, secure_input, uinput_helper
+from tuxtalk.hotkeys import hotkey_helper, secure_input, uinput_helper
 from tuxtalk.first_run import welcome_dialog as wd
 
 
@@ -395,7 +395,7 @@ def test_set_it_up_fixes_typing_then_says_portaudio_is_missing(welcome_screen, m
 def blind_helper(monkeypatch):
     """A hotkey helper installed and answering that keeps saying it reads no
     keyboard, with typing (/dev/uinput) working."""
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
     monkeypatch.setattr(secure_input, "helper_hello", lambda: (hotkey_helper.VERSION, 0))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -438,7 +438,7 @@ def test_first_run_offers_an_update_for_a_helper_too_old_for_the_keyboard(
     from gtk_text import tree_text
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
     monkeypatch.setattr(secure_input, "helper_hello", lambda: ("1.11", None))
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
     d = welcome_screen(typing_ok=True)
     assert d.needs_typing_setup is offered

@@ -4,7 +4,7 @@ and the sentence under it, and the label a password field gets over the
 window.
 """
 from .i18n import ntr, tr
-from .modifier_hotkeys import HELD_LIMIT_S
+from tuxtalk.hotkeys.modifier_hotkeys import HELD_LIMIT_S
 
 PASSWORD_FIELD_LABEL = tr("TuxTalk doesn't type into password fields")
 PASSWORD_FIELD_TITLE = tr("Not typed into a password field")

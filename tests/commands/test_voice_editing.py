@@ -9,8 +9,9 @@ import pytest
 
 from conftest import KeyEvent
 from tuxtalk.output import clipboard as cb
-from tuxtalk import keyboard_grab, noted_keys
-from tuxtalk import keyboard_devices
+from tuxtalk.hotkeys import keyboard_grab
+from tuxtalk import noted_keys
+from tuxtalk.hotkeys import keyboard_devices
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
 from tuxtalk.output.backends import VirtualKeyboardOutputBackend
@@ -102,7 +103,7 @@ def test_the_engine_has_room_for_a_selection(monkeypatch):
 # --- the setting and the engine --------------------------------------------------
 
 from tuxtalk import config
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 from tuxtalk.commands import voice_edit
 from tuxtalk import focused_window
 from tuxtalk import notices
@@ -383,7 +384,7 @@ def test_no_key_goes_to_a_window_switched_to_while_it_waited(edit_env, keyboard,
         def before_press():
             now["look"] = second                # the click, while the key waited
         return before_press
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", wait_while_held)
+    monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.wait_while_held", wait_while_held)
     run_edit(where=first)
     assert keyboard.events == [] and edit_env["typed"] == []
     assert len(edit_env["notices"]) == 1 and "switched windows" in edit_env["notices"][0]
@@ -1001,7 +1002,7 @@ def test_esc_while_a_delete_or_bold_waits_presses_nothing(edit_env, keyboard, mo
         def before_press():
             monkeypatch.setattr(message, "cancelled", True)     # Esc, while the key waited
         return before_press
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", wait_while_held)
+    monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.wait_while_held", wait_while_held)
     run_edit(where=where)
     assert keyboard.events == [] and problems == [] and edit_env["beeps"] == []
 
@@ -1210,7 +1211,7 @@ def test_esc_on_a_select_command_with_nothing_selected_selects_nothing(
     monkeypatch.setattr(speech_engine, "transcribe", esc if esc_when == "heard"
                         else lambda audio, lang: "select the last sentence")
     if esc_when == "keys":
-        monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", esc)
+        monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.wait_while_held", esc)
     edit_env["selection"]["text"] = ""
     run_edit()
     assert keyboard.events == [] and edit_env["notices"] == []

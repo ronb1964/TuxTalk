@@ -11,7 +11,7 @@
 # a new version replaces this one, and the helper must stay for that.
 # Home folders are the user's (Debian policy), so their settings and models
 # stay; Preferences -> Updates & Backup -> Uninstall TuxTalk removes those.
-# The same paths as secure_input.py and uinput_helper.py
+# The same paths as hotkeys/secure_input.py and hotkeys/uinput_helper.py
 # (tests/install/test_uninstall.py checks they match).
 
 case "$1" in

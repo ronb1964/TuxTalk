@@ -31,7 +31,7 @@ NAMED = frozenset({
     "tuxtalk.apps.app_commands",
     "tuxtalk.commands.command_phrases",
     "tuxtalk.config_folders",
-    "tuxtalk.dictation_keys",
+    "tuxtalk.hotkeys.dictation_keys",
     "tuxtalk.dictation_text",
     "tuxtalk.dictation_worker",
     "tuxtalk.commands.german_commands",

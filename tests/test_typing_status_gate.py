@@ -22,8 +22,8 @@ def _prefs_with_perms(monkeypatch, *, all_ok, udev, in_group, hotkey_ok=False,
                       helper_installed=False, helper_version=None):
     from types import SimpleNamespace
     from tuxtalk.prefs import system_check as prefs_mod
-    from tuxtalk import secure_input
-    from tuxtalk import uinput_helper as uh
+    from tuxtalk.hotkeys import secure_input
+    from tuxtalk.hotkeys import uinput_helper as uh
 
     monkeypatch.setattr(secure_input, "is_installed", lambda: helper_installed)
     monkeypatch.setattr(secure_input, "helper_hello",

@@ -10,7 +10,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
-from tuxtalk.hotkey_test_dialog import show_hotkey_test_dialog
+from tuxtalk.hotkeys.hotkey_test_dialog import show_hotkey_test_dialog
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.message_box import show_message

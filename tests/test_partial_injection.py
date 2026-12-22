@@ -117,7 +117,7 @@ def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
 def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet):
     """Typed at a pause with Right Ctrl still held, the letters went out as
     shortcuts (Ctrl+W closes the tab)."""
-    from tuxtalk import modifier_hotkeys
+    from tuxtalk.hotkeys import modifier_hotkeys
     from tuxtalk.output import virtual_keyboard
     order = []
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)

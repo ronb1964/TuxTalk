@@ -135,7 +135,7 @@ def test_an_undo_stopped_partway_forgets_the_buffer(monkeypatch):
 def test_the_installed_hotkey_helper_skips_it_too():
     """Helpers already on users' computers skip pointers, as they skipped
     ydotoold's device; ours must look like one to them."""
-    from tuxtalk import hotkey_helper
+    from tuxtalk.hotkeys import hotkey_helper
     caps = virtual_keyboard._capabilities()
     from evdev import ecodes
     assert hotkey_helper.REL_X in caps[ecodes.EV_REL]

@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import hotkey_test_keys as htk
+from tuxtalk.hotkeys import hotkey_test_keys as htk
 
 
 @pytest.mark.parametrize("key", ["Pause", "space", "a", "Shift_L", "Control_L", "KP_0", "F25"])
@@ -160,14 +160,14 @@ def test_right_ctrl_works_only_if_the_helper_the_service_uses_reports_it(monkeyp
     """The service reads the keys through a running helper even where the
     test could read the keyboards itself, and helper 1.4 never reports Right
     Ctrl: "Working!" there would be wrong."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(secure_input, "running_version", lambda: running)
     assert htk.service_hears([_RawKeyboard()], "Right Ctrl") is works
     assert htk.service_hears([_RawKeyboard()], "F8") is True
 
 
 def test_the_helper_the_test_reads_through_answers_for_itself(monkeypatch):
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(secure_input, "running_version", lambda: 1 / 0)
     assert htk.service_hears([_Helper("1.4")], "Right Alt") is False
     assert htk.service_hears([_Helper("1.5")], "Right Alt") is True
@@ -177,7 +177,7 @@ def test_the_helper_the_test_reads_through_answers_for_itself(monkeypatch):
 def test_a_stopped_hotkey_helper_doesnt_let_the_test_say_working(tmp_path):
     """Installed but stopped: the test reads through it (it keeps trying),
     and GTK still sees F8, but the service hears nothing until it answers."""
-    from tuxtalk.hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
     stopped = HelperKeyboard(str(tmp_path / "not-there.sock"))
     try:
         assert not stopped.connected
@@ -194,7 +194,7 @@ MODS_CTRL = {29, 97, 56, 100, 125, 126}     # the dialog's modifier_codes
 
 def _pair_keys():
     """evdev_key_action as the dialog's reader calls it, with one Presses."""
-    from tuxtalk import combo_keys
+    from tuxtalk.hotkeys import combo_keys
     pair, held = combo_keys.Presses(), set()
 
     def act(code, value):
@@ -275,7 +275,7 @@ def test_the_helper_is_asked_for_the_pair_whatever_its_version(version):
     the same list again; an older one refuses only "L:57" and reports the
     rest, F8 included. Working still needs 1.14 (service_hears)."""
     ecodes = pytest.importorskip("evdev").ecodes
-    from tuxtalk.hotkey_test_devices import hotkey_test_helper
+    from tuxtalk.hotkeys.hotkey_test_devices import hotkey_test_helper
     helper = _WatchedHelper(version)
     assert hotkey_test_helper(ecodes, connect=lambda: helper) is helper
     assert str(ecodes.KEY_F8) in helper.specs and "L:57" in helper.specs
@@ -285,8 +285,8 @@ def test_a_helper_that_comes_back_updated_reports_the_pair_to_the_test(setup):
     """The test opened while the helper was stopped; it starts again, and
     Left Ctrl+Space held then reaches the test and counts as working."""
     ecodes = pytest.importorskip("evdev").ecodes
-    from tuxtalk.hotkey_helper_client import HelperKeyboard
-    from tuxtalk.hotkey_test_devices import hotkey_test_helper
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_test_devices import hotkey_test_helper
     helper, kb, _connect, _say, _heard, _seat = setup
     helper.listener.close()
     os.unlink(helper.socket_path)                   # stopped
@@ -347,7 +347,7 @@ def test_alt_d_held_lights_the_test_and_d_alone_doesnt():
     """With Alt+D saved, first run's test (a config brought from another
     computer) could never say working: it read only the listed keys."""
     ecodes = pytest.importorskip("evdev").ecodes
-    from tuxtalk import combo_keys, hotkey_keys
+    from tuxtalk.hotkeys import combo_keys, hotkey_keys
     alt_d = hotkey_keys.ComboKey(ecodes.KEY_D, (frozenset({ecodes.KEY_LEFTALT}),), "A")
     pair, held = combo_keys.Presses((alt_d,)), set()
     mods = {ecodes.KEY_LEFTALT, ecodes.KEY_LEFTCTRL}
@@ -363,8 +363,8 @@ def test_alt_d_held_lights_the_test_and_d_alone_doesnt():
 
 def test_the_helper_is_asked_for_a_saved_combination():
     ecodes = pytest.importorskip("evdev").ecodes
-    from tuxtalk import hotkey_keys
-    from tuxtalk.hotkey_test_devices import hotkey_test_helper
+    from tuxtalk.hotkeys import hotkey_keys
+    from tuxtalk.hotkeys.hotkey_test_devices import hotkey_test_helper
     helper = _WatchedHelper("1.17")
     hotkey_test_helper(ecodes, connect=lambda: helper,
                        combos=[hotkey_keys.dictation_combo("Alt+D")])

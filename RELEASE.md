@@ -61,7 +61,7 @@ in a report while three releases went out. This procedure closes each gap.
    modules without a docstring and functions or classes of 15+ lines
    without one, comments with names or dates, lines over 100, and test
    files' length. Past 1,400 lines a file is split before it grows
-   (`hotkey_helper.py`, installed on its own, has its own limit). It also
+   (`hotkeys/hotkey_helper.py`, installed on its own, has its own limit). It also
    counts, over all of src/tuxtalk, catch-all excepts, `global` statements,
    imports inside functions with no reason on their line, function
    docstrings over 12 lines and module docstrings over 30, near copies

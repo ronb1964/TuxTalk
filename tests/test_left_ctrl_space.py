@@ -14,16 +14,16 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_helper_fakes import FakeKeyboard, ready_client
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import (atspi_helper, combo_keys, ctrl_kept, hotkeys, keyboard_grab, modifier_hotkeys,
-                     pipeline, recording)
+from tuxtalk import atspi_helper, pipeline, recording
+from tuxtalk.hotkeys import combo_keys, ctrl_kept, hotkeys, keyboard_grab, modifier_hotkeys
 from tuxtalk.output import keyboard_layout, keyboard_output
 from tuxtalk.shortcuts import (cosmic_hotkeys, ctrl_space_clashes, gnome_hotkeys, hotkey_claims,
                                x11_hotkeys)
 from tuxtalk import compose_key, noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk.hotkey_helper_client import HelperKeyboard
-from tuxtalk.hotkey_keys import Hotkeys, parse_hotkey_combo
+from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
+from tuxtalk.hotkeys.hotkey_keys import Hotkeys, parse_hotkey_combo
 
 SPACE, LCTRL, RCTRL = ecodes.KEY_SPACE, ecodes.KEY_LEFTCTRL, ecodes.KEY_RIGHTCTRL
 LALT, LSHIFT = ecodes.KEY_LEFTALT, ecodes.KEY_LEFTSHIFT
@@ -246,7 +246,7 @@ def test_too_many_shortcuts_for_the_helper_drop_the_last_not_every_key(tmp_path,
     word's pause key is one too many, so the pause key is left out, and
     the user is told: only the log said so, and the key did nothing."""
     from tuxtalk import notices
-    from tuxtalk.hotkey_helper import MAX_COMBOS
+    from tuxtalk.hotkeys.hotkey_helper import MAX_COMBOS
     told = []
     monkeypatch.setattr(notices, "warn_shortcut_left_out", lambda most: told.append(most))
     monkeypatch.setattr(hotkeys, "_left_out_told", hotkeys.FailureNotes())

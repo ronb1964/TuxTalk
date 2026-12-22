@@ -1,10 +1,11 @@
-"""Which keys may be a dictation key (dictation_keys.py, CODE_HEALTH 105): a
+"""Which keys may be a dictation key (hotkeys/dictation_keys.py, CODE_HEALTH 105): a
 key that types never, a combo with Ctrl, Alt or the Windows key always."""
 import pytest
 
-from tuxtalk import dictation_keys, i18n
+from tuxtalk.hotkeys import dictation_keys
+from tuxtalk import i18n
 from tuxtalk.config import Settings, repaired
-from tuxtalk.hotkey_labels import hands_free_label, hotkey_label
+from tuxtalk.hotkeys.hotkey_labels import hands_free_label, hotkey_label
 
 
 @pytest.mark.parametrize("name", [

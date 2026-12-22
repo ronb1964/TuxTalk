@@ -11,7 +11,7 @@ for those who asked for it (combo_keys).
 Names are checked as text, so the settings can be checked anywhere; the
 hotkey loop turns them into keyboard codes (hotkey_keys).
 """
-from .i18n import tr
+from tuxtalk.i18n import tr
 
 CTRL_SPACE = "Left Ctrl+Space"
 

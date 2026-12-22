@@ -125,7 +125,8 @@ from tuxtalk import i18n  # noqa: E402
 # The windows' texts are checked in English, whatever the desktop's
 # language: set before the modules that build texts as they load.
 i18n.use("en")
-from tuxtalk import engine, hotkeys, recording  # noqa: E402
+from tuxtalk import engine, recording  # noqa: E402
+from tuxtalk.hotkeys import hotkeys  # noqa: E402
 from tuxtalk.output import keyboard_output  # noqa: E402
 from tuxtalk.sound import microphones
 from tuxtalk import service_signals
@@ -374,7 +375,7 @@ def _no_keyboards_an_old_helper_misses(monkeypatch, request):
     to be updated, and a CI runner opens no keyboard.
     test_helper_keyboard_access tests the scans themselves."""
     if request.module.__name__.rpartition(".")[2] != "test_helper_keyboard_access":
-        from tuxtalk import helper_keyboard_access
+        from tuxtalk.hotkeys import helper_keyboard_access
         monkeypatch.setattr(helper_keyboard_access, "read_only_keyboards", lambda: [])
         monkeypatch.setattr(helper_keyboard_access, "keyboards_also_mice", lambda: [])
         monkeypatch.setattr(helper_keyboard_access, "keyboards_out_of_reach",
@@ -430,7 +431,7 @@ def _no_real_hotkey_helper_or_pkexec(monkeypatch, tmp_path):
     helper (nor as having it installed) unless a test says otherwise, and
     running anything as root fails the test outright."""
     monkeypatch.setenv("TUXTALK_HOTKEYS_SOCKET", str(tmp_path / "no-helper.sock"))
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(secure_input, "can_install", lambda: (False, "tests"))
     monkeypatch.setattr(secure_input, "is_installed", lambda: False)
 
@@ -610,7 +611,7 @@ class FakeClock:
 def keyboard(monkeypatch):
     """A recording keyboard for every test. A real one would type into
     whatever window has the focus on the computer running the tests."""
-    from tuxtalk import ctrl_kept
+    from tuxtalk.hotkeys import ctrl_kept
     from tuxtalk.output import virtual_keyboard
     fake = FakeKeyboard()
     clock = FakeClock()
@@ -814,7 +815,8 @@ def tray_main(monkeypatch):
     from tuxtalk.install import autostart, desktop_launcher, rename_migration, update_install
     from tuxtalk.engines import cuda_download, cuda_helper
     from tuxtalk import (desktop_identity, extension_helper, service_launcher, settings_backup,
-                         ui_style, ydotoold_leftovers)
+                         ui_style)
+    from tuxtalk.hotkeys import ydotoold_leftovers
     from tuxtalk.tray import control, tray
     from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
     from tuxtalk.shortcuts import gnome_keybindings
@@ -893,8 +895,8 @@ def service_main(monkeypatch):
     """The dictation service's main(): *cached* says whether the speech model
     is already downloaded. The service's own globals are put back afterwards."""
     import types
-    from tuxtalk import (app, config, custom_words, desktop_identity, gtk_loop, input_backends,
-                         ui_style)
+    from tuxtalk import app, config, custom_words, desktop_identity, gtk_loop, ui_style
+    from tuxtalk.hotkeys import input_backends
     from tuxtalk.engines import model_helper
     from tuxtalk.output import virtual_keyboard
     from tuxtalk.pointer import desktop_zoom

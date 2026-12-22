@@ -19,9 +19,9 @@ from evdev import ecodes
 
 from conftest import KeyEvent
 from tuxtalk import app, service_launcher
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 from tuxtalk import recording_state as rs
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk import tray_link
 from tuxtalk import recording
 
@@ -129,9 +129,9 @@ def test_left_ctrl_space_in_the_test_lights_the_hold_row(keys, monkeypatch):
     """Test Hotkeys hears a Left Ctrl+Space hold key as hold, and a space
     typed alone as nothing."""
     from types import SimpleNamespace
-    from tuxtalk import combo_keys
+    from tuxtalk.hotkeys import combo_keys
     from tuxtalk.shortcuts import ctrl_space_clashes
-    from tuxtalk.hotkey_keys import Hotkeys
+    from tuxtalk.hotkeys.hotkey_keys import Hotkeys
     monkeypatch.setattr(hotkeys, "_combo_presses", combo_keys.Presses())
     monkeypatch.setattr(ctrl_space_clashes, "clashes", lambda: [])
     reported, started = keys

@@ -1,14 +1,14 @@
 """What the hotkey loop tells typing about the keys: the keyboards it reads
 and which of its dictation keys are modifiers (note), and which keys a grab
 hides from the desktop now (note_hidden). The waits for a held modifier
-(modifier_hotkeys.py) and the Compose key's handling (compose_key.py) read
+(hotkeys/modifier_hotkeys.py) and the Compose key's handling (compose_key.py) read
 them.
 """
 from evdev import ecodes
 
-from .dictation_keys import HOTKEY_CHOICES
-from .hotkey_keys import MODIFIER_CODES
-from .keyboard_devices import is_keyboard_device
+from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES
+from tuxtalk.hotkeys.hotkey_keys import MODIFIER_CODES
+from tuxtalk.hotkeys.keyboard_devices import is_keyboard_device
 
 # The keyboards the hotkey loop reads and its dictation keys that are
 # modifiers; set by note().

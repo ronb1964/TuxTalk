@@ -174,7 +174,7 @@ def test_on_kde_helper_1_13_is_asked_about_for_num_lock(quiet_update, question, 
 
 
 def test_the_num_lock_wording_looked_for_is_what_the_question_says(monkeypatch):
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     from tuxtalk.install import update_offers
     monkeypatch.setattr("tuxtalk.desktop_detect.get_desktop_environment", lambda: "kde")
     monkeypatch.setattr(secure_input, "saved_keys", lambda: ["F8", "F9"])

@@ -12,7 +12,7 @@ import pytest
 
 from stand_ins import ShownWidget
 from tuxtalk.prefs import system_check as P
-from tuxtalk import uinput_helper
+from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.prefs.system_check import SystemCheck
 
 
@@ -35,7 +35,7 @@ def held(monkeypatch, message_boxes):
 def test_pkexec_runs_off_the_gtk_thread_and_a_failure_resets_the_button(monkeypatch, held):
     threads, idle = held.threads, held.idle
     ran_in = []
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     # The "input" group route; the hotkey helper's goes the same way.
     monkeypatch.setattr(secure_input, "can_install", lambda: (False, "test"))
     monkeypatch.setattr(uinput_helper, "install_udev_rule_with_pkexec",
@@ -66,7 +66,7 @@ def test_switching_takes_out_of_the_input_group_only_someone_in_it(monkeypatch, 
     """With the keyboards reached through permissions given for each device
     (a Steam Deck), the switch said it would take the user out of a group
     they weren't in, then that they had left it (Discussion #80)."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     left = []
     monkeypatch.setattr(secure_input, "can_install", lambda: (True, ""))
     monkeypatch.setattr(secure_input, "install_with_pkexec",

@@ -170,7 +170,7 @@ def _tuxtalk(cfg):
 
 
 def _typing_state():
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     if os.environ.get("FLATPAK_ID"):
         return "through the desktop's portal (Flatpak)"
     if not uinput_helper.check_uinput_exists():
@@ -179,7 +179,7 @@ def _typing_state():
 
 
 def _helper_state():
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     if os.environ.get("FLATPAK_ID"):
         return "not used (Flatpak: the desktop's shortcuts portal)"
     if not secure_input.is_installed():
@@ -196,7 +196,7 @@ def _helper_log():
     started, the computer's name taken out; None when there's no helper. An
     account outside the wheel, adm or systemd-journal group may not read them,
     and the section says so."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     if os.environ.get("FLATPAK_ID") or not secure_input.is_installed():
         return None
     try:

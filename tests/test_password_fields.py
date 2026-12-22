@@ -29,7 +29,7 @@ from tuxtalk import delivery
 from tuxtalk import type_at_pause
 from tuxtalk import pipeline
 from tuxtalk.audio.beeps import CANCEL_BEEP
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 
 ACTIVE = 1 << atspi_helper._STATE_ACTIVE
 FOCUSED = 1 << atspi_helper._STATE_FOCUSED

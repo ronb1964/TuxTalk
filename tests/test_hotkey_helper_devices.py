@@ -1,4 +1,4 @@
-"""The hotkey helper (hotkey_helper.py): which input devices it reads as
+"""The hotkey helper (hotkeys/hotkey_helper.py): which input devices it reads as
 keyboards, what it says about those it leaves out, and how a keyboard it
 may only read is used (issue #26). The rest is in test_hotkey_helper.py."""
 import ctypes
@@ -10,7 +10,7 @@ import pytest
 
 from hotkey_helper_fakes import FakeKeyboard
 from hotkey_helper_fakes import ready_client as _ready
-from tuxtalk import hotkey_helper as hh
+from tuxtalk.hotkeys import hotkey_helper as hh
 
 F8, RCTRL, LSHIFT = 66, 97, 42
 
@@ -65,7 +65,7 @@ def test_the_refusals_that_end_a_compose_are_the_helpers_own_words():
     is one of these: reworded in the helper alone, the compose would be
     left and swallow the next keys typed."""
     import inspect
-    from tuxtalk import hotkey_helper_client
+    from tuxtalk.hotkeys import hotkey_helper_client
     source = inspect.getsource(hh.Helper.start_hide)
     for why in hotkey_helper_client.REFUSED_ON_A_REAL_KEYBOARD:
         assert f'return "ERR {why}"' in source
@@ -80,7 +80,7 @@ def test_the_refusals_that_end_a_compose_are_the_helpers_own_words():
 ])
 def test_tuxtalk_and_the_helper_agree_on_what_a_keyboard_is(keys):
     """The helper can't import TuxTalk's test, so it keeps its own."""
-    from tuxtalk import keyboard_devices
+    from tuxtalk.hotkeys import keyboard_devices
     try:
         hh.check_keyboard(set(keys), "a keyboard")
         helper_reads_it = True

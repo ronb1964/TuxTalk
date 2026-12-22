@@ -8,9 +8,10 @@ from types import SimpleNamespace
 import evdev
 from gi.repository import Gdk, Gtk
 
-from tuxtalk import config, service_launcher, uinput_helper
+from tuxtalk import config, service_launcher
+from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.shortcuts import gnome_keybindings
-from tuxtalk import hotkey_test_dialog as hkd
+from tuxtalk.hotkeys import hotkey_test_dialog as hkd
 
 EV_KEY = 1
 KEYBOARD_KEYS = [30, 48, 46, 32, 66]        # KEY_A, KEY_B, KEY_C, KEY_D, KEY_F8

@@ -15,7 +15,7 @@ import contextlib
 import select
 
 from .hotkey_helper import BTN_LEFT, LETTER_KEYS, REL_X, mask_to_keys
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from tuxtalk.output.virtual_keyboard import NAME as VIRTUAL_KEYBOARD_NAME
 
 logger = setup_logger(__name__)

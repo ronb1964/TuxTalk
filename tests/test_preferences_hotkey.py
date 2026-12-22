@@ -13,11 +13,12 @@ import pytest
 from evdev import ecodes
 
 from conftest import KeyEvent
-from tuxtalk import combo_keys, config, hotkey_keys, hotkeys, keyboard_grab
+from tuxtalk.hotkeys import combo_keys, hotkey_keys, hotkeys, keyboard_grab
+from tuxtalk import config
 from tuxtalk.shortcuts import gnome_hotkeys, kwin_hotkeys
 from tuxtalk import recording_state as rs
 from tuxtalk import tray_link
-from tuxtalk.hotkey_helper_client import watch_specs
+from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
 
 O = ecodes.KEY_O
 CTRL, ALT = ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT

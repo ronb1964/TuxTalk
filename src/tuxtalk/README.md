@@ -22,15 +22,15 @@ is for.
   `prefs/ai.py` the AI switch two tabs use, and `prefs/search.py` (the
   settings read from the window) with `prefs/search_box.py` (the box above
   the tabs) searches them.
-- **Hotkeys and the hotkey helper:** `hotkeys.py`, with `hotkey_helper.py` (the
-  helper that reads the keyboards), `hotkey_helper_client.py`,
-  `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space: typing waits
+- **Hotkeys and the hotkey helper:** `hotkeys/hotkeys.py`, with `hotkeys/hotkey_helper.py` (the
+  helper that reads the keyboards), `hotkeys/hotkey_helper_client.py`,
+  `hotkeys/modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space: typing waits
   while they're down), `noted_keys.py` (the keyboards and keys it waits on),
   `compose_key.py` (a dictation key that's the Compose key),
-  `secure_input.py`, the desktop hold-backs (`shortcuts/kwin_hotkeys.py`,
+  `hotkeys/secure_input.py`, the desktop hold-backs (`shortcuts/kwin_hotkeys.py`,
   `shortcuts/cosmic_hotkeys.py`, `shortcuts/tiling_hotkeys.py` for Hyprland and Sway,
   `shortcuts/x11_hotkeys.py`) and the first-run test
-  (`hotkey_test_dialog.py`).
+  (`hotkeys/hotkey_test_dialog.py`).
 - **Typing and the virtual keyboard:** `output/virtual_keyboard.py`, with
   `output/keyboard_layout.py` (which keys to press for the layout), `output/keyboard_output.py`
   (typing and pasting), `delivery.py` (a finished dictation into the window) and

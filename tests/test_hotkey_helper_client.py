@@ -1,4 +1,4 @@
-"""TuxTalk's side of the hotkey helper (hotkey_helper_client.py).
+"""TuxTalk's side of the hotkey helper (hotkeys/hotkey_helper_client.py).
 
 These run the service's real key handling (hotkeys._handle_key_event and the
 grab code around it) against a real helper over a real socket, with a fake
@@ -13,14 +13,15 @@ import types
 import pytest
 
 from hotkey_helper_fakes import FakeKeyboard
-from tuxtalk import compose_key, focused_window, hotkey_helper as hh, noted_keys
-from tuxtalk import hotkeys, keyboard_devices
+from tuxtalk import compose_key, focused_window, noted_keys
+from tuxtalk.hotkeys import hotkey_helper as hh
+from tuxtalk.hotkeys import hotkeys, keyboard_devices
 from tuxtalk.output import keyboard_output
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk import recording_state as rs
-from tuxtalk.hotkey_helper_client import Asked, HelperKeyboard, watch_specs
-from tuxtalk.uinput_helper import connect_helper
-from tuxtalk.hotkey_keys import KeyEvent, track_modifier
+from tuxtalk.hotkeys.hotkey_helper_client import Asked, HelperKeyboard, watch_specs
+from tuxtalk.hotkeys.uinput_helper import connect_helper
+from tuxtalk.hotkeys.hotkey_keys import KeyEvent, track_modifier
 from tuxtalk import live_settings as live
 from tuxtalk import recording
 from tuxtalk import pipeline
@@ -46,7 +47,7 @@ def test_left_ctrl_space_is_watched_as_space_under_left_ctrl():
 
 
 def test_a_combo_the_helper_wont_report_is_named():
-    from tuxtalk.hotkey_helper_client import refused_combo
+    from tuxtalk.hotkeys.hotkey_helper_client import refused_combo
     assert refused_combo({"CTRL", "ALT"}, 25) is None
     assert refused_combo({"CTRL", "SHIFT"}, 35) is None          # one of them is enough
     assert "Ctrl, Alt or Super" in refused_combo({"SHIFT"}, 35)
@@ -260,7 +261,7 @@ def right_ctrl(rig, keyboard, monkeypatch):
     """The rig with Right Ctrl as the hold key, and typing's waits on the
     test keyboard's fake clock. Returns how to type a letter."""
     from evdev import ecodes
-    from tuxtalk import modifier_hotkeys
+    from tuxtalk.hotkeys import modifier_hotkeys
     helper, kb, client, loop, calls = rig
     client.watch([str(RCTRL), "67", "1"])
     for _ in range(3):
@@ -327,7 +328,7 @@ def test_typing_waits_for_the_helper_to_say_the_hold_key_is_hidden(rig, right_ct
     kb.press(RCTRL)
     loop(1, hold=RCTRL)                  # HIDE sent, not yet taken in by the helper
     assert calls == [("start", False)] and helper.hide is None
-    from tuxtalk import modifier_hotkeys
+    from tuxtalk.hotkeys import modifier_hotkeys
     typed_while_waiting = []
 
     class HelperAnswersMeanwhile:
@@ -365,7 +366,7 @@ def test_an_installed_helper_whose_socket_isnt_there_yet_is_still_used(tmp_path,
     """Stopped, or restarting just as dictation starts: systemd removes its
     folder. Once System check's Update starts it again, the hotkeys work
     without a restart, as it says."""
-    from tuxtalk import secure_input, uinput_helper
+    from tuxtalk.hotkeys import secure_input, uinput_helper
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
     monkeypatch.setattr(uinput_helper, "_readable_keyboards", lambda: [])
     keyboard = connect_helper(str(tmp_path / "not-yet.sock"))
@@ -378,7 +379,7 @@ def test_someone_still_in_the_input_group_reads_the_keyboards_while_the_helper_i
     """They kept the group when switching to the helper, or couldn't leave
     it: their hotkeys work either way, as System check tells them, so a
     stopped helper mustn't leave them with none."""
-    from tuxtalk import secure_input, uinput_helper
+    from tuxtalk.hotkeys import secure_input, uinput_helper
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)
     monkeypatch.setattr(uinput_helper, "_readable_keyboards", lambda: ["/dev/input/event3"])
     assert connect_helper(str(tmp_path / "not-yet.sock")) is None
@@ -397,7 +398,7 @@ def test_a_helper_that_doesnt_answer_yet_is_tried_again(tmp_path):
 
 
 def test_the_service_uses_the_helper_when_it_is_there(monkeypatch):
-    from tuxtalk import input_backends, uinput_helper
+    from tuxtalk.hotkeys import input_backends, uinput_helper
     sentinel = object()
     monkeypatch.setattr(uinput_helper, "connect_helper", lambda: sentinel)
     backend = input_backends.get_input_backend(flatpak_id="")
@@ -538,7 +539,7 @@ def test_typing_that_finds_the_key_up_before_the_helpers_answer_still_ends_the_c
     """Type at pause types a phrase as the key comes up, and can find it up
     before the helper's OK to hiding its press came in: the compose was
     forgotten unended, and swallowed the phrase's first letters."""
-    from tuxtalk import modifier_hotkeys
+    from tuxtalk.hotkeys import modifier_hotkeys
     client, helpers, key, pressed = compose_rig
     key(1)
     answer = threading.Timer(0.05, helpers.sendall, (b"OK HIDE\n",))
@@ -575,7 +576,7 @@ def test_an_answer_out_of_step_isnt_taken_as_a_hide(tmp_path, caplog):
     client = HelperKeyboard(str(tmp_path / "helper.sock"))
     try:
         client.asked = deque([Asked("HIDE")])
-        with caplog.at_level("WARNING", logger="tuxtalk.hotkey_helper_client"):
+        with caplog.at_level("WARNING", logger="tuxtalk.hotkeys.hotkey_helper_client"):
             client._handle(["OK", "WATCH"])
         assert client.hidden is False
         assert "answered OK WATCH to HIDE" in caplog.text
@@ -632,7 +633,7 @@ def _helper_saying(path, hello):
 ])
 def test_tuxtalk_learns_how_many_keyboards_the_helper_reads(tmp_path, monkeypatch, hello,
                                                             version, keyboards):
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     path = str(tmp_path / "helper.sock")
     monkeypatch.setenv("TUXTALK_HOTKEYS_SOCKET", path)
     for ask, wanted in ((secure_input.keyboards_watched, keyboards),

@@ -12,14 +12,14 @@ from evdev import ecodes
 
 from conftest import KeyEvent
 from hotkey_loop_fakes import Cfg
-from tuxtalk import (combo_keys, hotkey_keys, hotkeys, keyboard_grab, modifier_hotkeys, notices,
-                     recording)
+from tuxtalk.hotkeys import combo_keys, hotkey_keys, hotkeys, keyboard_grab, modifier_hotkeys
+from tuxtalk import notices, recording
 from tuxtalk.output import keyboard_layout
 from tuxtalk import compose_key, noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk.hotkey_helper_client import watch_specs
-from tuxtalk.hotkey_keys import Hotkeys
+from tuxtalk.hotkeys.hotkey_helper_client import watch_specs
+from tuxtalk.hotkeys.hotkey_keys import Hotkeys
 
 D, K, F9 = ecodes.KEY_D, ecodes.KEY_K, ecodes.KEY_F9
 LALT, RALT, LCTRL, LSHIFT = (ecodes.KEY_LEFTALT, ecodes.KEY_RIGHTALT, ecodes.KEY_LEFTCTRL,
@@ -330,7 +330,7 @@ def test_an_error_on_one_key_event_doesnt_lose_the_release_read_with_it(
         service, svc, guarded, monkeypatch, caplog):
     """A bug in handling one event dropped the rest of that read, a hold
     key's release included: the recording ran on, every keyboard grabbed."""
-    from tuxtalk import keyboard_devices
+    from tuxtalk.hotkeys import keyboard_devices
     keyboard = SimpleNamespace(name="keyboard", read=lambda: iter(
         [KeyEvent(ecodes.KEY_F1, 1), KeyEvent(ecodes.KEY_F1, 0)]))
     monkeypatch.setattr(keyboard_devices, "devices_with_events", lambda devices, wait: devices)

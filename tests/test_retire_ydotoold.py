@@ -7,7 +7,7 @@ import types
 
 import pytest
 
-from tuxtalk import ydotoold_leftovers
+from tuxtalk.hotkeys import ydotoold_leftovers
 
 
 @pytest.fixture

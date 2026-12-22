@@ -12,8 +12,8 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
-from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab, recording,
-                     send_countdown, tray_link)
+from tuxtalk import delivery, dictation_worker, focused_window, recording, send_countdown, tray_link
+from tuxtalk.hotkeys import hotkeys, keyboard_grab
 from tuxtalk.audio import mic_stream
 from tuxtalk.sound import microphones
 from tuxtalk import noted_keys
@@ -438,7 +438,7 @@ def helper_keyboard(monkeypatch):
     """The hotkey helper as the hotkey loop's one keyboard, its connection
     faked. Each _pump (which can reconnect and wait up to a second for the
     helper's hello) is counted."""
-    from tuxtalk.hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
     helper = HelperKeyboard(path="/nonexistent")
     helper.reconnect_at = float("inf")          # never tries to reconnect here
     pumps = []
@@ -501,7 +501,7 @@ def test_with_the_helper_gone_the_space_stays_owed(space_to_give_back, keyboard,
 # --- a dictation key whose release can't come any more ----------------------
 
 def _hotkeys(hold=F8, toggle=F9):
-    from tuxtalk.hotkey_keys import Hotkeys
+    from tuxtalk.hotkeys.hotkey_keys import Hotkeys
     return Hotkeys(hold, toggle, "", None, None)
 
 

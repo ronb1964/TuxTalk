@@ -8,7 +8,7 @@ for the welcome screen, System check and the "couldn't type" notice;
 connect_helper says where the service reads the hotkeys from, and
 fix_permissions grants them the way this system can.
 
-The hotkey helper (secure_input.py) is the safer way to grant them. Where it
+The hotkey helper (hotkeys/secure_input.py) is the safer way to grant them. Where it
 can't run, setup falls back to the input group, through pkexec, in two steps,
 since the udev rule alone is not enough:
     1. a udev rule gives the 'input' group access to /dev/uinput;
@@ -23,10 +23,11 @@ import pwd
 import shlex
 import time
 
-from . import hotkey_helper_client, pkexec_runner, secure_input
-from .i18n import tr
+from . import hotkey_helper_client, secure_input
+from tuxtalk import pkexec_runner
+from tuxtalk.i18n import tr
 from .keyboard_devices import close_devices, is_keyboard_and_mouse, open_new_keyboards
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

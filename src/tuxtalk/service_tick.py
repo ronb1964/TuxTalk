@@ -15,13 +15,15 @@ from . import (
     dictation_worker,
     engine,
     failed_dictations,
-    hotkey_keys,
-    keyboard_grab,
     live_text,
     pipeline,
     recording,
     service_signals,
     settings_schema,
+)
+from tuxtalk.hotkeys import (
+    hotkey_keys,
+    keyboard_grab,
 )
 from tuxtalk.sound import microphones
 from tuxtalk.pointer import (

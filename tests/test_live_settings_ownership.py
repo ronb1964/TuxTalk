@@ -19,7 +19,8 @@ import types
 
 import pytest
 
-from tuxtalk import dictation_worker, engine, hotkey_keys, service_tick
+from tuxtalk import dictation_worker, engine, service_tick
+from tuxtalk.hotkeys import hotkey_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 

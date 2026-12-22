@@ -7,14 +7,14 @@ desktop's press/release signals (Backend B). Both backends drive the SAME
 thread-safe events (service_signals' start_requested and stop_requested), so
 the recording core is identical either way. Chosen once at startup by FLATPAK_ID.
 
-Outside a Flatpak, when TuxTalk's hotkey helper is installed (hotkey_helper.py,
-set up by secure_input.py), Backend A reads the keys from it instead of
+Outside a Flatpak, when TuxTalk's hotkey helper is installed (hotkeys/hotkey_helper.py,
+set up by hotkeys/secure_input.py), Backend A reads the keys from it instead of
 opening the keyboards, so the user needn't be in the "input" group.
 """
 import os
 
-from . import service_signals, service_tick
-from .logger import setup_logger
+from tuxtalk import service_signals, service_tick
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -73,7 +73,7 @@ class PortalInputBackend(InputBackend):
         # (F8) and the toggle key (F9) both work at once — not a single mode-gated
         # key. "dictate_hold" = press-and-hold; "dictate_toggle" = tap on/off.
         sid = self._shortcut_id(params)
-        from . import recording, recording_state
+        from tuxtalk import recording, recording_state
         if sid == "dictate_hold":
             service_signals.start_requested.set()
         elif sid == "dictate_toggle":

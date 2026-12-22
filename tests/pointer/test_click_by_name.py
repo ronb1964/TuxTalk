@@ -1189,7 +1189,7 @@ def test_a_click_by_name_takes_the_numbers_down(window, monkeypatch):
 
 
 def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
-    from tuxtalk import hotkeys
+    from tuxtalk.hotkeys import hotkeys
     from tuxtalk.pointer import mouse_grid
     from tuxtalk import recording_state as rs
     hidden = []

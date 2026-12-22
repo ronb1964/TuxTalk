@@ -18,8 +18,8 @@ import grp
 import os
 import pytest
 
-from tuxtalk import secure_input, uinput_helper
-from tuxtalk.uinput_helper import input_access_advice
+from tuxtalk.hotkeys import secure_input, uinput_helper
+from tuxtalk.hotkeys.uinput_helper import input_access_advice
 
 
 def _input_gid():
@@ -108,7 +108,8 @@ def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True, away=Fa
     *plugged_in*: whether a keyboard is there, readable or not; *away*:
     another user's session is in front."""
     from tuxtalk.first_run import marker as first_run_marker
-    from tuxtalk import helper_keyboard_access, hotkeys, notify
+    from tuxtalk.hotkeys import helper_keyboard_access, hotkeys
+    from tuxtalk import notify
     from tuxtalk.config import Settings
 
     sent = []
@@ -123,7 +124,7 @@ def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True, away=Fa
 
 def _helper(tmp_path, answering, keyboards):
     """The hotkey helper's stand-in keyboard, as the service has it at start."""
-    from tuxtalk.hotkey_helper_client import HelperKeyboard
+    from tuxtalk.hotkeys.hotkey_helper_client import HelperKeyboard
     helper = HelperKeyboard(str(tmp_path / "no-socket"))
     helper.sock = object() if answering else None
     helper.helper_keyboards = keyboards
@@ -165,7 +166,7 @@ def test_a_helper_silent_while_another_user_is_at_the_screen_says_nothing(monkey
 
 
 def test_logind_naming_another_user_means_someone_else_is_at_the_screen(tmp_path):
-    from tuxtalk.helper_keyboard_access import someone_else_at_the_screen
+    from tuxtalk.hotkeys.helper_keyboard_access import someone_else_at_the_screen
     seat = tmp_path / "seat0"
     assert not someone_else_at_the_screen(str(seat))        # no answer: not known
     seat.write_text(f"ACTIVE_UID={os.getuid()}\n")
@@ -179,7 +180,7 @@ def test_the_welcome_screen_gives_a_silent_helper_the_same_advice(monkeypatch, t
     "Fix Typing sets it up again" where System check offers Update."""
     socket_file = tmp_path / "hotkeys.sock"
     socket_file.touch()
-    monkeypatch.setattr("tuxtalk.hotkey_helper_client.socket_path",
+    monkeypatch.setattr("tuxtalk.hotkeys.hotkey_helper_client.socket_path",
                         lambda: str(socket_file))
     assert uinput_helper.check_input_read_permission(hello=None) == (
         False, f"{uinput_helper.HELPER_NOT_ANSWERING}.")

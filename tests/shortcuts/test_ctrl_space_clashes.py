@@ -6,8 +6,9 @@ import pytest
 from evdev import ecodes
 
 from tuxtalk.shortcuts import ctrl_space_clashes as csc
-from tuxtalk import desktop_detect, hotkeys
-from tuxtalk.hotkey_keys import Hotkeys
+from tuxtalk import desktop_detect
+from tuxtalk.hotkeys import hotkeys
+from tuxtalk.hotkeys.hotkey_keys import Hotkeys
 
 
 @pytest.fixture

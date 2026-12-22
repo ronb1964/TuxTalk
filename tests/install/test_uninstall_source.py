@@ -8,7 +8,7 @@ import shutil
 
 import pytest
 
-from tuxtalk import secure_input
+from tuxtalk.hotkeys import secure_input
 from tuxtalk.install import uninstall
 
 VENV = ".local/share/TuxTalk/venv"

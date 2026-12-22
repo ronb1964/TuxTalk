@@ -4,8 +4,8 @@ hands-free tickbox's words."""
 
 from . import secure_input
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
-from .i18n import tr
-from .plain_words import listed
+from tuxtalk.i18n import tr
+from tuxtalk.plain_words import listed
 
 # What else a key does, named in the hotkey dropdowns so nobody picks one
 # blind: dictating with F5 also reloads the page in a browser. Right Ctrl or

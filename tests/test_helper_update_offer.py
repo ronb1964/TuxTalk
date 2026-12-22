@@ -7,10 +7,10 @@ import types
 
 import pytest
 
-from tuxtalk import hotkey_helper, secure_input
+from tuxtalk.hotkeys import hotkey_helper, secure_input
 from tuxtalk.first_run import welcome_dialog
 from tuxtalk.install import update_offers as offers
-from tuxtalk.dictation_keys import CTRL_SPACE
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE
 
 
 @pytest.fixture
@@ -19,7 +19,7 @@ def helper(monkeypatch):
     updates run, restarts, the answer to give)."""
     asked, updates, restarts, answer = [], [], [], {"update": True, "result": (True, ""),
                                                     "read_only": []}
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.read_only_keyboards",
                         lambda: answer["read_only"])
     monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: False)
     monkeypatch.setattr("tuxtalk.service_launcher.find_service_pids", lambda: [4242])
@@ -147,7 +147,7 @@ def test_the_update_runs_off_gtk_s_thread_and_answers_on_it(monkeypatch):
     """pkexec waits for the password for up to five minutes: on GTK's thread
     the tray (or Preferences) froze, and the answer must come back there."""
     import threading
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     started, may_finish, queued, answers = threading.Event(), threading.Event(), [], []
 
     def install_with_pkexec():

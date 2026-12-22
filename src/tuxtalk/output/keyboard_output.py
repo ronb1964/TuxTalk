@@ -17,7 +17,8 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from tuxtalk import atspi_helper, desktop_detect, focused_window, modifier_hotkeys
+from tuxtalk import atspi_helper, desktop_detect, focused_window
+from tuxtalk.hotkeys import modifier_hotkeys
 from . import virtual_keyboard
 from tuxtalk.text import sentence_fit, language as text_language
 from tuxtalk import live_settings as live

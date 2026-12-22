@@ -4,7 +4,7 @@ start, an audio system stuck on one, no keyboard reaching it at start, a
 dictation that didn't reach the window, a refused password field, a voice
 edit that didn't happen, an app not opened by voice. Most of the wording
 lives in delivery_notices.py and commands/edit_notices.py (the keyboard's in
-uinput_helper.py and hotkeys.py, an app's in apps/open_app.py, the
+hotkeys/uinput_helper.py and hotkeys/hotkeys.py, an app's in apps/open_app.py, the
 microphone's here); this decides how it's said (a notification, a label
 over the window, the cancel beep)."""
 import os
@@ -16,8 +16,8 @@ from . import (
     delivery_notices,
     focused_window,
     gtk_loop,
-    uinput_helper,
 )
+from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.commands import edit_notices
 from . import live_settings as live
 from . import notify as notify_module

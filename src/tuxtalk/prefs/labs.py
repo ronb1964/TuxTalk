@@ -11,7 +11,7 @@ from tuxtalk import explain
 from tuxtalk.help import dialog as help_dialog, tours
 from tuxtalk.wake import words as wake_words
 from tuxtalk.commands.reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
-from tuxtalk.dictation_keys import shown_name
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr
 from .ai import ai_model
 from .tab import Page, Tab, setting

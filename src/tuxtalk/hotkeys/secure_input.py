@@ -6,7 +6,7 @@ every program the user runs read every key, passwords included.
 
 This sets up the safer way, in the same single password prompt:
 
-1. The hotkey helper (hotkey_helper.py) as a system service. It reads the
+1. The hotkey helper (hotkeys/hotkey_helper.py) as a system service. It reads the
    keyboards under a throwaway user (systemd's DynamicUser) that has no
    network, no home folder, a read-only system and no way to gain more
    rights, and tells the user at the screen only about hotkeys.
@@ -27,11 +27,11 @@ import functools
 import os
 import subprocess
 
-from . import pkexec_runner
+from tuxtalk import pkexec_runner
 from .dictation_keys import CTRL_SPACE, SINGLE_KEYS, canonical
 from .hotkey_helper import DEFAULT_SOCKET_DIR, SOCKET_PATH
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -114,7 +114,7 @@ WantedBy=multi-user.target
 
 
 def helper_source():
-    """The helper as it's installed: this TuxTalk's own hotkey_helper.py."""
+    """The helper as it's installed: this TuxTalk's own hotkeys/hotkey_helper.py."""
     from . import hotkey_helper
     with open(hotkey_helper.__file__, encoding="utf-8") as f:
         return f.read()
@@ -403,7 +403,7 @@ def lock_lights_reason(running):
     light was seen to go, so that's no reason to ask."""
     if running is None or _version(running) >= _version(LOCK_LIGHTS_SINCE):
         return None
-    from .desktop_detect import get_desktop_environment
+    from tuxtalk.desktop_detect import get_desktop_environment
     if get_desktop_environment() != "kde":
         return None
     return tr("On KDE Plasma, the hotkey helper on this computer can turn Num Lock and Caps "
@@ -459,14 +459,14 @@ def update_reason(running):
 
 def saved_keys():
     """The hold and toggle keys in the settings, for needs_update."""
-    from .config import load_config
-    from .settings_schema import HOTKEY_KEYS
+    from tuxtalk.config import load_config
+    from tuxtalk.settings_schema import HOTKEY_KEYS
     cfg = load_config()
     return [getattr(cfg, key) for key in HOTKEY_KEYS]
 
 
 # The dictation keys the first helpers didn't report, and the version that
-# does. Here, not in hotkey_helper.py: the helper speaks key codes, and
+# does. Here, not in hotkeys/hotkey_helper.py: the helper speaks key codes, and
 # nothing in it would use this.
 KEYS_SINCE = {"Right Ctrl": "1.5", "Right Alt": "1.5", CTRL_SPACE: "1.14"}
 # A combo with one of Ctrl, Alt and Super (Alt+D, Ctrl+Shift+K): before it,

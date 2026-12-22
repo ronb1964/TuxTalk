@@ -1,4 +1,4 @@
-"""Setting up the hotkey helper (secure_input.py) instead of the input group."""
+"""Setting up the hotkey helper (hotkeys/secure_input.py) instead of the input group."""
 import subprocess
 import types
 from types import SimpleNamespace
@@ -7,9 +7,9 @@ import pytest
 
 from stand_ins import ShownWidget
 from shell_stubs import recorders, stub
-from tuxtalk import secure_input as si
-from tuxtalk import hotkey_helper, uinput_helper
-from tuxtalk.dictation_keys import CTRL_SPACE
+from tuxtalk.hotkeys import secure_input as si
+from tuxtalk.hotkeys import hotkey_helper, uinput_helper
+from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE
 from places import ROOT
 
 # The real check, before conftest stands in for it (no test may reach pkexec;
@@ -116,7 +116,7 @@ def test_every_place_that_says_what_the_helper_reports_names_left_ctrl(monkeypat
     Left Ctrl+Space is a dictation key: the screens, the README and the
     service's description say so, not only Right Ctrl and Right Alt."""
     from tuxtalk.prefs import system_check as prefs_system_check
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     readme = " ".join((ROOT / "README.md").read_text().split())
@@ -127,7 +127,7 @@ def test_every_place_that_says_what_the_helper_reports_names_left_ctrl(monkeypat
 
 
 def test_fix_falls_back_to_the_input_group(monkeypatch):
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(uinput_helper, "install_udev_rule_with_pkexec", lambda: (True, "ok"))
     assert uinput_helper.fix_permissions() == (True, "ok", True)
     lines, restarts = si.fix_description()
@@ -154,7 +154,7 @@ def test_the_flatpak_needs_no_note(monkeypatch):
 
 
 def test_a_running_helper_counts_as_hotkeys_working(monkeypatch):
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(uinput_helper, "_readable_keyboards", lambda: [])
     # A helper before 1.12 doesn't say how many keyboards it reads (None).
     monkeypatch.setattr(si, "helper_hello", lambda: ("1.11", None))
@@ -167,7 +167,7 @@ def test_a_running_helper_counts_as_hotkeys_working(monkeypatch):
 def test_a_helper_that_reads_no_keyboard_doesnt_count_as_hotkeys_working(monkeypatch):
     """Issue #26: it answered, so first run and the typing checks said the
     hotkeys should work while it read no keyboard at all."""
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(si, "helper_hello", lambda: ("1.13", 0))
     ok, reason = uinput_helper.check_input_read_permission()
     assert not ok and "can't see your keyboard" in reason
@@ -183,7 +183,7 @@ def test_first_run_fix_with_the_helper_asks_for_no_restart(monkeypatch):
 
 def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
     from tuxtalk.prefs import system_check as P
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -207,12 +207,12 @@ def _reading_keyboards(monkeypatch, *, in_group, out_of_reach=(), helper_fits=Tr
     *in_group* or not, the keyboards named in *out_of_reach* closed to it:
     (prefs_system_check, the check, whether all is well)."""
     from tuxtalk.prefs import system_check as P
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "session_in_input_group", lambda: in_group)
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.keyboards_out_of_reach",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.keyboards_out_of_reach",
                         lambda: [(f"/dev/input/event{n}", name, None)
                                  for n, name in enumerate(out_of_reach)])
     monkeypatch.setattr(si, "can_install", lambda: (helper_fits, ""))
@@ -254,7 +254,7 @@ def test_every_keyboard_out_of_reach_is_named_whatever_its_name_holds(monkeypatc
 
 def test_where_the_helper_cant_go_a_keyboard_out_of_reach_points_to_report_a_problem(
         monkeypatch):
-    from tuxtalk.uinput_helper import REPORT_A_PROBLEM_PATH
+    from tuxtalk.hotkeys.uinput_helper import REPORT_A_PROBLEM_PATH
     _P, prefs, ok = _reading_keyboards(monkeypatch, in_group=True, helper_fits=False,
                                        out_of_reach=["extest fake device"])
     assert not ok and REPORT_A_PROBLEM_PATH in prefs.typing_status_label.markup
@@ -264,14 +264,14 @@ def test_where_the_helper_cant_go_a_keyboard_out_of_reach_points_to_report_a_pro
 def _typing_prefs(monkeypatch, *, running, installed=True, in_group=False, read_only=(),
                   also_mice=(), watched=None, config=None):
     from tuxtalk.prefs import system_check as P
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: in_group)
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.keyboards_also_mice",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.keyboards_also_mice",
                         lambda: also_mice)
     monkeypatch.setattr(si, "helper_hello", lambda: (running, watched))
     monkeypatch.setattr(si, "is_installed", lambda: installed)
@@ -343,7 +343,7 @@ def test_system_check_says_the_update_keeps_a_shift_from_sticking(monkeypatch):
 def test_a_helper_too_old_for_a_dictation_key_set_is_a_warning(monkeypatch):
     """Left Ctrl+Space with helper 1.13, which doesn't report it: System
     check said "✓ Ready" and stayed closed while the key did nothing."""
-    from tuxtalk.dictation_keys import CTRL_SPACE
+    from tuxtalk.hotkeys.dictation_keys import CTRL_SPACE
     P, prefs = _typing_prefs(monkeypatch, running="1.13", config={"hotkey": CTRL_SPACE})
     assert "needs a newer hotkey helper" in prefs.typing_status_label.markup
     assert prefs.fix_typing_button.label == P.UPDATE_HELPER_LABEL
@@ -363,7 +363,7 @@ def test_a_helper_too_old_for_a_keyboard_here_is_a_warning(monkeypatch, running,
 def test_a_helper_that_sees_no_keyboard_is_said_plainly(monkeypatch, access):
     """Not "Fix Typing and restart" either: with no keyboard read, the
     access check fails too, and neither would help."""
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     P, prefs = _typing_prefs(monkeypatch, running=hotkey_helper.VERSION, watched=0)
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (access, ""))
     prefs._show_typing_status()
@@ -431,13 +431,13 @@ def test_switching_leaves_the_input_group_in_the_same_password_prompt():
     ("Ctrl+Scroll Lock", False), ("Ctrl+Right Ctrl", False),
 ])
 def test_which_shortcuts_the_helper_refuses(shortcut, refused):
-    from tuxtalk.hotkey_helper_client import refused_shortcut
+    from tuxtalk.hotkeys.hotkey_helper_client import refused_shortcut
     assert refused_shortcut(shortcut) is refused
 
 
 def test_a_hand_edited_shortcut_that_cant_work_is_warned_about(monkeypatch):
     from tuxtalk.prefs import system_check as P
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
@@ -509,9 +509,9 @@ def test_an_update_is_asked_for_only_where_a_keyboard_here_is_left_out(
     """A Logitech keyboard is a mouse too to Linux, and a helper before 1.13
     left it out, so its F8 never reached TuxTalk (issue #26): there, and
     where only 1.12 can read a keyboard, the update is asked for at start."""
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.read_only_keyboards",
                         lambda: read_only)
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.keyboards_also_mice",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.keyboards_also_mice",
                         lambda: also_mice)
     reason = si.missed_keyboard_reason(running)
     assert (reason is None) is (says is None) and (says or "") in (reason or "")
@@ -522,7 +522,7 @@ def test_a_helper_too_old_for_any_keyboard_says_what_is_certain(monkeypatch):
     """Helper 1.4 doesn't report Right Ctrl or Right Alt at all: beside a
     Logitech mouse, the offer said only that a keyboard "may" be left out."""
     from tuxtalk.install import update_offers
-    monkeypatch.setattr("tuxtalk.helper_keyboard_access.keyboards_also_mice",
+    monkeypatch.setattr("tuxtalk.hotkeys.helper_keyboard_access.keyboards_also_mice",
                         lambda: ["/dev/input/event5"])
     assert si.missed_keyboard_reason("1.4") is None and si.needs_update("1.4")
     assert "too old" in si.outdated_reason("1.4")
@@ -557,7 +557,7 @@ def test_system_check_asks_for_a_restart_only_where_fix_typing_needs_one(
     """The hotkey helper takes effect at once; only the input group needs a
     restart, so "and restart" would send helper users to reboot for nothing."""
     from tuxtalk.prefs import system_check as P
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
 
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (False, ""))
     monkeypatch.setattr(uinput_helper, "check_udev_rule_exists", lambda: False)
@@ -617,7 +617,7 @@ def test_an_installed_helper_is_updated_even_when_its_check_fails(monkeypatch):
     real_isdir = si.os.path.isdir       # on systemd, whatever the machine running the tests
     monkeypatch.setattr(si.os.path, "isdir", lambda p: p == "/run/systemd/system" or real_isdir(p))
     monkeypatch.setattr(si, "install_with_pkexec", lambda: ran.append("helper") or (True, ""))
-    monkeypatch.setattr("tuxtalk.uinput_helper.install_udev_rule_with_pkexec",
+    monkeypatch.setattr("tuxtalk.hotkeys.uinput_helper.install_udev_rule_with_pkexec",
                         lambda: ran.append("group") or (True, ""))
     assert uinput_helper.fix_permissions() == (True, "", False) and ran == ["helper"]
 
@@ -634,7 +634,7 @@ def test_every_screen_promises_what_fix_typing_does(monkeypatch, systemd, helper
     monkeypatch.setattr(si.os.path, "isdir", lambda p: systemd if p == "/run/systemd/system"
                         else real_isdir(p))
     monkeypatch.setattr(si, "install_with_pkexec", lambda: ran.append("helper") or (True, ""))
-    monkeypatch.setattr("tuxtalk.uinput_helper.install_udev_rule_with_pkexec",
+    monkeypatch.setattr("tuxtalk.hotkeys.uinput_helper.install_udev_rule_with_pkexec",
                         lambda: ran.append("group") or (True, ""))
     _ok, _message, restart = uinput_helper.fix_permissions()
     assert ran == ["helper" if helper else "group"] and restart is not helper
@@ -658,7 +658,7 @@ def test_the_screens_name_the_altgr_exception(monkeypatch):
     program could learn which such characters were typed: the screens that
     offer the helper say so, not a plain "never what you type"."""
     from tuxtalk.prefs import system_check as prefs_system_check
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
     for text in (si.fix_description()[0][0], prefs_system_check._helper_state([])[0]):

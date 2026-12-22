@@ -10,8 +10,8 @@ start, watch and restart, and no program started for every piece of text and
 every shortcut. It needs only /dev/uinput access.
 
 Who may open /dev/uinput is set up outside this module: the hotkey helper's
-udev rule gives it to the user at the screen (secure_input.py), the older
-setup gives it to the "input" group (uinput_helper.py).
+udev rule gives it to the user at the screen (hotkeys/secure_input.py), the older
+setup gives it to the "input" group (hotkeys/uinput_helper.py).
 """
 import threading
 import time

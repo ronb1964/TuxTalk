@@ -9,7 +9,7 @@ import os
 import signal
 import subprocess
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -54,7 +54,7 @@ def retire_ydotoold():
 
 def _our_ydotoold_pidfile():
     """Where an older TuxTalk noted the ydotoold it started itself."""
-    from .single_instance import session_runtime_dir
+    from tuxtalk.single_instance import session_runtime_dir
     return os.path.join(session_runtime_dir(), "tuxtalk-ydotoold.pid")
 
 

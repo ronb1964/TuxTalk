@@ -15,7 +15,7 @@ from evdev import ecodes
 
 from . import focused_window, noted_keys
 from tuxtalk.output import keyboard_layout, virtual_keyboard
-from .hotkey_keys import SHIFT_CODES
+from tuxtalk.hotkeys.hotkey_keys import SHIFT_CODES
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

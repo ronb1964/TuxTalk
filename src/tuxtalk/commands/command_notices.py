@@ -9,7 +9,7 @@ from tuxtalk.audio import beeps
 from tuxtalk import desktop_detect, notices, screen_message
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.modifier_hotkeys import HELD_LIMIT_S
+from tuxtalk.hotkeys.modifier_hotkeys import HELD_LIMIT_S
 
 logger = setup_logger(__name__)
 

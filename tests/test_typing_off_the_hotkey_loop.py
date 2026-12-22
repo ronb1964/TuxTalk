@@ -11,8 +11,8 @@ import types
 import pytest
 from evdev import ecodes
 
-from tuxtalk import (delivery, dictation_worker, hotkeys, pipeline, recording,
-                     send_countdown)
+from tuxtalk import delivery, dictation_worker, pipeline, recording, send_countdown
+from tuxtalk.hotkeys import hotkeys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.dictation_worker import DictationWorker

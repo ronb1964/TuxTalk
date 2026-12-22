@@ -16,9 +16,9 @@ from . import (
     dictation_worker,
     focused_window,
     last_dictation,
-    modifier_hotkeys,
     send_countdown,
 )
+from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import (
     keyboard_output,
     backends as output_backends,

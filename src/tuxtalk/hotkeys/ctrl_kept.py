@@ -28,7 +28,7 @@ from evdev import ecodes
 
 from tuxtalk.output import virtual_keyboard
 from .hotkey_keys import keys_down
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

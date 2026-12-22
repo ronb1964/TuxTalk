@@ -24,7 +24,7 @@ import tempfile
 import threading
 
 from . import failed_dictations
-from .dictation_keys import shown_name
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from .i18n import tr
 from .logger import FailureNotes, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK

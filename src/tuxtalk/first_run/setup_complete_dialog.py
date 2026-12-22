@@ -11,7 +11,7 @@ from gi.repository import GLib, Gtk
 
 from tuxtalk import desktop_detect, extension_helper
 from tuxtalk.config import saved_hold_key
-from tuxtalk.dictation_keys import shown_name
+from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.message_box import show_message

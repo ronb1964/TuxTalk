@@ -1,4 +1,4 @@
-"""TuxTalk's side of the hotkey helper (hotkey_helper.py).
+"""TuxTalk's side of the hotkey helper (hotkeys/hotkey_helper.py).
 
 When the helper is installed, the dictation service doesn't open any keyboard
 itself: the user needn't be in the "input" group, and nothing they run gets
@@ -33,10 +33,10 @@ import threading
 import time
 from collections import deque, namedtuple
 
-from . import compose_key
+from tuxtalk import compose_key
 from .hotkey_helper import KEY_SPACE, LEFT_CTRL, PROTOCOL, SOCKET_PATH
 from .hotkey_keys import KeyEvent
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

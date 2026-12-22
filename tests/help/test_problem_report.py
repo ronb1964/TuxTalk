@@ -26,11 +26,12 @@ HOME = "/home/archer"
 def report(monkeypatch, tmp_path):
     """build() on a made-up computer: settings, a log, and facts that answer
     without asking the real system."""
-    from tuxtalk import config, desktop_detect, secure_input
+    from tuxtalk import config, desktop_detect
+    from tuxtalk.hotkeys import secure_input
     from tuxtalk.engines import recommend
     from tuxtalk.output import keyboard_layout
     from tuxtalk.install import installation
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(config, "load_config", lambda: Settings(model="parakeet-v3"))
     monkeypatch.setenv("TUXTALK_LOG_DIR", str(tmp_path))
     monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
@@ -64,7 +65,7 @@ def test_the_report_says_what_helps_find_a_problem(report):
 def test_the_report_says_how_many_keyboards_the_helper_reads(report, monkeypatch):
     """A helper that reads no keyboard (issue #26) answered as if all was
     well; since 1.12 it says how many it reads. An older one says nothing more."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     for hello, line in ((("1.11", None), "running, version 1.11\n"),
                         (("1.12", 2), "running, version 1.12, watching 2 keyboards\n"),
                         (("1.12", 0), "running, version 1.12, watching 0 keyboards\n"),
@@ -560,7 +561,7 @@ def test_a_user_named_after_the_distro_leaves_the_distro_named(report, monkeypat
 
 
 def test_no_uinput_isnt_reported_as_can_type(report, monkeypatch):
-    from tuxtalk import uinput_helper
+    from tuxtalk.hotkeys import uinput_helper
     monkeypatch.setattr(uinput_helper, "check_uinput_exists", lambda: False)
     assert "Typing: can't: no /dev/uinput" in report().text
 
@@ -614,7 +615,7 @@ def _journal(monkeypatch, stdout="", fail=None):
 def test_hotkeys_that_never_arrive_bring_the_helpers_log(report, monkeypatch):
     """F8 dead after an update (issue #26): the report said the helper ran and
     nothing of what it did, which is only in the system log."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(problem_report, "_helper_log", REAL_HELPER_LOG)
     monkeypatch.setattr(problem_report.platform, "node", lambda: "archers-pc")
     asked = _journal(monkeypatch, "2026-11-02T09:44:31+01:00 archers-pc python3[1575]: "
@@ -642,7 +643,7 @@ def test_no_journalctl_still_gives_the_report(report, monkeypatch):
 
 
 def test_without_the_helper_there_is_no_helper_log(report, monkeypatch):
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(problem_report, "_helper_log", REAL_HELPER_LOG)
     monkeypatch.setattr(secure_input, "is_installed", lambda: False)
     asked = _journal(monkeypatch, "anything")

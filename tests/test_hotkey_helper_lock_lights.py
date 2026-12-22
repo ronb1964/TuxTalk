@@ -1,4 +1,4 @@
-"""The hotkey helper (hotkey_helper.py) gives a keyboard back with its lock
+"""The hotkey helper (hotkeys/hotkey_helper.py) gives a keyboard back with its lock
 lights as they were. Letting go of a grab makes Linux restart the text
 console's keyboard code on the keyboard, which sets the console's own lock
 lights there; the desktop followed, and Num Lock went off with every
@@ -10,7 +10,7 @@ import os
 
 import pytest
 
-from tuxtalk import hotkey_helper as hh
+from tuxtalk.hotkeys import hotkey_helper as hh
 
 NUM_LOCK, CAPS_LOCK, SCROLL_LOCK = hh.LED_NUML, hh.LED_CAPSL, hh.LED_SCROLLL
 COMPOSE = 3

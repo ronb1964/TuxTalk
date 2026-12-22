@@ -1,4 +1,4 @@
-"""Which keyboards an older hotkey helper leaves out (helper_keyboard_access.py):
+"""Which keyboards an older hotkey helper leaves out (hotkeys/helper_keyboard_access.py):
 one it may only read (before 1.12) and one that's a mouse too (before 1.13).
 
 Such a helper skips that keyboard without a word, so TuxTalk asks to update
@@ -12,8 +12,8 @@ import struct
 
 import pytest
 
-from tuxtalk import helper_keyboard_access as access
-from tuxtalk.helper_keyboard_access import READ, WRITE
+from tuxtalk.hotkeys import helper_keyboard_access as access
+from tuxtalk.hotkeys.helper_keyboard_access import READ, WRITE
 
 INPUT = 997                     # the input group's id, for the permission rules
 LETTERS = list(range(16, 26)) + [30, 31, 32]
@@ -220,7 +220,7 @@ def test_a_read_only_logitech_mouse_isnt_called_a_read_only_keyboard(nodes, tmp_
     (it reports a keyboard's keys too) made TuxTalk say "Your keyboard can
     only be read", though the keyboard was fine. Helpers before 1.13 skip
     it for being a mouse too: that's the reason given."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     make, scan, udev = nodes
     make("event3", 0o660)                                       # the keyboard, read-write
     if logi:

@@ -1533,100 +1533,100 @@ msgstr "{desktop} usa già {key} per una delle sue scorciatoie, quindi premerlo 
 msgid "COSMIC Settings, Keyboard, Shortcuts"
 msgstr "Impostazioni di COSMIC, Tastiera, Scorciatoie"
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "the Windows key"
 msgstr "il tasto Windows"
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Left Ctrl"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Right Ctrl"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Left Alt"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Right Alt"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Ctrl"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Scroll Lock"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Space"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Shift"
 msgstr ""
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt or the Windows key with it (Alt+D), or pick a key that doesn't type."
 msgstr "{key} scrive un carattere, quindi non può essere da solo un tasto di dettatura. Tieni premuto Ctrl, Alt o il tasto Windows insieme (Alt+D), oppure scegli un tasto che non scrive."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "{key} isn't a key combination TuxTalk knows."
 msgstr "{key} non è una combinazione di tasti che TuxTalk conosce."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "{key}: a combination ends in a letter or an F-key."
 msgstr "{key}: una combinazione finisce con una lettera o un tasto F."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "Shift alone doesn't make a combination. Hold Ctrl, Alt or the Windows key with {key}, or use {key} on its own."
 msgstr "Shift da solo non fa una combinazione. Tieni premuto Ctrl, Alt o il tasto Windows con {key}, oppure usa {key} da solo."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "{key} types, so it can't be a dictation key. Hold Ctrl, Alt or the Windows key with it."
 msgstr "{key} scrive un carattere, quindi non può essere un tasto di dettatura. Tieni premuto Ctrl, Alt o il tasto Windows insieme."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "On your keyboard layout {key} types characters, so {combo} would start a dictation with each one typed. Pick a combination without {modifier}, or a key on its own."
 msgstr "Con il tuo layout di tastiera {key} scrive caratteri, quindi {combo} avvierebbe una dettatura con ognuno scritto. Scegli una combinazione senza {modifier}, oppure un tasto da solo."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "Your other dictation key, {key}, ends in the same key."
 msgstr "L'altro tasto di dettatura, {key}, finisce con lo stesso tasto."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Right Ctrl and a combination with Ctrl can't be your two dictation keys."
 msgstr "Right Ctrl e una combinazione con Ctrl non possono essere i tuoi due tasti di dettatura."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Voice editing uses Shift with your dictation key, so the key can't have Shift in it."
 msgstr "La modifica a voce usa Shift con il tasto di dettatura, quindi il tasto non può contenere Shift."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "{key} is your {what} shortcut, and it would answer first."
 msgstr "{key} è la tua scorciatoia per {what}, e risponderebbe per prima."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 #, python-brace-format
 msgid "On this desktop TuxTalk can't keep {key} from your apps, so the app you're in gets it as well each time (Alt+D jumps to a browser's address bar). F8 or Scroll Lock does much less there, at most a ~ in a terminal."
 msgstr "Su questo desktop TuxTalk non può nascondere {key} alle app, quindi anche l'app in cui sei lo riceve ogni volta (Alt+D va alla barra degli indirizzi di un browser). F8 o Scroll Lock lì fanno molto meno, al massimo una ~ in un terminale."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Many apps open a menu with Alt and a letter (Alt+F is often File). TuxTalk takes this one over, and can't check which apps use it."
 msgstr "Molte app aprono un menu con Alt e una lettera (Alt+F spesso è File). TuxTalk prende questa, e non può controllare quali app la usano."
 
-#: dictation_keys.py
+#: hotkeys/dictation_keys.py
 msgid "Apps may use this shortcut for something of their own. TuxTalk takes it over, and can't check which apps use it."
 msgstr "Le app potrebbero usare questa scorciatoia per qualcosa di loro. TuxTalk la prende, e non può controllare quali app la usano."
 
@@ -2369,7 +2369,7 @@ msgstr "Il risultato appare tra un momento."
 msgid "TuxTalk update check failed"
 msgstr "La ricerca di aggiornamenti di TuxTalk non è riuscita"
 
-#: tray/extension_words.py sound/portaudio_setup.py prefs/system.py uinput_helper.py
+#: tray/extension_words.py sound/portaudio_setup.py prefs/system.py hotkeys/uinput_helper.py
 #: install/update_ui.py
 msgid "Unknown error"
 msgstr "Errore sconosciuto"
@@ -2737,7 +2737,7 @@ msgstr "Errori"
 msgid "Tips"
 msgstr "Consigli"
 
-#: help/help_pages.py help/text.py uinput_helper.py
+#: help/help_pages.py help/text.py hotkeys/uinput_helper.py
 msgid "Problems"
 msgstr "Problemi"
 
@@ -3112,189 +3112,189 @@ msgstr "Dettature recenti non cancellate"
 msgid "TuxTalk couldn't delete the list. Try Clear History again."
 msgstr "TuxTalk non è riuscito a cancellare l'elenco. Riprova con Cancella la cronologia."
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "opens Help in many apps"
 msgstr "apre l'aiuto in molte app"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "reloads the page in browsers"
 msgstr "ricarica la pagina nei browser"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "full screen in browsers"
 msgstr "schermo intero nei browser"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "developer tools in browsers"
 msgstr "strumenti per sviluppatori nei browser"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "stops working as Ctrl"
 msgstr "non funziona più come Ctrl"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "stops working as Alt"
 msgstr "non funziona più come Alt"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "Ctrl+Space stops working in apps while dictation is on"
 msgstr "Ctrl+Space non funziona nelle app mentre la dettatura è attiva"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "Double-tap the toggle key for hands-free"
 msgstr "Doppio tocco sul tasto Toggle per le mani libere"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 #, python-brace-format
 msgid "Double-tap {key} for hands-free"
 msgstr "Doppio tocco su {key} per le mani libere"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 #, python-brace-format
 msgid "your AltGr key: stops typing {characters}"
 msgstr "il tuo tasto AltGr: non scrive più {characters}"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "your AltGr key"
 msgstr "il tuo tasto AltGr"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "your Compose key: stops working as Compose"
 msgstr "il tuo tasto Compose: non funziona più come Compose"
 
-#: hotkey_labels.py
+#: hotkeys/hotkey_labels.py
 msgid "; asks for your password once"
 msgstr "; chiede la password una volta"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Push-to-talk"
 msgstr "Premi per parlare"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Toggle mode"
 msgstr "Modalità alternata"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space, or Esc to cancel."
 msgstr "Premi da F1 a F12, Right Ctrl, Right Alt, Scroll Lock o Left Ctrl+Space, oppure Esc per annullare."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space to set the hotkey... (ESC to cancel)"
 msgstr "Premi da F1 a F12, Right Ctrl, Right Alt, Scroll Lock o Left Ctrl+Space per impostare il tasto... (Esc per annullare)"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Change Key"
 msgstr "Cambia tasto"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 #, python-brace-format
 msgid "Change the {name} key"
 msgstr "Cambia il tasto {name}"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Not tested"
 msgstr "Non provato"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Working"
 msgstr "Funziona"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Working!"
 msgstr "Funziona!"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Seen, not active yet"
 msgstr "Visto, non ancora attivo"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "TuxTalk can't read the keyboard yet. These keys will work once you restart your computer to finish the typing setup."
 msgstr "TuxTalk non può ancora leggere la tastiera. Questi tasti funzioneranno dopo aver riavviato il computer per finire la configurazione della scrittura."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 #, python-brace-format
 msgid "TuxTalk can't read the keyboard yet. Open {where} and these keys will work."
 msgstr "TuxTalk non può ancora leggere la tastiera. Apri {where} e questi tasti funzioneranno."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 #, python-brace-format
 msgid "TuxTalk can't read the keyboard yet. Open {where}, then restart your computer, and these keys will work."
 msgstr "TuxTalk non può ancora leggere la tastiera. Apri {where}, poi riavvia il computer, e questi tasti funzioneranno."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 #, python-brace-format
 msgid "{reason}, so these keys may not reach TuxTalk yet. Preferences, System, Show system check, Update Hotkey Helper updates it."
 msgstr "{reason}, quindi questi tasti potrebbero non arrivare ancora a TuxTalk. Preferenze, Sistema, Mostra il controllo del sistema, Aggiorna l'assistente dei tasti lo aggiorna."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 #, python-brace-format
 msgid "{reason}, so keys from that keyboard don't reach TuxTalk yet. Preferences, System, Show system check, Update Hotkey Helper updates it."
 msgstr "{reason}, quindi i tasti di quella tastiera non arrivano ancora a TuxTalk. Preferenze, Sistema, Mostra il controllo del sistema, Aggiorna l'assistente dei tasti lo aggiorna."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 #, python-brace-format
 msgid "{reason}, so some of these keys may not reach TuxTalk yet. Preferences, System, Show system check, Update Hotkey Helper updates it."
 msgstr "{reason}, quindi alcuni di questi tasti potrebbero non arrivare ancora a TuxTalk. Preferenze, Sistema, Mostra il controllo del sistema, Aggiorna l'assistente dei tasti lo aggiorna."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Configure Your Hotkeys"
 msgstr "Configura i tuoi tasti"
 
-#: hotkey_test_dialog.py prefs/hotkey_test.py
+#: hotkeys/hotkey_test_dialog.py prefs/hotkey_test.py
 msgid "Test Your Hotkeys"
 msgstr "Prova i tuoi tasti"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Test both hotkeys to ensure they work on your system:"
 msgstr "Prova entrambi i tasti per assicurarti che funzionino sul tuo sistema:"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Hold each hotkey, then release to confirm it works"
 msgstr "Tieni premuto ogni tasto, poi rilascialo per confermare che funziona"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Both keys work: hold one to talk, or tap the other to start and stop. You can change them anytime in Preferences."
 msgstr "Entrambi i tasti funzionano: tienine premuto uno per parlare, o tocca l'altro per iniziare e fermare. Puoi cambiarli quando vuoi in Preferenze."
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "If a key doesn't respond, it may be used by another application."
 msgstr "Se un tasto non risponde, potrebbe usarlo un'altra applicazione."
 
-#: hotkey_test_dialog.py first_run/setup_complete_dialog.py
+#: hotkeys/hotkey_test_dialog.py first_run/setup_complete_dialog.py
 msgid "Continue"
 msgstr "Continua"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "(ESC to cancel)"
 msgstr "(Esc per annullare)"
 
-#: hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py
 msgid "Press another key, or Esc to cancel."
 msgstr "Premi un altro tasto, oppure Esc per annullare."
 
-#: hotkey_test_keys.py
+#: hotkeys/hotkey_test_keys.py
 msgid "That key can't be used for dictation. Pick F1 to F24, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space."
 msgstr "Quel tasto non si può usare per la dettatura. Scegli da F1 a F24, Right Ctrl, Right Alt, Scroll Lock o Left Ctrl+Space."
 
-#: hotkey_test_keys.py
+#: hotkeys/hotkey_test_keys.py
 #, python-brace-format
 msgid "{key} is already your other hotkey. Pick a different key."
 msgstr "{key} è già l'altro tasto. Scegline uno diverso."
 
-#: hotkeys.py recording.py
+#: hotkeys/hotkeys.py recording.py
 msgid "Cancelled by ESC"
 msgstr "Annullato con Esc"
 
-#: hotkeys.py
+#: hotkeys/hotkeys.py
 msgid "Voice edit cancelled: let go of Shift to finish it"
 msgstr "Modifica a voce annullata: rilascia Shift per finire"
 
-#: hotkeys.py
+#: hotkeys/hotkeys.py
 #, python-brace-format
 msgid "{key} won't start dictation yet."
 msgstr "{key} non avvia ancora la dettatura."
 
-#: hotkeys.py
+#: hotkeys/hotkeys.py
 #, python-brace-format
 msgid "{state}. Open {where}."
 msgstr "{state}. Apri {where}."
@@ -4086,11 +4086,11 @@ msgstr "Labs"
 msgid "Stats"
 msgstr "Statistiche"
 
-#: prefs/prefs.py uinput_helper.py
+#: prefs/prefs.py hotkeys/uinput_helper.py
 msgid "System"
 msgstr "Sistema"
 
-#: prefs/prefs.py uinput_helper.py
+#: prefs/prefs.py hotkeys/uinput_helper.py
 msgid "Help"
 msgstr "Aiuto"
 
@@ -5077,7 +5077,7 @@ msgstr "promemoria"
 msgid "paste last dictation"
 msgstr "incolla l'ultima dettatura"
 
-#: prefs/key_capture.py prefs/system.py uinput_helper.py
+#: prefs/key_capture.py prefs/system.py hotkeys/uinput_helper.py
 msgid "Preferences"
 msgstr "Preferenze"
 
@@ -6122,7 +6122,7 @@ msgstr "La dettatura non si è riavviata"
 msgid "Use Restart Service in the tray menu to start it with the restored settings."
 msgstr "Usa Riavvia il servizio nel menu dell'icona per avviarla con le impostazioni ripristinate."
 
-#: prefs/system.py prefs/system_check.py uinput_helper.py
+#: prefs/system.py prefs/system_check.py hotkeys/uinput_helper.py
 msgid "System check"
 msgstr "Controllo del sistema"
 
@@ -7966,7 +7966,7 @@ msgstr "I tuoi snippet non sono stati salvati"
 msgid "TuxTalk can't read {path}, and saving over it would delete the snippets in it. Fix or move that file, then click Apply again. Your edits stay here until then."
 msgstr "TuxTalk non riesce a leggere {path}, e sovrascriverlo cancellerebbe gli snippet che contiene. Ripara o sposta quel file, poi fai di nuovo clic su Applica. Le tue modifiche restano qui fino ad allora."
 
-#: help/problem_report_window.py uinput_helper.py
+#: help/problem_report_window.py hotkeys/uinput_helper.py
 msgid "Report a Problem"
 msgstr "Segnala un problema"
 
@@ -8290,85 +8290,85 @@ msgstr "Ricorda"
 msgid "Try a shorter word, or another name for it."
 msgstr "Prova una parola più corta, o un altro nome per la stessa cosa."
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "That took too long. Please try again."
 msgstr "Ci è voluto troppo tempo. Riprova."
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "That took too long, and TuxTalk couldn't confirm the hotkey helper is set up. Please try again."
 msgstr "Ci è voluto troppo tempo, e TuxTalk non ha potuto confermare che l'assistente dei tasti sia configurato. Riprova."
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 #, python-brace-format
 msgid "{python} didn't answer when asked its version"
 msgstr "{python} non ha risposto quando gli è stata chiesta la versione"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 #, python-brace-format
 msgid "{python} (3.8 or newer) isn't installed"
 msgstr "{python} (3.8 o più recente) non è installato"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "the Flatpak uses the desktop's portals instead"
 msgstr "il Flatpak usa invece i portali del desktop"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "this system doesn't run systemd"
 msgstr "questo sistema non usa systemd"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "logind isn't tracking who's at the screen"
 msgstr "logind non tiene traccia di chi è davanti allo schermo"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "pkexec isn't installed"
 msgstr "pkexec non è installato"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "A keyboard or mouse here is both at once, as Logitech's are, and the hotkey helper on this computer may leave your keyboard out"
 msgstr "Una tastiera o un mouse qui è entrambe le cose insieme, come quelli Logitech, e l'assistente dei tasti di questo computer potrebbe ignorare la tua tastiera"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "Your keyboard can only be read, and the hotkey helper on this computer can't use such a keyboard"
 msgstr "La tua tastiera si può solo leggere, e l'assistente dei tasti di questo computer non sa usare una tastiera così"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "On KDE Plasma, the hotkey helper on this computer can turn Num Lock and Caps Lock off after each dictation"
 msgstr "Su KDE Plasma, l'assistente dei tasti di questo computer può spegnere Bloc Num e Bloc Maiusc dopo ogni dettatura"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "With the helper you have, a Shift held as you start a dictation can stay stuck, so what you type next comes out in capitals"
 msgstr "Con l'assistente che hai, uno Shift tenuto premuto all'inizio di una dettatura può restare bloccato, e ciò che scrivi dopo esce in maiuscolo"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "The hotkey helper on this computer is too old for this TuxTalk"
 msgstr "L'assistente dei tasti di questo computer è troppo vecchio per questo TuxTalk"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "pkexec isn't installed, so TuxTalk can't ask for your password."
 msgstr "pkexec non è installato, quindi TuxTalk non può chiedere la tua password."
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "it failed for an unknown reason"
 msgstr "non è riuscito per un motivo sconosciuto"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "Installs TuxTalk's hotkey helper, the only program that reads the keyboard. It tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (one rare exception: where a keyboard option makes Left Alt, Super or Right Ctrl the AltGr key, the AltGr characters)"
 msgstr "Installa l'assistente dei tasti di TuxTalk, l'unico programma che legge la tastiera. Comunica a TuxTalk solo i suoi tasti, la pressione di Ctrl destro o Alt destro, e la pressione e il rilascio di Ctrl sinistro quando Ctrl sinistro+Spazio è un tasto di dettatura, mai ciò che scrivi (una rara eccezione: dove un'opzione della tastiera fa di Alt sinistro, Super o Ctrl destro il tasto AltGr, i caratteri AltGr)"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "Lets TuxTalk type with a virtual keyboard, as Steam does for game controllers"
 msgstr "Permette a TuxTalk di scrivere con una tastiera virtuale, come fa Steam per i controller"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "Adds a system rule to allow input device access"
 msgstr "Aggiunge una regola di sistema per permettere l'accesso ai dispositivi di input"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 msgid "Adds your user to the 'input' group"
 msgstr "Aggiunge il tuo utente al gruppo 'input'"
 
-#: secure_input.py
+#: hotkeys/secure_input.py
 #, python-brace-format
 msgid "TuxTalk's hotkey helper can't run here ({why}), so TuxTalk uses the 'input' group instead. That lets programs you run read the keyboard, which is how most Linux key tools work."
 msgstr "L'assistente dei tasti di TuxTalk non può funzionare qui ({why}), quindi TuxTalk usa invece il gruppo 'input'. Questo permette ai programmi che avvii di leggere la tastiera, che è come funziona la maggior parte degli strumenti per i tasti su Linux."
@@ -9329,96 +9329,96 @@ msgstr "Altro più in basso: scorri per vedere tutto"
 msgid "There's more on this page"
 msgstr "In questa pagina c'è dell'altro"
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "The /dev/uinput device does not exist. The uinput kernel module may not be loaded."
 msgstr "Il dispositivo /dev/uinput non esiste. Il modulo del kernel uinput potrebbe non essere caricato."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "Cannot read /dev/uinput. You need permission to access this device for typing."
 msgstr "Impossibile leggere /dev/uinput. Ti serve il permesso di accedere a questo dispositivo per scrivere."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "Cannot write to /dev/uinput. You need write permission for keystroke injection."
 msgstr "Impossibile scrivere su /dev/uinput. Ti serve il permesso di scrittura per inviare i tasti."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "You have full access to /dev/uinput. Typing should work."
 msgstr "Hai pieno accesso a /dev/uinput. La scrittura dovrebbe funzionare."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "Fix Typing Permissions"
 msgstr "Ripara i permessi di scrittura"
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "The hotkey helper can't see your keyboard, so the dictation keys can't work. {where} has its log"
 msgstr "L'assistente dei tasti non vede la tua tastiera, quindi i tasti di dettatura non possono funzionare. {where} ha il suo log"
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "TuxTalk's hotkey helper is installed but isn't answering, so the dictation key won't work. Updating it starts it again"
 msgstr "L'assistente dei tasti di TuxTalk è installato ma non risponde, quindi il tasto di dettatura non funzionerà. Aggiornarlo lo fa ripartire"
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "TuxTalk's hotkey helper reads the hotkeys. Hotkeys should work."
 msgstr "L'assistente dei tasti di TuxTalk legge i tasti. I tasti dovrebbero funzionare."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "You can read input devices. Hotkeys should work."
 msgstr "Puoi leggere i dispositivi di input. I tasti dovrebbero funzionare."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "Cannot read any keyboard under /dev/input, so hotkeys cannot work. {button} sets that up."
 msgstr "Impossibile leggere qualsiasi tastiera in /dev/input, quindi i tasti non possono funzionare. {button} lo configura."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "Typing and hotkeys both have the access they need."
 msgstr "Scrittura e tasti hanno entrambi l'accesso che serve."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "{first} Also: {second}"
 msgstr "{first} Inoltre: {second}"
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "TuxTalk can't type yet: restart your computer to finish the typing setup."
 msgstr "TuxTalk non può ancora scrivere: riavvia il computer per finire la configurazione della scrittura."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "TuxTalk doesn't have permission to type. Open {where}."
 msgstr "TuxTalk non ha il permesso di scrivere. Apri {where}."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "TuxTalk doesn't have permission to type. Open {where}, then restart your computer."
 msgstr "TuxTalk non ha il permesso di scrivere. Apri {where}, poi riavvia il computer."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "Open {where}: it installs TuxTalk's hotkey helper, with no restart."
 msgstr "Apri {where}: installa l'assistente dei tasti di TuxTalk, senza riavvio."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "Fix Typing can't help on this system, which has no 'input' group. {where} has what's needed to find out why."
 msgstr "Ripara la scrittura non può aiutare su questo sistema, che non ha un gruppo 'input'. {where} ha ciò che serve per capire perché."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "You're in the 'input' group, yet the keyboard can't be read, so Fix Typing can't help. {where} has what's needed to find out why."
 msgstr "Sei nel gruppo 'input', eppure la tastiera non si può leggere, quindi Ripara la scrittura non può aiutare. {where} ha ciò che serve per capire perché."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "Setup already put you in the 'input' group: restart the computer to finish it."
 msgstr "La configurazione ti ha già messo nel gruppo 'input': riavvia il computer per finirla."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid "Open {where}, then restart the computer."
 msgstr "Apri {where}, poi riavvia il computer."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid ""
 "Permissions configured successfully!\n"
 "\n"
@@ -9428,19 +9428,19 @@ msgstr ""
 "\n"
 "Riavvia il computer per applicarli (uscire dalla sessione spesso non basta)."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "The operation timed out. Please try again."
 msgstr "L'operazione è scaduta. Riprova."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "That took too long to tell whether it worked. Restart your computer; if typing still doesn't work, try again."
 msgstr "Ci è voluto troppo per capire se ha funzionato. Riavvia il computer; se la scrittura ancora non funziona, riprova."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 msgid "pkexec not found. Please install polkit to use this feature."
 msgstr "pkexec non trovato. Installa polkit per usare questa funzione."
 
-#: uinput_helper.py
+#: hotkeys/uinput_helper.py
 #, python-brace-format
 msgid ""
 "Failed to configure permissions:\n"

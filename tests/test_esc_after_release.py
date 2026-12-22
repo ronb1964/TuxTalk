@@ -200,7 +200,7 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
     focus, heard, typed, notices = chat
     told = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: told.append(a))
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.stuck", lambda: True)
+    monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.stuck", lambda: True)
     press = delivery.press_key_now
 
     def esc_then_press(*a, **k):
@@ -273,7 +273,7 @@ def _esc_before_send(monkeypatch, nth):
         if len(sends) == nth:
             esc()
         return lambda: None
-    monkeypatch.setattr("tuxtalk.modifier_hotkeys.wait_while_held", wait_while_held)
+    monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.wait_while_held", wait_while_held)
 
 
 def test_esc_before_clear_everything_clears_nothing(chat, keyboard, let_go, monkeypatch):

@@ -4,7 +4,7 @@ the tests."""
 import pytest
 from evdev import ecodes as e
 
-from tuxtalk import hotkey_helper, keyboard_devices, modifier_hotkeys
+from tuxtalk.hotkeys import hotkey_helper, keyboard_devices, modifier_hotkeys
 from tuxtalk.pointer import virtual_pointer
 from tuxtalk.output.virtual_keyboard import GaveUp
 

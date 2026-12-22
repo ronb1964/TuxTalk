@@ -238,7 +238,7 @@ layout, US included. TuxTalk's hotkey reader and the installed hotkey helper
 skip it by its name (`virtual_keyboard.NAME`, the helper's
 `OWN_KEYBOARD_NAME`), so neither grabs or listens to it; since 1.13 they read
 keyboards shaped like a pointer too (Logitech's, issue #26). Access to /dev/uinput comes from the hotkey
-helper's udev rule (`secure_input.py`) or the older input-group rule.
+helper's udev rule (`hotkeys/secure_input.py`) or the older input-group rule.
 
 Timing (`settings_schema.KEY_DELAY_MS`, setting `key_delay`, default 2 ms after each key
 event) was measured in the VMs: 1 ms is clean in every app class tested, 0 ms

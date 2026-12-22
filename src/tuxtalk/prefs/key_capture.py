@@ -16,7 +16,8 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from tuxtalk.shortcuts import (cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys,  # noqa: E402
                                x11_hotkeys)
-from tuxtalk import desktop_detect, dictation_keys
+from tuxtalk import desktop_detect
+from tuxtalk.hotkeys import dictation_keys
 from tuxtalk.wake import words as wake_words  # noqa: E402
 from tuxtalk.i18n import tr
 
@@ -76,7 +77,7 @@ def refusal_for(name: str, other: str, config, typing_mods=None) -> str | None:
 def typing_modifiers() -> frozenset:
     """The combo modifiers that type characters on the active layout
     (hotkey_keys.typing_modifiers)."""
-    from tuxtalk import hotkey_keys
+    from tuxtalk.hotkeys import hotkey_keys
     from tuxtalk.output.keyboard_layout import level3_keys
     return hotkey_keys.typing_modifiers(level3_keys())
 

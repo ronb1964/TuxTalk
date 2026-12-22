@@ -11,7 +11,7 @@ import types
 
 import pytest
 
-from tuxtalk import uinput_helper as U
+from tuxtalk.hotkeys import uinput_helper as U
 from tuxtalk import live_settings as live
 from tuxtalk import notices
 
@@ -54,7 +54,7 @@ def test_never_granted_points_at_fix_typing(host):
 def test_with_the_hotkey_helper_the_fix_needs_no_restart(host, monkeypatch):
     """Fix Typing installs the helper's typing rule, which applies at once:
     telling the user to restart after it sent them to do it for nothing."""
-    from tuxtalk import secure_input
+    from tuxtalk.hotkeys import secure_input
     monkeypatch.setattr(secure_input, "can_install", lambda: (True, ""))
     host.writable = False
     host.apply()

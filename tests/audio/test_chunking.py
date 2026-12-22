@@ -13,7 +13,7 @@ from tuxtalk.history import add_entry as REAL_ADD_ENTRY
 from tuxtalk import focused_window
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk import engine
 from tuxtalk import last_dictation

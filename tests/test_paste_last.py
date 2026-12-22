@@ -11,11 +11,11 @@ from gtk_text import tree_text
 from conftest import KeyEvent
 from tuxtalk import config, history
 from tuxtalk.shortcuts import kwin_hotkeys
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 from tuxtalk import notices
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk import delivery
 from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk import recording
@@ -174,7 +174,7 @@ def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: told.append(msg))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
-    import tuxtalk.uinput_helper as uh
+    import tuxtalk.hotkeys.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
     notices.report_undelivered(outcome, False)
     assert "Or press Ctrl+Alt+P to type it again where your cursor is." in told[0]
@@ -185,7 +185,7 @@ def test_no_hint_when_the_hotkey_is_off(monkeypatch):
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: told.append(msg))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "")
-    import tuxtalk.uinput_helper as uh
+    import tuxtalk.hotkeys.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
     notices.report_undelivered("failed", False)
     assert "Ctrl+Alt+P" not in told[0]

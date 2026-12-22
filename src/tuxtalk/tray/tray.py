@@ -663,7 +663,7 @@ def main():
     recover_cut_off_restore()   # a restore killed between its files
     snapshot_if_changed()
 
-    from tuxtalk.ydotoold_leftovers import retire_ydotoold
+    from tuxtalk.hotkeys.ydotoold_leftovers import retire_ydotoold
     retire_ydotoold()       # what TuxTalk typed through until 0.18
     from tuxtalk.engines.cuda_download import recover_cut_off_install
     recover_cut_off_install()   # before the service loads CUDA

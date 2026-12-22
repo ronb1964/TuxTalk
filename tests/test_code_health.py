@@ -46,7 +46,7 @@ FILE_SPLIT_AT = FILE_LINES - 100
 # Files that can't be split, each with its own limit and the reason. A new
 # entry, or a higher limit, needs Ron's OK first.
 SINGLE_FILES = {
-    "hotkey_helper.py": (1500, "installed alone as the tuxtalk-hotkeys system service, "
+    "hotkeys/hotkey_helper.py": (1500, "installed alone as the tuxtalk-hotkeys system service, "
                                "it can import nothing from TuxTalk"),
 }
 FUNCTION_LINES = 100
@@ -644,9 +644,9 @@ def test_a_new_file_is_split_before_it_reaches_the_file_limit():
 
 def test_a_file_that_cannot_be_split_has_its_own_limit():
     empty = {"files": {}, "functions": {}, "findings": {}}
-    limit, _ = SINGLE_FILES["hotkey_helper.py"]
-    assert problems({**empty, "files": {"hotkey_helper.py": limit}}, empty) == []
-    found = problems({**empty, "files": {"hotkey_helper.py": limit + 1}}, empty)
+    limit, _ = SINGLE_FILES["hotkeys/hotkey_helper.py"]
+    assert problems({**empty, "files": {"hotkeys/hotkey_helper.py": limit}}, empty) == []
+    found = problems({**empty, "files": {"hotkeys/hotkey_helper.py": limit + 1}}, empty)
     assert len(found) == 1 and "ask Ron" in found[0]
 
 

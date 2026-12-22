@@ -13,17 +13,18 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import after_words, delivery_notices, focused_window, modifier_hotkeys, send_countdown
+from tuxtalk import after_words, delivery_notices, focused_window, send_countdown
+from tuxtalk.hotkeys import modifier_hotkeys
 from tuxtalk.output import keyboard_layout, virtual_keyboard
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_hotkeys, x11_hotkeys
 from tuxtalk import compose_key, noted_keys
 from tuxtalk.shortcuts import hotkey_claims
-from tuxtalk.dictation_keys import HOTKEY_CHOICES
-from tuxtalk.hotkey_keys import keycode_from_name, track_modifier
-from tuxtalk.hotkey_labels import hotkey_label, layout_label
+from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES
+from tuxtalk.hotkeys.hotkey_keys import keycode_from_name, track_modifier
+from tuxtalk.hotkeys.hotkey_labels import hotkey_label, layout_label
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_grab
+from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.output import keyboard_output
 from tuxtalk.output import backends as output_backends
 from tuxtalk import tray_link
@@ -31,7 +32,7 @@ from tuxtalk import engine
 from tuxtalk import delivery
 from tuxtalk import pipeline
 from tuxtalk import recording
-from tuxtalk import hotkeys
+from tuxtalk.hotkeys import hotkeys
 
 RCTRL, RALT, LCTRL = ecodes.KEY_RIGHTCTRL, ecodes.KEY_RIGHTALT, ecodes.KEY_LEFTCTRL
 # Before any test replaces them: the look at a press on a thread of its own,
@@ -430,7 +431,7 @@ def test_a_planner_that_breaks_is_logged_as_a_bug_and_the_hotkeys_still_start(mo
 
 
 def test_the_compose_keys_are_read_when_the_keys_are_watched_not_on_each_press(monkeypatch):
-    from tuxtalk import hotkey_keys
+    from tuxtalk.hotkeys import hotkey_keys
     asked = []
     monkeypatch.setattr(keyboard_layout, "compose_keys",
                         lambda: asked.append(1) or frozenset({(RCTRL, False)}))
@@ -625,7 +626,7 @@ def stuck_right_ctrl(keyboard, monkeypatch):
 def test_a_stuck_right_ctrl_stops_typing_after_a_while(keyboard, stuck_right_ctrl, caplog):
     """Typing used to wait for it forever, with nothing in the log."""
     stuck_right_ctrl()
-    with caplog.at_level("WARNING", logger="tuxtalk.modifier_hotkeys"):
+    with caplog.at_level("WARNING", logger="tuxtalk.hotkeys.modifier_hotkeys"):
         assert keyboard_output.send_keys([(ecodes.KEY_A, 1), (ecodes.KEY_A, 0)], what="a") is False
     assert keyboard.events == []
     assert modifier_hotkeys.HELD_LIMIT_S <= keyboard.clock.now < modifier_hotkeys.HELD_LIMIT_S + 1
@@ -638,7 +639,7 @@ def test_a_stuck_right_ctrl_logs_a_click_as_a_click(pointer, stuck_right_ctrl, c
     from tuxtalk.pointer import virtual_pointer
     from tuxtalk.output.virtual_keyboard import GaveUp
     stuck_right_ctrl()
-    with (caplog.at_level("WARNING", logger="tuxtalk.modifier_hotkeys"),
+    with (caplog.at_level("WARNING", logger="tuxtalk.hotkeys.modifier_hotkeys"),
           pytest.raises(GaveUp)):
         virtual_pointer.click()
     assert pointer.events == []
@@ -1259,7 +1260,7 @@ def test_the_compose_key_is_found_in_the_keyboard_options(options, compose):
 
 
 def test_the_dropdown_names_a_right_ctrl_that_is_compose(monkeypatch):
-    from tuxtalk import hotkey_labels
+    from tuxtalk.hotkeys import hotkey_labels
     monkeypatch.setattr(keyboard_layout, "compose_keys",
                         lambda: frozenset({(RCTRL, False), (RCTRL, True), (RALT, True)}))
     monkeypatch.setattr(keyboard_layout, "altgr_characters", lambda: None)

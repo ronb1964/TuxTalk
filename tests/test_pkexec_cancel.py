@@ -9,7 +9,8 @@ from types import SimpleNamespace
 import pytest
 
 from stand_ins import ShownWidget
-from tuxtalk import pkexec_runner, uinput_helper
+from tuxtalk import pkexec_runner
+from tuxtalk.hotkeys import uinput_helper
 
 NOT_AUTHORIZED = ("Error executing command as another user: Not authorized\n\n"
                   "This incident has been reported.\n")

@@ -157,7 +157,8 @@ def test_the_service_says_why_hands_free_stopped(monkeypatch, caplog):
     wait on the log file."""
     import logging
     from types import SimpleNamespace
-    from tuxtalk import keyboard_grab, service_tick
+    from tuxtalk.hotkeys import keyboard_grab
+    from tuxtalk import service_tick
     caplog.set_level(logging.INFO)
     stopped = []
     monkeypatch.setattr(pipeline, "stop_recording", lambda *a: stopped.append(a))

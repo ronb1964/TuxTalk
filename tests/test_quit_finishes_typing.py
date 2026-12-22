@@ -77,7 +77,7 @@ def test_a_recording_under_way_is_transcribed_before_the_quit_ends(quitting, wor
     as letting go of the key would, instead of dying with it."""
     cfg, svc = quitting
     monkeypatch.setattr(rs.state, "is_recording", True)
-    monkeypatch.setattr("tuxtalk.keyboard_grab.release_all", lambda: None)
+    monkeypatch.setattr("tuxtalk.hotkeys.keyboard_grab.release_all", lambda: None)
     monkeypatch.setattr(recording, "finish_capture", lambda rec, beeps,
                         notify: (["what was said"], 16000))
     transcribed = []

@@ -30,7 +30,7 @@ ALLOWED_EXACT = {
     # Files an install from before the rename left, which the uninstall removes.
     "install/uninstall.py": {"TalkType", "TalkType.AppImage"},
     # The ydotoold unit a TalkType wrote, which 0.18 removes.
-    "ydotoold_leftovers.py": {"(TalkType keystroke injection)"},
+    "hotkeys/ydotoold_leftovers.py": {"(TalkType keystroke injection)"},
     # An old TalkType tray that would not quit: its menu still says TalkType.
     "tray/instance.py": {
         "An older TalkType is still running",
