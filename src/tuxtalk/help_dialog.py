@@ -32,6 +32,9 @@ HEIGHT = 600
 # How far below the top of the page the card a search went to is put (room
 # for the feature's title over it).
 _ABOVE_FOUND_PX = 40
+# How long the page keeps the found card in place while its cards wrap and
+# settle: as long as the card stayed lit before that was made longer.
+_SETTLE_MS = 2500
 
 
 def _open_report(_widget):
@@ -162,7 +165,7 @@ class _Help:
         GLib.timeout_add(FOUND_MS, lambda: style.remove_class("tt-found"))
         focus.grab_focus()
         # Focusing alone scrolls only as far as it must, the card at the bottom.
-        cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, FOUND_MS)
+        cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, _SETTLE_MS)
 
 
 _open_help = None     # the _Help while Help is open

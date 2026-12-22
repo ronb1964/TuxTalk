@@ -26,15 +26,16 @@ before 0.15.0, so older entries use that name.
 - Show me tours: short practice runs with a box TuxTalk types into, for
   your first dictation (offered at the end of setup), hands-free and
   editing by voice, opened from a Show me button beside the setting or
-  from Help, where each Show me link starts its own line, bigger and on a
-  tint. After an update, a What's new window shows once, with a button to
+  from Help, where each Show me link now starts its own line, larger and
+  highlighted. After an update, a What's new window shows once, with a button to
   try each new thing.
 
 - Preferences' search understands everyday words ("filler", "bilingual",
   "music"), leaves out settings that match only part of what you typed,
   names each button for what it works on (Remove Word, Change Folder…),
-  and can pass a search on to Help. What it goes to stays lit for a few
-  seconds, long enough to find after the page scrolls.
+  and can pass a search on to Help. The setting or Help card a search goes
+  to stays lit for a few seconds, long enough to spot once the page has
+  scrolled.
 
 - Preferences is easier to find your way around. Its tabs are named for
   what you do (Dictation, Sound, Text, Words, Labs, Stats, System), each

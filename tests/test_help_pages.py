@@ -158,14 +158,21 @@ def test_each_card_shows_its_heading_in_a_band_in_the_tabs_colour(help_window):
         assert all(h.get_style_context().has_class(f"tt-{look}") for h in heads), title
 
 
-def test_a_show_me_link_stands_on_its_own_line_and_out(help_window):
+def test_a_show_me_link_starts_a_line_and_stands_out(help_window):
     """Ron, trying 0.29: in the middle of a paragraph a Show me link was easy
-    to read past. Each one starts a line, bigger and bold on a tint."""
-    hands_free = next(page for title, page in _pages(help_window).items() if "Hands" in title)
-    texts = [t.get_label() for t in _card_texts(hands_free) if 'href="tour:' in t.get_label()]
-    assert texts
-    assert all(re.search(r'\n<a href="tour:[^"]+"><span size="large" weight="bold" background=',
-                         t) for t in texts)
+    to read past. Each one starts a line, bigger and bold, and is still a
+    link a keyboard and a screen reader reach."""
+    links = 0
+    for page in _pages(help_window).values():
+        for text in _card_texts(page):
+            found = re.search(r'"tour:[^"]+"><span size="large" weight="bold"[^>]*>(.*?)</span>',
+                              text.get_label())
+            if not found:
+                continue
+            assert f"\n{found[1]}" in text.get_text()
+            assert text.get_accessible().get_link(0).get_uri(0).startswith("tour:")
+            links += 1
+    assert links == 3
 
 
 def _named_by(label):

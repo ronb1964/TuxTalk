@@ -12,7 +12,7 @@ import gi
 gi.require_version("Atk", "1.0")
 from gi.repository import Atk
 
-from . import cards, help_outline, ui_style
+from . import cards, help_outline, tours, ui_style
 from .i18n import tr
 
 LABS_TOOLTIP = tr("A TuxTalk Labs feature: Preferences → Labs")
@@ -31,10 +31,12 @@ TAB_LOOK = {
 }
 
 
-# A Show me link (tours.py) on a line of its own, bigger and on a tint: in a
-# paragraph's flow a plain link was easy to read past.
-_TOUR_LINK = re.compile(r'\s*<a href="(tour:[^"]+)">(.*?)</a>')
-_TOUR_LOOK = '<span size="large" weight="bold" background="#24435c">{}</span>'
+# A Show me link (tours.py) starts a line, bigger and bold on a blue tint: in
+# a paragraph's flow a plain link was easy to read past. Its own near-white
+# text reads at 9:1 on the tint whatever the desktop's accent colour, which
+# sets the link colour elsewhere (prefs_style.css).
+_TOUR_LINK = re.compile(rf'\s*<a href="({re.escape(tours.LINK)}[^"]+)">(.*?)</a>')
+_TOUR_LOOK = '<span size="large" weight="bold" foreground="#eef4f9" background="#24435c">{}</span>'
 
 
 def _tour_links_stand_out(markup):
@@ -86,7 +88,7 @@ def page(text, tab, on_link, found, above=()):
                 part.title, look, part.note, LABS_TOOLTIP if part.labs else "")
             children.append(title)
         if part.intro:
-            intro = cards.paragraph(_tour_links_stand_out(part.intro))
+            intro = cards.paragraph(part.intro)
             intro.connect("activate-link", on_link)
             # It takes the focus: a screen reader names the feature before it.
             _labelled_by(intro, part_labels)
