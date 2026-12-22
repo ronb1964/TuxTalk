@@ -6,8 +6,6 @@ runs each phrase through here too (type_at_pause.py)."""
 import functools
 import re
 import time
-from collections.abc import Callable
-from typing import NamedTuple
 
 import numpy as np
 
@@ -46,6 +44,7 @@ from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
 from .chunk_text import carry_question, engine_period, hold_back_boundary
+from .dictation_job import Capitals, Job, Words
 from .i18n import tr
 from .key_commands import auto_send, ends_unfinished, split_key_command
 from .language_limit import chosen_languages, heard_in, possible_languages
@@ -120,26 +119,6 @@ def _after_the_words(outcome: str, said: str, press: str, space: str, chunk_role
             type_at_pause.start_afresh(message)
 
 
-class _Capitals(NamedTuple):
-    """The rules for a capital the engine gave a word of this dictation only
-    for a sentence start (word_cases.lowercased set up for it, or None to
-    keep every capital), by where the word is.
-
-    after_comma: the word after a said comma; the English list answers in
-    any language that doesn't give nouns capitals, so a name keeps its own.
-    fitting: the first word fitted into the sentence at the cursor, or
-    carried on across a pause (Type at pause): the list where the dictation
-    may be English, else any word but I, an acronym and Your Words; where
-    nouns have capitals, only a word seldom or never a noun ("und Dann" and
-    "ganz Gut" go small, "und Hand" keeps its capital; with English, "you
-    Very much" goes small too).
-    carrying_on: the first word after an unfinished sentence, the last
-    dictation's or a Type at pause phrase's: as fitting."""
-    after_comma: Callable[..., str] | None
-    fitting: Callable[..., str] | None
-    carrying_on: Callable[..., str] | None
-
-
 def _languages(language: str | None) -> frozenset[str]:
     """The languages a dictation in *language* (None: auto-detect's) may be
     in, by the settings the service runs on, the ones its engine was given
@@ -159,8 +138,8 @@ def _context_languages(language: str | None, languages: frozenset[str]) -> froze
     return chosen & text_language.LANGUAGES
 
 
-def _capitals(languages: frozenset[str]) -> _Capitals:
-    """_Capitals for a dictation that may be in *languages*, with Your Words
+def _capitals(languages: frozenset[str]) -> Capitals:
+    """Capitals for a dictation that may be in *languages*, with Your Words
     as they are now: taken once, when its work starts, so a setting changed
     while the AI works can't give its steps different rules."""
     nouns = sentence_fit.capitalised_nouns(languages)
@@ -168,42 +147,8 @@ def _capitals(languages: frozenset[str]) -> _Capitals:
     english = functools.partial(rule, english="en" in languages)
     if nouns:
         seldom_nouns = functools.partial(english, nouns=True)
-        return _Capitals(after_comma=None, fitting=seldom_nouns, carrying_on=seldom_nouns)
-    return _Capitals(after_comma=rule, fitting=english, carrying_on=english)
-
-
-class _Job(NamedTuple):
-    """One dictation's (or Type at pause phrase's) settings, as they were
-    when its work was queued or, for *languages* and *capitals*, started,
-    then heard (_in_the_language_heard). *context_languages*: those the
-    text at the cursor may pick for the first word's capital (_fitting_rule).
-    *heard*: the language Whisper said it heard, empty where it didn't say."""
-    beeps_on: bool
-    smart_quotes: bool
-    notify_on: bool
-    language: str | None
-    auto_space: bool
-    auto_period: bool
-    injection_mode: str
-    chunk_role: str | None
-    message: rs.Message
-    languages: frozenset[str]
-    capitals: _Capitals
-    context_languages: frozenset[str]
-    heard: frozenset[str] = frozenset()
-
-
-class _Words(NamedTuple):
-    """A dictation's words shaped for typing, and what goes with them."""
-    text: str
-    raw: str                # as heard, with the key said after it taken off
-    said: str               # the key said after the words ("ENTER", "TAB" or "")
-    press: str              # the key pressed after them: *said*, or the automatic Enter
-    space_left_off: str     # the auto-space left off before that key
-    taken_back: str         # the phrase backspaced for a correction across a pause
-    held_mark: str | None   # the mark held back for the next phrase to decide
-    held_back: str          # the word ("and") the automatic Enter was held back on, or ""
-    cut_off: str            # the word ("and") they were cut off on: what's said next carries on
+        return Capitals(after_comma=None, fitting=seldom_nouns, carrying_on=seldom_nouns)
+    return Capitals(after_comma=rule, fitting=english, carrying_on=english)
 
 
 def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
@@ -223,7 +168,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     work was queued, so a recording started meanwhile can't change where
     this one's Enter may go."""
     languages = _languages(language)
-    job = _Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
+    job = Job(beeps_on, smart_quotes, notify_on, language, auto_space, auto_period,
                injection_mode, chunk_role, message, languages, _capitals(languages),
                _context_languages(language, languages))
     t0 = time.time()
@@ -269,7 +214,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
             modifier_hotkeys.read_compose_keys()
 
 
-def _failed(error: Exception, job: _Job, unheard) -> None:
+def _failed(error: Exception, job: Job, unheard) -> None:
     """A dictation that failed with *error*: the cancel beep and a notice.
     *unheard* is the audio the engine failed on, kept to hear again where it
     may be (_keep_failed); None when it failed elsewhere, after the words were
@@ -297,7 +242,7 @@ def _in_password(message: rs.Message) -> bool:
     return message.password_seen
 
 
-def _keep_failed(audio_f32, job: _Job) -> bool:
+def _keep_failed(audio_f32, job: Job) -> bool:
     """Keep the audio the engine failed on to hear again (failed_dictations);
     whether it was. Not a cancelled recording's, nor one said into a password
     field the accessibility bus recognises: Recent Dictations keeps no words
@@ -381,7 +326,7 @@ def _words_heard_again(raw, language: str, cfg) -> str:
         heard=heard)
 
 
-def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> bool:
+def _type_the_words(as_words: str, in_password: bool, audio_f32, job: Job) -> bool:
     """A dictation that wasn't a command: its words shaped and typed, then
     the key said after them; whether words were typed. A tone said at their
     end ("..., make that formal") rewrites a whole dictation before it's
@@ -430,7 +375,7 @@ def _type_the_words(as_words: str, in_password: bool, audio_f32, job: _Job) -> b
             rs.state.continue_mid_sentence = carried
 
 
-def _tone_on_screen(tone: str, said: str, job: _Job) -> None:
+def _tone_on_screen(tone: str, said: str, job: Job) -> None:
     """A Type at pause recording on screen changed in *tone* (edit that),
     then the key *said* after it pressed, once it's changed; nothing after Esc."""
     if (not job.message.cancelled
@@ -440,7 +385,7 @@ def _tone_on_screen(tone: str, said: str, job: _Job) -> None:
         press_said(said, job.chunk_role, after_words=True, message=job.message)
 
 
-def _nothing_to_type(raw: str, said: str, in_password: bool, job: _Job) -> bool:
+def _nothing_to_type(raw: str, said: str, in_password: bool, job: Job) -> bool:
     """Whether the dictation ends here with nothing typed: "press enter" or
     "press tab" said alone just presses the key, and in a password field
     nothing else gets past this, as when a mouse command was let through
@@ -455,14 +400,14 @@ def _nothing_to_type(raw: str, said: str, in_password: bool, job: _Job) -> bool:
     return False
 
 
-def _cancelled(job: _Job) -> bool:
+def _cancelled(job: Job) -> bool:
     """Whether the recording *job* is part of was cancelled."""
     if job.message.cancelled:
         logger.info("Not typed: the recording was cancelled")
     return job.message.cancelled
 
 
-def _read_cursor(job: _Job) -> tuple[str, str] | None:
+def _read_cursor(job: Job) -> tuple[str, str] | None:
     """The text on either side of the cursor, for _fit_to_cursor; None in a
     terminal (its "text" is the prompt and what scrolled by), for a Type at
     pause phrase after one this recording typed, but for its last
@@ -485,14 +430,14 @@ def _read_cursor(job: _Job) -> tuple[str, str] | None:
     return around
 
 
-def _after_a_phrase(job: _Job) -> bool:
+def _after_a_phrase(job: Job) -> bool:
     """Whether this is a Type at pause phrase after one its recording typed:
     its start carries on from that one (continue_mid_sentence), and only
     the text after the cursor is sure to be the app's yet."""
     return job.chunk_role is not None and job.message.has_words
 
 
-def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> _Words:
+def _fit_to_cursor(words: Words, around: tuple[str, str] | None, job: Job) -> Words:
     """*words* fitted into the sentence at the cursor (sentence_fit), *around*
     it; as they are when the app didn't say. Where the dictation may be in a
     language that capitalises its nouns, only a first word that is seldom or
@@ -504,7 +449,7 @@ def _fit_to_cursor(words: _Words, around: tuple[str, str] | None, job: _Job) -> 
     return words._replace(text=sentence_fit.fit(words.text, *around, _fitting_rule(around, job)))
 
 
-def _fitting_rule(around: tuple[str, str], job: _Job):
+def _fitting_rule(around: tuple[str, str], job: Job):
     """The rule for the first word's capital of a dictation going between
     *around*: that of the language the text is plainly in, English or
     German (text_language), where it may be (_context_languages); else the
@@ -529,7 +474,7 @@ def _edges(around: tuple[str, str] | None) -> tuple[str, str] | None:
     return around[0][-sentence_fit.WINDOW:], around[1][:sentence_fit.WINDOW]
 
 
-def _final_period_as_set(words: _Words, job: _Job) -> str:
+def _final_period_as_set(words: Words, job: Job) -> str:
     """*words*' text without its last full stop where Period at the end is
     Never: a whole dictation's (prepare_text did it before a tone rewrite,
     which can add one), a Type at pause recording's last phrase's, and a
@@ -543,7 +488,7 @@ def _final_period_as_set(words: _Words, job: _Job) -> str:
     return words.text
 
 
-def _join_said_mark(text: str, job: _Job) -> None:
+def _join_said_mark(text: str, job: Job) -> None:
     """A whole dictation that starts with a mark said on its own ("question
     mark", "comma and then he left") goes in place of the space and full
     stop that end the text before it: "Is it ready?", not "Is it ready. ?";
@@ -569,7 +514,7 @@ def _join_said_mark(text: str, job: _Job) -> None:
         delivery.erase_typed(tail, "Fitting the mark", read_in=where)
 
 
-def _still_wanted(words, job: _Job) -> bool:
+def _still_wanted(words, job: Job) -> bool:
     """Whether *words*, shaped for typing, may still be announced and typed.
     The AI can take seconds over them: Esc meanwhile cancels them too, and
     the focus may have moved into a password field (asked again before the
@@ -590,7 +535,7 @@ def _still_wanted(words, job: _Job) -> bool:
     return True
 
 
-def _nothing_in_chunk(what: str, job: _Job) -> bool:
+def _nothing_in_chunk(what: str, job: Job) -> bool:
     """For a chunk, handle an empty or silent one; False for a whole dictation."""
     if job.chunk_role is None:
         return False
@@ -601,7 +546,7 @@ def _nothing_in_chunk(what: str, job: _Job) -> bool:
     return True
 
 
-def _audio_to_hear(frames, rec_sr, job: _Job):
+def _audio_to_hear(frames, rec_sr, job: Job):
     """The recording as float audio at the engine's rate; None, the user
     told why, when there is nothing in it to transcribe."""
     audio_f32 = resampling.frames_f32(frames)
@@ -631,7 +576,7 @@ def _audio_to_hear(frames, rec_sr, job: _Job):
     return audio_f32
 
 
-def _hear(audio_f32, job: _Job, t0: float):
+def _hear(audio_f32, job: Job, t0: float):
     """What the engine heard; None, with the cancel beep for a whole
     dictation, when it heard nothing. It worked: a dictation it failed on
     before may be heard again (failed_dictations)."""
@@ -649,7 +594,7 @@ def _hear(audio_f32, job: _Job, t0: float):
     return None
 
 
-def _in_the_language_heard(job: _Job, raw: str) -> _Job:
+def _in_the_language_heard(job: Job, raw: str) -> Job:
     """*job* with the text rules (capitals, "um") of the language Whisper
     heard *raw* in, where it says: the settings' guess can't tell an English
     dictation from a German one when both are on the auto-detect list, or
@@ -661,7 +606,7 @@ def _in_the_language_heard(job: _Job, raw: str) -> _Job:
     return job._replace(languages=heard, capitals=_capitals(heard), heard=heard)
 
 
-def _before_the_words(raw: str, audio_f32, job: _Job):
+def _before_the_words(raw: str, audio_f32, job: Job):
     """(raw, in a password field) once what goes before the words is dealt
     with; raw is None when a password field refuses them."""
     key_only = _key_alone(raw)
@@ -707,7 +652,7 @@ def _key_alone(raw: str):
     return not rest.strip() and said
 
 
-def _refused_for_password(raw: str, key_only, job: _Job) -> bool:
+def _refused_for_password(raw: str, key_only, job: Job) -> bool:
     """Said into a password field: drop what Type at pause holds for the
     sentence, and whether the words are refused, saying so. A spoken key
     alone, or a command that types nothing, goes ahead."""
@@ -719,7 +664,7 @@ def _refused_for_password(raw: str, key_only, job: _Job) -> bool:
     return True
 
 
-def _ran_as_command(raw: str, job: _Job) -> bool:
+def _ran_as_command(raw: str, job: Job) -> bool:
     """Whether the whole dictation was a command, and was run instead of
     typed. Esc a moment before stops the keys of undo and of select and
     move at the first ("clear everything" emptied the box after it)."""
@@ -747,7 +692,7 @@ def _ran_as_command(raw: str, job: _Job) -> bool:
                                          job.injection_mode, job.message)
 
 
-def _tone_said(raw: str, job: _Job) -> tuple[str, str]:
+def _tone_said(raw: str, job: Job) -> tuple[str, str]:
     """(the words, the change a tone said at their end asks for, "" for
     none): "Thanks for the help, make that friendlier" (TuxTalk Labs, with
     voice editing on). Not in a phrase typed at a pause mid-recording: the
@@ -761,7 +706,7 @@ def _tone_said(raw: str, job: _Job) -> tuple[str, str]:
     return found
 
 
-def _typed(words: _Words, as_said: str, audio_f32, job: _Job) -> bool:
+def _typed(words: Words, as_said: str, audio_f32, job: Job) -> bool:
     """Deliver *words*; whether they were typed. A rewrite's words *as_said*
     go in Recent Dictations first, so the rewrite is the newest: never
     typed, they'd be nowhere if the AI changed what they meant. Out again
@@ -779,7 +724,7 @@ def _typed(words: _Words, as_said: str, audio_f32, job: _Job) -> bool:
     return outcome == "ok"
 
 
-def _restyled(words: _Words, instruction: str, job: _Job) -> tuple[_Words, str]:
+def _restyled(words: Words, instruction: str, job: Job) -> tuple[Words, str]:
     """A whole dictation that ended in a tone, rewritten in it before it's
     typed, and the words as said ("" when they're typed as spoken: the AI
     couldn't, and voice_edit.restyle tells the user). The spaces
@@ -813,7 +758,7 @@ _BREAK_OR_SPACE = f"(?:{re.escape(LINE_BREAK)}| )*"
 _RE_END_BREAKS = re.compile(f"({_BREAK_OR_SPACE})(.*?)({_BREAK_OR_SPACE})", re.DOTALL)
 
 
-def _ending_language(job: _Job) -> str:
+def _ending_language(job: Job) -> str:
     """The language whose words a cut-off dictation ends on: the one Whisper
     heard, else the voice commands'. English said with German commands set
     ends on English's "an" ("Please send me an"), which German's list leaves
@@ -822,7 +767,7 @@ def _ending_language(job: _Job) -> str:
     return heard or live.command_language
 
 
-def _key_to_press(raw: str, said: str, job: _Job):
+def _key_to_press(raw: str, said: str, job: Job):
     """(key to press after the words, the "and" they were cut off on, the
     "and" the automatic send was held back by: only where it would have
     sent). "... press enter" types the words, then a real Enter that sends
@@ -838,7 +783,7 @@ def _key_to_press(raw: str, said: str, job: _Job):
     return ("ENTER" if sending else ""), cut_off, ("" if why_not else cut_off)
 
 
-def _prepared(raw, job: _Job, auto_period: bool, kind: str, ai: bool) -> str:
+def _prepared(raw, job: Job, auto_period: bool, kind: str, ai: bool) -> str:
     """dictation_text.prepare_text for *raw*, with the live settings and
     whether it carries on the last sentence. Text prepared ends that
     sentence, whether or not it's typed then (Esc, a failed delivery), as
@@ -866,8 +811,8 @@ def _continues_sentence() -> bool:
             and not keyboard_output.not_where_typed(focused_window.window_class()))
 
 
-def _shape_text(raw: str, said: str, key, job: _Job):
-    """The words as they'll be typed (_Words); None when a phrase is only a
+def _shape_text(raw: str, said: str, key, job: Job):
+    """The words as they'll be typed (Words); None when a phrase is only a
     correction cue, held for the next one. *key* is _key_to_press's answer."""
     press, cut_off, held_back = key
     # Normalize text (voice commands, punctuation, spacing), plainer for a
@@ -907,11 +852,11 @@ def _shape_text(raw: str, said: str, key, job: _Job):
         # Kept for a send that's held, which types it after all.
         core = text.rstrip(" ")
         space_left_off, text = text[len(core):], core
-    return _Words(text, raw, said, press, space_left_off, taken_back, held_mark, held_back,
+    return Words(text, raw, said, press, space_left_off, taken_back, held_mark, held_back,
                   cut_off)
 
 
-def _end_of_sentence(words: _Words, audio_f32, job: _Job) -> _Words:
+def _end_of_sentence(words: Words, audio_f32, job: Job) -> Words:
     """Type at pause: a phrase that ends its sentence gets that sentence's
     final mark from the engine hearing all of it (type_at_pause.end_sentence)."""
     if job.chunk_role is None or not words.text or words.held_mark is not None:
@@ -920,7 +865,7 @@ def _end_of_sentence(words: _Words, audio_f32, job: _Job) -> _Words:
                                                           audio_f32, job.language))
 
 
-def _press_alone(said: str, in_password: bool, job: _Job) -> None:
+def _press_alone(said: str, in_password: bool, job: Job) -> None:
     """Only "press enter" or "press tab" was said: press it. Where the words
     went, and only if all of them did, a phrase refused for a password field
     too (even the first: an earlier draft in the box isn't the message);
@@ -934,7 +879,7 @@ def _press_alone(said: str, in_password: bool, job: _Job) -> None:
                message=job.message)
 
 
-def _tell_done(text: str, job: _Job) -> None:
+def _tell_done(text: str, job: Job) -> None:
     """The ready beep and the "Transcribed" notification, at the end of a
     dictation (not after each Type at pause phrase)."""
     if job.chunk_role == "middle":
@@ -944,7 +889,7 @@ def _tell_done(text: str, job: _Job) -> None:
         notify_module.notify(tr("Transcribed"), _shortened(text, 80))
 
 
-def _correction_or_held_cue(text: str, job: _Job):
+def _correction_or_held_cue(text: str, job: Job):
     """(text, the phrase taken back) for a phrase that corrects the one
     before the pause; None when it's only the cue ("No wait."), held for
     the next phrase, which has the corrected value."""
@@ -958,7 +903,7 @@ def _correction_or_held_cue(text: str, job: _Job):
                                               um_is_a_word(job.languages))
 
 
-def _deliver(words: _Words, audio_f32, job: _Job) -> str:
+def _deliver(words: Words, audio_f32, job: Job) -> str:
     """Type the words into the active application, then what follows them;
     how it went, delivery.inject_text's outcome ("ok"). They go into the
     Recent Dictations list first, so they can be recovered even if typing
@@ -1004,7 +949,7 @@ def _deliver(words: _Words, audio_f32, job: _Job) -> str:
     return outcome
 
 
-def _keep_for_the_sentence(words: _Words, text: str, audio_f32, job: _Job) -> None:
+def _keep_for_the_sentence(words: Words, text: str, audio_f32, job: Job) -> None:
     """A Type at pause phrase went in, and its sentence goes on: the engine
     hears all of it for its final mark (type_at_pause.keep_sentence_audio).
     Kept before the key said after it is pressed: an Enter or Tab that goes
@@ -1017,7 +962,7 @@ def _keep_for_the_sentence(words: _Words, text: str, audio_f32, job: _Job) -> No
         type_at_pause.keep_sentence_audio(job.message, audio_f32)
 
 
-def _carry_on_after(words: _Words, text: str, audio_f32, job: _Job) -> None:
+def _carry_on_after(words: Words, text: str, audio_f32, job: Job) -> None:
     """The words went in: how the next phrase or dictation carries on from
     them. Not before: one cut off on "and" that Esc kept out would make the
     next begin in lowercase."""

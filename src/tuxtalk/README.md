@@ -9,8 +9,9 @@ is for.
   in the desktop's language, and `dbus_names.py`, the names it is reached
   by), and `menu_window.py` (the menu as a window where there is no tray).
 - **Dictation service:** `app.py`, with `pipeline.py` (audio to text in the
-  window), `recording.py`, `dictation_worker.py`, `service_tick.py` and
-  `service_launcher.py` (the one place that starts and stops it).
+  window, the data it carries in `dictation_job.py`), `recording.py`,
+  `dictation_worker.py`, `service_tick.py` and `service_launcher.py` (the
+  one place that starts and stops it).
 - **Preferences:** `prefs.py`, with one `prefs_*.py` file per tab or part
   (`prefs_dictation.py`, `prefs_speech.py`, `prefs_audio.py` for Sound,
   `prefs_text.py`, `prefs_words.py`, `prefs_labs.py`, `prefs_stats.py`,
