@@ -4,7 +4,7 @@ To use TuxTalk from source rather than work on it, see [From source](README.md#f
 
 This is how to run TuxTalk from the source code and run its tests.
 
-To find your way around the code, [src/tuxtalk/README.md](src/tuxtalk/README.md) maps it by job, one line per group of modules.
+To find your way around the code, [src/tuxtalk/README.md](src/tuxtalk/README.md) maps it by job, one line per folder.
 
 ## What you need
 

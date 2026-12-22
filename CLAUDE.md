@@ -20,7 +20,7 @@ worktrees and notes that name it still work; don't delete the link.
 
 ## WHERE THINGS ARE
 
-- `src/tuxtalk/`: the app (its own README.md maps the modules)
+- `src/tuxtalk/`: the app, a folder a job (its own README.md maps the folders)
 - `src/tuxtalk/help/pages/`: Help's words, a plain text file a page (help/text.py
   fills in the keys and install-specific parts); a new page is a new file.
   `examples.toml` holds Help's "you say → you get" examples, each one run
@@ -35,7 +35,10 @@ worktrees and notes that name it still work; don't delete the link.
 - `packaging/`: deb, rpm, flatpak, licenses, the emoji font script
 - `aur/`: the AUR package sources, in git
 - `aur-repo-tuxtalk/` and `aur-publish/`: the AUR publishing clones (gitignored)
-- `vulkan-engine-patches/`: patches `scripts/build-vulkan-engine.sh` applies to whisper.cpp
+- `scripts/`: the build, release and check scripts (RELEASE.md runs them);
+  `run-dev.sh` stays at the top, since the dev launcher and autostart run it
+- `vulkan-engine-patches/`: patches `scripts/build-vulkan-engine.sh` applies
+  to whisper.cpp
 - `docs/`: the tuxtalk.app website; `docs/superpowers/` holds specs and plans,
   `docs/design/` design notes too long for a docstring, and
   `docs/code-health-done.md` the CODE_HEALTH rows already done
@@ -110,12 +113,14 @@ check the change against this list:
   before new code goes in, never squeezed to fit. A diff can't show this,
   since it shows the lines added and never how long the file has grown:
   the 2026-10-12 audit noted three huge files, and by 0.18 app.py was
-  5,900 lines and prefs/prefs.py 7,100.
-- **Folders for groups.** Eight or so modules about one thing (the hotkeys,
-  window control, Preferences) live in a subfolder of src/tuxtalk, their
-  tests in the matching folder under tests/. A new module goes in its
-  group's folder, or starts one when the group reaches that size. Moving
-  the flat modules there is planned after 0.29 (ROADMAP.md).
+  5,900 lines and prefs.py 7,100.
+- **Folders for groups.** Modules about one thing (the hotkeys, window
+  control, Preferences) live in a folder of src/tuxtalk named for the job,
+  one level deep, their tests in the matching folder under tests/
+  (src/tuxtalk/README.md maps them). A new module goes in its group's
+  folder, or starts one when eight or so share a job no folder has. Only
+  the programs started by name and the base every folder uses stay at the
+  top.
 - **Imports at the top, state in objects.** An import inside a function (one
   loaded only when needed, or one that breaks a cycle) says why on its
   line. No new `global` statements: keep state in an object, or pass it.
@@ -150,8 +155,8 @@ check the change against this list:
   Catch the errors that can happen there, by name: the gate counts every
   catch-all (`except Exception`), and the total may only go down.
 - **Every change updates what users read in the same commit**: Help
-  (`src/tuxtalk/help/pages/*.txt`, a file a page), the Voice Commands list (`commands/reference.py`, in
-  English and German), tooltips, the README, the website (`docs/*.html`)
+  (`src/tuxtalk/help/pages/*.txt`, a file a page), the Voice Commands list
+  (`commands/reference.py`, in English and German), tooltips, the README, the website (`docs/*.html`)
   and CHANGELOG's [Unreleased]. The commit message names them in a line
   `Docs: CHANGELOG.md, writing.txt, ...`, or says `Docs: none, <why>` for
   a change no user can notice. `.githooks/docs_in_commit.py` refuses the
@@ -233,13 +238,14 @@ updated, and how to say how TuxTalk is made.
 
 Since 0.18 every key TuxTalk presses (typed text, Enter, Ctrl+V, backspaces,
 select and move) goes through one uinput keyboard the dictation service makes
-when it starts (`src/tuxtalk/output/virtual_keyboard.py`). There is no ydotool or
-ydotoold any more; `output/keyboard_layout.py` works out the keys for the active
-layout, US included. TuxTalk's hotkey reader and the installed hotkey helper
+when it starts (`src/tuxtalk/output/virtual_keyboard.py`). There is no
+ydotool or ydotoold any more; `output/keyboard_layout.py` works out the keys
+for the active layout, US included. TuxTalk's hotkey reader and the installed hotkey helper
 skip it by its name (`virtual_keyboard.NAME`, the helper's
 `OWN_KEYBOARD_NAME`), so neither grabs or listens to it; since 1.13 they read
-keyboards shaped like a pointer too (Logitech's, issue #26). Access to /dev/uinput comes from the hotkey
-helper's udev rule (`hotkeys/secure_input.py`) or the older input-group rule.
+keyboards shaped like a pointer too (Logitech's, issue #26). Access to
+/dev/uinput comes from the hotkey helper's udev rule
+(`hotkeys/secure_input.py`) or the older input-group rule.
 
 Timing (`settings_schema.KEY_DELAY_MS`, setting `key_delay`, default 2 ms after each key
 event) was measured in the VMs: 1 ms is clean in every app class tested, 0 ms
@@ -257,7 +263,8 @@ never make a real one in a test, it types into Ron's focused window.
 
 Every emoji TuxTalk's windows show comes from its own small font,
 `src/tuxtalk/fonts/tuxtalk-emoji.ttf` (Google's Noto Color Emoji cut down to
-what TuxTalk uses), loaded in every process by `ui_style.prepare_windows()`.
+what TuxTalk uses), loaded in every process by `prepare_windows()` in
+`ui/style.py`.
 Without it, a computer with no emoji font showed boxes with the character's
 code in them (issue #19, Mint).
 
@@ -304,7 +311,7 @@ including the model picker on the first-run setup screen.
 
 The recording indicator genuinely does need XWayland (`gtk_window_move()` is
 honoured there and ignored on native Wayland, which centres the window). The
-tray therefore sets it for the dictation service **alone**, in `tray/tray.py`'s
+tray therefore sets it for the dictation service **alone**, in `tray/service.py`'s
 `_launch_service()`. `tests/test_gdk_backend_scope.py` fails if it is ever set
 globally again.
 
@@ -325,7 +332,7 @@ globally again.
 
 TuxTalk has TWO user interfaces that must stay synchronized:
 
-1. **GTK Tray Icon** (`src/tuxtalk/tray/tray.py`) — For all Linux desktops
+1. **GTK Tray Icon** (`src/tuxtalk/tray/`, its menu in `tray/menu.py`) — For all Linux desktops
 2. **GNOME Shell Extension** (`gnome-extension/talktype@ronb1964.github.io/extension.js`) — For GNOME users
 
 **When adding/modifying menu items or features:**
@@ -333,7 +340,7 @@ TuxTalk has TWO user interfaces that must stay synchronized:
 - Keep menu order identical between both
 - If adding a D-Bus method, update:
   1. `src/tuxtalk/tray/dbus_service.py` — Add the D-Bus method
-  2. `src/tuxtalk/tray/tray.py` — Add method to `TrayAppInstance` class
+  2. `src/tuxtalk/tray/dbus_app.py` — Add method to `TrayAppInstance` class
   3. `gnome-extension/.../extension.js` — Add to D-Bus interface AND menu
 
 **Menu order (must match in both):**
@@ -398,8 +405,8 @@ Preferences shows from 51 settings to about 26; keep it there:
   it opens ("Show more shortcuts", "Adjust Settings"), turning into "Hide …"
   when open, with a short dim summary beside it of what's inside or how it's
   set, and the settings sliding open right below. Build it with
-  `ui_style.Fold` (Preferences: `prefs_tab.fold`), never by hand; `tests/ui/test_fold.py`
-  fails on any Gtk.Expander. This holds for every new fold, in Preferences and
+  `Fold` in `ui/style.py` (Preferences: `fold()` in `prefs/tab.py`), never
+  by hand; `tests/ui/test_fold.py` fails on any Gtk.Expander. This holds for every new fold, in Preferences and
   in any other window.
 - **An experiment goes in TuxTalk Labs**, off, until it's earned a place.
 - **Several controls that answer one question become one dropdown** over the

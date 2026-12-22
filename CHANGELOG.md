@@ -75,6 +75,10 @@ before 0.15.0, so older entries use that name.
   XDG_CONFIG_HOME: TuxTalk puts its entry in that folder's autostart,
   where the desktop looks, and Uninstall removes it from there too.
 
+- Under the hood, TuxTalk's code is sorted into folders by what it does,
+  with its tests grouped the same way, and the build scripts are in
+  scripts/. Nothing changes in how TuxTalk works.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

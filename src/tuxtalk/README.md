@@ -1,102 +1,84 @@
 # src/tuxtalk: where things are
 
-One line per group, its main file first. Each module's docstring says what it
-is for.
+A folder a job, one level deep, with each folder's tests in the matching
+folder under `tests/`. Each folder's `__init__.py` says what it holds, and
+each module's docstring what it is for.
 
-- **Tray and menus:** `tray/tray.py`, with `tray/menu.py` (the menu), `tray/service.py`
-  (starting and stopping the service), `tray/dbus_app.py` and `tray/dbus_service.py`
-  (what the GNOME extension calls, with `tray/extension_words.py`, its menu's words
-  in the desktop's language, and `dbus_names.py`, the names it is reached
-  by), and `tray/menu_window.py` (the menu as a window where there is no tray).
-- **Dictation service:** `app.py`, with `service/pipeline.py` (audio to text in the
-  window, the data it carries in `service/dictation_job.py`, and what follows the
-  words in `service/after_words.py`: the key said after them, the automatic send,
-  carrying on), `service/recording.py`, `service/dictation_worker.py`, `service/tick.py`
-  (which takes the requests to start, stop and quit in `service/signals.py`)
-  and `service_launcher.py` (the one place that starts and stops it).
-- **Preferences:** `prefs/prefs.py`, with one `prefs_*.py` file per tab or part
-  (`prefs/dictation.py`, `prefs/speech.py`, `prefs/audio.py` for Sound,
-  `prefs/text.py`, `prefs/words.py`, `prefs/labs.py`, `prefs/stats.py`,
-  `prefs/system.py` and the rest); `prefs/tab.py` holds what the tabs share
-  (a page of cards, a setting with the line saying what it does, folds),
-  `prefs/ai.py` the AI switch two tabs use, and `prefs/search.py` (the
-  settings read from the window) with `prefs/search_box.py` (the box above
-  the tabs) searches them.
-- **Hotkeys and the hotkey helper:** `hotkeys/hotkeys.py`, with `hotkeys/hotkey_helper.py` (the
-  helper that reads the keyboards), `hotkeys/hotkey_helper_client.py`,
-  `hotkeys/modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space: typing waits
-  while they're down), `hotkeys/noted_keys.py` (the keyboards and keys it waits on),
-  `hotkeys/compose_key.py` (a dictation key that's the Compose key),
-  `hotkeys/secure_input.py`, the desktop hold-backs (`shortcuts/kwin_hotkeys.py`,
-  `shortcuts/cosmic_hotkeys.py`, `shortcuts/tiling_hotkeys.py` for Hyprland and Sway,
-  `shortcuts/x11_hotkeys.py`) and the first-run test
-  (`hotkeys/hotkey_test_dialog.py`).
-- **Typing and the virtual keyboard:** `output/virtual_keyboard.py`, with
-  `output/keyboard_layout.py` (which keys to press for the layout), `output/keyboard_output.py`
-  (typing and pasting), `service/delivery.py` (a finished dictation into the window) and
-  `output/clipboard.py`.
-- **Speech engines:** `service/engine.py`, with `engines/parakeet_engine.py`, `engines/parakeet_gpu.py`,
-  `engines/parakeet_ultra.py` (the Parakeet download), `engines/whisper_vulkan.py` (the Vulkan
-  engine), `engines/model_helper.py` (loading the models, and the windows that download
-  them) and `engines/model_download.py` (fetching a model's files).
-- **Voice commands:** `commands/voice_actions.py`, with `commands/command_phrases.py` (the one
-  parser), `commands/voice_commands.py` (undo, "fix that word", select and move),
-  `commands/reference.py` (the table Help shows), and one file per kind of
-  command (`apps/open_app.py`, `commands/window_actions.py`, `commands/desktop_actions.py`,
-  `commands/web_commands.py`, `pointer/mouse_grid.py`, `commands/voice_edit.py` and others).
-- **Help:** `help/dialog.py`, with `help/pages/*.txt` (what it says, a file a
-  page, in other languages from `translations/help/`, a paragraph at a time,
-  `help_outline.translated`), `help/text.py` (fills them in for this
-  computer), `help/help_pages.py`
-  and `help/cards.py` (the card look), `help/search.py` and `help/results.py` (its
-  search; `help/word_search.py` is the matching and `help/search_pane.py` the box and
-  its keys, both shared with Preferences' search), and
-  `help/problem_report_window.py` (Report a Problem).
-- **Show me tours:** `help/tours.py` (a feature practised in a small window, its
-  steps in `help/pages/tours.txt`), with `help/whats_new.py` (the window after an
-  update, a button to try each new thing).
-- **Other languages:** `i18n.py` (`tr()`: a text's translation from
-  `translations/*.po`, read as they are, or the English as written;
-  `ntr()`: the form of a text with a count in it that the count takes), with
-  `language_codes.py` (which language the desktop is in) and `languages.py`
-  (the languages the pickers offer, and the one the user usually dictates in).
-- **What every window shares:** `ui/style.py` (stylesheets, the dropdowns'
-  look, the floating labels' painting, the emoji font and the Fold button),
-  with `ui/window_fit.py` (each window fitted to the screen, its content
-  scrolled when it's taller), `ui/web_links.py` (web pages opened in the
-  browser), `ui/message_box.py` (message boxes, and Escape closing a
-  window), `ui/floating_note.py` (a question floating over the window you
-  type in: the Remember note and the second-language one,
-  `service/language_offer.py`), `plain_words.py` (a list put as a sentence says it)
-  and `home_paths.py` (a path with the home folder as ~, in a message or a
-  command to paste).
-- **Files beside the code:** `package_files.py` (Help's pages, the translations,
-  fonts, icons, the voice detector's model and the word lists, found from the
-  package wherever the module asking sits, and the dev version's source
-  checkout around it), and `config_folders.py` (where the settings, the log
-  and the data go, the dev version's apart).
-- **The portable brain:** the text rules (`text/normalize.py`, with German's mark
-  words in `text/german_marks.py`, and Spanish's, French's and the other first
-  tries' in `text/spanish_marks.py`, `text/french_marks.py` and so on, read as English
-  by `text/said_marks.py`, `text/marks_heard_as_names.py` for a said mark Parakeet wrote
-  as a name, `text/spoken_numbers.py`,
-  `text/spoken_quotes.py`, `text/cleanup.py`, `text/word_spelling.py` for Your Words,
-  `text/word_cases.py` for common English words that are never a name and German
-  ones seldom a noun,
-  `text/custom_commands.py` for snippets), the AI correction check
-  (`ai/correction_safety.py`), voice editing's exact rules (`commands/voice_edit_rules.py`),
-  Parakeet's lean toward Your Words (`engines/parakeet_bias.py`) and its hold to your
-  languages' alphabets (`engines/parakeet_alphabets.py`), the AI's requests
-  (`ai/cleanup.py`, handed the server that runs it), the spoken commands
-  (`text/undo.py`, `commands/voice_navigation.py`, `commands/command_phrases.py`, `apps/app_commands.py`,
-  `pointer/mouse_phrases.py`), the microphone (`audio/mic_stream.py`), silence and voice
-  detection (`audio/silence.py`, `audio/chunking.py`, `audio/voice_detector.py`), the wake word's
-  phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,
-  `wake/pauses.py` says when it waits, `wake/listener.py` ties them to the
-  service and the tray), long audio cut at
-  its quiet moments for the engines (`audio/pieces.py`) and the
-  settings' fields and the values each accepts (`settings_schema.py`;
-  `config.py` reads and saves the file), among others: BRAIN in
-  `tests/test_brain_wall.py` lists them all. The test keeps each free of GTK,
-  D-Bus and other Linux-only imports, so a Windows or Mac app could run it;
-  new dictation logic goes there, its screens elsewhere.
+## The folders
+
+- `ai/`: the local AI: its server, its download, its requests (`cleanup.py`)
+  and the check on its corrections.
+- `apps/`: programs by voice: finding, opening and switching to them.
+- `audio/`: sound as data: the microphone stream (`mic_stream.py`), silence
+  and voice detection, chunks, long audio cut at its quiet moments, beeps.
+- `commands/`: voice commands: the one parser (`command_phrases.py`), the
+  actions (`voice_actions.py`), voice editing, window and desktop commands,
+  and the Voice Commands list (`reference.py`).
+- `desktop/`: windows and the desktop: which window has focus, where it is,
+  window control on each desktop, the GNOME extension's helper.
+- `engines/`: speech engines and models: Parakeet (`parakeet_engine.py`, the
+  Ultra download in `parakeet_ultra.py`), the Vulkan engine
+  (`whisper_vulkan.py`), CUDA, graphics cards, loading and fetching models
+  (`model_helper.py`, `model_download.py`).
+- `first_run/`: the splash, the welcome and setup, and Setup Complete.
+- `help/`: Help (`dialog.py`; its words in `pages/`, a file a page, filled in
+  for this computer by `text.py`), its search, the Show me tours, What's
+  New, About and Report a Problem.
+- `hotkeys/`: reading the dictation keys (`hotkeys.py`), the hotkey helper
+  that runs as root (`hotkey_helper.py`, installed by `secure_input.py`),
+  modifier keys, the Compose key and the key test.
+- `indicator/`: the recording indicator and its styles.
+- `install/`: install, update and uninstall: autostart, launchers, the
+  AppImage's copies, Check for Updates, the move from TalkType's names.
+- `output/`: typing and pasting: the virtual keyboard
+  (`virtual_keyboard.py`), the keys each layout needs (`keyboard_layout.py`),
+  typing (`keyboard_output.py`), the clipboard, libei.
+- `pointer/`: the mouse by voice: the grid, numbers, clicking by name, zoom.
+- `prefs/`: Preferences (`prefs.py`, `python -m tuxtalk.prefs`), a module a
+  tab; `tab.py` holds what the tabs share, `search.py` the settings search.
+- `service/`: the dictation service's work: recording, audio to text in the
+  window (`pipeline.py`, the engine in `engine.py`, delivery in
+  `delivery.py`), notices, Recent Dictations, stats.
+- `shortcuts/`: the desktop's own shortcuts: keys held back from apps on
+  KDE, COSMIC, Hyprland, Sway and X11, and clashes.
+- `sound/`: the sound server: microphones, volumes, other sound turned down,
+  media paused.
+- `text/`: the text rules: punctuation and spoken marks (`normalize.py`, each
+  mark's words once in `SAID`), the marks of each language, numbers, quotes,
+  Your Words' spellings, undo.
+- `tray/`: the tray icon (`tray.py`, `python -m tuxtalk.tray`), its menu
+  (`menu.py`), the D-Bus service the GNOME extension calls, `tuxtalk
+  --toggle`.
+- `ui/`: what every window shares: the style (`style.py`, with the Fold
+  button and the emoji font), fitting windows to the screen, message boxes,
+  progress windows, floating notes, notifications.
+- `wake/`: the wake word (TuxTalk Labs).
+
+## The top level
+
+- **Programs started by name**, kept where other programs look for them:
+  `app.py` (the dictation service), `transcribe_window.py`,
+  `fix_word_dialog.py`, `explain.py` and `parakeet_gpu_worker.py`. `tray/`
+  and `prefs/` keep `python -m` working with a `__main__.py`.
+- **The base every folder uses:** the settings (`config.py`,
+  `settings_schema.py`, `settings_backup.py`, `config_folders.py`),
+  `logger.py`, languages (`i18n.py`, `language_codes.py`, `languages.py`),
+  the files beside the code (`package_files.py`), starting the service and
+  its engines (`service_launcher.py`, `engine_launcher.py`,
+  `engine_process.py`), D-Bus (`dbus_calls.py`, `dbus_names.py`), Your Words
+  (`custom_words.py`, `vocabulary.py`) and small helpers (`download_utils.py`,
+  `exec_line.py`, `home_paths.py`, `kept_answers.py`, `pkexec_runner.py`,
+  `plain_words.py`, `single_instance.py`).
+- **Files beside the code**, found through `package_files.py`: `fonts/` (the
+  emoji font), `icons/`, `models/` (the voice detector), `words/` (word
+  lists), `translations/` (Help's in `translations/help/`), `prefs_style.css`
+  and the .rpm signing key an update imports.
+
+## The portable brain
+
+The dictation logic a Windows or Mac app could reuse: all of `text/` and
+`audio/`, and named modules elsewhere (the AI's requests and check, the
+command parsers, the mouse phrases, the wake word's phrases and judge, the
+settings' fields, among others). `BRAIN` in `tests/test_brain_wall.py` lists
+them and keeps each free of GTK, D-Bus and other Linux-only imports. New
+dictation logic goes there, its screens elsewhere.
