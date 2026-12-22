@@ -13,7 +13,10 @@ from tuxtalk import config, help_dialog, help_search
 
 @pytest.fixture
 def help_window(monkeypatch):
-    """Help, built but not shown, from default settings."""
+    """Help, built but not shown, from default settings, with the settings
+    folder there as it always is when Help opens: without it, GLib finds the
+    saved file only at its next look for missing folders, 4 s later."""
+    os.makedirs(os.path.dirname(config.CONFIG_PATH), exist_ok=True)
     monkeypatch.setattr(config, "load_config", config.Settings)
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
@@ -112,11 +115,10 @@ def test_open_help_follows_the_command_language_when_it_is_saved(help_window, mo
     def commands_tab():
         notebook = _one(help_window, Gtk.Notebook)
         return " ".join(_texts(notebook.get_nth_page(help_dialog._page_of(notebook, "Commands"))))
-    os.makedirs(os.path.dirname(config.CONFIG_PATH), exist_ok=True)
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
     with open(config.CONFIG_PATH, "a") as settings:        # Preferences saving
         settings.write("\n")
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 15    # GLib looks every 4 s where it can't watch
     while "Beistrich" not in commands_tab() and time.monotonic() < deadline:
         GLib.MainContext.default().iteration(False)
         time.sleep(0.01)

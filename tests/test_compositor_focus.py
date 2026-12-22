@@ -505,7 +505,7 @@ def cosmic(tmp_path, monkeypatch):
 
 def _wait_for(expected):
     import time
-    deadline = time.monotonic() + 2
+    deadline = time.monotonic() + 10    # a busy CI runner has taken over 2 s
     while cf.focused_window()[0] != expected and time.monotonic() < deadline:
         time.sleep(0.01)
     return cf.focused_window()[0]

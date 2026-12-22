@@ -214,7 +214,7 @@ def test_an_open_window_follows_the_command_language_when_it_is_saved(monkeypatc
                             lambda: config.Settings(command_language="de"))
         with open(config.CONFIG_PATH, "a") as settings:     # Preferences saving
             settings.write("\n")
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 15    # GLib looks every 4 s where it can't watch
         while "Beistrich" not in " ".join(tree_text(dialog)) and time.monotonic() < deadline:
             GLib.MainContext.default().iteration(False)
             time.sleep(0.01)
