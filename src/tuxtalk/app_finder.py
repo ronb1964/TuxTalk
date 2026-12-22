@@ -13,7 +13,6 @@ app opening is worse than the words typed.
 """
 import configparser
 import difflib
-import logging
 import math
 import os
 import subprocess
@@ -24,10 +23,11 @@ from gi.repository import Gio, GLib
 
 from . import launch_env, launch_match, xfce_helpers
 from .launch_match import install_kind, program_name
+from .logger import setup_logger
 from .word_spelling import MIN_SOUND_LETTERS, sound_key
 from .voice_navigation import normalize
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 # xdg-mime on KDE asks KDE's service cache, which answers at once when warm.
 _XDG_MIME_TIMEOUT_S = 2
 
@@ -377,7 +377,7 @@ def _kde_terminal():
     except FileNotFoundError:
         return ""
     except (OSError, configparser.Error) as exc:
-        log.info("Couldn't read kdeglobals for the terminal: %s", exc)
+        logger.info("Couldn't read kdeglobals for the terminal: %s", exc)
         return ""
     return parser.get("General", "TerminalApplication", fallback="").strip()
 
@@ -419,7 +419,7 @@ def default_for_scheme(scheme):
                                 timeout=_XDG_MIME_TIMEOUT_S,
                                 env=launch_env.clean(os.environ)).stdout.strip()
     except (OSError, subprocess.SubprocessError) as exc:
-        log.info("Couldn't ask xdg-mime for the %s app: %s", scheme, exc)
+        logger.info("Couldn't ask xdg-mime for the %s app: %s", scheme, exc)
         return None
     try:
         return DesktopAppInfo.new(app_id) if app_id.endswith(".desktop") else None

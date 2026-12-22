@@ -639,12 +639,12 @@ def test_flatpaks_installations_folder_that_cant_be_listed_is_logged(tmp_path, m
     (not a folder, no permission) is a problem worth a line in the log."""
     import logging
     monkeypatch.setattr(launch_match, "_FLATPAK_INSTALLATIONS", str(tmp_path / "none"))
-    with caplog.at_level(logging.INFO, logger=launch_match.log.name):
+    with caplog.at_level(logging.INFO, logger=launch_match.logger.name):
         assert launch_match._named_installation("extra") == ""
     assert caplog.text == ""
     monkeypatch.setattr(launch_match, "_FLATPAK_INSTALLATIONS",
                         str(write(tmp_path, "installations.d", "")))
-    with caplog.at_level(logging.INFO, logger=launch_match.log.name):
+    with caplog.at_level(logging.INFO, logger=launch_match.logger.name):
         assert launch_match._named_installation("extra") == ""
     assert "Couldn't list" in caplog.text
 

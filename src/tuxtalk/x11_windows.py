@@ -8,11 +8,11 @@ save. Never XKillClient, which would lose that work. Minimizing is ICCCM's
 WM_CHANGE_STATE, which every window manager knows; maximizing is EWMH's
 _NET_WM_STATE. The windows are found as x11_activate finds them.
 """
-import logging
 
 from . import x11_activate
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 _ICONIC_STATE = 3
 _REMOVE, _ADD = 0, 1
@@ -57,7 +57,7 @@ def act(action: str, desktop_file: str, names, every: bool, window=None) -> bool
     the window manager doesn't take the request or the X server refuses it."""
     display = x11_activate.open_display()
     if display is None:
-        log.info("No X server to ask about the open windows")
+        logger.info("No X server to ask about the open windows")
         return False
     try:
         targets = _targets(display, desktop_file, names, every, window)

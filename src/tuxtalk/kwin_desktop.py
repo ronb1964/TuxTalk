@@ -20,12 +20,12 @@ Answers are the strings desktop_actions turns into a spoken-style note:
 "stopped" when act()'s *still_wanted* said no, and said why.
 """
 import json
-import logging
 from collections.abc import Callable
 
 from . import dbus_calls, kwin_activate, kwin_focus
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 KGLOBALACCEL = "org.kde.kglobalaccel"
 KWIN = "org.kde.KWin"

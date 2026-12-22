@@ -21,15 +21,15 @@ False always means "start it": no window, a desktop that can't, an error,
 or no answer in time. It may wait up to the timeout, so it's called from the
 dictation worker, never GTK's thread.
 """
-import logging
 import os
 
 from . import (compositor_ipc, desktop_detect, gnome_extensions, hyprland_windows,
                kwin_activate, sway_windows, tiling_windows, x11_activate)
 from .app_finder import AppEntry
 from .extension_helper import EXTENSION_UUID
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 GNOME_SHELL = "org.gnome.Shell"
 EXTENSION_PATH = "/io/github/ronb1964/TuxTalk/Extension"
@@ -120,10 +120,10 @@ def focus_running(entry: AppEntry, timeout: float = 1.0, exact: bool = False) ->
     try:
         found = bring_forward(entry, timeout, exact)
     except Exception as e:      # a desktop's many ways to fail all mean "start it"
-        log.info("Couldn't bring %s forward, starting it instead: %s", entry.app_id, e)
+        logger.info("Couldn't bring %s forward, starting it instead: %s", entry.app_id, e)
         return False
     if found is None:
-        log.info("This desktop can't bring a window forward; starting %s", entry.app_id)
+        logger.info("This desktop can't bring a window forward; starting %s", entry.app_id)
     elif found:
-        log.info("Brought %s forward: it was already open", entry.app_id)
+        logger.info("Brought %s forward: it was already open", entry.app_id)
     return bool(found)

@@ -17,7 +17,7 @@ from .key_commands import KEY_CODES, US_LETTER_KEYS
 from .logger import setup_logger
 from .normalize import LINE_BREAK, PLAIN_LOOKALIKES
 
-_log = setup_logger(__name__)
+logger = setup_logger(__name__)
 
 # --- libei enums (from upstream libei.h) ---
 EI_EVENT_SEAT_ADDED = 3
@@ -264,7 +264,7 @@ class LibeiSession:
             select.select([self.fd_ei], [], [], 0.5)
             self._drain()
         if self.device is None:
-            _log.warning("libei device did not become ready within %.0fs", timeout)
+            logger.warning("libei device did not become ready within %.0fs", timeout)
             return False
         return True
 
@@ -306,7 +306,7 @@ class LibeiSession:
         # Service the connection and refresh device state right before emitting.
         self._drain()
         if self.device is None and not self.pump_until_ready(timeout=2.0):
-            _log.warning("[libei] no device ready after drain")
+            logger.warning("[libei] no device ready after drain")
             return False
         if ready is not None and not ready():
             return False
@@ -337,7 +337,7 @@ class LibeiSession:
         from .virtual_keyboard import GaveUp, StoppedPartway
         keys = plan_keys(text)
         if keys is None:
-            _log.warning("[libei] text holds characters this keyboard path can't type; "
+            logger.warning("[libei] text holds characters this keyboard path can't type; "
                          "nothing was typed")
             return False
         runs = _lines_and_breaks(keys)

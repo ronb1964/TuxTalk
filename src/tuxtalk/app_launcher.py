@@ -6,7 +6,6 @@ environment the user's desktop would have given it (launch_env), and then its
 own systemd scope, as GNOME Shell and KDE do, so it neither dies with TuxTalk's
 service nor counts as part of it.
 """
-import logging
 import os
 import re
 
@@ -15,8 +14,9 @@ from gi.repository import Gio, GLib
 from . import launch_env
 from .app_finder import AppEntry, DesktopAppInfo, default_for_scheme
 from .kwin_focus import DBUS_TIMEOUT_S
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 _SYSTEMD = "org.freedesktop.systemd1"
 _SYSTEMD_PATH = "/org/freedesktop/systemd1"
@@ -76,11 +76,11 @@ def own_scope(pid: int, app_id: str) -> None:
     try:
         systemd = _systemd()
         if systemd is None:
-            log.info("No systemd on this desktop; %s stays in TuxTalk's group", app_id)
+            logger.info("No systemd on this desktop; %s stays in TuxTalk's group", app_id)
             return
         systemd.start_scope(_unit_name(pid, app_id), [pid])
     except Exception as exc:  # D-Bus errors come in many classes; the app is running anyway
-        log.info("Couldn't give %s its own scope: %s", app_id, exc)
+        logger.info("Couldn't give %s its own scope: %s", app_id, exc)
 
 
 def launch_context() -> Gio.AppLaunchContext:
@@ -117,14 +117,14 @@ def launch(entry: AppEntry) -> bool:
     """Start the app of a menu entry. True when Gio reported it started."""
     info = _app_info(entry.app_id)
     if info is None:
-        log.info("Couldn't open %s: it is no longer in the menu", entry.app_id)
+        logger.info("Couldn't open %s: it is no longer in the menu", entry.app_id)
         return False
     try:
         _start(info, entry.app_id, [])
     except GLib.Error as exc:
-        log.info("Couldn't open %s: %s", entry.app_id, exc.message)
+        logger.info("Couldn't open %s: %s", entry.app_id, exc.message)
         return False
-    log.info("Opened %s", entry.app_id)
+    logger.info("Opened %s", entry.app_id)
     return True
 
 
@@ -136,13 +136,13 @@ def open_uri(url: str) -> bool:
     scheme = GLib.Uri.peek_scheme(url)
     info = default_for_scheme(scheme) if scheme else None
     if info is None:
-        log.info("Couldn't open the address: no app is set up for %s addresses", scheme)
+        logger.info("Couldn't open the address: no app is set up for %s addresses", scheme)
         return False
     app_id = info.get_id() or scheme
     try:
         _start(info, app_id, [url])
     except GLib.Error as exc:
-        log.info("Couldn't open the address with %s: %s error %d", app_id, exc.domain, exc.code)
+        logger.info("Couldn't open the address with %s: %s error %d", app_id, exc.domain, exc.code)
         return False
-    log.info("Handed the address to %s", app_id)
+    logger.info("Handed the address to %s", app_id)
     return True

@@ -16,13 +16,13 @@ snap, centre and switch desktops; x11_screenshot reads the screen's pixels
 through the same Display.
 """
 import ctypes
-import logging
 import struct
 
+from .logger import setup_logger
 from .xcb_ctypes import (XCB_ATOM_WM_CLASS, free, geometry, get_image, get_property,
                          intern_atom, randr_monitors, x11_root, xcb_lib)
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 _CLIENT_MESSAGE = 33
 # Who may hear a message to the root window: the window manager listens for
@@ -203,7 +203,7 @@ def activate(desktop_file: str, names) -> bool:
     *names* (app_focus.window_names). True when one was asked for."""
     display = open_display()
     if display is None:
-        log.info("No X server to ask about the open windows")
+        logger.info("No X server to ask about the open windows")
         return False
     try:
         found = display.matching(desktop_file, names)

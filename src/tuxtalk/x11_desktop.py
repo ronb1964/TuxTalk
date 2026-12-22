@@ -20,15 +20,15 @@ Answers are the strings desktop_actions turns into a spoken-style note:
 "done", "no_window", "no_desktop", "one_desktop", "one_screen", "edge" and
 "unknown"; None for "overview", which X11 desktops don't have.
 """
-import logging
 import threading
 import time
 
 from . import desktop_detect, x11_activate
 from .command_phrases import DESKTOP_STEPS
+from .logger import setup_logger
 from .window_geometry import overlap
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # _NET_MOVERESIZE_WINDOW's first word: gravity NorthWest (1: x and y are the
 # frame's corner), which of x, y, width and height are given (bits 8 to 11),
@@ -245,7 +245,7 @@ def _centre(display, window) -> str:
             display.send(message)
         rect = _restored(display, window, rect)
         if rect is None:
-            log.info("Centre: the window's own size didn't come back in time; un-maximized only")
+            logger.info("Centre: the window's own size didn't come back in time; un-maximized only")
             return "done"
     _place(display, window, (_MOVE, ax + (aw - rect[2]) // 2, ay + (ah - rect[3]) // 2))
     return "done"
@@ -321,7 +321,7 @@ def front_window_open() -> bool:
         finally:
             display.close()
     except OSError as e:
-        log.info(f"Couldn't ask which window has the focus: {e}")
+        logger.info(f"Couldn't ask which window has the focus: {e}")
         return False
 
 
@@ -390,7 +390,7 @@ def popup_ends_show_desktop() -> bool:
         asking, answer = _asking
     asking.join(_ASK_WAIT_S)
     if not answer:
-        log.info("The X server didn't say in time whether the desktop is shown")
+        logger.info("The X server didn't say in time whether the desktop is shown")
         return True
     return answer[0]
 
@@ -408,7 +408,7 @@ def _desktop_shown() -> bool:
         finally:
             display.close()
     except Exception as e:
-        log.warning(f"Couldn't ask whether the desktop is shown: {type(e).__name__}: {e}")
+        logger.warning(f"Couldn't ask whether the desktop is shown: {type(e).__name__}: {e}")
         return False
 
 
@@ -423,7 +423,7 @@ def act(action: str, number: int | None, heard_in=None):
         return None
     display = x11_activate.open_display()
     if display is None:
-        log.info("No X server to ask about the desktop")
+        logger.info("No X server to ask about the desktop")
         return "no_window"
     try:
         if action == "show desktop":

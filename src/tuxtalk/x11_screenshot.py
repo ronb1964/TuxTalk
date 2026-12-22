@@ -14,7 +14,6 @@ at most GRAB_WAIT_S, so a stuck server can't hold up the dictation worker;
 one that answers later saves nothing. The file is made new (never one
 already there, nor through a link) and readable by its owner only. GTK is
 never touched: XCB has its own connection and GdkPixbuf draws no window."""
-import logging
 import os
 import threading
 
@@ -24,9 +23,10 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf, GLib  # noqa: E402  (needs the version above)
 
 from . import x11_activate, x11_desktop  # noqa: E402
+from .logger import setup_logger  # noqa: E402
 from .window_geometry import overlap  # noqa: E402
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 GRAB_WAIT_S = 10.0
 # What save() did.
@@ -55,7 +55,7 @@ class _Reader:
         answer = {}
         with self._lock:
             if self._thread is not None and self._thread.is_alive():
-                log.info("Screenshot from X11: the last one is still being read")
+                logger.info("Screenshot from X11: the last one is still being read")
                 return None
             self._thread = threading.Thread(target=_logged, args=(window, answer),
                                             name="x11-screenshot", daemon=True)
@@ -63,7 +63,7 @@ class _Reader:
             thread = self._thread
         thread.join(GRAB_WAIT_S)
         if thread.is_alive():
-            log.warning(f"Screenshot from X11: no answer in {GRAB_WAIT_S:.0f} s")
+            logger.warning(f"Screenshot from X11: no answer in {GRAB_WAIT_S:.0f} s")
             return None
         return answer.get("png")
 
@@ -77,7 +77,7 @@ def _logged(window: bool, answer: dict):
     try:
         answer["png"] = _png(window)
     except (OSError, ValueError, GLib.Error) as e:
-        log.warning(f"Screenshot from X11 failed: {type(e).__name__}")
+        logger.warning(f"Screenshot from X11 failed: {type(e).__name__}")
 
 
 def save(path: str, window: bool) -> str:
@@ -96,7 +96,7 @@ def _png(window: bool):
     try:
         display = x11_activate.open_display()
     except OSError as e:
-        log.info(f"No X server for a screenshot: {type(e).__name__}")
+        logger.info(f"No X server for a screenshot: {type(e).__name__}")
         return None
     if display is None:
         return None
@@ -106,13 +106,13 @@ def _png(window: bool):
         if rect is None:
             return NO_WINDOW if window else None
         if rect[2] * rect[3] > _MOST_PIXELS:
-            log.info(f"Screenshot from X11: {rect[2]}x{rect[3]} is too big")
+            logger.info(f"Screenshot from X11: {rect[2]}x{rect[3]} is too big")
             return None
         image = display.image(rect)
         # The window may have moved, or another of the same size (two
         # maximized) taken the focus: the picture would be of the wrong one.
         if window and (display.active_window() != focused or _area(display, True) != rect):
-            log.info("Screenshot from X11: the window moved or lost the focus")
+            logger.info("Screenshot from X11: the window moved or lost the focus")
             return None
     finally:
         display.close()
@@ -134,7 +134,7 @@ def _encoded(image, width: int, height: int):
     out otherwise than _DEPTH bits in _MASKS, least significant byte first."""
     if (image.depth != _DEPTH or not image.least_first or image.masks != _MASKS
             or len(image.data) != width * height * _BYTES_PER_PIXEL):
-        log.info(f"Screenshot from X11: can't read depth {image.depth}, "
+        logger.info(f"Screenshot from X11: can't read depth {image.depth}, "
                  f"{'least' if image.least_first else 'most'} significant byte first, "
                  f"masks {image.masks}, {len(image.data)} bytes for {width}x{height}")
         return None
@@ -145,7 +145,7 @@ def _encoded(image, width: int, height: int):
                                                   False, 8, width, height, width * 3)
         return picture.save_to_bufferv("png", ["compression"], [_COMPRESSION])[1]
     except GLib.Error as e:
-        log.warning(f"Screenshot from X11 not made into a PNG: {type(e).__name__}")
+        logger.warning(f"Screenshot from X11 not made into a PNG: {type(e).__name__}")
         return None
 
 
@@ -156,7 +156,7 @@ def _write_new(path: str, png: bytes) -> bool:
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
                      0o600)
     except OSError as e:
-        log.warning(f"Screenshot file not made: {type(e).__name__}")
+        logger.warning(f"Screenshot file not made: {type(e).__name__}")
         return False
     try:
         try:
@@ -167,9 +167,9 @@ def _write_new(path: str, png: bytes) -> bool:
             os.close(fd)
         return True
     except OSError as e:
-        log.warning(f"Screenshot file not written: {type(e).__name__}")
+        logger.warning(f"Screenshot file not written: {type(e).__name__}")
         try:
             os.remove(path)
         except OSError as gone:
-            log.warning(f"Half-written screenshot not removed: {type(gone).__name__}")
+            logger.warning(f"Half-written screenshot not removed: {type(gone).__name__}")
         return False

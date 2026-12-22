@@ -18,14 +18,14 @@ The scripts use Plasma 6's scripting names or Plasma 5's, as
 kwin_focus.PLASMA_NAMES_JS picks.
 """
 import json
-import logging
 import os
 
 from gi.repository import Gio, GLib
 
 from . import kwin_focus
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 SCRIPT_PLUGIN_NAME = "tuxtalk-activate"
 
@@ -168,7 +168,7 @@ def _unload(bus, plugin_name: str) -> None:
     try:
         bus.call("unloadScript", plugin_name)
     except Exception as e:      # KWin didn't answer; the next attempt unloads it first
-        log.info("Could not unload the KWin script %s: %s", plugin_name, e)
+        logger.info("Could not unload the KWin script %s: %s", plugin_name, e)
 
 
 def ask(build, plugin_name: str, path: str, timeout: float) -> bool | None:
@@ -192,7 +192,7 @@ def ask(build, plugin_name: str, path: str, timeout: float) -> bool | None:
         if answer.error is not None:
             raise RuntimeError(f"KWin's {plugin_name} script failed: {answer.error}")
         if had_window is None:
-            log.info("KWin didn't answer the %s script in time", plugin_name)
+            logger.info("KWin didn't answer the %s script in time", plugin_name)
             return None
         return bool(had_window)
     finally:

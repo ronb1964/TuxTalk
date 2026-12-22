@@ -13,7 +13,6 @@ exports/bin. When two entries can't be told apart, or nothing is
 sure, there's no answer: starting the wrong browser is worse than none.
 """
 import configparser
-import logging
 import os
 import re
 import shlex
@@ -21,8 +20,9 @@ import shutil
 from typing import NamedTuple
 
 from .desktop_detect import data_home
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # A word of an Exec line the desktop fills in (%u), or Flatpak's markers
 # around the files it forwards (@@u %u @@).
@@ -232,7 +232,7 @@ def _program_start(words, install, env):
     if not install:
         followed = _followed(os.path.realpath(found)) if found else ("", "name")
         if followed is None:
-            log.info("%s runs its program with arguments of its own: not matched", words[0])
+            logger.info("%s runs its program with arguments of its own: not matched", words[0])
             return None
         path, known = followed
         if known == "snap":
@@ -308,7 +308,7 @@ def _wrapper_target(path):
         with open(path, "rb") as f:
             head = f.read(_WRAPPER_MAX_BYTES)
     except OSError as exc:
-        log.info("Couldn't read %s: %s", path, exc)
+        logger.info("Couldn't read %s: %s", path, exc)
         return True, ""
     if not head.startswith(b"#!"):
         return False, ""
@@ -481,7 +481,7 @@ def _flatpak_default_command(app: str, selectors: dict) -> str:
         except FileNotFoundError:
             continue
         except (OSError, configparser.Error) as exc:
-            log.info("Couldn't read %s: %s", path, exc)
+            logger.info("Couldn't read %s: %s", path, exc)
             return ""
         return parser.get("Application", "command", fallback="")
     return ""
@@ -495,7 +495,7 @@ def _named_installation(name: str) -> str:
     except FileNotFoundError:
         return ""           # most systems have no folder: only the default installation
     except OSError as exc:
-        log.info("Couldn't list %s: %s", _FLATPAK_INSTALLATIONS, exc)
+        logger.info("Couldn't list %s: %s", _FLATPAK_INSTALLATIONS, exc)
         return ""
     for file in files:
         parser = configparser.ConfigParser(interpolation=None, strict=False)
@@ -504,7 +504,7 @@ def _named_installation(name: str) -> str:
             with open(path, encoding="utf-8", errors="replace") as f:
                 parser.read_file(f)
         except (OSError, configparser.Error) as exc:
-            log.info("Couldn't read %s: %s", path, exc)
+            logger.info("Couldn't read %s: %s", path, exc)
             continue
         if folder := parser.get(f'Installation "{name}"', "Path", fallback=""):
             return folder

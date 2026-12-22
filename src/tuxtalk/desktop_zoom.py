@@ -36,7 +36,7 @@ from . import config, desktop_detect, kwin_desktop
 from .logger import setup_logger
 from .mouse_grid_model import Rect
 
-log = setup_logger(__name__)
+logger = setup_logger(__name__)
 
 ZOOM = 3.0
 RESTORE_FILE = "zoom-to-restore-{}.json"     # by desktop: kde, gnome, cinnamon
@@ -109,10 +109,11 @@ class Magnifier:
                 return True
             self._put_back()
             if self._owes():
-                log.warning(f"Desktop zoom: not zooming, the {self.name} isn't put back yet")
+                logger.warning(f"Desktop zoom: not zooming, the {self.name} isn't put back yet")
                 return False
             if not _nothing_left_on_disk(self._desktop):
-                log.warning("Desktop zoom: not zooming, a zoom left on earlier isn't put back yet")
+                logger.warning("Desktop zoom: not zooming, a zoom left on earlier"
+                               " isn't put back yet")
                 return False
             self._zoomed = self._zoom()
             return self._zoomed
@@ -206,14 +207,14 @@ def _kwin_zoom() -> KWinZoom | None:
     try:
         loaded = kwin_desktop.effect_loaded("zoom", _DBUS_TIMEOUT_S)
     except Exception as e:      # dbus-python's errors when KWin doesn't answer
-        log.warning(f"Desktop zoom: couldn't ask KWin about its Zoom effect: {e}")
+        logger.warning(f"Desktop zoom: couldn't ask KWin about its Zoom effect: {e}")
         return None
     if not loaded:
-        log.info("Desktop zoom: KDE's Zoom effect is off")
+        logger.info("Desktop zoom: KDE's Zoom effect is off")
         return None
     step, tracking = _kwin_zoom_settings()
     if not 1.0 < step < math.inf or _kwin_step_count(step) > _KWIN_MAX_STEPS:
-        log.info(f"Desktop zoom: KDE's zoom steps by {step}x, which TuxTalk can't use")
+        logger.info(f"Desktop zoom: KDE's zoom steps by {step}x, which TuxTalk can't use")
         return None
     return KWinZoom(step, tracking)
 
@@ -230,7 +231,7 @@ def _kwin_zoom_settings() -> tuple[float, str]:
     try:
         parser.read(os.path.join(desktop_detect.config_home(), "kwinrc"), encoding="utf-8")
     except (configparser.Error, UnicodeDecodeError) as e:
-        log.info(f"Desktop zoom: couldn't read kwinrc, using KWin's defaults: {e}")
+        logger.info(f"Desktop zoom: couldn't read kwinrc, using KWin's defaults: {e}")
     section = parser["Effect-zoom"] if parser.has_section("Effect-zoom") else {}
     try:
         step = float(section.get("ZoomFactor", _KWIN_STEP_DEFAULT))
@@ -251,7 +252,7 @@ def _kwin_step(shortcut: str) -> bool:
         kwin_desktop.send_shortcut(shortcut)
         return True
     except Exception as e:      # dbus-python's errors: no session bus
-        log.warning(f"Desktop zoom: KDE's {shortcut} failed: {e}")
+        logger.warning(f"Desktop zoom: KDE's {shortcut} failed: {e}")
         return False
 
 
@@ -260,9 +261,9 @@ def _kglobalaccel_up() -> bool:
     try:
         if kwin_desktop.shortcuts_reachable(_DBUS_TIMEOUT_S):
             return True
-        log.warning("Desktop zoom: KDE's shortcut service isn't running; the zoom stays owed")
+        logger.warning("Desktop zoom: KDE's shortcut service isn't running; the zoom stays owed")
     except dbus.exceptions.DBusException as e:
-        log.warning(f"Desktop zoom: KDE's shortcut service couldn't be asked: {e}")
+        logger.warning(f"Desktop zoom: KDE's shortcut service couldn't be asked: {e}")
     return False
 
 
@@ -317,7 +318,7 @@ class GSettingsMagnifier(Magnifier):
         self._before = before
         if _set_magnifier(self._root, True, ZOOM):
             return True
-        log.warning(f"Desktop zoom: the {self.name}'s settings can't be changed")
+        logger.warning(f"Desktop zoom: the {self.name}'s settings can't be changed")
         self._put_back()
         return False
 
@@ -332,11 +333,11 @@ class GSettingsMagnifier(Magnifier):
 def _gsettings_magnifier(desktop: str) -> GSettingsMagnifier | None:
     root, name = _GSETTINGS_ROOTS[desktop]
     if not _has_magnifier(root, (_FACTOR, _TRACKING, _POSITION, _LENS)):
-        log.info(f"Desktop zoom: no {name} here")
+        logger.info(f"Desktop zoom: no {name} here")
         return None
     settings = _settings(root, "magnifier")
     if settings.get_boolean(_LENS) or settings.get_string(_POSITION) != "full-screen":
-        log.info(f"Desktop zoom: the {name} is a lens or covers part of the screen; not used")
+        logger.info(f"Desktop zoom: the {name} is a lens or covers part of the screen; not used")
         return None
     tracking = settings.get_string(_TRACKING)
     return GSettingsMagnifier(desktop, tracking if tracking in ("proportional", "centered")
@@ -406,7 +407,7 @@ def _save_restore(data: dict) -> bool:
                                  keep_backup=False)
         return True
     except OSError as e:
-        log.warning(f"Desktop zoom: couldn't save how to put the zoom back: {e}")
+        logger.warning(f"Desktop zoom: couldn't save how to put the zoom back: {e}")
         return False
 
 
@@ -417,7 +418,7 @@ def _remove_restore(desktop: str) -> bool:
     except FileNotFoundError:
         pass
     except OSError as e:
-        log.warning(f"Desktop zoom: couldn't remove {_restore_path(desktop)}: {e}")
+        logger.warning(f"Desktop zoom: couldn't remove {_restore_path(desktop)}: {e}")
         return False
     return True
 
@@ -445,19 +446,19 @@ def _restore_left_over(desktop: str) -> None:
     except FileNotFoundError:
         return
     except OSError as e:
-        log.warning(f"Desktop zoom: couldn't read the restore file, kept for later: {e}")
+        logger.warning(f"Desktop zoom: couldn't read the restore file, kept for later: {e}")
         return
     try:
         put_back = _left_over_put_back(desktop, json.loads(text))
     except ValueError as e:
-        log.warning(f"Desktop zoom: deleted a restore file that made no sense: {e}")
+        logger.warning(f"Desktop zoom: deleted a restore file that made no sense: {e}")
         _remove_restore(desktop)
         return
     if put_back is None:
-        log.info("Desktop zoom: a KDE zoom was left on; it's put back at a start on KDE")
+        logger.info("Desktop zoom: a KDE zoom was left on; it's put back at a start on KDE")
         return
     if put_back():
-        log.info("Desktop zoom: put back a zoom TuxTalk left on")
+        logger.info("Desktop zoom: put back a zoom TuxTalk left on")
 
 
 def _left_over_put_back(desktop: str, data):
@@ -485,10 +486,10 @@ def _gsettings_put_back(desktop: str, enabled: bool, factor: float) -> bool:
     its restore file; whether it was. The file is kept when it wasn't."""
     root, name = _GSETTINGS_ROOTS[desktop]
     if not _has_magnifier(root, (_FACTOR,)):
-        log.warning(f"Desktop zoom: there's no {name} here to put back")
+        logger.warning(f"Desktop zoom: there's no {name} here to put back")
         return False
     if not _set_magnifier(root, enabled, factor):
-        log.warning(f"Desktop zoom: couldn't put the {name} back")
+        logger.warning(f"Desktop zoom: couldn't put the {name} back")
         return False
     _remove_restore(desktop)
     return True

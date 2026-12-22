@@ -14,13 +14,13 @@ The pick is read as xfce-open reads it: helpers.rc names a helper
 the command, or the programs to look for in PATH where it says %B.
 """
 import configparser
-import logging
 import os
 import shutil
 
 from .desktop_detect import config_home, data_dirs
+from .logger import setup_logger
 
-log = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # Xfce's stand-in entries and the Default Applications choice each starts.
 LAUNCHER_CATEGORIES = {
@@ -58,7 +58,7 @@ def _picked_helper(category: str) -> str:
         except FileNotFoundError:
             continue
         except OSError as exc:
-            log.info("Couldn't read %s: %s", path, exc)
+            logger.info("Couldn't read %s: %s", path, exc)
     return ""
 
 
@@ -75,7 +75,7 @@ def _helper_command(path: str, category: str) -> str:
         with open(path, encoding="utf-8", errors="replace") as f:
             parser.read_file(f)
     except (OSError, configparser.Error) as exc:
-        log.info("Couldn't read Xfce's helper %s: %s", path, exc)
+        logger.info("Couldn't read Xfce's helper %s: %s", path, exc)
         return ""
     entry = parser["Desktop Entry"] if parser.has_section("Desktop Entry") else {}
     if entry.get("X-XFCE-Category") != category:
