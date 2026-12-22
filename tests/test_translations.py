@@ -147,8 +147,8 @@ def test_a_text_or_help_page_in_a_folder_reaches_every_translation(tmp_path):
         shutil.copy(SRC.parent.parent / "packaging" / script, tmp_path / "packaging")
     (copy / "moved").mkdir()
     (copy / "moved" / "window.py").write_text('LABEL = tr("A text in a folder")\n')
-    (copy / "help" / "pages").mkdir()
-    (copy / "help" / "pages" / "moved.txt").write_text("A page in a folder.\n")
+    (copy / "help" / "pages" / "more").mkdir()
+    (copy / "help" / "pages" / "more" / "moved.txt").write_text("A page in a folder.\n")
     run = subprocess.run(["bash", tmp_path / "packaging" / "update-translations.sh"],
                          capture_output=True, text=True, check=False)
     assert run.returncode == 0, run.stderr

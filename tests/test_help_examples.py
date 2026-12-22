@@ -1,4 +1,4 @@
-"""Help's "you say → you get" examples (src/tuxtalk/help/examples.toml) are
+"""Help's "you say → you get" examples (src/tuxtalk/help/pages/examples.toml) are
 promises: each one is run through the same text path a dictation takes, with
 the setting it names, and has to come out as Help shows it. A change to how
 TuxTalk types can't leave Help saying something it no longer does."""

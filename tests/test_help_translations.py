@@ -12,13 +12,13 @@ from tuxtalk import help_outline, help_text, i18n, tours
 from tuxtalk.config import load_toml_file
 
 LANGUAGES = sorted(path.stem for path in Path(i18n.HELP_FOLDER).glob("*.po"))
-PAGES = sorted(path.stem for path in (Path(help_text.__file__).parent / "help").glob("*.txt"))
+PAGES = sorted(path.stem for path in Path(help_text._PAGES).glob("*.txt"))
 
 
 def _shown():
     """Every unit Help's pages and examples' settings have."""
     units = {unit for name in PAGES for unit in help_outline.units(help_text.page(name))}
-    examples = load_toml_file(str(Path(help_text.__file__).parent / "help" / "examples.toml"))
+    examples = load_toml_file(str(Path(help_text._PAGES) / "examples.toml"))
     return units | {example["when"] for example in examples["example"] if example.get("when")}
 
 

@@ -161,7 +161,7 @@ def group_page(group, extra=None):
 
 
 # The examples under the Commands tab's cards, as Help's search names them;
-# help/commands_examples.txt starts with the same words.
+# help/pages/commands_examples.txt starts with the same words.
 EXAMPLES_TITLE = tr("Usage Examples")
 
 

@@ -1,5 +1,5 @@
 """Help's pages, filled in for this computer; help_dialog.py shows them,
-each topic a card. The words are in help/<page>.txt, one file a page, so
+each topic a card. The words are in help/pages/<page>.txt, one file a page, so
 Help can grow without this file growing: Pango markup with marks where
 cards begin ("#" the title, "##" a feature, "###" a card; help_outline
 reads them) and {placeholders} this module fills in (_values). Lines are
@@ -365,29 +365,29 @@ def _ai_values():
 
 
 # The pages (see the module's docstring); a brace meant as one is doubled.
-_PAGES = package_file("help")
+_PAGES = package_file("help", "pages")
 
 
 def page(name: str) -> str:
-    """The text of help/<*name*>.txt, its placeholders not yet filled in."""
+    """The text of help/pages/<*name*>.txt, its placeholders not yet filled in."""
     with open(os.path.join(_PAGES, f"{name}.txt"), encoding="utf-8") as f:
         return f.read().removesuffix("\n")
 
 
 def _shown(name: str) -> str:
-    """help/<*name*>.txt in the desktop's language, unit by unit
+    """help/pages/<*name*>.txt in the desktop's language, unit by unit
     (help_outline.translated)."""
     return help_outline.translated(page(name), help_tr)
 
 
 def filled_page(name: str) -> str:
-    """help/<*name*>.txt as this computer shows it, its placeholders filled
+    """help/pages/<*name*>.txt as this computer shows it, its placeholders filled
     in: the Commands tab's examples (help_dialog), the tours (tours.py)."""
     return _shown(name).format(**_values())
 
 
 def examples() -> dict:
-    """{"examples_<group>": its lines} from help/examples.toml, for the pages:
+    """{"examples_<group>": its lines} from help/pages/examples.toml, for the pages:
     a line an example, what's said and what's typed, each of them checked by
     tests/test_help_examples.py against what TuxTalk really types."""
     from .config import load_toml_file

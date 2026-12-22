@@ -1,4 +1,4 @@
-"""Help's words live in src/tuxtalk/help/*.txt, one file a page, so Help can
+"""Help's words live in src/tuxtalk/help/pages/*.txt, one file a page, so Help can
 grow without help_text.py growing. These keep the files and the code that
 shows them in step: no page lost or left over, and no placeholder in a page
 that Help can't fill in."""
@@ -9,7 +9,7 @@ import pytest
 
 from tuxtalk import help_outline, help_text
 
-FOLDER = Path(help_text.__file__).parent / "help"
+FOLDER = Path(help_text._PAGES)
 
 
 def _named():

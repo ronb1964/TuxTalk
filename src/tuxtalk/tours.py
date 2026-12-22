@@ -1,7 +1,7 @@
 """Show me tours: a feature taught by doing it, a few steps in a small window
 with a practice box that TuxTalk really types into.
 
-A tour's steps are in help/tours.txt, written like Help's pages and filled
+A tour's steps are in help/pages/tours.txt, written like Help's pages and filled
 in the same way (the user's own keys, never a fixed F8). A step can say what
 the practice box should show once it has worked (its "check"): then the
 window ticks it off and Next lights up. Next always works, so a step that

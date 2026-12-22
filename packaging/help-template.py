@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the .pot file Help's translations are brought up to date with
 (update-translations.sh): an entry for each heading and paragraph of the
-.txt pages under src/tuxtalk/help, subfolders included, as
+.txt pages under src/tuxtalk/help/pages, subfolders included, as
 help_outline.units() splits them, and for the settings examples.toml's
 "when" names. Usage: help-template.py OUTPUT.pot
 """
@@ -11,7 +11,7 @@ import sys
 import tomllib
 
 SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
-HELP = SRC / "help"
+HELP = SRC / "help" / "pages"
 
 
 def _help_outline():
@@ -43,7 +43,7 @@ def main(output):
     examples = tomllib.loads((HELP / "examples.toml").read_text(encoding="utf-8"))["example"]
     for example in examples:
         if example.get("when"):
-            found.setdefault(example["when"], []).append("help/examples.toml")
+            found.setdefault(example["when"], []).append("help/pages/examples.toml")
     entries = ['msgid ""\nmsgstr ""\n"Project-Id-Version: TuxTalk Help\\n"\n'
                '"Content-Type: text/plain; charset=UTF-8\\n"\n']
     for unit, places in found.items():
