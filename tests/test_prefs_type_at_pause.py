@@ -183,6 +183,19 @@ def test_the_controls_write_their_settings(win):
     assert ("chunk_context_marks", False) in win.win.updates
 
 
+def test_a_stopped_tests_late_redraw_doesnt_disturb_the_next(win):
+    """Stop and start again with a redraw still queued: the old one cleared
+    the new test's flag, and redraws piled up on the main thread."""
+    win.while_talking.set_active_id("pause")
+    win.tap_test_btn.clicked()
+    old = win._pause_test
+    win.tap_test_btn.clicked()
+    win.tap_test_btn.clicked()
+    win._tap_redraw_pending = True                  # the new test's redraw is queued
+    win._tap_show(old)
+    assert win._tap_redraw_pending
+
+
 def test_the_test_opens_the_chosen_mic_and_shows_what_it_hears(win):
     win.while_talking.set_active_id("pause")
     win.tap_test_btn.clicked()

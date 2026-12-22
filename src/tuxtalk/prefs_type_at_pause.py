@@ -297,10 +297,11 @@ class TypeAtPause(Tab):
         self.tap_status.set_text(tr("Listening\u2026 talk, then pause."))
 
     def _tap_show(self, test):
-        """Draw *test*'s latest snapshot, unless it was stopped since (GTK thread)."""
-        self._tap_redraw_pending = False
+        """Draw *test*'s latest snapshot, unless it was stopped since (GTK thread).
+        A stopped test's redraw leaves the flag alone: it's the new test's."""
         if test is not self._pause_test:
             return False
+        self._tap_redraw_pending = False
         if test.failed:
             self.stop_test()
             self.tap_status.set_text(DETECTOR_FAILED)
