@@ -17,7 +17,7 @@ import sys
 import glob
 import subprocess
 
-from . import appimg, installation, source_install
+from . import appimg, desktop_detect, installation, source_install
 from .exec_line import desktop_exec_program, exec_program
 from .i18n import tr
 from .logger import setup_logger
@@ -152,11 +152,12 @@ _OLD_COMMENTS = ("AI-powered dictation for Wayland using Faster-Whisper",
 
 
 def _autostart_desktop_path() -> str:
-    """The autostart .desktop file for this build (dev or installed)."""
+    """The autostart .desktop file for this build (dev or installed), in the
+    folder the desktop starts programs from at login: ~/.config/autostart,
+    unless XDG_CONFIG_HOME moves the config folder."""
     from . import config
-    autostart_dir = os.path.expanduser("~/.config/autostart")
     filename = "tuxtalk-dev.desktop" if config.DEV_MODE else "tuxtalk.desktop"
-    return os.path.join(autostart_dir, filename)
+    return os.path.join(desktop_detect.config_home(), "autostart", filename)
 
 
 def _enabled_entry():

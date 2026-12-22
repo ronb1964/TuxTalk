@@ -71,6 +71,10 @@ before 0.15.0, so older entries use that name.
   stays words: "close the open bracket first", "use an em dash there" and
   "add a line break" no longer type the mark.
 
+- Start at login works when your config folder is moved with
+  XDG_CONFIG_HOME: TuxTalk puts its entry in that folder's autostart,
+  where the desktop looks, and Uninstall removes it from there too.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

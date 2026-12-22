@@ -45,6 +45,14 @@ def test_enable_creates_missing_directory(desktop):
     assert desktop.exists()
 
 
+def test_start_at_login_goes_where_the_desktop_looks_for_it(monkeypatch, tmp_path):
+    """Desktops start what's in XDG_CONFIG_HOME's autostart folder when it's
+    set: an entry in ~/.config/autostart never started TuxTalk at login."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "dotfiles"))
+    path = autostart._autostart_desktop_path()
+    assert path.startswith(str(tmp_path / "dotfiles" / "autostart") + "/")
+
+
 def _icons(monkeypatch, tmp_path, appimage_files):
     """app_icon's list on a computer where the running AppImage's files come
     first, then a system-wide place without the icon, then the one first run

@@ -291,7 +291,7 @@ def _contents(folder, owned):
     return [entry for entry in sorted(folder.iterdir()) if owned(entry)]
 
 
-def _program_files(home, install_type, appimage):
+def _program_files(home, install_type, appimage, environ):
     """Where the program, its launchers and icons may be, there or not."""
     apps = home / "AppImages"
     # The versioned files too: started at login, TuxTalk runs from the copy
@@ -310,8 +310,13 @@ def _program_files(home, install_type, appimage):
     if command.is_symlink() and os.path.realpath(command).startswith(
             os.path.realpath(venv) + os.sep):
         candidates.append(command)
+    # Where the desktop starts programs at login, and ~/.config's, where
+    # older versions wrote it whatever XDG_CONFIG_HOME said.
+    config_home = Path(environ["XDG_CONFIG_HOME"]) if environ.get("XDG_CONFIG_HOME") else None
+    starts = dict.fromkeys(folder / "autostart" for folder in (config_home, home / ".config")
+                           if folder)
     for name in ("tuxtalk.desktop", "talktype.desktop"):
-        candidates += [home / ".config" / "autostart" / name,
+        candidates += [*(folder / name for folder in starts),
                        home / ".local" / "share" / "applications" / name]
     icons = home / ".local" / "share" / "icons" / "hicolor"
     for size in ICON_SIZES:
@@ -421,7 +426,7 @@ def find(home, install_type, environ=os.environ, appimage=None, *,
 
     # Files and links only: a folder of the user's own named like one
     # ("TuxTalk-old.AppImage", kept unpacked) would go whole.
-    for path in _program_files(home, install_type, appimage):
+    for path in _program_files(home, install_type, appimage, environ):
         if (path.is_symlink() or path.is_file()) and path not in plan.leftovers:
             plan.leftovers.append(path)
     plan.folders = _folders_to_empty(home, config_dir, data_dir)

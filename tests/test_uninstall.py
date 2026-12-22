@@ -89,6 +89,19 @@ def test_downloads_and_launchers_go_and_settings_and_shared_models_stay(home):
         "Documents", "Documents/TuxTalk-settings-2026-10-20-0900.zip"])
 
 
+def test_start_at_login_goes_from_a_moved_config_folder_and_from_config(home):
+    """With XDG_CONFIG_HOME set, start at login is in its autostart folder;
+    older versions wrote ~/.config/autostart whatever it said."""
+    entry = home / "dotfiles/autostart/tuxtalk.desktop"
+    entry.parent.mkdir(parents=True)
+    entry.write_text("[Desktop Entry]\n")
+    environ = {"XDG_RUNTIME_DIR": str(home.parent / "run"),
+               "XDG_CONFIG_HOME": str(entry.parents[1])}
+    plan = uninstall.find(home, "appimage", environ=environ)
+    uninstall.remove_files(plan, delete_personal=False, delete_shared=False)
+    assert not entry.exists() and not (home / ".config/autostart/tuxtalk.desktop").exists()
+
+
 def test_the_log_goes_even_when_the_settings_stay(home):
     """With "Log transcribed text" on the log holds what was dictated, and it
     stayed after an uninstall that kept the settings, with nothing said."""
