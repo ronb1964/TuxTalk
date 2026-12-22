@@ -20,8 +20,9 @@ After texts change in the code, run:
 ./packaging/update-translations.sh
 ```
 
-It adds each new text to every file, Help's too, untranslated, and marks a text whose
-English changed as `fuzzy`, with the old translation as a starting point.
+It adds each new text to every file, Help's too, untranslated. A text whose
+English changed counts as new: its old translation moves to the end of the
+file, marked obsolete (`#~`), to copy from by hand rather than pass for checked.
 `./packaging/update-translations.sh pl` starts a Polish file. It needs
 GNU gettext (`xgettext`, `msgmerge`, `msginit`).
 
