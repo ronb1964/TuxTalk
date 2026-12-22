@@ -3,9 +3,9 @@
 # without its key (vulkan-engine-patches/server-api-key.patch) only a plain
 # health check is answered, and there is no /load route
 # (server-no-load-route.patch). A published engine build can never be
-# replaced, so vulkan-engine-container.sh runs this before packing one.
+# replaced, so scripts/vulkan-engine-container.sh runs this before packing one.
 #
-# Usage: ./vulkan-engine-check.sh <engine folder> <whisper model>
+# Usage: ./scripts/vulkan-engine-check.sh <engine folder> <whisper model>
 # whisper.cpp's own models/for-tests-ggml-tiny.bin is enough: the server
 # starts with it and answers with empty text. Runs on the processor.
 set -e

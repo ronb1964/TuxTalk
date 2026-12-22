@@ -978,7 +978,7 @@ def test_other_users_and_web_pages_cant_send_the_graphics_engine_audio(fake_serv
     line and send it audio, and through engine build 1's /load route load
     any file as a model. The key is new at every start and never on the
     command line, which every user can read. What the real server does
-    without it, vulkan-engine-check.sh checks at every engine build."""
+    without it, scripts/vulkan-engine-check.sh checks at every engine build."""
     import urllib.error
     import urllib.request
     started = []

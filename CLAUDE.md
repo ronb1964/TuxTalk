@@ -35,7 +35,7 @@ worktrees and notes that name it still work; don't delete the link.
 - `packaging/`: deb, rpm, flatpak, licenses, the emoji font script
 - `aur/`: the AUR package sources, in git
 - `aur-repo-tuxtalk/` and `aur-publish/`: the AUR publishing clones (gitignored)
-- `vulkan-engine-patches/`: patches `build-vulkan-engine.sh` applies to whisper.cpp
+- `vulkan-engine-patches/`: patches `scripts/build-vulkan-engine.sh` applies to whisper.cpp
 - `docs/`: the tuxtalk.app website; `docs/superpowers/` holds specs and plans,
   `docs/design/` design notes too long for a docstring, and
   `docs/code-health-done.md` the CODE_HEALTH rows already done

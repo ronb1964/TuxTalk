@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs INSIDE the Ubuntu 22.04 container; called by build-vulkan-engine.sh.
+# Runs INSIDE the Ubuntu 22.04 container; called by scripts/build-vulkan-engine.sh.
 set -e
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
@@ -67,7 +67,7 @@ test -f "$OUT/libparakeet.so" || { echo "❌ no Parakeet library in the build"; 
 nm -D "$OUT/libparakeet.so" | grep -q parakeet_set_word_boost || { echo "❌ the Parakeet library has no word boost"; exit 1; }
 nm -D "$OUT/libparakeet.so" | grep -q parakeet_set_held_pieces || { echo "❌ the Parakeet library can't hold pieces back"; exit 1; }
 echo "Checking whisper-server keeps out requests without its key:"
-bash /build/vulkan-engine-check.sh "$OUT" "$WORK/whisper.cpp/models/for-tests-ggml-tiny.bin" ||
+bash /build/scripts/vulkan-engine-check.sh "$OUT" "$WORK/whisper.cpp/models/for-tests-ggml-tiny.bin" ||
     { echo "❌ whisper-server doesn't do what its patches promise"; exit 1; }
 MAXGLIBC=$(objdump -T "$OUT"/whisper-server "$OUT"/*.so* 2>/dev/null | grep -oE "GLIBC_[0-9.]+" | sort -Vu | tail -1)
 echo "Newest glibc needed: $MAXGLIBC"

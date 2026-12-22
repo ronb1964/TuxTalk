@@ -90,8 +90,8 @@ and is NOT rebuilt for each release. It only changes when whisper.cpp does,
 or when its contents change (a new build number for the same version).
 
 To update it:
-1. `./build-vulkan-engine.sh <whisper.cpp version> <build number>`, e.g.
-   `./build-vulkan-engine.sh 1.9.4 3`. Both are required. The build number
+1. `./scripts/build-vulkan-engine.sh <whisper.cpp version> <build number>`, e.g.
+   `./scripts/build-vulkan-engine.sh 1.9.4 3`. Both are required. The build number
    must be higher than `ENGINE_BUILD` for the same version: a published
    build is never replaced (released versions check its SHA256), and the
    script refuses one that is. It builds in Ubuntu 22.04 and writes

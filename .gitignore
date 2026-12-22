@@ -162,7 +162,7 @@ archive/
 *.flatpak
 *.flatpak.sha256
 
-# Vulkan engine builds (build-vulkan-engine.sh); hosted on a GitHub pre-release
+# Vulkan engine builds (scripts/build-vulkan-engine.sh); hosted on a GitHub pre-release
 talktype-whisper-vulkan-*.tar.gz*
 
 # Brainstorming mockups (visual companion), local only

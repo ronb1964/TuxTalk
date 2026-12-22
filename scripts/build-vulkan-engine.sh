@@ -10,7 +10,7 @@
 #
 # Built in Ubuntu 22.04 like the AppImage, so it runs on 22.04 and newer
 # (glibc 2.34). 22.04 has no glslc, so the build uses the LunarG Vulkan SDK,
-# pinned in vulkan-engine-container.sh and cached in ~/.cache/talktype-vulkan-sdk.
+# pinned in scripts/vulkan-engine-container.sh and cached in ~/.cache/talktype-vulkan-sdk.
 #
 # It also builds whisper.cpp's Parakeet library (libparakeet.so), which
 # parakeet_gpu_worker.py loads to run Parakeet on the graphics chip.
@@ -22,7 +22,7 @@
 # alphabets of the user's languages, parakeet_set_held_pieces). Check they
 # still apply when moving to a new whisper.cpp version.
 #
-# Usage: ./build-vulkan-engine.sh <whisper.cpp version> <build number>
+# Usage: ./scripts/build-vulkan-engine.sh <whisper.cpp version> <build number>
 # The build number tells apart builds of the SAME whisper.cpp version with
 # different contents. A published build must never be replaced: released
 # TuxTalk versions check its SHA256 and would refuse a changed file. So the
@@ -46,7 +46,7 @@ WHISPER_CPP_VERSION="$1"
 ENGINE_BUILD="$2"
 ASSET="talktype-whisper-vulkan-${WHISPER_CPP_VERSION}-b${ENGINE_BUILD}-x64.tar.gz"
 TAG="whisper-vulkan-${WHISPER_CPP_VERSION}-b${ENGINE_BUILD}"
-PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 # What the app downloads today; that build and earlier ones are published.
 APP_PY="$PROJECT_DIR/src/tuxtalk/engines/whisper_vulkan.py"
@@ -98,7 +98,7 @@ $CONTAINER_CMD run --rm \
     -e WHISPER_CPP_VERSION="$WHISPER_CPP_VERSION" -e WHISPER_CPP_COMMIT="$WHISPER_CPP_COMMIT" \
     -e ASSET="$ASSET" \
     "${OWNER_ARGS[@]}" \
-    ubuntu:22.04 bash /build/vulkan-engine-container.sh
+    ubuntu:22.04 bash /build/scripts/vulkan-engine-container.sh
 
 ls -lh "$PROJECT_DIR/$ASSET"*
 cat "$PROJECT_DIR/$ASSET.sha256"

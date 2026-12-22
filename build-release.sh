@@ -70,7 +70,7 @@ if [ "$SHA256_STATUS" != 200 ] || [ "$ASSET_STATUS" != 200 ] ||
     echo "❌ The Vulkan engine this version downloads isn't published as it expects:"
     echo "   $ENGINE_URL (HTTP $ASSET_STATUS, its .sha256 HTTP $SHA256_STATUS)"
     echo "   SHA256 in engines/whisper_vulkan.py: $ENGINE_SHA256, published: ${PUBLISHED_SHA256:-none}"
-    echo "   Publish its pre-release (build-vulkan-engine.sh says how) before building."
+    echo "   Publish its pre-release (scripts/build-vulkan-engine.sh says how) before building."
     exit 1
 fi
 echo "✅ Vulkan engine check: $(basename "$ENGINE_URL") is published"

@@ -28,7 +28,7 @@ REQUIRED_IN_GIT = [
     "packaging/stage-from-appimage.sh",  # sourced by build-deb.sh, build-rpm.sh and
                                          # publish-dnf-repo.sh
     "packaging/before-remove.sh",  # handed to fpm by build-deb.sh and build-rpm.sh
-    "vulkan-engine-container.sh",  # run by build-vulkan-engine.sh (the Vulkan engine)
+    "scripts/vulkan-engine-container.sh",  # run by scripts/build-vulkan-engine.sh
     "scripts/fresh-start-for-testing.sh",  # step 6
 ]
 
