@@ -5,6 +5,7 @@ import pytest
 
 from tuxtalk import gnome_extensions, package_files
 from tuxtalk import extension_helper as eh
+from places import ROOT
 
 
 @pytest.fixture
@@ -216,7 +217,7 @@ def test_a_checkout_copy_that_fails_falls_back_without_the_bar_going_back(extens
 def test_the_dev_version_installs_the_extension_of_its_own_checkout():
     """The AppImage carries no copy: only a source checkout has one."""
     path = eh.checkout_extension_path()
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # this checkout
+    here = str(ROOT)     # this checkout
     assert path == os.path.join(here, "gnome-extension", eh.EXTENSION_UUID)
     assert os.path.isfile(os.path.join(path, "extension.js"))
 

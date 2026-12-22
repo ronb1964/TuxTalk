@@ -17,13 +17,12 @@ Half of this is worse than none: screen-wide with unscoped selectors would
 repaint unrelated windows.
 """
 
-import pathlib
 
 import pytest
 from conftest import unscoped_selectors
+from places import SRC
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CSS = ROOT / "src/tuxtalk/prefs_style.css"
+CSS = SRC / "prefs_style.css"
 
 SCOPE_CLASS = "talktype-prefs"
 

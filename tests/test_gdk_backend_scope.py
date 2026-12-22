@@ -17,13 +17,12 @@ the dictation service owns the recording indicator (needs XWayland) and shows
 no dropdowns at all — only progress and notice dialogs.
 """
 
-import pathlib
 import re
 import types
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Launchers that start the TRAY. Setting the backend here leaks it to the
 # welcome dialog and to Preferences, which breaks every dropdown.

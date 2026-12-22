@@ -7,11 +7,10 @@ the next logout), file patterns that find old AppImages, the rename module,
 and the deliberate "Formerly TalkType" in the About window.
 """
 import ast
-import pathlib
 import re
+from places import ROOT, SRC
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
-EXT = (pathlib.Path(__file__).resolve().parent.parent / "gnome-extension"
+EXT = (ROOT / "gnome-extension"
        / "talktype@ronb1964.github.io" / "extension.js")
 
 # Substrings allowed anywhere in a string.

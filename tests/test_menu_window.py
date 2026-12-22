@@ -10,13 +10,12 @@ doesn't exist. Now:
 """
 import re
 import types
-from pathlib import Path
 
 import pytest
 
 from tuxtalk import control, desktop_detect, desktop_launcher, extension_helper, installation
+from places import ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
 
 
 # ----- tuxtalk --open / --quit -----

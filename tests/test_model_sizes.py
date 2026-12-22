@@ -11,14 +11,13 @@ the processor models, since TuxTalk downloads all of it):
   ggerganov/whisper.cpp: tiny-q8 44, base-q8 82, small-q8 264, medium-q5 539, large-v3-q5 1081
   ggml-org/parakeet-GGUF q8: 669;  Vulkan engine: 24
 """
-import pathlib
 import re
 
 from tuxtalk import recommend as r
 from tuxtalk.model_download import MODEL_DISPLAY_SIZES
 from tuxtalk.whisper_vulkan import MODEL_FILES
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 PROCESSOR = {"tiny": "78 MB", "base": "148 MB", "small": "486 MB",
              "medium": "1.5 GB", "large-v3": "3.1 GB", "parakeet-v3": "670 MB"}

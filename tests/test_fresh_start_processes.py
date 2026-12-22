@@ -3,12 +3,12 @@
 It force-kills whatever survives its first stop, so a loose pattern would also
 kill an editor with a TuxTalk file open or a `tail -f` on the log.
 """
-import pathlib
 import re
 
 import pytest
+from places import ROOT
 
-SCRIPT = pathlib.Path(__file__).resolve().parent.parent / "fresh-start-for-testing.sh"
+SCRIPT = ROOT / "fresh-start-for-testing.sh"
 APP_PAT = re.search(r"^APP_PAT='(.*)'$", SCRIPT.read_text(), re.M).group(1)
 
 

@@ -13,9 +13,10 @@ earlier in PATH can never be written into autostart in place of ours.
 
 import pathlib
 import types
+from places import SRC
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
-CODE = str(pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk")
+CODE = str(SRC)
 
 
 def _make_prefs(

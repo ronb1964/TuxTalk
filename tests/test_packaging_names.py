@@ -5,9 +5,8 @@ TalkType-*.AppImage.zsync, the GNOME first-run for talktype-gnome-extension.zip,
 pacman for a package replacing talktype-appimage (apt and dnf for one replacing
 talktype: test_native_packages). Each must still be found.
 """
-import pathlib
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def _read(name):

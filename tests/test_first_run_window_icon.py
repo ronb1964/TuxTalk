@@ -6,15 +6,14 @@ by the Ready screen, so the tray writes a hidden entry first, which the Ready
 screen then replaces with the real launcher.
 """
 import os
-import pathlib
 
 import pytest
 
 from tuxtalk import desktop_launcher
 from tuxtalk import installation
 from tuxtalk.exec_line import desktop_exec_program
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture

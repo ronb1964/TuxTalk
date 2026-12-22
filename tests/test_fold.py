@@ -1,11 +1,11 @@
 """Folds: settings most people never need, closed behind a button that names
 them, with a dim summary beside it (CLAUDE.md, "Every fold is a button").
 GTK's expander arrow was too easy to miss."""
-import pathlib
 from types import SimpleNamespace
 
 import gi
 import pytest
+from places import SRC
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
@@ -15,7 +15,6 @@ from tuxtalk.prefs_dictation import DictationTab  # noqa: E402
 from tuxtalk.prefs_indicator import IndicatorSettings  # noqa: E402
 from tuxtalk.ui_style import Fold  # noqa: E402
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
 
 
 def test_the_button_opens_the_settings_and_says_hide():

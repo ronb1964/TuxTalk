@@ -1,13 +1,13 @@
 """The GNOME menu in the desktop's language: the tray hands the extension its
 words (extension_words, GetStatus 'words'), and the extension shows them."""
 import json
-import pathlib
 import re
 
 from gnome_extension_js import run
 from tuxtalk import extension_words, i18n
+from places import ROOT
 
-EXTENSION = (pathlib.Path(__file__).resolve().parents[1] / "gnome-extension"
+EXTENSION = (ROOT / "gnome-extension"
              / "talktype@ronb1964.github.io" / "extension.js")
 
 

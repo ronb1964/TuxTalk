@@ -10,15 +10,14 @@ checked, not the scripts' text.
 import hashlib
 import itertools
 import os
-import pathlib
 import re
 import shutil
 import stat
 import subprocess
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = "9.9.9"
 
 # Writes the extracted tree an AppImage leaves in the current folder, with

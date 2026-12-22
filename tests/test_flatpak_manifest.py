@@ -9,8 +9,8 @@ import pathlib
 import re
 
 from tuxtalk import config
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLATPAK = ROOT / "packaging" / "flatpak"
 MANIFEST = FLATPAK / f"{config.APP_ID}.yml"
 

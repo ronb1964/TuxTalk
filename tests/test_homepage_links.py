@@ -1,9 +1,8 @@
 """TuxTalk's homepage is https://tuxtalk.app/ wherever a package or the app
 names one; the code stays linked on GitHub as its own entry."""
-import pathlib
 import re
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://tuxtalk.app/"
 
 

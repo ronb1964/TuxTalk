@@ -6,11 +6,11 @@ small heading by prefs_tab.subheading, and each setting's name and the line
 saying what it does by prefs_tab.setting, all with style classes that
 prefs_style.css colours and sizes.
 """
-import pathlib
 
 from gi.repository import Gtk
+from places import SRC
 
-CSS = (pathlib.Path(__file__).resolve().parent.parent / "src/tuxtalk/prefs_style.css").read_text()
+CSS = (SRC / "prefs_style.css").read_text()
 
 SECTION_TITLES = ("Dictation keys", "Language", "Speech model", "Start-up and power",
                   "Microphone", "While you dictate", "Typing your words", "Fine-tuning",

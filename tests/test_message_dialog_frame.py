@@ -5,13 +5,12 @@ frame and the desktop never does. On KDE that frame has square corners while
 every other TuxTalk window gets KDE's rounded one. message_box.message_dialog()
 removes that titlebar.
 """
-import pathlib
 import re
 
 import pytest
 from gtk_text import toplevels
+from places import SRC
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
 
 
 @pytest.fixture
