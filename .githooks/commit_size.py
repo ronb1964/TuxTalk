@@ -67,13 +67,16 @@ def module_name(path: str) -> str:
 
 def new_names(renames: list) -> dict:
     """Each moved file's old names -> new: its path from the folder the two
-    share (src/tuxtalk/garden_beds.py -> garden/beds.py, so a longer path
-    follows too) and, for a module, its dotted and plain names
-    (tuxtalk.garden_beds -> tuxtalk.garden.beds, garden_beds -> beds)."""
+    share (src/tuxtalk/garden_beds.py -> garden/beds.py), from that
+    folder's own name (tuxtalk/garden_beds.py) and from the top, and for a
+    module its dotted and plain names (tuxtalk.garden_beds ->
+    tuxtalk.garden.beds, garden_beds -> beds)."""
     names = {}
     for old, new in renames:
         shared = os.path.commonpath([os.path.dirname(old), os.path.dirname(new)]) or "."
-        names[os.path.relpath(old, shared)] = os.path.relpath(new, shared)
+        top = os.path.dirname(shared) or "."
+        for start in (shared, top, "."):
+            names[os.path.relpath(old, start)] = os.path.relpath(new, start)
         if all(path.startswith("src/") and path.endswith(".py") for path in (old, new)):
             old_module, new_module = module_name(old), module_name(new)
             names[old_module] = new_module
@@ -97,9 +100,13 @@ def namesake(old: str, new: str) -> bool:
 
 def name_pattern(names: dict) -> re.Pattern:
     """A pattern finding the old names of *names* ({old: new}, at least
-    one) as whole names, a namesake's only naming its insides."""
+    one) as whole names, a namesake's only naming its insides. A file's
+    bare name after a slash is another folder's file (ai/cleanup.py is not
+    cleanup.py): its longer paths are names of their own."""
     def alternative(old):
-        return re.escape(old) + (r"(?=[.:][A-Za-z_])" if namesake(old, names[old]) else r"(?!\w)")
+        bare_file = "/" not in old and not old.startswith("tuxtalk.")
+        return ((r"(?<![\w-]/)" if bare_file else "") + re.escape(old)
+                + (r"(?=[.:][A-Za-z_])" if namesake(old, names[old]) else r"(?!\w)"))
     # Longest first, so tuxtalk.garden_beds is taken whole before garden_beds.
     ordered = sorted(names, key=len, reverse=True)
     return re.compile(r"(?<!\w)(?:" + "|".join(map(alternative, ordered)) + ")")

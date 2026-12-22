@@ -259,3 +259,15 @@ def test_a_comment_inside_an_import_s_brackets_stays():
         {"tuxtalk.garden_beds": "tuxtalk.garden.beds"})
     assert max(map(len, long.split("\n"))) <= 100
     assert long.split("\n")[0].endswith("# noqa: E402")
+
+
+def test_another_folder_s_file_of_the_same_name_keeps_its_name():
+    """garden_beds' folder already holds porch/beds.py when beds.py moves
+    into garden/: only beds.py itself, by any of its paths, follows."""
+    names = move_modules.commit_size.new_names(
+        [("src/tuxtalk/beds.py", "src/tuxtalk/garden/beds.py")])
+    rename = move_modules.commit_size.renamer(move_modules.commit_size.written(names))
+    assert rename("porch/beds.py::water, src/tuxtalk/porch/beds.py") == (
+        "porch/beds.py::water, src/tuxtalk/porch/beds.py")
+    assert rename("beds.py::water, src/tuxtalk/beds.py, ./beds.py, tuxtalk.beds") == (
+        "garden/beds.py::water, src/tuxtalk/garden/beds.py, ./garden/beds.py, tuxtalk.garden.beds")
