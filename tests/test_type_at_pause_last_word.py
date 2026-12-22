@@ -12,10 +12,11 @@ import threading
 import numpy as np
 import pytest
 
-from tuxtalk import engine, silence
+from tuxtalk import engine
+from tuxtalk.audio import silence
 from tuxtalk import recording as capture
 from tuxtalk import recording_state as rs
-from tuxtalk.beeps import READY_BEEP
+from tuxtalk.audio.beeps import READY_BEEP
 from type_at_pause_rig import (SR, fake_pipeline, feed, feed_block, noise, speech,
                                start_chunked_recording, stop)
 

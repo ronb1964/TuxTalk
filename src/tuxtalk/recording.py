@@ -14,9 +14,14 @@ import time
 import numpy as np
 import sounddevice as sd
 
-from . import (
+from tuxtalk.audio import (
     beeps,
     chunking,
+    mic_stream,
+    resampling,
+    silence,
+)
+from . import (
     correction_watch,
     dictation_worker,
     engine,
@@ -24,12 +29,9 @@ from . import (
     focused_window,
     keyboard_grab,
     live_text,
-    mic_stream,
     notices,
     remember_note,
-    resampling,
     send_countdown,
-    silence,
     tray_link,
     type_at_pause,
 )
@@ -38,12 +40,12 @@ from . import live_settings as live
 from tuxtalk.sound import microphones
 from . import notify as notify_module
 from . import recording_state as rs
-from .beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
 from .config import load_config
 from .i18n import tr
 from .logger import error_without_words, setup_logger
 from tuxtalk.sound.media_pause import MediaPauser
-from .voice_detector import Unavailable
+from tuxtalk.audio.voice_detector import Unavailable
 
 logger = setup_logger(__name__)
 
@@ -264,7 +266,7 @@ def open_input_stream(rec, device_idx) -> None:
     # The bars' bands are worked out for one rate; built before the stream
     # starts, so its callback never sees one half made.
     if spectrum_processor is not None and spectrum_processor.sample_rate != rec.samplerate:
-        from .indicator_dsp import SpectrumProcessor
+        from tuxtalk.audio.indicator_dsp import SpectrumProcessor
         spectrum_processor = SpectrumProcessor(sample_rate=rec.samplerate,
                                                bins=spectrum_processor.bins)
     rec.stream = sd.InputStream(callback=functools.partial(_sd_callback, rec), dtype='int16',

@@ -29,7 +29,7 @@ def floated(monkeypatch):
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, *a, **k: labels.append(text))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     return labels
 
 

@@ -269,7 +269,7 @@ def _no_real_sound(request, monkeypatch, _dictation_state_put_back):
     wait, even where the test faked them. Asking for conftest's
     _dictation_state_put_back sets it up first, so it puts the dictation
     state back only once the last callback has run."""
-    from tuxtalk import beeps
+    from tuxtalk.audio import beeps
     submit, wait = beeps._submit, beeps.wait_until_played
     if request.module.__name__.rpartition(".")[2] != "test_beeps":
         monkeypatch.setattr(beeps, "output_device", lambda samplerate: (None, samplerate))

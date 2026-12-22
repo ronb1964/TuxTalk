@@ -12,7 +12,8 @@ The players are read when the command is said; nothing watches them in the
 background."""
 from dataclasses import dataclass
 
-from . import beeps, command_notices, keyboard_output
+from tuxtalk.audio import beeps
+from . import command_notices, keyboard_output
 from tuxtalk.sound.media_pause import MediaPauser
 from .command_phrases import MusicRequest
 from .logger import setup_logger

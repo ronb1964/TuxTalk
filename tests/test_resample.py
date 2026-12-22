@@ -7,7 +7,7 @@ hang on rounding error."""
 import numpy as np
 import pytest
 
-from tuxtalk.resampling import resample
+from tuxtalk.audio.resampling import resample
 
 
 @pytest.mark.parametrize("samples, rate, length", [

@@ -1,5 +1,5 @@
 """Preferences, Labs tab: what happens while you talk,
-Live text (live_text.py) or Type at pause (chunking.py), with Type at
+Live text (live_text.py) or Type at pause (audio/chunking.py), with Type at
 pause's settings and a live test of what its pause detector hears."""
 import time
 
@@ -8,13 +8,13 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 import sounddevice as sd
 
-from tuxtalk import mic_stream
-from tuxtalk.chunk_meter import PauseTest, level_to_fraction
+from tuxtalk.audio import mic_stream
+from tuxtalk.audio.chunk_meter import PauseTest, level_to_fraction
 from tuxtalk.i18n import tr
 from tuxtalk.sound.mic_test import MicReopen, SegmentedVUMeter
 from tuxtalk.logger import setup_logger
 from .tab import Tab, dropdown, fold, setting, show_all_of, tip_label
-from tuxtalk.voice_detector import Unavailable
+from tuxtalk.audio.voice_detector import Unavailable
 
 logger = setup_logger(__name__)
 

@@ -148,38 +148,38 @@ msgstr "Seu disco está demorando. Espere um minuto e depois reinicie o computad
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Iniciar o TuxTalk automaticamente ao entrar na sessão"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Hearing you talk"
 msgstr "Ouvindo você falar"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Quiet for {quiet} s. At {pause} s it types what you said"
 msgstr "Silêncio há {quiet} s. Aos {pause} s ele digita o que você disse"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Waiting for you to talk"
 msgstr "Esperando você falar"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "{count} pause so far"
 msgid_plural "{count} pauses so far"
 msgstr[0] "{count} pausa até agora"
 msgstr[1] "{count} pausas até agora"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Test done: {count} pause found, so TuxTalk would have typed {count} phrase while you talked. If it came while you were still talking, make the pause longer."
 msgid_plural "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
 msgstr[0] "Teste concluído: {count} pausa encontrada, então o TuxTalk teria digitado {count} frase enquanto você falava. Se ela veio enquanto você ainda falava, aumente a pausa."
 msgstr[1] "Teste concluído: {count} pausas encontradas, então o TuxTalk teria digitado {count} frases enquanto você falava. Se alguma veio enquanto você ainda falava, aumente a pausa."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
 msgstr "Teste concluído: nenhuma pausa encontrada, então tudo teria sido digitado no final. Se você fez uma pausa, diminua a pausa."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Teste interrompido. Ele não ouviu você falar."
 

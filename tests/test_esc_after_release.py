@@ -86,7 +86,7 @@ def test_esc_while_a_spoken_enter_waits_its_turn_sends_nothing(chat, keyboard, l
 def test_esc_once_the_dictation_is_in_cancels_nothing(chat, keyboard, let_go, monkeypatch):
     focus, heard, typed, notices = chat
     beeped = []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: beeped.append(a))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: beeped.append(a))
     heard.append("see you at noon")
     rec = let_go()
     sent = keyboard.typed_keys()
@@ -167,7 +167,7 @@ def test_a_voice_edit_esc_stops_at_its_first_key_and_says_nothing_more(monkeypat
     monkeypatch.setattr(delivery, "inject_text", inject)
     monkeypatch.setattr(notices, "report_undelivered", lambda *a: told.append(a))
     monkeypatch.setattr(notices, "edit_problem", lambda *a: told.append(a))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: told.append(a))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: told.append(a))
     assert voice_edit._type_rewrite("Rewritten.", "type", message, True, None) == "cancelled"
     assert watched == [message] and told == []
 

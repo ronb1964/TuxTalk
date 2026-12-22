@@ -30,7 +30,7 @@ def pauser(bus, monkeypatch):
     """The MediaPauser dictation and the music commands share, on *bus*."""
     p = MediaPauser(bus)
     monkeypatch.setattr(MediaPauser, "_one", p)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     yield p
     bus.release.set()
 
@@ -146,7 +146,7 @@ def test_pause_music_mid_recording_stays_paused_with_playerctld_running(monkeypa
     bus = WithPlayerctld(spotify="Playing")
     p = MediaPauser(bus)
     monkeypatch.setattr(MediaPauser, "_one", p)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     run(p, p.pause)                                          # the recording starts
     assert music_control.run(MusicRequest("pause"), False) is True
     run(p, p.resume)                                         # the recording ends
@@ -269,7 +269,7 @@ def test_music_commands_work_with_pausing_while_dictating_off(bus, monkeypatch):
     monkeypatch.setattr(MediaPauser, "_one", None)
     monkeypatch.setattr(media_pause, "SessionBus", lambda: bus)
     monkeypatch.setattr(media_pause.atexit, "register", lambda f: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     bus.status = {"spotify": "Playing"}
     assert music_control.run(MusicRequest("pause"), False) is True
     assert bus.status["spotify"] == "Paused"

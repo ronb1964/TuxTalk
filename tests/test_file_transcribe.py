@@ -30,7 +30,7 @@ def _quiet(seconds):
 
 def _cuts(audio):
     """Transcribe a File's pieces of *audio*."""
-    from tuxtalk.audio_pieces import cut_points
+    from tuxtalk.audio.pieces import cut_points
     return cut_points(audio, SR, ft.MIN_PIECE_S, ft.MAX_PIECE_S)
 
 

@@ -540,7 +540,7 @@ def test_a_recording_start_wakes_the_app_with_the_focus(monkeypatch):
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     assert recording.start_recording(False, False, 0) is not None
     assert woken == [True]
 

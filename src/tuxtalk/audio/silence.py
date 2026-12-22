@@ -25,7 +25,7 @@ import threading
 
 import numpy as np
 
-from .audio_windows import WINDOW_S, RoomLoudness, window_length
+from .windows import WINDOW_S, RoomLoudness, window_length
 from .voice_detector import FRAME_S, Unavailable, VoiceDetector, speech_seconds
 
 # How much talking arms hands-free: a cough or a click is shorter than this.

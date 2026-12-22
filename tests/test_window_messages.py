@@ -153,7 +153,7 @@ def test_a_voice_edit_problem_floats_over_the_active_window(monkeypatch):
     shown = []
     monkeypatch.setattr(screen_message, "show_over_active_window", shown.append)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     notices.edit_problem("no_selection", False)
     assert shown == ["Select some text first"]
 
@@ -205,7 +205,7 @@ def test_the_label_says_it_short_and_the_notification_in_full(monkeypatch):
     shown, notified = [], []
     monkeypatch.setattr(screen_message, "show_over_active_window", shown.append)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: notified.append(msg))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     for kind in edit_notices.NOTICES:
         shown.clear(); notified.clear()
         notices.edit_problem(kind, False)

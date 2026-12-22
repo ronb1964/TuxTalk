@@ -13,7 +13,8 @@ import numpy as np
 import pytest
 
 from conftest import audio_rng, next_recording
-from tuxtalk import delivery, engine, resampling, service_tick, tray_link
+from tuxtalk import delivery, engine, service_tick, tray_link
+from tuxtalk.audio import resampling
 from tuxtalk import live_settings as live
 from tuxtalk import pipeline as dictation_pipeline
 from tuxtalk import recording as capture
@@ -78,7 +79,7 @@ def fake_pipeline(monkeypatch):
         return "ok"
 
     monkeypatch.setattr(delivery, "inject_text", fake_inject)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda enabled, *tone: beeps.append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone: beeps.append(tone))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)
     monkeypatch.setattr(live, "adapt_to_app", False)

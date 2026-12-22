@@ -44,7 +44,7 @@ import time
 import numpy as np
 
 from . import atspi_helper, dictation_text, dictation_worker, engine, focused_window
-from . import resampling
+from tuxtalk.audio import resampling
 from . import live_settings as live
 from . import recording_state as rs
 from . import notify as notify_module

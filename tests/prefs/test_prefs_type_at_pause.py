@@ -13,7 +13,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 import gtk_text  # noqa: E402
-from tuxtalk import mic_stream, voice_detector  # noqa: E402
+from tuxtalk.audio import mic_stream, voice_detector  # noqa: E402
 from tuxtalk.prefs import type_at_pause as prefs_type_at_pause  # noqa: E402
 from tuxtalk.sound.mic_test import MicTest  # noqa: E402
 from tuxtalk.prefs.prefs import PreferencesWindow  # noqa: E402

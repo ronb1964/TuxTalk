@@ -448,7 +448,8 @@ def test_a_dictation_the_wake_word_starts_counts_a_word_said_before_it_could_lis
     """A quick reply said while the start ran (the beep, a slow
     notification) is in the recording already: without it, the stop would
     wait for speech that came and went, and drop it as nothing said."""
-    from tuxtalk import recording, silence
+    from tuxtalk import recording
+    from tuxtalk.audio import silence
     heard = []
 
     class Detector:

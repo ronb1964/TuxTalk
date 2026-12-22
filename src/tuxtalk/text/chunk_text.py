@@ -9,7 +9,7 @@ at the seam is a real verdict. Only that mark is taken from the joint text;
 the words typed come from each chunk's own transcription, except for a
 phrase too short to be heard alone (words_in_context).
 
-The pause detector that cuts the chunks is chunking.py's.
+The pause detector that cuts the chunks is audio/chunking.py's.
 """
 import difflib
 import re

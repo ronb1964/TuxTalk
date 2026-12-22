@@ -20,7 +20,7 @@ from tuxtalk import command_phrases, i18n, kwin_windows, voice_actions, window_a
 from tuxtalk import recording_state as rs
 from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.apps.app_finder import AppEntry
-from tuxtalk.beeps import READY_BEEP
+from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.command_phrases import WindowRequest
 
 FIREFOX = AppEntry("firefox.desktop", "Firefox", "Firefox", "Web Browser", "firefox", "")
@@ -92,7 +92,7 @@ def x11_calls(monkeypatch):
 def beeps_played(chat, monkeypatch):
     """The tones played, after the chat fixture has silenced them."""
     played = []
-    monkeypatch.setattr("tuxtalk.beeps.beep",
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep",
                         lambda on, *tone, **k: on and played.append(tone))
     return played
 

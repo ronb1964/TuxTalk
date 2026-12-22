@@ -169,7 +169,7 @@ def _dictate(monkeypatch, seconds=2.0):
     import numpy as np
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there friend")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there, friend. ")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: None)
     monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
     frames = [(np.ones(int(engine.SAMPLE_RATE * seconds), dtype=np.int16) * 1000).tobytes()]
@@ -240,7 +240,7 @@ def test_stats_are_saved_after_the_text_is_typed(stats_file, monkeypatch):
     monkeypatch.setattr(live, "usage_stats", True)
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: order.append("typed"))
     monkeypatch.setattr(stats, "record", lambda *a, **k: order.append("counted"))

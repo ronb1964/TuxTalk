@@ -11,9 +11,9 @@ import pytest
 from evdev import ecodes as e
 
 from conftest import FakeClock, esc
-from tuxtalk import (beeps, command_notices, config, desktop_detect, dictation_worker,
-                     focused_window, keyboard_output, modifier_hotkeys, notices, service_tick,
-                     voice_actions)
+from tuxtalk.audio import beeps
+from tuxtalk import (command_notices, config, desktop_detect, dictation_worker, focused_window,
+                     keyboard_output, modifier_hotkeys, notices, service_tick, voice_actions)
 from tuxtalk.pointer import desktop_zoom, mouse_grid, mouse_grid_window, virtual_pointer
 from tuxtalk import live_settings as live
 from tuxtalk.pointer.mouse_grid_model import Rect, close_enough

@@ -19,8 +19,8 @@ import threading
 
 import numpy as np
 
-from .logger import error_without_words, setup_logger
-from .package_files import package_file
+from tuxtalk.logger import error_without_words, setup_logger
+from tuxtalk.package_files import package_file
 
 logger = setup_logger(__name__)
 

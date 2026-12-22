@@ -6,7 +6,7 @@ reuses."""
 import numpy as np
 import pytest
 
-from tuxtalk.audio_windows import split_windows, window_length
+from tuxtalk.audio.windows import split_windows, window_length
 
 
 @pytest.mark.parametrize("rate, samples", [(16000, 320), (44100, 882), (48000, 960), (40, 1)])

@@ -219,7 +219,7 @@ def handsfree_silence(run):
     return Outcome("fail", f"auto-stop logged: {log is not None}; typed {typed!r}")
 
 
-# The start and hands-free beeps (tuxtalk/beeps.py): Hz, and seconds long.
+# The start and hands-free beeps (tuxtalk/audio/beeps.py): Hz, and seconds long.
 START_BEEP = (1200, 0.12)
 HANDS_FREE_BEEP = (1600, 0.07)
 # A sound output as slow as the one in issue #21: every program that plays

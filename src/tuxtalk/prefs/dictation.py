@@ -232,7 +232,7 @@ class DictationTab(Tab):
 
     def _hands_free_row(self, grid, row):
         """Hands-free: double-tap the toggle key and the recording stops by
-        itself when you go quiet (silence.py). A single tap stays a plain
+        itself when you go quiet (audio/silence.py). A single tap stays a plain
         toggle. Shown on the Flatpak too: its toggle shortcut double-taps the
         same way. Returns the next row."""
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)

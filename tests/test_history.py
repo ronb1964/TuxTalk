@@ -166,7 +166,7 @@ def test_dictation_is_recorded_before_it_is_typed(monkeypatch):
     order = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, **kw: order.append(("typed", history.get_entries())))
 
@@ -289,7 +289,7 @@ def test_a_lock_that_fails_does_not_stop_the_dictation_being_typed(monkeypatch):
     typed = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: typed.append(text))
 
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]

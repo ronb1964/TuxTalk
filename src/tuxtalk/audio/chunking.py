@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .audio_windows import RoomLoudness
+from .windows import RoomLoudness
 from .voice_detector import FRAME_S, VoiceDetector
 
 # Talking needed before a pause can end a chunk: a cough or a click is shorter.

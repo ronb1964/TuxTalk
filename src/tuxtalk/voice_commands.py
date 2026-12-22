@@ -7,12 +7,13 @@ import os
 import re
 import time
 
-from . import (beeps, delivery, focused_window, keyboard_output, last_dictation, notices,
-               output_backends, virtual_keyboard, voice_actions)
+from tuxtalk.audio import beeps
+from . import (delivery, focused_window, keyboard_output, last_dictation, notices, output_backends,
+               virtual_keyboard, voice_actions)
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
-from .beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from .i18n import ntr, tr
 from .logger import setup_logger
 from tuxtalk.text.undo import calculate_undo_length, detect_undo_command

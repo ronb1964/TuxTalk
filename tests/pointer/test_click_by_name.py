@@ -510,7 +510,7 @@ def window(monkeypatch):
     monkeypatch.setattr(click_by_name, "say", lambda kind, beeps_on, **k: seen["said"].append(kind))
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps_on: seen["said"].append(kind))
     monkeypatch.setattr(click_by_name, "_watch_focus", lambda where, shown: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: seen["beeps"].append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone: seen["beeps"].append(tone))
 
     class Keys:
         def press_keys(self, chords, **k):

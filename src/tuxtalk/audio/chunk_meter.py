@@ -7,8 +7,8 @@ with synthetic audio, without a display or a microphone.
 import math
 
 from .chunking import MIN_SPEECH_S, PauseDetector, PauseSnapshot
-from .i18n import ntr, tr
-from .logger import error_without_words, setup_logger
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import error_without_words, setup_logger
 
 logger = setup_logger(__name__)
 

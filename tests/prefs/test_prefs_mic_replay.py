@@ -14,7 +14,7 @@ import time
 import numpy as np
 import pytest
 
-from tuxtalk import beeps
+from tuxtalk.audio import beeps
 from tuxtalk.sound import mic_test
 from tuxtalk.sound.mic_test import MicTest
 

@@ -11,7 +11,8 @@ import pytest
 from gi.repository import Gio, GLib
 
 from desktop_fakes import FakeXfconf, set_desktop
-from tuxtalk import beeps, system_actions, tray_link
+from tuxtalk.audio import beeps
+from tuxtalk import system_actions, tray_link
 from tuxtalk.command_phrases import SystemRequest
 
 
@@ -143,7 +144,8 @@ def test_what_can_i_say_opens_the_voice_commands_window(monkeypatch):
 
 def test_what_can_i_say_with_no_tray_to_answer_says_so(monkeypatch):
     """It gave the ready beep though no window opened."""
-    from tuxtalk import beeps, command_notices
+    from tuxtalk.audio import beeps
+    from tuxtalk import command_notices
     played, said = [], []
     monkeypatch.setattr(tray_link, "show_voice_commands", lambda: False)
     monkeypatch.setattr(beeps, "beep", lambda on, *tone: played.append(tone))

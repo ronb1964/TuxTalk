@@ -28,7 +28,7 @@ from tuxtalk import dictation_text
 from tuxtalk import delivery
 from tuxtalk import type_at_pause
 from tuxtalk import pipeline
-from tuxtalk.beeps import CANCEL_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk import hotkeys
 
 ACTIVE = 1 << atspi_helper._STATE_ACTIVE
@@ -68,7 +68,7 @@ def desktop(monkeypatch):
     monkeypatch.setattr(history, "add_entry",
                         lambda text, replaces=None: seen["history"].append(text))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: seen["notes"].append(body))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, **k: seen["labels"].append(text))
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: None)

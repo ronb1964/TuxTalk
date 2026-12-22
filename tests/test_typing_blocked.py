@@ -84,7 +84,7 @@ def test_no_input_group_does_not_crash(host, monkeypatch):
 def test_failed_notice_names_the_cause(monkeypatch):
     shown = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(body))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(U, "typing_blocked_reason", lambda: U.TYPING_NO_PERMISSION)
 
     notices.report_undelivered("failed", beeps_on=False)
@@ -98,7 +98,7 @@ def test_failed_notice_without_a_known_cause_is_unchanged(monkeypatch):
     monkeypatch.setattr(live, "paste_last_hotkey", "")   # its hint is tested in test_paste_last
     shown = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(body))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(U, "typing_blocked_reason", lambda: None)
 
     notices.report_undelivered("failed", beeps_on=False)

@@ -24,9 +24,10 @@ import re
 import dbus
 
 from tuxtalk.apps import app_focus, app_match
-from . import (beeps, command_notices, compositor_ipc, desktop_detect, focused_window,
-               keyboard_output, kwin_windows, notices, tiling_windows, x11_windows)
-from .beeps import READY_BEEP
+from tuxtalk.audio import beeps
+from . import (command_notices, compositor_ipc, desktop_detect, focused_window, keyboard_output,
+               kwin_windows, notices, tiling_windows, x11_windows)
+from tuxtalk.audio.beeps import READY_BEEP
 from .command_phrases import WindowRequest
 from .i18n import tr
 from .logger import setup_logger

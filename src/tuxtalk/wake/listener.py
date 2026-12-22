@@ -25,7 +25,8 @@ import time
 import numpy as np
 import sounddevice as sd
 
-from tuxtalk import dictation_worker, mic_stream, tray_link, voice_detector
+from tuxtalk import dictation_worker, tray_link
+from tuxtalk.audio import mic_stream, voice_detector
 from . import (models as wake_models, pauses as wake_pauses, spotter as wake_spotter,
                words as wake_words)
 from tuxtalk import recording_state as rs

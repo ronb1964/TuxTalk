@@ -165,7 +165,7 @@ def dictation(monkeypatch):
     # Of the window a test names by its class; which of its windows isn't told.
     monkeypatch.setattr(focused_window, "look", lambda: (focused_window.window_class(), None))
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: seen["problems"].append(kind))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *a: seen.__setitem__("beeps", seen["beeps"] + 1))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *a: seen.__setitem__("beeps", seen["beeps"] + 1))
     monkeypatch.setattr(rs.state, "last_inserted_text", " We finished early.")
     seen["backend"] = backend
     return seen

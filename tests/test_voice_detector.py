@@ -16,11 +16,11 @@ import numpy as np
 import pytest
 
 from conftest import next_recording
-from tuxtalk import (live_settings, recording, resampling, silence, type_at_pause,
-                     voice_detector)
+from tuxtalk import live_settings, recording, type_at_pause
+from tuxtalk.audio import resampling, silence, voice_detector
 from tuxtalk import recording_state as rs
-from tuxtalk.chunk_meter import PauseTest
-from tuxtalk.voice_detector import FRAME_S, VoiceDetector, speech_seconds
+from tuxtalk.audio.chunk_meter import PauseTest
+from tuxtalk.audio.voice_detector import FRAME_S, VoiceDetector, speech_seconds
 from places import DATA
 
 SR = 16000

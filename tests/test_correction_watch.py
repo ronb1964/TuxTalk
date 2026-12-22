@@ -649,7 +649,7 @@ def test_remember_that_without_english_among_the_languages_is_typed(said, note, 
 def beeped(monkeypatch):
     """The tones "remember that" ended with."""
     tones = []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: tones.append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone: tones.append(tone))
     return tones
 
 
@@ -659,7 +659,8 @@ def test_remember_that_whose_save_fails_ends_with_the_cancel_beep(said, note, mo
     """A full disk: the note said "Couldn't remember that word" and the
     ready beep said it was done."""
     from gi.repository import Gtk
-    from tuxtalk import beeps, vocabulary
+    from tuxtalk.audio import beeps
+    from tuxtalk import vocabulary
 
     def full_disk(phrase, word):
         raise OSError(28, "No space left on device")

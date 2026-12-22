@@ -18,7 +18,7 @@ from tuxtalk import keyboard_grab
 from tuxtalk import tray_link
 from tuxtalk import recording
 from tuxtalk.sound import microphones
-from tuxtalk import mic_stream
+from tuxtalk.audio import mic_stream
 
 
 def test_pauses_only_what_is_playing():
@@ -142,7 +142,7 @@ class FakeStream:
 @pytest.fixture
 def service(monkeypatch):
     """start/stop/cancel with the hardware faked out and a spy pauser."""
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(mic_stream, "input_samplerate", lambda idx, rate: 16000)

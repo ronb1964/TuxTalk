@@ -148,38 +148,38 @@ msgstr "Дискът ви се бави. Изчакайте минута, пос
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Стартиране на TuxTalk автоматично при влизане"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Hearing you talk"
 msgstr "Чува ви как говорите"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Quiet for {quiet} s. At {pause} s it types what you said"
 msgstr "Тишина от {quiet} s. На {pause} s въвежда казаното"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Waiting for you to talk"
 msgstr "Чака да заговорите"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "{count} pause so far"
 msgid_plural "{count} pauses so far"
 msgstr[0] "{count} пауза досега"
 msgstr[1] "{count} паузи досега"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Test done: {count} pause found, so TuxTalk would have typed {count} phrase while you talked. If it came while you were still talking, make the pause longer."
 msgid_plural "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
 msgstr[0] "Тестът завърши: открита е {count} пауза, така че TuxTalk щеше да въведе {count} фраза, докато говорите. Ако е дошла, докато още сте говорили, удължете паузата."
 msgstr[1] "Тестът завърши: открити са {count} паузи, така че TuxTalk щеше да въведе {count} фрази, докато говорите. Ако някоя е дошла, докато още сте говорили, удължете паузата."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
 msgstr "Тестът завърши: не са открити паузи, така че всичко щеше да се въведе накрая. Ако сте направили пауза, скъсете паузата."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Тестът спря. Не ви чу да говорите."
 

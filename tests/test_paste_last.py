@@ -17,7 +17,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
 from tuxtalk import delivery
-from tuxtalk.beeps import CANCEL_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk import recording
 from tuxtalk import pipeline
 
@@ -40,7 +40,7 @@ def keys(monkeypatch):
     monkeypatch.setattr(keyboard_grab, "grab_keyboards_hiding", lambda devs, codes: seen.__setitem__("grabbed", seen["grabbed"] + 1))
     monkeypatch.setattr(keyboard_grab, "release_all", lambda **_k: seen.__setitem__("released", seen["released"] + 1))
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode: seen["typed"].append((text, mode)) or "ok")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *a: seen["beeps"].append(a))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *a: seen["beeps"].append(a))
     monkeypatch.setattr(history, "get_entries", lambda: ["Hello there.\nSecond line.", "older"])
     monkeypatch.setattr(rs.state, "is_recording", False)
     monkeypatch.setattr(rs.state, "paste_last", None, raising=False)
@@ -172,7 +172,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
 def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
     told = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: told.append(msg))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
     import tuxtalk.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)
@@ -183,7 +183,7 @@ def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
 def test_no_hint_when_the_hotkey_is_off(monkeypatch):
     told = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: told.append(msg))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "")
     import tuxtalk.uinput_helper as uh
     monkeypatch.setattr(uh, "typing_blocked_reason", lambda: None)

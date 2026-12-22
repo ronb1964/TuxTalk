@@ -16,7 +16,8 @@ import threading
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
 from . import (engine, gtk_loop, keyboard_output, recording, service_signals, single_instance,
-               tray_link, virtual_keyboard, voice_detector)
+               tray_link, virtual_keyboard)
+from tuxtalk.audio import voice_detector
 from tuxtalk.sound import microphones
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
@@ -181,7 +182,7 @@ def main():
     # shows it working on a request that takes a while.
     live.on_ai_busy = ai_working.AIWorking(lambda: recording.indicator).busy
     live.start_ai()
-    # The voice detector hears every recording (silence.py), and Type at
+    # The voice detector hears every recording (audio/silence.py), and Type at
     # pause and hands-free judge it as it arrives: loaded now, the first
     # recording doesn't wait for it.
     voice_detector.load()
@@ -325,7 +326,7 @@ def _make_indicator(cfg) -> None:
     try:
         recording.indicator = create_recording_indicator(**settings_in(cfg))
         # Spectrum processor for the bars style; recording.feed_indicator uses it.
-        from .indicator_dsp import SpectrumProcessor
+        from tuxtalk.audio.indicator_dsp import SpectrumProcessor
         recording.spectrum_processor = SpectrumProcessor(bins=20)
         logger.info(f"Recording indicator initialized at position: {cfg.indicator_position}, "
                     f"size: {cfg.indicator_size}")

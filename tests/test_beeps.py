@@ -21,7 +21,7 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import beeps
+from tuxtalk.audio import beeps
 
 RATE = beeps.SAMPLE_RATE
 
@@ -517,7 +517,7 @@ def test_quitting_waits_for_a_sound_and_leaves_a_stuck_one_to_the_system(sound, 
 _QUIT_DURING_A_SOUND = """
 import threading, time
 import sounddevice
-import tuxtalk.beeps as beeps
+import tuxtalk.audio.beeps as beeps
 
 def ended():
     sounddevice._initialized -= 1

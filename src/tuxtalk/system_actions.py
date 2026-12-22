@@ -25,7 +25,8 @@ from typing import NamedTuple
 
 from gi.repository import Gio, GLib
 
-from . import beeps, command_notices, desktop_detect, screenshot, tray_link
+from tuxtalk.audio import beeps
+from . import command_notices, desktop_detect, screenshot, tray_link
 from .command_phrases import SystemRequest
 from .logger import FailureNotes, setup_logger
 

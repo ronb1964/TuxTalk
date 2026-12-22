@@ -9,7 +9,8 @@ import sys
 import threading
 import time
 
-from . import cuda_helper, gtk_loop, language_limit, silence, tray_link, whisper_vulkan
+from . import cuda_helper, gtk_loop, language_limit, tray_link, whisper_vulkan
+from tuxtalk.audio import silence
 from tuxtalk.text import hallucinations, word_spelling
 from . import live_settings as live
 from . import notify as notify_module

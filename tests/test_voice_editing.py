@@ -14,7 +14,7 @@ from tuxtalk import keyboard_devices
 from tuxtalk import keyboard_output
 from tuxtalk import output_backends
 from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk import recording
 from tuxtalk import pipeline
 

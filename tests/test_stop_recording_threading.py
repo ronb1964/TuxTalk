@@ -43,7 +43,7 @@ def test_finish_capture_snapshots_frames_surviving_next_recording(monkeypatch):
     monkeypatch.setattr(recording, "open_input_stream", lambda rec, idx: None)
     monkeypatch.setattr("tuxtalk.type_at_pause.arm_chunker", lambda *a, **k: None)
     monkeypatch.setattr(recording, "pause_media_players", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     assert recording.start_recording(False, False, None)
     recording._sd_callback(rs.state.current, np.frombuffer(b"next", dtype=np.int16), 2, None, None)
     assert rs.state.current.frames == [b"next"]
@@ -71,7 +71,7 @@ def streams(monkeypatch):
     monkeypatch.setattr(recording, "resume_media_players", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *_a: None)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     return callbacks
 
 

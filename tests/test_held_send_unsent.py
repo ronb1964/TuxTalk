@@ -12,8 +12,9 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
-from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab,
-                     mic_stream, recording, send_countdown, tray_link)
+from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab, recording,
+                     send_countdown, tray_link)
+from tuxtalk.audio import mic_stream
 from tuxtalk.sound import microphones
 from tuxtalk import noted_keys
 from tuxtalk import live_settings as live

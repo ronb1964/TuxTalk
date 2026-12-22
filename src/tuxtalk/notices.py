@@ -11,8 +11,8 @@ import os
 
 import sounddevice as sd
 
+from tuxtalk.audio import beeps
 from . import (
-    beeps,
     delivery_notices,
     edit_notices,
     focused_window,
@@ -21,7 +21,7 @@ from . import (
 )
 from . import live_settings as live
 from . import notify as notify_module
-from .beeps import CANCEL_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP
 from .i18n import ntr, tr
 from .logger import setup_logger
 

@@ -22,7 +22,7 @@ from tuxtalk import delivery, service_signals
 from tuxtalk import type_at_pause
 from tuxtalk import after_words, dictation_worker
 from tuxtalk import pipeline as dictation_pipeline
-from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk import service_tick
 from type_at_pause_rig import (BLOCK, SR, blocks, fake_pipeline, feed, feed_block, frames_of,
                                noise, rng, speech, start_chunked_recording, stop,
@@ -34,7 +34,7 @@ from type_at_pause_rig import (BLOCK, SR, blocks, fake_pipeline, feed, feed_bloc
 
 def run_pauses(audio, pause=0.8, sr=SR, block=BLOCK):
     """Feed audio in blocks; return (times in s at which a boundary fired, detector)."""
-    from tuxtalk.chunking import PauseDetector
+    from tuxtalk.audio.chunking import PauseDetector
     det = PauseDetector(pause, sr)
     fired = []
     for i in range(0, len(audio), block):
@@ -87,7 +87,7 @@ def cut_at_each_pause(audio, block, pause=0.8):
     each cut as the audio callback does (type_at_pause.cut_chunk). Returns
     the cuts, each (phrase start, phrase end, next phrase start) in samples,
     with every phrase's samples checked to be the audio's at those places."""
-    from tuxtalk.chunking import PauseDetector, take_cut
+    from tuxtalk.audio.chunking import PauseDetector, take_cut
     det = PauseDetector(pause, SR)
     frames, start, cuts = [], 0, []
     for i in range(0, len(audio), block):
@@ -112,7 +112,7 @@ def test_a_cut_drops_only_the_middle_of_the_pause(block, gap):
     starting as the pause filled up, or later in the block the cut was
     heard in (a 4096-sample block is a quarter second), lost its start, or
     all of it, from both phrases."""
-    from tuxtalk.chunking import LEAD_KEEP_S, TAIL_KEEP_S
+    from tuxtalk.audio.chunking import LEAD_KEEP_S, TAIL_KEEP_S
     # The first phrase's last syllable ends at 0.93 s; the next starts after the gap.
     audio = np.concatenate([speech(1.0), noise(gap), speech(1.0), noise(1.5)])
     last_sound, onset = int(0.93 * SR), int((1.0 + gap) * SR)
@@ -237,7 +237,7 @@ def test_a_syllable_in_a_pause_still_starts_it_over():
 
 
 def test_snapshot_reports_what_the_detector_hears():
-    from tuxtalk.chunking import PauseDetector
+    from tuxtalk.audio.chunking import PauseDetector
     det = PauseDetector(0.8, SR)
     for b in blocks(np.concatenate([loud_room(2.0), loud_speech(2.0), loud_room(1.4)])):
         det.feed(b.tobytes())
@@ -629,7 +629,7 @@ def test_a_word_that_ends_the_pause_reaches_the_engine_whole(recording, monkeypa
 def test_drop_tail_samples_keeps_partial_blocks():
     """Only whole blocks go: 700 samples off three blocks of 320 leaves the
     first block as it was, and less than a block takes nothing."""
-    from tuxtalk import chunking
+    from tuxtalk.audio import chunking
     frames = [bytes([n]) * 640 for n in (1, 2, 3)]     # 320 samples of 2 bytes each
     chunking.drop_tail_samples(frames, 700)
     assert frames == [bytes([1]) * 640]
@@ -1062,7 +1062,7 @@ def test_the_context_pass_hears_only_the_seconds_around_the_pause(pipeline, monk
 
 
 def test_describe_says_how_close_a_pause_came():
-    from tuxtalk.chunking import PauseDetector
+    from tuxtalk.audio.chunking import PauseDetector
     det = PauseDetector(0.8, SR)
     for b in blocks(np.concatenate([speech(1.0), noise(0.5), speech(1.0)])):
         assert not det.feed(b)

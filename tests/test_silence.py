@@ -10,8 +10,8 @@ import wave
 import numpy as np
 import pytest
 
-from tuxtalk import beeps, silence
-from tuxtalk.silence import SilenceDetector
+from tuxtalk.audio import beeps, silence
+from tuxtalk.audio.silence import SilenceDetector
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import tray_link
@@ -120,7 +120,7 @@ def _start(monkeypatch, from_toggle=True, seconds=1.0, mic_delay=0.0, beeps_on=F
         rec.samplerate = SR
     monkeypatch.setattr(recording, "open_input_stream", open_microphone)
     if not beeps_on:
-        monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+        monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *a: None)
     monkeypatch.setattr(recording, "indicator", None, raising=False)
     assert recording.start_recording(beeps_on, False, 0, from_toggle=from_toggle)
@@ -389,7 +389,7 @@ def test_a_quick_second_tap_counts_when_the_recording_was_slow_to_start(monkeypa
 def _slow_start_beep(monkeypatch):
     """Every sound takes half a second to be heard, as on a slow output.
     Returns each wait for one: what it waited for, and when it ended."""
-    from tuxtalk import beeps
+    from tuxtalk.audio import beeps
     waits = []
 
     def wait_until_played(limit=beeps.WAIT_LIMIT_S, *, over=None):
@@ -487,7 +487,7 @@ def test_setting_follows_config(monkeypatch):
 # noise and the key's click, and Parakeet can "hear" a word in that, such as a
 # stray "Thank you.".
 
-from tuxtalk.silence import is_speechless_tap  # noqa: E402
+from tuxtalk.audio.silence import is_speechless_tap  # noqa: E402
 
 
 def f32(int16_audio):
@@ -592,7 +592,7 @@ def test_a_hands_free_recording_with_nothing_said_is_dropped(monkeypatch):
 # Stands in for Whisper's no-speech score on the Vulkan engine, whose own score
 # reads 0.00 on silence.
 
-from tuxtalk.silence import has_no_speech  # noqa: E402
+from tuxtalk.audio.silence import has_no_speech  # noqa: E402
 
 
 def test_a_long_quiet_hold_has_no_speech():
@@ -629,7 +629,7 @@ def test_a_quiet_microphone_saying_a_sign_off_is_speech():
 # --- A microphone that sends nothing at all --------------------------------
 
 def test_dead_mic_is_digital_silence_only():
-    from tuxtalk.silence import is_dead_mic
+    from tuxtalk.audio.silence import is_dead_mic
     sr = 16000
     assert is_dead_mic(np.zeros(sr * 2, dtype=np.float32), sr)
     assert is_dead_mic(np.full(sr * 2, 1 / 32768, dtype=np.float32), sr)    # one bit of hum
@@ -644,7 +644,7 @@ def test_dead_mic_is_digital_silence_only():
 def test_a_dead_mic_is_reported_not_transcribed(monkeypatch):
     said, transcribed = [], []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: said.append((title, msg)))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(engine, "transcribe", lambda *a: transcribed.append(1) or "hi")
     frames = [np.zeros(engine.SAMPLE_RATE * 2, dtype=np.int16).tobytes()]
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,

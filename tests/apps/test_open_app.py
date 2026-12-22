@@ -15,7 +15,7 @@ from tuxtalk import service_signals
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.apps.app_finder import AppEntry
-from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 
 FIREFOX = AppEntry("firefox.desktop", "Firefox", "Firefox", "Web Browser", "firefox", "")
 KWRITE = AppEntry("org.kde.kwrite.desktop", "KWrite", "KWrite", "Text Editor", "kwrite", "")
@@ -61,7 +61,7 @@ def desktop(chat, monkeypatch):
     monkeypatch.setattr(app_finder, "default_apps", lambda: dict(d.defaults))
     monkeypatch.setattr(app_focus, "focus_running", d.focus_running)
     monkeypatch.setattr(app_launcher, "launch", d.launch)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: on and d.beeps.append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone: on and d.beeps.append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, *a, **k: d.floated.append(text))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body="", **k:

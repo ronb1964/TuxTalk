@@ -15,7 +15,7 @@ from tuxtalk import model_download
 from tuxtalk import parakeet_engine
 from tuxtalk import pipeline
 from tuxtalk import recording_state as rs
-from tuxtalk.beeps import CANCEL_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP
 
 
 def test_parakeet_is_offered_valid_and_downloadable():
@@ -117,7 +117,7 @@ def test_parakeet_is_on_the_graphics_chip_only_once_its_vulkan_files_are_there(m
 
 
 def _parakeet_saying(monkeypatch, text, nobody_talked):
-    from tuxtalk import silence
+    from tuxtalk.audio import silence
     from tuxtalk.parakeet_engine import ParakeetModel
     fake = ParakeetModel.__new__(ParakeetModel)
     fake.recognize = lambda audio: text
@@ -142,9 +142,9 @@ def test_parakeet_keeps_real_words_even_in_a_quiet_recording(monkeypatch):
 
 def test_nothing_recognized_plays_the_cancel_beep(monkeypatch):
     """A recording that types nothing ends with the cancel beep, not silence."""
-    from tuxtalk import silence
+    from tuxtalk.audio import silence
     beeps = []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: beeps.append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone: beeps.append(tone))
     monkeypatch.setattr(silence, "is_speechless_tap", lambda a, sr: False)
     monkeypatch.setattr(engine, "transcribe", lambda *a: None)
     pipeline.transcribe_and_inject([np.ones(16000, dtype=np.int16).tobytes()], 16000, True, False,

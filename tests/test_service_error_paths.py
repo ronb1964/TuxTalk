@@ -8,7 +8,7 @@ from tuxtalk import engine
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk import recording
-from tuxtalk.beeps import CANCEL_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP
 
 
 def test_turning_the_ai_off_does_not_block_the_caller(monkeypatch):
@@ -36,14 +36,14 @@ def test_turning_the_ai_off_does_not_block_the_caller(monkeypatch):
 
 def test_a_transcription_error_sounds_like_a_failure_and_says_so(monkeypatch):
     beeps, notes = [], []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone: beeps.append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone: beeps.append(tone))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
 
     def broken(*a, **k):
         raise RuntimeError("engine crashed")
 
     monkeypatch.setattr(engine, "transcribe", broken)
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda *a: False)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda *a: False)
 
     frames = [b"\xe8\x03" * 16000]   # speaking level; pure silence is a dead mic
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, True, False, notify_on=False,

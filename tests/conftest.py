@@ -1188,7 +1188,7 @@ def chat(monkeypatch, keyboard):
     monkeypatch.setattr(delivery, "deliver_text", deliver)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: heard.pop(0))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(rs.state.current.message, "held_mark", None)

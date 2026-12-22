@@ -10,10 +10,11 @@ and starting an app can each wait seconds for the desktop. Works in terminals
 too: unlike select and move, it sends no keys to the focused window.
 """
 from . import app_focus, app_launcher, app_match
-from tuxtalk import beeps, keyboard_output
+from tuxtalk.audio import beeps
+from tuxtalk import keyboard_output
 from tuxtalk import notices
 from .app_commands import OpenRequest
-from tuxtalk.beeps import READY_BEEP
+from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 

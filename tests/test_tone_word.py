@@ -125,7 +125,7 @@ def dictate(monkeypatch):
     monkeypatch.setattr(live, "press_enter_after", False)
     monkeypatch.setattr(live, "swiss_spelling", False)
     monkeypatch.setattr(dictation_text, "prepare_text", lambda r, *a, **k: r + " ")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     for handler in ("handle_undo", "handle_navigation", "handle_fix_word"):
         monkeypatch.setattr(voice_commands, handler, lambda *a, **k: False)
     monkeypatch.setattr(focused_window, "window_class", lambda: "brave-browser")

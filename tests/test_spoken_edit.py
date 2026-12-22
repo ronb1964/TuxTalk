@@ -249,7 +249,7 @@ def test_it_is_never_typed_as_text(editing, monkeypatch):
     typed = []
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: "Edit that, make it shorter.")
     monkeypatch.setattr(delivery, "inject_text", lambda text, *a, **k: typed.append(text) or "ok")
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(live, "voice_navigation", False)
     monkeypatch.setattr(live, "usage_stats", False)
@@ -587,11 +587,11 @@ def test_an_edit_right_after_the_last_says_to_try_again_in_a_moment(edit_env, mo
 def test_a_voice_edit_with_nothing_said_beeps_like_a_dictation(edit_env, monkeypatch):
     """A Shift tap with no words did nothing at all, where the same tap for
     a dictation gives the cancel beep."""
-    from tuxtalk import beeps
-    from tuxtalk.beeps import CANCEL_BEEP
+    from tuxtalk.audio import beeps
+    from tuxtalk.audio.beeps import CANCEL_BEEP
     played = []
     monkeypatch.setattr(beeps, "beep", lambda on, *tone: played.append(tone))
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda audio, rate: True)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda audio, rate: True)
     frames = [np.zeros(1600, dtype=np.int16).tobytes()]
     voice_edit.transcribe_and_edit(frames, 16000, True, "", "type", rs.state.current.message,
                                    None)

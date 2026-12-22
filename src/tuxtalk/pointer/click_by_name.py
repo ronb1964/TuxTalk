@@ -14,8 +14,9 @@ import time
 
 from gi.repository import GLib
 
-from tuxtalk import (atspi_helper, beeps, delivery, focused_window, gtk_loop, keyboard_output,
-                     notices, output_backends, window_actions)
+from tuxtalk import (atspi_helper, delivery, focused_window, gtk_loop, keyboard_output, notices,
+                     output_backends, window_actions)
+from tuxtalk.audio import beeps
 from . import click_match, click_numbers, click_targets, mouse_grid
 from .click_phrases import NumbersRequest
 from tuxtalk.command_notices import say, say_focus_unknown

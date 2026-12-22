@@ -12,8 +12,8 @@ import time
 
 from evdev import InputDevice, ecodes, list_devices
 
+from tuxtalk.audio import beeps
 from . import (
-    beeps,
     combo_keys,
     compose_key,
     ctrl_kept,
@@ -42,7 +42,7 @@ from tuxtalk.pointer import mouse_grid
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import recording_state as rs
-from .beeps import CANCEL_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP
 from .config import Settings
 from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
                           dictation_keycode, keys_down, track_modifier)

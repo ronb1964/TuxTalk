@@ -193,7 +193,7 @@ def test_handle_undo_everything_routes_through_backend(monkeypatch):
     # 'delete everything' must call the backend's select_all_delete, so it works
     # on the Flatpak (libei) exactly like on the host (the virtual keyboard).
     monkeypatch.setattr(voice_commands, "detect_undo_command", lambda raw, lang: ("everything", 1))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     calls = []
 
@@ -210,7 +210,7 @@ def test_handle_undo_everything_routes_through_backend(monkeypatch):
 def test_handle_undo_char_undo_routes_backspaces_through_backend(monkeypatch):
     # Character-level undo must send its backspaces through the backend too.
     monkeypatch.setattr(voice_commands, "detect_undo_command", lambda raw, lang: ("word", 1))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     rs.state.last_inserted_text = "hello world"
     got = []
@@ -533,7 +533,7 @@ def flatpak_commands(monkeypatch):
     from tuxtalk import live_settings as live
     problems = []
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: problems.append(kind))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr(live, "voice_navigation", True)
     monkeypatch.setattr(rs.state, "last_inserted_text", "hello world")
     monkeypatch.setattr(rs.state, "last_inserted_window", "org.kde.kwrite")

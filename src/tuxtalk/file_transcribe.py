@@ -32,7 +32,7 @@ import numpy as np
 
 from . import language_limit
 from tuxtalk.text import word_spelling
-from .audio_pieces import cut_points
+from tuxtalk.audio.pieces import cut_points
 from .i18n import tr
 from .logger import setup_logger
 

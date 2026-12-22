@@ -19,7 +19,7 @@ def problems(monkeypatch):
         seen["windows"].append(kind)
         return True
     monkeypatch.setattr(explain, "open_window", open_window)
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen["notices"].append(msg))
     from tuxtalk import screen_message
     monkeypatch.setattr(screen_message, "show_over_active_window", seen["labels"].append)

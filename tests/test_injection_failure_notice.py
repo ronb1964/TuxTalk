@@ -22,7 +22,7 @@ from tuxtalk import engine
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output
 from tuxtalk import dictation_text
-from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 
 MARKER = "\xa7SHIFT_ENTER\xa7"
 
@@ -100,7 +100,7 @@ def dictation(monkeypatch):
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
     monkeypatch.setattr("tuxtalk.history.add_entry", lambda text: None)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
 

@@ -11,7 +11,6 @@ import numpy as np
 
 from . import (
     after_words,
-    beeps,
     compose_key,
     delivery,
     dictation_text,
@@ -25,14 +24,17 @@ from . import (
     last_dictation,
     notices,
     recording,
-    resampling,
     send_countdown,
-    silence,
     type_at_pause,
     voice_actions,
     voice_commands,
     voice_edit,
     voice_edit_rules,
+)
+from tuxtalk.audio import (
+    beeps,
+    resampling,
+    silence,
 )
 from tuxtalk.text import (
     sentence_fit,
@@ -44,7 +46,7 @@ from tuxtalk.pointer import mouse_grid
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
-from .beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
 from .dictation_job import Capitals, Job, Words
 from .i18n import tr
@@ -102,7 +104,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     already hidden in recording.finish_capture), so it can run off the
     hotkey loop and the GTK loop both.
 
-    *chunk_role* is set for chunked dictation (chunking.py): "middle" for a
+    *chunk_role* is set for chunked dictation (audio/chunking.py): "middle" for a
     chunk cut at a pause while recording goes on (no beep, no notice, silence
     dropped quietly), "last" for the rest after the stop (the usual READY beep,
     even when it holds no speech, since earlier chunks were typed).

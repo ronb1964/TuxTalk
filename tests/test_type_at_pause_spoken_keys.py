@@ -8,7 +8,7 @@ import pytest
 from tuxtalk import delivery
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk.beeps import READY_BEEP
+from tuxtalk.audio.beeps import READY_BEEP
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
 
 

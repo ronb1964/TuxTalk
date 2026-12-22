@@ -148,20 +148,20 @@ msgstr "Диск работает медленно. Подождите мину�
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Запускать TuxTalk автоматически при входе в систему"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Hearing you talk"
 msgstr "Слышу, как вы говорите"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Quiet for {quiet} s. At {pause} s it types what you said"
 msgstr "Тишина {quiet} с. Через {pause} с напечатает сказанное"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Waiting for you to talk"
 msgstr "Ждёт, когда вы заговорите"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "{count} pause so far"
 msgid_plural "{count} pauses so far"
@@ -169,7 +169,7 @@ msgstr[0] "Пока {count} пауза"
 msgstr[1] "Пока {count} паузы"
 msgstr[2] "Пока {count} пауз"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Test done: {count} pause found, so TuxTalk would have typed {count} phrase while you talked. If it came while you were still talking, make the pause longer."
 msgid_plural "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
@@ -177,11 +177,11 @@ msgstr[0] "Тест завершён: найдена {count} пауза, зна�
 msgstr[1] "Тест завершён: найдены {count} паузы, значит, TuxTalk напечатал бы {count} фразы, пока вы говорили. Если одна из них пришлась на момент, когда вы ещё говорили, сделайте паузу длиннее."
 msgstr[2] "Тест завершён: найдено {count} пауз, значит, TuxTalk напечатал бы {count} фраз, пока вы говорили. Если одна из них пришлась на момент, когда вы ещё говорили, сделайте паузу длиннее."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
 msgstr "Тест завершён: пауз не найдено, значит, всё было бы напечатано в конце. Если вы делали паузу, сделайте паузу короче."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Тест остановлен. Он не услышал, как вы говорите."
 

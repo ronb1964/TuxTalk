@@ -28,7 +28,7 @@ def opened(monkeypatch):
     started = []
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda module, *a: started.append(module) or _OpenWindow())
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     _OpenWindow.closed.clear()
     yield started
     _OpenWindow.closed.set()
@@ -64,7 +64,7 @@ def test_a_window_that_cannot_start_says_so(monkeypatch):
     notices = []
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda *a: (_ for _ in ()).throw(OSError("no python")))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: notices.append(msg))
     assert voice_commands.handle_fix_word("fix that word", False) is True
     assert notices and "TuxTalk menu" in notices[0]
@@ -132,7 +132,7 @@ def test_a_window_that_cannot_start_leaves_no_copy_of_the_dictation(typed, monke
     window, it would sit in the runtime folder until logout."""
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda *a: (_ for _ in ()).throw(OSError("no python")))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: None)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     assert voice_commands.handle_fix_word("fix that word", False) is True
@@ -145,7 +145,7 @@ def test_a_window_that_dies_before_reading_leaves_no_copy(typed, monkeypatch):
         def wait(self):
             return 1
     monkeypatch.setattr(explain, "start_helper_window", lambda module, *a: Gone())
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     voice_commands.handle_fix_word("fix that word", False)
     for _ in range(100):

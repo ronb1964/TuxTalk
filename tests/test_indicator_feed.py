@@ -45,7 +45,7 @@ def test_radial_style_gets_samples(app):
 
 
 def test_bars_style_gets_spectrum(app):
-    from tuxtalk.indicator_dsp import SpectrumProcessor
+    from tuxtalk.audio.indicator_dsp import SpectrumProcessor
     ind = StubInd("bars")
     recording.feed_indicator(ind, _samples(), SpectrumProcessor(bins=20))
     assert ind.spectrum is not None and len(ind.spectrum) == 20

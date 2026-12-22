@@ -3,8 +3,8 @@
 phrase or dictation carries on from them: a sentence cut off on "and", or
 a Type at pause phrase whose sentence goes on or whose mark waits for the
 next one."""
+from tuxtalk.audio import beeps
 from . import (
-    beeps,
     delivery,
     delivery_notices,
     focused_window,
@@ -16,7 +16,7 @@ from . import (
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
-from .beeps import READY_BEEP
+from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import engine_period
 from .dictation_job import Job, Words
 from .key_commands import auto_send

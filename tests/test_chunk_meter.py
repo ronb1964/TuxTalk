@@ -37,12 +37,12 @@ def feed_all(test, audio, block=BLOCK):
     (40000.0, 1.0),                         # above full scale: clamped
 ])
 def test_level_to_fraction(rms, fraction):
-    from tuxtalk.chunk_meter import level_to_fraction
+    from tuxtalk.audio.chunk_meter import level_to_fraction
     assert level_to_fraction(rms) == pytest.approx(fraction, abs=0.01)
 
 
 def test_pause_test_counts_the_cuts():
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     test = PauseTest(SR, 0.8)
     assert feed_all(test, two_pauses()) == 2
     assert test.snapshot().cuts == 2
@@ -50,7 +50,7 @@ def test_pause_test_counts_the_cuts():
 
 def test_pause_test_at_48k():
     """The test runs at the mic's native rate, not only at 16 kHz."""
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     test = PauseTest(48000, 0.8)
     assert feed_all(test, two_pauses(48000), block=960) == 2
 
@@ -58,7 +58,7 @@ def test_pause_test_at_48k():
 def test_configure_mid_test_keeps_the_count_and_applies():
     """Moving a slider rebuilds the detector at once; the count
     carries on, and the new value is what decides from then on."""
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     test = PauseTest(SR, 0.8)
     audio = two_pauses()
     half = int(4.5 * SR)                     # just after the first pause
@@ -72,7 +72,7 @@ def test_configure_mid_test_keeps_the_count_and_applies():
 def test_a_cut_while_a_slider_moves_is_still_counted():
     """The audio thread is already feeding the old detector when a slider
     rebuilds it; the cut that feed makes counts like any other."""
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     audio = two_pauses()
     blocks = [audio[i:i + BLOCK].tobytes() for i in range(0, len(audio), BLOCK)]
     first_cut = next(n for n, fired in enumerate(map(PauseTest(SR, 0.8).feed, blocks))
@@ -93,7 +93,7 @@ def test_a_cut_while_a_slider_moves_is_still_counted():
 
 
 def test_take_cut_reports_each_cut_once():
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     test = PauseTest(SR, 0.8)
     audio = two_pauses()
     feed_all(test, audio[:int(4.5 * SR)])
@@ -102,7 +102,7 @@ def test_take_cut_reports_each_cut_once():
 
 
 def test_status_text():
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     test = PauseTest(SR, 0.8)
     feed_all(test, two_pauses())
     text = test.status_text()
@@ -113,7 +113,7 @@ def test_status_text():
 
 
 def test_status_text_in_plain_words():
-    from tuxtalk.chunk_meter import PauseTest
+    from tuxtalk.audio.chunk_meter import PauseTest
     test = PauseTest(SR, 0.8)
     feed_all(test, room(1.5))
     assert test.status_text() == "Waiting for you to talk"

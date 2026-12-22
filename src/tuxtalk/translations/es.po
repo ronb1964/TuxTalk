@@ -148,38 +148,38 @@ msgstr "Tu disco está tardando. Espera un minuto y luego reinicia tú mismo el 
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Iniciar TuxTalk automáticamente al iniciar sesión"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Hearing you talk"
 msgstr "Te oigo hablar"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Quiet for {quiet} s. At {pause} s it types what you said"
 msgstr "En silencio desde hace {quiet} s. A los {pause} s escribe lo que dijiste"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Waiting for you to talk"
 msgstr "Esperando a que hables"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "{count} pause so far"
 msgid_plural "{count} pauses so far"
 msgstr[0] "{count} pausa hasta ahora"
 msgstr[1] "{count} pausas hasta ahora"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Test done: {count} pause found, so TuxTalk would have typed {count} phrase while you talked. If it came while you were still talking, make the pause longer."
 msgid_plural "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
 msgstr[0] "Prueba terminada: {count} pausa encontrada, así que TuxTalk habría escrito {count} frase mientras hablabas. Si llegó cuando aún hablabas, alarga la pausa."
 msgstr[1] "Prueba terminada: {count} pausas encontradas, así que TuxTalk habría escrito {count} frases mientras hablabas. Si alguna llegó cuando aún hablabas, alarga la pausa."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
 msgstr "Prueba terminada: no se encontraron pausas, así que todo se habría escrito al final. Si hiciste alguna pausa, acorta la pausa."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Prueba detenida. No te oyó hablar."
 

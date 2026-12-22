@@ -7,8 +7,12 @@ import functools
 import time
 import unicodedata
 
-from . import (
+from tuxtalk.audio import (
     beeps,
+    resampling,
+    silence,
+)
+from . import (
     delivery,
     delivery_notices,
     dictation_text,
@@ -18,8 +22,6 @@ from . import (
     last_dictation,
     notices,
     output_backends,
-    resampling,
-    silence,
     type_at_pause,
     virtual_keyboard,
     voice_commands,
@@ -27,7 +29,7 @@ from . import (
 )
 from . import live_settings as live
 from . import recording_state as rs
-from .beeps import CANCEL_BEEP, READY_BEEP
+from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from .logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
 from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor

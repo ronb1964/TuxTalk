@@ -16,7 +16,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 import numpy as np  # noqa: E402
 import sounddevice as sd  # noqa: E402
 
-from tuxtalk import beeps, mic_stream, silence  # noqa: E402
+from tuxtalk.audio import beeps, mic_stream, silence  # noqa: E402
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger  # noqa: E402
 

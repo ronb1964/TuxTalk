@@ -23,7 +23,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import keyboard_devices
 from tuxtalk import recording
 from tuxtalk.sound import microphones
-from tuxtalk import mic_stream
+from tuxtalk.audio import mic_stream
 from tuxtalk import pipeline
 
 
@@ -91,7 +91,7 @@ def clean_grab_registry():
 @pytest.fixture
 def quiet_recording(monkeypatch):
     """Silence the parts of start_recording that touch real hardware."""
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(mic_stream, "input_samplerate", lambda idx, rate: 16000)

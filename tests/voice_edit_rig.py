@@ -29,7 +29,7 @@ def fake_edit_world(monkeypatch):
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(speech_engine, "transcribe",
                         lambda audio, lang: "make it more professional")
-    monkeypatch.setattr("tuxtalk.silence.is_speechless_tap", lambda a, sr: False)
+    monkeypatch.setattr("tuxtalk.audio.silence.is_speechless_tap", lambda a, sr: False)
     selection = {"text": "We finished the electrical today."}
 
     def copy_selection(send_copy, **_):
@@ -41,7 +41,7 @@ def fake_edit_world(monkeypatch):
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, one_block=False, **kw: seen["typed"].append(text) or "ok")
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen["notices"].append(msg))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *a: seen["beeps"].append(a))
+    monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *a: seen["beeps"].append(a))
     monkeypatch.setattr(history, "add_entry", lambda text: seen["history"].append(text))
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")

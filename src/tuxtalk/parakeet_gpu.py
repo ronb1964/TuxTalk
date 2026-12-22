@@ -28,7 +28,7 @@ import time
 import numpy as np
 
 from . import engine_process
-from .audio_pieces import cut_points
+from tuxtalk.audio.pieces import cut_points
 from .i18n import tr
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer

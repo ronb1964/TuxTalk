@@ -89,12 +89,12 @@ is for.
   languages' alphabets (`parakeet_alphabets.py`), the AI's requests
   (`ai/cleanup.py`, handed the server that runs it), the spoken commands
   (`text/undo.py`, `voice_navigation.py`, `command_phrases.py`, `apps/app_commands.py`,
-  `pointer/mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
-  detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's
+  `pointer/mouse_phrases.py`), the microphone (`audio/mic_stream.py`), silence and voice
+  detection (`audio/silence.py`, `audio/chunking.py`, `audio/voice_detector.py`), the wake word's
   phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,
   `wake/pauses.py` says when it waits, `wake/listener.py` ties them to the
   service and the tray), long audio cut at
-  its quiet moments for the engines (`audio_pieces.py`) and the
+  its quiet moments for the engines (`audio/pieces.py`) and the
   settings' fields and the values each accepts (`settings_schema.py`;
   `config.py` reads and saves the file), among others: BRAIN in
   `tests/test_brain_wall.py` lists them all. The test keeps each free of GTK,

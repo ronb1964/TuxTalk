@@ -148,38 +148,38 @@ msgstr "Votre disque prend un peu de temps. Attendez une minute, puis redémarre
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Démarrer TuxTalk automatiquement à l'ouverture de session"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Hearing you talk"
 msgstr "Je vous entends parler"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Quiet for {quiet} s. At {pause} s it types what you said"
 msgstr "Silence depuis {quiet} s. À {pause} s, il écrit ce que vous avez dit"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Waiting for you to talk"
 msgstr "En attente de votre voix"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "{count} pause so far"
 msgid_plural "{count} pauses so far"
 msgstr[0] "{count} pause jusqu'ici"
 msgstr[1] "{count} pauses jusqu'ici"
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 #, python-brace-format
 msgid "Test done: {count} pause found, so TuxTalk would have typed {count} phrase while you talked. If it came while you were still talking, make the pause longer."
 msgid_plural "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
 msgstr[0] "Test terminé : {count} pause trouvée, TuxTalk aurait donc écrit {count} phrase pendant que vous parliez. Si elle est venue alors que vous parliez encore, allongez la pause."
 msgstr[1] "Test terminé : {count} pauses trouvées, TuxTalk aurait donc écrit {count} phrases pendant que vous parliez. Si l'une est venue alors que vous parliez encore, allongez la pause."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
 msgstr "Test terminé : aucune pause trouvée, tout aurait donc été écrit à la fin. Si vous avez fait une pause, raccourcissez la pause."
 
-#: chunk_meter.py
+#: audio/chunk_meter.py
 msgid "Test stopped. It didn't hear you talk."
 msgstr "Test arrêté. Il ne vous a pas entendu parler."
 

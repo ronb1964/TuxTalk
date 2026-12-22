@@ -8,7 +8,7 @@ import types
 
 import numpy as np
 
-from tuxtalk.indicator_dsp import SpectrumProcessor
+from tuxtalk.audio.indicator_dsp import SpectrumProcessor
 
 SR = 16000
 
@@ -53,7 +53,7 @@ def test_steady_dc_offset_is_removed():
 
 
 def _bars_over(make_block, seconds, proc=None):
-    from tuxtalk.indicator_dsp import SpectrumProcessor
+    from tuxtalk.audio.indicator_dsp import SpectrumProcessor
     import numpy as np
     proc = proc or SpectrumProcessor(bins=20)
     out = [proc.process(make_block(i)) for i in range(int(seconds * 100))]
@@ -100,7 +100,8 @@ def test_a_48_khz_microphone_lights_the_same_bar_as_16_khz(monkeypatch):
     """The bars were built for 16 kHz whatever the microphone recorded at,
     so on a 48 kHz one a 1 kHz voice lit a bar three times too high. The
     recording builds them for the rate it opens the stream with."""
-    from tuxtalk import mic_stream, recording
+    from tuxtalk.audio import mic_stream
+    from tuxtalk import recording
     from tuxtalk import recording_state as rs
     monkeypatch.setattr(recording, "spectrum_processor", SpectrumProcessor(bins=20))
     monkeypatch.setattr(mic_stream, "input_samplerate", lambda idx, default: 48000)
