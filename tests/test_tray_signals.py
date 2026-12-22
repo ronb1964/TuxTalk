@@ -8,6 +8,7 @@ stale model indefinitely while the GTK tray shows the new one.
 import pytest
 
 from tuxtalk import tray
+from places import ROOT
 
 
 class FakeDBusService:
@@ -61,14 +62,12 @@ def test_extension_version_is_bumped_whenever_extension_js_changes():
     higher than that release's.
     """
     import json
-    import pathlib
     import subprocess
 
-    root = pathlib.Path(__file__).resolve().parent.parent
     ext = "gnome-extension/talktype@ronb1964.github.io"
 
     def git(*args, ok=(0,)):
-        out = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+        out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
         assert out.returncode in ok, f"git {' '.join(args)}: {out.stderr.strip()}"
         return out
 
@@ -89,7 +88,7 @@ def test_extension_version_is_bumped_whenever_extension_js_changes():
     if changed == 0:
         return
     released = json.loads(git("show", f"{tag}:{ext}/metadata.json").stdout)["version"]
-    version = json.loads((root / ext / "metadata.json").read_text())["version"]
+    version = json.loads((ROOT / ext / "metadata.json").read_text())["version"]
     assert version > released, (
         f"The extension changed since {tag} but its version is still {version}. "
         f"Bump it, or GNOME users will never be offered the update.")

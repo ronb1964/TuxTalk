@@ -6,10 +6,9 @@ Ubuntu. packaging/collect-licenses.sh puts all their
 licenses into the AppImage and fails the build if one is missing; these tests
 keep the wiring, and the versions named in THIRD_PARTY_LICENSES.md, honest.
 """
-import pathlib
 import re
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = (ROOT / "container-build.sh").read_text()
 COLLECT = (ROOT / "packaging/collect-licenses.sh").read_text()
 NOTICE = (ROOT / "THIRD_PARTY_LICENSES.md").read_text()

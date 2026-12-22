@@ -5,11 +5,10 @@ the venv the README makes, so the README has to say the same thing. Step 2 of
 RELEASE.md has the version in the command move with each release.
 """
 import re
-from pathlib import Path
 
 from tuxtalk import source_install
+from places import ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(),
                   re.M).group(1)
 

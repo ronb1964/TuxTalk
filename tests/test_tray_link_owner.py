@@ -17,6 +17,7 @@ import sys
 import textwrap
 
 import pytest
+from places import TESTS
 
 pytestmark = pytest.mark.skipif(not shutil.which("dbus-run-session"),
                                 reason="needs dbus-run-session")
@@ -72,7 +73,7 @@ DRIVER = textwrap.dedent("""
     second.kill(); second.wait()
 """)
 
-CONFIG = os.path.join(os.path.dirname(__file__), "dbus-session.conf")
+CONFIG = str(TESTS / "dbus-session.conf")
 
 
 def test_the_service_reaches_a_tray_opened_again_after_a_crash(tmp_path):

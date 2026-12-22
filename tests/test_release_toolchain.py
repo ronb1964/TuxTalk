@@ -6,13 +6,12 @@ clone dies immediately with "No such file or directory", and the ability to
 ship lives only as untracked files on one machine.
 """
 
-import pathlib
 import re
 import subprocess
 
 import pytest
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Everything the documented release process in RELEASE.md needs in order to run.
 REQUIRED_IN_GIT = [

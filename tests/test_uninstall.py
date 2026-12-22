@@ -16,8 +16,8 @@ import pytest
 
 from shell_stubs import recorders, stub
 from tuxtalk import control, secure_input, uninstall
+from places import ROOT
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture

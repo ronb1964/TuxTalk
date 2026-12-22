@@ -18,15 +18,14 @@ process that doesn't handle them.
 """
 
 import os
-import pathlib
 import re
 import signal
 
 import pytest
 
 from tuxtalk import service_launcher
+from places import SRC
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Real argument lists, as they appear in /proc/<pid>/cmdline. The AppImage ones
 # were taken from an extracted v0.7.2: usr/bin/dictate-tray execs
@@ -198,7 +197,7 @@ class TestNobodyHandRollsItAnyMore:
         matching pkill/pgrep -f do is wrong in its own right, whatever name
         they look for: "tuxtalk.app" matches a shell that mentions it too."""
         offenders = []
-        for path in (ROOT / "src" / "tuxtalk").rglob("*.py"):
+        for path in SRC.rglob("*.py"):
             if path.name == "service_launcher.py":
                 continue
             for line in path.read_text().splitlines():

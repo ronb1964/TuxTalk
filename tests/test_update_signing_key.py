@@ -9,8 +9,8 @@ import subprocess
 from pathlib import Path
 
 from tuxtalk import update_install
+from places import ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_the_key_tuxtalk_adds_is_the_one_the_readme_points_to():

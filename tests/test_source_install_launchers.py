@@ -2,15 +2,14 @@
 a `tuxtalk` command, a menu entry with TuxTalk's icon, start at login, and a
 command Help can suggest for a desktop shortcut."""
 import os
-import pathlib
 import sys
 import types
 
 import pytest
 
 from tuxtalk import appimage_copy, autostart, config, control, desktop_launcher, installation
+from places import ROOT, SRC
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def _source_home(tmp_path, monkeypatch, venv_parent):
@@ -60,7 +59,7 @@ def test_the_tuxtalk_command_starts_the_tray():
 
 
 def test_the_package_carries_the_projects_icon():
-    assert (ROOT / "src/tuxtalk/icons/io.github.ronb1964.TuxTalk.png").read_bytes() == \
+    assert (SRC / "icons/io.github.ronb1964.TuxTalk.png").read_bytes() == \
         (ROOT / "io.github.ronb1964.TuxTalk.png").read_bytes()
 
 
@@ -161,7 +160,7 @@ def test_without_its_tuxtalk_script_help_suggests_the_plain_command(no_tuxtalk_s
 def test_the_icon_list_ends_with_the_packages_own_png_then_the_users_copy():
     from tuxtalk import app_icon
     files = app_icon.icon_files()
-    assert files[-2:] == [str(ROOT / "src/tuxtalk/icons/io.github.ronb1964.TuxTalk.png"),
+    assert files[-2:] == [str(SRC / "icons/io.github.ronb1964.TuxTalk.png"),
                           app_icon.user_icon_file()]
 
 

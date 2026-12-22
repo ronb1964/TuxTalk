@@ -6,7 +6,6 @@ callback delivers it.
 """
 import time
 import wave
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -24,6 +23,7 @@ from tuxtalk import pipeline
 from conftest import audio_rng
 from type_at_pause_rig import noise
 from type_at_pause_rig import speech as _reading
+from places import DATA
 
 SR = 16000
 BLOCK = 320   # 20 ms
@@ -233,7 +233,7 @@ def test_a_word_said_before_the_second_tap_is_kept(monkeypatch):
 def _yes(gain=1.0):
     """A quick "Yes" said by a person, at *gain*: the first word of the test
     reading (tests/data/README.md), 0.26 to 0.70 s."""
-    with wave.open(str(Path(__file__).with_name("data") / "librispeech-7902-96591-0018.wav")) as w:
+    with wave.open(str(DATA / "librispeech-7902-96591-0018.wav")) as w:
         audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64)
     return audio[int(0.26 * SR):int(0.70 * SR)] * gain
 
@@ -241,7 +241,7 @@ def _yes(gain=1.0):
 def _real_word(name, gain=1.0, rate=SR):
     """A quick word said by a person, at *gain*, at *rate*: "ask" or "not",
     cut from whisper.cpp's sample of John F. Kennedy's inaugural address."""
-    with wave.open(str(Path(__file__).with_name("data") / f"jfk-{name}.wav")) as w:
+    with wave.open(str(DATA / f"jfk-{name}.wav")) as w:
         assert w.getframerate() == SR
         word = np.frombuffer(w.readframes(w.getnframes()), np.int16) * gain
     return np.interp(np.arange(int(len(word) * rate / SR)) * SR / rate, np.arange(len(word)), word)

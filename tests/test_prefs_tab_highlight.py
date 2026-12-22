@@ -5,10 +5,10 @@ switches tab before the window's first frame. A CSS transition on the tabs
 never runs then, so on KDE the tab bar would keep highlighting "Dictation" until
 something forced a redraw; the tabs therefore have no transition.
 """
-import pathlib
 import re
+from places import ROOT
 
-CSS = (pathlib.Path(__file__).resolve().parent.parent
+CSS = (ROOT
        / "src" / "tuxtalk" / "prefs_style.css").read_text()
 
 

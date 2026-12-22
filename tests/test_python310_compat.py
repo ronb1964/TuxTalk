@@ -5,11 +5,9 @@ startup while every test passes on the newer Pythons. Importing it is fine
 inside a try with the toml package as the fallback, as config.py and prefs.py
 do. The CI also runs on Ubuntu 22.04's Python 3.10.
 """
-import pathlib
 import re
+from places import ROOT, SRC
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "src" / "tuxtalk"
 
 
 def test_no_module_imports_tomllib_without_a_fallback():

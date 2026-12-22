@@ -3,12 +3,12 @@ SHA256SUMS.txt and keeps every other line, above all the AppImage's, which
 the in-app updater verifies against."""
 import hashlib
 import os
-import pathlib
 import subprocess
 
 import pytest
+from places import ROOT
 
-HELPER = pathlib.Path(__file__).resolve().parent.parent / "packaging" / "checksums.sh"
+HELPER = ROOT / "packaging" / "checksums.sh"
 APPIMAGE_LINE = "a" * 64 + "  TuxTalk-v0.15.0-x86_64.AppImage\n"
 
 
