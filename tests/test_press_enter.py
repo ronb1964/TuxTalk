@@ -14,6 +14,7 @@ from tuxtalk import hotkeys
 from tuxtalk import pipeline
 from tuxtalk import engine
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import keyboard_grab
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
@@ -354,7 +355,7 @@ def test_press_enter_key_uses_the_output_backend_and_forgets_undo(monkeypatch):
         def press_keys(self, chords, claim=None):
             pressed.append(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     rs.state.last_inserted_text = "See you at noon."
     assert delivery.press_key("ENTER", "test") is True

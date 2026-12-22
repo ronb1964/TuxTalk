@@ -17,6 +17,7 @@ from . import (
     keyboard_output,
     last_dictation,
     notices,
+    output_backends,
     resampling,
     silence,
     type_at_pause,
@@ -289,7 +290,7 @@ def _let_go_of_selection(expected, where) -> None:
     from . import voice_navigation as nav
     selected_with = nav.chords(nav.parse("select that"), expected) or []
     back = [(mods, "RIGHT") for mods, _key in reversed(selected_with)]
-    if back and not keyboard_output.output_backend().press_keys(back, claim=_only_into(*where)):
+    if back and not output_backends.output_backend().press_keys(back, claim=_only_into(*where)):
         logger.warning("Voice edit: couldn't let go of the selection")
 
 
@@ -672,7 +673,7 @@ def _put_cursor_back(line, where, message=None):
     remembered = _as_the_line_has_it(last, text)
     # Esc a moment before stops all four (checked right before the first).
     with keyboard_output.until_cancelled(message):
-        if keyboard_output.output_backend().press_keys(keys, claim=_only_into(*where)):
+        if output_backends.output_backend().press_keys(keys, claim=_only_into(*where)):
             rs.state.last_inserted_text = remembered
         elif not keyboard_output.esc_cancelled():
             logger.warning("Voice edit: couldn't put the cursor back after KDE's editor moved it")
@@ -857,7 +858,7 @@ def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, mess
             claimed.append(True)
         return take_and_note
     try:
-        selected = plan is not None and keyboard_output.output_backend().press_keys(
+        selected = plan is not None and output_backends.output_backend().press_keys(
             plan.chords, claim=claim)
     except Exception as e:
         logger.error(f"Voice edit: selecting the text failed: {e}")

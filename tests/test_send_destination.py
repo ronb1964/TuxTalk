@@ -25,6 +25,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import notices as service_notices
@@ -1130,9 +1131,9 @@ def edit_that(chat, monkeypatch):
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(live, "ai_engine", Engine())
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
     # Selecting what was typed is faked; Enter goes to the test's keyboard.
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: types.SimpleNamespace(
+    monkeypatch.setattr(output_backends, "output_backend", lambda: types.SimpleNamespace(
         press_keys=lambda chords, claim=None: (backend.press_keys(chords, claim=claim)
                                                if chords == [((), "ENTER")] else True)))
     monkeypatch.setattr(clipboard, "copy_selection",

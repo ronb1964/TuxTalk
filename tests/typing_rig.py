@@ -7,6 +7,7 @@ import numpy as np
 from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, keyboard_output,
                      pipeline, screen_message, sentence_fit, text_language)
 from tuxtalk import live_settings as live
+from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
 
 
@@ -40,7 +41,7 @@ def fake_desktop(monkeypatch):
         before, after = seen["around"]
         return before[-chars:], after[:chars]
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)

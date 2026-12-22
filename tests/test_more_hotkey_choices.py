@@ -24,6 +24,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import tray_link
 from tuxtalk import engine
 from tuxtalk import delivery
@@ -749,7 +750,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
     the log said the Enter wasn't pressed."""
     from tuxtalk.output_backends import VirtualKeyboardOutputBackend
     stuck_right_ctrl()
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(focused_window, "destination",
                         lambda: focused_window.Destination(*KWRITE, False))

@@ -14,7 +14,7 @@ from tuxtalk import focused_window
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
-from tuxtalk import keyboard_output
+from tuxtalk import keyboard_output, output_backends
 from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import recording as capture
@@ -431,7 +431,7 @@ def test_a_command_after_a_pause_sees_the_finished_chunk(pipeline, monkeypatch):
     from types import SimpleNamespace
     texts, typed, _ = pipeline
     erased = []
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: SimpleNamespace(backspaces=lambda n: (erased.append(n), True)[1]))
     texts.extend(["we meet.", "delete last sentence", "we meet. Delete last sentence."])
     type_chunk(frames_of(speech(1.0)), "middle")
@@ -468,7 +468,7 @@ def test_esc_during_the_context_pass_runs_no_command(pipeline, monkeypatch):
     from types import SimpleNamespace
     texts, typed, _ = pipeline
     erased = []
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: SimpleNamespace(backspaces=lambda n: (erased.append(n), True)[1]))
     texts.extend(["we meet.", "delete last sentence", "we meet. Delete last sentence."])
     esc_during_the_context_pass(monkeypatch, texts)
@@ -761,7 +761,7 @@ def ai_on(pipeline, monkeypatch):
     erased = []
     monkeypatch.setattr(live, "ai_corrections", True)
     monkeypatch.setattr(live, "ai_engine", ai)
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: SimpleNamespace(backspaces=lambda n: (erased.append(n), True)[1]))
     monkeypatch.setattr(rs.state.current.message, "held_cue", "")
     monkeypatch.setattr(rs.state, "last_inserted_window", None)
@@ -839,7 +839,7 @@ def _erase_then(monkeypatch, then):
         erased.append(count)
         then()
         return True
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: SimpleNamespace(backspaces=backspaces))
     return erased
 
@@ -916,7 +916,7 @@ def test_a_correction_backspaces_nothing_in_a_document_clicked_into_meanwhile(
                 check()                             # as output_backends._with_session
             erased.append(count)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Portal())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Portal())
     type_chunk(frames_of(speech(1.0)), "middle")
     assert erased == [] and trimmed == []
     _typed_as_said(typed)
@@ -936,7 +936,7 @@ def test_a_correction_presses_no_backspace_in_a_document_clicked_into_meanwhile(
             focus[0] = SECOND_DOC
         return False
     monkeypatch.setattr(focused_window, "is_password", asked)
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     type_chunk(frames_of(speech(1.0)), "middle")
     assert keyboard.events == [] and trimmed == []
     _typed_as_said(typed)
@@ -1155,7 +1155,7 @@ def test_fix_that_word_gets_the_whole_recording(fix_word):
 def test_fix_that_word_after_a_delete_gets_what_is_left(fix_word, monkeypatch):
     from types import SimpleNamespace
     texts, typed, opened = fix_word
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: SimpleNamespace(backspaces=lambda n: True))
     texts.extend(["we meet.", "the end is near.", "we meet. The end is near."])
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)

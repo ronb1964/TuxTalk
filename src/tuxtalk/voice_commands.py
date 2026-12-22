@@ -8,7 +8,7 @@ import re
 import time
 
 from . import (beeps, delivery, focused_window, keyboard_output, last_dictation, notices,
-               virtual_keyboard, voice_actions)
+               output_backends, virtual_keyboard, voice_actions)
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
@@ -77,7 +77,7 @@ def _clear_text_box(beeps_on, notify_on):
     at the end of the box or line, past text TuxTalk never typed, so undo
     and the next dictation stop counting on the last one; from here Esc
     partway and Esc before the first key look the same."""
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
     where = focused_window.look()
     try:
         if is_terminal_class(focused_window.acts_as(where[0])):
@@ -115,7 +115,7 @@ def _backspace_last(delete_count, done, beeps_on, notify_on, where):
     text."""
     try:
         deleted = keyboard_output.send_only_into(
-            where, lambda: keyboard_output.output_backend().backspaces(delete_count))
+            where, lambda: output_backends.output_backend().backspaces(delete_count))
     except virtual_keyboard.StoppedPartway:
         # Some of the text is gone and some isn't, by an unknown amount, so
         # the buffer no longer matches the document. Forgetting it is the
@@ -366,7 +366,7 @@ def navigate(raw: str, beeps_on: bool, where=None):
         return False
     try:
         pressed = keyboard_output.send_only_into(
-            where, lambda: keyboard_output.output_backend().press_keys(plan.chords))
+            where, lambda: output_backends.output_backend().press_keys(plan.chords))
     except Exception as e:
         logger.error(f"Voice command: pressing the keys failed: {e}")
         pressed = False

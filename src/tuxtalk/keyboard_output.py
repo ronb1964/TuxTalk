@@ -397,19 +397,6 @@ def send_select_all_delete():
     return False
 
 
-_OUTPUT_BACKEND = None
-
-
-def output_backend():
-    """Process-wide OutputBackend, chosen once by FLATPAK_ID: TuxTalk's own
-    virtual keyboard (type_text below), or libei inside a Flatpak."""
-    global _OUTPUT_BACKEND
-    if _OUTPUT_BACKEND is None:
-        from .output_backends import get_output_backend
-        _OUTPUT_BACKEND = get_output_backend()
-    return _OUTPUT_BACKEND
-
-
 class Delivered(NamedTuple):
     """How far deliver_lines got."""
     parts: int      # parts confirmed in the app, from the first

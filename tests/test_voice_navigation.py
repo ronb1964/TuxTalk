@@ -6,6 +6,7 @@ from tuxtalk import voice_navigation as nav
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import notices
 from tuxtalk import voice_commands
 from tuxtalk import delivery
@@ -159,7 +160,7 @@ def dictation(monkeypatch):
 
     backend = Backend()
     monkeypatch.setattr(live, "voice_navigation", True)
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: backend)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: backend)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     # Of the window a test names by its class; which of its windows isn't told.
     monkeypatch.setattr(focused_window, "look", lambda: (focused_window.window_class(), None))
@@ -225,7 +226,7 @@ def test_a_voice_command_presses_nothing_once_another_window_has_the_focus(
     looks = iter([("org.kde.kwrite", ("tray", "{1}"))])
     monkeypatch.setattr(focused_window, "look",
                         lambda: next(looks, ("org.kde.konsole", ("tray", "{2}"))))
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     assert (voice_commands.handle_undo(said, False, False)
             or voice_commands.handle_navigation(said, False)) is True
     assert keyboard.events == [] and dictation["problems"] == ["focus_moved"]
@@ -330,11 +331,11 @@ def test_after_press_enter_a_move_doesnt_count_on_an_older_one(dictation, monkey
     class Keys:
         def press_keys(self, chords, claim=None):
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keys())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Keys())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "nav_context", ("An older dictation.", ""))
     assert delivery.press_key("ENTER", 'said "press enter"')
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: dictation["backend"])
+    monkeypatch.setattr(output_backends, "output_backend", lambda: dictation["backend"])
     assert voice_commands.handle_navigation("select the last word", False) is True
     assert dictation["pressed"] == [] and dictation["problems"] == ["nothing_said"]
 

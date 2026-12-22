@@ -16,7 +16,7 @@ from gi.repository import GLib
 
 from . import (atspi_helper, beeps, click_match, click_numbers, click_targets, delivery,
                focused_window, gtk_loop, keyboard_output, mouse_grid, notices,
-               window_actions)
+               output_backends, window_actions)
 from .click_phrases import NumbersRequest
 from .command_notices import say, say_focus_unknown
 from .logger import setup_logger
@@ -212,7 +212,7 @@ def _press(target, window, where, box, beeps_on: bool, said: str) -> bool:
         lambda asker: click_targets.press(asker, target) if wanted() else "cancelled")
     if pressed is True and target.action is None:
         pressed = keyboard_output.send_only_into(
-            where, lambda: keyboard_output.output_backend().press_keys([((), "ENTER")]))
+            where, lambda: output_backends.output_backend().press_keys([((), "ENTER")]))
     if pressed is not True:
         _not_done(pressed, beeps_on, said)
         return False

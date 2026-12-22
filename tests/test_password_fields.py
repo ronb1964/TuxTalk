@@ -21,6 +21,7 @@ from tuxtalk import (atspi_helper, delivery_notices, focused_window, history,
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import engine
 from tuxtalk import gtk_loop
 from tuxtalk import dictation_text
@@ -60,7 +61,7 @@ def desktop(monkeypatch):
             seen["typed"].append(text)
             return True
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keyboard())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
     monkeypatch.setattr(keyboard_output, "paste_text",
                         lambda text, *a, **k: seen["pasted"].append(text) or True)
@@ -238,7 +239,7 @@ def test_typed_line_by_line_it_stops_there_too(desktop, monkeypatch, keyboard):
     field before the next line was asked about."""
     from evdev import ecodes
     from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     _focus_moves_into_a_password_field_after_the_first_line(desktop, monkeypatch)
     assert delivery.inject_text("ab\ncd", "auto") == "password_field"
     assert keyboard.typed_keys() == [ecodes.KEY_A, ecodes.KEY_B]
@@ -250,7 +251,7 @@ def test_the_first_line_is_refused_when_the_focus_moved_while_it_was_made_ready(
     """Asked before the clipboard and the keys were made ready, then not
     again: the user tabbing into a password box meanwhile got the text."""
     from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     desktop["answers"], desktop["password"] = [False], True
     assert delivery.inject_text("swordfish", "auto") == "password_field"
     assert keyboard.events == []
@@ -374,7 +375,7 @@ def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, mo
     monkeypatch.setattr(atspi_helper, "focused_is_password",
                         lambda budget, *a: budget == atspi_helper.RECHECK_BUDGET_S
                         and bool(quick) and quick.pop())
-    typing = keyboard_output.output_backend()
+    typing = output_backends.output_backend()
 
     class CheckedEachLine:
         def typeable(self, text):
@@ -383,7 +384,7 @@ def test_the_quick_check_before_a_line_doesnt_refuse_the_next_phrase(desktop, mo
         def type_text(self, text):
             keyboard_output.refuse_password_field()
             return typing.type_text(text)
-    monkeypatch.setattr(keyboard_output, "output_backend", CheckedEachLine)
+    monkeypatch.setattr(output_backends, "output_backend", CheckedEachLine)
     dictate(monkeypatch, said="first part")
     dictate(monkeypatch, said="second part")
     assert quick == [] and desktop["typed"] == ["Second part. "]
@@ -407,7 +408,7 @@ def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, m
     """Dictate a username, tab into the password box during the wait: Enter
     there would submit the login form."""
     from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(focused_window, "look", lambda: ("firefox", ("tray", "{f1}")))
     pending = {"to": focused_window.look(), "message": rs.Message(),
@@ -427,7 +428,7 @@ def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, m
 def test_no_wait_doesnt_backspace_in_a_password_field(desktop, monkeypatch):
     """The AI behind "no wait" can take seconds after the first check."""
     erased = []
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(backspaces=lambda n: erased.append(n)))
     monkeypatch.setattr(rs.state, "last_inserted_window", None)
     desktop["password"] = True
@@ -439,7 +440,7 @@ def test_fix_a_word_doesnt_touch_a_password_field(desktop, monkeypatch):
     from tuxtalk import fix_word_dialog
     keys = []
     monkeypatch.setattr(fix_word_dialog, "_REFOCUS_S", 0)
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(press_keys=lambda c: keys.append(c) or True,
                                                       type_text=lambda t: keys.append(t) or True))
     desktop["password"] = True

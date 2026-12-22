@@ -2,7 +2,7 @@
 "scroll down 3", "copy". The keys differ in a terminal, where Ctrl+C stops the
 running program and Ctrl+Shift+C copies, so the focused window's class picks
 the set, and the keys go only into the window the command was checked against."""
-from . import command_notices, focused_window, keyboard_output
+from . import command_notices, focused_window, keyboard_output, output_backends
 from .command_phrases import KeyRequest
 from .window_classes import is_terminal_class
 
@@ -66,5 +66,5 @@ def press(request: KeyRequest, where, beeps_on: bool) -> bool:
             where, lambda: keyboard_output.send_scroll(clicks))
     else:
         sent = keyboard_output.send_only_into(
-            where, lambda: keyboard_output.output_backend().press_keys(chords))
+            where, lambda: output_backends.output_backend().press_keys(chords))
     return command_notices.outcome(sent, request.name, beeps_on)

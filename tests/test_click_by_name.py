@@ -13,6 +13,7 @@ from gi.repository import Gio, GLib
 from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, click_targets,
                      command_phrases, focused_window, gtk_loop, keyboard_output, notices,
                      voice_actions)
+from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
 from tuxtalk.click_phrases import ClickRequest, NumbersRequest
 
@@ -515,7 +516,7 @@ def window(monkeypatch):
         def press_keys(self, chords, **k):
             seen["keys"].append(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Keys())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Keys())
     monkeypatch.setattr(keyboard_output, "send_only_into", lambda where, send: send())
     fake.seen = seen
     return fake

@@ -10,6 +10,7 @@ import pytest
 from tuxtalk import explain, focused_window
 from tuxtalk import voice_commands
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
 
 
@@ -201,7 +202,7 @@ def test_fix_in_text_swaps_only_the_word(monkeypatch):
             assert keyboard_output.this_thread.over_selection
             return True
     monkeypatch.setattr(fw, "_REFOCUS_S", 0)
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr(fw, "_read_primary_selection", lambda: "fleas")
@@ -232,7 +233,7 @@ def selection(monkeypatch):
             return True
     monkeypatch.setattr(fw, "_REFOCUS_S", 0)
     monkeypatch.setattr(fw, "SELECTION_WAIT_S", 0)
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr(fw, "_read_primary_selection", lambda: reads["text"])
@@ -291,13 +292,13 @@ def test_the_focus_moving_before_the_flatpaks_keys_says_why(selection, monkeypat
     said, the text unchanged."""
     from tuxtalk import fix_word_dialog as fw, virtual_keyboard
     pressed, typed_text, reads = selection
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
 
     def moved(*a):
         raise virtual_keyboard.GaveUp("moved")
     monkeypatch.setattr(backend, "press_keys" if keys.startswith("the way") else "type_text",
                         moved)
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: backend)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: backend)
     assert fw.fix_in_text(OLD, (START, START + 5, "fleece"), "org.kde.kwrite") is False
     assert typed_text == [] and "another window" in reads["notice"]
 
@@ -324,7 +325,8 @@ def test_fix_in_text_leaves_another_window_alone(monkeypatch):
     monkeypatch.setattr(fw, "_REFOCUS_S", 0)
     monkeypatch.setattr(focused_window, "look", lambda: ("firefox", None))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda t, m: notices.append(f"{t}\n{m}"))
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: pytest.fail("typed into the wrong window"))
+    monkeypatch.setattr(output_backends, "output_backend",
+                        lambda: pytest.fail("typed into the wrong window"))
     assert fw.fix_in_text(" Hello. ", (0, 5, "Hi"), "org.kde.kwrite") is False
     assert notices and "wasn't changed" in notices[0]
 
@@ -337,7 +339,7 @@ def test_fix_in_text_leaves_another_window_of_the_same_app_alone(monkeypatch):
     monkeypatch.setattr(focused_window, "window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", ("tray", "{second}")))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda t, m: None)
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: pytest.fail("typed into the other document"))
     assert fw.fix_in_text(" Hello. ", (0, 5, "Hi"), "org.kde.kwrite", ("tray", "{first}")) is False
 

@@ -8,6 +8,7 @@ import os
 import pytest
 from tuxtalk import recording_state as rs
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import voice_commands
 from tuxtalk import delivery
 
@@ -116,9 +117,9 @@ def test_the_restore_token_is_readable_by_its_user_only(tmp_path, monkeypatch):
 def test_output_backend_accessor_returns_the_virtual_keyboard_on_host(monkeypatch):
     # No FLATPAK_ID on the host -> the virtual-keyboard backend.
     monkeypatch.delenv("FLATPAK_ID", raising=False)
-    monkeypatch.setattr(keyboard_output, "_OUTPUT_BACKEND", None)   # the process cache
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
-    assert isinstance(keyboard_output.output_backend(), VirtualKeyboardOutputBackend)
+    output_backends.output_backend.cache_clear()     # chosen once a process
+    backend = output_backends.output_backend()
+    assert isinstance(backend, output_backends.VirtualKeyboardOutputBackend)
 
 
 # --- Editing key-combos must route through the backend, not the host keyboard ---
@@ -201,7 +202,7 @@ def test_handle_undo_everything_routes_through_backend(monkeypatch):
             calls.append("clear")
             return True
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: FakeBackend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: FakeBackend())
     assert voice_commands.handle_undo("delete everything", False, False) is True
     assert calls == ["clear"]
 
@@ -219,7 +220,7 @@ def test_handle_undo_char_undo_routes_backspaces_through_backend(monkeypatch):
             got.append(n)
             return True
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: FakeBackend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: FakeBackend())
     assert voice_commands.handle_undo("undo that", False, False) is True
     assert got == [len("world")]                  # "undo that" took the last word
 
@@ -241,7 +242,7 @@ def test_flatpak_electron_app_types_via_libei_not_the_virtual_keyboard(monkeypat
             typed.append(t)
             return True
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: FakeBackend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: FakeBackend())
     delivery.inject_text("line1\tindented", "auto")
 
     assert keyboard.events == [], "the virtual keyboard must not be used on the Flatpak"
@@ -335,7 +336,7 @@ def test_flatpak_typing_records_what_libei_types_for_undo(monkeypatch):
             typed.append(t)
             return True
 
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: FakeLibei())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: FakeLibei())
     assert delivery.inject_text("Wait… café", "auto") == "ok"
     assert typed == ["Wait... cafe"]
     assert rs.state.last_inserted_text == "Wait... cafe"
@@ -547,7 +548,7 @@ def test_a_flatpak_voice_command_presses_nothing_once_another_window_has_the_foc
     word", and the user clicked into a chat meanwhile: the backspaces went
     into the chat, deleting what was there."""
     b, keys = _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_away=True)
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: b)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: b)
     assert (voice_commands.handle_undo(said, False, False)
             or voice_commands.handle_navigation(said, False)) is True
     assert keys == [] and flatpak_commands == ["focus_moved"]
@@ -559,7 +560,7 @@ def test_a_flatpak_voice_command_presses_nothing_once_another_window_has_the_foc
 def test_a_flatpak_voice_command_goes_in_while_its_window_has_the_focus(
         monkeypatch, flatpak_commands, said):
     b, keys = _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_away=False)
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: b)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: b)
     assert (voice_commands.handle_undo(said, False, False)
             or voice_commands.handle_navigation(said, False)) is True
     assert keys and flatpak_commands == []
@@ -572,7 +573,7 @@ def test_a_flatpak_dictation_goes_nowhere_once_the_cursor_is_in_a_password_field
     from tuxtalk import focused_window
     b, keys = _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_away=False)
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: b)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: b)
     answers = iter([False])                 # a text box when the dictation was made
     monkeypatch.setattr(focused_window, "is_password", lambda **k: next(answers, True))
     assert delivery.inject_text("swordfish", "auto") == "password_field"
@@ -586,7 +587,7 @@ def test_a_flatpak_dictation_stops_before_a_line_break_into_a_password_field(mon
     from tuxtalk import focused_window
     b, keys = _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_away=False)
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: b)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: b)
     answers = iter([False, False])          # when it was made, and before its first line
     monkeypatch.setattr(focused_window, "is_password", lambda **k: next(answers, True))
     assert delivery.inject_text("ab\ncd", "auto") == "password_field"
@@ -610,7 +611,7 @@ def test_a_flatpak_dictation_cancelled_by_esc_while_the_portal_got_ready_types_n
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
     b = LibeiOutputBackend()
     monkeypatch.setattr(b, "_run_handshake", lambda: (_portal_fd(), None))
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: b)
+    monkeypatch.setattr(output_backends, "output_backend", lambda: b)
     with keyboard_output.until_cancelled(message):
         assert delivery.inject_text("see you at noon", "auto") == "cancelled"
     assert libei.keys == []

@@ -12,7 +12,7 @@ import time
 from typing import NamedTuple
 
 from . import app_finder, app_focus, app_launcher, command_notices, desktop_detect, focused_window
-from . import keyboard_layout, keyboard_output, virtual_keyboard
+from . import keyboard_layout, keyboard_output, output_backends, virtual_keyboard
 from .app_finder import AppEntry
 from .command_phrases import AddressRequest, SearchRequest
 from .window_classes import is_browser_class
@@ -138,7 +138,7 @@ def _into_address_bar(where, opener, text: str, what: str, beeps_on: bool) -> bo
     right before its first key (only_into), so the text goes CHUNK_CHARS
     at a time: one send would be checked once, and the rest of a long
     address or search would land in the window switched to."""
-    press = keyboard_output.output_backend().press_keys
+    press = output_backends.output_backend().press_keys
 
     def send():
         if not press(opener):

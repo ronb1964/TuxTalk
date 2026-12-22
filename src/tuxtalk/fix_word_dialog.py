@@ -396,7 +396,7 @@ def fix_in_text(typed, fix, window, where=None):
     follow each other at the typing delay.
     Never in a terminal, where Shift+Left selects nothing, nor a password
     field. True if done."""
-    from . import keyboard_output, virtual_keyboard
+    from . import keyboard_output, output_backends, virtual_keyboard
     start, end, replacement = fix
     time.sleep(_REFOCUS_S)
     if why := _not_here(window, where):
@@ -405,7 +405,7 @@ def fix_in_text(typed, fix, window, where=None):
     # From the cursor back to the end of the picked words: the spaces after
     # the dictation, then whatever followed the words in it.
     back = (len(typed) - len(typed.rstrip())) + (len(core) - end)
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
     fixed = False
     with keyboard_output.only_into((window, where)):
         try:

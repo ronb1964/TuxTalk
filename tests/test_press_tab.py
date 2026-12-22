@@ -13,6 +13,7 @@ from tuxtalk import libei_ctypes
 from tuxtalk import pipeline
 from tuxtalk import engine
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
 from tuxtalk.key_commands import split_key_command
 from tuxtalk import live_settings as live
@@ -150,7 +151,7 @@ def test_pressing_tab_goes_through_the_output_backend_and_forgets_undo(monkeypat
         def press_keys(self, chords, claim=None):
             pressed.append(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "last_inserted_text", "John")
     monkeypatch.setattr(rs.state, "sent", None)
@@ -166,7 +167,7 @@ def test_a_key_that_couldnt_be_pressed_leaves_undo_and_no_send(monkeypatch, key)
     class Backend:
         def press_keys(self, chords, claim=None):
             return False
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "last_inserted_text", "John")
     monkeypatch.setattr(rs.state, "sent", None)

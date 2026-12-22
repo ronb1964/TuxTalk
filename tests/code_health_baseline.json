@@ -1,8 +1,8 @@
 {
  "counts": {
   "broad_except": 346,
-  "global": 147,
-  "import_inside": 880,
+  "global": 146,
+  "import_inside": 874,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -55,12 +55,10 @@
   "dbus_service.py",
   "download_progress_dialog.py",
   "graphics_cards.py",
-  "keyboard_output.py",
   "kwin_focus.py",
   "language_limit.py",
   "message_box.py",
   "model_helper.py",
-  "output_backends.py",
   "parakeet_alphabets.py",
   "parakeet_engine.py",
   "recommend.py",

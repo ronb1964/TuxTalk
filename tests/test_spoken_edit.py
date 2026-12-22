@@ -11,6 +11,7 @@ from tuxtalk import edit_notices
 from tuxtalk import pipeline
 from tuxtalk import type_at_pause
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
 from tuxtalk.voice_edit_rules import spoken_edit
 from tuxtalk import live_settings as live
@@ -67,7 +68,7 @@ def editing(monkeypatch):
 
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr("tuxtalk.focused_window.look", lambda: ("org.kde.kwrite", None))
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(voice_edit, "edit_selection",
                         lambda get, beeps, mode, focused, t0, message, expected=None, window=None:
                         edits.append((get(), focused, expected is not None)) or True)
@@ -139,7 +140,7 @@ def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(
             except virtual_keyboard.GaveUp:
                 return False
         return False
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(press_keys=press_keys))
     assert _said("Edit that, make it shorter.")
     assert edits == [] and problems == ["shortcut_failed"]
@@ -295,7 +296,7 @@ def test_pressing_enter_remembers_the_send(monkeypatch):
     class Backend:
         def press_keys(self, chords, claim=None):
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(rs.state, "sent", None)
     delivery.press_key("ENTER", "Send each dictation automatically is on")
@@ -319,7 +320,7 @@ def test_an_edit_that_didnt_change_the_text_isnt_sent_as_it_was(editing, monkeyp
     if why == "no rewrite":
         monkeypatch.setattr(voice_edit, "edit_selection", lambda *a, **k: False)
     elif why == "not selected":
-        monkeypatch.setattr(keyboard_output, "output_backend", lambda: types.SimpleNamespace(
+        monkeypatch.setattr(output_backends, "output_backend", lambda: types.SimpleNamespace(
             press_keys=lambda chords, claim=None: False))
     else:
         raw = "Edit that."
@@ -378,7 +379,7 @@ def test_edit_that_selects_nothing_in_a_window_switched_to_before_the_keys(editi
                 return False
             pressed.extend(chords)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     assert _said("Edit that, make it shorter.")
     assert pressed == [] and edits == [] and problems == ["shortcut_failed"]
 
@@ -409,7 +410,7 @@ def edit_that(edit_env, monkeypatch):
         def press_keys(self, chords, claim=None):
             pressed.append(list(chords))
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(focused_window, "look", lambda: where)
     monkeypatch.setattr(rs.state, "last_inserted_text", DICTATED)

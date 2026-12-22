@@ -7,7 +7,10 @@ RemoteDesktop portal + libei (Backend B). The backend is
 chosen once at startup by FLATPAK_ID and hidden behind a single method so the
 recording core never knows which one is in use.
 """
+import functools
 import os
+
+from . import keyboard_output
 
 
 class OutputBackend:
@@ -52,19 +55,15 @@ class VirtualKeyboardOutputBackend(OutputBackend):
     """Backend A: keyboard_output's typing on TuxTalk's own virtual keyboard."""
 
     def type_text(self, text: str) -> bool:
-        from . import keyboard_output
         return keyboard_output.type_text(text)
 
     def select_all_delete(self) -> bool:
-        from . import keyboard_output
         return keyboard_output.send_select_all_delete()
 
     def backspaces(self, count: int) -> bool:
-        from . import keyboard_output
         return keyboard_output.send_backspaces(count)
 
     def press_keys(self, chords, claim=None) -> bool:
-        from . import keyboard_output
         return keyboard_output.send_chords(chords, claim)
 
 
@@ -256,7 +255,6 @@ class LibeiOutputBackend(OutputBackend):
         exceptions this raises."""
         import logging
         import os
-        from . import keyboard_output
         from .virtual_keyboard import GaveUp, StoppedPartway
         logger = logging.getLogger(__name__)
         fd = None
@@ -328,3 +326,10 @@ def get_output_backend(flatpak_id=None) -> OutputBackend:
     if flatpak_id is None:
         flatpak_id = os.environ.get("FLATPAK_ID", "")
     return LibeiOutputBackend() if flatpak_id else VirtualKeyboardOutputBackend()
+
+
+@functools.cache
+def output_backend() -> OutputBackend:
+    """The process-wide OutputBackend, chosen once by FLATPAK_ID: TuxTalk's
+    own virtual keyboard (keyboard_output), or libei inside a Flatpak."""
+    return get_output_backend()

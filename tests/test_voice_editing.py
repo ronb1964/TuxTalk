@@ -12,6 +12,7 @@ from tuxtalk import clipboard as cb
 from tuxtalk import keyboard_grab
 from tuxtalk import keyboard_devices
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk.output_backends import VirtualKeyboardOutputBackend
 from tuxtalk.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk import recording
@@ -296,7 +297,7 @@ def test_esc_while_the_ai_rewrites_leaves_the_selection_alone(edit_env, monkeypa
 def test_a_shift_f8_selection_stays_after_esc(edit_env, monkeypatch):
     """The user's own selection is theirs: nothing presses a key over it."""
     pressed = []
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(press_keys=lambda *a, **k: pressed.append(a)))
     monkeypatch.setattr(rs.state.current.message, "cancelled", True)
     run_edit()
@@ -783,7 +784,7 @@ def injection(monkeypatch):
         def type_text(self, t):
             seen["typed"].append(t)
             return True
-    monkeypatch.setattr(keyboard_output, "output_backend", lambda: Backend())
+    monkeypatch.setattr(output_backends, "output_backend", lambda: Backend())
     return seen
 
 
@@ -1183,7 +1184,7 @@ def test_the_edit_key_understands_select_commands_with_nothing_selected(edit_env
     """Shift+F8 "select the last sentence", then Shift+F8 "make it formal"."""
     pressed = []
     monkeypatch.setattr(live, "voice_navigation", True)
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: type("B", (), {"press_keys": lambda self, c: pressed.append(c) or True})())
     monkeypatch.setattr(rs.state, "last_inserted_text", "One. Two.")
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "select the last sentence")
@@ -1203,7 +1204,7 @@ def test_esc_on_a_select_command_with_nothing_selected_selects_nothing(
         message.cancelled = True
         return "select the last sentence" if esc_when == "heard" else (lambda: None)
     monkeypatch.setattr(live, "voice_navigation", True)
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr(rs.state, "last_inserted_text", "One. Two.")
     monkeypatch.setattr(speech_engine, "transcribe", esc if esc_when == "heard"
                         else lambda audio, lang: "select the last sentence")
@@ -1226,7 +1227,7 @@ def test_select_with_the_edit_key_goes_only_into_the_window_it_was_said_in(
         focus[0] = other
         return "select the line"
     monkeypatch.setattr(live, "voice_navigation", True)
-    monkeypatch.setattr(keyboard_output, "output_backend", VirtualKeyboardOutputBackend)
+    monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr(focused_window, "look", lambda: focus[0])
     monkeypatch.setattr(speech_engine, "transcribe", heard_while_the_user_clicks_away)
     edit_env["selection"]["text"] = ""

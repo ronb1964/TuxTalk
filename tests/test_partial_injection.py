@@ -11,6 +11,7 @@ import pytest
 from tuxtalk import focused_window
 from tuxtalk import delivery
 from tuxtalk import keyboard_output
+from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
 from tuxtalk import virtual_keyboard
 
@@ -265,7 +266,7 @@ def test_backspacing_over_a_phrase_forgets_where_a_voice_move_left_the_cursor(
         if stopped:
             raise virtual_keyboard.StoppedPartway("backspaces")
         return True
-    monkeypatch.setattr(keyboard_output, "output_backend",
+    monkeypatch.setattr(output_backends, "output_backend",
                         lambda: types.SimpleNamespace(backspaces=backspaces))
     monkeypatch.setattr(rs.state, "last_inserted_text", "")
     monkeypatch.setattr(rs.state, "nav_context", ("See you ", "at noon. "))

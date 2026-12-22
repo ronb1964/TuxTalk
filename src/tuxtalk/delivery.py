@@ -18,6 +18,7 @@ from . import (
     keyboard_output,
     last_dictation,
     modifier_hotkeys,
+    output_backends,
     send_countdown,
     virtual_keyboard,
 )
@@ -263,7 +264,7 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     # time enough to click into another document, whose text they'd delete.
     try:
         with keyboard_output.delivering(where):
-            deleted = keyboard_output.output_backend().backspaces(len(text))
+            deleted = output_backends.output_backend().backspaces(len(text))
     except virtual_keyboard.GaveUp as stop:
         logger.info(f"{what} skipped before its backspaces: {stop.reason}")
         return False
@@ -290,7 +291,7 @@ def press_key_now(key: str, why: str, claim=None) -> bool:
     said so itself (keyboard_output.until_cancelled). *claim* can still
     stop it right before it goes down (send_countdown)."""
     time.sleep(0.05)   # let the app take in the typed text first
-    if not keyboard_output.output_backend().press_keys([((), key)], claim=claim):
+    if not output_backends.output_backend().press_keys([((), key)], claim=claim):
         if keyboard_output.esc_cancelled():
             return False
         logger.warning(f"{key.title()} not pressed ({why})")
@@ -453,7 +454,7 @@ def _type_rest(parts, delivered):
     # by now, line_breaks_for turns them into spaces there.
     remainder = line_breaks_for(remainder.replace("\n", LINE_BREAK),
                                 focused_window.acts_as(focused_window.window_class()))
-    if not keyboard_output.output_backend().type_text(remainder):
+    if not output_backends.output_backend().type_text(remainder):
         # The chunks before the failure reached the document, and so did
         # the line break after the last of them unless that break is what
         # failed. Recording only those makes undo delete too little rather
@@ -477,7 +478,7 @@ def _type_all(text, injection_start):
     # newlines, so they go in as Shift+Enter like a spoken "new line".
     text = line_breaks_for(text.replace("\n", LINE_BREAK),
                            focused_window.acts_as(focused_window.window_class()))
-    backend = keyboard_output.output_backend()
+    backend = output_backends.output_backend()
     # The Flatpak's keyboard path types "…" as "..." and "café" as "cafe";
     # recording that form below keeps undo's backspace count right.
     text = backend.typeable(text)
