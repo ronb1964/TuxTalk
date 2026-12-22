@@ -26,7 +26,7 @@ directory costs the paste hint; it must never cost the tray.
 import os
 
 from . import desktop_detect
-from .dbus_service import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

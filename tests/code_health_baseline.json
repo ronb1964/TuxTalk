@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 874,
+  "import_inside": 870,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -49,21 +49,14 @@
  },
  "import_cycles": [
   "ai_download.py",
-  "app_launcher.py",
-  "control.py",
   "cuda_preload.py",
-  "dbus_service.py",
   "download_progress_dialog.py",
   "graphics_cards.py",
-  "kwin_focus.py",
   "language_limit.py",
-  "message_box.py",
   "model_helper.py",
   "parakeet_alphabets.py",
   "parakeet_engine.py",
   "recommend.py",
-  "update_checker.py",
-  "web_links.py",
   "whisper_vulkan.py"
  ],
  "test_files": {

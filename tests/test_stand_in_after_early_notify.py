@@ -25,7 +25,7 @@ DRIVER = textwrap.dedent("""
     from gi.repository import GLib
     from tuxtalk import app, notify
     from tuxtalk.config import load_config
-    from tuxtalk.dbus_service import DBUS_NAME, DBUS_PATH
+    from tuxtalk.dbus_names import DBUS_NAME, DBUS_PATH
 
     class Stop(Exception):
         pass

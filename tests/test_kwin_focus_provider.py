@@ -70,8 +70,8 @@ SCREEN = "|DP-1|0,0,1920,1080"
 
 def _focus_report(cls, window_id, frame):
     """The call the script makes when *cls* gets the focus."""
-    from tuxtalk import dbus_service
-    return [dbus_service.DBUS_NAME, dbus_service.DBUS_PATH, dbus_service.DBUS_INTERFACE,
+    from tuxtalk import dbus_names
+    return [dbus_names.DBUS_NAME, dbus_names.DBUS_PATH, dbus_names.DBUS_INTERFACE,
             "SetFocusedWindow", cls, window_id, frame]
 
 

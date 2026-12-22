@@ -12,6 +12,7 @@ import dbus.service
 import dbus.mainloop.glib
 
 from . import desktop_detect, extension_words
+from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from .desktop_identity import is_clipboard_tool_class
 from .logger import setup_logger
 
@@ -59,12 +60,6 @@ def exporting_as() -> str | None:
     return _exporting_as
 
 
-# The bus identifiers, at module level so providers that fill the focused-window
-# cache (the GNOME extension's Python side, and kwin_focus on KDE) can name the
-# same service without a second copy of these strings.
-DBUS_NAME = "io.github.ronb1964.TalkType"
-DBUS_PATH = "/io/github/ronb1964/TalkType"
-DBUS_INTERFACE = "io.github.ronb1964.TalkType"
 
 # The error a window or uninstall the command line asks for gets while the
 # tray quits (_dispatch_from_command_line).

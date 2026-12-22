@@ -39,6 +39,7 @@ import threading
 from typing import NamedTuple
 
 from . import compositor_focus
+from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from .logger import setup_logger
 from .window_classes import TERMINAL_PANEL_HOSTS_LOWER, is_terminal_class
 
@@ -71,7 +72,6 @@ def reported(timeout: float = TRAY_TIMEOUT_S):
     import dbus
     from . import dbus_calls
     from . import dbus_service
-    from .dbus_service import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
     try:
         bus = dbus_calls.session()
         owner = bus.call_blocking("org.freedesktop.DBus", "/org/freedesktop/DBus",

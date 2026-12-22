@@ -19,7 +19,7 @@ and starts the recording once the service says it's ready (NotifyServiceReady).
 import argparse
 import time
 
-from .dbus_service import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 
 ACTIONS = ("toggle", "start", "stop")
 

@@ -17,6 +17,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
+from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
@@ -87,7 +88,6 @@ def _test_window(parent, hold_key, toggle_key):
 def _hearing_hotkeys(on_key):
     """While inside, the service's HotkeyPressed signals ("hold", "toggle",
     sent through the tray's D-Bus service) go to *on_key*."""
-    from .dbus_service import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 
     def heard(key_name):
         logger.debug(f"Hotkey test: TuxTalk heard {key_name}")

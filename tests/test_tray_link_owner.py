@@ -26,7 +26,7 @@ TRAY = textwrap.dedent("""
     import sys
     import dbus, dbus.service, dbus.mainloop.glib
     from gi.repository import GLib
-    from tuxtalk.dbus_service import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+    from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
     dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
     tag = sys.argv[1]
 

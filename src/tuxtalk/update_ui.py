@@ -14,6 +14,7 @@ import threading
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # noqa: E402
+from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH  # noqa: E402
 from .i18n import tr  # noqa: E402
 from .message_box import message_dialog, show_message  # noqa: E402
 
@@ -514,7 +515,6 @@ def tray_interface():
     with D-Bus's 25 s default and no way to shorten it."""
     import dbus
     from . import dbus_calls
-    from .dbus_service import DBUS_NAME, DBUS_PATH, DBUS_INTERFACE
     bus = dbus_calls.session()
     return dbus.Interface(bus.get_object(DBUS_NAME, DBUS_PATH, introspect=False),
                           DBUS_INTERFACE)
