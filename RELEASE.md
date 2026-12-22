@@ -297,6 +297,14 @@ happens and a rebuild can start before the rest of the list. 0.22's page
 (https://claude.ai/artifact/7Kv8WRh1R437dPJvveSYwm) is the template:
 republish it with the new checks and clear its `results`. Keep it to what
 needs him: his graphics card, his password, his voice, file dialogs, feel.
+Every hands-on test gets this page, retries and short re-checks after a
+rebuild included: a new results key and only the checks to redo, ready
+before Ron is told to start, and its link is what he's given. Never steps
+in a chat message alone (Ron, 2026-12-22, after build 2's three retries
+came as text: "That's the way it always needs to be"). Each check's steps
+include turning on any setting it needs; a note reaches Claude with Pass
+as well as Problem; and Claude never resolves his comment threads there,
+since a resolved thread hides the reply from him.
 Ron tests against this checklist. Do NOT proceed until he reports back.
 Claude checks every item against the log too
 (`~/.config/tuxtalk/tuxtalk.log`), not only Ron's report. In 0.14.1 the
