@@ -21,8 +21,8 @@ import time
 from tuxtalk import dbus_calls
 from tuxtalk.desktop import gnome_extensions
 from tuxtalk.apps import running_programs
-from tuxtalk.clipboard_common import (EMPTY, MAX_SAVED_BYTES, NOTHING, RESTORE_DELAY_S, TEXT_TYPES,
-                                      UNREADABLE, best_type, time_left)
+from tuxtalk.clipboard_common import (EMPTY, MAX_SAVED_BYTES, NOTHING, RESTORE_DELAY_S,
+                                      TEXT_TYPES, UNREADABLE, best_type, time_left)
 from tuxtalk.logger import FailureNotes, setup_logger
 from .x11_clipboard import X11Selection
 
