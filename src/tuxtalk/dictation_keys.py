@@ -44,7 +44,7 @@ _UNLOCKING = frozenset({"Ctrl", "Alt", "Super"})
 _COMBO_KEYS = frozenset({*(chr(c) for c in range(ord("A"), ord("Z") + 1)),
                          *(f"F{n}" for n in range(1, 25))})
 # The keys of a combo's modifier that keyboard options can make third-level
-# keys (AltGr), typing characters (combo_keys.typing_modifiers). Right Alt
+# keys (AltGr), typing characters (hotkey_keys.typing_modifiers). Right Alt
 # is AltGr on most layouts already, so Alt is only Left Alt.
 TYPING_MODIFIER_KEYS = {"Alt": "Left Alt", "Super": tr("the Windows key"), "Ctrl": "Ctrl"}
 
@@ -115,7 +115,7 @@ def same_last_key(first: str, second: str) -> bool:
 
 def types_here(name: str, typing_mods) -> str | None:
     """Why combo *name* can't be a dictation key on this keyboard layout,
-    where the modifiers in *typing_mods* (combo_keys.typing_modifiers) type
+    where the modifiers in *typing_mods* (hotkey_keys.typing_modifiers) type
     characters with a letter, or None."""
     mods = canonical(name).split("+")[:-1]
     typing = [mod for mod in mods if mod in typing_mods]

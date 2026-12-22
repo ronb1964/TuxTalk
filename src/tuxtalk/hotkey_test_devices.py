@@ -39,7 +39,7 @@ def hotkey_test_helper(ecodes, connect=None, combos=()):
     only the keys it's asked to watch, so ask for every key the test
     accepts: F1 to F24, Esc, Pause, Scroll Lock, Right Ctrl and Right Alt
     (helper 1.5 and newer), Left Ctrl+Space (1.14 and newer) and the saved
-    *combos* (combo_keys.ComboKey; 1.17 for Alt+D), whatever its version:
+    *combos* (hotkey_keys.ComboKey; 1.17 for Alt+D), whatever its version:
     an older helper refuses only the keys it doesn't know and
     reports the rest, and one that's stopped now is sent the same list when
     it comes back, perhaps updated."""

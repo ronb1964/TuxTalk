@@ -960,7 +960,7 @@ def _recheck_layout(level3_watch, cfg: Settings, devices, keys: "hotkey_keys.Hot
 def _letter_combos(keys: "hotkey_keys.Hotkeys") -> bool:
     """Whether a dictation key is a combo a keyboard option can affect: any
     but Left Ctrl+Space, whose Left Ctrl is never AltGr."""
-    return any(combo != combo_keys.LEFT_CTRL_SPACE for combo in keys.combos)
+    return any(combo != hotkey_keys.LEFT_CTRL_SPACE for combo in keys.combos)
 
 
 def _use_combos(cfg: Settings, combos, level3=None) -> None:
@@ -977,7 +977,7 @@ def _use_combos(cfg: Settings, combos, level3=None) -> None:
     if not dead:
         _said_typing_keys = ()
         return
-    typing = combo_keys.typing_modifiers(level3)
+    typing = hotkey_keys.typing_modifiers(level3)
     names = tuple(name for name in (cfg.hotkey, cfg.toggle_hotkey)
                   if name and dictation_keycode(name) in dead)
     if names != _said_typing_keys:

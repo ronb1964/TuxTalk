@@ -6,7 +6,7 @@ the names the settings use ("F8", "Right Ctrl"). Nothing here opens a
 window, so all of it can be tested without one.
 """
 from . import dictation_keys, secure_input
-from .combo_keys import LEFT_CTRL_SPACE
+from .hotkey_keys import LEFT_CTRL_SPACE
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
 from .i18n import tr
 

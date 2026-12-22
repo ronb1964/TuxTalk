@@ -17,8 +17,8 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
-from . import (combo_keys, config, gnome_keybindings, helper_keyboard_access, secure_input,
-               service_launcher, uinput_helper)
+from . import (combo_keys, config, gnome_keybindings, helper_keyboard_access, hotkey_keys,
+               secure_input, service_launcher, uinput_helper)
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
 from .hotkey_labels import layout_label
 from .i18n import tr
@@ -486,11 +486,11 @@ class HotkeyTestDialog:
         GLib.idle_add(self._show_reading, list(reading))
 
     def _saved_combos(self):
-        """{name: combo_keys.ComboKey} for Left Ctrl+Space and the saved
+        """{name: hotkey_keys.ComboKey} for Left Ctrl+Space and the saved
         dictation keys that are combos (Alt+D): Change Key takes only the
         listed keys, so no other combo comes up during the test."""
         names = (CTRL_SPACE, self.config.hotkey, self.config.toggle_hotkey)
-        combos = {name: combo_keys.parse(name) for name in names if name}
+        combos = {name: hotkey_keys.dictation_combo(name) for name in names if name}
         return {name: combo for name, combo in combos.items() if combo}
 
     def _reader_loop(self):

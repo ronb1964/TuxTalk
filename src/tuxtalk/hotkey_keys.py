@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from .dictation_keys import HOTKEY_CHOICES
+from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, canonical
 from .hotkey_claims import wake_mute_hotkey
 
 # The dictation keys by upper-case name ("RIGHT CTRL"), as evdev codes: the
@@ -60,11 +60,58 @@ def keycode_from_name(name: str) -> int | None:
     return None  # Unknown key name - don't activate
 
 
+# The modifiers a combo names, as the keys that count for each.
+_GROUPS = {
+    "Ctrl": frozenset({ecodes.KEY_LEFTCTRL, ecodes.KEY_RIGHTCTRL}),
+    "Alt": frozenset({ecodes.KEY_LEFTALT}),
+    "Super": frozenset({ecodes.KEY_LEFTMETA, ecodes.KEY_RIGHTMETA}),
+    "Shift": frozenset({ecodes.KEY_LEFTSHIFT, ecodes.KEY_RIGHTSHIFT}),
+}
+# The letter the hotkey helper's WATCH spec gives each (hotkey_helper).
+_HELPER_LETTERS = {"Ctrl": "C", "Alt": "A", "Super": "M", "Shift": "S"}
+
+
+class ComboKey(NamedTuple):
+    """A combo dictation key: its last key's *code*, the modifiers that must
+    be held with it (*mods*, each a set of which any one will do), and its
+    modifiers as a hotkey helper WATCH spec spells them (*letters*)."""
+    code: int
+    mods: tuple
+    letters: str
+
+
+LEFT_CTRL_SPACE = ComboKey(ecodes.KEY_SPACE, (frozenset({ecodes.KEY_LEFTCTRL}),), "L")
+
+
+def dictation_combo(name: str) -> ComboKey | None:
+    """Dictation key *name* as a ComboKey, or None when it's a key on its
+    own (F8) or not a combo TuxTalk knows."""
+    name = canonical(name)
+    if name == CTRL_SPACE:
+        return LEFT_CTRL_SPACE
+    *mods, key = name.split("+")
+    if not mods or any(mod not in _GROUPS for mod in mods):
+        return None
+    code = keycode_from_name(key)
+    if code is None:
+        return None
+    return ComboKey(code, tuple(_GROUPS[mod] for mod in mods),
+                    "".join(sorted(_HELPER_LETTERS[mod] for mod in mods)))
+
+
+def typing_modifiers(level3_keys) -> frozenset:
+    """The modifiers a combo may name ("Alt", "Super") whose every key is
+    among *level3_keys* (keyboard_layout.level3_keys): with it a letter
+    types a character on this layout, so it can't make a dictation key.
+    A modifier with another key left (Left Ctrl when Right Ctrl is AltGr)
+    still works with that one, as combo_keys.Presses.use counts it."""
+    return frozenset(mod for mod, group in _GROUPS.items() if group <= set(level3_keys))
+
+
 def dictation_keycode(name: str) -> int | None:
     """The code the hotkey loop listens for, for dictation key *name*: the
-    key itself (F8), or a combo's last key (D for Alt+D, combo_keys)."""
-    from .combo_keys import parse
-    combo = parse(name) if name else None
+    key itself (F8), or a combo's last key (D for Alt+D, dictation_combo)."""
+    combo = dictation_combo(name) if name else None
     return combo.code if combo else keycode_from_name(name)
 
 
@@ -140,13 +187,12 @@ class Hotkeys(NamedTuple):
     # The combo that pauses the wake word or resumes it (config
     # wake_mute_hotkey), only while wake words are on: off, it's left to apps.
     wake_mute_combo: tuple | None = None
-    # The dictation keys that are combos (Alt+D), as combo_keys.ComboKey.
+    # The dictation keys that are combos (Alt+D), as ComboKeys.
     combos: tuple = ()
 
     @classmethod
     def from_settings(cls, cfg) -> "Hotkeys":
         """The hotkeys *cfg* names."""
-        from .combo_keys import parse
         vc_hotkey_str = getattr(cfg, "voice_commands_hotkey", "")
         voice_cmds_combo = parse_hotkey_combo(vc_hotkey_str)
         names = (cfg.hotkey, cfg.toggle_hotkey)
@@ -158,7 +204,7 @@ class Hotkeys(NamedTuple):
             paste_last_combo=parse_hotkey_combo(getattr(cfg, "paste_last_hotkey", "")),
             prefs_combo=parse_hotkey_combo(getattr(cfg, "preferences_hotkey", "")),
             wake_mute_combo=parse_hotkey_combo(wake_mute_hotkey(cfg)),
-            combos=tuple(combo for combo in map(parse, filter(None, names)) if combo),
+            combos=tuple(combo for combo in map(dictation_combo, filter(None, names)) if combo),
         )
 
     def used(self, event, held_modifiers: set, cancellable: bool) -> bool:

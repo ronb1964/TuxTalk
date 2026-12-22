@@ -72,10 +72,10 @@ def refusal_for(name: str, other: str, config, typing_mods=None) -> str | None:
 
 def typing_modifiers() -> frozenset:
     """The combo modifiers that type characters on the active layout
-    (combo_keys.typing_modifiers)."""
-    from . import combo_keys
+    (hotkey_keys.typing_modifiers)."""
+    from . import hotkey_keys
     from .keyboard_layout import level3_keys
-    return combo_keys.typing_modifiers(level3_keys())
+    return hotkey_keys.typing_modifiers(level3_keys())
 
 
 def _desktop_holds_keys() -> bool:

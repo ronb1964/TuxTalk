@@ -347,8 +347,8 @@ def test_alt_d_held_lights_the_test_and_d_alone_doesnt():
     """With Alt+D saved, first run's test (a config brought from another
     computer) could never say working: it read only the listed keys."""
     ecodes = pytest.importorskip("evdev").ecodes
-    from tuxtalk import combo_keys
-    alt_d = combo_keys.ComboKey(ecodes.KEY_D, (frozenset({ecodes.KEY_LEFTALT}),), "A")
+    from tuxtalk import combo_keys, hotkey_keys
+    alt_d = hotkey_keys.ComboKey(ecodes.KEY_D, (frozenset({ecodes.KEY_LEFTALT}),), "A")
     pair, held = combo_keys.Presses((alt_d,)), set()
     mods = {ecodes.KEY_LEFTALT, ecodes.KEY_LEFTCTRL}
 
@@ -363,10 +363,11 @@ def test_alt_d_held_lights_the_test_and_d_alone_doesnt():
 
 def test_the_helper_is_asked_for_a_saved_combination():
     ecodes = pytest.importorskip("evdev").ecodes
-    from tuxtalk import combo_keys
+    from tuxtalk import hotkey_keys
     from tuxtalk.hotkey_test_devices import hotkey_test_helper
     helper = _WatchedHelper("1.17")
-    hotkey_test_helper(ecodes, connect=lambda: helper, combos=[combo_keys.parse("Alt+D")])
+    hotkey_test_helper(ecodes, connect=lambda: helper,
+                       combos=[hotkey_keys.dictation_combo("Alt+D")])
     assert f"A:{ecodes.KEY_D}" in helper.specs
 
 

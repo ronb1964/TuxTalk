@@ -22,8 +22,8 @@ from tuxtalk.hotkey_keys import Hotkeys
 D, K, F9 = ecodes.KEY_D, ecodes.KEY_K, ecodes.KEY_F9
 LALT, RALT, LCTRL, LSHIFT = (ecodes.KEY_LEFTALT, ecodes.KEY_RIGHTALT, ecodes.KEY_LEFTCTRL,
                              ecodes.KEY_LEFTSHIFT)
-ALT_D = combo_keys.ComboKey(D, (frozenset({LALT}),), "A")
-CTRL_SHIFT_K = combo_keys.ComboKey(
+ALT_D = hotkey_keys.ComboKey(D, (frozenset({LALT}),), "A")
+CTRL_SHIFT_K = hotkey_keys.ComboKey(
     K, (frozenset({LCTRL, ecodes.KEY_RIGHTCTRL}), frozenset({LSHIFT, ecodes.KEY_RIGHTSHIFT})),
     "CS")
 
@@ -53,9 +53,9 @@ def ev(code, value, held, svc, hold=D, toggle=K):
 
 
 def test_the_names_become_the_combos():
-    assert combo_keys.parse("Alt+D") == ALT_D
-    assert combo_keys.parse("ctrl+shift+k") == CTRL_SHIFT_K
-    assert combo_keys.parse("F8") is None
+    assert hotkey_keys.dictation_combo("Alt+D") == ALT_D
+    assert hotkey_keys.dictation_combo("ctrl+shift+k") == CTRL_SHIFT_K
+    assert hotkey_keys.dictation_combo("F8") is None
 
 
 def test_holding_alt_d_dictates_and_letting_go_types(service, svc, guarded):
@@ -159,7 +159,7 @@ def test_where_left_alt_types_alt_d_types_too_and_the_user_is_told_once(
 
 def test_an_f13_key_pressed_in_preferences_is_one_the_loop_listens_for():
     assert hotkey_keys.dictation_keycode("F13") == ecodes.KEY_F13
-    assert combo_keys.parse("Ctrl+F24").code == ecodes.KEY_F24
+    assert hotkey_keys.dictation_combo("Ctrl+F24").code == ecodes.KEY_F24
 
 
 def test_paste_last_still_works_beside_a_dictation_combo_on_the_same_key(
@@ -167,7 +167,7 @@ def test_paste_last_still_works_beside_a_dictation_combo_on_the_same_key(
     """Super+P dictating swallowed every P without Super, Ctrl+Alt+P (Paste
     Last Dictation) included: it never pasted again."""
     lmeta = ecodes.KEY_LEFTMETA
-    super_p = combo_keys.ComboKey(ecodes.KEY_P, (frozenset({lmeta, ecodes.KEY_RIGHTMETA}),), "M")
+    super_p = hotkey_keys.ComboKey(ecodes.KEY_P, (frozenset({lmeta, ecodes.KEY_RIGHTMETA}),), "M")
     monkeypatch.setattr(hotkeys, "_combo_presses", combo_keys.Presses((super_p,)))
     monkeypatch.setattr(rs.state, "paste_last", None)
     pasted = []
@@ -300,7 +300,7 @@ def test_a_switched_layout_moves_a_combo_to_its_letters_new_key(monkeypatch):
     def from_settings(cls, cfg):
         code = us_y if made_on["layout"][0] == "us" else de_y
         return Hotkeys(code, None, "", None, None,
-                       combos=(combo_keys.ComboKey(code, (frozenset({LALT}),), "A"),))
+                       combos=(hotkey_keys.ComboKey(code, (frozenset({LALT}),), "A"),))
     monkeypatch.setattr(hotkey_keys.Hotkeys, "from_settings", classmethod(from_settings))
     claimed = []
     monkeypatch.setattr(hotkeys, "_claim_desktop_hotkeys", claimed.append)

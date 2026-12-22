@@ -23,63 +23,14 @@ on a real keyboard, not TuxTalk's. The toggle hides nothing: typing waits
 for its modifiers to come up (modifier_hotkeys.wait_while_held), and a
 hidden one would make the second tap of a double tap, the modifier kept
 down, the key itself.
-"""
-from typing import NamedTuple
 
+hotkey_keys reads a combo's name (dictation_combo); this follows its
+presses (Presses).
+"""
 from evdev import ecodes
 
 from . import ctrl_kept
-from .dictation_keys import CTRL_SPACE, canonical
-from .hotkey_keys import KeyEvent
-
-# The modifiers a combo names, as the keys that count for each.
-_GROUPS = {
-    "Ctrl": frozenset({ecodes.KEY_LEFTCTRL, ecodes.KEY_RIGHTCTRL}),
-    "Alt": frozenset({ecodes.KEY_LEFTALT}),
-    "Super": frozenset({ecodes.KEY_LEFTMETA, ecodes.KEY_RIGHTMETA}),
-    "Shift": frozenset({ecodes.KEY_LEFTSHIFT, ecodes.KEY_RIGHTSHIFT}),
-}
-# The letter the hotkey helper's WATCH spec gives each (hotkey_helper).
-_HELPER_LETTERS = {"Ctrl": "C", "Alt": "A", "Super": "M", "Shift": "S"}
-
-
-class ComboKey(NamedTuple):
-    """A combo dictation key: its last key's *code*, the modifiers that must
-    be held with it (*mods*, each a set of which any one will do), and its
-    modifiers as a hotkey helper WATCH spec spells them (*letters*)."""
-    code: int
-    mods: tuple
-    letters: str
-
-
-LEFT_CTRL_SPACE = ComboKey(ecodes.KEY_SPACE, (frozenset({ecodes.KEY_LEFTCTRL}),), "L")
-
-
-def parse(name: str) -> ComboKey | None:
-    """Dictation key *name* as a ComboKey, or None when it's a key on its
-    own (F8) or not a combo TuxTalk knows."""
-    name = canonical(name)
-    if name == CTRL_SPACE:
-        return LEFT_CTRL_SPACE
-    *mods, key = name.split("+")
-    if not mods or any(mod not in _GROUPS for mod in mods):
-        return None
-    from .hotkey_keys import keycode_from_name
-    code = keycode_from_name(key)
-    if code is None:
-        return None
-    return ComboKey(code, tuple(_GROUPS[mod] for mod in mods),
-                    "".join(sorted(_HELPER_LETTERS[mod] for mod in mods)))
-
-
-def typing_modifiers(level3_keys) -> frozenset:
-    """The modifiers a combo may name ("Alt", "Super") whose every key is
-    among *level3_keys* (keyboard_layout.level3_keys): with it a letter
-    types a character on this layout, so it can't make a dictation key.
-    A modifier with another key left (Left Ctrl when Right Ctrl is AltGr)
-    still works with that one, as Presses.use counts it."""
-    return frozenset(mod for mod, group in _GROUPS.items() if group <= set(level3_keys))
-
+from .hotkey_keys import LEFT_CTRL_SPACE, ComboKey, KeyEvent
 
 def is_held(combo: ComboKey, held_modifiers) -> bool:
     """Whether every modifier *combo* names is among *held_modifiers*."""
@@ -99,7 +50,7 @@ class Presses:
         self.use(combos)
 
     def use(self, combos, level3_keys=frozenset()) -> list:
-        """Make *combos* (ComboKeys, hotkey_keys.Hotkeys.combos) the combo
+        """Make *combos* (hotkey_keys.ComboKey, Hotkeys.combos) the combo
         dictation keys. A key among *level3_keys* doesn't count as a
         modifier: with it a letter types a character (keyboard_layout), and
         each one would start a dictation. The combos left with a modifier

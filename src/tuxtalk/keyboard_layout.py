@@ -871,7 +871,7 @@ def level3_keys() -> frozenset:
     (AltGr), as evdev codes: Right Alt on most layouts, Left Alt with
     lv3:lalt_switch, the Windows key with lv3:lwin_switch, Right Ctrl with
     lv3:switch. Held with a letter one types a character, so it can't be a
-    dictation key's modifier (combo_keys.typing_modifiers). Empty when the
+    dictation key's modifier (hotkey_keys.typing_modifiers). Empty when the
     layout can't be read. Asked every LAYOUT_RECHECK_S while a combo is a dictation key
     (hotkeys._Level3Watch), so a failure is logged once (_failures)."""
     try:
