@@ -19,17 +19,21 @@ no other seat's.
 
 The same sysfs reading tells the service at start whether a keyboard is
 plugged in at all (keyboard_plugged_in), so it says it can't read one only
-when there is one to read.
+when there is one to read, and its log which keyboard it can't open when it
+reads them itself (log_keyboards_out_of_reach).
 """
 import errno
 import grp
 import os
+import pwd
+import stat
 import struct
 
 from .hotkey_helper import (DEFAULT_SEAT_FILE, SYS_CHAR_DIR, UDEV_DATA_DIR, made_through_uinput,
                             read_active_uid, udev_seat)
 from .keyboard_devices import has_letter_keys, is_pointer
 from .logger import setup_logger
+from .virtual_keyboard import NAME as VIRTUAL_KEYBOARD_NAME
 
 logger = setup_logger(__name__)
 
@@ -203,3 +207,53 @@ def keyboard_plugged_in(input_dir="/dev/input", sys_dir="/sys/class/input",
     return any(_is_keyboard(sys_dir, os.path.basename(node))
                and not made_through_uinput(st.st_rdev, char_dir)
                for node, st in _event_nodes(input_dir))
+
+
+# The keyboards log_keyboards_out_of_reach has named, so each is said once
+# while it stays out of reach, not at every scan.
+_out_of_reach = set()
+
+
+def log_keyboards_out_of_reach(input_dir="/dev/input", sys_dir="/sys/class/input"):
+    """Say in the log, once each, the keyboards this user may not open for
+    reading and writing. evdev's list_devices leaves those out without a
+    word, so their keys never reach a service that reads the keyboards
+    itself: Steam's extest keyboard was one (Discussion #80). A keyboard a
+    program made counts, TuxTalk's own aside. The paths can be moved for tests."""
+    found = set()
+    for node, st in _event_nodes(input_dir):
+        name = os.path.basename(node)
+        if os.access(node, os.R_OK | os.W_OK) or not _is_keyboard(sys_dir, name):
+            continue
+        shown = _device_name(sys_dir, name)
+        if shown == VIRTUAL_KEYBOARD_NAME:
+            continue
+        found.add(node)
+        if node not in _out_of_reach:
+            logger.info(f"Can't open the keyboard {shown!r} ({node}, {_owner(st)} "
+                        f"{stat.filemode(st.st_mode)}), so its keys don't reach TuxTalk")
+    _out_of_reach.intersection_update(found)
+    _out_of_reach.update(found)
+
+
+def _device_name(sys_dir, name):
+    """Event node *name*'s device name, from sysfs; "" when it can't be read."""
+    try:
+        with open(os.path.join(sys_dir, name, "device", "name")) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _owner(st):
+    """"user:group" of the node stat *st*, numbers where no name is known."""
+    try:
+        user = pwd.getpwuid(st.st_uid).pw_name
+    except KeyError:
+        user = str(st.st_uid)
+    try:
+        group = grp.getgrgid(st.st_gid).gr_name
+    except KeyError:
+        group = str(st.st_gid)
+    return f"{user}:{group}"
+

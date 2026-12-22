@@ -182,7 +182,7 @@ def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -
     the app's own shortcut on *selected*, still selected. True when it
     was pressed."""
     if not is_word_processor(focused_class):
-        logger.info(f"Voice edit: no formatting shortcuts in {focused_class!r}")
+        logger.info("Voice edit: this app has no formatting shortcuts TuxTalk knows")
         notices.edit_problem("no_shortcuts", beeps_on)
         return False
     if notices.refuse_password_field(beeps_on):
@@ -197,7 +197,7 @@ def _format_selection(fmt, selected, focused_class, window, beeps_on, message) -
     if not all(keyboard_output.send_format_shortcut(kind, claim) for kind in fmt):
         _not_pressed(focused_class, window, beeps_on, message)
         return False
-    logger.info(f"Voice edit: {', '.join(fmt)} with the app's shortcut ({focused_class})")
+    logger.info(f"Voice edit: {', '.join(fmt)} with the app's shortcut")
     beeps.beep(beeps_on, *READY_BEEP)
     return True
 

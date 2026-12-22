@@ -38,6 +38,9 @@ before 0.15.0, so older entries use that name.
   https://, and "localhost colon 8080" types localhost:8080. Addresses ending in .app,
   .ai, .me and .tv stay whole, and "the news at bbc.co.uk" is no longer made an email
   (issue #61).
+- TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
+  one) and who is allowed to, and it no longer writes down the names of your windows
+  and apps (Discussion #80).
 
 ## [0.29.0] - 2026-12-21
 

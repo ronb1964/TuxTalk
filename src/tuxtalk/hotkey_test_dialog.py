@@ -17,7 +17,8 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gdk, GLib, Gtk
 
-from . import combo_keys, config, gnome_keybindings, secure_input, service_launcher, uinput_helper
+from . import (combo_keys, config, gnome_keybindings, helper_keyboard_access, secure_input,
+               service_launcher, uinput_helper)
 from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
 from .hotkey_labels import layout_label
 from .i18n import tr
@@ -458,6 +459,7 @@ class HotkeyTestDialog:
         added = open_new_keyboards(reading, list_devices, input_device)
         for dev in added:
             logger.info(f"Hotkey test: reading keyboard {dev.name!r}, plugged in meanwhile")
+        helper_keyboard_access.log_keyboards_out_of_reach()
         if added:
             GLib.idle_add(self._show_reading, list(reading))
 

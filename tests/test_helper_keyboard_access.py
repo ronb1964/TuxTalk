@@ -231,3 +231,41 @@ def test_a_read_only_logitech_mouse_isnt_called_a_read_only_keyboard(nodes, tmp_
     monkeypatch.setattr(access, "read_only_keyboards", lambda: read_only)
     monkeypatch.setattr(access, "keyboards_also_mice", lambda: also_mice)
     assert says in secure_input.missed_keyboard_reason("1.11")
+
+
+def _out_of_reach(tmp_path, caplog):
+    """The log's lines from one look for keyboards this user can't open."""
+    caplog.clear()
+    access.log_keyboards_out_of_reach(str(tmp_path / "input"), str(tmp_path / "sys"))
+    return [r.getMessage() for r in caplog.records if "Can't open" in r.getMessage()]
+
+
+def test_a_keyboard_that_cant_be_opened_is_named_in_the_log_once(nodes, tmp_path, caplog,
+                                                                 monkeypatch):
+    """Steam's extest keyboard on a Steam Deck was skipped without a word
+    (Discussion #80): the log names it, its node and who may open it, once
+    while it stays out of reach, and again if it comes back after going."""
+    monkeypatch.setattr(access, "_out_of_reach", set())
+    make, _scan, _udev = nodes
+    make("event3", 0o660)                                   # read and written: no line
+    make("event5", 0o600, keys=[116])                       # a power button: no keyboard
+    extest = make("event7", 0o000)
+    (tmp_path / "sys" / "event7" / "device" / "name").write_text("extest fake device\n")
+    [line] = _out_of_reach(tmp_path, caplog)
+    assert "'extest fake device'" in line and extest in line and "----------" in line
+    assert _out_of_reach(tmp_path, caplog) == []
+    os.chmod(extest, 0o660)
+    assert _out_of_reach(tmp_path, caplog) == []
+    os.chmod(extest, 0o000)
+    assert len(_out_of_reach(tmp_path, caplog)) == 1
+
+
+def test_tuxtalks_own_keyboard_is_never_named(nodes, tmp_path, caplog, monkeypatch):
+    """The keyboard TuxTalk types with isn't one it reads."""
+    from tuxtalk.virtual_keyboard import NAME
+    monkeypatch.setattr(access, "_out_of_reach", set())
+    make, _scan, _udev = nodes
+    make("event9", 0o000)
+    (tmp_path / "sys" / "event9" / "device" / "name").write_text(NAME + "\n")
+    assert _out_of_reach(tmp_path, caplog) == []
+

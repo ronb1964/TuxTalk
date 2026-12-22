@@ -94,8 +94,6 @@ def _remember_focus(wm_class, window_id, geometry):
     # them by their class, with or without an id.
     if not wm_class:
         window_id = ""
-    if wm_class != _focus.wm_class:
-        logger.info(f"Focused window class: {wm_class or None!r}")
     _focus = FocusReport(str(wm_class), str(window_id or ""), str(geometry or ""))
 
 

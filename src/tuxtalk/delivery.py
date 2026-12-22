@@ -155,12 +155,14 @@ def _note_where_it_went(before, outcome: str):
     """
     after = typed_in = focused_window.look()
     if focused_window.changed(before, after) and not is_desktop_shell(before.wm_class):
-        logger.info(f"The focus moved to {after[0]!r} as the text went in: undo won't count on it")
+        logger.info("The focus moved to another window as the text went in: undo won't "
+                    "count on it")
         forget_typed()
         typed_in = (None, before.window)
     if typed_in[0]:
-        if typed_in[0].casefold() != (rs.state.last_inserted_window or "").casefold():
-            logger.info(f"The text went to {typed_in[0]!r}, not {rs.state.last_inserted_window!r}")
+        last = rs.state.last_inserted_window
+        if last and typed_in[0].casefold() != last.casefold():
+            logger.info("The text went to a different app from the last dictation")
         rs.state.last_inserted_window = typed_in[0]
     rs.state.last_inserted_where = (rs.state.last_inserted_window, typed_in[1])
     return send_countdown.landed(before, after) if outcome == "ok" else None

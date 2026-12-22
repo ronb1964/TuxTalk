@@ -905,7 +905,7 @@ def _log_several_active(apps):
     global _last_active
     names = tuple(sorted(name for name in apps if name not in _SHELLS))
     if len(names) > 1 and names != _last_active:
-        logger.info(f"Password field check: several apps say a window is active: {names}")
+        logger.info(f"Password field check: several apps ({len(names)}) say a window is active")
     _last_active = names
 
 

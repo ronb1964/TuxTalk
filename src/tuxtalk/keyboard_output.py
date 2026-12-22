@@ -600,13 +600,13 @@ def send_paste_keystroke(focused_class: str | None, primary_holds_text: bool = F
     apps. *right_before* as for send_keys."""
     if is_terminal_class(focused_class):
         keys = ctrl_keys("v", shift=True)
-        logger.info(f"Paste: Ctrl+Shift+V (terminal class={focused_class!r})")
+        logger.info("Paste: Ctrl+Shift+V (a terminal)")
     elif focused_class is None and primary_holds_text:
         keys = [(42, 1), (110, 1), (110, 0), (42, 0)]  # Shift+Insert (KEY_INSERT=110)
         logger.info("Paste: Shift+Insert (window unknown; clipboard and primary selection set)")
     else:
         keys = ctrl_keys("v")
-        logger.info(f"Paste: Ctrl+V (class={focused_class!r})")
+        logger.info("Paste: Ctrl+V")
     if not send_keys(keys, what="paste", raise_if_partial=True, right_before=right_before):
         # The keystroke never reached the desktop: the text is sitting on the
         # clipboard but never made it into the app.

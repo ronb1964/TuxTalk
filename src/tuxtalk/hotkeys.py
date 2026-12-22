@@ -23,6 +23,7 @@ from . import (
     dictation_keys,
     dictation_worker,
     first_run_marker,
+    helper_keyboard_access,
     hotkey_keys,
     keyboard_devices,
     keyboard_grab,
@@ -131,6 +132,7 @@ def _rediscover_devices(devices) -> int:
     added = keyboard_devices.open_new_keyboards(devices, list_devices, InputDevice)
     for dev in added:
         logger.info(f"Input device appeared, now monitoring: {dev.name}")
+    helper_keyboard_access.log_keyboards_out_of_reach()
     return len(added)
 
 
@@ -842,11 +844,10 @@ def _why_no_hotkey_reaches_us(hold_key: str, devices):
     service reads no keyboard while one is plugged in. With none plugged
     in yet (a Bluetooth one connects after login) nothing is wrong: the
     rescan, or the helper, picks it up when it comes."""
-    from .helper_keyboard_access import keyboard_plugged_in, someone_else_at_the_screen
     from .hotkey_helper_client import HelperKeyboard
     helper = next((dev for dev in devices if isinstance(dev, HelperKeyboard)), None)
     if helper is not None and helper.sock is None:
-        if someone_else_at_the_screen():
+        if helper_keyboard_access.someone_else_at_the_screen():
             logger.info("Another user is at the screen, so the hotkey helper doesn't "
                         "answer; the hotkeys work once this session is in front again")
             return None
@@ -854,7 +855,7 @@ def _why_no_hotkey_reaches_us(hold_key: str, devices):
     reads_none = not devices if helper is None else helper.helper_keyboards == 0
     if not reads_none:
         return None
-    if not keyboard_plugged_in():
+    if not helper_keyboard_access.keyboard_plugged_in():
         logger.info("No keyboard is plugged in yet; the hotkeys work once one is")
         return None
     if helper is not None:
