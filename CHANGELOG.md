@@ -29,6 +29,11 @@ before 0.15.0, so older entries use that name.
   punctuation, new lines, Enter and Tab as a first try. They were written
   without a speaker of each yet, so corrections in Discussions are welcome.
 
+- In German, the key dropdowns, Preferences, Help and setup name keys the
+  way German keyboards do: Strg rechts, Strg links+Leertaste, Umschalt and
+  Rollen instead of Right Ctrl, Left Ctrl+Space, Shift and Scroll Lock
+  (Discussion #68, thanks to hmsgde).
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

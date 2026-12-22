@@ -25,7 +25,7 @@ import os
 from gi.repository import GLib
 
 from . import ai_download, config, help_outline
-from .dictation_keys import CTRL_SPACE
+from .dictation_keys import CTRL_SPACE, shown_name
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import help_tr, tr
 from .whisper_vulkan import ENGINE_SIZE_TEXT
@@ -242,7 +242,7 @@ def _values():
     f = install_facts()
     is_flatpak = f["is_flatpak"]
     keys = _keys(is_flatpak)
-    hold, toggle, paste_key, prefs_key = (GLib.markup_escape_text(k) for k in keys)
+    hold, toggle, paste_key, prefs_key = (GLib.markup_escape_text(shown_name(k)) for k in keys)
 
     # --- format-aware phrasing --------------------------------------------------
     keys_where = (tr("your desktop's <b>System Settings → Keyboard → Shortcuts</b> "

@@ -699,7 +699,7 @@ msgstr ""
 "    Desktop. Wählen Sie eine andere unter <b>Einstellungen → Diktat</b>.\n"
 "  • Unter Hyprland braucht das eine Lua-Konfiguration (hyprland.lua, Hyprland 0.55 und\n"
 "    neuer). Mit einer hyprland.conf wählen Sie eine Taste, die nichts schreibt, wie\n"
-"    <b>Scroll Lock</b> oder <b>Right Ctrl</b> (Strg rechts).\n"
+"    <b>Rollen</b> oder <b>Strg rechts</b>.\n"
 "  • Unter GNOME braucht es die TuxTalk-Erweiterung."
 
 #: help/problems.txt

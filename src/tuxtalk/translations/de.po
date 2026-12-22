@@ -1534,6 +1534,38 @@ msgid "the Windows key"
 msgstr "die Windows-Taste"
 
 #: dictation_keys.py
+msgid "Left Ctrl"
+msgstr "Strg links"
+
+#: dictation_keys.py
+msgid "Right Ctrl"
+msgstr "Strg rechts"
+
+#: dictation_keys.py
+msgid "Left Alt"
+msgstr "Alt links"
+
+#: dictation_keys.py
+msgid "Right Alt"
+msgstr "Alt rechts"
+
+#: dictation_keys.py
+msgid "Ctrl"
+msgstr "Strg"
+
+#: dictation_keys.py
+msgid "Scroll Lock"
+msgstr "Rollen"
+
+#: dictation_keys.py
+msgid "Space"
+msgstr "Leertaste"
+
+#: dictation_keys.py
+msgid "Shift"
+msgstr "Umschalt"
+
+#: dictation_keys.py
 #, python-brace-format
 msgid "{key} types, so it can't be a dictation key on its own. Hold Ctrl, Alt or the Windows key with it (Alt+D), or pick a key that doesn't type."
 msgstr "{key} tippt ein Zeichen und kann daher allein keine Diktiertaste sein. Halten Sie Strg, Alt oder die Windows-Taste dazu (Alt+D), oder wählen Sie eine Taste, die nichts tippt."
@@ -1584,7 +1616,7 @@ msgstr "{key} ist Ihr Tastenkürzel für {what} und würde zuerst reagieren."
 #: dictation_keys.py
 #, python-brace-format
 msgid "On this desktop TuxTalk can't keep {key} from your apps, so the app you're in gets it as well each time (Alt+D jumps to a browser's address bar). F8 or Scroll Lock does much less there, at most a ~ in a terminal."
-msgstr "Auf diesem Desktop kann TuxTalk {key} nicht von Ihren Apps fernhalten, daher bekommt die aktive App es jedes Mal mit (Alt+D springt in die Adressleiste eines Browsers). F8 oder Scroll Lock bewirkt dort viel weniger, höchstens ein ~ in einem Terminal."
+msgstr "Auf diesem Desktop kann TuxTalk {key} nicht von Ihren Apps fernhalten, daher bekommt die aktive App es jedes Mal mit (Alt+D springt in die Adressleiste eines Browsers). F8 oder Rollen bewirkt dort viel weniger, höchstens ein ~ in einem Terminal."
 
 #: dictation_keys.py
 msgid "Many apps open a menu with Alt and a letter (Alt+F is often File). TuxTalk takes this one over, and can't check which apps use it."
@@ -2796,8 +2828,8 @@ msgstr ""
 "• Eine andere App nutzt vielleicht dieselbe Taste: Wählen Sie unter Einstellungen →\n"
 "  Diktat eine andere und probieren Sie sie mit Tastenkürzel testen aus.\n"
 "• Auf vielen Laptops und kleinen Tastaturen gehen die F-Tasten nur mit gedrückter Fn.\n"
-"  Halten Sie Fn mit Ihrer Taste, oder wählen Sie Right Ctrl (Strg rechts), Right Alt,\n"
-"  Scroll Lock oder Left Ctrl+Space (Strg links+Leertaste) unter Einstellungen → Diktat:\n"
+"  Halten Sie Fn mit Ihrer Taste, oder wählen Sie Strg rechts, Alt rechts, Rollen oder\n"
+"  Strg links+Leertaste unter Einstellungen → Diktat:\n"
 "  Wo ein Laptop sie hat, brauchen sie kein Fn. Oder wählen Sie dort Andere Taste oder\n"
 "  Kombination… und drücken Sie die gewünschten Tasten, etwa Alt+D."
 
@@ -2870,10 +2902,10 @@ msgid ""
 "    the list says which characters you'd lose, like @ or €. Or pick <b>Other key or\n"
 "    combination…</b> and press the keys you want, such as <b>Alt+D</b>."
 msgstr ""
-"Wählen Sie <b>Right Alt</b>, <b>Right Ctrl</b> (Strg rechts), <b>Scroll Lock</b> oder\n"
-"    <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste unter <b>Einstellungen →\n"
-"    Diktat</b>: Auf einem Laptop, der sie hat, brauchen sie kein Fn.\n"
-"    Wo Right Alt AltGr ist, sagt die Liste, welche Zeichen Sie verlören, etwa @ oder €.\n"
+"Wählen Sie <b>Alt rechts</b>, <b>Strg rechts</b>, <b>Rollen</b> oder <b>Strg links+Leertaste</b>\n"
+"    als Taste unter <b>Einstellungen → Diktat</b>: Auf einem Laptop, der sie hat, brauchen\n"
+"    sie kein Fn. Wo Alt rechts AltGr ist, sagt die Liste, welche Zeichen Sie verlören,\n"
+"    etwa @ oder €.\n"
 "    Oder wählen Sie <b>Andere Taste oder Kombination…</b> und drücken Sie die gewünschten\n"
 "    Tasten, etwa <b>Alt+D</b>."
 
@@ -2909,7 +2941,7 @@ msgid ""
 "    (anything but KDE, GNOME with the TuxTalk extension, COSMIC, Sway, Hyprland\n"
 "    with a Lua config and X11), the app gets Ctrl+Space as well."
 msgstr ""
-"  • Mit <b>Left Ctrl+Space</b> (Strg links+Leertaste) als Taste erreicht Strg+Leertaste\n"
+"  • Mit <b>Strg links+Leertaste</b> als Taste erreicht Strg+Leertaste\n"
 "    (und Strg rechts+Leertaste) Ihre Apps nicht, solange das Diktat an ist, also wartet\n"
 "    eine Code-Vervollständigung darauf, bis Sie das Diktat ausschalten. Auf einem\n"
 "    Desktop, wo TuxTalk Tasten nicht zurückhalten kann (alles außer KDE, GNOME mit der\n"

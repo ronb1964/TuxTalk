@@ -49,6 +49,19 @@ _COMBO_KEYS = frozenset({*(chr(c) for c in range(ord("A"), ord("Z") + 1)),
 TYPING_MODIFIER_KEYS = {"Alt": "Left Alt", "Super": tr("the Windows key"), "Ctrl": "Ctrl"}
 
 
+def shown_name(name: str) -> str:
+    """Key *name* from the settings as the windows show it, each part in
+    their language: "Left Ctrl+Space" is "Strg links+Leertaste" in German,
+    F8 is F8 everywhere. The settings keep the English names."""
+    if not name:
+        return name
+    parts = {"Right Ctrl": tr("Right Ctrl"), "Left Ctrl": tr("Left Ctrl"),
+             "Right Alt": tr("Right Alt"), "Left Alt": tr("Left Alt"),
+             "Scroll Lock": tr("Scroll Lock"), "Space": tr("Space"), "Ctrl": tr("Ctrl"),
+             "Shift": tr("Shift")}
+    return "+".join(parts.get(part, part) for part in name.split("+"))
+
+
 def canonical(name: str) -> str:
     """*name* spelled as Preferences shows it ("alt+d" -> "Alt+D"), or
     unchanged when it isn't a key TuxTalk knows."""
@@ -111,7 +124,8 @@ def types_here(name: str, typing_mods) -> str | None:
     key = TYPING_MODIFIER_KEYS[typing[0]]
     return tr("On your keyboard layout {key} types characters, so {combo} would start a "
               "dictation with each one typed. Pick a combination without {modifier}, or a key "
-              "on its own.").format(key=key, combo=canonical(name), modifier=typing[0])
+              "on its own.").format(key=shown_name(key), combo=shown_name(canonical(name)),
+                                    modifier=shown_name(typing[0]))
 
 
 def refusal(name: str, other: str, voice_editing: bool, typing_mods=frozenset(),
@@ -129,7 +143,8 @@ def refusal(name: str, other: str, voice_editing: bool, typing_mods=frozenset(),
     name = canonical(name)
     mods = name.split("+")[:-1]
     if same_last_key(name, other):
-        return tr("Your other dictation key, {key}, ends in the same key.").format(key=other)
+        return tr("Your other dictation key, {key}, ends in the same key.").format(
+            key=shown_name(other))
     other_mods = canonical(other).split("+")[:-1] if other else []
     if "Right Ctrl" in (name, canonical(other)) and "Ctrl" in mods + other_mods:
         return tr("Right Ctrl and a combination with Ctrl can't be your two dictation keys.")

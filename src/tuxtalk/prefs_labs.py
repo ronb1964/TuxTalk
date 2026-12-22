@@ -9,6 +9,7 @@ from gi.repository import Gtk
 
 from . import explain, help_dialog, tours, wake_words
 from .commands_reference import LABS_ACTIONS, LABS_EDIT, LABS_SELECT
+from .dictation_keys import shown_name
 from .i18n import tr
 from .prefs_ai import ai_model
 from .prefs_tab import Page, Tab, setting
@@ -63,7 +64,7 @@ class LabsTab(Tab):
         # self-corrections rewrites the selected text the way the user says.
         check = self.win.ai.add("voice_editing", LABS_EDIT,
                                 tr("Download the AI for voice editing?"))
-        hold = self.config.get("hotkey") or "F8"      # the key Help names too
+        hold = shown_name(self.config.get("hotkey") or "F8")      # the key Help names too
         check.set_tooltip_text(tr(
             "Select some text in any app, hold Shift+{key} (Shift first, then your hold key;\n"
             "or hold Shift and tap your toggle key), and say what you want:\n"
@@ -127,7 +128,7 @@ class LabsTab(Tab):
         The setting keeps its old name, `open_apps`, so saved configs and
         backups keep their meaning.
         """
-        hold = self.config.get("hotkey") or "F8"      # the key Help names too
+        hold = shown_name(self.config.get("hotkey") or "F8")      # the key Help names too
         check = Gtk.CheckButton(label=LABS_ACTIONS)
         check.set_active(bool(self.config.get("open_apps", False)))
         check.set_tooltip_text(tr(

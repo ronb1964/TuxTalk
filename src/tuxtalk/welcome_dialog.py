@@ -20,6 +20,7 @@ from . import config, extension_helper, secure_input
 from .message_box import show_message
 from .ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
+from .dictation_keys import shown_name
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)
 from .i18n import tr
@@ -524,7 +525,8 @@ class WelcomeDialog:
         features_box.set_margin_start(20)
         features_box.set_margin_top(5)
 
-        hold = GLib.markup_escape_text(config.saved_hold_key())      # a hand edit may hold "&"
+        # Escaped: a hand edit may hold "&".
+        hold = GLib.markup_escape_text(shown_name(config.saved_hold_key()))
         hotkey_hint = (tr("your desktop assigns the key") if self.is_flatpak
                        else tr("default: {key} key").format(key=hold))
         features = [

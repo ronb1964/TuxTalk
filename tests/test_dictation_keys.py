@@ -2,8 +2,9 @@
 key that types never, a combo with Ctrl, Alt or the Windows key always."""
 import pytest
 
-from tuxtalk import dictation_keys
+from tuxtalk import dictation_keys, i18n
 from tuxtalk.config import Settings, repaired
+from tuxtalk.hotkey_labels import hands_free_label, hotkey_label
 
 
 @pytest.mark.parametrize("name", [
@@ -86,3 +87,19 @@ def test_a_combo_warns_that_apps_shortcuts_cant_be_checked():
     assert "can't check" in dictation_keys.warning("Ctrl+D")
     assert dictation_keys.warning("F8") is None
     assert dictation_keys.warning("Left Ctrl+Space") is None
+
+
+def test_german_windows_name_the_keys_as_german_keyboards_do():
+    """Discussion #68: German keyboards say Strg, Umschalt and Leertaste.
+    The setting keeps the English name, which config.toml and backups use."""
+    i18n.use("de")
+    try:
+        assert dictation_keys.shown_name("Left Ctrl+Space") == "Strg links+Leertaste"
+        assert dictation_keys.shown_name("Ctrl+Shift+K") == "Strg+Umschalt+K"
+        assert dictation_keys.shown_name("Scroll Lock") == "Rollen"
+        assert dictation_keys.shown_name("F8") == "F8"
+        assert hotkey_label("Right Ctrl").startswith("Strg rechts (")
+        assert "Alt rechts" in hands_free_label("Right Alt")
+    finally:
+        i18n.use("en")
+    assert dictation_keys.shown_name("Left Ctrl+Space") == "Left Ctrl+Space"

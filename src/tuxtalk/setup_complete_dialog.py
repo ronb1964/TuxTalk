@@ -11,6 +11,7 @@ from gi.repository import GLib, Gtk
 
 from . import desktop_detect, extension_helper
 from .config import saved_hold_key
+from .dictation_keys import shown_name
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
@@ -63,11 +64,11 @@ def _ready_tips(is_flatpak):
                 *_SAY_EXAMPLES.get(lang, _SAY_EXAMPLES["en"]))])
     if not is_flatpak and getattr(cfg, "toggle_hotkey", ""):
         tips.append("⏯️ " + tr("Or tap <b>{key}</b> to start, and tap it again to stop").format(
-            key=GLib.markup_escape_text(cfg.toggle_hotkey)))
+            key=GLib.markup_escape_text(shown_name(cfg.toggle_hotkey))))
     # The portal registers only the two dictation keys, so not on the Flatpak.
     if not is_flatpak and getattr(cfg, "paste_last_hotkey", ""):
         tips.append("📋 " + tr("Typed into the wrong window? Press <b>{key}</b> to type it again")
-                    .format(key=GLib.markup_escape_text(cfg.paste_last_hotkey)))
+                    .format(key=GLib.markup_escape_text(shown_name(cfg.paste_last_hotkey))))
     where = GLib.markup_escape_text(extension_helper.menu_location())
     if is_flatpak:
         # The desktop's shortcut settings hold the Flatpak's keys, not TuxTalk.

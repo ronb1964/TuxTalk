@@ -7,7 +7,7 @@ window, so all of it can be tested without one.
 """
 from . import dictation_keys, secure_input
 from .combo_keys import LEFT_CTRL_SPACE
-from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
+from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
 from .i18n import tr
 
 # The keys the test may write to the log. Without the hotkey helper it reads
@@ -37,7 +37,8 @@ def captured_key_problem(keyname, other_key):
         return tr("That key can't be used for dictation. Pick F1 to F24, Right Ctrl, "
                   "Right Alt, Scroll Lock or Left Ctrl+Space.")
     if keyname == other_key:
-        return tr("{key} is already your other hotkey. Pick a different key.").format(key=keyname)
+        return tr("{key} is already your other hotkey. Pick a different key.").format(
+            key=shown_name(keyname))
     return None
 
 

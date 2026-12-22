@@ -10,7 +10,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from . import tours, wake_words
-from .dictation_keys import HOTKEY_CHOICES
+from .dictation_keys import HOTKEY_CHOICES, shown_name
 from .hotkey_labels import dropdown_entries, hands_free_label
 from .i18n import tr
 from .logger import setup_logger
@@ -30,25 +30,25 @@ logger = setup_logger(__name__)
 CHEAT_SHEET_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+V", tr("Ctrl+Alt+V (recommended)")),
-    ("Ctrl+Alt+H", "Ctrl+Alt+H"),
-    ("Ctrl+Super+V", "Ctrl+Super+V"),
-    ("Ctrl+Super+H", "Ctrl+Super+H"),
+    ("Ctrl+Alt+H", shown_name("Ctrl+Alt+H")),
+    ("Ctrl+Super+V", shown_name("Ctrl+Super+V")),
+    ("Ctrl+Super+H", shown_name("Ctrl+Super+H")),
 ]
 PASTE_LAST_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+P", tr("Ctrl+Alt+P (recommended)")),
-    ("Ctrl+Super+P", "Ctrl+Super+P"),
+    ("Ctrl+Super+P", shown_name("Ctrl+Super+P")),
 ]
 # Not Ctrl+Alt+S: KDE Connect opens its SMS window with it.
 PREFERENCES_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+O", tr("Ctrl+Alt+O (recommended)")),
-    ("Ctrl+Super+O", "Ctrl+Super+O"),
+    ("Ctrl+Super+O", shown_name("Ctrl+Super+O")),
 ]
 WAKE_MUTE_KEYS = [
     ("", tr("None (disabled)")),
     ("Ctrl+Alt+W", tr("Ctrl+Alt+W (recommended)")),
-    ("Ctrl+Super+W", "Ctrl+Super+W"),
+    ("Ctrl+Super+W", shown_name("Ctrl+Super+W")),
 ]
 
 # What the hold and toggle dropdowns show for a blank key (_apply_hotkey_fallbacks).
@@ -83,7 +83,7 @@ def hotkey_change_message(cfg, changed, refused, apps=None, unheard=(), others=(
 
     roles = (("hotkey", tr("Your hold-to-talk key is now {key}.")),
              ("toggle_hotkey", tr("Your tap-to-start key is now {key}.")))
-    new_keys = [line.format(key=cfg.get(key)) for key, line in roles
+    new_keys = [line.format(key=shown_name(cfg.get(key))) for key, line in roles
                 if key in changed and cfg.get(key)]
     lines += new_keys
     if unheard:
@@ -139,9 +139,9 @@ def _clash_line(name, app):
     if app:
         return tr("KDE opens {app} with {key}, so pressing {key} does that too. Pick another "
                   "key, or change that shortcut in System Settings, Keyboard, Shortcuts.").format(
-                      app=app, key=name)
+                      app=app, key=shown_name(name))
     return tr("KDE already uses {key} for one of its own shortcuts, so pressing it does that "
-              "too. Pick another key if that gets in the way.").format(key=name)
+              "too. Pick another key if that gets in the way.").format(key=shown_name(name))
 
 
 def _question_title(clashes, unheard, others=()):
@@ -151,9 +151,9 @@ def _question_title(clashes, unheard, others=()):
     if len(clashes) > 1:
         return tr("KDE already uses some of these keys")
     if clashes and clashes[0][1]:
-        return tr("{key} also opens {app}").format(key=clashes[0][0], app=clashes[0][1])
+        return tr("{key} also opens {app}").format(key=shown_name(clashes[0][0]), app=clashes[0][1])
     if clashes:
-        return tr("KDE already uses {key}").format(key=clashes[0][0])
+        return tr("KDE already uses {key}").format(key=shown_name(clashes[0][0]))
     if others:
         return others[0].title()
     if unheard:
@@ -458,7 +458,7 @@ class DictationTab(Tab):
         shown as None, picking None would change nothing."""
         current = self.config.get(setting, "")
         if current not in dict(entries):
-            entries = [*entries, (current, current)]
+            entries = [*entries, (current, shown_name(current))]
         combo = self._hotkey_combo(label, entries)
         combo.set_active_id(current)
         combo.connect("changed", self._on_shortcut_picked, setting)
@@ -481,7 +481,7 @@ class DictationTab(Tab):
             if why and not refusal_for(dictation_key, beside, self.config):
                 combo.popdown()
                 show_message(self.window, Gtk.MessageType.WARNING,
-                             mine.format(key=dictation_key), why)
+                             mine.format(key=shown_name(dictation_key)), why)
                 combo.set_active_id(before)
                 return
         self.update_config(setting, shortcut)
@@ -499,7 +499,8 @@ class DictationTab(Tab):
             default = _KEY_SHOWN_WHEN_BLANK[key]
             saved = self.config.get(key) or ""
             if saved and saved not in hotkeys:
-                combo.insert(len(combo.get_model()) - 1, saved, saved)     # before "Other…"
+                # before "Other…"
+                combo.insert(len(combo.get_model()) - 1, saved, shown_name(saved))
             combo.set_active_id(saved or default)
             if not saved and not os.environ.get("FLATPAK_ID"):
                 self.config[key] = default
@@ -536,15 +537,15 @@ class DictationTab(Tab):
         hold = setting == "hotkey"
         if key == other:
             if hold:
-                return (tr("{key} is already your toggle key").format(key=key),
+                return (tr("{key} is already your toggle key").format(key=shown_name(key)),
                         tr("Pick another key, or give the toggle key another one first."))
-            return (tr("{key} is already your hold key").format(key=key),
+            return (tr("{key} is already your hold key").format(key=shown_name(key)),
                     tr("Pick another key, or give the hold key another one first."))
         why = refusal_for(key, other, self.config)
         if not why:
             return None
         return (tr("{key} can't be your hold key") if hold
-                else tr("{key} can't be your toggle key")).format(key=key), why
+                else tr("{key} can't be your toggle key")).format(key=shown_name(key)), why
 
     def _press_a_key(self, combo, setting, other, shown):
         """"Other key or combination…": ask for the key by pressing it
@@ -555,13 +556,13 @@ class DictationTab(Tab):
         role = "hold" if setting == "hotkey" else "toggle"
         picked = ask(self.window, role, other.get_active_id() or "", self.config)
         if picked and not any(row[1] == picked for row in combo.get_model()):
-            combo.insert(len(combo.get_model()) - 1, picked, picked)    # before "Other…"
+            combo.insert(len(combo.get_model()) - 1, picked, shown_name(picked))  # before "Other…"
         combo.set_active_id(picked or shown)
 
     def _update_shortcuts_summary(self):
         """The keys beside the More shortcuts button, as they are now."""
         def key(combo):
-            return combo.get_active_id() or tr("off")
+            return shown_name(combo.get_active_id()) or tr("off")
         parts = [tr("cheat sheet {key}").format(key=key(self.vc_hotkey_combo)),
                  tr("paste last {key}").format(key=key(self.pl_hotkey_combo)),
                  tr("Preferences {key}").format(key=key(self.prefs_hotkey_combo))]

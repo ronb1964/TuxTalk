@@ -3,7 +3,7 @@ the hotkey dropdowns' entries, each saying what else its key does, and the
 hands-free tickbox's words."""
 
 from . import secure_input
-from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES
+from .dictation_keys import CTRL_SPACE, HOTKEY_CHOICES, shown_name
 from .i18n import tr
 from .plain_words import listed
 
@@ -27,7 +27,7 @@ def hands_free_label(toggle_key):
     for hands-free"."""
     if not toggle_key:
         return tr("Double-tap the toggle key for hands-free")
-    return tr("Double-tap {key} for hands-free").format(key=toggle_key)
+    return tr("Double-tap {key} for hands-free").format(key=shown_name(toggle_key))
 
 
 def hotkey_label(key, altgr_types=None, compose=False, password=False):
@@ -46,7 +46,7 @@ def hotkey_label(key, altgr_types=None, compose=False, password=False):
         clash = tr("your Compose key: stops working as Compose")
     if clash and password:
         clash += tr("; asks for your password once")
-    return f"{key} ({clash})" if clash else key
+    return f"{shown_name(key)} ({clash})" if clash else shown_name(key)
 
 
 def _needs_password(key):

@@ -11,7 +11,7 @@ the desktop's own settings can be read: apps' shortcuts can't
 from dataclasses import dataclass
 
 from . import cosmic_hotkeys, desktop_detect, gnome_shortcuts
-from .dictation_keys import CTRL_SPACE
+from .dictation_keys import CTRL_SPACE, shown_name
 from .hotkey_claims import qt_key_sequence
 from .i18n import tr
 
@@ -30,7 +30,8 @@ class ShortcutClash:
 
     def title(self) -> str:
         """The title of the question Preferences asks."""
-        return tr("{desktop} already uses {key}").format(desktop=self.desktop, key=self.key)
+        return tr("{desktop} already uses {key}").format(desktop=self.desktop,
+                                                        key=shown_name(self.key))
 
     def paragraph(self) -> str:
         """What Preferences says about it."""
@@ -42,7 +43,7 @@ class ShortcutClash:
             text = tr("{desktop} already uses {key} for one of its shortcuts, so pressing it "
                       "may do that as well as dictating. Pick another key, or change that "
                       "shortcut in {where}.")
-        return text.format(desktop=self.desktop, key=self.key, setting=self.setting,
+        return text.format(desktop=self.desktop, key=shown_name(self.key), setting=self.setting,
                            where=self.where)
 
 

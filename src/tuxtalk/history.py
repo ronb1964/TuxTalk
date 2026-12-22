@@ -24,6 +24,7 @@ import tempfile
 import threading
 
 from . import failed_dictations
+from .dictation_keys import shown_name
 from .i18n import tr
 from .logger import FailureNotes, setup_logger
 from .normalize import LINE_BREAK
@@ -321,7 +322,9 @@ def clear_in_background(then=None):
 def paste_last_hint(hotkey):
     """The Recent Dictations menu's line about the Paste Last Dictation
     hotkey (config paste_last_hotkey), or None when it is turned off."""
-    return tr("{hotkey} types the newest one again").format(hotkey=hotkey) if hotkey else None
+    if not hotkey:
+        return None
+    return tr("{hotkey} types the newest one again").format(hotkey=shown_name(hotkey))
 
 
 def full_text_lines(text, width=60, max_lines=10):
