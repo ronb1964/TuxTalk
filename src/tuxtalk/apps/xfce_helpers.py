@@ -17,8 +17,8 @@ import configparser
 import os
 import shutil
 
-from .desktop_detect import config_home, data_dirs
-from .logger import setup_logger
+from tuxtalk.desktop_detect import config_home, data_dirs
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

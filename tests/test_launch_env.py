@@ -2,7 +2,7 @@
 import subprocess
 
 from tuxtalk import update_checker
-from tuxtalk.launch_env import clean
+from tuxtalk.apps.launch_env import clean
 
 
 def test_appimage_python_and_libraries_are_gone():
@@ -112,7 +112,7 @@ def test_the_callers_environment_is_not_changed():
 def test_the_release_page_opens_as_tuxtalk_starts_apps(monkeypatch):
     """app_launcher.open_uri, which starts the browser with this clean
     environment, as every other link in TuxTalk's windows."""
-    from tuxtalk import app_launcher
+    from tuxtalk.apps import app_launcher
     opened = []
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(app_launcher, "open_uri", lambda uri: opened.append(uri) or True)

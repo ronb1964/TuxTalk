@@ -13,8 +13,8 @@ from gi.repository import Gio, GLib
 
 from . import launch_env
 from .app_finder import AppEntry, DesktopAppInfo, default_for_scheme
-from .kwin_focus import DBUS_TIMEOUT_S
-from .logger import setup_logger
+from tuxtalk.kwin_focus import DBUS_TIMEOUT_S
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -51,7 +51,7 @@ class _Systemd:
 
 def _systemd():
     """The user's systemd, or None on a desktop without it."""
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
     bus = dbus_calls.session()
     if not bus.name_has_owner(_SYSTEMD):
         return None

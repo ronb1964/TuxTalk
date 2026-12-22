@@ -178,7 +178,7 @@ def _paste_on_gnome(monkeypatch, enabled=(), copyq=False, marks=True, gpaste=Fal
     from tuxtalk import clipboard
     monkeypatch.setattr("tuxtalk.gnome_extensions.read_enabled_extensions",
                         lambda timeout=None: None if enabled is None else list(enabled))
-    monkeypatch.setattr("tuxtalk.running_programs.is_running",
+    monkeypatch.setattr("tuxtalk.apps.running_programs.is_running",
                         lambda name: None if copyq is None else copyq and name == "copyq")
     monkeypatch.setattr(clipboard, "_sensitive_supported", lambda: marks)
     proc = FakePopen(returncode=0)

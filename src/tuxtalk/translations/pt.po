@@ -100,26 +100,26 @@ msgstr "Não foi possível descompactar o download"
 msgid "Done"
 msgstr "Pronto"
 
-#: app_match.py
+#: apps/app_match.py
 msgid "Say the full name."
 msgstr "Diga o nome completo."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "{names} and more"
 msgstr "{names} e outros"
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Two apps fit: {names}."
 msgstr "Dois aplicativos combinam: {names}."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Three apps fit: {names}."
 msgstr "Três aplicativos combinam: {names}."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Several apps fit: {names}."
 msgstr "Vários aplicativos combinam: {names}."
@@ -3850,20 +3850,20 @@ msgstr "<b>🔔 Desligar a notificação de ditado</b>"
 msgid "KDE pops a <b>“Remote control session started”</b> notice after every dictation. To switch it off (keep this window open — it stays on top):"
 msgstr "O KDE mostra um aviso <b>“Sessão de controle remoto iniciada”</b> depois de cada ditado. Para desligá-lo (deixe esta janela aberta, ela fica por cima):"
 
-#: open_app.py
+#: apps/open_app.py
 msgid "Nothing was opened."
 msgstr "Nada foi aberto."
 
-#: open_app.py
+#: apps/open_app.py
 #, python-brace-format
 msgid "{name} didn't start. Try opening it from the menu."
 msgstr "{name} não iniciou. Tente abrir pelo menu."
 
-#: open_app.py
+#: apps/open_app.py
 msgid "The recording ended with the command."
 msgstr "A gravação terminou com o comando."
 
-#: open_app.py
+#: apps/open_app.py
 #, python-brace-format
 msgid "Couldn't open {name}"
 msgstr "Não foi possível abrir {name}"

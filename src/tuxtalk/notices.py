@@ -4,7 +4,7 @@ start, an audio system stuck on one, no keyboard reaching it at start, a
 dictation that didn't reach the window, a refused password field, a voice
 edit that didn't happen, an app not opened by voice. Most of the wording
 lives in delivery_notices.py and edit_notices.py (the keyboard's in
-uinput_helper.py and hotkeys.py, an app's in open_app.py, the
+uinput_helper.py and hotkeys.py, an app's in apps/open_app.py, the
 microphone's here); this decides how it's said (a notification, a label
 over the window, the cancel beep)."""
 import os
@@ -207,7 +207,7 @@ def edit_problem(kind: str, beeps_on: bool) -> None:
 
 
 def command_refused(label: str, sentence: str, beeps_on: bool, notify: bool = True) -> None:
-    """A voice command was said and not done (open_app.py, command_notices.py):
+    """A voice command was said and not done (apps/open_app.py, command_notices.py):
     the cancel beep, *label* over the active window, where the user is
     looking, and with *notify* *sentence* in a notification, kept in the
     history as a backup. Always said: otherwise nothing at all would seem

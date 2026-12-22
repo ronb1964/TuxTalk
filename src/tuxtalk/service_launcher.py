@@ -16,9 +16,9 @@ import sys
 import threading
 import time
 
-from .launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
+from tuxtalk.apps.launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
 from .logger import setup_logger
-from .running_programs import own_pids
+from tuxtalk.apps.running_programs import own_pids
 
 logger = setup_logger(__name__)
 

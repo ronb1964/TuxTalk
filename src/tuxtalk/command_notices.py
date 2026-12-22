@@ -4,7 +4,8 @@ grid): a short label floated over the window and a sentence in a
 notification, each saying what happened and what to do; and for one that
 was, the log line and the ready beep, with a short label where the result
 isn't seen on the screen."""
-from . import app_focus, beeps, desktop_detect, notices, screen_message
+from tuxtalk.apps import app_focus
+from . import beeps, desktop_detect, notices, screen_message
 from .i18n import ntr, tr
 from .logger import setup_logger
 from .modifier_hotkeys import HELD_LIMIT_S

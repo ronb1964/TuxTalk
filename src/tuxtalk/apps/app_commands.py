@@ -12,7 +12,7 @@ left alone here: the caller strips "literal" and types the rest.
 """
 from dataclasses import dataclass, replace
 
-from .voice_navigation import normalize
+from tuxtalk.voice_navigation import normalize
 
 VERBS = ("open", "launch", "start")
 # Long enough for "visual studio code" or "gnome system monitor"; a longer

@@ -6,7 +6,7 @@ Neither has a way to minimize, show the desktop, open an overview or snap a
 window: those answer None, which the callers turn into the "can't here" note.
 """
 from .command_phrases import DESKTOP_STEPS, FRONT_WINDOW_ACTIONS, numbered_desktop_after
-from .running_programs import flatpak_app
+from tuxtalk.apps.running_programs import flatpak_app
 
 _NOT_HERE = ("show desktop", "overview")
 

@@ -1,9 +1,9 @@
 """Open apps by voice (TuxTalk Labs): which installed app a spoken name means."""
 import pytest
 
-from tuxtalk.app_commands import parse
-from tuxtalk import app_finder
-from tuxtalk.app_finder import AppEntry, find, install_kind, program_name
+from tuxtalk.apps.app_commands import parse
+from tuxtalk.apps import app_finder
+from tuxtalk.apps.app_finder import AppEntry, find, install_kind, program_name
 
 
 def entry(app_id, name, generic="", program="", install=""):

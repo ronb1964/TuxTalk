@@ -20,7 +20,7 @@ def open_web_page(uri) -> bool:
     portal opens links with the desktop's environment."""
     if os.environ.get("FLATPAK_ID") or not uri.startswith(("https://", "http://")):
         return False
-    from . import app_launcher
+    from tuxtalk.apps import app_launcher
     return app_launcher.open_uri(uri)
 
 

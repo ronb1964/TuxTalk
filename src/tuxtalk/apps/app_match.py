@@ -4,10 +4,11 @@ each say what happens when no app fits (the words are typed) or several fit
 equally (a note names them)."""
 from dataclasses import dataclass
 
-from . import app_finder, keyboard_output, notices
+from . import app_finder
+from tuxtalk import keyboard_output, notices
 from .app_commands import OpenRequest
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

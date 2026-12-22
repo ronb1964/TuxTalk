@@ -11,9 +11,10 @@ import gi
 import pytest
 
 from tuxtalk.ai import cleanup as ai_cleanup
-from tuxtalk import (app_commands, app_finder, command_phrases, commands_cards, commands_reference,
-                     explain, german_edits, help_outline, help_text, key_commands, normalize,
-                     spoken_quotes, undo, voice_commands, voice_edit_rules, voice_navigation)
+from tuxtalk.apps import app_commands, app_finder
+from tuxtalk import (command_phrases, commands_cards, commands_reference, explain, german_edits,
+                     help_outline, help_text, key_commands, normalize, spoken_quotes, undo,
+                     voice_commands, voice_edit_rules, voice_navigation)
 from tuxtalk.pointer import mouse_phrases
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 from tuxtalk.pointer import click_phrases, mouse_phrases
 from . import german_commands, voice_navigation
-from .app_commands import OpenRequest, app_name, parse as parse_open
+from tuxtalk.apps.app_commands import OpenRequest, app_name, parse as parse_open
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
 from .normalize import ADDRESS_ENDINGS

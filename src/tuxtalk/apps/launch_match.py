@@ -19,8 +19,8 @@ import shlex
 import shutil
 from typing import NamedTuple
 
-from .desktop_detect import data_home
-from .logger import setup_logger
+from tuxtalk.desktop_detect import data_home
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

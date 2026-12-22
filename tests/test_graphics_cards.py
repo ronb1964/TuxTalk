@@ -209,7 +209,7 @@ def test_cuda_settings_an_earlier_tuxtalk_set_are_decided_afresh(monkeypatch):
     """The service starts Preferences, which can start the service again:
     the new one inherited the old pick's order and took it for the user's,
     and a card hidden before CUDA was downloaded stayed hidden after."""
-    from tuxtalk import launch_env
+    from tuxtalk.apps import launch_env
     monkeypatch.setattr(os, "environ", {
         "CUDA_DEVICE_ORDER": "PCI_BUS_ID", launch_env.CUDA_ORDER_SET_BY_TUXTALK: "1",
         "CUDA_VISIBLE_DEVICES": "", launch_env.CUDA_HIDDEN_BY_TUXTALK: "1"})
@@ -218,7 +218,7 @@ def test_cuda_settings_an_earlier_tuxtalk_set_are_decided_afresh(monkeypatch):
 
 
 def test_a_users_cuda_cards_tuxtalk_hid_come_back_for_the_next_process(monkeypatch):
-    from tuxtalk import launch_env
+    from tuxtalk.apps import launch_env
     monkeypatch.setattr(os, "environ", {
         "CUDA_VISIBLE_DEVICES": "", launch_env.CUDA_HIDDEN_BY_TUXTALK: "1",
         launch_env.USERS_CUDA_DEVICES: "1"})
@@ -235,7 +235,7 @@ def test_cuda_settings_the_user_made_are_never_dropped(monkeypatch):
 
 def test_programs_tuxtalk_starts_keep_cudas_own_order():
     """Blender or a game opened by voice mustn't get TuxTalk's slot order."""
-    from tuxtalk import launch_env
+    from tuxtalk.apps import launch_env
     ours = launch_env.clean({"CUDA_DEVICE_ORDER": "PCI_BUS_ID",
                              launch_env.CUDA_ORDER_SET_BY_TUXTALK: "1", "PATH": "/usr/bin"},
                             venv="")

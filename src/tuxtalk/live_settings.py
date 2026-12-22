@@ -70,7 +70,7 @@ command_language = "en"
 # Select and move by voice (TuxTalk Labs, voice_navigation.py).
 voice_navigation = False
 
-# Open apps by voice (TuxTalk Labs, open_app.py); off in the Flatpak (_labs).
+# Open apps by voice (TuxTalk Labs, apps/open_app.py); off in the Flatpak (_labs).
 open_apps = False
 
 # What's been said so far, shown while dictating (TuxTalk Labs, live_text.py);

@@ -9,9 +9,10 @@ import types
 import pytest
 from gi.repository import GLib
 
-from tuxtalk import app_launcher, dbus_calls
-from tuxtalk.app_finder import AppEntry
-from tuxtalk.app_launcher import launch, own_scope
+from tuxtalk.apps import app_launcher
+from tuxtalk import dbus_calls
+from tuxtalk.apps.app_finder import AppEntry
+from tuxtalk.apps.app_launcher import launch, own_scope
 
 FIREFOX = AppEntry("firefox.desktop", "Firefox", "Firefox", "Web Browser", "firefox", "")
 
@@ -174,7 +175,7 @@ def default_browser(monkeypatch, fake_gio):
     """Firefox as the default app for https addresses, as Gio would give it;
     *handler* None: no app is set up for them."""
     from gi.repository import Gio
-    from tuxtalk import app_finder
+    from tuxtalk.apps import app_finder
     state = types.SimpleNamespace(handler=FakeAppInfo(fake_gio.pid, False, fake_gio.launched),
                                   asked=[], xdg_mime="")
 

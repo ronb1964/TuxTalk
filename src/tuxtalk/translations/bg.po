@@ -100,26 +100,26 @@ msgstr "Изтеглянето не може да се разархивира"
 msgid "Done"
 msgstr "Готово"
 
-#: app_match.py
+#: apps/app_match.py
 msgid "Say the full name."
 msgstr "Кажете цялото име."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "{names} and more"
 msgstr "{names} и още"
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Two apps fit: {names}."
 msgstr "Подхождат две приложения: {names}."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Three apps fit: {names}."
 msgstr "Подхождат три приложения: {names}."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Several apps fit: {names}."
 msgstr "Подхождат няколко приложения: {names}."
@@ -3850,20 +3850,20 @@ msgstr "<b>🔔 Изключване на известието за диктов
 msgid "KDE pops a <b>“Remote control session started”</b> notice after every dictation. To switch it off (keep this window open — it stays on top):"
 msgstr "KDE показва известие <b>„Започна сесия за отдалечено управление“</b> след всяка диктовка. За да го изключите (оставете този прозорец отворен, той стои отгоре):"
 
-#: open_app.py
+#: apps/open_app.py
 msgid "Nothing was opened."
 msgstr "Нищо не беше отворено."
 
-#: open_app.py
+#: apps/open_app.py
 #, python-brace-format
 msgid "{name} didn't start. Try opening it from the menu."
 msgstr "{name} не стартира. Опитайте да го отворите от менюто."
 
-#: open_app.py
+#: apps/open_app.py
 msgid "The recording ended with the command."
 msgstr "Записът приключи с командата."
 
-#: open_app.py
+#: apps/open_app.py
 #, python-brace-format
 msgid "Couldn't open {name}"
 msgstr "{name} не може да се отвори"

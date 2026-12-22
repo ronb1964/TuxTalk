@@ -18,7 +18,7 @@ import os
 import signal
 
 from .logger import setup_logger
-from .running_programs import own_pids
+from tuxtalk.apps.running_programs import own_pids
 
 logger = setup_logger(__name__)
 

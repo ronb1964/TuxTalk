@@ -99,7 +99,7 @@ const TuxTalkIface = `
 
 const TuxTalkProxy = Gio.DBusProxy.makeProxyWrapper(TuxTalkIface);
 
-// What TuxTalk's dictation service asks of the extension (app_focus.py):
+// What TuxTalk's dictation service asks of the extension (apps/app_focus.py):
 // "open Firefox" with Firefox open brings its window forward. Served on
 // GNOME Shell's own bus connection, so TuxTalk reaches it at org.gnome.Shell,
 // with or without its tray running.

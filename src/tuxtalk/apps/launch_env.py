@@ -10,7 +10,7 @@ import os
 import sys
 from collections.abc import Mapping
 
-from . import SSL_CERT_FILE_SET_BY_TUXTALK
+from tuxtalk import SSL_CERT_FILE_SET_BY_TUXTALK
 
 # Set by TuxTalk or its launchers, never by the user's desktop.
 _TUXTALK_VARIABLES = (

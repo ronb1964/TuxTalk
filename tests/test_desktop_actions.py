@@ -15,8 +15,9 @@ import pytest
 from conftest import esc
 from desktop_fakes import FakeShell
 from type_at_pause_rig import service_tick_runs
-from tuxtalk import (app_focus, command_notices, command_phrases, desktop_actions, kwin_desktop,
-                     notify, voice_actions)
+from tuxtalk.apps import app_focus
+from tuxtalk import (command_notices, command_phrases, desktop_actions, kwin_desktop, notify,
+                     voice_actions)
 from tuxtalk import recording_state as rs
 from tuxtalk.beeps import READY_BEEP
 from tuxtalk.command_phrases import DesktopRequest

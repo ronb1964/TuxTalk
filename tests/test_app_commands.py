@@ -1,5 +1,5 @@
 """Open apps by voice (TuxTalk Labs): which dictations are an open command."""
-from tuxtalk.app_commands import parse, OpenRequest
+from tuxtalk.apps.app_commands import parse, OpenRequest
 
 
 def test_open_launch_and_start_name_an_app():

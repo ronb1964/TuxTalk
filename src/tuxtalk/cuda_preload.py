@@ -18,7 +18,8 @@ from pathlib import Path
 
 from . import graphics_cards
 from .config import get_data_dir
-from .launch_env import CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK, USERS_CUDA_DEVICES
+from tuxtalk.apps.launch_env import (CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK,
+                                     USERS_CUDA_DEVICES)
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

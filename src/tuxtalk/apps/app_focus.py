@@ -23,11 +23,11 @@ dictation worker, never GTK's thread.
 """
 import os
 
-from . import (compositor_ipc, desktop_detect, gnome_extensions, hyprland_windows,
-               kwin_activate, sway_windows, tiling_windows, x11_activate)
+from tuxtalk import (compositor_ipc, desktop_detect, gnome_extensions, hyprland_windows,
+                     kwin_activate, sway_windows, tiling_windows, x11_activate)
 from .app_finder import AppEntry
-from .extension_helper import EXTENSION_UUID
-from .logger import setup_logger
+from tuxtalk.extension_helper import EXTENSION_UUID
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -73,7 +73,7 @@ def call_extension(method: str, signature: str, args: tuple, timeout: float):
     """Call *method* of TuxTalk's GNOME extension, inside GNOME Shell, and
     return its answer. Raises a D-Bus error with no extension to answer, or
     one from before *method* (UnknownMethod)."""
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
     bus = dbus_calls.session()
     return bus.call_blocking(GNOME_SHELL, EXTENSION_PATH, EXTENSION_INTERFACE, method,
                              signature, args, timeout=timeout)

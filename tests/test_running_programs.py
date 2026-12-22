@@ -1,5 +1,5 @@
 """running_programs: whether this user runs a program, by its name."""
-from tuxtalk import running_programs
+from tuxtalk.apps import running_programs
 
 
 def test_a_program_is_found_by_its_name(tmp_path):

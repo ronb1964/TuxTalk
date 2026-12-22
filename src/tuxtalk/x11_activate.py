@@ -1,5 +1,5 @@
 """Bring an app's window forward on X11 (Xfce, MATE, Cinnamon, LXQt, i3...),
-for "open Firefox" with Firefox already open (app_focus.py).
+for "open Firefox" with Firefox already open (apps/app_focus.py).
 
 The window manager lists the windows it manages on the root window
 (_NET_CLIENT_LIST_STACKING, bottom to top, or else _NET_CLIENT_LIST, oldest

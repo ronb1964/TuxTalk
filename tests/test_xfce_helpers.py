@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from tuxtalk import app_finder, launch_match, xfce_helpers
+from tuxtalk.apps import app_finder, launch_match, xfce_helpers
 
 WEB = "xfce4-web-browser.desktop"
 
@@ -418,7 +418,8 @@ def test_a_web_search_goes_into_the_browser_xfce_starts(xdg, monkeypatch):
     LibreWolf (Xfce's pick) is brought forward and the words go into its new
     tab once its window has the focus."""
     from conftest import FakeClock
-    from tuxtalk import app_focus, focused_window, keyboard_output, web_commands
+    from tuxtalk.apps import app_focus
+    from tuxtalk import focused_window, keyboard_output, web_commands
     from tuxtalk.command_phrases import SearchRequest
     menu = [MenuEntry(WEB, "xfce-open --launch WebBrowser %u"),
             MenuEntry("librewolf.desktop", "/usr/lib/librewolf/librewolf %u")]

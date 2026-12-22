@@ -1,5 +1,5 @@
 """Open apps by voice: "open Firefox" with Firefox already open brings its
-window forward instead of starting a second one (app_focus.py), on KDE,
+window forward instead of starting a second one (apps/app_focus.py), on KDE,
 GNOME and other X11 desktops; anywhere else, or when that fails, TuxTalk
 starts the app.
 
@@ -8,8 +8,9 @@ The desktops are stand-ins (desktop_fakes.py): nothing here touches the real one
 import pytest
 
 from desktop_fakes import FakeShell, set_desktop
-from tuxtalk import app_focus, kwin_activate
-from tuxtalk.app_finder import AppEntry
+from tuxtalk.apps import app_focus
+from tuxtalk import kwin_activate
+from tuxtalk.apps.app_finder import AppEntry
 
 
 def _entry(app_id, name, program, wm_class=""):

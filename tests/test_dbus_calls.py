@@ -122,7 +122,7 @@ def test_one_connection_serves_every_call():
 
 # Where a blocking call may run off GTK's thread in the service, by dotted
 # name: a module's file is found wherever its folder is.
-_CALLERS = ("tuxtalk.app_focus", "tuxtalk.app_launcher",
+_CALLERS = ("tuxtalk.apps.app_focus", "tuxtalk.apps.app_launcher",
             "tuxtalk.focused_window", "tuxtalk.keyboard_layout",
             "tuxtalk.kwin_desktop", "tuxtalk.kwin_focus",
             "tuxtalk.shortcuts.kwin_hotkeys", "tuxtalk.notify",

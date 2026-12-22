@@ -53,7 +53,8 @@ from tuxtalk.pointer import desktop_zoom  # noqa: E402
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (web_links.open_web_page) app_launcher, both after
 # the package is gone.
-from . import app_launcher, dbus_calls  # noqa: E402, F401
+from tuxtalk.apps import app_launcher  # noqa: E402, F401
+from . import dbus_calls  # noqa: E402, F401
 from .home_paths import shell_path, tilde  # noqa: E402
 from .i18n import tr  # noqa: E402
 from .logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402

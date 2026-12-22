@@ -20,7 +20,8 @@ to TIMEOUT_S to answer a call.
 """
 import os
 
-from . import (app_focus, beeps, command_notices, desktop_detect, kwin_desktop, tiling_windows,
+from tuxtalk.apps import app_focus
+from . import (beeps, command_notices, desktop_detect, kwin_desktop, tiling_windows,
                window_actions, x11_desktop)
 from .beeps import READY_BEEP
 from .command_phrases import FRONT_WINDOW_ACTIONS, DesktopRequest

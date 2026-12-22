@@ -11,9 +11,10 @@ import os
 import time
 from typing import NamedTuple
 
-from . import app_finder, app_focus, app_launcher, command_notices, desktop_detect, focused_window
+from tuxtalk.apps import app_finder, app_focus, app_launcher
+from . import command_notices, desktop_detect, focused_window
 from . import keyboard_layout, keyboard_output, output_backends, virtual_keyboard
-from .app_finder import AppEntry
+from tuxtalk.apps.app_finder import AppEntry
 from .command_phrases import AddressRequest, SearchRequest
 from .window_classes import is_browser_class
 

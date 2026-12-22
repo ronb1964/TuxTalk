@@ -42,7 +42,7 @@ is for.
 - **Voice commands:** `voice_actions.py`, with `command_phrases.py` (the one
   parser), `voice_commands.py` (undo, "fix that word", select and move),
   `commands_reference.py` (the table Help shows), and one file per kind of
-  command (`open_app.py`, `window_actions.py`, `desktop_actions.py`,
+  command (`apps/open_app.py`, `window_actions.py`, `desktop_actions.py`,
   `web_commands.py`, `pointer/mouse_grid.py`, `voice_edit.py` and others).
 - **Help:** `help_dialog.py`, with `help/*.txt` (what it says, a file a
   page, in other languages from `translations/help/`, a paragraph at a time,
@@ -88,7 +88,7 @@ is for.
   Parakeet's lean toward Your Words (`parakeet_bias.py`) and its hold to your
   languages' alphabets (`parakeet_alphabets.py`), the AI's requests
   (`ai/cleanup.py`, handed the server that runs it), the spoken commands
-  (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `app_commands.py`,
+  (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `apps/app_commands.py`,
   `pointer/mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
   detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's
   phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,

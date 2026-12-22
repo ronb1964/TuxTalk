@@ -25,7 +25,7 @@ SRC = pathlib.Path(package_files.PACKAGE)
 BRAIN = frozenset({
     "tuxtalk.ai.cleanup",
     "tuxtalk.ai.correction_safety",
-    "tuxtalk.app_commands",
+    "tuxtalk.apps.app_commands",
     "tuxtalk.audio_pieces",
     "tuxtalk.audio_windows",
     "tuxtalk.beeps",

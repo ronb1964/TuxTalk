@@ -12,7 +12,8 @@ import urllib.parse
 import pytest
 from gi.repository import GLib, Gtk
 
-from tuxtalk import app_launcher, help_dialog, problem_report, problem_report_window
+from tuxtalk.apps import app_launcher
+from tuxtalk import help_dialog, problem_report, problem_report_window
 from tuxtalk.config import Settings
 
 # The real one, before the report fixture stands in for it.

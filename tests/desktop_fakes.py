@@ -17,8 +17,9 @@ import pytest
 from gi.repository import Gio, GLib
 
 from gnome_extension_js import run_kwin_script
-from tuxtalk import (app_focus, extension_helper, kwin_activate, kwin_desktop, kwin_windows,
-                     x11_desktop, x11_windows, xcb_ctypes)
+from tuxtalk.apps import app_focus
+from tuxtalk import (extension_helper, kwin_activate, kwin_desktop, kwin_windows, x11_desktop,
+                     x11_windows, xcb_ctypes)
 
 
 def set_desktop(monkeypatch, desktop, session):
@@ -411,7 +412,7 @@ def no_clipboard_history(monkeypatch):
     one on the computer the tests run on would send every paste to wl-copy."""
     monkeypatch.setattr("tuxtalk.gnome_extensions.read_enabled_extensions",
                         lambda timeout=None: [])
-    monkeypatch.setattr("tuxtalk.running_programs.is_running", lambda _name: False)
+    monkeypatch.setattr("tuxtalk.apps.running_programs.is_running", lambda _name: False)
     # Cached for the whole run, and asked of the real wl-copy: a test that
     # left it False would turn the guard off for every test after it.
     monkeypatch.setattr("tuxtalk.clipboard._sensitive_supported", lambda: True)

@@ -237,7 +237,8 @@ def test_report_a_problem_in_a_card_opens_its_window(help_window, monkeypatch):
 def test_a_web_link_opens_in_the_browser(monkeypatch):
     """Help's own Report a problem link opens its window; any other is a web
     page, handed to the browser as TuxTalk starts apps (test_web_links)."""
-    from tuxtalk import app_launcher, help_dialog
+    from tuxtalk.apps import app_launcher
+    from tuxtalk import help_dialog
     handed = []
     monkeypatch.setattr(help_dialog, "_open_report", lambda widget: pytest.fail("opened"))
     monkeypatch.setattr(app_launcher, "open_uri", lambda url: handed.append(url) or True)

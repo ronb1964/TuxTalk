@@ -100,26 +100,26 @@ msgstr "Не удалось распаковать загрузку"
 msgid "Done"
 msgstr "Готово"
 
-#: app_match.py
+#: apps/app_match.py
 msgid "Say the full name."
 msgstr "Скажите полное название."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "{names} and more"
 msgstr "{names} и другие"
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Two apps fit: {names}."
 msgstr "Подходят два приложения: {names}."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Three apps fit: {names}."
 msgstr "Подходят три приложения: {names}."
 
-#: app_match.py
+#: apps/app_match.py
 #, python-brace-format
 msgid "Several apps fit: {names}."
 msgstr "Подходят несколько приложений: {names}."
@@ -3859,20 +3859,20 @@ msgstr "<b>🔔 Отключить уведомление о диктовке</b
 msgid "KDE pops a <b>“Remote control session started”</b> notice after every dictation. To switch it off (keep this window open — it stays on top):"
 msgstr "KDE показывает уведомление <b>«Начат сеанс удалённого управления»</b> после каждой диктовки. Чтобы отключить его (оставьте это окно открытым, оно поверх других):"
 
-#: open_app.py
+#: apps/open_app.py
 msgid "Nothing was opened."
 msgstr "Ничего не открыто."
 
-#: open_app.py
+#: apps/open_app.py
 #, python-brace-format
 msgid "{name} didn't start. Try opening it from the menu."
 msgstr "{name} не запустилось. Попробуйте открыть из меню."
 
-#: open_app.py
+#: apps/open_app.py
 msgid "The recording ended with the command."
 msgstr "Запись завершилась вместе с командой."
 
-#: open_app.py
+#: apps/open_app.py
 #, python-brace-format
 msgid "Couldn't open {name}"
 msgstr "Не удалось открыть {name}"

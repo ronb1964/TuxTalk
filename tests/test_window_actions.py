@@ -15,11 +15,11 @@ import pytest
 from conftest import CHAT_WINDOW, esc
 from desktop_fakes import FakeShell, set_desktop
 from type_at_pause_rig import service_tick_runs
-from tuxtalk import (app_finder, app_focus, app_launcher, app_match, command_phrases, i18n,
-                     kwin_windows, voice_actions, window_actions, x11_windows)
+from tuxtalk.apps import app_finder, app_focus, app_launcher, app_match
+from tuxtalk import command_phrases, i18n, kwin_windows, voice_actions, window_actions, x11_windows
 from tuxtalk import recording_state as rs
-from tuxtalk.app_commands import OpenRequest
-from tuxtalk.app_finder import AppEntry
+from tuxtalk.apps.app_commands import OpenRequest
+from tuxtalk.apps.app_finder import AppEntry
 from tuxtalk.beeps import READY_BEEP
 from tuxtalk.command_phrases import WindowRequest
 

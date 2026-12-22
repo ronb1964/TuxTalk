@@ -8,10 +8,11 @@ from collections.abc import Callable
 
 from tuxtalk.pointer import click_by_name, mouse_grid
 from . import (command_phrases, delivery, desktop_actions, everyday_keys, focused_window,
-               keyboard_output, music_control, open_app, sound_control, system_actions,
-               web_commands, window_actions)
+               keyboard_output, music_control, sound_control, system_actions, web_commands,
+               window_actions)
+from tuxtalk.apps import open_app
 from . import live_settings as live
-from .app_commands import OpenRequest
+from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from .command_phrases import (AddressRequest, DesktopRequest, KeyRequest, MusicRequest,
                               SearchRequest, SoundRequest, SystemRequest, WindowRequest)

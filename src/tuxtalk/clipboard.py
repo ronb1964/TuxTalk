@@ -18,7 +18,7 @@ import subprocess
 import threading
 import time
 
-from . import running_programs
+from tuxtalk.apps import running_programs
 from .clipboard_common import (EMPTY, MAX_SAVED_BYTES, NOTHING, RESTORE_DELAY_S, TEXT_TYPES,
                                UNREADABLE, best_type, time_left)
 from .logger import FailureNotes, setup_logger
@@ -433,7 +433,7 @@ def copy_in_shell(text: str, primary: bool, timeout: float) -> bool:
     can't: none, or one from before SetClipboard, still loaded until the
     next login."""
     import dbus
-    from . import app_focus
+    from tuxtalk.apps import app_focus
     try:
         app_focus.call_extension("SetClipboard", "sb", (text, primary), timeout)
     except dbus.exceptions.DBusException as e:

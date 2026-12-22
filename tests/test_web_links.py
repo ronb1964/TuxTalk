@@ -15,7 +15,8 @@ import pytest
 from gi.repository import Gtk
 
 from gtk_text import widgets
-from tuxtalk import app_launcher, message_box, web_links
+from tuxtalk.apps import app_launcher
+from tuxtalk import message_box, web_links
 
 PAGE = "https://github.com/ronb1964/TuxTalk/discussions"
 

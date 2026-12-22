@@ -1,5 +1,5 @@
 """Bring an app's window forward on KDE, for "open Firefox" with Firefox
-already open (app_focus.py).
+already open (apps/app_focus.py).
 
 KWin offers no D-Bus call to activate a window by its app. A KWin script can:
 it sees every window, and making one the active window does what a click

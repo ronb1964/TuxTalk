@@ -4,7 +4,7 @@ import functools
 import pytest
 
 from tuxtalk import voice_navigation
-from tuxtalk.app_commands import OpenRequest
+from tuxtalk.apps.app_commands import OpenRequest
 from tuxtalk.command_phrases import (
     DESKTOP_ACTIONS, FRONT_WINDOW_ACTIONS, AddressRequest, DesktopRequest, KeyRequest,
     MusicRequest, SearchRequest, SoundRequest, SystemRequest, WindowRequest,

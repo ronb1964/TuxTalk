@@ -120,7 +120,8 @@ def test_preferences_opened_from_the_service_gets_the_users_gdk_backend(monkeypa
     """With no tray, the GNOME extension asks the dictation service to open
     Preferences: it got the service's GDK_BACKEND, and no dropdown opened on
     a click. The user's own comes back, even one the same as the service's."""
-    from tuxtalk import launch_env, service_launcher
+    from tuxtalk.apps import launch_env
+    from tuxtalk import service_launcher
     from tuxtalk.service_dbus import AppInstance
     started = []
     monkeypatch.setattr(service_launcher.subprocess, "Popen",
@@ -135,7 +136,8 @@ def test_preferences_opened_from_the_service_gets_the_users_gdk_backend(monkeypa
 
 
 def test_preferences_from_the_tray_keeps_the_callers_gdk_backend(monkeypatch):
-    from tuxtalk import launch_env, service_launcher
+    from tuxtalk.apps import launch_env
+    from tuxtalk import service_launcher
     started = []
     monkeypatch.setattr(service_launcher.subprocess, "Popen",
                         lambda cmd, env=None: started.append(env))
