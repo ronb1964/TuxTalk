@@ -7,7 +7,8 @@ import types
 import pytest
 from gi.repository import Gtk
 
-from tuxtalk import a11y_switch, startup_notices
+from tuxtalk import a11y_switch
+from tuxtalk.tray import startup_notices
 from tuxtalk.first_run import marker as first_run_marker
 
 
@@ -72,7 +73,8 @@ def test_after_setup_dictation_starts_before_the_question_is_asked(monkeypatch):
     """Asked at setup's end, the question held the dictation service back
     until it was answered; now the service launches first, and the question
     comes on its own later timer. The timers run in the order they're due."""
-    from tuxtalk import menu_cache, tray
+    from tuxtalk import menu_cache
+    from tuxtalk.tray import tray
     timers, happened = [], []
 
     def timeout_add(ms, fn, *args):

@@ -576,7 +576,7 @@ def test_the_interface_is_tuxtalks():
     GNOME and pass every test that runs the extension."""
     import re
     from gnome_extension_js import STAND_INS
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     source = (STAND_INS.parent.parent / "gnome-extension" / "talktype@ronb1964.github.io"
               / "extension.js").read_text()
     declared = _interface(re.search(r"const TuxTalkIface = `(.*?)`;", source, re.S)[1])

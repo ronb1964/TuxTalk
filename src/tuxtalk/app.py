@@ -111,7 +111,7 @@ def _install_signal_handlers():
     signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGALRM})
 
 
-# tuxtalk --toggle/--start/--stop (control.py). The tray normally answers
+# tuxtalk --toggle/--start/--stop (tray/control.py). The tray normally answers
 # them; these serve a service running without a tray, which then owns the
 # D-Bus name itself.
 _service_ready = False
@@ -121,7 +121,7 @@ _waiting_start = None       # control.WaitingStart, made on first use
 
 def _control_in_service(action):
     """A command-line action for a service with no tray; returns its status."""
-    from . import control
+    from tuxtalk.tray import control
     global _waiting_start
     with _ready_lock:
         if not _service_ready:
@@ -187,7 +187,7 @@ def main():
     voice_detector.load()
     # A toggle sent while the model was loading would otherwise start a
     # recording seconds later, out of the blue, when the input loop starts.
-    # One asked for on the command line waits in the tray instead (control.py).
+    # One asked for on the command line waits in the tray instead (tray/control.py).
     service_signals.start_requested.clear()
     service_signals.stop_requested.clear()
     service_signals.started_from_toggle_key.clear()
@@ -295,7 +295,7 @@ def _start_dbus_stand_in(cfg):
     """The service's own D-Bus service, for the GNOME extension when no tray
     runs; None in the normal case, where the tray owns the name."""
     try:
-        from .dbus_service import TuxTalkDBusService
+        from tuxtalk.tray.dbus_service import TuxTalkDBusService
         from .service_dbus import AppInstance
 
         app_instance = AppInstance(cfg, service_signals.start_requested,

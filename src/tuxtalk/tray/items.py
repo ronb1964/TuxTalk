@@ -6,7 +6,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from .i18n import tr  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
 
 
 def themed_icon(*names):

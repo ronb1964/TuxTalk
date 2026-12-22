@@ -5,7 +5,8 @@ so its clicks, Clear History's too, go to items that are gone (issue #72)."""
 
 import pytest
 
-from tuxtalk import config, history, tray, tray_menu
+from tuxtalk import config, history
+from tuxtalk.tray import tray, menu as tray_menu
 
 
 @pytest.fixture

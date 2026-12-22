@@ -11,10 +11,11 @@ import dbus
 import dbus.service
 import dbus.mainloop.glib
 
-from . import desktop_detect, extension_words
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
-from .desktop_identity import is_clipboard_tool_class
-from .logger import setup_logger
+from tuxtalk import desktop_detect
+from . import extension_words
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from tuxtalk.desktop_identity import is_clipboard_tool_class
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -220,7 +221,7 @@ class TuxTalkDBusService(dbus.service.Object):
         if running:
             return running[1]
         if hasattr(self.app, 'config'):
-            from .recommend import effective_device
+            from tuxtalk.recommend import effective_device
             cfg = self.app.config
             return str(effective_device(getattr(cfg, 'model', ''), getattr(cfg, 'device', 'cpu')))
         return 'cpu'
@@ -241,7 +242,7 @@ class TuxTalkDBusService(dbus.service.Object):
         # dict is backward-compatible: extensions ignore what they do not read.
         if hasattr(self.app, 'config'):
             # The GNOME menu's line about what runs, word for word the tray's.
-            from .recommend import engine_line
+            from tuxtalk.recommend import engine_line
             status['engine'] = engine_line(getattr(self.app.config, 'model', ''),
                                            getattr(self.app.config, 'device', 'cpu'),
                                            self.running_engine)
@@ -288,7 +289,7 @@ class TuxTalkDBusService(dbus.service.Object):
 
     @dbus.service.method(DBUS_INTERFACE, in_signature='s', out_signature='s')
     def ControlDictation(self, action: str):
-        """tuxtalk --toggle, --start or --stop (control.py): starts the service
+        """tuxtalk --toggle, --start or --stop (tray/control.py): starts the service
         if needed and keeps the request until its model is loaded. Answered
         here rather than dispatched, as the command prints the status."""
         from .control import ACTIONS
@@ -443,7 +444,7 @@ class TuxTalkDBusService(dbus.service.Object):
             raise dbus.exceptions.DBusException(
                 "Only GNOME Shell may read Recent Dictations",
                 name=f"{DBUS_INTERFACE}.Error.AccessDenied")
-        from .history import get_entries
+        from tuxtalk.history import get_entries
         return get_entries()
 
     def _is_gnome_shell(self, sender) -> bool:
@@ -464,7 +465,7 @@ class TuxTalkDBusService(dbus.service.Object):
     def GetPasteLastHotkey(self):
         """The Paste Last Dictation combo ("" when off), so the GNOME
         extension's Recent Dictations menu can mention it like the tray's."""
-        from . import config
+        from tuxtalk import config
         return desktop_detect.more_shortcut(config.load_config(), "paste_last_hotkey")
 
     @dbus.service.method(DBUS_INTERFACE, sender_keyword='sender')
@@ -479,7 +480,7 @@ class TuxTalkDBusService(dbus.service.Object):
             raise dbus.exceptions.DBusException(
                 "Only GNOME Shell may clear Recent Dictations",
                 name=f"{DBUS_INTERFACE}.Error.AccessDenied")
-        from .history import clear_in_background
+        from tuxtalk.history import clear_in_background
         clear_in_background()
 
     @dbus.service.method(DBUS_INTERFACE)
@@ -494,7 +495,7 @@ class TuxTalkDBusService(dbus.service.Object):
 
     @dbus.service.method(DBUS_INTERFACE, out_signature='b')
     def ShowMenu(self):
-        """Show TuxTalk's menu as a window (menu_window.py). Called when
+        """Show TuxTalk's menu as a window (tray/menu_window.py). Called when
         TuxTalk is opened again while it runs. False when this process has no
         menu window (the dictation service standing in for a missing tray)."""
         if not self._can('show_menu'):
@@ -652,7 +653,7 @@ class TuxTalkDBusService(dbus.service.Object):
             """Check for updates on its own thread, show the result window and
             tell the extension, with a failure reported the same way."""
             try:
-                from . import update_checker
+                from tuxtalk import update_checker
                 result = update_checker.check_for_updates()
 
                 # Show a result window the user dismisses, since the extension's

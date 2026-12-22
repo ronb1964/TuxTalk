@@ -9,7 +9,7 @@ import pytest
 from gi.repository import GLib
 
 from tuxtalk import gnome_extensions
-from tuxtalk.tray import AppIndicator3, DictationTray
+from tuxtalk.tray.tray import AppIndicator3, DictationTray
 
 UUID = "talktype@ronb1964.github.io"
 

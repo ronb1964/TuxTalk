@@ -402,7 +402,7 @@ def test_the_pause_key_says_what_it_did(monkeypatch):
     ("on battery", "Pause Wake Word (waiting: on battery)"),
 ])
 def test_the_tray_item_says_what_a_click_does_and_what_it_does_now(state, label):
-    from tuxtalk.tray_items import wake_item_label
+    from tuxtalk.tray.items import wake_item_label
     assert wake_item_label(state) == label
 
 

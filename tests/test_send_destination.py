@@ -19,8 +19,9 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE, next_recording
 from hotkey_loop_fakes import quick_time
 from stand_ins import held_timers
 from voice_edit_rig import put_back_at_once
-from tuxtalk import (atspi_helper, compositor_focus, dbus_service, focused_window, history,
-                     modifier_hotkeys, send_countdown)
+from tuxtalk import (atspi_helper, compositor_focus, focused_window, history, modifier_hotkeys,
+                     send_countdown)
+from tuxtalk.tray import dbus_service
 from tuxtalk import noted_keys
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live

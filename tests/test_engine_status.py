@@ -8,9 +8,9 @@ import types
 
 import pytest
 
-from tuxtalk.dbus_service import TuxTalkDBusService
+from tuxtalk.tray.dbus_service import TuxTalkDBusService
 from tuxtalk.recommend import engine_status
-from tuxtalk.tray_presets import preset_notice
+from tuxtalk.tray.presets import preset_notice
 from tuxtalk import engine
 
 
@@ -324,14 +324,14 @@ def test_the_dictation_services_status_doesnt_load_the_tray():
     import sys
     script = (
         "import sys, types\n"
-        "from tuxtalk.dbus_service import TuxTalkDBusService\n"
+        "from tuxtalk.tray.dbus_service import TuxTalkDBusService\n"
         "s = TuxTalkDBusService.__new__(TuxTalkDBusService)\n"
         "s.app = types.SimpleNamespace(config=types.SimpleNamespace(model='small', device='cpu'),\n"
         "                              current_preset=lambda: 'custom')\n"
         "s.running_engine, s.claimed_hotkeys, s.wake_state = None, [], 'off'\n"
         "assert s.GetStatus()['engine'] == 'Whisper Small on the processor'\n"
         "assert not [m for m in sys.modules.values()\n"
-        "            if (getattr(m, '__file__', None) or '').endswith('/tray.py')]\n")
+        "            if (getattr(m, '__file__', None) or '').endswith('/tray/tray.py')]\n")
     ran = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
                          timeout=60)
     assert ran.returncode == 0, ran.stderr[-800:]

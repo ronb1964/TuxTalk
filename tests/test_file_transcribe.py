@@ -353,7 +353,7 @@ def test_files_are_transcribed_on_the_card_picked_in_preferences(monkeypatch):
 # --- the menu and the window ------------------------------------------------------------------
 
 def test_the_d_bus_method_opens_the_window():
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     calls = []
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = object()                  # a tray that isn't quitting

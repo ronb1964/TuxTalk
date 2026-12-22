@@ -7,7 +7,8 @@ import types
 
 import pytest
 
-from tuxtalk import appimage_copy, autostart, config, control, desktop_launcher, installation
+from tuxtalk import appimage_copy, autostart, config, desktop_launcher, installation
+from tuxtalk.tray import control
 from places import ROOT, SRC
 
 
@@ -55,7 +56,7 @@ def source_home_with_space(tmp_path, monkeypatch):
 def test_the_tuxtalk_command_starts_the_tray():
     pyproject = config.parse_toml_text((ROOT / "pyproject.toml").read_text())
     scripts = pyproject["tool"]["poetry"]["scripts"]
-    assert scripts == {"tuxtalk": "tuxtalk.tray:main"}
+    assert scripts == {"tuxtalk": "tuxtalk.tray.tray:main"}
 
 
 def test_the_package_carries_the_projects_icon():
@@ -174,7 +175,7 @@ def _entries_starting(source_home, program):
 def _start_tuxtalk_again(monkeypatch):
     """TuxTalk started after its first run, as far as the login and menu
     entries are concerned (the service and update check are left out)."""
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     monkeypatch.setattr(tray.GLib, "timeout_add", lambda *a: None)
     tray._start_normally(types.SimpleNamespace(_auto_start_service=lambda ms: None,
                                                auto_check_for_updates=None), None, None)

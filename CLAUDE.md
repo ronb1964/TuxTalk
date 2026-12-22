@@ -303,7 +303,7 @@ including the model picker on the first-run setup screen.
 
 The recording indicator genuinely does need XWayland (`gtk_window_move()` is
 honoured there and ignored on native Wayland, which centres the window). The
-tray therefore sets it for the dictation service **alone**, in `tray.py`'s
+tray therefore sets it for the dictation service **alone**, in `tray/tray.py`'s
 `_launch_service()`. `tests/test_gdk_backend_scope.py` fails if it is ever set
 globally again.
 
@@ -324,15 +324,15 @@ globally again.
 
 TuxTalk has TWO user interfaces that must stay synchronized:
 
-1. **GTK Tray Icon** (`src/tuxtalk/tray.py`) — For all Linux desktops
+1. **GTK Tray Icon** (`src/tuxtalk/tray/tray.py`) — For all Linux desktops
 2. **GNOME Shell Extension** (`gnome-extension/talktype@ronb1964.github.io/extension.js`) — For GNOME users
 
 **When adding/modifying menu items or features:**
 - Add to BOTH the GTK tray menu AND the GNOME extension menu
 - Keep menu order identical between both
 - If adding a D-Bus method, update:
-  1. `src/tuxtalk/dbus_service.py` — Add the D-Bus method
-  2. `src/tuxtalk/tray.py` — Add method to `TrayAppInstance` class
+  1. `src/tuxtalk/tray/dbus_service.py` — Add the D-Bus method
+  2. `src/tuxtalk/tray/tray.py` — Add method to `TrayAppInstance` class
   3. `gnome-extension/.../extension.js` — Add to D-Bus interface AND menu
 
 **Menu order (must match in both):**

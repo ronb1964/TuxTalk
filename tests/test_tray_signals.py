@@ -7,7 +7,7 @@ stale model indefinitely while the GTK tray shows the new one.
 
 import pytest
 
-from tuxtalk import tray
+from tuxtalk.tray import tray
 from places import ROOT
 
 

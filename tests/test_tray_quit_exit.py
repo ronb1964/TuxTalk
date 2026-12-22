@@ -5,8 +5,8 @@ Gtk.main_quit() from inside one cannot stop the tray's outer loop.
 """
 import types
 
-from tuxtalk import tray as tray_mod
-from tuxtalk import tray_service
+from tuxtalk.tray import tray as tray_mod
+from tuxtalk.tray import service as tray_service
 
 
 def test_leaving_the_main_loop_queues_a_hard_exit(monkeypatch):

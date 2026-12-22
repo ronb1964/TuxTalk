@@ -2,7 +2,7 @@
 
 GNOME Shell refuses to load an extension whose metadata does not list the
 running major version. For TuxTalk that is worse than losing the panel menu:
-tray.py's _check_tray_visibility() sees the extension as absent and activates
+tray/tray.py's _check_tray_visibility() sees the extension as absent and activates
 the GTK AyatanaAppIndicator tray instead — which stock GNOME has no host for.
 The user ends up with no icon at all, and no way to reach Preferences or Quit.
 """

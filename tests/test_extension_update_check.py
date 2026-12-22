@@ -6,8 +6,9 @@ import time
 import dbus.lowlevel
 import pytest
 
-from tuxtalk import dbus_service, update_checker
-from tuxtalk.dbus_service import TuxTalkDBusService
+from tuxtalk.tray import dbus_service
+from tuxtalk import update_checker
+from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
 
 @pytest.mark.parametrize("app, extension, window", [

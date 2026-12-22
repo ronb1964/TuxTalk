@@ -8,8 +8,8 @@ import types
 
 import pytest
 
-from tuxtalk import tray_menu
-from tuxtalk.tray_menu import TrayMenu
+from tuxtalk.tray import menu as tray_menu
+from tuxtalk.tray.menu import TrayMenu
 
 
 @pytest.fixture(autouse=True)

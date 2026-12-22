@@ -732,7 +732,8 @@ def help_pages(monkeypatch):
 @pytest.fixture
 def tray_menu(monkeypatch):
     """The tray's menu as built from default settings, without starting a tray."""
-    from tuxtalk import config, tray, tray_menu
+    from tuxtalk import config
+    from tuxtalk.tray import tray, menu as tray_menu
     monkeypatch.setattr(config, "load_config", config.Settings)
     menu = tray_menu.TrayMenu(tray.DictationTray.__new__(tray.DictationTray)).widget
     yield menu
@@ -808,9 +809,10 @@ def tray_main(monkeypatch):
     run(first_run=True); *welcome* stands in for the welcome screens."""
     import sys
     import dbus.mainloop.glib
-    from tuxtalk import (autostart, control, cuda_download, cuda_helper, desktop_identity,
-                         desktop_launcher, extension_helper, rename_migration, service_launcher,
-                         settings_backup, tray, ui_style, update_install, ydotoold_leftovers)
+    from tuxtalk import (autostart, cuda_download, cuda_helper, desktop_identity, desktop_launcher,
+                         extension_helper, rename_migration, service_launcher, settings_backup,
+                         ui_style, update_install, ydotoold_leftovers)
+    from tuxtalk.tray import control, tray
     from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
     from tuxtalk.shortcuts import gnome_keybindings
     done = _Steps()
@@ -891,7 +893,7 @@ def service_main(monkeypatch):
     from tuxtalk import (app, config, custom_words, desktop_identity, gtk_loop, input_backends,
                          model_helper, ui_style, virtual_keyboard)
     from tuxtalk.pointer import desktop_zoom
-    import tuxtalk.dbus_service
+    import tuxtalk.tray.dbus_service
     from tuxtalk.sound import audio_duck
     done = _Steps()
 
@@ -945,7 +947,7 @@ def service_main(monkeypatch):
     monkeypatch.setattr(virtual_keyboard, "start", lambda: None)
     monkeypatch.setattr(audio_duck, "restore_left_over", lambda: None)
     monkeypatch.setattr(desktop_zoom, "restore_left_over", step("puts back a zoom left on"))
-    monkeypatch.setattr(tuxtalk.dbus_service, "TuxTalkDBusService", Bus)
+    monkeypatch.setattr(tuxtalk.tray.dbus_service, "TuxTalkDBusService", Bus)
     monkeypatch.setattr(app, "create_recording_indicator", Indicator)
     monkeypatch.setattr(gtk_loop, "start", step("starts the GTK loop"))
     monkeypatch.setattr(gtk_loop, "call", on_gtk_thread)

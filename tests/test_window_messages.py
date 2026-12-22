@@ -117,7 +117,7 @@ def test_hyprland_tells_the_focused_windows_frame_with_its_address(monkeypatch):
 # --- the tray keeps the latest report ------------------------------------------------------
 
 def test_the_tray_caches_the_geometry(monkeypatch):
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service.FocusReport("kwrite", "4", ""))
     svc = dbus_service.TuxTalkDBusService.__new__(dbus_service.TuxTalkDBusService)
     dbus_service.TuxTalkDBusService.SetFocusedWindowGeometry(svc, "1,2,3,4|DP-6|0,0,10,10")
@@ -230,7 +230,7 @@ class _FakeBus:
 def test_the_service_holding_the_name_reads_its_own_cache(monkeypatch):
     """Calling its own bus name from the GTK thread would wait out the timeout
     every time the indicator follows a window."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     bus = _FakeBus(":1.5")
     monkeypatch.setattr(dbus_calls, "session", lambda: bus)
     monkeypatch.setattr(dbus_service, "_exporting_as", ":1.5")
@@ -241,7 +241,7 @@ def test_the_service_holding_the_name_reads_its_own_cache(monkeypatch):
 
 
 def test_the_tray_is_asked_when_it_holds_the_name(monkeypatch):
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     bus = _FakeBus(":1.2")
     monkeypatch.setattr(dbus_calls, "session", lambda: bus)
     monkeypatch.setattr(dbus_service, "_exporting_as", ":1.5")

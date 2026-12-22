@@ -15,8 +15,8 @@ gi.require_version("AyatanaAppIndicator3", "0.1")
 from gi.repository import GLib, Gtk  # noqa: E402
 from gi.repository import AyatanaAppIndicator3 as AppIndicator3  # noqa: E402
 
-from .logger import setup_logger  # noqa: E402
-from .message_box import show_message  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.message_box import show_message  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -49,8 +49,8 @@ class ServiceLifecycle:
             if self.onboarding_in_progress:
                 logger.info("Onboarding in progress - refusing to auto-start service")
                 return False
-            from .service_launcher import (QUIT_WAIT_S, pre_rename_service_pids,
-                                           stop_dictation_service)
+            from tuxtalk.service_launcher import (QUIT_WAIT_S, pre_rename_service_pids,
+                                                  stop_dictation_service)
             old = pre_rename_service_pids()
             if old and waited < 30:
                 if waited == 0:
@@ -86,7 +86,7 @@ class ServiceLifecycle:
                          "Restart the computer, then open TuxTalk again.")
             self.quit_app(None)
             return False
-        from .service_launcher import end_in_background, find_service_pids
+        from tuxtalk.service_launcher import end_in_background, find_service_pids
         end_in_background(service_gone, find_service_pids())
 
     def _drop_pending_launches(self):
@@ -101,7 +101,7 @@ class ServiceLifecycle:
         """Launch the dictation service subprocess (see service_launcher)."""
         # Delegated so the tray and Preferences start the service identically,
         # including its GDK_BACKEND (see service_launcher for why it matters).
-        from .service_launcher import launch_dictation_service
+        from tuxtalk.service_launcher import launch_dictation_service
 
         proc = launch_dictation_service()
         if proc is not None:
@@ -135,7 +135,7 @@ class ServiceLifecycle:
         self._dictation_on = False
         self._drop_pending_launches()
         self._waiting_start.take()          # a --start waiting for the model is off too
-        from .service_launcher import end_in_background, find_service_pids
+        from tuxtalk.service_launcher import end_in_background, find_service_pids
         end_in_background(self._after_stop, find_service_pids())
         logger.info("Asked the dictation service to stop")
 
@@ -191,7 +191,7 @@ class ServiceLifecycle:
             self._restart_pending = True
             self._pending_starts_dictation |= starts_dictation
             return
-        from .service_launcher import end_in_background, find_service_pids
+        from tuxtalk.service_launcher import end_in_background, find_service_pids
         pids = find_service_pids()
         if not pids and not starts_dictation:
             logger.info("Restart: no dictation service runs; the next one reads the settings")
@@ -233,7 +233,7 @@ class ServiceLifecycle:
         Returns False so it can be scheduled with GLib.idle_add."""
         if self._quitting:
             return False        # an update that went in after Quit: stay quit
-        from . import installation, update_install
+        from tuxtalk import installation, update_install
         # A self-managed AppImage was just swapped in place at APPIMAGE_PATH;
         # packages are started through their /usr/bin launcher.
         target = (installation.APPIMAGE_PATH
@@ -259,7 +259,7 @@ class ServiceLifecycle:
         if self._quitting:
             return False
         self._hide_for_quit()
-        from .service_launcher import end_in_background, find_service_pids
+        from tuxtalk.service_launcher import end_in_background, find_service_pids
         end_in_background(self._finish_quit, find_service_pids())
         return False  # one-shot when scheduled through GLib
 
@@ -290,7 +290,7 @@ class ServiceLifecycle:
             logger.info("Uninstall already asked, or quitting; ignoring the request")
             return False
         self._uninstalling = True
-        from . import uninstall
+        from tuxtalk import uninstall
         try:
             done = uninstall.run(uninstall.TrayParts(
                 stop=self._stop_taking_actions, resume=self._resume_after_uninstall,
@@ -392,6 +392,6 @@ class ServiceLifecycle:
 
     def _copying(self) -> bool:
         """Whether a copy into ~/AppImages is under way."""
-        from . import appimage_copy
+        from tuxtalk import appimage_copy
         install = self._install_thread
         return appimage_copy.copying() or bool(install and install.is_alive())

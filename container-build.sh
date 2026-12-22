@@ -474,7 +474,7 @@ if ! LD_BIND_NOW=1 "${HERE}/usr/bin/python3" -I -S -c "" >/dev/null 2>&1; then
 fi
 # GDK_BACKEND is deliberately NOT exported here. The recording indicator needs
 # XWayland to position itself, but the tray sets that for the dictation service
-# alone (tray.py _launch_service). Setting it for the whole app breaks every GTK3
+# alone (tray/tray.py _launch_service). Setting it for the whole app breaks every GTK3
 # dropdown: under XWayland a combo popup does not latch open on a plain click, so
 # the first-run model picker and all Preferences combos become unusable.
 # Disable HuggingFace XET downloads - they bypass progress tracking

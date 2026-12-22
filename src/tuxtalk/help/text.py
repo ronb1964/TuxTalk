@@ -120,7 +120,7 @@ def _uninstall_text(is_flatpak):
         return tr("Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
                   "io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"
                   "software center.")
-    from tuxtalk.control import own_command
+    from tuxtalk.tray.control import own_command
     command = GLib.markup_escape_text(own_command())
     return tr("<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
               "everything it set up: the program, the hotkey helper and the typing permission,\n"
@@ -252,10 +252,10 @@ def _values():
                      "(find <b>TuxTalk</b> under Applications)") if is_flatpak
                   else tr("<b>Preferences → Dictation</b>"))
 
-    # A desktop shortcut or script can run the toggle itself (control.py).
+    # A desktop shortcut or script can run the toggle itself (tray/control.py).
     shortcut_line = ""
     if not is_flatpak:
-        from tuxtalk.control import shortcut_command
+        from tuxtalk.tray.control import shortcut_command
         shortcut_line = "\n\n" + tr(
             "### Your own shortcut\nA desktop shortcut or script can run "
             "<tt>{command}</tt> (or --start, --stop). "

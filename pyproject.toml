@@ -40,7 +40,7 @@ text2num = "^3.1"
 # GPU (RTX 4070 SUPER). Removing it cut the packaged size by ~170 MB (.deb 302 MB → 133 MB).
 
 [tool.poetry.scripts]
-tuxtalk = "tuxtalk.tray:main"
+tuxtalk = "tuxtalk.tray.tray:main"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.4.1"

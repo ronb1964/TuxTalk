@@ -189,7 +189,8 @@ def test_the_tray_asks_again_when_preferences_is_starting_or_closing(monkeypatch
     """Its Preferences process was alive with no pid to signal: the click
     (Your Stats, say) was logged as "still opening" and lost."""
     import types
-    from tuxtalk import service_launcher, tray
+    from tuxtalk import service_launcher
+    from tuxtalk.tray import tray
     launched = []
     t = tray.DictationTray.__new__(tray.DictationTray)
     t.preferences_process = types.SimpleNamespace(poll=lambda: None)   # alive

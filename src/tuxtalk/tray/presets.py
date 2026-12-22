@@ -1,9 +1,9 @@
 """Performance presets: Recommended, Lightest and Battery saver for this
 computer, and applying one (with the Vulkan setup and downloads it needs), a
-mixin of tray.DictationTray. The menu's radio items are tray_menu.py's."""
-from . import language_limit, recommend
-from .i18n import tr
-from .logger import setup_logger
+mixin of tray.DictationTray. The menu's radio items are tray/menu.py's."""
+from tuxtalk import language_limit, recommend
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -14,7 +14,7 @@ def preset_notice(model, device, gpu_offered):
     It says where the model really runs and, if that's the processor on a
     computer with a usable graphics chip, how to move it there.
     """
-    from .recommend import engine_line, engine_status
+    from tuxtalk.recommend import engine_line, engine_status
     text = f"{engine_line(model, device)}."
     if engine_status(model, device)[1].startswith("CPU") and gpu_offered:
         text += " " + tr("To use your graphics card, set the Device to Vulkan in Preferences.")
@@ -25,7 +25,7 @@ def _gpu_offered():
     """Whether this computer is offered the graphics chip (Vulkan), for the
     preset's notice; False when that can't be told."""
     try:
-        from . import whisper_vulkan
+        from tuxtalk import whisper_vulkan
         return whisper_vulkan.is_offered()
     except Exception as e:
         logger.info(f"Couldn't tell whether the graphics chip is offered: {e}")
@@ -35,7 +35,7 @@ def _gpu_offered():
 def current_presets():
     """The Performance presets for this computer and the languages dictated
     in (recommend.py)."""
-    from .config import load_config
+    from tuxtalk.config import load_config
     cfg = load_config()
     return recommend.presets(language_limit.dictated(cfg), recommend.detect_hardware(cfg))
 
@@ -43,7 +43,7 @@ def current_presets():
 def preset_in_use() -> str:
     """Id of the preset the settings match, or 'custom'."""
     try:
-        from . import config, recommend
+        from tuxtalk import config, recommend
         return recommend.match_preset(config.load_config(), current_presets())
     except Exception as e:
         logger.warning(f"Could not tell which preset is in use: {e}")
@@ -99,7 +99,7 @@ class Presets:
                 self.menu.put_dot_back()
                 return
             cfg = self._save_preset(preset, *setup)
-            from .notify import notify
+            from tuxtalk.notify import notify
             logger.info(f"Applied performance preset: {preset.label} "
                         f"({cfg.model} on {cfg.device})")
             notify(tr("Performance: {preset}").format(preset=preset.label),
@@ -115,11 +115,11 @@ class Presets:
         """(model, device) *preset* runs with once its files are here: the
         processor's when the graphics chip lost the speed check. None when the
         Vulkan setup or a download was cancelled or failed."""
-        from .config import load_config
-        from .model_helper import download_model_files, is_model_cached_fast
+        from tuxtalk.config import load_config
+        from tuxtalk.model_helper import download_model_files, is_model_cached_fast
         model, device = preset.model, preset.device
         if device == "vulkan":
-            from .vulkan_setup_dialogs import ensure_files, run_speed_check
+            from tuxtalk.vulkan_setup_dialogs import ensure_files, run_speed_check
             if not ensure_files(None, model, confirm=True):
                 return None
             if not run_speed_check(None, model):
@@ -140,7 +140,7 @@ class Presets:
         Leaving Battery saver puts back the settings it changed (the 2-minute
         auto-stop) to their defaults, unless the user has since chosen their
         own in Preferences."""
-        from .config import defaults, load_config, save_changes
+        from tuxtalk.config import defaults, load_config, save_changes
         changes = {"model": model, "device": device, **dict(preset.extras)}
         if not preset.extras:
             cfg = load_config()

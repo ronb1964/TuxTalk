@@ -53,7 +53,7 @@ modules:
   # Tray icon library: libayatana-appindicator (flathub shared-modules) — provides
   # the AyatanaAppIndicator3 typelib the runtime lacks (also builds
   # libdbusmenu/ayatana-ido/libayatana-indicator/intltool). This is exactly what
-  # tray.py requires unguarded, matching the AppImage/.deb/.rpm dependency.
+  # tray/tray.py requires unguarded, matching the AppImage/.deb/.rpm dependency.
   - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
 
   # Python ML/audio stack for the runtime's Python 3.13 (mechanism proven in the
@@ -65,7 +65,7 @@ modules:
       build-args:
         - --share=network
     build-commands:
-      # dbus-python provides the `dbus` module used by dbus_service.py (tray <->
+      # dbus-python provides the `dbus` module used by tray/dbus_service.py (tray <->
       # service <-> GNOME extension). It is a system package on host installs but
       # must be bundled here (builds against the SDK's libdbus + glib).
       - pip3 install --prefix=/app --no-warn-script-location

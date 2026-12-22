@@ -197,7 +197,7 @@ def test_the_hint_text():
 
 
 def test_the_tray_tells_the_extension_the_key(monkeypatch):
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(paste_last_hotkey="Ctrl+Super+P"))
     assert dbus_service.TuxTalkDBusService.GetPasteLastHotkey(object()) == "Ctrl+Super+P"
 
@@ -209,7 +209,7 @@ def test_the_tray_menu_line_really_appears(monkeypatch):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import tray_menu
+    from tuxtalk.tray import menu as tray_menu
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(paste_last_hotkey="Ctrl+Alt+P"))
     monkeypatch.setattr(history, "get_entries", lambda: ["Hello there."])
     fake = types.SimpleNamespace(_history_entry_submenu=lambda text, i: Gtk.Menu(),

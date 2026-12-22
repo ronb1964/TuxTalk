@@ -1,4 +1,4 @@
-"""tuxtalk --toggle, --start and --stop (control.py, GitHub Discussion #12).
+"""tuxtalk --toggle, --start and --stop (tray/control.py, GitHub Discussion #12).
 
 People bind a desktop shortcut to the command. It must work whether TuxTalk
 is running or not, and a request sent while the speech model loads must wait
@@ -14,8 +14,8 @@ import types
 
 import pytest
 
-from tuxtalk import control
-from tuxtalk.control import WaitingStart, act_now, parse_action
+from tuxtalk.tray import control
+from tuxtalk.tray.control import WaitingStart, act_now, parse_action
 from tuxtalk import recording_state as rs
 from tuxtalk import service_signals
 from places import ROOT, SRC
@@ -203,7 +203,8 @@ def test_report_exit_codes(capsys):
 @pytest.fixture
 def tray_ns(monkeypatch):
     """A tray with just what control() and service_ready() use."""
-    from tuxtalk import service_launcher, tray
+    from tuxtalk import service_launcher
+    from tuxtalk.tray import tray
     services = {4242}
     monkeypatch.setattr(service_launcher, "read_ready_pid", lambda: None)
     signals = []
@@ -297,7 +298,7 @@ def test_a_tray_started_after_the_service_reads_its_ready_file(tray_ns, monkeypa
 
 
 def test_the_tray_forgets_readiness_when_the_service_stops(monkeypatch):
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     t = types.SimpleNamespace(
         _last_service_state=True, dbus_service=None, _ready_pid=4242,
         _last_scan=float("-inf"), is_service_running=lambda scan=True: False,
@@ -312,7 +313,7 @@ def test_the_tray_forgets_readiness_when_the_service_stops(monkeypatch):
 def test_the_command_runs_before_the_tray_takes_its_lock(monkeypatch):
     """With TuxTalk running, `tuxtalk --toggle` asks it and exits; taking the
     lock first would only show "TuxTalk is already running"."""
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
 
     class Asked(Exception):
         pass
@@ -337,7 +338,7 @@ def test_the_command_runs_before_the_tray_takes_its_lock(monkeypatch):
     (None, "stop", 0),                  # nothing running: nothing to stop
 ])
 def test_run_command_line_exits_when_it_is_done(monkeypatch, status, action, code):
-    from tuxtalk import tray_instance
+    from tuxtalk.tray import instance as tray_instance
     monkeypatch.setattr(control, "ask_running", lambda a, tray_starting: status)
     with pytest.raises(SystemExit) as e:
         tray_instance.run_command_line(action)
@@ -345,7 +346,7 @@ def test_run_command_line_exits_when_it_is_done(monkeypatch, status, action, cod
 
 
 def test_run_command_line_returns_to_start_tuxtalk(monkeypatch):
-    from tuxtalk import tray_instance
+    from tuxtalk.tray import instance as tray_instance
     monkeypatch.setattr(control, "ask_running", lambda a, tray_starting: None)
     tray_instance.run_command_line("toggle")        # returns: main() goes on to start TuxTalk
 
@@ -353,7 +354,8 @@ def test_run_command_line_returns_to_start_tuxtalk(monkeypatch):
 def test_tray_lock_held(monkeypatch, tmp_path):
     """Only a lock someone holds now counts: not a file left by a tray that
     has exited."""
-    from tuxtalk import single_instance, tray_instance
+    from tuxtalk import single_instance
+    from tuxtalk.tray import instance as tray_instance
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     assert tray_instance.tray_starting() is False          # no tray ever started here
     path = tmp_path / "talktype-tray.lock"
@@ -369,7 +371,7 @@ def test_tray_lock_held(monkeypatch, tmp_path):
 # ---------- D-Bus ----------
 
 def make_service(app):
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     s = TuxTalkDBusService.__new__(TuxTalkDBusService)    # no real bus
     s.app = app
     return s
@@ -393,7 +395,7 @@ def test_uninstall_or_a_window_while_quitting_says_it_failed(monkeypatch, method
     """Refused quietly, tuxtalk --uninstall exited 0 with nothing removed,
     and --open as if the window had opened."""
     import dbus
-    from tuxtalk import dbus_service, tray_instance
+    from tuxtalk.tray import dbus_service, instance as tray_instance
     monkeypatch.setattr(dbus_service.GLib, "idle_add", lambda f, *a: pytest.fail("ran"))
     app = types.SimpleNamespace(quitting=True, uninstall=lambda: None)
     s = make_service(app)
@@ -411,7 +413,7 @@ def test_uninstall_or_a_window_while_quitting_says_it_failed(monkeypatch, method
 
 
 def test_notify_service_ready_reaches_the_tray(monkeypatch):
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service.GLib, "idle_add", lambda f, *a: f(*a))
     got = []
     make_service(types.SimpleNamespace(service_ready=got.append)).NotifyServiceReady(4242)

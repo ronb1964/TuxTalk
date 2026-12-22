@@ -15,7 +15,8 @@ import types
 import pytest
 
 from shell_stubs import recorders, stub
-from tuxtalk import control, secure_input, uninstall
+from tuxtalk.tray import control
+from tuxtalk import secure_input, uninstall
 from places import ROOT
 
 
@@ -911,7 +912,7 @@ def test_a_second_uninstall_request_while_asking_opens_no_second_question(monkey
     tuxtalk --uninstall beside it) once stacked a second question inside
     the first one's dialog loop, and neither could close."""
     import types
-    from tuxtalk import tray as tray_mod
+    from tuxtalk.tray import tray as tray_mod
     t = types.SimpleNamespace(_uninstalling=False, _quitting=False, _stop_taking_actions=None,
                               _resume_after_uninstall=None, _shut_down_for_uninstall=None,
                               _preferences_open=None, _leave_main_loop=lambda: None)
@@ -966,7 +967,7 @@ def test_a_tuxtalk_that_cant_uninstall_says_so():
     tuxtalk --uninstall took that as done (review of 0.17)."""
     import types
     import dbus
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     svc = TuxTalkDBusService.__new__(TuxTalkDBusService)
     svc.app = types.SimpleNamespace()
     with pytest.raises(dbus.exceptions.DBusException) as refused:
@@ -975,7 +976,8 @@ def test_a_tuxtalk_that_cant_uninstall_says_so():
 
 
 def test_the_command_line_uninstalls_itself_when_the_running_one_cant(monkeypatch, tmp_path):
-    from tuxtalk import single_instance, tray_instance
+    from tuxtalk import single_instance
+    from tuxtalk.tray import instance as tray_instance
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(control, "open_in_running", lambda name, tray_starting: False)
     ran = []

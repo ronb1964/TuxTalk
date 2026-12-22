@@ -60,7 +60,7 @@ def test_closing_the_welcome_quits_and_says_how_to_finish(tray_main, monkeypatch
 def test_a_bug_in_the_trays_start_is_logged_with_where_it_broke(tray_main, monkeypatch, caplog):
     """One line with the error's text and no traceback left nothing to find
     the bug by; dictation still starts."""
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
 
     def broken(*a, **k):
         raise KeyError("model")

@@ -5,7 +5,7 @@ skipped the GNOME extension there had no way to reach Preferences, Transcribe
 a File or Quit, and opening TuxTalk again said to look for a tray icon that
 doesn't exist. Now:
   * the setup screen ticks the extension when there's no tray, and says why;
-  * opening TuxTalk again shows its menu as a window (menu_window.py);
+  * opening TuxTalk again shows its menu as a window (tray/menu_window.py);
   * the launcher has right-click shortcuts (tuxtalk --open NAME / --quit).
 """
 import re
@@ -13,7 +13,8 @@ import types
 
 import pytest
 
-from tuxtalk import control, desktop_detect, desktop_launcher, extension_helper, installation
+from tuxtalk.tray import control
+from tuxtalk import desktop_detect, desktop_launcher, extension_helper, installation
 from places import ROOT
 
 
@@ -39,7 +40,7 @@ def test_open_and_toggle_dont_mix():
 
 def test_every_open_name_has_a_tray_action():
     """The tray must know every window the command line can name."""
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     opened = []
 
     def opens(window):
@@ -246,7 +247,7 @@ def _fake_tray(running=True):
 
 
 def _menu_window(**kw):
-    from tuxtalk.menu_window import MenuWindow
+    from tuxtalk.tray.menu_window import MenuWindow
     tray = _fake_tray(kw.pop("running", True))
     win = MenuWindow(tray, **kw)
     return tray, win
@@ -300,7 +301,7 @@ def test_the_switch_stays_off_while_dictation_stops(monkeypatch):
     """Stopping waits for what's still being typed: the switch doesn't flip
     back on meanwhile (a second click sent a second stop), and once the
     service is gone, or a while has passed, it shows the truth again."""
-    from tuxtalk import menu_window
+    from tuxtalk.tray import menu_window
     now = [100.0]
     monkeypatch.setattr(menu_window, "monotonic", lambda: now[0])
     tray, win = _menu_window(running=True)
@@ -358,7 +359,8 @@ def test_menu_window_after_installing_the_extension_says_log_out():
 def test_opening_a_popup_again_lets_the_last_one_go(monkeypatch):
     """Each opening builds a new menu: the old ones stayed alive until the
     window closed."""
-    from tuxtalk import config, tray, tray_menu
+    from tuxtalk import config
+    from tuxtalk.tray import tray, menu as tray_menu
     monkeypatch.setattr(config, "load_config", config.Settings)
     owner = tray.DictationTray.__new__(tray.DictationTray)
     fake, win = _menu_window()
@@ -380,7 +382,8 @@ def test_menu_window_performance_is_the_tray_menus(monkeypatch):
     """The window's Performance popup lists what the tray's submenu does, with
     the dot on the same preset; opening it applies nothing, choosing a preset
     applies that one, and Custom opens Preferences."""
-    from tuxtalk import config, tray, tray_menu
+    from tuxtalk import config
+    from tuxtalk.tray import tray, menu as tray_menu
     monkeypatch.setattr(config, "load_config", config.Settings)
     applied, opened = [], []
     owner = tray.DictationTray.__new__(tray.DictationTray)

@@ -42,7 +42,7 @@ class TestAccelerators:
 class TestTheTrayRelaysThem:
     @pytest.fixture
     def svc(self):
-        from tuxtalk.dbus_service import TuxTalkDBusService
+        from tuxtalk.tray.dbus_service import TuxTalkDBusService
         s = TuxTalkDBusService.__new__(TuxTalkDBusService)  # no real bus
         s.claimed_hotkeys = []
         s.sent = []

@@ -208,7 +208,7 @@ def _confirm_and_restart(dialog, button):
     if resp != Gtk.ResponseType.OK:
         return
     # Mark onboarding complete BEFORE rebooting. The reboot happens here,
-    # inside the dialog, so the normal completion path in tray.py (which
+    # inside the dialog, so the normal completion path in tray/tray.py (which
     # calls mark_first_run_complete after this dialog returns) never runs
     # — without this the machine reboots mid-completion and the next
     # launch starts onboarding all over again.

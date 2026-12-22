@@ -254,7 +254,7 @@ def _tray_noticing(service_running):
     """The tray's check after it saw the service stop (a crash or a SIGKILL
     skips the service's own exit hook), with the service *service_running*
     again by then or not."""
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     stub = types.SimpleNamespace(is_service_running=lambda: service_running)
     released = tray.DictationTray._release_desktop_hotkeys(stub)
     if released:

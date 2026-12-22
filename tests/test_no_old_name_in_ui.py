@@ -32,14 +32,14 @@ ALLOWED_EXACT = {
     # The ydotoold unit a TalkType wrote, which 0.18 removes.
     "ydotoold_leftovers.py": {"(TalkType keystroke injection)"},
     # An old TalkType tray that would not quit: its menu still says TalkType.
-    "tray_instance.py": {
+    "tray/instance.py": {
         "An older TalkType is still running",
         "TuxTalk is the new name for TalkType, and only one of them can run at a "
         "time. Click the TalkType microphone icon in the system tray, choose Quit "
         "TalkType, then start TuxTalk again.",
     },
     # The one-time notice after an old TalkType install is converted.
-    "startup_notices.py": {
+    "tray/startup_notices.py": {
         "TalkType is now TuxTalk",
         "Why the change: another company owns the name TalkType for dictation software.",
         # An old TalkType Flatpak was stopped: its uninstall needs its real ID.

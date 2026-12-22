@@ -517,7 +517,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
         // 'off', 'listening', or why it waits.
         this._wakeState = 'off';
         // English text -> the desktop's language, from the tray (GetStatus
-        // 'words', extension_words.py); empty in English or from an older tray.
+        // 'words', tray/extension_words.py); empty in English or from an older tray.
         this._words = {};
         // [item, English text] for the menu's fixed items, relabelled when the
         // words arrive.
@@ -774,7 +774,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     }
 
     _buildMenu() {
-        // The same items, in the same order, as the tray's menu (tray_menu.py).
+        // The same items, in the same order, as the tray's menu (tray/menu.py).
         this._serviceItem = new PopupMenu.PopupSwitchMenuItem('Dictation on/off', false);
         this._fixedLabels.push([this._serviceItem, 'Dictation on/off']);
         this._updatingToggle = false;

@@ -53,7 +53,7 @@ def _tray_reports(monkeypatch):
     the GNOME extension do (the class, the id and the frame in one call; with
     no id, as the extension of 0.18 did: the class, then the frame), and
     asked the way the dictation service asks it."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service.FocusReport())
     monkeypatch.setattr(dbus_service, "_clipboard_tool_focused", False)
     service = object.__new__(dbus_service.TuxTalkDBusService)
@@ -119,7 +119,7 @@ def test_the_extension_of_0_18_never_pairs_a_class_with_the_last_windows_frame(m
     frame. A look in between got the new class with the old window's frame."""
     report = _tray_reports(monkeypatch)
     report("4183", "kwrite", KWRITE_MAXIMIZED)
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     service = object.__new__(dbus_service.TuxTalkDBusService)
     dbus_service.TuxTalkDBusService.SetFocusedWindowClass(service, "firefox")
     monkeypatch.setattr(compositor_focus, "focused_frame", lambda: None)

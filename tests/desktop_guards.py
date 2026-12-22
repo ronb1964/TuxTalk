@@ -142,7 +142,7 @@ def _no_real_tuxtalk(monkeypatch):
     the single-instance lock opened the menu on the developer's desktop;
     --toggle could even start a recording. Tests of control pass a fake bus.
     """
-    from tuxtalk import control
+    from tuxtalk.tray import control
 
     def _refuse():
         raise RuntimeError("tests must not talk to the running TuxTalk")

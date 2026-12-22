@@ -71,7 +71,7 @@ def reported(timeout: float = TRAY_TIMEOUT_S):
     frame is "x,y,w,h|output|ox,oy,ow,oh" (window_geometry.parse_reported)."""
     import dbus
     from . import dbus_calls
-    from . import dbus_service
+    from tuxtalk.tray import dbus_service
     try:
         bus = dbus_calls.session()
         owner = bus.call_blocking("org.freedesktop.DBus", "/org/freedesktop/DBus",

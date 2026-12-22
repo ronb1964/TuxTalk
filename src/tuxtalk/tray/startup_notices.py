@@ -15,13 +15,13 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from tuxtalk.ai import download as ai_download  # noqa: E402
-from . import (__version__, a11y_switch, config, desktop_detect, extension_helper,  # noqa: E402
-               gnome_extensions, rename_migration, update_install)
+from tuxtalk import (__version__, a11y_switch, config, desktop_detect,  # noqa: E402
+                     extension_helper, gnome_extensions, rename_migration, update_install)
 from tuxtalk.help import whats_new
 from tuxtalk.first_run import marker as first_run_marker
-from .i18n import tr  # noqa: E402
-from .logger import setup_logger  # noqa: E402
-from .message_box import show_message  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.message_box import show_message  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -105,9 +105,9 @@ def handle_old_talktype_flatpak(stop=None, notify=None):
     """Stop an old TalkType Flatpak and say so; runs off the main thread, so
     the notice is handed to the main loop."""
     if stop is None:
-        from .service_launcher import stop_old_talktype_flatpak as stop
+        from tuxtalk.service_launcher import stop_old_talktype_flatpak as stop
     if notify is None:
-        from .notify import notify as _notify
+        from tuxtalk.notify import notify as _notify
 
         def notify(title, body):
             def show():
@@ -395,7 +395,7 @@ def _offer_chosen_ai_model_once(restart_service):
                           keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     with open(marker, "w"):
         pass
-    from .download_progress_dialog import download_chosen_ai_model
+    from tuxtalk.download_progress_dialog import download_chosen_ai_model
     if answer == Gtk.ResponseType.OK and download_chosen_ai_model():
         logger.info(f"Downloaded {model.name}; restarting the service onto it")
         restart_service()

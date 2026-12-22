@@ -82,7 +82,7 @@ class TestTheScript:
         """Otherwise the hint is wrong until the user switches windows once.
         Class, which window and where go in one call: sent apart, a look
         between the calls paired one window's class with the next one's id."""
-        from tuxtalk import dbus_service
+        from tuxtalk.tray import dbus_service
         calls = run_kwin_script(K.build_script(), f"""
             workspace.activeWindow = {KWRITE};
             load();

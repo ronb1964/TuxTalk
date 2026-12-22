@@ -6,7 +6,8 @@ import types
 import pytest
 from gi.repository import GLib
 
-from tuxtalk import a11y_switch, startup_notices
+from tuxtalk import a11y_switch
+from tuxtalk.tray import startup_notices
 from places import ROOT
 
 

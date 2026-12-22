@@ -435,7 +435,7 @@ class SystemTab(Tab):
         closes once the uninstall goes ahead."""
         if not self._settle_unapplied_changes():
             return
-        from tuxtalk import control
+        from tuxtalk.tray import control
         try:
             if control.open_in_running("uninstall"):
                 return

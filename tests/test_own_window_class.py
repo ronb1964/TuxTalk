@@ -17,8 +17,8 @@ import subprocess
 
 import pytest
 
-from tuxtalk import (clipboard, compositor_focus, dbus_service, desktop_identity,
-                     focused_window)
+from tuxtalk import clipboard, compositor_focus, desktop_identity, focused_window
+from tuxtalk.tray import dbus_service
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output

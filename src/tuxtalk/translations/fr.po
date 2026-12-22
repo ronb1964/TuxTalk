@@ -675,7 +675,7 @@ msgstr "Sélectionner et se déplacer à la voix"
 msgid "Apps, windows, keys and the mouse by voice"
 msgstr "Applications, fenêtres, touches et souris à la voix"
 
-#: commands_reference.py menu_window.py prefs/prefs.py
+#: commands_reference.py tray/menu_window.py prefs/prefs.py
 msgid "Dictation"
 msgstr "Dictée"
 
@@ -2182,7 +2182,7 @@ msgstr "Elle peut reformuler, raccourcir, corriger la grammaire ou les majuscule
 msgid "Don't explain this again"
 msgstr "Ne plus expliquer ceci"
 
-#: explain.py startup_notices.py
+#: explain.py tray/startup_notices.py
 msgid "Got it"
 msgstr "Compris"
 
@@ -2251,154 +2251,154 @@ msgstr "L'extension n'a pas pu être installée ou activée"
 msgid "Installation failed:"
 msgstr "Échec de l'installation :"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "Dictation on/off"
 msgstr "Dictée activée/désactivée"
 
-#: extension_words.py tray_menu.py
+#: tray/extension_words.py tray/menu.py
 msgid "Pause Wake Word"
 msgstr "Mettre en pause le mot d'activation"
 
-#: extension_words.py tray_items.py
+#: tray/extension_words.py tray/items.py
 msgid "Resume Wake Word (paused)"
 msgstr "Reprendre le mot d'activation (en pause)"
 
-#: extension_words.py tray_items.py
+#: tray/extension_words.py tray/items.py
 msgid "Pause Wake Word (listening)"
 msgstr "Mettre en pause le mot d'activation (à l'écoute)"
 
-#: extension_words.py tray_items.py
+#: tray/extension_words.py tray/items.py
 #, python-brace-format
 msgid "Pause Wake Word (waiting: {state})"
 msgstr "Mettre en pause le mot d'activation (en attente : {state})"
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Recent Dictations"
 msgstr "Dictées récentes"
 
-#: extension_words.py menu_window.py prefs/words.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py prefs/words.py tray/menu.py
 msgid "Fix a Word..."
 msgstr "Corriger un mot..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Transcribe a File..."
 msgstr "Transcrire un fichier..."
 
-#: extension_words.py tray_menu.py
+#: tray/extension_words.py tray/menu.py
 msgid "Loading the speech model..."
 msgstr "Chargement du modèle vocal..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Performance"
 msgstr "Performances"
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Preferences..."
 msgstr "Préférences..."
 
-#: extension_words.py menu_window.py first_run/setup_complete_dialog.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py first_run/setup_complete_dialog.py tray/menu.py
 msgid "Voice Commands..."
 msgstr "Commandes vocales..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Your Stats..."
 msgstr "Vos statistiques..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Help..."
 msgstr "Aide..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "About TuxTalk..."
 msgstr "À propos de TuxTalk..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Check for Updates..."
 msgstr "Rechercher des mises à jour..."
 
-#: extension_words.py prefs/system_check.py
+#: tray/extension_words.py prefs/system_check.py
 msgid "Checking..."
 msgstr "Vérification..."
 
-#: extension_words.py menu_window.py tray_menu.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Restart Service"
 msgstr "Redémarrer le service"
 
-#: extension_words.py menu_window.py tray_menu.py first_run/welcome_dialog.py
+#: tray/extension_words.py tray/menu_window.py tray/menu.py first_run/welcome_dialog.py
 msgid "Quit TuxTalk"
 msgstr "Quitter TuxTalk"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk Not Running"
 msgstr "TuxTalk n'est pas lancé"
 
-#: extension_words.py tray_menu.py
+#: tray/extension_words.py tray/menu.py
 msgid "No dictations yet"
 msgstr "Aucune dictée pour l'instant"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "Click one to copy it, then press Ctrl+V"
 msgstr "Cliquez sur une dictée pour la copier, puis appuyez sur Ctrl+V"
 
-#: extension_words.py history.py
+#: tray/extension_words.py history.py
 #, python-brace-format
 msgid "{hotkey} types the newest one again"
 msgstr "{hotkey} retape la plus récente"
 
-#: extension_words.py tray_menu.py
+#: tray/extension_words.py tray/menu.py
 msgid "Clear History"
 msgstr "Effacer l'historique"
 
-#: extension_words.py tray_menu.py
+#: tray/extension_words.py tray/menu.py
 msgid "Custom (opens Preferences)"
 msgstr "Personnalisé (ouvre les préférences)"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "Update TuxTalk to use presets"
 msgstr "Mettez TuxTalk à jour pour utiliser les préréglages"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "Checking for TuxTalk updates"
 msgstr "Recherche de mises à jour de TuxTalk"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "The result shows in a moment."
 msgstr "Le résultat s'affiche dans un instant."
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk update check failed"
 msgstr "La recherche de mises à jour de TuxTalk a échoué"
 
-#: extension_words.py sound/portaudio_setup.py prefs/system.py uinput_helper.py
+#: tray/extension_words.py sound/portaudio_setup.py prefs/system.py uinput_helper.py
 #: update_ui.py
 msgid "Unknown error"
 msgstr "Erreur inconnue"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk extension update available"
 msgstr "Mise à jour de l'extension TuxTalk disponible"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "After updating TuxTalk, open Preferences → System, click Check for Updates, then Update Extension, and log out and back in."
 msgstr "Après la mise à jour de TuxTalk, ouvrez Préférences → Système, cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension, et fermez et rouvrez votre session."
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "Opening Preferences → System: click Check for Updates, then Update Extension."
 msgstr "Ouverture de Préférences → Système : cliquez sur Rechercher des mises à jour, puis sur Mettre à jour l'extension."
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk, recording"
 msgstr "TuxTalk, enregistrement en cours"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk, dictation on, wake word waiting"
 msgstr "TuxTalk, dictée activée, mot d'activation en attente"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk, dictation off"
 msgstr "TuxTalk, dictée désactivée"
 
-#: extension_words.py
+#: tray/extension_words.py
 msgid "TuxTalk, dictation on"
 msgstr "TuxTalk, dictée activée"
 
@@ -3516,31 +3516,31 @@ msgstr "La zone des mots ne peut pas s'afficher ici : elle a besoin de XWayland
 msgid "Live text"
 msgstr "Zone des mots"
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "TuxTalk's GNOME extension is installed. After you log out and back in, TuxTalk's menu is in the top bar."
 msgstr "L'extension GNOME de TuxTalk est installée. Après vous être déconnecté et reconnecté, le menu de TuxTalk est dans la barre du haut."
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "This desktop has no system tray, so this window is TuxTalk's menu. Open TuxTalk from your apps to bring it back."
 msgstr "Ce bureau n'a pas de zone de notification, cette fenêtre est donc le menu de TuxTalk. Ouvrez TuxTalk depuis vos applis pour la retrouver."
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "Turn the dictation service on or off"
 msgstr "Activer ou couper le service de dictée"
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "Add TuxTalk to the Top Bar..."
 msgstr "Ajouter TuxTalk à la barre du haut..."
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "Opens Preferences → System, where Install Extension puts TuxTalk's menu in GNOME's top bar"
 msgstr "Ouvre Préférences → Système, où Installer l'extension met le menu de TuxTalk dans la barre du haut de GNOME"
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "Dictation is off"
 msgstr "La dictée est coupée"
 
-#: menu_window.py
+#: tray/menu_window.py
 msgid "Dictation is on"
 msgstr "La dictée est active"
 
@@ -4204,7 +4204,7 @@ msgstr ""
 "\n"
 "Tout fonctionne sur cet ordinateur. Votre dictée n'est jamais envoyée nulle part."
 
-#: prefs/ai.py prefs/text.py startup_notices.py
+#: prefs/ai.py prefs/text.py tray/startup_notices.py
 msgid "Download"
 msgstr "Télécharger"
 
@@ -4717,7 +4717,7 @@ msgstr "{key} ne peut pas être votre touche à maintenir"
 msgid "{key} can't be your toggle key"
 msgstr "{key} ne peut pas être votre touche marche/arrêt"
 
-#: prefs/dictation.py startup_notices.py
+#: prefs/dictation.py tray/startup_notices.py
 msgid "off"
 msgstr "aucun"
 
@@ -4764,7 +4764,7 @@ msgstr "Elle peut encore se terminer toute seule. Sinon, mettez-le à jour plus 
 msgid "The hotkey helper wasn't updated"
 msgstr "L'assistant de raccourcis n'a pas été mis à jour"
 
-#: prefs/dictation.py prefs/text.py startup_notices.py update_offers.py
+#: prefs/dictation.py prefs/text.py tray/startup_notices.py update_offers.py
 msgid "Not Now"
 msgstr "Pas maintenant"
 
@@ -7994,7 +7994,7 @@ msgstr "Rapport"
 msgid "Open a GitHub Issue"
 msgstr "Ouvrir un ticket GitHub"
 
-#: help/problem_report_window.py tray_menu.py
+#: help/problem_report_window.py tray/menu.py
 msgid "Copy"
 msgstr "Copier"
 
@@ -8793,104 +8793,104 @@ msgstr ""
 msgid "Next, try a first dictation in a practice box"
 msgstr "Ensuite, essayer une première dictée dans une zone d'entraînement"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Stopped the old TalkType Flatpak"
 msgstr "L'ancien Flatpak TalkType a été arrêté"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "It was running next to TuxTalk, its new name, so everything you said would be typed twice. You can uninstall it from your software center, or with: flatpak uninstall io.github.ronb1964.TalkType"
 msgstr "Il tournait à côté de TuxTalk, son nouveau nom, et tout ce que vous disiez aurait été tapé deux fois. Vous pouvez le désinstaller depuis votre logithèque, ou avec : flatpak uninstall io.github.ronb1964.TalkType"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Let dictation fit into your sentences?"
 msgstr "Accorder la dictée à vos phrases ?"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "TuxTalk can match capitals and spaces to the text around your cursor, so dictating into the middle of a sentence doesn't start with a capital. To see that text in most apps, it needs your desktop's accessibility switch on, the one screen readers use. It stays on until you turn it off in Preferences → Text → Fine-tuning. Apps use a little more memory with it on."
 msgstr "TuxTalk peut accorder majuscules et espaces au texte autour de votre curseur, pour qu'une dictée au milieu d'une phrase ne commence pas par une majuscule. Pour voir ce texte dans la plupart des applis, il faut activer l'accessibilité de votre bureau, celle qu'utilisent les lecteurs d'écran. Elle reste active jusqu'à ce que vous la coupiez dans Préférences → Texte → Réglages fins. Les applis utilisent un peu plus de mémoire quand elle est active."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Turned on"
 msgstr "Activé"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Dictation now fits the sentence in apps that share the text around the cursor, like KDE and GNOME apps, Firefox, Chrome and Claude Desktop. An app that was already open may need to be closed and opened once, and Chrome and apps built on it always do. Anywhere else, dictation types as before."
 msgstr "La dictée s'accorde maintenant à la phrase dans les applis qui partagent le texte autour du curseur, comme les applis KDE et GNOME, Firefox, Chrome et Claude Desktop. Une appli déjà ouverte devra peut-être être fermée et rouverte une fois ; Chrome et les applis bâties dessus le doivent toujours. Partout ailleurs, la dictée tape comme avant."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid " On GNOME it also needs TuxTalk's GNOME extension, which tells TuxTalk which app you're in: {step}"
 msgstr " Sous GNOME, il faut aussi l'extension GNOME de TuxTalk, qui lui dit dans quelle appli vous êtes : {step}"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Dictation can't fit the sentence yet"
 msgstr "La dictée ne peut pas encore s'accorder à la phrase"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid "TuxTalk's GNOME extension is {state}, and on GNOME it's how TuxTalk knows which app you're in, so dictating into the middle of a sentence still starts with a capital and ends with a period. {step}"
 msgstr "L'extension GNOME de TuxTalk est {state}, et sous GNOME c'est par elle que TuxTalk sait dans quelle appli vous êtes : une dictée au milieu d'une phrase commence donc encore par une majuscule et finit par un point. {step}"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "not installed"
 msgstr "non installée"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Install it in Preferences → System → Show system check → Install Extension, then log out and back in."
 msgstr "Installez-la dans Préférences → Système → Afficher la vérification du système → Installer l'extension, puis déconnectez-vous et reconnectez-vous."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Turn it on in the Extensions app, then log out and back in."
 msgstr "Activez-la dans l'appli Extensions, puis déconnectez-vous et reconnectez-vous."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "off, like all your extensions"
 msgstr "désactivée, comme toutes vos extensions"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Switch extensions on in the Extensions app, then log out and back in."
 msgstr "Activez les extensions dans l'appli Extensions, puis déconnectez-vous et reconnectez-vous."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "not working, often after a GNOME upgrade"
 msgstr "en panne, souvent après une mise à niveau de GNOME"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Install it again in Preferences → System → Show system check: Uninstall Extension, then Install Extension, then log out and back in. Preferences → System → Check for Updates may also have a newer one."
 msgstr "Réinstallez-la dans Préférences → Système → Afficher la vérification du système : Désinstaller l'extension, puis Installer l'extension, puis déconnectez-vous et reconnectez-vous. Préférences → Système → Rechercher des mises à jour en a peut-être aussi une plus récente."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Your distribution installed it: an update of its package may fix it. Or install TuxTalk's own copy, which GNOME uses in its place: Preferences → System → Show system check → Install Extension, then log out and back in."
 msgstr "Votre distribution l'a installée : une mise à jour de son paquet peut la réparer. Ou installez la copie de TuxTalk, que GNOME utilise à sa place : Préférences → Système → Afficher la vérification du système → Installer l'extension, puis déconnectez-vous et reconnectez-vous."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid "It needs GNOME {version} or newer, so on this GNOME dictation types as it always did. In a GNOME on Xorg session TuxTalk can tell which app you're in without it."
 msgstr "Elle demande GNOME {version} ou plus récent, donc sur ce GNOME la dictée tape comme toujours. Dans une session GNOME sur Xorg, TuxTalk sait sans elle dans quelle appli vous êtes."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "not made for this version of GNOME"
 msgstr "pas faite pour cette version de GNOME"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid "GNOME before version {version} can't run it. On a newer GNOME, Preferences → System → Check for Updates may have a newer one; then log out and back in."
 msgstr "GNOME avant la version {version} ne peut pas la faire tourner. Sur un GNOME plus récent, Préférences → Système → Rechercher des mises à jour en a peut-être une plus récente ; puis déconnectez-vous et reconnectez-vous."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid "GNOME before version {version} can't run it. On a newer GNOME, an update of your distribution's package may have a newer one, or install TuxTalk's own copy, which GNOME uses in its place: Preferences → System → Show system check → Install Extension, then log out and back in."
 msgstr "GNOME avant la version {version} ne peut pas la faire tourner. Sur un GNOME plus récent, une mise à jour du paquet de votre distribution en a peut-être une plus récente ; ou installez la copie de TuxTalk, que GNOME utilise à sa place : Préférences → Système → Afficher la vérification du système → Installer l'extension, puis déconnectez-vous et reconnectez-vous."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Turn On"
 msgstr "Activer"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Update Complete!"
 msgstr "Mise à jour terminée !"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid ""
 "TuxTalk has been updated to <b>v{version}</b>\n"
@@ -8901,11 +8901,11 @@ msgstr ""
 "\n"
 "La mise à jour s'est installée automatiquement et TuxTalk a redémarré avec la nouvelle version."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "A better AI for TuxTalk"
 msgstr "Une meilleure IA pour TuxTalk"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid ""
 "TuxTalk's AI now uses a bigger model that keeps your meaning far better when it fixes a self-correction or rewrites your text. It's a one-time download of {size}, and the old model is deleted afterwards. It needs about {memory} of memory while it's on.\n"
@@ -8916,11 +8916,11 @@ msgstr ""
 "\n"
 "D'ici là, celui que vous avez continue de marcher. Plus tard, c'est dans Préférences, Texte."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "A lighter AI for this computer"
 msgstr "Une IA plus légère pour cet ordinateur"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 #, python-brace-format
 msgid ""
 "TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this computer, and it can slow dictation down. A smaller model needs about {memory}, though it makes more mistakes when it rewrites text. It's a one-time download of {size}, and the larger model is deleted afterwards.\n"
@@ -8931,15 +8931,15 @@ msgstr ""
 "\n"
 "D'ici là, celui que vous avez continue de marcher. Plus tard, c'est le bouton Télécharger dans Préférences, Texte. Pour garder le plus grand, choisissez-le dans Réglages fins, Modèle d'IA."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "TalkType is now TuxTalk"
 msgstr "TalkType s'appelle maintenant TuxTalk"
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Same app, new name. Your settings, models, snippets and stats all came across. Look for TuxTalk in your app menu from now on."
 msgstr "Même appli, nouveau nom. Vos réglages, modèles, extraits et statistiques ont tous suivi. Cherchez désormais TuxTalk dans votre menu d'applis."
 
-#: startup_notices.py
+#: tray/startup_notices.py
 msgid "Why the change: another company owns the name TalkType for dictation software."
 msgstr "Pourquoi ce changement : une autre société possède le nom TalkType pour les logiciels de dictée."
 
@@ -9260,67 +9260,67 @@ msgstr "Enregistrer d'abord le texte ?"
 msgid "Don't Save"
 msgstr "Ne pas enregistrer"
 
-#: tray.py
+#: tray/tray.py
 msgid "TuxTalk: Stopped"
 msgstr "TuxTalk : arrêté"
 
-#: tray.py
+#: tray/tray.py
 msgid "TuxTalk: Active, wake word waiting"
 msgstr "TuxTalk : actif, mot d'activation en attente"
 
-#: tray.py
+#: tray/tray.py
 msgid "TuxTalk: Active"
 msgstr "TuxTalk : actif"
 
-#: tray.py
+#: tray/tray.py
 msgid "TuxTalk setup isn't finished"
 msgstr "La configuration de TuxTalk n'est pas terminée"
 
-#: tray.py
+#: tray/tray.py
 msgid "Open TuxTalk again to finish setting it up."
 msgstr "Rouvrez TuxTalk pour terminer sa configuration."
 
-#: tray_instance.py
+#: tray/instance.py
 msgid "An older TalkType is still running"
 msgstr "Un ancien TalkType tourne encore"
 
-#: tray_instance.py
+#: tray/instance.py
 msgid "TuxTalk is the new name for TalkType, and only one of them can run at a time. Click the TalkType microphone icon in the system tray, choose Quit TalkType, then start TuxTalk again."
 msgstr "TuxTalk est le nouveau nom de TalkType, et un seul des deux peut tourner à la fois. Cliquez sur l'icône du microphone de TalkType dans la zone de notification, choisissez Quit TalkType, puis relancez TuxTalk."
 
-#: tray_instance.py
+#: tray/instance.py
 msgid "TuxTalk is already running"
 msgstr "TuxTalk est déjà lancé"
 
-#: tray_instance.py
+#: tray/instance.py
 msgid "Look for its microphone icon in the system tray. Its menu has Preferences, Help and Quit TuxTalk."
 msgstr "Cherchez l'icône du microphone dans la zone de notification. Son menu contient Préférences, Aide et Quitter TuxTalk."
 
-#: tray_items.py
+#: tray/items.py
 msgid "Turn Dictation On"
 msgstr "Activer la dictée"
 
-#: tray_items.py
+#: tray/items.py
 msgid "Turn Dictation Off"
 msgstr "Désactiver la dictée"
 
-#: tray_menu.py
+#: tray/menu.py
 msgid "Speech model: unknown"
 msgstr "Modèle vocal : inconnu"
 
-#: tray_menu.py
+#: tray/menu.py
 msgid "Hover to read one, click it to copy, then press Ctrl+V"
 msgstr "Survolez une dictée pour la lire, cliquez pour la copier, puis appuyez sur Ctrl+V"
 
-#: tray_presets.py
+#: tray/presets.py
 msgid "To use your graphics card, set the Device to Vulkan in Preferences."
 msgstr "Pour utiliser votre carte graphique, réglez l'appareil sur Vulkan dans les préférences."
 
-#: tray_presets.py
+#: tray/presets.py
 msgid "Restarting service..."
 msgstr "Redémarrage du service..."
 
-#: tray_presets.py
+#: tray/presets.py
 #, python-brace-format
 msgid "Performance: {preset}"
 msgstr "Performances : {preset}"

@@ -15,7 +15,8 @@ import textwrap
 
 import pytest
 
-from tuxtalk import service_launcher, single_instance, tray_instance
+from tuxtalk import service_launcher, single_instance
+from tuxtalk.tray import instance as tray_instance
 
 
 @pytest.fixture

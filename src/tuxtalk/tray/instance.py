@@ -6,9 +6,9 @@ import os
 import signal
 import sys
 
-from . import single_instance
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import single_instance
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -42,7 +42,7 @@ def _give_way_or_exit(lockfile):
     shows its menu and this one exits; one that won't may be quitting (it
     refuses to while it waits for its dictation service to finish typing),
     so its lock is waited for before saying it runs."""
-    from .service_launcher import QUIT_WAIT_S, pre_rename_tray_pids
+    from tuxtalk.service_launcher import QUIT_WAIT_S, pre_rename_tray_pids
     old_trays = pre_rename_tray_pids()
     if old_trays:
         logger.info(f"Stopping the pre-0.15.0 tray (PID {old_trays}) so TuxTalk can start")
@@ -116,7 +116,7 @@ def open_from_command_line(name):
         sys.exit(0)
     if name == "uninstall":
         # Nothing to start first: this process does it on its own.
-        from . import uninstall  # GTK and most of TuxTalk: loaded only to uninstall
+        from tuxtalk import uninstall  # GTK and most of TuxTalk: loaded only to uninstall
         sys.exit(0 if uninstall.run() else 1)
     print("Starting TuxTalk.")
 
@@ -137,7 +137,7 @@ def _show_already_running(older_talktype):
     """Tell the user why no second tray appears; started from a menu, nothing
     else would show."""
     from gi.repository import Gtk
-    from .message_box import show_message
+    from tuxtalk.message_box import show_message
     heading, body = already_running_message(older_talktype)
     logger.info(f"Not starting: {heading}")
     try:

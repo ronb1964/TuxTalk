@@ -9,8 +9,8 @@ import types
 import pytest
 
 from tuxtalk import recommend as r
-from tuxtalk import tray as tray_mod
-from tuxtalk import tray_menu, tray_presets
+from tuxtalk.tray import tray as tray_mod
+from tuxtalk.tray import menu as tray_menu, presets as tray_presets
 
 NVIDIA = r.Hardware("NVIDIA GeForce RTX 4070 SUPER", has_nvidia=True)
 
@@ -172,7 +172,7 @@ def test_current_preset_uses_match_preset(env):
 
 
 def test_dbus_exposes_presets_and_the_active_one():
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     svc = TuxTalkDBusService.__new__(TuxTalkDBusService)
     svc.running_engine = None
     svc.wake_state = "off"
@@ -248,7 +248,7 @@ def test_choosing_the_active_preset_again_changes_nothing(env, monkeypatch):
 
 
 def test_dbus_presets_failure_is_an_empty_list_not_an_error(caplog):
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     svc = TuxTalkDBusService.__new__(TuxTalkDBusService)
 
     def broken():

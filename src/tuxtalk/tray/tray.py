@@ -1,7 +1,7 @@
 """The tray process: the tray icon, watching the dictation service, the
 windows the menu opens, the D-Bus calls the GNOME extension and Preferences
-make, and the process's start (main). The menu itself is tray_menu.py's,
-starting and stopping the service tray_service.py's."""
+make, and the process's start (main). The menu itself is tray/menu.py's,
+starting and stopping the service tray/service.py's."""
 import os
 import signal
 
@@ -18,14 +18,15 @@ import threading
 import sys
 import time
 import warnings
-from .i18n import tr
-from .logger import setup_logger
-from . import menu_cache, startup_notices, tray_instance, ui_style, update_offers, update_ui
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk import menu_cache, ui_style, update_offers, update_ui
+from . import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
 from tuxtalk.help import whats_new
-from .tray_menu import TrayMenu, copy_dictation
-from .tray_presets import Presets
-from .tray_service import ServiceLifecycle
+from .menu import TrayMenu, copy_dictation
+from .presets import Presets
+from .service import ServiceLifecycle
 
 # The tray menu's icons need Gtk.ImageMenuItem: AppIndicator sends only its
 # image to the desktop. It is deprecated but stays in GTK3, so its warnings
@@ -110,7 +111,7 @@ class DictationTray(ServiceLifecycle, Presets):
         # Track onboarding state - service should not start during onboarding
         self.onboarding_in_progress = False
 
-        # tuxtalk --toggle/--start/--stop (control.py): the PID of the service
+        # tuxtalk --toggle/--start/--stop (tray/control.py): the PID of the service
         # that said it's ready, and a recording asked for before then.
         from .control import WaitingStart
         self._ready_pid = None
@@ -148,7 +149,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """On GNOME, hide or show the tray icon as the extension turns on or
         off while TuxTalk runs: started at login before Shell had loaded the
         extension, the icon stayed beside the extension's, two menus (#66)."""
-        from . import desktop_detect, extension_helper, gnome_extensions
+        from tuxtalk import desktop_detect, extension_helper, gnome_extensions
         if os.environ.get('DEV_MODE') == '1' or not desktop_detect.is_gnome():
             return
         gnome_extensions.watch_state(extension_helper.EXTENSION_UUID, self._on_extension_state)
@@ -178,7 +179,7 @@ class DictationTray(ServiceLifecycle, Presets):
 
         # Check if GNOME extension is enabled
         try:
-            from . import extension_helper
+            from tuxtalk import extension_helper
             if extension_helper.is_extension_enabled():
                 logger.info("GNOME extension is enabled - hiding GTK tray")
                 return False
@@ -195,7 +196,7 @@ class DictationTray(ServiceLifecycle, Presets):
             return
 
         try:
-            from .tray_dbus_app import TrayAppInstance
+            from .dbus_app import TrayAppInstance
             app_instance = TrayAppInstance(self)
             self.dbus_service = TuxTalkDBusService(app_instance)
             logger.info("D-Bus service initialized")
@@ -212,7 +213,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """Load the KWin focus reporter on KDE. Never fatal."""
         self._kwin_focus_started = False
         try:
-            from . import kwin_focus
+            from tuxtalk import kwin_focus
 
             if not kwin_focus.should_provide():
                 return
@@ -225,7 +226,7 @@ class DictationTray(ServiceLifecycle, Presets):
         if not getattr(self, "_kwin_focus_started", False):
             return
         try:
-            from . import kwin_focus
+            from tuxtalk import kwin_focus
 
             kwin_focus.stop(kwin_focus.session_bus())
         except Exception as e:      # the quit goes on; the next start unloads it first
@@ -250,7 +251,7 @@ class DictationTray(ServiceLifecycle, Presets):
             return False
         # Slow path: scan /proc to find an existing service process
         # (handles case where service started before tray, e.g., at boot)
-        from .service_launcher import find_service_pids
+        from tuxtalk.service_launcher import find_service_pids
         pids = find_service_pids()
         if pids:
             self._service_pid = pids[0]
@@ -265,7 +266,7 @@ class DictationTray(ServiceLifecycle, Presets):
         false match isn't cosmetic: it signals an unrelated process. The rule
         lives in service_launcher so this, Quit and the hotkey test all agree.
         """
-        from .service_launcher import is_service_pid
+        from tuxtalk.service_launcher import is_service_pid
         return is_service_pid(pid)
 
     def update_icon_status(self, is_running, wake_state="off"):
@@ -359,14 +360,14 @@ class DictationTray(ServiceLifecycle, Presets):
         self.update_menu_display()
         self.indicator.set_menu(menu)
 
-    # ----- tuxtalk --toggle / --start / --stop (control.py) -----
+    # ----- tuxtalk --toggle / --start / --stop (tray/control.py) -----
 
     def _ready_service_pid(self):
         """The service's PID once it has said it's ready, else None. Checked
         against /proc: a report from a service since stopped counts for nothing.
         A tray started after the service missed the report; the service's
         ready file covers that."""
-        from .service_launcher import read_ready_pid
+        from tuxtalk.service_launcher import read_ready_pid
         for pid in (self._ready_pid, read_ready_pid()):
             if pid and self._check_pid_is_service(pid):
                 return pid
@@ -451,7 +452,7 @@ class DictationTray(ServiceLifecycle, Presets):
         """
         if self.is_service_running():
             return None
-        from .service_launcher import find_service_pids, release_desktop_hotkeys
+        from tuxtalk.service_launcher import find_service_pids, release_desktop_hotkeys
 
         def release_unless_claimed():
             if not find_service_pids():
@@ -499,7 +500,7 @@ class DictationTray(ServiceLifecycle, Presets):
                 # Still starting, or closing: a new one brings the starting
                 # window forward on *tab*, or opens once the closing one has
                 # gone (prefs._acquire_prefs_singleton). Doing nothing lost the click.
-            from .service_launcher import launch_preferences
+            from tuxtalk.service_launcher import launch_preferences
             self.preferences_process = launch_preferences(tab)
             logger.info("Opened preferences" + (f" ({tab} tab)" if tab else ""))
         except Exception as e:
@@ -508,21 +509,21 @@ class DictationTray(ServiceLifecycle, Presets):
     def open_transcribe_window(self, _=None):
         """Open Transcribe a File (transcribe_window.py), its own process."""
         try:
-            from .service_launcher import launch_transcribe_window
+            from tuxtalk.service_launcher import launch_transcribe_window
             launch_transcribe_window()
         except Exception as e:
             logger.error(f"Failed to open Transcribe a File: {e}")
         return False
 
     def show_menu_window(self, _=None):
-        """TuxTalk's menu as a window (menu_window.py): what opening TuxTalk
+        """TuxTalk's menu as a window (tray/menu_window.py): what opening TuxTalk
         again from the app list shows. On plain GNOME without the extension
         there's no tray, so this is the only menu there is."""
         try:
             if self._menu_window is not None:
                 self._menu_window.present()
                 return False
-            from . import desktop_detect, extension_helper
+            from tuxtalk import desktop_detect, extension_helper
             from .menu_window import MenuWindow
             extension_on = extension_helper.is_extension_enabled()
             no_tray = not extension_on and not desktop_detect.tray_host_available()
@@ -561,7 +562,7 @@ class DictationTray(ServiceLifecycle, Presets):
         if self._quitting:
             return False
         try:
-            from . import desktop_detect, extension_helper
+            from tuxtalk import desktop_detect, extension_helper
             if extension_helper.is_extension_enabled() or desktop_detect.tray_host_available():
                 return False
             logger.info("No system tray and no extension running: showing the menu window")
@@ -624,7 +625,7 @@ class DictationTray(ServiceLifecycle, Presets):
         Also reached from the GNOME extension over D-Bus (FixWordInDictation).
         The fix is saved as a custom voice command; see vocabulary.py.
         """
-        from .fix_word_dialog import show_fix_word_dialog
+        from tuxtalk.fix_word_dialog import show_fix_word_dialog
         show_fix_word_dialog(index, copy_text=copy_dictation)
         return False  # one-shot when scheduled through GLib.idle_add
 
@@ -633,7 +634,7 @@ def main():
     """The tray process: what comes before the tray (the command line, the
     single-instance lock, an old install adopted), the tray, then first-run
     setup or the dictation service, and GTK's main loop."""
-    from . import desktop_identity
+    from tuxtalk import desktop_identity
     desktop_identity.apply()        # TuxTalk's icon on its windows, not KDE's generic one
     ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     command, open_window = _handle_command_line()
@@ -651,23 +652,23 @@ def main():
     # dictation twice. Checked on a thread so a slow flatpak never delays the tray.
     threading.Thread(target=startup_notices.handle_old_talktype_flatpak, daemon=True).start()
     _adopt_old_install()
-    from . import USING_BUNDLED_OPENSSL
+    from tuxtalk import USING_BUNDLED_OPENSSL
     if USING_BUNDLED_OPENSSL:
         logger.info("The system has no OpenSSL 3; downloads use TuxTalk's own copy")
 
     # A copy of the settings to roll back to (Preferences → System →
     # Earlier settings), taken before this version touches them.
-    from .settings_backup import recover_cut_off_restore, snapshot_if_changed
+    from tuxtalk.settings_backup import recover_cut_off_restore, snapshot_if_changed
     recover_cut_off_restore()   # a restore killed between its files
     snapshot_if_changed()
 
-    from .ydotoold_leftovers import retire_ydotoold
+    from tuxtalk.ydotoold_leftovers import retire_ydotoold
     retire_ydotoold()       # what TuxTalk typed through until 0.18
-    from .cuda_download import recover_cut_off_install
+    from tuxtalk.cuda_download import recover_cut_off_install
     recover_cut_off_install()   # before the service loads CUDA
-    from . import extension_helper
+    from tuxtalk import extension_helper
     extension_helper.recover_cut_off_install()     # GNOME's menu, cut off mid-update
-    from .cuda_helper import remove_pytorch_link, remove_unused_cudnn
+    from tuxtalk.cuda_helper import remove_pytorch_link, remove_unused_cudnn
     remove_unused_cudnn()   # downloaded with CUDA until 0.19
     remove_pytorch_link()   # made with the CUDA preload until 0.19
 
@@ -703,7 +704,7 @@ def main():
 
 
 def _handle_command_line():
-    """tuxtalk --toggle/--start/--stop and --open NAME/--quit (control.py;
+    """tuxtalk --toggle/--start/--stop and --open NAME/--quit (tray/control.py;
     the last two are the launcher's right-click shortcuts). With TuxTalk
     running these ask it and exit; otherwise this process starts TuxTalk and
     they wait for it. (The recording asked for, the window to open), either
@@ -724,7 +725,7 @@ def _adopt_old_install():
     version needs. Outside a Flatpak, whose launchers its package owns."""
     # The folder move ran at package import, before any logger existed;
     # record what it did now (see rename_migration.py).
-    from . import MIGRATION_LOG, config, rename_migration
+    from tuxtalk import MIGRATION_LOG, config, rename_migration
 
     def log(lines):
         for line in lines:
@@ -742,7 +743,7 @@ def _adopt_old_install():
     except Exception as e:      # never stop the tray from starting
         logger.warning(f"Rename to TuxTalk: could not move the launchers: {e}")
     # After the rename, which treats an existing tuxtalk.desktop as done.
-    from .desktop_launcher import add_launcher_actions, create_hidden_desktop_entry
+    from tuxtalk.desktop_launcher import add_launcher_actions, create_hidden_desktop_entry
     create_hidden_desktop_entry()   # TuxTalk's icon on first-run windows
     add_launcher_actions()          # right-click shortcuts for older launchers
 
@@ -791,7 +792,7 @@ def _finish_first_run(tray, result):
     # and opening it again would show its menu, not the welcome.
     if result is not None and not result.get('continue'):
         logger.info("Welcome closed before setup - quitting; it shows again next launch")
-        from .notify import notify
+        from tuxtalk.notify import notify
         notify(tr("TuxTalk setup isn't finished"),
                tr("Open TuxTalk again to finish setting it up."))
         tray.quit_app(None)
@@ -839,9 +840,9 @@ def _start_normally(tray, command, open_window):
     # AppImage from Downloads; point it at the installed copy.
     # Older entries also still carry a stale description.
     try:
-        from .autostart import (refresh_autostart_comment, repair_source_autostart,
-                                repair_stale_appimage_autostart)
-        from .desktop_launcher import repair_source_launcher, repair_stale_launcher
+        from tuxtalk.autostart import (refresh_autostart_comment, repair_source_autostart,
+                                       repair_stale_appimage_autostart)
+        from tuxtalk.desktop_launcher import repair_source_launcher, repair_stale_launcher
         repair_stale_appimage_autostart()
         repair_stale_launcher()     # first run's copy failed, an update put it there
         # A source install's entries may start a deleted AppImage or a moved venv.

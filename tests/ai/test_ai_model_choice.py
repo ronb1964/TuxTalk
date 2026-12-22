@@ -155,8 +155,9 @@ def offer(cache, memory, monkeypatch, tmp_path):
     restarts, the setting)."""
     from types import SimpleNamespace
 
-    from tuxtalk import config, download_progress_dialog, startup_notices
-    from tuxtalk.startup_notices import Gtk
+    from tuxtalk import config, download_progress_dialog
+    from tuxtalk.tray import startup_notices
+    from tuxtalk.tray.startup_notices import Gtk
     cache.add(SMALL)
     asked, downloads, restarts = [], [], []
     settings = SimpleNamespace(ai_corrections=True, voice_editing=False, ai_model="auto")
@@ -186,7 +187,7 @@ def test_download_fetches_it_and_restarts_the_service_onto_it(offer):
 
 
 def test_it_is_asked_once_whatever_the_answer(offer):
-    from tuxtalk.startup_notices import Gtk
+    from tuxtalk.tray.startup_notices import Gtk
     offer.answer["button"] = Gtk.ResponseType.CANCEL
     offer.run()
     offer.run()
@@ -196,7 +197,7 @@ def test_it_is_asked_once_whatever_the_answer(offer):
 
 def test_the_question_leaves_the_keyboard_where_it_is(offer):
     """It can come up mid-dictation: Enter or a typed space must not answer it."""
-    from tuxtalk.startup_notices import Gtk
+    from tuxtalk.tray.startup_notices import Gtk
     offer.run()
     assert offer.asked[0][1]["take_focus"] is False
     assert offer.asked[0][1]["default"] == Gtk.ResponseType.CANCEL

@@ -446,7 +446,7 @@ class FakeTray:
         self._quitting = False
 
     def restart_app(self):
-        from tuxtalk import tray
+        from tuxtalk.tray import tray
         return tray.DictationTray.restart_app(self)
 
     def quit_app(self, _):
@@ -510,7 +510,7 @@ def test_tray_download_install_restarts_through_restart_app(monkeypatch, idle_qu
     a Quit's fallback exit waits for it."""
     import threading
     from gi.repository import Gtk
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     steps = []
     monkeypatch.setattr(update_install, "download_update",
                         lambda *a, **k: APPIMAGE_DOWNLOAD)
@@ -532,7 +532,8 @@ def test_the_tray_says_why_an_appimage_update_didnt_go_in(monkeypatch, idle_queu
     """A download that fails says why (download_update tells only its progress
     line), and an install that raises says something went wrong, where the
     window used to close with no word."""
-    from tuxtalk import tray, update_ui
+    from tuxtalk.tray import tray
+    from tuxtalk import update_ui
     told = []
     monkeypatch.setattr(update_ui, "show_message",
                         lambda parent, kind, title, text, **k: told.append(text))
@@ -584,7 +585,7 @@ def test_the_update_bar_never_goes_backwards(monkeypatch, tmp_path):
 # ---- Preferences asks the tray ------------------------------------------
 
 def test_dbus_restart_app_reaches_the_tray():
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     calls = []
     fake = types.SimpleNamespace(_dispatch=lambda name, *a: calls.append(name))
     TuxTalkDBusService.RestartApp(fake)
@@ -592,7 +593,7 @@ def test_dbus_restart_app_reaches_the_tray():
 
 
 def test_the_tray_answers_restart_app(monkeypatch):
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
     registered, restarted = [], []
     monkeypatch.setattr(tray, "DBUS_AVAILABLE", True)
     monkeypatch.setattr(tray, "TuxTalkDBusService", registered.append)

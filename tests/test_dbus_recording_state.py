@@ -8,7 +8,7 @@ the extension's icon never turns red.
 
 import types
 
-from tuxtalk.dbus_service import TuxTalkDBusService
+from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
 
 def make_service(app):
@@ -52,7 +52,7 @@ def test_a_stopped_service_clears_a_stale_recording_state():
 
 
 def test_the_tray_clears_recording_when_the_service_stops(monkeypatch):
-    from tuxtalk import tray
+    from tuxtalk.tray import tray
 
     app = types.SimpleNamespace(is_recording=True)
     svc = make_service(app)

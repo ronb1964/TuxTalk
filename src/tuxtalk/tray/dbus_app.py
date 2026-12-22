@@ -1,10 +1,10 @@
 """The tray's side of its D-Bus service: what the GNOME extension, the
 dictation service, Preferences and the command line can ask the running
-tray to do or tell it (dbus_service.py has the D-Bus methods)."""
+tray to do or tell it (tray/dbus_service.py has the D-Bus methods)."""
 from gi.repository import GLib
 
-from . import tray_presets
-from .logger import setup_logger
+from . import presets as tray_presets
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -161,5 +161,5 @@ class TrayAppInstance:
     def config(self):
         """The settings as saved now (load_config falls back to the defaults
         itself when the file can't be read)."""
-        from .config import load_config
+        from tuxtalk.config import load_config
         return load_config()

@@ -18,10 +18,11 @@ import pytest
 from gi.repository import GLib
 
 from stand_ins import progress_in_place
-from tuxtalk import service_launcher, single_instance, tray_instance
-from tuxtalk.control import WaitingStart
-from tuxtalk import tray as tray_mod
-from tuxtalk import tray_service
+from tuxtalk import service_launcher, single_instance
+from tuxtalk.tray import instance as tray_instance
+from tuxtalk.tray.control import WaitingStart
+from tuxtalk.tray import tray as tray_mod
+from tuxtalk.tray import service as tray_service
 
 
 class Processes:
@@ -254,7 +255,7 @@ def _hold_tray_lock(tmp_path, seconds):
 def quitting_tray(tmp_path, monkeypatch):
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr("tuxtalk.service_launcher.pre_rename_tray_pids", lambda: [])
-    monkeypatch.setattr("tuxtalk.control.open_in_running", lambda *a, **k: False)
+    monkeypatch.setattr("tuxtalk.tray.control.open_in_running", lambda *a, **k: False)
     told = []
     monkeypatch.setattr(tray_instance, "_show_already_running", lambda **k: told.append(k))
     return told
@@ -397,8 +398,8 @@ def test_restart_service_with_dictation_off_turns_it_on(slow_service):
 
 def _tray_with_dbus(slow_service):
     """A bare tray and the D-Bus service Preferences reaches it through."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
-    from tuxtalk.tray_dbus_app import TrayAppInstance
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_app import TrayAppInstance
     launched = []
     t = _bare_tray(_launch_service=lambda: launched.append(True),
                    update_status_and_menu=lambda repeat=True: False)
@@ -417,7 +418,7 @@ def _tray_with_dbus(slow_service):
 ])
 def test_restart_request_fails_without_available_tray(app):
     import dbus
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = app
@@ -431,7 +432,7 @@ def test_an_automatic_restart_while_the_stopped_service_types_leaves_dictation_o
     then a Performance preset or a Preferences change: the restart saw that
     service still running, waited for it and started a new one, so Dictation
     came back on by itself."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     t, bus_side, launched = _tray_with_dbus(slow_service)
     t.stop_service(None)                    # PID 42 is still typing
     t.restart_if_on()                       # a Performance preset
@@ -444,7 +445,7 @@ def test_an_automatic_restart_while_the_stopped_service_types_leaves_dictation_o
 
 
 def test_preferences_restart_restarts_while_dictation_is_on(slow_service):
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     t, bus_side, launched = _tray_with_dbus(slow_service)
     TuxTalkDBusService.RestartIfOn(bus_side)
     _run_main_loop_until(lambda: slow_service.waited_on, timeout=2)
@@ -466,7 +467,7 @@ def test_restart_service_after_dictation_off_turns_it_on_again(slow_service):
 def test_dictation_turned_on_again_takes_the_next_automatic_restart(slow_service):
     """Dictation off and on again, then a Preferences change: the restart
     must still happen, or the service runs on the old settings."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     t, bus_side, launched = _tray_with_dbus(slow_service)
     t.stop_service(None)
     slow_service.gone.set()
@@ -515,8 +516,8 @@ def test_a_restart_queued_after_dictation_off(slow_service, second, starts):
 def test_an_action_queued_before_quit_does_nothing_after_it(monkeypatch):
     """Quit and Open Preferences together from the GNOME extension:
     Preferences opened over a TuxTalk that was going away."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
-    from tuxtalk.tray_dbus_app import TrayAppInstance
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_app import TrayAppInstance
     opened = []
     t = _bare_tray(open_preferences=lambda _: opened.append(True))
     bus_side = TuxTalkDBusService.__new__(TuxTalkDBusService)
@@ -530,7 +531,7 @@ def test_an_action_queued_before_quit_does_nothing_after_it(monkeypatch):
 def test_quitting_refuses_the_menu_and_the_command_line(monkeypatch):
     """TuxTalk opened again while quitting waits for it to go, and
     tuxtalk --toggle says it's quitting instead of starting a service."""
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     app = types.SimpleNamespace(quitting=True, show_menu=lambda: None)
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = app
@@ -854,7 +855,8 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
 def test_preferences_that_runs_the_uninstall_takes_no_edits_meanwhile(monkeypatch):
     """With no tray, Preferences runs the uninstall itself; an edit made
     while it waited for the password was thrown away at the end."""
-    from tuxtalk import control, uninstall
+    from tuxtalk.tray import control
+    from tuxtalk import uninstall
     from tuxtalk.prefs.system import SystemTab
     states = []
 
@@ -1009,7 +1011,7 @@ def test_voice_commands_asked_of_the_service_stand_in_is_refused():
     window: the call was taken and nothing opened, so "what can I say"
     beeped ready instead of saying why."""
     import dbus
-    from tuxtalk.dbus_service import TuxTalkDBusService
+    from tuxtalk.tray.dbus_service import TuxTalkDBusService
     service = TuxTalkDBusService.__new__(TuxTalkDBusService)
     service.app = object()
     with pytest.raises(dbus.exceptions.DBusException, match="No Voice Commands window"):

@@ -5,7 +5,8 @@ import types
 
 import pytest
 
-from tuxtalk import config, tray, tray_items, tray_menu
+from tuxtalk import config
+from tuxtalk.tray import tray, items as tray_items, menu as tray_menu
 
 Gtk = tray.Gtk
 

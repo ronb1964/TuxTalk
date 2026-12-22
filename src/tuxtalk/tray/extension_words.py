@@ -7,7 +7,7 @@ with its translation. The extension shows the English for any text missing
 (an older tray, or one not translated yet), and fills in {state} and {hotkey}
 itself.
 """
-from .i18n import tr
+from tuxtalk.i18n import tr
 
 
 def words() -> dict:

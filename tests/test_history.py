@@ -208,7 +208,7 @@ def test_each_tray_entry_opens_a_hover_view_with_copy(monkeypatch):
     import types
     import gi
     gi.require_version("Gtk", "3.0")
-    from tuxtalk import tray_menu
+    from tuxtalk.tray import menu as tray_menu
 
     copied, fixing = [], []
     monkeypatch.setattr(tray_menu, "copy_dictation", copied.append)
@@ -231,7 +231,8 @@ def test_dictation_is_named_for_what_a_click_does(monkeypatch):
     "Dictation off" read as an action as easily as a state. The words carry
     the state, so a screen reader reads it on every desktop. The tray's
     status poll only changes the words; a click starts or stops dictation."""
-    from tuxtalk import config, tray, tray_menu
+    from tuxtalk import config
+    from tuxtalk.tray import tray, menu as tray_menu
     monkeypatch.setattr(config, "load_config", config.Settings)
     t = tray.DictationTray.__new__(tray.DictationTray)
     asked = []
@@ -404,7 +405,7 @@ def test_clear_history_from_the_tray_waits_off_gtks_thread(monkeypatch):
     """Clearing may wait seconds for the list: on GTK's thread the tray's
     menu froze meanwhile."""
     from types import SimpleNamespace
-    from tuxtalk.tray_menu import TrayMenu
+    from tuxtalk.tray.menu import TrayMenu
     ran_on = []
     monkeypatch.setattr(history, "clear",
                         lambda: ran_on.append(threading.current_thread()) or True)

@@ -126,7 +126,8 @@ def test_the_daily_check_records_its_time_on_gtks_thread(monkeypatch):
     two take turns."""
     import threading
     import time
-    from tuxtalk import config, tray, update_checker, update_ui
+    from tuxtalk import config, update_checker, update_ui
+    from tuxtalk.tray import tray
     queued, recorded = [], []
     monkeypatch.setattr(config, "load_config",
                         lambda: config.Settings(auto_check_updates=True, last_update_check=""))

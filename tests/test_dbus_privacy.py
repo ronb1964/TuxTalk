@@ -6,7 +6,7 @@ import dbus.exceptions
 import pytest
 
 from tuxtalk import history
-from tuxtalk.dbus_service import TuxTalkDBusService
+from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
 SHELL, KWIN = ":1.7", ":1.9"
 
@@ -42,7 +42,7 @@ def _service(shell=SHELL, kwin=None):
 
 @pytest.fixture
 def on_gnome(monkeypatch):
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
 
 
@@ -73,7 +73,7 @@ def test_only_gnome_shell_clears_recent_dictations(monkeypatch, on_gnome):
 
 def test_off_gnome_whoever_holds_gnome_shells_name_gets_no_dictations(monkeypatch):
     """On KDE no GNOME Shell runs, and any program may take its name."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "kde")
     monkeypatch.setattr(history, "get_entries", lambda: ["see you at noon"])
     monkeypatch.setattr(history, "clear_in_background", lambda: pytest.fail("cleared"))
@@ -90,7 +90,7 @@ def test_only_the_desktop_says_which_window_has_the_focus(monkeypatch, desktop, 
                                                           reporter):
     """A focus report names the window Enter and pastes go to, and whether
     it's a terminal: another program could name a harmless one."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: desktop)
     service = _service(shell, kwin)
@@ -105,7 +105,7 @@ def test_a_reporter_is_let_go_once_the_desktop_gives_up_its_name(monkeypatch):
     """GNOME Shell restarted: the connection that had reported the focus
     stayed trusted, though another program could hold the name by then,
     and the window it last named stayed the focused one."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
     service = _service()
@@ -119,7 +119,7 @@ def test_a_reporter_is_let_go_once_the_desktop_gives_up_its_name(monkeypatch):
 def test_a_reporter_whose_name_couldnt_be_watched_is_asked_about_again(monkeypatch):
     """Trusted unwatched, it stayed trusted after the shell gave the name
     up, and a program taking it could name the window Enter goes to."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
     service = _service()
@@ -140,7 +140,7 @@ def test_a_reporter_whose_name_couldnt_be_watched_is_asked_about_again(monkeypat
 
 
 def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment", lambda: "gnome")
     service = _service(SHELL, kwin=":1.42")
@@ -151,7 +151,7 @@ def test_on_gnome_a_program_holding_kwins_name_isnt_the_desktop(monkeypatch):
 
 def test_where_neither_desktop_reports_no_one_holding_their_names_does(monkeypatch):
     """On Cinnamon, say, both names are free for any program to take."""
-    from tuxtalk import dbus_service
+    from tuxtalk.tray import dbus_service
     monkeypatch.setattr(dbus_service, "_focus", dbus_service._focus)
     monkeypatch.setattr(dbus_service.desktop_detect, "get_desktop_environment",
                         lambda: "cinnamon")

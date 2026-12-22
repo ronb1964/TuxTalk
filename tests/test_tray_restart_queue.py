@@ -7,8 +7,8 @@ running service, though the menu and config.toml show the new model.
 
 import pytest
 
-from tuxtalk import tray as tray_mod
-from tuxtalk import tray_service
+from tuxtalk.tray import tray as tray_mod
+from tuxtalk.tray import service as tray_service
 
 
 class FakeGLib:

@@ -7,8 +7,8 @@ main loop.
 * After onboarding, KDE's menu cache rebuild (kbuildsycoca) can take up to 15 s.
 """
 
-from tuxtalk import tray as tray_mod
-from tuxtalk import tray_service
+from tuxtalk.tray import tray as tray_mod
+from tuxtalk.tray import service as tray_service
 
 
 class FakeGLib:

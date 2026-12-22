@@ -67,7 +67,7 @@ def install_app_icon() -> Optional[str]:
     return "tuxtalk" if icons_folder_was_there else user_icon_file()
 
 
-# The launcher's right-click shortcuts (tuxtalk --open / --quit, control.py).
+# The launcher's right-click shortcuts (tuxtalk --open / --quit, tray/control.py).
 # Plain GNOME has no tray, so without the extension these and opening TuxTalk
 # again (its menu window) are how people reach Preferences and the rest.
 # Same list as io.github.ronb1964.TuxTalk.desktop and aur/tuxtalk.desktop.

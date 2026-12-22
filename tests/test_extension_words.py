@@ -4,7 +4,8 @@ import json
 import re
 
 from gnome_extension_js import run
-from tuxtalk import extension_words, i18n
+from tuxtalk.tray import extension_words
+from tuxtalk import i18n
 from places import ROOT
 
 EXTENSION = (ROOT / "gnome-extension"

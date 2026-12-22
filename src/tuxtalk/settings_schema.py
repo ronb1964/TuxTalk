@@ -223,7 +223,7 @@ class Settings:
     command_language: str = "en"
     # the one-time "better setup" notice was shown (or not needed)
     recommend_notice_shown: bool = False
-    # the one-time Parakeet Ultra offer was answered (tray.py)
+    # the one-time Parakeet Ultra offer was answered (tray/tray.py)
     parakeet_update_offered: bool = False
     # the one-time question about a second language heard was answered (language_offer.py)
     two_languages_asked: bool = False

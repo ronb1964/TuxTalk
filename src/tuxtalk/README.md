@@ -3,11 +3,11 @@
 One line per group, its main file first. Each module's docstring says what it
 is for.
 
-- **Tray and menus:** `tray.py`, with `tray_menu.py` (the menu), `tray_service.py`
-  (starting and stopping the service), `tray_dbus_app.py` and `dbus_service.py`
-  (what the GNOME extension calls, with `extension_words.py`, its menu's words
+- **Tray and menus:** `tray/tray.py`, with `tray/menu.py` (the menu), `tray/service.py`
+  (starting and stopping the service), `tray/dbus_app.py` and `tray/dbus_service.py`
+  (what the GNOME extension calls, with `tray/extension_words.py`, its menu's words
   in the desktop's language, and `dbus_names.py`, the names it is reached
-  by), and `menu_window.py` (the menu as a window where there is no tray).
+  by), and `tray/menu_window.py` (the menu as a window where there is no tray).
 - **Dictation service:** `app.py`, with `pipeline.py` (audio to text in the
   window, the data it carries in `dictation_job.py`, and what follows the
   words in `after_words.py`: the key said after them, the automatic send,

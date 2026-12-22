@@ -6,7 +6,7 @@ without TuxTalk's GNOME extension this window is the only way to reach
 Preferences, Transcribe a File and the rest. On other desktops it's a
 convenience: the same menu, wherever the tray icon is.
 
-The tray (tray.py) owns it and runs every action; this only draws buttons.
+The tray (tray/tray.py) owns it and runs every action; this only draws buttons.
 Items and order follow the tray menu (and the GNOME extension's).
 """
 
@@ -18,10 +18,10 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-from . import message_box  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .logger import FailureNotes, setup_logger  # noqa: E402
-from .service_launcher import KILL_WAIT_S, QUIT_WAIT_S  # noqa: E402
+from tuxtalk import message_box  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.logger import FailureNotes, setup_logger  # noqa: E402
+from tuxtalk.service_launcher import KILL_WAIT_S, QUIT_WAIT_S  # noqa: E402
 
 
 logger = setup_logger(__name__)

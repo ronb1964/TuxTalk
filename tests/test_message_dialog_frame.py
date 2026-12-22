@@ -74,7 +74,8 @@ def test_installing_an_update_has_no_close_button(Gtk, monkeypatch):
     import queue
     import types
     from gi.repository import GLib
-    from tuxtalk import tray, update_install
+    from tuxtalk.tray import tray
+    from tuxtalk import update_install
     waiting, may_finish = queue.Queue(), queue.Queue()
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: waiting.put(lambda: fn(*args)))
     monkeypatch.setattr(update_install, "download_update",

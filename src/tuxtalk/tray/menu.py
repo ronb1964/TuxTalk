@@ -7,12 +7,12 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import tray_presets  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .desktop_detect import more_shortcut  # noqa: E402
-from .logger import setup_logger  # noqa: E402
-from .tray_items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
-from .ui_style import add_screen_css  # noqa: E402
+from . import presets as tray_presets  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.desktop_detect import more_shortcut  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from .items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
+from tuxtalk.ui_style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -149,8 +149,8 @@ class TrayMenu:
         if self.wake_item.get_visible() != bool(wake_label):
             self.wake_item.set_visible(bool(wake_label))
         try:
-            from .config import load_config
-            from .recommend import engine_line
+            from tuxtalk.config import load_config
+            from tuxtalk.recommend import engine_line
             cfg = load_config()
             relabel(self.engine_item, engine_line(cfg.model, cfg.device, running_engine))
             if (cfg, self._dotted_preset()) != self._presets_shown:
@@ -173,7 +173,7 @@ class TrayMenu:
     def fill_performance(self, menu):
         """Fill *menu* with this computer's presets (Recommended, Lightest,
         Battery saver), then Custom, with the dot on the one in use: the
-        tray's submenu, and the menu window's popup (menu_window.py). Returns
+        tray's submenu, and the menu window's popup (tray/menu_window.py). Returns
         the presets' radio items by id, and Custom's."""
         radios = {}
         group = None
@@ -259,7 +259,7 @@ class TrayMenu:
         the history file, watched with a GIO file monitor (inotify; the file
         lives on tmpfs, see history.py). The monitor, or None."""
         from gi.repository import Gio
-        from .history import history_path
+        from tuxtalk.history import history_path
         try:
             monitor = Gio.File.new_for_path(history_path()).monitor_file(
                 Gio.FileMonitorFlags.NONE, None)
@@ -296,8 +296,8 @@ class TrayMenu:
 
     def fill_history(self, menu):
         """Fill the new, empty *menu* with the recent dictations: the tray's
-        submenu, and the menu window's popup (menu_window.py)."""
-        from .history import get_entries, preview
+        submenu, and the menu window's popup (tray/menu_window.py)."""
+        from tuxtalk.history import get_entries, preview
 
         entries = get_entries()
         if not entries:
@@ -308,8 +308,8 @@ class TrayMenu:
             hint = Gtk.MenuItem(label=tr("Hover to read one, click it to copy, then press Ctrl+V"))
             hint.set_sensitive(False)
             menu.append(hint)
-            from .config import load_config
-            from .history import paste_last_hint
+            from tuxtalk.config import load_config
+            from tuxtalk.history import paste_last_hint
             paste_hint = paste_last_hint(more_shortcut(load_config(), "paste_last_hotkey"))
             if paste_hint:
                 hint2 = Gtk.MenuItem(label=paste_hint)
@@ -339,7 +339,7 @@ class TrayMenu:
         The text lines are left clickable (copying too) rather than greyed
         out, because disabled items are drawn dimmed and are hard to read.
         """
-        from .history import full_text_lines
+        from tuxtalk.history import full_text_lines
 
         submenu = Gtk.Menu()
         for line in full_text_lines(text):
@@ -359,13 +359,13 @@ class TrayMenu:
         """Clear History: forget the recent dictations, and show none. The
         clear may wait for another change to the list, so it runs on a
         thread of its own and the menu is redrawn once it's done."""
-        from .history import clear_in_background
+        from tuxtalk.history import clear_in_background
         clear_in_background(then=self.refresh_history_soon)
 
 
 def copy_dictation(text):
     """Put a recent dictation on the clipboard (see clipboard.py)."""
-    from .clipboard import copy_text
+    from tuxtalk.clipboard import copy_text
     if copy_text(text):
         logger.info(f"Copied a recent dictation to the clipboard ({len(text)} chars)")
 

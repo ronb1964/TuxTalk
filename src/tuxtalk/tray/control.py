@@ -19,7 +19,7 @@ and starts the recording once the service says it's ready (NotifyServiceReady).
 import argparse
 import time
 
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 
 ACTIONS = ("toggle", "start", "stop")
 
@@ -236,7 +236,7 @@ def own_command():
     shortcut without a shell, so "~" isn't expanded there, and a folder with
     a space would split the path."""
     import shlex
-    from . import installation, source_install
+    from tuxtalk import installation, source_install
     install_type = installation.get_install_type()
     appimage = installation.get_running_appimage_path()
     if appimage and install_type == "appimage":
