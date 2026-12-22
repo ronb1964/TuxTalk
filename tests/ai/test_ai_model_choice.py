@@ -8,7 +8,8 @@ download once the chosen one is here."""
 import pytest
 
 from tuxtalk.ai import download as ai_download
-from tuxtalk import download_utils, model_download
+from tuxtalk import download_utils
+from tuxtalk.engines import model_download
 
 LARGE = (ai_download.MODELS["large"].repo, ai_download.MODELS["large"].file)
 SMALL = (ai_download.MODELS["small"].repo, ai_download.MODELS["small"].file)

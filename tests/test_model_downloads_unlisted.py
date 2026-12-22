@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from tuxtalk import model_download
+from tuxtalk.engines import model_download
 
 
 def _not_on_the_hub(filename):

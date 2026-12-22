@@ -11,7 +11,7 @@ from tuxtalk.ui.message_box import show_message
 from .hub_pins import revision as _revision
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.model_download import (
+from tuxtalk.engines.model_download import (
     ESSENTIAL_MODEL_FILES,
     MODEL_DISPLAY_SIZES,
     MODEL_REPOS,

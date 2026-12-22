@@ -10,7 +10,7 @@ again.
 
 import pytest
 
-from tuxtalk import model_download
+from tuxtalk.engines import model_download
 from tuxtalk.engines import model_helper as M
 
 

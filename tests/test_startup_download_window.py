@@ -10,7 +10,7 @@ are the download window's own, in test_download_dialog_cancel.)
 import pytest
 
 from tuxtalk.ui import download_progress_dialog
-from tuxtalk import model_download
+from tuxtalk.engines import model_download
 from tuxtalk.engines import model_helper as mh
 
 

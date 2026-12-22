@@ -16,8 +16,8 @@ import types
 
 import pytest
 
-from tuxtalk import model_download
-from tuxtalk.model_download import ESSENTIAL_MODEL_FILES, _download_is_usable
+from tuxtalk.engines import model_download
+from tuxtalk.engines.model_download import ESSENTIAL_MODEL_FILES, _download_is_usable
 
 # What a listed repo holds: the essentials and its one vocabulary file.
 _LISTED = (*ESSENTIAL_MODEL_FILES, "vocabulary.txt", "README.md", ".gitattributes")

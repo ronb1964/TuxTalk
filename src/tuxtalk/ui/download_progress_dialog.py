@@ -507,7 +507,7 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
         title = tr("Downloading {model} and CUDA").format(model=model)
     if description is None and cuda and model:
         from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as cuda_size
-        from tuxtalk.model_download import MODEL_DISPLAY_SIZES
+        from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
         model_size = MODEL_DISPLAY_SIZES.get(model, "~3 GB")
         description = tr(
             "To run {model} on your NVIDIA graphics card with CUDA, TuxTalk needs two things:\n\n"
@@ -530,7 +530,7 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
         dialog.add_task(task)
 
     if model:
-        from tuxtalk.model_download import MODEL_DISPLAY_SIZES, make_model_download_func
+        from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES, make_model_download_func
         model_size = MODEL_DISPLAY_SIZES.get(model, tr("unknown size"))
         task = DownloadTask(
             name=model_task(model),

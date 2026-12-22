@@ -256,7 +256,7 @@ def test_a_model_name_written_in_capitals_is_read_as_meant(written, read):
 
 def test_every_model_a_config_may_hold_can_be_found_and_downloaded():
     from tuxtalk.settings_schema import VALID_MODELS
-    from tuxtalk.model_download import MODEL_REPOS
+    from tuxtalk.engines.model_download import MODEL_REPOS
     from tuxtalk.engines.parakeet_engine import is_parakeet
     assert {m for m in VALID_MODELS if not is_parakeet(m)} == set(MODEL_REPOS)
 

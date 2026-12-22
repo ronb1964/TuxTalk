@@ -1776,7 +1776,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "tamanho desconhecido"
 
-#: download_utils.py model_download.py engines/parakeet_ultra.py install/update_install.py
+#: download_utils.py engines/model_download.py engines/parakeet_ultra.py install/update_install.py
 #: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -3617,52 +3617,52 @@ msgstr "a saída de som não responde"
 msgid "Playback failed!"
 msgstr "A reprodução falhou!"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
 msgstr "Espaço em disco insuficiente: o modelo precisa de ~{needed} GB livres, só há {free} GB disponíveis"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "Downloading model files..."
 msgstr "Baixando os arquivos do modelo..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Downloading {file}..."
 msgstr "Baixando {file}..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Loaded from cache: {file}"
 msgstr "Carregado do cache: {file}"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "{error} ({count} file)"
 msgid_plural "{error} ({count} files)"
 msgstr[0] "{error} ({count} arquivo)"
 msgstr[1] "{error} ({count} arquivos)"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "All files downloaded!"
 msgstr "Todos os arquivos baixados!"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Checking {file}..."
 msgstr "Verificando {file}..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "{file} arrived damaged (its checksum doesn't match)"
 msgstr "{file} chegou danificado (o checksum não bate)"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Unknown model: {model}"
 msgstr "Modelo desconhecido: {model}"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "Getting file list..."
 msgstr "Obtendo a lista de arquivos..."
 

@@ -4,7 +4,8 @@ import types
 
 import pytest
 
-from tuxtalk import config, model_download
+from tuxtalk import config
+from tuxtalk.engines import model_download
 from tuxtalk.first_run import setup as fr
 
 

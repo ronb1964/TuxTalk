@@ -43,7 +43,8 @@ import wave
 
 import numpy as np
 
-from tuxtalk import engine_process, model_download
+from tuxtalk import engine_process
+from . import model_download
 from . import graphics_cards, parakeet_ultra
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

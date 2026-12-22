@@ -61,7 +61,7 @@ def test_a_second_download_fetches_only_what_is_missing(fetched, data_dir):
 def test_every_parakeet_download_route_fetches_ultra(fetched):
     """First run, Preferences and the startup check download the processor
     copy through model_download; the graphics setup through whisper_vulkan."""
-    from tuxtalk import model_download
+    from tuxtalk.engines import model_download
     from tuxtalk.engines import whisper_vulkan
     model_download.make_model_download_func(PARAKEET_MODEL)(lambda *a: None, None)
     whisper_vulkan.make_model_download_func(PARAKEET_MODEL)(lambda *a: None, None)

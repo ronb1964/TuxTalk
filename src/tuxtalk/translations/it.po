@@ -1776,7 +1776,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "dimensione sconosciuta"
 
-#: download_utils.py model_download.py engines/parakeet_ultra.py install/update_install.py
+#: download_utils.py engines/model_download.py engines/parakeet_ultra.py install/update_install.py
 #: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -3616,52 +3616,52 @@ msgstr "l'uscita audio non risponde"
 msgid "Playback failed!"
 msgstr "Riproduzione non riuscita!"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
 msgstr "Spazio su disco insufficiente: il modello ha bisogno di ~{needed} GB liberi, solo {free} GB disponibili"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "Downloading model files..."
 msgstr "Download dei file del modello..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Downloading {file}..."
 msgstr "Download di {file}..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Loaded from cache: {file}"
 msgstr "Caricato dalla cache: {file}"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "{error} ({count} file)"
 msgid_plural "{error} ({count} files)"
 msgstr[0] "{error} ({count} file)"
 msgstr[1] "{error} ({count} file)"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "All files downloaded!"
 msgstr "Tutti i file scaricati!"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Checking {file}..."
 msgstr "Verifica di {file}..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "{file} arrived damaged (its checksum doesn't match)"
 msgstr "{file} è arrivato danneggiato (il checksum non corrisponde)"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Unknown model: {model}"
 msgstr "Modello sconosciuto: {model}"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "Getting file list..."
 msgstr "Recupero dell'elenco dei file..."
 

@@ -135,7 +135,7 @@ def ask_whisper_model_for_cuda(parent):
     only to want another one. Large-v3 is preselected: getting CUDA for an
     NVIDIA card is usually about the best accuracy.
     """
-    from tuxtalk.model_download import MODEL_DISPLAY_SIZES
+    from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
     names = [("tiny", "Tiny", tr("fastest, least accurate")),
              ("base", "Base", tr("fast")),
              ("small", "Small", tr("a good balance")),

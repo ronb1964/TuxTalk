@@ -1776,7 +1776,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "неизвестен размер"
 
-#: download_utils.py model_download.py engines/parakeet_ultra.py install/update_install.py
+#: download_utils.py engines/model_download.py engines/parakeet_ultra.py install/update_install.py
 #: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -3617,52 +3617,52 @@ msgstr "звуковият изход не отговаря"
 msgid "Playback failed!"
 msgstr "Възпроизвеждането не успя!"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Not enough disk space: model needs ~{needed} GB free, only {free} GB available"
 msgstr "Няма достатъчно място на диска: моделът се нуждае от ~{needed} GB свободни, налични са само {free} GB"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "Downloading model files..."
 msgstr "Изтегляне на файловете на модела..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Downloading {file}..."
 msgstr "Изтегляне на {file}..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Loaded from cache: {file}"
 msgstr "Зареден от кеша: {file}"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "{error} ({count} file)"
 msgid_plural "{error} ({count} files)"
 msgstr[0] "{error} ({count} файл)"
 msgstr[1] "{error} ({count} файла)"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "All files downloaded!"
 msgstr "Всички файлове са изтеглени!"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Checking {file}..."
 msgstr "Проверка на {file}..."
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "{file} arrived damaged (its checksum doesn't match)"
 msgstr "{file} пристигна повреден (контролната му сума не съвпада)"
 
-#: model_download.py
+#: engines/model_download.py
 #, python-brace-format
 msgid "Unknown model: {model}"
 msgstr "Неизвестен модел: {model}"
 
-#: model_download.py
+#: engines/model_download.py
 msgid "Getting file list..."
 msgstr "Получаване на списъка с файлове..."
 

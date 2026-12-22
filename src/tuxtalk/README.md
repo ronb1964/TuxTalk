@@ -38,7 +38,7 @@ is for.
 - **Speech engines:** `service/engine.py`, with `engines/parakeet_engine.py`, `engines/parakeet_gpu.py`,
   `engines/parakeet_ultra.py` (the Parakeet download), `engines/whisper_vulkan.py` (the Vulkan
   engine), `engines/model_helper.py` (loading the models, and the windows that download
-  them) and `model_download.py` (fetching a model's files).
+  them) and `engines/model_download.py` (fetching a model's files).
 - **Voice commands:** `commands/voice_actions.py`, with `commands/command_phrases.py` (the one
   parser), `commands/voice_commands.py` (undo, "fix that word", select and move),
   `commands/reference.py` (the table Help shows), and one file per kind of
