@@ -161,7 +161,8 @@ def test_the_service_never_pauses_real_players_until_config_says_so():
     """The service turns this on from config at startup, not at import."""
     import subprocess, sys
     out = subprocess.run(
-        [sys.executable, "-c", "from tuxtalk import app, live_settings, recording; "
+        [sys.executable, "-c", "from tuxtalk import app; import tuxtalk.live_settings as "
+         "live_settings; import tuxtalk.recording as recording; "
          "print(live_settings.pause_media, recording.MediaPauser._one)"],
         capture_output=True, text=True, check=True)
     assert out.stdout.split()[-2:] == ["False", "None"]
