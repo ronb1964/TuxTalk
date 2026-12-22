@@ -262,7 +262,7 @@ code in them (issue #19, Mint).
 
 **Adding or removing an emoji anywhere in `src/tuxtalk`: run
 `python3 packaging/build-emoji-font.py` and commit the font and its `.txt`
-list with the change.** `tests/test_emoji_font.py` fails until you do, here
+list with the change.** `tests/ui/test_emoji_font.py` fails until you do, here
 and on GitHub. A plain text symbol that every font has (like ✓ or →) goes in
 the script's `TEXT_SYMBOLS` instead. Ron asked (2026-10-22) that this never
 slip: a missing emoji is a box on someone's screen.
@@ -397,7 +397,7 @@ Preferences shows from 51 settings to about 26; keep it there:
   it opens ("Show more shortcuts", "Adjust Settings"), turning into "Hide …"
   when open, with a short dim summary beside it of what's inside or how it's
   set, and the settings sliding open right below. Build it with
-  `ui_style.Fold` (Preferences: `prefs_tab.fold`), never by hand; `tests/test_fold.py`
+  `ui_style.Fold` (Preferences: `prefs_tab.fold`), never by hand; `tests/ui/test_fold.py`
   fails on any Gtk.Expander. This holds for every new fold, in Preferences and
   in any other window.
 - **An experiment goes in TuxTalk Labs**, off, until it's earned a place.

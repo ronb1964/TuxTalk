@@ -7,7 +7,7 @@ show on a computer without an emoji font too. Without one they were boxes
 with the character's code in them (issue #19). Only the emoji TuxTalk uses
 go in, so the font stays around 50 KB.
 
-Run it after adding an emoji to a TuxTalk screen; tests/test_emoji_font.py
+Run it after adding an emoji to a TuxTalk screen; tests/ui/test_emoji_font.py
 fails until you do. It needs fontTools and the network:
 
     python3 packaging/build-emoji-font.py
@@ -23,7 +23,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "tuxtalk"
 FONT = SRC / "fonts" / "tuxtalk-emoji.ttf"
-# What's in it, one emoji a line, for tests/test_emoji_font.py (which can't
+# What's in it, one emoji a line, for tests/ui/test_emoji_font.py (which can't
 # count on fontTools being installed to read the font itself).
 CONTENTS = FONT.with_suffix(".txt")
 
