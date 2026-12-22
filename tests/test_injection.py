@@ -136,7 +136,8 @@ def test_on_gnome_the_extension_sets_the_clipboard_so_no_window_flashes(
     the screen, and a wait before the paste key for the focus to come back."""
     steps = []
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", _no_wl_copy)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.gnome.TextEditor")
+    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+                        lambda: "org.gnome.TextEditor")
     monkeypatch.setattr("time.sleep", lambda s: steps.append(("wait", s)))
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke",
                         lambda *a: steps.append(("key",)) or True)
@@ -160,7 +161,8 @@ def test_an_extension_from_before_set_clipboard_leaves_it_to_wl_copy(
     shell = FakeShell(extension="old")
     proc = FakePopen(returncode=0)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: proc)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.gnome.TextEditor")
+    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+                        lambda: "org.gnome.TextEditor")
     try:
         assert keyboard_output.paste_text("hello")
     finally:
@@ -183,7 +185,8 @@ def _paste_on_gnome(monkeypatch, enabled=(), copyq=False, marks=True, gpaste=Fal
     monkeypatch.setattr(clipboard, "_sensitive_supported", lambda: marks)
     proc = FakePopen(returncode=0)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: proc)
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.gnome.TextEditor")
+    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+                        lambda: "org.gnome.TextEditor")
     shell = FakeShell()
     daemon = FakeGPaste() if gpaste else None
     try:
@@ -234,7 +237,8 @@ def test_a_kept_clipboard_is_set_by_wl_copy_and_the_paste_key_waits(
         before_paste=lambda: None))
     monkeypatch.setattr(keyboard_output, "_clipboard_keeper", types.SimpleNamespace(
         after_paste=lambda text: None))
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.gnome.TextEditor")
+    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+                        lambda: "org.gnome.TextEditor")
     monkeypatch.setattr("time.sleep", lambda s: steps.append(("wait", s)))
     monkeypatch.setattr(keyboard_output, "send_paste_keystroke",
                         lambda *a: steps.append(("key",)) or True)

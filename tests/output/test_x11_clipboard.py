@@ -455,7 +455,8 @@ def pasting(monkeypatch):
     monkeypatch.setattr(keyboard_output, "_clipboard_keeper", None)
     monkeypatch.setattr(live, "restore_clipboard", True)
     window = {"looked_up": lambda: "xed"}
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window["looked_up"]())
+    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+                        lambda: window["looked_up"]())
     return window
 
 

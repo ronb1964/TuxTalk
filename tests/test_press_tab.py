@@ -222,7 +222,8 @@ def test_four_spaces_kept_back_by_a_stuck_key_say_so(monkeypatch):
     instead must too, or the box looks as if nothing was heard."""
     from tuxtalk.service import delivery_notices
     notes = []
-    monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "com.anthropic.Claude")
+    monkeypatch.setattr("tuxtalk.focused_window.window_class",
+                        lambda: "com.anthropic.Claude")
     monkeypatch.setattr(delivery, "inject_text", lambda text, mode, **kw: "key_held")
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append((title, body)))
     after_words.press_said("TAB", None)

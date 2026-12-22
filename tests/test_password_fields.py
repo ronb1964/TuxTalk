@@ -864,7 +864,7 @@ def test_a_look_that_never_answers_doesnt_hold_up_quitting():
     import subprocess
     import sys
     code = ("import threading, time\n"
-            "from tuxtalk import atspi_helper\n"
+            "import tuxtalk.atspi_helper as atspi_helper\n"
             "never = threading.Event()\n"
             "assert atspi_helper._in_time(never.wait, time.monotonic() + 0.05) is None\n"
             "print('unknown', flush=True)\n")
