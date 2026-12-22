@@ -312,10 +312,19 @@ def test_a_helper_that_comes_back_updated_reports_the_pair_to_the_test(setup):
         finally:
             answered.set()
             server.join(5)
+        # The helper reads the keyboards before its clients, so keys pressed
+        # with the reconnected test's WATCH still unread were dropped: the
+        # 22.04 CI runner's failure, and one run in five on a copy of it.
+        # A person presses them long after the WATCH.
+        deadline = time.monotonic() + 10
+        def watching():
+            return any(c.bare or c.combos for c in helper.clients.values())
+        while not watching() and time.monotonic() < deadline:
+            helper.run_once(timeout=0.01)
         kb.press(ecodes.KEY_LEFTCTRL)
         kb.press(ecodes.KEY_SPACE)
         space = (ecodes.EV_KEY, ecodes.KEY_SPACE, 1)
-        deadline = time.monotonic() + 10    # four quick looks were too few on a busy CI runner
+        deadline = time.monotonic() + 10
         while space not in [tuple(e) for e in client.queue] and time.monotonic() < deadline:
             helper.run_once(timeout=0.01)
             client._pump()
