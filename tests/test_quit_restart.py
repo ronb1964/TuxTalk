@@ -308,7 +308,7 @@ def test_with_no_tray_the_service_stops_itself(action, monkeypatch):
 def test_uninstall_waits_for_the_service_while_its_window_draws(slow_service, monkeypatch):
     """It waited on GTK's thread (the "Uninstalling" window couldn't draw)
     and killed the service after 3 s, mid-dictation."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(uninstall, "_end_service",
                         lambda: service_launcher.end_dictation_service())
     monkeypatch.setattr(uninstall, "_tuxtalk_pids", lambda engines: [])
@@ -335,7 +335,7 @@ def test_uninstall_stops_the_tray_and_service_before_the_root_step(monkeypatch, 
     was being removed; cancelled at the password prompt, everything is as
     it was, dictation included. A service still typing after Dictation off
     isn't started again: that turned Dictation back on."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     order = []
     monkeypatch.setattr(uninstall.installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(uninstall, "find", lambda *a, **k: types.SimpleNamespace(needs_root=True))
@@ -606,7 +606,7 @@ def test_setup_isnt_started_when_the_running_service_wont_stop(monkeypatch):
 def test_quit_inside_a_dialog_waits_for_the_first_run_copy(monkeypatch):
     """The fallback exit for a Quit made inside a dialog cut the first-run
     copy into ~/AppImages off."""
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     timers, exits = [], []
     monkeypatch.setattr(tray_service, "GLib", types.SimpleNamespace(
         timeout_add=lambda ms, fn: timers.append(fn)))
@@ -625,7 +625,7 @@ def test_quit_inside_a_dialog_waits_for_the_first_run_copy(monkeypatch):
 def test_quit_inside_a_dialog_waits_for_an_update_going_in(monkeypatch):
     """Download & Install, then Quit inside a dialog: the fallback exit cut
     the update the user asked for off halfway."""
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     timers = []
     monkeypatch.setattr(tray_service, "GLib", types.SimpleNamespace(
         timeout_add=lambda ms, fn: timers.append(fn)))
@@ -638,7 +638,7 @@ def test_quit_inside_a_dialog_waits_for_an_update_going_in(monkeypatch):
 
 
 def test_an_update_that_goes_in_after_quit_doesnt_start_tuxtalk_again(monkeypatch):
-    from tuxtalk import update_install
+    from tuxtalk.install import update_install
     started = []
     monkeypatch.setattr(update_install, "restart_via_launcher",
                         lambda target=None: started.append(target) or (True, ""))
@@ -651,7 +651,7 @@ def test_an_uninstall_without_the_tray_holds_its_lock(tmp_path, monkeypatch):
     """With no tray (the command line, or Preferences with none running),
     Preferences restarting the service on Apply started a new one while the
     package was removed. Both hold the tray's lock while they work."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(single_instance, "runtime_dir", lambda: str(tmp_path))
     monkeypatch.setattr(uninstall.installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(uninstall, "find", lambda *a, **k: types.SimpleNamespace(needs_root=True))
@@ -770,7 +770,7 @@ def test_uninstall_asks_about_changes_not_applied(answer, goes_ahead, saved):
 
 def _uninstall_up_to_the_root_step(monkeypatch, told):
     """uninstall.run with its question answered and its windows stood in for."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(uninstall.installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(uninstall, "find", lambda *a, **k: types.SimpleNamespace(needs_root=True))
     monkeypatch.setattr(uninstall, "_ask", lambda plan: (False, False, False))
@@ -856,7 +856,7 @@ def test_preferences_that_runs_the_uninstall_takes_no_edits_meanwhile(monkeypatc
     """With no tray, Preferences runs the uninstall itself; an edit made
     while it waited for the password was thrown away at the end."""
     from tuxtalk.tray import control
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     from tuxtalk.prefs.system import SystemTab
     states = []
 
@@ -896,7 +896,7 @@ def test_an_uninstall_stops_while_a_preferences_window_it_couldnt_reach_is_open(
     close request never reached it, and the sweep after the package was
     removed ended it with its changes."""
     from tuxtalk.prefs import ipc as prefs_ipc
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setattr(prefs_ipc, "ask_to_close", lambda wait_s: True)   # no pidfile
     monkeypatch.setattr(prefs_ipc, "open_windows", lambda: [4242])
     monkeypatch.setattr(uninstall, "_is_dev", lambda pid: False)
@@ -908,7 +908,7 @@ def test_an_uninstall_stops_while_a_preferences_window_it_couldnt_reach_is_open(
 def test_a_package_update_installs_nothing_after_quit(monkeypatch):
     """Downloaded while the last dictation was typed after Quit: it started
     the password prompt and the installer anyway, and showed its result."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     installed, shown = [], []
     monkeypatch.setattr(update_ui.update_install, "get_package_asset",
                         lambda release, kind: ("https://x/tuxtalk.deb", "tuxtalk.deb"))

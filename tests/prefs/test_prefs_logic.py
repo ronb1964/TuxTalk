@@ -142,7 +142,7 @@ def _saveable(tmp_path, monkeypatch, config, at_open=None):
 def _autostart(monkeypatch, works=True):
     """autostart.set_autostart recording each call, done or failed (*works*,
     changeable later as .works); the messages shown go to .told."""
-    from tuxtalk import autostart
+    from tuxtalk.install import autostart
     calls = SimpleNamespace(applied=[], told=[], works=works)
 
     def set_autostart(enable):
@@ -639,7 +639,7 @@ def test_an_update_doesnt_start_when_the_changes_couldnt_be_saved(monkeypatch, m
     """"Any unsaved preferences changes will be saved first": with the disk
     full or the file unreadable the save failed, the update went ahead, and
     its restart lost the changes."""
-    from tuxtalk import installation, update_ui
+    from tuxtalk.install import installation, update_ui
     shown = []
     message_boxes.answer = P.Gtk.ResponseType.YES
     monkeypatch.setattr(installation, "get_install_type", lambda: "appimage")
@@ -659,7 +659,7 @@ def test_an_update_saves_the_snippets_first(monkeypatch, message_boxes):
     """Snippets are saved apart from the settings: an update after an edited
     snippet, with no Apply, restarted TuxTalk and lost the edit. A failed
     snippet save stops the update, as a failed settings save does."""
-    from tuxtalk import installation, update_ui
+    from tuxtalk.install import installation, update_ui
     saved = []
     message_boxes.answer = P.Gtk.ResponseType.YES
     monkeypatch.setattr(installation, "get_install_type", lambda: "appimage")

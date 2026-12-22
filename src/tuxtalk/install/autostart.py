@@ -17,11 +17,12 @@ import sys
 import glob
 import subprocess
 
-from . import appimg, desktop_detect, installation, source_install
-from .exec_line import desktop_exec_program, exec_program
-from .i18n import tr
-from .logger import setup_logger
-from .package_files import checkout_root
+from . import appimg, installation, source_install
+from tuxtalk import desktop_detect
+from tuxtalk.exec_line import desktop_exec_program, exec_program
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import checkout_root
 
 logger = setup_logger(__name__)
 
@@ -52,7 +53,7 @@ def get_launch_command(prefer_installed_appimage: bool = False) -> str | None:
     A path comes back quoted for the Exec line (desktop_exec_program): a
     home folder with a space would otherwise start nothing at login.
     """
-    from . import config
+    from tuxtalk import config
     if config.DEV_MODE:
         root = checkout_root()
         run_dev = os.path.join(root, 'run-dev.sh')
@@ -124,7 +125,7 @@ def get_icon_path() -> str:
     """The entry's icon: the first of app_icon's files that is still there at
     login, else a system microphone. Not one of a running AppImage's own
     files, nor one inside the Flatpak (/app), which the desktop can't see."""
-    from . import app_icon
+    from tuxtalk import app_icon
     for path in app_icon.icon_files():
         if (os.path.isfile(path) and not _in_running_appimage(path)
                 and not path.startswith("/app/")):
@@ -155,7 +156,7 @@ def _autostart_desktop_path() -> str:
     """The autostart .desktop file for this build (dev or installed), in the
     folder the desktop starts programs from at login: ~/.config/autostart,
     unless XDG_CONFIG_HOME moves the config folder."""
-    from . import config
+    from tuxtalk import config
     filename = "tuxtalk-dev.desktop" if config.DEV_MODE else "tuxtalk.desktop"
     return os.path.join(desktop_detect.config_home(), "autostart", filename)
 
@@ -194,7 +195,7 @@ def _set_autostart_flatpak(enable: bool) -> bool:
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import GLib
-        from . import portal_common as pc
+        from tuxtalk import portal_common as pc
 
         bus = pc.session_bus()
         loop = GLib.MainLoop()
@@ -257,7 +258,7 @@ def set_autostart(enable: bool, prefer_installed_appimage: bool = False,
     if os.environ.get("FLATPAK_ID"):
         return _set_autostart_flatpak(enable)
 
-    from . import config
+    from tuxtalk import config
     desktop_file = _autostart_desktop_path()
     autostart_dir = os.path.dirname(desktop_file)
 
@@ -324,7 +325,7 @@ def refresh_autostart_comment() -> bool:
     """
     if os.environ.get("FLATPAK_ID"):
         return False
-    from . import config
+    from tuxtalk import config
     path = _autostart_desktop_path()
     try:
         with open(path, encoding="utf-8") as f:
@@ -390,7 +391,7 @@ def repair_stale_appimage_autostart() -> bool:
     that isn't there (a deleted source venv), as
     desktop_launcher.repair_stale_launcher does for the menu. True if the
     entry was rewritten."""
-    from . import config
+    from tuxtalk import config
     if installation.get_install_type() != "appimage":
         return False
     installed = appimg.installed_appimage_path()
@@ -417,7 +418,7 @@ def repair_source_autostart() -> bool:
     a venv since moved. An entry turned off, or one starting a program
     that's there (another install the user keeps), stays as it is. True if
     the entry was rewritten."""
-    from . import config
+    from tuxtalk import config
     if config.DEV_MODE or installation.get_install_type(pkg_query=lambda: "package") != "source":
         return False
     lines = _enabled_entry()

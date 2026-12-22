@@ -21,8 +21,8 @@ import types
 import pytest
 
 from stand_ins import progress_in_place
-from tuxtalk import desktop_launcher
-from tuxtalk import installation, update_install
+from tuxtalk.install import desktop_launcher
+from tuxtalk.install import installation, update_install
 
 # What a checked AppImage download hands on, for tests that skip the download.
 APPIMAGE_DOWNLOAD = update_install.Downloaded("/updates/TuxTalk.AppImage", "a" * 64, 7)
@@ -205,7 +205,7 @@ def test_restart_now_waits_for_the_first_run_copy(monkeypatch):
     """Restart Now reboots only once the copy into ~/AppImages has finished,
     and waits through GLib timeouts instead of freezing the window."""
     import threading
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     release = threading.Event()
     thread = threading.Thread(target=lambda: release.wait(5))
     thread.start()
@@ -224,7 +224,7 @@ def test_restart_now_waits_for_the_first_run_copy(monkeypatch):
 
 
 def test_restart_now_goes_straight_on_without_a_copy(monkeypatch):
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     monkeypatch.setattr(appimage_copy, "_thread", None)
     rebooted = []
     appimage_copy.after(lambda: rebooted.append(True), lambda: rebooted.append(False))
@@ -235,7 +235,7 @@ def test_a_copy_still_going_after_the_wait_doesnt_reboot(monkeypatch):
     """A very slow disk: after two minutes it rebooted anyway, and the menu
     launcher pointed at a half-copied AppImage."""
     import threading
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     release = threading.Event()
     thread = threading.Thread(target=lambda: release.wait(5))
     thread.start()
@@ -253,7 +253,7 @@ def test_a_failed_copy_repoints_the_launchers_before_the_copy_counts_as_done(mon
     """The repair went to GTK's queue and the copy's thread ended: Restart
     computer now saw it done and could reboot first, and the launchers
     pointed at an AppImage that wasn't there."""
-    from tuxtalk import appimage_copy, update_install
+    from tuxtalk.install import appimage_copy, update_install
     repaired = []
     monkeypatch.setattr(update_install, "copy_appimage_to_standard_location",
                         lambda: (False, "No space left on device"))
@@ -267,7 +267,7 @@ def test_a_failed_copy_repoints_the_launchers_before_the_copy_counts_as_done(mon
 def test_first_run_copy_thread_is_not_a_daemon(first_run):
     """Quitting TuxTalk waits for the copy into ~/AppImages instead of
     cutting it off, and Restart computer now waits for it (below)."""
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     copies = [step[1] for step in first_run() if step[0] == "copies the AppImage"]
     assert len(copies) == 1 and copies[0].daemon is False
     assert appimage_copy._thread is copies[0]
@@ -284,7 +284,7 @@ def test_the_restart_button_waits_for_the_first_run_copy(monkeypatch):
     """Setup Complete's Restart computer now goes through the wait above."""
     from gi.repository import Gtk
     from gtk_text import find
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     from tuxtalk.first_run import marker as first_run_marker
     from tuxtalk.first_run import setup_complete_dialog
     copying = types.SimpleNamespace(alive=True)
@@ -313,7 +313,8 @@ def test_a_failed_copy_points_login_and_the_menu_back_at_the_running_appimage(
     """A full disk stopped the first-run copy into ~/AppImages: the menu's
     launcher still started that file, and opened nothing."""
     from types import SimpleNamespace
-    from tuxtalk import autostart, config
+    from tuxtalk.install import autostart
+    from tuxtalk import config
     calls = []
     # The setting says off (its save failed after the file was written):
     # the file is what starts TuxTalk at login.
@@ -351,7 +352,7 @@ def test_a_launcher_for_a_path_with_a_space_still_opens(monkeypatch, tmp_path):
 
 def _repoint_fixture(monkeypatch, tmp_path, entry_text):
     """point_at_running_appimage with a real start-at-login file; its path."""
-    from tuxtalk import autostart
+    from tuxtalk.install import autostart
     entry = tmp_path / "autostart" / "tuxtalk.desktop"
     entry.parent.mkdir()
     entry.write_text(entry_text)
@@ -370,7 +371,7 @@ def test_a_failed_copy_leaves_start_at_login_off_when_it_was_turned_off(monkeypa
 
 
 def test_a_repair_that_could_not_write_says_so(monkeypatch, tmp_path, caplog):
-    from tuxtalk import autostart
+    from tuxtalk.install import autostart
     _repoint_fixture(monkeypatch, tmp_path, "[Desktop Entry]\nExec=/gone/TuxTalk.AppImage\n")
     monkeypatch.setattr(autostart, "set_autostart", lambda *a, **k: False)
     caplog.set_level("INFO")
@@ -533,7 +534,7 @@ def test_the_tray_says_why_an_appimage_update_didnt_go_in(monkeypatch, idle_queu
     line), and an install that raises says something went wrong, where the
     window used to close with no word."""
     from tuxtalk.tray import tray
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     told = []
     monkeypatch.setattr(update_ui, "show_message",
                         lambda parent, kind, title, text, **k: told.append(text))
@@ -561,7 +562,7 @@ def test_the_tray_says_why_an_appimage_update_didnt_go_in(monkeypatch, idle_queu
 
 def test_the_update_bar_never_goes_backwards(monkeypatch, tmp_path):
     """It filled to 100 % with the download, then fell to 50 % to install."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     monkeypatch.setattr(installation, "APPIMAGE_DIR", str(tmp_path / "AppImages"))
     monkeypatch.setattr(installation, "APPIMAGE_PATH", str(tmp_path / "AppImages/TuxTalk.AppImage"))
     download = tmp_path / "TuxTalk.AppImage"
@@ -606,7 +607,7 @@ def test_the_tray_answers_restart_app(monkeypatch):
 
 
 def test_preferences_asks_the_tray_to_restart(monkeypatch):
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     asked = []
     iface = types.SimpleNamespace(RestartApp=lambda timeout: asked.append(timeout))
     monkeypatch.setattr(update_ui, "tray_interface", lambda: iface)
@@ -622,7 +623,8 @@ def test_a_busy_tray_holds_preferences_seconds_not_most_of_a_minute(monkeypatch)
     way to shorten it, and the request had the same: a tray busy on its
     main loop froze Apply for up to 50 s."""
     dbus = pytest.importorskip("dbus")
-    from tuxtalk import dbus_calls, update_ui
+    from tuxtalk import dbus_calls
+    from tuxtalk.install import update_ui
     looked = []
     bus = types.SimpleNamespace(
         get_object=lambda name, path, **kw: looked.append(kw) or types.SimpleNamespace())
@@ -640,7 +642,7 @@ def _dbus_error(name):
 def test_a_tray_too_busy_to_answer_in_time_isnt_called_unreachable(monkeypatch):
     """It restarts TuxTalk once it's free: "quit and open it again" was
     said, and then TuxTalk restarted anyway."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
 
     def busy(timeout):
         raise _dbus_error("org.freedesktop.DBus.Error.NoReply")
@@ -654,7 +656,7 @@ def test_a_tray_too_busy_to_answer_in_time_isnt_called_unreachable(monkeypatch):
 @pytest.mark.parametrize("name", ["org.freedesktop.DBus.Error.ServiceUnknown",
                                   "org.freedesktop.DBus.Error.UnknownMethod"])
 def test_preferences_explains_when_the_tray_is_unreachable(monkeypatch, name):
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     shown = []
     monkeypatch.setattr(update_ui, "show_message", lambda parent, kind, title, msg, **k:
                         shown.append(msg))
@@ -673,7 +675,7 @@ def prefs_update(prefs_window, monkeypatch):
     """Preferences with an update found, its dialogs answered Yes, and the
     tray's restart recorded."""
     from gi.repository import Gtk
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     asked = []
     monkeypatch.setattr(Gtk.Dialog, "run", lambda d: Gtk.ResponseType.YES)
     monkeypatch.setattr(update_ui, "restart_via_tray", lambda: asked.append("restart"))
@@ -699,7 +701,7 @@ def test_preferences_restarts_an_installed_appimage_through_the_tray(
 def test_preferences_says_why_its_appimage_update_failed(prefs_update, monkeypatch, idle_queue):
     """Preferences' Download & Install is the tray's flow too: a download that
     fails says why in Update Status and in a message, and nothing restarts."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     told = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "appimage")
 
@@ -717,7 +719,7 @@ def test_preferences_says_why_its_appimage_update_failed(prefs_update, monkeypat
 
 
 def test_preferences_package_update_restarts_through_the_tray(prefs_update, monkeypatch):
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "deb")
     monkeypatch.setattr(update_ui, "run_package_update",
@@ -735,7 +737,7 @@ def test_a_package_update_saves_what_isnt_saved_before_it_restarts(prefs_update,
     """The AppImage's Download & Install saves first; a .deb or .rpm install
     restarted with unsaved settings and snippets, and they were lost. A
     save that fails (it says why) keeps TuxTalk from restarting."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(update_ui, "run_package_update",
@@ -752,7 +754,7 @@ def test_an_uninstall_cant_close_preferences_while_a_package_update_runs(prefs_u
                                                                          monkeypatch):
     """The root install outlives a closed window: an uninstall that closed
     Preferences meanwhile could have TuxTalk installed again after it."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     ran = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
     monkeypatch.setattr(update_ui, "run_package_update",
@@ -772,7 +774,7 @@ def test_preferences_stays_held_while_a_slow_installer_runs_on(prefs_update, mon
     installer put TuxTalk back after it was removed."""
     import subprocess
     import threading
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     package = _package(tmp_path)
     finish = threading.Event()
     told = []
@@ -812,7 +814,7 @@ def test_preferences_is_let_go_once_an_ordinary_package_install_ends(prefs_updat
                                                                     returncode):
     """Installed or refused within the wait, the installer has exited by the
     time the result shows, and Preferences can be used again."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     package = _package(tmp_path)
     results = []
 
@@ -843,7 +845,7 @@ def test_preferences_is_let_go_once_an_ordinary_package_install_ends(prefs_updat
 def test_an_update_that_fails_to_start_lets_preferences_go(prefs_update, monkeypatch):
     """Preferences greys out while an update runs: an error starting it left
     the window greyed out until it was closed some other way."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")
 
     def broken(*a, **k):
@@ -857,7 +859,7 @@ def test_an_update_that_fails_to_start_lets_preferences_go(prefs_update, monkeyp
 @pytest.mark.parametrize("installed", [True, False])
 def test_preferences_is_held_while_its_appimage_update_runs(prefs_update, monkeypatch,
                                                             idle_queue, installed):
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     held = []
     monkeypatch.setattr(installation, "get_install_type", lambda: "appimage")
     monkeypatch.setattr(update_ui, "show_message", lambda *a, **k: None)
@@ -1215,7 +1217,7 @@ def test_a_cancelled_password_prompt_says_cancelled(tmp_path, monkeypatch, retur
 def test_an_unexpected_install_error_closes_the_update_window_and_says_why(monkeypatch):
     """The "Updating TuxTalk" window refuses to close while it works; an
     exception in the install left it on screen until TuxTalk quit."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
 
     monkeypatch.setattr(update_ui.update_install, "get_package_asset",
                         lambda release, kind: ("https://example.invalid/t.deb", "t.deb"))

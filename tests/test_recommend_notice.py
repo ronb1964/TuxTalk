@@ -4,7 +4,7 @@ import types
 import pytest
 
 from tuxtalk import recommend as r
-from tuxtalk import update_offers
+from tuxtalk.install import update_offers
 
 NVIDIA = r.Hardware("NVIDIA GeForce RTX 4070 SUPER", True)
 

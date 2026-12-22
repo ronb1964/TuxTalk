@@ -7,7 +7,7 @@ import types
 import pytest
 
 from tuxtalk import parakeet_ultra as pu
-from tuxtalk import update_offers as offers
+from tuxtalk.install import update_offers as offers
 
 
 @pytest.fixture

@@ -11,10 +11,10 @@ import threading
 from typing import Optional, Tuple
 
 from . import appimg, installation, menu_cache, source_install
-from .app_icon import user_icon_file
-from .exec_line import desktop_exec_program
-from .logger import setup_logger
-from .package_files import package_file
+from tuxtalk.app_icon import user_icon_file
+from tuxtalk.exec_line import desktop_exec_program
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import package_file
 
 logger = setup_logger(__name__)
 
@@ -150,7 +150,7 @@ Keywords=dictation;speech;voice;transcription;whisper;
 StartupNotify=true
 Terminal=false
 {desktop_actions(program)}"""
-        from .config import write_text_atomic
+        from tuxtalk.config import write_text_atomic
         write_text_atomic(DESKTOP_FILE_PATH, desktop_content, keep_backup=False, mode=0o755)
         # The menu cache (KDE's above all) is refreshed in the background, as
         # add_launcher_actions does: it takes seconds, and Setup Complete waits.
@@ -216,7 +216,7 @@ def repair_stale_launcher() -> bool:
     download. Only a self-managed AppImage's own launcher (never appimg's),
     and only one that starts another TuxTalk AppImage or a program that
     isn't there (a source install's venv since deleted). True if rewritten."""
-    from . import config
+    from tuxtalk import config
     from .autostart import program_missing, stale_appimage_target
     if (config.DEV_MODE
             or installation.get_install_type(pkg_query=lambda: "package") != "appimage"
@@ -268,7 +268,7 @@ def repair_source_launcher() -> bool:
     program the launcher starts is gone (launcher_starts_nothing). One
     starting a program that's there, another install the user keeps, stays.
     True if rewritten."""
-    from . import config
+    from tuxtalk import config
     if (config.DEV_MODE
             or installation.get_install_type(pkg_query=lambda: "package") != "source"
             or not launcher_starts_nothing()):

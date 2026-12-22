@@ -10,8 +10,8 @@ import shutil
 import subprocess
 from typing import Optional, Tuple
 
-from . import kept_answers
-from .logger import setup_logger
+from tuxtalk import kept_answers
+from tuxtalk.logger import setup_logger
 
 
 logger = setup_logger(__name__)

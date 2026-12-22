@@ -71,7 +71,7 @@ def apply() -> None:
     """Set the program name to this install's launcher name. Never raises:
     a missing icon is cosmetic, a crash at startup is not."""
     try:
-        from .installation import get_install_type
+        from tuxtalk.install.installation import get_install_type
         # Every package type has the same launcher name, so the slow query
         # of the package database (rpm or deb?) is skipped at startup.
         GLib.set_prgname(desktop_id(get_install_type(pkg_query=lambda: "package")))

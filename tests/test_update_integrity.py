@@ -12,7 +12,7 @@ every release since 0.5.17 has one, so its absence is a publishing mistake.
 
 import pytest
 
-from tuxtalk import update_install
+from tuxtalk.install import update_install
 
 
 @pytest.fixture

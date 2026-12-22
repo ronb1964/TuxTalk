@@ -175,7 +175,7 @@ exit 1
 def uninstall_lines():
     """Shell lines, run as root, taking the helper and both typing rules
     (this one and the input group's old one) away again. Part of the
-    uninstall's root script (uninstall.py)."""
+    uninstall's root script (install/uninstall.py)."""
     return f"""systemctl disable --now {SERVICE} 2>/dev/null
 rm -f {UNIT_PATH} {HELPER_PATH} {UINPUT_RULE_PATH} {GROUP_RULE_PATH}
 rmdir --ignore-fail-on-non-empty {HELPER_DIR} 2>/dev/null

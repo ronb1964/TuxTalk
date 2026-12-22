@@ -41,13 +41,13 @@ def test_the_launchers_really_have_those_names():
     # The .deb's and the .rpm's: test_native_packages builds them and looks.
     assert 'install -Dm644 tuxtalk.desktop "${pkgdir}/usr/share/applications/tuxtalk.desktop"' \
         in (ROOT / "aur" / "PKGBUILD").read_text()
-    from tuxtalk.desktop_launcher import DESKTOP_FILE_PATH
+    from tuxtalk.install.desktop_launcher import DESKTOP_FILE_PATH
     assert DESKTOP_FILE_PATH.endswith("/tuxtalk.desktop")
 
 
 def test_apply_sets_the_program_name(monkeypatch):
     names = []
-    monkeypatch.setattr("tuxtalk.installation.get_install_type", lambda **k: "appimage")
+    monkeypatch.setattr("tuxtalk.install.installation.get_install_type", lambda **k: "appimage")
     monkeypatch.setattr(desktop_identity.GLib, "set_prgname", names.append)
     desktop_identity.apply()
     assert names == ["tuxtalk"]
@@ -56,19 +56,19 @@ def test_apply_sets_the_program_name(monkeypatch):
 def test_apply_never_raises(monkeypatch):
     def broken(**k):
         raise RuntimeError("no idea how this is installed")
-    monkeypatch.setattr("tuxtalk.installation.get_install_type", broken)
+    monkeypatch.setattr("tuxtalk.install.installation.get_install_type", broken)
     desktop_identity.apply()
 
 
 def test_apply_does_not_query_the_package_database(monkeypatch):
     """rpm/deb/package all map to one launcher name, so startup skips the
     rpm -q / dpkg-query calls."""
-    from tuxtalk import installation
+    from tuxtalk.install import installation
     names = []
     monkeypatch.setattr(installation, "_detect_system_package_manager",
                         lambda: pytest.fail("queried the package database at startup"))
     monkeypatch.setattr(installation.os.path, "realpath",
-                        lambda p: "/opt/tuxtalk/usr/src/tuxtalk/installation.py")
+                        lambda p: "/opt/tuxtalk/usr/src/tuxtalk/install/installation.py")
     monkeypatch.delenv("APPIMAGE", raising=False)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(desktop_identity.GLib, "set_prgname", names.append)

@@ -546,7 +546,7 @@ class TuxTalkDBusService(dbus.service.Object):
 
     @dbus.service.method(DBUS_INTERFACE)
     def Uninstall(self):
-        """Ask, then remove TuxTalk and everything it set up (uninstall.py).
+        """Ask, then remove TuxTalk and everything it set up (install/uninstall.py).
         Called by Preferences and tuxtalk --uninstall."""
         if not hasattr(self.app, "uninstall"):
             # The dictation service standing in for the tray can't. Saying so
@@ -653,7 +653,7 @@ class TuxTalkDBusService(dbus.service.Object):
             """Check for updates on its own thread, show the result window and
             tell the extension, with a failure reported the same way."""
             try:
-                from tuxtalk import update_checker
+                from tuxtalk.install import update_checker
                 result = update_checker.check_for_updates()
 
                 # Show a result window the user dismisses, since the extension's

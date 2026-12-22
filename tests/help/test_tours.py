@@ -161,7 +161,7 @@ def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch)
     new user isn't shown it."""
     import types
     from tuxtalk.tray import control, startup_notices, tray
-    from tuxtalk import menu_cache
+    from tuxtalk.install import menu_cache
     from tuxtalk.help import whats_new
     from tuxtalk.first_run import marker as first_run_marker
     timers, happened = [], []

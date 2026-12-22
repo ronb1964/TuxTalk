@@ -5,7 +5,7 @@ Extension button shows once its own Check for Updates has run. The tray's
 Check for Updates covers only the app, so pointing there would answer
 "You're up to date".
 """
-from tuxtalk import update_ui
+from tuxtalk.install import update_ui
 
 
 def test_the_notice_points_to_the_system_tab(monkeypatch):
@@ -20,7 +20,8 @@ def _daily_check_finds(monkeypatch, app, extension):
     """Run the daily check against a GitHub answer of *app* and *extension*
     updates; what it opened: "window" (Update Available) and "notice"."""
     import threading
-    from tuxtalk import config, update_checker
+    from tuxtalk import config
+    from tuxtalk.install import update_checker
     queued, opened = threading.Event(), []
     monkeypatch.setattr(config, "load_config",
                         lambda: config.Settings(auto_check_updates=True, last_update_check=""))

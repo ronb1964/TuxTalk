@@ -8,7 +8,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from tuxtalk import update_install
+from tuxtalk.install import update_install
 from places import ROOT
 
 

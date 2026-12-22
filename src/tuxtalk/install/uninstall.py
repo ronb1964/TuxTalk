@@ -41,11 +41,12 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import (a11y_switch, config, correction_watch, custom_words, desktop_detect,  # noqa: E402
-               extension_helper, failed_dictations, gnome_extensions, installation, kept_answers,
-               menu_cache, model_download, parakeet_engine, rename_migration, secure_input,
-               service_launcher, settings_backup, settings_schema, single_instance, source_install,
-               transcript_history, update_install, whisper_vulkan, ydotoold_leftovers)
+from tuxtalk import (a11y_switch, config, correction_watch, custom_words,  # noqa: E402
+                     desktop_detect, extension_helper, failed_dictations, gnome_extensions,
+                     kept_answers, model_download, parakeet_engine, secure_input, service_launcher,
+                     settings_backup, settings_schema, single_instance, transcript_history,
+                     whisper_vulkan, ydotoold_leftovers)
+from . import installation, menu_cache, rename_migration, source_install, update_install
 from tuxtalk.tray import startup_notices
 from tuxtalk.help import whats_new
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_keybindings, kwin_hotkeys
@@ -55,12 +56,12 @@ from tuxtalk.pointer import desktop_zoom  # noqa: E402
 # closing message's links (web_links.open_web_page) app_launcher, both after
 # the package is gone.
 from tuxtalk.apps import app_launcher  # noqa: E402, F401
-from . import dbus_calls  # noqa: E402, F401
-from .home_paths import shell_path, tilde  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
-from .message_box import message_dialog, show_message  # noqa: E402
-from .plain_words import listed  # noqa: E402
+from tuxtalk import dbus_calls  # noqa: E402, F401
+from tuxtalk.home_paths import shell_path, tilde  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
+from tuxtalk.message_box import message_dialog, show_message  # noqa: E402
+from tuxtalk.plain_words import listed  # noqa: E402
 
 logger = setup_logger(__name__)
 

@@ -8,7 +8,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from tuxtalk import __version__, app_icon, update_checker  # noqa: E402
+from tuxtalk import __version__, app_icon  # noqa: E402
+from tuxtalk.install import update_checker  # noqa: E402
 from . import notes_text  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.web_links import follow_links  # noqa: E402

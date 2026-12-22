@@ -20,7 +20,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Atk, Gtk, Gdk, GLib
 
-from tuxtalk import config, single_instance, ui_style, update_ui
+from tuxtalk import config, single_instance, ui_style
+from tuxtalk.install import update_ui
 from . import ipc as prefs_ipc
 from tuxtalk.config import ConfigNotLoadedError, rewrite_config
 from tuxtalk.i18n import tr
@@ -597,11 +598,11 @@ class PreferencesWindow:
 
     def _apply_launch_at_login(self, before):
         """Create or turn off the autostart entry, as onboarding does
-        (tuxtalk.autostart). When that fails (a read-only autostart folder,
+        (tuxtalk.install.autostart). When that fails (a read-only autostart folder,
         the Flatpak's background request denied), it's said, and stays a
         change, *before* being what it was, so Apply tries again (OK stays
         open for that); the settings just saved are kept either way."""
-        from tuxtalk import autostart
+        from tuxtalk.install import autostart
         enable = bool(self.config.get("launch_at_login", False))
         try:
             done = autostart.set_autostart(enable)

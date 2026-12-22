@@ -14,7 +14,8 @@ import types
 import pytest
 
 from tuxtalk.tray import control
-from tuxtalk import desktop_detect, desktop_launcher, extension_helper, installation
+from tuxtalk import desktop_detect, extension_helper
+from tuxtalk.install import desktop_launcher, installation
 from places import ROOT
 
 

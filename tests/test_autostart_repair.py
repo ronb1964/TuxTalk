@@ -9,7 +9,8 @@ import pathlib
 
 import pytest
 
-from tuxtalk import autostart, config, exec_line
+from tuxtalk.install import autostart
+from tuxtalk import config, exec_line
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
 CODE = str(pathlib.Path(autostart.__file__).resolve().parent)

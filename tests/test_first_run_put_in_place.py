@@ -10,7 +10,8 @@ import types
 
 import pytest
 
-from tuxtalk import appimage_copy, autostart, config, desktop_launcher, installation
+from tuxtalk.install import appimage_copy, autostart, desktop_launcher, installation
+from tuxtalk import config
 
 # Set as APPDIR: this code runs from inside the AppImage APPIMAGE names.
 CODE = str(pathlib.Path(installation.__file__).resolve().parent)
@@ -50,7 +51,7 @@ def test_a_package_started_from_another_appimage_doesnt_copy_that_program_in(
         first_run, monkeypatch):
     """Copied to ~/AppImages/TuxTalk.AppImage, the editor started at every
     login in TuxTalk's place, and one of two TuxTalk menu entries opened it."""
-    packaged = "/opt/talktype/usr/lib/python3/site-packages/tuxtalk/installation.py"
+    packaged = "/opt/talktype/usr/lib/python3/site-packages/tuxtalk/install/installation.py"
     monkeypatch.setattr(installation, "__file__", packaged)
     monkeypatch.setattr(installation, "_detect_system_package_manager", lambda: "deb")
     monkeypatch.setenv("APPIMAGE", "/home/u/Applications/Cursor.AppImage")

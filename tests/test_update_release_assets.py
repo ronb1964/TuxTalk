@@ -5,8 +5,8 @@ installs look for) in the same release taking nothing's place.
 import json
 
 from conftest import UrlResponse
-from tuxtalk import update_install
-from tuxtalk import update_checker as uc
+from tuxtalk.install import update_install
+from tuxtalk.install import update_checker as uc
 
 RELEASE = {
     "tag_name": "v0.15.0", "name": "TuxTalk 0.15.0", "body": "", "published_at": "",

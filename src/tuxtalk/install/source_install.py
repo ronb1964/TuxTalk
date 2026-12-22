@@ -21,7 +21,7 @@ import sys
 import sysconfig
 from typing import Optional
 
-from .home_paths import shell_path
+from tuxtalk.home_paths import shell_path
 
 VENV_NAME = "venv"
 ARCHIVE_URL = "https://github.com/ronb1964/TuxTalk/archive/refs/tags/v{version}.tar.gz"

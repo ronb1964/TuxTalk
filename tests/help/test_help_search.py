@@ -77,7 +77,7 @@ def test_uninstall_finds_the_uninstalling_card(entries):
 
 
 def test_a_package_is_told_its_uninstall_command(monkeypatch):
-    from tuxtalk import installation
+    from tuxtalk.install import installation
     monkeypatch.setattr(config, "load_config", config.Settings)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(installation, "get_install_type", lambda: "rpm")

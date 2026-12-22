@@ -1,8 +1,9 @@
 """Install paths, launcher names and update URLs after the rename (0.15.0)."""
 import os
 
-from tuxtalk import (autostart, config, desktop_identity, desktop_launcher, installation,
-                     update_checker, update_install)
+from tuxtalk.install import (autostart, desktop_launcher, installation, update_checker,
+                             update_install)
+from tuxtalk import config, desktop_identity
 
 
 def test_appimage_and_launchers_use_the_new_name(monkeypatch):

@@ -344,7 +344,7 @@ def show_welcome_and_install():
     # Then download exactly what the welcome card showed.
     model_ready = _apply_first_run_setup(result) if "model" in result else True
 
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     appimage_installed, launcher_created = appimage_copy.put_in_place()
 
     # Fix Typing on the "input" group path needs a reboot before the hotkeys

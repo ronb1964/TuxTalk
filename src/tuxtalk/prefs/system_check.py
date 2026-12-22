@@ -594,7 +594,7 @@ class SystemCheck(Tab):
             button.set_sensitive(False)
             button.set_label(tr("Setting up..."))
             if updating:
-                from tuxtalk.update_offers import update_helper
+                from tuxtalk.install.update_offers import update_helper
                 update_helper(lambda ok, message: self._finish_update(button, ok, message))
                 return
         except Exception as e:

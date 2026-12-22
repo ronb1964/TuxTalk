@@ -8,7 +8,7 @@ the new names, keeping whether launch-at-login was on or off exactly.
 import os
 import pathlib
 
-from tuxtalk import rename_migration as rm
+from tuxtalk.install import rename_migration as rm
 
 
 def _read(path):

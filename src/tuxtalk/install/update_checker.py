@@ -11,10 +11,10 @@ import urllib.error
 from pathlib import Path
 from typing import Optional, Tuple
 
-from . import gnome_extensions
-from .extension_helper import EXTENSION_UUID
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import gnome_extensions
+from tuxtalk.extension_helper import EXTENSION_UUID
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -27,7 +27,7 @@ GITHUB_RAW_URL = "https://raw.githubusercontent.com/ronb1964/TuxTalk"
 
 def get_current_version() -> str:
     """This TuxTalk's version ("0.28.0")."""
-    from . import __version__
+    from tuxtalk import __version__
     return __version__
 
 
@@ -290,7 +290,7 @@ def check_for_updates() -> dict:
 def open_release_page(url: str):
     """Open the release page in the browser (web_links.show_web_page)."""
     from gi.repository import GLib
-    from .web_links import show_web_page
+    from tuxtalk.web_links import show_web_page
     try:
         show_web_page(url)
     except GLib.Error as e:

@@ -56,7 +56,7 @@ class TestRecordingTheUpdateCheck:
 
 class TestPackageInstallIsBounded:
     def _checker(self):
-        from tuxtalk import update_install
+        from tuxtalk.install import update_install
         return update_install
 
     def test_a_hung_package_manager_returns_instead_of_blocking(self, monkeypatch, tmp_path):
@@ -126,7 +126,8 @@ def test_the_daily_check_records_its_time_on_gtks_thread(monkeypatch):
     two take turns."""
     import threading
     import time
-    from tuxtalk import config, update_checker, update_ui
+    from tuxtalk import config
+    from tuxtalk.install import update_checker, update_ui
     from tuxtalk.tray import tray
     queued, recorded = [], []
     monkeypatch.setattr(config, "load_config",
@@ -151,7 +152,8 @@ def test_a_daily_check_that_failed_isnt_todays_and_tries_again_later(monkeypatch
     """At login the Wi-Fi often isn't up yet: the failed check counted as
     the day's, at every login, and the update window never opened."""
     import threading
-    from tuxtalk import config, update_checker, update_ui
+    from tuxtalk import config
+    from tuxtalk.install import update_checker, update_ui
     recorded, timers, checks = [], [], []
     monkeypatch.setattr(config, "load_config",
                         lambda: config.Settings(auto_check_updates=True, last_update_check=""))
@@ -179,7 +181,7 @@ def test_a_screen_reader_can_name_the_update_command():
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     box = Gtk.Box()
     update_ui._how_to_update(box, {"message": "Update with dnf:",
                                    "command": "sudo dnf upgrade tuxtalk"})

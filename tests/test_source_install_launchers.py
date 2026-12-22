@@ -7,7 +7,8 @@ import types
 
 import pytest
 
-from tuxtalk import appimage_copy, autostart, config, desktop_launcher, installation
+from tuxtalk.install import appimage_copy, autostart, desktop_launcher, installation
+from tuxtalk import config
 from tuxtalk.tray import control
 from places import ROOT, SRC
 
@@ -136,7 +137,7 @@ def test_help_quotes_a_venv_path_with_a_space_for_a_shortcut(source_home_with_sp
 def no_tuxtalk_script(source_home, monkeypatch):
     """A pip install outside a venv whose `tuxtalk` script isn't where pip
     puts it (source_install.command() finds none)."""
-    from tuxtalk import source_install
+    from tuxtalk.install import source_install
     monkeypatch.setattr(source_install, "command", lambda: None)
     return source_home
 

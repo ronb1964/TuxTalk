@@ -11,8 +11,9 @@ import os
 import re
 from typing import Dict, Optional
 
-from . import desktop_detect, installation
-from .exec_line import exec_program
+from tuxtalk import desktop_detect
+from . import installation
+from tuxtalk.exec_line import exec_program
 
 # The line that marks an entry as appimg's.
 MANAGED_LINE = "X-AppImg-Managed=true"

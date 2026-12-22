@@ -5,7 +5,7 @@ quick rebuild that fails is tried once more in full, as before the tray split.
 """
 import types
 
-from tuxtalk import menu_cache
+from tuxtalk.install import menu_cache
 
 
 def _tools(monkeypatch, codes):
@@ -68,7 +68,7 @@ def test_an_icon_cache_tool_that_fails_is_logged_with_its_error(tmp_path, monkey
 def test_the_uninstall_tells_the_menus_and_the_icon_caches(tmp_path, monkeypatch):
     """Otherwise the menu kept showing TuxTalk, or its icon, until the next
     login."""
-    from tuxtalk import uninstall
+    from tuxtalk.install import uninstall
     monkeypatch.setenv("HOME", str(tmp_path))
     asked = []
     monkeypatch.setattr(menu_cache, "refresh_icon_caches", lambda base: asked.append(base))

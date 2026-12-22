@@ -73,7 +73,7 @@ def test_after_setup_dictation_starts_before_the_question_is_asked(monkeypatch):
     """Asked at setup's end, the question held the dictation service back
     until it was answered; now the service launches first, and the question
     comes on its own later timer. The timers run in the order they're due."""
-    from tuxtalk import menu_cache
+    from tuxtalk.install import menu_cache
     from tuxtalk.tray import tray
     timers, happened = [], []
 

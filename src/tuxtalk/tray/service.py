@@ -233,7 +233,7 @@ class ServiceLifecycle:
         Returns False so it can be scheduled with GLib.idle_add."""
         if self._quitting:
             return False        # an update that went in after Quit: stay quit
-        from tuxtalk import installation, update_install
+        from tuxtalk.install import installation, update_install
         # A self-managed AppImage was just swapped in place at APPIMAGE_PATH;
         # packages are started through their /usr/bin launcher.
         target = (installation.APPIMAGE_PATH
@@ -283,14 +283,14 @@ class ServiceLifecycle:
 
     def uninstall(self, _=None):
         """Preferences' Uninstall TuxTalk... and tuxtalk --uninstall: ask,
-        remove everything (uninstall.py), then quit."""
+        remove everything (install/uninstall.py), then quit."""
         # A second request while the question is up would open another one
         # inside the first's dialog loop, and neither could close properly.
         if self._uninstalling or self._quitting:
             logger.info("Uninstall already asked, or quitting; ignoring the request")
             return False
         self._uninstalling = True
-        from tuxtalk import uninstall
+        from tuxtalk.install import uninstall
         try:
             done = uninstall.run(uninstall.TrayParts(
                 stop=self._stop_taking_actions, resume=self._resume_after_uninstall,
@@ -392,6 +392,6 @@ class ServiceLifecycle:
 
     def _copying(self) -> bool:
         """Whether a copy into ~/AppImages is under way."""
-        from tuxtalk import appimage_copy
+        from tuxtalk.install import appimage_copy
         install = self._install_thread
         return appimage_copy.copying() or bool(install and install.is_alive())

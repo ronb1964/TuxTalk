@@ -8,7 +8,7 @@ leaving a live entry behind.
 
 import pytest
 
-from tuxtalk import autostart
+from tuxtalk.install import autostart
 
 
 @pytest.fixture
@@ -101,7 +101,7 @@ def test_the_flatpaks_own_icon_isnt_named(tmp_path, monkeypatch):
 def test_the_icon_lookup_only_looks(tmp_path, monkeypatch):
     """Preferences sets start at login on its window's thread; installing the
     icon there refreshes icon caches, which can freeze it for seconds."""
-    from tuxtalk import desktop_launcher
+    from tuxtalk.install import desktop_launcher
     monkeypatch.setattr(desktop_launcher, "install_app_icon",
                         lambda: pytest.fail("installed the icon"))
     monkeypatch.setattr(autostart.os.path, "isfile", lambda p: False)

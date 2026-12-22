@@ -116,7 +116,7 @@ def open_from_command_line(name):
         sys.exit(0)
     if name == "uninstall":
         # Nothing to start first: this process does it on its own.
-        from tuxtalk import uninstall  # GTK and most of TuxTalk: loaded only to uninstall
+        from tuxtalk.install import uninstall  # GTK and most of TuxTalk: loaded only to uninstall
         sys.exit(0 if uninstall.run() else 1)
     print("Starting TuxTalk.")
 

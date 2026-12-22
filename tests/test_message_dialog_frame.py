@@ -57,7 +57,7 @@ def _open_box(Gtk, text):
 
 def test_checking_for_updates_has_no_close_button(Gtk, monkeypatch):
     from gi.repository import GLib
-    from tuxtalk import update_checker, update_ui
+    from tuxtalk.install import update_checker, update_ui
     monkeypatch.setattr(update_checker, "check_for_updates", lambda: {"success": False})
     monkeypatch.setattr(GLib, "idle_add", lambda *a: None)     # the result never comes
     update_ui.check_from_menu(lambda result: None)
@@ -75,7 +75,7 @@ def test_installing_an_update_has_no_close_button(Gtk, monkeypatch):
     import types
     from gi.repository import GLib
     from tuxtalk.tray import tray
-    from tuxtalk import update_install
+    from tuxtalk.install import update_install
     waiting, may_finish = queue.Queue(), queue.Queue()
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: waiting.put(lambda: fn(*args)))
     monkeypatch.setattr(update_install, "download_update",

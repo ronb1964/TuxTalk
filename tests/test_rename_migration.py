@@ -7,7 +7,7 @@ when both names exist or the folder is on another disk nothing is overwritten.
 import errno
 import os
 
-from tuxtalk import rename_migration as rm
+from tuxtalk.install import rename_migration as rm
 
 
 def _mk(p, f="x"):
@@ -147,7 +147,7 @@ def test_importing_the_migration_makes_no_settings_folder(tmp_path):
     env = {k: v for k, v in os.environ.items()
            if k not in ("TUXTALK_LOG_DIR", "DEV_MODE") and not k.startswith("XDG_")}
     env.update(HOME=str(tmp_path), TUXTALK_NO_MIGRATE="1")
-    subprocess.run([sys.executable, "-c", "import tuxtalk.rename_migration"],
+    subprocess.run([sys.executable, "-c", "import tuxtalk.install.rename_migration"],
                    env=env, check=True, timeout=60)
     assert not os.path.lexists(f"{tmp_path}/.config/tuxtalk")
 
@@ -252,7 +252,7 @@ def test_the_plasma_script_uses_its_own_bus_connection(monkeypatch):
     2026-10-13). A private connection, closed after use, leaves it alone."""
     import sys
     import types
-    from tuxtalk import rename_migration as rm
+    from tuxtalk.install import rename_migration as rm
     calls = []
 
     class Bus:

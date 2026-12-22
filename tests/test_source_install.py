@@ -7,7 +7,7 @@ import sysconfig
 
 import pytest
 
-from tuxtalk import source_install
+from tuxtalk.install import source_install
 
 
 def test_the_update_command_installs_the_new_release_into_the_running_venv():
@@ -76,7 +76,7 @@ def outside_venv(tmp_path, monkeypatch):
         site_packages = (user_site if where == "user"
                          else tmp_path / "usr/local/lib/python3.14/site-packages")
         monkeypatch.setattr(source_install, "__file__",
-                            str(site_packages / "tuxtalk/source_install.py"))
+                            str(site_packages / "tuxtalk/install/source_install.py"))
         return scripts["posix_user" if where == "user" else None] / "tuxtalk"
     return installed
 

@@ -10,11 +10,11 @@ import sys
 
 import pytest
 
-from tuxtalk import installation
-from tuxtalk.installation import get_install_type
-from tuxtalk.update_install import get_package_asset, package_install_argv
+from tuxtalk.install import installation
+from tuxtalk.install.installation import get_install_type
+from tuxtalk.install.update_install import get_package_asset, package_install_argv
 from tuxtalk.prefs.system import how_it_updates_text
-from tuxtalk.update_ui import get_update_guidance
+from tuxtalk.install.update_ui import get_update_guidance
 
 
 def test_flatpak_detected_from_env():
@@ -39,7 +39,7 @@ def test_an_appimage_variable_inherited_from_another_app_is_ignored():
     Uninstall delete the other app's file (review of 0.17)."""
     assert get_install_type(appimage_env="/home/ron/Apps/VSCodium.AppImage",
                             appdir_env="/tmp/.mount_VSCodiXYZ", flatpak_env="",
-                            module_path="/opt/talktype/usr/src/tuxtalk/installation.py",
+                            module_path="/opt/talktype/usr/src/tuxtalk/install/installation.py",
                             pkg_query=lambda: "deb") == "deb"
 
 
@@ -54,26 +54,26 @@ def test_an_extracted_appimage_counts_by_its_appdir():
 def test_rpm_package_from_opt_tree():
     # .deb/.rpm ship the EXTRACTED tree; APPIMAGE is unset, source lives in /opt/talktype
     assert get_install_type(appimage_env="", flatpak_env="",
-                            module_path="/opt/talktype/usr/src/tuxtalk/installation.py",
+                            module_path="/opt/talktype/usr/src/tuxtalk/install/installation.py",
                             pkg_query=lambda: "rpm") == "rpm"
 
 
 def test_deb_package_from_opt_tree():
     assert get_install_type(appimage_env="", flatpak_env="",
-                            module_path="/opt/talktype/usr/src/tuxtalk/installation.py",
+                            module_path="/opt/talktype/usr/src/tuxtalk/install/installation.py",
                             pkg_query=lambda: "deb") == "deb"
 
 
 def test_generic_package_when_manager_unknown():
     assert get_install_type(appimage_env="", flatpak_env="",
-                            module_path="/opt/talktype/usr/src/tuxtalk/installation.py",
+                            module_path="/opt/talktype/usr/src/tuxtalk/install/installation.py",
                             pkg_query=lambda: None) == "package"
 
 
 def test_dev_checkout():
     assert get_install_type(
         appimage_env="", flatpak_env="",
-        module_path="/home/ron/Projects/TalkType/src/tuxtalk/installation.py",
+        module_path="/home/ron/Projects/TalkType/src/tuxtalk/install/installation.py",
         pkg_query=lambda: None) == "dev"
 
 
@@ -166,35 +166,35 @@ def _type(path, **kw):
 
 def test_a_venv_in_the_home_folder_is_a_source_install():
     assert _type("/home/ann/.local/share/TuxTalk/venv/lib/python3.14/site-packages/"
-                 "tuxtalk/installation.py") == "source"
+                 "tuxtalk/install/installation.py") == "source"
 
 
 def test_debians_sudo_pip_into_usr_local_is_a_source_install_too():
     """Debian's Python sends pip to /usr/local/lib/python3.X/dist-packages
     (a venv never has dist-packages)."""
-    path = "/usr/local/lib/python3.11/dist-packages/tuxtalk/installation.py"
+    path = "/usr/local/lib/python3.11/dist-packages/tuxtalk/install/installation.py"
     assert _type(path) == "source"
 
 
 def test_tuxtalk_in_the_systems_site_packages_is_a_system_install():
-    assert _type("/usr/lib/python3.14/site-packages/tuxtalk/installation.py") == "system"
-    assert _type("/usr/lib/python3/dist-packages/tuxtalk/installation.py") == "system"
+    assert _type("/usr/lib/python3.14/site-packages/tuxtalk/install/installation.py") == "system"
+    assert _type("/usr/lib/python3/dist-packages/tuxtalk/install/installation.py") == "system"
 
 
 def test_pip_into_usr_local_is_not_taken_for_a_package():
-    path = "/usr/local/lib/python3.14/site-packages/tuxtalk/installation.py"
+    path = "/usr/local/lib/python3.14/site-packages/tuxtalk/install/installation.py"
     assert _type(path) == "source"
 
 
 def test_a_venv_under_opt_is_a_source_install_not_a_package():
     """Taken for the .deb, Check for Updates offered to install the package
     beside it as root, and Uninstall ran apt and left the venv."""
-    assert _type("/opt/envs/tt/lib/python3.14/site-packages/tuxtalk/installation.py",
+    assert _type("/opt/envs/tt/lib/python3.14/site-packages/tuxtalk/install/installation.py",
                  pkg_query=lambda: "deb") == "source"
 
 
 def test_a_git_checkout_is_still_the_development_version():
-    assert _type("/home/ron/Projects/TuxTalk/src/tuxtalk/installation.py") == "dev"
+    assert _type("/home/ron/Projects/TuxTalk/src/tuxtalk/install/installation.py") == "dev"
 
 
 def test_an_appimage_and_a_flatpak_still_win_over_their_site_packages():
@@ -212,14 +212,14 @@ def test_pacman_names_the_package_that_owns_a_system_install():
     def run(argv, **kw):
         calls.append(argv)
         return subprocess.CompletedProcess(argv, 0, stdout="tuxtalk\n", stderr="")
-    path = "/usr/lib/python3.14/site-packages/tuxtalk/installation.py"
+    path = "/usr/lib/python3.14/site-packages/tuxtalk/install/installation.py"
     assert installation._owning_package(
         path, run=run, which=lambda n: "/usr/bin/pacman") == "tuxtalk"
     assert calls[0][:2] == ["pacman", "-Qqo"] and calls[0][-1] == path
 
 
 def test_without_pacman_or_its_ownership_there_is_no_known_owner():
-    path = "/usr/lib/python3.14/site-packages/tuxtalk/installation.py"
+    path = "/usr/lib/python3.14/site-packages/tuxtalk/install/installation.py"
     assert installation._owning_package(path, which=lambda n: None) is None
 
     def not_owned(argv, **kw):

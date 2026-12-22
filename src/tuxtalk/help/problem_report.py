@@ -155,7 +155,7 @@ def fact(read):
 
 def _tuxtalk(cfg):
     from tuxtalk import __version__, recommend
-    from tuxtalk.installation import get_install_type
+    from tuxtalk.install.installation import get_install_type
     lines = [
         f"Version: {__version__}",
         f"Installed as: {fact(get_install_type)}",

@@ -9,8 +9,8 @@ import os
 
 import pytest
 
-from tuxtalk import desktop_launcher
-from tuxtalk import installation
+from tuxtalk.install import desktop_launcher
+from tuxtalk.install import installation
 from tuxtalk.exec_line import desktop_exec_program
 from places import ROOT
 

@@ -28,7 +28,7 @@ def test_a_check_error_with_markup_characters_stays_readable():
 def test_versions_with_markup_characters_stay_readable(monkeypatch):
     """A tag such as "1.0&beta" went into the markup as it was, and the
     status label went blank."""
-    from tuxtalk import installation, update_ui
+    from tuxtalk.install import installation, update_ui
     monkeypatch.setattr(installation, "get_install_type", lambda: "dev")
     monkeypatch.setattr(update_ui, "get_update_guidance",
                         lambda kind, version: {"update_method": "none"})
@@ -52,7 +52,7 @@ def test_versions_with_markup_characters_stay_readable(monkeypatch):
 def test_an_extension_version_github_didnt_give_isnt_called_up_to_date(monkeypatch):
     """The release answered and the extension's metadata.json timed out:
     the window said the extension was up to date."""
-    from tuxtalk import installation, update_ui
+    from tuxtalk.install import installation, update_ui
     monkeypatch.setattr(installation, "get_install_type", lambda: "dev")
     monkeypatch.setattr(update_ui, "get_update_guidance",
                         lambda kind, version: {"update_method": "none"})

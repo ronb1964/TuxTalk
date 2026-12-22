@@ -9,7 +9,7 @@ import pytest
 
 from tuxtalk import hotkey_helper, secure_input
 from tuxtalk.first_run import welcome_dialog
-from tuxtalk import update_offers as offers
+from tuxtalk.install import update_offers as offers
 from tuxtalk.dictation_keys import CTRL_SPACE
 
 
@@ -118,7 +118,7 @@ def test_the_offer_names_no_key_the_user_doesnt_use(monkeypatch):
 def test_not_now_is_the_default_button(monkeypatch):
     """It comes up while people type: an Enter meant for their own window
     mustn't start a password prompt."""
-    from tuxtalk import update_offers
+    from tuxtalk.install import update_offers
     calls = []
 
     class Dialog:
@@ -136,7 +136,7 @@ def test_not_now_is_the_default_button(monkeypatch):
 def test_the_offer_leaves_the_keyboard_in_the_window_being_dictated_into(message_boxes):
     """It opens by itself about 20 s after start: words dictated as it comes
     up must not land in the box, nor a space press one of its buttons."""
-    from tuxtalk import update_offers
+    from tuxtalk.install import update_offers
     message_boxes.answer = update_offers.Gtk.ResponseType.CANCEL
     update_offers._ask_helper_update("1.4", "keys")
     [box] = message_boxes.shown

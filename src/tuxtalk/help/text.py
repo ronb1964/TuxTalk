@@ -115,7 +115,7 @@ def _no_hotkey_tips(is_flatpak, keys_where):
 def _uninstall_text(is_flatpak):
     """Problems' Uninstalling card: Preferences' button, what it takes and
     keeps, and the terminal command for this install when TuxTalk won't open.
-    The Flatpak is removed by Flatpak itself (uninstall.py turns it away)."""
+    The Flatpak is removed by Flatpak itself (install/uninstall.py turns it away)."""
     if is_flatpak:
         return tr("Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
                   "io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"

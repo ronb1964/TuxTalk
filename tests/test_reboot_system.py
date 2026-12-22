@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from tuxtalk import appimage_copy
+from tuxtalk.install import appimage_copy
 
 
 def test_reboot_invokes_systemctl_reboot(monkeypatch):

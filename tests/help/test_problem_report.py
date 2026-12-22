@@ -27,7 +27,8 @@ def report(monkeypatch, tmp_path):
     """build() on a made-up computer: settings, a log, and facts that answer
     without asking the real system."""
     from tuxtalk import config, desktop_detect, keyboard_layout, recommend, secure_input
-    from tuxtalk import installation, uinput_helper
+    from tuxtalk.install import installation
+    from tuxtalk import uinput_helper
     monkeypatch.setattr(config, "load_config", lambda: Settings(model="parakeet-v3"))
     monkeypatch.setenv("TUXTALK_LOG_DIR", str(tmp_path))
     monkeypatch.setenv("XDG_SESSION_TYPE", "x11")

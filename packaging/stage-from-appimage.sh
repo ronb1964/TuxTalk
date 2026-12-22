@@ -106,7 +106,7 @@ LAUNCHER
 finish_stage() {
     local stage="$1" postinst="$2"
     # A stray owner-only file (a 0600 .py) would land as root:root 0600 and
-    # break imports for the user: update_checker.py once did, and took
+    # break imports for the user: install/update_checker.py once did, and took
     # Preferences, About and Check for Updates with it. Execute stays only
     # where it was set (the launchers, Python).
     chmod -R a+rX "$stage"

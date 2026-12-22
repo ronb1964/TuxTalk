@@ -28,13 +28,13 @@ def _make_prefs(
     appimage=None,
     dev_mode=False,
 ):
-    """Return the tuxtalk.autostart module with a fake filesystem + which patched in.
+    """Return the tuxtalk.install.autostart module with a fake filesystem + which patched in.
 
     exists:    absolute paths that are present AND executable on this fake FS.
     which_map: name -> path the `which` fallback should resolve (must also be in
                `exists`, since the code re-checks isfile/access on the result).
     """
-    from tuxtalk import autostart as mod
+    from tuxtalk.install import autostart as mod
     from tuxtalk import config as config_mod
 
     # `from . import config` inside get_launch_command resolves to the real module.

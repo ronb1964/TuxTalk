@@ -10,7 +10,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import GLib, Gtk, Pango
 
-from tuxtalk import installation, source_install
+from tuxtalk.install import installation, source_install
 from tuxtalk.desktop_detect import is_gnome
 from tuxtalk.home_paths import tilde
 from tuxtalk.i18n import tr
@@ -45,7 +45,7 @@ def how_it_updates_text(install_type, owner=installation.system_package):
     package a system install belongs to (the AUR's, on Arch), if one does.
     Whether Check for Updates installs a package itself is
     update_ui.get_update_guidance's decision, so the two never disagree."""
-    from tuxtalk import update_ui
+    from tuxtalk.install import update_ui
     method = update_ui.get_update_guidance(install_type, "", owner=owner)["update_method"]
     if method == "pkexec_package":
         return tr("Check for Updates installs the new .deb or .rpm through your package "
@@ -75,7 +75,7 @@ def how_it_updates_text(install_type, owner=installation.system_package):
 def _how_it_updates(install_type):
     """One dim line on how this install updates (the way it was installed
     decides), with the changelog link at its end."""
-    from tuxtalk import update_checker
+    from tuxtalk.install import update_checker
     row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     row.pack_start(_dim(how_it_updates_text(install_type)), False, True, 0)
     changelog_link = Gtk.LinkButton.new_with_label(
@@ -376,7 +376,7 @@ class SystemTab(Tab):
 
     def _build_version_row(self, vbox):
         """TuxTalk's version, and the extension's on GNOME, with Check for Updates."""
-        from tuxtalk import update_checker
+        from tuxtalk.install import update_checker
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         versions = f"TuxTalk {update_checker.get_current_version()}"
         if is_gnome():
@@ -429,7 +429,7 @@ class SystemTab(Tab):
         return button
 
     def _on_uninstall_clicked(self, _button):
-        """The running TuxTalk asks and does the work (uninstall.py), so it
+        """The running TuxTalk asks and does the work (install/uninstall.py), so it
         can stop itself and close this window. With none running, this
         window does it. Changes not applied are settled first: the window
         closes once the uninstall goes ahead."""
@@ -441,7 +441,7 @@ class SystemTab(Tab):
                 return
         except Exception as e:
             logger.warning(f"Could not ask TuxTalk to uninstall: {e}")
-        from tuxtalk import uninstall
+        from tuxtalk.install import uninstall
         with self.win.busy():           # no edits made meanwhile, nothing to lose at the end
             done = uninstall.run()
         if done:
@@ -461,7 +461,7 @@ class SystemTab(Tab):
 
     def _on_check_updates_clicked(self, button):
         """Check GitHub for a newer TuxTalk, off the GTK thread."""
-        from tuxtalk import update_checker
+        from tuxtalk.install import update_checker
 
         # Update status and hide action buttons. The status box is hidden
         # until the first check; show_all skips a no_show_all widget, so
@@ -540,7 +540,7 @@ class SystemTab(Tab):
         # (a source install the command to paste) and the release link, never
         # an AppImage download (which fails on package installs, e.g. missing
         # libfuse.so.2).
-        from tuxtalk import update_install, update_ui
+        from tuxtalk.install import update_install, update_ui
         install_type = installation.get_install_type()
         guidance = update_ui.get_update_guidance(install_type, latest)
 
@@ -574,7 +574,7 @@ class SystemTab(Tab):
     def _restart_after_package_update(self):
         """The package is installed and Restart Now was clicked: what isn't
         saved yet is saved first, as before the AppImage's restart."""
-        from tuxtalk import update_ui
+        from tuxtalk.install import update_ui
         if self.win.save_before_restart():
             update_ui.restart_via_tray()
 
@@ -582,7 +582,7 @@ class SystemTab(Tab):
         """Download & Install, by how TuxTalk was installed: a package update
         through the shared pkexec flow, the release page (AUR, Flatpak, the
         development version), or a self-managed AppImage installed here."""
-        from tuxtalk import update_checker, update_ui
+        from tuxtalk.install import update_checker, update_ui
         if not self._current_release:
             return
         install_type = installation.get_install_type()
@@ -638,7 +638,7 @@ class SystemTab(Tab):
 
     def _on_view_release_clicked(self, button):
         """Open the release page on GitHub."""
-        from tuxtalk import update_checker
+        from tuxtalk.install import update_checker
 
         if self._current_release and self._current_release.get("html_url"):
             update_checker.open_release_page(self._current_release["html_url"])

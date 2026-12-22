@@ -34,7 +34,7 @@ def test_release_notes_go_into_their_own_about_window_only_while_it_is_open(monk
     that asked for them, and in none once it's closed: its box is gone."""
     import types
     from tuxtalk.help import notes_text
-    from tuxtalk import update_checker
+    from tuxtalk.install import update_checker
     shown, later = [], []
     real_show = notes_text.NotesView.show
     monkeypatch.setattr(notes_text.NotesView, "show",
@@ -66,7 +66,8 @@ def test_release_notes_go_into_their_own_about_window_only_while_it_is_open(monk
 
 def test_opening_about_again_brings_the_open_one_forward(about_window, monkeypatch):
     """Each click opened another About, and asked GitHub for the notes again."""
-    from tuxtalk import raise_window, update_checker
+    from tuxtalk import raise_window
+    from tuxtalk.install import update_checker
     raised, asked = [], []
     monkeypatch.setattr(raise_window, "raise_window", raised.append)
     monkeypatch.setattr(update_checker, "fetch_release_by_tag", asked.append)

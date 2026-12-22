@@ -12,8 +12,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from .i18n import tr
-from .logger import setup_logger  # noqa: E402
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -32,7 +32,7 @@ def put_in_place():
     package's launcher, the AUR's included, is the package manager's: a copy
     of the AUR's AppImage would override it and never be updated by pacman.
     An AppImage appimg installed stays where appimg keeps it, with appimg's
-    menu entry (appimg.py): neither is made.
+    menu entry (install/appimg.py): neither is made.
     Returns whether TuxTalk is (or will be) in ~/AppImages and whether a
     launcher was made, for the Ready screen. A source install's launcher
     that starts a program no longer there is replaced."""
@@ -72,7 +72,7 @@ def _start_at_login(installed) -> None:
     as on only if its file was written, or the Ready screen would promise
     a start that never happens."""
     from . import autostart
-    from .config import load_config, save_changes
+    from tuxtalk.config import load_config, save_changes
     try:
         if not autostart.set_autostart(True, prefer_installed_appimage=installed):
             logger.warning("Autostart file could not be written; leaving launch-at-login off")
@@ -161,7 +161,7 @@ def reboot_system() -> bool:
 def reboot_when_copied(parent, button) -> None:
     """Restart computer now, once the copy is done: *button* (the one
     clicked) says so meanwhile; *parent* is the window messages go over."""
-    from .message_box import show_message
+    from tuxtalk.message_box import show_message
     label = button.get_label()
     if copying():
         button.set_label(tr("Finishing install…"))

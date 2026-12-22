@@ -126,7 +126,7 @@ _CALLERS = ("tuxtalk.apps.app_focus", "tuxtalk.apps.app_launcher",
             "tuxtalk.focused_window", "tuxtalk.keyboard_layout",
             "tuxtalk.kwin_desktop", "tuxtalk.kwin_focus",
             "tuxtalk.shortcuts.kwin_hotkeys", "tuxtalk.notify",
-            "tuxtalk.tray_link", "tuxtalk.update_ui")
+            "tuxtalk.tray_link", "tuxtalk.install.update_ui")
 
 
 @pytest.mark.parametrize("module", _CALLERS)

@@ -20,8 +20,8 @@ import time
 import warnings
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk import (MIGRATION_LOG, config, menu_cache, rename_migration, ui_style,
-                     update_offers, update_ui)
+from tuxtalk import MIGRATION_LOG, config, ui_style
+from tuxtalk.install import menu_cache, rename_migration, update_offers, update_ui
 from . import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
 from tuxtalk.help import whats_new
@@ -725,7 +725,7 @@ def _adopt_old_install():
     lines, the old launchers moved and repinned, then the menu entries this
     version needs. Outside a Flatpak, whose launchers its package owns."""
     # The folder move ran at package import, before any logger existed;
-    # record what it did now (see rename_migration.py).
+    # record what it did now (see install/rename_migration.py).
     def log(lines):
         for line in lines:
             failed = rename_migration.FAILED in line
@@ -742,7 +742,7 @@ def _adopt_old_install():
     except Exception as e:      # never stop the tray from starting
         logger.warning(f"Rename to TuxTalk: could not move the launchers: {e}")
     # After the rename, which treats an existing tuxtalk.desktop as done.
-    from tuxtalk.desktop_launcher import add_launcher_actions, create_hidden_desktop_entry
+    from tuxtalk.install.desktop_launcher import add_launcher_actions, create_hidden_desktop_entry
     create_hidden_desktop_entry()   # TuxTalk's icon on first-run windows
     add_launcher_actions()          # right-click shortcuts for older launchers
 
@@ -839,9 +839,9 @@ def _start_normally(tray, command, open_window):
     # AppImage from Downloads; point it at the installed copy.
     # Older entries also still carry a stale description.
     try:
-        from tuxtalk.autostart import (refresh_autostart_comment, repair_source_autostart,
+        from tuxtalk.install.autostart import (refresh_autostart_comment, repair_source_autostart,
                                        repair_stale_appimage_autostart)
-        from tuxtalk.desktop_launcher import repair_source_launcher, repair_stale_launcher
+        from tuxtalk.install.desktop_launcher import repair_source_launcher, repair_stale_launcher
         repair_stale_appimage_autostart()
         repair_stale_launcher()     # first run's copy failed, an update put it there
         # A source install's entries may start a deleted AppImage or a moved venv.

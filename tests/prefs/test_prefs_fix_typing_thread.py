@@ -92,7 +92,7 @@ def test_switching_takes_out_of_the_input_group_only_someone_in_it(monkeypatch, 
 def test_update_hotkey_helper_leaves_dictation_running(monkeypatch):
     """It restarted dictation afterwards, which threw away a dictation under
     way; the service's helper connection comes back by itself."""
-    from tuxtalk import update_offers
+    from tuxtalk.install import update_offers
     titles, restarts, finish = [], [], []
     monkeypatch.setattr(P, "show_message", lambda win, kind, title, text, **k:
                         titles.append(title) or P.Gtk.ResponseType.YES)

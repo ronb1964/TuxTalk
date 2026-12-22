@@ -116,7 +116,8 @@ class TestApplyOrRestart:
         tray, by starting a service here. Nothing is owed: the service reads
         the settings when it starts."""
         from tuxtalk.prefs import prefs
-        from tuxtalk import service_launcher, single_instance, update_ui
+        from tuxtalk import service_launcher, single_instance
+        from tuxtalk.install import update_ui
         asked = []
         monkeypatch.setattr(service_launcher, "find_service_pids", lambda: [])
         monkeypatch.setattr(single_instance, "held_elsewhere", lambda lock: tray_running)
@@ -132,7 +133,8 @@ class TestApplyOrRestart:
         """Dictation off while the old service still types: Preferences saw
         that service and asked for the user's Restart Service, which turns
         Dictation on. It asks for the restart that leaves it off."""
-        from tuxtalk import service_launcher, single_instance, update_ui
+        from tuxtalk import service_launcher, single_instance
+        from tuxtalk.install import update_ui
         asked = []
         monkeypatch.setattr(service_launcher, "find_service_pids", lambda: [42])
         monkeypatch.setattr(single_instance, "held_elsewhere", lambda lock: True)

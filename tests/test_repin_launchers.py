@@ -5,7 +5,7 @@ A dock that pinned the old name then shows a blank icon on KDE, and GNOME
 silently drops it from the favourites. So the pinned lists are rewritten too,
 once.
 """
-from tuxtalk import rename_migration as rm
+from tuxtalk.install import rename_migration as rm
 
 
 def test_pinned_entries_are_renamed_in_place():

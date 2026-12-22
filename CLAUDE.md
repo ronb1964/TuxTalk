@@ -12,7 +12,7 @@ deliberately stay TalkType because changing them would hurt users:
 - the compatibility copies in every release: `TalkType-vX.X.X-x86_64.AppImage.zsync`
   and `talktype-gnome-extension.zip` (0.14.x installs look for those names).
 Old folders, launchers and KDE shortcuts are moved or cleaned on start by
-`src/tuxtalk/rename_migration.py`.
+`src/tuxtalk/install/rename_migration.py`.
 
 The project folder has been `/home/ron/Projects/TuxTalk` since 2026-11-01.
 `/home/ron/Projects/TalkType` beside it is a link to it, so older sessions,

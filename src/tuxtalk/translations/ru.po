@@ -33,7 +33,7 @@ msgstr "О TuxTalk"
 
 #: help/about_dialog.py download_progress_dialog.py help/dialog.py
 #: first_run/notification_help.py prefs/hotkey_test.py prefs/speech.py
-#: help/problem_report_window.py help/tours.py update_ui.py help/voice_commands_dialog.py
+#: help/problem_report_window.py help/tours.py install/update_ui.py help/voice_commands_dialog.py
 #: help/whats_new.py
 msgid "Close"
 msgstr "Закрыть"
@@ -124,27 +124,27 @@ msgstr "Подходят три приложения: {names}."
 msgid "Several apps fit: {names}."
 msgstr "Подходят несколько приложений: {names}."
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Finishing install…"
 msgstr "Завершение установки…"
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Couldn't restart automatically"
 msgstr "Не удалось перезапустить автоматически"
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Please restart your computer yourself to finish setup."
 msgstr "Перезагрузите компьютер сами, чтобы завершить настройку."
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "TuxTalk is still being copied"
 msgstr "TuxTalk ещё копируется"
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Your disk is taking a while. Wait a minute, then restart your computer yourself to finish setup."
 msgstr "Диск работает медленно. Подождите минуту, затем перезагрузите компьютер сами, чтобы завершить настройку."
 
-#: autostart.py
+#: install/autostart.py
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Запускать TuxTalk автоматически при входе в систему"
 
@@ -1663,7 +1663,7 @@ msgstr "Нельзя остановить"
 
 #: download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
 #: prefs/key_capture.py prefs/language.py prefs/stats.py prefs/text.py
-#: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py uninstall.py
+#: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py install/uninstall.py
 #: vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Отмена"
@@ -1782,7 +1782,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "размер неизвестен"
 
-#: download_utils.py model_download.py parakeet_ultra.py update_install.py
+#: download_utils.py model_download.py parakeet_ultra.py install/update_install.py
 #: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -2204,7 +2204,7 @@ msgstr "его значок в системном лотке"
 msgid "open TuxTalk again from your apps"
 msgstr "снова откройте TuxTalk из списка приложений"
 
-#: extension_helper.py uninstall.py
+#: extension_helper.py install/uninstall.py
 msgid "the GNOME extension"
 msgstr "расширение GNOME"
 
@@ -2376,7 +2376,7 @@ msgid "TuxTalk update check failed"
 msgstr "Проверка обновлений TuxTalk не удалась"
 
 #: tray/extension_words.py sound/portaudio_setup.py prefs/system.py uinput_helper.py
-#: update_ui.py
+#: install/update_ui.py
 msgid "Unknown error"
 msgstr "Неизвестная ошибка"
 
@@ -4766,11 +4766,11 @@ msgstr "Обновление затянулось"
 msgid "It may still finish by itself. If it doesn't, update it later: System tab, Show system check, {button}."
 msgstr "Оно ещё может завершиться само. Если нет, обновите позже: вкладка «Система», «Показать проверку системы», {button}."
 
-#: prefs/dictation.py update_offers.py
+#: prefs/dictation.py install/update_offers.py
 msgid "The hotkey helper wasn't updated"
 msgstr "Помощник клавиш не обновлён"
 
-#: prefs/dictation.py prefs/text.py tray/startup_notices.py update_offers.py
+#: prefs/dictation.py prefs/text.py tray/startup_notices.py install/update_offers.py
 msgid "Not Now"
 msgstr "Не сейчас"
 
@@ -4778,7 +4778,7 @@ msgstr "Не сейчас"
 msgid "Test Now"
 msgstr "Проверить сейчас"
 
-#: prefs/dictation.py update_offers.py first_run/welcome_dialog.py
+#: prefs/dictation.py install/update_offers.py first_run/welcome_dialog.py
 msgid "Update Helper"
 msgstr "Обновить помощник"
 
@@ -6171,7 +6171,7 @@ msgstr "Удалить TuxTalk и всё, что он настроил на эт
 msgid "Uninstall TuxTalk…"
 msgstr "Удалить TuxTalk…"
 
-#: prefs/system.py uninstall.py
+#: prefs/system.py install/uninstall.py
 msgid "Uninstall"
 msgstr "Удалить"
 
@@ -6192,7 +6192,7 @@ msgstr "Проверить обновления"
 msgid "Update Status"
 msgstr "Состояние обновлений"
 
-#: prefs/system.py update_ui.py
+#: prefs/system.py install/update_ui.py
 msgid "Download & Install"
 msgstr "Загрузить и установить"
 
@@ -6200,7 +6200,7 @@ msgstr "Загрузить и установить"
 msgid "Download the update and automatically install & restart TuxTalk"
 msgstr "Загрузить обновление, установить его и перезапустить TuxTalk автоматически"
 
-#: prefs/system.py update_ui.py
+#: prefs/system.py install/update_ui.py
 msgid "View on GitHub"
 msgstr "Открыть на GitHub"
 
@@ -6282,7 +6282,7 @@ msgstr "Обновление не удалось: {error}"
 msgid "Please try again or download manually from GitHub."
 msgstr "Попробуйте снова или загрузите вручную с GitHub."
 
-#: prefs/system.py update_ui.py
+#: prefs/system.py install/update_ui.py
 msgid "Update Failed"
 msgstr "Обновление не удалось"
 
@@ -6550,7 +6550,7 @@ msgstr "Загрузка остановилась"
 msgid "Try again later."
 msgstr "Попробуйте позже."
 
-#: prefs/system_check.py update_install.py update_ui.py
+#: prefs/system_check.py install/update_install.py install/update_ui.py
 msgid "Starting download..."
 msgstr "Начало загрузки..."
 
@@ -6721,7 +6721,7 @@ msgstr "Перезагрузите компьютер, чтобы заверши
 msgid "That didn't work"
 msgstr "Не получилось"
 
-#: prefs/system_check.py update_offers.py
+#: prefs/system_check.py install/update_offers.py
 msgid "Hotkey helper updated"
 msgstr "Помощник клавиш обновлён"
 
@@ -9468,429 +9468,429 @@ msgstr ""
 "Не удалось настроить права:\n"
 "{error}"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had cleared (TuxTalk couldn't put them back)"
 msgstr "сочетания Alt+F7 и Alt+F8 в GNOME, которые сбросил тест клавиш (TuxTalk не смог их вернуть)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the {name}, which a mouse grid left zoomed in (TuxTalk couldn't put it back)"
 msgstr "увеличение экрана ({name}), оставленное сеткой мыши (TuxTalk не смог его вернуть)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the GNOME extension ({folder})"
 msgstr "расширение GNOME ({folder})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk's entries in KDE's Shortcuts settings"
 msgstr "записи TuxTalk в настройках «Комбинации клавиш» KDE"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk's entries in COSMIC's custom shortcuts"
 msgstr "записи TuxTalk в пользовательских сочетаниях COSMIC"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the desktop's accessibility switch, which TuxTalk turned on"
 msgstr "переключатель специальных возможностей рабочего стола, который включил TuxTalk"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk itself (its AppImage)"
 msgstr "сам TuxTalk (его AppImage)"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk itself (installed from its source code)"
 msgstr "сам TuxTalk (установленный из исходного кода)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "TuxTalk itself (the {package} package)"
 msgstr "сам TuxTalk (пакет {package})"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "TuxTalk installed from its source code, in {folder}"
 msgstr "TuxTalk, установленный из исходного кода, в {folder}"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "its hotkey helper and the permission to type into other apps"
 msgstr "его помощник клавиш и разрешение печатать в другие приложения"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the permission it set up to type into other apps"
 msgstr "разрешение печатать в другие приложения, которое он настроил"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the engines, libraries and models it downloaded to its own folder ({size})"
 msgstr "движки, библиотеки и модели, которые он загрузил в свою папку ({size})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "starting at login"
 msgstr "запуск при входе"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "its menu entry"
 msgstr "его пункт меню"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "its log, which can hold what you dictated"
 msgstr "его журнал, в котором может быть продиктованное вами"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the other TuxTalk AppImages in ~/AppImages"
 msgstr "другие AppImage TuxTalk в ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the other TuxTalk AppImage in ~/AppImages"
 msgstr "другой AppImage TuxTalk в ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the TuxTalk AppImages in ~/AppImages"
 msgstr "AppImage TuxTalk в ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the TuxTalk AppImage in ~/AppImages"
 msgstr "AppImage TuxTalk в ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the AI model"
 msgstr "модель ИИ"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "speech models"
 msgstr "модели речи"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "speech models and the AI model"
 msgstr "модели речи и модель ИИ"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Also delete {what} in the shared download folder (other apps may use them)"
 msgstr "Также удалить {what} в общей папке загрузок (их могут использовать другие приложения)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Also delete {what} in the shared download folder (other apps may use it)"
 msgstr "Также удалить {what} в общей папке загрузок (её могут использовать другие приложения)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{size} in {folder}. Otherwise they stay there for other apps, or for TuxTalk if you install it again."
 msgstr "{size} в {folder}. Иначе они останутся там для других приложений или для TuxTalk, если вы установите его снова."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{size} in {folder}. Otherwise it stays there for other apps, or for TuxTalk if you install it again."
 msgstr "{size} в {folder}. Иначе она останется там для других приложений или для TuxTalk, если вы установите его снова."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Uninstall TuxTalk?"
 msgstr "Удалить TuxTalk?"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "This removes TuxTalk and everything it set up on this computer:"
 msgstr "Будет удалён TuxTalk и всё, что он настроил на этом компьютере:"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "You'll be asked for your password once."
 msgstr "Пароль будет запрошен один раз."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Also delete my settings, Your Words, snippets, stats and Earlier Transcripts"
 msgstr "Также удалить мои настройки, «Ваши слова», фрагменты, статистику и «Прежние расшифровки»"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Otherwise they stay, so installing TuxTalk again picks up where you left off. Backups you saved stay either way."
 msgstr "Иначе они останутся, и при повторной установке TuxTalk продолжит с того же места. Сохранённые вами резервные копии остаются в любом случае."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Take me out of the 'input' group"
 msgstr "Вывести меня из группы 'input'"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk added you to it, which lets programs read the keyboard. Untick it if another program you use needs it, a key remapper for instance."
 msgstr "TuxTalk добавил вас в неё, а это позволяет программам читать клавиатуру. Снимите флажок, если она нужна другой вашей программе, например программе переназначения клавиш."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Uninstalling TuxTalk…"
 msgstr "Удаление TuxTalk…"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the hotkey helper ({service})"
 msgstr "помощник клавиш ({service})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the typing permission in /etc/udev/rules.d"
 msgstr "разрешение на печать в /etc/udev/rules.d"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the hotkey helper"
 msgstr "помощник клавиш"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the program's package"
 msgstr "пакет программы"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "your place in the 'input' group"
 msgstr "ваше членство в группе 'input'"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "maybe {what} (removing them took too long to confirm)"
 msgstr "возможно, {what} (удаление слишком долго не подтверждалось)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "maybe {what} (removing it took too long to confirm)"
 msgstr "возможно, {what} (удаление слишком долго не подтверждалось)"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk is uninstalled"
 msgstr "TuxTalk удалён"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk couldn't remove everything"
 msgstr "TuxTalk не смог удалить всё"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "TuxTalk was installed in <tt>{folder}</tt>. To finish, remove it with <tt>{command}</tt>, or delete that folder if nothing else is in it."
 msgstr "TuxTalk был установлен в <tt>{folder}</tt>. Чтобы закончить, удалите его командой <tt>{command}</tt> или удалите эту папку, если в ней больше ничего нет."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "The package manager wouldn't remove the program itself (it may be busy with an update). Remove it later with:"
 msgstr "Менеджер пакетов не стал удалять саму программу (возможно, он занят обновлением). Удалите её позже командой:"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Remove the tuxtalk package with your package manager to finish."
 msgstr "Чтобы закончить, удалите пакет tuxtalk менеджером пакетов."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Remove TuxTalk with the package manager you installed it with to finish."
 msgstr "Чтобы закончить, удалите TuxTalk тем менеджером пакетов, которым вы его устанавливали."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Remove TuxTalk the way you installed it to finish."
 msgstr "Чтобы закончить, удалите TuxTalk тем же способом, каким вы его устанавливали."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "and {count} more"
 msgstr "и ещё {count}"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "These are still there:"
 msgstr "Это всё ещё на месте:"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Your settings, Your Words and snippets are kept in <tt>{folder}</tt>."
 msgstr "Ваши настройки, «Ваши слова» и фрагменты сохранены в <tt>{folder}</tt>."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{what} in the shared download folder are kept in <tt>{folder}</tt>."
 msgstr "{what} из общей папки загрузок сохранены в <tt>{folder}</tt>."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{what} in the shared download folder is kept in <tt>{folder}</tt>."
 msgstr "{what} из общей папки загрузок сохранена в <tt>{folder}</tt>."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Ask in <a href=\"{url}\">Discussions</a> and we'll help you remove the rest."
 msgstr "Спросите в <a href=\"{url}\">Discussions</a> (по-английски), и мы поможем удалить остальное."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "If TuxTalk didn't work out for you, <a href=\"{url}\">tell us why</a>. It helps."
 msgstr "Если TuxTalk вам не подошёл, <a href=\"{url}\">расскажите почему</a>. Это помогает."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Log out and back in to finish: GNOME shows the extension's menu until then, and leaving the 'input' group takes effect then."
 msgstr "Чтобы закончить, выйдите из сеанса и войдите снова: до тех пор GNOME показывает меню расширения, а выход из группы 'input' вступит в силу именно тогда."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Log out and back in to finish: GNOME shows the extension's menu until then."
 msgstr "Чтобы закончить, выйдите из сеанса и войдите снова: до тех пор GNOME показывает меню расширения."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Log out and back in to finish: leaving the 'input' group takes effect then."
 msgstr "Чтобы закончить, выйдите из сеанса и войдите снова: выход из группы 'input' вступит в силу именно тогда."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk couldn't uninstall"
 msgstr "TuxTalk не смог удалиться"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: the password prompt was open too long. Try Uninstall TuxTalk… again."
 msgstr "Ничего не удалено: запрос пароля был открыт слишком долго. Попробуйте «Удалить TuxTalk…» снова."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed."
 msgstr "Ничего не удалено."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Not for this copy of TuxTalk"
 msgstr "Не для этой копии TuxTalk"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "The development version runs from its source folder, and a Flatpak is removed with: flatpak uninstall --delete-data io.github.ronb1964.TuxTalk"
 msgstr "Версия для разработки запускается из своей папки с исходным кодом, а Flatpak удаляется командой: flatpak uninstall --delete-data io.github.ronb1964.TuxTalk"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "some of the rest: the uninstall stopped partway ({error})"
 msgstr "часть остального: удаление остановилось на полпути ({error})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: TuxTalk is busy starting or restarting. Quit it from its menu, then try again."
 msgstr "Ничего не удалено: TuxTalk сейчас запускается или перезапускается. Выйдите из него через его меню и попробуйте снова."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Uninstall stopped"
 msgstr "Удаление остановлено"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: Preferences is still open. Close it, then try Uninstall TuxTalk… again."
 msgstr "Ничего не удалено: Параметры всё ещё открыты. Закройте их и попробуйте «Удалить TuxTalk…» снова."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: TuxTalk's dictation service wouldn't stop. Restart the computer, then try Uninstall TuxTalk… again."
 msgstr "Ничего не удалено: служба диктовки TuxTalk не остановилась. Перезагрузите компьютер и попробуйте «Удалить TuxTalk…» снова."
 
-#: update_checker.py
+#: install/update_checker.py
 msgid "Could not connect to GitHub. Check your internet connection."
 msgstr "Не удалось подключиться к GitHub. Проверьте подключение к интернету."
 
-#: update_checker.py
+#: install/update_checker.py
 msgid "GitHub is limiting update checks right now. Try again later."
 msgstr "GitHub сейчас ограничивает проверки обновлений. Попробуйте позже."
 
-#: update_checker.py
+#: install/update_checker.py
 #, python-brace-format
 msgid "GitHub couldn't give TuxTalk's release information (error {code}). Try again later."
 msgstr "GitHub не смог выдать сведения о версиях TuxTalk (ошибка {code}). Попробуйте позже."
 
-#: update_checker.py
+#: install/update_checker.py
 msgid "Couldn't check for updates. Try again later."
 msgstr "Не удалось проверить обновления. Попробуйте позже."
 
-#: update_install.py
+#: install/update_install.py
 msgid "This release has no checksums to check the update against"
 msgstr "У этой версии нет контрольных сумм для проверки обновления"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Could not verify the update's integrity"
 msgstr "Не удалось проверить целостность обновления"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Downloading... {done} / {size} MB"
 msgstr "Загрузка... {done} / {size} МБ"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Download complete!"
 msgstr "Загрузка завершена!"
 
-#: update_install.py
+#: install/update_install.py
 msgid "No supported package manager was found to install the update."
 msgstr "Не найден поддерживаемый менеджер пакетов для установки обновления."
 
-#: update_install.py
+#: install/update_install.py
 msgid "pkexec (PolicyKit) is not available. Please install the update through your package manager."
 msgstr "pkexec (PolicyKit) недоступен. Установите обновление через менеджер пакетов."
 
-#: update_install.py
+#: install/update_install.py
 msgid "The installer is taking longer than expected — your system may be waiting on another package operation. It will keep running in the background; check again in a few minutes."
 msgstr "Установка идёт дольше, чем ожидалось: возможно, система ждёт другую операцию с пакетами. Она продолжится в фоне; проверьте снова через несколько минут."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Update installed. Restart TuxTalk to use the new version."
 msgstr "Обновление установлено. Перезапустите TuxTalk, чтобы пользоваться новой версией."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Authorization was cancelled — the update was not installed."
 msgstr "Авторизация отменена: обновление не установлено."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Could not start the installer (authorization failed)."
 msgstr "Не удалось запустить установку (ошибка авторизации)."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Install failed: {error}"
 msgstr "Ошибка установки: {error}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "exit code {code}"
 msgstr "код выхода {code}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "{file} is missing or not executable; please restart TuxTalk manually."
 msgstr "{file} отсутствует или не является исполняемым; перезапустите TuxTalk вручную."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Launcher not found at {file}; please restart TuxTalk manually."
 msgstr "Средство запуска не найдено: {file}; перезапустите TuxTalk вручную."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Could not start the new instance: {error}"
 msgstr "Не удалось запустить новый экземпляр: {error}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Not enough disk space: need ~{size} MB free in {folder}"
 msgstr "Недостаточно места на диске: нужно ~{size} МБ свободного места в {folder}"
 
-#: update_install.py
+#: install/update_install.py
 msgid "another copy into ~/AppImages didn't finish"
 msgstr "другое копирование в ~/AppImages не завершилось"
 
-#: update_install.py
+#: install/update_install.py
 msgid "the update changed after TuxTalk checked it"
 msgstr "обновление изменилось после того, как TuxTalk его проверил"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Installing update..."
 msgstr "Установка обновления..."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Could not install the update. {why}"
 msgstr "Не удалось установить обновление. {why}"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Copying to AppImages folder..."
 msgstr "Копирование в папку AppImages..."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Update installed!"
 msgstr "Обновление установлено!"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Update installed."
 msgstr "Обновление установлено."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Failed to install update: {error}"
 msgstr "Не удалось установить обновление: {error}"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Not running from an AppImage."
 msgstr "TuxTalk запущен не из AppImage."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid ""
 "AppImage installed to:\n"
@@ -9899,203 +9899,203 @@ msgstr ""
 "AppImage установлен в:\n"
 "{file}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Failed to copy AppImage: {error}"
 msgstr "Не удалось скопировать AppImage: {error}"
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "{reason}, so your dictation keys may not work until it's updated."
 msgstr "{reason}, поэтому ваши клавиши диктовки могут не работать, пока его не обновят."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "{reason}, so the number pad can stop typing numbers until it's updated."
 msgstr "{reason}, поэтому цифровой блок может перестать печатать цифры, пока его не обновят."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "Until it's updated, {keys} can't be a dictation key, and it misses this version's fixes."
 msgstr "Пока его не обновят, {keys} не может быть клавишей диктовки, и в нём нет исправлений этой версии."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "Until it's updated, {keys} can't be dictation keys, and it misses this version's fixes."
 msgstr "Пока его не обновят, {keys} не могут быть клавишами диктовки, и в нём нет исправлений этой версии."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "The new one has fixes the one you have doesn't get."
 msgstr "В новом есть исправления, которых ваш не получит."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "The hotkey helper is the small background service that reads your dictation keys. This computer runs version {running}, and this TuxTalk brings {version}."
 msgstr "Помощник клавиш — это небольшая фоновая служба, которая читает ваши клавиши диктовки. На этом компьютере работает версия {running}, а этот TuxTalk содержит {version}."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Updating asks for your password once. No restart is needed. Until it's updated, TuxTalk asks each time it starts."
 msgstr "Обновление один раз запросит пароль. Перезагрузка не нужна. Пока его не обновят, TuxTalk спрашивает при каждом запуске."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "TuxTalk's hotkey helper needs an update"
 msgstr "Помощник клавиш TuxTalk нужно обновить"
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Your dictation keys use it straight away."
 msgstr "Ваши клавиши диктовки сразу начинают им пользоваться."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "TuxTalk offers it again when it next starts."
 msgstr "TuxTalk предложит это снова при следующем запуске."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Parakeet got more accurate"
 msgstr "Parakeet стал точнее"
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "TuxTalk now uses Parakeet Ultra, a retrained Parakeet that makes fewer mistakes at the same speed. It's a one-time {size} download, and your Parakeet keeps working while it downloads."
 msgstr "TuxTalk теперь использует Parakeet Ultra — дообученный Parakeet, который ошибается реже при той же скорости. Это разовая загрузка {size}, и ваш Parakeet продолжает работать, пока она идёт."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "Download ({size})"
 msgstr "Загрузить ({size})"
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "The Parakeet update didn't finish"
 msgstr "Обновление Parakeet не завершилось"
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "TuxTalk will offer it again the next time it starts."
 msgstr "TuxTalk предложит его снова при следующем запуске."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Choose Performance → Recommended for this computer in the TuxTalk menu to switch."
 msgstr "Чтобы переключиться, выберите в меню TuxTalk «Производительность → Рекомендуется для этого компьютера»."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "A better setup for this computer"
 msgstr "Более удачная настройка для этого компьютера"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "The download could not be completed"
 msgstr "Загрузку не удалось завершить"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Something TuxTalk didn't expect went wrong; the log has the details."
 msgstr "Произошло что-то, чего TuxTalk не ожидал; подробности в журнале."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available."
 msgstr "Доступен TuxTalk {version}."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. TuxTalk can download and install it for you — your system will ask for your password to complete the install."
 msgstr "Доступен TuxTalk {version}. TuxTalk может загрузить и установить его за вас: система запросит пароль, чтобы завершить установку."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You installed it with appimg, so update it with appimg:"
 msgstr "Доступен TuxTalk {version}. Вы установили его через appimg, поэтому обновите его через appimg:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You installed from the AUR — update with your AUR helper:"
 msgstr "Доступен TuxTalk {version}. Вы установили его из AUR: обновите его своим помощником AUR:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Update through Flatpak (your software center may also update it automatically):"
 msgstr "Доступен TuxTalk {version}. Обновите его через Flatpak (центр приложений тоже может обновить его автоматически):"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You installed it from its source code. Quit TuxTalk, run this in a terminal, then open TuxTalk again:"
 msgstr "Доступен TuxTalk {version}. Вы установили его из исходного кода. Выйдите из TuxTalk, выполните это в терминале, затем снова откройте TuxTalk:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Quit TuxTalk, update it the way you installed it, then open TuxTalk again."
 msgstr "Доступен TuxTalk {version}. Выйдите из TuxTalk, обновите его тем же способом, каким устанавливали, затем снова откройте TuxTalk."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Quit TuxTalk, update its {package} package, then open TuxTalk again. Installed from the AUR, run this in a terminal:"
 msgstr "Доступен TuxTalk {version}. Выйдите из TuxTalk, обновите его пакет {package}, затем снова откройте TuxTalk. Если он установлен из AUR, выполните это в терминале:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You're running the development version — update with git:"
 msgstr "Доступен TuxTalk {version}. У вас версия для разработки: обновите её через git:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Quit TuxTalk, update it with the package manager you installed it with, then open TuxTalk again."
 msgstr "Доступен TuxTalk {version}. Выйдите из TuxTalk, обновите его тем менеджером пакетов, которым устанавливали, затем снова откройте TuxTalk."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Please update using your system's package manager, or download it from the release page."
 msgstr "Доступен TuxTalk {version}. Обновите его менеджером пакетов вашей системы или загрузите со страницы версии."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Checking for Updates..."
 msgstr "Проверка обновлений..."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Connecting to GitHub..."
 msgstr "Подключение к GitHub..."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Check Failed"
 msgstr "Не удалось проверить обновления"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "GNOME extension update available"
 msgstr "Доступно обновление расширения GNOME"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Open Preferences → System and click Check for Updates, then Update Extension."
 msgstr "Откройте «Параметры → Система» и нажмите «Проверить обновления», затем «Обновить расширение»."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "You're Up to Date!"
 msgstr "У вас последняя версия!"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "<b>TuxTalk {version}</b> is the latest version."
 msgstr "<b>TuxTalk {version}</b> — последняя версия."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Available"
 msgstr "Доступно обновление"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Release Notes:"
 msgstr "Примечания к выпуску:"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Available!"
 msgstr "Доступно обновление!"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Command to update TuxTalk"
 msgstr "Команда для обновления TuxTalk"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "You can try again or download the update manually from GitHub."
 msgstr "Можно попробовать снова или загрузить обновление вручную с GitHub."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Updating TuxTalk"
 msgstr "Обновление TuxTalk"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid ""
 "This release has no package for your install type.\n"
 "Please update from the GitHub release page."
@@ -10103,37 +10103,37 @@ msgstr ""
 "В этой версии нет пакета для вашего типа установки.\n"
 "Обновитесь со страницы версии на GitHub."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Please try again or update from GitHub."
 msgstr "Попробуйте снова или обновитесь с GitHub."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "TuxTalk quit before the update was installed."
 msgstr "TuxTalk закрылся до того, как обновление было установлено."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Waiting for your password to install…"
 msgstr "Ожидание пароля для установки…"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "The update failed: {error}"
 msgstr "Обновление не удалось: {error}"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "{window} stays locked until it's done."
 msgstr "{window}: заблокировано до завершения."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Starting download…"
 msgstr "Начало загрузки…"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Installed"
 msgstr "Обновление установлено"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid ""
 "<b>Update installed!</b>\n"
 "Restart TuxTalk to use the new version."
@@ -10141,19 +10141,19 @@ msgstr ""
 "<b>Обновление установлено!</b>\n"
 "Перезапустите TuxTalk, чтобы пользоваться новой версией."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Later"
 msgstr "Позже"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Restart Now"
 msgstr "Перезапустить сейчас"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update installed"
 msgstr "Обновление установлено"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Please quit TuxTalk from the tray icon and open it again to finish updating."
 msgstr "Выйдите из TuxTalk через значок в системном лотке и откройте его снова, чтобы завершить обновление."
 

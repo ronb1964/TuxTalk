@@ -809,9 +809,9 @@ def tray_main(monkeypatch):
     run(first_run=True); *welcome* stands in for the welcome screens."""
     import sys
     import dbus.mainloop.glib
-    from tuxtalk import (autostart, cuda_download, cuda_helper, desktop_identity, desktop_launcher,
-                         extension_helper, rename_migration, service_launcher, settings_backup,
-                         ui_style, update_install, ydotoold_leftovers)
+    from tuxtalk.install import autostart, desktop_launcher, rename_migration, update_install
+    from tuxtalk import (cuda_download, cuda_helper, desktop_identity, extension_helper,
+                         service_launcher, settings_backup, ui_style, ydotoold_leftovers)
     from tuxtalk.tray import control, tray
     from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
     from tuxtalk.shortcuts import gnome_keybindings
@@ -975,7 +975,7 @@ def about_window(monkeypatch):
     Found through about_dialog, not Gtk.Window.list_toplevels(): asked for its
     title, a window an earlier test destroyed crashed Ubuntu 22.04's GTK."""
     from tuxtalk.help import about_dialog
-    from tuxtalk import update_checker
+    from tuxtalk.install import update_checker
     monkeypatch.setattr(update_checker, "fetch_release_by_tag", lambda tag: None)
     about_dialog.show_about_dialog()
     window = about_dialog._open_dialog
@@ -1051,7 +1051,7 @@ def first_run(monkeypatch):
     Downloads, with each screen and download faked. Returns the steps it
     took, in order."""
     import types
-    from tuxtalk import appimage_copy, autostart, desktop_launcher, installation
+    from tuxtalk.install import appimage_copy, autostart, desktop_launcher, installation
     from tuxtalk.first_run import setup as first_run_setup
     done = _Steps()
 

@@ -227,7 +227,7 @@ def _confirm_and_restart(dialog, button):
                         "automatically. Please restart your computer yourself in a "
                         "moment to finish."))
         return
-    from tuxtalk import appimage_copy
+    from tuxtalk.install import appimage_copy
     appimage_copy.reboot_when_copied(dialog, button)
 
 

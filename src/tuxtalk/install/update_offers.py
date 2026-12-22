@@ -19,9 +19,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from .i18n import tr  # noqa: E402
-from .logger import setup_logger  # noqa: E402
-from .plain_words import listed  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.plain_words import listed  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -42,7 +42,7 @@ def _offer_in_turn(restart) -> bool:
     """A GLib timeout: True (ask again next tick) until the dictation service
     is up, then the hotkey helper's offer or, without one, Parakeet Ultra's."""
     from tuxtalk.first_run.marker import is_first_run
-    from .service_launcher import find_service_pids
+    from tuxtalk.service_launcher import find_service_pids
     if is_first_run():
         return False
     if not find_service_pids():
@@ -62,7 +62,7 @@ def offer_helper_update() -> bool:
     brings, with nothing wrong here, is left to System check, which offers
     it without asking. The Flatpak has no helper to update."""
     try:
-        from . import secure_input
+        from tuxtalk import secure_input
         if os.environ.get("FLATPAK_ID") or not secure_input.is_installed():
             return False
         running = secure_input.running_version()
@@ -82,8 +82,8 @@ def offer_helper_update() -> bool:
 def helper_update_text(running, reason) -> str:
     """What the offer says to someone running helper version *running*,
     asked about for *reason* (secure_input.update_reason)."""
-    from . import secure_input
-    from .hotkey_helper import VERSION
+    from tuxtalk import secure_input
+    from tuxtalk.hotkey_helper import VERSION
     # Only this person's own keys: one they don't use says nothing to them.
     keys = [key for key in dict.fromkeys(secure_input.saved_keys())
             if key and not secure_input.hears_key(running, key)]
@@ -115,7 +115,7 @@ def helper_update_text(running, reason) -> str:
 
 def _ask_helper_update(running, reason) -> bool:
     """The question; True for Update Helper."""
-    from .message_box import show_message
+    from tuxtalk.message_box import show_message
     answer = show_message(
         None, Gtk.MessageType.QUESTION, tr("TuxTalk's hotkey helper needs an update"),
         helper_update_text(running, reason),
@@ -130,7 +130,7 @@ def update_helper(done) -> None:
     GTK's thread. Dictation needn't restart: the service's helper connection
     comes back within a second (hotkey_helper_client) and asks for its keys
     again, and a restart would throw away a dictation under way."""
-    from . import secure_input
+    from tuxtalk import secure_input
 
     def work():
         try:
@@ -151,7 +151,7 @@ def say_helper_updated(ok, message, source="from the offer at start") -> None:
     outlasted Preferences' wait): say so, or that it wasn't updated (a
     cancelled password prompt says nothing more: the offer comes back next
     start). *source* says in the log where it was asked for."""
-    from .notify import notify
+    from tuxtalk.notify import notify
     if ok:
         logger.info(f"Updated the hotkey helper {source}")
         notify(tr("Hotkey helper updated"), tr("Your dictation keys use it straight away."))
@@ -169,8 +169,8 @@ def _offer_parakeet_update(device):
     """Ask, then download. True when Parakeet Ultra arrived, False when the
     user said no or cancelled, None when the download failed (ask again on
     the next start)."""
-    from .message_box import show_message
-    from .model_helper import download_parakeet_update, parakeet_update_size
+    from tuxtalk.message_box import show_message
+    from tuxtalk.model_helper import download_parakeet_update, parakeet_update_size
     size_text = parakeet_update_size(device)
     answer = show_message(
         None, Gtk.MessageType.QUESTION, tr("Parakeet got more accurate"),
@@ -185,7 +185,7 @@ def _offer_parakeet_update(device):
         return False
     updated = download_parakeet_update(device)
     if updated is None:
-        from .notify import notify
+        from tuxtalk.notify import notify
         notify(tr("The Parakeet update didn't finish"),
                tr("TuxTalk will offer it again the next time it starts."))
     return updated
@@ -196,11 +196,11 @@ def maybe_offer_parakeet_update(restart) -> None:
     original Parakeet v3 the download of Parakeet Ultra (parakeet_ultra.py),
     then *restart* dictation onto it. Their Parakeet works either way."""
     try:
-        from .config import load_config, save_changes
+        from tuxtalk.config import load_config, save_changes
         cfg = load_config()
         if cfg.parakeet_update_offered:
             return
-        from .model_helper import parakeet_update_needed
+        from tuxtalk.model_helper import parakeet_update_needed
         device = parakeet_update_needed(cfg)
         if device is None:
             return
@@ -230,11 +230,11 @@ def maybe_show_recommend_notice():
     (first run sets recommend_notice_shown) or the Flatpak. Runs as a GLib
     timeout: True (ask again) until the dictation service is up, then False."""
     try:
-        from .config import load_config
+        from tuxtalk.config import load_config
         from tuxtalk.first_run.marker import is_first_run
         if os.environ.get("FLATPAK_ID") or is_first_run():
             return False
-        from .service_launcher import find_service_pids
+        from tuxtalk.service_launcher import find_service_pids
         if not find_service_pids():
             return True        # the service isn't up yet: ask again next tick
         if load_config().recommend_notice_shown:
@@ -251,8 +251,8 @@ def maybe_show_recommend_notice():
 def _compare_with_recommendation():
     """On its own thread: the recommended setup, when it differs from the
     one in use, handed to GTK's thread to tell."""
-    from . import language_limit, recommend
-    from .config import load_config
+    from tuxtalk import language_limit, recommend
+    from tuxtalk.config import load_config
     try:
         cfg = load_config()
         better = recommend.differs_from_recommendation(cfg, language_limit.dictated(cfg),
@@ -266,10 +266,10 @@ def _compare_with_recommendation():
 def _tell_about_recommendation(better):
     """On GTK's thread, where the tray saves its settings: the notice, if
     *better* is a setup, and that it's been given."""
-    from .config import save_changes
+    from tuxtalk.config import save_changes
     try:
         if better is not None:
-            from .notify import notify as _notify
+            from tuxtalk.notify import notify as _notify
             _notify(tr("A better setup for this computer"), recommend_notice_text(better))
             logger.info(f"Told the user about the recommended setup: {better.title}")
         save_changes(recommend_notice_shown=True)

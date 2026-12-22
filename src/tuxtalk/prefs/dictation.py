@@ -9,7 +9,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from tuxtalk import pkexec_runner, update_offers
+from tuxtalk import pkexec_runner
+from tuxtalk.install import update_offers
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
 from tuxtalk.dictation_keys import HOTKEY_CHOICES, shown_name

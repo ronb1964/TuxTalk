@@ -1,7 +1,7 @@
 """The environment of programs TuxTalk starts: no trace of TuxTalk's own."""
 import subprocess
 
-from tuxtalk import update_checker
+from tuxtalk.install import update_checker
 from tuxtalk.apps.launch_env import clean
 
 

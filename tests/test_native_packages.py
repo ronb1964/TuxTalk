@@ -185,7 +185,7 @@ def test_both_packages_install_the_appimage_tree_and_its_launchers(project, scri
 
 @pytest.mark.parametrize("script", ["build-deb.sh", "build-rpm.sh"])
 def test_nothing_installs_readable_only_by_root(project, script):
-    """A 0600 update_checker.py once landed as root:root 0600 and broke
+    """A 0600 install/update_checker.py once landed as root:root 0600 and broke
     Preferences, About and Check for Updates for the user."""
     assert _build(project, script).returncode == 0
     mode = (project[2] / "tree/opt/talktype/usr/lib/update_checker.py").stat().st_mode

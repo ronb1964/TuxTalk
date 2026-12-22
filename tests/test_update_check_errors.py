@@ -6,7 +6,7 @@ for Updates told an online user to check their internet connection.
 import threading
 import urllib.error
 
-from tuxtalk import update_checker as uc
+from tuxtalk.install import update_checker as uc
 
 
 def _fail_with(monkeypatch, exc):

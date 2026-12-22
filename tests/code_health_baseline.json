@@ -28,13 +28,13 @@
   "output_backends.py::LibeiOutputBackend._run_handshake": {
    "lines": 104
   },
-  "rename_migration.py::adopt_old_install": {
+  "install/rename_migration.py::adopt_old_install": {
    "decisions": 17
   },
-  "rename_migration.py::migrate": {
+  "install/rename_migration.py::migrate": {
    "decisions": 20
   },
-  "rename_migration.py::repin_launchers": {
+  "install/rename_migration.py::repin_launchers": {
    "decisions": 19
   },
   "shortcuts/kwin_hotkeys.py::_app_shortcut_clashes": {

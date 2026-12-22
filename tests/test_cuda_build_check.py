@@ -21,7 +21,8 @@ except ImportError:
 import pytest
 
 from conftest import FakeCombo
-from tuxtalk import config, cuda_helper, engine, installation, kept_answers, settings_backup
+from tuxtalk import config, cuda_helper, engine, kept_answers, settings_backup
+from tuxtalk.install import installation
 from tuxtalk.prefs import speech as prefs_speech
 from tuxtalk.prefs.prefs import PreferencesWindow
 from tuxtalk.prefs.speech import SpeechSection

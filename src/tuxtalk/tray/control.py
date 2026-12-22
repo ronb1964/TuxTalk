@@ -236,7 +236,7 @@ def own_command():
     shortcut without a shell, so "~" isn't expanded there, and a folder with
     a space would split the path."""
     import shlex
-    from tuxtalk import installation, source_install
+    from tuxtalk.install import installation, source_install
     install_type = installation.get_install_type()
     appimage = installation.get_running_appimage_path()
     if appimage and install_type == "appimage":

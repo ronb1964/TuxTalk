@@ -1,4 +1,4 @@
-"""Uninstalling TuxTalk (uninstall.py, packaging/before-remove.sh).
+"""Uninstalling TuxTalk (install/uninstall.py, packaging/before-remove.sh).
 
 Every test works in a made-up home folder; nothing here may touch the
 real one, and conftest.py fails any test that reaches pkexec.
@@ -16,7 +16,8 @@ import pytest
 
 from shell_stubs import recorders, stub
 from tuxtalk.tray import control
-from tuxtalk import secure_input, uninstall
+from tuxtalk import secure_input
+from tuxtalk.install import uninstall
 from places import ROOT
 
 
@@ -1056,7 +1057,7 @@ def test_recordings_kept_to_be_heard_again_go_too(home, monkeypatch, linked):
 _AFTER_THE_PACKAGE_IS_GONE = """
 import sys
 from pathlib import Path
-import tuxtalk.uninstall as uninstall
+import tuxtalk.install.uninstall as uninstall
 
 class Gone:
     missed = []

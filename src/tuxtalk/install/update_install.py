@@ -10,10 +10,11 @@ import subprocess
 import threading
 from typing import Callable, NamedTuple, Optional, Tuple
 
-from . import config, installation
-from .i18n import tr
-from .logger import setup_logger
-from .package_files import package_file
+from tuxtalk import config
+from . import installation
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import package_file
 
 
 logger = setup_logger(__name__)
@@ -40,7 +41,7 @@ def fetch_expected_sha256(checksums_url: str, filename: str) -> Optional[str]:
 
     Returns None when the file can't be fetched or doesn't list the filename.
     """
-    from .download_utils import fetch_sha256sums
+    from tuxtalk.download_utils import fetch_sha256sums
     try:
         return fetch_sha256sums(checksums_url, "TuxTalk-UpdateChecker").get(filename)
     except Exception as e:
@@ -61,7 +62,7 @@ def download_update(
     *progress_callback(message, percent)*, if given, hears how it goes, and
     last why it failed, at 0 %. Returns a Downloaded (the file, its checked
     SHA256 and size), or None."""
-    from .download_utils import download_file, remove_stale_files
+    from tuxtalk.download_utils import download_file, remove_stale_files
 
     try:
         # Create update directory
@@ -341,7 +342,7 @@ def _install_as_root(download: Downloaded, install_type: str,
     _remove_package(package_path)
     if proc.returncode == 0:
         return (True, tr("Update installed. Restart TuxTalk to use the new version."))
-    from .pkexec_runner import was_declined
+    from tuxtalk.pkexec_runner import was_declined
     if was_declined(proc.returncode, detail):
         return (False, tr("Authorization was cancelled — the update was not installed."))
     if proc.returncode == 127:
@@ -399,7 +400,7 @@ def handover_script(oldpid: int, command: str) -> str:
 def _not_enough_space(src: str, dest_dir: str) -> Optional[str]:
     """A message when dest_dir can't hold a second full copy of src, else None.
     The 50 MB margin keeps a nearly full disk usable after the copy."""
-    from .download_utils import free_space_bytes
+    from tuxtalk.download_utils import free_space_bytes
     try:
         needed = os.path.getsize(src)
     except OSError:
@@ -422,7 +423,7 @@ def _install_appimage_file(src: str, dest: str, sha256: str | None = None) -> No
     turns, in the order they began: an update installed while the first-run
     copy ran was replaced by that older copy when it finished. Raises on
     failure."""
-    from . import single_instance
+    from tuxtalk import single_instance
     # No private folder for the lock (a hostile /tmp) raises: copying anyway
     # could put the older file last.
     with single_instance.open_lock("appimage-install.lock") as lock:
@@ -441,7 +442,7 @@ def _copy_into_place(src: str, dest: str, sha256: str | None) -> None:
     import glob
     import shutil
     import tempfile
-    from .download_utils import STALE_PARTIAL_S, file_sha256, remove_stale_files
+    from tuxtalk.download_utils import STALE_PARTIAL_S, file_sha256, remove_stale_files
     dest_dir = os.path.dirname(dest)
     os.makedirs(dest_dir, exist_ok=True)
     prefix = f".{os.path.basename(dest)}."
@@ -502,7 +503,7 @@ def install_appimage_update(
         try:
             just_updated_file = os.path.join(installation.APPIMAGE_DIR, ".tuxtalk_just_updated")
             with open(just_updated_file, "w") as f:
-                from . import __version__
+                from tuxtalk import __version__
                 f.write(__version__)
         except OSError as e:    # only the "updated" notice is lost
             logger.info(f"Couldn't leave the just-updated note: {e}")

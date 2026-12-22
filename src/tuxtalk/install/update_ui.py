@@ -13,14 +13,14 @@ import threading
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # noqa: E402
-from .dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .message_box import message_dialog, show_message  # noqa: E402
+from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.message_box import message_dialog, show_message  # noqa: E402
 
 from . import appimg, installation, source_install, update_checker, update_install  # noqa: E402
 from tuxtalk.help import notes_text
-from .logger import setup_logger  # noqa: E402
-from .progress_window import run_with_progress  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.progress_window import run_with_progress  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -64,7 +64,7 @@ def get_update_guidance(install_type: str, latest_version: str, *,
         msg = tr("TuxTalk {version} is available. You installed from the AUR — update with your "
                  "AUR helper:").format(version=v)
     elif install_type == "flatpak":
-        from .config import APP_ID
+        from tuxtalk.config import APP_ID
         cmd = f"flatpak update {APP_ID}"
         msg = tr("TuxTalk {version} is available. Update through Flatpak (your software center "
                  "may also update it automatically):").format(version=v)
@@ -159,7 +159,7 @@ def auto_check_for_updates(show_result, quitting=lambda: False, retries=RETRIES)
     with an app update. Only a check that got an answer counts as today's;
     one that didn't tries again in an hour, *retries* times. False, for its
     GLib timer."""
-    from .config import load_config, record_update_check
+    from tuxtalk.config import load_config, record_update_check
     config = load_config()
     if not config.auto_check_updates:
         logger.debug("Auto-update check disabled in config")
@@ -214,7 +214,7 @@ def auto_check_for_updates(show_result, quitting=lambda: False, retries=RETRIES)
 def extension_update_notice():
     """Tell the user a GNOME extension update is out. Check for Updates
     covers only the app, so point to the tab that installs it."""
-    from .notify import notify
+    from tuxtalk.notify import notify
     notify(tr("GNOME extension update available"),
            tr("Open Preferences → System and click Check for Updates, then Update "
               "Extension."))
@@ -514,7 +514,7 @@ def tray_interface():
     Without introspection: that look at the object is a call of its own,
     with D-Bus's 25 s default and no way to shorten it."""
     import dbus
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
     bus = dbus_calls.session()
     return dbus.Interface(bus.get_object(DBUS_NAME, DBUS_PATH, introspect=False),
                           DBUS_INTERFACE)

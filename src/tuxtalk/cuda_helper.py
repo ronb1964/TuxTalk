@@ -9,7 +9,8 @@ import subprocess
 import sys
 from importlib import metadata
 from typing import Optional
-from . import installation, kept_answers
+from tuxtalk.install import installation
+from . import kept_answers
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

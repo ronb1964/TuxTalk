@@ -6,7 +6,7 @@ RELEASE.md has the version in the command move with each release.
 """
 import re
 
-from tuxtalk import source_install
+from tuxtalk.install import source_install
 from places import ROOT
 
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(),

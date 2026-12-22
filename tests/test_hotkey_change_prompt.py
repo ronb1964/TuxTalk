@@ -198,7 +198,7 @@ def test_the_question_s_main_button_is_update_helper(prefs_window, monkeypatch):
 def test_an_update_that_outlasts_the_wait_says_how_it_ended(right_ctrl_question, monkeypatch):
     """Past pkexec's time-out the script can still run as root: the window
     stopped waiting, and nobody heard that it finished after all."""
-    from tuxtalk import update_offers
+    from tuxtalk.install import update_offers
     tab, steps, warnings = right_ctrl_question
     finish, told = [], []
     monkeypatch.setattr(update_offers, "update_helper", finish.append)
@@ -217,7 +217,8 @@ def test_an_update_that_outlasts_the_wait_says_how_it_ended(right_ctrl_question,
 def test_the_log_says_where_a_helper_update_was_asked_for(monkeypatch, caplog):
     """An update from the hotkey question was logged as the offer at start's."""
     import logging
-    from tuxtalk import notify, update_offers
+    from tuxtalk import notify
+    from tuxtalk.install import update_offers
     monkeypatch.setattr(notify, "notify", lambda *a, **k: None)
     with caplog.at_level(logging.INFO):
         update_offers.say_helper_updated(True, "", "from the hotkey question")

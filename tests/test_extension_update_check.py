@@ -7,7 +7,7 @@ import dbus.lowlevel
 import pytest
 
 from tuxtalk.tray import dbus_service
-from tuxtalk import update_checker
+from tuxtalk.install import update_checker
 from tuxtalk.tray.dbus_service import TuxTalkDBusService
 
 

@@ -33,7 +33,7 @@ msgstr "Acerca de TuxTalk"
 
 #: help/about_dialog.py download_progress_dialog.py help/dialog.py
 #: first_run/notification_help.py prefs/hotkey_test.py prefs/speech.py
-#: help/problem_report_window.py help/tours.py update_ui.py help/voice_commands_dialog.py
+#: help/problem_report_window.py help/tours.py install/update_ui.py help/voice_commands_dialog.py
 #: help/whats_new.py
 msgid "Close"
 msgstr "Cerrar"
@@ -124,27 +124,27 @@ msgstr "Encajan tres aplicaciones: {names}."
 msgid "Several apps fit: {names}."
 msgstr "Encajan varias aplicaciones: {names}."
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Finishing install…"
 msgstr "Terminando la instalación…"
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Couldn't restart automatically"
 msgstr "No se pudo reiniciar automáticamente"
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Please restart your computer yourself to finish setup."
 msgstr "Reinicia tú mismo el ordenador para terminar la configuración."
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "TuxTalk is still being copied"
 msgstr "TuxTalk todavía se está copiando"
 
-#: appimage_copy.py
+#: install/appimage_copy.py
 msgid "Your disk is taking a while. Wait a minute, then restart your computer yourself to finish setup."
 msgstr "Tu disco está tardando. Espera un minuto y luego reinicia tú mismo el ordenador para terminar la configuración."
 
-#: autostart.py
+#: install/autostart.py
 msgid "Start TuxTalk automatically when you log in"
 msgstr "Iniciar TuxTalk automáticamente al iniciar sesión"
 
@@ -1657,7 +1657,7 @@ msgstr "No se puede parar"
 
 #: download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
 #: prefs/key_capture.py prefs/language.py prefs/stats.py prefs/text.py
-#: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py uninstall.py
+#: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py install/uninstall.py
 #: vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Cancelar"
@@ -1776,7 +1776,7 @@ msgstr ""
 msgid "unknown size"
 msgstr "tamaño desconocido"
 
-#: download_utils.py model_download.py parakeet_ultra.py update_install.py
+#: download_utils.py model_download.py parakeet_ultra.py install/update_install.py
 #: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -2198,7 +2198,7 @@ msgstr "su icono en la bandeja del sistema"
 msgid "open TuxTalk again from your apps"
 msgstr "vuelve a abrir TuxTalk desde tus aplicaciones"
 
-#: extension_helper.py uninstall.py
+#: extension_helper.py install/uninstall.py
 msgid "the GNOME extension"
 msgstr "la extensión de GNOME"
 
@@ -2370,7 +2370,7 @@ msgid "TuxTalk update check failed"
 msgstr "Falló la búsqueda de actualizaciones de TuxTalk"
 
 #: tray/extension_words.py sound/portaudio_setup.py prefs/system.py uinput_helper.py
-#: update_ui.py
+#: install/update_ui.py
 msgid "Unknown error"
 msgstr "Error desconocido"
 
@@ -4756,11 +4756,11 @@ msgstr "La actualización está tardando"
 msgid "It may still finish by itself. If it doesn't, update it later: System tab, Show system check, {button}."
 msgstr "Puede que aún termine sola. Si no, actualízalo más tarde: pestaña Sistema, Mostrar comprobación del sistema, {button}."
 
-#: prefs/dictation.py update_offers.py
+#: prefs/dictation.py install/update_offers.py
 msgid "The hotkey helper wasn't updated"
 msgstr "El asistente de atajos no se actualizó"
 
-#: prefs/dictation.py prefs/text.py tray/startup_notices.py update_offers.py
+#: prefs/dictation.py prefs/text.py tray/startup_notices.py install/update_offers.py
 msgid "Not Now"
 msgstr "Ahora no"
 
@@ -4768,7 +4768,7 @@ msgstr "Ahora no"
 msgid "Test Now"
 msgstr "Probar ahora"
 
-#: prefs/dictation.py update_offers.py first_run/welcome_dialog.py
+#: prefs/dictation.py install/update_offers.py first_run/welcome_dialog.py
 msgid "Update Helper"
 msgstr "Actualizar asistente"
 
@@ -6156,7 +6156,7 @@ msgstr "Quitar TuxTalk y todo lo que configuró en este ordenador."
 msgid "Uninstall TuxTalk…"
 msgstr "Desinstalar TuxTalk…"
 
-#: prefs/system.py uninstall.py
+#: prefs/system.py install/uninstall.py
 msgid "Uninstall"
 msgstr "Desinstalar"
 
@@ -6177,7 +6177,7 @@ msgstr "Buscar actualizaciones"
 msgid "Update Status"
 msgstr "Estado de las actualizaciones"
 
-#: prefs/system.py update_ui.py
+#: prefs/system.py install/update_ui.py
 msgid "Download & Install"
 msgstr "Descargar e instalar"
 
@@ -6185,7 +6185,7 @@ msgstr "Descargar e instalar"
 msgid "Download the update and automatically install & restart TuxTalk"
 msgstr "Descargar la actualización, instalarla y reiniciar TuxTalk automáticamente"
 
-#: prefs/system.py update_ui.py
+#: prefs/system.py install/update_ui.py
 msgid "View on GitHub"
 msgstr "Ver en GitHub"
 
@@ -6267,7 +6267,7 @@ msgstr "Falló la actualización: {error}"
 msgid "Please try again or download manually from GitHub."
 msgstr "Vuelve a intentarlo o descárgala tú mismo de GitHub."
 
-#: prefs/system.py update_ui.py
+#: prefs/system.py install/update_ui.py
 msgid "Update Failed"
 msgstr "Falló la actualización"
 
@@ -6535,7 +6535,7 @@ msgstr "La descarga se detuvo"
 msgid "Try again later."
 msgstr "Vuelve a intentarlo más tarde."
 
-#: prefs/system_check.py update_install.py update_ui.py
+#: prefs/system_check.py install/update_install.py install/update_ui.py
 msgid "Starting download..."
 msgstr "Empezando la descarga..."
 
@@ -6706,7 +6706,7 @@ msgstr "Reinicia el ordenador para terminar. Hasta entonces, los programas que y
 msgid "That didn't work"
 msgstr "No funcionó"
 
-#: prefs/system_check.py update_offers.py
+#: prefs/system_check.py install/update_offers.py
 msgid "Hotkey helper updated"
 msgstr "Asistente de atajos actualizado"
 
@@ -9449,429 +9449,429 @@ msgstr ""
 "Falló la configuración de los permisos:\n"
 "{error}"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "GNOME's Alt+F7 and Alt+F8 shortcuts, which a hotkey test had cleared (TuxTalk couldn't put them back)"
 msgstr "los atajos Alt+F7 y Alt+F8 de GNOME, que una prueba de atajo había borrado (TuxTalk no pudo restaurarlos)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the {name}, which a mouse grid left zoomed in (TuxTalk couldn't put it back)"
 msgstr "el zoom de la pantalla ({name}), que una cuadrícula del ratón dejó ampliado (TuxTalk no pudo restaurarlo)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the GNOME extension ({folder})"
 msgstr "la extensión de GNOME ({folder})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk's entries in KDE's Shortcuts settings"
 msgstr "las entradas de TuxTalk en los ajustes de atajos de KDE"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk's entries in COSMIC's custom shortcuts"
 msgstr "las entradas de TuxTalk en los atajos personalizados de COSMIC"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the desktop's accessibility switch, which TuxTalk turned on"
 msgstr "el interruptor de accesibilidad del escritorio, que TuxTalk activó"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk itself (its AppImage)"
 msgstr "TuxTalk en sí (su AppImage)"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk itself (installed from its source code)"
 msgstr "TuxTalk en sí (instalado desde su código fuente)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "TuxTalk itself (the {package} package)"
 msgstr "TuxTalk en sí (el paquete {package})"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "TuxTalk installed from its source code, in {folder}"
 msgstr "TuxTalk instalado desde su código fuente, en {folder}"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "its hotkey helper and the permission to type into other apps"
 msgstr "su asistente de atajos y el permiso para escribir en otras aplicaciones"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the permission it set up to type into other apps"
 msgstr "el permiso que configuró para escribir en otras aplicaciones"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the engines, libraries and models it downloaded to its own folder ({size})"
 msgstr "los motores, bibliotecas y modelos que descargó en su propia carpeta ({size})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "starting at login"
 msgstr "el inicio al iniciar sesión"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "its menu entry"
 msgstr "su entrada de menú"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "its log, which can hold what you dictated"
 msgstr "su registro, que puede contener lo que dictaste"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the other TuxTalk AppImages in ~/AppImages"
 msgstr "las otras AppImages de TuxTalk en ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the other TuxTalk AppImage in ~/AppImages"
 msgstr "la otra AppImage de TuxTalk en ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the TuxTalk AppImages in ~/AppImages"
 msgstr "las AppImages de TuxTalk en ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the TuxTalk AppImage in ~/AppImages"
 msgstr "la AppImage de TuxTalk en ~/AppImages"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the AI model"
 msgstr "el modelo de IA"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "speech models"
 msgstr "los modelos de voz"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "speech models and the AI model"
 msgstr "los modelos de voz y el modelo de IA"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Also delete {what} in the shared download folder (other apps may use them)"
 msgstr "Borrar también {what} de la carpeta de descargas compartida (otras aplicaciones pueden usarlos)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Also delete {what} in the shared download folder (other apps may use it)"
 msgstr "Borrar también {what} de la carpeta de descargas compartida (otras aplicaciones pueden usarlo)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{size} in {folder}. Otherwise they stay there for other apps, or for TuxTalk if you install it again."
 msgstr "{size} en {folder}. Si no, se quedan ahí para otras aplicaciones, o para TuxTalk si lo vuelves a instalar."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{size} in {folder}. Otherwise it stays there for other apps, or for TuxTalk if you install it again."
 msgstr "{size} en {folder}. Si no, se queda ahí para otras aplicaciones, o para TuxTalk si lo vuelves a instalar."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Uninstall TuxTalk?"
 msgstr "¿Desinstalar TuxTalk?"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "This removes TuxTalk and everything it set up on this computer:"
 msgstr "Esto quita TuxTalk y todo lo que configuró en este ordenador:"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "You'll be asked for your password once."
 msgstr "Se te pedirá la contraseña una vez."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Also delete my settings, Your Words, snippets, stats and Earlier Transcripts"
 msgstr "Borrar también mis ajustes, Tus palabras, fragmentos, estadísticas y Transcripciones anteriores"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Otherwise they stay, so installing TuxTalk again picks up where you left off. Backups you saved stay either way."
 msgstr "Si no, se quedan, y al instalar TuxTalk de nuevo sigues donde lo dejaste. Las copias de seguridad que guardaste se quedan en cualquier caso."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Take me out of the 'input' group"
 msgstr "Sacarme del grupo «input»"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk added you to it, which lets programs read the keyboard. Untick it if another program you use needs it, a key remapper for instance."
 msgstr "TuxTalk te añadió a él, lo que permite a los programas leer el teclado. Desmárcalo si otro programa que usas lo necesita, por ejemplo uno que reasigna teclas."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Uninstalling TuxTalk…"
 msgstr "Desinstalando TuxTalk…"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "the hotkey helper ({service})"
 msgstr "el asistente de atajos ({service})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the typing permission in /etc/udev/rules.d"
 msgstr "el permiso de escritura en /etc/udev/rules.d"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the hotkey helper"
 msgstr "el asistente de atajos"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "the program's package"
 msgstr "el paquete del programa"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "your place in the 'input' group"
 msgstr "tu lugar en el grupo «input»"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "maybe {what} (removing them took too long to confirm)"
 msgstr "quizá {what} (quitarlos tardó demasiado en confirmarse)"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "maybe {what} (removing it took too long to confirm)"
 msgstr "quizá {what} (quitarlo tardó demasiado en confirmarse)"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk is uninstalled"
 msgstr "TuxTalk está desinstalado"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk couldn't remove everything"
 msgstr "TuxTalk no pudo quitarlo todo"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "TuxTalk was installed in <tt>{folder}</tt>. To finish, remove it with <tt>{command}</tt>, or delete that folder if nothing else is in it."
 msgstr "TuxTalk estaba instalado en <tt>{folder}</tt>. Para terminar, quítalo con <tt>{command}</tt>, o borra esa carpeta si no tiene nada más."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "The package manager wouldn't remove the program itself (it may be busy with an update). Remove it later with:"
 msgstr "El gestor de paquetes no quiso quitar el programa en sí (puede que esté ocupado con una actualización). Quítalo más tarde con:"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Remove the tuxtalk package with your package manager to finish."
 msgstr "Para terminar, quita el paquete tuxtalk con tu gestor de paquetes."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Remove TuxTalk with the package manager you installed it with to finish."
 msgstr "Para terminar, quita TuxTalk con el gestor de paquetes con el que lo instalaste."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Remove TuxTalk the way you installed it to finish."
 msgstr "Para terminar, quita TuxTalk de la misma forma en que lo instalaste."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "and {count} more"
 msgstr "y {count} más"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "These are still there:"
 msgstr "Esto sigue ahí:"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Your settings, Your Words and snippets are kept in <tt>{folder}</tt>."
 msgstr "Tus ajustes, Tus palabras y fragmentos se guardan en <tt>{folder}</tt>."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{what} in the shared download folder are kept in <tt>{folder}</tt>."
 msgstr "{what} de la carpeta de descargas compartida se guardan en <tt>{folder}</tt>."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "{what} in the shared download folder is kept in <tt>{folder}</tt>."
 msgstr "{what} de la carpeta de descargas compartida se guarda en <tt>{folder}</tt>."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "Ask in <a href=\"{url}\">Discussions</a> and we'll help you remove the rest."
 msgstr "Pregunta en <a href=\"{url}\">Discussions</a> (en inglés) y te ayudaremos a quitar el resto."
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "If TuxTalk didn't work out for you, <a href=\"{url}\">tell us why</a>. It helps."
 msgstr "Si TuxTalk no te funcionó, <a href=\"{url}\">cuéntanos por qué</a>. Nos ayuda."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Log out and back in to finish: GNOME shows the extension's menu until then, and leaving the 'input' group takes effect then."
 msgstr "Cierra sesión y vuelve a entrar para terminar: GNOME muestra el menú de la extensión hasta entonces, y salir del grupo «input» se aplica en ese momento."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Log out and back in to finish: GNOME shows the extension's menu until then."
 msgstr "Cierra sesión y vuelve a entrar para terminar: GNOME muestra el menú de la extensión hasta entonces."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Log out and back in to finish: leaving the 'input' group takes effect then."
 msgstr "Cierra sesión y vuelve a entrar para terminar: salir del grupo «input» se aplica en ese momento."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "TuxTalk couldn't uninstall"
 msgstr "TuxTalk no pudo desinstalarse"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: the password prompt was open too long. Try Uninstall TuxTalk… again."
 msgstr "No se quitó nada: la petición de contraseña estuvo abierta demasiado tiempo. Vuelve a probar Desinstalar TuxTalk…"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed."
 msgstr "No se quitó nada."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Not for this copy of TuxTalk"
 msgstr "No para esta copia de TuxTalk"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "The development version runs from its source folder, and a Flatpak is removed with: flatpak uninstall --delete-data io.github.ronb1964.TuxTalk"
 msgstr "La versión de desarrollo se ejecuta desde su carpeta de código, y un Flatpak se quita con: flatpak uninstall --delete-data io.github.ronb1964.TuxTalk"
 
-#: uninstall.py
+#: install/uninstall.py
 #, python-brace-format
 msgid "some of the rest: the uninstall stopped partway ({error})"
 msgstr "parte del resto: la desinstalación se detuvo a medias ({error})"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: TuxTalk is busy starting or restarting. Quit it from its menu, then try again."
 msgstr "No se quitó nada: TuxTalk está iniciándose o reiniciándose. Ciérralo desde su menú y vuelve a intentarlo."
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Uninstall stopped"
 msgstr "Desinstalación detenida"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: Preferences is still open. Close it, then try Uninstall TuxTalk… again."
 msgstr "No se quitó nada: Preferencias sigue abierto. Ciérralo y vuelve a probar Desinstalar TuxTalk…"
 
-#: uninstall.py
+#: install/uninstall.py
 msgid "Nothing was removed: TuxTalk's dictation service wouldn't stop. Restart the computer, then try Uninstall TuxTalk… again."
 msgstr "No se quitó nada: el servicio de dictado de TuxTalk no quiso detenerse. Reinicia el ordenador y vuelve a probar Desinstalar TuxTalk…"
 
-#: update_checker.py
+#: install/update_checker.py
 msgid "Could not connect to GitHub. Check your internet connection."
 msgstr "No se pudo conectar con GitHub. Comprueba tu conexión a Internet."
 
-#: update_checker.py
+#: install/update_checker.py
 msgid "GitHub is limiting update checks right now. Try again later."
 msgstr "GitHub está limitando ahora las búsquedas de actualizaciones. Inténtalo más tarde."
 
-#: update_checker.py
+#: install/update_checker.py
 #, python-brace-format
 msgid "GitHub couldn't give TuxTalk's release information (error {code}). Try again later."
 msgstr "GitHub no pudo dar la información de versión de TuxTalk (error {code}). Inténtalo más tarde."
 
-#: update_checker.py
+#: install/update_checker.py
 msgid "Couldn't check for updates. Try again later."
 msgstr "No se pudieron buscar actualizaciones. Inténtalo más tarde."
 
-#: update_install.py
+#: install/update_install.py
 msgid "This release has no checksums to check the update against"
 msgstr "Esta versión no tiene sumas de comprobación para verificar la actualización"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Could not verify the update's integrity"
 msgstr "No se pudo verificar la integridad de la actualización"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Downloading... {done} / {size} MB"
 msgstr "Descargando... {done} / {size} MB"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Download complete!"
 msgstr "¡Descarga completa!"
 
-#: update_install.py
+#: install/update_install.py
 msgid "No supported package manager was found to install the update."
 msgstr "No se encontró ningún gestor de paquetes compatible para instalar la actualización."
 
-#: update_install.py
+#: install/update_install.py
 msgid "pkexec (PolicyKit) is not available. Please install the update through your package manager."
 msgstr "pkexec (PolicyKit) no está disponible. Instala la actualización con tu gestor de paquetes."
 
-#: update_install.py
+#: install/update_install.py
 msgid "The installer is taking longer than expected — your system may be waiting on another package operation. It will keep running in the background; check again in a few minutes."
 msgstr "La instalación tarda más de lo esperado — puede que tu sistema esté esperando otra operación de paquetes. Seguirá en segundo plano; vuelve a comprobarlo en unos minutos."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Update installed. Restart TuxTalk to use the new version."
 msgstr "Actualización instalada. Reinicia TuxTalk para usar la nueva versión."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Authorization was cancelled — the update was not installed."
 msgstr "Se canceló la autorización — la actualización no se instaló."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Could not start the installer (authorization failed)."
 msgstr "No se pudo iniciar la instalación (falló la autorización)."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Install failed: {error}"
 msgstr "Falló la instalación: {error}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "exit code {code}"
 msgstr "código de salida {code}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "{file} is missing or not executable; please restart TuxTalk manually."
 msgstr "{file} falta o no es ejecutable; reinicia TuxTalk tú mismo."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Launcher not found at {file}; please restart TuxTalk manually."
 msgstr "No se encontró el lanzador en {file}; reinicia TuxTalk tú mismo."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Could not start the new instance: {error}"
 msgstr "No se pudo iniciar la nueva instancia: {error}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Not enough disk space: need ~{size} MB free in {folder}"
 msgstr "No hay espacio suficiente: hacen falta ~{size} MB libres en {folder}"
 
-#: update_install.py
+#: install/update_install.py
 msgid "another copy into ~/AppImages didn't finish"
 msgstr "otra copia a ~/AppImages no terminó"
 
-#: update_install.py
+#: install/update_install.py
 msgid "the update changed after TuxTalk checked it"
 msgstr "la actualización cambió después de que TuxTalk la comprobara"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Installing update..."
 msgstr "Instalando la actualización..."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Could not install the update. {why}"
 msgstr "No se pudo instalar la actualización. {why}"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Copying to AppImages folder..."
 msgstr "Copiando a la carpeta AppImages..."
 
-#: update_install.py
+#: install/update_install.py
 msgid "Update installed!"
 msgstr "¡Actualización instalada!"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Update installed."
 msgstr "Actualización instalada."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Failed to install update: {error}"
 msgstr "Falló la instalación de la actualización: {error}"
 
-#: update_install.py
+#: install/update_install.py
 msgid "Not running from an AppImage."
 msgstr "TuxTalk no se ejecuta desde una AppImage."
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid ""
 "AppImage installed to:\n"
@@ -9880,203 +9880,203 @@ msgstr ""
 "AppImage instalada en:\n"
 "{file}"
 
-#: update_install.py
+#: install/update_install.py
 #, python-brace-format
 msgid "Failed to copy AppImage: {error}"
 msgstr "Falló la copia de la AppImage: {error}"
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "{reason}, so your dictation keys may not work until it's updated."
 msgstr "{reason}, así que puede que tus teclas de dictado no funcionen hasta que se actualice."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "{reason}, so the number pad can stop typing numbers until it's updated."
 msgstr "{reason}, así que el teclado numérico puede dejar de escribir números hasta que se actualice."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "Until it's updated, {keys} can't be a dictation key, and it misses this version's fixes."
 msgstr "Hasta que se actualice, {keys} no puede ser una tecla de dictado, y le faltan los arreglos de esta versión."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "Until it's updated, {keys} can't be dictation keys, and it misses this version's fixes."
 msgstr "Hasta que se actualice, {keys} no pueden ser teclas de dictado, y le faltan los arreglos de esta versión."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "The new one has fixes the one you have doesn't get."
 msgstr "El nuevo tiene arreglos que el tuyo no recibe."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "The hotkey helper is the small background service that reads your dictation keys. This computer runs version {running}, and this TuxTalk brings {version}."
 msgstr "El asistente de atajos es el pequeño servicio en segundo plano que lee tus teclas de dictado. Este ordenador usa la versión {running}, y este TuxTalk trae la {version}."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Updating asks for your password once. No restart is needed. Until it's updated, TuxTalk asks each time it starts."
 msgstr "Actualizar pide tu contraseña una vez. No hace falta reiniciar. Hasta que se actualice, TuxTalk pregunta cada vez que arranca."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "TuxTalk's hotkey helper needs an update"
 msgstr "El asistente de atajos de TuxTalk necesita una actualización"
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Your dictation keys use it straight away."
 msgstr "Tus teclas de dictado lo usan de inmediato."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "TuxTalk offers it again when it next starts."
 msgstr "TuxTalk lo volverá a ofrecer la próxima vez que arranque."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Parakeet got more accurate"
 msgstr "Parakeet es ahora más preciso"
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "TuxTalk now uses Parakeet Ultra, a retrained Parakeet that makes fewer mistakes at the same speed. It's a one-time {size} download, and your Parakeet keeps working while it downloads."
 msgstr "TuxTalk usa ahora Parakeet Ultra, un Parakeet reentrenado que comete menos errores a la misma velocidad. Es una descarga única de {size}, y tu Parakeet sigue funcionando mientras se descarga."
 
-#: update_offers.py
+#: install/update_offers.py
 #, python-brace-format
 msgid "Download ({size})"
 msgstr "Descargar ({size})"
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "The Parakeet update didn't finish"
 msgstr "La actualización de Parakeet no terminó"
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "TuxTalk will offer it again the next time it starts."
 msgstr "TuxTalk la volverá a ofrecer la próxima vez que arranque."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "Choose Performance → Recommended for this computer in the TuxTalk menu to switch."
 msgstr "Elige Rendimiento → Recomendado para este ordenador en el menú de TuxTalk para cambiar."
 
-#: update_offers.py
+#: install/update_offers.py
 msgid "A better setup for this computer"
 msgstr "Una configuración mejor para este ordenador"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "The download could not be completed"
 msgstr "La descarga no pudo completarse"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Something TuxTalk didn't expect went wrong; the log has the details."
 msgstr "Algo que TuxTalk no esperaba salió mal; el registro tiene los detalles."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available."
 msgstr "TuxTalk {version} está disponible."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. TuxTalk can download and install it for you — your system will ask for your password to complete the install."
 msgstr "TuxTalk {version} está disponible. TuxTalk puede descargarlo e instalarlo por ti — tu sistema te pedirá la contraseña para completar la instalación."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You installed it with appimg, so update it with appimg:"
 msgstr "TuxTalk {version} está disponible. Lo instalaste con appimg, así que actualízalo con appimg:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You installed from the AUR — update with your AUR helper:"
 msgstr "TuxTalk {version} está disponible. Lo instalaste desde el AUR — actualízalo con tu asistente de AUR:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Update through Flatpak (your software center may also update it automatically):"
 msgstr "TuxTalk {version} está disponible. Actualízalo con Flatpak (tu centro de software también puede hacerlo solo):"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You installed it from its source code. Quit TuxTalk, run this in a terminal, then open TuxTalk again:"
 msgstr "TuxTalk {version} está disponible. Lo instalaste desde su código fuente. Sal de TuxTalk, ejecuta esto en una terminal y vuelve a abrir TuxTalk:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Quit TuxTalk, update it the way you installed it, then open TuxTalk again."
 msgstr "TuxTalk {version} está disponible. Sal de TuxTalk, actualízalo de la misma forma en que lo instalaste y vuelve a abrir TuxTalk."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Quit TuxTalk, update its {package} package, then open TuxTalk again. Installed from the AUR, run this in a terminal:"
 msgstr "TuxTalk {version} está disponible. Sal de TuxTalk, actualiza su paquete {package} y vuelve a abrir TuxTalk. Si lo instalaste desde el AUR, ejecuta esto en una terminal:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. You're running the development version — update with git:"
 msgstr "TuxTalk {version} está disponible. Usas la versión de desarrollo — actualízala con git:"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Quit TuxTalk, update it with the package manager you installed it with, then open TuxTalk again."
 msgstr "TuxTalk {version} está disponible. Sal de TuxTalk, actualízalo con el gestor de paquetes con el que lo instalaste y vuelve a abrir TuxTalk."
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "TuxTalk {version} is available. Please update using your system's package manager, or download it from the release page."
 msgstr "TuxTalk {version} está disponible. Actualízalo con el gestor de paquetes de tu sistema, o descárgalo de la página de la versión."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Checking for Updates..."
 msgstr "Buscando actualizaciones..."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Connecting to GitHub..."
 msgstr "Conectando con GitHub..."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Check Failed"
 msgstr "Falló la búsqueda de actualizaciones"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "GNOME extension update available"
 msgstr "Actualización de la extensión de GNOME disponible"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Open Preferences → System and click Check for Updates, then Update Extension."
 msgstr "Abre Preferencias → Sistema y haz clic en Buscar actualizaciones y luego en Actualizar la extensión."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "You're Up to Date!"
 msgstr "¡Estás al día!"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "<b>TuxTalk {version}</b> is the latest version."
 msgstr "<b>TuxTalk {version}</b> es la última versión."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Available"
 msgstr "Actualización disponible"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Release Notes:"
 msgstr "Notas de la versión:"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Available!"
 msgstr "¡Actualización disponible!"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Command to update TuxTalk"
 msgstr "Comando para actualizar TuxTalk"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "You can try again or download the update manually from GitHub."
 msgstr "Puedes volver a intentarlo o descargar la actualización tú mismo desde GitHub."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Updating TuxTalk"
 msgstr "Actualizando TuxTalk"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid ""
 "This release has no package for your install type.\n"
 "Please update from the GitHub release page."
@@ -10084,37 +10084,37 @@ msgstr ""
 "Esta versión no tiene paquete para tu tipo de instalación.\n"
 "Actualiza desde la página de la versión en GitHub."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Please try again or update from GitHub."
 msgstr "Vuelve a intentarlo o actualiza desde GitHub."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "TuxTalk quit before the update was installed."
 msgstr "TuxTalk se cerró antes de instalar la actualización."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Waiting for your password to install…"
 msgstr "Esperando tu contraseña para instalar…"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "The update failed: {error}"
 msgstr "La actualización falló: {error}"
 
-#: update_ui.py
+#: install/update_ui.py
 #, python-brace-format
 msgid "{window} stays locked until it's done."
 msgstr "{window} sigue bloqueado hasta que termine."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Starting download…"
 msgstr "Iniciando la descarga…"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update Installed"
 msgstr "Actualización instalada"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid ""
 "<b>Update installed!</b>\n"
 "Restart TuxTalk to use the new version."
@@ -10122,19 +10122,19 @@ msgstr ""
 "<b>¡Actualización instalada!</b>\n"
 "Reinicia TuxTalk para usar la nueva versión."
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Later"
 msgstr "Más tarde"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Restart Now"
 msgstr "Reiniciar ahora"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Update installed"
 msgstr "Actualización instalada"
 
-#: update_ui.py
+#: install/update_ui.py
 msgid "Please quit TuxTalk from the tray icon and open it again to finish updating."
 msgstr "Sal de TuxTalk desde el icono de la bandeja y vuelve a abrirlo para terminar la actualización."
 

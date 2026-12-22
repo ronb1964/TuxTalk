@@ -28,7 +28,7 @@ ALLOWED_WHOLE = {"io.github.ronb1964.TalkType", "/io/github/ronb1964/TalkType"}
 ALLOWED_EXACT = {
     "settings_backup.py": {"TalkType"},     # backups saved before the rename still load
     # Files an install from before the rename left, which the uninstall removes.
-    "uninstall.py": {"TalkType", "TalkType.AppImage"},
+    "install/uninstall.py": {"TalkType", "TalkType.AppImage"},
     # The ydotoold unit a TalkType wrote, which 0.18 removes.
     "ydotoold_leftovers.py": {"(TalkType keystroke injection)"},
     # An old TalkType tray that would not quit: its menu still says TalkType.
@@ -68,7 +68,7 @@ def test_python_ui_text_says_tuxtalk():
     bad = []
     for f in sorted(SRC.rglob("*.py")):
         where = f.relative_to(SRC).as_posix()
-        if where == "rename_migration.py":
+        if where == "install/rename_migration.py":
             continue
         for line, s in _strings(ast.parse(f.read_text())):
             if s in ALLOWED_EXACT.get(where, ()) or s in ALLOWED_WHOLE:

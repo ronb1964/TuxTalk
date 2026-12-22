@@ -437,7 +437,7 @@ esac
 # NOTE: GNOME extension is NOT bundled - it's downloaded from GitHub releases during onboarding
 # This allows users to update the extension independently of the AppImage
 
-# usr/bin/dictate-tray is on AppRun's PATH, so autostart.py's last-resort
+# usr/bin/dictate-tray is on AppRun's PATH, so install/autostart.py's last-resort
 # `dictate-tray` lookup can find it from an extracted AppImage. It hands over
 # to AppRun, which owns the environment setup.
 cat > AppDir/usr/bin/dictate-tray << 'EOF'
