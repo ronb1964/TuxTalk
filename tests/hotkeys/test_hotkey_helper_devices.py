@@ -1,6 +1,6 @@
 """The hotkey helper (hotkeys/hotkey_helper.py): which input devices it reads as
 keyboards, what it says about those it leaves out, and how a keyboard it
-may only read is used (issue #26). The rest is in test_hotkey_helper.py."""
+may only read is used (issue #26). The rest is in hotkeys/test_hotkey_helper.py."""
 import ctypes
 import errno
 import os

@@ -3,7 +3,7 @@ while Left Ctrl is held, and Left Ctrl's own press and release to the client
 that watches that pair. The pair's spec unlocks no other key under Left
 Ctrl, and Space is never reported on its own.
 
-Keyboards are pipes, as in test_hotkey_helper.py (hotkey_helper_fakes).
+Keyboards are pipes, as in hotkeys/test_hotkey_helper.py (hotkey_helper_fakes).
 """
 import pytest
 

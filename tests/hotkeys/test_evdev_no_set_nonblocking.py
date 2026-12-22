@@ -4,7 +4,7 @@ python-evdev opens every device with O_NONBLOCK already. Calling
 set_nonblocking() raises AttributeError, and inside the loop that collects
 keyboards for the welcome screen's hotkey test that would skip every device
 ("No keyboards found via evdev"). The fake devices that test_hotkey_test_
-unreadable_keyboard.py and test_input_grabs.py open through the hotkey test
+unreadable_keyboard.py and hotkeys/test_input_grabs.py open through the hotkey test
 and the service have no such method either, so a call to it fails there.
 
 No real device is opened: evdev's os.open is replaced by one that records

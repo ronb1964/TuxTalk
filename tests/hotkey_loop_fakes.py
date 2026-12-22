@@ -1,5 +1,5 @@
-"""What the hotkey loop's tests share (test_more_hotkey_choices.py,
-test_left_ctrl_space.py, test_combo_dictation_keys.py): the key handler
+"""What the hotkey loop's tests share (hotkeys/test_more_hotkey_choices.py,
+hotkeys/test_left_ctrl_space.py, hotkeys/test_combo_dictation_keys.py): the key handler
 with recording, grabs and typing recorded rather than done, and keyboards
 that say which keys are down."""
 import time
