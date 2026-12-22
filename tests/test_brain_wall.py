@@ -18,20 +18,27 @@ import sys
 
 import pytest
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
+from tuxtalk import package_files
+
+SRC = pathlib.Path(package_files.PACKAGE)
 
 BRAIN = frozenset({
-    "ai_cleanup", "app_commands", "audio_pieces", "audio_windows", "beeps", "chunk_meter",
-    "chunk_text", "chunking", "cleanup", "click_match", "click_phrases", "command_phrases",
-    "bulgarian_marks", "correction_safety", "custom_commands", "french_marks", "italian_marks",
-    "portuguese_marks", "russian_marks",
-    "dictation_keys", "dictation_text", "dictation_worker", "german_commands", "german_edits",
-    "hallucinations", "i18n", "indicator_dsp", "key_commands", "language_codes", "logger", "mic_stream",
-    "marks_heard_as_names", "mouse_grid_model", "mouse_phrases", "normalize", "parakeet_bias", "resampling", "said_marks",
-    "sentence_fit", "settings_schema", "silence", "spanish_marks", "spoken_numbers",
-    "spoken_quotes", "undo", "package_files",
-    "voice_detector", "voice_edit_rules", "voice_navigation", "wake_spotter", "wake_words",
-    "word_cases", "word_spelling", "written_numbers",
+    "tuxtalk.ai_cleanup", "tuxtalk.app_commands", "tuxtalk.audio_pieces", "tuxtalk.audio_windows",
+    "tuxtalk.beeps", "tuxtalk.bulgarian_marks", "tuxtalk.chunk_meter", "tuxtalk.chunk_text",
+    "tuxtalk.chunking", "tuxtalk.cleanup", "tuxtalk.click_match", "tuxtalk.click_phrases",
+    "tuxtalk.command_phrases", "tuxtalk.correction_safety", "tuxtalk.custom_commands",
+    "tuxtalk.dictation_keys", "tuxtalk.dictation_text", "tuxtalk.dictation_worker",
+    "tuxtalk.french_marks", "tuxtalk.german_commands", "tuxtalk.german_edits",
+    "tuxtalk.hallucinations", "tuxtalk.i18n", "tuxtalk.indicator_dsp", "tuxtalk.italian_marks",
+    "tuxtalk.key_commands", "tuxtalk.language_codes", "tuxtalk.logger",
+    "tuxtalk.marks_heard_as_names", "tuxtalk.mic_stream", "tuxtalk.mouse_grid_model",
+    "tuxtalk.mouse_phrases", "tuxtalk.normalize", "tuxtalk.package_files", "tuxtalk.parakeet_bias",
+    "tuxtalk.portuguese_marks", "tuxtalk.resampling", "tuxtalk.russian_marks",
+    "tuxtalk.said_marks", "tuxtalk.sentence_fit", "tuxtalk.settings_schema", "tuxtalk.silence",
+    "tuxtalk.spanish_marks", "tuxtalk.spoken_numbers", "tuxtalk.spoken_quotes", "tuxtalk.undo",
+    "tuxtalk.voice_detector", "tuxtalk.voice_edit_rules", "tuxtalk.voice_navigation",
+    "tuxtalk.wake_spotter", "tuxtalk.wake_words", "tuxtalk.word_cases", "tuxtalk.word_spelling",
+    "tuxtalk.written_numbers"
 })
 
 # What only Linux (or Unix) has, or its desktop: GTK and GLib, D-Bus, the
@@ -42,20 +49,27 @@ PLATFORM_ONLY = frozenset({
 })
 
 
+def _file(module: str) -> pathlib.Path:
+    """tuxtalk.wake.words -> its file, src/tuxtalk/wake/words.py."""
+    return SRC.joinpath(*module.split(".")[1:]).with_suffix(".py")
+
+
 def _imports(module: str) -> set:
-    """Every module *module* imports, at its top or inside a function, as
-    "tuxtalk.name" for its own and the full name for the rest."""
+    """Every module *module* imports, at its top or inside a function, by
+    its full name: tuxtalk.wake.words for a module of TuxTalk's, imported
+    from it or from its folder, and the module's own name for the rest."""
+    package = module.rpartition(".")[0].split(".")
     found = set()
-    for node in ast.walk(ast.parse((SRC / f"{module}.py").read_text())):
+    for node in ast.walk(ast.parse(_file(module).read_text())):
         if isinstance(node, ast.Import):
             found |= {alias.name for alias in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.level:
-            found |= ({f"tuxtalk.{node.module}"} if node.module
-                      else {f"tuxtalk.{alias.name}" for alias in node.names})
-        elif isinstance(node, ast.ImportFrom) and node.module == "tuxtalk":
-            found |= {f"tuxtalk.{alias.name}" for alias in node.names}
         elif isinstance(node, ast.ImportFrom):
-            found.add(node.module)
+            base = node.module or ""
+            if node.level:
+                base = ".".join(package[:len(package) - node.level + 1] + ([base] if base else []))
+            found |= {f"{base}.{alias.name}" if f"{base}.{alias.name}".startswith("tuxtalk.")
+                      and _file(f"{base}.{alias.name}").exists() else base
+                      for alias in node.names}
     return found
 
 
@@ -63,7 +77,7 @@ def _imports(module: str) -> set:
 def test_a_brain_module_imports_only_the_brain_and_what_runs_everywhere(module):
     imported = _imports(module)
     outside = sorted(name for name in imported
-                     if name.startswith("tuxtalk.") and name[8:] not in BRAIN)
+                     if name.startswith("tuxtalk.") and name not in BRAIN)
     platform = sorted(name for name in imported if name.split(".")[0] in PLATFORM_ONLY)
     assert outside == [] and platform == [], (
         f"{module} reaches out of the brain: {outside + platform}. Pass what it needs "
@@ -82,7 +96,7 @@ class NotHere:
 
 sys.meta_path.insert(0, NotHere())
 for module in sys.argv[2:]:
-    importlib.import_module(f"tuxtalk.{module}")
+    importlib.import_module(module)
 """
 
 
@@ -103,12 +117,26 @@ def test_the_brain_loads_where_the_linux_modules_dont_exist():
 
 def test_a_module_that_needs_linux_doesnt_load_there():
     """The check itself: config takes its file lock with fcntl."""
-    ran = _load_without_linux("config")
+    ran = _load_without_linux("tuxtalk.config")
     assert ran.returncode != 0 and "fcntl doesn't exist on this system" in ran.stderr
 
 
 def test_an_absolute_import_of_a_tuxtalk_module_is_seen(tmp_path, monkeypatch):
     """"from tuxtalk import focused_window" was read as "tuxtalk" alone."""
-    (tmp_path / "probe.py").write_text("from tuxtalk import focused_window\n")
+    (tmp_path / "probe.py").write_text("from tuxtalk import lantern\n")
+    (tmp_path / "lantern.py").write_text("")
     monkeypatch.setattr(sys.modules[__name__], "SRC", tmp_path)
-    assert "tuxtalk.focused_window" in _imports("probe")
+    assert "tuxtalk.lantern" in _imports("tuxtalk.probe")
+
+
+def test_a_module_in_a_folder_is_read_and_seen_by_its_full_name(tmp_path, monkeypatch):
+    """After the moves into folders: a brain module in wake/ is found, and
+    so is what it and others import from that folder."""
+    (tmp_path / "wake").mkdir()
+    (tmp_path / "wake" / "words.py").write_text("from . import judge\nfrom .. import i18n\n")
+    (tmp_path / "wake" / "judge.py").write_text("")
+    (tmp_path / "i18n.py").write_text("")
+    (tmp_path / "probe.py").write_text("from tuxtalk.wake import words\n")
+    monkeypatch.setattr(sys.modules[__name__], "SRC", tmp_path)
+    assert _imports("tuxtalk.wake.words") == {"tuxtalk.wake.judge", "tuxtalk.i18n"}
+    assert _imports("tuxtalk.probe") == {"tuxtalk.wake.words"}

@@ -578,8 +578,8 @@ def test_a_long_function_without_a_docstring_is_a_finding_under_its_name():
 
 def test_a_subfolder_is_measured(tmp_path):
     (tmp_path / "ui").mkdir()
-    (tmp_path / "ui" / "prefs.py").write_text('"""Prefs."""\n')
-    assert measure(tmp_path)["files"] == {"ui/prefs.py": 1}
+    (tmp_path / "ui" / "panel.py").write_text('"""Panel."""\n')
+    assert measure(tmp_path)["files"] == {"ui/panel.py": 1}
 
 
 def test_code_moved_to_another_file_keeps_its_allowance():
@@ -675,12 +675,12 @@ def test_near_copies_in_different_files_are_found(tmp_path):
 def test_modules_whose_imports_lead_back_to_them_are_found(tmp_path):
     (tmp_path / "ui").mkdir()
     (tmp_path / "ui" / "__init__.py").write_text('"""UI."""\n')
-    (tmp_path / "a.py").write_text('"""A."""\nfrom .ui import prefs\n')
-    (tmp_path / "ui" / "prefs.py").write_text('"""Prefs."""\ndef f():\n    from .. import b\n')
+    (tmp_path / "a.py").write_text('"""A."""\nfrom .ui import panel\n')
+    (tmp_path / "ui" / "panel.py").write_text('"""Panel."""\ndef f():\n    from .. import b\n')
     (tmp_path / "b.py").write_text('"""B."""\nimport tuxtalk.a\n')
     (tmp_path / "c.py").write_text('"""C."""\nfrom tuxtalk import a\n')
     totals, detail = count(tmp_path)
-    assert detail["import_cycle"] == ["a", "b", "ui.prefs"]
+    assert detail["import_cycle"] == ["a", "b", "ui.panel"]
     assert totals["import_cycle"] == 3
 
 
