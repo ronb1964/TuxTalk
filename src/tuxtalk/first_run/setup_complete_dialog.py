@@ -307,7 +307,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     and offers "Restart computer now"; with *extension_installed*, that the
     GNOME extension works after logging out and in. Without *model_ready*
     (no speech model downloaded) it says so instead of "ready to use".
-    Returns whether to open Your first dictation (tours.py) once dictation
+    Returns whether to open Your first dictation (help/tours.py) once dictation
     is on: a tickbox, ticked, when dictating can work straight away."""
     from tuxtalk.window_fit import fit_dialog_to_screen
     ready_now = model_ready and not needs_restart

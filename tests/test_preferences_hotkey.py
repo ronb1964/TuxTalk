@@ -240,7 +240,7 @@ def test_brought_to_the_front_the_keyboard_is_in_the_search_box(prefs_window, mo
 # --- Help ----------------------------------------------------------------------------
 
 def _start_here(monkeypatch, flatpak=False, **settings):
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(**settings))
     if flatpak:
         monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")

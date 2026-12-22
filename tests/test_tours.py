@@ -10,7 +10,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from gtk_text import widgets  # noqa: E402
-from tuxtalk import config, help_text, tours  # noqa: E402
+from tuxtalk import config  # noqa: E402
+from tuxtalk.help import text as help_text, tours  # noqa: E402
 
 
 @pytest.fixture
@@ -120,7 +121,7 @@ def test_every_tour_link_in_help_opens_a_tour():
 
 
 def test_help_opens_a_tour_from_its_link(monkeypatch):
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     opened = []
     monkeypatch.setattr(tours, "show", opened.append)
     assert help_dialog._on_link(None, "tour:hands_free") is True
@@ -159,7 +160,8 @@ def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch)
     key did nothing. And setup marks this release's What's new seen, so a
     new user isn't shown it."""
     import types
-    from tuxtalk import control, menu_cache, startup_notices, tray, whats_new
+    from tuxtalk import control, menu_cache, startup_notices, tray
+    from tuxtalk.help import whats_new
     from tuxtalk.first_run import marker as first_run_marker
     timers, happened = [], []
 
@@ -190,7 +192,8 @@ def test_the_first_dictation_tour_asks_for_the_command_languages_words(monkeypat
     """With voice commands in German, the tour asked for "comma" and
     "period", which a German speaker may not say: it asks for Komma, neue
     Zeile and Punkt."""
-    from tuxtalk import config, help_text
+    from tuxtalk import config
+    from tuxtalk.help import text as help_text
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
     page = help_text.filled_page("tours")
     assert "liebe Sam Komma neue Zeile danke für deine Hilfe Punkt" in page

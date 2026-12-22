@@ -9,8 +9,8 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import cards, commands_cards, help_pages, search_pane, word_search
-from .help_text import COMMANDS_TITLE
-from .i18n import ntr, tr
+from .text import COMMANDS_TITLE
+from tuxtalk.i18n import ntr, tr
 
 # How much of a card's text a result shows: enough to tell two "How it
 # works" cards apart, and the place the word is, if it's further in.

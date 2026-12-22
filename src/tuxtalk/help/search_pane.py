@@ -13,7 +13,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-from .i18n import tr  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
 
 # Under the count when a search found nothing.
 NOTHING_FOUND_TIP = tr("Try a shorter word, or another name for it.")

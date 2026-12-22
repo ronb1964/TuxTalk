@@ -164,7 +164,7 @@ def test_help_explains_labs_and_voice_editing_on_the_writing_tab():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     dialog = help_dialog.show_help_dialog(tab="writing")
     try:
         notebook = find(dialog, Gtk.Notebook)
@@ -180,7 +180,7 @@ def test_help_explains_labs_and_voice_editing_on_the_writing_tab():
 def test_preferences_has_a_labs_section_with_both_links(prefs_window, monkeypatch):
     from gi.repository import Gtk
     from gtk_text import shown_text
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     opened = []
     monkeypatch.setattr(help_dialog, "show_help_dialog", lambda tab=None: opened.append(tab))
     window = prefs_window()

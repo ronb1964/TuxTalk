@@ -7,7 +7,8 @@ import os
 
 import pytest
 
-from tuxtalk import help_text, languages, word_cases
+from tuxtalk.help import text as help_text
+from tuxtalk import languages, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text

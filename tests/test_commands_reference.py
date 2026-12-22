@@ -12,9 +12,10 @@ import pytest
 
 from tuxtalk.ai import cleanup as ai_cleanup
 from tuxtalk.apps import app_commands, app_finder
-from tuxtalk import (command_phrases, commands_cards, commands_reference, explain, german_edits,
-                     help_outline, help_text, key_commands, normalize, spoken_quotes, undo,
-                     voice_commands, voice_edit_rules, voice_navigation)
+from tuxtalk import (command_phrases, commands_reference, explain, german_edits, key_commands,
+                     normalize, spoken_quotes, undo, voice_commands, voice_edit_rules,
+                     voice_navigation)
+from tuxtalk.help import commands_cards, outline as help_outline, text as help_text
 from tuxtalk.pointer import mouse_phrases
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 
@@ -269,7 +270,7 @@ def test_formatting_comes_out_as_listed():
 def window_text():
     """Every tab of the Voice Commands window, as one text."""
     from gtk_text import tree_text
-    from tuxtalk import voice_commands_dialog
+    from tuxtalk.help import voice_commands_dialog
     dialog = voice_commands_dialog.show_voice_commands_dialog()
     try:
         return "\n".join(tree_text(dialog))
@@ -297,7 +298,8 @@ def screens(monkeypatch):
     """Help's Commands page and the Voice Commands window, built, not shown."""
     from gi.repository import Gtk
     from gtk_text import widgets
-    from tuxtalk import config, help_dialog, voice_commands_dialog
+    from tuxtalk import config
+    from tuxtalk.help import dialog as help_dialog, voice_commands_dialog
     monkeypatch.setattr(config, "load_config", config.Settings)
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
@@ -638,7 +640,8 @@ def test_with_english_commands_the_cards_show_no_german():
 def test_with_german_commands_the_window_says_english_keeps_working(monkeypatch):
     """With German on, the English words after the German looked left over."""
     from gi.repository import Gtk
-    from tuxtalk import config, voice_commands_dialog
+    from tuxtalk import config
+    from tuxtalk.help import voice_commands_dialog
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="de"))
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
@@ -756,7 +759,8 @@ def test_the_word_types_every_mark_phrase_the_list_shows(lang):
 def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_its_a_first_try(
         monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import config, voice_commands_dialog
+    from tuxtalk import config
+    from tuxtalk.help import voice_commands_dialog
     section = next(s for s in commands_reference.SECTIONS if s.title == "Punctuation")
     assert commands_cards.spoken(section, "es").startswith("coma, comma: ,")
     assert "abre interrogación: ¿" in commands_cards.spoken(section, "es")
@@ -774,7 +778,8 @@ def test_with_spanish_commands_the_cards_show_the_spanish_words_first_and_say_it
 def test_with_russian_commands_the_window_names_russian_as_a_first_try(monkeypatch):
     """The later first tries share one intro, with the language named in it."""
     from gi.repository import Gtk
-    from tuxtalk import config, voice_commands_dialog
+    from tuxtalk import config
+    from tuxtalk.help import voice_commands_dialog
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(command_language="ru"))
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)

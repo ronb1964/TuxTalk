@@ -29,7 +29,7 @@ def test_clearing_the_log_empties_it_and_drops_the_backup(tmp_path):
 
 
 def test_help_points_at_the_new_log_and_settings_folder(monkeypatch):
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     facts = help_text.install_facts()
     assert facts["cfg_dir"] == "~/.config/tuxtalk/"

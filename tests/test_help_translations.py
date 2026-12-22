@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from tuxtalk import help_outline, help_text, i18n, tours
+from tuxtalk.help import outline as help_outline, text as help_text, tours
+from tuxtalk import i18n
 from tuxtalk.config import load_toml_file
 
 LANGUAGES = sorted(path.stem for path in Path(i18n.HELP_FOLDER).glob("*.po"))
@@ -80,7 +81,7 @@ def test_a_paragraph_not_yet_translated_shows_in_english_among_the_translated_on
 
 
 def test_a_tours_check_is_never_a_unit_to_translate():
-    """It's the pattern a step's practice box is checked against (tours.py)."""
+    """It's the pattern a step's practice box is checked against (help/tours.py)."""
     assert not [unit for unit in help_outline.units(help_text.page("tours"))
                 if "check:" in unit]
 

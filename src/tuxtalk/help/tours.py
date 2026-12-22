@@ -15,11 +15,12 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import help_text, ui_style  # noqa: E402
-from .config import load_config  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .logger import setup_logger  # noqa: E402
-from .message_box import close_on_escape  # noqa: E402
+from . import text as help_text  # noqa: E402
+from tuxtalk import ui_style  # noqa: E402
+from tuxtalk.config import load_config  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.message_box import close_on_escape  # noqa: E402
 
 logger = setup_logger(__name__)
 

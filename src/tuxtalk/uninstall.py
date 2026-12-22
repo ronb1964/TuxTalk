@@ -45,8 +45,9 @@ from . import (a11y_switch, config, correction_watch, custom_words, desktop_dete
                extension_helper, failed_dictations, gnome_extensions, installation, kept_answers,
                menu_cache, model_download, parakeet_engine, rename_migration, secure_input,
                service_launcher, settings_backup, settings_schema, single_instance, source_install,
-               startup_notices, transcript_history, update_install, whats_new, whisper_vulkan,
+               startup_notices, transcript_history, update_install, whisper_vulkan,
                ydotoold_leftovers)
+from tuxtalk.help import whats_new
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_keybindings, kwin_hotkeys
 from tuxtalk.ai import download as ai_download
 from tuxtalk.pointer import desktop_zoom  # noqa: E402

@@ -164,7 +164,7 @@ def test_every_german_edit_help_names_is_done_in_code():
     """Help's Writing page promises these are done exactly."""
     import re
 
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     writing = next(text for title, text in help_text.tabs() if title == "Writing")
     block = writing.split("With voice commands in German, the German ones")[1]
     block = block.split("Any other German instruction")[0]

@@ -10,7 +10,7 @@ from gi.repository import Gtk
 
 from gtk_keys import press as _press, settle as _settle
 from gtk_text import widgets
-from tuxtalk import help_dialog
+from tuxtalk.help import dialog as help_dialog
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ def test_every_section_is_a_tab_in_order_and_opens(dialog):
     """Sections are tabs along the top, as in Preferences: each one, in
     Help's order with Start Here first and open, and choosing it shows its
     page."""
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     notebook = _notebook(dialog)
     titles = [title for title, _ in help_text.tabs()]
     assert _titles(notebook) == titles and titles[0] == "Start Here"

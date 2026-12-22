@@ -1,4 +1,4 @@
-"""The text "Report a Problem" shows (problem_report_window.py): what someone
+"""The text "Report a Problem" shows (help/problem_report_window.py): what someone
 helping with a TuxTalk problem asks for first, gathered on this computer.
 
 TuxTalk sends none of it anywhere. The person reads it all, then copies it,
@@ -17,7 +17,7 @@ import subprocess
 from dataclasses import asdict
 from typing import NamedTuple
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -37,7 +37,7 @@ def build(layout, home=None, user=None) -> Report:
     """The whole report, scrubbed. *layout* is layout_text(), read on the
     GTK thread: on KDE it asks over the shared session D-Bus connection.
     Any one fact that can't be read says so instead of stopping the rest."""
-    from .config import load_config
+    from tuxtalk.config import load_config
     cfg = load_config()
     home = home or os.path.expanduser("~")
     user = user or _user_name()
@@ -154,8 +154,8 @@ def fact(read):
 
 
 def _tuxtalk(cfg):
-    from . import __version__, recommend
-    from .installation import get_install_type
+    from tuxtalk import __version__, recommend
+    from tuxtalk.installation import get_install_type
     lines = [
         f"Version: {__version__}",
         f"Installed as: {fact(get_install_type)}",
@@ -169,7 +169,7 @@ def _tuxtalk(cfg):
 
 
 def _typing_state():
-    from . import uinput_helper
+    from tuxtalk import uinput_helper
     if os.environ.get("FLATPAK_ID"):
         return "through the desktop's portal (Flatpak)"
     if not uinput_helper.check_uinput_exists():
@@ -178,7 +178,7 @@ def _typing_state():
 
 
 def _helper_state():
-    from . import secure_input
+    from tuxtalk import secure_input
     if os.environ.get("FLATPAK_ID"):
         return "not used (Flatpak: the desktop's shortcuts portal)"
     if not secure_input.is_installed():
@@ -195,7 +195,7 @@ def _helper_log():
     started, the computer's name taken out; None when there's no helper. An
     account outside the wheel, adm or systemd-journal group may not read them,
     and the section says so."""
-    from . import secure_input
+    from tuxtalk import secure_input
     if os.environ.get("FLATPAK_ID") or not secure_input.is_installed():
         return None
     try:
@@ -218,7 +218,7 @@ def _helper_log():
 
 
 def _computer(cfg, layout):
-    from . import desktop_detect, recommend
+    from tuxtalk import desktop_detect, recommend
     session = os.environ.get("XDG_SESSION_TYPE") or "unknown"
     desktop = os.environ.get("XDG_CURRENT_DESKTOP") or "unknown"
     gpu = fact(lambda: recommend.detect_hardware(cfg).gpu_name or "none TuxTalk would use")
@@ -244,7 +244,7 @@ def os_name():
 
 def layout_text():
     """The keyboard layout in use, for the report."""
-    from . import keyboard_layout
+    from tuxtalk import keyboard_layout
     found = keyboard_layout.active_layout()
     if not found:
         return None
@@ -258,7 +258,7 @@ def _settings(cfg):
 
 
 def _log_tail():
-    from .logger import LOG_FILE_NAME, log_folder
+    from tuxtalk.logger import LOG_FILE_NAME, log_folder
     path = log_folder() / LOG_FILE_NAME
     try:
         with open(path, encoding="utf-8", errors="replace") as f:

@@ -20,8 +20,9 @@ import time
 import warnings
 from .i18n import tr
 from .logger import setup_logger
-from . import menu_cache, startup_notices, tours, tray_instance, ui_style, update_offers, update_ui
-from . import whats_new
+from . import menu_cache, startup_notices, tray_instance, ui_style, update_offers, update_ui
+from tuxtalk.help import tours
+from tuxtalk.help import whats_new
 from .tray_menu import TrayMenu, copy_dictation
 from .tray_presets import Presets
 from .tray_service import ServiceLifecycle
@@ -571,17 +572,17 @@ class DictationTray(ServiceLifecycle, Presets):
 
     def show_help(self, _):
         """Show help dialog with TuxTalk features and instructions."""
-        from .help_dialog import show_help_dialog
+        from tuxtalk.help.dialog import show_help_dialog
         show_help_dialog()
 
     def show_voice_commands(self, _):
         """Show voice commands quick reference popup."""
-        from .voice_commands_dialog import show_voice_commands_dialog
+        from tuxtalk.help.voice_commands_dialog import show_voice_commands_dialog
         show_voice_commands_dialog()
 
     def show_about_dialog(self, _):
-        """Open About TuxTalk (about_dialog.py)."""
-        from .about_dialog import show_about_dialog
+        """Open About TuxTalk (help/about_dialog.py)."""
+        from tuxtalk.help.about_dialog import show_about_dialog
         show_about_dialog()
 
     def check_for_updates_clicked(self, _):

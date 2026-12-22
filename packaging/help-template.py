@@ -15,9 +15,9 @@ HELP = SRC / "help" / "pages"
 
 
 def _help_outline():
-    """help_outline.py loaded on its own: importing the tuxtalk package would
+    """help/outline.py loaded on its own: importing the tuxtalk package would
     run its start-up (rename_migration)."""
-    spec = importlib.util.spec_from_file_location("help_outline", SRC / "help_outline.py")
+    spec = importlib.util.spec_from_file_location("help_outline", SRC / "help/outline.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

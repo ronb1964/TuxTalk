@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid ""
 "Release notes not available.\n"
 "\n"
@@ -27,51 +27,51 @@ msgstr ""
 "\n"
 "Consultez GitHub pour l'historique complet (en anglais)."
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "About TuxTalk"
 msgstr "À propos de TuxTalk"
 
-#: about_dialog.py download_progress_dialog.py help_dialog.py
+#: help/about_dialog.py download_progress_dialog.py help/dialog.py
 #: first_run/notification_help.py prefs_hotkey_test.py prefs_speech.py
-#: problem_report_window.py tours.py update_ui.py voice_commands_dialog.py
-#: whats_new.py
+#: help/problem_report_window.py help/tours.py update_ui.py help/voice_commands_dialog.py
+#: help/whats_new.py
 msgid "Close"
 msgstr "Fermer"
 
-#: about_dialog.py
+#: help/about_dialog.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "Version {version}"
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "Formerly TalkType"
 msgstr "Anciennement TalkType"
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "Voice dictation for Linux: hold a key, talk, and your words are typed for you."
 msgstr "La dictée vocale pour Linux : maintenez une touche, parlez, et vos mots sont tapés pour vous."
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "AI cleanup uses llama.cpp (MIT) and Qwen3.5 or Qwen2.5 by Alibaba Cloud (Apache 2.0)."
 msgstr "Le nettoyage par IA utilise llama.cpp (MIT) et Qwen3.5 ou Qwen2.5 d'Alibaba Cloud (Apache 2.0)."
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "What's New in This Version"
 msgstr "Nouveautés de cette version"
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "Loading release notes..."
 msgstr "Chargement des notes de version..."
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "Website"
 msgstr "Site web"
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "GitHub Repository"
 msgstr "Dépôt GitHub"
 
-#: about_dialog.py
+#: help/about_dialog.py
 msgid "View Full Changelog"
 msgstr "Voir l'historique complet"
 
@@ -96,7 +96,7 @@ msgid "Could not unpack the download"
 msgstr "Impossible de décompresser le téléchargement"
 
 #: ai/download.py download_progress_dialog.py parakeet_ultra.py
-#: prefs_indicator.py tours.py wake/models.py whisper_vulkan.py
+#: prefs_indicator.py help/tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Terminé"
 
@@ -644,22 +644,22 @@ msgstr "Capture d'écran enregistrée dans {folder}"
 msgid "Screenshot saved"
 msgstr "Capture d'écran enregistrée"
 
-#: commands_cards.py
+#: help/commands_cards.py
 #, python-brace-format
 msgid "<b>Labs</b>: the cards tagged Labs need {boxes} ticked in <b>Preferences → Labs</b>."
 msgstr "<b>Labs</b> : les cartes marquées Labs demandent que {boxes} soit coché dans <b>Préférences → Labs</b>."
 
-#: commands_cards.py
+#: help/commands_cards.py
 #, python-brace-format
 msgid "Needs {box} ticked in Preferences → Labs"
 msgstr "Demande que {box} soit coché dans Préférences → Labs"
 
-#: commands_cards.py
+#: help/commands_cards.py
 #, python-brace-format
 msgid "{title}, needs Labs: {box}"
 msgstr "{title}, demande Labs : {box}"
 
-#: commands_cards.py
+#: help/commands_cards.py
 msgid "Usage Examples"
 msgstr "Exemples"
 
@@ -2681,114 +2681,114 @@ msgstr "<b>« Hold to talk »</b> - maintenez-la pendant que vous parlez"
 msgid "<b>“Toggle dictation”</b> — tap once to start, tap again to stop"
 msgstr "<b>« Toggle dictation »</b> - appuyez une fois pour démarrer, une autre fois pour arrêter"
 
-#: help_dialog.py
+#: help/dialog.py
 msgid "Help sections"
 msgstr "Sections de l'aide"
 
-#: help_dialog.py
+#: help/dialog.py
 msgid "Search Help: a feature, a command, any word"
 msgstr "Rechercher dans l'aide : une fonction, une commande, n'importe quel mot"
 
-#: help_dialog.py
+#: help/dialog.py
 msgid "Search Help"
 msgstr "Rechercher dans l'aide"
 
-#: help_dialog.py
+#: help/dialog.py
 msgid "Questions or feedback? Leave a note on TuxTalk Discussions"
 msgstr "Des questions ou des remarques ? Laissez un message dans les Discussions de TuxTalk"
 
-#: help_dialog.py
+#: help/dialog.py
 msgid "TuxTalk Help"
 msgstr "Aide de TuxTalk"
 
-#: help_dialog.py
+#: help/dialog.py
 msgid "<big><b>TuxTalk Help</b></big>"
 msgstr "<big><b>Aide de TuxTalk</b></big>"
 
-#: help_pages.py
+#: help/help_pages.py
 msgid "A TuxTalk Labs feature: Preferences → Labs"
 msgstr "Une fonction de TuxTalk Labs : Préférences → Labs"
 
-#: help_pages.py help_text.py
+#: help/help_pages.py help/text.py
 msgid "Start Here"
 msgstr "Pour commencer"
 
-#: help_pages.py help_text.py
+#: help/help_pages.py help/text.py
 msgid "Chatting"
 msgstr "Discuter"
 
-#: help_pages.py help_text.py prefs_labs.py
+#: help/help_pages.py help/text.py prefs_labs.py
 msgid "Writing"
 msgstr "Écrire"
 
-#: help_pages.py help_text.py
+#: help/help_pages.py help/text.py
 msgid "Terminals"
 msgstr "Terminaux"
 
-#: help_pages.py help_text.py
+#: help/help_pages.py help/text.py
 msgid "Hands-free"
 msgstr "Mains libres"
 
-#: help_pages.py help_text.py
+#: help/help_pages.py help/text.py
 msgid "Mistakes"
 msgstr "Erreurs"
 
-#: help_pages.py help_text.py
+#: help/help_pages.py help/text.py
 msgid "Tips"
 msgstr "Astuces"
 
-#: help_pages.py help_text.py uinput_helper.py
+#: help/help_pages.py help/text.py uinput_helper.py
 msgid "Problems"
 msgstr "Problèmes"
 
-#: help_results.py
+#: help/results.py
 #, python-brace-format
 msgid "No results for '{query}'"
 msgstr "Aucun résultat pour « {query} »"
 
-#: help_results.py
+#: help/results.py
 #, python-brace-format
 msgid "{count} result for '{query}'"
 msgid_plural "{count} results for '{query}'"
 msgstr[0] "{count} résultat pour « {query} »"
 msgstr[1] "{count} résultats pour « {query} »"
 
-#: help_results.py
+#: help/results.py
 #, python-brace-format
 msgid "On Help's {tab} tab"
 msgstr "Dans l'onglet {tab} de l'aide"
 
-#: help_results.py
+#: help/results.py
 #, python-brace-format
 msgid "{heading}, on the {tab} tab, TuxTalk Labs"
 msgstr "{heading}, dans l'onglet {tab}, TuxTalk Labs"
 
-#: help_results.py
+#: help/results.py
 #, python-brace-format
 msgid "{heading}, on the {tab} tab"
 msgstr "{heading}, dans l'onglet {tab}"
 
-#: help_text.py
+#: help/text.py
 msgid "Report a Problem…"
 msgstr "Signaler un problème…"
 
-#: help_text.py
+#: help/text.py
 msgid "Gathers what helps find a problem: your system, your settings and the end of TuxTalk's log. You see all of it first, then copy it, save it, or open a GitHub issue with it."
 msgstr "Rassemble ce qui aide à trouver un problème : votre système, vos réglages et la fin du journal de TuxTalk. Vous voyez tout d'abord, puis vous le copiez, l'enregistrez ou ouvrez un ticket GitHub avec."
 
-#: help_text.py
+#: help/text.py
 msgid "Commands"
 msgstr "Commandes"
 
-#: help_text.py first_run/welcome_dialog.py
+#: help/text.py first_run/welcome_dialog.py
 msgid "your Hold-to-talk key"
 msgstr "votre touche de dictée"
 
-#: help_text.py
+#: help/text.py
 msgid "your Toggle key"
 msgstr "votre touche marche/arrêt"
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 "• On the Flatpak your keys are assigned by the desktop, not by TuxTalk.\n"
@@ -2803,7 +2803,7 @@ msgstr ""
 "• Si la demande d'attribution n'est jamais apparue au premier lancement, choisissez\n"
 "  Redémarrer le service dans le menu de TuxTalk, et elle reviendra."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "• Open <b>Preferences → System → System check</b>. If Typing setup says something\n"
 "  needs fixing, click its button. You'll be asked for your password once. TuxTalk's\n"
@@ -2834,7 +2834,7 @@ msgstr ""
 "  n'ont pas besoin de Fn. Ou choisissez Autre touche ou combinaison… et appuyez sur les\n"
 "  touches voulues, comme Alt+D."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
 "io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"
@@ -2844,7 +2844,7 @@ msgstr ""
 "io.github.ronb1964.TuxTalk</tt> dans un terminal, ou retirez TuxTalk dans votre\n"
 "logithèque."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 "<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
@@ -2872,7 +2872,7 @@ msgstr ""
 "Si TuxTalk ne s'ouvre pas, <tt>{command} --uninstall</tt>\n"
 "dans un terminal fait la même chose."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 " <b>{key}</b> opens Preferences\n"
@@ -2887,7 +2887,7 @@ msgstr ""
 "  TuxTalk, sur Hyprland sa configuration Lua) : si l'une des vôtres en a besoin,\n"
 "  choisissez-en une autre dans Préférences → Dictée → Afficher plus de raccourcis."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 "Pick a dictation key that's easy to reach in\n"
@@ -2896,7 +2896,7 @@ msgstr ""
 "Choisissez une touche de dictée facile à atteindre dans\n"
 "    {keys_where}."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "Pick <b>Right Alt</b>, <b>Right Ctrl</b>, <b>Scroll Lock</b> or <b>Left Ctrl+Space</b> as your key in <b>Preferences →\n"
 "    Dictation</b>: on a laptop they need no Fn, where it has them. Where Right Alt is AltGr,\n"
@@ -2909,7 +2909,7 @@ msgstr ""
 "    ou €. Ou choisissez <b>Autre touche ou combinaison…</b> et appuyez sur les touches\n"
 "    voulues, comme <b>Alt+D</b>."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "Pasting puts a dictation on the clipboard, where it stays unless <b>Put back\n"
 "what I'd copied</b> is on. It's marked so a clipboard history that honours the\n"
@@ -2933,7 +2933,7 @@ msgstr ""
 "Préférences → Texte → Réglages fins → Insertion du texte. La modification à la voix\n"
 "copie quand même le texte sélectionné pour le lire, puis remet votre presse-papiers."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "  • With <b>Left Ctrl+Space</b> as your key, Ctrl+Space (and Right Ctrl+Space)\n"
 "    doesn't reach your apps while dictation is on, so code completion on it waits\n"
@@ -2947,7 +2947,7 @@ msgstr ""
 "    retenir les touches (tout sauf KDE, GNOME avec l'extension de TuxTalk, COSMIC, Sway,\n"
 "    Hyprland avec une configuration Lua et X11), l'application reçoit aussi Ctrl+Space."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 "  • No mouse? Hold <b>{hold}</b>, say <b>mouse grid</b>, let go, then say a number and\n"
@@ -2956,15 +2956,15 @@ msgstr ""
 "  • Pas de souris ? Maintenez <b>{hold}</b>, dites <b>mouse grid</b>, relâchez, puis dites\n"
 "    un nombre et <b>click</b> (Écrire → La souris)."
 
-#: help_text.py
+#: help/text.py
 msgid "your desktop's <b>System Settings → Keyboard → Shortcuts</b> (find <b>TuxTalk</b> under Applications)"
 msgstr "les <b>Paramètres système → Clavier → Raccourcis</b> de votre bureau (<b>TuxTalk</b> est sous Applications)"
 
-#: help_text.py
+#: help/text.py
 msgid "<b>Preferences → Dictation</b>"
 msgstr "<b>Préférences → Dictée</b>"
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 "### Your own shortcut\n"
@@ -2973,7 +2973,7 @@ msgstr ""
 "### Votre propre raccourci\n"
 "Un raccourci du bureau ou un script peut lancer <tt>{command}</tt> (ou --start, --stop). Il démarre TuxTalk si besoin et attend que le modèle de parole soit chargé."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "### Turning off KDE's per-dictation popup\n"
 "KDE shows a \"Remote control session started\" popup each time TuxTalk types. To stop it, use the <b>🔔</b> button in <b>Preferences → Dictation</b>, or: click the sliders icon on that popup → under <b>Started Remote Desktop</b> uncheck <b>Show a message in a pop-up</b> → Apply."
@@ -2981,7 +2981,7 @@ msgstr ""
 "### Couper la fenêtre de KDE à chaque dictée\n"
 "KDE affiche une fenêtre « Remote control session started » chaque fois que TuxTalk écrit. Pour l'arrêter, utilisez le bouton <b>🔔</b> dans <b>Préférences → Dictée</b>, ou : cliquez sur l'icône de réglages de cette fenêtre → sous <b>Started Remote Desktop</b>, décochez <b>Show a message in a pop-up</b> → Appliquer."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "TuxTalk types straight into the focused app through your desktop's secure\n"
 "    input portal (libei): there's no typing setup to configure, and clipboard\n"
@@ -2991,7 +2991,7 @@ msgstr ""
 "    sécurisé de votre bureau (libei) : il n'y a pas de saisie à configurer, et le\n"
 "    collage par presse-papiers n'est pas utilisé."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "Still nothing in one particular app? <b>Preferences → Text → Fine-tuning →\n"
 "    Text Injection</b>: Auto pastes (it types on X11); try\n"
@@ -3007,7 +3007,7 @@ msgstr ""
 "    votre disposition de clavier ne peut pas taper (un emoji) arrête alors cette ligne, et\n"
 "    Dictées récentes a toute la dictée."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "TuxTalk updates through Flatpak. Run <tt>flatpak update\n"
 "    io.github.ronb1964.TuxTalk</tt>, or use your software center: the built-in\n"
@@ -3017,7 +3017,7 @@ msgstr ""
 "    io.github.ronb1964.TuxTalk</tt>, ou utilisez votre logithèque : « Rechercher des\n"
 "    mises à jour » de TuxTalk vous indique la même commande."
 
-#: help_text.py
+#: help/text.py
 msgid ""
 "Updating matches how you installed TuxTalk:\n"
 "   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
@@ -3049,7 +3049,7 @@ msgstr ""
 "   – <b>Arch (AUR) :</b> mettez à jour avec votre assistant AUR, par exemple\n"
 "     <tt>yay -S tuxtalk-appimage</tt> ou <tt>yay -S tuxtalk</tt>."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid ""
 "### Changed your mind as you let go\n"
@@ -3070,41 +3070,41 @@ msgstr ""
 "<b>{hold}</b>, dites <b>delete last sentence</b>, relâchez (après une ligne coupée, le\n"
 "Ctrl+Z de votre application)."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid "Press <b>{key}</b> in the right window and your last dictation is typed again."
 msgstr "Appuyez sur <b>{key}</b> dans la bonne fenêtre et votre dernière dictée s'écrit à nouveau."
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid "<b>{key}</b> types your last dictation again, and"
 msgstr "<b>{key}</b> écrit à nouveau votre dernière dictée, et"
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid "something like {typed}"
 msgstr "quelque chose comme {typed}"
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid "{typed}, then {key}"
 msgstr "{typed}, puis {key}"
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid "With {setting}: "
 msgstr "Avec {setting} : "
 
-#: help_text.py
+#: help/text.py
 #, python-brace-format
 msgid "{when}“<i>{said}</i>” → {typed}"
 msgstr "{when}« <i>{said}</i> » → {typed}"
 
-#: help_text.py
+#: help/text.py
 msgid "(new line)"
 msgstr "(nouvelle ligne)"
 
-#: help_text.py
+#: help/text.py
 msgid "(new paragraph)"
 msgstr "(nouveau paragraphe)"
 
@@ -7970,69 +7970,69 @@ msgstr "Vos extraits n'ont pas été enregistrés"
 msgid "TuxTalk can't read {path}, and saving over it would delete the snippets in it. Fix or move that file, then click Apply again. Your edits stay here until then."
 msgstr "TuxTalk ne peut pas lire {path}, et l'écraser effacerait les extraits qu'il contient. Réparez ou déplacez ce fichier, puis cliquez à nouveau sur Appliquer. Vos modifications restent ici d'ici là."
 
-#: problem_report_window.py uinput_helper.py
+#: help/problem_report_window.py uinput_helper.py
 msgid "Report a Problem"
 msgstr "Signaler un problème"
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "This is what helps find a problem with TuxTalk: your system, your settings, and the end of TuxTalk's log and of its hotkey helper's. Nothing leaves your computer unless you copy it, save it or send it yourself, so read it first."
 msgstr "Voici ce qui aide à trouver un problème dans TuxTalk : votre système, vos réglages, et la fin du journal de TuxTalk et de celui de son assistant de raccourcis. Rien ne quitte votre ordinateur sauf si vous le copiez, l'enregistrez ou l'envoyez vous-même, alors lisez-le d'abord."
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "<b>TuxTalk's log had some of what you dictated in it</b>, from when logging it was on (Preferences → Text → Fine-tuning). It's left out of this report."
 msgstr "<b>Le journal de TuxTalk contenait une partie de ce que vous avez dicté</b>, de quand cet enregistrement était actif (Préférences → Texte → Réglages fins). Il est exclu de ce rapport."
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Gathering…"
 msgstr "Collecte…"
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Report"
 msgstr "Rapport"
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Open a GitHub Issue"
 msgstr "Ouvrir un ticket GitHub"
 
-#: problem_report_window.py tray_menu.py
+#: help/problem_report_window.py tray_menu.py
 msgid "Copy"
 msgstr "Copier"
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Save to File…"
 msgstr "Enregistrer dans un fichier…"
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Couldn't copy it. Save it to a file instead."
 msgstr "Impossible de le copier. Enregistrez-le plutôt dans un fichier."
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Copied. Paste it into a forum post, an email or a GitHub issue."
 msgstr "Copié. Collez-le dans un message de forum, un e-mail ou un ticket GitHub."
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Couldn't copy the report. Save it to a file, then attach it to the issue."
 msgstr "Impossible de copier le rapport. Enregistrez-le dans un fichier, puis joignez-le au ticket."
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 #, python-brace-format
 msgid "The report is copied, but the browser didn't open. Go to {address}"
 msgstr "Le rapport est copié, mais le navigateur ne s'est pas ouvert. Allez sur {address}"
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "The report is copied. On the page that opened, say what went wrong and paste the report into Log Output. GitHub asks you to sign in first."
 msgstr "Le rapport est copié. Sur la page qui s'est ouverte, dites ce qui n'a pas marché et collez le rapport dans Log Output. GitHub vous demande d'abord de vous connecter."
 
-#: problem_report_window.py
+#: help/problem_report_window.py
 msgid "Save the report"
 msgstr "Enregistrer le rapport"
 
-#: problem_report_window.py transcribe_window.py
+#: help/problem_report_window.py transcribe_window.py
 #, python-brace-format
 msgid "Couldn't save it: {error}"
 msgstr "Impossible de l'enregistrer : {error}"
 
-#: problem_report_window.py transcribe_window.py
+#: help/problem_report_window.py transcribe_window.py
 #, python-brace-format
 msgid "Saved {file}."
 msgstr "{file} enregistré."
@@ -8290,7 +8290,7 @@ msgstr "Retenu : {words}"
 msgid "Remember"
 msgstr "Retenir"
 
-#: search_pane.py
+#: help/search_pane.py
 msgid "Try a shorter word, or another name for it."
 msgstr "Essayez un mot plus court, ou un autre nom pour la chose."
 
@@ -8749,7 +8749,7 @@ msgstr "TuxTalk n'a pas pu enregistrer l'état de sa configuration, il ne redém
 msgid "I'll restart later"
 msgstr "Je redémarrerai plus tard"
 
-#: first_run/setup_complete_dialog.py whats_new.py
+#: first_run/setup_complete_dialog.py help/whats_new.py
 msgid "Open Preferences"
 msgstr "Ouvrir les préférences"
 
@@ -8962,41 +8962,41 @@ msgstr "{hours} h"
 msgid "{hours} hr {minutes} min"
 msgstr "{hours} h {minutes} min"
 
-#: tours.py
+#: help/tours.py
 #, python-brace-format
 msgid "Turn on <b>{where}</b> first, and click Apply there."
 msgstr "Activez d'abord <b>{where}</b>, et cliquez là sur Appliquer."
 
-#: tours.py
+#: help/tours.py
 msgid "Practice box"
 msgstr "Zone d'essai"
 
-#: tours.py
+#: help/tours.py
 msgid "✓ That worked."
 msgstr "✓ Ça a marché."
 
-#: tours.py
+#: help/tours.py
 msgid "Back"
 msgstr "Retour"
 
-#: tours.py
+#: help/tours.py
 #, python-brace-format
 msgid "{tour}, step {number} of {count}"
 msgstr "{tour}, étape {number} sur {count}"
 
-#: tours.py
+#: help/tours.py
 msgid "Next"
 msgstr "Suivant"
 
-#: tours.py
+#: help/tours.py
 msgid "Show me"
 msgstr "Essayer"
 
-#: tours.py
+#: help/tours.py
 msgid "A short practice run, with a box to try it in"
 msgstr "Un court essai, avec une zone pour pratiquer"
 
-#: tours.py
+#: help/tours.py
 #, python-brace-format
 msgid "Show me {what}"
 msgstr "Essayer : {what}"
@@ -10215,45 +10215,45 @@ msgstr "Choisissez-le plutôt dans le menu de TuxTalk."
 msgid "Already remembered"
 msgstr "Déjà retenu"
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. The commands are English words, whatever language you dictate in, or another language's as well with Voice commands in set to it in Preferences → Dictation → Language: German, or a first try in Spanish, French, Italian, Portuguese, Bulgarian or Russian."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes sont des mots anglais, quelle que soit la langue de dictée, ou aussi ceux d'une autre langue si « Commandes vocales en » est réglé sur elle dans Préférences → Dictée → Langue : l'allemand, ou en premier essai l'espagnol, le français, l'italien, le portugais, le bulgare ou le russe."
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in German and English: each row shows the German words first, and the English ones after them work just the same. A few rows are English only, and say so."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en allemand et en anglais : chaque ligne montre d'abord les mots allemands, et les mots anglais qui suivent marchent tout autant. Quelques lignes sont seulement en anglais, et le disent."
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en espagnol et en anglais : les lignes avec des mots espagnols les montrent d'abord, et les mots anglais marchent tout autant. L'espagnol est un premier essai, écrit sans hispanophone pour l'instant, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #60 sur le GitHub de TuxTalk."
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en français et en anglais : les lignes avec des mots français les montrent d'abord, et les mots anglais marchent tout autant. Le français est un premier essai, d'après la liste d'un francophone, et couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans la Discussion #75 sur le GitHub de TuxTalk."
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 #, python-brace-format
 msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
 msgstr "Maintenez votre touche de dictée, dites la commande, relâchez. Les commandes vocales sont en anglais et dans la langue choisie ({language}) : les lignes avec des mots de cette langue ({language}) les montrent d'abord, et les mots anglais marchent tout autant. {language} : c'est un premier essai, écrit sans locuteur natif pour l'instant, qui couvre la plupart de la ponctuation, les sauts de ligne, Entrée et Tab ; le reste est seulement en anglais pour le moment. Si un mot sonne faux, dites-le dans les Discussions sur le GitHub de TuxTalk."
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."
 msgstr "<b>Extraits</b> : dites une courte phrase, obtenez le texte complet. Ajoutez les vôtres dans <b>Préférences → Mots</b> ; mettez le texte entre <b>\"guillemets\"</b> pour le taper exactement tel qu'écrit."
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Voice Commands"
 msgstr "Commandes vocales"
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 #, python-brace-format
 msgid "Tip: Press <b>{key}</b> anytime to open this reference"
 msgstr "Astuce : appuyez sur <b>{key}</b> à tout moment pour ouvrir cette liste"
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Tip: Set a key for it in Preferences → Dictation → Show more shortcuts → Commands cheat sheet"
 msgstr "Astuce : définissez-lui une touche dans Préférences → Dictée → Afficher plus de raccourcis → Aide-mémoire des commandes"
 
-#: voice_commands_dialog.py
+#: help/voice_commands_dialog.py
 msgid "Voice command groups"
 msgstr "Groupes de commandes vocales"
 
@@ -11007,55 +11007,55 @@ msgstr "Retirer {language}"
 msgid "Remove this language"
 msgstr "Retirer cette langue"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Preferences, sorted by what you do"
 msgstr "Des Préférences classées selon ce que vous faites"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Tabs named for what you do, from Dictation to System, and a short line under every setting saying what it does. The search understands everyday words too, and can pass a search on to Help."
 msgstr "Des onglets nommés d'après ce que vous faites, de Dictée à Système, et une courte ligne sous chaque réglage qui dit ce qu'il fait. La recherche comprend aussi les mots de tous les jours et peut transmettre une recherche à l'aide."
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Speak two languages?"
 msgstr "Vous parlez deux langues ?"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Pick “Two or more languages” under I speak, in Preferences → Dictation → Language, and TuxTalk listens for each of them."
 msgstr "Choisissez « Deux langues ou plus » sous Je parle, dans Préférences → Dictée → Langue, et TuxTalk écoute chacune d'elles."
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Go there"
 msgstr "Y aller"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Show me tours"
 msgstr "Visites guidées"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Short practice runs, with a box to try things in, like hands-free. Also in Help."
 msgstr "De courts exercices, avec une zone pour faire des essais, comme les mains libres. Aussi dans l'aide."
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Try hands-free"
 msgstr "Essayer les mains libres"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "TuxTalk in your language"
 msgstr "TuxTalk dans votre langue"
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Windows, menus and Help in French, German and Spanish, following your desktop's language, and voice commands in French as a first try."
 msgstr "Fenêtres, menus et aide en français, en allemand et en espagnol, selon la langue de votre bureau, et commandes vocales en français en premier essai."
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "Windows, menus and Help in Italian, Portuguese, Bulgarian and Russian too, and voice commands in each of them as a first try."
 msgstr "Fenêtres, menus et Aide aussi en italien, portugais, bulgare et russe, et des commandes vocales dans chacune de ces langues en premier essai."
 
-#: whats_new.py
+#: help/whats_new.py
 msgid "What's new in TuxTalk"
 msgstr "Nouveautés de TuxTalk"
 
-#: whats_new.py
+#: help/whats_new.py
 #, python-brace-format
 msgid "New in TuxTalk {version}"
 msgstr "Nouveautés de TuxTalk {version}"

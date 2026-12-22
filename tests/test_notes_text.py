@@ -7,7 +7,7 @@ import pytest
 
 from gi.repository import Gdk
 
-from tuxtalk import notes_text
+from tuxtalk.help import notes_text
 
 AUR = "https://aur.archlinux.org/packages/tuxtalk-appimage"
 NOTES = (f"Using TuxTalk on Arch? A [vote on the AUR page]({AUR}) helps. "

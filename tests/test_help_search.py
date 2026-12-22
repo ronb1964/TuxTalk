@@ -3,7 +3,8 @@ on (Help is sorted by situation, so a Labs feature has no tab of its own),
 voice commands included, in the words Help shows this person."""
 import pytest
 
-from tuxtalk import config, help_search, help_text
+from tuxtalk import config
+from tuxtalk.help import search as help_search, text as help_text
 
 
 @pytest.fixture
@@ -168,7 +169,7 @@ def _shown_by_destination():
     down, or the last one on the page."""
     from gi.repository import Gtk
     from gtk_text import widgets
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     help_window = help_dialog._open_help
     places = {id(card): key for key, (_focus, card) in help_window.found.items()}
     shown = {}
@@ -196,7 +197,7 @@ def test_everything_help_shows_can_be_searched_where_it_is(language, monkeypatch
     of the search (page titles, the Labs lines, the Commands tab's intro and
     examples and the top of Terminals once were)."""
     from gi.repository import Gtk
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     monkeypatch.setattr(config, "load_config",
                         lambda: config.Settings(command_language=language))
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)

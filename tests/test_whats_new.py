@@ -10,7 +10,7 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from gtk_text import widgets  # noqa: E402
 from tuxtalk.first_run import marker as first_run_marker  # noqa: E402
-from tuxtalk import tours, whats_new  # noqa: E402
+from tuxtalk.help import tours, whats_new  # noqa: E402
 
 
 @pytest.fixture

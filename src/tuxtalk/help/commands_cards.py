@@ -1,4 +1,4 @@
-"""The voice commands as cards (cards.py), for Help's Commands tab and the
+"""The voice commands as cards (help/cards.py), for Help's Commands tab and the
 Voice Commands window: one card per section of commands_reference, in its
 group's colour, the same in both windows, with two columns, what to say and
 what it does.
@@ -12,10 +12,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import cards
-from . import commands_reference as ref
-from .i18n import tr
-from .logger import setup_logger
-from .plain_words import listed
+from tuxtalk import commands_reference as ref
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.plain_words import listed
 
 logger = setup_logger(__name__)
 
@@ -49,7 +49,7 @@ def follow_settings(window, refresh):
     Help or Voice Commands window in the old language until it was opened
     again. *refresh* checks whether anything it shows changed."""
     from gi.repository import Gio, GLib
-    from .config import CONFIG_PATH
+    from tuxtalk.config import CONFIG_PATH
     try:
         monitor = Gio.File.new_for_path(CONFIG_PATH).monitor_file(Gio.FileMonitorFlags.NONE,
                                                                   None)
@@ -64,7 +64,7 @@ def follow_settings(window, refresh):
 def command_language() -> str:
     """The language voice commands are said in (Voice commands in): "en", or
     one of settings_schema.COMMAND_LANGUAGES' others ("de", "ru")."""
-    from .config import load_config
+    from tuxtalk.config import load_config
     return load_config().command_language
 
 

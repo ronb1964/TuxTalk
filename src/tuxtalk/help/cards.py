@@ -12,7 +12,7 @@ gi.require_version("Atk", "1.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Atk, GLib, Gtk, Pango
 
-from . import ui_style
+from tuxtalk import ui_style
 
 
 def escape(text):

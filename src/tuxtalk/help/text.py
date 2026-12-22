@@ -1,4 +1,4 @@
-"""Help's pages, filled in for this computer; help_dialog.py shows them,
+"""Help's pages, filled in for this computer; help/dialog.py shows them,
 each topic a card. The words are in help/pages/<page>.txt, one file a page, so
 Help can grow without this file growing: Pango markup with marks where
 cards begin ("#" the title, "##" a feature, "###" a card; help_outline
@@ -25,12 +25,13 @@ import os
 from gi.repository import GLib
 
 from tuxtalk.ai import download as ai_download
-from . import config, help_outline
-from .dictation_keys import CTRL_SPACE, shown_name
-from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
-from .i18n import help_tr, tr
-from .package_files import package_file
-from .whisper_vulkan import ENGINE_SIZE_TEXT
+from tuxtalk import config
+from . import outline as help_outline
+from tuxtalk.dictation_keys import CTRL_SPACE, shown_name
+from tuxtalk.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.i18n import help_tr, tr
+from tuxtalk.package_files import package_file
+from tuxtalk.whisper_vulkan import ENGINE_SIZE_TEXT
 
 # Where the Help window's feedback link goes; the Setup Complete screen
 # points to the same page.
@@ -54,7 +55,7 @@ def install_facts():
     """Format-specific strings the help text interpolates. One place to keep the
     Flatpak vs non-Flatpak differences straight."""
     is_flatpak = bool(os.environ.get("FLATPAK_ID"))
-    from .config import APP_ID as app_id
+    from tuxtalk.config import APP_ID as app_id
     if is_flatpak:
         cfg_dir = f"~/.var/app/{app_id}/config/tuxtalk/"
         cache_dir = f"~/.var/app/{app_id}/cache/huggingface/"
@@ -78,7 +79,7 @@ def _keys(is_flatpak):
     hold, toggle = tr("your Hold-to-talk key"), tr("your Toggle key")
     if is_flatpak:
         return hold, toggle, "", ""
-    from .config import load_config
+    from tuxtalk.config import load_config
     cfg = load_config()
     return (cfg.hotkey or hold, cfg.toggle_hotkey or toggle, cfg.paste_last_hotkey,
             cfg.preferences_hotkey)
@@ -119,7 +120,7 @@ def _uninstall_text(is_flatpak):
         return tr("Flatpak removes the Flatpak: run <tt>flatpak uninstall --delete-data\n"
                   "io.github.ronb1964.TuxTalk</tt> in a terminal, or remove TuxTalk in your\n"
                   "software center.")
-    from .control import own_command
+    from tuxtalk.control import own_command
     command = GLib.markup_escape_text(own_command())
     return tr("<b>Preferences → System → Uninstall TuxTalk…</b> removes TuxTalk and\n"
               "everything it set up: the program, the hotkey helper and the typing permission,\n"
@@ -254,7 +255,7 @@ def _values():
     # A desktop shortcut or script can run the toggle itself (control.py).
     shortcut_line = ""
     if not is_flatpak:
-        from .control import shortcut_command
+        from tuxtalk.control import shortcut_command
         shortcut_line = "\n\n" + tr(
             "### Your own shortcut\nA desktop shortcut or script can run "
             "<tt>{command}</tt> (or --start, --stop). "
@@ -382,7 +383,7 @@ def _shown(name: str) -> str:
 
 def filled_page(name: str) -> str:
     """help/pages/<*name*>.txt as this computer shows it, its placeholders filled
-    in: the Commands tab's examples (help_dialog), the tours (tours.py)."""
+    in: the Commands tab's examples (help_dialog), the tours (help/tours.py)."""
     return _shown(name).format(**_values())
 
 
@@ -390,7 +391,7 @@ def examples() -> dict:
     """{"examples_<group>": its lines} from help/pages/examples.toml, for the pages:
     a line an example, what's said and what's typed, each of them checked by
     tests/test_help_examples.py against what TuxTalk really types."""
-    from .config import load_toml_file
+    from tuxtalk.config import load_toml_file
     groups = {}
     for example in load_toml_file(os.path.join(_PAGES, "examples.toml"))["example"]:
         groups.setdefault(f"examples_{example['group']}", []).append(_example_line(example))

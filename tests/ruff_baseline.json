@@ -11,7 +11,7 @@
  "src/tuxtalk/normalize.py": {
   "SIM905": 1
  },
- "src/tuxtalk/notes_text.py": {
+ "src/tuxtalk/help/notes_text.py": {
   "SIM102": 1
  },
  "src/tuxtalk/virtual_keyboard.py": {

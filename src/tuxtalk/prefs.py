@@ -919,7 +919,7 @@ class PreferencesWindow:
 
     def on_help(self, button):
         """Open TuxTalk's Help window."""
-        from .help_dialog import show_help_dialog
+        from tuxtalk.help.dialog import show_help_dialog
         show_help_dialog()
 
 

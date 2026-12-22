@@ -10,7 +10,8 @@ import re
 import pytest
 
 from tuxtalk.ai import cleanup as ai_cleanup
-from tuxtalk import normalize, undo, voice_commands_dialog
+from tuxtalk import normalize, undo
+from tuxtalk.help import voice_commands_dialog
 
 
 @pytest.fixture
@@ -72,7 +73,7 @@ def test_a_settings_error_is_logged_not_shown_as_no_key(monkeypatch, caplog):
     """The window fell back to "set a hotkey" without a word in the log, so a
     real failure looked like a key nobody had set."""
     import logging
-    from tuxtalk import voice_commands_dialog as vcd
+    from tuxtalk.help import voice_commands_dialog as vcd
 
     def broken():
         raise OSError("settings unreadable")
@@ -84,7 +85,7 @@ def test_a_settings_error_is_logged_not_shown_as_no_key(monkeypatch, caplog):
 
 def test_the_tip_names_the_key_that_opens_the_window(monkeypatch):
     import types
-    from tuxtalk import voice_commands_dialog as vcd
+    from tuxtalk.help import voice_commands_dialog as vcd
     monkeypatch.setattr("tuxtalk.config.load_config",
                         lambda: types.SimpleNamespace(voice_commands_hotkey="F12"))
     assert vcd._hint_markup() == "Tip: Press <b>F12</b> anytime to open this reference"
@@ -93,7 +94,7 @@ def test_the_tip_names_the_key_that_opens_the_window(monkeypatch):
 def _open_window(monkeypatch):
     """The window, built but never on the desktop."""
     from gi.repository import Gtk
-    from tuxtalk import voice_commands_dialog as vcd
+    from tuxtalk.help import voice_commands_dialog as vcd
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
     return vcd.show_voice_commands_dialog()
@@ -225,7 +226,7 @@ def test_an_open_window_follows_the_command_language_when_it_is_saved(monkeypatc
 
 def _following(monkeypatch):
     """The refresh the window asks for each time the settings are saved."""
-    from tuxtalk import commands_cards
+    from tuxtalk.help import commands_cards
     refreshes = []
     monkeypatch.setattr(commands_cards, "follow_settings",
                         lambda window, refresh: refreshes.append(refresh))
@@ -273,7 +274,7 @@ def test_an_open_window_shows_the_ai_model_picked_since(monkeypatch):
     from gi.repository import Gtk
     from gtk_text import widgets
     from tuxtalk.ai import download as ai_download
-    from tuxtalk import voice_commands_dialog as vcd
+    from tuxtalk.help import voice_commands_dialog as vcd
     monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
     monkeypatch.setattr(ai_download, "chosen", lambda setting=None: "large")
     dialog = _open_window(monkeypatch)
@@ -310,7 +311,7 @@ def test_the_flatpak_names_no_shortcut_it_cant_register(monkeypatch):
     Ctrl+Alt+V that did nothing, or a fold Preferences doesn't show there,
     and Recent Dictations a Ctrl+Alt+P."""
     import types
-    from tuxtalk import voice_commands_dialog as vcd
+    from tuxtalk.help import voice_commands_dialog as vcd
     from tuxtalk.desktop_detect import more_shortcut
     saved = types.SimpleNamespace(voice_commands_hotkey="Ctrl+Alt+V",
                                   paste_last_hotkey="Ctrl+Alt+P")

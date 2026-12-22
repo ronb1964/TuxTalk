@@ -3,7 +3,8 @@ and the engine that runs it: "1.1 GB" alone left the 30 MB engine out), and
 CUDA's from cuda_download (typed out by hand in Preferences, Help and System
 check, so one change of size meant finding them all)."""
 from tuxtalk.ai import download as ai_download
-from tuxtalk import cuda_download, help_text, prefs_speech
+from tuxtalk import cuda_download, prefs_speech
+from tuxtalk.help import text as help_text
 from places import ROOT
 
 
@@ -30,7 +31,7 @@ def test_help_gives_the_ai_and_cuda_sizes_from_their_modules(monkeypatch):
 
 def test_voice_commands_give_the_ai_size(monkeypatch):
     from gtk_text import tree_text
-    from tuxtalk import voice_commands_dialog
+    from tuxtalk.help import voice_commands_dialog
     monkeypatch.setattr(ai_download, "MODELS", {"large": _model(AI_SIZE),
                                                 "small": _model(AI_SIZE)})
     dialog = voice_commands_dialog.show_voice_commands_dialog()

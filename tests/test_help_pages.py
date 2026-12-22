@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from tuxtalk import help_outline, help_pages, help_text
+from tuxtalk.help import outline as help_outline, help_pages, text as help_text
 
 SAMPLE = """# Dictating
 
@@ -123,7 +123,8 @@ def test_the_commands_text_is_only_a_title_and_an_intro():
 def help_window(monkeypatch):
     """Help, built but not shown, from default settings."""
     from gi.repository import Gtk
-    from tuxtalk import config, help_dialog
+    from tuxtalk import config
+    from tuxtalk.help import dialog as help_dialog
     monkeypatch.setattr(config, "load_config", config.Settings)
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: None)
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)
@@ -224,7 +225,7 @@ def test_problems_has_its_links(help_window):
 def test_report_a_problem_in_a_card_opens_its_window(help_window, monkeypatch):
     from gi.repository import Gtk
     from gtk_text import widgets
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     opened = []
     monkeypatch.setattr(help_dialog, "_open_report", lambda widget: opened.append(widget))
     page = _pages(help_window)[help_text.PROBLEMS_TITLE]
@@ -238,7 +239,7 @@ def test_a_web_link_opens_in_the_browser(monkeypatch):
     """Help's own Report a problem link opens its window; any other is a web
     page, handed to the browser as TuxTalk starts apps (test_web_links)."""
     from tuxtalk.apps import app_launcher
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     handed = []
     monkeypatch.setattr(help_dialog, "_open_report", lambda widget: pytest.fail("opened"))
     monkeypatch.setattr(app_launcher, "open_uri", lambda url: handed.append(url) or True)

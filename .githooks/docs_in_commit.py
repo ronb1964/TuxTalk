@@ -7,7 +7,7 @@ of each change.
 A commit that touches src/tuxtalk or the GNOME extension needs a line in
 its message:
 
-    Docs: CHANGELOG.md, help_text.py, README.md
+    Docs: CHANGELOG.md, help/text.py, README.md
 
 naming the user-facing files it updated, each of them in the commit and
 CHANGELOG.md always among them; or, for a change no user can notice (a
@@ -33,8 +33,8 @@ CODE = ("src/tuxtalk/*", "gnome-extension/*")
 # What users read, wherever it lives. Changing only these needs no Docs line.
 # Help's pages and examples, not its code, which is in help/ too.
 DOCS = ("CHANGELOG.md", "README.md", "docs/*.html", "io.github.ronb1964.TuxTalk.appdata.xml",
-        "src/tuxtalk/help/pages/*", "src/tuxtalk/help_text.py",
-        "src/tuxtalk/help_pages.py", "src/tuxtalk/commands_reference.py")
+        "src/tuxtalk/help/pages/*", "src/tuxtalk/help/text.py",
+        "src/tuxtalk/help/help_pages.py", "src/tuxtalk/commands_reference.py")
 _DOCS_LINE = re.compile(r"^docs:[ \t]*(.*)$", re.IGNORECASE | re.MULTILINE)
 _NONE = re.compile(r"none\b[\s,:;-]*(.*)", re.IGNORECASE)
 

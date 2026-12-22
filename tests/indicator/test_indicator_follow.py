@@ -185,7 +185,7 @@ def test_start_here_explains_it_and_where_to_turn_it_off():
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     dialog = help_dialog.show_help_dialog(tab="start")
     try:
         notebook = find(dialog, Gtk.Notebook)

@@ -39,15 +39,15 @@ def test_naming_the_updated_texts_lets_it_in():
 
 
 def test_a_text_named_but_not_in_the_commit_is_refused():
-    """Saying "help_text.py" without changing it is the promise this replaces."""
-    said = check.problem("Tone word\n\nDocs: CHANGELOG.md, help_text.py\n",
+    """Saying "help/text.py" without changing it is the promise this replaces."""
+    said = check.problem("Tone word\n\nDocs: CHANGELOG.md, help/text.py\n",
                          [APP, "CHANGELOG.md"])
-    assert "help_text.py" in said and "doesn't change" in said
+    assert "help/text.py" in said and "doesn't change" in said
 
 
 def test_a_change_users_notice_needs_the_changelog():
-    said = check.problem("Tone word\n\nDocs: help_text.py\n",
-                         [APP, "src/tuxtalk/help_text.py"])
+    said = check.problem("Tone word\n\nDocs: help/text.py\n",
+                         [APP, "src/tuxtalk/help/text.py"])
     assert "CHANGELOG.md" in said
 
 

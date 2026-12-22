@@ -88,7 +88,7 @@ def _follow_every_link(window, opened):
 
 
 def test_every_link_in_help_opens_through_tuxtalks_launcher(opened, monkeypatch):
-    from tuxtalk import help_dialog
+    from tuxtalk.help import dialog as help_dialog
     shown = []
     monkeypatch.setattr(Gtk.Window, "show_all", lambda self: shown.append(self))
     monkeypatch.setattr(Gtk.Window, "present", lambda self: None)

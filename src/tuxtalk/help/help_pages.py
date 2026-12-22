@@ -1,4 +1,4 @@
-"""Help's tabs as cards, the look of the Commands tab (cards.py), built from
+"""Help's tabs as cards, the look of the Commands tab (help/cards.py), built from
 the parts help_outline reads in help_text's marks.
 
 Each card's text is one selectable label: Tab stops on it once, its words
@@ -12,8 +12,9 @@ import gi
 gi.require_version("Atk", "1.0")
 from gi.repository import Atk
 
-from . import cards, help_outline, tours, ui_style
-from .i18n import tr
+from . import cards, outline as help_outline, tours
+from tuxtalk import ui_style
+from tuxtalk.i18n import tr
 
 LABS_TOOLTIP = tr("A TuxTalk Labs feature: Preferences → Labs")
 
@@ -31,7 +32,7 @@ TAB_LOOK = {
 }
 
 
-# A Show me link (tours.py) starts a line, bigger and bold on a blue tint: in
+# A Show me link (help/tours.py) starts a line, bigger and bold on a blue tint: in
 # a paragraph's flow a plain link was easy to read past. Its own near-white
 # text reads at 9:1 on the tint whatever the desktop's accent colour, which
 # sets the link colour elsewhere (prefs_style.css).

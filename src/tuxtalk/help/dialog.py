@@ -1,5 +1,5 @@
 """The Help window, shared by the tray and Preferences: one tab along the
-top for each situation, as help_text.py writes it for this computer, its
+top for each situation, as help/text.py writes it for this computer, its
 topics as cards (help_pages; Commands: commands_cards), in Preferences'
 look (ui_style.use_tuxtalk_style), so the two windows match.
 
@@ -14,12 +14,14 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Pango
 
-from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
-from . import help_text, tours, ui_style, web_links, window_fit
-from .i18n import tr
+from . import (cards, commands_cards, outline as help_outline, help_pages, results as help_results,
+               search as help_search)
+from . import text as help_text, tours
+from tuxtalk import ui_style, web_links, window_fit
+from tuxtalk.i18n import tr
 from .search_pane import SearchPane, keep_lit
-from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
-                        REPORT_NOTE)
+from .text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
+                   REPORT_NOTE)
 
 # Help's text flows to the cards' width; a line about this many of the
 # font's characters long reads easily, so the window is that plus
@@ -45,7 +47,7 @@ def _open_report(_widget):
 
 def _on_link(label, uri):
     """Help's Report a problem link opens its window, a "tour:" link its
-    Show me tour (tours.py); any other link is a web page
+    Show me tour (help/tours.py); any other link is a web page
     (web_links.open_web_page)."""
     if uri.startswith(tours.LINK):
         tours.show(uri.removeprefix(tours.LINK))
@@ -198,7 +200,7 @@ def _bring_forward(tab, query):
     (_open_help.notebook if showing_tabs else search.box).grab_focus()
     if query:
         _search_for(_open_help, query)
-    from .raise_window import raise_window
+    from tuxtalk.raise_window import raise_window
     raise_window(_open_help.window)
     return _open_help.window
 

@@ -1,5 +1,5 @@
 """Report a Problem, opened from Help → Problems. It shows the whole report
-(problem_report.py) before anything goes anywhere; the person copies it,
+(help/problem_report.py) before anything goes anywhere; the person copies it,
 saves it, or opens a GitHub issue and pastes it there. TuxTalk sends nothing
 itself.
 """
@@ -10,10 +10,10 @@ import urllib.parse
 
 from gi.repository import GLib, Gtk
 
-from . import web_links
-from .i18n import tr
-from .logger import setup_logger
-from .ui_style import WARNING_AMBER
+from tuxtalk import web_links
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.ui_style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 
@@ -29,7 +29,7 @@ _FORM_DISPLAYS = {"wayland": "Wayland", "x11": "X11"}
 def issue_url():
     """The bug form with what TuxTalk knows filled in; the report itself is
     too long for an address, so it's pasted into Log Output."""
-    from . import __version__, desktop_detect
+    from tuxtalk import __version__, desktop_detect
     from .problem_report import fact, os_name
     fields = {"template": "bug_report.yml", "version": __version__,
               "distro": fact(os_name)}
@@ -54,7 +54,7 @@ class ReportWindow:
         """Open the window and gather the report on a thread of its own:
         asking the graphics card and the hotkey helper takes a moment, and
         the window shows meanwhile."""
-        from .message_box import close_on_escape
+        from tuxtalk.message_box import close_on_escape
         from .problem_report import fact, layout_text
         self.window = Gtk.Window(title=tr("Report a Problem"))
         close_on_escape(self.window)
@@ -143,7 +143,7 @@ class ReportWindow:
 
     def _copy(self):
         """Copy the report, in a way that outlives this window (clipboard.py)."""
-        from .clipboard import copy_text
+        from tuxtalk.clipboard import copy_text
         return copy_text(self._text())
 
     def _on_copy(self, _button):
@@ -181,7 +181,7 @@ class ReportWindow:
         chooser.destroy()
         if not target:
             return
-        from .config import write_text_atomic
+        from tuxtalk.config import write_text_atomic
         try:
             # Private and atomic: the log can name the computer's people and
             # files, and a failed save leaves an older file as it was.

@@ -8,7 +8,8 @@ from gi.repository import Gdk, GLib, Gtk
 from gtk_keys import press, search_for, settle
 from gtk_text import widgets
 
-from tuxtalk import config, help_dialog, help_search
+from tuxtalk import config
+from tuxtalk.help import dialog as help_dialog, search as help_search
 
 
 @pytest.fixture

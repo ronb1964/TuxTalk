@@ -74,7 +74,8 @@ def test_readme_config_example_uses_real_setting_names():
 
 def _tips(monkeypatch, flatpak=False, **settings):
     """The Tips section's text, as Help shows it with *settings*."""
-    from tuxtalk import config, help_text
+    from tuxtalk import config
+    from tuxtalk.help import text as help_text
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(**settings))
     if flatpak:
         monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
@@ -85,7 +86,7 @@ def _tips(monkeypatch, flatpak=False, **settings):
 
 def test_help_says_how_a_source_install_and_the_aur_package_update():
     """Read from Help's markup (tabs()), where the bold and the command show."""
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     markup = "\n".join(text for _title, text in help_text.tabs())
     assert "<b>From source:</b>" in markup
     assert "<tt>yay -S tuxtalk-appimage</tt>" in markup
@@ -136,7 +137,7 @@ def test_problems_explains_letters_that_come_out_wrong(help_pages):
 @pytest.mark.parametrize("flatpak, says", [(None, True), ("io.github.ronb1964.TuxTalk", False)])
 def test_help_tells_what_esc_does_only_where_esc_is_heard(monkeypatch, flatpak, says):
     """The Flatpak's shortcuts portal never hears Esc."""
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     if flatpak:
         monkeypatch.setenv("FLATPAK_ID", flatpak)
     else:
@@ -149,7 +150,7 @@ def test_help_tells_what_esc_does_only_where_esc_is_heard(monkeypatch, flatpak, 
 def test_help_says_a_fast_computer_can_beat_esc(monkeypatch):
     """On a fast graphics card a short dictation is in before Esc can be
     reached; without saying so, Esc looked broken."""
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     mistakes = " ".join(dict(help_text.tabs())["Mistakes"].split())
     assert "Esc can only stop what hasn't happened yet" in mistakes
@@ -157,7 +158,7 @@ def test_help_says_a_fast_computer_can_beat_esc(monkeypatch):
 
 
 def test_help_says_auto_send_leaves_terminals_alone(monkeypatch):
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     pages = dict(help_text.tabs())
     chatting = " ".join(pages["Chatting"].split())
@@ -169,7 +170,8 @@ def test_help_says_auto_send_leaves_terminals_alone(monkeypatch):
 
 def _writing(monkeypatch, **settings):
     """The Writing section's text, as Help shows it with *settings*."""
-    from tuxtalk import config, help_text
+    from tuxtalk import config
+    from tuxtalk.help import text as help_text
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(**settings))
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     return next(text for title, text in help_text.tabs() if title == "Writing")
@@ -212,7 +214,7 @@ def test_help_spells_out_windows_keys_and_addresses_with_your_own_hold_key(monke
 
 
 def test_labs_intro_lists_opening_apps(monkeypatch):
-    from tuxtalk import help_outline
+    from tuxtalk.help import outline as help_outline
     labs = next(s.body for part in help_outline.parse(_writing(monkeypatch)).parts
                 for s in part.sections if s.title == "TuxTalk Labs")
     assert "opening apps" in labs
@@ -220,7 +222,7 @@ def test_labs_intro_lists_opening_apps(monkeypatch):
 
 def _terminals(monkeypatch, hold, toggle="F9"):
     """The Terminals section's text, with *hold* and *toggle* as the saved keys."""
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     monkeypatch.setattr(help_text, "_keys", lambda _flatpak: (hold, toggle, "", ""))
     return next(text for title, text in help_text.tabs() if "Terminals" in title)
 
@@ -232,7 +234,7 @@ def test_tips_offer_left_ctrl_space(monkeypatch):
 
 
 def test_help_for_no_working_key_offers_left_ctrl_space():
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     problems = next(text for title, text in help_text.tabs() if "Problems" in title)
     assert "Scroll Lock or Left Ctrl+Space" in problems
 
@@ -249,7 +251,7 @@ def test_terminals_says_what_left_ctrl_space_costs_only_when_it_is_the_key(monke
 
 
 def test_help_spells_out_the_mouse_grid_with_your_own_hold_key(monkeypatch):
-    from tuxtalk import help_text
+    from tuxtalk.help import text as help_text
     writing = _writing(monkeypatch, hotkey="F6")
     card = writing.split("### The mouse", 1)[1].split("### Desktops", 1)[0]
     assert "Hold <b>F6</b>, say <b>mouse grid</b>, let go" in card

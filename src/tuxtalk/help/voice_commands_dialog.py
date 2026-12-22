@@ -12,10 +12,11 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
-from . import cards, commands_cards, commands_reference, languages, ui_style, window_fit
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import close_on_escape
+from . import cards, commands_cards
+from tuxtalk import commands_reference, languages, ui_style, window_fit
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import close_on_escape
 
 logger = setup_logger(__name__)
 
@@ -75,7 +76,7 @@ def show_voice_commands_dialog():
     if _active_dialog is not None:
         # A body built again took the focus with it: on the tabs again.
         _show_body(_active_dialog).grab_focus()
-        from .raise_window import raise_window
+        from tuxtalk.raise_window import raise_window
         raise_window(_active_dialog)
         return None
 
@@ -168,7 +169,7 @@ def _hint_markup():
     if os.environ.get("FLATPAK_ID"):
         return ""
     try:
-        from .config import load_config
+        from tuxtalk.config import load_config
         hotkey = getattr(load_config(), "voice_commands_hotkey", "")
     except Exception as e:
         logger.warning(f"Could not read the Voice Commands key from the settings: {e}")

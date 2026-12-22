@@ -3,7 +3,8 @@
 No install has hicolor/128x128/apps/talktype.png or a src/tuxtalk/icons
 folder, so looking only there would leave About without an icon.
 """
-from tuxtalk import about_dialog, app_icon
+from tuxtalk.help import about_dialog
+from tuxtalk import app_icon
 
 
 def test_a_real_icon_file_is_used(monkeypatch, tmp_path):
@@ -32,7 +33,8 @@ def test_release_notes_go_into_their_own_about_window_only_while_it_is_open(monk
     """The notes come from GitHub while About is open. They land in the window
     that asked for them, and in none once it's closed: its box is gone."""
     import types
-    from tuxtalk import notes_text, update_checker
+    from tuxtalk.help import notes_text
+    from tuxtalk import update_checker
     shown, later = [], []
     real_show = notes_text.NotesView.show
     monkeypatch.setattr(notes_text.NotesView, "show",

@@ -18,7 +18,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import word_search
+from tuxtalk.help import word_search
 from .prefs_tab import description
 from .ui_style import Fold
 

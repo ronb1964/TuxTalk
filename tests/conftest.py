@@ -712,7 +712,8 @@ def help_pages(monkeypatch):
     """Help as the user reads it, {tab title: its text}, from default settings."""
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import config, help_dialog
+    from tuxtalk import config
+    from tuxtalk.help import dialog as help_dialog
     monkeypatch.setattr(config, "load_config", config.Settings)
     dialog = help_dialog.show_help_dialog()
     try:
@@ -969,7 +970,8 @@ def about_window(monkeypatch):
     """The tray's About window, built for real, without fetching release notes.
     Found through about_dialog, not Gtk.Window.list_toplevels(): asked for its
     title, a window an earlier test destroyed crashed Ubuntu 22.04's GTK."""
-    from tuxtalk import about_dialog, update_checker
+    from tuxtalk.help import about_dialog
+    from tuxtalk import update_checker
     monkeypatch.setattr(update_checker, "fetch_release_by_tag", lambda tag: None)
     about_dialog.show_about_dialog()
     window = about_dialog._open_dialog

@@ -14,7 +14,7 @@ from typing import NamedTuple
 
 LABS_MARK = "🧪 "
 # A tour's "check:" line is a pattern matched against what's typed
-# (tours.py), never words to translate.
+# (help/tours.py), never words to translate.
 _AS_IS = "check:"
 
 

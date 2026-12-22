@@ -11,8 +11,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import cards, prefs_search, search_pane, word_search
-from .help_dialog import show_help_dialog
+from tuxtalk.help import cards, search_pane, word_search
+from . import prefs_search
+from tuxtalk.help.dialog import show_help_dialog
 from .i18n import ntr, tr
 from .prefs_tab import description
 

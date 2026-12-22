@@ -8,10 +8,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import app_icon, notes_text  # noqa: E402
-from .i18n import tr  # noqa: E402
-from .web_links import follow_links  # noqa: E402
-from .logger import setup_logger  # noqa: E402
+from tuxtalk import app_icon  # noqa: E402
+from . import notes_text  # noqa: E402
+from tuxtalk.i18n import tr  # noqa: E402
+from tuxtalk.web_links import follow_links  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -21,7 +22,7 @@ NOTES_NOT_AVAILABLE = tr("Release notes not available.\n\nVisit GitHub for the f
 def about_icon_source(theme_has_icon):
     """Where the About dialog's icon comes from: ("file", path), ("icon",
     theme name) or None. *theme_has_icon* is the icon theme's has_icon."""
-    from .config import APP_ID
+    from tuxtalk.config import APP_ID
     path = app_icon.icon_file()
     if path:
         return ("file", path)
@@ -57,7 +58,7 @@ def show_about_dialog():
     An open About is brought forward instead, without asking GitHub again."""
     global _open_dialog
     if _open_dialog is not None:
-        from .raise_window import raise_window
+        from tuxtalk.raise_window import raise_window
         raise_window(_open_dialog)
         return
     dialog = Gtk.Dialog(title=tr("About TuxTalk"), flags=Gtk.DialogFlags.MODAL)
@@ -96,7 +97,7 @@ def _forget_dialog(_dialog):
 
 def _header(content):
     """The icon, name, version, former name and what TuxTalk does."""
-    from . import __version__
+    from tuxtalk import __version__
     try:
         icon = _about_icon()
         if icon:
@@ -132,7 +133,7 @@ def _credits(content):
     # CC-BY-4.0 requires crediting NVIDIA for the Parakeet model. The AI
     # cleanup engine and model are downloaded from their own projects, not
     # shipped, but credit them here too.
-    from .parakeet_engine import PARAKEET_ATTRIBUTION
+    from tuxtalk.parakeet_engine import PARAKEET_ATTRIBUTION
     credit_label = Gtk.Label()
     credit_label.set_markup(
         f'<span size="small">{PARAKEET_ATTRIBUTION}\n'
@@ -159,7 +160,7 @@ def _notes_view(content):
 
 def _links(content):
     """The website, then the code on GitHub, then the full changelog."""
-    from . import update_checker
+    from tuxtalk import update_checker
     links_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
     links_box.set_halign(Gtk.Align.CENTER)
     links_box.set_margin_top(10)
@@ -176,7 +177,7 @@ def _fetch_notes(dialog, notes):
     """Fetch this version's release notes on a thread and show them in
     *notes*, this window's own box: not if the window was closed meanwhile,
     when the box is gone."""
-    from . import __version__, update_checker
+    from tuxtalk import __version__, update_checker
     closed = []
     dialog.connect("destroy", lambda _d: closed.append(True))
 

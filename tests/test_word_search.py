@@ -1,6 +1,6 @@
 """The matching Help's search and Preferences' search share: words in any
 order, case and accents not counting, the match shown in bold."""
-from tuxtalk import word_search
+from tuxtalk.help import word_search
 
 
 def _rank(heading, rest, query):

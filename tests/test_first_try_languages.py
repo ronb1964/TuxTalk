@@ -9,7 +9,7 @@ import pytest
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
-from tuxtalk.help_text import _TOUR_SENTENCES
+from tuxtalk.help.text import _TOUR_SENTENCES
 from tuxtalk.key_commands import ends_unfinished, split_key_command
 from tuxtalk.normalize import LINE_BREAK, normalize_text
 
