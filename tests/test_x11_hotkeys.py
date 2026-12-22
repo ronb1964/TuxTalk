@@ -35,9 +35,11 @@ _KEY_PRESS = 2
 
 @pytest.fixture
 def xserver(monkeypatch):
-    """A private X server on an X11 Cinnamon session; DISPLAY points at it."""
+    """A private X server on an X11 Cinnamon session; DISPLAY points at it.
+    -noreset as desktop_fakes.x11's: a connection made while it starts over
+    for its last client gone fails."""
     read, write = os.pipe()
-    server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-nolisten", "tcp"],
+    server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-nolisten", "tcp", "-noreset"],
                               pass_fds=(write,), stderr=subprocess.DEVNULL)
     os.close(write)
     with os.fdopen(read) as f:

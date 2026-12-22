@@ -12,6 +12,7 @@
 """
 import os
 import threading
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -313,10 +314,12 @@ def test_a_helper_that_comes_back_updated_reports_the_pair_to_the_test(setup):
             server.join(5)
         kb.press(ecodes.KEY_LEFTCTRL)
         kb.press(ecodes.KEY_SPACE)
-        for _ in range(4):
-            helper.run_once(timeout=0)
+        space = (ecodes.EV_KEY, ecodes.KEY_SPACE, 1)
+        deadline = time.monotonic() + 10    # four quick looks were too few on a busy CI runner
+        while space not in [tuple(e) for e in client.queue] and time.monotonic() < deadline:
+            helper.run_once(timeout=0.01)
             client._pump()
-        assert (ecodes.EV_KEY, ecodes.KEY_SPACE, 1) in [tuple(e) for e in client.queue]
+        assert space in [tuple(e) for e in client.queue]
         assert htk.service_hears([client], "Left Ctrl+Space")
     finally:
         client.close()

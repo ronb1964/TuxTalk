@@ -440,11 +440,15 @@ def x11_flags():
 
 @pytest.fixture
 def x11(monkeypatch, x11_flags):
-    """A private X server on an X11 Xfce session; DISPLAY points at it."""
+    """A private X server on an X11 Xfce session; DISPLAY points at it.
+    -noreset: an X server starts over when its last client lets go, and a
+    connection made meanwhile fails, which a busy CI runner hit (a desktop's
+    X server always has the window manager's)."""
     if not shutil.which("Xvfb"):
         pytest.skip("needs Xvfb")
     read, write = os.pipe()
-    server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-nolisten", "tcp", *x11_flags],
+    server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-nolisten", "tcp", "-noreset",
+                               *x11_flags],
                               pass_fds=(write,), stderr=subprocess.DEVNULL)
     os.close(write)
     with os.fdopen(read) as f:
