@@ -6,6 +6,8 @@ can be selected and copied, its links followed, and a screen reader hears
 the feature's title, the card's heading and its note before it, through
 labelled-by relations (several cards are called "Good to know").
 """
+import re
+
 import gi
 gi.require_version("Atk", "1.0")
 from gi.repository import Atk
@@ -29,6 +31,17 @@ TAB_LOOK = {
 }
 
 
+# A Show me link (tours.py) on a line of its own, bigger and on a tint: in a
+# paragraph's flow a plain link was easy to read past.
+_TOUR_LINK = re.compile(r'\s*<a href="(tour:[^"]+)">(.*?)</a>')
+_TOUR_LOOK = '<span size="large" weight="bold" background="#24435c">{}</span>'
+
+
+def _tour_links_stand_out(markup):
+    """*markup* with each Show me link started on a new line and made to stand out."""
+    return _TOUR_LINK.sub(lambda m: f'\n\n<a href="{m[1]}">{_TOUR_LOOK.format(m[2])}</a>', markup)
+
+
 def _labelled_by(widget, labels):
     """Tell a screen reader that *labels*, in order, name *widget*."""
     accessible = widget.get_accessible()
@@ -44,7 +57,7 @@ def _card(section, look, icon, on_link, part_labels):
     labs = LABS_TOOLTIP if section.labs else ""
     head, head_labels = cards.card_head(section.title, look, icon, section.note, labs)
     card = cards.card_box(head)
-    text = cards.label(section.body, "tt-card-text")
+    text = cards.label(_tour_links_stand_out(section.body), "tt-card-text")
     text.get_style_context().add_class("tt-card-row")
     ui_style.selectable_text(text)
     text.connect("activate-link", on_link)
@@ -73,7 +86,7 @@ def page(text, tab, on_link, found, above=()):
                 part.title, look, part.note, LABS_TOOLTIP if part.labs else "")
             children.append(title)
         if part.intro:
-            intro = cards.paragraph(part.intro)
+            intro = cards.paragraph(_tour_links_stand_out(part.intro))
             intro.connect("activate-link", on_link)
             # It takes the focus: a screen reader names the feature before it.
             _labelled_by(intro, part_labels)
