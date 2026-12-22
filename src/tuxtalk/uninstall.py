@@ -47,7 +47,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
                menu_cache, model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
-               uinput_helper, update_install, whats_new, whisper_vulkan,
+               update_install, whats_new, whisper_vulkan,
                ydotoold_leftovers)
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (web_links.open_web_page) app_launcher, both after
@@ -437,9 +437,9 @@ def find(home, install_type, environ=os.environ, appimage=None, *,
         extension_helper.EXTENSION_UUID)))
     plan.helper = any(os.path.exists(p) for p in (secure_input.UNIT_PATH, secure_input.HELPER_PATH))
     plan.typing_rule = any(os.path.exists(p) for p in (secure_input.UINPUT_RULE_PATH,
-                                                       uinput_helper.UDEV_RULE_PATH))
+                                                       secure_input.GROUP_RULE_PATH))
     # Only the old setup's own rule says TuxTalk put the user in the group.
-    plan.input_group = os.path.exists(uinput_helper.UDEV_RULE_PATH) and _in_input_group()
+    plan.input_group = os.path.exists(secure_input.GROUP_RULE_PATH) and _in_input_group()
     return plan
 
 

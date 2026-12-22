@@ -165,6 +165,6 @@ def get_input_backend(flatpak_id=None, cfg=None, input_device_idx=None) -> Input
         flatpak_id = os.environ.get("FLATPAK_ID", "")
     if flatpak_id:
         return PortalInputBackend(cfg, input_device_idx)
-    from .hotkey_helper_client import connect_helper
+    from .uinput_helper import connect_helper
     helper = connect_helper()
     return EvdevInputBackend(cfg, input_device_idx, helper=helper)

@@ -8,7 +8,7 @@ import pytest
 from stand_ins import ShownWidget
 from shell_stubs import recorders, stub
 from tuxtalk import secure_input as si
-from tuxtalk import hotkey_helper
+from tuxtalk import hotkey_helper, uinput_helper
 from tuxtalk.dictation_keys import CTRL_SPACE
 
 # The real check, before conftest stands in for it (no test may reach pkexec;
@@ -56,13 +56,12 @@ def test_the_uninstall_lines_take_everything_away(tmp_path):
     """The helper, its service and both typing rules are what rm is given:
     each path also appears in the checks after it, so finding the names in
     the script proved nothing."""
-    from tuxtalk.uinput_helper import UDEV_RULE_PATH
     calls = tmp_path / "calls.txt"
     recorders(tmp_path, ("systemctl", "rm", "rmdir", "udevadm"), calls, status=1)
     run = subprocess.run(["/bin/bash", "-c", si.uninstall_lines()],
                          env={"PATH": str(tmp_path)}, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
-    assert (f"rm -f {si.UNIT_PATH} {si.HELPER_PATH} {si.UINPUT_RULE_PATH} {UDEV_RULE_PATH}"
+    assert (f"rm -f {si.UNIT_PATH} {si.HELPER_PATH} {si.UINPUT_RULE_PATH} {si.GROUP_RULE_PATH}"
             in calls.read_text().splitlines())
 
 
@@ -102,7 +101,7 @@ def test_the_script_goes_to_pkexec_on_stdin_not_through_a_file(monkeypatch):
 def test_fix_uses_the_helper_where_it_can_and_needs_no_restart(monkeypatch):
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(si, "install_with_pkexec", lambda: (True, ""))
-    assert si.fix_permissions() == (True, "", False)
+    assert uinput_helper.fix_permissions() == (True, "", False)
     lines, restarts = si.fix_description()
     assert not restarts and "hotkey helper" in lines[0]
 
@@ -129,7 +128,7 @@ def test_every_place_that_says_what_the_helper_reports_names_left_ctrl(monkeypat
 def test_fix_falls_back_to_the_input_group(monkeypatch):
     from tuxtalk import uinput_helper
     monkeypatch.setattr(uinput_helper, "install_udev_rule_with_pkexec", lambda: (True, "ok"))
-    assert si.fix_permissions() == (True, "ok", True)
+    assert uinput_helper.fix_permissions() == (True, "ok", True)
     lines, restarts = si.fix_description()
     assert restarts and "'input' group" in lines[1]
 
@@ -406,8 +405,7 @@ def test_leaving_the_group_uses_pkexecs_own_uid_and_drops_the_old_rule():
     script = si.leave_input_group_script()
     assert subprocess.run(["bash", "-n"], input=script, text=True).returncode == 0
     assert 'id -nu "${PKEXEC_UID:?}"' in script and 'gpasswd -d "$user" input' in script
-    from tuxtalk.uinput_helper import UDEV_RULE_PATH
-    assert f"rm -f {UDEV_RULE_PATH}" in script
+    assert f"rm -f {si.GROUP_RULE_PATH}" in script
 
 
 def test_the_service_keeps_select_safe():
@@ -615,7 +613,7 @@ def test_an_installed_helper_is_updated_even_when_its_check_fails(monkeypatch):
     monkeypatch.setattr(si, "install_with_pkexec", lambda: ran.append("helper") or (True, ""))
     monkeypatch.setattr("tuxtalk.uinput_helper.install_udev_rule_with_pkexec",
                         lambda: ran.append("group") or (True, ""))
-    assert si.fix_permissions() == (True, "", False) and ran == ["helper"]
+    assert uinput_helper.fix_permissions() == (True, "", False) and ran == ["helper"]
 
 
 @pytest.mark.parametrize("systemd, helper", [(True, True), (False, False)])
@@ -632,7 +630,7 @@ def test_every_screen_promises_what_fix_typing_does(monkeypatch, systemd, helper
     monkeypatch.setattr(si, "install_with_pkexec", lambda: ran.append("helper") or (True, ""))
     monkeypatch.setattr("tuxtalk.uinput_helper.install_udev_rule_with_pkexec",
                         lambda: ran.append("group") or (True, ""))
-    _ok, _message, restart = si.fix_permissions()
+    _ok, _message, restart = uinput_helper.fix_permissions()
     assert ran == ["helper" if helper else "group"] and restart is not helper
     assert si.fix_description()[1] is not helper
     assert (si.fallback_note() is None) is helper

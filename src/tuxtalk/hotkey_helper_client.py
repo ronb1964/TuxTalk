@@ -406,30 +406,6 @@ class HelperKeyboard:
                 pass
 
 
-def connect_helper(path=None):
-    """A HelperKeyboard when the helper is running, or installed and this
-    user can't open a keyboard; else None (TuxTalk then reads the keyboards
-    itself, as before).
-
-    A helper that doesn't answer at once (restarting, stopped, or this
-    session isn't the one at the screen yet) is still used: the
-    HelperKeyboard keeps trying every second, so Update in System check
-    brings the hotkeys back without a restart. With the helper installed
-    the user is normally out of the input group, and reading the keyboards
-    here would leave the hotkeys dead until TuxTalk restarts. Someone still
-    in it (they kept the group when switching, or couldn't leave it) reads
-    them as before while the helper's socket isn't there."""
-    from .uinput_helper import helper_expected
-    path = path or socket_path()
-    if not helper_expected(path):
-        return None
-    keyboard = HelperKeyboard(path)
-    if not keyboard.connect():
-        logger.info("The hotkey helper didn't answer yet; trying again every second")
-        keyboard.reconnect_at = time.monotonic() + RECONNECT_S
-    return keyboard
-
-
 def refused_shortcut(text):
     """True when a shortcut written like "Ctrl+Shift+H" won't be reported by
     the helper (refused_combo). One the service can't read either is left

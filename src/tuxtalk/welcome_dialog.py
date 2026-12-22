@@ -202,7 +202,7 @@ def _fix_typing_steps():
     sees_no_keyboard: the helper, installed now, says it reads no keyboard,
     so the hotkeys still can't work.
     """
-    from tuxtalk.secure_input import fix_permissions
+    from tuxtalk.uinput_helper import fix_permissions
     logger.info("Setting up typing and hotkey permissions...")
     fixed, message, needs_restart = fix_permissions()
     cancelled = not fixed and "cancelled" in message.lower()

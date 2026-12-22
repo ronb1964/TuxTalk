@@ -15,7 +15,7 @@ import types
 import pytest
 
 from shell_stubs import recorders, stub
-from tuxtalk import control, secure_input, uinput_helper, uninstall
+from tuxtalk import control, secure_input, uninstall
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -53,7 +53,7 @@ def home(tmp_path, monkeypatch):
     # This machine's own helper, extension folder and groups stay out of it.
     for name in ("UNIT_PATH", "HELPER_PATH", "UINPUT_RULE_PATH"):
         monkeypatch.setattr(secure_input, name, str(tmp_path / f"etc-{name}"))
-    monkeypatch.setattr(uinput_helper, "UDEV_RULE_PATH", str(tmp_path / "etc-99-rule"))
+    monkeypatch.setattr(secure_input, "GROUP_RULE_PATH", str(tmp_path / "etc-99-rule"))
     monkeypatch.setattr(uninstall.gnome_extensions, "get_extension_dir",
                         lambda: str(home / ".local/share/gnome-shell/extensions"))
     return home
@@ -539,7 +539,7 @@ def test_the_question_lists_only_what_this_computer_has(home):
     assert "TuxTalk itself (its AppImage)" in text
     assert "(2.5 GB)" in text
     assert "hotkey helper" not in text and "GNOME extension" not in text
-    pathlib.Path(uinput_helper.UDEV_RULE_PATH).write_text("")     # 0.15's rule, no helper
+    pathlib.Path(secure_input.GROUP_RULE_PATH).write_text("")     # 0.15's rule, no helper
     text = uninstall.confirm_text(_find(home), 1)
     assert "the permission it set up to type" in text and "hotkey helper" not in text
     pathlib.Path(secure_input.UNIT_PATH).write_text("")
@@ -590,7 +590,7 @@ def test_the_root_script_reports_a_helper_still_there(tmp_path, monkeypatch):
     for name in ("UNIT_PATH", "HELPER_PATH", "UINPUT_RULE_PATH"):
         monkeypatch.setattr(secure_input, name, str(tmp_path / name))
         (tmp_path / name).write_text("")
-    monkeypatch.setattr(uinput_helper, "UDEV_RULE_PATH", str(tmp_path / "old-rule"))
+    monkeypatch.setattr(secure_input, "GROUP_RULE_PATH", str(tmp_path / "old-rule"))
     fake = tmp_path / "bin"
     fake.mkdir()
     for name, body in (("systemctl", "exit 3"), ("udevadm", "exit 0"), ("rmdir", "exit 0"),
@@ -871,7 +871,7 @@ def test_removing_the_package_removes_the_hotkey_helper_and_rules(tmp_path, arg)
     ran = _run_before_remove(tmp_path, arg)
     assert "systemctl disable --now tuxtalk-hotkeys.service" in ran
     for path in (secure_input.UNIT_PATH, secure_input.HELPER_PATH,
-                 secure_input.UINPUT_RULE_PATH, uinput_helper.UDEV_RULE_PATH):
+                 secure_input.UINPUT_RULE_PATH, secure_input.GROUP_RULE_PATH):
         assert path in ran
 
 
@@ -883,7 +883,8 @@ def test_the_package_scripts_name_the_same_files_as_the_app(script):
         pytest.skip("the AUR clone isn't part of the repository")
     text = path.read_text()
     for name in (secure_input.SERVICE, secure_input.UNIT_PATH, secure_input.HELPER_PATH,
-                 secure_input.HELPER_DIR, secure_input.UINPUT_RULE_PATH, uinput_helper.UDEV_RULE_PATH):
+                 secure_input.HELPER_DIR, secure_input.UINPUT_RULE_PATH,
+                 secure_input.GROUP_RULE_PATH):
         assert name in text
 
 

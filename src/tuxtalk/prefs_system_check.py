@@ -203,7 +203,7 @@ def _no_access_state(hotkeys_ok):
                    'please restart your computer</span>'), tr("✓ Configured"), False, False)
     # Without /dev/input the hotkey is never seen, so no mode of output can
     # help; say so rather than offer a fallback.
-    # The same choice Fix Typing makes (secure_input.fix_permissions): the
+    # The same choice Fix Typing makes (uinput_helper.fix_permissions): the
     # hotkey helper works at once, only the 'input' group needs a restart.
     if secure_input.fix_uses_helper():
         state = (tr("TuxTalk can't type until you run Fix Typing") if hotkeys_ok
@@ -612,7 +612,7 @@ class SystemCheck(Tab):
                     success, message = secure_input.install_with_pkexec(leave_group=leaving)
                     needs_restart = False
                 else:
-                    success, message, needs_restart = secure_input.fix_permissions()
+                    success, message, needs_restart = uinput_helper.fix_permissions()
             except Exception as e:
                 logger.warning(f"Fix Typing failed: {e}")
                 success, message = False, str(e)

@@ -18,7 +18,8 @@ from tuxtalk import hotkeys, keyboard_devices
 from tuxtalk import keyboard_output
 from tuxtalk import keyboard_grab
 from tuxtalk import recording_state as rs
-from tuxtalk.hotkey_helper_client import Asked, HelperKeyboard, connect_helper, watch_specs
+from tuxtalk.hotkey_helper_client import Asked, HelperKeyboard, watch_specs
+from tuxtalk.uinput_helper import connect_helper
 from tuxtalk.hotkey_keys import KeyEvent, track_modifier
 from tuxtalk import live_settings as live
 from tuxtalk import recording
@@ -395,12 +396,12 @@ def test_a_helper_that_doesnt_answer_yet_is_tried_again(tmp_path):
 
 
 def test_the_service_uses_the_helper_when_it_is_there(monkeypatch):
-    from tuxtalk import input_backends, hotkey_helper_client
+    from tuxtalk import input_backends, uinput_helper
     sentinel = object()
-    monkeypatch.setattr(hotkey_helper_client, "connect_helper", lambda: sentinel)
+    monkeypatch.setattr(uinput_helper, "connect_helper", lambda: sentinel)
     backend = input_backends.get_input_backend(flatpak_id="")
     assert isinstance(backend, input_backends.EvdevInputBackend) and backend.helper is sentinel
-    monkeypatch.setattr(hotkey_helper_client, "connect_helper", lambda: None)
+    monkeypatch.setattr(uinput_helper, "connect_helper", lambda: None)
     assert input_backends.get_input_backend(flatpak_id="").helper is None
 
 

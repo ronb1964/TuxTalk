@@ -4,7 +4,9 @@ letting it: the "input" group.
 TuxTalk's virtual keyboard (virtual_keyboard.py) types through /dev/uinput,
 and the hotkeys are read from /dev/input. Both need permissions a user
 doesn't have by default. These checks say whether each works, and why not,
-for the welcome screen, System check and the "couldn't type" notice.
+for the welcome screen, System check and the "couldn't type" notice;
+connect_helper says where the service reads the hotkeys from, and
+fix_permissions grants them the way this system can.
 
 The hotkey helper (secure_input.py) is the safer way to grant them. Where it
 can't run, setup falls back to the input group, through pkexec, in two steps,
@@ -19,7 +21,9 @@ import os
 import grp
 import pwd
 import shlex
-from . import pkexec_runner
+import time
+
+from . import hotkey_helper_client, pkexec_runner, secure_input
 from .i18n import tr
 from .keyboard_devices import close_devices, is_keyboard_and_mouse, open_new_keyboards
 from .logger import setup_logger
@@ -34,8 +38,6 @@ UDEV_RULE_CONTENT = '''# TuxTalk: Allow users in the 'input' group to access uin
 # This lets TuxTalk's virtual keyboard type dictated text
 KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
 '''
-
-UDEV_RULE_PATH = "/etc/udev/rules.d/99-talktype-uinput.rules"
 
 
 def check_uinput_exists():
@@ -173,12 +175,34 @@ def helper_expected(socket_file, readable=_ASK):
     one means no hotkeys until it answers again. Someone still in the input
     group reads them as before while the socket isn't there. *readable*:
     _readable_keyboards()'s answer for a caller that scanned already."""
-    from . import secure_input
     if os.path.exists(socket_file):
         return True
     if not secure_input.is_installed():
         return False
     return not (_readable_keyboards() if readable is _ASK else readable)
+
+
+def connect_helper(path=None):
+    """A HelperKeyboard when the helper is running, or installed and this
+    user can't open a keyboard; else None (TuxTalk then reads the keyboards
+    itself, as before).
+
+    A helper that doesn't answer at once (restarting, stopped, or this
+    session isn't the one at the screen yet) is still used: the
+    HelperKeyboard keeps trying every second, so Update in System check
+    brings the hotkeys back without a restart. With the helper installed
+    the user is normally out of the input group, and reading the keyboards
+    here would leave the hotkeys dead until TuxTalk restarts. Someone still
+    in it (they kept the group when switching, or couldn't leave it) reads
+    them as before while the helper's socket isn't there."""
+    path = path or hotkey_helper_client.socket_path()
+    if not helper_expected(path):
+        return None
+    keyboard = hotkey_helper_client.HelperKeyboard(path)
+    if not keyboard.connect():
+        logger.info("The hotkey helper didn't answer yet; trying again every second")
+        keyboard.reconnect_at = time.monotonic() + hotkey_helper_client.RECONNECT_S
+    return keyboard
 
 
 def check_input_read_permission(hello=_ASK):
@@ -187,8 +211,6 @@ def check_input_read_permission(hello=_ASK):
     *hello* is secure_input.helper_hello()'s answer for a caller that asked
     already (None: nothing answered); each ask is a connection that waits
     for the helper, so a screen checking several things asks once."""
-    from . import secure_input
-    from .hotkey_helper_client import socket_path
     if hello is _ASK:
         hello = secure_input.helper_hello()
     if hello is not None:
@@ -197,7 +219,7 @@ def check_input_read_permission(hello=_ASK):
         return (True, tr("TuxTalk's hotkey helper reads the hotkeys. Hotkeys should work."))
     # Scanned once: each scan opens every input node, on GTK's thread.
     readable = _readable_keyboards()
-    if helper_expected(socket_path(), readable):
+    if helper_expected(hotkey_helper_client.socket_path(), readable):
         return (False, f"{HELPER_NOT_ANSWERING}.")
     if readable:
         return (True, tr("You can read input devices. Hotkeys should work."))
@@ -258,8 +280,8 @@ def session_in_input_group():
 
 def check_udev_rule_exists():
     """Whether the input group's udev rule for /dev/uinput is installed."""
-    exists = os.path.exists(UDEV_RULE_PATH)
-    logger.debug(f"Udev rule exists at {UDEV_RULE_PATH}: {exists}")
+    exists = os.path.exists(secure_input.GROUP_RULE_PATH)
+    logger.debug(f"Udev rule exists at {secure_input.GROUP_RULE_PATH}: {exists}")
     return exists
 
 
@@ -303,8 +325,8 @@ def typing_blocked_reason():
     if not (check_uinput_readable() and check_uinput_writable()):
         if input_group_pending_restart():
             return TYPING_RESTART_PENDING
-        from .secure_input import fix_uses_helper
-        return TYPING_NO_PERMISSION if fix_uses_helper() else TYPING_NO_PERMISSION_RESTART
+        return (TYPING_NO_PERMISSION if secure_input.fix_uses_helper()
+                else TYPING_NO_PERMISSION_RESTART)
     return None
 
 
@@ -314,8 +336,7 @@ def input_access_advice() -> str:
     notice at start. evdev's list_devices() skips the nodes this user can't
     open, rather than raising, so without this the service looks healthy
     while ignoring every key."""
-    from .secure_input import fix_uses_helper
-    if fix_uses_helper():
+    if secure_input.fix_uses_helper():
         return tr("Open {where}: it installs TuxTalk's hotkey helper, with no restart.").format(
             where=FIX_TYPING_PATH)
     try:
@@ -356,10 +377,10 @@ TUXTALK_USER={quoted_user}
 echo "Setting up uinput access for TuxTalk..."
 
 # Create the udev rule
-cat > {UDEV_RULE_PATH} << 'RULE'
+cat > {secure_input.GROUP_RULE_PATH} << 'RULE'
 {UDEV_RULE_CONTENT}RULE
 
-echo "Created udev rule at {UDEV_RULE_PATH}"
+echo "Created udev rule at {secure_input.GROUP_RULE_PATH}"
 
 # Add user to the input group. Members are skipped: usermod fails for users
 # outside /etc/passwd (LDAP, SSSD, systemd-homed) even when nothing would change.
@@ -412,3 +433,16 @@ def install_udev_rule_with_pkexec():
     error_msg = outcome.detail or tr("Unknown error")
     logger.error(f"Failed to install udev rule: {error_msg}")
     return (False, tr("Failed to configure permissions:\n{error}").format(error=error_msg))
+
+
+def fix_permissions():
+    """The permission fix behind first-run's Fix Typing and Preferences' Fix
+    Typing Permissions: the hotkey helper where this system can run it, the
+    "input" group where it can't. Returns (ok, message, needs_restart)."""
+    if secure_input.fix_uses_helper():
+        ok, message = secure_input.install_with_pkexec()
+        return ok, message, False
+    logger.info(f"Hotkey helper not used ({secure_input.can_install()[1]}); "
+                "using the input group instead")
+    ok, message = install_udev_rule_with_pkexec()
+    return ok, message, ok

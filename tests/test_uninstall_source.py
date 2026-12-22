@@ -8,7 +8,7 @@ import shutil
 
 import pytest
 
-from tuxtalk import secure_input, uinput_helper, uninstall
+from tuxtalk import secure_input, uninstall
 
 VENV = ".local/share/TuxTalk/venv"
 
@@ -27,7 +27,7 @@ def home(tmp_path, monkeypatch):
     # This machine's own helper, extension folder and groups stay out of it.
     for name in ("UNIT_PATH", "HELPER_PATH", "UINPUT_RULE_PATH"):
         monkeypatch.setattr(secure_input, name, str(tmp_path / f"etc-{name}"))
-    monkeypatch.setattr(uinput_helper, "UDEV_RULE_PATH", str(tmp_path / "etc-99-rule"))
+    monkeypatch.setattr(secure_input, "GROUP_RULE_PATH", str(tmp_path / "etc-99-rule"))
     monkeypatch.setattr(uninstall.gnome_extensions, "get_extension_dir",
                         lambda: str(home / ".local/share/gnome-shell/extensions"))
     return home

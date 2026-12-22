@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 148,
-  "import_inside": 898,
+  "import_inside": 889,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -57,7 +57,6 @@
   "download_progress_dialog.py",
   "focused_window.py",
   "graphics_cards.py",
-  "hotkey_helper_client.py",
   "keyboard_output.py",
   "kwin_focus.py",
   "language_limit.py",
@@ -69,9 +68,7 @@
   "parakeet_alphabets.py",
   "parakeet_engine.py",
   "recommend.py",
-  "secure_input.py",
   "send_countdown.py",
-  "uinput_helper.py",
   "update_checker.py",
   "web_links.py",
   "whisper_vulkan.py",

@@ -40,6 +40,9 @@ HELPER_DIR = "/usr/local/libexec/tuxtalk"
 HELPER_PATH = f"{HELPER_DIR}/tuxtalk-hotkeys"
 UNIT_PATH = f"/etc/systemd/system/{SERVICE}"
 UINPUT_RULE_PATH = "/etc/udev/rules.d/70-tuxtalk-uinput.rules"
+# The input group's rule for /dev/uinput, the older way (uinput_helper): taken
+# away again when switching to the helper, and by the uninstall.
+GROUP_RULE_PATH = "/etc/udev/rules.d/99-talktype-uinput.rules"
 PYTHON = "/usr/bin/python3"
 
 # Numbered below 73, where systemd's 73-seat-late.rules turns the uaccess tag
@@ -173,9 +176,8 @@ def uninstall_lines():
     """Shell lines, run as root, taking the helper and both typing rules
     (this one and the input group's old one) away again. Part of the
     uninstall's root script (uninstall.py)."""
-    from .uinput_helper import UDEV_RULE_PATH
     return f"""systemctl disable --now {SERVICE} 2>/dev/null
-rm -f {UNIT_PATH} {HELPER_PATH} {UINPUT_RULE_PATH} {UDEV_RULE_PATH}
+rm -f {UNIT_PATH} {HELPER_PATH} {UINPUT_RULE_PATH} {GROUP_RULE_PATH}
 rmdir --ignore-fail-on-non-empty {HELPER_DIR} 2>/dev/null
 systemctl daemon-reload
 udevadm control --reload-rules
@@ -183,7 +185,7 @@ udevadm trigger --action=change --sysname-match=uinput
 if systemctl is-active --quiet {SERVICE} || [ -e {UNIT_PATH} ] || [ -e {HELPER_PATH} ]; then
     echo "{NOT_REMOVED} helper"
 fi
-if [ -e {UINPUT_RULE_PATH} ] || [ -e {UDEV_RULE_PATH} ]; then
+if [ -e {UINPUT_RULE_PATH} ] || [ -e {GROUP_RULE_PATH} ]; then
     echo "{NOT_REMOVED} rule"
 fi
 """
@@ -193,11 +195,10 @@ def leave_group_lines():
     """Shell lines taking the user who asked (pkexec's PKEXEC_UID, which they
     can't fake) out of the input group, with the old rule that gave that
     group /dev/uinput."""
-    from .uinput_helper import UDEV_RULE_PATH
     return ('user=$(id -nu "${PKEXEC_UID:?}")\n'
             'gpasswd -d "$user" input || true\n'
             + _still_in_group_check()
-            + f'rm -f {UDEV_RULE_PATH}\n')
+            + f'rm -f {GROUP_RULE_PATH}\n')
 
 
 # Printed by the root script when the user is still in the input group after
@@ -538,19 +539,6 @@ def _pkexec(script, what):
         return False, "cancelled"
     logger.error(f"Hotkey helper {what} failed: {outcome.detail}")
     return False, outcome.detail or tr("it failed for an unknown reason")
-
-
-def fix_permissions():
-    """The permission fix behind first-run's Fix Typing and Preferences' Fix
-    Typing Permissions: the hotkey helper where this system can run it, the
-    "input" group where it can't. Returns (ok, message, needs_restart)."""
-    if fix_uses_helper():
-        ok, message = install_with_pkexec()
-        return ok, message, False
-    logger.info(f"Hotkey helper not used ({can_install()[1]}); using the input group instead")
-    from .uinput_helper import install_udev_rule_with_pkexec
-    ok, message = install_udev_rule_with_pkexec()
-    return ok, message, ok
 
 
 def fix_description():

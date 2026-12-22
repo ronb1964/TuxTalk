@@ -10,7 +10,7 @@ import threading
 import pytest
 from gi.repository import Gdk, GLib, Gtk
 
-from tuxtalk import hotkey_helper, secure_input
+from tuxtalk import hotkey_helper, secure_input, uinput_helper
 from tuxtalk import welcome_dialog as wd
 
 
@@ -73,7 +73,7 @@ def test_a_failed_portaudio_install_is_said_in_a_box(needs_portaudio, monkeypatc
 
 
 def test_a_cancelled_fix_says_so(monkeypatch):
-    monkeypatch.setattr(secure_input, "fix_permissions",
+    monkeypatch.setattr(uinput_helper, "fix_permissions",
                         lambda: (False, "Authentication was cancelled.", True))
     result = wd._fix_typing_steps()
     assert not result["typing_set_up"] and not result["needs_restart"]
@@ -417,7 +417,7 @@ def test_fix_typing_that_leaves_the_helper_reading_no_keyboard_isnt_called_ready
         dialog, blind_helper, monkeypatch, message_boxes):
     """Typing needed the fix (no /dev/uinput), and the helper it installed
     still reads no keyboard: no "Ready!" and no "Typing Setup Complete"."""
-    monkeypatch.setattr(secure_input, "fix_permissions", lambda: (True, "", False))
+    monkeypatch.setattr(uinput_helper, "fix_permissions", lambda: (True, "", False))
     outcome = wd._fix_typing_steps()
     assert outcome["typing_set_up"] and outcome["sees_no_keyboard"]
     dialog._finish_fix_typing(dialog.fix_typing_button, outcome)

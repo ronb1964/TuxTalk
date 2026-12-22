@@ -33,7 +33,7 @@ def flush_pending_events(devices):
 
 def hotkey_test_helper(ecodes, connect=None, combos=()):
     """The hotkey helper as a keyboard for the hotkey test, or None when the
-    service won't read the keys through it (hotkey_helper_client.connect_helper).
+    service won't read the keys through it (uinput_helper.connect_helper).
     One installed but not answering is returned too: it keeps trying, and
     until it answers no key counts as working (service_hears). It reports
     only the keys it's asked to watch, so ask for every key the test
@@ -46,7 +46,7 @@ def hotkey_test_helper(ecodes, connect=None, combos=()):
     try:
         from .hotkey_helper_client import watch_specs
         if connect is None:
-            from .hotkey_helper_client import connect_helper as connect
+            from .uinput_helper import connect_helper as connect
         helper = connect()
         if helper is None:
             return None
