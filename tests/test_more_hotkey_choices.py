@@ -13,8 +13,8 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import (after_words, delivery_notices, focused_window, keyboard_layout,
-                     modifier_hotkeys, send_countdown, virtual_keyboard)
+from tuxtalk import after_words, delivery_notices, focused_window, modifier_hotkeys, send_countdown
+from tuxtalk.output import keyboard_layout, virtual_keyboard
 from tuxtalk.shortcuts import cosmic_hotkeys, gnome_hotkeys, x11_hotkeys
 from tuxtalk import compose_key, noted_keys
 from tuxtalk.shortcuts import hotkey_claims
@@ -24,8 +24,8 @@ from tuxtalk.hotkey_labels import hotkey_label, layout_label
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import tray_link
 from tuxtalk import engine
 from tuxtalk import delivery
@@ -636,7 +636,7 @@ def test_a_stuck_right_ctrl_logs_a_click_as_a_click(pointer, stuck_right_ctrl, c
     """A click has no dictation to find in Recent Dictations: the log says
     the click wasn't made."""
     from tuxtalk.pointer import virtual_pointer
-    from tuxtalk.virtual_keyboard import GaveUp
+    from tuxtalk.output.virtual_keyboard import GaveUp
     stuck_right_ctrl()
     with caplog.at_level("WARNING", logger="tuxtalk.modifier_hotkeys"), pytest.raises(GaveUp):
         virtual_pointer.click()
@@ -751,7 +751,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
     """"See you at noon, press enter" with Right Ctrl stuck, or "Send each
     dictation automatically" right away: the text is in the box, and only
     the log said the Enter wasn't pressed."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     stuck_right_ctrl()
     monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr("time.sleep", lambda s: None)
@@ -813,7 +813,7 @@ def test_typing_that_cant_go_in_leaves_the_clipboard_alone(monkeypatch):
     ran = []
     # pyperclip, the clipboard library that fallback used, and wl-copy itself.
     monkeypatch.setitem(sys.modules, "pyperclip", types.SimpleNamespace(copy=ran.append))
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda text: [(35, 1), (35, 0)])
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events", lambda text: [(35, 1), (35, 0)])
     monkeypatch.setattr(keyboard_output, "send_keys", lambda *a, **k: False)
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wl-copy" and "/usr/bin/wl-copy")
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
@@ -1252,7 +1252,7 @@ def test_the_dropdowns_say_what_right_ctrl_and_right_alt_give_up():
     ("lv3:ralt_switch_multikey", {(RALT, True)}),   # AltGr alone, Compose with Shift
     ("", set())])
 def test_the_compose_key_is_found_in_the_keyboard_options(options, compose):
-    from tuxtalk.keyboard_layout import KeyPlanner
+    from tuxtalk.output.keyboard_layout import KeyPlanner
     assert {b for b in KeyPlanner("us", "", options).compose_keys if b[0] in (RCTRL, RALT)} \
         == compose
 

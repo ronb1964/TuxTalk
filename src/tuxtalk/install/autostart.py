@@ -195,7 +195,7 @@ def _set_autostart_flatpak(enable: bool) -> bool:
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import GLib
-        from tuxtalk import portal_common as pc
+        from tuxtalk.output import portal_common as pc
 
         bus = pc.session_bus()
         loop = GLib.MainLoop()

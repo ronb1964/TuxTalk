@@ -20,8 +20,8 @@ from tuxtalk import (atspi_helper, delivery_notices, focused_window, history,
                      screen_message, send_countdown)
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import engine
 from tuxtalk import gtk_loop
 from tuxtalk import dictation_text
@@ -238,7 +238,7 @@ def test_typed_line_by_line_it_stops_there_too(desktop, monkeypatch, keyboard):
     """X11 types every dictation, and its Shift+Enter went into the password
     field before the next line was asked about."""
     from evdev import ecodes
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     _focus_moves_into_a_password_field_after_the_first_line(desktop, monkeypatch)
     assert delivery.inject_text("ab\ncd", "auto") == "password_field"
@@ -250,7 +250,7 @@ def test_the_first_line_is_refused_when_the_focus_moved_while_it_was_made_ready(
         desktop, monkeypatch, keyboard):
     """Asked before the clipboard and the keys were made ready, then not
     again: the user tabbing into a password box meanwhile got the text."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     desktop["answers"], desktop["password"] = [False], True
     assert delivery.inject_text("swordfish", "auto") == "password_field"
@@ -407,7 +407,7 @@ def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, m
                                                                      keyboard):
     """Dictate a username, tab into the password box during the wait: Enter
     there would submit the login form."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     monkeypatch.setattr(output_backends, "output_backend", VirtualKeyboardOutputBackend)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(focused_window, "look", lambda: ("firefox", ("tray", "{f1}")))

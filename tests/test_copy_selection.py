@@ -3,7 +3,7 @@ was selected comes back as text, and whatever the user had copied is put back
 as it was, marked sensitive or as files when it was."""
 import pytest
 
-from tuxtalk import clipboard as cb
+from tuxtalk.output import clipboard as cb
 from voice_edit_rig import FakeBoard
 
 

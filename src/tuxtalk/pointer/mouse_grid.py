@@ -23,11 +23,12 @@ from gi.repository import GLib
 
 from tuxtalk.audio import beeps
 from tuxtalk.commands import command_notices
-from tuxtalk import delivery, gtk_loop, keyboard_output
+from tuxtalk import delivery, gtk_loop
+from tuxtalk.output import keyboard_output
 from . import desktop_zoom, virtual_pointer
 from tuxtalk.logger import setup_logger
 from .mouse_grid_model import Fit, Grid, close_enough
-from tuxtalk.virtual_keyboard import GaveUp
+from tuxtalk.output.virtual_keyboard import GaveUp
 
 logger = setup_logger(__name__)
 

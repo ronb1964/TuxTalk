@@ -13,7 +13,8 @@ import time
 
 from evdev import ecodes
 
-from . import compose_key, ctrl_kept, focused_window, noted_keys, virtual_keyboard
+from . import compose_key, ctrl_kept, focused_window, noted_keys
+from tuxtalk.output import virtual_keyboard
 from .hotkey_keys import MODIFIER_CODES, SHIFT_CODES, keys_down
 from .logger import setup_logger
 

@@ -24,7 +24,7 @@ import pytest
 
 from tuxtalk import focused_window
 from tuxtalk import delivery
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 
 
 class TestDeliveryPlan:

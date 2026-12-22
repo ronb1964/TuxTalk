@@ -16,9 +16,10 @@ import collections
 import threading
 import time
 
-from .clipboard_common import (EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
-                               RESTORE_DELAY_S, TEXT_TYPES, UNREADABLE, best_type, time_left)
-from .logger import setup_logger
+from tuxtalk.clipboard_common import (EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
+                                      RESTORE_DELAY_S, TEXT_TYPES, UNREADABLE, best_type,
+                                      time_left)
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -83,7 +84,7 @@ def offer_dictation(text, timeout=1.0):
     mustn't land on the clipboard later.
     """
     global _dictation_read
-    from . import gtk_loop
+    from tuxtalk import gtk_loop
     if not gtk_loop.running():
         logger.error("X11 paste: GTK's loop isn't running to answer the paste")
         return False
@@ -119,7 +120,7 @@ def keep_copy_at_quit(wait=QUIT_STORE_WAIT_S) -> None:
     paste, to the clipboard manager (Cinnamon's, MATE's, Xfce's, Klipper),
     which keeps it once TuxTalk is gone. Only text, and never a dictation or
     a password: those go with TuxTalk, as KeePassXC means a password to."""
-    from . import gtk_loop
+    from tuxtalk import gtk_loop
     if not gtk_loop.running():
         return
     stored = threading.Event()
@@ -207,7 +208,7 @@ class X11Board:
         *more* is the other (type, bytes) pairs a file manager's copy offers,
         which say "copy" or "cut" to it. NOTHING too when it isn't read by
         *deadline* (copy_selection's)."""
-        from . import gtk_loop
+        from tuxtalk import gtk_loop
         if not gtk_loop.running():
             return NOTHING
         try:
@@ -224,7 +225,7 @@ class X11Board:
     def put_back(saved, over):
         """Put a read() result back, but only over the dictation *over*:
         something copied since stays. True if it was put back."""
-        from . import gtk_loop
+        from tuxtalk import gtk_loop
         try:
             return bool(gtk_loop.call(_put_back_over, saved, over, timeout=READ_WAIT_S))
         except TimeoutError:
@@ -282,7 +283,7 @@ class X11Selection:
         offering then (a slow X server) is taken back once it's done, the
         user's copy *saved* (as read() gave it) going back over it."""
         from gi.repository import GLib
-        from . import gtk_loop
+        from tuxtalk import gtk_loop
         if not gtk_loop.running():
             raise OSError("GTK's loop isn't running to answer for the clipboard")
         probe = _Offer(None, {_PROBE_TYPE: marker.encode("utf-8")}, True, None)
@@ -365,7 +366,7 @@ def _on_gtk(fn, *args, deadline=None):
     thread gets to it within READ_WAIT_S (TimeoutError). With *deadline*,
     within what's left of it too, and given up on then even once started,
     its answer dropped (gtk_loop.call's finish_within)."""
-    from . import gtk_loop
+    from tuxtalk import gtk_loop
     wait = time_left(deadline, READ_WAIT_S)
     return gtk_loop.call(fn, *args, timeout=wait,
                          finish_within=None if deadline is None else wait)
@@ -379,7 +380,7 @@ def _write(fn, *args, deadline=None):
     called off: past copy_selection's limit the user's copy still goes
     back, once GTK's thread gets to it, and fn's own checks of the X
     server's times keep it off a copy made since."""
-    from . import gtk_loop
+    from tuxtalk import gtk_loop
     if deadline is None:
         return gtk_loop.call(fn, *args, timeout=READ_WAIT_S)
     try:

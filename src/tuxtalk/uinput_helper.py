@@ -1,7 +1,7 @@
 """Whether TuxTalk may type and read the hotkeys, and the older way of
 letting it: the "input" group.
 
-TuxTalk's virtual keyboard (virtual_keyboard.py) types through /dev/uinput,
+TuxTalk's virtual keyboard (output/virtual_keyboard.py) types through /dev/uinput,
 and the hotkeys are read from /dev/input. Both need permissions a user
 doesn't have by default. These checks say whether each works, and why not,
 for the welcome screen, System check and the "couldn't type" notice;

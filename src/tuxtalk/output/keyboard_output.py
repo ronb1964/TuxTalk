@@ -1,5 +1,5 @@
 """Typing and pasting into the focused window, outside the Flatpak: keys
-through TuxTalk's own virtual keyboard (virtual_keyboard.py) or, where it
+through TuxTalk's own virtual keyboard (output/virtual_keyboard.py) or, where it
 has none, wtype; text through the clipboard and the paste shortcut the
 window takes. output_backends.VirtualKeyboardOutputBackend is how the rest
 of the service reaches this. A dictation's keys never go into a password
@@ -17,14 +17,15 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from . import atspi_helper, desktop_detect, focused_window, modifier_hotkeys, virtual_keyboard
+from tuxtalk import atspi_helper, desktop_detect, focused_window, modifier_hotkeys
+from . import virtual_keyboard
 from tuxtalk.text import sentence_fit, language as text_language
-from . import live_settings as live
-from . import recording_state as rs
+from tuxtalk import live_settings as live
+from tuxtalk import recording_state as rs
 from tuxtalk.commands.key_commands import KEY_CODES
-from .logger import error_without_words, setup_logger
+from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK
-from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
+from tuxtalk.window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
 
 logger = setup_logger(__name__)
 
@@ -91,7 +92,7 @@ def key_delay() -> int:
 
 def key_delay_for(wm_class: str | None) -> int:
     """key_delay(), at least LIBREOFFICE_KEY_DELAY_MS when typing into LibreOffice."""
-    from .window_classes import is_libreoffice
+    from tuxtalk.window_classes import is_libreoffice
     if is_libreoffice(wm_class):
         return max(key_delay(), LIBREOFFICE_KEY_DELAY_MS)
     return key_delay()

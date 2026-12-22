@@ -125,7 +125,8 @@ from tuxtalk import i18n  # noqa: E402
 # The windows' texts are checked in English, whatever the desktop's
 # language: set before the modules that build texts as they load.
 i18n.use("en")
-from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
+from tuxtalk import engine, hotkeys, recording  # noqa: E402
+from tuxtalk.output import keyboard_output  # noqa: E402
 from tuxtalk.sound import microphones
 from tuxtalk import service_signals
 from tuxtalk import live_settings as live  # noqa: E402
@@ -352,7 +353,7 @@ def _hold_key_release_stops_at_once(monkeypatch):
 def _no_voice_edit_put_back_waiting(monkeypatch):
     """A voice edit's put back a test left waiting would run in a later
     test's quit (clipboard.put_back_now), on that test's clipboard."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     monkeypatch.setattr(clipboard, "_waiting_put_back", None)
 
 
@@ -609,7 +610,8 @@ class FakeClock:
 def keyboard(monkeypatch):
     """A recording keyboard for every test. A real one would type into
     whatever window has the focus on the computer running the tests."""
-    from tuxtalk import ctrl_kept, virtual_keyboard
+    from tuxtalk import ctrl_kept
+    from tuxtalk.output import virtual_keyboard
     fake = FakeKeyboard()
     clock = FakeClock()
     fake.clock = clock
@@ -652,7 +654,7 @@ class _CtypesLoading:
 def old_libxkbcommon(monkeypatch):
     """libxkbcommon before 1.0 for keyboard_layout: no
     xkb_keymap_key_get_mods_for_level, nor any other function it loads."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     class OldLibrary:
         pass
@@ -891,7 +893,8 @@ def service_main(monkeypatch):
     is already downloaded. The service's own globals are put back afterwards."""
     import types
     from tuxtalk import (app, config, custom_words, desktop_identity, gtk_loop, input_backends,
-                         model_helper, ui_style, virtual_keyboard)
+                         model_helper, ui_style)
+    from tuxtalk.output import virtual_keyboard
     from tuxtalk.pointer import desktop_zoom
     import tuxtalk.tray.dbus_service
     from tuxtalk.sound import audio_duck

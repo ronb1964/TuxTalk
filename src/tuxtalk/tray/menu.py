@@ -364,8 +364,8 @@ class TrayMenu:
 
 
 def copy_dictation(text):
-    """Put a recent dictation on the clipboard (see clipboard.py)."""
-    from tuxtalk.clipboard import copy_text
+    """Put a recent dictation on the clipboard (see output/clipboard.py)."""
+    from tuxtalk.output.clipboard import copy_text
     if copy_text(text):
         logger.info(f"Copied a recent dictation to the clipboard ({len(text)} chars)")
 

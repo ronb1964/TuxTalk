@@ -16,7 +16,7 @@ from tuxtalk.wake.words import DEFAULT_PHRASE, NORMAL, PHRASES, SENSITIVITIES
 logger = setup_logger(__name__)
 
 # key_delay's default: the wait after each key event the virtual keyboard
-# sends (virtual_keyboard.py). Measured in the test VMs: at 1 ms GTK 3 and 4,
+# sends (output/virtual_keyboard.py). Measured in the test VMs: at 1 ms GTK 3 and 4,
 # Qt, Xwayland, gnome-terminal, Konsole, Firefox and Brave (Chromium, the
 # engine of Electron apps) all got every character of a 200-character text
 # right, also with every processor busy; with no wait the kernel's buffer

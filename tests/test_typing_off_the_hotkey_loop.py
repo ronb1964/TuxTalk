@@ -172,7 +172,7 @@ class _LockThatLetsAClaimIn:
         self.lock.release()
         claim, self.claim = self.claim, None
         if claim is not None:
-            from tuxtalk import virtual_keyboard
+            from tuxtalk.output import virtual_keyboard
             try:
                 claim()
                 self.refused = False
@@ -270,7 +270,8 @@ def test_a_send_held_or_switched_away_from_while_its_enter_waits_its_turn(real_w
     waited its turn there: a tap of the hold key, or a click into another
     window, during that wait must still keep it from going, and the
     dictation stays where undo reaches it."""
-    from tuxtalk import focused_window, virtual_keyboard
+    from tuxtalk import focused_window
+    from tuxtalk.output import virtual_keyboard
     now = {"look": CHAT}
     monkeypatch.setattr(focused_window, "look", lambda: now["look"][:2])
     monkeypatch.setattr(focused_window, "destination", lambda: now["look"])

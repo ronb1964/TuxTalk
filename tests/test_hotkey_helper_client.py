@@ -15,7 +15,7 @@ import pytest
 from hotkey_helper_fakes import FakeKeyboard
 from tuxtalk import compose_key, focused_window, hotkey_helper as hh, noted_keys
 from tuxtalk import hotkeys, keyboard_devices
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 from tuxtalk import keyboard_grab
 from tuxtalk import recording_state as rs
 from tuxtalk.hotkey_helper_client import Asked, HelperKeyboard, watch_specs

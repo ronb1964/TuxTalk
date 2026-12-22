@@ -14,8 +14,8 @@ from tuxtalk import window_classes
 from tuxtalk import hotkeys
 from tuxtalk import pipeline
 from tuxtalk import engine
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import keyboard_grab
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
@@ -366,7 +366,7 @@ def test_press_enter_key_uses_the_output_backend_and_forgets_undo(monkeypatch):
 
 
 def test_both_typing_paths_know_the_enter_key():
-    from tuxtalk import libei_ctypes
+    from tuxtalk.output import libei_ctypes
     assert keyboard_output.nav_keycode("ENTER") == 28
     assert libei_ctypes._CHORD_KEYS["ENTER"] == 28
 

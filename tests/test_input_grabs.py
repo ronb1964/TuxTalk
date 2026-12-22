@@ -690,7 +690,7 @@ def test_a_scan_asks_each_device_what_it_reports_once(monkeypatch):
 def test_the_apps_own_virtual_keyboard_is_not_grabbed():
     """TuxTalk types on it: grabbed while recording (Type at pause), what it
     types would never reach the app."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     ours = FakeDevice(virtual_keyboard.NAME, virtual_keyboard._capabilities())
 
     assert keyboard_devices.is_keyboard_device(ours) is False

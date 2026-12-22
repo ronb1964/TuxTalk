@@ -6,7 +6,7 @@ from evdev import ecodes as e
 
 from tuxtalk import hotkey_helper, keyboard_devices, modifier_hotkeys
 from tuxtalk.pointer import virtual_pointer
-from tuxtalk.virtual_keyboard import GaveUp
+from tuxtalk.output.virtual_keyboard import GaveUp
 
 
 def test_move_writes_the_fraction_of_the_range(pointer):

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from tuxtalk.audio import beeps
 from . import command_notices
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 from tuxtalk.sound.media_pause import MediaPauser
 from .command_phrases import MusicRequest
 from tuxtalk.logger import setup_logger

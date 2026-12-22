@@ -1,6 +1,6 @@
 """Backend selection is keyed on FLATPAK_ID: portals inside a Flatpak,
 evdev and TuxTalk's own virtual keyboard everywhere else."""
-from tuxtalk.output_backends import (
+from tuxtalk.output.backends import (
     get_output_backend, VirtualKeyboardOutputBackend, LibeiOutputBackend,
 )
 from tuxtalk.input_backends import (

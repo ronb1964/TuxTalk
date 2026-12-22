@@ -13,11 +13,11 @@ import types
 
 import pytest
 
-from tuxtalk import clipboard as cb
+from tuxtalk.output import clipboard as cb
 from tuxtalk import clipboard_common
 from tuxtalk import config as C
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 from voice_edit_rig import FakeBoard
 
 _REAL_PRIMARY_TO_KEEP = cb._primary_to_keep
@@ -455,7 +455,7 @@ def test_a_pasted_line_after_a_kwrite_line_break_gives_the_clipboard_back_too(
     """A line the layout can't type (an emoji) is pasted: pasted before the
     line break's restore ran, it took the clipboard, and the restore, seeing
     it changed, left the line there instead of what the user had copied."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     def keys(text):
         if "\U0001f389" in text:
@@ -486,7 +486,7 @@ def test_a_failed_paste_after_a_kwrite_line_break_still_gives_the_clipboard_back
     """The emoji line's wl-copy failed after the line break was pasted: the
     restore waited on the emoji line, which never reached the clipboard,
     and Ctrl+V pasted a newline instead of what the user had copied."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     def keys(text):
         if "\U0001f389" in text:
@@ -496,7 +496,7 @@ def test_a_failed_paste_after_a_kwrite_line_break_still_gives_the_clipboard_back
     monkeypatch.setattr(keyboard_layout, "layout_key_events", keys)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen",
                         lambda cmd, **kw: next(copies, _WlCopyFailing(board)))
-    from tuxtalk.virtual_keyboard import StoppedPartway
+    from tuxtalk.output.virtual_keyboard import StoppedPartway
     with pytest.raises(StoppedPartway):         # the first line went in, the second didn't
         keyboard_output.type_text("Dear Sam,\xa7SHIFT_ENTER\xa7Congratulations \U0001f389")
     assert board.data == b"\n"
@@ -508,7 +508,7 @@ def test_a_failed_paste_after_a_kwrite_line_break_still_gives_the_clipboard_back
 def test_a_typed_line_break_in_kwrite_on_x11_gives_the_clipboard_back(monkeypatch):
     """X11 types every dictation, so this is where KWrite's pasted line
     breaks are most: TuxTalk kept "\n" on the clipboard until it quit."""
-    from tuxtalk import x11_clipboard
+    from tuxtalk.output import x11_clipboard
     done = []
 
     class Keeper:
@@ -633,7 +633,7 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
     stub(tmp_path, "wl-paste", "echo 'Failed to connect to a Wayland server' >&2; exit 1")
     monkeypatch.setenv("PATH", str(tmp_path))
     monkeypatch.setattr(cb, "_read_failures", cb.FailureNotes())
-    with caplog.at_level("INFO", logger="tuxtalk.clipboard"):
+    with caplog.at_level("INFO", logger="tuxtalk.output.clipboard"):
         for _ in range(5):
             assert cb._read_text() is cb.UNREADABLE
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
@@ -646,7 +646,7 @@ def test_a_failed_look_at_whether_the_clipboard_is_empty_is_logged(tmp_path, mon
     from shell_stubs import stub
     stub(tmp_path, "wl-paste", "echo 'Failed to connect to a Wayland server' >&2; exit 1")
     monkeypatch.setenv("PATH", str(tmp_path))
-    with caplog.at_level("INFO", logger="tuxtalk.clipboard"):
+    with caplog.at_level("INFO", logger="tuxtalk.output.clipboard"):
         assert cb.WaylandSelection.is_empty() is False
     assert any("Couldn't tell whether the clipboard is empty" in r.message
                for r in caplog.records)
@@ -797,7 +797,7 @@ def test_on_x11_the_next_voice_edit_waits_for_the_app_to_read_the_last_rewrite(m
     """On X11 the put back waits for the app to read the rewrite pasted, but
     the next edit ran it as soon as the delay was up: a slow app then pasted
     the user's copy, or the next edit's probe, instead of the rewrite."""
-    from tuxtalk import x11_clipboard as x11
+    from tuxtalk.output import x11_clipboard as x11
     board = FakeBoard(selected="second selection")
     board.install(monkeypatch)
     read, read_first = threading.Event(), []

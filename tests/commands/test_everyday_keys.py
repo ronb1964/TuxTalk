@@ -5,7 +5,8 @@ running program."""
 import pytest
 
 from desktop_fakes import FakeShell
-from tuxtalk import atspi_helper, focused_window, keyboard_output, screen_message
+from tuxtalk import atspi_helper, focused_window, screen_message
+from tuxtalk.output import keyboard_output
 from tuxtalk.commands import everyday_keys
 from tuxtalk.commands.command_phrases import KEY_PHRASES, KeyRequest
 

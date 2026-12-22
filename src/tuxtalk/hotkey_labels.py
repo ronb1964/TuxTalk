@@ -59,7 +59,7 @@ def _compose_names():
     """The dictation keys the keyboard options make Compose, by name. Not
     one that is Compose only with Shift (Right Alt with
     lv3:ralt_switch_multikey): on its own it's AltGr, and says so."""
-    from .keyboard_layout import compose_keys
+    from tuxtalk.output.keyboard_layout import compose_keys
     from evdev import ecodes
     codes = {code for code, shifted in compose_keys() if not shifted}
     return {name for name, code in HOTKEY_CHOICES.items() if ecodes.ecodes[code] in codes}
@@ -69,7 +69,7 @@ def layout_label(key):
     """hotkey_label for *key* on the active keyboard layout, for the
     first-run hotkey test: picking Right Alt there takes AltGr away too,
     and a Compose key stops composing."""
-    from .keyboard_layout import altgr_characters
+    from tuxtalk.output.keyboard_layout import altgr_characters
     return hotkey_label(key, altgr_characters() if key == "Right Alt" else None,
                         key in _compose_names(), _needs_password(key))
 
@@ -78,7 +78,7 @@ def dropdown_entries():
     """[(key, label)] for the hold and toggle dropdowns, in the order
     dictation_keys.HOTKEY_CHOICES gives, with Right Alt and Right Ctrl
     saying what the active keyboard layout loses with them."""
-    from .keyboard_layout import altgr_characters
+    from tuxtalk.output.keyboard_layout import altgr_characters
     altgr_types = altgr_characters()
     compose = _compose_names()
     password = _needs_password(CTRL_SPACE)

@@ -21,11 +21,13 @@ from . import (
     dictation_worker,
     engine,
     focused_window,
-    keyboard_layout,
-    keyboard_output,
     last_dictation,
     notices,
     send_countdown,
+)
+from tuxtalk.output import (
+    keyboard_layout,
+    keyboard_output,
 )
 from tuxtalk.text import (
     sentence_fit,

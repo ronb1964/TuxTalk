@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 from evdev import ecodes
 
-from tuxtalk import (hotkeys, keyboard_grab, keyboard_output, modifier_hotkeys, pipeline,
-                     recording, send_countdown)
+from tuxtalk import hotkeys, keyboard_grab, modifier_hotkeys, pipeline, recording, send_countdown
+from tuxtalk.output import keyboard_output
 from tuxtalk import compose_key, noted_keys
 from tuxtalk import recording_state as rs
 

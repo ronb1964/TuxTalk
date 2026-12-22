@@ -8,7 +8,7 @@ are done in code; formatting is the app's own shortcut, or an honest "can't".
 """
 import pytest
 
-from tuxtalk import keyboard_layout as kl
+from tuxtalk.output import keyboard_layout as kl
 from tuxtalk.commands import voice_edit_rules as r
 
 RON = "Testing one, two, three, four.\nTesting one, two, three."

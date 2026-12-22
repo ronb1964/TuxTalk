@@ -1,4 +1,4 @@
-"""TuxTalk's own virtual keyboard (virtual_keyboard.py).
+"""TuxTalk's own virtual keyboard (output/virtual_keyboard.py).
 
 Every test here runs on the recording keyboard from conftest.py; a real one
 would type into whatever window has the focus on the computer running them.
@@ -9,10 +9,10 @@ import sys
 import pytest
 
 from tuxtalk import focused_window
-from tuxtalk import virtual_keyboard
+from tuxtalk.output import virtual_keyboard
 from tuxtalk import delivery
 from tuxtalk.commands import voice_commands
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 from tuxtalk import recording_state as rs
 
 
@@ -266,7 +266,7 @@ def test_a_paste_shortcut_cut_off_is_partial_and_not_typed_after(breaks_once, mo
             return 0
     # wl-copy --help is asked once and remembered: whether this Popen gets that
     # question too depended on the tests run before this one.
-    monkeypatch.setattr("tuxtalk.clipboard.wl_copy_command", lambda: ["wl-copy"])
+    monkeypatch.setattr("tuxtalk.output.clipboard.wl_copy_command", lambda: ["wl-copy"])
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: Copied())
     assert delivery.inject_text("hello world", "paste") == "partial"
     keys = {code for code, _value in breaks_once.events[4:]}

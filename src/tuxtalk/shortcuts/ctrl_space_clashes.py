@@ -13,7 +13,8 @@ import os
 import re
 from dataclasses import dataclass
 
-from tuxtalk import desktop_detect, gsettings, keyboard_layout
+from tuxtalk import desktop_detect, gsettings
+from tuxtalk.output import keyboard_layout
 from tuxtalk.apps import running_programs
 from . import gnome_shortcuts
 from tuxtalk.i18n import tr

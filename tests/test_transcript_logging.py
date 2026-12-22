@@ -16,7 +16,7 @@ from voice_edit_rig import put_back_at_once  # noqa: E402
 from tuxtalk import config  # noqa: E402
 from tuxtalk import logger as tlog  # noqa: E402
 from tuxtalk import live_settings as live  # noqa: E402
-from tuxtalk import keyboard_output  # noqa: E402
+from tuxtalk.output import keyboard_output  # noqa: E402
 from tuxtalk import engine as speech_engine  # noqa: E402
 from tuxtalk import dictation_text  # noqa: E402
 from tuxtalk import delivery  # noqa: E402
@@ -281,7 +281,7 @@ def test_a_dictation_never_writes_the_words(monkeypatch, caplog, capsys, keyboar
 def test_a_voice_edit_never_writes_the_words(monkeypatch, caplog, capsys):
     """The selection, the spoken instruction and the AI's rewrite."""
     import numpy as np
-    from tuxtalk import clipboard as cb
+    from tuxtalk.output import clipboard as cb
     typed = []
     engine = type("Engine", (), {
         "is_ready": lambda self: True,
@@ -398,7 +398,7 @@ def test_a_typing_error_never_writes_the_words(monkeypatch, caplog, capsys):
 def test_a_voice_edit_typing_error_never_writes_the_words(monkeypatch, caplog, capsys):
     """The rewrite typed over the selection is the user's own text, reworded."""
     import numpy as np
-    from tuxtalk import clipboard as cb
+    from tuxtalk.output import clipboard as cb
     engine = type("Engine", (), {
         "is_ready": lambda self: True,
         "edit": lambda self, text, instruction, keep_lines: "Quokka, formally."})()

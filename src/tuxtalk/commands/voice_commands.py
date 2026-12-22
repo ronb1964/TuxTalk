@@ -8,8 +8,8 @@ import re
 import time
 
 from tuxtalk.audio import beeps
-from tuxtalk import (delivery, focused_window, keyboard_output, last_dictation, notices,
-                     output_backends, virtual_keyboard)
+from tuxtalk import delivery, focused_window, last_dictation, notices
+from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
 from . import voice_actions
 from tuxtalk import live_settings as live
 from tuxtalk import notify as notify_module

@@ -1,7 +1,7 @@
 """Text-injection backends.
 
 TuxTalk needs to type transcribed text into whatever app is focused. Outside a
-Flatpak it uses its own virtual keyboard (Backend A, virtual_keyboard.py);
+Flatpak it uses its own virtual keyboard (Backend A, output/virtual_keyboard.py);
 inside a Flatpak /dev/uinput is out of reach, so it types through the
 RemoteDesktop portal + libei (Backend B). The backend is
 chosen once at startup by FLATPAK_ID and hidden behind a single method so the
@@ -11,7 +11,7 @@ import functools
 import os
 
 from . import keyboard_output
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -91,7 +91,7 @@ class LibeiOutputBackend(OutputBackend):
 
     def _token_path(self) -> str:
         import os
-        from .config import get_data_dir
+        from tuxtalk.config import get_data_dir
         return os.path.join(get_data_dir(), "remote_desktop_token")
 
     def _load_token(self) -> str:
@@ -108,7 +108,7 @@ class LibeiOutputBackend(OutputBackend):
         The folder is made if need be: on a fresh CPU-only Flatpak install
         nothing else may have, and without a saved token the desktop asks
         "Allow remote interaction?" on every dictation."""
-        from .config import write_text_atomic
+        from tuxtalk.config import write_text_atomic
         try:
             write_text_atomic(self._token_path(), token or "", keep_backup=False)
         except OSError as e:

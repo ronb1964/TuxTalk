@@ -15,9 +15,9 @@ import shutil
 import pytest
 
 from tuxtalk import hotkey_keys
-from tuxtalk import keyboard_layout as kl
+from tuxtalk.output import keyboard_layout as kl
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 
 xkb = pytest.importorskip("ctypes").CDLL("libxkbcommon.so.0")
 P = C.c_void_p
@@ -904,7 +904,7 @@ def test_the_registry_is_parsed_once_and_freed(monkeypatch):
     """Parsing the whole XKB registry for every typed chunk on Sway, and
     never freeing it, would waste time and memory."""
     import ctypes
-    from tuxtalk import keyboard_layout as kl
+    from tuxtalk.output import keyboard_layout as kl
     fake = _FakeRegistry()
     monkeypatch.setattr(kl, "_registry_table", None)
     monkeypatch.setattr(ctypes, "CDLL", lambda name: fake)

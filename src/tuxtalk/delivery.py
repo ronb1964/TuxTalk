@@ -15,11 +15,13 @@ from . import (
     delivery_notices,
     dictation_worker,
     focused_window,
-    keyboard_output,
     last_dictation,
     modifier_hotkeys,
-    output_backends,
     send_countdown,
+)
+from tuxtalk.output import (
+    keyboard_output,
+    backends as output_backends,
     virtual_keyboard,
 )
 from . import live_settings as live

@@ -9,8 +9,8 @@ import subprocess
 
 import pytest
 
-from tuxtalk import clipboard, virtual_keyboard
-from tuxtalk import keyboard_output
+from tuxtalk.output import clipboard, virtual_keyboard
+from tuxtalk.output import keyboard_output
 
 # Starts like an option, so it also shows the text can't be read as one.
 SECRET = "--my bank pin is 4321"
@@ -70,7 +70,7 @@ def test_wtype_gets_the_dictation_on_stdin(recorder, monkeypatch):
 
 def test_wtype_reads_the_dictation_as_utf8_under_any_locale(recorder, monkeypatch):
     """Under a C locale wtype stopped at "é" and dropped the rest unseen."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
     monkeypatch.setenv("LC_ALL", "C")
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)

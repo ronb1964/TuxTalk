@@ -18,11 +18,13 @@ from tuxtalk import (
     dictation_text,
     engine,
     focused_window,
-    keyboard_output,
     last_dictation,
     notices,
-    output_backends,
     type_at_pause,
+)
+from tuxtalk.output import (
+    keyboard_output,
+    backends as output_backends,
     virtual_keyboard,
 )
 from . import (
@@ -231,7 +233,7 @@ def _put_clipboard_back(put_back, went_in):
     first. The rewrite that went in, whole or in part, may still be on the
     clipboard, whole or (pasted a line at a time) its last line; that may be
     replaced."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     if not went_in:
         put_back()
         return
@@ -312,7 +314,7 @@ def _selection_now(where):
     clipboard (the edit's own copy) goes back at once, no paste being under
     way; the edit's restore runs after it (edit_selection) and puts back the
     user's clipboard over it."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     try:
         selected, put_back = _copy_in(
             where, lambda: keyboard_output.send_copy_keystroke(_only_into(*where)))
@@ -607,7 +609,7 @@ def _copy_selection(where, beeps_on, message, ask=True):
     clipboard back), copied with Ctrl+C there only: Ctrl+C in a terminal
     switched to during the password check would stop the program running
     there. None, with the user told, when it couldn't be copied."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     copy_sent = []
 
     def send_copy():
@@ -637,7 +639,7 @@ def _copy_in(where, send_copy, message=None, ask=True):
     they make being on the primary selection tells a selection from a copied
     line, and the cursor is put back where it can be (_put_cursor_back).
     Esc on *message* stops the cursor going back."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     if (where[0] or "").lower() not in KDE_EDITOR_CLASSES_LOWER:
         return clipboard.copy_selection(send_copy)
     selected = focused_window.has_selection() if ask else None

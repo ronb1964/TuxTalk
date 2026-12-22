@@ -26,7 +26,8 @@ HOME = "/home/archer"
 def report(monkeypatch, tmp_path):
     """build() on a made-up computer: settings, a log, and facts that answer
     without asking the real system."""
-    from tuxtalk import config, desktop_detect, keyboard_layout, recommend, secure_input
+    from tuxtalk import config, desktop_detect, recommend, secure_input
+    from tuxtalk.output import keyboard_layout
     from tuxtalk.install import installation
     from tuxtalk import uinput_helper
     monkeypatch.setattr(config, "load_config", lambda: Settings(model="parakeet-v3"))
@@ -73,7 +74,7 @@ def test_the_report_says_how_many_keyboards_the_helper_reads(report, monkeypatch
 
 def test_the_report_names_the_keyboard_options(report, monkeypatch):
     """They decide what Right Alt does, so a typing problem can hang on them."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
     monkeypatch.setattr(keyboard_layout, "active_layout",
                         lambda: ("de", "nodeadkeys", "compose:ralt"))
     assert "Keyboard layout: de (nodeadkeys), options compose:ralt" in report().text
@@ -137,7 +138,7 @@ def test_the_real_name_goes_from_the_settings_and_log(report, monkeypatch):
 
 
 def test_a_fact_that_cant_be_read_doesnt_stop_the_rest(report, monkeypatch):
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     def broken():
         raise OSError("no layout")
@@ -473,7 +474,7 @@ def test_the_report_leaves_out_what_was_dictated(said_log):
 
 
 def test_no_words_shown_copied_or_saved(said_log, window, monkeypatch, tmp_path):
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     copied = []
     monkeypatch.setattr(clipboard, "copy_text", lambda text: copied.append(text) or True)
     win = window(None)          # the real report, from the log above

@@ -37,7 +37,7 @@ def test_a_background_portal_that_never_answers_gives_up(monkeypatch):
     """Preferences' Apply must not wait forever for a portal that takes the
     request and never sends its Response."""
     import threading
-    from tuxtalk import portal_common as pc
+    from tuxtalk.output import portal_common as pc
 
     class SilentBus:
         def __init__(self):

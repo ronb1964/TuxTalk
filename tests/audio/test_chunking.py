@@ -14,7 +14,7 @@ from tuxtalk import focused_window
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
-from tuxtalk import keyboard_output, output_backends
+from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import recording as capture
@@ -926,7 +926,7 @@ def test_a_correction_presses_no_backspace_in_a_document_clicked_into_meanwhile(
         corrected_in_another_document, monkeypatch, keyboard):
     """The same on TuxTalk's own keyboard, with the click during the
     password-field question before the backspaces."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     focus, typed, _, trimmed, ai = corrected_in_another_document
     corrected = []
     monkeypatch.setattr(ai, "correct", lambda text: corrected.append(1) or FakeAI.correct(ai, text))

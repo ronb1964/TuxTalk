@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import keyboard_layout
+from tuxtalk.output import keyboard_layout
 from tuxtalk.prefs import prefs as P
 from tuxtalk.prefs.prefs import PreferencesWindow
 from tuxtalk.prefs.dictation import DictationTab

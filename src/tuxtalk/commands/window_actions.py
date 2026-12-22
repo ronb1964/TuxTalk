@@ -26,8 +26,9 @@ import dbus
 from tuxtalk.apps import app_focus, app_match
 from tuxtalk.audio import beeps
 from . import command_notices
-from tuxtalk import (compositor_ipc, desktop_detect, focused_window, keyboard_output, kwin_windows,
-                     notices, tiling_windows, x11_windows)
+from tuxtalk import (compositor_ipc, desktop_detect, focused_window, kwin_windows, notices,
+                     tiling_windows, x11_windows)
+from tuxtalk.output import keyboard_output
 from tuxtalk.audio.beeps import READY_BEEP
 from .command_phrases import WindowRequest
 from tuxtalk.i18n import tr

@@ -10,8 +10,8 @@ import pytest
 from tuxtalk.commands import edit_notices
 from tuxtalk import pipeline
 from tuxtalk import type_at_pause
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import recording_state as rs
 from tuxtalk.commands.voice_edit_rules import spoken_edit
 from tuxtalk import live_settings as live
@@ -20,7 +20,7 @@ from tuxtalk import notices
 from tuxtalk import delivery
 from tuxtalk.commands import voice_edit
 from tuxtalk import focused_window
-from tuxtalk import clipboard
+from tuxtalk.output import clipboard
 from voice_edit_rig import FakeBoard, fake_edit_world
 
 # The real one, before a test's fake world replaces it.
@@ -117,7 +117,7 @@ def test_select_keys_that_never_went_out_leave_the_dictation_to_undo(
     couldn't reach it. The same when the claim, made once, is made again
     after a wait for a held key and refused then. Keys that stopped partway
     did change what's there."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     pressed, edits, problems = editing
     claims = []
 
@@ -362,7 +362,8 @@ def test_edit_that_selects_nothing_in_a_window_switched_to_before_the_keys(editi
     """A click into a second KWrite document between "edit that" and its
     select keys: Shift+Left there would select as many characters of that
     document's text, and the rewrite would replace them."""
-    from tuxtalk import focused_window, virtual_keyboard
+    from tuxtalk import focused_window
+    from tuxtalk.output import virtual_keyboard
     pressed, edits, problems = editing
     first, second = ("org.kde.kwrite", ("tray", "{first}")), ("org.kde.kwrite", ("tray", "{second}"))
     now = {"look": first}

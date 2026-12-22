@@ -56,7 +56,7 @@ def test_only_a_uinput_device_counts_as_made_by_a_program(tmp_path):
 
 def test_the_helper_knows_the_name_tuxtalk_types_with():
     """The helper runs as root on its own and can't import TuxTalk."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     assert hh.OWN_KEYBOARD_NAME == virtual_keyboard.NAME
 
 

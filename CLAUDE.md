@@ -232,8 +232,8 @@ updated, and how to say how TuxTalk is made.
 
 Since 0.18 every key TuxTalk presses (typed text, Enter, Ctrl+V, backspaces,
 select and move) goes through one uinput keyboard the dictation service makes
-when it starts (`src/tuxtalk/virtual_keyboard.py`). There is no ydotool or
-ydotoold any more; `keyboard_layout.py` works out the keys for the active
+when it starts (`src/tuxtalk/output/virtual_keyboard.py`). There is no ydotool or
+ydotoold any more; `output/keyboard_layout.py` works out the keys for the active
 layout, US included. TuxTalk's hotkey reader and the installed hotkey helper
 skip it by its name (`virtual_keyboard.NAME`, the helper's
 `OWN_KEYBOARD_NAME`), so neither grabs or listens to it; since 1.13 they read

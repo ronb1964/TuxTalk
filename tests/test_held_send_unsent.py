@@ -455,7 +455,7 @@ def helper_keyboard(monkeypatch):
 def test_the_last_check_never_waits_on_the_helper(helper_keyboard, state, refused):
     """Made with TuxTalk's keyboard held: asking the helper (a reconnect,
     up to a second) let a window switch in after the window check."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     helper, pumps = helper_keyboard
     if state.startswith("connected"):
         helper.sock = object()

@@ -244,7 +244,7 @@ def os_name():
 
 def layout_text():
     """The keyboard layout in use, for the report."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
     found = keyboard_layout.active_layout()
     if not found:
         return None

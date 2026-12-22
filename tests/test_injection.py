@@ -18,8 +18,8 @@ import pytest
 from tuxtalk import focused_window
 from tuxtalk import delivery
 from tuxtalk.commands import voice_commands
-from tuxtalk import keyboard_layout
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_layout
+from tuxtalk.output import keyboard_output
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
@@ -79,7 +79,7 @@ def wayland(monkeypatch):
 @pytest.fixture
 def no_keyboard(monkeypatch):
     """TuxTalk couldn't make its virtual keyboard (no access to /dev/uinput)."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
 
 
@@ -175,7 +175,7 @@ def _paste_on_gnome(monkeypatch, enabled=(), copyq=False, marks=True, gpaste=Fal
     wl-copy that can or can't mark it. (what wl-copy was given,
     what the extension was)."""
     from desktop_fakes import FakeGPaste, FakeShell
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     monkeypatch.setattr("tuxtalk.gnome_extensions.read_enabled_extensions",
                         lambda timeout=None: None if enabled is None else list(enabled))
     monkeypatch.setattr("tuxtalk.apps.running_programs.is_running",
@@ -264,7 +264,7 @@ def test_a_wl_copy_that_stops_reading_doesnt_hold_up_the_dictation(monkeypatch):
     monkeypatch.setattr(keyboard_output, "WL_COPY_READY_TIMEOUT_S", 0.2)
     # Asked of wl-copy once a minute, through the same Popen: run alone, the
     # test's stand-in answered that too.
-    monkeypatch.setattr("tuxtalk.clipboard._sensitive_supported", lambda: True)
+    monkeypatch.setattr("tuxtalk.output.clipboard._sensitive_supported", lambda: True)
     proc = subprocess.Popen(["sleep", "30"], stdin=subprocess.PIPE,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: proc)
@@ -403,7 +403,7 @@ def test_type_text_reports_failure_when_the_shift_enter_key_fails(monkeypatch):
     monkeypatch.setattr(keyboard_output, "type_text_raw", lambda t: True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: False)
 
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     with pytest.raises(virtual_keyboard.StoppedPartway):     # "hello" is in
         keyboard_output.type_text("hello§SHIFT_ENTER§world")
 
@@ -643,7 +643,7 @@ def test_a_stalled_wtype_is_killed_and_reported(monkeypatch):
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     # No access to /dev/uinput: wtype is the way left to type.
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
 
     killed = []
@@ -673,7 +673,7 @@ def test_a_stalled_wtype_is_killed_and_reported(monkeypatch):
 def test_a_failed_wtype_says_whether_it_may_have_typed(monkeypatch, stderr, partway):
     """A wtype that typed part and then failed said nothing went in, and the
     user typed it all again; one the desktop refuses outright typed nothing."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
@@ -693,7 +693,7 @@ def test_a_failed_wtype_says_whether_it_may_have_typed(monkeypatch, stderr, part
 
 def test_what_a_failed_wtype_says_about_a_letter_stays_out_of_the_log(monkeypatch, caplog):
     """wtype's own error may quote the dictated character it stopped at."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
@@ -723,7 +723,8 @@ def test_fix_a_word_keeps_to_no_clipboard(monkeypatch, tmp_path):
     """Fix a Word types its fix in a process of its own, which never read
     the setting (release review, Claude): it does now, from the settings file."""
     import json
-    from tuxtalk import config, fix_word_dialog, virtual_keyboard
+    from tuxtalk import config, fix_word_dialog
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(live, "no_clipboard", False)
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(injection_mode="type_only"))
     monkeypatch.setattr(virtual_keyboard, "start", lambda: None)

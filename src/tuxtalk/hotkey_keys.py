@@ -55,7 +55,7 @@ def keycode_from_name(name: str) -> int | None:
         # The key that types the letter, which is the one KDE, GNOME and COSMIC
         # hold back for us (they match shortcuts by letter): on a German
         # keyboard Ctrl+Alt+Y is the key US keyboards have Z on.
-        from .keyboard_layout import shortcut_keycode
+        from tuxtalk.output.keyboard_layout import shortcut_keycode
         return shortcut_keycode(n.lower())
     return None  # Unknown key name - don't activate
 

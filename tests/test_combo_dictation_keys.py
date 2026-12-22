@@ -12,8 +12,9 @@ from evdev import ecodes
 
 from conftest import KeyEvent
 from hotkey_loop_fakes import Cfg
-from tuxtalk import (combo_keys, hotkey_keys, hotkeys, keyboard_grab, keyboard_layout,
-                     modifier_hotkeys, notices, recording)
+from tuxtalk import (combo_keys, hotkey_keys, hotkeys, keyboard_grab, modifier_hotkeys, notices,
+                     recording)
+from tuxtalk.output import keyboard_layout
 from tuxtalk import compose_key, noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs

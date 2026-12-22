@@ -33,7 +33,7 @@ from .hotkey_helper import (DEFAULT_SEAT_FILE, SYS_CHAR_DIR, UDEV_DATA_DIR, made
                             read_active_uid, udev_seat)
 from .keyboard_devices import has_letter_keys, is_pointer
 from .logger import setup_logger
-from .virtual_keyboard import NAME as VIRTUAL_KEYBOARD_NAME
+from tuxtalk.output.virtual_keyboard import NAME as VIRTUAL_KEYBOARD_NAME
 
 logger = setup_logger(__name__)
 

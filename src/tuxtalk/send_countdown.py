@@ -39,7 +39,8 @@ onto the dictation.
 """
 import threading
 
-from . import focused_window, keyboard_output, modifier_hotkeys, virtual_keyboard
+from . import focused_window, modifier_hotkeys
+from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.text import sentence_fit
 from . import live_settings as live
 from .i18n import tr

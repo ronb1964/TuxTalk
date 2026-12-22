@@ -5,8 +5,8 @@ import pytest
 from tuxtalk.commands import voice_navigation as nav
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import notices
 from tuxtalk.commands import voice_commands
 from tuxtalk import delivery
@@ -222,7 +222,7 @@ def test_a_voice_command_presses_nothing_once_another_window_has_the_focus(
     """Said in KWrite, but the user clicked into Konsole before the keys
     went out (a Right Ctrl dictation key still held): the keys went into the
     terminal."""
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     looks = iter([("org.kde.kwrite", ("tray", "{1}"))])
     monkeypatch.setattr(focused_window, "look",
                         lambda: next(looks, ("org.kde.konsole", ("tray", "{2}"))))
@@ -439,7 +439,7 @@ def test_delete_everything_elsewhere_still_selects_all_and_deletes(dictation):
 def test_delete_everything_stopped_partway_forgets_the_last_dictation(dictation, monkeypatch):
     """Its Backspace went down and the keyboard failed before the release:
     the box may be empty, and undo still counted back over the dictation."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
 
     def stopped():
         raise virtual_keyboard.StoppedPartway("delete")

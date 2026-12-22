@@ -11,8 +11,9 @@ import numpy as np
 import pytest
 from voice_edit_rig import fake_edit_world
 
-from tuxtalk import clipboard as cb
-from tuxtalk import atspi_helper, focused_window, keyboard_output, output_backends
+from tuxtalk.output import clipboard as cb
+from tuxtalk import atspi_helper, focused_window
+from tuxtalk.output import keyboard_output, backends as output_backends
 from tuxtalk.commands import voice_edit
 from tuxtalk import recording_state as rs
 

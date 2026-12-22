@@ -6,8 +6,8 @@ from evdev import ecodes
 
 from conftest import CHAT_WINDOW, QueuedWorker, esc
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
-from tuxtalk import (after_words, delivery, dictation_worker, keyboard_output,
-                     send_countdown, type_at_pause)
+from tuxtalk import after_words, delivery, dictation_worker, send_countdown, type_at_pause
+from tuxtalk.output import keyboard_output
 from tuxtalk import recording_state as rs
 
 
@@ -123,7 +123,7 @@ def test_esc_partway_through_a_dictation_brings_no_paste_it_notice(monkeypatch):
 def test_esc_before_the_first_key_keeps_what_undo_knows(monkeypatch):
     """The dictation before is still in the app as it was: "delete last
     sentence" must still find it."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(rs.state, "last_inserted_text", "Meet at noon. ")
     outcome = delivery._delivery_stopped(virtual_keyboard.GaveUp("cancelled"), typed_some=False)
     assert outcome == "cancelled" and rs.state.last_inserted_text == "Meet at noon. "
@@ -132,7 +132,7 @@ def test_esc_before_the_first_key_keeps_what_undo_knows(monkeypatch):
 def test_a_line_typed_through_wtype_counts_as_typed(monkeypatch):
     """Esc before the next line after one went in through wtype is partway,
     not "nothing typed": that line is in the app."""
-    from tuxtalk import keyboard_layout
+    from tuxtalk.output import keyboard_layout
 
     def no_layout(text):
         raise OSError("no libxkbcommon")
@@ -177,7 +177,8 @@ def test_esc_before_the_first_key_keeps_the_window_undo_goes_to(monkeypatch):
     """Dictated into one app, then Esc on the next in another before its
     first key: undo of the first must still point at the first app, not
     reach into the second (deliver_text takes the window early)."""
-    from tuxtalk import focused_window, virtual_keyboard
+    from tuxtalk import focused_window
+    from tuxtalk.output import virtual_keyboard
     monkeypatch.setattr(focused_window, "destination", lambda: None)
     monkeypatch.setattr(rs.state, "last_inserted_window", "kwrite")
     monkeypatch.setattr(rs.state, "last_inserted_where", ("kwrite", 7))

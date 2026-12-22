@@ -20,7 +20,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import delivery
 from tuxtalk import engine
 from tuxtalk import live_settings as live
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 from tuxtalk import dictation_text
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 

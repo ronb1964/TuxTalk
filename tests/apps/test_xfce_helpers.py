@@ -419,7 +419,8 @@ def test_a_web_search_goes_into_the_browser_xfce_starts(xdg, monkeypatch):
     tab once its window has the focus."""
     from conftest import FakeClock
     from tuxtalk.apps import app_focus
-    from tuxtalk import focused_window, keyboard_output
+    from tuxtalk import focused_window
+    from tuxtalk.output import keyboard_output
     from tuxtalk.commands import web_commands
     from tuxtalk.commands.command_phrases import SearchRequest
     menu = [MenuEntry(WEB, "xfce-open --launch WebBrowser %u"),

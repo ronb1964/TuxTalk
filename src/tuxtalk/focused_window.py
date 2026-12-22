@@ -223,7 +223,7 @@ def claim_into(window, now=None):
     *window*, a look taken earlier: GaveUp("moved") when another window is
     known to have the focus *now* (a look, else one taken here), right
     before they go out."""
-    from . import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     if changed(window, look() if now is None else now):
         logger.info("Not typed: another window has the focus now")
         raise virtual_keyboard.GaveUp("moved")

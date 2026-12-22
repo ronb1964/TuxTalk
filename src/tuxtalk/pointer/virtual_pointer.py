@@ -7,7 +7,7 @@ desktop maps that range onto the whole desktop. A mouse reports only
 movement, which the desktop speeds up and bends, so a pointer moved that way
 never lands exactly; a tablet does, on KDE, GNOME, COSMIC and X11.
 
-Like the keyboard (virtual_keyboard.py) it is made the first time it is
+Like the keyboard (output/virtual_keyboard.py) it is made the first time it is
 needed, so a computer that never uses the mouse by voice gets no extra
 device, and it needs only /dev/uinput access.
 """
@@ -16,7 +16,7 @@ import time
 
 from tuxtalk import modifier_hotkeys
 from tuxtalk.logger import setup_logger
-from tuxtalk.virtual_keyboard import GaveUp, write_only_device
+from tuxtalk.output.virtual_keyboard import GaveUp, write_only_device
 
 logger = setup_logger(__name__)
 

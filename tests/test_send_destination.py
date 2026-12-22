@@ -26,8 +26,8 @@ from tuxtalk import noted_keys
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_grab
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import notices as service_notices
@@ -550,7 +550,7 @@ def test_a_click_while_the_mark_is_put_on_the_clipboard_keeps_it_out_of_the_othe
     """The held period for the first Brave window is pasted. The window was
     checked before wl-copy set the clipboard, the user clicked into the
     other one meanwhile, and Ctrl+V put the period there."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     focus, _, _, _ = chat
     monkeypatch.setattr(delivery, "deliver_text", DELIVER_TEXT)
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
@@ -1123,7 +1123,7 @@ def test_an_enter_the_keyboard_failed_to_press_says_so(chat, keyboard):
 def edit_that(chat, monkeypatch):
     """Voice editing on, with the selection and the AI faked: "edit that,
     ..." rewrites what was typed, in the window that has the focus."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
 
     class Engine:
         def is_ready(self):

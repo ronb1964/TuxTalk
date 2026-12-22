@@ -1,7 +1,7 @@
 """
 Type text correctly on any keyboard layout.
 
-TuxTalk's virtual keyboard (virtual_keyboard.py) sends key positions, and the
+TuxTalk's virtual keyboard (output/virtual_keyboard.py) sends key positions, and the
 compositor reads them with the user's real layout. Sending the US position
 for every letter, as ydotool's `type` did, turns "my keyboard is lazy" into
 "mz kezboard is layz" on a Swiss German (QWERTZ) keyboard, moves punctuation
@@ -54,10 +54,11 @@ import shutil
 import subprocess
 import unicodedata
 
-from . import compositor_ipc, desktop_detect, gsettings, sway_config, virtual_keyboard
+from tuxtalk import compositor_ipc, desktop_detect, gsettings, sway_config
+from . import virtual_keyboard
 from tuxtalk.apps import running_programs
 from tuxtalk.commands.key_commands import US_LETTER_KEYS
-from .logger import FailureNotes, setup_logger
+from tuxtalk.logger import FailureNotes, setup_logger
 
 logger = setup_logger(__name__)
 _failures = FailureNotes()      # checks that run before every typed chunk
@@ -363,7 +364,7 @@ def _kde_layouts():
     """([(layout, variant)], active index) from KDE's keyboard daemon, each
     call limited to 2 s like the other lookups here: it's asked before
     typing, and a proxy's own look at the object has no limit at all."""
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
 
     def ask(method):
         return dbus_calls.session().call_blocking(

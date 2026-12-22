@@ -921,7 +921,7 @@ class _Level3Watch:
         return found if agreed else None
 
     def _read(self) -> None:
-        from .keyboard_layout import active_layout, level3_keys
+        from tuxtalk.output.keyboard_layout import active_layout, level3_keys
         try:
             found = (level3_keys(), active_layout())
             with self.found_lock:
@@ -974,7 +974,7 @@ def _use_combos(cfg: Settings, combos, level3=None) -> None:
     option set later or a restored backup can bring one in."""
     global _said_typing_keys
     if level3 is None:
-        from .keyboard_layout import level3_keys
+        from tuxtalk.output.keyboard_layout import level3_keys
         level3 = level3_keys()
     dead = {combo.code for combo in _combo_presses.use(combos, level3)}
     if not dead:

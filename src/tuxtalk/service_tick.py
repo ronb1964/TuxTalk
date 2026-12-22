@@ -6,20 +6,22 @@ Power Saving is on, and picks up settings changed in Preferences without a
 restart."""
 import time
 
-from . import (
+from tuxtalk.output import (
     clipboard,
+    keyboard_output,
+    x11_clipboard,
+)
+from . import (
     dictation_worker,
     engine,
     failed_dictations,
     hotkey_keys,
     keyboard_grab,
-    keyboard_output,
     live_text,
     pipeline,
     recording,
     service_signals,
     settings_schema,
-    x11_clipboard,
 )
 from tuxtalk.sound import microphones
 from tuxtalk.pointer import (

@@ -9,11 +9,11 @@ Mid-sentence "press tab" still types a tab character (text/normalize.py).
 import numpy as np
 import pytest
 
-from tuxtalk import libei_ctypes
+from tuxtalk.output import libei_ctypes
 from tuxtalk import after_words, pipeline
 from tuxtalk import engine
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import recording_state as rs
 from tuxtalk.commands.key_commands import split_key_command
 from tuxtalk import live_settings as live

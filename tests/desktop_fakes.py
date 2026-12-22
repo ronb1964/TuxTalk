@@ -415,7 +415,7 @@ def no_clipboard_history(monkeypatch):
     monkeypatch.setattr("tuxtalk.apps.running_programs.is_running", lambda _name: False)
     # Cached for the whole run, and asked of the real wl-copy: a test that
     # left it False would turn the guard off for every test after it.
-    monkeypatch.setattr("tuxtalk.clipboard._sensitive_supported", lambda: True)
+    monkeypatch.setattr("tuxtalk.output.clipboard._sensitive_supported", lambda: True)
 
 
 @pytest.fixture

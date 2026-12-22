@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from tuxtalk import libei_ctypes as L
+from tuxtalk.output import libei_ctypes as L
 
 
 def test_keycode_map_covers_punctuated_output():
@@ -193,7 +193,7 @@ class _LifecycleEi(_FakeEi):
 
 def test_each_session_frees_its_context_and_device(monkeypatch):
     """Otherwise every dictation leaks a libei context and a device reference."""
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output.backends import LibeiOutputBackend
     r, w = os.pipe()
     os.write(w, b"x")                   # readable, so the select returns at once
     fake = _LifecycleEi(r)

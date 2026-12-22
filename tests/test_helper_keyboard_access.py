@@ -262,7 +262,7 @@ def test_a_keyboard_that_cant_be_opened_is_named_in_the_log_once(nodes, tmp_path
 
 def test_tuxtalks_own_keyboard_is_never_named(nodes, tmp_path, caplog, monkeypatch):
     """The keyboard TuxTalk types with isn't one it reads."""
-    from tuxtalk.virtual_keyboard import NAME
+    from tuxtalk.output.virtual_keyboard import NAME
     monkeypatch.setattr(access, "_out_of_reach", set())
     make, _scan, _udev = nodes
     make("event9", 0o000)

@@ -31,10 +31,10 @@ is for.
   `shortcuts/cosmic_hotkeys.py`, `shortcuts/tiling_hotkeys.py` for Hyprland and Sway,
   `shortcuts/x11_hotkeys.py`) and the first-run test
   (`hotkey_test_dialog.py`).
-- **Typing and the virtual keyboard:** `virtual_keyboard.py`, with
-  `keyboard_layout.py` (which keys to press for the layout), `keyboard_output.py`
+- **Typing and the virtual keyboard:** `output/virtual_keyboard.py`, with
+  `output/keyboard_layout.py` (which keys to press for the layout), `output/keyboard_output.py`
   (typing and pasting), `delivery.py` (a finished dictation into the window) and
-  `clipboard.py`.
+  `output/clipboard.py`.
 - **Speech engines:** `engine.py`, with `parakeet_engine.py`, `parakeet_gpu.py`,
   `parakeet_ultra.py` (the Parakeet download), `whisper_vulkan.py` (the Vulkan
   engine), `model_helper.py` (loading the models, and the windows that download

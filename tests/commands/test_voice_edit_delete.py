@@ -2,7 +2,7 @@
 count on afterwards (voice_edit._press_delete)."""
 import pytest
 
-from tuxtalk import keyboard_output, virtual_keyboard
+from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.commands import voice_edit
 from tuxtalk import recording_state as rs
 

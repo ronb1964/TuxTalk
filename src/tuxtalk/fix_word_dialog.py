@@ -34,11 +34,11 @@ _active_dialog = None
 def show_fix_word_dialog(index=0, copy_text=None):
     """Open the window on recent dictation *index* (0 = newest).
 
-    *copy_text* puts a string on the clipboard; by default clipboard.py's
+    *copy_text* puts a string on the clipboard; by default output/clipboard.py's
     Wayland-safe copier, which works from the tray and from Preferences.
     """
     if copy_text is None:
-        from .clipboard import copy_text
+        from tuxtalk.output.clipboard import copy_text
     global _active_dialog
     entries = get_entries()
     if _active_dialog is not None:
@@ -396,7 +396,7 @@ def fix_in_text(typed, fix, window, where=None):
     follow each other at the typing delay.
     Never in a terminal, where Shift+Left selects nothing, nor a password
     field. True if done."""
-    from . import keyboard_output, output_backends, virtual_keyboard
+    from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
     start, end, replacement = fix
     time.sleep(_REFOCUS_S)
     if why := _not_here(window, where):
@@ -491,7 +491,7 @@ def _selection_now(words):
 
 def _read_primary_selection():
     """The primary selection as text, or None."""
-    from . import clipboard, keyboard_output
+    from tuxtalk.output import clipboard, keyboard_output
     if keyboard_output.is_wayland_session():
         return clipboard.read_primary()
     return Gtk.Clipboard.get(Gdk.SELECTION_PRIMARY).wait_for_text()
@@ -512,7 +512,7 @@ def main(argv=None):
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:
         logger.warning(f"Couldn't set up the window's icon, emoji or size: {e}")
-    from .clipboard import copy_text
+    from tuxtalk.output.clipboard import copy_text
     from .explain import place_over_active_window
     typed = window = where = None
     if len(argv) == 2 and argv[0] == "--in-place":
@@ -539,7 +539,7 @@ def main(argv=None):
         # now, the desktop has taken it on (and, on X11, given it the user's
         # layout) long before the window closes. The service sets the user's
         # typing speed in its own main(); this process has to read it.
-        from . import keyboard_output, virtual_keyboard
+        from tuxtalk.output import keyboard_output, virtual_keyboard
         from . import live_settings as live
         from .config import load_config
         cfg = load_config()

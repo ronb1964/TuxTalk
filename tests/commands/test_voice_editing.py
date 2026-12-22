@@ -8,12 +8,12 @@ import types
 import pytest
 
 from conftest import KeyEvent
-from tuxtalk import clipboard as cb
+from tuxtalk.output import clipboard as cb
 from tuxtalk import keyboard_grab, noted_keys
 from tuxtalk import keyboard_devices
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
-from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
+from tuxtalk.output.backends import VirtualKeyboardOutputBackend
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk import recording
 from tuxtalk import pipeline
@@ -376,7 +376,7 @@ def test_no_key_goes_to_a_window_switched_to_while_it_waited(edit_env, keyboard,
     now = {"look": first}
     monkeypatch.setattr(focused_window, "look", lambda: now["look"])
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.active_layout", lambda: ("us", "", ""))
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.active_layout", lambda: ("us", "", ""))
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
 
     def wait_while_held(destination=None):
@@ -397,7 +397,7 @@ def test_no_ctrl_c_goes_to_a_terminal_switched_to_during_the_password_check(edit
     kwrite, konsole = ("org.kde.kwrite", ("tray", "{kwrite}")), ("org.kde.konsole", ("tray", "{konsole}"))
     now = {"look": kwrite}
     monkeypatch.setattr(focused_window, "look", lambda: now["look"])
-    monkeypatch.setattr("tuxtalk.keyboard_layout.active_layout", lambda: ("us", "", ""))
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.active_layout", lambda: ("us", "", ""))
 
     def password_check(beeps):
         now["look"] = konsole                   # the click, while it was asked
@@ -452,7 +452,7 @@ def test_a_selection_changed_during_an_edit_done_in_code_doesnt_blame_the_ai(
         edit_env, monkeypatch):
     """"remove the commas" needs no AI, yet the notice for a selection
     changed meanwhile said "while the AI was working"."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     from tuxtalk.commands import edit_notices
     from tuxtalk import engine as speech_engine
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "remove the commas")
@@ -779,7 +779,7 @@ def injection(monkeypatch):
     monkeypatch.setattr(keyboard_output, "paste_text", lambda t: seen["pasted"].append(t) or True)
     monkeypatch.setattr(keyboard_output, "send_shift_enter", lambda: seen.__setitem__("shift_enter", seen["shift_enter"] + 1) or True)
 
-    from tuxtalk.output_backends import OutputBackend
+    from tuxtalk.output.backends import OutputBackend
 
     class Backend(OutputBackend):
         def type_text(self, t):
@@ -895,7 +895,7 @@ def test_exact_jobs_are_done_in_code_even_before_the_ai_is_ready(edit_env, monke
 def keys_sent(edit_env, monkeypatch):
     sent = []
     monkeypatch.setattr(keyboard_output, "send_keys", lambda keys, what="", **kw: sent.append(list(keys)) or True)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.active_layout", lambda: ("us", "", ""))
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.active_layout", lambda: ("us", "", ""))
     return sent
 
 
@@ -993,7 +993,7 @@ def test_esc_while_a_delete_or_bold_waits_presses_nothing(edit_env, keyboard, mo
     problems = []
     monkeypatch.setattr(focused_window, "look", lambda: where)
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: focused)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.active_layout", lambda: ("us", "", ""))
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.active_layout", lambda: ("us", "", ""))
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: problems.append(kind))
 
@@ -1041,7 +1041,7 @@ def test_on_x11_the_selection_is_edited_as_on_wayland(edit_env, monkeypatch):
     selection (#52, Xfce); the reading itself is test_x11_clipboard's."""
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: False)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
-    from tuxtalk import x11_clipboard
+    from tuxtalk.output import x11_clipboard
     assert cb._selection_board() is x11_clipboard.X11Selection
     run_edit()
     assert edit_env["typed"] and edit_env["notices"] == []

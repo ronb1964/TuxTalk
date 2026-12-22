@@ -566,9 +566,9 @@ class TranscribeWindow:
     # --- copy and save --------------------------------------------------------------------
 
     def _on_copy(self, _button):
-        # clipboard.py's copy outlives this window, which is a process of
+        # output/clipboard.py's copy outlives this window, which is a process of
         # its own: GTK's alone went with it where no clipboard manager runs.
-        from .clipboard import copy_text
+        from tuxtalk.output.clipboard import copy_text
         buf = self.view.get_buffer()
         if not copy_text(buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)):
             self.status.set_text(tr("Couldn't copy it. Save it as text instead."))

@@ -1,6 +1,6 @@
 """The world around a voice edit, faked, for the voice editing tests
 (commands/test_voice_editing.py, test_spoken_edit.py)."""
-from tuxtalk import clipboard as cb
+from tuxtalk.output import clipboard as cb
 from tuxtalk import delivery, history
 from tuxtalk import engine as speech_engine
 from tuxtalk import live_settings as live

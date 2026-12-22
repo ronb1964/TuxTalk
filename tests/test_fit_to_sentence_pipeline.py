@@ -7,7 +7,8 @@ import types
 import pytest
 from typing_rig import dictate, fake_desktop
 
-from tuxtalk import delivery, focused_window, keyboard_output, pipeline
+from tuxtalk import delivery, focused_window, pipeline
+from tuxtalk.output import keyboard_output
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.text import language as text_language, word_cases

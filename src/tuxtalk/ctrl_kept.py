@@ -26,7 +26,7 @@ import time
 
 from evdev import ecodes
 
-from . import virtual_keyboard
+from tuxtalk.output import virtual_keyboard
 from .hotkey_keys import keys_down
 from .logger import setup_logger
 

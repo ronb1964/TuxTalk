@@ -17,11 +17,11 @@ import time
 
 import pytest
 
-from tuxtalk import clipboard as cb
+from tuxtalk.output import clipboard as cb
 from tuxtalk import gtk_loop
-from tuxtalk import keyboard_output
+from tuxtalk.output import keyboard_output
 from tuxtalk import live_settings as live
-from tuxtalk import x11_clipboard as x11
+from tuxtalk.output import x11_clipboard as x11
 
 # An app pasting now: prints (text, the password hint) as it reads them.
 _READ_CLIPBOARD = """
@@ -333,7 +333,7 @@ def test_a_copy_made_between_the_file_types_isnt_saved(board, monkeypatch):
 def test_the_read_is_forgotten_only_for_a_paste_key_that_goes_out(keyboard):
     """reads_from_now's place: after the last check lets the key go ahead,
     never for a key it stopped (the read would be forgotten for nothing)."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     order = []
 
     def refuse():
@@ -545,7 +545,7 @@ def test_gtk_too_busy_to_read_or_restore_is_logged(board, monkeypatch, caplog):
     """A GTK thread that doesn't get to the read or the restore in time:
     the restore is lost, and the log says why."""
     monkeypatch.setattr(x11, "READ_WAIT_S", 0.05)      # nothing pumps this thread's loop
-    with caplog.at_level("INFO", logger="tuxtalk.x11_clipboard"):
+    with caplog.at_level("INFO", logger="tuxtalk.output.x11_clipboard"):
         assert x11.X11Board.read() is cb.NOTHING
         assert x11.X11Board.put_back(cb.EMPTY, "dictated words") is False
     assert "Couldn't read the clipboard in time to restore it later" in caplog.text
@@ -695,7 +695,7 @@ def test_a_copy_made_after_an_app_froze_is_not_put_back_over(x11_only, caplog):
             except cb.ClipboardUnavailable:
                 return "couldn't use the clipboard"
             return "went on"
-        with _app_offering(_TEXT), caplog.at_level("INFO", logger="tuxtalk.x11_clipboard"):
+        with _app_offering(_TEXT), caplog.at_level("INFO", logger="tuxtalk.output.x11_clipboard"):
             assert _in_the_service(edit) == "couldn't use the clipboard"
         assert "Something was copied after the app that didn't answer" in caplog.text
         assert _what_it_read(_start_reading()) == repr(("copied meanwhile", None))

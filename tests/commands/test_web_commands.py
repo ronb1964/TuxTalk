@@ -11,7 +11,8 @@ import pytest
 from conftest import FakeClock
 from desktop_fakes import set_desktop
 from tuxtalk.apps import app_finder, app_focus, app_launcher
-from tuxtalk import focused_window, keyboard_layout, keyboard_output, screen_message, window_classes
+from tuxtalk import focused_window, screen_message, window_classes
+from tuxtalk.output import keyboard_layout, keyboard_output
 from tuxtalk.commands import voice_actions, web_commands
 from tuxtalk.apps.app_finder import AppEntry
 from tuxtalk.commands.command_phrases import AddressRequest, SearchRequest
@@ -421,7 +422,7 @@ def test_an_address_the_layout_cant_type_is_pasted_whole(at_firefox, typed, monk
 def test_a_partial_address_typed_before_the_focus_moved_says_so(at_firefox, keyboard, floated,
                                                                 monkeypatch):
     """The keyboard stopped partway through the address: no Enter after it."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
 
     def stopped_partway(text):
         raise virtual_keyboard.StoppedPartway("5 chars", "moved")

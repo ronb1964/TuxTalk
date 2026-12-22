@@ -68,7 +68,7 @@ def x_grab(qt_sequence):
     """(X keycode, modifier mask) for a key from keys_to_claim ("Shift+F8")."""
     from evdev import ecodes
 
-    from tuxtalk.keyboard_layout import shortcut_keycode
+    from tuxtalk.output.keyboard_layout import shortcut_keycode
 
     *mods, key = qt_sequence.split("+")
     mask = 0

@@ -77,7 +77,7 @@ def typing_modifiers() -> frozenset:
     """The combo modifiers that type characters on the active layout
     (hotkey_keys.typing_modifiers)."""
     from tuxtalk import hotkey_keys
-    from tuxtalk.keyboard_layout import level3_keys
+    from tuxtalk.output.keyboard_layout import level3_keys
     return hotkey_keys.typing_modifiers(level3_keys())
 
 

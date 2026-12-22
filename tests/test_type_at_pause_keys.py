@@ -6,7 +6,8 @@ fake inject_text, which wouldn't see the keys come out in another order."""
 import pytest
 from evdev import ecodes
 
-from tuxtalk import delivery, focused_window, history, keyboard_output
+from tuxtalk import delivery, focused_window, history
+from tuxtalk.output import keyboard_output
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from type_at_pause_rig import frames_of, speech, type_chunk
@@ -40,7 +41,7 @@ def kwrite(monkeypatch, keyboard):
     monkeypatch.setattr(keyboard_output, "text_around_cursor",
                         lambda cancelled=None, for_dictation=False: None)
     monkeypatch.setattr("tuxtalk.atspi_helper.focused_is_password", lambda *a, **k: False)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.input_method_in_use", lambda: False)
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.input_method_in_use", lambda: False)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)

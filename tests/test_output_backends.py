@@ -7,8 +7,8 @@ import os
 
 import pytest
 from tuxtalk import recording_state as rs
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk.commands import voice_commands
 from tuxtalk import delivery
 
@@ -35,7 +35,7 @@ class _FakeSessionBase:
 
 
 def test_virtual_keyboard_backend_delegates_to_type_text(monkeypatch):
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     calls = []
     monkeypatch.setattr(keyboard_output, "type_text", lambda t: calls.append(t) or True)
     assert VirtualKeyboardOutputBackend().type_text("hello") is True
@@ -44,7 +44,7 @@ def test_virtual_keyboard_backend_delegates_to_type_text(monkeypatch):
 
 def test_libei_backend_returns_false_when_handshake_fails(monkeypatch):
     # type_text must never raise — it returns False so the caller can notify.
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output.backends import LibeiOutputBackend
     b = LibeiOutputBackend()
     monkeypatch.setattr(b, "_run_handshake", lambda: (None, None))
     assert b.type_text("hi") is False
@@ -53,8 +53,8 @@ def test_libei_backend_returns_false_when_handshake_fails(monkeypatch):
 def test_libei_backend_types_via_fresh_session(monkeypatch):
     # A fresh RemoteDesktop/EIS session per call: handshake -> LibeiSession ->
     # pump_until_ready -> type_string, then the session is closed.
-    import tuxtalk.libei_ctypes as libei_ctypes
-    from tuxtalk.output_backends import LibeiOutputBackend
+    import tuxtalk.output.libei_ctypes as libei_ctypes
+    from tuxtalk.output.backends import LibeiOutputBackend
     b = LibeiOutputBackend()
     typed = []
     closed = []
@@ -82,7 +82,7 @@ def test_save_token_creates_missing_data_dir(tmp_path, monkeypatch):
     # _save_token can't create it, the RemoteDesktop restore token never
     # persists and GNOME re-prompts "Allow remote interaction?" on every single
     # dictation. It must create its parent dir like every other data-dir writer.
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output.backends import LibeiOutputBackend
     b = LibeiOutputBackend()
     token_path = tmp_path / "TuxTalk" / "remote_desktop_token"  # parent missing
     monkeypatch.setattr(b, "_token_path", lambda: str(token_path))
@@ -99,7 +99,7 @@ def test_the_restore_token_is_readable_by_its_user_only(tmp_path, monkeypatch):
     Written with the usual umask it was readable by every user of the
     computer, and a token saved that way before stays so until replaced."""
     import os
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output.backends import LibeiOutputBackend
     b = LibeiOutputBackend()
     token_path = tmp_path / "remote_desktop_token"
     token_path.write_text("old-token")
@@ -128,7 +128,7 @@ def test_output_backend_accessor_returns_the_virtual_keyboard_on_host(monkeypatc
 # /dev/uinput), so calling it directly would silently fail there.
 
 def test_virtual_keyboard_backend_select_all_delete_delegates(monkeypatch):
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     calls = []
     monkeypatch.setattr(keyboard_output, "send_select_all_delete", lambda: calls.append("clear") or True)
     assert VirtualKeyboardOutputBackend().select_all_delete() is True
@@ -136,7 +136,7 @@ def test_virtual_keyboard_backend_select_all_delete_delegates(monkeypatch):
 
 
 def test_virtual_keyboard_backend_backspaces_delegates(monkeypatch):
-    from tuxtalk.output_backends import VirtualKeyboardOutputBackend
+    from tuxtalk.output.backends import VirtualKeyboardOutputBackend
     calls = []
     monkeypatch.setattr(keyboard_output, "send_backspaces", lambda n: calls.append(n) or True)
     assert VirtualKeyboardOutputBackend().backspaces(5) is True
@@ -144,8 +144,8 @@ def test_virtual_keyboard_backend_backspaces_delegates(monkeypatch):
 
 
 def test_libei_backend_select_all_delete_via_fresh_session(monkeypatch):
-    import tuxtalk.libei_ctypes as libei_ctypes
-    from tuxtalk.output_backends import LibeiOutputBackend
+    import tuxtalk.output.libei_ctypes as libei_ctypes
+    from tuxtalk.output.backends import LibeiOutputBackend
     b = LibeiOutputBackend()
     called, closed = [], []
 
@@ -167,8 +167,8 @@ def test_libei_backend_select_all_delete_via_fresh_session(monkeypatch):
 
 
 def test_libei_backend_backspaces_via_fresh_session(monkeypatch):
-    import tuxtalk.libei_ctypes as libei_ctypes
-    from tuxtalk.output_backends import LibeiOutputBackend
+    import tuxtalk.output.libei_ctypes as libei_ctypes
+    from tuxtalk.output.backends import LibeiOutputBackend
     b = LibeiOutputBackend()
     got, closed = [], []
 
@@ -235,7 +235,7 @@ def test_flatpak_electron_app_types_via_libei_not_the_virtual_keyboard(monkeypat
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "Claude")
     monkeypatch.setattr(focused_window, "look", lambda: ("Claude", None))
     typed = []
-    from tuxtalk.output_backends import OutputBackend
+    from tuxtalk.output.backends import OutputBackend
 
     class FakeBackend(OutputBackend):
         def type_text(self, t):
@@ -299,8 +299,8 @@ def _handshake_in_a_thread(backend, seconds=10):
 def test_an_error_inside_a_portal_answer_ends_the_handshake(monkeypatch):
     """A failure inside a response callback must end the handshake, not leave
     the dictation thread waiting forever."""
-    from tuxtalk import portal_common as pc
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output import portal_common as pc
+    from tuxtalk.output.backends import LibeiOutputBackend
     bus = _PortalBus({"CreateSession": (0, {})})        # no session_handle in it
     monkeypatch.setattr(pc, "session_bus", lambda: bus)
     b = LibeiOutputBackend()
@@ -311,8 +311,8 @@ def test_an_error_inside_a_portal_answer_ends_the_handshake(monkeypatch):
 
 def test_a_portal_that_never_answers_times_out(monkeypatch):
     from gi.repository import GLib
-    from tuxtalk import portal_common as pc
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output import portal_common as pc
+    from tuxtalk.output.backends import LibeiOutputBackend
     bus = _PortalBus({"CreateSession": (0, {"session_handle": GLib.Variant("o", "/s/1")})})
     monkeypatch.setattr(pc, "session_bus", lambda: bus)
     b = LibeiOutputBackend()
@@ -326,7 +326,7 @@ def test_a_portal_that_never_answers_times_out(monkeypatch):
 
 def test_flatpak_typing_records_what_libei_types_for_undo(monkeypatch):
     """libei types "…" as "..." (three keys), so undo must count three."""
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output.backends import LibeiOutputBackend
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "org.kde.kwrite")
     typed = []
@@ -344,7 +344,7 @@ def test_flatpak_typing_records_what_libei_types_for_undo(monkeypatch):
 
 def test_libei_backend_presses_nothing_when_the_claim_says_no(monkeypatch):
     """A send held by a tap during its wait: no Enter goes out (send_countdown._claim)."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     b, done = _libei_with_fake_session(monkeypatch)
 
     def claim():
@@ -363,8 +363,8 @@ def test_libei_backend_claims_the_send_once_the_portal_is_ready(monkeypatch):
 
 def _libei_with_fake_session(monkeypatch):
     """A Libei backend whose portal handshake and libei session are recorded."""
-    from tuxtalk import libei_ctypes
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output import libei_ctypes
+    from tuxtalk.output.backends import LibeiOutputBackend
     done = []
 
     class Session:
@@ -401,7 +401,7 @@ class _FakeLibei:
     the hotkey arriving while the device wasn't ready)."""
 
     def __init__(self, batches):
-        from tuxtalk import libei_ctypes as L
+        from tuxtalk.output import libei_ctypes as L
         self.types = {1: L.EI_EVENT_SEAT_ADDED, 2: L.EI_EVENT_DEVICE_RESUMED,
                       3: L.EI_EVENT_DEVICE_PAUSED}
         self.batches, self.queued, self.keys = list(batches), [], []
@@ -442,8 +442,8 @@ def test_a_tap_while_the_libei_device_comes_back_holds_the_send(monkeypatch):
     """The keyboard device went away (paused) as the Enter was about to go,
     and a tap held the send while TuxTalk waited for it to come back. Claimed
     before that wait, the Enter went out after the tap."""
-    from tuxtalk import libei_ctypes, virtual_keyboard
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output import libei_ctypes, virtual_keyboard
+    from tuxtalk.output.backends import LibeiOutputBackend
     held = []
     libei = _FakeLibei([(None, 1, 2),                       # ready for the session
                         (None, 3),                          # paused before the Enter
@@ -465,8 +465,8 @@ def test_a_tap_while_the_libei_device_comes_back_holds_the_send(monkeypatch):
 
 def test_a_portal_session_that_wont_close_is_logged(monkeypatch, caplog):
     from gi.repository import GLib
-    from tuxtalk import portal_common
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output import portal_common
+    from tuxtalk.output.backends import LibeiOutputBackend
 
     class Bus:
         def call_sync(self, *args):
@@ -489,8 +489,9 @@ def _libei_with_the_focus_moving(monkeypatch, focus_moves_while_the_device_is_aw
     (paused) right before typing and comes back; while it's away, the focus
     moves from KWrite to a chat or doesn't. Returns the backend and the keys
     libei got."""
-    from tuxtalk import focused_window, libei_ctypes
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk import focused_window
+    from tuxtalk.output import libei_ctypes
+    from tuxtalk.output.backends import LibeiOutputBackend
     focus = [("org.kde.kwrite", ("tray", "{1}"))]
 
     def away():
@@ -512,7 +513,7 @@ def test_flatpak_typing_held_to_a_window_goes_nowhere_once_another_has_the_focus
     Fix a Word's replacement, or a dictation that may only go where it was
     looked at, went into the chat."""
     import pytest
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     b, keys = _libei_typing_into(monkeypatch, focus_moves_while_the_device_is_away=True)
     with pytest.raises(virtual_keyboard.GaveUp):
         b.type_text("fixed")
@@ -600,8 +601,8 @@ def test_a_flatpak_dictation_cancelled_by_esc_while_the_portal_got_ready_types_n
     keyboard came back: the checks right before the keys
     (keyboard_output.checks_before_keys) stop it, as they stop a dictation
     on TuxTalk's own keyboard."""
-    from tuxtalk import libei_ctypes
-    from tuxtalk.output_backends import LibeiOutputBackend
+    from tuxtalk.output import libei_ctypes
+    from tuxtalk.output.backends import LibeiOutputBackend
     message = rs.Message()
     libei = _FakeLibei([(None, 1, 2),                       # ready for the session
                         (None, 3),                          # paused before the keys

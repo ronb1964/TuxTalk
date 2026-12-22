@@ -8,11 +8,11 @@ from . import (
     delivery,
     delivery_notices,
     focused_window,
-    keyboard_output,
     notices,
     send_countdown,
     type_at_pause,
 )
+from tuxtalk.output import keyboard_output
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs

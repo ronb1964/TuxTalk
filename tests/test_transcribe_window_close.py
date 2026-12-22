@@ -584,7 +584,7 @@ def test_a_web_link_dropped_says_only_files_can_be_transcribed(win, monkeypatch)
 def test_copy_all_outlives_the_window(win, monkeypatch):
     """clipboard.copy_text hands the text to wl-copy or the clipboard
     manager; GTK's own copy went when this window's process ended."""
-    from tuxtalk import clipboard
+    from tuxtalk.output import clipboard
     copied = []
     monkeypatch.setattr(clipboard, "copy_text", lambda text: copied.append(text) or True)
     done(win, "Keep me.")

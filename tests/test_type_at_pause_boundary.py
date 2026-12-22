@@ -32,7 +32,7 @@ def test_the_space_between_phrases_is_typed_unless_paste_was_chosen(
     """Each paste took 0.3 s on GNOME: pasted in auto mode, the space held the
     last phrase back long enough for the user to press Enter before it arrived.
     Through an input method a typed mark can come out changed, so not there."""
-    monkeypatch.setattr("tuxtalk.keyboard_layout.input_method_in_use", lambda: input_method)
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.input_method_in_use", lambda: input_method)
     texts, sent = modes
     texts.extend(["see you at noon", "bring snacks", "see you at noon bring snacks"])
     type_chunk(frames_of(speech(1.0)), "middle", injection_mode=mode)

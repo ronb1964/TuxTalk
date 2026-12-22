@@ -10,7 +10,7 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio  # noqa: E402
 
-from .logger import setup_logger  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
 

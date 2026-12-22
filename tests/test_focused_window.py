@@ -3,7 +3,8 @@ window is and which one, so typing that waited and an automatic send can
 tell the window the text went to from any other."""
 import pytest
 
-from tuxtalk import atspi_helper, compositor_focus, dbus_calls, focused_window, keyboard_output
+from tuxtalk import atspi_helper, compositor_focus, dbus_calls, focused_window
+from tuxtalk.output import keyboard_output
 
 FRAME = "0,0,800,600|DP-1|0,0,1920,1080"
 

@@ -19,7 +19,6 @@ from . import (
     failed_dictations,
     focused_window,
     history,
-    keyboard_output,
     language_offer,
     last_dictation,
     notices,
@@ -27,6 +26,7 @@ from . import (
     send_countdown,
     type_at_pause,
 )
+from tuxtalk.output import keyboard_output
 from tuxtalk.commands import (
     voice_actions,
     voice_commands,

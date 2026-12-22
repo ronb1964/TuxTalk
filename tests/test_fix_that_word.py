@@ -9,8 +9,8 @@ import pytest
 
 from tuxtalk import explain, focused_window
 from tuxtalk.commands import voice_commands
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import recording_state as rs
 
 
@@ -290,7 +290,8 @@ def test_the_focus_moving_before_the_flatpaks_keys_says_why(selection, monkeypat
     """The Flatpak's portal holds the keys to the window right before they
     go and gives up when another has the focus: the fix stopped with nothing
     said, the text unchanged."""
-    from tuxtalk import fix_word_dialog as fw, virtual_keyboard
+    from tuxtalk import fix_word_dialog as fw
+    from tuxtalk.output import virtual_keyboard
     pressed, typed_text, reads = selection
     backend = output_backends.output_backend()
 

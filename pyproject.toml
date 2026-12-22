@@ -80,7 +80,7 @@ ignore = ["SIM105"]
 "src/tuxtalk/file_transcribe.py" = ["B905"]
 "src/tuxtalk/text/normalize.py" = ["SIM905"]
 "src/tuxtalk/help/notes_text.py" = ["SIM102"]
-"src/tuxtalk/virtual_keyboard.py" = ["B904", "SIM300"]
+"src/tuxtalk/output/virtual_keyboard.py" = ["B904", "SIM300"]
 "src/tuxtalk/vocabulary.py" = ["SIM905"]
 "src/tuxtalk/commands/voice_edit_rules.py" = ["SIM905"]
 

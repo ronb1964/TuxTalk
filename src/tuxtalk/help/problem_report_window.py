@@ -142,8 +142,8 @@ class ReportWindow:
         return buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
 
     def _copy(self):
-        """Copy the report, in a way that outlives this window (clipboard.py)."""
-        from tuxtalk.clipboard import copy_text
+        """Copy the report, in a way that outlives this window (output/clipboard.py)."""
+        from tuxtalk.output.clipboard import copy_text
         return copy_text(self._text())
 
     def _on_copy(self, _button):

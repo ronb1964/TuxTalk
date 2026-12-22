@@ -10,10 +10,10 @@ import pytest
 
 from tuxtalk import focused_window
 from tuxtalk import delivery
-from tuxtalk import keyboard_output
-from tuxtalk import output_backends
+from tuxtalk.output import keyboard_output
+from tuxtalk.output import backends as output_backends
 from tuxtalk import recording_state as rs
-from tuxtalk import virtual_keyboard
+from tuxtalk.output import virtual_keyboard
 
 MARKER = "\xa7SHIFT_ENTER\xa7"
 
@@ -81,13 +81,13 @@ def test_a_dictation_starting_with_a_line_break_that_fails_was_not_typed_at_all(
 def test_wtype_isnt_run_into_a_password_field(monkeypatch, quiet):
     """Without TuxTalk's keyboard, wtype types the dictation, and no claim
     of the virtual keyboard's asks about the password field first."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     ran = []
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events",
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
                         lambda t: [(30, 1), (30, 0)])
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
     answers = iter([False])                 # a text box when the dictation was made
@@ -99,13 +99,13 @@ def test_wtype_isnt_run_into_a_password_field(monkeypatch, quiet):
 def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
     """A voice edit's rewrite, a held mark or an owed space may only go into
     the window it belongs to; wtype typed into whatever had the focus."""
-    from tuxtalk import virtual_keyboard
+    from tuxtalk.output import virtual_keyboard
     ran = []
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events",
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
                         lambda t: [(30, 1), (30, 0)])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     looks = iter([("org.kde.kwrite", None)])
@@ -117,12 +117,13 @@ def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
 def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet):
     """Typed at a pause with Right Ctrl still held, the letters went out as
     shortcuts (Ctrl+W closes the tab)."""
-    from tuxtalk import modifier_hotkeys, virtual_keyboard
+    from tuxtalk import modifier_hotkeys
+    from tuxtalk.output import virtual_keyboard
     order = []
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events",
+    monkeypatch.setattr("tuxtalk.output.keyboard_layout.layout_key_events",
                         lambda t: [(30, 1), (30, 0)])
     # wait_while_held's before_press: the wait while the key is down, then
     # nothing once it's up.

@@ -3,7 +3,7 @@
 The dictation service makes one keyboard through /dev/uinput when it starts
 and keeps it while it runs. Every key press goes to the kernel, which hands
 it to the desktop like a press on a real keyboard, and the desktop reads it
-with the user's own layout (keyboard_layout.py works out which keys to press).
+with the user's own layout (output/keyboard_layout.py works out which keys to press).
 
 A device of its own needs nothing running beside TuxTalk: no daemon to
 start, watch and restart, and no program started for every piece of text and
@@ -16,8 +16,8 @@ setup gives it to the "input" group (uinput_helper.py).
 import threading
 import time
 
-from .logger import setup_logger
-from .settings_schema import KEY_DELAY_MS
+from tuxtalk.logger import setup_logger
+from tuxtalk.settings_schema import KEY_DELAY_MS
 
 logger = setup_logger(__name__)
 
