@@ -1,8 +1,8 @@
 #!/bin/bash
 # Brings each translation in src/tuxtalk/translations up to date with the
-# texts in the code: xgettext finds every tr("...") (i18n.py), and msgmerge
-# adds the new texts to each .po file untranslated, which TuxTalk shows in
-# English until they're translated. A text whose English changed counts as
+# texts in the code: xgettext finds every tr("...") and N_("...") (i18n.py),
+# and msgmerge adds the new texts to each .po file untranslated, which
+# TuxTalk shows in English until they're translated. A text whose English changed counts as
 # new: no guessing from a similar one, which could pass for checked.
 # Help's pages have their own files, translations/help/<lang>.po, a heading
 # or paragraph an entry (help-template.py).
@@ -15,7 +15,7 @@ cd "$(dirname "$0")/../src/tuxtalk"
 template="$(mktemp --suffix=.pot)"
 help_template="$(mktemp --suffix=.pot)"
 trap 'rm -f "$template" "$help_template"' EXIT
-xgettext --from-code=UTF-8 --language=Python -k --keyword=tr \
+xgettext --from-code=UTF-8 --language=Python -k --keyword=tr --keyword=N_ \
     --no-wrap --sort-by-file --add-location=file --package-name=TuxTalk --output="$template" ./**/*.py
 sed -i 's/charset=CHARSET/charset=UTF-8/' "$template"
 for lang in "$@"; do

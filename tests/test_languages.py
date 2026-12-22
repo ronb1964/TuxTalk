@@ -27,9 +27,9 @@ def test_every_language_but_english_has_its_own_name():
     assert missing == []
 
 
-def test_the_english_name_comes_first_so_the_order_holds():
-    for code, name in languages.LANGUAGES:
-        assert languages.language_label(code).startswith(name)
+def test_a_label_starts_with_the_name_in_the_windows_language():
+    for code, _name in languages.LANGUAGES:
+        assert languages.language_label(code).startswith(languages.language_name(code))
 
 
 def test_no_flags():
@@ -70,9 +70,9 @@ def test_effective_language_order(monkeypatch):
     monkeypatch.setattr(languages, "system_language", lambda env=None: "en")
     cfg = types.SimpleNamespace(dictation_language="", language_mode="manual", language="ja")
     assert languages.effective_language(cfg) == "ja"           # an old manual choice counts
-    cfg.dictation_language = "en"
+    cfg.dictation_language = "es"
     assert languages.effective_language(cfg) == "ja"           # set in Preferences after first run
     cfg.language_mode = "auto"
-    assert languages.effective_language(cfg) == "en"           # otherwise the first-run choice
+    assert languages.effective_language(cfg) == "es"           # otherwise the first-run choice
     cfg2 = types.SimpleNamespace(dictation_language="", language_mode="auto", language="")
     assert languages.effective_language(cfg2) == "en"          # the system locale

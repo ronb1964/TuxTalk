@@ -5,24 +5,25 @@ The welcome screen's and Preferences' pickers list LANGUAGES. The model
 choice (recommend.py), the language limit (language_limit.py) and the text
 rules ask effective_language which language a dictation is usually in.
 """
-from .i18n import tr
+from .i18n import N_, tr
 from .language_codes import display_locale, locale_language
 
-# Each language with its name in the windows' language (i18n), which is set
-# for good before this module loads.
+# Each language with its English name: the windows show it translated
+# (language_name), and whisper.cpp names the language it heard by it
+# (language_limit.code_of_name).
 LANGUAGES = [
-    ("en", tr("English")), ("es", tr("Spanish")), ("fr", tr("French")),
-    ("de", tr("German")), ("it", tr("Italian")), ("pt", tr("Portuguese")),
-    ("ru", tr("Russian")), ("ja", tr("Japanese")), ("ko", tr("Korean")),
-    ("zh", tr("Chinese")), ("ar", tr("Arabic")), ("hi", tr("Hindi")),
-    ("nl", tr("Dutch")), ("sv", tr("Swedish")), ("no", tr("Norwegian")),
-    ("da", tr("Danish")), ("fi", tr("Finnish")), ("pl", tr("Polish")),
-    ("tr", tr("Turkish")), ("he", tr("Hebrew")), ("th", tr("Thai")),
-    ("vi", tr("Vietnamese")), ("uk", tr("Ukrainian")), ("cs", tr("Czech")),
-    ("hu", tr("Hungarian")), ("ro", tr("Romanian")), ("bg", tr("Bulgarian")),
-    ("hr", tr("Croatian")), ("sk", tr("Slovak")), ("sl", tr("Slovenian")),
-    ("et", tr("Estonian")), ("lv", tr("Latvian")), ("lt", tr("Lithuanian")),
-    ("el", tr("Greek")), ("mt", tr("Maltese")),
+    ("en", N_("English")), ("es", N_("Spanish")), ("fr", N_("French")),
+    ("de", N_("German")), ("it", N_("Italian")), ("pt", N_("Portuguese")),
+    ("ru", N_("Russian")), ("ja", N_("Japanese")), ("ko", N_("Korean")),
+    ("zh", N_("Chinese")), ("ar", N_("Arabic")), ("hi", N_("Hindi")),
+    ("nl", N_("Dutch")), ("sv", N_("Swedish")), ("no", N_("Norwegian")),
+    ("da", N_("Danish")), ("fi", N_("Finnish")), ("pl", N_("Polish")),
+    ("tr", N_("Turkish")), ("he", N_("Hebrew")), ("th", N_("Thai")),
+    ("vi", N_("Vietnamese")), ("uk", N_("Ukrainian")), ("cs", N_("Czech")),
+    ("hu", N_("Hungarian")), ("ro", N_("Romanian")), ("bg", N_("Bulgarian")),
+    ("hr", N_("Croatian")), ("sk", N_("Slovak")), ("sl", N_("Slovenian")),
+    ("et", N_("Estonian")), ("lv", N_("Latvian")), ("lt", N_("Lithuanian")),
+    ("el", N_("Greek")), ("mt", N_("Maltese")),
 ]
 _NAMES = dict(LANGUAGES)
 
@@ -46,7 +47,7 @@ _NATIVE = {
 def language_name(code):
     """A language code's name in the windows' language, or the code itself
     if unknown."""
-    return _NAMES.get(code, code)
+    return tr(_NAMES[code]) if code in _NAMES else code
 
 
 def language_label(code):

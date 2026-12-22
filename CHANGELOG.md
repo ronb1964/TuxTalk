@@ -33,19 +33,27 @@ before 0.15.0, so older entries use that name.
   way German keyboards do: Strg rechts, Strg links+Leertaste, Umschalt and
   Rollen instead of Right Ctrl, Left Ctrl+Space, Shift and Scroll Lock
   (Discussion #68, thanks to hmsgde).
+
 - Web addresses come out better, above all with Parakeet: "slash" in an address
   types a slash ("github dot com slash ronb1964"), "https colon slash slash" types
   https://, and "localhost colon 8080" types localhost:8080. Addresses ending in .app,
   .ai, .me and .tv stay whole, and "the news at bbc.co.uk" is no longer made an email
   (issue #61).
+
 - TuxTalk's log now says when it can't open a keyboard (Steam's on a Steam Deck was
   one) and who is allowed to, and it no longer writes down the names of your windows
   and apps (Discussion #80).
+
 - System check names a keyboard TuxTalk isn't allowed to open, like the one Steam
   presses a Steam Deck's back buttons through, and offers the hotkey helper, which
   reads it. It no longer says you're in the 'input' group when your keyboards come
   through permissions your system gives you for each one (Discussion #80, thanks to
   rumenpetrov).
+
+- With the Vulkan graphics engine detecting the language and the desktop
+  in a language other than English, TuxTalk lost track of which language
+  it heard, so numbers and capital letters could follow your usual
+  language instead. It now keeps it.
 
 ## [0.29.0] - 2026-12-21
 

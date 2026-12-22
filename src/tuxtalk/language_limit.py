@@ -107,7 +107,7 @@ def heard_in(texts) -> frozenset[str]:
                      if (code := offered_code(getattr(text, "language", None))))
 
 
-# whisper.cpp names the language it heard in full ("german").
+# whisper.cpp names the language it heard in full, in English ("german").
 _CODES_BY_NAME = {name.lower(): code for code, name in LANGUAGES}
 
 

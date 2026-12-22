@@ -4,6 +4,10 @@ Whisper scores every language before it writes a word. While its pick is on
 the user's list nothing changes; when it isn't, the dictation is run again in
 the likeliest language that is.
 """
+import os
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -238,6 +242,21 @@ def test_whisper_cpps_language_names_as_codes():
     assert wv.heard_language({"language": "Norwegian"}) == "no"
     assert wv.heard_language({"language": "klingon"}) is None
     assert wv.heard_language({}) is None
+
+
+def test_the_language_heard_is_kept_with_the_windows_in_german():
+    """The pickers say "Deutsch" on a German desktop, but whisper.cpp still
+    answers "german". Looked up among the names in the windows' language,
+    the language heard was lost, and numbers and capitals followed the
+    usual one. In a process of its own: TuxTalk reads the desktop's
+    language as it loads."""
+    code = ("from tuxtalk import languages, whisper_vulkan as wv; "
+            "print(languages.language_name('de'), wv.heard_language({'language': 'german'}), "
+            "wv.heard_language({'language': 'english'}))")
+    env = {**os.environ, "LANGUAGE": "de", "LC_ALL": "de_DE.UTF-8"}
+    ran = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True,
+                         text=True, timeout=60)
+    assert ran.stdout.split() == ["Deutsch", "de", "en"], ran.stderr
 
 
 # --- Preferences ----------------------------------------------------------------------

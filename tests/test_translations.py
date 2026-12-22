@@ -16,16 +16,23 @@ SRC = pathlib.Path(i18n.__file__).parent
 LANGUAGES = sorted(path.stem for path in pathlib.Path(i18n.FOLDER).glob("*.po"))
 
 
-def _tr_calls():
-    """(module, call) for each tr(...) in src/tuxtalk, subfolders included."""
+def _calls(*names):
+    """(module, call) for each call of *names* in src/tuxtalk, subfolders
+    included: tr(...), and N_(...) for a text marked where it stays in
+    English (i18n.N_)."""
     for path in sorted(SRC.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text())):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
-                    and node.func.id == "tr"):
+                    and node.func.id in names):
                 yield path.relative_to(SRC).as_posix(), node
 
 
-TEXTS = {call.args[0].value for _module, call in _tr_calls()
+def _given_the_text(call):
+    return (len(call.args) == 1 and isinstance(call.args[0], ast.Constant)
+            and isinstance(call.args[0].value, str))
+
+
+TEXTS = {call.args[0].value for _module, call in _calls("tr", "N_")
          if call.args and isinstance(call.args[0], ast.Constant)}
 
 
@@ -36,10 +43,12 @@ def test_the_seven_languages_are_there():
 def test_every_tr_is_given_the_text_itself():
     """xgettext reads the text from the code: an f-string, a variable or a
     joined string would never reach a translator. What changes goes in with
-    .format() after tr()."""
-    wrong = [f"{module}:{call.lineno}" for module, call in _tr_calls()
-             if len(call.args) != 1 or not isinstance(call.args[0], ast.Constant)
-             or not isinstance(call.args[0].value, str)]
+    .format() after tr(). A text kept in English where it's written (a
+    language's name, which whisper.cpp answers with too) is marked N_()
+    there, and only that module translates it from a variable."""
+    marking = {module for module, _call in _calls("N_")}
+    wrong = [f"{module}:{call.lineno}" for module, call in _calls("tr", "N_")
+             if not _given_the_text(call) and (call.func.id == "N_" or module not in marking)]
     assert wrong == []
 
 

@@ -70,6 +70,12 @@ def tr(text: str) -> str:
     return _TRANSLATIONS.get(text, text)
 
 
+def N_(text: str) -> str:
+    """*text* as written, marked for translation: for a text kept in English
+    that tr() translates where it's shown. xgettext finds both."""
+    return text
+
+
 def number(value, decimals: int = 0) -> str:
     """*value* written as the language in use writes numbers: 1,234.5 in
     English, 1.234,5 in German."""
