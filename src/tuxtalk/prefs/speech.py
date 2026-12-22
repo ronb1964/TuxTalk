@@ -13,7 +13,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from tuxtalk import languages, recommend
+from tuxtalk import cuda_helper, download_progress_dialog, languages, recommend
 from tuxtalk.config import Settings
 from tuxtalk.i18n import tr
 from tuxtalk.settings_schema import VALID_MODELS
@@ -819,7 +819,6 @@ class SpeechSection(Tab):
     def _download_cuda(self):
         """Ask, then download CUDA's files with a progress bar; once they're
         here, _cuda_downloaded() switches the selected model to CUDA."""
-        from tuxtalk import cuda_helper, download_progress_dialog
         cuda_path = cuda_helper.get_appdir_cuda_path()
         if show_message(
                 self.window, Gtk.MessageType.QUESTION, tr("Download CUDA Libraries?"),

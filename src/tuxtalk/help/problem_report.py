@@ -17,6 +17,7 @@ import subprocess
 from dataclasses import asdict
 from typing import NamedTuple
 
+from tuxtalk import __version__, desktop_detect, recommend
 from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -154,7 +155,6 @@ def fact(read):
 
 
 def _tuxtalk(cfg):
-    from tuxtalk import __version__, recommend
     from tuxtalk.install.installation import get_install_type
     lines = [
         f"Version: {__version__}",
@@ -218,7 +218,6 @@ def _helper_log():
 
 
 def _computer(cfg, layout):
-    from tuxtalk import desktop_detect, recommend
     session = os.environ.get("XDG_SESSION_TYPE") or "unknown"
     desktop = os.environ.get("XDG_CURRENT_DESKTOP") or "unknown"
     gpu = fact(lambda: recommend.detect_hardware(cfg).gpu_name or "none TuxTalk would use")

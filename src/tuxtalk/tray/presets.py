@@ -1,7 +1,7 @@
 """Performance presets: Recommended, Lightest and Battery saver for this
 computer, and applying one (with the Vulkan setup and downloads it needs), a
 mixin of tray.DictationTray. The menu's radio items are tray/menu.py's."""
-from tuxtalk import language_limit, recommend
+from tuxtalk import config, language_limit, recommend
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 
@@ -43,7 +43,6 @@ def current_presets():
 def preset_in_use() -> str:
     """Id of the preset the settings match, or 'custom'."""
     try:
-        from tuxtalk import config, recommend
         return recommend.match_preset(config.load_config(), current_presets())
     except Exception as e:
         logger.warning(f"Could not tell which preset is in use: {e}")

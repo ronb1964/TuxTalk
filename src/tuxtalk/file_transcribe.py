@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import language_limit
+from . import custom_words, language_limit, whisper_vulkan
 from tuxtalk.text import word_spelling
 from tuxtalk.audio.pieces import cut_points
 from .i18n import tr
@@ -200,7 +200,6 @@ class FileEngine:
 
     def reload_words(self):
         """Your Words as they are now: they can change between two files."""
-        from . import custom_words
         self.words = custom_words.load()
 
     def close(self):
@@ -226,7 +225,6 @@ def load_engine(cfg):
     """The model *cfg* dictates with, loaded for files. Graphics first when
     that's the device, the processor when the graphics chip can't be used.
     Raises NotDownloaded when the model isn't on this computer."""
-    from . import custom_words, whisper_vulkan
     from .model_helper import is_model_cached_fast, whisper_model
     from .parakeet_engine import is_parakeet, load_parakeet_model
     from .recommend import model_title
