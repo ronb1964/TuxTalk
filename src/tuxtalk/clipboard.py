@@ -18,6 +18,7 @@ import subprocess
 import threading
 import time
 
+from . import running_programs
 from .clipboard_common import (EMPTY, MAX_SAVED_BYTES, NOTHING, RESTORE_DELAY_S, TEXT_TYPES,
                                UNREADABLE, best_type, time_left)
 from .logger import FailureNotes, setup_logger
@@ -385,7 +386,7 @@ def _history_skipping_marked():
     clipboard extension's id, CopyQ), or why that can't be told; None when
     nothing does."""
     import dbus
-    from . import dbus_calls, gnome_extensions, running_programs
+    from . import dbus_calls, gnome_extensions
     try:
         if dbus_calls.session().name_has_owner(_GPASTE_DAEMON):
             return "GPaste"
