@@ -14,7 +14,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import whats_new  # noqa: E402
+from . import ai_download, config, whats_new  # noqa: E402
 from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .message_box import show_message  # noqa: E402
@@ -304,7 +304,6 @@ def _what_settings_say(uuid):
 
 def _extension_told_marker() -> str:
     """The file whose presence says the extension notice was given."""
-    from . import config
     return os.path.join(os.path.dirname(config.CONFIG_PATH), EXTENSION_TOLD_FILE)
 
 
@@ -383,7 +382,6 @@ def _offer_chosen_ai_model_once(restart_service):
     downloaded, whether to fetch the chosen one now; then restart the
     service onto it. Asked or not, Preferences offers it until it's there.
     Not Now is the default: the question can come up mid-dictation."""
-    from . import ai_download, config
     cfg = config.load_config()
     choice = ai_download.chosen(cfg.ai_model)
     marker = os.path.join(os.path.dirname(config.CONFIG_PATH), ai_download.OFFERED_FILES[choice])
@@ -412,7 +410,7 @@ def _show_rename_notice_once():
     TalkType install (rename_migration leaves a marker for it). It is cleared
     only once the message has been seen, so quitting first just shows it on
     the next start."""
-    from . import config, rename_migration
+    from . import rename_migration
     folder = os.path.dirname(config.CONFIG_PATH)
     if not rename_migration.notice_pending(folder):
         return
