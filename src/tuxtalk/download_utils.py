@@ -473,7 +473,7 @@ def remove_cached_repo(repo: str) -> bool:
     return True
 
 
-# A mark beside a model file whose SHA256 check (model_helper) is still owed.
+# A mark beside a model file whose SHA256 check (model_download) is still owed.
 # Hugging Face puts a file in the cache before it can be checked, so the mark
 # is made before the file is fetched and removed once it passes: a file whose
 # check was cut short (cancelled, a read error, TuxTalk stopped meanwhile)

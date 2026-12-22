@@ -421,9 +421,11 @@ def find_device(wanted):
 
 
 def cards():
-    """The cards the Vulkan engine can use, [] when it isn't downloaded:
-    the engine is what lists them, and starting one that isn't there only
-    logs a warning."""
+    """The graphics cards Preferences offers for the Vulkan engine, not the
+    chip built into the processor (graphics_cards.from_vulkan), which the
+    engine falls back to only when there's no card (choose_device). [] when
+    the engine isn't downloaded: it is what lists them, and starting one
+    that isn't there only logs a warning."""
     if not is_engine_installed():
         return []
     return graphics_cards.from_vulkan(list_devices())

@@ -6,7 +6,8 @@ languages and can't use CUDA; large-v3 needs a graphics card; a small
 built-in graphics chip can be slower than the processor. This module turns
 the facts about the computer and the user's language into one Setup. First
 run, the tray presets, the GNOME menu (over D-Bus) and the update notice all
-ask it, so they can't disagree. Pure logic apart from detect_hardware().
+ask it, so they can't disagree. Pure logic apart from detect_hardware()
+and effective_device(), which look at the computer and its downloads.
 """
 import functools
 import os

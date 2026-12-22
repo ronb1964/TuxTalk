@@ -33,7 +33,7 @@ CONFIG_DIR = "tuxtalk-dev" if DEV_MODE else "tuxtalk"
 DATA_DIR = "TuxTalk-dev" if DEV_MODE else "TuxTalk"
 # The desktop/AppStream/portal app ID. (The D-Bus name the tray, service and
 # GNOME extension talk on deliberately stays io.github.ronb1964.TalkType: see
-# dbus_service.py.)
+# dbus_names.py.)
 APP_ID = "io.github.ronb1964.TuxTalk"
 
 
