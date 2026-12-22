@@ -5,7 +5,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import stats as stats_module
-from .i18n import number, tr
+from .i18n import ntr, number, tr
 from .message_box import show_message
 from .plain_words import date_said
 from .prefs_tab import Page, Tab, subheading
@@ -142,20 +142,26 @@ class StatsTab(Tab):
             streak = data["streak"]
             text = tr("Counting since {date}.").format(date=since)
             if streak >= 2:
-                text += " " + tr("You've dictated {count} days in a row.").format(count=streak)
+                text += " " + ntr("You've dictated {count} day in a row.",
+                                  "You've dictated {count} days in a row.", streak).format(
+                    count=streak)
             self.subtitle.set_text(text)
 
-        self.footnote.set_text(tr(
+        self.footnote.set_text(ntr(
             "* Time saved is how long typing the same words would take at your typing speed "
-            "({wpm} words a minute), minus the time you spent dictating.").format(wpm=typing_wpm))
+            "({wpm} word a minute), minus the time you spent dictating.",
+            "* Time saved is how long typing the same words would take at your typing speed "
+            "({wpm} words a minute), minus the time you spent dictating.", typing_wpm).format(
+                wpm=typing_wpm))
 
         if data["wpm"]:
             times = data["wpm"] / typing_wpm
             compare = (tr("That's about {times} times as fast as you type.").format(
                 times=number(times, 1)) if times >= 1.2
                 else tr("Your typing speed is set to {wpm}.").format(wpm=typing_wpm))
-            self.speed.set_text(tr("You dictate about {wpm} words a minute, pauses included.")
-                                .format(wpm=data["wpm"]) + " " + compare)
+            self.speed.set_text(ntr("You dictate about {wpm} word a minute, pauses included.",
+                                    "You dictate about {wpm} words a minute, pauses included.",
+                                    data["wpm"]).format(wpm=data["wpm"]) + " " + compare)
             self.speed.show()
         else:
             self.speed.set_text("")
@@ -218,8 +224,8 @@ class StatsTab(Tab):
         if most:
             cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.6)
             cr.move_to(2, 11)
-            cr.show_text(tr("most: 1 word") if most == 1
-                         else tr("most: {count} words").format(count=number(most)))
+            cr.show_text(ntr("most: {count} word", "most: {count} words", most).format(
+                count=number(most)))
         return False
 
     def _on_reset(self, _button):

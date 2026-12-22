@@ -13,7 +13,7 @@ from gi.repository import GLib, Gtk
 
 from . import cards, prefs_search, search_pane, word_search
 from .help_dialog import show_help_dialog
-from .i18n import tr
+from .i18n import ntr, tr
 from .prefs_tab import description
 
 # A setting gone to is lit a moment (prefs_style.css's .prefs-found).
@@ -28,9 +28,8 @@ _SETTLE_MS = 500
 
 def count_line(found, query):
     """The line over the results: 2 settings for 'quotes', or none."""
-    return search_pane.count_line(found, query, (
-        tr("No settings for '{query}'"), tr("1 setting for '{query}'"),
-        tr("{count} settings for '{query}'")))
+    return search_pane.count_line(found, query, tr("No settings for '{query}'"), ntr(
+        "{count} setting for '{query}'", "{count} settings for '{query}'", len(found)))
 
 
 def _result(setting, query, on_pick):

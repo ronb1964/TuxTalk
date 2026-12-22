@@ -31,6 +31,11 @@ GNU gettext (`xgettext`, `msgmerge`, `msginit`).
 - Keep what's in braces as it is: `{hotkey}` is filled in by TuxTalk
   ("F8 types the newest one again"). The words around it can move.
 - Keep the markup: `<b>…</b>` makes bold, and needs both halves.
+- A text with a count in it ("{count} pauses so far") has a translation
+  for each form your language gives a counted word, `msgstr[0]`,
+  `msgstr[1]` and so on, in the order the `Plural-Forms` line at the top
+  of the file picks them: Russian's three are for 1 and 21, for 2 to 4,
+  and for 5 to 20. Keep `{count}` in each, the first form's too.
 - Keep "..." after a menu item that opens a window.
 - The voice commands themselves ("new line", "Komma") aren't translated
   here: they're what people say, set by Voice commands in.

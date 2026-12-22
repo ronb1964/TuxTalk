@@ -9,7 +9,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from . import a11y_switch, languages, startup_notices
-from .i18n import tr
+from .i18n import ntr, tr
 from .message_box import show_message
 from .prefs_ai import ai_model
 from .prefs_tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
@@ -538,9 +538,8 @@ class TextTab(Tab):
 
         waits = dropdown(Gtk.ComboBoxText())
         for seconds in range(5):
-            label = (tr("After 1 second") if seconds == 1
-                     else tr("After {count} seconds").format(count=seconds) if seconds
-                     else tr("Right away"))
+            label = (ntr("After {count} second", "After {count} seconds", seconds).format(
+                count=seconds) if seconds else tr("Right away"))
             waits.append(str(seconds), label)
         current = int(round(float(self.config.get("press_enter_delay", 2.0))))
         waits.set_active_id(str(min(4, max(0, current))))

@@ -46,13 +46,12 @@ def keep_lit(widgets, css_class):
     GLib.idle_add(watch)
 
 
-def count_line(found, query, words):
+def count_line(found, query, none, some):
     """The line over the results, which a screen reader hears with the box:
     "3 results for 'labs'", "1 setting for 'quotes'", or "No results for
-    'zzz'", from *words*, the three sentences (none, one, several)."""
-    none, one, several = words
-    text = several if len(found) > 1 else one if found else none
-    return text.format(count=len(found), query=query)
+    'zzz'", from *none* or *some* (the form of a counted text that
+    len(found) takes, i18n.ntr)."""
+    return (some if found else none).format(count=len(found), query=query)
 
 
 def focus_on_ctrl_f(window, box):

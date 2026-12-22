@@ -18,8 +18,8 @@ LANGUAGES = sorted(path.stem for path in pathlib.Path(i18n.FOLDER).glob("*.po"))
 
 def _calls(*names):
     """(module, call) for each call of *names* in src/tuxtalk, subfolders
-    included: tr(...), and N_(...) for a text marked where it stays in
-    English (i18n.N_)."""
+    included: tr(...), N_(...) for a text marked where it stays in English
+    (i18n.N_), and ntr(one, many, count) for a counted text."""
     for path in sorted(SRC.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text())):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
@@ -28,11 +28,13 @@ def _calls(*names):
 
 
 def _given_the_text(call):
-    return (len(call.args) == 1 and isinstance(call.args[0], ast.Constant)
-            and isinstance(call.args[0].value, str))
+    texts = call.args[:2] if call.func.id == "ntr" else call.args
+    return (len(call.args) == (3 if call.func.id == "ntr" else 1)
+            and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                    for arg in texts))
 
 
-TEXTS = {call.args[0].value for _module, call in _calls("tr", "N_")
+TEXTS = {call.args[0].value for _module, call in _calls("tr", "N_", "ntr")
          if call.args and isinstance(call.args[0], ast.Constant)}
 
 
@@ -47,8 +49,8 @@ def test_every_tr_is_given_the_text_itself():
     language's name, which whisper.cpp answers with too) is marked N_()
     there, and only that module translates it from a variable."""
     marking = {module for module, _call in _calls("N_")}
-    wrong = [f"{module}:{call.lineno}" for module, call in _calls("tr", "N_")
-             if not _given_the_text(call) and (call.func.id == "N_" or module not in marking)]
+    wrong = [f"{module}:{call.lineno}" for module, call in _calls("tr", "N_", "ntr")
+             if not _given_the_text(call) and (call.func.id != "tr" or module not in marking)]
     assert wrong == []
 
 
@@ -67,11 +69,45 @@ _TAGS = re.compile(r"</?\w+[^>]*>")
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_a_translation_keeps_what_the_code_fills_in_and_its_markup(lang):
     """"{hotkey} types the newest one again" needs its {hotkey}, and a <b>
-    needs its </b>, or the window shows the braces or nothing at all."""
-    wrong = [text for text, translated in i18n.read_po(f"{i18n.FOLDER}/{lang}.po").items()
-             if sorted(_FILLED.findall(text)) != sorted(_FILLED.findall(translated))
-             or sorted(_TAGS.findall(text)) != sorted(_TAGS.findall(translated))]
+    needs its </b>, or the window shows the braces or nothing at all. Each
+    form of a counted text keeps its {count}, the first form's too, which
+    Russian uses for 21 and 31 as well as for 1."""
+    po = i18n.read_po(f"{i18n.FOLDER}/{lang}.po")
+    wrong = [(text, form) for text, translated in po.items()
+             for form in (translated if isinstance(translated, tuple) else (translated,))
+             if sorted(_FILLED.findall(text)) != sorted(_FILLED.findall(form))
+             or sorted(_TAGS.findall(text)) != sorted(_TAGS.findall(form))]
     assert wrong == []
+
+
+def test_a_count_picks_its_form_by_the_language_s_rule(tmp_path, monkeypatch):
+    """Russian's rule: 1 and 21 take the first form, 2 to 4 and 22 the
+    second, 5 to 20 and 11 the third. English without a translation."""
+    po = tmp_path / "ru.po"
+    po.write_text('msgid ""\nmsgstr ""\n"Plural-Forms: nplurals=3; plural=(n%10==1 && '
+                  'n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\\n"\n\n'
+                  'msgid "{count} pause"\nmsgid_plural "{count} pauses"\n'
+                  'msgstr[0] "{count} пауза"\nmsgstr[1] "{count} паузы"\nmsgstr[2] "{count} пауз"\n',
+                  encoding="utf-8")
+    monkeypatch.setattr(i18n, "FOLDER", str(tmp_path))
+    try:
+        i18n.use("ru")
+        said = {n: i18n.ntr("{count} pause", "{count} pauses", n).format(count=n)
+                for n in (1, 2, 5, 11, 21, 22)}
+        assert said == {1: "1 пауза", 2: "2 паузы", 5: "5 пауз", 11: "11 пауз", 21: "21 пауза",
+                        22: "22 паузы"}
+    finally:
+        i18n.use("en")
+    assert i18n.ntr("{count} pause", "{count} pauses", 1) == "{count} pause"
+    assert i18n.ntr("{count} pause", "{count} pauses", 2) == "{count} pauses"
+
+
+def test_a_plural_rule_gettext_can_t_read_leaves_english_s(tmp_path):
+    po = tmp_path / "xx.po"
+    po.write_text('msgid ""\nmsgstr ""\n"Plural-Forms: nplurals=2; plural=(n import os);\\n"\n',
+                  encoding="utf-8")
+    rule = i18n.plural_rule(str(po))
+    assert (rule(1), rule(2)) == (0, 1)
 
 
 def test_the_windows_show_the_desktop_s_language_and_english_without_one():

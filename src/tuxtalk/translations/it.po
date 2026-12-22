@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TuxTalk\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:13-0500\n"
+"POT-Creation-Date: 2026-12-22 15:20-0500\n"
 "PO-Revision-Date: 2026-12-16 12:47-0500\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -162,22 +162,18 @@ msgid "Waiting for you to talk"
 msgstr "In attesa che tu parli"
 
 #: chunk_meter.py
-msgid "1 pause so far"
-msgstr "1 pausa finora"
+#, python-brace-format
+msgid "{count} pause so far"
+msgid_plural "{count} pauses so far"
+msgstr[0] "{count} pausa finora"
+msgstr[1] "{count} pause finora"
 
 #: chunk_meter.py
 #, python-brace-format
-msgid "{count} pauses so far"
-msgstr "{count} pause finora"
-
-#: chunk_meter.py
-msgid "Test done: 1 pause found, so TuxTalk would have typed 1 phrase while you talked. If it came while you were still talking, make the pause longer."
-msgstr "Test finito: trovata 1 pausa, quindi TuxTalk avrebbe scritto 1 frase mentre parlavi. Se è arrivata mentre stavi ancora parlando, allunga la pausa."
-
-#: chunk_meter.py
-#, python-brace-format
-msgid "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
-msgstr "Test finito: trovate {count} pause, quindi TuxTalk avrebbe scritto {count} frasi mentre parlavi. Se una è arrivata mentre stavi ancora parlando, allunga la pausa."
+msgid "Test done: {count} pause found, so TuxTalk would have typed {count} phrase while you talked. If it came while you were still talking, make the pause longer."
+msgid_plural "Test done: {count} pauses found, so TuxTalk would have typed {count} phrases while you talked. If one came while you were still talking, make the pause longer."
+msgstr[0] "Test finito: trovata {count} pausa, quindi TuxTalk avrebbe scritto {count} frase mentre parlavi. Se è arrivata mentre stavi ancora parlando, allunga la pausa."
+msgstr[1] "Test finito: trovate {count} pause, quindi TuxTalk avrebbe scritto {count} frasi mentre parlavi. Se una è arrivata mentre stavi ancora parlando, allunga la pausa."
 
 #: chunk_meter.py
 msgid "Test done: no pauses found, so everything would have been typed at the end. If you did pause, make the pause shorter."
@@ -2739,18 +2735,15 @@ msgstr "Problemi"
 
 #: help_results.py
 #, python-brace-format
-msgid "1 result for '{query}'"
-msgstr "1 risultato per «{query}»"
-
-#: help_results.py
-#, python-brace-format
 msgid "No results for '{query}'"
 msgstr "Nessun risultato per «{query}»"
 
 #: help_results.py
 #, python-brace-format
-msgid "{count} results for '{query}'"
-msgstr "{count} risultati per «{query}»"
+msgid "{count} result for '{query}'"
+msgid_plural "{count} results for '{query}'"
+msgstr[0] "{count} risultato per «{query}»"
+msgstr[1] "{count} risultati per «{query}»"
 
 #: help_results.py
 #, python-brace-format
@@ -5370,18 +5363,15 @@ msgstr "La lingua in cui dici «new line» e «period». Anche quelli inglesi fu
 
 #: prefs_search_box.py
 #, python-brace-format
-msgid "1 setting for '{query}'"
-msgstr "1 impostazione per «{query}»"
-
-#: prefs_search_box.py
-#, python-brace-format
 msgid "No settings for '{query}'"
 msgstr "Nessuna impostazione per «{query}»"
 
 #: prefs_search_box.py
 #, python-brace-format
-msgid "{count} settings for '{query}'"
-msgstr "{count} impostazioni per «{query}»"
+msgid "{count} setting for '{query}'"
+msgid_plural "{count} settings for '{query}'"
+msgstr[0] "{count} impostazione per «{query}»"
+msgstr[1] "{count} impostazioni per «{query}»"
 
 #: prefs_search_box.py
 #, python-brace-format
@@ -5842,13 +5832,17 @@ msgstr "Conteggio dal {date}."
 
 #: prefs_stats.py
 #, python-brace-format
-msgid "You've dictated {count} days in a row."
-msgstr "Hai dettato per {count} giorni di fila."
+msgid "You've dictated {count} day in a row."
+msgid_plural "You've dictated {count} days in a row."
+msgstr[0] "Hai dettato per {count} giorno di fila."
+msgstr[1] "Hai dettato per {count} giorni di fila."
 
 #: prefs_stats.py
 #, python-brace-format
-msgid "* Time saved is how long typing the same words would take at your typing speed ({wpm} words a minute), minus the time you spent dictating."
-msgstr "* Il tempo risparmiato è quanto ci vorrebbe a scrivere le stesse parole alla tua velocità ({wpm} parole al minuto), meno il tempo passato a dettare."
+msgid "* Time saved is how long typing the same words would take at your typing speed ({wpm} word a minute), minus the time you spent dictating."
+msgid_plural "* Time saved is how long typing the same words would take at your typing speed ({wpm} words a minute), minus the time you spent dictating."
+msgstr[0] "* Il tempo risparmiato è quanto ci vorrebbe a scrivere le stesse parole alla tua velocità ({wpm} parola al minuto), meno il tempo passato a dettare."
+msgstr[1] "* Il tempo risparmiato è quanto ci vorrebbe a scrivere le stesse parole alla tua velocità ({wpm} parole al minuto), meno il tempo passato a dettare."
 
 #: prefs_stats.py
 #, python-brace-format
@@ -5862,17 +5856,17 @@ msgstr "La tua velocità di battitura è impostata a {wpm}."
 
 #: prefs_stats.py
 #, python-brace-format
-msgid "You dictate about {wpm} words a minute, pauses included."
-msgstr "Detti circa {wpm} parole al minuto, pause comprese."
-
-#: prefs_stats.py
-msgid "most: 1 word"
-msgstr "massimo: 1 parola"
+msgid "You dictate about {wpm} word a minute, pauses included."
+msgid_plural "You dictate about {wpm} words a minute, pauses included."
+msgstr[0] "Detti circa {wpm} parola al minuto, pause comprese."
+msgstr[1] "Detti circa {wpm} parole al minuto, pause comprese."
 
 #: prefs_stats.py
 #, python-brace-format
-msgid "most: {count} words"
-msgstr "massimo: {count} parole"
+msgid "most: {count} word"
+msgid_plural "most: {count} words"
+msgstr[0] "massimo: {count} parola"
+msgstr[1] "massimo: {count} parole"
 
 #: prefs_stats.py
 msgid "Reset your usage stats?"
@@ -7410,13 +7404,11 @@ msgstr ""
 "Con questa opzione spenta, finisci una dettatura con «premi invio» per inviare solo quella."
 
 #: prefs_text.py
-msgid "After 1 second"
-msgstr "Dopo 1 secondo"
-
-#: prefs_text.py
 #, python-brace-format
-msgid "After {count} seconds"
-msgstr "Dopo {count} secondi"
+msgid "After {count} second"
+msgid_plural "After {count} seconds"
+msgstr[0] "Dopo {count} secondo"
+msgstr[1] "Dopo {count} secondi"
 
 #: prefs_text.py
 msgid "Right away"
@@ -10157,22 +10149,12 @@ msgid "Undo failed"
 msgstr "Annullamento non riuscito"
 
 #: voice_commands.py
-msgid "Undid the last word"
-msgstr "Annullata l'ultima parola"
-
-#: voice_commands.py
-#, python-brace-format
-msgid "Undid the last {count} words"
-msgstr "Annullate le ultime {count} parole"
-
-#: voice_commands.py
 msgid "Undid the last sentence"
 msgstr "Annullata l'ultima frase"
 
 #: voice_commands.py
-#, python-brace-format
-msgid "Undid the last {count} sentences"
-msgstr "Annullate le ultime {count} frasi"
+msgid "Undid the last word"
+msgstr "Annullata l'ultima parola"
 
 #: voice_commands.py
 msgid "Undid the last paragraph"
@@ -10180,8 +10162,24 @@ msgstr "Annullato l'ultimo paragrafo"
 
 #: voice_commands.py
 #, python-brace-format
-msgid "Undid the last {count} paragraphs"
-msgstr "Annullati gli ultimi {count} paragrafi"
+msgid "Undid the last {count} word"
+msgid_plural "Undid the last {count} words"
+msgstr[0] "Annullata l'ultima {count} parola"
+msgstr[1] "Annullate le ultime {count} parole"
+
+#: voice_commands.py
+#, python-brace-format
+msgid "Undid the last {count} sentence"
+msgid_plural "Undid the last {count} sentences"
+msgstr[0] "Annullata l'ultima {count} frase"
+msgstr[1] "Annullate le ultime {count} frasi"
+
+#: voice_commands.py
+#, python-brace-format
+msgid "Undid the last {count} paragraph"
+msgid_plural "Undid the last {count} paragraphs"
+msgstr[0] "Annullato l'ultimo {count} paragrafo"
+msgstr[1] "Annullati gli ultimi {count} paragrafi"
 
 #: voice_commands.py
 msgid "Fix a Word didn't open"

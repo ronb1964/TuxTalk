@@ -13,7 +13,7 @@ from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import setup_logger
 from .undo import calculate_undo_length, detect_undo_command
 from .window_classes import is_terminal_class
@@ -60,7 +60,7 @@ def handle_undo(raw: str, beeps_on: bool, notify_on: bool) -> bool:
     logger.info(f"Undo: deleting {delete_count} characters (last text was "
                 f"{len(rs.state.last_inserted_text)} chars, count={count})")
     if delete_count > 0:
-        done = _UNDID[undo_type][count > 1].format(count=count)
+        done = _undid(undo_type, count)
         _backspace_last(delete_count, done, beeps_on, notify_on, where)
     else:
         logger.info("Nothing to undo for this scope")
@@ -158,12 +158,20 @@ def _backspace_last(delete_count, done, beeps_on, notify_on, where):
         notify_module.notify(done, "")
 
 
-# What the notice says after "delete that word", one and several.
-_UNDID = {
-    "word": (tr("Undid the last word"), tr("Undid the last {count} words")),
-    "sentence": (tr("Undid the last sentence"), tr("Undid the last {count} sentences")),
-    "paragraph": (tr("Undid the last paragraph"), tr("Undid the last {count} paragraphs")),
-}
+def _undid(undo_type, count):
+    """What the notice says after "delete that word" or "delete the last 3
+    sentences". Counted, the text keeps the number in every form: Russian's
+    form for one is also 21's."""
+    if count == 1:
+        return {"word": tr("Undid the last word"), "sentence": tr("Undid the last sentence"),
+                "paragraph": tr("Undid the last paragraph")}[undo_type]
+    several = {
+        "word": ntr("Undid the last {count} word", "Undid the last {count} words", count),
+        "sentence": ntr("Undid the last {count} sentence", "Undid the last {count} sentences",
+                        count),
+        "paragraph": ntr("Undid the last {count} paragraph", "Undid the last {count} paragraphs",
+                         count)}
+    return several[undo_type].format(count=count)
 
 
 # "fix that word": the whole dictation is one of these (normalized: lower case,

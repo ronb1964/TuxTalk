@@ -7,7 +7,7 @@ with synthetic audio, without a display or a microphone.
 import math
 
 from .chunking import MIN_SPEECH_S, PauseDetector, PauseSnapshot
-from .i18n import tr
+from .i18n import ntr, tr
 from .logger import error_without_words, setup_logger
 
 logger = setup_logger(__name__)
@@ -92,22 +92,21 @@ class PauseTest:
             now = tr("Waiting for you to talk")
         if not snap.cuts:
             return now
-        so_far = (tr("1 pause so far") if snap.cuts == 1
-                  else tr("{count} pauses so far").format(count=snap.cuts))
+        so_far = ntr("{count} pause so far", "{count} pauses so far", snap.cuts).format(
+            count=snap.cuts)
         return f"{now} · {so_far}"
 
     def result_text(self) -> str:
         """What the test found, for when it stops: the count, what it means,
         and what to change if it's wrong."""
         cuts = self.snapshot().cuts
-        if cuts == 1:
-            return tr("Test done: 1 pause found, so TuxTalk would have typed 1 phrase while "
-                      "you talked. If it came while you were still talking, make the pause "
-                      "longer.")
         if cuts:
-            return tr("Test done: {count} pauses found, so TuxTalk would have typed {count} "
-                      "phrases while you talked. If one came while you were still talking, "
-                      "make the pause longer.").format(count=cuts)
+            return ntr("Test done: {count} pause found, so TuxTalk would have typed {count} "
+                       "phrase while you talked. If it came while you were still talking, "
+                       "make the pause longer.",
+                       "Test done: {count} pauses found, so TuxTalk would have typed {count} "
+                       "phrases while you talked. If one came while you were still talking, "
+                       "make the pause longer.", cuts).format(count=cuts)
         if self._heard_speech:
             return tr("Test done: no pauses found, so everything would have been typed at "
                       "the end. If you did pause, make the pause shorter.")

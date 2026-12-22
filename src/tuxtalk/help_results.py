@@ -10,7 +10,7 @@ from gi.repository import Gtk
 
 from . import cards, commands_cards, help_pages, search_pane, word_search
 from .help_text import COMMANDS_TITLE
-from .i18n import tr
+from .i18n import ntr, tr
 
 # How much of a card's text a result shows: enough to tell two "How it
 # works" cards apart, and the place the word is, if it's further in.
@@ -20,9 +20,8 @@ _LEAD_CHARS = 60
 
 def count_line(found, query):
     """The line over the results: 3 results for 'labs', or none."""
-    return search_pane.count_line(found, query, (
-        tr("No results for '{query}'"), tr("1 result for '{query}'"),
-        tr("{count} results for '{query}'")))
+    return search_pane.count_line(found, query, tr("No results for '{query}'"), ntr(
+        "{count} result for '{query}'", "{count} results for '{query}'", len(found)))
 
 
 def snippet(text, query):
