@@ -1,6 +1,7 @@
 # TuxTalk's translations
 
-One `.po` file a language (`fr.po`, `de.po`, `es.po`), in the format every
+One `.po` file a language (`fr.po`, `de.po`, `es.po`, `it.po`, `pt.po` for
+Brazilian Portuguese, `bg.po`, `ru.po`), in the format every
 translation tool reads (Poedit, Lokalize, Weblate, a text editor). TuxTalk
 reads them as they are (`i18n.py`): save the file, restart TuxTalk, and the
 windows show it. They follow the desktop's language, and show English for a
@@ -21,7 +22,7 @@ After texts change in the code, run:
 
 It adds each new text to every file, Help's too, untranslated, and marks a text whose
 English changed as `fuzzy`, with the old translation as a starting point.
-`./packaging/update-translations.sh it` starts an Italian file. It needs
+`./packaging/update-translations.sh pl` starts a Polish file. It needs
 GNU gettext (`xgettext`, `msgmerge`, `msginit`).
 
 ## Writing a translation
@@ -33,7 +34,10 @@ GNU gettext (`xgettext`, `msgmerge`, `msginit`).
 - The voice commands themselves ("new line", "Komma") aren't translated
   here: they're what people say, set by Voice commands in.
 - French uses "vous", with a no-break space before `: ; ! ?`; German uses
-  "Sie"; Spanish uses "tú".
+  "Sie"; Spanish uses "tú"; Italian "tu"; Brazilian Portuguese "você";
+  Bulgarian and Russian the polite "вие" and "вы".
+- Each language's own quotes: « » in French, Spanish, Italian and Russian,
+  „ “ in German and Bulgarian, “ ” in Portuguese.
 - In Help, keep the marks that start a line: `###` a card's heading, `•` or
   `1.` a list's item, a tour's `# name:` and `needs: setting |`. Lines can
   break anywhere else; a blank line starts a new paragraph.

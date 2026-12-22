@@ -1,4 +1,4 @@
-"""TuxTalk's windows in French, German and Spanish (i18n.py, translations/*.po):
+"""TuxTalk's windows in its seven languages (i18n.py, translations/*.po):
 each text the code wraps in tr() can be translated, and a translation
 keeps what the code fills in and the markup the window draws."""
 import ast
@@ -26,8 +26,8 @@ TEXTS = {call.args[0].value for _module, call in _tr_calls()
          if call.args and isinstance(call.args[0], ast.Constant)}
 
 
-def test_the_three_first_languages_are_there():
-    assert LANGUAGES == ["de", "es", "fr"]
+def test_the_seven_languages_are_there():
+    assert LANGUAGES == ["bg", "de", "es", "fr", "it", "pt", "ru"]
 
 
 def test_every_tr_is_given_the_text_itself():

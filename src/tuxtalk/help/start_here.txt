@@ -65,9 +65,9 @@ down instead (Discord calls, games), do both, or leave them alone.
 • <b>Dictate in more than one language?</b> In that same place, pick <b>Two or more
   languages</b> under Language and tick yours, so TuxTalk knows which ones you speak.
 • <b>TuxTalk in your language</b>: its windows, menus and Help follow your desktop's
-  language, in French, German and Spanish, with English where a text isn't translated
-  yet. The language of voice commands is its own setting: <b>Preferences → Dictation →
-  Language → Voice commands in</b>.
+  language, in French, German, Spanish, Italian, Portuguese, Bulgarian and Russian, with
+  English where a text isn't translated yet. The language of voice commands is its own
+  setting: <b>Preferences → Dictation → Language → Voice commands in</b>.
 • <b>Search Help</b>: type in the box at the top of this window (or press Ctrl+F) to
   find anything Help shows: a card, a voice command, a line of text, TuxTalk Labs
   features too.

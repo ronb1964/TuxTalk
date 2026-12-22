@@ -21,8 +21,9 @@ HELP_FOLDER = os.path.join(FOLDER, "help")
 _TRANSLATIONS: dict = {}
 _HELP: dict = {}
 # The thousands separator and decimal point of the language in use, where
-# they aren't English's: 1.234,5 in German, 1 234,5 in French.
-_NUMBER_MARKS = {"de": (".", ","), "es": (".", ","), "fr": ("\u202f", ",")}
+# they aren't English's: 1.234,5 in German, 1 234,5 in French and Russian.
+_NUMBER_MARKS = {"de": (".", ","), "es": (".", ","), "fr": ("\u202f", ","), "it": (".", ","),
+                 "pt": (".", ","), "bg": ("\u00a0", ","), "ru": ("\u00a0", ",")}
 _marks = [",", "."]
 
 
