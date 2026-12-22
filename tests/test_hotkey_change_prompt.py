@@ -12,7 +12,7 @@ from tuxtalk.prefs_dictation import hotkey_change_message
 @pytest.fixture(autouse=True)
 def _no_desktop_shortcuts(monkeypatch):
     """The desktop's own shortcuts are looked up for real only in
-    test_desktop_shortcut_clashes.py."""
+    shortcuts/test_desktop_shortcut_clashes.py."""
     from tuxtalk.shortcuts import desktop_shortcut_clashes
     monkeypatch.setattr(desktop_shortcut_clashes, "clashes", lambda keys: [])
 
