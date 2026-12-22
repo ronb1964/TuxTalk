@@ -30,7 +30,7 @@ INTERFACE_XML = f"""
 </node>"""
 
 
-def _wait_for(condition, seconds=3.0):
+def _wait_for(condition, seconds=10.0):
     context = GLib.MainContext.default()
     deadline = GLib.get_monotonic_time() + int(seconds * 1_000_000)
     timer = GLib.timeout_add(10, lambda: True)

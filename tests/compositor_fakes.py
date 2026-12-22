@@ -17,7 +17,14 @@ import threading
 import pytest
 
 from desktop_fakes import set_desktop
-from tuxtalk import sway_config
+from tuxtalk import compositor_ipc, sway_config
+
+
+def _patient(monkeypatch):
+    """A longer wait for the stand-in's answer than the real 0.25 s: on a
+    busy CI runner its thread has taken longer to answer, and the question
+    timed out (tests/test_tiling_hotkeys.py, 2026-12-21)."""
+    monkeypatch.setattr(compositor_ipc, "TIMEOUT", 5)
 
 
 @pytest.fixture
@@ -196,6 +203,7 @@ class FakeHyprland(_Server):
 
 @pytest.fixture
 def hyprland(monkeypatch, short_dir):
+    _patient(monkeypatch)
     folder = f"{short_dir}/hypr/sig"
     os.makedirs(folder)
     set_desktop(monkeypatch, "Hyprland", "wayland")
@@ -317,6 +325,7 @@ class FakeSway(_Server):
 
 @pytest.fixture
 def sway(monkeypatch, short_dir):
+    _patient(monkeypatch)
     set_desktop(monkeypatch, "sway", "wayland")
     monkeypatch.setenv("XDG_RUNTIME_DIR", short_dir)
     monkeypatch.delenv("HYPRLAND_INSTANCE_SIGNATURE", raising=False)
