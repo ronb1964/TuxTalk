@@ -3,7 +3,6 @@ in full before the person shares it anywhere. TuxTalk sends nothing itself.
 """
 import ast
 import os
-import pathlib
 import stat
 import threading
 import time
@@ -11,6 +10,7 @@ import urllib.parse
 
 import pytest
 from gi.repository import GLib, Gtk
+from places import SRC
 
 from tuxtalk.apps import app_launcher
 from tuxtalk import help_dialog, problem_report, problem_report_window
@@ -376,8 +376,7 @@ def _loggable_calls(source, name="<test>"):
 
 def _loggable_messages():
     """Every log call in src that can hold what was said."""
-    src = pathlib.Path(problem_report.__file__).parent
-    for path in sorted(src.rglob("*.py")):
+    for path in sorted(SRC.rglob("*.py")):
         yield from _loggable_calls(path.read_text(), path.name)
 
 
