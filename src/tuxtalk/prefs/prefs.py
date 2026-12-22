@@ -972,6 +972,3 @@ def main():
         app.select_tab(args.tab)
     Gtk.main()
 
-
-if __name__ == "__main__":
-    main()
