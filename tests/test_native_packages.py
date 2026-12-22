@@ -212,7 +212,7 @@ def test_each_package_files_the_license_where_its_distro_looks(project, script, 
 def test_an_appimage_without_its_licenses_is_refused(project, script):
     built = _build(project, script, TUXTALK_NO_LICENSES="1")
     assert built.returncode != 0
-    assert "rebuild it with ./build-release.sh" in built.stderr
+    assert "rebuild it with ./scripts/build-release.sh" in built.stderr
     assert not (project[2] / "tree").exists()
 
 
@@ -228,7 +228,7 @@ def test_the_after_install_script_never_fails_an_install(project, script):
 def test_without_the_appimage_it_says_to_build_it_first(project, script):
     (project[0] / f"TuxTalk-v{VERSION}-x86_64.AppImage").unlink()
     built = _build(project, script)
-    assert built.returncode != 0 and "Run ./build-release.sh first" in built.stderr
+    assert built.returncode != 0 and "Run ./scripts/build-release.sh first" in built.stderr
 
 
 @pytest.mark.parametrize("script, package", [

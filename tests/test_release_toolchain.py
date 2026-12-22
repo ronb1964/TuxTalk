@@ -1,6 +1,7 @@
 """The repository must be able to build and release itself from a clean clone.
 
-The scripts build-release.sh calls are the release toolchain, not dev scripts.
+The scripts that scripts/build-release.sh calls are the release toolchain,
+not dev scripts.
 If any of them is left untracked (a .gitignore pattern can catch them), a fresh
 clone dies immediately with "No such file or directory", and the ability to
 ship lives only as untracked files on one machine.
@@ -15,8 +16,8 @@ from places import ROOT
 
 # Everything the documented release process in RELEASE.md needs in order to run.
 REQUIRED_IN_GIT = [
-    "build-release.sh",        # step 3
-    "scripts/container-build.sh",      # called by build-release.sh
+    "scripts/build-release.sh",        # step 3
+    "scripts/container-build.sh",      # called by scripts/build-release.sh
     "scripts/package-extension.sh",    # step 10
     "scripts/build-deb.sh",            # step 10
     "scripts/build-rpm.sh",            # step 10
@@ -53,9 +54,9 @@ def test_release_toolchain_is_tracked(path):
 _RUNS = re.compile(r'(?:\bbash|\bsource|^\s*\.)\s+"?(?:\$\{?\w+\}?/|/build/|\./)?'
                    r'([\w./-]+\.(?:sh|py))|(?<![\w/.])\./([\w/-]+\.(?:sh|py))', re.M)
 
-BUILD_SCRIPTS = ["build-release.sh", "scripts/container-build.sh", "scripts/build-deb.sh",
-                 "scripts/build-rpm.sh", "scripts/publish-dnf-repo.sh",
-                 "scripts/package-extension.sh"]
+BUILD_SCRIPTS = ["scripts/" + name for name in (
+    "build-release.sh", "container-build.sh", "build-deb.sh", "build-rpm.sh",
+    "publish-dnf-repo.sh", "package-extension.sh")]
 
 
 @pytest.mark.parametrize("script", BUILD_SCRIPTS)

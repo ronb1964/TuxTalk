@@ -5,7 +5,7 @@
 #
 # It reuses the finished AppImage, as scripts/build-deb.sh does
 # (packaging/stage-from-appimage.sh says why and what it installs, the same
-# tree as the .deb's), so run ./build-release.sh FIRST.
+# tree as the .deb's), so run ./scripts/build-release.sh FIRST.
 #
 # System deps are DECLARED (the bundle relies on the host's GTK stack). Fedora names:
 #   gtk3, libayatana-appindicator-gtk3 (tray), portaudio (mic), and /usr/bin/pactl
@@ -100,7 +100,7 @@ echo "📦 .rpm Details:"
 ls -lh "$RPM_FILE"
 
 # Add this .rpm to SHA256SUMS.txt so the in-app updater can verify the download
-# before installing it with pkexec. build-release.sh created the file first, so
+# before installing it with pkexec. scripts/build-release.sh created the file first, so
 # we append here (dropping any stale entry from a previous build). fail-closed:
 # the updater aborts a package download whose hash is missing from this file.
 # shellcheck source=packaging/checksums.sh

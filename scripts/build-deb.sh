@@ -4,7 +4,7 @@
 # Repackages the release AppImage into a Debian/Ubuntu .deb.
 #
 # It reuses the finished AppImage (packaging/stage-from-appimage.sh says why
-# and what it installs), so run ./build-release.sh FIRST.
+# and what it installs), so run ./scripts/build-release.sh FIRST.
 #
 # System deps are DECLARED (not bundled): the bundle relies on the host's GTK stack.
 #   libgtk-3-0, libayatana-appindicator3-1 (tray), libportaudio2 (mic),
@@ -79,7 +79,7 @@ echo "📦 .deb Details:"
 ls -lh "$PROJECT_DIR/tuxtalk_${VERSION}_amd64.deb"
 
 # Add this .deb to SHA256SUMS.txt so the in-app updater can verify the download
-# before installing it with pkexec. build-release.sh created the file first, so
+# before installing it with pkexec. scripts/build-release.sh created the file first, so
 # we append here (dropping any stale entry from a previous build). fail-closed:
 # the updater aborts a package download whose hash is missing from this file.
 DEB_BASENAME="tuxtalk_${VERSION}_amd64.deb"

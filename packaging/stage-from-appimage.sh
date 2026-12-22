@@ -1,6 +1,6 @@
 #!/bin/bash
 # Shared by scripts/build-deb.sh and scripts/build-rpm.sh, which repackage the release
-# AppImage instead of building TuxTalk a second way: ./build-release.sh
+# AppImage instead of building TuxTalk a second way: ./scripts/build-release.sh
 # already assembles a self-contained runtime (its own Python, GTK bindings,
 # faster-whisper/CTranslate2, wl-clipboard) on Ubuntu 22.04 for wide glibc
 # compatibility, and that finished tree is what a package needs. Each builder
@@ -25,7 +25,7 @@ require_fpm() {
 }
 
 # project_version PROJECT_DIR
-# Prints the version from pyproject.toml, the one source build-release.sh uses.
+# Prints the version from pyproject.toml, the one source scripts/build-release.sh uses.
 project_version() {
     local version
     version=$(grep -E "^version = " "$1/pyproject.toml" | sed 's/version = "\(.*\)"/\1/')
@@ -37,12 +37,12 @@ project_version() {
 }
 
 # release_appimage PROJECT_DIR VERSION
-# Prints the path of the AppImage build-release.sh made for VERSION.
+# Prints the path of the AppImage scripts/build-release.sh made for VERSION.
 release_appimage() {
     local appimage="$1/TuxTalk-v$2-x86_64.AppImage"
     if [ ! -f "$appimage" ]; then
         echo "❌ AppImage not found: $appimage" >&2
-        echo "   Run ./build-release.sh first to produce it." >&2
+        echo "   Run ./scripts/build-release.sh first to produce it." >&2
         return 1
     fi
     echo "$appimage"
@@ -72,7 +72,7 @@ stage_tree() {
     licenses="$stage/opt/talktype/usr/share/licenses"
     for f in tuxtalk/LICENSE tuxtalk/THIRD_PARTY_LICENSES.md wl-clipboard/COPYING; do
         [ -f "$licenses/$f" ] || {
-            echo "❌ The AppImage has no $f: rebuild it with ./build-release.sh" >&2
+            echo "❌ The AppImage has no $f: rebuild it with ./scripts/build-release.sh" >&2
             return 1
         }
     done

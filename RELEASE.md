@@ -180,7 +180,7 @@ Ron tried the new features in dev, TuxTalk mail and GitHub read for new
 reports, the owed list raised, every fix-check finding fixed or recorded.
 A leftover moved to the next release is Ron's call, asked, never assumed.
 If Ron asks to build before the gate is READY, say what's missing first.
-- **NEVER run `./build-release.sh` without asking Ron first**
+- **NEVER run `./scripts/build-release.sh` without asking Ron first**
 - Say: "Ready to build the AppImage?" and WAIT for confirmation
 - There may be other fixes needed. Don't assume the work is done.
 - The version bump (`pyproject.toml`, `src/tuxtalk/__init__.py`) moves, in
@@ -191,7 +191,7 @@ If Ron asks to build before the gate is READY, say what's missing first.
 ## Step 3: Build the AppImage
 ```bash
 cd /home/ron/Projects/TuxTalk
-./build-release.sh
+./scripts/build-release.sh
 ```
 
 ## Step 4: Copy to ~/AppImages/
@@ -350,7 +350,7 @@ it's committed and pushed in Step 11 only AFTER `gh release create`, since the
 index points at the release's .rpm.
 
 Order among these three does not matter — each one removes only its OWN line
-from `SHA256SUMS.txt` and appends a fresh one. But `./build-release.sh` DELETES
+from `SHA256SUMS.txt` and appends a fresh one. But `./scripts/build-release.sh` DELETES
 `SHA256SUMS.txt` and regenerates it from scratch, so re-running it (Step 9)
 after this step silently drops the .deb and .rpm checksums. If you go back to
 Step 2 for a fix, re-run all of Step 10 afterwards.
@@ -403,7 +403,7 @@ They are how every Debian/Ubuntu/Mint and Fedora/RHEL user installs. Omitting
 them ships an AppImage-only release and silently strands those users.
 
 **NEVER create a GitHub release without the AppImage's `.zsync` file.**
-`./build-release.sh` writes it next to the AppImage. The AppImage carries
+`./scripts/build-release.sh` writes it next to the AppImage. The AppImage carries
 update information pointing at the `.zsync` in the *latest* release, so a
 release without it breaks AppImageUpdate and similar tools for everyone.
 
@@ -411,7 +411,7 @@ release without it breaks AppImageUpdate and similar tools for everyone.
 The extension is downloaded from GitHub by users — if you forget it, users get a 404 error on first run.
 
 **ALWAYS include SHA256SUMS.txt in the release** (generated automatically by
-`./build-release.sh` and updated by `./scripts/package-extension.sh`). The in-app
+`./scripts/build-release.sh` and updated by `./scripts/package-extension.sh`). The in-app
 updater checks the AppImage, .deb or .rpm against it before installing, and
 refuses an update whose release has no SHA256SUMS.txt or doesn't list the file:
 a release without it can't be installed from inside TuxTalk at all.

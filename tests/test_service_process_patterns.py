@@ -48,7 +48,7 @@ NOT_THE_SERVICE_ARGVS = [
     ["/tmp/.mount_TalkTyabc/usr/bin/python3", "-m", "tuxtalk.tray"],
     ["/tmp/.mount_TalkTyabc/usr/bin/dictate-tray"],
     ["/tmp/.mount_TalkTyabc/usr/bin/python3", "-m", "tuxtalk.prefs"],
-    ["/bin/bash", "-c", "cd /home/ron/Projects/TalkType && ./build-release.sh"],
+    ["/bin/bash", "-c", "cd /home/ron/Projects/TalkType && ./scripts/build-release.sh"],
     ["node", "/home/ron/.local/share/talktype-notes/index.js"],
     # The ones a substring match gets wrong:
     ["/bin/bash", "-c", "pgrep -af tuxtalk.app"],

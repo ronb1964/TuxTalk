@@ -63,7 +63,7 @@ def test_none_needs_a_reason(line, ok):
 
 def test_a_commit_of_only_texts_tests_or_scripts_needs_no_line():
     for staged in (["README.md", "docs/index.html", "src/tuxtalk/help/pages/writing.txt"],
-                   ["tests/commands/test_tone_word.py"], ["build-release.sh", "CLAUDE.md"]):
+                   ["tests/commands/test_tone_word.py"], ["scripts/build-release.sh", "CLAUDE.md"]):
         assert check.problem("Wording\n", staged) == ""
 
 

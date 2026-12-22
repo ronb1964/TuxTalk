@@ -1,6 +1,6 @@
 #!/bin/bash
 # This script runs INSIDE the Ubuntu 22.04 container
-# It's called by build-release.sh
+# It's called by scripts/build-release.sh
 
 set -e
 
