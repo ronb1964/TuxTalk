@@ -87,7 +87,8 @@ def test_wtype_isnt_run_into_a_password_field(monkeypatch, quiet):
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
     answers = iter([False])                 # a text box when the dictation was made
     monkeypatch.setattr(focused_window, "is_password", lambda **k: next(answers, True))
@@ -104,7 +105,8 @@ def test_wtype_isnt_run_into_another_window(monkeypatch, quiet):
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     monkeypatch.setattr(keyboard_output.subprocess, "Popen", lambda *a, **k: ran.append(a) or 1 / 0)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     looks = iter([("org.kde.kwrite", None)])
     monkeypatch.setattr(focused_window, "look", lambda: next(looks, ("firefox", None)))
@@ -120,7 +122,8 @@ def test_wtype_waits_while_a_right_ctrl_dictation_key_is_down(monkeypatch, quiet
     monkeypatch.setattr(virtual_keyboard, "_open", lambda: None)
     monkeypatch.setattr(keyboard_output, "which", lambda name: name == "wtype" and "/usr/bin/wtype")
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
-    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events", lambda t: [(30, 1), (30, 0)])
+    monkeypatch.setattr("tuxtalk.keyboard_layout.layout_key_events",
+                        lambda t: [(30, 1), (30, 0)])
     # wait_while_held's before_press: the wait while the key is down, then
     # nothing once it's up.
     asked = iter([lambda: order.append("waited"), None])
