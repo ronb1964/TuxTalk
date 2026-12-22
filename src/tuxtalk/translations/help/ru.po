@@ -9,15 +9,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "# Chats and Messages"
 msgstr "# Чаты и сообщения"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "### Sending a message"
 msgstr "### Отправка сообщения"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid ""
 "Hold <b>{hold}</b>, say your message ending with <b>press enter</b>, let go: it's typed,\n"
 "then Enter is pressed, which sends it. Hold <b>{hold}</b> and say only \"press enter\" to\n"
@@ -29,15 +29,15 @@ msgstr ""
 "<b>{hold}</b>, скажите только «press enter», чтобы просто нажать Enter.\n"
 "{examples_send}"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "<b>new line</b> starts a new line and never sends anything."
 msgstr "<b>new line</b> начинает новую строку и никогда ничего не отправляет."
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "### Optional: send every dictation"
 msgstr "### По желанию: отправлять каждую диктовку"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid ""
 "<b>Preferences → Text → Send each dictation automatically.</b> TuxTalk waits\n"
 "2 seconds (you can pick none to four) and counts down over the window, then\n"
@@ -75,11 +75,11 @@ msgstr ""
 "    также «und» или «weil»; на испанском «y» или «que»; на итальянском или\n"
 "    португальском «e»; на болгарском или русском «и»)."
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "### 🧪 Changing it before it's sent"
 msgstr "### 🧪 Изменить до отправки"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid ""
 "With voice editing on, right after you dictate: hold <b>{hold}</b>, say <b>edit that,\n"
 "make it friendlier</b>, let go. TuxTalk selects what it just typed and rewrites it.\n"
@@ -103,15 +103,15 @@ msgstr ""
 "напечатается уже переписанным и само никогда не отправится (Набор текста → Тон в\n"
 "конце)."
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "The Writing section has more."
 msgstr "Больше в разделе «Набор текста»."
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "### On a call"
 msgstr "### Во время звонка"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid ""
 "<b>Preferences → Sound → Other sound while you dictate → Turn everything down</b>\n"
 "lowers the call while you talk, and puts it back after. The call still hears\n"
@@ -121,11 +121,11 @@ msgstr ""
 "приглушает звонок, пока вы говорите, и возвращает громкость после. Собеседники\n"
 "всё равно слышат ваш микрофон, так что выключите его в самом звонке."
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid "### It went into the wrong window"
 msgstr "### Текст попал не в то окно"
 
-#: help/chatting.txt
+#: help/pages/chatting.txt
 msgid ""
 "{paste_tip}<b>Recent Dictations</b> in the TuxTalk menu keeps your last 20:\n"
 "hover over one to read it, click to copy it, then paste with Ctrl+V."
@@ -134,7 +134,7 @@ msgstr ""
 "наведите курсор на одну, чтобы прочитать, щёлкните, чтобы скопировать,\n"
 "затем вставьте через Ctrl+V."
 
-#: help/commands_examples.txt
+#: help/pages/commands_examples.txt
 msgid ""
 "<b>Usage Examples:</b>\n"
 "{examples_commands}"
@@ -142,11 +142,11 @@ msgstr ""
 "<b>Примеры:</b>\n"
 "{examples_commands}"
 
-#: help/commands_intro.txt
+#: help/pages/commands_intro.txt
 msgid "# Voice Commands Reference"
 msgstr "# Справочник голосовых команд"
 
-#: help/commands_intro.txt
+#: help/pages/commands_intro.txt
 msgid ""
 "There are two kinds:\n"
 "• <b>Inside what you say</b>: punctuation and formatting, said as you talk. Hold your\n"
@@ -162,7 +162,7 @@ msgstr ""
 "  <b>remember that</b>. Произносите их сразу после диктовки, к которой они относятся,\n"
 "  отдельной диктовкой: удерживая клавишу диктовки, скажите только команду, отпустите."
 
-#: help/commands_intro.txt
+#: help/pages/commands_intro.txt
 msgid ""
 "The commands are English words, whatever language you dictate in, and most can be\n"
 "said in German too: in Preferences → Dictation → Language, set\n"
@@ -190,7 +190,7 @@ msgstr ""
 "Отмена сказанного посреди фразы («no wait») и слово тона («make that formal») остаются\n"
 "английскими."
 
-#: help/commands_intro.txt
+#: help/pages/commands_intro.txt
 msgid ""
 "The same list, a tab per group, is in the TuxTalk menu → Voice Commands..., or, with\n"
 "<b>Apps, windows, keys and the mouse by voice</b> ticked in TuxTalk Labs, say\n"
@@ -200,15 +200,15 @@ msgstr ""
 "если в TuxTalk Labs отмечено <b>Приложения, окна, клавиши и мышь голосом</b>,\n"
 "скажите <b>what can I say</b>."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "# Hands-free and Long Talks"
 msgstr "# Без рук и долгая диктовка"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "### Double-tap {toggle}"
 msgstr "### Двойное нажатие {toggle}"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "Turn it on in Preferences → Dictation (\"Double-tap {toggle} for hands-free\"). Then\n"
 "double-tap the toggle key, talk, and when you stop talking the recording ends and\n"
@@ -225,11 +225,11 @@ msgstr ""
 "задаёт, какая пауза завершает запись.\n"
 "<a href=\"tour:hands_free\">Показать режим без рук</a> в поле для практики."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "## 🧪 Type at Pause"
 msgstr "## 🧪 Печать на паузах"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "Each phrase is typed as soon as you pause, while you go on talking, instead of\n"
 "all of it when you stop. Nothing that was typed changes afterwards."
@@ -237,7 +237,7 @@ msgstr ""
 "Каждая фраза печатается, как только вы делаете паузу, пока вы говорите дальше,\n"
 "а не всё сразу, когда закончите. Напечатанное потом не меняется."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "Pick \"Type each phrase when you pause\" in <b>Preferences → Labs →\n"
 "While you talk</b>. Then hold <b>{hold}</b> (or double-tap <b>{toggle}</b>), say \"see you at\n"
@@ -247,11 +247,11 @@ msgstr ""
 "Затем удерживайте <b>{hold}</b> (или дважды нажмите <b>{toggle}</b>), скажите «увидимся в\n"
 "полдень», сделайте паузу: фраза напечатается, а вы можете говорить дальше."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "### How it works"
 msgstr "### Как это работает"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "  • A pause of about a second ends a phrase, and it's typed right away.\n"
 "  • Whether that pause ends a sentence is decided once your next words are heard:\n"
@@ -263,11 +263,11 @@ msgstr ""
 "    слова: тогда ставится точка или запятая, или предложение просто продолжается.\n"
 "  • «delete last sentence» и другие команды действуют на фразу перед ними."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "### Fine-tuning (under While you talk → Adjust Type at pause)"
 msgstr "### Тонкая настройка (Пока вы говорите → Настроить «Печатать на паузах»)"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "  • <b>Pause length</b>: how long a silence ends a phrase. A dryer, a fan or a busy\n"
 "    kitchen doesn't count as talking, so the pause is still heard; other people\n"
@@ -290,11 +290,11 @@ msgstr ""
 "    бы напечатана. Если она мигает, пока вы ещё говорите, удлините паузу; если не\n"
 "    мигает, когда вы делаете паузу, сократите её."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "## 🧪 Live Text"
 msgstr "## 🧪 Живой текст"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "See what you've said so far while you're still talking, in a box by the recording\n"
 "indicator. What gets typed doesn't change."
@@ -302,7 +302,7 @@ msgstr ""
 "Смотрите, что вы уже сказали, пока ещё говорите, в окошке у индикатора записи.\n"
 "Напечатанный текст от этого не меняется."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "Pick \"Show the words in a box\" in <b>Preferences → Labs →\n"
 "While you talk</b>. Then hold <b>{hold}</b>, say a few sentences, and watch them come up\n"
@@ -312,7 +312,7 @@ msgstr ""
 "Затем, удерживая <b>{hold}</b>, скажите несколько предложений и смотрите, как они\n"
 "появляются в окошке; отпустите, и окошко закроется, а текст напечатается."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "  • It needs the speech model on a graphics card (the TuxTalk menu says where it\n"
 "    runs). On the processor the box stays closed, so your typing never waits on it,\n"
@@ -347,15 +347,15 @@ msgstr ""
 "  • В Wayland окошку нужен XWayland, который есть почти в каждом окружении; без него\n"
 "    короткое сообщение скажет, что окошко показать нельзя."
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "## Transcribe a File"
 msgstr "## Расшифровать файл"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid "### Turning a recording into text (TuxTalk menu → Transcribe a File...)"
 msgstr "### Как превратить запись в текст (меню TuxTalk → Расшифровать файл...)"
 
-#: help/hands_free.txt
+#: help/pages/hands_free.txt
 msgid ""
 "  • Turns a recording or a video into text: MP3, M4A, OGG, WAV, FLAC, MP4, MKV, WebM\n"
 "    and more.\n"
@@ -384,15 +384,15 @@ msgstr ""
 "    тексте, а субтитры после неё сохраняют своё время.\n"
 "  • Ничто не покидает ваш компьютер."
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid "# Fixing Mistakes"
 msgstr "# Исправление ошибок"
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid "### A word it keeps getting wrong"
 msgstr "### Слово, которое всё время распознаётся неверно"
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid ""
 "  • Right after a dictation, hold <b>{hold}</b>, say only <b>fix that word</b>, let go:\n"
 "    Fix a Word opens over your window on what you just said.\n"
@@ -451,11 +451,11 @@ msgstr ""
 "    или «MB». В Wayland заметке нужен XWayland, который есть почти в каждом окружении.\n"
 "    Выключите заметку в «Параметры → Слова»; <b>remember that</b> работает и без неё."
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid "### Your Words: names and terms spelled your way"
 msgstr "### Ваши слова: имена и термины в вашем написании"
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid ""
 "In <b>Preferences → Words</b>.\n"
 "  • Whisper models are told about them before they listen.\n"
@@ -482,11 +482,11 @@ msgstr ""
 "    claw» для ClaudeClaw), и он исправит и это, какая бы ни была модель.\n"
 "  • «Исправить слово» пополняет этот список: слово и то, что было услышано."
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid "### Snippets"
 msgstr "### Фрагменты"
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid ""
 "Say a short phrase and TuxTalk types the full text: \"my email\" →\n"
 "user@example.com. Add your own in <b>Preferences → Words → Add Snippet</b>, then hold\n"
@@ -496,7 +496,7 @@ msgstr ""
 "user@example.com. Добавьте свои в <b>Параметры → Слова → Добавить фрагмент</b>,\n"
 "затем, удерживая <b>{hold}</b>, скажите фразу, отпустите."
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid ""
 "{esc_tip}### Getting it back\n"
 "<b>Recent Dictations</b> in the TuxTalk menu keeps your last 20. {paste_tip}"
@@ -504,11 +504,11 @@ msgstr ""
 "{esc_tip}### Как вернуть\n"
 "<b>Недавние диктовки</b> в меню TuxTalk хранят последние 20. {paste_tip}"
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid "### When it mishears a lot"
 msgstr "### Когда он часто ошибается"
 
-#: help/mistakes.txt
+#: help/pages/mistakes.txt
 msgid ""
 "  • Speak at a normal pace, with the microphone close and the room quiet.\n"
 "  • Check the microphone: <b>Preferences → Sound</b>, Start Recording, and talk. The\n"
@@ -559,23 +559,23 @@ msgstr ""
 "    отметьте его вместе с остальными, иначе сказанное на нём может выйти несколькими\n"
 "    неверными латинскими буквами."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "# When Something's Wrong"
 msgstr "# Когда что-то не так"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### No key works (dictation never starts)"
 msgstr "### Ни одна клавиша не работает (диктовка не начинается)"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "{no_hotkey_block}"
 msgstr "{no_hotkey_block}"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### A key from a Steam Deck button or a key remapper does nothing"
 msgstr "### Клавиша с кнопки Steam Deck или из программы переназначения клавиш ничего не делает"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "A Steam Deck's back buttons set to a key in Steam, and key remappers, press it\n"
 "through a keyboard of their own. If TuxTalk isn't allowed to open that keyboard,\n"
@@ -588,11 +588,11 @@ msgstr ""
 "называет её, а <b>Перейти на помощник клавиш</b> там позволяет помощнику клавиш TuxTalk\n"
 "читать её за него."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### \"No sound from the microphone\""
 msgstr "### «Нет звука с микрофона»"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "The microphone sent nothing but silence: it's muted, turned all the way down, or\n"
 "it's the wrong one. Check its mute switch, then <b>Preferences → Sound →\n"
@@ -602,11 +602,11 @@ msgstr ""
 "выбран не тот. Проверьте его кнопку отключения звука, затем <b>Параметры → Звук\n"
 "→ Микрофон</b> и проверку рядом."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### \"Microphone isn't answering\""
 msgstr "### «Микрофон не отвечает»"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "The microphone sent no sound at all for a few seconds, so TuxTalk stopped\n"
 "waiting for it. Unplug it and plug it back in, or pick another in\n"
@@ -623,11 +623,11 @@ msgstr ""
 "она вернётся; если это не удаётся, сообщение предложит закрыть TuxTalk и запустить\n"
 "его заново."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Nothing gets typed"
 msgstr "### Ничего не печатается"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "  • Click into a text box first, and give the app a moment to take the focus.\n"
 "  • <b>Preferences → System → System check</b> opens by itself when typing needs\n"
@@ -649,11 +649,11 @@ msgstr ""
 "    скопируйте файл в <tt>/etc/udev/rules.d/</tt> от root (sudo), поменяйте там 0620 на\n"
 "    0660 и перезагрузите компьютер."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Words typed beside the selected text, not over it"
 msgstr "### Слова печатаются рядом с выделенным текстом, а не вместо него"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "On GNOME, until the TuxTalk extension is on (log out and back in once after it's\n"
 "installed), TuxTalk can't tell which app you're in, and a dictation over selected\n"
@@ -665,11 +665,11 @@ msgstr ""
 "выделенного текста может встать рядом с ним. Сначала удалите выделенное; правка\n"
 "голосом заменяет его как положено."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### A window flashes at each paste (GNOME)"
 msgstr "### При каждой вставке мелькает окно (GNOME)"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "On GNOME, TuxTalk's extension puts each dictation on the clipboard without a window.\n"
 "It's set the old way, from a window that flashes for a moment, while:\n"
@@ -692,11 +692,11 @@ msgstr ""
 "нажатиями (без буфера обмена)</b> в «Параметры → Текст → Тонкая настройка → Ввод\n"
 "текста»."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### A ~ or odd characters before the words"
 msgstr "### ~ или странные символы перед словами"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "While dictation is on, TuxTalk keeps <b>{hold}</b> from the app you're in, so the key\n"
 "only starts dictation. Where it can't, the app gets the key too, and a terminal shows\n"
@@ -717,11 +717,11 @@ msgstr ""
 "    <b>Right Ctrl</b>.\n"
 "  • В GNOME нужно расширение TuxTalk."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Letters come out wrong"
 msgstr "### Буквы выходят неправильные"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "  • Capitals and small letters swapped (\"hELLO\"): Caps Lock is on. TuxTalk can't\n"
 "    see it, so turn it off before dictating.\n"
@@ -770,11 +770,11 @@ msgstr ""
 "  • В LibreOffice TuxTalk сам печатает чуть медленнее: на медленном компьютере\n"
 "    LibreOffice может переставить быстро приходящие нажатия."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Too slow"
 msgstr "### Слишком медленно"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "  • Use your graphics card: TuxTalk menu → Performance → Recommended for this\n"
 "    computer, or Use Recommended in Preferences → Dictation.\n"
@@ -809,11 +809,11 @@ msgstr ""
 "    TuxTalk даёт модели речи отдохнуть. Клавиши продолжают работать; первая диктовка после\n"
 "    перерыва занимает на несколько секунд дольше. «Параметры → Диктовка → Запуск и питание»."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Performance presets (TuxTalk menu → Performance)"
 msgstr "### Готовые настройки производительности (меню TuxTalk → Производительность)"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "  • <b>Recommended for this computer:</b> the setup TuxTalk picks for your graphics\n"
 "    card and language, usually Parakeet on your graphics card.\n"
@@ -828,11 +828,11 @@ msgstr ""
 "  • <b>Экономия батареи:</b> Whisper Tiny на процессоре, и модель речи отдыхает после\n"
 "    2 минут простоя (выбор другой готовой настройки это отменяет)."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Speech models (Preferences → Dictation → Change model or device)"
 msgstr "### Модели речи (Параметры → Диктовка → Сменить модель или устройство)"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "Sizes are the download for the processor; on a graphics card (Vulkan) the Whisper\n"
 "models are about half that.\n"
@@ -854,7 +854,7 @@ msgstr ""
 "  • <b>Whisper medium (1.5 GB)</b> и <b>large-v3 (3.1 GB)</b>: точнее и медленнее; large-v3\n"
 "    требует видеокарту."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "<b>What works with what?</b>, in the same place, shows which models run on the\n"
 "processor, Vulkan and CUDA, and which of those your computer has. With more than one\n"
@@ -866,11 +866,11 @@ msgstr ""
 "(встроенная в процессор графика не считается), а Устройство — CUDA или Vulkan, под\n"
 "«Устройством» появляется выбор <b>Видеокарта</b>: «Автоматически» или нужная карта."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Dictation stopped working"
 msgstr "### Диктовка перестала работать"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "Choose <b>Restart Service</b> in the TuxTalk menu, or turn dictation off and on\n"
 "again there. The log is {log_path}.{kde_notice}\n"
@@ -905,11 +905,11 @@ msgstr ""
 "    это снова. Ничего не сохраняется из поля пароля, которое TuxTalk распознаёт, и из\n"
 "    отменённой вами диктовки."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### A settings change went wrong"
 msgstr "### Изменение настроек пошло не так"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "<b>Preferences → System → Earlier settings</b> lists the copies TuxTalk\n"
 "saves by itself when it starts (your last 10 settings changes) and your own\n"
@@ -924,11 +924,11 @@ msgstr ""
 "хранить его или загрузить на другом компьютере через <b>Загрузить копию</b>;\n"
 "следующая копия попадёт в ту же папку."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Updates"
 msgstr "### Обновления"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "  • Check for updates: the TuxTalk menu, or Preferences → System.\n"
 "  • {update_block}\n"
@@ -940,11 +940,11 @@ msgstr ""
 "  • <b>Файлы настроек:</b> {cfg_dir}\n"
 "  • <b>Модели ИИ:</b> {cache_dir}"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Privacy"
 msgstr "### Конфиденциальность"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "Everything runs on your computer; nothing you say is sent anywhere. Your Stats keeps\n"
 "only numbers (words, dictations, time), never the text. Recent Dictations keeps\n"
@@ -967,11 +967,11 @@ msgstr ""
 "Выключение это прекращает, а <b>Очистить журнал</b> под ним стирает то, что там уже\n"
 "есть.{clipboard_privacy}"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Password fields"
 msgstr "### Поля паролей"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "TuxTalk doesn't type into a password box it can recognise. Hold <b>{hold}</b> and talk\n"
 "there, let go: you\n"
@@ -1003,19 +1003,19 @@ msgstr ""
 "  • Собственный запрос окружения, когда приложение просит пароль администратора, тоже\n"
 "    считается. Терминал, который его просит (sudo), этого не сообщает: там не диктуйте."
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Uninstalling"
 msgstr "### Удаление"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "{uninstall_text}"
 msgstr "{uninstall_text}"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid "### Bug reports and feedback"
 msgstr "### Сообщения об ошибках и отзывы"
 
-#: help/problems.txt
+#: help/pages/problems.txt
 msgid ""
 "  • <b>Something not working?</b> <a href=\"{REPORT_LINK}\">Report a problem</a> gathers\n"
 "    what helps find it: your system, your settings, and the end of TuxTalk's log\n"
@@ -1035,15 +1035,15 @@ msgstr ""
 "    <a href=\"{FEEDBACK_URL}\">Discussions TuxTalk</a>\n"
 "  • <b>Файл журнала:</b> {log_path}"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "# Dictating in Three Steps"
 msgstr "# Диктовка в три шага"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "### How to dictate"
 msgstr "### Как диктовать"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "1. Click where you want the text.\n"
 "2. Hold <b>{hold}</b> and talk.\n"
@@ -1053,7 +1053,7 @@ msgstr ""
 "2. Удерживайте <b>{hold}</b> и говорите.\n"
 "3. Отпустите: ваши слова напечатаются там, где стоит курсор."
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "Say punctuation as you go: <b>period</b>, <b>comma</b>, <b>question mark</b>,\n"
 "<b>new line</b>. Help's Commands tab has them all.\n"
@@ -1064,7 +1064,7 @@ msgstr ""
 "справки.\n"
 "{examples_basics}"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "<a href=\"tour:first_dictation\">Try it in a practice box</a>: three short steps, with a box\n"
 "for your words."
@@ -1072,11 +1072,11 @@ msgstr ""
 "<a href=\"tour:first_dictation\">Попробуйте в поле для практики</a>: три коротких шага и\n"
 "поле для ваших слов."
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "### Without holding a key"
 msgstr "### Не удерживая клавишу"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "Tap <b>{toggle}</b> to start, talk as long as you like, and tap it again to stop.\n"
 "The Hands-free section has a way to make it stop by itself when you stop talking."
@@ -1085,11 +1085,11 @@ msgstr ""
 "снова, чтобы остановить. В разделе «Без рук» есть способ, чтобы запись\n"
 "останавливалась сама, когда вы замолкаете."
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "### How you know it's listening"
 msgstr "### Как понять, что он слушает"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "• A beep when it starts and when it stops.\n"
 "• The recording indicator, an orb on the screen while it records. Change its\n"
@@ -1124,11 +1124,11 @@ msgstr ""
 "  собственное окно TuxTalk). После обновления расширения один раз выйдите из\n"
 "  сеанса и войдите снова; до тех пор всё выглядит как раньше."
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "### Indicator follows your window"
 msgstr "### Индикатор следует за вашим окном"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "The recording indicator shows up in the window you're dictating into, wherever\n"
 "that window is on the screen, instead of always in the same spot. It's on from\n"
@@ -1160,11 +1160,11 @@ msgstr ""
 "  вроде Cinnamon и XFCE. В GNOME он движется вместе с окном, пока вы говорите. Вне\n"
 "  GNOME масштабированный экран может немного его сместить."
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "### Music, videos and calls"
 msgstr "### Музыка, видео и звонки"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "While you talk, TuxTalk pauses music and videos and plays them again after.\n"
 "<b>Preferences → Sound → Other sound while you dictate</b> can turn other sounds\n"
@@ -1175,11 +1175,11 @@ msgstr ""
 "приглушать другие звуки (звонки в Discord, игры), делать и то и другое или\n"
 "ничего не трогать."
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid "### Where things are"
 msgstr "### Где что находится"
 
-#: help/start_here.txt
+#: help/pages/start_here.txt
 msgid ""
 "• <b>The TuxTalk menu</b>: the tray icon, TuxTalk in GNOME's top bar, or open TuxTalk\n"
 "  again from your apps. It has Preferences, Help, Recent Dictations and Fix a Word,\n"
@@ -1226,11 +1226,11 @@ msgstr ""
 "  стрелками и Enter, и «Параметры» откроют её вкладку и раздел и подсветят её. Esc\n"
 "  очищает поле, а «Искать … в справке» переносит те же слова в справку.{prefs_open}"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid "# Terminals and Code Editors"
 msgstr "# Терминалы и редакторы кода"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid ""
 "Everything here about terminals holds in the terminal panel (F4) inside Kate,\n"
 "KDevelop or Dolphin too, while accessibility is on (<b>Preferences → Text →\n"
@@ -1242,11 +1242,11 @@ msgstr ""
 "Тонкая настройка → Специальные возможности</b>). Панель, открытую до их включения,\n"
 "может понадобиться один раз закрыть и открыть снова."
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid "### Plain text, by itself"
 msgstr "### Простой текст, сам собой"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid ""
 "In a terminal a dictation starts without a capital and ends without a period. In\n"
 "code editors (VS Code, Zed, JetBrains IDEs…) no period is added at the end.\n"
@@ -1260,11 +1260,11 @@ msgstr ""
 "→ Тонкая настройка → Простой текст в терминалах и редакторах кода».)\n"
 "{examples_terminal}"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid "### Running a command"
 msgstr "### Запуск команды"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid ""
 "Hold <b>{hold}</b>, say the command ending with <b>press enter</b>, let go: it's typed and\n"
 "run.\n"
@@ -1274,7 +1274,7 @@ msgstr ""
 "отпустите: она напечатается и выполнится.\n"
 "{examples_run}"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid ""
 "Send each dictation automatically doesn't press Enter in a terminal, so nothing runs\n"
 "before you've read it: end with <b>press enter</b> when you want it to run."
@@ -1283,11 +1283,11 @@ msgstr ""
 "ничего не выполнилось, пока вы не прочитали: закончите словами <b>press enter</b>,\n"
 "когда хотите запустить."
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid "### Long commands"
 msgstr "### Длинные команды"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid ""
 "Snippets: say a short phrase and TuxTalk types the full text. Add one in\n"
 "<b>Preferences → Words → Add Snippet</b>, then hold <b>{hold}</b>, say its phrase, let go.\n"
@@ -1300,11 +1300,11 @@ msgstr ""
 "без заглавных букв и точки. Переводы строки в нём в терминале становятся пробелами, так\n"
 "что фрагмент печатает одну строку."
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid "### What's different in a terminal"
 msgstr "### Что иначе в терминале"
 
-#: help/terminals.txt
+#: help/pages/terminals.txt
 msgid ""
 "  • <b>new line</b> types a space there: a line break would run what's on the line.\n"
 "  • <b>delete everything</b> clears the line you're typing (Ctrl+E, Ctrl+U).\n"
@@ -1319,15 +1319,15 @@ msgstr ""
 "  • Вставка идёт через Shift+Ctrl+V, TuxTalk выбирает это\n"
 "    сам.{ctrl_space_line}{shortcut_line}"
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid "# Tips"
 msgstr "# Советы"
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid "### Getting good results"
 msgstr "### Как получить хороший результат"
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid ""
 "  • Have the microphone close to your mouth, or use a headset, above all in a noisy\n"
 "    room (a fan, a dryer, a busy street). Nothing helps more.\n"
@@ -1347,11 +1347,11 @@ msgstr ""
 "  • Чтобы проверить комнату: <b>Параметры → Звук</b>, «Начать запись», говорите,\n"
 "    «Стоп». Проверка скажет, если комната слишком шумная для вашего голоса."
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid "### Names and unusual words"
 msgstr "### Имена и необычные слова"
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid ""
 "  • Add them in <b>Preferences → Words → Add Word</b>, and they're spelled your way.\n"
 "  • One came out wrong? Right after, hold <b>{hold}</b>, say only <b>fix that word</b>, let go."
@@ -1360,11 +1360,11 @@ msgstr ""
 "  • Какое-то вышло неправильно? Сразу после этого, удерживая <b>{hold}</b>, скажите только\n"
 "    <b>fix that word</b>, отпустите."
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid "### Easier on the hands"
 msgstr "### Бережнее к рукам"
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid ""
 "  • {key_choice_tip}\n"
 "{mouse_tip}  • Hands-free: turn on \"Double-tap {toggle} for hands-free\" in <b>Preferences →\n"
@@ -1376,11 +1376,11 @@ msgstr ""
 "    → Диктовка</b>. Затем дважды нажмите <b>{toggle}</b> и говорите, не удерживая клавишу,\n"
 "    а запись остановится, когда замолчите."
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid "### Everyday shortcuts"
 msgstr "### Повседневные приёмы"
 
-#: help/tips.txt
+#: help/pages/tips.txt
 msgid ""
 "  • To send a message: hold <b>{hold}</b>, say it and end with <b>press enter</b>, let go.\n"
 "    \"see you at noon, press enter\" is typed and sent.\n"
@@ -1395,91 +1395,91 @@ msgstr ""
 "    формы).\n"
 "  • {paste_line}<b>Недавние диктовки</b> в меню TuxTalk хранят последние 20."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "# first_dictation: Your first dictation"
 msgstr "# first_dictation: Ваша первая диктовка"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## Say a sentence"
 msgstr "## Скажите предложение"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "Click in the practice box below. Hold <b>{hold}</b>, say <i>\"{say_first}\"</i>, and let go. Your words are typed where the cursor is."
 msgstr "Щёлкните в поле для практики ниже. Удерживая <b>{hold}</b>, скажите <i>«{say_first}»</i> и отпустите. Ваши слова напечатаются там, где стоит курсор."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## Commas and new lines"
 msgstr "## Запятые и новые строки"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "Say the punctuation as you talk. Hold <b>{hold}</b> and say <i>\"{say_commas}\"</i>."
 msgstr "Произносите знаки препинания по ходу речи. Удерживая <b>{hold}</b>, скажите <i>«{say_commas}»</i>."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## Start and stop with a tap"
 msgstr "## Начать и остановить одним нажатием"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "For something longer, tap <b>{toggle}</b> once, talk as long as you like, and tap it again when you're done."
 msgstr "Для чего-то подлиннее коротко нажмите <b>{toggle}</b> один раз, говорите сколько угодно и нажмите снова, когда закончите."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "# hands_free: Hands-free"
 msgstr "# hands_free: Без рук"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "needs: auto_stop_silence | Double-tap {toggle} for hands-free, in Preferences → Dictation"
 msgstr "needs: auto_stop_silence | Двойное нажатие {toggle} — режим без рук, в «Параметры → Диктовка»"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## Double-tap, talk, stop"
 msgstr "## Двойное нажатие, говорите, замолчите"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "Click in the practice box. Double-tap <b>{toggle}</b> (with beeps on, a short high beep confirms it), then say <i>\"{say_hands_free}\"</i> and stop talking. After a moment of quiet the recording ends by itself and your words are typed. No key to let go of."
 msgstr "Щёлкните в поле для практики. Дважды нажмите <b>{toggle}</b> (если сигналы включены, это подтвердит короткий высокий сигнал), затем скажите <i>«{say_hands_free}»</i> и замолчите. После короткой тишины запись закончится сама, и ваши слова напечатаются. Никакую клавишу отпускать не нужно."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "# voice_editing: Edit by voice"
 msgstr "# voice_editing: Правка голосом"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "needs: voice_editing | Voice editing, in Preferences → Labs"
 msgstr "needs: voice_editing | Правка голосом, в «Параметры → Labs»"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## Say a message"
 msgstr "## Скажите сообщение"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "Click in the practice box. Hold <b>{hold}</b> and say <i>\"tell him the cabinets are a week late\"</i>."
 msgstr "Щёлкните в поле для практики. Удерживая <b>{hold}</b>, скажите <i>«скажи ему, что шкафы опаздывают на неделю»</i>."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## Change it by saying how"
 msgstr "## Измените, сказав как"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "Right away, hold <b>{hold}</b> again and say <i>\"edit that, make it friendlier\"</i>. A moment later your message is rewritten. In your own apps, Ctrl+Z gets the original back (this practice box can't undo)."
 msgstr "Сразу после этого снова удерживайте <b>{hold}</b> и скажите <i>«edit that, make it friendlier»</i>. Через мгновение сообщение перепишется. В ваших приложениях Ctrl+Z возвращает исходный текст (это поле для практики отменять не умеет)."
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "## A tone at the end"
 msgstr "## Тон в конце"
 
-#: help/tours.txt
+#: help/pages/tours.txt
 msgid "Say the change with the message: hold <b>{hold}</b> and say <i>\"tell her the van is ready on Friday, make that formal\"</i>. It's typed already rewritten."
 msgstr "Скажите изменение вместе с сообщением: удерживая <b>{hold}</b>, скажите <i>«скажи ей, что фургон будет готов в пятницу, make that formal»</i>. Оно напечатается уже переписанным."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "# Documents and Email"
 msgstr "# Документы и почта"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Punctuation and paragraphs"
 msgstr "### Знаки препинания и абзацы"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Say <b>period</b>, <b>comma</b>, <b>question mark</b>, <b>new line</b>, <b>new paragraph</b>\n"
 "and so on. TuxTalk adds the capitals, and a period at the end if the speech model\n"
@@ -1514,7 +1514,7 @@ msgstr ""
 "как и та, которой заканчивается фрагмент в кавычках.\n"
 "{examples_paragraphs}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "To type a punctuation word as a word, not its mark, say <b>literal</b> right before it:\n"
 "<b>literal comma</b> types the word \"comma\". Saying <b>the word</b> before it works too, and\n"
@@ -1528,11 +1528,11 @@ msgstr ""
 "{examples_literal}\n"
 "{examples_quotes}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Voice commands in German"
 msgstr "### Голосовые команды на немецком"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Say the commands in German, as well as in English:\n"
 "  1. Open <b>Preferences → Dictation → Language</b>.\n"
@@ -1548,7 +1548,7 @@ msgstr ""
 "     <b>neue Zeile</b>, <b>Enter drücken</b>, отпустите.\n"
 "{examples_german}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "English commands keep working beside them. A few stay English only, like changing your\n"
 "mind mid-sentence (\"no wait\") and the tone word (\"make that formal\"). Once it's set,\n"
@@ -1561,7 +1561,7 @@ msgstr ""
 "каждой команды и говорит, у каких их нет. Новая установка, настроенная на немецкий,\n"
 "сразу начинается с включёнными немецкими командами."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "To type a mark's word instead of the mark, say <b>wörtlich</b> before it at the start,\n"
 "after a pause, a line break or a dash: <b>wörtlich Punkt</b> types the word \"Punkt\".\n"
@@ -1577,7 +1577,7 @@ msgstr ""
 "обычное слово, а знак после него остаётся знаком:\n"
 "{examples_literal_german}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Before <b>Enter drücken</b> or <b>Tab drücken</b>, <b>wörtlich</b> anywhere keeps the key\n"
 "from being pressed, so a message is never sent by mistake: the words are typed."
@@ -1585,11 +1585,11 @@ msgstr ""
 "Перед <b>Enter drücken</b> или <b>Tab drücken</b> слово <b>wörtlich</b> в любом месте не\n"
 "даёт нажать клавишу, чтобы сообщение никогда не ушло по ошибке: слова печатаются."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Voice commands in Spanish (a first try)"
 msgstr "### Голосовые команды на испанском (первая проба)"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Most punctuation, line breaks, Enter and Tab can be said in Spanish too. It's a first try,\n"
 "written without a Spanish speaker yet, so some words may not be the ones you'd say:\n"
@@ -1610,7 +1610,7 @@ msgstr ""
 "     línea</b>, <b>punto y aparte</b> или <b>pulsa intro</b>, отпустите.\n"
 "{examples_spanish}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "The words stay words in an ordinary sentence (\"en punto\", \"punto de vista\", \"que coma\").\n"
 "To type one as a word, say <b>literal</b> before it: <b>literal coma</b> types \"coma\".\n"
@@ -1623,7 +1623,7 @@ msgstr ""
 "palabra» тоже печатается:\n"
 "{examples_literal_spanish}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "An address works too:\n"
 "<b>juan arroba gmail punto com</b> types juan@gmail.com. Every other command is English\n"
@@ -1634,11 +1634,11 @@ msgstr ""
 "английские. Если слово звучит неправильно, напишите об этом в Discussion #60 на GitHub\n"
 "TuxTalk."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Voice commands in French (a first try)"
 msgstr "### Голосовые команды на французском (первая проба)"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Most punctuation, line breaks, Enter and Tab can be said in French too, from a list a French\n"
 "speaker gave. It's a first try that a French speaker hasn't checked yet:\n"
@@ -1661,7 +1661,7 @@ msgstr ""
 "     <b>appuie sur entrée</b>, отпустите.\n"
 "{examples_french}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "French spacing comes with it: a no-break space before ; : ! and ?, and inside « »,\n"
 "but not in a terminal or code editor, and with smart quotes off « » are straight quotes.\n"
@@ -1681,11 +1681,11 @@ msgstr ""
 "<b>tiret</b> или <b>trait d'union</b> печатает дефис: <b>jean tiret pierre arobase gmail point fr</b> печатает jean-pierre@gmail.fr.\n"
 "Все остальные команды пока английские. Если слово звучит неправильно, напишите об этом в Discussion #75 на GitHub TuxTalk."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Voice commands in Italian, Portuguese, Bulgarian and Russian (first tries)"
 msgstr "### Голосовые команды на итальянском, португальском, болгарском и русском (первые пробы)"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Most punctuation, line breaks, Enter and Tab can be said in these too, Portuguese as\n"
 "Brazil says it. They're first tries, written without a speaker of each yet, so some words\n"
@@ -1722,7 +1722,7 @@ msgstr ""
 "       <b>открой кавычки</b> … <b>закрой кавычки</b>, <b>новая строка</b>, <b>нажми ввод</b>.\n"
 "{examples_first_tries}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Each writes its own quotes: „…“ in Bulgarian, «…» in Russian, “…” in Italian and\n"
 "Portuguese, with a mark after the closing quote kept where you said it. In Bulgarian and\n"
@@ -1747,11 +1747,11 @@ msgstr ""
 "пока английские. Если слово звучит неправильно, напишите об этом в Discussions на GitHub\n"
 "TuxTalk."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Into the middle of a sentence"
 msgstr "### В середину предложения"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Click where the words should go, hold <b>{hold}</b>, say them, let go. TuxTalk looks at\n"
 "the text on either side of the cursor and fits them in: no capital in the middle of a\n"
@@ -1832,11 +1832,11 @@ msgstr ""
 "    в «schon ganz gut». Где он не может понять, английское слово вроде «very» или «so»\n"
 "    всё равно становится строчным."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Numbers"
 msgstr "### Числа"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "<b>Preferences → Text → Numbers</b>: as the speech model writes them, as digits\n"
 "(\"twenty-five chickens\" → 25 chickens), or digits from 10 up (\"three cats\",\n"
@@ -1869,11 +1869,11 @@ msgstr ""
 "единственном в вашем списке языков. Иначе они читаются на вашем обычном языке.\n"
 "{examples_numbers}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Email and web addresses"
 msgstr "### Адреса почты и сайтов"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Say them the way you'd say them out loud: hold <b>{hold}</b>, say the address, let go.\n"
 "\"github dot com\" types github.com.\n"
@@ -1900,11 +1900,11 @@ msgstr ""
 "    фрагмент»), затем, удерживая <b>{hold}</b>, скажите «моя почта», отпустите: ваш\n"
 "    адрес, без точки после него."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Taking it back"
 msgstr "### Как забрать сказанное"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Each of these is a dictation of its own, said right after the one it takes back.\n"
 "Hold <b>{hold}</b>, say \"meet me at noon\", let go: it's typed. Changed your mind?\n"
@@ -1924,11 +1924,11 @@ msgstr ""
 "  • <b>delete everything</b> очищает всё поле, включая текст, который вы напечатали\n"
 "    сами."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Filling in a form"
 msgstr "### Заполнение формы"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "One box at a time, each box a dictation of its own:\n"
 "  1. Click into the first box.\n"
@@ -1972,11 +1972,11 @@ msgstr ""
 "    <b>{hold}</b>, скажите только «press tab», отпустите: курсор перейдёт в следующее\n"
 "    поле."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Optional: cleaner text (Preferences → Text)"
 msgstr "### По желанию: более чистый текст (Параметры → Текст)"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • <b>Remove \"um\", \"uh\" and repeated words.</b> Instant, nothing\n"
 "    to download. Where \"um\" is a word, in German (\"um 14 Uhr\") and Portuguese\n"
@@ -2012,11 +2012,11 @@ msgstr ""
 "  • Типографские кавычки, точка в конце и пробелы — в «Тонкой настройке».\n"
 "{examples_cleaner}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### TuxTalk Labs"
 msgstr "### TuxTalk Labs"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Labs features are experimental: they work, but they're still being refined, may\n"
 "change, and won't always get it right. Turn them on in <b>Preferences →\n"
@@ -2032,19 +2032,19 @@ msgstr ""
 "разделе «Без рук». Ваши отзывы решают, что будет доделано:\n"
 "<a href=\"{FEEDBACK_URL}\">Discussions TuxTalk</a>."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "## 🧪 Voice Editing"
 msgstr "## 🧪 Правка голосом"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "Change text by saying how you want it changed."
 msgstr "Меняйте текст, говоря, как его изменить."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### How to use it"
 msgstr "### Как пользоваться"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "1. Turn it on once: <b>Preferences → Labs → Voice editing</b>. The first\n"
 "   time, it downloads the AI ({AI_SIZE_TEXT}), unless self-corrections already did.\n"
@@ -2071,15 +2071,15 @@ msgstr ""
 "4. Через мгновение выделенное заменится переписанным текстом.\n"
 "5. Не то, что хотели? Нажмите <b>Ctrl+Z</b> в приложении, чтобы вернуть исходный текст."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "<a href=\"tour:voice_editing\">Show me voice editing</a> in a practice box."
 msgstr "<a href=\"tour:voice_editing\">Показать правку голосом</a> в поле для практики."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Without the keys: \"edit that\""
 msgstr "### Без клавиш: «edit that»"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Right after a dictation, say the change as your next one, all in one go: hold <b>{hold}</b>,\n"
 "say <b>edit that, make it shorter</b>, let go. TuxTalk selects what it just typed and\n"
@@ -2092,7 +2092,7 @@ msgstr ""
 "появится напоминание сказать, что изменить, а «edit that file tonight» напечатается как\n"
 "слова."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "With hands-free (double-tap {toggle}) and Type at pause, you can say a message, look it\n"
 "over, say <b>edit that, make it friendlier</b>, then <b>press enter</b> to send it, all\n"
@@ -2102,11 +2102,11 @@ msgstr ""
 "сообщение, просмотреть его, сказать <b>edit that, make it friendlier</b>, а затем\n"
 "<b>press enter</b>, чтобы отправить, и всё это не касаясь клавиатуры."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### A tone at the end: \"make that formal\""
 msgstr "### Тон в конце: «make that formal»"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Say the message the way it comes, and end it with the tone you want, all in one go:\n"
 "  1. Hold <b>{hold}</b>.\n"
@@ -2120,7 +2120,7 @@ msgstr ""
 "  3. Отпустите. Текст напечатается уже переписанным, без «make that formal».\n"
 "{examples_tone}"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "The tones: <b>formal</b>, <b>professional</b>, <b>friendlier</b>, <b>casual</b> and\n"
 "<b>polite</b> (\"make that more formal\" works too). Said on its own right after a dictation,\n"
@@ -2130,7 +2130,7 @@ msgstr ""
 "(«make that more formal» тоже работает). Сказанное отдельно сразу после диктовки, <b>make\n"
 "that friendlier</b> меняет только что напечатанное, как это делает «edit that»."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Read it before you send it: the AI can get the meaning wrong, so a rewritten message is\n"
 "never sent automatically, even with <b>Send each dictation automatically</b> on: the\n"
@@ -2170,11 +2170,11 @@ msgstr ""
 "formal»; с выключенным слова печатаются так, как вы их сказали. Тоны — английские слова, и с\n"
 "голосовыми командами на немецком тоже."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### What to say"
 msgstr "### Что говорить"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Say it in your own words; there's no fixed list. Some that work well:\n"
 "  • <b>make this more formal</b>  •  <b>make it friendlier</b>\n"
@@ -2190,7 +2190,7 @@ msgstr ""
 "  • <b>turn this into a bullet list</b>  •  <b>make this a complete sentence</b>\n"
 "  • <b>translate this to Spanish</b> (или другой язык)"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "These are done exactly, without the AI, so they always come out right:\n"
 "  • <b>make this all caps</b>  •  <b>make this lowercase</b>  •  <b>capitalize each word</b>\n"
@@ -2225,11 +2225,11 @@ msgstr ""
 "как в английском.\n"
 "Любая другая инструкция на немецком уходит к ИИ, как и любая инструкция своими словами."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Two or three changes at once"
 msgstr "### Две-три правки за раз"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Join changes with \"and\" or \"then\": <b>make this formal and remove the commas</b>, or\n"
 "<b>translate this to Spanish, then make it shorter</b>. They're done one after the other,\n"
@@ -2246,7 +2246,7 @@ msgstr ""
 "стоит в начале или в конце, поэтому «mach es kürzer und freundlicher» остаётся одной\n"
 "правкой."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Bold, italics, underline and delete press keys in the app, so they can't be combined with\n"
 "other changes: do those as an edit of their own."
@@ -2254,11 +2254,11 @@ msgstr ""
 "Жирный, курсив, подчёркивание и удаление нажимают клавиши в приложении, поэтому их нельзя\n"
 "сочетать с другими правками: делайте их отдельной правкой."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Bold, italics and underline"
 msgstr "### Жирный, курсив и подчёркивание"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Say <b>make this bold</b>, <b>italicize this</b> or <b>underline this</b> in LibreOffice and\n"
 "other word processors, and TuxTalk presses the app's own Ctrl+B, Ctrl+I or\n"
@@ -2268,7 +2268,7 @@ msgstr ""
 "и других текстовых редакторах, и TuxTalk сам нажмёт Ctrl+B, Ctrl+I или Ctrl+U этого\n"
 "приложения."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Plain-text apps like KWrite and Kate have no formatting to apply. Font, size and color\n"
 "can't be changed by voice, nor can text be centered or struck through."
@@ -2276,11 +2276,11 @@ msgstr ""
 "В приложениях для простого текста вроде KWrite и Kate нет форматирования. Шрифт,\n"
 "размер и цвет голосом не меняются, текст нельзя выровнять по центру или зачеркнуть."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### What it's good at, and what it isn't"
 msgstr "### Что получается хорошо, а что нет"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • Quick, clear changes to your own text work best: tone, length, grammar, lists.\n"
 "  • Several lines stay several lines. If the AI runs them together when you didn't\n"
@@ -2303,11 +2303,11 @@ msgstr ""
 "    сохранить. Предложению, которое говорит только о себе, не к чему сокращаться.\n"
 "  • До примерно 3000 символов за раз (примерно страница)."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Good to know"
 msgstr "### Полезно знать"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • Your clipboard is put back afterwards, the way you left it. On X11 TuxTalk\n"
 "    holds it from then on, until you copy something else: when TuxTalk quits,\n"
@@ -2347,11 +2347,11 @@ msgstr ""
 "    выбрали), всё работает, пока вы не загрузите свою: TuxTalk спросит один раз, а потом это\n"
 "    кнопка <b>Загрузить</b> в Параметры → Текст."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### If nothing happens"
 msgstr "### Если ничего не происходит"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "TuxTalk tells you why in a notification:\n"
 "  • <i>Select the text to change first</i>: nothing was selected.\n"
@@ -2372,11 +2372,11 @@ msgstr ""
 "    уже официальное). Попробуйте другие слова.\n"
 "  • <i>Вы переключили окно</i>: переписанный текст не напечатан; он в «Недавних диктовках»."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "## 🧪 Select and Move by Voice"
 msgstr "## 🧪 Выделение и перемещение голосом"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Select text or move the cursor by saying so. When a dictation is <b>only</b> one of these\n"
 "commands, TuxTalk does it instead of typing it: hold <b>{hold}</b>, say only <b>select the\n"
@@ -2387,15 +2387,15 @@ msgstr ""
 "<b>{hold}</b>, скажите только <b>select the last word</b>, отпустите. Внутри более\n"
 "длинного предложения слова печатаются как обычно."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "Counts go up to 10 (\"three\" or \"3\")."
 msgstr "Числа — до 10 («three» или «3»)."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### What you just said"
 msgstr "### Только что сказанное"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "These work <b>right after you dictate</b>, on what you just said.\n"
 "  • <b>select that</b>  •  <b>select what I said</b>\n"
@@ -2408,7 +2408,7 @@ msgstr ""
 "  • <b>select the last sentence</b>  •  <b>select the last word</b>\n"
 "  • <b>select the last 3 words</b>  •  <b>select the last paragraph</b>"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  Right after a voice edit that rewrites the text, what you just said is the rewrite:\n"
 "  <b>select the last paragraph</b> selects it from its last line break on, or all of it\n"
@@ -2418,7 +2418,7 @@ msgstr ""
 "  переписанный текст: <b>select the last paragraph</b> выделяет его от последнего\n"
 "  перевода строки или целиком, если переводов строки нет."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  For any other text, use the commands below (<b>select the previous 3 words</b>,\n"
 "  <b>select the line</b>) or the mouse."
@@ -2426,11 +2426,11 @@ msgstr ""
 "  Для любого другого текста используйте команды ниже (<b>select the previous 3\n"
 "  words</b>, <b>select the line</b>) или мышь."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Around the cursor"
 msgstr "### Вокруг курсора"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • <b>select all</b>  •  <b>select the line</b>\n"
 "  • <b>select the next word</b>  •  <b>select the previous 2 words</b>\n"
@@ -2444,11 +2444,11 @@ msgstr ""
 "  • <b>select to the end of the line</b>  •  <b>select to the start of the line</b>\n"
 "  • <b>select to the end</b>  •  <b>select to the top</b>"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Moving"
 msgstr "### Перемещение"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • <b>go to the end</b>  •  <b>go to the top</b>  •  <b>go to the end of the line</b>\n"
 "  • <b>go to the start of the line</b>\n"
@@ -2464,7 +2464,7 @@ msgstr ""
 "  • <b>go back 5 letters</b>  •  <b>go up 2 lines</b>  •  <b>go down a line</b>\n"
 "  • <b>unselect</b>"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • With voice editing on, Shift+{hold} understands these too, so you can do it all on one\n"
 "    key: Shift+{hold} <i>\"select the last sentence\"</i>, then\n"
@@ -2495,11 +2495,11 @@ msgstr ""
 "    <b>delete last word</b> не сработает, потому что курсор теперь в другом месте.\n"
 "    Используйте вместо этого Ctrl+Z в приложении."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "## 🧪 Apps, Windows, Keys and the Mouse by Voice"
 msgstr "## 🧪 Приложения, окна, клавиши и мышь голосом"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Open apps, close or switch windows, snap and move them, press everyday keys, change\n"
 "desktops and volume, control music, lock or take a screenshot, go to an address or search\n"
@@ -2512,11 +2512,11 @@ msgstr ""
 "нажимайте кнопку по её названию, всё голосом. Включите в <b>Параметры → Labs →\n"
 "Приложения, окна, клавиши и мышь голосом</b>."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "The Commands tab lists every one of these commands."
 msgstr "На вкладке «Команды» перечислены все эти команды."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>open Firefox</b>, let go. Firefox opens, or comes to the front\n"
 "if it's already open. Nothing is typed. <b>launch</b> and <b>start</b> work like <b>open</b>,\n"
@@ -2554,11 +2554,11 @@ msgstr ""
 "    (Exec=/home/you/bin/a_ff prof1). Скрипт должен быть исполняемым (chmod +x). Затем скажите\n"
 "    <b>open Prof One</b>."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Windows"
 msgstr "### Окна"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>close Firefox</b>, let go. Nothing is typed.\n"
 "  • <b>close Firefox</b> closes its front window (the one you used last), <b>close all\n"
@@ -2579,11 +2579,11 @@ msgstr ""
 "    этом сообщит заметка; скажите <b>open Firefox</b>, чтобы запустить его.\n"
 "  • <b>minimize window</b>, <b>maximize window</b> и <b>restore window</b>."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Snapping and moving windows"
 msgstr "### Прикрепление и перемещение окон"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>snap left</b>, let go. The window you're in fills that side.\n"
 "  • Halves: <b>snap left</b>, <b>snap right</b>, <b>snap top</b>, <b>snap bottom</b>\n"
@@ -2606,11 +2606,11 @@ msgstr ""
 "  • <b>minimize Firefox</b>, <b>maximize Firefox</b>, <b>restore Firefox</b>: любое открытое\n"
 "    приложение по названию."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Clicking what you see"
 msgstr "### Нажатие на то, что видно"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>click Save</b>, let go. TuxTalk presses the button, link, tab or\n"
 "menu item called that in the window you're in, as if you clicked it.\n"
@@ -2679,11 +2679,11 @@ msgstr ""
 "  • По-немецки: <b>klick auf Speichern</b> (или <b>auf Speichern klicken</b>), <b>Nummern\n"
 "    anzeigen</b>."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### The mouse"
 msgstr "### Мышь"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>mouse grid</b>, let go. Numbers 1 to 9 appear over the screen.\n"
 "  • Say a number, like <b>five</b>: that part fills with a new grid. Say another to go\n"
@@ -2744,11 +2744,11 @@ msgstr ""
 "    Wayland сетке нужен X (XWayland), который есть почти везде, а в X11 — окружение, которое рисует прозрачные окна\n"
 "    (композитинг)."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Desktops"
 msgstr "### Рабочие столы"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>show desktop</b>, let go. Say it again and the windows come back.\n"
 "  • <b>show all windows</b> spreads them out so you can pick one.\n"
@@ -2760,11 +2760,11 @@ msgstr ""
 "  • <b>next desktop</b>, <b>previous desktop</b>, <b>switch to desktop two</b> (от одного до\n"
 "    девяти)."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Sound and music"
 msgstr "### Звук и музыка"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>volume up</b>, let go.\n"
 "  • <b>volume up</b>, <b>volume down</b>; add a number for more: <b>volume up 3</b>.\n"
@@ -2783,11 +2783,11 @@ msgstr ""
 "  • <b>pause music</b> ставит на паузу все играющие плееры. Если на паузе два плеера, <b>play\n"
 "    music</b> назовёт их в заметке и не запустит ни один: выберите сами."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Lock, screenshot and help"
 msgstr "### Блокировка, снимок экрана и справка"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>lock screen</b>, let go. Your desktop's own lock comes up, so you\n"
 "need your password to come back. TuxTalk then checks that the computer says it's locked:\n"
@@ -2798,7 +2798,7 @@ msgstr ""
 "сообщает о блокировке: сигнал готовности значит, что это так. Если подтвердить не удаётся,\n"
 "об этом сообщит заметка: проверьте экран."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>take a screenshot</b>, let go. On KDE, and on X11 desktops\n"
 "with no screenshot tool (MATE), it is saved in Pictures/Screenshots; elsewhere, where your\n"
@@ -2808,7 +2808,7 @@ msgstr ""
 "X11 без инструмента снимков (MATE) он сохраняется в Pictures/Screenshots; в остальных —\n"
 "туда, где их хранит ваше окружение. GNOME может один раз спросить."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>take a screenshot of this window</b>, let go. Just the window\n"
 "you're working in is saved. On GNOME and COSMIC your desktop's screenshot tool opens\n"
@@ -2823,7 +2823,7 @@ msgstr ""
 "Hyprland и Sway, об этом сообщит заметка. В MATE TuxTalk снимает часть экрана, занятую\n"
 "окном, поэтому видно и то, что лежит поверх него."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "In a hands-free or Type at pause recording, the recording indicator may show in either\n"
 "picture."
@@ -2831,7 +2831,7 @@ msgstr ""
 "При записи без рук или с «Печатать на паузах» индикатор записи может попасть на любой\n"
 "из этих снимков."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>what can I say</b>, let go. The Voice Commands window opens with\n"
 "this list."
@@ -2839,11 +2839,11 @@ msgstr ""
 "Удерживая <b>{hold}</b>, скажите <b>what can I say</b>, отпустите. Откроется окно\n"
 "«Голосовые команды» с этим списком."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Keys"
 msgstr "### Клавиши"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>new tab</b>, let go. The key is pressed in the window you're in.\n"
 "  • Tabs: <b>new tab</b>, <b>close tab</b>, <b>next tab</b>, <b>previous tab</b>,\n"
@@ -2869,11 +2869,11 @@ msgstr ""
 "  • Правка: <b>find on page</b>, <b>save the file</b>, <b>select all</b>, <b>copy the\n"
 "    selection</b>, <b>paste it</b> (или <b>paste that</b>), <b>press escape</b>"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "### Addresses and web search"
 msgstr "### Адреса и поиск в интернете"
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>go to youtube.com</b> (or <b>open youtube dot com</b>), let go.\n"
 "In a browser it uses the address bar, so it replaces the page you're on; anywhere else\n"
@@ -2883,7 +2883,7 @@ msgstr ""
 "com</b>), отпустите. В браузере используется адресная строка, поэтому текущая страница\n"
 "заменяется; в остальных случаях адрес откроет браузер по умолчанию."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "Hold <b>{hold}</b>, say <b>web search cheap tires</b>, let go: your browser's own search\n"
 "engine shows the results in a new tab, so the page you were on stays as it was, a form\n"
@@ -2893,11 +2893,11 @@ msgstr ""
 "вашего браузера покажет результаты в новой вкладке, поэтому страница, где вы были,\n"
 "останется как была, включая форму, которую вы заполняли."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid "Put <b>literal</b> before any of these to type the words: <b>literal new tab</b>."
 msgstr "Поставьте <b>literal</b> перед любой из этих команд, чтобы напечатать слова: <b>literal new tab</b>."
 
-#: help/writing.txt
+#: help/pages/writing.txt
 msgid ""
 "  • Only a dictation that is just the command counts. \"I opened Firefox yesterday\" and\n"
 "    \"open the door and come in\" are typed as usual.\n"
@@ -2976,50 +2976,50 @@ msgstr ""
 "    öffnen</b>, <b>Fenster schließen</b>, <b>neuer Tab</b>, <b>Mausraster</b>. Названия\n"
 "    приложений можно говорить так, как они показаны в меню."
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Period at the end: Never"
 msgstr "Точка в конце — никогда"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Numbers set to digits"
 msgstr "Числа цифрами"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Remove \"um\" on"
 msgstr "С удалением «um»"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Remove \"um\" on, dictating in German"
 msgstr "С удалением «um», диктовка на немецком"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Fix self-corrections with AI on"
 msgstr "С исправлением оговорок с ИИ"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Deutsch"
 msgstr "Голосовые команды на немецком"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Español"
 msgstr "Голосовые команды на испанском"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Français"
 msgstr "Голосовые команды на французском"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Italiano"
 msgstr "Голосовые команды на итальянском"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Português"
 msgstr "Голосовые команды на португальском"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Български"
 msgstr "Голосовые команды на болгарском"
 
-#: help/examples.toml
+#: help/pages/examples.toml
 msgid "Voice commands in set to Русский"
 msgstr "Голосовые команды на русском"
