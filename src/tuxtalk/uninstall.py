@@ -47,7 +47,7 @@ from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkey
                menu_cache, model_helper, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
-               tray_instance, uinput_helper, update_install, whats_new, whisper_vulkan,
+               uinput_helper, update_install, whats_new, whisper_vulkan,
                ydotoold_leftovers)
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (web_links.open_web_page) app_launcher, both after
@@ -1163,7 +1163,7 @@ def _hold_tray_lock():
     Preferences that won't end): nothing is removed then. Off GTK's thread:
     it waits."""
     try:
-        lock = single_instance.open_lock(tray_instance.TRAY_LOCK)
+        lock = single_instance.open_lock(single_instance.TRAY_LOCK)
     except OSError as e:
         logger.warning(f"Uninstalling without the tray's lock: {e}")
         return None

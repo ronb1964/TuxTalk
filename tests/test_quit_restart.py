@@ -244,7 +244,7 @@ def _hold_tray_lock(tmp_path, seconds):
             "print('held', flush=True)\n"
             "time.sleep(float(sys.argv[2]))\n")
     holder = subprocess.Popen([sys.executable, "-c", code,
-                               str(tmp_path / tray_instance.TRAY_LOCK), str(seconds)],
+                               str(tmp_path / single_instance.TRAY_LOCK), str(seconds)],
                               stdout=subprocess.PIPE, text=True)
     assert holder.stdout.readline() == "held\n"
     return holder
@@ -264,7 +264,7 @@ def test_opened_again_while_quitting_it_starts_once_the_old_one_is_gone(tmp_path
     """It said "already running" with no icon anywhere: the old one had
     let go of its D-Bus service and was waiting for its service to finish."""
     holder = _hold_tray_lock(tmp_path, 0.5)
-    lockfile = single_instance.open_lock(tray_instance.TRAY_LOCK)
+    lockfile = single_instance.open_lock(single_instance.TRAY_LOCK)
     try:
         tray_instance._give_way_or_exit(lockfile)    # returns: this tray goes on starting
         assert quitting_tray == []
@@ -277,7 +277,7 @@ def test_a_tray_that_doesnt_go_is_still_reported_running(tmp_path, quitting_tray
     monkeypatch.setattr(tray_instance, "_TRAY_QUIT_EXTRA_S", 0.0)
     monkeypatch.setattr("tuxtalk.service_launcher.QUIT_WAIT_S", 0.3)
     holder = _hold_tray_lock(tmp_path, 30)
-    lockfile = single_instance.open_lock(tray_instance.TRAY_LOCK)
+    lockfile = single_instance.open_lock(single_instance.TRAY_LOCK)
     try:
         with pytest.raises(SystemExit):
             tray_instance._give_way_or_exit(lockfile)
@@ -659,7 +659,7 @@ def test_an_uninstall_without_the_tray_holds_its_lock(tmp_path, monkeypatch):
                         lambda: types.SimpleNamespace(destroy=lambda: None))
     held = []
     monkeypatch.setattr(uninstall, "_remove_root_part", lambda plan, leave, tray: held.append(
-        single_instance.held_elsewhere(tray_instance.TRAY_LOCK)))
+        single_instance.held_elsewhere(single_instance.TRAY_LOCK)))
     uninstall.run()
     assert held == [True]       # flock is per open file: this process's other one sees it
 
@@ -674,7 +674,7 @@ def test_preferences_restart_waits_for_an_uninstall(tmp_path, monkeypatch, start
     monkeypatch.setattr(service_launcher, "end_dictation_service", lambda: True)
     monkeypatch.setattr(service_launcher, "launch_dictation_service",
                         lambda: launched.append(1) or started["now"])
-    with single_instance.open_lock(tray_instance.TRAY_LOCK) as uninstalling:
+    with single_instance.open_lock(single_instance.TRAY_LOCK) as uninstalling:
         assert single_instance.claim(uninstalling)
         assert prefs._restart_without_tray() is False    # owed: a tray keeps the old one
     assert launched == []

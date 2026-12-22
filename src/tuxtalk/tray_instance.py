@@ -14,7 +14,6 @@ logger = setup_logger(__name__)
 
 # The single-instance lock's file, open while the tray runs.
 _lockfile_handle = None
-TRAY_LOCK = "talktype-tray.lock"
 # How long an older TalkType tray gets to exit after SIGTERM. It has no handler
 # for it, so it is normally gone at once.
 _OLD_TRAY_EXIT_WAIT_S = 3.0
@@ -28,7 +27,7 @@ def acquire():
     to the tray that holds it (_give_way_or_exit)."""
     global _lockfile_handle
     try:
-        lockfile = single_instance.open_lock(TRAY_LOCK)
+        lockfile = single_instance.open_lock(single_instance.TRAY_LOCK)
         if not single_instance.claim(lockfile):
             _give_way_or_exit(lockfile)
     except OSError as e:        # no runtime folder, or it's full: not "already running"
@@ -75,7 +74,7 @@ def _give_way_or_exit(lockfile):
 def tray_starting():
     """Whether another tray holds the lock: one still starting up that
     hasn't taken its D-Bus name yet, for control's wait."""
-    return single_instance.held_elsewhere(TRAY_LOCK)
+    return single_instance.held_elsewhere(single_instance.TRAY_LOCK)
 
 
 def run_command_line(action):
@@ -117,7 +116,7 @@ def open_from_command_line(name):
         sys.exit(0)
     if name == "uninstall":
         # Nothing to start first: this process does it on its own.
-        from . import uninstall
+        from . import uninstall  # GTK and most of TuxTalk: loaded only to uninstall
         sys.exit(0 if uninstall.run() else 1)
     print("Starting TuxTalk.")
 

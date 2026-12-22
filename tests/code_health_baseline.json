@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 148,
-  "import_inside": 902,
+  "import_inside": 901,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -74,9 +74,7 @@
   "recommend.py",
   "secure_input.py",
   "send_countdown.py",
-  "tray_instance.py",
   "uinput_helper.py",
-  "uninstall.py",
   "update_checker.py",
   "web_links.py",
   "whisper_vulkan.py",

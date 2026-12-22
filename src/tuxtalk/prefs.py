@@ -106,10 +106,10 @@ def _restart_without_tray():
     recording indicator always centred. Whether the new service got ready:
     True, False, or None when it was still loading at the wait's end
     (_came_up)."""
-    from . import single_instance, tray_instance
+    from . import single_instance
     from .service_launcher import QUIT_WAIT_S, end_dictation_service, launch_dictation_service
     try:
-        with single_instance.open_lock(tray_instance.TRAY_LOCK) as lock:
+        with single_instance.open_lock(single_instance.TRAY_LOCK) as lock:
             if not single_instance.claim(lock, wait_s=QUIT_WAIT_S):
                 # A failure, so the change stays owed: a tray starting keeps
                 # the service already running, with the old settings.
@@ -792,12 +792,12 @@ class PreferencesWindow:
         "off" can only mean no service runs, so one turned off from the
         GNOME extension and still typing what it held is restarted
         (CODE_HEALTH row 70(d))."""
-        from . import single_instance, tray_instance, update_ui
+        from . import single_instance, update_ui
         from .service_launcher import find_service_pids
         if not find_service_pids():
             logger.info("Dictation is off; the new settings apply when it's turned on")
             return True
-        if single_instance.held_elsewhere(tray_instance.TRAY_LOCK):
+        if single_instance.held_elsewhere(single_instance.TRAY_LOCK):
             try:
                 update_ui.ask_tray("RestartIfOn")
                 return True
