@@ -14,7 +14,6 @@ import contextlib
 import fnmatch
 import glob
 import hashlib
-import logging
 import os
 import secrets
 import shutil
@@ -26,9 +25,9 @@ import urllib.request
 
 from . import single_instance
 from .i18n import tr
-from .logger import FailureNotes
+from .logger import FailureNotes, setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 # Damaged downloads, logged once each: the presence checks run on every OK.
 _damaged = FailureNotes()
 

@@ -4,7 +4,6 @@ the .deb or .rpm through the package manager, and a fresh TuxTalk started
 once this one has quit. First run's copy into ~/AppImages goes through the
 same safe copy."""
 
-import logging
 import os
 import secrets
 import subprocess
@@ -13,10 +12,11 @@ from typing import Callable, NamedTuple, Optional, Tuple
 
 from . import config, installation
 from .i18n import tr
+from .logger import setup_logger
 from .package_files import package_file
 
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # Where updates are downloaded to: the data folder's (the development
 # version's own, or the Flatpak's), so the uninstall finds them.

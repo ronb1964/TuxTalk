@@ -10,7 +10,6 @@ The tray (tray.py) owns it and runs every action; this only draws buttons.
 Items and order follow the tray menu (and the GNOME extension's).
 """
 
-import logging
 from time import monotonic
 
 import gi
@@ -21,11 +20,11 @@ from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from . import message_box  # noqa: E402
 from .i18n import tr  # noqa: E402
-from .logger import FailureNotes  # noqa: E402
+from .logger import FailureNotes, setup_logger  # noqa: E402
 from .service_launcher import KILL_WAIT_S, QUIT_WAIT_S  # noqa: E402
 
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 WINDOW_TITLE = "TuxTalk"
 

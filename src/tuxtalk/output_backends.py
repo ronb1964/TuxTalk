@@ -11,6 +11,9 @@ import functools
 import os
 
 from . import keyboard_output
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
 
 
 class OutputBackend:
@@ -105,17 +108,15 @@ class LibeiOutputBackend(OutputBackend):
         The folder is made if need be: on a fresh CPU-only Flatpak install
         nothing else may have, and without a saved token the desktop asks
         "Allow remote interaction?" on every dictation."""
-        import logging
         from .config import write_text_atomic
         try:
             write_text_atomic(self._token_path(), token or "", keep_backup=False)
         except OSError as e:
-            logging.getLogger(__name__).warning("could not save restore token: %s", e)
+            logger.warning("could not save restore token: %s", e)
 
     def _close_session(self, session_path):
         """Close a RemoteDesktop portal session (one is created per dictation)."""
         import gi
-        import logging
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio, GLib
         from . import portal_common as pc
@@ -126,7 +127,7 @@ class LibeiOutputBackend(OutputBackend):
         except GLib.Error as e:
             # The portal ends a session on its own when its client goes away,
             # so one left open is gone at the latest when TuxTalk quits.
-            logging.getLogger(__name__).warning(
+            logger.warning(
                 "Couldn't close the remote-control session %s: %s", session_path, e.message)
 
     def _run_handshake(self):
@@ -134,12 +135,10 @@ class LibeiOutputBackend(OutputBackend):
         GLib loop; returns (EIS fd or None, session handle path). Uses a saved
         restore_token to skip the approval dialog after the first time."""
         import gi
-        import logging
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio, GLib
         from . import portal_common as pc
 
-        logger = logging.getLogger(__name__)
         # Own GMainContext: the handshake runs on a worker thread, and two
         # threads may not iterate the same (default) context. The portal's
         # async callbacks are then delivered on this private one.
@@ -253,10 +252,7 @@ class LibeiOutputBackend(OutputBackend):
         or, for a line of a dictation after earlier ones went in,
         virtual_keyboard.StoppedPartway (LibeiSession.type_string). The two
         exceptions this raises."""
-        import logging
-        import os
         from .virtual_keyboard import GaveUp, StoppedPartway
-        logger = logging.getLogger(__name__)
         fd = None
         session_path = None
         try:

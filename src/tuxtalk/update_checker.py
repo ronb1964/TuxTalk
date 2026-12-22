@@ -4,7 +4,6 @@ how this TuxTalk was installed is installation.
 """
 
 import json
-import logging
 import re
 import threading
 import urllib.request
@@ -15,8 +14,9 @@ from typing import Optional, Tuple
 from . import gnome_extensions
 from .extension_helper import EXTENSION_UUID
 from .i18n import tr
+from .logger import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # GitHub API endpoint for latest release
 GITHUB_API_URL = "https://api.github.com/repos/ronb1964/TuxTalk/releases/latest"

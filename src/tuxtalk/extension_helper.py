@@ -5,7 +5,6 @@ the latest release and checked against the release's SHA256SUMS.txt.
 """
 
 import json
-import logging
 import os
 import shutil
 import subprocess
@@ -14,9 +13,10 @@ from typing import Optional, Callable
 
 from . import desktop_detect, gnome_extensions
 from .i18n import tr
+from .logger import setup_logger
 from .package_files import checkout_root
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 EXTENSION_UUID = 'talktype@ronb1964.github.io'

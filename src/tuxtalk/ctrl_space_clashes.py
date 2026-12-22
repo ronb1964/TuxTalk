@@ -9,15 +9,15 @@ makes Ctrl+Space switch the layout, or gives Left Ctrl another job, is one
 too. KDE's own shortcuts aren't here: kwin_hotkeys' verdict on the key
 covers them.
 """
-import logging
 import os
 import re
 from dataclasses import dataclass
 
 from . import desktop_detect, gnome_shortcuts, gsettings, keyboard_layout, running_programs
 from .i18n import tr
+from .logger import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 @dataclass(frozen=True)

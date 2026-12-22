@@ -7,7 +7,6 @@ on native Wayland, where gtk_window_move() is ignored and the recording
 indicator could not be positioned.
 """
 
-import logging
 import os
 import re
 import select
@@ -18,9 +17,10 @@ import threading
 import time
 
 from .launch_env import USERS_GDK_BACKEND, with_users_gdk_backend
+from .logger import setup_logger
 from .running_programs import own_pids
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # XWayland first: the recording indicator positions itself with
 # gtk_window_move(), which XWayland honours and native Wayland ignores.

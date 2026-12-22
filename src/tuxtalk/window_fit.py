@@ -6,7 +6,6 @@ to remember to; the rest measures the screen for windows that size
 themselves (workarea_height, width_on_screen).
 """
 
-import logging
 
 import gi
 
@@ -15,8 +14,9 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk, GObject
 
 from . import desktop_detect
+from .logger import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 # The share of the screen's height a window may count on, whatever the work

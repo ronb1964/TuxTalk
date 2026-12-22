@@ -536,6 +536,19 @@ def test_the_baseline_keeps_up_with_every_improvement():
         "this file's docstring and commit code_health_baseline.json")
 
 
+def test_every_module_sets_up_its_logger_one_way():
+    """`logger = setup_logger(__name__)`, never logging.getLogger or another
+    name (CLAUDE.md, "Fit the file"). logger.py makes the loggers, and the
+    rename migration may not open the log: it runs before its folder moves."""
+    own_way = re.compile(r"^\s*(\w+) = (logging\.getLogger|setup_logger)\((.*)\)$", re.M)
+    found = [f"{path.relative_to(SRC)}: {m.group(0).strip()}"
+             for path in sorted(SRC.rglob("*.py"))
+             if path.name not in ("logger.py", "rename_migration.py")
+             for m in own_way.finditer(path.read_text())
+             if m.group(1, 2, 3) != ("logger", "setup_logger", "__name__")]
+    assert not found, "\n".join(found)
+
+
 def test_no_test_file_grows_near_the_file_limit():
     """tests/ keeps to the file limits too: past FILE_SPLIT_AT lines a test
     file is split before it grows. Its other measures (about 290 long lines

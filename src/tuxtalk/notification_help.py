@@ -5,7 +5,6 @@ The popup only appears after setup, when the user first dictates, so the steps
 have to stay on screen while they work through System Settings. This window
 floats above it and can be reopened any time from Preferences.
 """
-import logging
 
 import gi
 
@@ -13,10 +12,11 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from .i18n import tr
+from .logger import setup_logger
 from .message_box import close_on_escape
 from .ui_style import add_screen_css
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # Single shared instance — reopening just re-presents the existing window rather
 # than stacking duplicates.

@@ -14,6 +14,9 @@ opening the keyboards, so the user needn't be in the "input" group.
 import os
 
 from . import service_signals
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
 
 
 class InputBackend:
@@ -97,12 +100,10 @@ class PortalInputBackend(InputBackend):
         """The Flatpak's input loop: create a GlobalShortcuts session, bind the
         hold and toggle shortcuts, and run the service's tick on GLib's main
         loop. Returns only if the portal won't create the session."""
-        import logging
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio, GLib
         from . import portal_common as pc, service_tick
-        logger = logging.getLogger(__name__)
 
         bus = pc.session_bus()
         loop = GLib.MainLoop()

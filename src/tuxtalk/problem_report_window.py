@@ -3,7 +3,6 @@
 saves it, or opens a GitHub issue and pastes it there. TuxTalk sends nothing
 itself.
 """
-import logging
 import os
 import threading
 import time
@@ -13,9 +12,10 @@ from gi.repository import GLib, Gtk
 
 from . import web_links
 from .i18n import tr
+from .logger import setup_logger
 from .ui_style import WARNING_AMBER
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 ISSUE_URL = "https://github.com/ronb1964/TuxTalk/issues/new"
 

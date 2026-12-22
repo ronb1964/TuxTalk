@@ -10,7 +10,6 @@ helper's own lines from the system log come too: hotkeys that never arrive
 are explained there, never in TuxTalk's log.
 """
 import ast
-import logging
 import os
 import platform
 import re
@@ -18,7 +17,9 @@ import subprocess
 from dataclasses import asdict
 from typing import NamedTuple
 
-logger = logging.getLogger(__name__)
+from .logger import setup_logger
+
+logger = setup_logger(__name__)
 
 LOG_LINES = 300
 # The hotkey helper's lines from the system log: which keyboards it watches

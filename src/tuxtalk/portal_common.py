@@ -5,13 +5,14 @@ screenshot command (Screenshot) and start at login (Background) use this to
 talk to the portal over the session bus.
 """
 import itertools
-import logging
 
 import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio  # noqa: E402
 
-logger = logging.getLogger(__name__)
+from .logger import setup_logger  # noqa: E402
+
+logger = setup_logger(__name__)
 
 BUS_NAME = "org.freedesktop.portal.Desktop"
 OBJ_PATH = "/org/freedesktop/portal/desktop"

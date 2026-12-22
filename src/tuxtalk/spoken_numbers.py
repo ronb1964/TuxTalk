@@ -18,15 +18,14 @@ it sit a few fixes for what it gets wrong in dictation:
   writes them.
 The English-only fixes run for English alone; the rest is plain digits.
 """
-import logging
 import re
 
 from .language_codes import locale_language
-from .logger import error_without_words
+from .logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK
 from .written_numbers import format_times
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # The languages text2num reads.
 SUPPORTED_LANGUAGES = frozenset({"en", "de", "es", "fr", "it", "pt", "nl", "da"})

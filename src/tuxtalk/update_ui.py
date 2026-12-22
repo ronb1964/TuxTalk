@@ -8,7 +8,6 @@ installed is updated through appimg, which keeps it. A package
 (the desktop's PolicyKit password prompt) so it goes through the system
 package manager: dependencies resolved, package database kept correct.
 """
-import logging
 import threading
 
 import gi
@@ -20,9 +19,10 @@ from .message_box import message_dialog, show_message  # noqa: E402
 
 from . import (appimg, installation, notes_text, source_install, update_checker,  # noqa: E402
                update_install)
+from .logger import setup_logger  # noqa: E402
 from .progress_window import run_with_progress  # noqa: E402
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 DOWNLOAD_FAILED = tr("The download could not be completed")
 UNEXPECTED = tr("Something TuxTalk didn't expect went wrong; the log has the details.")

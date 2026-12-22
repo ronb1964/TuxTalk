@@ -5,16 +5,16 @@ checkout. Updates, the menu launcher, the uninstaller and problem reports
 each act on the answer."""
 
 import functools
-import logging
 import os
 import shutil
 import subprocess
 from typing import Optional, Tuple
 
 from . import kept_answers
+from .logger import setup_logger
 
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # Standard AppImage install location
 APPIMAGE_DIR = os.path.expanduser("~/AppImages")

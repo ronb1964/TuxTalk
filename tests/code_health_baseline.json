@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 845,
+  "import_inside": 839,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -23,7 +23,7 @@
    "decisions": 19
   },
   "output_backends.py::LibeiOutputBackend._run_handshake": {
-   "lines": 106
+   "lines": 104
   },
   "rename_migration.py::adopt_old_install": {
    "decisions": 17

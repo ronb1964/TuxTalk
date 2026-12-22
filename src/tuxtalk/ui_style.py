@@ -13,7 +13,6 @@ written twice gets fixed in one copy and forgotten in the other.
 """
 
 import ctypes
-import logging
 import math
 
 import gi
@@ -25,9 +24,10 @@ from gi.repository import GLib, Gtk, Gdk, GObject, PangoCairo
 
 from . import window_fit
 from .i18n import tr
+from .logger import setup_logger
 from .package_files import package_file
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 # GTK3 defaults ComboBox popups to "menu mode", which positions the list so the
 # selected item sits on top of the button. On the Preferences window that means
