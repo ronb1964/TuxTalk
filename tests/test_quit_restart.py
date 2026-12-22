@@ -941,12 +941,14 @@ def test_every_preferences_window_of_the_users_is_found_whatever_the_pidfile(mon
     pidfile, is never ended by an uninstall without its changes asked about."""
     from tuxtalk import prefs_ipc
     me = os.getuid()
+    # Made-up PIDs above the kernel's highest (2**22): 42 to 45 were the
+    # tests' own PID now and then in a container, which numbers from 1.
     procs = {
         str(os.getpid()): (me, ["python3", "-m", "tuxtalk.prefs"]),     # this process
-        "42": (me, ["/usr/bin/python3", "-m", "talktype.prefs"]),       # an older window
-        "43": (me + 1, ["python3", "-m", "tuxtalk.prefs"]),             # another user's
-        "44": (me, ["python3", "-c", "job()", "-m", "tuxtalk.prefs"]),
-        "45": (me, ["bash", "-c", "pgrep -f tuxtalk.prefs"]),           # only mentions it
+        "5000042": (me, ["/usr/bin/python3", "-m", "talktype.prefs"]),  # an older window
+        "5000043": (me + 1, ["python3", "-m", "tuxtalk.prefs"]),        # another user's
+        "5000044": (me, ["python3", "-c", "job()", "-m", "tuxtalk.prefs"]),
+        "5000045": (me, ["bash", "-c", "pgrep -f tuxtalk.prefs"]),      # only mentions it
     }
     listdir, stat = os.listdir, os.stat
 
@@ -962,7 +964,7 @@ def test_every_preferences_window_of_the_users_is_found_whatever_the_pidfile(mon
     monkeypatch.setattr(prefs_ipc.os, "listdir", proc_listdir)
     monkeypatch.setattr(prefs_ipc.os, "stat", proc_stat)
     monkeypatch.setattr("tuxtalk.service_launcher.read_argv", lambda pid: procs[str(pid)][1])
-    assert sorted(prefs_ipc.open_windows()) == [42]
+    assert sorted(prefs_ipc.open_windows()) == [5000042]
 
 
 def test_quit_waits_for_an_update_going_in_but_not_for_its_download():

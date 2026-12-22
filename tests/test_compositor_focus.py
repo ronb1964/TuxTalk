@@ -461,15 +461,22 @@ class FakeCosmic:
                    + _wl_message(ext, 3, _wl_str(app_id)) + _wl_message(ext, 1))
 
     def send_states(self):
-        for app_id, (_ext, cosmic) in list(self.handles.items()):
-            if cosmic is not None:
-                states = [0, 2] if app_id == self.active else [0]   # maximized, activated
-                self._send(_wl_message(cosmic, 8, struct.pack("<I", 4 * len(states))
-                                       + struct.pack(f"<{len(states)}I", *states)))
-        self._send(_wl_message(self.info, 2))
+        """Every window's states and done, in one go: a Timer's states made
+        before a focus() and sent after it would take the activated window
+        back, which cosmic-comp, sending from one thread, never does."""
+        with self.lock:
+            data = b""
+            for app_id, (_ext, cosmic) in list(self.handles.items()):
+                if cosmic is not None:
+                    states = [0, 2] if app_id == self.active else [0]   # maximized, activated
+                    data += _wl_message(cosmic, 8, struct.pack("<I", 4 * len(states))
+                                        + struct.pack(f"<{len(states)}I", *states))
+            if self.conn is not None:       # a late Timer after stop()
+                self.conn.sendall(data + _wl_message(self.info, 2))
 
     def focus(self, app_id):
-        self.active = app_id
+        with self.lock:
+            self.active = app_id
         self.send_states()
 
     def close_window(self, app_id):
