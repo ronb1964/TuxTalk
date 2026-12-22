@@ -39,9 +39,9 @@ def _scripts_folder() -> str:
     user scheme's folder (~/.local/bin) when its package is in the user's
     site-packages, else the prefix scheme's (/usr/local/bin on Fedora and
     Debian, whose Pythons send pip there)."""
-    package = os.path.realpath(os.path.dirname(__file__))
+    module = os.path.realpath(__file__)
     user_site = os.path.realpath(site.getusersitepackages())
-    if package.startswith(user_site + os.sep):
+    if module.startswith(user_site + os.sep):
         return sysconfig.get_path("scripts", sysconfig.get_preferred_scheme("user"))
     return sysconfig.get_path("scripts")
 

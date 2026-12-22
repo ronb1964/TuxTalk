@@ -5,6 +5,7 @@ installed it for the user."""
 import os
 
 from .config import APP_ID
+from .package_files import checkout_root, package_file
 
 _SCALABLE = f"share/icons/hicolor/scalable/apps/{APP_ID}.svg"
 
@@ -26,8 +27,7 @@ def icon_files():
                   os.path.join(appdir, f"{APP_ID}.svg"),
                   os.path.join(appdir, "usr", _SCALABLE)]
     # The project's own icons/, beside src/, when running from the source.
-    project_icons = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "icons")
+    project_icons = os.path.join(checkout_root(), "icons")
     paths += [
         os.path.join(project_icons, "OFFICIAL_ICON_DO_NOT_CHANGE.svg"),
         f"/app/{_SCALABLE}",
@@ -40,7 +40,7 @@ def icon_files():
         f"/usr/share/pixmaps/{APP_ID}.png",
         # The PNG that ships inside the package: the fallback for installs
         # with no project folder around them (a pip install into a venv).
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons", f"{APP_ID}.png"),
+        package_file("icons", f"{APP_ID}.png"),
         user_icon_file(),
     ]
     return paths

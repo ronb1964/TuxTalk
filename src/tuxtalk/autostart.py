@@ -21,13 +21,9 @@ from . import appimg, installation, source_install
 from .exec_line import desktop_exec_program, exec_program
 from .i18n import tr
 from .logger import setup_logger
+from .package_files import checkout_root
 
 logger = setup_logger(__name__)
-
-
-def _project_root() -> str:
-    """Repo root, for dev-mode paths. autostart.py is src/tuxtalk/autostart.py."""
-    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 # How long the Flatpak waits for the Background portal's answer. Long enough
@@ -58,7 +54,7 @@ def get_launch_command(prefer_installed_appimage: bool = False) -> str | None:
     """
     from . import config
     if config.DEV_MODE:
-        root = _project_root()
+        root = checkout_root()
         run_dev = os.path.join(root, 'run-dev.sh')
         if os.path.isfile(run_dev) and os.access(run_dev, os.X_OK):
             return desktop_exec_program(run_dev)
@@ -278,7 +274,7 @@ def set_autostart(enable: bool, prefer_installed_appimage: bool = False,
         icon_path = get_icon_path()
         app_name = "TuxTalk (Dev)" if config.DEV_MODE else "TuxTalk"
         comment = AUTOSTART_COMMENT_DEV if config.DEV_MODE else AUTOSTART_COMMENT
-        path_line = f"Path={_project_root()}\n" if config.DEV_MODE else ""
+        path_line = f"Path={checkout_root()}\n" if config.DEV_MODE else ""
         content = f"""[Desktop Entry]
 Type=Application
 Name={app_name}

@@ -8,13 +8,13 @@ and icon.
 
 import os
 import threading
-from pathlib import Path
 from typing import Optional, Tuple
 
 from . import appimg, installation, menu_cache, source_install
 from .app_icon import user_icon_file
 from .exec_line import desktop_exec_program
 from .logger import setup_logger
+from .package_files import package_file
 
 logger = setup_logger(__name__)
 
@@ -33,7 +33,7 @@ def _icon_source() -> Optional[str]:
                        os.path.join(appdir, "tuxtalk.png"),
                        os.path.join(appdir, "usr", "share", "icons", "hicolor", "256x256",
                                     "apps", "tuxtalk.png")]
-    candidates.append(str(Path(__file__).parent / "icons" / "io.github.ronb1964.TuxTalk.png"))
+    candidates.append(package_file("icons", "io.github.ronb1964.TuxTalk.png"))
     return next((path for path in candidates if os.path.exists(path)), None)
 
 

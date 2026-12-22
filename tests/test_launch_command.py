@@ -160,6 +160,14 @@ def test_a_package_started_from_another_appimage_starts_itself_at_login(monkeypa
     assert mod.get_launch_command() == "/usr/bin/tuxtalk"
 
 
+def test_the_dev_version_starts_at_login_through_its_checkouts_run_dev(monkeypatch):
+    """The dev version's autostart runs run-dev.sh from the checkout its
+    code runs in."""
+    run_dev = str(pathlib.Path(CODE).parent.parent / "run-dev.sh")
+    mod = _make_prefs(monkeypatch, exists={run_dev}, dev_mode=True)
+    assert mod.get_launch_command() == run_dev
+
+
 def test_onboarding_asks_for_the_installed_copy(first_run):
     assert ("starts at login", True) in first_run()
 

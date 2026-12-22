@@ -29,7 +29,7 @@ BRAIN = frozenset({
     "hallucinations", "i18n", "indicator_dsp", "key_commands", "language_codes", "logger", "mic_stream",
     "marks_heard_as_names", "mouse_grid_model", "mouse_phrases", "normalize", "parakeet_bias", "resampling", "said_marks",
     "sentence_fit", "settings_schema", "silence", "spanish_marks", "spoken_numbers",
-    "spoken_quotes", "undo",
+    "spoken_quotes", "undo", "package_files",
     "voice_detector", "voice_edit_rules", "voice_navigation", "wake_spotter", "wake_words",
     "word_cases", "word_spelling", "written_numbers",
 })

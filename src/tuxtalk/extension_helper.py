@@ -14,6 +14,7 @@ from typing import Optional, Callable
 
 from . import desktop_detect, gnome_extensions
 from .i18n import tr
+from .package_files import checkout_root
 
 logger = logging.getLogger(__name__)
 
@@ -209,8 +210,7 @@ def checkout_extension_path() -> Optional[str]:
     """The extension in the source checkout the dev version runs from, or
     None. The AppImage carries none (container-build.sh): it downloads the
     extension from the release, so an extension fix needs no new AppImage."""
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    path = os.path.join(root, "gnome-extension", EXTENSION_UUID)
+    path = os.path.join(checkout_root(), "gnome-extension", EXTENSION_UUID)
     if os.path.isfile(os.path.join(path, "metadata.json")):
         logger.info(f"The GNOME extension comes from the source checkout: {path}")
         return path

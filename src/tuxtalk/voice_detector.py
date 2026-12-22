@@ -15,12 +15,12 @@ level and takes under 0.3% of machine and room noise for speech down to
 20 dB, 1 to 3% at 10 dB. Other people talking is
 speech to it too; no detector of speech can tell the speaker from a TV.
 """
-import os
 import threading
 
 import numpy as np
 
 from .logger import error_without_words, setup_logger
+from .package_files import package_file
 
 logger = setup_logger(__name__)
 
@@ -42,7 +42,7 @@ SPEECH_ENDS = SPEECH - 0.15
 # stretches of noise do.
 MAYBE = 0.1
 
-MODEL = os.path.join(os.path.dirname(__file__), "models", "silero_vad.onnx")
+MODEL = package_file("models", "silero_vad.onnx")
 
 _session = None
 _load_failed = False

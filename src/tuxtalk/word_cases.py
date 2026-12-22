@@ -41,11 +41,12 @@ import zlib
 from pathlib import Path
 
 from .logger import setup_logger
+from .package_files import package_file
 from .word_spelling import starts_with_word
 
 logger = setup_logger(__name__)
 
-_LIST = Path(__file__).parent / "words" / "en-lowercase.txt.gz"
+_LIST = Path(package_file("words", "en-lowercase.txt.gz"))
 _GERMAN_LIST = _LIST.with_name("de-lowercase.txt.gz")
 _CURLY_APOSTROPHE = "’"
 # A word as dictated: letters first, then letters, digits, apostrophes and

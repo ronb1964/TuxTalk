@@ -14,8 +14,9 @@ import ast
 import os
 
 from .language_codes import display_locale, locale_language
+from .package_files import package_file
 
-FOLDER = os.path.join(os.path.dirname(__file__), "translations")
+FOLDER = package_file("translations")
 HELP_FOLDER = os.path.join(FOLDER, "help")
 # The text -> translation of the language in use; empty for English.
 _TRANSLATIONS: dict = {}

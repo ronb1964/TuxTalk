@@ -62,6 +62,10 @@ is for.
   `language_offer.py`), `plain_words.py` (a list put as a sentence says it)
   and `home_paths.py` (a path with the home folder as ~, in a message or a
   command to paste).
+- **Files beside the code:** `package_files.py` (Help's pages, the translations,
+  fonts, icons, the voice detector's model and the word lists, found from the
+  package wherever the module asking sits, and the dev version's source
+  checkout around it).
 - **The portable brain:** the text rules (`normalize.py`, `spanish_marks.py` and
   `french_marks.py` for Spanish and French voice commands, read as English by
   `said_marks.py`, `marks_heard_as_names.py` for a said mark Parakeet wrote

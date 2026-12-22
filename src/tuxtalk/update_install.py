@@ -13,6 +13,7 @@ from typing import Callable, NamedTuple, Optional, Tuple
 
 from . import config, installation
 from .i18n import tr
+from .package_files import package_file
 
 
 logger = logging.getLogger(__name__)
@@ -189,7 +190,7 @@ def package_install_argv(install_type: str,
 # TuxTalk's .rpm signing key (packaging/rpm-signing.sh), the same file as
 # docs/rpm/RPM-GPG-KEY-tuxtalk, which the README tells openSUSE users to import.
 # On an .rpm install it's under /opt/talktype, which only root can change.
-RPM_KEY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "RPM-GPG-KEY-tuxtalk")
+RPM_KEY_FILE = package_file("RPM-GPG-KEY-tuxtalk")
 
 
 def _key_to_import(manager) -> str:

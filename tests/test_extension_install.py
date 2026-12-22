@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from tuxtalk import gnome_extensions
+from tuxtalk import gnome_extensions, package_files
 from tuxtalk import extension_helper as eh
 
 
@@ -224,8 +224,7 @@ def test_the_dev_version_installs_the_extension_of_its_own_checkout():
 def test_installed_programs_have_no_checkout_copy(tmp_path, monkeypatch):
     """The AppImage, .deb and .rpm run from a folder with no gnome-extension
     beside it: the extension is downloaded."""
-    monkeypatch.setattr(eh, "__file__", str(tmp_path / "usr" / "lib" / "tuxtalk" /
-                                            "extension_helper.py"))
+    monkeypatch.setattr(package_files, "PACKAGE", str(tmp_path / "usr" / "lib" / "tuxtalk"))
     assert eh.checkout_extension_path() is None
 
 

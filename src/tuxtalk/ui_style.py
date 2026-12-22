@@ -15,7 +15,6 @@ written twice gets fixed in one copy and forgotten in the other.
 import ctypes
 import logging
 import math
-import os
 
 import gi
 
@@ -26,6 +25,7 @@ from gi.repository import GLib, Gtk, Gdk, GObject, PangoCairo
 
 from . import window_fit
 from .i18n import tr
+from .package_files import package_file
 
 logger = logging.getLogger(__name__)
 
@@ -287,7 +287,7 @@ def use_tuxtalk_style(window):
     *window* carries the class its selectors match. A sheet that can't be
     read leaves the theme's look, logged."""
     try:
-        with open(os.path.join(os.path.dirname(__file__), "prefs_style.css"), "rb") as sheet:
+        with open(package_file("prefs_style.css"), "rb") as sheet:
             css = sheet.read()
     except OSError as e:
         logger.warning(f"Couldn't read TuxTalk's stylesheet: {e}")
@@ -408,7 +408,7 @@ def forward_combo_scroll(combo):
 WARNING_AMBER = "#e6aa3c"
 
 
-EMOJI_FONT = os.path.join(os.path.dirname(__file__), "fonts", "tuxtalk-emoji.ttf")
+EMOJI_FONT = package_file("fonts", "tuxtalk-emoji.ttf")
 
 
 def load_emoji_font():
