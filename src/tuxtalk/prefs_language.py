@@ -12,8 +12,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import languages, recommend
+from . import languages
 from .i18n import tr
+from .parakeet_engine import is_parakeet
 from .prefs_tab import Tab, dropdown, setting, tip_label
 from .settings_schema import COMMAND_LANGUAGES
 from .ui_style import WARNING_AMBER
@@ -248,7 +249,7 @@ class LanguageRow(Tab):
 
         # First thing in the window, in the warning amber: with Parakeet the
         # ticks do much less, and a note at the bottom was easy to miss.
-        if self._selected_model() == recommend.PARAKEET:
+        if is_parakeet(self._selected_model()):
             wrapped(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ '
                     + tr("You’re using Parakeet, which always picks the language by itself. "
                          "With Parakeet these ticks only keep it to their alphabets: it holds "

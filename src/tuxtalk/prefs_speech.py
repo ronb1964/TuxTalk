@@ -19,6 +19,8 @@ from .i18n import tr
 from .settings_schema import VALID_MODELS
 from .logger import setup_logger
 from .message_box import message_dialog, show_message
+from .parakeet_alphabets import PARAKEET_LANGUAGES
+from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 from .prefs_graphics_card import GraphicsCardRow
 from .prefs_language import CommandLanguageRow, LanguageRow, language_summary
 from .prefs_tab import Tab, dropdown, fold, tip_label
@@ -36,7 +38,7 @@ MODEL_TEXT = {
     "small": tr("small — good balance, 99 languages"),
     "medium": tr("medium — better accuracy"),
     "large-v3": tr("large-v3 — best accuracy"),
-    "parakeet-v3": tr("Parakeet — recommended: most accurate, English + 24 European languages"),
+    PARAKEET_MODEL: tr("Parakeet — recommended: most accurate, English + 24 European languages"),
 }
 
 
@@ -49,9 +51,8 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     one spoken and ignores the language setting, so choosing Japanese with it
     gets nothing useful; a list of languages only keeps it to their alphabets.
     """
-    if model != "parakeet-v3":
+    if not is_parakeet(model):
         return ""
-    from .parakeet_alphabets import PARAKEET_LANGUAGES
     notes = []
     if device == "cuda":
         notes.append(tr("Parakeet can't use CUDA, so it runs on the processor. To use your "

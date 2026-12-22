@@ -18,25 +18,23 @@ from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import tr
 from .languages import language_name
 from .parakeet_alphabets import PARAKEET_LANGUAGES
-from .parakeet_engine import is_parakeet
+from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 from .whisper_vulkan import ENGINE_SIZE_TEXT
 
-PARAKEET = "parakeet-v3"
-
-_TITLES = {PARAKEET: "Parakeet", "small": "Whisper Small", "large-v3": "Whisper Large-v3",
+_TITLES = {PARAKEET_MODEL: "Parakeet", "small": "Whisper Small", "large-v3": "Whisper Large-v3",
            "medium": "Whisper Medium", "base": "Whisper Base", "tiny": "Whisper Tiny"}
 
 _BENEFIT = {
-    (PARAKEET, "vulkan"): tr("Very accurate and nearly instant."),
-    (PARAKEET, "cpu"): tr("Very accurate, and fast even without a graphics card."),
+    (PARAKEET_MODEL, "vulkan"): tr("Very accurate and nearly instant."),
+    (PARAKEET_MODEL, "cpu"): tr("Very accurate, and fast even without a graphics card."),
     ("small", "vulkan"): tr("Knows 99 languages. Quick on most computers."),
     ("small", "cpu"): tr("Knows 99 languages. Quick on most computers."),
     ("large-v3", "vulkan"): tr("Whisper's most accurate, and it knows 99 languages."),
 }
 
 _DOWNLOAD = {
-    (PARAKEET, "vulkan"): "700 MB",
-    (PARAKEET, "cpu"): "670 MB",
+    (PARAKEET_MODEL, "vulkan"): "700 MB",
+    (PARAKEET_MODEL, "cpu"): "670 MB",
     ("small", "vulkan"): "290 MB",
     ("small", "cpu"): "490 MB",
     ("large-v3", "vulkan"): "1.1 GB",
@@ -122,13 +120,13 @@ def recommend(languages, hw, model=None, use_gpu=None):
     beyond = beyond_parakeet(languages)
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
     note = ""
-    if model in (None, PARAKEET) and beyond:
+    if model in (None, PARAKEET_MODEL) and beyond:
         # The benefit line that follows already says Whisper knows 99 languages.
         note = tr("Parakeet doesn't understand {language}, so this uses Whisper.").format(
             language=language_name(beyond)) + " "
         model = "large-v3" if gpu else "small"
     elif model is None:
-        model = PARAKEET
+        model = PARAKEET_MODEL
     elif model == "large-v3" and not gpu:
         note = tr("Large-v3 needs a graphics card, so this uses Whisper Small "
                   "on the processor.") + " "
@@ -208,7 +206,7 @@ def setup_title(model, device, hw):
     on the processor (parakeet_engine), so it says so. *hw* is None when the
     hardware couldn't be looked at."""
     name = model_title(model)
-    if device == "cpu" or (device == "cuda" and model == PARAKEET):
+    if device == "cpu" or (device == "cuda" and model == PARAKEET_MODEL):
         return tr("{model} on this computer's processor").format(model=name)
     card = (hw and hw.gpu_name) or tr("graphics card")
     if device == "cuda":
@@ -241,7 +239,7 @@ def option_states(languages, hw, use_gpu=None):
     gpu = hw.gpu if use_gpu is None else bool(use_gpu and hw.gpu)
     device = "vulkan" if gpu else "cpu"
     return [
-        OptionState(PARAKEET, "Parakeet", _about(_DOWNLOAD[(PARAKEET, device)]),
+        OptionState(PARAKEET_MODEL, "Parakeet", _about(_DOWNLOAD[(PARAKEET_MODEL, device)]),
                     tr("The most accurate for English and 24 European languages. "
                        "Fast even without a graphics card."),
                     parakeet_ok, "" if parakeet_ok else
@@ -311,7 +309,7 @@ def differs_from_recommendation(cfg, languages, hw):
 # tests/test_compatibility_help.py checks the Vulkan column against
 # whisper_vulkan.MODEL_FILES, so the help can't drift from what really runs.
 COMPATIBILITY = (
-    ("Parakeet", (PARAKEET,),
+    ("Parakeet", (PARAKEET_MODEL,),
      (True, tr("fast")), (True, tr("fastest")), (False, tr("runs on the processor"))),
     ("Tiny, Base", ("tiny", "base"),
      (True, ""), (True, ""), (True, "")),
