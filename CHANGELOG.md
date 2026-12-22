@@ -24,6 +24,10 @@ before 0.15.0, so older entries use that name.
   indicator could show in the screen's top-left corner after you changed
   its size while the computer was busy. It now shows where you put it.
 
+- Voice commands in Italian, Brazilian Portuguese, Bulgarian and Russian,
+  a first try: punctuation, new lines, Enter and Tab. They were written
+  without a speaker of each yet, so corrections in Discussions are welcome.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

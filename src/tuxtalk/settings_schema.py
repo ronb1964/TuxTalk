@@ -71,10 +71,12 @@ VALID_AI_MODELS = {"auto", "large", "small"}
 # The languages voice commands can be said in, as the setting saves them and
 # Preferences shows them. English is understood in every one of them.
 COMMAND_LANGUAGES = {"en": "English", "de": "Deutsch", "es": tr("Español (first try)"),
-                     "fr": tr("Français (first try)")}
-# The ones first run picks for a setup in that language. Spanish's words were
-# written without a Spanish speaker yet (Discussion #60), and French's not yet
-# checked by one (Discussion #75): someone has to pick them.
+                     "fr": tr("Français (first try)"), "it": tr("Italiano (first try)"),
+                     "pt": tr("Português (first try)"), "bg": tr("Български (first try)"),
+                     "ru": tr("Русский (first try)")}
+# The ones first run picks for a setup in that language. The first tries'
+# words weren't checked by a speaker of each yet (Spanish's Discussion #60,
+# French's #75): someone has to pick them.
 CHECKED_COMMAND_LANGUAGES = ("en", "de")
 
 VALID_INDICATOR_POSITIONS = {

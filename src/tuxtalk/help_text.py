@@ -216,6 +216,18 @@ _TOUR_SENTENCES = {
     "fr": ("ceci est ma première dictée point",
            "chère Sam virgule à la ligne merci pour ton aide point",
            "je peux parler sans tenir de touche point"),
+    "it": ("questa è la mia prima dettatura punto",
+           "cara Sam virgola a capo grazie per il tuo aiuto punto",
+           "posso parlare senza tenere premuto un tasto punto"),
+    "pt": ("este é o meu primeiro ditado ponto",
+           "querida Sam vírgula nova linha obrigado pela sua ajuda ponto",
+           "posso falar sem segurar uma tecla ponto"),
+    "bg": ("това е първата ми диктовка точка",
+           "скъпа Сам запетая нов ред благодаря за помощта точка",
+           "мога да говоря без да държа клавиш точка"),
+    "ru": ("это моя первая диктовка точка",
+           "дорогая Сэм запятая новая строка спасибо за помощь точка",
+           "я могу говорить не удерживая клавишу точка"),
 }
 
 

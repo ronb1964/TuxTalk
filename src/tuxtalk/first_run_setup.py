@@ -109,7 +109,7 @@ def _save_choice(result):
     Preferences' Two or more languages. The update notice is marked shown,
     since a new install starts on the recommendation already. Voice
     commands are set to the language dictated when TuxTalk has checked
-    commands in it (not Spanish's or French's first try): someone dictating
+    commands in it (not one of the first tries, Spanish's say): someone dictating
     German says "Komma", and English is understood with them too. Only
     here, at first run: an existing setup keeps its choice."""
     from tuxtalk.config import save_changes

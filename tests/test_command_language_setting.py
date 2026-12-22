@@ -8,11 +8,12 @@ def _row(window):
 
 
 def test_the_dropdown_offers_each_language_and_shows_the_saved_one(prefs_window):
-    """Spanish and French say they're first tries, so nobody takes them for
-    checked ones."""
+    """The first tries say so, so nobody takes them for checked ones."""
     row = _row(prefs_window(command_language="de"))
     assert [entry[0] for entry in row.combo.get_model()] == [
-        "English", "Deutsch", "Español (first try)", "Français (first try)"]
+        "English", "Deutsch", "Español (first try)", "Français (first try)",
+        "Italiano (first try)", "Português (first try)", "Български (first try)",
+        "Русский (first try)"]
     assert row.combo.get_active_id() == "de"
 
 

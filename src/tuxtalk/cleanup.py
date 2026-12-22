@@ -28,14 +28,17 @@ _FILLER = r"(?:u+m+|u+h+m*|erm|ä+h+m*|ö+h+m*)"
 # reflexive verbs ("nous nous sommes vus", "vous vous trompez") and the "si si"
 # that insists on a yes, said in Spanish and Italian too; Dutch's "dat dat"
 # as English's "that that", and "was was" ("what it was was", German's "Ich
-# weiß nicht, was was kostet"). Not Portuguese's "o que que": Spanish
+# weiß nicht, was was kostet"); a yes or a "very" said twice in Portuguese,
+# Italian, Bulgarian and Russian ("sim sim", "да да", "очень очень"), and
+# Russian's "нет нет" and "так так". Not Portuguese's "o que que": Spanish
 # stumbles on its "que" far more often. The AI's corrections
 # are held to the same list (correction_safety). It holds whatever the
 # language, which can't always be told: a stutter on Spanish's "si" (if) or
 # an English "SI SI" stays as said, which beats taking out a word meant twice.
 LEGIT_DOUBLES = {"that", "had", "is", "do", "very", "so", "bye", "no", "yeah", "ha", "really",
                  "far", "long", "die", "das", "der", "den", "dem", "sie",
-                 "nous", "vous", "si", "sí", "sì", "dat", "was"}
+                 "nous", "vous", "si", "sí", "sì", "dat", "was", "sim", "muito", "molto",
+                 "да", "нет", "так", "очень", "много"}
 
 # Numbers are read out digit by digit ("five five five", "4 4 7 1"), so a
 # repeated number is a phone number or PIN, never a stutter. The AI's
@@ -52,17 +55,24 @@ NUMBER_WORDS = {
     "cent", "mille",
     "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
     "diez", "cien", "mil",
+    "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "cento",
+    "um", "uma", "dois", "duas", "três", "quatro", "sete", "oito", "dez", "cem",
+    "ноль", "один", "одна", "два", "две", "три", "четыре", "пять", "шесть", "семь", "восемь",
+    "девять", "десять", "сто", "тысяча",
+    "нула", "едно", "един", "една", "четири", "пет", "шест", "седем", "осем", "девет", "десет",
+    "хиляда",
 }
 # German writes its bigger numbers as one word, too many to list.
 _RE_GERMAN_NUMBER = re.compile(GERMAN_NUMBER_PATTERN)
-# Also French's and Spanish's article ("c'est un un problème"): repeated,
-# a number only beside another number ("cinq un un sept").
-_ALSO_AN_ARTICLE = frozenset({"un"})
+# Also an article: French's and Spanish's "un" ("c'est un un problème"),
+# Portuguese's "um", Italian's "una" and Bulgarian's "един": repeated, a
+# number only beside another number ("cinq un un sept").
+_ALSO_AN_ARTICLE = frozenset({"un", "um", "uma", "una", "един", "една", "едно"})
 
 
 def is_number_word(word: str) -> bool:
     """Whether *word* (lower case) is a number said in words: English or
-    German, or a French or Spanish digit."""
+    German, or a digit in another language TuxTalk has voice commands in."""
     return word in NUMBER_WORDS or bool(_RE_GERMAN_NUMBER.fullmatch(word))
 
 # Pronouns that are capitalized anywhere, so a capital says nothing about them.

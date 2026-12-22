@@ -23,7 +23,8 @@ presses Enter.
     read it. End with <b>press enter</b> to run what you said.
   • If what you said ends on a word like "and" or "the", it was probably cut
     off, so it isn't sent (with voice commands in German, "und" or "weil" too;
-    in Spanish, "y" or "que").
+    in Spanish, "y" or "que"; in Italian or Portuguese, "e"; in Bulgarian or
+    Russian, "и").
 
 ### 🧪 Changing it before it's sent
 With voice editing on, right after you dictate: hold <b>{hold}</b>, say <b>edit that,

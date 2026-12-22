@@ -105,9 +105,9 @@ def _after_probe(probed: str) -> str:
     return probed[len(_PROBE):].lstrip("\u00a0")
 
 
-# What can close a sentence after its full stop: quotes (German closes
-# with “ and ‘) and brackets.
-_CLOSING = "\"'\u201c\u201d\u2018\u2019)]}"
+# What can close a sentence after its full stop: quotes (German and
+# Bulgarian close with “, Russian with ») and brackets.
+_CLOSING = "\"'\u201c\u201d\u2018\u2019\u00bb)]}"
 # The full stop a dictation ends with: before the auto-space, what closes
 # it, and a line break said last; not one of an ellipsis.
 _FINAL_STOP = re.compile(rf"(?<![.\s])\.(?=[{re.escape(_CLOSING)}]*"

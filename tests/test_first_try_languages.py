@@ -6,6 +6,10 @@ everyday words they must leave alone: "punto di vista", "três vírgula
 cinco", "гледна точка", "точка зрения"."""
 import pytest
 
+from tuxtalk import live_settings as live
+from tuxtalk.config import Settings
+from tuxtalk.dictation_text import prepare_text
+from tuxtalk.help_text import _TOUR_SENTENCES
 from tuxtalk.key_commands import ends_unfinished, split_key_command
 from tuxtalk.normalize import LINE_BREAK, normalize_text
 
@@ -101,6 +105,13 @@ def test_each_language_gets_its_own_quotes_and_the_period_stays_where_it_was_sai
     assert normalize_text(said, lang=lang) == typed
 
 
+def test_russian_quotes_are_straight_in_a_terminal():
+    live.apply(Settings(command_language="ru"))
+    assert prepare_text("echo открой кавычки привет закрой кавычки", True, True, False,
+                        app_kind="terminal", ai=False, settings=live,
+                        languages={"ru"}) == 'echo "привет"'
+
+
 @pytest.mark.parametrize("lang, said, typed", [
     ("it", "Scrivi literal virgola qui", "Scrivi virgola qui."),
     ("it", "Scrivi letterale virgola qui", "Scrivi virgola qui."),
@@ -170,3 +181,12 @@ def test_the_words_are_words_with_english_commands(lang):
     said = {"it": "Ciao virgola", "pt": "Olá vírgula", "bg": "Здравей запетая",
             "ru": "Привет запятая"}[lang]
     assert normalize_text(said, lang="en") == said + "."
+
+
+@pytest.mark.parametrize("lang", ["it", "pt", "bg", "ru"])
+def test_the_tour_sentences_type_what_the_tour_expects(lang):
+    """The tours ask people to say these: each types a sentence with its
+    full stop, the second a comma and a line break too."""
+    first, commas, hands_free = (normalize_text(s, lang=lang) for s in _TOUR_SENTENCES[lang])
+    assert first.endswith(".") and hands_free.endswith(".")
+    assert "," + LINE_BREAK in commas and commas.endswith(".")

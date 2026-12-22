@@ -229,3 +229,31 @@ say = "jean tiret pierre arobase gmail point fr"
 get = "jean-pierre@gmail.fr"
 when = "Voice commands in set to Français"
 lang = "fr"
+
+[[example]]
+group = "first_tries"
+say = "Cara Anna virgola a capo come stai punto interrogativo"
+get = "Cara Anna,\nCome stai?"
+when = "Voice commands in set to Italiano"
+lang = "it"
+
+[[example]]
+group = "first_tries"
+say = "joao arroba uol ponto com ponto br"
+get = "joao@uol.com.br"
+when = "Voice commands in set to Português"
+lang = "pt"
+
+[[example]]
+group = "first_tries"
+say = "Той каза отвори кавички да затвори кавички точка"
+get = "Той каза „да“."
+when = "Voice commands in set to Български"
+lang = "bg"
+
+[[example]]
+group = "first_tries"
+say = "Москва тире столица России"
+get = "Москва — столица России."
+when = "Voice commands in set to Русский"
+lang = "ru"
