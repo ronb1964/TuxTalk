@@ -8,12 +8,15 @@
 # or paragraph an entry (help-template.py).
 # "./packaging/update-translations.sh it" starts an Italian one too.
 set -euo pipefail
+# So ./**/*.py reaches the modules in subfolders: a text xgettext misses
+# drops out of the template, and msgmerge marks its translations obsolete.
+shopt -s globstar
 cd "$(dirname "$0")/../src/tuxtalk"
 template="$(mktemp --suffix=.pot)"
 help_template="$(mktemp --suffix=.pot)"
 trap 'rm -f "$template" "$help_template"' EXIT
 xgettext --from-code=UTF-8 --language=Python -k --keyword=tr \
-    --no-wrap --sort-by-file --add-location=file --package-name=TuxTalk --output="$template" ./*.py
+    --no-wrap --sort-by-file --add-location=file --package-name=TuxTalk --output="$template" ./**/*.py
 sed -i 's/charset=CHARSET/charset=UTF-8/' "$template"
 for lang in "$@"; do
     [ -e "translations/$lang.po" ] || msginit --no-translator --no-wrap --locale="$lang" \

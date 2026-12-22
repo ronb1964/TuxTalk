@@ -4,6 +4,9 @@ keeps what the code fills in and the markup the window draws."""
 import ast
 import pathlib
 import re
+import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -14,12 +17,12 @@ LANGUAGES = sorted(path.stem for path in pathlib.Path(i18n.FOLDER).glob("*.po"))
 
 
 def _tr_calls():
-    """(module, call) for each tr(...) in src/tuxtalk."""
-    for path in sorted(SRC.glob("*.py")):
+    """(module, call) for each tr(...) in src/tuxtalk, subfolders included."""
+    for path in sorted(SRC.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text())):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                     and node.func.id == "tr"):
-                yield path.name, node
+                yield path.relative_to(SRC).as_posix(), node
 
 
 TEXTS = {call.args[0].value for _module, call in _tr_calls()
@@ -80,3 +83,33 @@ def test_a_po_file_is_read_as_gettext_reads_it(tmp_path):
                   'msgid "Say \\"hi\\""\nmsgstr ""\n"Dis "\n"\\"salut\\""\n\n'
                   '#, fuzzy\nmsgid "Old"\nmsgstr "Vieux"\n', encoding="utf-8")
     assert i18n.read_po(str(po)) == {'Say "hi"': 'Dis "salut"'}
+
+
+@pytest.mark.skipif(not (shutil.which("xgettext") and shutil.which("msgmerge"))
+                    or sys.version_info < (3, 11),
+                    reason="needs GNU gettext, and tomllib (3.11) for help-template.py")
+def test_a_text_or_help_page_in_a_folder_reaches_every_translation(tmp_path):
+    """packaging/update-translations.sh, run on a copy with a module and a
+    Help page in folders of their own: both join every language, untranslated,
+    and no translation already there is lost. A file the script missed would
+    leave the template, msgmerge would mark its translations obsolete, and
+    its window would quietly turn English."""
+    copy = tmp_path / "src" / "tuxtalk"
+    shutil.copytree(SRC, copy, ignore=shutil.ignore_patterns(
+        "__pycache__", "models", "fonts", "icons", "words"))
+    (tmp_path / "packaging").mkdir()
+    for script in ("update-translations.sh", "help-template.py"):
+        shutil.copy(SRC.parent.parent / "packaging" / script, tmp_path / "packaging")
+    (copy / "moved").mkdir()
+    (copy / "moved" / "window.py").write_text('LABEL = tr("A text in a folder")\n')
+    (copy / "help" / "pages").mkdir()
+    (copy / "help" / "pages" / "moved.txt").write_text("A page in a folder.\n")
+    run = subprocess.run(["bash", tmp_path / "packaging" / "update-translations.sh"],
+                         capture_output=True, text=True, check=False)
+    assert run.returncode == 0, run.stderr
+    for lang in LANGUAGES:
+        for folder, text in (("translations", "A text in a folder"),
+                             ("translations/help", "A page in a folder.")):
+            po = copy / folder / f"{lang}.po"
+            assert f'\nmsgid "{text}"\n' in po.read_text(encoding="utf-8")
+            assert i18n.read_po(str(po)) == i18n.read_po(str(SRC / folder / f"{lang}.po"))

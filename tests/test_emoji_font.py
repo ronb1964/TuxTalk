@@ -52,6 +52,20 @@ def test_text_symbols_are_found_in_the_code_and_the_rest_is_emoji():
     assert not {"日", "ñ", " "} & found
 
 
+def test_code_and_help_pages_in_folders_are_scanned_too(tmp_path, monkeypatch):
+    """A module or a Help page in a folder of its own is read like the rest:
+    missed, its emoji would be left out of the font and show as boxes. A
+    Python file among Help's pages is read as code, its docstring skipped."""
+    (tmp_path / "help" / "pages").mkdir(parents=True)
+    (tmp_path / "help" / "pages" / "moved.txt").write_text("🎤 Talk\n", encoding="utf-8")
+    (tmp_path / "help" / "outline.py").write_text('"""Splits 🧩 pages."""\n', encoding="utf-8")
+    (tmp_path / "prefs").mkdir()
+    (tmp_path / "prefs" / "sounds.py").write_text('LABEL = "🔔 Sounds"\n', encoding="utf-8")
+    monkeypatch.setattr(build, "SRC", tmp_path)
+    found = build.symbols_in_source()
+    assert {"🎤", "🔔"} <= found and "🧩" not in found
+
+
 def test_the_font_ships_with_its_license():
     assert "SIL Open Font License" in (FONTS / "LICENSE").read_text()
     notice = (ROOT / "THIRD_PARTY_LICENSES.md").read_text()

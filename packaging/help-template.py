@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Writes the .pot file Help's translations are brought up to date with
-(update-translations.sh): an entry for each heading and paragraph of
-src/tuxtalk/help/*.txt, as help_outline.units() splits them, and for the
-settings examples.toml's "when" names. Usage: help-template.py OUTPUT.pot
+(update-translations.sh): an entry for each heading and paragraph of the
+.txt pages under src/tuxtalk/help, subfolders included, as
+help_outline.units() splits them, and for the settings examples.toml's
+"when" names. Usage: help-template.py OUTPUT.pot
 """
 import importlib.util
 import pathlib
@@ -35,10 +36,10 @@ def _quoted(text):
 def main(output):
     outline = _help_outline()
     found = {}
-    for page in sorted(HELP.glob("*.txt")):
+    for page in sorted(HELP.rglob("*.txt")):
         text = page.read_text(encoding="utf-8").removesuffix("\n")
         for unit in outline.units(text):
-            found.setdefault(unit, []).append(f"help/{page.name}")
+            found.setdefault(unit, []).append(page.relative_to(SRC).as_posix())
     examples = tomllib.loads((HELP / "examples.toml").read_text(encoding="utf-8"))["example"]
     for example in examples:
         if example.get("when"):
