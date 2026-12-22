@@ -159,7 +159,7 @@ def test_the_message_is_typed_already_rewritten_in_the_tone(dictate):
 def test_line_breaks_said_before_a_tone_stay_where_they_were(dictate):
     """Row 154: "new paragraph ..., make that formal" came back from the AI
     without its break, so the sentence went on the line before."""
-    from tuxtalk.normalize import LINE_BREAK
+    from tuxtalk.text.normalize import LINE_BREAK
     ai = _FakeAI("Please let me know if you wish to visit.")
     events = dictate(LINE_BREAK * 2 + "let me know if you want to come, make that formal", ai)
     assert ai.asked == [("let me know if you want to come", "make this more formal")]
@@ -171,7 +171,7 @@ def test_line_breaks_dont_count_toward_the_length_limit(dictate, monkeypatch):
     dictation of short lines was refused as too long sooner than the same
     text selected."""
     from tuxtalk.ai import cleanup as ai_cleanup
-    from tuxtalk.normalize import LINE_BREAK
+    from tuxtalk.text.normalize import LINE_BREAK
     monkeypatch.setattr(ai_cleanup, "MAX_EDIT_CHARS", 60)
     lines = LINE_BREAK.join(["see you soon"] * 4)       # 51 characters with real breaks
     ai = _FakeAI("\n".join(["See you soon."] * 4))
@@ -333,7 +333,7 @@ def test_a_correction_phrase_earlier_in_the_message_doesnt_stop_a_tone(raw, mess
 
 
 def test_the_ai_sees_real_line_breaks_and_a_marker_in_its_answer_is_refused(dictate):
-    from tuxtalk.normalize import LINE_BREAK
+    from tuxtalk.text.normalize import LINE_BREAK
     ai = _FakeAI("Hello Anna,\nThank you for the quote.")
     # The text as shaping leaves it (this fixture's prepare_text passes it on).
     events = dictate(f"hello anna,{LINE_BREAK}thanks for the quote, make that formal", ai)

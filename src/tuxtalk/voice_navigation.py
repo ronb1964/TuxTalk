@@ -1,7 +1,7 @@
 """Select and move by voice (TuxTalk Labs): "select the last sentence",
 "go to the end", "unselect".
 
-Pure logic, like undo.py: which dictations are commands, and the keys each
+Pure logic, like text/undo.py: which dictations are commands, and the keys each
 one presses. voice_commands.handle_navigation presses them through the
 output backend, so the host (the virtual keyboard) and the Flatpak (libei)
 do the same.
@@ -19,7 +19,7 @@ into key codes, the letter A for the active keyboard layout.
 import re
 from dataclasses import dataclass
 
-from .undo import GERMAN_NUMBER_WORDS, GERMAN_UNITS, NUMBER_WORDS, calculate_undo_length
+from tuxtalk.text.undo import GERMAN_NUMBER_WORDS, GERMAN_UNITS, NUMBER_WORDS, calculate_undo_length
 
 C, S = "CTRL", "SHIFT"
 MAX_COUNT = 10

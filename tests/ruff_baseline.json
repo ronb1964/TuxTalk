@@ -8,7 +8,7 @@
  "src/tuxtalk/file_transcribe.py": {
   "B905": 1
  },
- "src/tuxtalk/normalize.py": {
+ "src/tuxtalk/text/normalize.py": {
   "SIM905": 1
  },
  "src/tuxtalk/help/notes_text.py": {

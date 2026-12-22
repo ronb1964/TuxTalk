@@ -27,15 +27,17 @@ from . import (
     recording,
     resampling,
     send_countdown,
-    sentence_fit,
     silence,
-    spoken_quotes,
-    text_language,
     type_at_pause,
     voice_actions,
     voice_commands,
     voice_edit,
     voice_edit_rules,
+)
+from tuxtalk.text import (
+    sentence_fit,
+    spoken_quotes,
+    language as text_language,
     word_cases,
 )
 from tuxtalk.pointer import mouse_grid
@@ -43,13 +45,13 @@ from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
-from .chunk_text import carry_question, hold_back_boundary
+from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
 from .dictation_job import Capitals, Job, Words
 from .i18n import tr
 from .key_commands import ends_unfinished, split_key_command
 from .language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
-from .normalize import LINE_BREAK, plain_for_app, without_french_spaces
+from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces
 from .window_classes import app_kind
 
 logger = setup_logger(__name__)
@@ -791,7 +793,7 @@ def _correction_or_held_cue(text: str, job: Job):
         job.message.held_cue = text.strip()
         logger.info("Chunk is only a correction cue; waiting for the next phrase")
         return None
-    from .cleanup import um_is_a_word
+    from tuxtalk.text.cleanup import um_is_a_word
     return type_at_pause.correct_across_pause(text, job.message, job.capitals.fitting,
                                               um_is_a_word(job.languages))
 

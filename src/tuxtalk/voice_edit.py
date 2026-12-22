@@ -29,7 +29,7 @@ from . import live_settings as live
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
 from .logger import error_without_words, setup_logger
-from .normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
+from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES, swiss_spelling
 from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_word_processor
 
 logger = setup_logger(__name__)

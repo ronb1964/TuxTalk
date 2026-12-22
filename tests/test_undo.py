@@ -1,6 +1,6 @@
 import pytest
 
-from tuxtalk.undo import (
+from tuxtalk.text.undo import (
     detect_undo_command,
     calculate_undo_length,
     single_unit_length,
@@ -285,7 +285,7 @@ def test_sentence_undo_handles_a_decimal_in_an_earlier_sentence():
 
 
 # --- a sentence ending inside a closing quote is still a boundary
-# normalize.py deliberately moves sentence punctuation INSIDE a closing smart
+# text/normalize.py deliberately moves sentence punctuation INSIDE a closing smart
 # quote, so `."` is a shape this app manufactures itself. Requiring whitespace
 # immediately after the period would make undo skip that boundary and delete
 # the previous sentence too — often the entire dictation.

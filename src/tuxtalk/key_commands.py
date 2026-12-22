@@ -6,12 +6,12 @@ Enter, so a chat message is sent, a terminal command runs or a form is
 submitted, without touching the keyboard. "John press tab" types "John" and
 presses Tab, which moves a form on to its next box; a tab character typed or
 pasted there would stay in the box. Either command on its own just presses
-the key. A spoken "new line" stays Shift+Enter (normalize.py), which starts a
+the key. A spoken "new line" stays Shift+Enter (text/normalize.py), which starts a
 new line without sending anything.
 
 Only the very end of a dictation counts, so "press enter to continue" in the
 middle of a sentence is typed as words, and a "press tab" mid-sentence types
-a tab character (normalize.py). "press the tab key" and "press the enter key"
+a tab character (text/normalize.py). "press the tab key" and "press the enter key"
 count at the end too, so "To indent, press the tab key." presses Tab, while
 mid-sentence they're typed as words. "literal press enter" types the words.
 
@@ -22,11 +22,11 @@ sending half a sentence can't be taken back (auto_send).
 
 import re
 
-from .french_marks import MOT_ALONE
+from tuxtalk.text.french_marks import MOT_ALONE
 from .logger import setup_logger
-from .german_marks import WOERTLICH
-from .normalize import LITERAL_REPLACEMENTS
-from .russian_marks import SLOVO
+from tuxtalk.text.german_marks import WOERTLICH
+from tuxtalk.text.normalize import LITERAL_REPLACEMENTS
+from tuxtalk.text.russian_marks import SLOVO
 
 logger = setup_logger(__name__)
 

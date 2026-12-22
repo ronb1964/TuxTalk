@@ -6,7 +6,7 @@ import pytest
 from tuxtalk import config, window_classes
 from tuxtalk import dictation_text
 from tuxtalk import live_settings as live
-from tuxtalk.normalize import LINE_BREAK, plain_for_app
+from tuxtalk.text.normalize import LINE_BREAK, plain_for_app
 
 
 @pytest.mark.parametrize("text, kind, expected", [

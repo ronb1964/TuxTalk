@@ -75,20 +75,20 @@ is for.
   package wherever the module asking sits, and the dev version's source
   checkout around it), and `config_folders.py` (where the settings, the log
   and the data go, the dev version's apart).
-- **The portable brain:** the text rules (`normalize.py`, with German's mark
-  words in `german_marks.py`, and Spanish's, French's and the other first
-  tries' in `spanish_marks.py`, `french_marks.py` and so on, read as English
-  by `said_marks.py`, `marks_heard_as_names.py` for a said mark Parakeet wrote
-  as a name, `spoken_numbers.py`,
-  `spoken_quotes.py`, `cleanup.py`, `word_spelling.py` for Your Words,
-  `word_cases.py` for common English words that are never a name and German
+- **The portable brain:** the text rules (`text/normalize.py`, with German's mark
+  words in `text/german_marks.py`, and Spanish's, French's and the other first
+  tries' in `text/spanish_marks.py`, `text/french_marks.py` and so on, read as English
+  by `text/said_marks.py`, `text/marks_heard_as_names.py` for a said mark Parakeet wrote
+  as a name, `text/spoken_numbers.py`,
+  `text/spoken_quotes.py`, `text/cleanup.py`, `text/word_spelling.py` for Your Words,
+  `text/word_cases.py` for common English words that are never a name and German
   ones seldom a noun,
-  `custom_commands.py` for snippets), the AI correction check
+  `text/custom_commands.py` for snippets), the AI correction check
   (`ai/correction_safety.py`), voice editing's exact rules (`voice_edit_rules.py`),
   Parakeet's lean toward Your Words (`parakeet_bias.py`) and its hold to your
   languages' alphabets (`parakeet_alphabets.py`), the AI's requests
   (`ai/cleanup.py`, handed the server that runs it), the spoken commands
-  (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `apps/app_commands.py`,
+  (`text/undo.py`, `voice_navigation.py`, `command_phrases.py`, `apps/app_commands.py`,
   `pointer/mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
   detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's
   phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,

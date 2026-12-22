@@ -7,7 +7,7 @@ natural pauses, never words appearing and changing mid-sentence (upstream's
 "live text", which it decided against).
 
 Off unless chunked_dictation is set in config.toml; see type_at_pause.arm_chunker.
-How the phrases' text is joined at each pause is chunk_text.py's job.
+How the phrases' text is joined at each pause is text/chunk_text.py's job.
 
 What is speech is voice_detector's verdict, not loudness: by loudness a
 dryer's thumps were talking, and a phrase said next to one wasn't typed

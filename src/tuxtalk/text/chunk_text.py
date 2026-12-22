@@ -14,7 +14,7 @@ The pause detector that cuts the chunks is chunking.py's.
 import difflib
 import re
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

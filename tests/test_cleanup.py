@@ -6,7 +6,7 @@ because a person meant it.
 """
 import pytest
 
-from tuxtalk.cleanup import clean_fillers_and_repeats as clean
+from tuxtalk.text.cleanup import clean_fillers_and_repeats as clean
 from tuxtalk import live_settings as live
 from tuxtalk import dictation_text
 
@@ -108,7 +108,7 @@ def test_cleanup_runs_in_prepare_text_only_when_enabled(monkeypatch):
     ("press tab um hello there", "\tHello there."),
 ])
 def test_spoken_tabs_survive_cleanup(said, want):
-    from tuxtalk.normalize import normalize_text
+    from tuxtalk.text.normalize import normalize_text
     assert clean(normalize_text(said)) == want
 
 

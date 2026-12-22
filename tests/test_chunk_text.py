@@ -1,10 +1,10 @@
-"""Type at pause's text at each pause (chunk_text.py): the mark the engine
+"""Type at pause's text at each pause (text/chunk_text.py): the mark the engine
 put at the seam when it heard two phrases together, what it heard after the
 first, and which final mark of a phrase is held back for the next to decide.
 """
 import pytest
 
-from tuxtalk.chunk_text import boundary_mark, hold_back_boundary, words_in_context
+from tuxtalk.text.chunk_text import boundary_mark, hold_back_boundary, words_in_context
 
 
 # --- where a sentence ends at a pause (the engine's word, in context) ---------

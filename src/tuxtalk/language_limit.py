@@ -73,7 +73,7 @@ def possible_languages(cfg, language) -> frozenset[str]:
     the usual one (languages.effective_language). The engine may still hear
     another language when nothing limits it (Parakeet, Whisper with no
     list); the usual one is the best guess there, as for the capitals."""
-    from .sentence_fit import dictation_languages
+    from tuxtalk.text.sentence_fit import dictation_languages
     return frozenset(dictation_languages(language, parse(getattr(cfg, "auto_languages", "")),
                                          languages.effective_language(cfg)))
 

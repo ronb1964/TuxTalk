@@ -10,8 +10,8 @@ import pytest
 from tuxtalk import config
 from tuxtalk import dictation_text
 from tuxtalk import live_settings as live
-from tuxtalk.spoken_numbers import SUPPORTED_LANGUAGES, to_digits
-from tuxtalk.normalize import LINE_BREAK
+from tuxtalk.text.spoken_numbers import SUPPORTED_LANGUAGES, to_digits
+from tuxtalk.text.normalize import LINE_BREAK
 
 
 @pytest.mark.parametrize("text, expected", [

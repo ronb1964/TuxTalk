@@ -17,7 +17,7 @@ from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import READY_BEEP
-from .chunk_text import engine_period
+from tuxtalk.text.chunk_text import engine_period
 from .dictation_job import Job, Words
 from .key_commands import auto_send
 from .logger import setup_logger

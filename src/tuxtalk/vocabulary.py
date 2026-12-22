@@ -25,7 +25,8 @@ import functools
 import os
 import re
 
-from . import config, word_spelling
+from . import config
+from tuxtalk.text import word_spelling
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

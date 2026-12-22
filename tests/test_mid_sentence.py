@@ -16,7 +16,8 @@ Elsewhere the first word carries on small but for I, an acronym and Your Words.
 import pytest
 
 from dictation_jobs import job
-from tuxtalk import after_words, dictation_text, keyboard_output, pipeline, word_cases
+from tuxtalk import after_words, dictation_text, keyboard_output, pipeline
+from tuxtalk.text import word_cases
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
@@ -156,6 +157,6 @@ def test_with_german_among_its_languages_only_a_word_never_a_noun_is_fitted(
         said, before, after, typed):
     """Fitted into a sentence with German possible, every word kept its
     capital: "Thank you Very much" (Thomas, #66)."""
-    from tuxtalk.sentence_fit import fit
+    from tuxtalk.text.sentence_fit import fit
     capitals = pipeline._capitals(frozenset({"en", "de"}))
     assert fit(said, before, after, capitals.fitting) == typed

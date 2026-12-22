@@ -2,7 +2,7 @@
 Optional AI fix for self-corrections: "meet at 3, no wait, make that 4"
 becomes "meet at 4". Also what voice editing asks the same AI.
 
-Filler words and stutters are handled by plain rules (cleanup.py). Only a
+Filler words and stutters are handled by plain rules (text/cleanup.py). Only a
 correction needs something that understands the sentence, so this module
 sends the local AI (ai_server, downloaded by ai_download) just the sentences
 of a dictation that contain a correction phrase, and none of the rest. Its
@@ -93,7 +93,7 @@ def _edit_request(text, instruction):
 
 # --- Which sentences are worth asking about --------------------------------
 
-# Line-break and literal-command markers (normalize.py): never sent to the AI.
+# Line-break and literal-command markers (text/normalize.py): never sent to the AI.
 _MARKER = re.compile(r"(\xa7[A-Z_0-9]+\xa7)")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 

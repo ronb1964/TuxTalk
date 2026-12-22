@@ -10,7 +10,7 @@ import re
 import pytest
 
 from tuxtalk.ai import cleanup as ai_cleanup
-from tuxtalk import normalize, undo
+from tuxtalk.text import normalize, undo
 from tuxtalk.help import voice_commands_dialog
 
 

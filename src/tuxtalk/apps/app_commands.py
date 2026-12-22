@@ -20,7 +20,7 @@ VERBS = ("open", "launch", "start")
 MAX_NAME_WORDS = 4
 _NEW = ("new", "another")
 _INSTALL_WORDS = ("flatpak", "snap", "appimage")
-# spoken_quotes.py's words: "open quote", "close quote", "end quote", "unquote".
+# text/spoken_quotes.py's words: "open quote", "close quote", "end quote", "unquote".
 _QUOTATION = {"quote", "unquote"}
 
 

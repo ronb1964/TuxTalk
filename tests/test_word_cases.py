@@ -8,7 +8,8 @@ import pytest
 
 from dictation_jobs import job
 from tuxtalk import live_settings as live
-from tuxtalk import pipeline, word_cases
+from tuxtalk import pipeline
+from tuxtalk.text import word_cases
 from tuxtalk.config import Settings
 from tuxtalk.dictation_text import prepare_text
 
@@ -76,7 +77,7 @@ def test_one_of_your_words_keeps_its_capital(monkeypatch, word):
 def test_a_name_of_your_words_before_a_said_new_line_keeps_its_capital(monkeypatch):
     """The held line break's letters mustn't join the name ("New York" was
     "new York" before a new line)."""
-    from tuxtalk.normalize import LINE_BREAK
+    from tuxtalk.text.normalize import LINE_BREAK
     assert LINE_BREAK.startswith("\xa7")       # where word_cases ends a name
     monkeypatch.setattr(live, "words", ["New York"])
     assert typed("Thanks comma. New York new line next.") == "Thanks, New York.\nNext."

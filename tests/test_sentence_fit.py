@@ -4,8 +4,8 @@ import pytest
 
 import functools
 
-from tuxtalk.sentence_fit import WINDOW, capitalised_nouns, dictation_languages, fit, fit_end
-from tuxtalk.word_cases import lowercased
+from tuxtalk.text.sentence_fit import WINDOW, capitalised_nouns, dictation_languages, fit, fit_end
+from tuxtalk.text.word_cases import lowercased
 
 # The rule an English dictation gets (pipeline._capitals).
 ENGLISH = lowercased

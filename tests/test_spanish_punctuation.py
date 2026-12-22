@@ -5,7 +5,7 @@ must leave alone: "coma" is also the verb, "punto" a noun in many phrases."""
 import pytest
 
 from tuxtalk.key_commands import ends_unfinished, split_key_command
-from tuxtalk.normalize import LINE_BREAK, normalize_text
+from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 
 @pytest.mark.parametrize("said, typed", [

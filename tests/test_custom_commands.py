@@ -12,7 +12,7 @@ can happen:
 
 import pytest
 
-from tuxtalk import custom_commands
+from tuxtalk.text import custom_commands
 from tuxtalk import dictation_text
 from tuxtalk import live_settings as live
 
@@ -29,7 +29,7 @@ def commands(monkeypatch):
 @pytest.fixture
 def pipeline(monkeypatch):
     """Run the full path a dictation takes: commands → normalize → restore."""
-    from tuxtalk.normalize import normalize_text
+    from tuxtalk.text.normalize import normalize_text
 
     def install(mapping):
         monkeypatch.setattr(live, "commands", mapping)

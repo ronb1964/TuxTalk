@@ -59,7 +59,7 @@ remove_fillers = False
 swiss_spelling = False     # ß -> ss in the finished text (Swiss Standard German)
 
 # Spoken numbers as digits: None (off), "all" or "small_as_words" (one to nine
-# stay words), and the language to read them in. See spoken_numbers.py.
+# stay words), and the language to read them in. See text/spoken_numbers.py.
 numbers_mode = None
 numbers_language = "en"
 

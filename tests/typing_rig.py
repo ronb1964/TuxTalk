@@ -5,7 +5,8 @@ A test module makes its fixture of fake_desktop."""
 import numpy as np
 
 from tuxtalk import (atspi_helper, delivery, engine, focused_window, history, keyboard_output,
-                     pipeline, screen_message, sentence_fit, text_language)
+                     pipeline, screen_message)
+from tuxtalk.text import sentence_fit, language as text_language
 from tuxtalk import live_settings as live
 from tuxtalk import output_backends
 from tuxtalk import recording_state as rs

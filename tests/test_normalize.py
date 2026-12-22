@@ -2,8 +2,8 @@
 the same words left alone where they are ordinary English."""
 import pytest
 
-from tuxtalk import word_cases
-from tuxtalk.normalize import LINE_BREAK, normalize_text
+from tuxtalk.text import word_cases
+from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 def test_basic_punct():
     s = "thank you comma this is great exclamation point"
@@ -417,7 +417,7 @@ def test_literal_types_the_words_of_every_mark(said, typed):
 
 # --- append_auto_punct: auto-period/space placement around line-break markers ---
 
-from tuxtalk.normalize import append_auto_punct
+from tuxtalk.text.normalize import append_auto_punct
 
 _M = "§SHIFT_ENTER§"
 

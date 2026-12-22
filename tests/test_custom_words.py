@@ -7,7 +7,8 @@ capitals ("tux talk") is written the user's way.
 """
 import pytest
 
-from tuxtalk import config, custom_words as cw, word_spelling as ws
+from tuxtalk import config, custom_words as cw
+from tuxtalk.text import word_spelling as ws
 
 
 @pytest.fixture
@@ -222,7 +223,7 @@ def _english_rule():
     (pipeline._capitals), Your Words as they are now."""
     import functools
 
-    from tuxtalk import word_cases
+    from tuxtalk.text import word_cases
     return functools.partial(word_cases.lowercased, your_words=live.words)
 
 
@@ -312,7 +313,7 @@ def test_continuing_mid_sentence_keeps_multi_word_and_possessive_names(raw, firs
 
 
 def test_a_multi_word_name_keeps_its_capital_fitted_into_a_sentence(monkeypatch):
-    from tuxtalk.sentence_fit import fit
+    from tuxtalk.text.sentence_fit import fit
     monkeypatch.setattr(live, "words", ["New York"])
     assert fit("New York is big. ", "I think ", "", _english_rule()) == "New York is big. "
 

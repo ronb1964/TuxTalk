@@ -7,7 +7,7 @@ import time
 
 from . import focused_window
 from . import recording_state as rs
-from .normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 
 
 def remember_said(text: str, chunked: bool, message, takes_back: str = "") -> str:

@@ -8,7 +8,7 @@ import pytest
 from tuxtalk import config, language_codes
 from tuxtalk import dictation_text
 from tuxtalk import live_settings as live
-from tuxtalk.normalize import swiss_spelling
+from tuxtalk.text.normalize import swiss_spelling
 
 
 @pytest.mark.parametrize("text, expected", [

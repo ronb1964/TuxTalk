@@ -15,7 +15,7 @@ import re
 import unicodedata
 from collections import Counter
 
-from tuxtalk.cleanup import LEGIT_DOUBLES, is_number_word
+from tuxtalk.text.cleanup import LEGIT_DOUBLES, is_number_word
 
 # The fillers the AI is told it may delete (ai_cleanup's prompt), and no others: "hmm"
 # carries meaning ("hmm, that sounds right"). A "like" it drops isn't always a

@@ -4,7 +4,7 @@ become marks, while the same words used in an ordinary German sentence
 ("auf den Punkt", "Punkt 12 Uhr") stay words."""
 import pytest
 
-from tuxtalk.normalize import LINE_BREAK, normalize_text
+from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 
 @pytest.mark.parametrize("said, typed", [
@@ -128,7 +128,7 @@ def test_german_mark_words_wait_for_german_commands():
     ("Die Frau die die Zeitung liest.", "Die Frau die die Zeitung liest."),
 ])
 def test_german_fillers_go_and_meant_doubles_stay(said, cleaned):
-    from tuxtalk.cleanup import clean_fillers_and_repeats
+    from tuxtalk.text.cleanup import clean_fillers_and_repeats
     assert clean_fillers_and_repeats(said) == cleaned
 
 
@@ -241,7 +241,7 @@ def test_a_german_quote_the_engine_wrote_keeps_the_space_after_it():
      "Die Zahlen sind dreiundzwanzig dreiundzwanzig."),
 ])
 def test_german_words_meant_twice_stay(said, cleaned):
-    from tuxtalk.cleanup import clean_fillers_and_repeats
+    from tuxtalk.text.cleanup import clean_fillers_and_repeats
     assert clean_fillers_and_repeats(said) == cleaned
 
 
@@ -403,7 +403,7 @@ def test_a_dash_after_a_tab_or_line_break_keeps_it(said, typed):
 def test_woertlich_after_a_spoken_line_break_types_the_word(said, line):
     """A new line starts as a new dictation does: "wörtlich" there is the
     command, where it was typed as the word and the mark after it as a mark."""
-    from tuxtalk.normalize import LINE_BREAK
+    from tuxtalk.text.normalize import LINE_BREAK
     assert normalize_text(f"Gut {said} wörtlich Punkt reicht", lang="de") == (
         "Gut." + LINE_BREAK * line + "Punkt reicht.")
 
@@ -412,7 +412,7 @@ def test_a_mark_said_with_line_breaks_after_it_is_typed():
     """Three marks with the engine's pauses are the rhyme's words ("Punkt,
     Punkt, Komma, Strich"), but a line break isn't in any rhyme: "Komma, neue
     Zeile, neuer Absatz" types all three, as English does (CODE_HEALTH 140 e)."""
-    from tuxtalk.normalize import LINE_BREAK
+    from tuxtalk.text.normalize import LINE_BREAK
     assert normalize_text("Liebe Anna, Komma, neue Zeile, neuer Absatz.", lang="de") == (
         "Liebe Anna," + LINE_BREAK * 3)
 

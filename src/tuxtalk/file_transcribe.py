@@ -30,7 +30,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import language_limit, word_spelling
+from . import language_limit
+from tuxtalk.text import word_spelling
 from .audio_pieces import cut_points
 from .i18n import tr
 from .logger import setup_logger
@@ -356,7 +357,7 @@ _SENTENCE_END = re.compile(r"[.!?…。！？]['\")\]]*$")
 
 
 def cleaned(pieces, languages=frozenset()):
-    """The pieces with um, uh and repeated words taken out (cleanup.py's
+    """The pieces with um, uh and repeated words taken out (text/cleanup.py's
     rules, no AI), for "Remove ums and repeats"; in a language where "um" is
     a word, a plain "um" stays. Each piece is cleaned in the language
     Whisper heard it in, else in *languages*: one German piece in an English
@@ -366,7 +367,7 @@ def cleaned(pieces, languages=frozenset()):
     The cleanup capitalizes what it leaves at the start ("uh, the" ->
     "The"); in a piece that carries on a sentence from the one before, the
     word keeps the case it was heard with."""
-    from .cleanup import clean_fillers_and_repeats
+    from tuxtalk.text.cleanup import clean_fillers_and_repeats
     from .language_limit import heard_in
     out, carries = [], False
     for piece in pieces:

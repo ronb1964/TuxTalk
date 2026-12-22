@@ -4,7 +4,7 @@ except in Claude Desktop, where it types four spaces.
 Forms are filled one box at a time ("John, press tab"). A tab character at
 the end of the text would be stripped with the trailing space, and pasted
 into a web form it stays in the box instead of moving to the next one.
-Mid-sentence "press tab" still types a tab character (normalize.py).
+Mid-sentence "press tab" still types a tab character (text/normalize.py).
 """
 import numpy as np
 import pytest
@@ -32,7 +32,7 @@ from tuxtalk import delivery
     ("See you at noon. Press, enter.", ("See you at noon.", "ENTER")),
     ("press tab", ("", "TAB")),
     ("Press the tab key.", ("", "TAB")),
-    # Not at the end: normalize.py makes a tab character of it.
+    # Not at the end: text/normalize.py makes a tab character of it.
     ("name press tab address", ("name press tab address", "")),
     ("every tab shows", ("every tab shows", "")),
 ])

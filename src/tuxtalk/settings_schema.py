@@ -189,7 +189,7 @@ class Settings:
     launch_at_login: bool = False
     # write full transcribed text to the log (off = redacted); opt-in for troubleshooting only
     log_transcripts: bool = False
-    # drop "um"/"uh" and accidental repeated words (cleanup.py; rules, no download)
+    # drop "um"/"uh" and accidental repeated words (text/cleanup.py; rules, no download)
     remove_fillers: bool = False
     # fix "3, no wait, 4" with a local AI model (ai/download.py downloads it)
     ai_corrections: bool = False

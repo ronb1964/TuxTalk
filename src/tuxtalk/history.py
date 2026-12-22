@@ -27,7 +27,7 @@ from . import failed_dictations
 from .dictation_keys import shown_name
 from .i18n import tr
 from .logger import FailureNotes, setup_logger
-from .normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
 # Each failure said once: the path is looked up on every dictation, and the

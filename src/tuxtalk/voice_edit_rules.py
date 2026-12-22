@@ -158,7 +158,7 @@ _NEGATION = re.compile(
 def _numbers(text: str) -> collections.Counter:
     """The numbers in *text*, counted, spoken ones as digits: "1,500" is 1500,
     "$1.50" stays 1.50 and "1,50" 1,50, "-5" keeps its sign, "ten" is 10."""
-    from .spoken_numbers import to_digits
+    from tuxtalk.text.spoken_numbers import to_digits
     plain = _THOUSANDS.sub("", to_digits(text, "en")).replace("\u2212", "-")
     return collections.Counter(_NUMBER.findall(plain))
 
@@ -174,7 +174,7 @@ def _durations(text: str, written_only: bool = False) -> collections.Counter:
     """The amounts of time in *text*, counted as (how many, unit): "a week"
     and "one week" are both ("1", "week"). *written_only*: only those whose
     amount is a number, which _numbers counts too ("one week", not "a week")."""
-    from .spoken_numbers import to_digits
+    from tuxtalk.text.spoken_numbers import to_digits
     return collections.Counter(
         ("1" if amount.lower() in ("a", "an", "one") else amount, unit.lower())
         for amount, unit in _DURATION.findall(to_digits(text, "en"))

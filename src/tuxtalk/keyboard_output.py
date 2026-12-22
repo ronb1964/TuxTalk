@@ -17,13 +17,13 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from . import (atspi_helper, desktop_detect, focused_window, modifier_hotkeys,
-               sentence_fit, text_language, virtual_keyboard)
+from . import atspi_helper, desktop_detect, focused_window, modifier_hotkeys, virtual_keyboard
+from tuxtalk.text import sentence_fit, language as text_language
 from . import live_settings as live
 from . import recording_state as rs
 from .key_commands import KEY_CODES
 from .logger import error_without_words, setup_logger
-from .normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_terminal_class
 
 logger = setup_logger(__name__)

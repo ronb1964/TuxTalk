@@ -48,7 +48,7 @@ from .hotkey_keys import (MODIFIER_CODES, SHIFT_CODES, check_modifiers_held,
                           dictation_keycode, keys_down, track_modifier)
 from .i18n import tr
 from .logger import FailureNotes, quietly, setup_logger
-from .normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
 

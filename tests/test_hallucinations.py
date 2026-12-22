@@ -5,7 +5,7 @@ was probably not speech: people do say "please do not hit the bell" and "thanks
 for watching", and a bare "subscribe" is an ordinary verb.
 """
 
-from tuxtalk import hallucinations
+from tuxtalk.text import hallucinations
 from tuxtalk import engine
 
 

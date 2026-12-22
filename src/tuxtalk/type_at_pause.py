@@ -24,13 +24,15 @@ from . import (
     last_dictation,
     notices,
     send_countdown,
+)
+from tuxtalk.text import (
     sentence_fit,
     word_cases,
 )
 from . import live_settings as live
 from . import recording_state as rs
 from .beeps import READY_BEEP
-from .chunk_text import boundary_mark, engine_period, word_count, words_in_context
+from tuxtalk.text.chunk_text import boundary_mark, engine_period, word_count, words_in_context
 from .key_commands import log_held_back, split_key_command
 from .logger import error_without_words, setup_logger
 from .window_classes import app_kind, why_no_automatic_enter

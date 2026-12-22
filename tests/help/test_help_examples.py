@@ -8,13 +8,14 @@ import os
 import pytest
 
 from tuxtalk.help import text as help_text
-from tuxtalk import languages, word_cases
+from tuxtalk import languages
+from tuxtalk.text import word_cases
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
 from tuxtalk.key_commands import split_key_command
 from tuxtalk.language_limit import possible_languages
-from tuxtalk.normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 
 EXAMPLES = load_toml_file(os.path.join(help_text._PAGES, "examples.toml"))["example"]
 EXACT = [e for e in EXAMPLES if not e.get("ai")]

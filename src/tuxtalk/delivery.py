@@ -27,7 +27,7 @@ from . import notify as notify_module
 from . import recording_state as rs
 from .i18n import tr
 from .logger import setup_logger
-from .normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 from .window_classes import KDE_EDITOR_CLASSES_LOWER, is_desktop_shell, tab_may_send
 
 logger = setup_logger(__name__)

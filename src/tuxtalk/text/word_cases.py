@@ -40,8 +40,8 @@ import re
 import zlib
 from pathlib import Path
 
-from .logger import setup_logger
-from .package_files import package_file
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import package_file
 from .word_spelling import starts_with_word
 
 logger = setup_logger(__name__)

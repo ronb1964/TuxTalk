@@ -29,7 +29,7 @@ from types import MappingProxyType
 from typing import NamedTuple
 
 from .i18n import tr
-from .normalize import LINE_BREAK, LITERAL_REPLACEMENTS, SAID, SOFT_BREAK
+from tuxtalk.text.normalize import LINE_BREAK, LITERAL_REPLACEMENTS, SAID, SOFT_BREAK
 
 # The TuxTalk Labs tickboxes (Preferences → Labs) that turn commands on.
 LABS_EDIT = tr("Voice editing")

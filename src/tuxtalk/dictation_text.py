@@ -1,5 +1,5 @@
 """What a dictation's words go through before they're typed: the snippets
-and Your Words (custom_commands.py), the spoken-command rules, filler words,
+and Your Words (text/custom_commands.py), the spoken-command rules, filler words,
 numbers as digits, punctuation, plain text for terminals and code editors,
 and the AI's self-corrections when they're on.
 
@@ -12,9 +12,9 @@ last sentence is the caller's to say, since that depends on the window."""
 import re
 from collections.abc import Callable
 
-from . import custom_commands, word_cases
+from tuxtalk.text import custom_commands, word_cases
 from .logger import setup_logger
-from .normalize import (
+from tuxtalk.text.normalize import (
     LINE_BREAK,
     SAID_MARKS,
     address_alone,
@@ -26,7 +26,7 @@ from .normalize import (
     swiss_spelling,
     without_french_spaces,
 )
-from .sentence_fit import MARKS, is_abbreviation_stop
+from tuxtalk.text.sentence_fit import MARKS, is_abbreviation_stop
 
 logger = setup_logger(__name__)
 
@@ -49,7 +49,7 @@ def numbers_to_digits(text: str, settings, languages=frozenset()) -> str:
     if not settings.numbers_mode:
         return text
     from .language_codes import locale_language
-    from .spoken_numbers import to_digits
+    from tuxtalk.text.spoken_numbers import to_digits
     language = settings.numbers_language
     if len(languages) == 1 and locale_language(language) not in languages:
         (language,) = languages
@@ -163,7 +163,7 @@ def clean_up(text, ai, settings, languages=frozenset()):
     """The cleanup options: the rules first ("um", "the the"), then the AI
     for sentences with a self-correction (unless *ai* is False). *languages*:
     those the dictation may be in, some of which have "um" as a word."""
-    from .cleanup import clean_fillers_and_repeats, um_is_a_word
+    from tuxtalk.text.cleanup import clean_fillers_and_repeats, um_is_a_word
     if settings.remove_fillers:
         text = clean_fillers_and_repeats(text, languages)
     if ai and settings.ai_corrections and settings.ai_engine is not None:
@@ -270,7 +270,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # Your Words, first pass: before tidying, a hyphen inside a word can only
     # have come from the engine ("Tux-Talk"), so it may join here.
     if settings.words:
-        from .word_spelling import fix_spelling
+        from tuxtalk.text.word_spelling import fix_spelling
         processed = fix_spelling(processed, settings.words)
     lang = _marks_language(settings, heard)
     alone = whole and _said_alone(processed, protected, settings, lang)
@@ -299,7 +299,7 @@ def prepare_text(raw: str, smart_quotes: bool, auto_period: bool, auto_space: bo
     # snippets are still placeholders, so a literal one is never touched; and
     # with no hyphen joins, since by now a hyphen means the user said "dash".
     if settings.words:
-        from .word_spelling import fix_spelling
+        from tuxtalk.text.word_spelling import fix_spelling
         text = fix_spelling(text, settings.words, hyphens=False)
 
     # Spoken numbers as digits. Before the quoted snippets come back, so a

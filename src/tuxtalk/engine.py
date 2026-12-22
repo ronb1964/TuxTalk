@@ -9,8 +9,8 @@ import sys
 import threading
 import time
 
-from . import (cuda_helper, gtk_loop, hallucinations, language_limit, silence, tray_link,
-               whisper_vulkan, word_spelling)
+from . import cuda_helper, gtk_loop, language_limit, silence, tray_link, whisper_vulkan
+from tuxtalk.text import hallucinations, word_spelling
 from . import live_settings as live
 from . import notify as notify_module
 from .config import Settings, load_config
@@ -68,7 +68,7 @@ def transcribe(audio_f32, language: str | None) -> str | None:
 
 def _transcribe_vulkan(engine, audio_f32, language, limit_to, words_prompt, started):
     """transcribe() on whisper.cpp's Vulkan engine."""
-    from . import word_spelling
+    from tuxtalk.text import word_spelling
     raw = engine.transcribe(audio_f32, language, prompt=words_prompt or None,
                             limit_to=limit_to)
     heard = getattr(raw, "language", None)

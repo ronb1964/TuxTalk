@@ -24,7 +24,7 @@ from gi.repository import Gio, GLib
 from . import launch_env, launch_match, xfce_helpers
 from .launch_match import install_kind, program_name
 from tuxtalk.logger import setup_logger
-from tuxtalk.word_spelling import MIN_SOUND_LETTERS, sound_key
+from tuxtalk.text.word_spelling import MIN_SOUND_LETTERS, sound_key
 from tuxtalk.voice_navigation import normalize
 
 logger = setup_logger(__name__)

@@ -43,7 +43,7 @@
   "voice_edit_rules.py::mechanical_edit": {
    "decisions": 18
   },
-  "word_spelling.py::fix_spelling": {
+  "text/word_spelling.py::fix_spelling": {
    "decisions": 28
   }
  },

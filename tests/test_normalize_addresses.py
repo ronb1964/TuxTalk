@@ -4,7 +4,7 @@ into one where they are addresses, and ordinary sentences with "at" or
 import pytest
 
 from tuxtalk import live_settings as live
-from tuxtalk.normalize import LINE_BREAK, normalize_text
+from tuxtalk.text.normalize import LINE_BREAK, normalize_text
 
 # The email rule turns "name at domain.tld" into name@domain.tld. Country
 # endings like .no .it .in .my .us are also English words that start sentences,

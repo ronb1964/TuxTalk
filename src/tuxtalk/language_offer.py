@@ -20,7 +20,8 @@ from collections import Counter
 
 from gi.repository import GLib
 
-from . import config, language_limit, screen_message, text_language, window_geometry
+from . import config, language_limit, screen_message, window_geometry
+from tuxtalk.text import language as text_language
 from . import live_settings as live
 from . import notify as notify_module
 from .floating_note import FloatingNote, gtk_if_it_floats

@@ -4,7 +4,8 @@ later one only because the recording remembers it is open."""
 
 import pytest
 
-from tuxtalk import engine, spoken_quotes
+from tuxtalk import engine
+from tuxtalk.text import spoken_quotes
 from type_at_pause_rig import fake_pipeline, frames_of, speech, type_chunk
 
 

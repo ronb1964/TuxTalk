@@ -35,7 +35,7 @@ def test_a_bare_install_word_or_new_is_not_an_app_name():
 
 
 def test_spoken_quotation_is_never_a_command():
-    """"open quote" is the curly quote's command (spoken_quotes.py)."""
+    """"open quote" is the curly quote's command (text/spoken_quotes.py)."""
     for said in ("open quote hello close quote", "open quote", "start quote yes end quote",
                  "launch unquote"):
         assert parse(said) is None

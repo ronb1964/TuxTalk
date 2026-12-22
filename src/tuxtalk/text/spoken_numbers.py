@@ -20,8 +20,8 @@ The English-only fixes run for English alone; the rest is plain digits.
 """
 import re
 
-from .language_codes import locale_language
-from .logger import error_without_words, setup_logger
+from tuxtalk.language_codes import locale_language
+from tuxtalk.logger import error_without_words, setup_logger
 from .normalize import LINE_BREAK
 from .written_numbers import format_times
 

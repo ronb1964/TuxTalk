@@ -27,8 +27,8 @@ from . import german_commands, voice_navigation
 from tuxtalk.apps.app_commands import OpenRequest, app_name, parse as parse_open
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from tuxtalk.pointer.mouse_phrases import MouseRequest
-from .normalize import ADDRESS_ENDINGS
-from .undo import NUMBER_WORDS
+from tuxtalk.text.normalize import ADDRESS_ENDINGS
+from tuxtalk.text.undo import NUMBER_WORDS
 from .voice_navigation import MAX_COUNT, normalize
 
 

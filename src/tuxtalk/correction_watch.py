@@ -119,7 +119,7 @@ def _any_word(word) -> bool:
     everywhere: an everyday word, one Fix a Word calls risky, or an
     abbreviation the engine wrote in capitals ("MB": every megabyte)."""
     from .vocabulary import is_risky
-    from .word_cases import is_everyday
+    from tuxtalk.text.word_cases import is_everyday
     return is_everyday(word.low) or is_risky(word.low) or word.core.isupper()
 
 
@@ -209,7 +209,7 @@ def _anchors(edges) -> tuple[list, list]:
     (sentence_fit.WINDOW) reached the start or end of the text, else its
     outermost word may be cut and is left out. None (unknown) anchors
     neither end."""
-    from .sentence_fit import WINDOW
+    from tuxtalk.text.sentence_fit import WINDOW
     if edges is None:
         return [], []
     before, after = edges
@@ -246,7 +246,7 @@ def _final_mark(word):
 def _sentence_end(word):
     """_final_mark, but None for an abbreviation's stop ("Dr.", "J."), for a
     word with more of the sentence after it."""
-    from .sentence_fit import is_abbreviation_stop
+    from tuxtalk.text.sentence_fit import is_abbreviation_stop
     end = _final_mark(word)
     if end and end.startswith(".") and is_abbreviation_stop(word.core):
         return None
@@ -286,7 +286,7 @@ def _as_correction(typed, around, run) -> Correction | None:
     """The Correction *run* (as _replaced_runs gives it) makes, or None when
     it's an edit rather than a misheard name."""
     from .vocabulary import is_risky
-    from .word_cases import is_everyday
+    from tuxtalk.text.word_cases import is_everyday
     (i1, i2), (j1, j2) = run
     # Only everyday words typed in is an edit, not a misheard name: asked of
     # what was typed, before a word beside it ("big" to "large" before a

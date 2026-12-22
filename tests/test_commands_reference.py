@@ -13,8 +13,8 @@ import pytest
 from tuxtalk.ai import cleanup as ai_cleanup
 from tuxtalk.apps import app_commands, app_finder
 from tuxtalk import (command_phrases, commands_reference, explain, german_edits, key_commands,
-                     normalize, spoken_quotes, undo, voice_commands, voice_edit_rules,
-                     voice_navigation)
+                     voice_commands, voice_edit_rules, voice_navigation)
+from tuxtalk.text import normalize, spoken_quotes, undo
 from tuxtalk.help import commands_cards, outline as help_outline, text as help_text
 from tuxtalk.pointer import mouse_phrases
 from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest

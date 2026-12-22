@@ -15,7 +15,7 @@ import unicodedata
 
 from .key_commands import KEY_CODES, US_LETTER_KEYS
 from .logger import setup_logger
-from .normalize import LINE_BREAK, PLAIN_LOOKALIKES
+from tuxtalk.text.normalize import LINE_BREAK, PLAIN_LOOKALIKES
 
 logger = setup_logger(__name__)
 

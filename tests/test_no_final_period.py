@@ -7,7 +7,7 @@ import pytest
 from typing_rig import dictate, fake_desktop
 
 from tuxtalk.dictation_text import without_final_period
-from tuxtalk.normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 from tuxtalk.prefs.text import TextTab, period_choice
 
 

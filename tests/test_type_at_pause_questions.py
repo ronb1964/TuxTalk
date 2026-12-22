@@ -296,7 +296,7 @@ def test_with_whisper_the_period_stays_and_nothing_is_heard_again(pipeline, monk
     ("is that right.", "is that right!", False),          # not the engine's period
 ])
 def test_only_a_period_the_engine_put_after_the_last_word_may_change(text, raw, ours):
-    from tuxtalk.chunk_text import engine_period
+    from tuxtalk.text.chunk_text import engine_period
     assert engine_period(text, raw) is ours
 
 

@@ -17,7 +17,7 @@ import os
 
 from . import config
 from .logger import setup_logger
-from .word_spelling import is_word_like
+from tuxtalk.text.word_spelling import is_word_like
 
 logger = setup_logger(__name__)
 

@@ -15,7 +15,7 @@ from . import recording_state as rs
 from .beeps import CANCEL_BEEP, READY_BEEP
 from .i18n import ntr, tr
 from .logger import setup_logger
-from .undo import calculate_undo_length, detect_undo_command
+from tuxtalk.text.undo import calculate_undo_length, detect_undo_command
 from .window_classes import is_terminal_class
 
 logger = setup_logger(__name__)

@@ -3,7 +3,7 @@
 dictation is fitted into it."""
 import pytest
 
-from tuxtalk import text_language
+from tuxtalk.text import language as text_language
 
 
 @pytest.mark.parametrize("before, after, language", [

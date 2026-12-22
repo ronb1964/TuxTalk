@@ -102,7 +102,7 @@ def name_pattern(names: dict) -> re.Pattern:
     """A pattern finding the old names of *names* ({old: new}, at least
     one) as whole names, a namesake's only naming its insides. A file's
     bare name after a slash is another folder's file (ai/cleanup.py is not
-    cleanup.py): its longer paths are names of their own."""
+    text/cleanup.py): its longer paths are names of their own."""
     def alternative(old):
         bare_file = "/" not in old and not old.startswith("tuxtalk.")
         return ((r"(?<![\w-]/)" if bare_file else "") + re.escape(old)

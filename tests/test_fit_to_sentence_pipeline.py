@@ -10,8 +10,8 @@ from typing_rig import dictate, fake_desktop
 from tuxtalk import delivery, focused_window, keyboard_output, pipeline
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk import text_language, word_cases
-from tuxtalk.sentence_fit import WINDOW
+from tuxtalk.text import language as text_language, word_cases
+from tuxtalk.text.sentence_fit import WINDOW
 
 
 @pytest.fixture

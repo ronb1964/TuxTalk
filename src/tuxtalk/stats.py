@@ -20,7 +20,7 @@ import tempfile
 
 from .i18n import number, tr
 from .logger import setup_logger
-from .normalize import LINE_BREAK
+from tuxtalk.text.normalize import LINE_BREAK
 
 logger = setup_logger(__name__)
 

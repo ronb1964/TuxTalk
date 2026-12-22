@@ -14,8 +14,8 @@ anything else gives None and is typed.
 """
 import re
 
-from . import spoken_numbers
-from .undo import GERMAN_NUMBER_WORDS
+from tuxtalk.text import spoken_numbers
+from tuxtalk.text.undo import GERMAN_NUMBER_WORDS
 from .voice_navigation import german_verb_last, normalize
 
 # A verb said first, as the infinitive it is said last as.
