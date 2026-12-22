@@ -1,7 +1,7 @@
 """Type at pause through real delivery and TuxTalk's own keyboard (a
 recording stand-in, conftest's keyboard): the space or the mark between two
 phrases arrives as keys before the next phrase's, in order. The boundary
-test (test_type_at_pause_boundary.py) pins the mode asked for through a
+test (service/test_type_at_pause_boundary.py) pins the mode asked for through a
 fake inject_text, which wouldn't see the keys come out in another order."""
 import pytest
 from evdev import ecodes
