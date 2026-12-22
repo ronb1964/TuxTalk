@@ -24,18 +24,11 @@ is its fallback when it is downloaded too.
 """
 import os
 
+from . import parakeet_alphabets
 from .logger import setup_logger
 from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
-
-# The 25 languages Parakeet TDT 0.6B v3 knows (ISO 639-1), from NVIDIA's model
-# card. It detects which one is spoken by itself and ignores TuxTalk's
-# language setting, so for any other language the user needs a Whisper model.
-PARAKEET_LANGUAGES = frozenset({
-    "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it",
-    "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
-})
 
 # The name stored in config.toml and shown in the model pickers.
 PARAKEET_MODEL = "parakeet-v3"
@@ -178,7 +171,6 @@ class ParakeetModel:
         alphabets held back changed. Anything unexpected inside onnx-asr
         leaves the plain decoder in place. The word steering (set_words)
         calls the same one-step decoder, so the two work together."""
-        from . import parakeet_alphabets
         held = parakeet_alphabets.held_back(languages)
         if held == getattr(self, "_held", frozenset()):
             return

@@ -14,7 +14,8 @@ from dataclasses import dataclass
 
 from .language_codes import display_locale, locale_language
 from . import whisper_vulkan
-from .parakeet_engine import PARAKEET_LANGUAGES, is_parakeet
+from .parakeet_alphabets import PARAKEET_LANGUAGES
+from .parakeet_engine import is_parakeet
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import tr
 from .whisper_vulkan import ENGINE_SIZE_TEXT

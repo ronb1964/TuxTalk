@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 862,
+  "import_inside": 861,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -52,8 +52,6 @@
   "download_progress_dialog.py",
   "language_limit.py",
   "model_helper.py",
-  "parakeet_alphabets.py",
-  "parakeet_engine.py",
   "recommend.py",
   "whisper_vulkan.py"
  ],

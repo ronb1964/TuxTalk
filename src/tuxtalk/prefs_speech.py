@@ -51,7 +51,7 @@ def model_setting_warning(model, device, language_mode, language, language_name=
     """
     if model != "parakeet-v3":
         return ""
-    from .parakeet_engine import PARAKEET_LANGUAGES
+    from .parakeet_alphabets import PARAKEET_LANGUAGES
     notes = []
     if device == "cuda":
         notes.append(tr("Parakeet can't use CUDA, so it runs on the processor. To use your "

@@ -14,12 +14,19 @@ only pieces it would not have picked are removed.
 Three of Parakeet's languages are written in Cyrillic and one in Greek; the
 rest in Latin letters, which always stay. When a language outside Parakeet's
 25 is among the user's, its alphabet isn't known here and nothing is held.
+Those 25 are listed here (PARAKEET_LANGUAGES), for the model choice too.
 """
 import unicodedata
 
 import numpy as np
 
-from .parakeet_engine import PARAKEET_LANGUAGES
+# The 25 languages Parakeet TDT 0.6B v3 knows (ISO 639-1), from NVIDIA's model
+# card. It detects which one is spoken by itself and ignores TuxTalk's
+# language setting, so for any other language the user needs a Whisper model.
+PARAKEET_LANGUAGES = frozenset({
+    "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it",
+    "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
+})
 
 # The alphabets that can be held back, and Parakeet's languages written in them.
 ALPHABETS = {"CYRILLIC": frozenset({"bg", "ru", "uk"}), "GREEK": frozenset({"el"})}
