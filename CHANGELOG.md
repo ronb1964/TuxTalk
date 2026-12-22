@@ -20,6 +20,10 @@ before 0.15.0, so older entries use that name.
   click, type or scroll, instead of fading after a few seconds, so it's
   still easy to spot after you look away.
 
+- On X11, or on GNOME without the TuxTalk extension, the recording
+  indicator could show in the screen's top-left corner after you changed
+  its size while the computer was busy. It now shows where you put it.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the
