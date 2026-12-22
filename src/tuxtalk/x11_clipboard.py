@@ -16,11 +16,14 @@ import collections
 import threading
 import time
 
-from .clipboard import (_UNREADABLE, EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
-                        PASSWORD_HINT, RESTORE_DELAY_S, TEXT_TYPES, best_type, time_left)
+from .clipboard_common import (EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
+                               RESTORE_DELAY_S, TEXT_TYPES, UNREADABLE, best_type, time_left)
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
+
+# KeePassXC and friends mark a copied password with this type; Klipper skips it.
+PASSWORD_HINT = "x-kde-passwordManagerHint"
 
 # What the clipboard offers: *text* in every text type, or else *data*, a
 # dict of type to bytes; *sensitive* marks it for clipboard managers to skip.
@@ -212,7 +215,7 @@ class X11Board:
         except TimeoutError:
             logger.warning("Couldn't read the clipboard in time to restore it later")
             return NOTHING
-        if saved is _UNREADABLE:
+        if saved is UNREADABLE:
             logger.info("The app that owns the clipboard didn't answer; not restoring it")
             return NOTHING
         return saved
@@ -295,7 +298,7 @@ class X11Selection:
     def text(deadline=None):
         """The clipboard as text: the probe while this process still offers
         it, asked of nobody, so polling it is quick; once an app has copied,
-        that app's text, None when it holds none, _UNREADABLE when it (or
+        that app's text, None when it holds none, UNREADABLE when it (or
         GTK's thread) didn't answer in time. A clipboard manager set to keep
         every type (CopyQ can be) may take the probe over: its copy is the
         probe still, so it's asked for when there's no text, or the user's
@@ -307,7 +310,7 @@ class X11Selection:
             text = _ask("CLIPBOARD", _request_text, deadline)
             return _ask("CLIPBOARD", _request_probe, deadline) if text is None else text
         except TimeoutError:
-            return _UNREADABLE
+            return UNREADABLE
 
     @staticmethod
     def is_empty(deadline=None):
@@ -316,7 +319,7 @@ class X11Selection:
             types = _ask("CLIPBOARD", _request_types, deadline)
         except TimeoutError:
             return False
-        return types is not _UNREADABLE and not types
+        return types is not UNREADABLE and not types
 
     @staticmethod
     def clear(deadline=None):
@@ -349,12 +352,12 @@ class X11Selection:
 
     @staticmethod
     def primary(deadline=None):
-        """The highlighted text, None when nothing is, or _UNREADABLE when
+        """The highlighted text, None when nothing is, or UNREADABLE when
         the app that has it didn't answer."""
         try:
             return _ask("PRIMARY", _request_text, deadline)
         except TimeoutError:
-            return _UNREADABLE
+            return UNREADABLE
 
 
 def _on_gtk(fn, *args, deadline=None):
@@ -465,7 +468,7 @@ def _held_probe():
 def _ask(selection, request, deadline=None):
     """What request(board, done) hands done() for *selection* ("CLIPBOARD"
     or "PRIMARY"), asked of its owner on GTK's thread without holding it;
-    _UNREADABLE when the owner didn't answer within READ_WAIT_S, or by
+    UNREADABLE when the owner didn't answer within READ_WAIT_S, or by
     *deadline*. Raises TimeoutError when GTK's thread didn't get to it in
     that time (_on_gtk)."""
     from gi.repository import Gdk, Gtk
@@ -476,7 +479,7 @@ def _ask(selection, request, deadline=None):
         answered.set()
     _on_gtk(lambda: request(Gtk.Clipboard.get(Gdk.Atom.intern(selection, False)), done),
             deadline=deadline)
-    return got[0] if answered.wait(time_left(deadline, READ_WAIT_S)) else _UNREADABLE
+    return got[0] if answered.wait(time_left(deadline, READ_WAIT_S)) else UNREADABLE
 
 
 def _request_text(board, done):

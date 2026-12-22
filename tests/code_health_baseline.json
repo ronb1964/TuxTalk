@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 148,
-  "import_inside": 907,
+  "import_inside": 906,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -50,7 +50,6 @@
  "import_cycles": [
   "ai_download.py",
   "app_launcher.py",
-  "clipboard.py",
   "combo_keys.py",
   "compositor_focus.py",
   "control.py",
@@ -85,8 +84,7 @@
   "update_checker.py",
   "web_links.py",
   "whisper_vulkan.py",
-  "window_geometry.py",
-  "x11_clipboard.py"
+  "window_geometry.py"
  ],
  "test_files": {
   "test_chunking.py": 1403

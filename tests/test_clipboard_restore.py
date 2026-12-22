@@ -14,6 +14,7 @@ import types
 import pytest
 
 from tuxtalk import clipboard as cb
+from tuxtalk import clipboard_common
 from tuxtalk import config as C
 from tuxtalk import live_settings as live
 from tuxtalk import keyboard_output
@@ -634,7 +635,7 @@ def test_a_clipboard_read_failing_again_and_again_is_logged_once(tmp_path, monke
     monkeypatch.setattr(cb, "_read_failures", cb.FailureNotes())
     with caplog.at_level("INFO", logger="tuxtalk.clipboard"):
         for _ in range(5):
-            assert cb._read_text() is cb._UNREADABLE
+            assert cb._read_text() is cb.UNREADABLE
     assert sum("Couldn't read the clipboard" in r.message for r in caplog.records) == 1
 
 
@@ -653,6 +654,16 @@ def test_a_failed_look_at_whether_the_clipboard_is_empty_is_logged(tmp_path, mon
 
 # --- Voice editing: reading the selection (clipboard.copy_selection) ----------
 
+def _hand_clock(monkeypatch):
+    """[now], a clock the test moves by hand, for clipboard and for the
+    time_left it asks how long a step may wait."""
+    clock = [0.0]
+    hand = types.SimpleNamespace(monotonic=lambda: clock[0])
+    monkeypatch.setattr(cb, "time", hand)
+    monkeypatch.setattr(clipboard_common, "time", hand)
+    return clock
+
+
 @pytest.mark.parametrize("users_copy, left", [
     (b"what I copied", b"what I copied"),
     (None, None),                   # couldn't be kept: at least the probe goes
@@ -668,8 +679,7 @@ def test_nothing_selected_seen_at_the_time_limit_is_still_nothing_selected(
     board.install(monkeypatch)
     if users_copy is None:
         monkeypatch.setattr(cb, "_read_clipboard", lambda deadline=None: cb.NOTHING)
-    clock = [0.0]
-    monkeypatch.setattr(cb, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    clock = _hand_clock(monkeypatch)
     in_time, pressed = cb._wl_paste_types, []
 
     def paste_types(timeout=1):
@@ -704,8 +714,7 @@ def test_a_slow_app_cut_short_by_the_time_limit_is_not_nothing_selected(
     board.install(monkeypatch)
     if users_copy is None:
         monkeypatch.setattr(cb, "_read_clipboard", lambda deadline=None: cb.NOTHING)
-    clock = [0.0]
-    monkeypatch.setattr(cb, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    clock = _hand_clock(monkeypatch)
     offer, pressed = board.write_sensitive, []
 
     def slow_offer(text):
