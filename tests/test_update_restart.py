@@ -285,8 +285,8 @@ def test_the_restart_button_waits_for_the_first_run_copy(monkeypatch):
     from gi.repository import Gtk
     from gtk_text import find
     from tuxtalk import appimage_copy
-    from tuxtalk import first_run_marker
-    from tuxtalk import setup_complete_dialog
+    from tuxtalk.first_run import marker as first_run_marker
+    from tuxtalk.first_run import setup_complete_dialog
     copying = types.SimpleNamespace(alive=True)
     copying.is_alive = lambda: copying.alive
     monkeypatch.setattr(appimage_copy, "_thread", copying)

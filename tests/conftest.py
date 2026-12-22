@@ -806,9 +806,9 @@ def tray_main(monkeypatch):
     import sys
     import dbus.mainloop.glib
     from tuxtalk import (autostart, control, cuda_download, cuda_helper, desktop_identity,
-                         desktop_launcher, extension_helper, first_run_marker, first_run_setup,
-                         rename_migration, service_launcher, settings_backup, tray, ui_style,
-                         update_install, ydotoold_leftovers)
+                         desktop_launcher, extension_helper, rename_migration, service_launcher,
+                         settings_backup, tray, ui_style, update_install, ydotoold_leftovers)
+    from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
     from tuxtalk.shortcuts import gnome_keybindings
     done = _Steps()
 
@@ -984,7 +984,8 @@ def welcome_screen(monkeypatch):
     work, outside GNOME. *card* (a recommend.Hardware), *language*,
     *typing_ok*, *portaudio* and *gnome* change that. Each screen built is
     closed after the test."""
-    from tuxtalk import languages, recommend, welcome_dialog
+    from tuxtalk import languages, recommend
+    from tuxtalk.first_run import welcome_dialog
     built = []
 
     nvidia = recommend.Hardware("NVIDIA GeForce RTX 4070 SUPER", True)
@@ -1019,7 +1020,8 @@ def setup_complete(monkeypatch):
     showed; *click* names a button to press while it is open."""
     from gi.repository import Gtk
     from gtk_text import find, shown_text
-    from tuxtalk import config, setup_complete_dialog
+    from tuxtalk import config
+    from tuxtalk.first_run import setup_complete_dialog
     monkeypatch.setattr(config, "load_config", config.Settings)
 
     def show(click=None, **options):
@@ -1043,7 +1045,8 @@ def first_run(monkeypatch):
     Downloads, with each screen and download faked. Returns the steps it
     took, in order."""
     import types
-    from tuxtalk import appimage_copy, autostart, desktop_launcher, first_run_setup, installation
+    from tuxtalk import appimage_copy, autostart, desktop_launcher, installation
+    from tuxtalk.first_run import setup as first_run_setup
     done = _Steps()
 
     class Thread:

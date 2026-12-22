@@ -10,9 +10,9 @@ gi.require_version('Gdk', '3.0')
 gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
-from . import app_icon
-from .ui_style import animations_on
-from .logger import setup_logger
+from tuxtalk import app_icon
+from tuxtalk.ui_style import animations_on
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

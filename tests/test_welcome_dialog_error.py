@@ -7,7 +7,7 @@ callback quits. An exception there would leave the loop running for good:
 nothing on screen, onboarding never finishing, and the service never starting.
 """
 
-from tuxtalk import welcome_dialog as wd
+from tuxtalk.first_run import welcome_dialog as wd
 
 
 class _InstantSplash:

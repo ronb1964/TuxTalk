@@ -46,7 +46,7 @@ def test_a_desktop_without_the_portal_gets_the_stop_screen(xfce_welcome, opened)
 @pytest.fixture
 def kde_welcome(flatpak_on, request):
     flatpak_on("KDE")
-    from tuxtalk import flatpak_welcome
+    from tuxtalk.first_run import flatpak_welcome
     request.getfixturevalue("monkeypatch").setattr(
         flatpak_welcome, "globalshortcuts_available", lambda: True)
     return request.getfixturevalue("welcome_window")

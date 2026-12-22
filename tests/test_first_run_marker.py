@@ -1,10 +1,11 @@
-"""Whether first-run setup is finished (first_run_marker.py)."""
+"""Whether first-run setup is finished (first_run/marker.py)."""
 import subprocess
 import sys
 
 import pytest
 
-from tuxtalk import config, first_run_marker
+from tuxtalk import config
+from tuxtalk.first_run import marker as first_run_marker
 
 
 @pytest.fixture
@@ -39,8 +40,8 @@ def test_the_dictation_service_reads_the_marker_without_loading_windows():
     """The service's hotkeys ask whether setup is finished before watching any
     key: that took first-run setup's welcome and hotkey-test windows, and GTK
     with them, into the service."""
-    code = ("import sys, tuxtalk.hotkeys, tuxtalk.first_run_marker as m; m.is_first_run(); "
-            "print([n for n in ('gi.repository.Gtk', 'tuxtalk.first_run_setup') "
+    code = ("import sys, tuxtalk.hotkeys, tuxtalk.first_run.marker as m; m.is_first_run(); "
+            "print([n for n in ('gi.repository.Gtk', 'tuxtalk.first_run.setup') "
             "if n in sys.modules])")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                             timeout=60)

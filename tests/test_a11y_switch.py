@@ -445,7 +445,7 @@ def test_turned_on_from_the_start_up_question_it_is_said_once(gnome_notices, mon
     Each look runs on a thread of its own and either may finish first:
     here the later one is handed to GTK first."""
     from gi.repository import Gtk
-    from tuxtalk import first_run_marker
+    from tuxtalk.first_run import marker as first_run_marker
     idle = []
     monkeypatch.setattr(startup_notices, "GLib", types.SimpleNamespace(
         idle_add=lambda fn, *a: idle.append((fn, a))))

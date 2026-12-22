@@ -10,7 +10,7 @@ from gi.repository import Gtk
 
 from gtk_text import find, widgets
 from tuxtalk import recommend as r
-from tuxtalk import welcome_dialog as wd
+from tuxtalk.first_run import welcome_dialog as wd
 
 
 @pytest.fixture

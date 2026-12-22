@@ -19,7 +19,7 @@ def env(monkeypatch):
     monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: vars(cfg).update(c) or saved.append(
         cfg.recommend_notice_shown) or cfg)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda t, b: notes.append(b))
-    monkeypatch.setattr("tuxtalk.first_run_marker.is_first_run", lambda: False)
+    monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: False)
     monkeypatch.setattr("tuxtalk.service_launcher.find_service_pids", lambda: [4242])
     monkeypatch.setattr(r, "detect_hardware", lambda cfg=None: NVIDIA)
     monkeypatch.delenv("FLATPAK_ID", raising=False)
@@ -70,9 +70,9 @@ def test_every_language_dictated_counts_not_only_the_usual_one(env):
 
 def test_never_on_first_run_or_flatpak(env, monkeypatch):
     cfg, notes, saved = env
-    monkeypatch.setattr("tuxtalk.first_run_marker.is_first_run", lambda: True)
+    monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: True)
     update_offers.maybe_show_recommend_notice()
-    monkeypatch.setattr("tuxtalk.first_run_marker.is_first_run", lambda: False)
+    monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: False)
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     update_offers.maybe_show_recommend_notice()
     assert notes == []

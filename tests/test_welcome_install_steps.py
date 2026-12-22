@@ -11,7 +11,7 @@ import pytest
 from gi.repository import Gdk, GLib, Gtk
 
 from tuxtalk import hotkey_helper, secure_input, uinput_helper
-from tuxtalk import welcome_dialog as wd
+from tuxtalk.first_run import welcome_dialog as wd
 
 
 @pytest.fixture

@@ -303,7 +303,7 @@ class DictationTab(Tab):
         # session started" after every dictation. This reopens the steps for
         # turning it off, the window shown once after first run.
         if get_desktop_environment() == "kde":
-            from .notification_help import show_notification_help_window
+            from tuxtalk.first_run.notification_help import show_notification_help_window
             button = Gtk.Button(label=tr("🔔 Turn off the “remote control” notification…"))
             button.get_child().set_xalign(0.0)
             button.set_halign(Gtk.Align.START)

@@ -13,11 +13,11 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import language_limit, ui_style
-from . import recommend as rec
-from .i18n import tr
-from .languages import LANGUAGES, language_label, language_name
-from .plain_words import listed
+from tuxtalk import language_limit, ui_style
+from tuxtalk import recommend as rec
+from tuxtalk.i18n import tr
+from tuxtalk.languages import LANGUAGES, language_label, language_name
+from tuxtalk.plain_words import listed
 
 # Beside the language chosen, up to this many more.
 _MORE_LANGUAGES = 4

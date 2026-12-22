@@ -478,7 +478,7 @@ def test_hotkey_test_without_the_helper():
 def test_fix_typing_success_updates_the_status_lines(message_boxes):
     """After Fix Typing worked, the ❌ "needed" line above the button stayed
     (Silverblue VM, 2026-10-16)."""
-    from tuxtalk import welcome_dialog
+    from tuxtalk.first_run import welcome_dialog
     step_status = Gtk.Label()
     me = types.SimpleNamespace(
         dialog=None, typing_set_up=False, restart_needed=False, needs_typing_setup=True,

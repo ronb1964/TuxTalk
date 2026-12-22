@@ -10,7 +10,7 @@
  "files": {},
  "findings": {
   "parakeet_gpu_worker.py::main::swallowed_error": 2,
-  "welcome_dialog.py::WelcomeDialog._run_in_background.runner::swallowed_error": 1
+  "first_run/welcome_dialog.py::WelcomeDialog._run_in_background.runner::swallowed_error": 1
  },
  "functions": {
   "ai/cleanup.py::fix_self_corrections": {

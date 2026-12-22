@@ -686,7 +686,7 @@ def main():
         logger.info(f"Could not check GNOME keybindings: {e}")
 
     try:
-        from . import first_run_marker
+        from tuxtalk.first_run import marker as first_run_marker
         if first_run_marker.is_first_run():
             _start_first_run(tray, command)
         else:
@@ -763,7 +763,7 @@ def _show_first_run_setup(tray):
     asks for. An error in onboarding still starts the service, and the
     welcome comes back next launch. False, for its GLib timer."""
     try:
-        from .first_run_setup import show_welcome_and_install
+        from tuxtalk.first_run.setup import show_welcome_and_install
         result = show_welcome_and_install()
     except Exception:
         logger.error("Onboarding failed", exc_info=True)
@@ -798,7 +798,7 @@ def _finish_first_run(tray, result):
 
     # Only mark first run complete if user completed the wizard
     if result and result.get('continue'):
-        from . import first_run_marker
+        from tuxtalk.first_run import marker as first_run_marker
         try:
             first_run_marker.mark_first_run_complete()
         except Exception as e:

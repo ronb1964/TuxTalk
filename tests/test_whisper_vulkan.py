@@ -764,7 +764,7 @@ def test_a_thank_you_said_aloud_is_kept(monkeypatch):
 # --- first-run setup: the light choice for NVIDIA ---------------------------------
 
 def test_first_run_model_download_is_skipped_when_already_there(monkeypatch):
-    from tuxtalk import first_run_setup as fr
+    from tuxtalk.first_run import setup as fr
     monkeypatch.setattr(wv, "is_engine_installed", lambda *a: True)
     monkeypatch.setattr(wv, "model_path", lambda m: "/models/x.bin")
     assert fr._download_vulkan_model_first_run("small") == (True, False)
@@ -773,7 +773,7 @@ def test_first_run_model_download_is_skipped_when_already_there(monkeypatch):
 def test_first_run_parakeet_on_vulkan_fetches_an_engine_that_can_run_it(monkeypatch):
     """An engine without Parakeet (whisper.cpp 1.9.4's build 1) is fetched
     again with the model."""
-    from tuxtalk import first_run_setup as fr
+    from tuxtalk.first_run import setup as fr
     import tuxtalk.download_progress_dialog as dpd
     added = []
 
@@ -790,7 +790,7 @@ def test_first_run_parakeet_on_vulkan_fetches_an_engine_that_can_run_it(monkeypa
 
 
 def test_first_run_vulkan_download_reports_a_cancel(monkeypatch):
-    from tuxtalk import first_run_setup as fr
+    from tuxtalk.first_run import setup as fr
     import tuxtalk.download_progress_dialog as dpd
 
     class Dialog:
@@ -808,7 +808,7 @@ def test_first_run_vulkan_download_reports_a_cancel(monkeypatch):
 def test_first_run_vulkan_uses_the_preferences_speed_check(monkeypatch):
     """First run times Vulkan before switching to it, so weak built-in
     graphics can't end up slower than the processor."""
-    from tuxtalk import first_run_setup as fr
+    from tuxtalk.first_run import setup as fr
     seen = []
     monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check",
                         lambda parent, model: seen.append(model) or False)
@@ -817,7 +817,7 @@ def test_first_run_vulkan_uses_the_preferences_speed_check(monkeypatch):
 
 
 def test_first_run_speed_check_error_keeps_the_processor(monkeypatch):
-    from tuxtalk import first_run_setup as fr
+    from tuxtalk.first_run import setup as fr
 
     def boom(parent, model):
         raise RuntimeError("no Vulkan device")

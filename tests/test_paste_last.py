@@ -223,7 +223,7 @@ def test_the_setup_tip_really_appears(monkeypatch):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import setup_complete_dialog
+    from tuxtalk.first_run import setup_complete_dialog
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(paste_last_hotkey="Ctrl+Alt+P"))
     seen = []
 

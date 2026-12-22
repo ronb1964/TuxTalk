@@ -16,18 +16,18 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
-from . import config, extension_helper, languages, secure_input
-from .message_box import show_message
-from .ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
+from tuxtalk import config, extension_helper, languages, secure_input
+from tuxtalk.message_box import show_message
+from tuxtalk.ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
-from .dictation_keys import shown_name
+from tuxtalk.dictation_keys import shown_name
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
                               shortcut_support)
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 from tuxtalk.sound.portaudio_setup import portaudio_installed
 from .splash_screen import SplashScreen, fade_in
-from .uinput_helper import check_all_device_permissions
+from tuxtalk.uinput_helper import check_all_device_permissions
 from .welcome_setup_card import SetupCard
 
 logger = setup_logger(__name__)
@@ -77,7 +77,7 @@ def _helper_update_explanation(running, reason, lights_only):
 
 def _no_keyboard_label():
     """The welcome screen's line for a hotkey helper that reads no keyboard."""
-    from .uinput_helper import HELPER_SEES_NO_KEYBOARD
+    from tuxtalk.uinput_helper import HELPER_SEES_NO_KEYBOARD
     label = Gtk.Label(xalign=0)
     label.set_markup(f'<span color="{WARNING_AMBER}">⚠ '
                      f'{GLib.markup_escape_text(HELPER_SEES_NO_KEYBOARD)}.</span>')
@@ -340,15 +340,15 @@ class WelcomeDialog:
         graphics card and language to recommend a setup for, typing and
         PortAudio, and in the Flatpak, the desktop's shortcut portal.
         *force_gnome* overrides the GNOME check (None/True/False)."""
-        from .desktop_detect import is_gnome
+        from tuxtalk.desktop_detect import is_gnome
         self.has_gnome = is_gnome() if force_gnome is None else force_gnome
         # The extension is offered only when it isn't already running;
         # updating an installed one is Preferences' job.
         self.offer_extension = self.has_gnome and not extension_helper.is_extension_enabled()
         # What to recommend (recommend.py): the graphics chip and the language.
-        from . import recommend
+        from tuxtalk import recommend
         try:
-            from .config import load_config
+            from tuxtalk.config import load_config
             cfg = load_config()
         except Exception as e:
             logger.warning(f"Could not read the settings for the recommendation: {e}")
@@ -365,7 +365,7 @@ class WelcomeDialog:
         has_access, _ = check_all_device_permissions(hello)
         self.sees_no_keyboard = not has_access and helper_sees_no_keyboard(hello)
         if self.sees_no_keyboard:
-            from .uinput_helper import check_uinput_permission
+            from tuxtalk.uinput_helper import check_uinput_permission
             has_access = check_uinput_permission()[0]
         outdated = None if self.sees_no_keyboard else outdated_helper(hello)
         self.outdated_helper, self.helper_update_reason = outdated or (None, None)
@@ -423,7 +423,7 @@ class WelcomeDialog:
         # hook's window_fit.fit_window_to_screen), so the footer (Set it up
         # button) is always reachable. The content below is in a
         # ScrolledWindow, so overflow scrolls instead of being cut off.
-        from .window_fit import fit_dialog_to_screen
+        from tuxtalk.window_fit import fit_dialog_to_screen
         fit_dialog_to_screen(self.dialog, 580, self.height)
         self.dialog.set_modal(True)
         self.dialog.set_position(Gtk.WindowPosition.CENTER)
@@ -972,7 +972,7 @@ class WelcomeDialog:
     def _report_no_keyboard(self, button):
         """Fix Typing worked, but the hotkey helper it installed reads no
         keyboard: typing works, the dictation keys don't, and no "Ready"."""
-        from .uinput_helper import HELPER_SEES_NO_KEYBOARD
+        from tuxtalk.uinput_helper import HELPER_SEES_NO_KEYBOARD
         logger.warning("Fix Typing: the hotkey helper reads no keyboard")
         button.set_label(tr("✅ Typing Set Up"))
         button.set_sensitive(False)
@@ -1008,7 +1008,7 @@ class WelcomeDialog:
         # Plain GNOME (Fedora, Silverblue, Debian...) shows no tray icons, so
         # without the extension TuxTalk has no menu on screen at all: tick it
         # and say why. Ubuntu's GNOME has a tray, so there it stays optional.
-        from .desktop_detect import tray_host_available
+        from tuxtalk.desktop_detect import tray_host_available
         if not tray_host_available():
             self.extension_check.set_active(True)
             no_tray = Gtk.Label(xalign=0)

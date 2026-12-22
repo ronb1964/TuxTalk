@@ -5,7 +5,7 @@ import pytest
 
 from gi.repository import Gdk, Gtk
 
-from tuxtalk import notification_help
+from tuxtalk.first_run import notification_help
 
 
 @pytest.fixture

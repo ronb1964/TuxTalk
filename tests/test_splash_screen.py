@@ -6,7 +6,8 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import app_icon, splash_screen as ss
+from tuxtalk import app_icon
+from tuxtalk.first_run import splash_screen as ss
 
 
 def test_the_splash_finds_the_projects_own_icon_from_any_folder(monkeypatch, tmp_path):

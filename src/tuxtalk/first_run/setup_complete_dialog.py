@@ -9,14 +9,14 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
-from . import desktop_detect, extension_helper
-from .config import saved_hold_key
-from .dictation_keys import shown_name
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
-from .ui_style import more_below_bar
-from .web_links import follow_links
+from tuxtalk import desktop_detect, extension_helper
+from tuxtalk.config import saved_hold_key
+from tuxtalk.dictation_keys import shown_name
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
+from tuxtalk.ui_style import more_below_bar
+from tuxtalk.web_links import follow_links
 
 logger = setup_logger(__name__)
 
@@ -39,7 +39,7 @@ def _open_preferences():
     dismissing the final screen and getting on with dictating.
     """
     try:
-        from .service_launcher import launch_preferences
+        from tuxtalk.service_launcher import launch_preferences
         launch_preferences()
     except Exception as e:
         logger.warning(f"Could not open Preferences: {e}")
@@ -48,7 +48,7 @@ def _open_preferences():
 def _ready_tips(is_flatpak):
     """The dim lines under Setup Complete's three steps, as markup: the
     keys this user has, where the menu is, and launch at login when on."""
-    from .config import load_config
+    from tuxtalk.config import load_config
     cfg = load_config()
     # In German for German voice commands even when the windows are English:
     # this line is how a German speaker learns the commands are theirs too.
@@ -213,7 +213,7 @@ def _confirm_and_restart(dialog, button):
     # — without this the machine reboots mid-completion and the next
     # launch starts onboarding all over again.
     try:
-        from tuxtalk.first_run_marker import mark_first_run_complete
+        from tuxtalk.first_run.marker import mark_first_run_complete
         mark_first_run_complete()
     except Exception as e:
         # If we can't mark completion, DON'T reboot — a reboot now would
@@ -278,7 +278,7 @@ def _buttons(dialog, needs_restart, model_ready=True):
 def _text_area(content):
     """(scrolled window, box inside it, height cap or None): the text
     scrolls only on a screen too short for it; the buttons stay below."""
-    from .window_fit import workarea_height
+    from tuxtalk.window_fit import workarea_height
     scrolled = Gtk.ScrolledWindow()
     scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scrolled.set_propagate_natural_height(True)
@@ -309,7 +309,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     (no speech model downloaded) it says so instead of "ready to use".
     Returns whether to open Your first dictation (tours.py) once dictation
     is on: a tickbox, ticked, when dictating can work straight away."""
-    from .window_fit import fit_dialog_to_screen
+    from tuxtalk.window_fit import fit_dialog_to_screen
     ready_now = model_ready and not needs_restart
     dialog = Gtk.Dialog(title=tr("TuxTalk - Ready!") if ready_now
                         else tr("TuxTalk - Setup Complete"))

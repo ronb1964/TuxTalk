@@ -10,10 +10,10 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import GLib, Gtk
 
-from .hotkey_test_dialog import show_hotkey_test_dialog
-from .i18n import tr
-from .logger import setup_logger
-from .message_box import show_message
+from tuxtalk.hotkey_test_dialog import show_hotkey_test_dialog
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.message_box import show_message
 from .setup_complete_dialog import show_setup_complete_dialog
 from .welcome_dialog import show_welcome_dialog
 
@@ -72,7 +72,7 @@ def _processor_model(model, cfg):
 def _ask_retry_download(model):
     """After a failed first-run download: True to try *model* again, False
     to use a smaller model."""
-    from .recommend import model_title
+    from tuxtalk.recommend import model_title
     answer = show_message(
         None, Gtk.MessageType.QUESTION,
         tr("Try downloading {model} again?").format(model=model_title(model)),
@@ -86,7 +86,7 @@ def _ask_retry_download(model):
 
 def _tell_using_smaller_model(chosen, used):
     """Say that setup fell back from *chosen* to *used*, and how to go back."""
-    from .recommend import model_title
+    from tuxtalk.recommend import model_title
     show_message(None,
                  Gtk.MessageType.INFO,
                  tr("Using {model} for now").format(model=model_title(used)),
@@ -298,7 +298,7 @@ def _offer_kde_notification_help():
     interactive). It's reopenable from Preferences too.
     """
     try:
-        from .desktop_detect import get_desktop_environment
+        from tuxtalk.desktop_detect import get_desktop_environment
         if not (os.environ.get("FLATPAK_ID") and get_desktop_environment() == "kde"):
             return
         from .notification_help import show_notification_help_window

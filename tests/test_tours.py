@@ -147,7 +147,7 @@ def test_the_setting_a_tour_teaches_has_its_show_me_button(prefs_window, monkeyp
     ({"model_ready": False}, False),       # nor without a speech model
 ])
 def test_setup_complete_offers_a_first_dictation_ticked(setup_complete, options, offered):
-    from tuxtalk import setup_complete_dialog
+    from tuxtalk.first_run import setup_complete_dialog
     shown = setup_complete(**options)
     assert ("Next, try a first dictation in a practice box" in shown) == offered
     assert setup_complete_dialog.show_setup_complete_dialog(**options) == offered
@@ -159,7 +159,8 @@ def test_after_setup_the_first_dictation_opens_once_dictation_is_on(monkeypatch)
     key did nothing. And setup marks this release's What's new seen, so a
     new user isn't shown it."""
     import types
-    from tuxtalk import control, first_run_marker, menu_cache, startup_notices, tray, whats_new
+    from tuxtalk import control, menu_cache, startup_notices, tray, whats_new
+    from tuxtalk.first_run import marker as first_run_marker
     timers, happened = [], []
 
     def timeout_add(ms, fn, *args):

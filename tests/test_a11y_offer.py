@@ -7,7 +7,8 @@ import types
 import pytest
 from gi.repository import Gtk
 
-from tuxtalk import a11y_switch, first_run_marker, startup_notices
+from tuxtalk import a11y_switch, startup_notices
+from tuxtalk.first_run import marker as first_run_marker
 
 
 @pytest.fixture

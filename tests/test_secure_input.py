@@ -173,7 +173,7 @@ def test_a_helper_that_reads_no_keyboard_doesnt_count_as_hotkeys_working(monkeyp
 
 
 def test_first_run_fix_with_the_helper_asks_for_no_restart(monkeypatch):
-    from tuxtalk import welcome_dialog as wd
+    from tuxtalk.first_run import welcome_dialog as wd
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     monkeypatch.setattr(si, "install_with_pkexec", lambda: (True, ""))
     result = wd._fix_typing_steps()

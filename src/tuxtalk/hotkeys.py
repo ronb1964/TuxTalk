@@ -22,7 +22,6 @@ from . import (
     desktop_detect,
     dictation_keys,
     dictation_worker,
-    first_run_marker,
     helper_keyboard_access,
     hotkey_keys,
     keyboard_devices,
@@ -37,6 +36,7 @@ from . import (
     tray_link,
     uinput_helper,
 )
+from tuxtalk.first_run import marker as first_run_marker
 from tuxtalk.shortcuts import ctrl_space_clashes
 from tuxtalk.pointer import mouse_grid
 from tuxtalk.wake import listener as wake_listener

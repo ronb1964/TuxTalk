@@ -107,7 +107,8 @@ def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True, away=Fa
     key chosen and *devices* to read: the notifications as (title, body).
     *plugged_in*: whether a keyboard is there, readable or not; *away*:
     another user's session is in front."""
-    from tuxtalk import first_run_marker, helper_keyboard_access, hotkeys, notify
+    from tuxtalk.first_run import marker as first_run_marker
+    from tuxtalk import helper_keyboard_access, hotkeys, notify
     from tuxtalk.config import Settings
 
     sent = []

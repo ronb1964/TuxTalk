@@ -5,7 +5,7 @@ import types
 import pytest
 
 from tuxtalk import config, model_download
-from tuxtalk import first_run_setup as fr
+from tuxtalk.first_run import setup as fr
 
 
 @pytest.fixture

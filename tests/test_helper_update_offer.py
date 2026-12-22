@@ -7,7 +7,8 @@ import types
 
 import pytest
 
-from tuxtalk import hotkey_helper, secure_input, welcome_dialog
+from tuxtalk import hotkey_helper, secure_input
+from tuxtalk.first_run import welcome_dialog
 from tuxtalk import update_offers as offers
 from tuxtalk.dictation_keys import CTRL_SPACE
 
@@ -20,7 +21,7 @@ def helper(monkeypatch):
                                                     "read_only": []}
     monkeypatch.setattr("tuxtalk.helper_keyboard_access.read_only_keyboards",
                         lambda: answer["read_only"])
-    monkeypatch.setattr("tuxtalk.first_run_marker.is_first_run", lambda: False)
+    monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: False)
     monkeypatch.setattr("tuxtalk.service_launcher.find_service_pids", lambda: [4242])
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(secure_input, "is_installed", lambda: True)

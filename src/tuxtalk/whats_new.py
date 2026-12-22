@@ -14,7 +14,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from . import __version__, config, first_run_marker, tours, ui_style  # noqa: E402
+from . import __version__, config, tours, ui_style  # noqa: E402
+from tuxtalk.first_run import marker as first_run_marker  # noqa: E402
 from .i18n import tr
 from .logger import setup_logger  # noqa: E402
 from .message_box import close_on_escape  # noqa: E402

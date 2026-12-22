@@ -5,7 +5,7 @@ whose windows the dictation service has no use for.
 """
 import os
 
-from . import config
+from tuxtalk import config
 
 _DONE_MARKER = ".first_run_done"
 

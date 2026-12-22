@@ -16,8 +16,8 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from tuxtalk.ai import download as ai_download  # noqa: E402
 from . import (__version__, a11y_switch, config, desktop_detect, extension_helper,  # noqa: E402
-               first_run_marker, gnome_extensions, rename_migration, update_install,
-               whats_new)
+               gnome_extensions, rename_migration, update_install, whats_new)
+from tuxtalk.first_run import marker as first_run_marker
 from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .message_box import show_message  # noqa: E402

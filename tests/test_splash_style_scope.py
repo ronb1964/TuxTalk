@@ -8,7 +8,7 @@ import pytest
 from conftest import unscoped_selectors
 from gi.repository import Gdk, GLib, Gtk
 
-from tuxtalk import splash_screen as ss
+from tuxtalk.first_run import splash_screen as ss
 
 
 @pytest.fixture
