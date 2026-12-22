@@ -49,7 +49,8 @@ def test_snap_left_on_kde_invokes_the_shortcut(kde, fake_kde, actions_on, focus_
 
 def test_a_done_command_plays_the_ready_beep(kde, fake_kde, actions_on, focus_on, monkeypatch):
     played = []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: on and played.append(tone))
+    monkeypatch.setattr("tuxtalk.beeps.beep",
+                        lambda on, *tone, **k: on and played.append(tone))
     focus_on(KWRITE_LOOK)
     assert desktop_actions.run(DesktopRequest("center"), KWRITE_LOOK, True) is True
     assert played == [READY_BEEP]
@@ -294,7 +295,8 @@ def test_a_done_note_floats_its_label_and_sends_no_notification(actions_on, monk
     monkeypatch.setattr("tuxtalk.screen_message.show_over_active_window",
                         lambda text, *a, **k: floated.append((text, k.get("warning"))))
     monkeypatch.setattr(notify, "notify", lambda *a, **k: sent.append(a))
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: on and played.append(tone))
+    monkeypatch.setattr("tuxtalk.beeps.beep",
+                        lambda on, *tone, **k: on and played.append(tone))
     monkeypatch.setitem(command_notices.DONE, "volume_set", "Volume {level}%")
     with caplog.at_level(logging.INFO, logger="tuxtalk"):
         command_notices.tell("volume_set", True, level=45)

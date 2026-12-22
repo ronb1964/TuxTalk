@@ -92,7 +92,8 @@ def x11_calls(monkeypatch):
 def beeps_played(chat, monkeypatch):
     """The tones played, after the chat fixture has silenced them."""
     played = []
-    monkeypatch.setattr("tuxtalk.beeps.beep", lambda on, *tone, **k: on and played.append(tone))
+    monkeypatch.setattr("tuxtalk.beeps.beep",
+                        lambda on, *tone, **k: on and played.append(tone))
     return played
 
 

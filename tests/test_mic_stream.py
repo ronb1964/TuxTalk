@@ -222,7 +222,7 @@ def test_quitting_leaves_portaudio_to_a_stream_stuck_starting(monkeypatch):
 _QUIT_WITH_A_STUCK_MICROPHONE = """
 import threading
 import sounddevice
-from tuxtalk import mic_stream
+import tuxtalk.mic_stream as mic_stream
 
 def ended():
     sounddevice._initialized -= 1

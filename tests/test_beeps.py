@@ -517,7 +517,7 @@ def test_quitting_waits_for_a_sound_and_leaves_a_stuck_one_to_the_system(sound, 
 _QUIT_DURING_A_SOUND = """
 import threading, time
 import sounddevice
-from tuxtalk import beeps
+import tuxtalk.beeps as beeps
 
 def ended():
     sounddevice._initialized -= 1

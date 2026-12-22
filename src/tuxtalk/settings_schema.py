@@ -202,7 +202,8 @@ class Settings:
     # toggle recordings stop by themselves when you stop talking (silence.py)
     auto_stop_silence: bool = False
     auto_stop_seconds: float = 2.0       # seconds of silence before an auto-stop (0.5-10)
-    # Type at pause: type each phrase at the pause after it, while still recording (chunking.py)
+    # Type at pause: type each phrase at the pause after it, while still recording
+    # (chunking.py)
     chunked_dictation: bool = False
     # seconds of silence that end a chunk (0.3-3.0; kept below auto_stop_seconds)
     chunk_pause_seconds: float = 0.8
