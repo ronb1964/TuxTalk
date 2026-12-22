@@ -14,7 +14,8 @@ import sys
 import threading
 
 from . import (ai_working, desktop_zoom, engine, gtk_loop, keyboard_output, recording,
-               single_instance, tray_link, virtual_keyboard, voice_detector, wake_listener)
+               service_signals, single_instance, tray_link, virtual_keyboard, voice_detector,
+               wake_listener)
 from . import live_settings as live
 from . import recording_state as rs
 from .config import load_config, load_custom_commands
@@ -60,7 +61,7 @@ def _handle_sigusr1(signum, frame):
     Only counted here; the service tick turns it into a start or a stop. An
     Event set in a handler could wait forever on a lock the interrupted
     code holds (Event.clear on the same thread)."""
-    recording.toggles_asked += 1
+    service_signals.toggles_asked += 1
 
 
 def _handle_sigusr2(signum, frame):
@@ -84,9 +85,9 @@ def _handle_sigterm(signum, frame):
     escalates as well (service_launcher.end_dictation_service). A second
     SIGTERM leaves the deadline alone. A plain flag, not an Event: Event.set
     takes a lock the interrupted code may hold."""
-    if recording.quit_asked:
+    if service_signals.quit_asked:
         return
-    recording.quit_asked = True
+    service_signals.quit_asked = True
     signal.alarm(QUIT_LIMIT_S)
     if not _service_ready:
         raise SystemExit(0)
@@ -127,9 +128,9 @@ def _control_in_service(action):
     send, status = control.act_now(action, rs.state.is_recording)
     if send:
         if rs.state.is_recording:
-            recording.stop_requested.set()
+            service_signals.stop_requested.set()
         else:
-            recording.start_requested.set()
+            service_signals.start_requested.set()
     return status
 
 
@@ -142,7 +143,7 @@ def _mark_service_ready():
         start = _waiting_start is not None and _waiting_start.take()
     if start:
         logger.info("Starting the recording the command line asked for")
-        recording.start_requested.set()
+        service_signals.start_requested.set()
     from .service_launcher import write_ready_pid
     write_ready_pid(os.getpid())
     tray_link.call("NotifyServiceReady", os.getpid(), signature="u",
@@ -184,10 +185,10 @@ def main():
     # A toggle sent while the model was loading would otherwise start a
     # recording seconds later, out of the blue, when the input loop starts.
     # One asked for on the command line waits in the tray instead (control.py).
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
-    recording.started_from_toggle_key.clear()
-    recording.toggles_asked = 0
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
+    service_signals.started_from_toggle_key.clear()
+    service_signals.toggles_asked = 0
     _mark_service_ready()
 
     # Run the input backend chosen by FLATPAK_ID: evdev everywhere
@@ -294,8 +295,8 @@ def _start_dbus_stand_in(cfg):
         from .dbus_service import TuxTalkDBusService
         from .service_dbus import AppInstance
 
-        app_instance = AppInstance(cfg, recording.start_requested, recording.stop_requested,
-                                   _control_in_service)
+        app_instance = AppInstance(cfg, service_signals.start_requested,
+                                   service_signals.stop_requested, _control_in_service)
         # A stand-in only: the tray owns the bus name (see
         # TuxTalkDBusService). This succeeds only with no tray running.
         service = TuxTalkDBusService(app_instance, primary=False)

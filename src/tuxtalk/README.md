@@ -11,8 +11,9 @@ is for.
 - **Dictation service:** `app.py`, with `pipeline.py` (audio to text in the
   window, the data it carries in `dictation_job.py`, and what follows the
   words in `after_words.py`: the key said after them, the automatic send,
-  carrying on), `recording.py`, `dictation_worker.py`, `service_tick.py` and
-  `service_launcher.py` (the one place that starts and stops it).
+  carrying on), `recording.py`, `dictation_worker.py`, `service_tick.py`
+  (which takes the requests to start, stop and quit in `service_signals.py`)
+  and `service_launcher.py` (the one place that starts and stops it).
 - **Preferences:** `prefs.py`, with one `prefs_*.py` file per tab or part
   (`prefs_dictation.py`, `prefs_speech.py`, `prefs_audio.py` for Sound,
   `prefs_text.py`, `prefs_words.py`, `prefs_labs.py`, `prefs_stats.py`,

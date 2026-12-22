@@ -10,6 +10,7 @@ from conftest import QueuedWorker, esc, next_recording
 from type_at_pause_rig import frames_of, service_tick_runs, speech, type_chunk
 from tuxtalk import (app_finder, app_focus, app_launcher, config, dictation_worker,
                      pipeline, recording, screen_message, settings_schema, voice_actions)
+from tuxtalk import service_signals
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.app_finder import AppEntry
@@ -412,7 +413,7 @@ def test_a_recording_started_in_the_same_tick_keeps_going(desktop, recording_on,
         started.append(next_recording())
         rs.state.is_recording = True
     monkeypatch.setattr(recording, "start_recording", start)
-    recording.start_requested.set()
+    service_signals.start_requested.set()
     service_tick_runs()
     assert len(started) == 1 and rs.state.is_recording is True
     assert not started[0].message.cancelled

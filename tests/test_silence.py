@@ -19,6 +19,7 @@ from tuxtalk import tray_link
 from tuxtalk import engine
 from tuxtalk import notices
 from tuxtalk import recording
+from tuxtalk import service_signals
 from tuxtalk import pipeline
 from conftest import audio_rng
 from type_at_pause_rig import noise
@@ -123,7 +124,7 @@ def _start(monkeypatch, from_toggle=True, seconds=1.0, mic_delay=0.0, beeps_on=F
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *a: None)
     monkeypatch.setattr(recording, "indicator", None, raising=False)
     assert recording.start_recording(beeps_on, False, 0, from_toggle=from_toggle)
-    recording.stop_requested.clear()
+    service_signals.stop_requested.clear()
 
 
 def _speak_then_go_quiet(quiet_seconds=3.0):

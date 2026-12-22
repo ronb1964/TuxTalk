@@ -1,6 +1,7 @@
 """A dictation's recording, from the key going down to its audio handed on:
-starting, cancelling and finishing it (with the start and stop requests,
-the double-tap to hands-free and the recording indicator), the audio
+starting, cancelling and finishing it (with the double-tap to hands-free
+and the recording indicator; the requests to start and stop are
+service_signals'), the audio
 callback, which input device to record from (following the system's
 default as it changes), pausing music and turning other sound down
 meanwhile, stopping a stream safely, and trimming what a recording ends
@@ -214,24 +215,6 @@ indicator = None
 # Built with the indicator; feed_indicator uses it for the bars style's
 # spectrum. None until then (and for other styles).
 spectrum_processor = None
-
-# Requests to start or stop recording, set by the signal handler, the D-Bus
-# thread or the portal's shortcuts, and taken by the service tick. Two Events
-# rather than one flag, so a start and a stop can't overwrite each other.
-# Hands-free's own stop is the recording's (Recording.went_quiet).
-start_requested = threading.Event()
-stop_requested = threading.Event()
-# Set by the SIGTERM handler (Quit, Restart Service, an update), taken by the
-# service tick, which finishes what's being typed before the process exits.
-quit_asked = False
-# Counted up by the SIGUSR1 handler (the tray's toggle); the service tick
-# acts on a change (service_tick._take_toggle).
-toggles_asked = 0
-
-# Set alongside start_requested when the Flatpak's toggle SHORTCUT (not a
-# menu) started it, so a quick second press can switch it to hands-free.
-started_from_toggle_key = threading.Event()
-
 
 # A drop reported with the stream's first block lost only sound from before
 # that block arrived. PipeWire reports one as TuxTalk pauses a player or

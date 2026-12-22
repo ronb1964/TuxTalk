@@ -125,6 +125,7 @@ from tuxtalk import i18n  # noqa: E402
 # language: set before the modules that build texts as they load.
 i18n.use("en")
 from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
+from tuxtalk import service_signals
 from tuxtalk import live_settings as live  # noqa: E402
 # The guards every test runs with (desktop_guards: off the user's desktop,
 # speakers and services), the fixtures the hotkey helper's tests, the hotkey
@@ -921,8 +922,9 @@ def service_main(monkeypatch):
 
     def ready():
         done.append(("says it is ready",
-                     recording.start_requested.is_set() or recording.stop_requested.is_set()
-                     or recording.started_from_toggle_key.is_set()))
+                     service_signals.start_requested.is_set()
+                     or service_signals.stop_requested.is_set()
+                     or service_signals.started_from_toggle_key.is_set()))
 
     monkeypatch.setattr(app, "_acquire_single_instance", step("takes the service lock"))
     monkeypatch.setattr(app, "_install_signal_handlers", lambda: None)
@@ -1143,8 +1145,8 @@ def prefs_cls():
 def idle_service(monkeypatch):
     """A dictation service that is running but not recording, with no start
     or stop asked for."""
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
 
 

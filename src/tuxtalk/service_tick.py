@@ -18,6 +18,7 @@ from . import (
     mouse_grid,
     pipeline,
     recording,
+    service_signals,
     settings_schema,
     virtual_pointer,
     wake_listener,
@@ -154,7 +155,7 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
 
     The microphone comes off *svc*, not a parameter: it is re-resolved on a
     live reload, and a caller holding its own copy would keep the startup one."""
-    if recording.quit_asked:
+    if service_signals.quit_asked:
         _quit(cfg, svc)
     now = time.time()
     _take_toggle(svc)
@@ -183,23 +184,23 @@ def _take_toggle(svc: ServiceState) -> None:
     """A toggle (SIGUSR1) since the last pass: a start or a stop request.
     Several before one pass count as one, as letting the handler set the
     request itself did."""
-    if recording.toggles_asked == svc.toggles_seen:
+    if service_signals.toggles_asked == svc.toggles_seen:
         return
-    svc.toggles_seen = recording.toggles_asked
+    svc.toggles_seen = service_signals.toggles_asked
     if rs.state.is_recording:
-        recording.stop_requested.set()
+        service_signals.stop_requested.set()
     else:
-        recording.start_requested.set()
+        service_signals.start_requested.set()
 
 
 def _take_start_request(cfg, svc: ServiceState, now: float) -> None:
     """Start a recording if the tray, D-Bus or the portal asked for one."""
-    if not recording.start_requested.is_set():
+    if not service_signals.start_requested.is_set():
         return
-    recording.start_requested.clear()
+    service_signals.start_requested.clear()
     # Only the Flatpak's toggle shortcut can double-tap; menus and the hold key can't.
-    from_toggle = recording.started_from_toggle_key.is_set()
-    recording.started_from_toggle_key.clear()
+    from_toggle = service_signals.started_from_toggle_key.is_set()
+    service_signals.started_from_toggle_key.clear()
     if not rs.state.is_recording:
         recording.start_recording(cfg.beeps, cfg.notify, svc.input_device_idx,
                                   from_toggle=from_toggle)
@@ -269,7 +270,7 @@ def _quit(cfg, svc: ServiceState) -> None:
     sounds come back up. Killed outright, recordings not transcribed yet
     were lost without a word."""
     if rs.state.is_recording:
-        recording.stop_requested.set()
+        service_signals.stop_requested.set()
         _take_stop_request(cfg, svc, time.time())
     if not dictation_worker.drain(QUIT_DRAIN_S):
         logger.warning(f"Quitting with dictation work still unfinished after {QUIT_DRAIN_S:g} s")
@@ -305,9 +306,9 @@ def _leave_the_clipboard() -> None:
 def _take_stop_request(cfg, svc: ServiceState, now: float) -> None:
     """Stop the recording and type it if the tray, D-Bus or the portal
     asked, or hands-free heard the speaker finish it."""
-    asked = recording.stop_requested.is_set()
+    asked = service_signals.stop_requested.is_set()
     if asked:
-        recording.stop_requested.clear()
+        service_signals.stop_requested.clear()
     if not (rs.state.is_recording and (asked or rs.state.current.went_quiet)):
         return
     if not asked:

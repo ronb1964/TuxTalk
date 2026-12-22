@@ -18,7 +18,7 @@ from tuxtalk import keyboard_output, output_backends
 from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import recording as capture
-from tuxtalk import delivery
+from tuxtalk import delivery, service_signals
 from tuxtalk import type_at_pause
 from tuxtalk import after_words, dictation_worker
 from tuxtalk import pipeline as dictation_pipeline
@@ -647,8 +647,8 @@ def test_flatpak_stop_queues_the_last_chunk_on_the_worker(recording, monkeypatch
     feed(np.concatenate([speech(1.0), noise(1.0), speech(0.8)]))
     svc = SimpleNamespace(input_device_idx=None, last_activity=0.0, toggles_seen=0,
                           timeout_enabled=False, last_config_check=time.time(), kept_looked_at=0.0)
-    monkeypatch.setattr(capture, "toggles_asked", 0)
-    capture.stop_requested.set()
+    monkeypatch.setattr(service_signals, "toggles_asked", 0)
+    service_signals.stop_requested.set()
     service_tick.tick(live.settings, svc)
     assert dictation_worker.worker().drain(5)
     assert "".join(typed) == "We meet at three "

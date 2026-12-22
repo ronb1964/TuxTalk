@@ -11,12 +11,12 @@ import types
 from tuxtalk import service_tick
 from tuxtalk import recording_state as rs
 from tuxtalk import live_settings as live
-from tuxtalk import recording
+from tuxtalk import service_signals
 
 
 def test_service_tick_reloads_live_settings_when_config_changed(monkeypatch):
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
 
     calls = []
@@ -34,8 +34,8 @@ def test_service_tick_reloads_live_settings_when_config_changed(monkeypatch):
 
 
 def test_service_tick_skips_reload_when_config_unchanged(monkeypatch):
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)
 
     calls = []

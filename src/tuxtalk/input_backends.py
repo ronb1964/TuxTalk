@@ -4,14 +4,16 @@ TuxTalk starts and stops recording from a global hotkey. Outside a Flatpak it
 reads the key directly with evdev (Backend A); inside a Flatpak that is blocked,
 so it registers a shortcut with the GlobalShortcuts portal and reacts to the
 desktop's press/release signals (Backend B). Both backends drive the SAME
-thread-safe events (recording.start_requested / recording.stop_requested), so the
-recording core is identical either way. Chosen once at startup by FLATPAK_ID.
+thread-safe events (service_signals' start_requested and stop_requested), so
+the recording core is identical either way. Chosen once at startup by FLATPAK_ID.
 
 Outside a Flatpak, when TuxTalk's hotkey helper is installed (hotkey_helper.py,
 set up by secure_input.py), Backend A reads the keys from it instead of
 opening the keyboards, so the user needn't be in the "input" group.
 """
 import os
+
+from . import service_signals
 
 
 class InputBackend:
@@ -46,7 +48,7 @@ class PortalInputBackend(InputBackend):
 
     Registers the hold and toggle shortcuts; the desktop assigns their keys and
     sends Activated (press) / Deactivated (release) signals, which we translate into
-    the same recording.start_requested / recording.stop_requested events the evdev
+    the same service_signals.start_requested / stop_requested events the evdev
     loop sets. A GLib timeout runs the shared service_tick.tick so the recording
     core and auto-timeout work identically."""
 
@@ -70,22 +72,21 @@ class PortalInputBackend(InputBackend):
         sid = self._shortcut_id(params)
         from . import recording, recording_state
         if sid == "dictate_hold":
-            recording.start_requested.set()
+            service_signals.start_requested.set()
         elif sid == "dictate_toggle":
             # Ask the recording itself rather than keeping a private on/off
             # flag: a recording can end without this key (auto-stop, Esc), and
             # a stale flag would make the next press do nothing.
             if not recording_state.state.is_recording:
-                recording.started_from_toggle_key.set()
-                recording.start_requested.set()
+                service_signals.started_from_toggle_key.set()
+                service_signals.start_requested.set()
             elif not recording.toggle_pressed_while_recording(getattr(self.cfg, "beeps", True)):
-                recording.stop_requested.set()
+                service_signals.stop_requested.set()
 
     def _on_deactivated(self, conn, sender, path, iface, signal, params):
         # Only the hold shortcut stops on release; toggle ignores key release.
         if self._shortcut_id(params) == "dictate_hold":
-            from . import recording
-            recording.stop_requested.set()
+            service_signals.stop_requested.set()
 
     def _tick(self):
         from . import service_tick

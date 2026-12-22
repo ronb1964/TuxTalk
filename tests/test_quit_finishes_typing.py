@@ -14,6 +14,7 @@ import pytest
 
 from tuxtalk import (app, dictation_worker, failed_dictations, pipeline, recording,
                      service_launcher, service_tick)
+from tuxtalk import service_signals
 from tuxtalk import recording_state as rs
 from tuxtalk.dictation_worker import DictationWorker
 
@@ -23,7 +24,7 @@ def alarms(monkeypatch):
     """The quit deadlines the handler set; a real one would end the test run."""
     armed = []
     monkeypatch.setattr(app.signal, "alarm", armed.append)
-    monkeypatch.setattr(recording, "quit_asked", False)
+    monkeypatch.setattr(service_signals, "quit_asked", False)
     return armed
 
 
@@ -44,7 +45,7 @@ def worker(monkeypatch):
 
 @pytest.fixture
 def quitting(monkeypatch):
-    monkeypatch.setattr(recording, "quit_asked", True)
+    monkeypatch.setattr(service_signals, "quit_asked", True)
     cfg = types.SimpleNamespace(beeps=False, smart_quotes=False, notify=False, language=None,
                                 auto_space=True, auto_period=True, injection_mode="type")
     return cfg, types.SimpleNamespace(last_activity=0.0)
@@ -96,7 +97,7 @@ def test_sigterm_asks_the_loop_to_quit_with_a_deadline_set_once(alarms, monkeypa
     monkeypatch.setattr(app, "_service_ready", True)
     app._handle_sigterm(15, None)
     app._handle_sigterm(15, None)
-    assert recording.quit_asked is True and alarms == [service_launcher.QUIT_LIMIT_S]
+    assert service_signals.quit_asked is True and alarms == [service_launcher.QUIT_LIMIT_S]
 
 
 def test_a_quit_that_hangs_is_ended_by_the_kernel_at_its_deadline(tmp_path):

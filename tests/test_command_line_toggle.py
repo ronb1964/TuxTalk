@@ -18,7 +18,7 @@ import pytest
 from tuxtalk import control
 from tuxtalk.control import WaitingStart, act_now, parse_action
 from tuxtalk import recording_state as rs
-from tuxtalk import recording
+from tuxtalk import service_signals
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -436,17 +436,17 @@ def service(monkeypatch):
             told.append((int(args[0]), signature))
 
     monkeypatch.setattr("tuxtalk.dbus_calls.session", Bus)
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
     yield types.SimpleNamespace(app=app, written=written, told=told)
-    recording.start_requested.clear()
-    recording.stop_requested.clear()
+    service_signals.start_requested.clear()
+    service_signals.stop_requested.clear()
 
 
 def test_the_service_says_when_it_is_ready(service):
     service.app._mark_service_ready()
     assert service.told == [(os.getpid(), "u")] and service.written == [os.getpid()]
-    assert not recording.start_requested.is_set()
+    assert not service_signals.start_requested.is_set()
 
 
 def test_the_service_gets_ready_even_without_dbus(monkeypatch):
@@ -466,22 +466,22 @@ def test_the_service_gets_ready_even_without_dbus(monkeypatch):
 def test_with_no_tray_the_service_keeps_a_request_until_it_is_ready(service):
     """The service owns the D-Bus name itself when no tray runs."""
     assert service.app._control_in_service("toggle") == "waiting"
-    assert not recording.start_requested.is_set()
+    assert not service_signals.start_requested.is_set()
     service.app._mark_service_ready()
-    assert recording.start_requested.is_set()
+    assert service_signals.start_requested.is_set()
 
 
 def test_with_no_tray_a_ready_service_toggles_at_once(service):
     service.app._mark_service_ready()
     assert service.app._control_in_service("toggle") == "started"
-    assert recording.start_requested.is_set()
+    assert service_signals.start_requested.is_set()
 
 
 def test_ready_is_said_after_stale_toggles_are_cleared(service_main):
     """Said before the clear, a toggle sent in between would be thrown away;
     after the input backend starts, it would come too late to help."""
-    recording.started_from_toggle_key.set()        # pressed while the model loaded
-    recording.start_requested.set()
+    service_signals.started_from_toggle_key.set()        # pressed while the model loaded
+    service_signals.start_requested.set()
     started = service_main()
     assert ("says it is ready", False) in started
     assert started.index(("says it is ready", False)) < started.index("listens for hotkeys")
@@ -531,12 +531,12 @@ def test_a_toggle_sent_right_after_ready_starts_a_recording(monkeypatch):
     hotkey helper. It was counted into the input loop's starting point and
     never acted on."""
     from tuxtalk import app, service_tick
-    monkeypatch.setattr(recording, "toggles_asked", 5)     # sent while the model loaded
+    monkeypatch.setattr(service_signals, "toggles_asked", 5)     # sent while the model loaded
     monkeypatch.setattr(rs.state, "is_recording", False)
-    recording.start_requested.clear()
-    recording.toggles_asked = 0                             # app.main, before "ready"
+    service_signals.start_requested.clear()
+    service_signals.toggles_asked = 0                             # app.main, before "ready"
     app._handle_sigusr1(None, None)                         # the tray's toggle
     svc = service_tick.ServiceState(types.SimpleNamespace(mic=""))
     service_tick._take_toggle(svc)
-    assert recording.start_requested.is_set()
-    recording.start_requested.clear()
+    assert service_signals.start_requested.is_set()
+    service_signals.start_requested.clear()

@@ -19,6 +19,7 @@ import types
 from tuxtalk import service_tick
 from tuxtalk import live_settings as live
 from tuxtalk import recording
+from tuxtalk import service_signals
 
 
 def _cfg(mic=""):
@@ -84,7 +85,7 @@ class TestTheNextDictationUsesIt:
 
         cfg.mic = "Sennheiser"
         svc.refresh_input_device()
-        recording.start_requested.set()
+        service_signals.start_requested.set()
         service_tick.tick(cfg, svc)
 
         assert started == [7]
