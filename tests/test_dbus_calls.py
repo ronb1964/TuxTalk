@@ -6,7 +6,9 @@ time limit, freed the same timer on both threads and glibc ended the
 service (SIGABRT). On KDE that happened when KWin answered the mouse grid's
 zoom late. Such calls go on dbus_calls' connection, which has no main loop.
 """
+import importlib.util
 import os
+import pathlib
 import subprocess
 import sys
 import textwrap
@@ -118,11 +120,16 @@ def test_one_connection_serves_every_call():
     assert dbus_calls.session() is dbus_calls.session()
 
 
-# Where a blocking call may run off GTK's thread in the service.
-_CALLERS = ("app_focus", "app_launcher", "focused_window", "keyboard_layout", "kwin_desktop",
-            "kwin_focus", "kwin_hotkeys", "notify", "tray_link", "update_ui")
+# Where a blocking call may run off GTK's thread in the service, by dotted
+# name: a module's file is found wherever its folder is.
+_CALLERS = ("tuxtalk.app_focus", "tuxtalk.app_launcher",
+            "tuxtalk.focused_window", "tuxtalk.keyboard_layout",
+            "tuxtalk.kwin_desktop", "tuxtalk.kwin_focus",
+            "tuxtalk.kwin_hotkeys", "tuxtalk.notify",
+            "tuxtalk.tray_link", "tuxtalk.update_ui")
 
 
 @pytest.mark.parametrize("module", _CALLERS)
 def test_blocking_calls_go_on_their_own_connection(module):
-    assert "SessionBus(" not in (SRC / "tuxtalk" / f"{module}.py").read_text()
+    path = pathlib.Path(importlib.util.find_spec(module).origin)
+    assert "SessionBus(" not in path.read_text()

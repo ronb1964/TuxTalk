@@ -14,7 +14,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from . import dictation_keys  # noqa: E402
+from . import (cosmic_hotkeys, desktop_detect, dictation_keys, kwin_hotkeys,  # noqa: E402
+               tiling_hotkeys, x11_hotkeys)
 from tuxtalk.wake import words as wake_words  # noqa: E402
 from .i18n import tr
 
@@ -84,7 +85,6 @@ def _desktop_holds_keys() -> bool:
     (hotkeys._claim_desktop_hotkeys): KDE, COSMIC, Hyprland, Sway, X11,
     GNOME with the TuxTalk extension, and the Flatpak, whose keys the
     desktop owns."""
-    from . import cosmic_hotkeys, desktop_detect, kwin_hotkeys, tiling_hotkeys, x11_hotkeys
     if (os.environ.get("FLATPAK_ID") or kwin_hotkeys.should_claim()
             or cosmic_hotkeys.should_claim() or tiling_hotkeys.should_claim()
             or x11_hotkeys.should_claim()):
