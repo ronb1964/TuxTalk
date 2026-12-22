@@ -134,10 +134,12 @@ def _regroup(base: str, aliases: list, moved: dict) -> list:
     return list(groups.items())
 
 
-def _statement(module: str, names: list, package, indent: str, vertical: bool) -> str:
+def _statement(module: str, names: list, package, indent: str, vertical: bool,
+               reserve: int = 0) -> str:
     """`from module import names` as written from *package*: relative inside
-    the same folder, in full between folders. Wrapped at LINE, or a name a
-    line when the statement it replaces was written so."""
+    the same folder, in full between folders. Wrapped at LINE, leaving
+    *reserve* columns on the first line for a comment, or a name a line when
+    the statement it replaces was written so."""
     sibling = (package and module.rpartition(".")[0] == package
                and not os.path.isdir(module.replace(".", "/").replace("tuxtalk", SRC, 1)))
     head = ("from . import " if module == package else
@@ -145,11 +147,12 @@ def _statement(module: str, names: list, package, indent: str, vertical: bool) -
     parts = [f"{name} as {asname}" if asname else name for name, asname in names]
     if vertical and len(parts) > 1:
         return head + "(\n" + "".join(f"{indent}    {part},\n" for part in parts) + indent + ")"
-    if len(indent + head + ", ".join(parts)) <= LINE:
+    if len(indent + head + ", ".join(parts)) + reserve <= LINE:
         return head + ", ".join(parts)
     lines, line = [], head + "("
     for part in parts:
-        if len(indent + line + part) + 2 > LINE and not line.endswith("("):
+        limit = LINE if lines else LINE - reserve
+        if len(indent + line + part) + 2 > limit and not line.endswith("("):
             lines.append(line.rstrip())
             line = " " * len(head + "(")
         line += part + ", "
@@ -182,14 +185,15 @@ def rewrite_imports(text: str, old_path: str, new_path: str, moved: dict) -> str
         # A lazy import split in two keeps its reason on each line: the gate counts it.
         comment = lines[node.end_lineno - 1][node.end_col_offset:].strip()
         keep = f"  {comment}" if comment.startswith("#") else ""
-        written = f"{keep}\n{indent}".join(_statement(module, names, new_package, indent, vertical)
-                                            for module, names in groups)
         # A comment inside the brackets (a noqa, a reason) stays, on the first line.
-        inner = [line.partition("#")[2].strip()
-                 for line in lines[node.lineno - 1:node.end_lineno - 1] if "#" in line]
-        if inner:
-            first, _, rest = written.partition("\n")
-            written = f"{first}  # {' '.join(inner)}" + (f"\n{rest}" if rest else "")
+        inner = " ".join(line.partition("#")[2].strip()
+                         for line in lines[node.lineno - 1:node.end_lineno - 1] if "#" in line)
+        inner = f"  # {inner}" if inner else ""
+        written = f"{keep}\n{indent}".join(
+            _statement(module, names, new_package, indent, vertical, len(inner) if i == 0 else 0)
+            for i, (module, names) in enumerate(groups))
+        first, _, rest = written.partition("\n")
+        written = first + inner + (f"\n{rest}" if rest else "")
         edits.append((offset(node.lineno, node.col_offset),
                       offset(node.end_lineno, node.end_col_offset), written))
     for start, end, written in sorted(edits, reverse=True):
