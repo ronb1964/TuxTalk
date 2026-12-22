@@ -23,7 +23,8 @@ ALLOWED = (
 ALLOWED_WHOLE = {"io.github.ronb1964.TalkType", "/io/github/ronb1964/TalkType"}
 
 
-# Whole strings that are the old name on purpose, per file.
+# Whole strings that are the old name on purpose, per file by its path in
+# the package.
 ALLOWED_EXACT = {
     "settings_backup.py": {"TalkType"},     # backups saved before the rename still load
     # Files an install from before the rename left, which the uninstall removes.
@@ -66,10 +67,11 @@ def _strings(tree):
 def test_python_ui_text_says_tuxtalk():
     bad = []
     for f in sorted(SRC.rglob("*.py")):
-        if f.name == "rename_migration.py":
+        where = f.relative_to(SRC).as_posix()
+        if where == "rename_migration.py":
             continue
         for line, s in _strings(ast.parse(f.read_text())):
-            if s in ALLOWED_EXACT.get(f.name, ()) or s in ALLOWED_WHOLE:
+            if s in ALLOWED_EXACT.get(where, ()) or s in ALLOWED_WHOLE:
                 continue
             rest = s
             for ok in ALLOWED:

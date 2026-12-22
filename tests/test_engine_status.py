@@ -330,7 +330,8 @@ def test_the_dictation_services_status_doesnt_load_the_tray():
         "                              current_preset=lambda: 'custom')\n"
         "s.running_engine, s.claimed_hotkeys, s.wake_state = None, [], 'off'\n"
         "assert s.GetStatus()['engine'] == 'Whisper Small on the processor'\n"
-        "assert 'tuxtalk.tray' not in sys.modules, 'the tray was imported'\n")
+        "assert not [m for m in sys.modules.values()\n"
+        "            if (getattr(m, '__file__', None) or '').endswith('/tray.py')]\n")
     ran = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
                          timeout=60)
     assert ran.returncode == 0, ran.stderr[-800:]
