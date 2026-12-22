@@ -865,6 +865,3 @@ def _start_normally(tray, command, open_window):
     # Check for updates after a delay (don't interfere with startup)
     GLib.timeout_add(5000, tray.auto_check_for_updates)
 
-
-if __name__ == "__main__":
-    main()
