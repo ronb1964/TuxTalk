@@ -20,7 +20,7 @@ from tuxtalk.beeps import CANCEL_BEEP
 
 def test_parakeet_is_offered_valid_and_downloadable():
     from tuxtalk.settings_schema import VALID_MODELS
-    from tuxtalk.model_helper import MODEL_DISPLAY_SIZES
+    from tuxtalk.model_download import MODEL_DISPLAY_SIZES
     from tuxtalk.parakeet_engine import PARAKEET_MODEL
 
     assert PARAKEET_MODEL in VALID_MODELS

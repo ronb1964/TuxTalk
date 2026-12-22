@@ -6,19 +6,20 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from . import download_utils
+from .download_progress_dialog import DownloadTask, run_downloads
 from .message_box import show_message
 from .hub_pins import revision as _revision
 from .i18n import tr
 from .logger import setup_logger
 from .model_download import (
-    ESSENTIAL_MODEL_FILES, MODEL_REPOS, PREPROCESSOR_FILE, VOCABULARY_FILES,
+    ESSENTIAL_MODEL_FILES, MODEL_DISPLAY_SIZES, MODEL_REPOS, PREPROCESSOR_FILE, VOCABULARY_FILES,
     make_model_download_func,
 )
 from . import recommend
 from .recommend import model_title
 from .processor_cores import physical_cores
 from .parakeet_engine import (
-    PARAKEET_MODEL, cached_model_dir as _parakeet_cached_dir,
+    cached_model_dir as _parakeet_cached_dir,
     is_parakeet, load_parakeet_model,
 )
 
@@ -44,18 +45,6 @@ def whisper_model(model_name, **options):
     from faster_whisper import WhisperModel
     options.setdefault("cpu_threads", physical_cores())
     return WhisperModel(model_name, revision=_revision(MODEL_REPOS.get(model_name)), **options)
-
-
-# What each model really downloads for the processor (and CUDA), in decimal
-# MB as Hugging Face lists it, not its parameter count (tests/test_model_sizes.py).
-MODEL_DISPLAY_SIZES = {
-    "tiny": "78 MB",
-    "base": "148 MB",
-    "small": "486 MB",
-    "medium": "1.5 GB",
-    "large-v3": "3.1 GB",
-    PARAKEET_MODEL: "670 MB",
-}
 
 
 def out_of_memory(error) -> bool:
@@ -128,7 +117,6 @@ def download_model_files(parent, model, confirm=False):
     window: (here now, cancelled). The caller checks is_model_cached_fast
     first. The model isn't loaded; what dictates with it loads it.
     *confirm* asks first. Success is told only once every file is there."""
-    from .download_progress_dialog import DownloadTask, run_downloads
     if confirm and not _confirm_download(parent, model):
         return False, True
     logger.info(f"Model {model} not found, downloading...")
@@ -168,7 +156,6 @@ def download_parakeet_update(device, parent=None):
     tray's one-time offer and Preferences' Update Parakeet. True when it
     arrived, False when cancelled, None when the download failed."""
     from . import parakeet_ultra
-    from .download_progress_dialog import DownloadTask, run_downloads
     return run_downloads(parent, tr("Updating Parakeet"),
                          tr("One-time download. Everything runs on this computer."),
                          [DownloadTask("Parakeet Ultra", parakeet_update_size(device),
@@ -236,7 +223,6 @@ def _download_and_load(model_name, afresh, parent, load_options):
     and loaded with *load_options* in one window over *parent*: the files'
     progress to 95 %, the load the rest. None when cancelled or failed; a
     load on CUDA that fails raises its error once the window is closed."""
-    from .download_progress_dialog import DownloadTask, run_downloads
     loaded, load_failed = [], []
 
     def scaled(report):

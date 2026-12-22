@@ -13,7 +13,7 @@ from . import download_utils, parakeet_ultra
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
 from .i18n import tr
 from .logger import setup_logger
-from .parakeet_engine import is_parakeet
+from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 
 logger = setup_logger(__name__)
 
@@ -67,6 +67,18 @@ MODEL_REPOS = {
     "small": "Systran/faster-whisper-small",
     "medium": "Systran/faster-whisper-medium",
     "large-v3": "Systran/faster-whisper-large-v3",
+}
+
+
+# What each model really downloads for the processor (and CUDA), in decimal
+# MB as Hugging Face lists it, not its parameter count (tests/test_model_sizes.py).
+MODEL_DISPLAY_SIZES = {
+    "tiny": "78 MB",
+    "base": "148 MB",
+    "small": "486 MB",
+    "medium": "1.5 GB",
+    "large-v3": "3.1 GB",
+    PARAKEET_MODEL: "670 MB",
 }
 
 

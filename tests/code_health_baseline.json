@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 852,
+  "import_inside": 848,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -47,10 +47,7 @@
    "decisions": 28
   }
  },
- "import_cycles": [
-  "download_progress_dialog.py",
-  "model_helper.py"
- ],
+ "import_cycles": [],
  "test_files": {
   "test_chunking.py": 1403
  }

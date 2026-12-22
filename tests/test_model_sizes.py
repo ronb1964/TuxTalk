@@ -15,7 +15,7 @@ import pathlib
 import re
 
 from tuxtalk import recommend as r
-from tuxtalk.model_helper import MODEL_DISPLAY_SIZES
+from tuxtalk.model_download import MODEL_DISPLAY_SIZES
 from tuxtalk.whisper_vulkan import MODEL_FILES
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
