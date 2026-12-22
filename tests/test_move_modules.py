@@ -245,7 +245,7 @@ def test_a_comment_inside_an_import_s_brackets_stays():
     assert "beds as garden_beds" in written
     many = ", ".join(f"lantern_{n}" for n in range(12))
     long = move_modules.rewrite_imports(
-        f"from . import (garden_beds,  # noqa: E402\n               {many})\n",
+        f"from . import ({many},  # noqa: E402\n               garden_beds)\n",
         "src/tuxtalk/porch.py", "src/tuxtalk/porch.py",
         {"tuxtalk.garden_beds": "tuxtalk.garden.beds"})
     assert max(map(len, long.split("\n"))) <= 100
