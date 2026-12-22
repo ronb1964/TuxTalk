@@ -9,7 +9,7 @@ import huggingface_hub
 import huggingface_hub.constants
 import pytest
 
-from tuxtalk import ai_download, hub_pins, model_helper as M, whisper_vulkan
+from tuxtalk import ai_download, hub_pins, model_download, model_helper as M, whisper_vulkan
 
 _COMMIT = "f" * 40
 _REPO = "org/model"
@@ -19,7 +19,7 @@ _LOOK_IN_CACHE = huggingface_hub.hf_hub_download
 
 def test_every_repository_tuxtalk_downloads_from_is_held_to_a_commit():
     """A repository left at "main" takes whatever its owner put there last."""
-    repos = {*M.MODEL_REPOS.values(), whisper_vulkan.MODEL_REPO,
+    repos = {*model_download.MODEL_REPOS.values(), whisper_vulkan.MODEL_REPO,
              *(model.repo for model in ai_download.MODELS.values())}
     for repo in repos:
         commit = hub_pins.revision(repo)
@@ -27,7 +27,7 @@ def test_every_repository_tuxtalk_downloads_from_is_held_to_a_commit():
 
 
 def test_every_model_file_tuxtalk_downloads_has_a_checksum():
-    weights = {(repo, "model.bin") for repo in M.MODEL_REPOS.values()}
+    weights = {(repo, "model.bin") for repo in model_download.MODEL_REPOS.values()}
     weights |= {(whisper_vulkan.model_repo(m), name)
                 for m, (name, _size) in whisper_vulkan.MODEL_FILES.items()
                 if whisper_vulkan.model_repo(m) == whisper_vulkan.MODEL_REPO}
@@ -99,8 +99,9 @@ def test_a_model_file_is_checked_against_its_checksum(pinned, monkeypatch, arriv
                         hashlib.sha256(b"weights").hexdigest())
     asked, reports = [], []
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fake_hub(pinned, arrived, asked))
-    done = M._fetch_files(_REPO, "test", [("model.gguf", len(arrived))], True,
-                          lambda text, percent: reports.append(text), threading.Event())
+    done = model_download._fetch_files(_REPO, "test", [("model.gguf", len(arrived))], True,
+                                       lambda text, percent: reports.append(text),
+                                       threading.Event())
     assert asked == [_COMMIT]
     assert done is ok
     link = pinned / _FOLDER / "snapshots" / _COMMIT / "model.gguf"
@@ -122,8 +123,8 @@ def test_a_damaged_file_that_cant_be_removed_is_never_counted_as_downloaded(
     real_remove = os.remove
     monkeypatch.setattr(os, "remove", lambda path: (_ for _ in ()).throw(
         PermissionError(path)) if "snapshots" in str(path) else real_remove(path))
-    done = M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: None, threading.Event())
+    done = model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                                       lambda text, percent: None, threading.Event())
     assert done is False
     assert download_utils.check_owed(_REPO, "model.gguf")
 
@@ -162,23 +163,24 @@ def test_a_check_cut_short_leaves_the_file_unused_until_it_is_checked(pinned, mo
                         hashlib.sha256(b"weights").hexdigest())
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fake_hub(pinned, b"weights", []))
     cancel = _CancelAtTheCheck()
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 7)], True, cancel.report,
-                          cancel) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 7)], True, cancel.report,
+                                       cancel) is False
     assert not _in_cache(monkeypatch)
 
     fetched = []
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         _cached_hub(pinned, b"weights", fetched))
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 7)], True, lambda *a: None,
-                          threading.Event()) is True
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 7)], True, lambda *a: None,
+                                       threading.Event()) is True
     assert fetched == ["model.gguf"]
     assert _in_cache(monkeypatch)
 
     reports = []
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         _cached_hub(pinned, b"weights", fetched))
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 7)], True,
-                          lambda text, percent: reports.append(text), threading.Event()) is True
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 7)], True,
+                                       lambda text, percent: reports.append(text),
+                                       threading.Event()) is True
     assert not any(text.startswith("Checking") for text in reports)
 
 
@@ -191,12 +193,13 @@ def test_a_resumed_download_that_brings_no_new_bytes_is_still_checked(pinned, mo
     def cancelled(repo_id, filename, tqdm_class, force_download, revision):
         raise InterruptedError("Download cancelled")
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", cancelled)
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True, lambda *a: None,
-                          threading.Event()) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True, lambda *a: None,
+                                       threading.Event()) is False
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", _cached_hub(pinned, b"tampered", []))
     reports = []
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: reports.append(text), threading.Event()) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                                       lambda text, percent: reports.append(text),
+                                       threading.Event()) is False
     assert "damaged" in reports[-1]
     assert not _in_cache(monkeypatch)
 
@@ -209,16 +212,16 @@ def test_a_damaged_file_in_a_cache_without_links_is_removed_without_a_warning(
     damaged = pinned / _FOLDER / "snapshots" / _COMMIT / "model.gguf"
     damaged.parent.mkdir(parents=True)
     damaged.write_bytes(b"tampered")
-    with caplog.at_level(logging.WARNING), pytest.raises(M.ChecksumMismatch):
-        M._check_download(_REPO, "model.gguf", str(damaged), threading.Event())
+    with caplog.at_level(logging.WARNING), pytest.raises(model_download.ChecksumMismatch):
+        model_download._check_download(_REPO, "model.gguf", str(damaged), threading.Event())
     assert not damaged.exists() and "Couldn't remove" not in caplog.text
 
 
 def test_a_whisper_model_with_its_check_owed_is_not_downloaded(pinned, monkeypatch):
     """What the service checks at start, before it loads a model."""
     from tuxtalk import download_utils
-    monkeypatch.setitem(M.MODEL_REPOS, "small", _REPO)
-    for name in (*M.ESSENTIAL_MODEL_FILES, "vocabulary.txt"):
+    monkeypatch.setitem(model_download.MODEL_REPOS, "small", _REPO)
+    for name in (*model_download.ESSENTIAL_MODEL_FILES, "vocabulary.txt"):
         _snapshot(pinned, _COMMIT, name)
     assert M.is_model_cached_fast("small")
     download_utils.set_check_owed(_REPO, "model.bin", True)
@@ -231,7 +234,7 @@ def test_whisper_loads_from_the_commit_it_was_downloaded_at(monkeypatch):
                         lambda name, **options: asked.update(options, name=name))
     M.load_model("small")
     assert asked["name"] == "small"
-    assert asked["revision"] == hub_pins.revision(M.MODEL_REPOS["small"])
+    assert asked["revision"] == hub_pins.revision(model_download.MODEL_REPOS["small"])
 
 
 def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, monkeypatch):
@@ -245,8 +248,8 @@ def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, m
     real_remove = os.remove
     monkeypatch.setattr(os, "remove", lambda path: (_ for _ in ()).throw(
         PermissionError(path)) if "blobs" in str(path) else real_remove(path))
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: None, threading.Event()) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                                       lambda text, percent: None, threading.Event()) is False
     assert download_utils.check_owed(_REPO, "model.gguf")
     # The Hub links the blob it finds again, with no new bytes: still checked.
     blob = pinned / _FOLDER / "blobs" / ("b" * 64)
@@ -258,8 +261,8 @@ def test_a_damaged_blob_left_behind_is_checked_again_when_linked_again(pinned, m
         link.symlink_to(blob)
         return str(link)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", relinked)
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: None, threading.Event()) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                                       lambda text, percent: None, threading.Event()) is False
 
 
 def test_a_link_into_some_other_blobs_folder_isnt_followed_to_delete(pinned, tmp_path,
@@ -298,8 +301,8 @@ def test_a_blob_another_program_left_in_the_cache_is_checked(pinned, monkeypatch
     blob.parent.mkdir(parents=True)
     blob.write_bytes(b"tampered")
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", _cached_hub(pinned, b"x", []))
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: None, threading.Event()) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                                       lambda text, percent: None, threading.Event()) is False
 
 
 def test_a_blobs_folder_linked_elsewhere_isnt_deleted_from(pinned, tmp_path,
@@ -384,8 +387,9 @@ def test_a_broken_link_in_the_snapshot_is_checked_once_it_leads_somewhere(pinned
         return str(link)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", put_back)
     reports = []
-    assert M._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
-                          lambda text, percent: reports.append(text), threading.Event()) is False
+    assert model_download._fetch_files(_REPO, "test", [("model.gguf", 8)], True,
+                                       lambda text, percent: reports.append(text),
+                                       threading.Event()) is False
     assert "damaged" in reports[-1]
 
 
@@ -393,5 +397,5 @@ def _check_fails(monkeypatch, link):
     """Check *link*, model.gguf of _REPO, against a checksum it doesn't have."""
     monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
                         hashlib.sha256(b"weights").hexdigest())
-    with pytest.raises(M.ChecksumMismatch):
-        M._check_download(_REPO, "model.gguf", str(link), threading.Event())
+    with pytest.raises(model_download.ChecksumMismatch):
+        model_download._check_download(_REPO, "model.gguf", str(link), threading.Event())

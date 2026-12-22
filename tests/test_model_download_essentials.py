@@ -16,7 +16,8 @@ import types
 
 import pytest
 
-from tuxtalk.model_helper import ESSENTIAL_MODEL_FILES, _download_is_usable
+from tuxtalk import model_download
+from tuxtalk.model_download import ESSENTIAL_MODEL_FILES, _download_is_usable
 
 # What a listed repo holds: the essentials and its one vocabulary file.
 _LISTED = (*ESSENTIAL_MODEL_FILES, "vocabulary.txt", "README.md", ".gitattributes")
@@ -105,15 +106,14 @@ def test_a_file_asked_for_by_name_is_never_optional(monkeypatch):
     """The AI model is fetched as one named file, which isn't on the Whisper
     list; a failed download of it must still count as a failure."""
     import huggingface_hub
-    from tuxtalk import model_helper as M
 
     def fails(**kwargs):
         raise OSError("connection reset")
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", fails)
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0, 0))
-    monkeypatch.setattr(M, "_files_to_download", lambda repo: [("model.gguf", 10)])
-    download = M.make_model_download_func("AI model", repo_id="some/repo",
-                                          only_files=["model.gguf"])
+    monkeypatch.setattr(model_download, "_files_to_download", lambda repo: [("model.gguf", 10)])
+    download = model_download.make_model_download_func("AI model", repo_id="some/repo",
+                                                       only_files=["model.gguf"])
     assert download(lambda *a: None, threading.Event()) is False
 
 
@@ -122,15 +122,14 @@ def test_the_disk_space_check_looks_where_the_files_go(monkeypatch):
     measuring ~/.cache/huggingface would check the wrong disk."""
     import huggingface_hub.constants
     from tuxtalk import download_utils
-    from tuxtalk import model_helper as M
 
     asked = []
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", "/elsewhere/hub")
     monkeypatch.setattr(download_utils, "free_space_bytes",
                         lambda path: asked.append(path) or 1)
-    monkeypatch.setattr(M, "_files_to_download", lambda repo: [("model.bin", 10 ** 9)])
+    monkeypatch.setattr(model_download, "_files_to_download", lambda repo: [("model.bin", 10 ** 9)])
     messages = []
-    download = M.make_model_download_func("small")
+    download = model_download.make_model_download_func("small")
     assert download(lambda msg, pct: messages.append(msg),
                     threading.Event()) is False
     assert asked == ["/elsewhere/hub"]
@@ -142,7 +141,6 @@ def test_one_dropped_connection_doesnt_sink_the_download(monkeypatch):
     one read timeout in a 3 GB Large-v3 failed the whole download."""
     import huggingface_hub
     from tuxtalk import download_utils
-    from tuxtalk import model_helper as M
     tries = []
 
     def flaky(**kwargs):
@@ -150,12 +148,12 @@ def test_one_dropped_connection_doesnt_sink_the_download(monkeypatch):
         if len(tries) == 1:
             raise OSError("Read timed out")
         return "/cache/model.bin"
-    monkeypatch.setattr(M, "_HUB_SHA256", {})       # no file to check: the retry is tested
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})  # no file to check: the retry is tested
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", flaky)
-    monkeypatch.setattr(M, "_files_to_download", lambda repo: [("model.bin", 10)])
+    monkeypatch.setattr(model_download, "_files_to_download", lambda repo: [("model.bin", 10)])
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0, 0))
     monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 10 ** 12)
-    download = M.make_model_download_func("small")
+    download = model_download.make_model_download_func("small")
     assert download(lambda *a: None, threading.Event()) is True
     assert tries == ["model.bin", "model.bin"]
 
@@ -175,8 +173,9 @@ def test_a_model_that_looked_downloaded_but_wont_load_is_fetched_afresh(monkeypa
     monkeypatch.setattr(M, "is_model_cached_fast", lambda name: True)
     monkeypatch.setattr(M, "_files_are_sound", lambda name, error: False)
     monkeypatch.setattr(M, "load_model", load)
-    monkeypatch.setattr(M, "_files_to_download", lambda repo: [("model.bin", 10)])
-    monkeypatch.setattr(M, "_HUB_SHA256", {})       # no file to check: the refetch is tested
+    monkeypatch.setattr(model_download, "_files_to_download", lambda repo: [("model.bin", 10)])
+    # No file to check: the refetch is tested.
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda **kwargs: fetched.append(kwargs) or "/cache/model.bin")
     assert M.download_model_with_progress("small", show_confirmation=False) == "model"
@@ -193,9 +192,8 @@ def hub(monkeypatch, tmp_path):
     import huggingface_hub
     import huggingface_hub.constants
     from tuxtalk import download_utils
-    from tuxtalk import model_helper as M
     fetched, cached = [], set()
-    monkeypatch.setattr(M, "_files_to_download",
+    monkeypatch.setattr(model_download, "_files_to_download",
                         lambda repo: [("model.bin", 400 * MB), ("config.json", 2),
                                       ("tokenizer.json", 2), ("vocabulary.txt", 1)])
     monkeypatch.setattr(huggingface_hub, "try_to_load_from_cache",
@@ -212,15 +210,15 @@ def hub(monkeypatch, tmp_path):
         types.SimpleNamespace(etag=_etag(url.rsplit("/", 1)[1]))))
     monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 100 * MB)
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0.0, 0.0))
-    monkeypatch.setattr(M, "_HUB_SHA256", {})       # fetches no files: test_hub_pins checks them
+    # It fetches no files: test_hub_pins checks them.
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})
     return fetched, cached
 
 
 def _download(reports, force=False):
     import threading
-    from tuxtalk import model_helper as M
-    return M.make_model_download_func("small", force=force)(lambda text, percent: reports.append(
-        (text, percent)), threading.Event())
+    download = model_download.make_model_download_func("small", force=force)
+    return download(lambda text, percent: reports.append((text, percent)), threading.Event())
 
 
 def test_files_already_downloaded_need_no_more_disk_space(hub):
@@ -290,7 +288,6 @@ def test_the_part_lookups_stop_at_a_cancel_and_use_the_hubs_timeout(tmp_path, mo
     import threading
     import huggingface_hub
     import huggingface_hub.constants
-    from tuxtalk import model_helper as M
     cancel, asked = threading.Event(), []
 
     def metadata(url, timeout):
@@ -303,8 +300,8 @@ def test_the_part_lookups_stop_at_a_cancel_and_use_the_hubs_timeout(tmp_path, mo
     _partial(tmp_path, _etag("model.bin"), 300 * MB)
     _partial(tmp_path, _etag("tokenizer.json"), 1 * MB)
     missing = [("model.bin", 400 * MB), ("tokenizer.json", 2 * MB)]
-    assert M._partial_bytes("Systran/faster-whisper-small", missing,
-                            cancel) == 300 * MB
+    assert model_download._partial_bytes("Systran/faster-whisper-small", missing,
+                                         cancel) == 300 * MB
     assert asked == [3]
 
 
@@ -316,14 +313,13 @@ def test_a_part_the_hub_wont_go_on_from_is_removed_for_the_room(tmp_path, monkey
     huggingface_hub starts the file again, the old part was counted as if
     it would be used, and it stayed on disk until the cache was cleared."""
     import huggingface_hub
-    from tuxtalk import model_helper as M
     monkeypatch.setattr(huggingface_hub, "__version__", version)
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
                         lambda url, timeout: types.SimpleNamespace(etag=_etag("model.bin")))
     monkeypatch.setattr("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path))
     part = _partial(tmp_path, _etag("model.bin"), 300 * MB)
-    assert M._partial_bytes("Systran/faster-whisper-small",
-                            [("model.bin", 400 * MB)]) == 300 * MB
+    assert model_download._partial_bytes("Systran/faster-whisper-small",
+                                         [("model.bin", 400 * MB)]) == 300 * MB
     assert os.path.exists(part) is kept
 
 
@@ -363,12 +359,11 @@ def test_a_failed_download_says_why_in_its_window(hub, monkeypatch):
 
 
 def test_an_unexpected_error_says_why_in_its_window(hub, monkeypatch):
-    from tuxtalk import model_helper as M
     from tuxtalk.download_utils import failure_reason
 
     def broken(repo, files, force=False, cancel_event=None):
         raise RuntimeError("the cache folder went away")
-    monkeypatch.setattr(M, "_disk_space_problem", broken)
+    monkeypatch.setattr(model_download, "_disk_space_problem", broken)
     reports = []
     assert _download(reports) is False
     assert failure_reason(*reports[-1]) == "Download failed: the cache folder went away"
@@ -378,7 +373,6 @@ def test_an_etag_that_isnt_a_blob_name_never_makes_a_path(tmp_path, monkeypatch)
     """The part's path is built from the ETag the Hub sends: one with a
     folder in it ("../x") named a file outside the cache to delete."""
     import huggingface_hub
-    from tuxtalk import model_helper as M
     monkeypatch.setattr(huggingface_hub, "__version__", "1.18.0")
     monkeypatch.setattr(huggingface_hub, "get_hf_file_metadata",
                         lambda url, timeout: types.SimpleNamespace(etag="../../outside"))
@@ -386,6 +380,6 @@ def test_an_etag_that_isnt_a_blob_name_never_makes_a_path(tmp_path, monkeypatch)
     _partial(tmp_path, _etag("model.bin"), 1 * MB)
     outside = tmp_path / "outside.incomplete"
     outside.write_bytes(b"not the cache's")
-    assert M._partial_bytes("Systran/faster-whisper-small",
-                            [("model.bin", 400 * MB)]) == 0
+    assert model_download._partial_bytes("Systran/faster-whisper-small",
+                                         [("model.bin", 400 * MB)]) == 0
     assert outside.exists()

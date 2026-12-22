@@ -43,7 +43,7 @@ import wave
 
 import numpy as np
 
-from . import engine_process, graphics_cards
+from . import engine_process, graphics_cards, model_download, parakeet_ultra
 from .i18n import tr
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
@@ -223,7 +223,6 @@ def model_path(model_name):
     if not supports_model(model_name):
         return None
     if is_parakeet(model_name):
-        from . import parakeet_ultra
         ultra = parakeet_ultra.gpu_file()
         if ultra is not None:
             return ultra
@@ -376,11 +375,10 @@ def _download_update() -> bool:
 def make_model_download_func(model_name):
     """DownloadTask function: fetch *model_name*'s whisper.cpp file."""
     if is_parakeet(model_name):
-        from . import parakeet_ultra
         return parakeet_ultra.make_download_func("vulkan")
-    from .model_helper import make_model_download_func as _hf_download
-    return _hf_download(f"whisper-vulkan-{model_name}", repo_id=model_repo(model_name),
-                        only_files=(MODEL_FILES[model_name][0],))
+    return model_download.make_model_download_func(
+        f"whisper-vulkan-{model_name}", repo_id=model_repo(model_name),
+        only_files=(MODEL_FILES[model_name][0],))
 
 
 # --- Which graphics chip -------------------------------------------------------

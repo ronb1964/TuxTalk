@@ -4,7 +4,7 @@ import types
 
 import pytest
 
-from tuxtalk import config
+from tuxtalk import config, model_download
 from tuxtalk import first_run_setup as fr
 
 
@@ -234,8 +234,8 @@ def hugging_face(monkeypatch):
         fetched.extend(name for name, _size in _WHISPER_SMALL if name in allow_patterns)
 
     monkeypatch.setattr(download_progress_dialog, "UnifiedDownloadDialog", _DownloadWindow)
-    monkeypatch.setattr(model_helper, "_files_to_download", lambda repo: list(_WHISPER_SMALL))
-    monkeypatch.setattr(model_helper, "_HUB_SHA256", {})    # no files: test_hub_pins checks them
+    monkeypatch.setattr(model_download, "_files_to_download", lambda repo: list(_WHISPER_SMALL))
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})    # no files: test_hub_pins checks them
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda repo_id, filename, **k: fetched.append(filename))
     monkeypatch.setattr(huggingface_hub, "snapshot_download", snapshot)
@@ -264,11 +264,10 @@ def test_without_hugging_faces_file_list_the_model_is_still_not_loaded(settings,
                                                                       monkeypatch):
     """Without the list, the files came through WhisperModel(), which loads
     the model too (and not as int8)."""
-    from tuxtalk import model_helper
 
     def no_list(repo):
         raise OSError("rate limited")
-    monkeypatch.setattr(model_helper, "_files_to_download", no_list)
+    monkeypatch.setattr(model_download, "_files_to_download", no_list)
     assert fr._apply_first_run_setup({"model": "small", "device": "cpu",
                                       "dictation_language": "en"})
     # By name, the optional ones too (a model has only one vocabulary file).
@@ -279,14 +278,13 @@ def test_without_hugging_faces_file_list_the_model_is_still_not_loaded(settings,
 def test_cancel_stops_a_download_without_the_file_list(hugging_face, monkeypatch):
     """The window closes at once on Cancel; the download fetched by name
     behind it must stop too, not run on unseen for gigabytes."""
-    from tuxtalk import model_helper
 
     def no_list(repo):
         raise OSError("rate limited")
-    monkeypatch.setattr(model_helper, "_files_to_download", no_list)
+    monkeypatch.setattr(model_download, "_files_to_download", no_list)
     cancel = threading.Event()
     cancel.set()
-    download = model_helper.make_model_download_func("small")
+    download = model_download.make_model_download_func("small")
     assert download(lambda text, percent: None, cancel) is False
     assert hugging_face == []
 

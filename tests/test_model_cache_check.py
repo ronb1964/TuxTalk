@@ -10,6 +10,7 @@ again.
 
 import pytest
 
+from tuxtalk import model_download
 from tuxtalk import model_helper as M
 
 
@@ -130,7 +131,7 @@ def test_a_damaged_download_record_counts_as_not_downloaded_and_is_logged(
     from tuxtalk import ai_download, parakeet_engine, parakeet_ultra, whisper_vulkan
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path))
     repos = {ai_download.MODELS["large"].repo, whisper_vulkan.model_repo("small"),
-             parakeet_engine.V3_REPO, M.MODEL_REPOS["small"]}
+             parakeet_engine.V3_REPO, model_download.MODEL_REPOS["small"]}
     for repo in repos:
         folder = tmp_path / ("models--" + repo.replace("/", "--"))
         (folder / "refs").mkdir(parents=True)
@@ -157,12 +158,13 @@ def test_a_damaged_download_record_doesnt_stop_a_download(monkeypatch, tmp_path)
     from tuxtalk import download_utils
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path))
     monkeypatch.setattr(download_utils, "free_space_bytes", lambda path: 10 ** 12)
-    repo = M.MODEL_REPOS["small"]
+    repo = model_download.MODEL_REPOS["small"]
     folder = tmp_path / ("models--" + repo.replace("/", "--"))
     (folder / "refs").mkdir(parents=True)
     (folder / "refs" / "main").write_bytes(b"\xff\xfe garbage")
     names = ("model.bin", "config.json", "tokenizer.json", "vocabulary.txt")
-    monkeypatch.setattr(M, "_listed_files", lambda repo, model, only: [(n, 1) for n in names])
+    monkeypatch.setattr(model_download, "_listed_files",
+                        lambda repo, model, only: [(n, 1) for n in names])
 
     def hub_download(repo_id, filename, revision, **kwargs):
         """Writes into the cache as the Hub does for a commit: no ref."""
@@ -171,9 +173,10 @@ def test_a_damaged_download_record_doesnt_stop_a_download(monkeypatch, tmp_path)
         (snapshot / filename).write_text("x")
         return str(snapshot / filename)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", hub_download)
-    monkeypatch.setattr(M, "_HUB_SHA256", {})       # "x" files: test_hub_pins checks them
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})  # "x" files: test_hub_pins checks them
 
-    done = M.make_model_download_func("small")(lambda text, percent: None, threading.Event())
+    done = model_download.make_model_download_func("small")(lambda text, percent: None,
+                                                            threading.Event())
     assert done is True
     assert M.is_model_cached_fast("small") is True
 

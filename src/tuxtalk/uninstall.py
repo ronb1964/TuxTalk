@@ -44,7 +44,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys,  # noqa: E402
                custom_words, desktop_detect, desktop_zoom, extension_helper, failed_dictations,
                gnome_extensions, gnome_keybindings, installation, kept_answers, kwin_hotkeys,
-               menu_cache, model_helper, parakeet_engine,
+               menu_cache, model_download, parakeet_engine,
                rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
                single_instance, source_install, startup_notices, transcript_history,
                update_install, whats_new, whisper_vulkan,
@@ -149,7 +149,7 @@ def _hub_folder(repo):
 # or once held (small.en), as faster-whisper downloads them from Systran; to
 # it, "large" is large-v3.
 HF_REPOS = tuple(sorted({_hub_folder(repo) for repo in (
-    *model_helper.MODEL_REPOS.values(),
+    *model_download.MODEL_REPOS.values(),
     *(f"Systran/faster-whisper-{m}" for m in settings_schema.OLD_MODEL_NAMES if m != "large"),
     parakeet_engine.V3_REPO, whisper_vulkan.MODEL_REPO,
     *whisper_vulkan.MODEL_REPOS.values(),

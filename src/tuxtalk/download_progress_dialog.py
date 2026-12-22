@@ -530,7 +530,8 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
         dialog.add_task(task)
 
     if model:
-        from tuxtalk.model_helper import make_model_download_func, MODEL_DISPLAY_SIZES
+        from tuxtalk.model_download import make_model_download_func
+        from tuxtalk.model_helper import MODEL_DISPLAY_SIZES
         model_size = MODEL_DISPLAY_SIZES.get(model, tr("unknown size"))
         task = DownloadTask(
             name=model_task(model),

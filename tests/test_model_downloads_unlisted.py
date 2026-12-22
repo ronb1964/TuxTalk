@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from tuxtalk import model_helper
+from tuxtalk import model_download
 
 
 def _not_on_the_hub(filename):
@@ -33,16 +33,16 @@ def hub(monkeypatch):
             raise raises[filename]
         fetched.append(filename)
         return f"/cache/{filename}"
-    monkeypatch.setattr(model_helper, "_files_to_download", no_list)
+    monkeypatch.setattr(model_download, "_files_to_download", no_list)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", hf_hub_download)
     monkeypatch.setattr("tuxtalk.download_utils.RETRY_WAITS", (0.0, 0.0))
-    monkeypatch.setattr(model_helper, "_HUB_SHA256", {})    # no files: test_hub_pins checks them
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})    # no files: test_hub_pins checks them
     return raises, fetched, tries
 
 
 def _download(model):
-    return model_helper.make_model_download_func(model)(lambda text, percent: None,
-                                                        threading.Event())
+    return model_download.make_model_download_func(model)(lambda text, percent: None,
+                                                          threading.Event())
 
 
 def test_without_the_file_list_a_model_with_one_vocabulary_file_downloads(hub):

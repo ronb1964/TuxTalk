@@ -223,9 +223,10 @@ def make_engine_download_func():
 def make_model_download_func(setting=None):
     """DownloadTask function: fetch the chosen AI model (*setting*, see
     chosen()) into the Hugging Face cache, then delete the other one."""
-    from .model_helper import make_model_download_func as _hf_download
+    from . import model_download    # the speech engines' modules, only for this download
     model = chosen_model(setting)
-    fetch = _hf_download("ai-cleanup", repo_id=model.repo, only_files=(model.file,))
+    fetch = model_download.make_model_download_func("ai-cleanup", repo_id=model.repo,
+                                                    only_files=(model.file,))
 
     def download(progress_callback, cancel_event):
         """Fetch the model; once it's here, the other one goes."""

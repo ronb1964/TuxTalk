@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from tuxtalk import engine
+from tuxtalk import model_download
 from tuxtalk import parakeet_engine
 from tuxtalk import pipeline
 from tuxtalk import recording_state as rs
@@ -37,14 +38,13 @@ def test_every_offered_model_has_a_label_on_every_picker(prefs_window):
 
 def test_whisper_downloads_are_not_filtered(monkeypatch):
     import huggingface_hub
-    from tuxtalk import model_helper
 
     monkeypatch.setattr(
         huggingface_hub, "list_repo_tree",
         lambda repo_id, recursive=True, **k: [SimpleNamespace(path="model.bin", size=10),
                                          SimpleNamespace(path="README.md", size=1)],
     )
-    files = model_helper._files_to_download("Systran/faster-whisper-small")
+    files = model_download._files_to_download("Systran/faster-whisper-small")
     assert {p for p, _ in files} == {"model.bin", "README.md"}
 
 

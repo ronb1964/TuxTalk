@@ -32,7 +32,8 @@ is for.
   `clipboard.py`.
 - **Speech engines:** `engine.py`, with `parakeet_engine.py`, `parakeet_gpu.py`,
   `parakeet_ultra.py` (the Parakeet download), `whisper_vulkan.py` (the Vulkan
-  engine) and `model_helper.py` (downloading and loading the models).
+  engine), `model_helper.py` (loading the models, and the windows that download
+  them) and `model_download.py` (fetching a model's files).
 - **Voice commands:** `voice_actions.py`, with `command_phrases.py` (the one
   parser), `voice_commands.py` (undo, "fix that word", select and move),
   `commands_reference.py` (the table Help shows), and one file per kind of

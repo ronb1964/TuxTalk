@@ -7,7 +7,7 @@ fetch the chosen one, is asked once at start-up, and loses the other's
 download once the chosen one is here."""
 import pytest
 
-from tuxtalk import ai_download, download_utils
+from tuxtalk import ai_download, download_utils, model_download
 
 LARGE = (ai_download.MODELS["large"].repo, ai_download.MODELS["large"].file)
 SMALL = (ai_download.MODELS["small"].repo, ai_download.MODELS["small"].file)
@@ -115,7 +115,6 @@ def test_another_apps_files_in_the_other_models_folder_are_left_alone(tmp_path, 
                                                     ("small", SMALL, LARGE)])
 def test_the_chosen_models_download_deletes_the_other(cache, monkeypatch, setting, chosen,
                                                       spare):
-    from tuxtalk import model_helper
     fetched = []
 
     def fetch(name, repo_id=None, only_files=None):
@@ -124,7 +123,7 @@ def test_the_chosen_models_download_deletes_the_other(cache, monkeypatch, settin
             cache.add(chosen)
             return True
         return download
-    monkeypatch.setattr(model_helper, "make_model_download_func", fetch)
+    monkeypatch.setattr(model_download, "make_model_download_func", fetch)
     cache.add(spare)
     assert ai_download.make_model_download_func(setting)(lambda *a: None, None)
     assert fetched == [(chosen[0], (chosen[1],))]

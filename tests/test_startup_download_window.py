@@ -9,7 +9,7 @@ are the download window's own, in test_download_dialog_cancel.)
 """
 import pytest
 
-from tuxtalk import download_progress_dialog, model_helper as mh
+from tuxtalk import download_progress_dialog, model_download, model_helper as mh
 
 
 class _Window:
@@ -52,8 +52,8 @@ def test_without_a_file_list_the_files_are_fetched_by_name(monkeypatch):
     def no_list(repo):
         raise OSError("rate limited")
 
-    monkeypatch.setattr(mh, "_files_to_download", no_list)
-    monkeypatch.setattr(mh, "_HUB_SHA256", {})      # no files: test_hub_pins checks them
+    monkeypatch.setattr(model_download, "_files_to_download", no_list)
+    monkeypatch.setattr(model_download, "_HUB_SHA256", {})  # no files: test_hub_pins checks them
     monkeypatch.setattr(huggingface_hub, "hf_hub_download",
                         lambda repo_id, filename, **k: fetched.append(filename))
     monkeypatch.setattr(mh, "load_model", lambda *a, **k: loaded)
