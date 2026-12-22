@@ -91,6 +91,16 @@ say = "www dot youtube dot com"
 get = "www.youtube.com"
 
 [[example]]
+group = "addresses"
+say = "github dot com slash ronb1964"
+get = "github.com/ronb1964"
+
+[[example]]
+group = "addresses"
+say = "localhost colon 8080"
+get = "localhost:8080"
+
+[[example]]
 group = "cleaner"
 say = "um so the the van is ready"
 get = "So the van is ready."

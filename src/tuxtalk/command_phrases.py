@@ -26,6 +26,7 @@ from . import click_phrases, german_commands, mouse_phrases, voice_navigation
 from .app_commands import OpenRequest, app_name, parse as parse_open
 from .click_phrases import ClickRequest, NumbersRequest
 from .mouse_phrases import MouseRequest
+from .normalize import ADDRESS_ENDINGS
 from .undo import NUMBER_WORDS
 from .voice_navigation import MAX_COUNT, normalize
 
@@ -194,24 +195,21 @@ _GO_TO = re.compile(r"^\s*(?:go\s+to|open)\s+(?P<rest>.+)$", re.IGNORECASE)
 _LITERAL = re.compile(r"^\s*literal,?\s+(?P<rest>.+)$", re.IGNORECASE)
 _GERMAN_LITERAL = re.compile(r"^\s*(?:literal|wörtlich),?\s+(?P<rest>.+)$", re.IGNORECASE)
 
-ADDRESS_ENDINGS = frozenset({
-    "com", "org", "net", "io", "gov", "edu", "app", "dev", "co", "uk", "de", "ca", "au",
-    "us", "fr", "nl", "it", "es", "eu", "info", "tv", "me", "ai", "ch", "at", "be", "se",
-    "no", "dk", "fi", "pl", "ie", "nz", "in", "jp", "br", "mx",
-})
 _ADDRESS = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
 _SCHEME = re.compile(r"^https?://", re.IGNORECASE)
 
 
 def address(said: str) -> str | None:
-    """The web address *said* is ("youtube dot com" -> https://youtube.com),
-    or None. Only the scheme and the host are lowercased: a path or a query
-    may be case-sensitive (a reset link's token)."""
+    """The web address *said* is ("youtube dot com" -> https://youtube.com,
+    "reddit dot com slash r slash linux" with its path), or None. Only the
+    scheme and the host are lowercased: a path or a query may be
+    case-sensitive (a reset link's token)."""
     text = said.strip().rstrip(".!?,")
     scheme = _SCHEME.match(text)
     text = text[scheme.end():] if scheme else text
     text = re.sub(r"(?i)\s+dot\s+", ".", text)
     text = re.sub(r"\s*\.\s*", ".", text)
+    text = re.sub(r"(?i)\s+(?:forward\s+)?slash\s+", "/", text)
     text = re.sub(r"(?i)^www ", "www.", text)
     host, slash, path = text.partition("/")
     text = host.lower() + slash + path

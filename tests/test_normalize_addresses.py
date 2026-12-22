@@ -332,3 +332,46 @@ def test_ssh_in_a_terminal_keeps_its_command():
 def test_a_type_at_pause_phrase_may_be_part_of_a_sentence():
     """"Send it to" (pause) "john at gmail dot com.": the sentence's period stays."""
     assert _whole("John at gmail dot com.", whole=False) == "john@gmail.com. "
+
+
+# Parakeet writes a spoken scheme, port and path as words (issue #61):
+# "github.com slash ronb1964". Each is joined to the address it follows.
+@pytest.mark.parametrize("said, typed", [
+    ("The download is at example.org slash downloads.",
+     "The download is at example.org/downloads."),
+    ("Post it on reddit.com slash r slash Linux.", "Post it on reddit.com/r/Linux."),
+    ("See example dot com forward slash help.", "See example.com/help."),
+    ("The link is https colon slash slash github.com.", "The link is https://github.com."),
+    ("Open http colon slash slash localhost colon 3000 in the browser.",
+     "Open http://localhost:3000 in the browser."),
+    ("Check out Tuckstock.app for the details.", "Check out Tuckstock.app for the details."),
+])
+def test_a_spoken_path_scheme_and_port_join_the_address(said, typed):
+    assert _whole(said) == typed + " "
+
+
+@pytest.mark.parametrize("said, typed", [
+    ("github.com slash ronb1964 slash TuxTalk", "github.com/ronb1964/TuxTalk"),
+    ("https colon slash slash github.com slash ronb1964", "https://github.com/ronb1964"),
+    ("localhost colon 8080", "localhost:8080"),
+    ("192.168.1.10 colon 8080 slash admin", "192.168.1.10:8080/admin"),
+])
+def test_an_address_with_a_path_or_port_said_alone_gets_no_period(said, typed):
+    assert _whole(said) == typed + " "
+
+
+@pytest.mark.parametrize("said", ["and slash or", "I said https colon slash slash",
+                                  "The ratio is 3 colon 1."])
+def test_slash_and_colon_away_from_an_address_stay_as_they_were(said):
+    assert "/" not in _whole(said)
+
+
+@pytest.mark.parametrize("said", ["Read the news at bbc.co.uk", "Send it to the team at support.com",
+                                  "Ask my brother at example.org"])
+def test_a_name_after_the_or_my_is_no_mailbox(said):
+    assert "@" not in _whole(said)
+
+
+def test_a_name_after_another_word_is_still_a_mailbox():
+    assert _whole("Email my friend john at gmail dot com") == "Email my friend john@gmail.com. "
+

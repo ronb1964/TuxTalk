@@ -99,6 +99,8 @@ def test_an_address_keeps_the_case_of_its_path():
 @pytest.mark.parametrize("said, url", [("go to youtube dot com", "https://youtube.com"),
     ("Go to YouTube.com.", "https://youtube.com"),
     ("go to www youtube dot com", "https://www.youtube.com"),
+    ("go to reddit dot com slash r slash Linux", "https://reddit.com/r/Linux"),
+    ("open tuxtalk dot app", "https://tuxtalk.app"),
     ("open bbc dot co dot uk", "https://bbc.co.uk"),
     ("go to https://example.org", "https://example.org")])
 def test_addresses(said, url):

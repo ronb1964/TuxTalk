@@ -33,6 +33,11 @@ before 0.15.0, so older entries use that name.
   way German keyboards do: Strg rechts, Strg links+Leertaste, Umschalt and
   Rollen instead of Right Ctrl, Left Ctrl+Space, Shift and Scroll Lock
   (Discussion #68, thanks to hmsgde).
+- Web addresses come out better, above all with Parakeet: "slash" in an address
+  types a slash ("github dot com slash ronb1964"), "https colon slash slash" types
+  https://, and "localhost colon 8080" types localhost:8080. Addresses ending in .app,
+  .ai, .me and .tv stay whole, and "the news at bbc.co.uk" is no longer made an email
+  (issue #61).
 
 ## [0.29.0] - 2026-12-21
 

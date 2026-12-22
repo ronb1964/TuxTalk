@@ -663,7 +663,9 @@ def _mark_inside_quote(m: re.Match) -> str:
 _EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
 _EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
                    "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
-                   "ar|cl|pe|info|dev|be|ch|eu|bg")
+                   "ar|cl|pe|info|dev|be|ch|eu|bg|app|ai|me|tv|at|dk")
+# The same endings make "go to" a web address (command_phrases.address).
+ADDRESS_ENDINGS = frozenset(_EMAIL_TLDS_ALL.split("|"))
 # A name may be said with its marks between two of its words: "john dot doe",
 # "jane underscore smith", "john no space doe" (as in Dragon). The speech
 # model writes "no space" as one word as often ("Nospace", "no-space"), so
@@ -705,6 +707,8 @@ _NOT_EMAIL_NAMES = frozenset("""
     located based meet met stay stays stayed staying visit visited work works
     worked working sign signed log logged up in on out me us you him her them
 """.split())
+_DETERMINERS = frozenset({"the", "a", "an", "this", "that", "these", "those", "my", "your", "our",
+                          "their", "his", "her", "its"})
 
 
 # A spoken "dot" inside an address: "gmail dot com", "www dot example dot
@@ -727,18 +731,36 @@ _RE_SPOKEN_DOT_DOMAIN = re.compile(
 _RE_WWW_HALF_JOINED = re.compile(
     r"(?<![\w'’])(?:[wW]{3,4}(?![wW])(?:\s*(?i:dot)\s*|\.\s+)((?i:[a-z0-9-]+)\s+)?|[wW]{4}d)"
     r"((?i:[a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:" + _EMAIL_TLDS_ALL + r"))\b")
-_NOT_DOMAIN_WORDS = frozenset("the a an this that my your our its his her their and or of".split())
+_NOT_DOMAIN_WORDS = _DETERMINERS | {"and", "or", "of"}
 _RE_AFTER_AT = re.compile(r"(?i)\bat\s+$")
 _RE_CLAUSE_GOES_ON = re.compile(
     r"(?i)\s*($|[.,!?;:)\]\"'”’§]|(for|to|and|or|if|when|so|but|please|today|"
-    r"tomorrow|now|instead|too|as|with|from)\b)")
+    r"tomorrow|now|instead|too|as|with|from|slash|forward\s+slash|colon)\b)")
+# A scheme, port or path said with an address: "https colon slash slash
+# github.com", "localhost colon 8080", "github.com slash ronb1964". Parakeet
+# writes these words as said. A path part is one word, and a host comes
+# before it, so "and slash or" stays words.
+_HOST_NAME = (r"(?:localhost|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)*\.(?:"
+              + _EMAIL_TLDS_ALL + r"))\b")
+_HOST = r"(?<![\w.@-])" + _HOST_NAME
+_SLASH = r"\s+(?i:(?:forward\s+)?slash)\s+"
+_RE_SPOKEN_SCHEME = re.compile(r"(?<![\w'’])((?i:https?))\s+(?i:colon)" + _SLASH
+                               + r"(?i:(?:forward\s+)?slash)\s+(?=" + _HOST_NAME + ")")
+_RE_SPOKEN_PORT = re.compile("(" + _HOST + r")\s+(?i:colon)\s+(\d{2,5})\b")
+_RE_SPOKEN_PATH = re.compile("(" + _HOST + r"(?::\d+)?(?:/[\w.-]+)*)((?:" + _SLASH
+                             + r"[\w-]+(?:\.[\w-]+)*)+)")
+_RE_SAID_SLASH = re.compile(_SLASH)
 
 
 def _join_spoken_web(text: str) -> str:
     """Spoken dots in *text*'s addresses written as dots ("gmail dot com"),
-    then a half-joined "www" joined to the address after it."""
+    a half-joined "www" joined to the address after it, then a spoken
+    scheme, port and path ("https://", ":8080", "/downloads")."""
     text = _RE_SPOKEN_DOT_DOMAIN.sub(_join_spoken_dots, text)
-    return _RE_WWW_HALF_JOINED.sub(_join_www, text)
+    text = _RE_WWW_HALF_JOINED.sub(_join_www, text)
+    text = _RE_SPOKEN_SCHEME.sub(lambda m: m.group(1).lower() + "://", text)
+    text = _RE_SPOKEN_PORT.sub(r"\1:\2", text)
+    return _RE_SPOKEN_PATH.sub(lambda m: m.group(1) + _RE_SAID_SLASH.sub("/", m.group(2)), text)
 
 
 def _join_www(m):
@@ -768,26 +790,28 @@ def _join_email(m):
     """"ron at example.de" -> "ron@example.de", unless "ron" is an ordinary word.
     Lower case, as addresses are written: Parakeet capitalizes names ("John")."""
     name, domain = m.groups()
-    return _email_or_said(m.group(0), name, domain)
+    return _email_or_said(m, name, domain)
 
 
 def _join_spaced_email(m):
     """"ron at gmail. com" -> "ron@gmail.com", unless "ron" is an ordinary word."""
     name, domain, tld = m.groups()
-    return _email_or_said(m.group(0), name, f"{domain}.{tld}")
+    return _email_or_said(m, name, f"{domain}.{tld}")
 
 
-def _email_or_said(said, name, domain):
-    """*said*, "name at domain", as the email it says: the name with its
+def _email_or_said(m, name, domain):
+    """*m*, "name at domain", as the email it says: the name with its
     spoken marks written out (_spoken_name), or only its last word when
-    another word in it is an ordinary one ("put a dot here at ..."); *said*
-    as it was when that word is ordinary too."""
+    another word in it is an ordinary one ("put a dot here at ..."); as it
+    was said when that word is ordinary too, or follows "the", "my" and
+    the like ("the news at bbc.co.uk", "my team at example.com")."""
     head = ""
     if any(word.lower() in _NOT_NAME_WORDS for word in _RE_NAME_MARK.split(name)[:-1]):
         head, _, name = name.rpartition(" ")
         head += " "
-    if name.lower() in _NOT_EMAIL_NAMES:
-        return said
+    before = (m.string[:m.start()] + head).split()
+    if name.lower() in _NOT_EMAIL_NAMES or (before and before[-1].lower() in _DETERMINERS):
+        return m.group(0)
     return head + f"{_spoken_name(name)}@{domain}".lower()
 
 
@@ -810,7 +834,8 @@ _RE_EMAIL_ALONE = re.compile(
 _RE_EMAIL_WRITTEN = re.compile(
     r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\." + _ADDRESS_ENDING)
 _RE_WEB_ALONE = re.compile(
-    r"(?:(?i:https?://))?[\w-]+(?:\.[\w-]+)*\." + _ADDRESS_ENDING + r"(?:/\S*)?")
+    r"(?:(?i:https?://))?(?:(?:localhost|\d{1,3}(?:\.\d{1,3}){3})(?=:\d)"
+    r"|[\w-]+(?:\.[\w-]+)*\." + _ADDRESS_ENDING + r")(?::\d+)?(?:/\S*)?")
 _RE_SPACED_ENDING = re.compile(r"\.\s+((?i:" + _EMAIL_TLDS_SAFE + r"))\b")
 _NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a", "an", "to", "and",
                                         "my", "our"}
@@ -910,6 +935,7 @@ _RE_ADDRESSY = re.compile(
     r'[\w.-]*@'                                                 # email
     r'|https?://'                                               # explicit URL
     r'|www\.'                                                   # www host
+    r'|localhost:\d'                                            # local server
     r'|[\w-]+\.\s*(?:com|org|net|edu|gov|io|dev|co|uk)\b'       # bare domain
     r')',
     re.IGNORECASE
