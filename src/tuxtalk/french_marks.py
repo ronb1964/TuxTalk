@@ -8,7 +8,7 @@ deux points d'avance", "une nouvelle ligne de produits".
 """
 import re
 
-from .said_marks import MarkWords, address_joiner, phrases
+from .said_marks import MarkWords, address_joiner, not_after, phrases
 
 _APOSTROPHE = r"['’]\s*"
 # "tiret bas" (or "tiret du 8") is the underscore, in an address; "sans
@@ -39,8 +39,7 @@ _FR_LITERAL_MARK = (_FR_MARK + rf"|[àa]\s+la\s+ligne|{_FR_UNDERSCORE}|"
 # mot", "mot à mot") "mot" is just the word, and the mark stays a mark.
 _WORDS_BEFORE_A_MOT = (_FR_DETERMINER + "|" + _FR_ADJECTIVE
                        + "|à|a|pour|gros|nouveau|vieux|beau|vrai|dit|simple|deuxième|troisième")
-MOT_ALONE = ("".join(rf"(?<!\b{word} )" for word in _WORDS_BEFORE_A_MOT.split("|"))
-             + r"(?<!-)\bmot")
+MOT_ALONE = not_after(_WORDS_BEFORE_A_MOT) + r"(?<!-)\bmot"
 _RE_FRENCH_LITERAL = re.compile(
     rf"(?:\b(?:literal|littéral),?\s+|{MOT_ALONE}\s+|(\ble\s+mot\s+))"
     rf"({_FR_LITERAL_MARK})\b", re.IGNORECASE)

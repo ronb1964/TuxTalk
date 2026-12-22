@@ -23,7 +23,8 @@ SRC = pathlib.Path(__file__).resolve().parent.parent / "src" / "tuxtalk"
 BRAIN = frozenset({
     "ai_cleanup", "app_commands", "audio_pieces", "audio_windows", "beeps", "chunk_meter",
     "chunk_text", "chunking", "cleanup", "click_match", "click_phrases", "command_phrases",
-    "correction_safety", "custom_commands", "french_marks",
+    "bulgarian_marks", "correction_safety", "custom_commands", "french_marks", "italian_marks",
+    "portuguese_marks", "russian_marks",
     "dictation_keys", "dictation_text", "dictation_worker", "german_commands", "german_edits",
     "hallucinations", "i18n", "indicator_dsp", "key_commands", "language_codes", "logger", "mic_stream",
     "marks_heard_as_names", "mouse_grid_model", "mouse_phrases", "normalize", "parakeet_bias", "resampling", "said_marks",

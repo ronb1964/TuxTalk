@@ -25,6 +25,7 @@ import re
 from .french_marks import MOT_ALONE
 from .logger import setup_logger
 from .normalize import LITERAL_REPLACEMENTS, WOERTLICH
+from .russian_marks import SLOVO
 
 logger = setup_logger(__name__)
 
@@ -50,9 +51,11 @@ US_LETTER_KEYS = dict(zip("abcdefghijklmnopqrstuvwxyz",
 # after them too, which the engine writes as a comma ("literal, press enter").
 _LITERAL = r"(?:literal|the\s+words?)"
 # The words before a command that only say "type it": these go, while "the
-# word" and its German, Spanish and French kin are typed with it. A French
-# engine writes "literal" as "littéral".
-_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|wörtlich|mot),?\s", re.IGNORECASE)
+# word" and its kin in the other languages are typed with it. A French
+# engine writes "literal" as "littéral", an Italian "letterale", a Russian
+# or Bulgarian "литерал".
+_DROPPED_LITERAL = re.compile(r"(?:literal|littéral|letterale|литерал|wörtlich|mot),?\s",
+                              re.IGNORECASE)
 # With German on, either language's word for it does, before either's
 # command: "literal Enter drücken" asked for the words as surely. "wörtlich"
 # mid-sentence may be the everyday word ("Ich meine das wörtlich Enter
@@ -83,27 +86,54 @@ _GERMAN_TRAILING = (
     re.compile(_GERMAN_LEAD + r"drück(?:e|en)?,?\s+(?:die\s+)?" + _GERMAN_KEY
                + r"[\s.!?,]*$", re.IGNORECASE),
 )
+
+
+def _said_key(literal: str, verbs: str, before_key: str, keys: str) -> re.Pattern:
+    """A language's command at the end: one of its *verbs*, maybe
+    *before_key* ("la tecla"), one of its *keys*; *literal* is the words
+    that keep it words."""
+    return re.compile(rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{literal},?\s+)?"
+                      rf"(?:{verbs}),?\s+(?:(?:{before_key})\s+)?(?P<key>{keys})[\s.!?,]*$",
+                      re.IGNORECASE)
+
+
 # Spanish: "pulsa intro", "presiona enter", "pulsa la tecla tabulador".
 _SPANISH_LITERAL = r"(?:literal|the\s+words?|la\s+palabra|las\s+palabras)"
-_SPANISH_TRAILING = re.compile(
-    rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_SPANISH_LITERAL},?\s+)?"
-    r"(?:pulsa|presiona|pulsar|presionar|dale\s+a),?\s+(?:la\s+tecla\s+)?"
-    r"(?P<key>intro|enter|tabulador|tab)[\s.!?,]*$",
-    re.IGNORECASE)
+_SPANISH_TRAILING = _said_key(_SPANISH_LITERAL, r"pulsa|presiona|pulsar|presionar|dale\s+a",
+                              r"la\s+tecla", r"intro|enter|tabulador|tab")
 # French: "appuie sur entrée", "appuyez sur la touche tabulation".
 _FRENCH_LITERAL = rf"(?:literal|littéral|the\s+words?|le\s+mot|les\s+mots|{MOT_ALONE})"
-_FRENCH_TRAILING = re.compile(
-    rf"(?P<lead>^|[\s,;:.!?]+)(?P<literal>{_FRENCH_LITERAL},?\s+)?"
-    r"(?:appuie|appuyez|appuyer|tape|tapez),?\s+(?:sur\s+)?(?:la\s+touche\s+)?"
-    r"(?P<key>entrée|entrer|enter|tabulation|tab)[\s.!?,]*$",
-    re.IGNORECASE)
+_FRENCH_TRAILING = _said_key(_FRENCH_LITERAL, r"appuie|appuyez|appuyer|tape|tapez",
+                             r"sur\s+la\s+touche|sur|la\s+touche",
+                             r"entrée|entrer|enter|tabulation|tab")
+# Italian: "premi invio", "premi il tasto tab".
+_ITALIAN_LITERAL = r"(?:literal|letterale|the\s+words?|la\s+parola|le\s+parole)"
+_ITALIAN_TRAILING = _said_key(_ITALIAN_LITERAL, r"premi|premere|schiaccia",
+                              r"(?:il\s+)?tasto", r"invio|enter|tabulazione|tab")
+# Brazilian Portuguese: "aperte enter", "pressione a tecla tab".
+_PORTUGUESE_LITERAL = r"(?:literal|the\s+words?|a\s+palavra|as\s+palavras)"
+_PORTUGUESE_TRAILING = _said_key(_PORTUGUESE_LITERAL,
+                                 r"aperte|aperta|apertar|pressione|pressiona|tecle",
+                                 r"(?:a\s+)?tecla|o", r"enter|tab")
+# Bulgarian: "натисни ентър", "натиснете клавиша таб".
+_BULGARIAN_LITERAL = r"(?:literal|литерал|the\s+words?|думата|думите)"
+_BULGARIAN_TRAILING = _said_key(_BULGARIAN_LITERAL, r"натисни|натиснете", r"клавиша|бутона",
+                                r"ентър|enter|таб|tab")
+# Russian: "нажми ввод", "нажми на энтер", "нажмите клавишу таб".
+_RUSSIAN_LITERAL = rf"(?:literal|литерал|the\s+words?|{SLOVO}|слова)"
+_RUSSIAN_TRAILING = _said_key(_RUSSIAN_LITERAL, r"нажми|нажмите|жми", r"(?:на\s+)?клавишу|на",
+                              r"ввод|энтер|ентер|enter|таб|tab")
 # Each language's patterns, its own first; English is understood in every one.
 _TRAILING = _english_trailing(_LITERAL)
 _TRAILING_BY_LANGUAGE = {"en": (_TRAILING,),
                          "de": (*_GERMAN_TRAILING, _english_trailing(_GERMAN_LITERAL)),
                          "es": (_SPANISH_TRAILING, _english_trailing(_SPANISH_LITERAL)),
-                         "fr": (_FRENCH_TRAILING, _english_trailing(_FRENCH_LITERAL))}
-_TAB_NAMES = frozenset({"tab", "tabulator", "tabulador", "tabulation"})
+                         "fr": (_FRENCH_TRAILING, _english_trailing(_FRENCH_LITERAL)),
+                         "it": (_ITALIAN_TRAILING, _english_trailing(_ITALIAN_LITERAL)),
+                         "pt": (_PORTUGUESE_TRAILING, _english_trailing(_PORTUGUESE_LITERAL)),
+                         "bg": (_BULGARIAN_TRAILING, _english_trailing(_BULGARIAN_LITERAL)),
+                         "ru": (_RUSSIAN_TRAILING, _english_trailing(_RUSSIAN_LITERAL))}
+_TAB_NAMES = frozenset({"tab", "tabulator", "tabulador", "tabulation", "tabulazione", "таб"})
 _WOERTLICH_BEFORE = re.compile(r"\bwörtlich\s*$", re.IGNORECASE)
 # An English "press tab" left as words: normalize makes one mid-sentence a Tab.
 _PRESS_TAB_AT_END = re.compile(r"\bpress,?\s+tab\b(?=[\s.!?,]*$)", re.IGNORECASE)
@@ -168,14 +198,31 @@ _SPANISH_UNFINISHED = _UNFINISHED | {"y", "pero", "porque", "que", "el", "la", "
 # or "une" ("J'en veux une."), nor "son" or "ton", which are also nouns.
 _FRENCH_UNFINISHED = (_UNFINISHED - _ENGLISH_ONLY) | {
     "et", "parce", "que", "le", "la", "les", "des", "du", "mon", "notre", "votre", "euh", "heu"}
+# Italian's. Not "perché" ("Perché?"), "una" ("Ne voglio una.") or "mio"
+# ("È mio."), nor "i", which is English's "I" lower-cased ("So do I").
+_ITALIAN_UNFINISHED = _UNFINISHED | {"e", "ma", "il", "lo", "la", "gli", "un", "di", "del",
+                                     "della", "ehm"}
+# Portuguese's. Not "um", "uma" ("Quero uma.") or "meu" ("Esse é meu."),
+# nor "ou", for Spanish's "o"'s reason.
+_PORTUGUESE_UNFINISHED = (_UNFINISHED - _ENGLISH_ONLY) | {
+    "e", "mas", "porque", "que", "o", "a", "os", "as", "de", "do", "da"}
+# Bulgarian's and Russian's: their own words can't be English ones. Not
+# those that ask or answer alone: "Ами ако?", "Аз съм за.", "А что?", "А
+# если?".
+_BULGARIAN_UNFINISHED = _UNFINISHED | {"и", "но", "защото", "че", "на", "от", "в", "с", "ъъ",
+                                       "ъм"}
+_RUSSIAN_UNFINISHED = _UNFINISHED | {"и", "но", "а", "чтобы", "в", "на", "с", "к", "по", "из",
+                                     "для", "эм", "ээ"}
 _UNFINISHED_BY_LANGUAGE = {"de": _GERMAN_UNFINISHED, "es": _SPANISH_UNFINISHED,
-                           "fr": _FRENCH_UNFINISHED}
+                           "fr": _FRENCH_UNFINISHED, "it": _ITALIAN_UNFINISHED,
+                           "pt": _PORTUGUESE_UNFINISHED, "bg": _BULGARIAN_UNFINISHED,
+                           "ru": _RUSSIAN_UNFINISHED}
 
 
 def ends_unfinished(text: str, lang: str = "en") -> str:
     """The word a cut-off dictation ends on ("and"), or "" when it looks
-    whole; with *lang* "de", "es" or "fr" that language's words count too
-    ("und", "y", "et")."""
+    whole; with *lang* another command language ("de", "es", "ru"), that
+    language's words count too ("und", "y", "и")."""
     words = text.split()
     if not words:
         return ""

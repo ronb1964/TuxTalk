@@ -5,8 +5,12 @@ line-break marker, and the result gets tidy punctuation, spacing and capitals.
 import re
 
 from . import said_marks
+from .bulgarian_marks import BULGARIAN
 from .french_marks import FRENCH
+from .italian_marks import ITALIAN
 from .marks_heard_as_names import marks_heard_as_names
+from .portuguese_marks import PORTUGUESE
+from .russian_marks import RUSSIAN
 from .spanish_marks import SPANISH
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
 from .undo import GERMAN_NUMBER_PATTERN
@@ -510,8 +514,15 @@ _GERMAN_MARKS = [
 ]
 
 
-# --- Spanish and French, when voice commands are said in one (said_marks) ---
-SAID_MARKS = {"es": SPANISH, "fr": FRENCH}
+# --- Spanish, French and the other first tries, when voice commands are
+#     said in one (said_marks) ---
+SAID_MARKS = {"es": SPANISH, "fr": FRENCH, "it": ITALIAN, "pt": PORTUGUESE, "bg": BULGARIAN,
+              "ru": RUSSIAN}
+# The quotes each of these writes, a mark after a closing one staying where
+# it was said: Bulgarian's „…“, Russian's «…», Italian's and Portuguese's “…”.
+_OWN_QUOTES = {lang: str.maketrans("\u201c\u201d", quotes) for lang, quotes in
+               (("it", "\u201c\u201d"), ("pt", "\u201c\u201d"), ("bg", "\u201e\u201c"),
+                ("ru", "\u00ab\u00bb"))}
 # An opening ¿ or ¡ takes the word after it, which starts its sentence.
 _RE_SPANISH_OPENER = re.compile(r"([¿¡])[\s,]*([^\W\d_]?)")
 
@@ -652,7 +663,7 @@ def _mark_inside_quote(m: re.Match) -> str:
 _EMAIL_TLDS_SAFE = "com|org|net|edu|gov|io"
 _EMAIL_TLDS_ALL = (_EMAIL_TLDS_SAFE + "|co|uk|ca|de|fr|us|au|jp|cn|in|br|mx|ru|kr|es|it|nl|se|"
                    "no|fi|pl|cz|hu|ro|gr|pt|ie|nz|za|ae|il|tr|th|vn|ph|id|my|sg|hk|tw|"
-                   "ar|cl|pe|info|dev|be|ch|eu")
+                   "ar|cl|pe|info|dev|be|ch|eu|bg")
 # A name may be said with its marks between two of its words: "john dot doe",
 # "jane underscore smith", "john no space doe" (as in Dragon). The speech
 # model writes "no space" as one word as often ("Nospace", "no-space"), so
@@ -1032,11 +1043,19 @@ _GREETINGS = {
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
     "de": (r"liebe[rs]?|hallo|hi|hey|sehr\s+geehrte[rs]?|guten\s+(?:tag|morgen|abend)",
            rf"{_DE_NEW_LINE}|{_DE_NEW_PARAGRAPH}|{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
-    # Spanish and French breaks are English words by then (_said_as_english).
+    # The said-mark languages' breaks are English words by then (_said_as_english).
     "es": (r"hola|querid[oa]s?|estimad[oa]s?|buen(?:os|as)\s+(?:d[ií]as|tardes|noches)",
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
     "fr": (r"bonjour|bonsoir|salut|coucou|cher|chère|chers|chères|madame|monsieur",
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "it": (r"ciao|car[oaie]|gentile|gentili|egregi[oa]|buongiorno|buonasera|salve",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "pt": (r"ol[áa]|oi|querid[oa]s?|prezad[oa]s?|car[oa]s?|bom\s+dia|boa\s+(?:tarde|noite)",
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "bg": (r"здравей(?:те)?|здрасти|скъп(?:а|и|ия)|уважаем(?:а|и|ия)|добро\s+утро|"
+           r"добър\s+(?:ден|вечер)", rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+    "ru": (r"привет|здравствуй(?:те)?|дорог(?:ой|ая|ие)|уважаем(?:ый|ая|ые)|"
+           r"добр(?:ый\s+(?:день|вечер)|ое\s+утро)", rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
 }
 
 
@@ -1216,9 +1235,9 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     honoured *here* as well as in append_auto_punct: this pass ends every
     line with a full stop and runs first, so otherwise unchecking the
     preference would do nothing.
-    *lang* is the command language, "de" adding the German mark words, "es"
-    and "fr" the Spanish and French ones (_said_as_english), French also its
-    spacing and quotes.
+    *lang* is the command language, "de" adding the German mark words, "es",
+    "fr", "it", "pt", "bg" and "ru" their own (_said_as_english), French
+    also its spacing and quotes, the last four their quotes (_OWN_QUOTES).
     *uncapitalise*, given the word after a said comma that took the engine's
     period, answers what it becomes (_uncapitalise_after_restored).
     *quote_open*: an earlier Type at pause phrase opened a quotation, so an
@@ -1259,6 +1278,8 @@ def normalize_text(text: str, auto_period: bool = True, lang: str = "en",
     text = _finish_addresses(text)
     if lang == "fr":
         return _french_typography(text)
+    if lang in _OWN_QUOTES:
+        return text.translate(_OWN_QUOTES[lang])
     return _RE_PUNCT_OUTSIDE_QUOTE.sub(_mark_inside_quote, text)
 
 

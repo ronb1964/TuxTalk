@@ -1,6 +1,7 @@
 """
 Marks and line breaks said in a command language that normalize reads as
-English (Spanish, French): each language's module lists its phrases in a
+English (Spanish, French, Italian, Portuguese, Bulgarian, Russian): each
+language's module lists its phrases in a
 MarkWords, and these turn them into the English command words, so the
 English rules do the rest (the engine's pause marks, spacing, quotes).
 First the cases where the word is just a word ("una coma", "un point de
@@ -65,6 +66,12 @@ def give_back(held: str) -> str:
     return held.translate(_GIVEN_BACK)
 
 
+def not_after(words: str) -> str:
+    """A lookbehind that fails after any of *words* ("un|le|à"), each one
+    on its own, as Python's lookbehind takes one length at a time."""
+    return "".join(rf"(?<!\b{word} )" for word in words.split("|"))
+
+
 def phrases(pairs) -> tuple:
     """(said, English) pairs as (pattern, English) pairs, each said phrase a
     whole word or words, any case."""
@@ -72,12 +79,13 @@ def phrases(pairs) -> tuple:
                  for said, english in pairs)
 
 
-# French and Spanish articles, before a "point" or "punto" that isn't a dot.
-_ARTICLE = r"(?:le|la|les|un|une|au|du|ce|el|los|las|una|del|al)"
+# Articles, before a "point", "punto" or "ponto" that isn't a dot ("un
+# punto info", "il punto com").
+_ARTICLE = r"(?:le|la|les|un|une|au|du|ce|el|los|las|una|del|al|il|lo|o|um|uma|do|da)"
 
 
 def address_joiner(at: str, dot: str, name_marks: dict[str, str], not_names: str,
-                   endings: str, end_only: str) -> Callable[[str], str]:
+                   endings: str, end_only: str = "(?!)") -> Callable[[str], str]:
     """What writes a language's spoken addresses: "name *at* host *dot*
     ending" is name@host.ending, and "host *dot* ending" host.ending; a
     name may be words joined by the spoken *name_marks* (a mark: the
@@ -87,7 +95,8 @@ def address_joiner(at: str, dot: str, name_marks: dict[str, str], not_names: str
     Each of *endings* must be one the English rules know as one
     (normalize._EMAIL_TLDS_ALL), or the address is taken apart again after.
     *end_only* is an ending that is also an everyday word ("es", "is"):
-    without *at*, it ends an address only at the end of what's said. An
+    without *at*, it ends an address only at the end of what's said (by
+    default none, "(?!)" never matching). An
     article is no host: "le point info du jour" is a French office phrase."""
     marks = "|".join(name_marks.values())
     address = re.compile(rf"\b(?!(?:{not_names})\s+(?:{marks})\s)"
