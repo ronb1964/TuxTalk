@@ -49,11 +49,13 @@ def git(*args) -> str:
 
 def new_name(folder: str, name: str) -> str:
     """*name* in *folder*: without the folder's prefix (garden_beds -> beds)
-    unless that leaves no name or one of Python's own modules."""
+    unless that leaves no name, one of Python's own modules, or the name of
+    something the folder already holds (a folder of pages beside the code)."""
     short = name.removeprefix(folder + "_")
     if short == name or not short.isidentifier() or keyword.iskeyword(short):
         return name
-    return name if short in sys.stdlib_module_names else short
+    taken = short in sys.stdlib_module_names or os.path.exists(f"{SRC}/{folder}/{short}")
+    return name if taken else short
 
 
 def plan(folder: str, names: list, tests: bool) -> list:

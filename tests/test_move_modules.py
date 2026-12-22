@@ -217,6 +217,15 @@ def test_a_module_loses_its_folder_s_prefix_unless_python_has_that_name(folder, 
     assert move_modules.new_name(folder, name) == becomes
 
 
+def test_a_module_keeps_its_prefix_beside_a_folder_of_that_name(tmp_path, monkeypatch):
+    """garden/beds/ holding the beds' data: garden_beds.py beside it as
+    beds.py would hide it from import and confuse every reader."""
+    (tmp_path / "src/tuxtalk/garden/beds").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path)
+    assert move_modules.new_name("garden", "garden_beds") == "garden_beds"
+    assert move_modules.new_name("garden", "garden_paths") == "paths"
+
+
 def test_a_test_that_names_another_module_s_file_can_still_move():
     """garden_beds.__file__ is where that module is, from any folder."""
     assert move_modules.finds_files_from_its_place("HERE = __file__\n")
