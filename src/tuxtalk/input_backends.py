@@ -13,7 +13,7 @@ opening the keyboards, so the user needn't be in the "input" group.
 """
 import os
 
-from . import service_signals
+from . import service_signals, service_tick
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -92,7 +92,6 @@ class PortalInputBackend(InputBackend):
             service_signals.stop_requested.set()
 
     def _tick(self):
-        from . import service_tick
         service_tick.tick(self.cfg, self._svc)
         return True  # keep the GLib timer running
 
@@ -103,7 +102,7 @@ class PortalInputBackend(InputBackend):
         import gi
         gi.require_version("Gio", "2.0")
         from gi.repository import Gio, GLib
-        from . import portal_common as pc, service_tick
+        from . import portal_common as pc
 
         bus = pc.session_bus()
         loop = GLib.MainLoop()

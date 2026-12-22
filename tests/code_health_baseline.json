@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 815,
+  "import_inside": 812,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -25,9 +25,6 @@
   "commands/voice_edit_rules.py::mechanical_edit": {
    "decisions": 18
   },
-  "output_backends.py::LibeiOutputBackend._run_handshake": {
-   "lines": 104
-  },
   "install/rename_migration.py::adopt_old_install": {
    "decisions": 17
   },
@@ -36,6 +33,9 @@
   },
   "install/rename_migration.py::repin_launchers": {
    "decisions": 19
+  },
+  "output_backends.py::LibeiOutputBackend._run_handshake": {
+   "lines": 104
   },
   "shortcuts/kwin_hotkeys.py::_app_shortcut_clashes": {
    "decisions": 19

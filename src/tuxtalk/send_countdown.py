@@ -39,7 +39,7 @@ onto the dictation.
 """
 import threading
 
-from . import focused_window, virtual_keyboard
+from . import focused_window, keyboard_output, modifier_hotkeys, virtual_keyboard
 from tuxtalk.text import sentence_fit
 from . import live_settings as live
 from .i18n import tr
@@ -603,7 +603,6 @@ def give_back_space() -> None:
     (as far as TuxTalk can tell: modifier_hotkeys.shortcut_keys_down), the
     space stays owed, for the key's release or the next dictation."""
     global _owed
-    from . import keyboard_output, modifier_hotkeys
     if modifier_hotkeys.shortcut_keys_down():       # asks the keyboards: not under the lock
         return
     with _send_lock:
@@ -630,7 +629,6 @@ def _refuse_unless_alone() -> None:
     with TuxTalk's keyboard held, so it waits on nothing: a pause here would
     let a window switch slip in after the window check. The keyboards are
     read outside _send_lock."""
-    from . import modifier_hotkeys
     if modifier_hotkeys.shortcut_keys_maybe_down() or _press_down():
         logger.info("Space not typed yet: Alt, Ctrl, Super or a dictation key is down")
         raise virtual_keyboard.GaveUp("keys_down")
