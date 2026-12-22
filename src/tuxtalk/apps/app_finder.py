@@ -50,7 +50,7 @@ def _desktop_app_info():
 
 DesktopAppInfo = _desktop_app_info()
 
-# Chosen with tests/test_app_finder.py's respellings ("console" for Konsole and
+# Chosen with tests/apps/test_app_finder.py's respellings ("console" for Konsole and
 # "fierfox" for Firefox both score 0.86) against a wrong one that must not open
 # anything ("fierfox zz" scores 0.75).
 CLOSE_ENOUGH = 0.8
