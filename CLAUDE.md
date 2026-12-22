@@ -21,7 +21,7 @@ worktrees and notes that name it still work; don't delete the link.
 ## WHERE THINGS ARE
 
 - `src/tuxtalk/`: the app (its own README.md maps the modules)
-- `src/tuxtalk/help/`: Help's words, a plain text file a page (help_text.py
+- `src/tuxtalk/help/pages/`: Help's words, a plain text file a page (help_text.py
   fills in the keys and install-specific parts); a new page is a new file.
   `examples.toml` holds Help's "you say → you get" examples, each one run
   through the real text path by tests/test_help_examples.py: a new feature
@@ -149,7 +149,7 @@ check the change against this list:
   Catch the errors that can happen there, by name: the gate counts every
   catch-all (`except Exception`), and the total may only go down.
 - **Every change updates what users read in the same commit**: Help
-  (`src/tuxtalk/help/*.txt`, a file a page), the Voice Commands list (`commands_reference.py`, in
+  (`src/tuxtalk/help/pages/*.txt`, a file a page), the Voice Commands list (`commands_reference.py`, in
   English and German), tooltips, the README, the website (`docs/*.html`)
   and CHANGELOG's [Unreleased]. The commit message names them in a line
   `Docs: CHANGELOG.md, writing.txt, ...`, or says `Docs: none, <why>` for

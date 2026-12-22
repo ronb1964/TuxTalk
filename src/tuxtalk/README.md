@@ -44,7 +44,7 @@ is for.
   `commands_reference.py` (the table Help shows), and one file per kind of
   command (`apps/open_app.py`, `window_actions.py`, `desktop_actions.py`,
   `web_commands.py`, `pointer/mouse_grid.py`, `voice_edit.py` and others).
-- **Help:** `help_dialog.py`, with `help/*.txt` (what it says, a file a
+- **Help:** `help_dialog.py`, with `help/pages/*.txt` (what it says, a file a
   page, in other languages from `translations/help/`, a paragraph at a time,
   `help_outline.translated`), `help_text.py` (fills them in for this
   computer), `help_pages.py`
@@ -53,7 +53,7 @@ is for.
   its keys, both shared with Preferences' search), and
   `problem_report_window.py` (Report a Problem).
 - **Show me tours:** `tours.py` (a feature practised in a small window, its
-  steps in `help/tours.txt`), with `whats_new.py` (the window after an
+  steps in `help/pages/tours.txt`), with `whats_new.py` (the window after an
   update, a button to try each new thing).
 - **Other languages:** `i18n.py` (`tr()`: a text's translation from
   `translations/*.po`, read as they are, or the English as written;

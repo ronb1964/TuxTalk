@@ -138,7 +138,7 @@ Code reviews read code, not prose; this is its own step, BEFORE the build.
 
 1. After Step 1b, before asking to build: a reviewer (a subagent, read-only)
    reads IN FULL every text a user sees and checks each claim against the
-   code: Help (`src/tuxtalk/help/*.txt`, every page), the Voice Commands lists
+   code: Help (`src/tuxtalk/help/pages/*.txt`, every page), the Voice Commands lists
    (`commands_reference.py`), every Preferences and first-run label and
    tooltip the release touched, the README (all of it, not only "New in"),
    the website (`docs/*.html`, comparison and privacy pages included), the

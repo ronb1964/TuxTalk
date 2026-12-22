@@ -8,7 +8,7 @@ windows show it. They follow the desktop's language, and show English for a
 text with no translation, or with one marked `fuzzy`.
 
 Help's pages have files of their own, `help/fr.po` and so on: an entry for
-each heading and paragraph of `../help/*.txt`. A paragraph whose English
+each heading and paragraph of `../help/pages/*.txt`. A paragraph whose English
 changes shows in English until it's translated again; the rest of the page
 stays translated.
 
