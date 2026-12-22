@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from tuxtalk import help_text, recommend, word_cases
+from tuxtalk import help_text, languages, word_cases
 from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
@@ -47,7 +47,7 @@ def test_every_example_types_what_help_says(example, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
     # Help's examples are English unless they say otherwise, whatever the
     # desktop's language (it's the usual dictation language when none is set).
-    monkeypatch.setattr(recommend, "system_language", lambda env=None: "en")
+    monkeypatch.setattr(languages, "system_language", lambda env=None: "en")
     typed, key = _typed(example)
     assert typed == example["get"]
     assert key == example.get("press", "").upper()

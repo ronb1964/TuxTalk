@@ -12,6 +12,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+from . import languages, recommend
 from .i18n import tr
 from .prefs_tab import Tab, dropdown, setting, tip_label
 from .settings_schema import COMMAND_LANGUAGES
@@ -64,13 +65,12 @@ def language_summary(config):
     """The language part of the setup line: "English", "English and
     Spanish", or "detects the language"."""
     from . import language_limit
-    from .recommend import language_name
     choice = language_choice(config)
     if choice == "auto":
         return tr("detects the language")
     if choice == SEVERAL_LANGUAGES:
         return language_limit.describe(language_limit.parse(config.get("auto_languages", "")))
-    return language_name(choice)
+    return languages.language_name(choice)
 
 
 class LanguageRow(Tab):
@@ -123,7 +123,6 @@ class LanguageRow(Tab):
         Two or more languages is there with Parakeet too: it picks the language
         itself, but keeps to the ticked languages' alphabets, so someone who
         speaks English and Russian ticks both to keep Russian letters."""
-        from . import recommend
         self.filling = True
         try:
             self.combo.remove_all()
@@ -132,12 +131,12 @@ class LanguageRow(Tab):
             # speak two never saw it (issue #71).
             self.combo.append(SEVERAL_LANGUAGES,
                               several_languages_label(self.config.get("auto_languages", "")))
-            for code, _name in recommend.LANGUAGES:
-                self.combo.append(code, recommend.language_label(code))
+            for code, _name in languages.LANGUAGES:
+                self.combo.append(code, languages.language_label(code))
             if not self.combo.set_active_id(self.choice):
                 # A hand-edited code the list doesn't have: show it rather than
                 # pretend it's another language.
-                self.combo.append(self.choice, recommend.language_label(self.choice))
+                self.combo.append(self.choice, languages.language_label(self.choice))
                 self.combo.set_active_id(self.choice)
         finally:
             self.filling = False
@@ -239,7 +238,6 @@ class LanguageRow(Tab):
 
     def _fill_language_window(self, box, chosen):
         """The Two or More Languages window's text and ticks, in *box*: {code: tick}."""
-        from . import recommend
 
         def wrapped(markup):
             label = Gtk.Label(xalign=0)
@@ -263,9 +261,9 @@ class LanguageRow(Tab):
         # Three columns, in the pickers' order, each with its own name for itself.
         checks = {}
         table = Gtk.Grid(column_spacing=18, row_spacing=2)
-        per_column = -(-len(recommend.LANGUAGES) // 3)
-        for i, (code, _name) in enumerate(recommend.LANGUAGES):
-            check = Gtk.CheckButton(label=recommend.language_label(code))
+        per_column = -(-len(languages.LANGUAGES) // 3)
+        for i, (code, _name) in enumerate(languages.LANGUAGES):
+            check = Gtk.CheckButton(label=languages.language_label(code))
             check.set_active(code in chosen)
             checks[code] = check
             table.attach(check, i // per_column, i % per_column, 1, 1)

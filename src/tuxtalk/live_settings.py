@@ -6,7 +6,7 @@ import os
 import threading
 
 from . import config as config_module
-from . import desktop_detect
+from . import desktop_detect, languages
 from .config import load_custom_commands
 from .i18n import tr
 from .logger import redact_text, setup_logger
@@ -171,8 +171,7 @@ def apply(cfg, start_ai=True):
         numbers_mode = "small_as_words" if cfg.numbers_small_as_words else "all"
     else:
         numbers_mode = None
-    from .recommend import effective_language
-    numbers_language = effective_language(cfg)
+    numbers_language = languages.effective_language(cfg)
     command_language = cfg.command_language
     ai_corrections = bool(cfg.ai_corrections)
     voice_editing = bool(cfg.voice_editing)

@@ -24,12 +24,12 @@ same settings, for the text rules that depend on it (capitals, "um") and
 Parakeet's alphabets. Whisper says which one it heard (Heard), and that
 is used instead where it does.
 """
-from . import recommend
+from . import languages
 from .i18n import tr
 from .language_codes import locale_language
+from .languages import LANGUAGES
 from .logger import setup_logger
 from .plain_words import listed
-from .recommend import LANGUAGES
 
 logger = setup_logger(__name__)
 
@@ -61,21 +61,21 @@ def dictated(cfg) -> tuple[str, ...]:
     """The languages *cfg* dictates in, for the setup recommended
     (recommend.recommend): a language picked by hand, else those ticked
     under Two or more languages, else the usual one
-    (recommend.effective_language)."""
+    (languages.effective_language)."""
     if getattr(cfg, "language_mode", "auto") == "manual" and getattr(cfg, "language", ""):
         return (cfg.language,)
-    return parse(getattr(cfg, "auto_languages", "")) or (recommend.effective_language(cfg),)
+    return parse(getattr(cfg, "auto_languages", "")) or (languages.effective_language(cfg),)
 
 
 def possible_languages(cfg, language) -> frozenset[str]:
     """The languages ("en", "de") a dictation by *cfg* may be in: *language*,
     its own (None or "": auto-detect's), else *cfg*'s auto-detect list, else
-    the usual one (recommend.effective_language). The engine may still hear
+    the usual one (languages.effective_language). The engine may still hear
     another language when nothing limits it (Parakeet, Whisper with no
     list); the usual one is the best guess there, as for the capitals."""
     from .sentence_fit import dictation_languages
     return frozenset(dictation_languages(language, parse(getattr(cfg, "auto_languages", "")),
-                                         recommend.effective_language(cfg)))
+                                         languages.effective_language(cfg)))
 
 
 class Heard(str):
@@ -128,7 +128,7 @@ def describe(codes, limit=3):
     "English, Spanish and French", or "English, Spanish, French and 2 more"."""
     if not codes:
         return tr("Any language")
-    names = [recommend.language_name(c) for c in codes]
+    names = [languages.language_name(c) for c in codes]
     if len(names) <= limit:
         return listed(names)
     return tr("{languages} and {count} more").format(languages=", ".join(names[:limit]),

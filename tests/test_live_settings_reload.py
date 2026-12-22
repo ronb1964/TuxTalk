@@ -18,7 +18,7 @@ import dis
 
 import pytest
 
-from tuxtalk import ai_download, config, hotkey_keys, recommend, service_tick
+from tuxtalk import ai_download, config, hotkey_keys, languages, service_tick
 from tuxtalk import live_settings as live
 
 
@@ -171,7 +171,7 @@ def test_a_change_in_preferences_is_in_force_after_the_reload(app, monkeypatch,
     # No AI engine starts.
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: False)
     # The numbers' language follows the desktop's until one is picked.
-    monkeypatch.setattr(recommend, "system_language", lambda env=None: "en")
+    monkeypatch.setattr(languages, "system_language", lambda env=None: "en")
     cfg = _settings(swiss_spelling=False)     # its default follows the locale
     live.apply(cfg)
     assert getattr(live, name) != expected

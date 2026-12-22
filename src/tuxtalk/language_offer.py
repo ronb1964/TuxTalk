@@ -27,7 +27,7 @@ from .floating_note import FloatingNote, gtk_if_it_floats
 from .i18n import tr
 from .logger import setup_logger
 from .parakeet_alphabets import ALPHABETS, alphabet_of
-from .recommend import language_name
+from .languages import language_name
 
 logger = setup_logger(__name__)
 

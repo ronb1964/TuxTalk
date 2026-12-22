@@ -16,7 +16,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, GLib
-from . import config, extension_helper, secure_input
+from . import config, extension_helper, languages, secure_input
 from .message_box import show_message
 from .ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
@@ -354,7 +354,7 @@ class WelcomeDialog:
             logger.warning(f"Could not read the settings for the recommendation: {e}")
             cfg = None
         self.hardware = recommend.detect_hardware(cfg)
-        self.initial_language = recommend.system_language()
+        self.initial_language = languages.system_language()
 
         # Writing keystrokes and reading hotkeys both: some systems grant
         # /dev/uinput through a logind ACL but not /dev/input. With a helper

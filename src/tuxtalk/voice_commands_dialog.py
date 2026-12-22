@@ -12,7 +12,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 
-from . import cards, commands_cards, commands_reference, recommend, ui_style, window_fit
+from . import cards, commands_cards, commands_reference, languages, ui_style, window_fit
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import close_on_escape
@@ -60,7 +60,7 @@ INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice co
                      "Enter and Tab; the rest are English only for now. If a word sounds wrong, "
                      "say so in Discussions on TuxTalk's GitHub.")
 INTROS = {"de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH,
-          **{lang: INTRO_FIRST_TRY.format(language=recommend.language_name(lang))
+          **{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang))
              for lang in ("it", "pt", "bg", "ru")}}
 SNIPPETS = tr("<b>Snippets</b>: say a short phrase, get the full text. Add your own in "
               "<b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it "

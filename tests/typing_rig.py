@@ -53,7 +53,7 @@ def fake_desktop(monkeypatch):
     monkeypatch.setattr(atspi_helper, "focused_is_password", lambda *a, **k: False)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)
     monkeypatch.setattr(live, "words", [], raising=False)
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "en")
+    monkeypatch.setattr("tuxtalk.languages.effective_language", lambda cfg: "en")
     return seen
 
 

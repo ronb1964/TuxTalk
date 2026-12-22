@@ -115,7 +115,7 @@ def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
 
 
 def test_german_by_the_usual_language_keeps_its_capital(desktop, monkeypatch):
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "de")
+    monkeypatch.setattr("tuxtalk.languages.effective_language", lambda cfg: "de")
     desktop["around"] = ("der große", "")
     dictate(monkeypatch, "Hund.")
     assert desktop["typed"] == [" Hund. "]
@@ -348,7 +348,7 @@ def test_a_german_word_put_into_german_text_goes_small_set_up_in_english(desktop
 def test_an_english_word_put_into_english_text_goes_small_set_up_in_german(desktop, monkeypatch):
     """Issue #71: a German desktop, auto-detect, and "very" put into an
     English sentence kept German's capital."""
-    monkeypatch.setattr("tuxtalk.recommend.effective_language", lambda cfg: "de")
+    monkeypatch.setattr("tuxtalk.languages.effective_language", lambda cfg: "de")
     desktop["around"] = ("Thank you ", " much for your support.")
     dictate(monkeypatch, "Very.")
     assert desktop["typed"] == ["very"]

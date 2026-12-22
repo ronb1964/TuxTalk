@@ -51,7 +51,8 @@ is for.
   update, a button to try each new thing).
 - **Other languages:** `i18n.py` (`tr()`: a text's translation from
   `translations/*.po`, read as they are, or the English as written), with
-  `language_codes.py` (which language the desktop is in).
+  `language_codes.py` (which language the desktop is in) and `languages.py`
+  (the languages the pickers offer, and the one the user usually dictates in).
 - **What every window shares:** `ui_style.py` (stylesheets, the dropdowns'
   look, the floating labels' painting, the emoji font and the Fold button),
   with `window_fit.py` (each window fitted to the screen, its content

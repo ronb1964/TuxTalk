@@ -82,36 +82,6 @@ def test_large_v3_is_greyed_out_while_the_graphics_card_is_unticked():
     assert {o.model: o for o in r.option_states(["ja"], NVIDIA)}["large-v3"].available
 
 
-@pytest.mark.parametrize("env,code", [
-    ({"LANG": "en_US.UTF-8"}, "en"),
-    ({"LANG": "uk_UA.UTF-8"}, "uk"),
-    ({"LC_ALL": "ja_JP.UTF-8", "LANG": "en_US.UTF-8"}, "ja"),
-    ({"LANG": "C.UTF-8"}, "en"),
-    ({"LANG": "sr_RS@latin"}, "sr"),
-    ({}, "en"),
-    # LANGUAGE (the display language) comes first, as in gettext...
-    ({"LANG": "en_US.UTF-8", "LANGUAGE": "de"}, "de"),
-    ({"LANG": "en_US.UTF-8", "LANGUAGE": "pt_BR:pt:en"}, "pt"),
-    ({"LANG": "en_US.UTF-8", "LANGUAGE": ""}, "en"),
-    # ...except when the locale is C, where gettext ignores it.
-    ({"LC_ALL": "C", "LANGUAGE": "de"}, "en"),
-])
-def test_system_language(env, code):
-    assert r.system_language(env) == code
-
-
-def test_effective_language_order(monkeypatch):
-    monkeypatch.setattr(r, "system_language", lambda env=None: "en")
-    cfg = types.SimpleNamespace(dictation_language="", language_mode="manual", language="ja")
-    assert r.effective_language(cfg) == "ja"           # an old manual choice counts
-    cfg.dictation_language = "en"
-    assert r.effective_language(cfg) == "ja"           # set in Preferences after first run
-    cfg.language_mode = "auto"
-    assert r.effective_language(cfg) == "en"           # otherwise the first-run choice
-    cfg2 = types.SimpleNamespace(dictation_language="", language_mode="auto", language="")
-    assert r.effective_language(cfg2) == "en"          # the system locale
-
-
 def test_presets_have_stable_ids_and_never_coincide():
     for lang in ("en", "ja"):
         for hw in (NVIDIA, AMD, NONE):
@@ -140,8 +110,7 @@ def test_match_preset():
     assert r.match_preset(_cfg("parakeet-v3", "cpu"), ps) == "custom"   # GPU idle: not Recommended
 
 
-def test_differs_from_recommendation(monkeypatch):
-    monkeypatch.setattr(r, "system_language", lambda env=None: "en")
+def test_differs_from_recommendation():
     assert r.differs_from_recommendation(_cfg("parakeet-v3", "vulkan"), ["en"], NVIDIA) is None
     s = r.differs_from_recommendation(_cfg("small", "cpu"), ["en"], NVIDIA)
     assert s is not None and s.model == "parakeet-v3"

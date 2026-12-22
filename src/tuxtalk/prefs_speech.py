@@ -13,7 +13,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import recommend
+from . import languages, recommend
 from .config import Settings
 from .i18n import tr
 from .settings_schema import VALID_MODELS
@@ -62,7 +62,7 @@ def model_setting_warning(model, device, language_mode, language, language_name=
         beyond = recommend.beyond_parakeet(auto_languages) if auto_languages else None
     if beyond:
         lang = (language_name or language) if beyond == language else \
-            recommend.language_name(beyond)
+            languages.language_name(beyond)
         notes.append(tr("Parakeet doesn't understand {language}. It knows English and 24 "
                         "European languages. For {language}, choose one of the Whisper models.")
                      .format(language=lang))
@@ -362,7 +362,7 @@ class SpeechSection(Tab):
         code = self.config.get("language", "")
         message = model_setting_warning(
             model, self.device_combo.get_active_id() or "",
-            self.config.get("language_mode", "auto"), code, recommend.language_name(code),
+            self.config.get("language_mode", "auto"), code, languages.language_name(code),
             language_limit.parse(self.config.get("auto_languages", "")))
         if message:
             # Amber and bold, so it can't be missed.

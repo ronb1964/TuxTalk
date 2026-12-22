@@ -8,7 +8,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import a11y_switch, startup_notices
+from . import a11y_switch, languages, startup_notices
 from .i18n import tr
 from .message_box import show_message
 from .prefs_ai import ai_model
@@ -46,14 +46,13 @@ def swiss_spelling_offered(config, env=None):
     """Whether Swiss German spelling belongs in Preferences: German is the
     computer's language or one the user dictates in, or it's already on."""
     from . import language_limit
-    from .recommend import system_language
     if config.get("swiss_spelling", False):
         return True
-    languages = {system_language(env), config.get("dictation_language", "")}
+    spoken = {languages.system_language(env), config.get("dictation_language", "")}
     if config.get("language_mode", "auto") == "manual":
-        languages.add(config.get("language", ""))
-    languages.update(language_limit.parse(config.get("auto_languages", "")))
-    return "de" in languages
+        spoken.add(config.get("language", ""))
+    spoken.update(language_limit.parse(config.get("auto_languages", "")))
+    return "de" in spoken
 
 
 A11Y_SWITCH_LABEL = tr("Turn on the desktop's accessibility, so dictation fits the text "

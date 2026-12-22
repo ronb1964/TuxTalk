@@ -216,7 +216,7 @@ def dictation_languages(language, auto_languages, usual_language: str) -> set[st
     """The languages a dictation may be in, as "en" or "de": *language*, the
     dictation's own when set; else *auto_languages* (those auto-detect picks
     from); else *usual_language*, the one first run picked or the desktop's
-    (recommend.effective_language)."""
+    (languages.effective_language)."""
     if language:
         return {locale_language(language)}
     if auto_languages:

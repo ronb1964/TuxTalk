@@ -977,14 +977,14 @@ def welcome_screen(monkeypatch):
     work, outside GNOME. *card* (a recommend.Hardware), *language*,
     *typing_ok*, *portaudio* and *gnome* change that. Each screen built is
     closed after the test."""
-    from tuxtalk import recommend, welcome_dialog
+    from tuxtalk import languages, recommend, welcome_dialog
     built = []
 
     nvidia = recommend.Hardware("NVIDIA GeForce RTX 4070 SUPER", True)
 
     def build(card=nvidia, language="en", typing_ok=True, portaudio=True, gnome=False):
         monkeypatch.setattr(recommend, "detect_hardware", lambda cfg=None: card)
-        monkeypatch.setattr(recommend, "system_language", lambda env=None: language)
+        monkeypatch.setattr(languages, "system_language", lambda env=None: language)
         monkeypatch.setattr(welcome_dialog, "check_all_device_permissions",
                             lambda hello: (True, "") if typing_ok else (False, "no access"))
         monkeypatch.setattr(welcome_dialog, "portaudio_installed", lambda: portaudio)

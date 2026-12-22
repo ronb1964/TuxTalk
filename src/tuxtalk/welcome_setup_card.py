@@ -16,6 +16,7 @@ from gi.repository import GLib, Gtk
 from . import language_limit, ui_style
 from . import recommend as rec
 from .i18n import tr
+from .languages import LANGUAGES, language_label, language_name
 from .plain_words import listed
 
 # Beside the language chosen, up to this many more.
@@ -82,8 +83,8 @@ class SetupCard(Gtk.Box):
         row.pack_start(Gtk.Label(label=tr("and")), False, False, 0)
         combo = Gtk.ComboBoxText()
         combo.append("", tr("Pick one…"))
-        for code, _name in rec.LANGUAGES:
-            combo.append(code, rec.language_label(code))
+        for code, _name in LANGUAGES:
+            combo.append(code, language_label(code))
         combo.set_active_id("")
         # "and" alone tells a screen reader nothing.
         combo.get_accessible().set_name(tr("Another language you dictate in"))
@@ -171,11 +172,11 @@ class SetupCard(Gtk.Box):
         # opens in menu mode, on top of the button and the text above it.
         ui_style.apply_dropdown_list_style()
         self.lang_combo = Gtk.ComboBoxText()
-        for code, _name in rec.LANGUAGES:
-            self.lang_combo.append(code, rec.language_label(code))
-        if self.initial_language not in dict(rec.LANGUAGES):
+        for code, _name in LANGUAGES:
+            self.lang_combo.append(code, language_label(code))
+        if self.initial_language not in dict(LANGUAGES):
             self.lang_combo.append(self.initial_language,
-                                   rec.language_label(self.initial_language))
+                                   language_label(self.initial_language))
         self.lang_combo.set_active_id(self.initial_language)
         lang_label.set_mnemonic_widget(self.lang_combo)
         self.lang_combo.connect("changed", lambda *_: self.refresh())
@@ -245,7 +246,7 @@ class SetupCard(Gtk.Box):
         setup, languages = self.setup(), self.languages()
         self.title.set_markup(f"<b>{GLib.markup_escape_text(setup.title)}</b>")
         self.explanation.set_text(setup.explanation)
-        names = listed([rec.language_name(code) for code in languages])
+        names = listed([language_name(code) for code in languages])
         self.for_languages.set_markup(
             tr("For {languages}.").format(languages=f"<b>{GLib.markup_escape_text(names)}</b>"))
         self.download.set_text(setup.download_text)
