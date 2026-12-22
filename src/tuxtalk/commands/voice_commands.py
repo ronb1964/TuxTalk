@@ -8,7 +8,8 @@ import re
 import time
 
 from tuxtalk.audio import beeps
-from tuxtalk import delivery, focused_window, last_dictation, notices
+from tuxtalk import (correction_watch, delivery, focused_window, last_dictation, notices,
+                     remember_note, screen_message, vocabulary)
 from tuxtalk.output import keyboard_output, backends as output_backends, virtual_keyboard
 from . import voice_actions
 from tuxtalk import live_settings as live
@@ -261,7 +262,6 @@ def handle_remember(raw: str, beeps_on: bool) -> bool:
     german = said in _GERMAN_REMEMBER_PHRASES and live.command_language == "de"
     if said not in _REMEMBER_PHRASES and not german:
         return False
-    from tuxtalk import correction_watch, remember_note, screen_message, vocabulary
     saved = remember_note.answer_shown()
     if saved is not None:
         logger.info("Voice command: remember that, the note's answer")

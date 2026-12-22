@@ -23,6 +23,7 @@ import threading
 from dataclasses import dataclass
 from typing import NamedTuple
 
+from . import atspi_helper, focused_window, last_dictation
 from .logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -446,7 +447,6 @@ def corrections_now(message) -> list[Correction] | None:
     last one typed), read from the focused window now; None when it can't
     be told: dictating in another language, the focus in another window,
     an app that doesn't answer, or another dictation typed meanwhile."""
-    from . import atspi_helper, focused_window, last_dictation
     from . import recording_state as rs
     if not dictating_in_english():
         return None
