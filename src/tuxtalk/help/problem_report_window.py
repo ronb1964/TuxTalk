@@ -10,7 +10,7 @@ import urllib.parse
 
 from gi.repository import GLib, Gtk
 
-from tuxtalk import web_links
+from tuxtalk import __version__, desktop_detect, web_links
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui_style import WARNING_AMBER
@@ -29,7 +29,6 @@ _FORM_DISPLAYS = {"wayland": "Wayland", "x11": "X11"}
 def issue_url():
     """The bug form with what TuxTalk knows filled in; the report itself is
     too long for an address, so it's pasted into Log Output."""
-    from tuxtalk import __version__, desktop_detect
     from .problem_report import fact, os_name
     fields = {"template": "bug_report.yml", "version": __version__,
               "distro": fact(os_name)}

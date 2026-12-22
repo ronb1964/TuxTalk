@@ -16,7 +16,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib
 
-from . import vocabulary
+from . import desktop_identity, ui_style, vocabulary
 from .config import ConfigNotLoadedError
 from tuxtalk.service.history import get_entries, preview
 from .i18n import tr
@@ -507,7 +507,6 @@ def main(argv=None):
     import sys
     argv = sys.argv[1:] if argv is None else argv
     try:
-        from . import desktop_identity, ui_style
         desktop_identity.apply()        # TuxTalk's icon on the window
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:

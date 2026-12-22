@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 
+from . import desktop_identity
 from .i18n import tr
 from .logger import setup_logger
 
@@ -213,7 +214,7 @@ def main(argv=None):
     if kind not in EXPLANATIONS:
         return 1
     try:
-        from . import desktop_identity, ui_style
+        from . import ui_style
         desktop_identity.apply()        # TuxTalk's icon on the window, not a generic one
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:

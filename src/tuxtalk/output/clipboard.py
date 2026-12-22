@@ -18,6 +18,7 @@ import subprocess
 import threading
 import time
 
+from tuxtalk import dbus_calls, gnome_extensions
 from tuxtalk.apps import running_programs
 from tuxtalk.clipboard_common import (EMPTY, MAX_SAVED_BYTES, NOTHING, RESTORE_DELAY_S, TEXT_TYPES,
                                       UNREADABLE, best_type, time_left)
@@ -386,7 +387,6 @@ def _history_skipping_marked():
     clipboard extension's id, CopyQ), or why that can't be told; None when
     nothing does."""
     import dbus
-    from tuxtalk import dbus_calls, gnome_extensions
     try:
         if dbus_calls.session().name_has_owner(_GPASTE_DAEMON):
             return "GPaste"

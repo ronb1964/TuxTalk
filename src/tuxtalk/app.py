@@ -16,7 +16,7 @@ import threading
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
 from tuxtalk.service import engine, gtk_loop, recording, signals as service_signals, tray_link
-from . import single_instance
+from . import custom_words, desktop_identity, single_instance, ui_style
 from tuxtalk.output import keyboard_output, virtual_keyboard
 from tuxtalk.audio import voice_detector
 from tuxtalk.sound import microphones
@@ -206,7 +206,6 @@ def _load_settings():
     """Take the single-instance lock and the signals, then load the settings
     and everything they switch on: the virtual keyboard, the live options,
     custom commands and Your Words. Returns the settings."""
-    from . import custom_words, desktop_identity, ui_style
     desktop_identity.apply()        # TuxTalk's icon on its windows, not KDE's generic one
     ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     # The signals first: a restart's tray signals this service by its PID

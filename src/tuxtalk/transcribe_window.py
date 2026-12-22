@@ -33,6 +33,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 from tuxtalk.engines import file_transcribe as ft  # noqa: E402
 from tuxtalk.service import transcript_history as history  # noqa: E402
 from tuxtalk.engines.language_limit import possible_languages  # noqa: E402
+from . import desktop_identity, ui_style  # noqa: E402
 from .i18n import ntr, tr  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
 from .plain_words import clock_said, date_said  # noqa: E402
@@ -690,7 +691,6 @@ def main(argv=None):
     if not go_on:
         return 0
     try:
-        from . import desktop_identity, ui_style
         desktop_identity.apply()        # TuxTalk's icon on the window
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:
