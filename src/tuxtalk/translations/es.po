@@ -10870,6 +10870,10 @@ msgid "Remove this language"
 msgstr "Quitar este idioma"
 
 #: welcome_setup_card.py
+msgid "Remove {language}"
+msgstr "Quitar {language}"
+
+#: welcome_setup_card.py
 msgid "Change language, model or graphics card"
 msgstr "Cambiar idioma, modelo o tarjeta gráfica"
 

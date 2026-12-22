@@ -63,6 +63,9 @@ before 0.15.0, so older entries use that name.
   now follows the new one with the next file instead of the old one's
   alphabet.
 
+- On the setup screen, a screen reader names the language each Remove
+  button takes away, instead of "Remove this language" for every one.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

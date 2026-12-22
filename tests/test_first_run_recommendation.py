@@ -8,7 +8,7 @@ import pytest
 import gi
 from gi.repository import Gtk
 
-from gtk_text import find
+from gtk_text import find, widgets
 from tuxtalk import recommend as r
 from tuxtalk import welcome_dialog as wd
 
@@ -94,6 +94,17 @@ def test_the_language_dictated_in_isnt_counted_twice(card):
 def test_the_extra_language_dropdowns_have_a_name_a_screen_reader_reads(card):
     _button(card, "Speak another language too?").clicked()
     assert card.more[0].get_accessible().get_name() == "Another language you dictate in"
+
+
+def test_each_remove_button_names_its_language_to_a_screen_reader(card):
+    """Listed together, every one said "Remove this language"."""
+    _button(card, "Speak another language too?").clicked()
+    _button(card, "Add another").clicked()
+    card.more[0].set_active_id("de")
+    card.more[1].set_active_id("ja")
+    names = sorted(w.get_accessible().get_name() for w in widgets(card)
+                   if isinstance(w, Gtk.Button) and w.get_label() == "Remove")
+    assert names == ["Remove German", "Remove Japanese"]
 
 
 def test_first_run_never_mentions_cuda(dialog):

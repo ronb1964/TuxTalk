@@ -92,7 +92,8 @@ class SetupCard(Gtk.Box):
         ui_style.forward_combo_scroll(combo)
         row.pack_start(combo, False, False, 0)
         remove = _button(tr("Remove"), lambda _b: self._remove_language(row, combo))
-        remove.get_accessible().set_name(tr("Remove this language"))
+        combo.connect("changed", _name_remove, remove)
+        _name_remove(combo, remove)
         row.pack_start(remove, False, False, 0)
         self.more.append(combo)
         self.more_box.pack_start(row, False, False, 0)
@@ -263,6 +264,14 @@ class SetupCard(Gtk.Box):
                     radio.set_active(True)
         finally:
             self._syncing = False
+
+
+def _name_remove(combo, remove):
+    """A screen reader lists each row's Remove button: each names the
+    language it takes away."""
+    code = combo.get_active_id()
+    remove.get_accessible().set_name(tr("Remove {language}").format(language=language_name(code))
+                                     if code else tr("Remove this language"))
 
 
 def _button(label, on_click):

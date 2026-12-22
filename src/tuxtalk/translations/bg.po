@@ -10871,6 +10871,10 @@ msgid "Remove this language"
 msgstr "Премахване на този език"
 
 #: welcome_setup_card.py
+msgid "Remove {language}"
+msgstr "Премахване на {language}"
+
+#: welcome_setup_card.py
 msgid "Change language, model or graphics card"
 msgstr "Смяна на езика, модела или видеокартата"
 
