@@ -19,7 +19,7 @@ import pytest
 
 from desktop_fakes import hotkey_settings as _cfg
 from tuxtalk import xcb_ctypes
-from tuxtalk import x11_hotkeys as xh
+from tuxtalk.shortcuts import x11_hotkeys as xh
 
 _XTST = ctypes.util.find_library("Xtst")
 pytestmark = pytest.mark.skipif(not (shutil.which("Xvfb") and _XTST),
@@ -210,7 +210,7 @@ def test_a_changed_hotkey_lets_go_of_the_old_one(app):
 
 def test_a_crashed_service_gives_the_keys_back(app, xserver):
     """The X server drops a dead client's grabs: F8 can't stay swallowed."""
-    code = ("import os, signal, types; import tuxtalk.x11_hotkeys as xh;"
+    code = ("import os, signal, types; import tuxtalk.shortcuts.x11_hotkeys as xh;"
             "assert xh.claim(types.SimpleNamespace(hotkey='F8', toggle_hotkey='F9',"
             " voice_commands_hotkey='', paste_last_hotkey=''));"
             "print('held', flush=True); os.kill(os.getpid(), signal.SIGKILL)")

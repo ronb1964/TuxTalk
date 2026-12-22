@@ -5,7 +5,7 @@ import threading
 import pytest
 from evdev import ecodes
 
-from tuxtalk import ctrl_space_clashes as csc
+from tuxtalk.shortcuts import ctrl_space_clashes as csc
 from tuxtalk import desktop_detect, hotkeys
 from tuxtalk.hotkey_keys import Hotkeys
 

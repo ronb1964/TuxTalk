@@ -9,8 +9,9 @@ import types
 
 import pytest
 
-from tuxtalk import dbus_calls, hotkey_claims
-from tuxtalk import kwin_hotkeys as kh
+from tuxtalk import dbus_calls
+from tuxtalk.shortcuts import hotkey_claims
+from tuxtalk.shortcuts import kwin_hotkeys as kh
 
 # The real one, before conftest swaps it for one that refuses: the test of the
 # calls it makes hands it a fake dbus.

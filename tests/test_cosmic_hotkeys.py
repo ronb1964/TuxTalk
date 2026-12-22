@@ -11,7 +11,7 @@ import types
 import pytest
 
 from desktop_fakes import hotkey_settings as _cfg
-from tuxtalk import cosmic_hotkeys as ch
+from tuxtalk.shortcuts import cosmic_hotkeys as ch
 
 # Written by COSMIC Settings -> Keyboard -> Custom shortcuts, laid out as it
 # writes the file.

@@ -19,7 +19,7 @@
   "ai/correction_safety.py::_deletion_allowed": {
    "decisions": 16
   },
-  "kwin_hotkeys.py::_app_shortcut_clashes": {
+  "shortcuts/kwin_hotkeys.py::_app_shortcut_clashes": {
    "decisions": 19
   },
   "output_backends.py::LibeiOutputBackend._run_handshake": {

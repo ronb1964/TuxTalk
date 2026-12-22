@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from tuxtalk import gnome_keybindings as G
+from tuxtalk.shortcuts import gnome_keybindings as G
 
 
 class FakeGsettings:

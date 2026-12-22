@@ -1264,108 +1264,108 @@ msgstr "само прозореца, в който сте (GNOME и COSMIC: из
 msgid "opens this list"
 msgstr "отваря този списък"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "{who} already uses Ctrl+Space"
 msgstr "{who} вече използва Ctrl+Space"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "give {who} another shortcut"
 msgstr "дайте друга клавишна комбинация на {who}"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "{who} already uses Ctrl+Space {what}"
 msgstr "{who} вече използва Ctrl+Space {what}"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "{clash}, so pressing Left Ctrl+Space may do that instead of dictating. Pick another key, or {fix} ({where})."
 msgstr "{clash}, затова натискането на Left Ctrl+Space може да направи това вместо да диктува. Изберете друг клавиш или {fix} ({where})."
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "IBus Preferences, Next input method"
 msgstr "Настройки на IBus, Следващ метод за въвеждане"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "to switch input methods"
 msgstr "за смяна на метода за въвеждане"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "to turn the input method on and off"
 msgstr "за включване и изключване на метода за въвеждане"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Fcitx 5 Configuration, Global Options, Trigger Input Method"
 msgstr "Конфигурация на Fcitx 5, Общи настройки, Задействане на метода за въвеждане"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "to switch the input source"
 msgstr "за смяна на източника за въвеждане"
 
-#: ctrl_space_clashes.py desktop_shortcut_clashes.py
+#: shortcuts/ctrl_space_clashes.py shortcuts/desktop_shortcut_clashes.py
 msgid "Settings, Keyboard, View and Customize Shortcuts"
 msgstr "Настройки, Клавиатура, Преглед и промяна на клавишните комбинации"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "for the shortcut “{name}”"
 msgstr "за клавишната комбинация „{name}“"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "unnamed"
 msgstr "без име"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Settings, Keyboard, Keyboard options"
 msgstr "Настройки, Клавиатура, Настройки на клавиатурата"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options"
 msgstr "Настройките на клавиатурата ви"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options change Left Ctrl"
 msgstr "Настройките на клавиатурата ви променят Left Ctrl"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "change those keyboard options"
 msgstr "променете тези настройки на клавиатурата"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Super"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да действа като Super"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl switch the layout"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да сменя подредбата"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Ctrl+Space switch the layout"
 msgstr "Настройките на клавиатурата ви карат Ctrl+Space да сменя подредбата"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options use Ctrl+Space"
 msgstr "Настройките на клавиатурата ви използват Ctrl+Space"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl start a Compose sequence"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да започва поредица Compose"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Caps Lock"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да действа като Caps Lock"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Alt"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да действа като Alt"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Meta"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да действа като Meta"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Hyper"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да действа като Hyper"
 
@@ -1514,22 +1514,22 @@ msgstr "Отворете Настройки → Клавиатура → Пре�
 msgid "Open your desktop's global keyboard shortcut settings, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Отворете настройките за глобални клавишни комбинации на работната си среда, намерете TuxTalk и задайте „Hold to talk“ и „Toggle dictation“."
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key}"
 msgstr "{desktop} вече използва {key}"
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key} for one of its shortcuts ({setting}), so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
 msgstr "{desktop} вече използва {key} за една от своите клавишни комбинации ({setting}), затова натискането му може да направи и това освен да диктува. Изберете друг клавиш или сменете тази комбинация в {where}."
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key} for one of its shortcuts, so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
 msgstr "{desktop} вече използва {key} за една от своите клавишни комбинации, затова натискането му може да направи и това освен да диктува. Изберете друг клавиш или сменете тази комбинация в {where}."
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 msgid "COSMIC Settings, Keyboard, Shortcuts"
 msgstr "Настройки на COSMIC, Клавиатура, Клавишни комбинации"
 

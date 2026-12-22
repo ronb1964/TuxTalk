@@ -680,7 +680,7 @@ def main():
     # A first-run hotkey test that was killed mid-way leaves GNOME's Alt+F8 and
     # Alt+F7 cleared; put them back.
     try:
-        from .gnome_keybindings import restore_left_over
+        from tuxtalk.shortcuts.gnome_keybindings import restore_left_over
         restore_left_over()
     except Exception as e:
         logger.info(f"Could not check GNOME keybindings: {e}")

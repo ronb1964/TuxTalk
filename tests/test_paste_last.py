@@ -9,7 +9,8 @@ from evdev import ecodes
 
 from gtk_text import tree_text
 from conftest import KeyEvent
-from tuxtalk import config, history, kwin_hotkeys
+from tuxtalk import config, history
+from tuxtalk.shortcuts import kwin_hotkeys
 from tuxtalk import hotkeys
 from tuxtalk import notices
 from tuxtalk import recording_state as rs

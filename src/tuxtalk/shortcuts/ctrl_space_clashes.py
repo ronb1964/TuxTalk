@@ -13,9 +13,10 @@ import os
 import re
 from dataclasses import dataclass
 
-from . import desktop_detect, gnome_shortcuts, gsettings, keyboard_layout, running_programs
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import desktop_detect, gsettings, keyboard_layout, running_programs
+from . import gnome_shortcuts
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

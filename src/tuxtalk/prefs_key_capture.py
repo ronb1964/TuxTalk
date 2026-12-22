@@ -14,8 +14,9 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from . import (cosmic_hotkeys, desktop_detect, dictation_keys, kwin_hotkeys,  # noqa: E402
-               tiling_hotkeys, x11_hotkeys)
+from tuxtalk.shortcuts import (cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys,  # noqa: E402
+                               x11_hotkeys)
+from . import desktop_detect, dictation_keys
 from tuxtalk.wake import words as wake_words  # noqa: E402
 from .i18n import tr
 

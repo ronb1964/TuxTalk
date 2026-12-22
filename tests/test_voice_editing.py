@@ -250,7 +250,7 @@ def test_a_dictation_key_starts_only_as_the_desktop_holds_it(keyloop, monkeypatc
     (kwin_hotkeys.wanted_shortcuts) is exactly what starts a dictation.
     Alt+F8, which resizes the window on KDE and GNOME, did both."""
     import types
-    from tuxtalk import kwin_hotkeys
+    from tuxtalk.shortcuts import kwin_hotkeys
     codes = {"Shift": SHIFT, "Alt": ecodes.KEY_LEFTALT, "Ctrl": ecodes.KEY_LEFTCTRL,
              "Meta": ecodes.KEY_LEFTMETA}
     monkeypatch.setattr(live, "voice_editing", voice_editing)
@@ -585,7 +585,7 @@ def test_the_clipboard_comes_back_even_when_typing_fails(edit_env, monkeypatch):
 
 # --- KDE and GNOME hold Shift + the keys back -----------------------------------------
 
-from tuxtalk import kwin_hotkeys, gnome_hotkeys
+from tuxtalk.shortcuts import kwin_hotkeys, gnome_hotkeys
 
 
 def _keys(cfg):

@@ -117,7 +117,7 @@ def _no_real_kwin(monkeypatch):
     machine running the suite would hand the dev service's F8 back to whatever
     app has focus. Tests of kwin_hotkeys pass their own fake bus.
     """
-    from tuxtalk import kwin_hotkeys
+    from tuxtalk.shortcuts import kwin_hotkeys
 
     def _refuse():
         raise RuntimeError("tests must not talk to the real KWin")
@@ -129,7 +129,7 @@ def _no_real_kwin(monkeypatch):
 def _no_real_x11_grabs(request, monkeypatch):
     """Never let a test grab keys on the user's X display: in an X11 session
     it would take F8 away from them. test_x11_hotkeys runs its own Xvfb."""
-    from tuxtalk import x11_hotkeys
+    from tuxtalk.shortcuts import x11_hotkeys
     if request.module.__name__.rpartition(".")[2] != "test_x11_hotkeys":
         monkeypatch.setattr(x11_hotkeys, "claim", lambda cfg: False)
 

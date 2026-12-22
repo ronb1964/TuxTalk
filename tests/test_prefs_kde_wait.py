@@ -4,7 +4,8 @@ clicked then would run inside the first Apply (Cancel would destroy the window
 it is still using)."""
 from types import SimpleNamespace
 
-from tuxtalk import kwin_hotkeys, service_launcher
+from tuxtalk.shortcuts import kwin_hotkeys
+from tuxtalk import service_launcher
 from tuxtalk import prefs as P
 from tuxtalk.prefs import PreferencesWindow
 from tuxtalk.prefs_dictation import DictationTab

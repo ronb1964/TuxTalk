@@ -11,8 +11,8 @@ import json
 import os
 import subprocess
 
-from . import gsettings
-from .logger import setup_logger
+from tuxtalk import gsettings
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -22,7 +22,7 @@ BACKUP_NAME = "gnome-keybindings-backup.json"
 
 
 def _backup_path():
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), BACKUP_NAME)
 
 
@@ -110,7 +110,7 @@ def disable_for_hotkey_test():
         logger.info(f"Could not read GNOME keybindings: {e}")
         return None
     try:
-        from .config import write_text_atomic
+        from tuxtalk.config import write_text_atomic
         path = _backup_path()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         # Whole or not at all: a half-written backup can't be read back, and

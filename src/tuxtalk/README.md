@@ -27,9 +27,9 @@ is for.
   `modifier_hotkeys.py` (Right Ctrl, Right Alt, Left Ctrl+Space: typing waits
   while they're down), `noted_keys.py` (the keyboards and keys it waits on),
   `compose_key.py` (a dictation key that's the Compose key),
-  `secure_input.py`, the desktop hold-backs (`kwin_hotkeys.py`,
-  `cosmic_hotkeys.py`, `tiling_hotkeys.py` for Hyprland and Sway,
-  `x11_hotkeys.py`) and the first-run test
+  `secure_input.py`, the desktop hold-backs (`shortcuts/kwin_hotkeys.py`,
+  `shortcuts/cosmic_hotkeys.py`, `shortcuts/tiling_hotkeys.py` for Hyprland and Sway,
+  `shortcuts/x11_hotkeys.py`) and the first-run test
   (`hotkey_test_dialog.py`).
 - **Typing and the virtual keyboard:** `virtual_keyboard.py`, with
   `keyboard_layout.py` (which keys to press for the layout), `keyboard_output.py`

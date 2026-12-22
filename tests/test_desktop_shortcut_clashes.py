@@ -3,8 +3,9 @@ for a shortcut of its own (CODE_HEALTH 105): only KDE's verdict and the
 Ctrl+Space list were said, so Alt+D picked on GNOME did both jobs unsaid."""
 import pytest
 
-from tuxtalk import cosmic_hotkeys, desktop_detect, gnome_shortcuts
-from tuxtalk import desktop_shortcut_clashes as dsc
+from tuxtalk.shortcuts import cosmic_hotkeys, gnome_shortcuts
+from tuxtalk import desktop_detect
+from tuxtalk.shortcuts import desktop_shortcut_clashes as dsc
 
 LISTING = """org.gnome.desktop.wm.keybindings panel-run-dialog ['<Alt>F2']
 org.gnome.desktop.wm.keybindings switch-input-source ['<Super>space', 'XF86Keyboard']

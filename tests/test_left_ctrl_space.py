@@ -14,10 +14,10 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_helper_fakes import FakeKeyboard, ready_client
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import (atspi_helper, combo_keys, cosmic_hotkeys, ctrl_kept, ctrl_space_clashes,
-                     gnome_hotkeys, hotkey_claims, hotkeys, keyboard_grab,
-                     keyboard_layout, keyboard_output, modifier_hotkeys, pipeline, recording,
-                     x11_hotkeys)
+from tuxtalk import (atspi_helper, combo_keys, ctrl_kept, hotkeys, keyboard_grab, keyboard_layout,
+                     keyboard_output, modifier_hotkeys, pipeline, recording)
+from tuxtalk.shortcuts import (cosmic_hotkeys, ctrl_space_clashes, gnome_hotkeys, hotkey_claims,
+                               x11_hotkeys)
 from tuxtalk import compose_key, noted_keys
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs

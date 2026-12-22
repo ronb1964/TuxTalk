@@ -4,7 +4,7 @@ in the log only."""
 import pytest
 
 from tuxtalk.dictation_keys import CTRL_SPACE
-from tuxtalk.ctrl_space_clashes import GNOME, IBUS, KEYBOARD_OPTIONS
+from tuxtalk.shortcuts.ctrl_space_clashes import GNOME, IBUS, KEYBOARD_OPTIONS
 from tuxtalk.hotkey_labels import hands_free_label, hotkey_label
 from tuxtalk.prefs_dictation import hotkey_change_message
 
@@ -13,7 +13,7 @@ from tuxtalk.prefs_dictation import hotkey_change_message
 def _no_desktop_shortcuts(monkeypatch):
     """The desktop's own shortcuts are looked up for real only in
     test_desktop_shortcut_clashes.py."""
-    from tuxtalk import desktop_shortcut_clashes
+    from tuxtalk.shortcuts import desktop_shortcut_clashes
     monkeypatch.setattr(desktop_shortcut_clashes, "clashes", lambda keys: [])
 
 
@@ -316,7 +316,7 @@ def test_a_lookup_that_fails_is_logged_and_preferences_doesnt_wait_it_out(prefs_
                                                                          caplog):
     import logging
     import time
-    from tuxtalk import ctrl_space_clashes
+    from tuxtalk.shortcuts import ctrl_space_clashes
 
     def broken():
         raise UnicodeDecodeError("utf-8", b"\xe3", 0, 1, "unexpected end of data")
@@ -332,7 +332,8 @@ def test_a_lookup_that_fails_is_logged_and_preferences_doesnt_wait_it_out(prefs_
 def test_after_apply_the_clashes_are_looked_for_only_when_left_ctrl_space_was_picked(
         prefs_window, monkeypatch):
     from gi.repository import Gtk
-    from tuxtalk import ctrl_space_clashes, secure_input
+    from tuxtalk.shortcuts import ctrl_space_clashes
+    from tuxtalk import secure_input
     asked, looked = [], []
     monkeypatch.setattr(ctrl_space_clashes, "clashes", lambda: looked.append(1) or [IBUS])
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: [])

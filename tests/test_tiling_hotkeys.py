@@ -13,7 +13,8 @@ import time
 import pytest
 
 from desktop_fakes import hotkey_settings as _cfg
-from tuxtalk import service_launcher, tiling_hotkeys as th
+from tuxtalk import service_launcher
+from tuxtalk.shortcuts import tiling_hotkeys as th
 
 THE_THREE = [(0, "F8"), (0, "F9"), (12, "v")]      # F8, F9 and Ctrl+Alt+V
 SWAY_THREE = ["Ctrl+Mod1+v", "F8", "F9"]

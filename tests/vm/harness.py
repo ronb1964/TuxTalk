@@ -291,7 +291,7 @@ class Run:
     def window_blind(self):
         """Why TuxTalk can't tell which window has the focus here, or None.
         On GNOME only its extension can say (and hold F8 back from the app:
-        gnome_hotkeys.py), so without it terminals and window switches look
+        shortcuts/gnome_hotkeys.py), so without it terminals and window switches look
         like any other window, by design."""
         if "gnome" not in self.vm.spec.tags:
             return None

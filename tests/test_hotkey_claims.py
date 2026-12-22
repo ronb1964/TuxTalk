@@ -5,7 +5,7 @@ import types
 
 import pytest
 
-from tuxtalk import hotkey_claims
+from tuxtalk.shortcuts import hotkey_claims
 
 
 @pytest.mark.parametrize("name,qt", [

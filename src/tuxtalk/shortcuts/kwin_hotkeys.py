@@ -35,10 +35,10 @@ never cost dictation.
 import os
 import time
 
-from . import desktop_detect, kwin_focus
+from tuxtalk import desktop_detect, kwin_focus
 from .hotkey_claims import keys_to_claim, qt_key_code
-from .kwin_focus import DBUS_TIMEOUT_S, load_and_start
-from .logger import setup_logger
+from tuxtalk.kwin_focus import DBUS_TIMEOUT_S, load_and_start
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -83,7 +83,7 @@ def build_script(shortcuts) -> str:
 
 def script_path() -> str:
     """Where the generated KWin script is written."""
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
 
     return os.path.join(get_data_dir(), "kwin", "tuxtalk-hotkeys.js")
 
@@ -99,7 +99,7 @@ def should_claim() -> bool:
 def session_bus():
     """A .call(method, *args) shim over KWin scripting (kwin_focus's) and
     kglobalaccel, on dbus_calls' connection."""
-    from . import dbus_calls
+    from tuxtalk import dbus_calls
 
     bus = dbus_calls.session()
     scripting = kwin_focus.session_bus()
@@ -161,7 +161,7 @@ _READBACK_WAITS = (0.1, 0.2, 0.3, 0.4)
 def result_path() -> str:
     """Where the last claim's outcome is saved for Preferences, next to the
     settings (so the dev and AppImage builds keep their own)."""
-    from .config import CONFIG_PATH
+    from tuxtalk.config import CONFIG_PATH
     return os.path.join(os.path.dirname(CONFIG_PATH), "kde-hotkeys.json")
 
 

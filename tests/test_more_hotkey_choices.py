@@ -13,11 +13,11 @@ from evdev import ecodes
 from conftest import KeyEvent
 from hotkey_dialog_rig import emit_key, run_dialog
 from hotkey_loop_fakes import Cfg, Grabbable, Keyboard, quick_time
-from tuxtalk import (after_words, cosmic_hotkeys, delivery_notices, focused_window, gnome_hotkeys,
-                     keyboard_layout, modifier_hotkeys, send_countdown, virtual_keyboard,
-                     x11_hotkeys)
+from tuxtalk import (after_words, delivery_notices, focused_window, keyboard_layout,
+                     modifier_hotkeys, send_countdown, virtual_keyboard)
+from tuxtalk.shortcuts import cosmic_hotkeys, gnome_hotkeys, x11_hotkeys
 from tuxtalk import compose_key, noted_keys
-from tuxtalk import hotkey_claims
+from tuxtalk.shortcuts import hotkey_claims
 from tuxtalk.dictation_keys import HOTKEY_CHOICES
 from tuxtalk.hotkey_keys import keycode_from_name, track_modifier
 from tuxtalk.hotkey_labels import hotkey_label, layout_label

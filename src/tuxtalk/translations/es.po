@@ -1264,108 +1264,108 @@ msgstr "solo la ventana en la que estás (GNOME y COSMIC: elígela en la herrami
 msgid "opens this list"
 msgstr "abre esta lista"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "{who} already uses Ctrl+Space"
 msgstr "{who} ya usa Ctrl+Space"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "give {who} another shortcut"
 msgstr "dale otro atajo a {who}"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "{who} already uses Ctrl+Space {what}"
 msgstr "{who} ya usa Ctrl+Space {what}"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "{clash}, so pressing Left Ctrl+Space may do that instead of dictating. Pick another key, or {fix} ({where})."
 msgstr "{clash}, así que pulsar Left Ctrl+Space puede hacer eso en vez de dictar. Elige otra tecla, o {fix} ({where})."
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "IBus Preferences, Next input method"
 msgstr "Preferencias de IBus, Siguiente método de entrada"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "to switch input methods"
 msgstr "para cambiar de método de entrada"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "to turn the input method on and off"
 msgstr "para activar y desactivar el método de entrada"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Fcitx 5 Configuration, Global Options, Trigger Input Method"
 msgstr "Configuración de Fcitx 5, Opciones globales, Activar el método de entrada"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "to switch the input source"
 msgstr "para cambiar la fuente de entrada"
 
-#: ctrl_space_clashes.py desktop_shortcut_clashes.py
+#: shortcuts/ctrl_space_clashes.py shortcuts/desktop_shortcut_clashes.py
 msgid "Settings, Keyboard, View and Customize Shortcuts"
 msgstr "Configuración, Teclado, Ver y personalizar los atajos"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 #, python-brace-format
 msgid "for the shortcut “{name}”"
 msgstr "para el atajo «{name}»"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "unnamed"
 msgstr "sin nombre"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Settings, Keyboard, Keyboard options"
 msgstr "Configuración, Teclado, Opciones del teclado"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options"
 msgstr "Tus opciones de teclado"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options change Left Ctrl"
 msgstr "Tus opciones de teclado cambian Left Ctrl"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "change those keyboard options"
 msgstr "cambia esas opciones de teclado"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Super"
 msgstr "Tus opciones de teclado hacen que Left Ctrl actúe como Super"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl switch the layout"
 msgstr "Tus opciones de teclado hacen que Left Ctrl cambie la distribución"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Ctrl+Space switch the layout"
 msgstr "Tus opciones de teclado hacen que Ctrl+Space cambie la distribución"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options use Ctrl+Space"
 msgstr "Tus opciones de teclado usan Ctrl+Space"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl start a Compose sequence"
 msgstr "Tus opciones de teclado hacen que Left Ctrl empiece una secuencia Compose"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Caps Lock"
 msgstr "Tus opciones de teclado hacen que Left Ctrl actúe como Caps Lock"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Alt"
 msgstr "Tus opciones de teclado hacen que Left Ctrl actúe como Alt"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Meta"
 msgstr "Tus opciones de teclado hacen que Left Ctrl actúe como Meta"
 
-#: ctrl_space_clashes.py
+#: shortcuts/ctrl_space_clashes.py
 msgid "Your keyboard options make Left Ctrl act as Hyper"
 msgstr "Tus opciones de teclado hacen que Left Ctrl actúe como Hyper"
 
@@ -1514,22 +1514,22 @@ msgstr "Abre Configuración → Teclado → Ver y personalizar atajos, busca Tux
 msgid "Open your desktop's global keyboard shortcut settings, find TuxTalk, and set “Hold to talk” and “Toggle dictation”."
 msgstr "Abre los ajustes de atajos de teclado globales de tu escritorio, busca TuxTalk y asigna «Hold to talk» y «Toggle dictation»."
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key}"
 msgstr "{desktop} ya usa {key}"
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key} for one of its shortcuts ({setting}), so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
 msgstr "{desktop} ya usa {key} para uno de sus atajos ({setting}), así que pulsarla puede hacer eso además de dictar. Elige otra tecla, o cambia ese atajo en {where}."
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 #, python-brace-format
 msgid "{desktop} already uses {key} for one of its shortcuts, so pressing it may do that as well as dictating. Pick another key, or change that shortcut in {where}."
 msgstr "{desktop} ya usa {key} para uno de sus atajos, así que pulsarla puede hacer eso además de dictar. Elige otra tecla, o cambia ese atajo en {where}."
 
-#: desktop_shortcut_clashes.py
+#: shortcuts/desktop_shortcut_clashes.py
 msgid "COSMIC Settings, Keyboard, Shortcuts"
 msgstr "Configuración de COSMIC, Teclado, Atajos"
 

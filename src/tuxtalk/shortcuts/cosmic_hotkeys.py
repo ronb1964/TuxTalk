@@ -39,9 +39,9 @@ import os
 import re
 import tempfile
 
-from . import desktop_detect
+from tuxtalk import desktop_detect
 from .hotkey_claims import keys_to_claim, keysym
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

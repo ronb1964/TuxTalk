@@ -17,7 +17,6 @@ from . import (
     combo_keys,
     compose_key,
     ctrl_kept,
-    ctrl_space_clashes,
     delivery,
     delivery_notices,
     desktop_detect,
@@ -38,6 +37,7 @@ from . import (
     tray_link,
     uinput_helper,
 )
+from tuxtalk.shortcuts import ctrl_space_clashes
 from tuxtalk.pointer import mouse_grid
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
@@ -101,7 +101,8 @@ def _claim_desktop_hotkeys(cfg):
     None of it can fail dictation: the claims never raise, and the tray call
     is fire-and-forget.
     """
-    from . import cosmic_hotkeys, gnome_hotkeys, kwin_hotkeys, tiling_hotkeys, x11_hotkeys
+    from tuxtalk.shortcuts import (cosmic_hotkeys, gnome_hotkeys, kwin_hotkeys, tiling_hotkeys,
+                                   x11_hotkeys)
     kwin_hotkeys.claim(cfg)
     cosmic_hotkeys.claim(cfg)
     tiling_hotkeys.claim(cfg)

@@ -129,7 +129,8 @@ def test_left_ctrl_space_in_the_test_lights_the_hold_row(keys, monkeypatch):
     """Test Hotkeys hears a Left Ctrl+Space hold key as hold, and a space
     typed alone as nothing."""
     from types import SimpleNamespace
-    from tuxtalk import combo_keys, ctrl_space_clashes
+    from tuxtalk import combo_keys
+    from tuxtalk.shortcuts import ctrl_space_clashes
     from tuxtalk.hotkey_keys import Hotkeys
     monkeypatch.setattr(hotkeys, "_combo_presses", combo_keys.Presses())
     monkeypatch.setattr(ctrl_space_clashes, "clashes", lambda: [])

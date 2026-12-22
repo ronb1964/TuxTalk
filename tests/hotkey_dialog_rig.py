@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import evdev
 from gi.repository import Gdk, Gtk
 
-from tuxtalk import config, gnome_keybindings, service_launcher, uinput_helper
+from tuxtalk import config, service_launcher, uinput_helper
+from tuxtalk.shortcuts import gnome_keybindings
 from tuxtalk import hotkey_test_dialog as hkd
 
 EV_KEY = 1

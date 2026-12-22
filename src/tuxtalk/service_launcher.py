@@ -407,7 +407,7 @@ def release_desktop_hotkeys() -> None:
     connection closes, and GNOME's extension when the tray reports the
     service stopped. Never raises: quit path."""
     try:
-        from . import cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys
+        from tuxtalk.shortcuts import cosmic_hotkeys, kwin_hotkeys, tiling_hotkeys
         kwin_hotkeys.release()
         cosmic_hotkeys.release()
         tiling_hotkeys.release()

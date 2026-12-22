@@ -102,7 +102,7 @@ def _kde_clashes(cfg, changed, refused, apps):
     """[(our name for the key, the app or None)] for the changed dictation keys
     and shortcuts KDE already uses."""
     # KDE reports keys in Qt's spelling (Super is "Meta"): map back to ours.
-    from .hotkey_claims import qt_key_sequence
+    from tuxtalk.shortcuts.hotkey_claims import qt_key_sequence
     from .settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
     all_keys = (*HOTKEY_KEYS, *SHORTCUT_KEYS)
     if not changed & set(all_keys):
@@ -595,7 +595,7 @@ class DictationTab(Tab):
         from .settings_schema import HOTKEY_KEYS, SHORTCUT_KEYS
         if not set(changed) & {*HOTKEY_KEYS, *SHORTCUT_KEYS}:
             return False
-        from .kwin_hotkeys import app_shortcuts_since
+        from tuxtalk.shortcuts.kwin_hotkeys import app_shortcuts_since
         from .secure_input import unheard_keys
         refused = self._kde_refused(since)
         keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed]
@@ -617,7 +617,7 @@ class DictationTab(Tab):
         shortcuts. The lookups run gsettings, so they run off the main loop
         with the window drawn and locked; no answer within their longest
         possible time (each LOOKUP_BUDGET_S) counts as no clash."""
-        from . import ctrl_space_clashes, desktop_shortcut_clashes
+        from tuxtalk.shortcuts import ctrl_space_clashes, desktop_shortcut_clashes
         from .dictation_keys import CTRL_SPACE
         found = []
 
@@ -720,7 +720,7 @@ class DictationTab(Tab):
         """Keys KDE already uses, once the service has registered the new
         ones (kwin_hotkeys saves its verdict), or None: not KDE, dictation
         off, or no answer within a few seconds."""
-        from . import kwin_hotkeys
+        from tuxtalk.shortcuts import kwin_hotkeys
         try:
             from .service_launcher import find_service_pids
             if not kwin_hotkeys.should_claim() or not find_service_pids():

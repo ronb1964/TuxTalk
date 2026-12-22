@@ -4,8 +4,8 @@ taken (ctrl_space_clashes, desktop_shortcut_clashes)."""
 import ast
 import re
 
-from . import gsettings
-from .logger import setup_logger
+from tuxtalk import gsettings
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

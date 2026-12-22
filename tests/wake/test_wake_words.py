@@ -18,7 +18,7 @@ def offered(monkeypatch):
 
 
 def test_until_it_is_offered_a_config_with_it_on_listens_for_nothing(monkeypatch):
-    from tuxtalk.hotkey_claims import keys_to_claim
+    from tuxtalk.shortcuts.hotkey_claims import keys_to_claim
     from tuxtalk.settings_schema import Settings
     monkeypatch.setattr(wake_words, "OFFERED", False)
     monkeypatch.setattr(wake_listener.listener, "ensure_running",
@@ -416,7 +416,7 @@ def test_the_extension_words_the_wake_item_as_the_tray_does():
 
 def test_the_pause_key_is_kept_from_apps_only_while_wake_words_are_on():
     from tuxtalk import hotkey_keys
-    from tuxtalk.hotkey_claims import keys_to_claim
+    from tuxtalk.shortcuts.hotkey_claims import keys_to_claim
     from tuxtalk.settings_schema import Settings
     off = Settings(hotkey="F8", wake_words=False)
     on = Settings(hotkey="F8", wake_words=True)

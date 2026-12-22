@@ -40,7 +40,7 @@ either (none are named `test_*.py`), because they need the VMs.
    nothing and turns a check yellow in every report.
 5. **GNOME extension phase.** Without the extension, GNOME can't tell
    TuxTalk which window has the focus or hold F8 back (by design, see
-   `gnome_hotkeys.py`), so those checks are skipped at first. On GNOME the run
+   `shortcuts/gnome_hotkeys.py`), so those checks are skipped at first. On GNOME the run
    then installs the extension from Preferences and reboots, which also checks
    that TuxTalk and the hotkey helper start by themselves, and runs them again
    (`checks_extension.py`'s `AGAIN` lists the voice-command ones).

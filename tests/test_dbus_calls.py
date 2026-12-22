@@ -125,7 +125,7 @@ def test_one_connection_serves_every_call():
 _CALLERS = ("tuxtalk.app_focus", "tuxtalk.app_launcher",
             "tuxtalk.focused_window", "tuxtalk.keyboard_layout",
             "tuxtalk.kwin_desktop", "tuxtalk.kwin_focus",
-            "tuxtalk.kwin_hotkeys", "tuxtalk.notify",
+            "tuxtalk.shortcuts.kwin_hotkeys", "tuxtalk.notify",
             "tuxtalk.tray_link", "tuxtalk.update_ui")
 
 

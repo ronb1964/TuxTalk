@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from tuxtalk import gnome_hotkeys as gh
+from tuxtalk.shortcuts import gnome_hotkeys as gh
 
 
 def _cfg(hotkey="F8", toggle="F9", vc="Ctrl+Alt+V"):
