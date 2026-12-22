@@ -326,23 +326,25 @@ def _fetch_and_check(repo, filename, fetch, cancel_event, report, arrived, force
     from a blob already in the cache (an earlier try cut short, another
     program's download) without fetching it is checked. Until the check
     passes the file is marked owed one (download_utils.check_owed), so it
-    isn't loaded.
-    Raises what the fetch or the check raised."""
+    isn't loaded, and another window fetching it waits its turn
+    (download_utils.fetch_turn). Raises what the fetch or the check raised."""
     from huggingface_hub.errors import RemoteEntryNotFoundError
-    pinned = (repo, filename) in _HUB_SHA256
-    snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots", _revision(repo),
-                            filename)
-    trusted = (pinned and not force and not download_utils.check_owed(repo, filename)
-               and os.path.isfile(snapshot))
-    if pinned:
-        download_utils.set_check_owed(repo, filename, True)
-    path = download_utils.with_retries(fetch, filename, cancel_event,
-                                       give_up_on=(RemoteEntryNotFoundError,))
-    if pinned and (arrived() or not trusted):
-        report(tr("Checking {file}...").format(file=filename))
-        _check_download(repo, filename, path, cancel_event)
-    if pinned:
-        download_utils.set_check_owed(repo, filename, False)
+    with download_utils.fetch_turn(repo, filename, cancel_event, waiting=lambda: report(
+            tr("Downloading {file}...").format(file=filename))):
+        pinned = (repo, filename) in _HUB_SHA256
+        snapshot = os.path.join(download_utils.repo_folder(repo), "snapshots", _revision(repo),
+                                filename)
+        trusted = (pinned and not force and not download_utils.check_owed(repo, filename)
+                   and os.path.isfile(snapshot))
+        if pinned:
+            download_utils.set_check_owed(repo, filename, True)
+        path = download_utils.with_retries(fetch, filename, cancel_event,
+                                           give_up_on=(RemoteEntryNotFoundError,))
+        if pinned and (arrived() or not trusted):
+            report(tr("Checking {file}...").format(file=filename))
+            _check_download(repo, filename, path, cancel_event)
+        if pinned:
+            download_utils.set_check_owed(repo, filename, False)
 
 
 class ChecksumMismatch(Exception):

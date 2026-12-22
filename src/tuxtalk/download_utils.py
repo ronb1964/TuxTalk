@@ -24,6 +24,7 @@ import time
 import urllib.error
 import urllib.request
 
+from . import single_instance
 from .i18n import tr
 from .logger import FailureNotes
 
@@ -351,10 +352,34 @@ def install_turn(name: str, what: str, wait_s: float = 120.0):
     both. Whoever comes second should check whether it is there already.
     Raises OSError, naming *what* for the window that shows it, when the
     turn doesn't come within *wait_s*."""
-    from . import single_instance
     with single_instance.open_lock(f"{name}-install.lock") as lock:
         if not single_instance.claim(lock, wait_s=wait_s):
             raise OSError(tr("another install of {what} didn't finish").format(what=what))
+        yield
+
+
+@contextlib.contextmanager
+def fetch_turn(repo: str, filename: str, cancel_event, waiting=lambda: None):
+    """Hold the lock on fetching *filename* from *repo* while it is fetched
+    and checked: the tray and Preferences may download one model together,
+    and the first to finish cleared the check mark the other still owed
+    (set_check_owed). The second waits, calling *waiting*() once, for as
+    long as the other takes, then finds the file there and checked; a
+    cancel meanwhile raises InterruptedError. A lock that can't be opened
+    doesn't stop the download."""
+    try:
+        lock = single_instance.open_lock(f"fetch-{repo}-{filename}.lock".replace("/", "%"))
+    except OSError as e:
+        logger.warning(f"Fetching {filename} without its lock: {e}")
+        yield
+        return
+    with lock:
+        if not single_instance.claim(lock):
+            logger.info(f"Waiting for another download of {filename}")
+            waiting()
+            while not single_instance.claim(lock, wait_s=0.5):
+                if cancel_event.is_set():
+                    raise InterruptedError("Download cancelled")
         yield
 
 

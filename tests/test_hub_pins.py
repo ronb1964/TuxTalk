@@ -221,6 +221,35 @@ def test_a_file_fetched_again_over_one_that_wont_load_is_checked(pinned, monkeyp
     assert not _in_cache(monkeypatch)
 
 
+def test_two_windows_fetching_one_file_take_turns(pinned, monkeypatch):
+    """The tray and Preferences downloading one model together: the first
+    to finish cleared the check the other still owed, and the other's
+    half-checked file counted as downloaded. The second waits, then finds
+    the file there and checked; a cancel while it waits stops it."""
+    from tuxtalk import download_utils
+    monkeypatch.setitem(hub_pins.SHA256, (_REPO, "model.gguf"),
+                        hashlib.sha256(b"weights").hexdigest())
+    asked = []
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fake_hub(pinned, b"weights", asked))
+
+    def second_window(cancel, done):
+        done.append(model_download._fetch_files(_REPO, "test", [("model.gguf", 7)], True,
+                                                lambda *a: None, cancel))
+    for cancelled in (True, False):
+        cancel, done = threading.Event(), []
+        with download_utils.fetch_turn(_REPO, "model.gguf", threading.Event()):
+            other = threading.Thread(target=second_window, args=(cancel, done))
+            other.start()
+            other.join(0.3)
+            assert other.is_alive() and asked == []
+            if cancelled:
+                cancel.set()
+                other.join(5)
+                assert done == [False] and asked == []
+        other.join(5)
+    assert done == [True] and asked == [_COMMIT]
+
+
 def test_a_damaged_file_in_a_cache_without_links_is_removed_without_a_warning(
         pinned, monkeypatch, caplog):
     """With HF_HUB_DISABLE_SYMLINKS the snapshot holds the file itself."""
