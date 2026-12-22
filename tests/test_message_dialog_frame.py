@@ -103,8 +103,8 @@ def test_an_explicit_title_is_kept(Gtk):
 def test_no_module_builds_a_message_dialog_directly():
     """One stock Gtk.MessageDialog anywhere brings the square box back."""
     offenders = [
-        f"{path.name}:{n}"
-        for path in SRC.rglob("*.py") if path.name != "message_box.py"
+        f"{path.relative_to(SRC).as_posix()}:{n}"
+        for path in SRC.rglob("*.py") if path.relative_to(SRC).as_posix() != "message_box.py"
         for n, line in enumerate(path.read_text().splitlines(), 1)
         if re.search(r"\bGtk\.MessageDialog\(", line)
     ]
