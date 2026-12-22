@@ -22,7 +22,7 @@ NeMo's word boosting (Apache-2.0), on the greedy decoder TuxTalk uses:
 
 The budgets are in the decoder's own score units (logits, which differ by
 the same amount as log-probabilities). Tuned on synthetic speech in Oct
-2026; tests/test_parakeet_bias.py has the cases.
+2026; tests/engines/test_parakeet_bias.py has the cases.
 """
 
 import numpy as np

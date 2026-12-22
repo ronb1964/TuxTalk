@@ -4,7 +4,7 @@ Parakeet is offered as one more model name ("parakeet-v3") so that every model
 picker, the config validator and the download dialogs handle it without their
 own special cases. These tests pin down the places where it genuinely differs
 from Whisper: how "is it downloaded?" is answered and how dictation audio
-reaches it. Where its files come from is tests/test_parakeet_ultra.py.
+reaches it. Where its files come from is tests/engines/test_parakeet_ultra.py.
 """
 import sys
 from types import SimpleNamespace
