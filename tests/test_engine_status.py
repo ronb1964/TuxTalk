@@ -122,11 +122,11 @@ def test_parakeet_with_cuda_saved_is_loaded_as_on_the_processor(monkeypatch):
 
 
 def test_whisper_on_cuda_loads_on_the_card_picked_in_preferences(monkeypatch):
-    from tuxtalk import config, cuda_helper, graphics_cards, model_helper
+    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
-    monkeypatch.setattr(graphics_cards, "cuda_index",
+    monkeypatch.setattr(cuda_preload, "cuda_index",
                         lambda key: {"NVIDIA GeForce RTX 5070 Ti": 3}.get(key, 0))
     used = {}
 
@@ -151,12 +151,12 @@ def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, 
     """A picked card that fails to load is named, with the advice that
     another card or Automatic can be chosen. A saved card CUDA wasn't
     pointed at isn't the one that failed."""
-    from tuxtalk import config, cuda_helper, cuda_preload, graphics_cards, model_helper
+    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", (picked, 1) if found_at_start else None)
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
-    monkeypatch.setattr(graphics_cards, "cuda_index", lambda key: 1 if key else 0)
+    monkeypatch.setattr(cuda_preload, "cuda_index", lambda key: 1 if key else 0)
     monkeypatch.setattr(config, "load_config", config.Settings)
     notices = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))

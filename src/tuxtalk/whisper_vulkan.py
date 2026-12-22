@@ -43,7 +43,7 @@ import wave
 
 import numpy as np
 
-from . import engine_process
+from . import engine_process, graphics_cards
 from .i18n import tr
 from .logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
@@ -417,10 +417,18 @@ def find_device(wanted):
     """Index of the graphics chip the engine should use, or None: the card
     saved as *wanted* (graphics_cards, the Graphics card setting) when it's
     there, otherwise choose_device's."""
-    from . import graphics_cards
     devices = list_devices()
     picked = graphics_cards.index_for(graphics_cards.from_vulkan(devices), wanted)
     return choose_device(devices) if picked is None else picked
+
+
+def cards():
+    """The cards the Vulkan engine can use, [] when it isn't downloaded:
+    the engine is what lists them, and starting one that isn't there only
+    logs a warning."""
+    if not is_engine_installed():
+        return []
+    return graphics_cards.from_vulkan(list_devices())
 
 
 def list_devices():

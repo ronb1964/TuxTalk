@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 870,
+  "import_inside": 866,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -49,9 +49,7 @@
  },
  "import_cycles": [
   "ai_download.py",
-  "cuda_preload.py",
   "download_progress_dialog.py",
-  "graphics_cards.py",
   "language_limit.py",
   "model_helper.py",
   "parakeet_alphabets.py",

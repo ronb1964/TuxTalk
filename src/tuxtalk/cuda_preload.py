@@ -4,15 +4,19 @@ Make TuxTalk's downloaded CUDA libraries findable, before any engine loads.
 Import this and call preload_cuda_libraries() first. CTranslate2
 (faster-whisper) opens libcublas by name, and TuxTalk's own CUDA folder is not
 on LD_LIBRARY_PATH, so the libraries are preloaded here with RTLD_GLOBAL. When
-no CUDA is usable at all, the GPU is hidden so nothing tries to load it.
+no CUDA is usable at all, the GPU is hidden so nothing tries to load it. With
+a graphics card picked in Preferences, CUDA is set to count the cards in
+graphics_cards' order before it loads, and cuda_index gives the pick's number.
 """
 
 import ctypes
 import glob
 import os
+import subprocess
 import warnings
 from pathlib import Path
 
+from . import graphics_cards
 from .config import get_data_dir
 from .launch_env import CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK, USERS_CUDA_DEVICES
 from .logger import setup_logger
@@ -21,7 +25,7 @@ logger = setup_logger(__name__)
 
 
 # (name, CUDA number) of the card _order_cards_by_pci_bus found, None when it
-# set no order. graphics_cards.cuda_index uses it rather than asking
+# set no order. cuda_index uses it rather than asking
 # nvidia-smi again: a second answer that failed or timed out loaded the model
 # on the first slot's card, and every wake from Power Saving waited for it.
 picked_card = None
@@ -55,7 +59,7 @@ def _order_cards_by_pci_bus():
     keeps its own order, fastest first, the card Automatic has always used.
     Must run before anything loads CUDA. A CUDA_DEVICE_ORDER the user set is
     kept; with one other than PCI_BUS_ID the pick is left out
-    (graphics_cards.cuda_index)."""
+    (cuda_index)."""
     global picked_card
     if "CUDA_DEVICE_ORDER" in os.environ:
         return
@@ -68,13 +72,40 @@ def _order_cards_by_pci_bus():
     picked = settings.graphics_card if settings.device == "cuda" else ""
     if not picked:
         return
-    from . import graphics_cards
     index = graphics_cards.index_for(graphics_cards.cuda_cards(), picked)
     if index is None:
         return                  # taken out: Automatic's fastest card, not the first slot
     os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
     os.environ[CUDA_ORDER_SET_BY_TUXTALK] = "1"
     picked_card = (picked, index)
+
+
+def cuda_index(key, run=subprocess.run):
+    """CUDA's number for the card saved as *key*: 0, CUDA's first, when
+    nothing is picked or that card can't be used. The number only means that
+    card while CUDA counts by PCI bus: _order_cards_by_pci_bus sets that when
+    the process starts, with the card picked then and its number, used here
+    as they are.
+    A CUDA_DEVICE_ORDER or CUDA_VISIBLE_DEVICES the user set counts another
+    way, so then they decide and the pick is left out."""
+    if key == graphics_cards.AUTOMATIC:
+        return 0
+    order = os.environ.get("CUDA_DEVICE_ORDER")
+    if os.environ.get("CUDA_VISIBLE_DEVICES") or order not in (None, "PCI_BUS_ID"):
+        logger.info("CUDA_VISIBLE_DEVICES or CUDA_DEVICE_ORDER chooses the card here, "
+                    "not Preferences")
+        return 0
+    if order is None:
+        # _order_cards_by_pci_bus set no order: the card wasn't there when this process
+        # started, or was picked after (a Transcribe a File window left open).
+        logger.info(f"The graphics card chosen in Preferences ({key}) wasn't there, or "
+                    "not chosen yet, when this TuxTalk process started; using the "
+                    "automatic choice")
+        return 0
+    if picked_card is not None and picked_card[0] == key:
+        return picked_card[1]
+    picked = graphics_cards.index_for(graphics_cards.cuda_cards(run), key)
+    return 0 if picked is None else picked
 
 
 _forget_what_tuxtalk_set()

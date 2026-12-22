@@ -269,7 +269,7 @@ def load_engine(cfg):
         try:
             from .cuda_helper import has_cuda_libraries
             if has_cuda_libraries():
-                from .graphics_cards import cuda_index
+                from .cuda_preload import cuda_index
                 model = whisper_model(name, device="cuda", compute_type="float16",
                                       device_index=cuda_index(cfg.graphics_card),
                                       local_files_only=True)

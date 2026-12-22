@@ -329,7 +329,7 @@ def test_a_model_that_is_not_downloaded_says_so(monkeypatch):
 
 
 def test_files_are_transcribed_on_the_card_picked_in_preferences(monkeypatch):
-    from tuxtalk import cuda_helper, graphics_cards, model_helper, whisper_vulkan
+    from tuxtalk import cuda_helper, cuda_preload, model_helper, whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda name: True)
     monkeypatch.setattr(whisper_vulkan, "find_device",
                         lambda wanted="": {"AMD Radeon RX 7900 XTX": 1}.get(wanted, 0))
@@ -341,7 +341,7 @@ def test_files_are_transcribed_on_the_card_picked_in_preferences(monkeypatch):
     used = {}
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda name: True)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
-    monkeypatch.setattr(graphics_cards, "cuda_index",
+    monkeypatch.setattr(cuda_preload, "cuda_index",
                         lambda key: {"NVIDIA GeForce RTX 5070 Ti": 3}.get(key, 0))
     monkeypatch.setattr(model_helper, "whisper_model",
                         lambda name, **options: used.update(options) or "whisper")

@@ -66,7 +66,7 @@ def load_model(model_name, device="cpu", compute_type="int8", device_index=0):
 
     Parakeet loads here only for the processor (on the graphics card it is
     parakeet_gpu's), so *device*, *compute_type* and *device_index* (which
-    CUDA card, graphics_cards.cuda_index) only apply to Whisper.
+    CUDA card, cuda_preload.cuda_index) only apply to Whisper.
     """
     if is_parakeet(model_name):
         return load_parakeet_model()
@@ -576,7 +576,7 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
                                  show_confirmation=True, dialogs=True, device_index=0):
     """The speech model *model_name* (a WhisperModel, or Parakeet's) loaded on
     *device* ("cpu" or "cuda", the card *device_index*:
-    graphics_cards.cuda_index) with *compute_type*, downloaded first behind
+    cuda_preload.cuda_index) with *compute_type*, downloaded first behind
     a progress window when it isn't downloaded or its copy won't load; None
     when that is cancelled or fails. *show_confirmation* asks before the
     download, over *parent*. *dialogs* False: this thread mustn't open GTK

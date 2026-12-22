@@ -4,6 +4,7 @@ import subprocess
 
 import pytest
 
+from tuxtalk import cuda_preload
 from tuxtalk import graphics_cards as gc
 
 # nvidia-smi --query-gpu=pci.bus_id,name,memory.free,memory.total
@@ -85,7 +86,7 @@ def test_vulkan_lists_no_cards_before_its_engine_is_downloaded(monkeypatch):
     monkeypatch.setattr(whisper_vulkan, "is_engine_installed", lambda model_name=None: False)
     monkeypatch.setattr(whisper_vulkan, "list_devices",
                         lambda: pytest.fail("started an engine that isn't there"))
-    assert gc.vulkan_cards() == []
+    assert whisper_vulkan.cards() == []
 
 
 def test_an_nvidia_card_has_the_same_name_under_cuda_and_vulkan():
@@ -121,14 +122,13 @@ def _smi(output):
 @pytest.fixture
 def no_pick_at_start(monkeypatch):
     """cuda_preload found no picked card when the process started."""
-    from tuxtalk import cuda_preload
     monkeypatch.setattr(cuda_preload, "picked_card", None)
 
 
 def _logged(monkeypatch):
-    """The lines graphics_cards logs at info from here on."""
+    """The lines cuda_preload logs at info from here on."""
     lines = []
-    monkeypatch.setattr(gc.logger, "info", lambda msg, *a, **k: lines.append(msg))
+    monkeypatch.setattr(cuda_preload.logger, "info", lambda msg, *a, **k: lines.append(msg))
     return lines
 
 
@@ -137,9 +137,9 @@ def test_cuda_uses_the_picked_cards_number(monkeypatch, no_pick_at_start):
     pick changed since the process started) nvidia-smi finds the card."""
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     monkeypatch.setenv("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
-    assert gc.cuda_index("NVIDIA GeForce RTX 5070 Ti #2", run=_smi(FIVE_CARDS)) == 4
-    assert gc.cuda_index(gc.AUTOMATIC, run=_smi(FIVE_CARDS)) == 0
-    assert gc.cuda_index("NVIDIA GeForce RTX 3090", run=_smi(FIVE_CARDS)) == 0
+    assert cuda_preload.cuda_index("NVIDIA GeForce RTX 5070 Ti #2", run=_smi(FIVE_CARDS)) == 4
+    assert cuda_preload.cuda_index(gc.AUTOMATIC, run=_smi(FIVE_CARDS)) == 0
+    assert cuda_preload.cuda_index("NVIDIA GeForce RTX 3090", run=_smi(FIVE_CARDS)) == 0
 
 
 @pytest.mark.parametrize("variable,value", [("CUDA_VISIBLE_DEVICES", "3"),
@@ -150,21 +150,20 @@ def test_cuda_settings_the_user_made_win_over_the_pick(monkeypatch, variable, va
     monkeypatch.setenv("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     monkeypatch.setenv(variable, value)
-    assert gc.cuda_index("NVIDIA GeForce RTX 5070 Ti #2", run=_smi(FIVE_CARDS)) == 0
+    assert cuda_preload.cuda_index("NVIDIA GeForce RTX 5070 Ti #2", run=_smi(FIVE_CARDS)) == 0
 
 
 def test_the_card_found_at_start_is_used_without_asking_nvidia_smi_again(monkeypatch):
     """Each load (service start, every wake from Power Saving) asked again:
     an answer that failed or timed out put the model on the first slot's
     card, and the wake waited up to 5 s for it."""
-    from tuxtalk import cuda_preload
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     monkeypatch.setenv("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
     monkeypatch.setattr(cuda_preload, "picked_card", ("NVIDIA GeForce RTX 5070 Ti #2", 4))
 
     def hangs(*args, **kwargs):
         raise subprocess.TimeoutExpired("nvidia-smi", 5)
-    assert gc.cuda_index("NVIDIA GeForce RTX 5070 Ti #2", run=hangs) == 4
+    assert cuda_preload.cuda_index("NVIDIA GeForce RTX 5070 Ti #2", run=hangs) == 4
 
 
 def test_a_card_not_found_at_start_says_so_not_that_the_user_set_cuda(monkeypatch,
@@ -173,7 +172,7 @@ def test_a_card_not_found_at_start_says_so_not_that_the_user_set_cuda(monkeypatc
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     monkeypatch.delenv("CUDA_DEVICE_ORDER", raising=False)
     lines = _logged(monkeypatch)
-    assert gc.cuda_index("NVIDIA GeForce RTX 3090", run=_smi(FIVE_CARDS)) == 0
+    assert cuda_preload.cuda_index("NVIDIA GeForce RTX 3090", run=_smi(FIVE_CARDS)) == 0
     assert any("NVIDIA GeForce RTX 3090" in line and "wasn't there" in line for line in lines)
     assert not any("CUDA_VISIBLE_DEVICES" in line for line in lines)
 
@@ -185,7 +184,7 @@ def test_cuda_counts_by_slot_only_with_a_picked_card_thats_there(monkeypatch, pi
     """Automatic, or a picked card since taken out, keeps CUDA's own order,
     fastest card first, as it always had: counting by slot moved dictation to
     whatever card sits in the first slot."""
-    from tuxtalk import config, cuda_preload
+    from tuxtalk import config
     monkeypatch.setattr(os, "environ", {})      # what the call sets stays in this test
     monkeypatch.setattr(cuda_preload, "picked_card", None)
     monkeypatch.setattr(config, "load_config",
@@ -197,7 +196,7 @@ def test_cuda_counts_by_slot_only_with_a_picked_card_thats_there(monkeypatch, pi
 
 
 def test_an_order_the_user_set_is_kept(monkeypatch):
-    from tuxtalk import config, cuda_preload
+    from tuxtalk import config
     monkeypatch.setattr(os, "environ", {"CUDA_DEVICE_ORDER": "FASTEST_FIRST"})
     monkeypatch.setattr(config, "load_config", lambda: config.Settings(
         device="cuda", graphics_card="NVIDIA GeForce RTX 5090 #2"))
@@ -210,7 +209,7 @@ def test_cuda_settings_an_earlier_tuxtalk_set_are_decided_afresh(monkeypatch):
     """The service starts Preferences, which can start the service again:
     the new one inherited the old pick's order and took it for the user's,
     and a card hidden before CUDA was downloaded stayed hidden after."""
-    from tuxtalk import cuda_preload, launch_env
+    from tuxtalk import launch_env
     monkeypatch.setattr(os, "environ", {
         "CUDA_DEVICE_ORDER": "PCI_BUS_ID", launch_env.CUDA_ORDER_SET_BY_TUXTALK: "1",
         "CUDA_VISIBLE_DEVICES": "", launch_env.CUDA_HIDDEN_BY_TUXTALK: "1"})
@@ -219,7 +218,7 @@ def test_cuda_settings_an_earlier_tuxtalk_set_are_decided_afresh(monkeypatch):
 
 
 def test_a_users_cuda_cards_tuxtalk_hid_come_back_for_the_next_process(monkeypatch):
-    from tuxtalk import cuda_preload, launch_env
+    from tuxtalk import launch_env
     monkeypatch.setattr(os, "environ", {
         "CUDA_VISIBLE_DEVICES": "", launch_env.CUDA_HIDDEN_BY_TUXTALK: "1",
         launch_env.USERS_CUDA_DEVICES: "1"})
@@ -228,7 +227,6 @@ def test_a_users_cuda_cards_tuxtalk_hid_come_back_for_the_next_process(monkeypat
 
 
 def test_cuda_settings_the_user_made_are_never_dropped(monkeypatch):
-    from tuxtalk import cuda_preload
     users = {"CUDA_DEVICE_ORDER": "PCI_BUS_ID", "CUDA_VISIBLE_DEVICES": "1"}
     monkeypatch.setattr(os, "environ", dict(users))
     cuda_preload._forget_what_tuxtalk_set()

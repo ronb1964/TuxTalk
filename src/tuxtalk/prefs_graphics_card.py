@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from . import graphics_cards
+from . import graphics_cards, whisper_vulkan
 from .i18n import tr
 from .logger import setup_logger
 from .prefs_tab import Tab, dropdown, tip_label
@@ -22,7 +22,7 @@ def cards_for(device):
     """The cards *device* ("cuda" or "vulkan") can run on."""
     if device == "cuda":
         return graphics_cards.cuda_cards()
-    return graphics_cards.vulkan_cards()
+    return whisper_vulkan.cards()
 
 
 def in_background(work, done):

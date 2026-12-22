@@ -543,8 +543,8 @@ def build(settings: Settings):
 
 def _cuda_card(settings):
     """CUDA's number for the card picked in Preferences (graphics_cards)."""
-    from . import graphics_cards
-    index = graphics_cards.cuda_index(settings.graphics_card)
+    from . import cuda_preload
+    index = cuda_preload.cuda_index(settings.graphics_card)
     if settings.graphics_card:
         logger.info(f"Graphics card picked: {settings.graphics_card}, CUDA card {index}")
     return index
