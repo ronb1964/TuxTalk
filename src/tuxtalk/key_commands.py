@@ -24,7 +24,8 @@ import re
 
 from .french_marks import MOT_ALONE
 from .logger import setup_logger
-from .normalize import LITERAL_REPLACEMENTS, WOERTLICH
+from .german_marks import WOERTLICH
+from .normalize import LITERAL_REPLACEMENTS
 from .russian_marks import SLOVO
 
 logger = setup_logger(__name__)

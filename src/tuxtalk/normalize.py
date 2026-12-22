@@ -4,7 +4,7 @@ line-break marker, and the result gets tidy punctuation, spacing and capitals.
 """
 import re
 
-from . import said_marks
+from . import german_marks, said_marks
 from .bulgarian_marks import BULGARIAN
 from .french_marks import FRENCH
 from .italian_marks import ITALIAN
@@ -13,7 +13,6 @@ from .portuguese_marks import PORTUGUESE
 from .russian_marks import RUSSIAN
 from .spanish_marks import SPANISH
 from .spoken_quotes import CLOSING, OPENING, mark_spoken_quotes
-from .undo import GERMAN_NUMBER_PATTERN
 from .word_cases import WORD
 from .written_numbers import format_times, join_letter_numbers
 
@@ -318,155 +317,8 @@ _SINGLE_WORD_REPLACEMENTS = [
     (re.compile(r" *\b(?:hyphen|dash)\b *", re.IGNORECASE), "-"),
 ]
 
-# --- German, when voice commands are said in German (lang "de") ---
-# The mark words. A German one said as a word is held as a placeholder that
-# keeps what was said, its noun capitalised as German writes it ("um punkt
-# 12 Uhr" comes back "um Punkt 12 Uhr"); English placeholders give back a
-# fixed word instead.
-# Said in a real voice, Parakeet can write a compound as two words ("Frage
-# Zeichen", "Doppel Punkt"), so these take either. "Strichpunkt",
-# "Hochkomma" and "Gedankenstrich" don't: "Strich Punkt", "hoch Komma" and
-# "in Gedanken strich sie" are ordinary German.
-_DE_QUESTION = r"frage\s?zeichen"
-_DE_EXCLAIM = r"(?:ausrufe?|ausrufungs)\s?zeichen"
-_DE_COLON = r"doppel\s?punkt"
-_DE_HYPHEN = r"binde\s?strich"
-_DE_QUOTES = r"(?:anführungs\s?zeichen|gänsefü(?:ß|ss)chen)"
-_DE_ELLIPSIS = r"auslassungs\s?punkte"
-# A "weicher Zeilenumbruch" is Shift+Enter in a word processor, which is
-# what TuxTalk's line break types.
-_DE_NEW_LINE = r"(?:neue\s+zeile|(?:weiche[rn]?\s+)?zeilen\s?umbruch)"
-_DE_NEW_PARAGRAPH = r"neue[nr]?\s+absatz"
-_DE_EM_DASH = r"geviert\s?strich"
-# At the end it presses Tab (key_commands); mid-sentence it is ordinary German
-# ("du könntest Tab drücken, um ..."), so it is a mark word only to be held:
-# "wörtlich Tab drücken" types the words.
-_DE_TAB = r"tab(?:ulator)?\s+drücken"
-# The marks and breaks; with Tab, every word a German command holds as a word.
-_GERMAN_PUNCTUATION_WORDS = (rf"komma|beistrich|punkt|{_DE_QUESTION}|{_DE_EXCLAIM}|"
-                             rf"{_DE_COLON}|semikolon|strichpunkt|apostroph|hochkomma|"
-                             rf"hochstrich|{_DE_HYPHEN}|gedankenstrich|{_DE_EM_DASH}|"
-                             rf"{_DE_NEW_LINE}|{_DE_NEW_PARAGRAPH}|{_DE_QUOTES}|{_DE_ELLIPSIS}")
-_GERMAN_MARK_WORDS = rf"{_GERMAN_PUNCTUATION_WORDS}|{_DE_TAB}"
-# "wörtlich" as the literal command: only where nobody says the everyday
-# "literally", at the start of the dictation or after a pause (the engine's
-# comma or full stop, a double space), a spoken line break or dash, or a
-# dash written. "Das meine ich wörtlich Ausrufezeichen" is the word and the
-# mark: "Das meine ich wörtlich!". Each break word is a lookbehind of its
-# own, since one must have a fixed length.
-_BEFORE_WOERTLICH = ("neue zeile", "zeilenumbruch", "zeilen umbruch", "neuer absatz",
-                     "neuen absatz", "neue absatz", "gedankenstrich", "geviertstrich",
-                     "geviert strich")
-WOERTLICH = ("(?:^\\s*|(?<=[,.!?;:])|(?<=[,.!?;:]\\s)|(?<=\\s\\s)|(?<=\\s[-\u2013\u2014]\\s)|"
-             + "|".join(f"(?<={word}\\s)" for word in _BEFORE_WOERTLICH) + ")wörtlich")
-# Before a German mark word, what types the word itself, English's "literal"
-# too. Not "die Wörter": "Ich kenne die Wörter Punkt und Komma" keeps them.
-_GERMAN_LITERAL = rf"(?:\bliteral|{WOERTLICH})"
-# Said with German commands on, a mark word is the mark, as in Dragon, and
-# "wörtlich" before it types the word. Rules can't parse German, so only
-# the clear cases keep it a word ("Ich sehe das Fragezeichen" is typed "Ich
-# sehe das?"):
-# - right after an article that is never a clause's last word ("auf den
-#   Punkt", "kein Komma", "zum Punkt"), or "ein", "kein" or a possessive
-#   with an adjective ending as such adjectives do ("ein großes
-#   Fragezeichen", "ein ganz wichtiger Punkt");
-# - after der, die, das, mit, sein, ihr, ein or ohne, which end clauses too
-#   ("Was ist das Fragezeichen", "Kommst du mit Fragezeichen"), only with
-#   more of the sentence after it, maybe with an adjective between; after
-#   Komma that more isn't a conjunction ("Es könnte sein Komma dass er kommt");
-# - "mit", "ohne" and "ein" before a mark other than the sentence's end
-#   ("mit Bindestrich", "ohne Komma"), unless a conjunction follows a
-#   "mit" or "ein" ("Kommst du mit Komma oder bleibst du");
-# - in numbers and times, compounds and the rhyme below.
-_GERMAN_ARTICLE = (r"\b(?i:den|dem|des|"
-                   r"(?:ein|kein|mein|dein|unser|eur|sein|ihr)(?:e|en|em|er|es)|"
-                   r"kein|mein|dein|unser|euer|"
-                   r"dies(?:e|en|em|er|es)|jed(?:e|en|em|er|es)|"
-                   r"am|im|zum|zur|beim|vom|ins|ans)\s+")
-_GERMAN_DEGREE = r"(?:(?i:ganz|sehr|so|zu|recht|ziemlich|besonders|wirklich|echt)\s+)?"
-_GERMAN_STRONG = (rf"\b(?i:ein|kein|mein|dein|unser|euer)\s+{_GERMAN_DEGREE}"
-                  r"(?-i:[a-zäöüß]+(?:er|es))\s+")
-_GERMAN_CLAUSE_END = r"\b(?i:der|die|das|mit|sein|ihr|ein|ohne)\s+"
-# An adjective written small between one and a mark that more of the
-# sentence follows ("der springende Punkt bei der Sache"), but not before
-# Komma: there it's the verb that ends a clause ("Wenn wir das machen Komma
-# dann klappt es").
-_GERMAN_ADJECTIVE = (rf"{_GERMAN_DEGREE}(?-i:(?!(?:hier|immer|wieder|später|lieber|aber|oder|"
-                      r"sehr|mehr|weiter|früher|länger|öfter|der)\s)[a-zäöüß]+(?:e|en|er|es))\s+")
-_GERMAN_CONJUNCTION = r"(?i:und|oder|aber|dass|ob|weil|wenn|bitte)\b"
-_GERMAN_SENTENCE_END = rf"(?i:{_DE_QUESTION}|{_DE_EXCLAIM}|punkt)\b"
-_GERMAN_NUMBER = rf"(?:\d+|(?i:{GERMAN_NUMBER_PATTERN})\b)"
-
-
-def _hold_german(m: re.Match) -> str:
-    """The protected mark word *m* matched as a placeholder that keeps it."""
-    return m.group(1) + "__LITDE_" + "_".join(m.group(2).split()) + "__"
-
-
-# The words of a held phrase that German writes small: the adjectives of
-# "neue Zeile", "neuen Absatz" and "weicher Zeilenumbruch", and the verb of
-# "Tab drücken".
-_GERMAN_SMALL = ("neue", "weiche", "drücken")
-
-
-def _give_back_german(held: str) -> str:
-    """The German words *held* ("neue_Zeile") as said, nouns with a capital."""
-    return " ".join(word if word.lower().startswith(_GERMAN_SMALL)
-                    else word[:1].upper() + word[1:] for word in held.split("_"))
-
-
-# Three or more mark words in a row with the engine's commas between them
-# ("Punkt, Punkt, Komma, Strich" in the children's rhyme) are words; two
-# can be commands said with a pause ("Komma, neue Zeile"). So are the
-# rhyme's two before "Strich", "Punkt für Punkt" and "null Komma nichts".
-# A line break isn't in any rhyme: "Komma, neue Zeile, neuer Absatz" types all three.
-_GERMAN_RUN_WORDS = (rf"komma|beistrich|punkt|{_DE_QUESTION}|{_DE_EXCLAIM}|"
-                     rf"{_DE_COLON}|semikolon|strichpunkt|apostroph|hochkomma|"
-                     rf"hochstrich|{_DE_HYPHEN}|gedankenstrich|{_DE_EM_DASH}|"
-                     rf"{_DE_QUOTES}|{_DE_ELLIPSIS}")
-_RE_GERMAN_MARK_RUN = re.compile(
-    rf"\b(?:{_GERMAN_RUN_WORDS})(?:,\s+(?:{_GERMAN_RUN_WORDS})\b){{2,}}"
-    r"|\bpunkt\s+für\s+punkt\b|\bnull\s+komma\s+nichts\b"
-    rf"|\b(?:{_GERMAN_RUN_WORDS})(?:,\s+(?:{_GERMAN_RUN_WORDS})\b)+"
-    r",\s+strich\b",
-    re.IGNORECASE)
-_RE_GERMAN_MARK_WORD = re.compile(rf"()({_GERMAN_MARK_WORDS})", re.IGNORECASE)
-
-
-def _hold_german_run(m: re.Match) -> str:
-    """Every mark word in the run *m* matched, held as a word."""
-    return _RE_GERMAN_MARK_WORD.sub(_hold_german, m.group())
-
-
-_GERMAN_PROTECT_PATTERNS = [
-    # "wörtlich Komma": the word itself, without "wörtlich"; "das Wort Punkt"
-    # keeps "das Wort", which is part of what was said. The engine writes a
-    # pause after "wörtlich" as a comma, which is still the command.
-    re.compile(rf"{_GERMAN_LITERAL},?\s+()({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
-    re.compile(rf"(\b(?i:das\s+wort)\s+)({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
-    # "Komma-Fehler": a mark word starting a compound.
-    re.compile(rf"(\b)({_GERMAN_MARK_WORDS})(?=-\w)", re.IGNORECASE),
-    re.compile(rf"({_GERMAN_ARTICLE}|{_GERMAN_STRONG})({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
-    re.compile(rf"(\b(?i:ohne)\s+)(?!(?i:{_DE_QUESTION}|{_DE_EXCLAIM})\b)"
-               rf"({_GERMAN_MARK_WORDS})\b", re.IGNORECASE),
-    re.compile(rf"(\b(?i:mit|ein)\s+)(?!{_GERMAN_SENTENCE_END})({_GERMAN_MARK_WORDS})\b"
-               rf"(?!\s+{_GERMAN_CONJUNCTION})", re.IGNORECASE),
-    re.compile(rf"({_GERMAN_CLAUSE_END})(komma|beistrich)\b(?=\s+(?!{_GERMAN_CONJUNCTION})"
-               r"[^\W\d_])", re.IGNORECASE),
-    re.compile(rf"({_GERMAN_CLAUSE_END}(?:{_GERMAN_ADJECTIVE})?)"
-               rf"((?!komma\b|beistrich\b){_GERMAN_MARK_WORDS})\b(?=\s+[^\W\d_])", re.IGNORECASE),
-    # "Er hat den letzten Punkt vergessen", "Mit dem neuen Komma ist es besser".
-    re.compile(rf"({_GERMAN_ARTICLE}{_GERMAN_ADJECTIVE})({_GERMAN_MARK_WORDS})\b"
-               r"(?=\s+[^\W\d_])", re.IGNORECASE),
-    # "Punkt 12 Uhr", "um Punkt zwölf", "um Punkt halb acht": the time.
-    re.compile(rf"(\b)(punkt)(?=\s+(?:{_GERMAN_NUMBER}|(?i:halb|viertel|ein\s+uhr)\b))",
-               re.IGNORECASE),
-    # "drei Komma fünf", "ein Komma fünf" are 3,5 and 1,5 (the engines mostly
-    # write them so already).
-    re.compile(rf"((?<!\w)(?:{_GERMAN_NUMBER}|(?i:ein)\b)\s+)(komma)(?=\s+{_GERMAN_NUMBER})",
-               re.IGNORECASE),
-]
-
+# --- German, when voice commands are said in German (lang "de"): the
+#     words are german_marks' ---
 # A German closing quote, “, is English's opening one, which the spacing
 # rules treat as one: it stands in as this until they have run, for a
 # spoken one and for one the engine wrote after its „ ("„Hallo“ und").
@@ -477,18 +329,19 @@ _RE_GERMAN_PAIR = re.compile("\u201e([^\u201e\u201c\u201d]*)\u201c")
 # "eckige Klammer auf" before "Klammer auf". German quotes are „…“, each
 # taking the spaces and the engine's pause comma on its inner side.
 _GERMAN_MARKS = [
-    (re.compile(rf"\b{_DE_QUOTES}\s+(?:auf|unten)\b[,.]?\s*",
+    (re.compile(rf"\b{german_marks.QUOTES}\s+(?:auf|unten)\b[,.]?\s*",
                 re.IGNORECASE), "\u201e"),
-    (re.compile(rf"[,\s]*\b{_DE_QUOTES}\s+(?:zu|oben)\b",
+    (re.compile(rf"[,\s]*\b{german_marks.QUOTES}\s+(?:zu|oben)\b",
                 re.IGNORECASE),
      _GERMAN_CLOSE),
-    (re.compile(rf"[,\s]*\b{_DE_NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
+    (re.compile(rf"[,\s]*\b{german_marks.NEW_LINE}\b[,.:;\s]*", re.IGNORECASE),
      LINE_BREAK),
-    (re.compile(rf"[,.\s]*\b{_DE_NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE), LINE_BREAK * 2),
-    (re.compile(rf"\bpunkt\s+punkt\s+punkt\b|\b{_DE_ELLIPSIS}\b", re.IGNORECASE), "…"),
-    (re.compile(_ENGINE_PERIOD + rf"\b{_DE_EXCLAIM}\b", re.IGNORECASE),
+    (re.compile(rf"[,.\s]*\b{german_marks.NEW_PARAGRAPH}\b[,.:;\s]*", re.IGNORECASE),
+     LINE_BREAK * 2),
+    (re.compile(rf"\bpunkt\s+punkt\s+punkt\b|\b{german_marks.ELLIPSIS}\b", re.IGNORECASE), "…"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.EXCLAIM}\b", re.IGNORECASE),
      "!"),
-    (re.compile(_ENGINE_PERIOD + rf"\b{_DE_QUESTION}\b", re.IGNORECASE), "?"),
+    (re.compile(_ENGINE_PERIOD + rf"\b{german_marks.QUESTION}\b", re.IGNORECASE), "?"),
     (re.compile(r"\bgeschweifte\s+klammer\s+auf\b" + _PAUSE_AFTER_OPEN, re.IGNORECASE),
      _said_mark("{")),
     (re.compile(_PAUSE_BEFORE_CLOSE + r"\bgeschweifte\s+klammer\s+zu\b", re.IGNORECASE), "}"),
@@ -508,9 +361,9 @@ _GERMAN_MARKS = [
     (re.compile(r"\b(?:apostroph|hochkomma|hochstrich)\b", re.IGNORECASE), "'"),
     # German's dash between words is the en dash, with a space each side;
     # the em dash, rare in German, is the Geviertstrich.
-    (re.compile(rf"\b{_DE_EM_DASH}\b", re.IGNORECASE), "\u2014"),
+    (re.compile(rf"\b{german_marks.EM_DASH}\b", re.IGNORECASE), "\u2014"),
     (re.compile(r" *\bgedankenstrich\b *", re.IGNORECASE), " – "),
-    (re.compile(rf" *\b{_DE_HYPHEN}\b *", re.IGNORECASE), "-"),
+    (re.compile(rf" *\b{german_marks.HYPHEN}\b *", re.IGNORECASE), "-"),
 ]
 
 
@@ -848,8 +701,8 @@ _NOT_NAME_WORDS = _NOT_EMAIL_NAMES | {"i", "we", "they", "he", "she", "the", "a"
 _BREAK_END = r"\b(?=[,.:;]?(?:\s|$))[,.:;\s]*"
 _RE_LEADING_BREAK = re.compile(rf"\s*(?:({_EN_NEW_LINE})|{_EN_NEW_PARAGRAPH}){_BREAK_END}",
                                re.IGNORECASE)
-_RE_LEADING_BREAK_DE = re.compile(rf"\s*(?:({_DE_NEW_LINE})|{_DE_NEW_PARAGRAPH}){_BREAK_END}",
-                                  re.IGNORECASE)
+_RE_LEADING_BREAK_DE = re.compile(
+    rf"\s*(?:({german_marks.NEW_LINE})|{german_marks.NEW_PARAGRAPH}){_BREAK_END}", re.IGNORECASE)
 _RE_LEADING_BREAK_ES = re.compile(
     rf"\s*(?:(nueva\s+l[ií]nea|salto\s+de\s+l[ií]nea)|nuevo\s+p[aá]rrafo){_BREAK_END}",
     re.IGNORECASE)
@@ -1048,9 +901,7 @@ def _protect_command_words(text: str, lang: str) -> str:
     period", and nouns such as "period of time" or "a dash of salt"; with
     *lang* "de" the German ones too ("auf den Punkt")."""
     if lang == "de":
-        text = _RE_GERMAN_MARK_RUN.sub(_hold_german_run, text)
-        for pat in _GERMAN_PROTECT_PATTERNS:
-            text = pat.sub(_hold_german, text)
+        text = german_marks.hold_words(text)
     for pat, placeholder in (*_LITERAL_PATTERNS, *_CONTEXT_PROTECT_PATTERNS):
         text = pat.sub(placeholder, text)
     return text
@@ -1068,7 +919,8 @@ _GREETINGS = {
     "en": (r"dear|hi|hello|hey|good\s+(?:morning|afternoon|evening)",
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
     "de": (r"liebe[rs]?|hallo|hi|hey|sehr\s+geehrte[rs]?|guten\s+(?:tag|morgen|abend)",
-           rf"{_DE_NEW_LINE}|{_DE_NEW_PARAGRAPH}|{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
+           rf"{german_marks.NEW_LINE}|{german_marks.NEW_PARAGRAPH}|"
+           rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
     # The said-mark languages' breaks are English words by then (_said_as_english).
     "es": (r"hola|querid[oa]s?|estimad[oa]s?|buen(?:os|as)\s+(?:d[ií]as|tardes|noches)",
            rf"{_EN_NEW_LINE}|{_EN_NEW_PARAGRAPH}"),
@@ -1090,7 +942,7 @@ def _greeting_comma(lang: str):
     greeting, breaks = _GREETINGS.get(lang, _GREETINGS["en"])
     # The name's words are any but a spoken mark: "Hi Bob semicolon, new
     # line" has its mark already, and a comma after it would make two.
-    name_word = rf"(?!(?:{_EN_MARK_WORDS}|{_GERMAN_PUNCTUATION_WORDS})\b)"
+    name_word = rf"(?!(?:{_EN_MARK_WORDS}|{german_marks.PUNCTUATION_WORDS})\b)"
     return re.compile(rf"(^\W*|[.!?]\s+|\b(?:{breaks})\b[,.]?\s+)"
                       rf"((?:{greeting})\b(?:\s+{name_word}[^\s,.!?]+){{0,4}})\s*,\s*"
                       rf"(?=(?:{breaks})\b)", re.IGNORECASE)
@@ -1233,7 +1085,7 @@ def _give_back(m: re.Match) -> str:
     if m.group(1) is not None:
         word = said_marks.give_back(m.group(1))
     elif m.group(2) is not None:
-        word = _give_back_german(m.group(2))
+        word = german_marks.give_back(m.group(2))
     else:
         word = LITERAL_RESTORE[m.group()]
     if _RE_ENDER_BEFORE.search(m.string, 0, m.start()):
