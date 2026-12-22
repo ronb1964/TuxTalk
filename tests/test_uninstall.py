@@ -1069,7 +1069,7 @@ uninstall.undo_desktop_changes(plan)
 uninstall.stop_file_logging()
 uninstall.remove_files(plan, True, False)
 uninstall._refresh_menus()
-from tuxtalk import app_launcher  # as the closing message's links (web_links.open_web_page)
+import tuxtalk.app_launcher  # as the closing message's links (web_links.open_web_page)
 print(",".join(Gone.missed))
 """
 
