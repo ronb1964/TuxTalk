@@ -223,7 +223,7 @@ def make_engine_download_func():
 def make_model_download_func(setting=None):
     """DownloadTask function: fetch the chosen AI model (*setting*, see
     chosen()) into the Hugging Face cache, then delete the other one."""
-    from tuxtalk import model_download    # the speech engines' modules, only for this download
+    from tuxtalk import model_download    # speech engine modules, for this download only
     model = chosen_model(setting)
     fetch = model_download.make_model_download_func("ai-cleanup", repo_id=model.repo,
                                                     only_files=(model.file,))
