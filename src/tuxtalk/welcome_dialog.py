@@ -25,7 +25,7 @@ from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_de
                               shortcut_support)
 from .i18n import tr
 from .logger import setup_logger
-from .portaudio_setup import portaudio_installed
+from tuxtalk.sound.portaudio_setup import portaudio_installed
 from .splash_screen import SplashScreen, fade_in
 from .uinput_helper import check_all_device_permissions
 from .welcome_setup_card import SetupCard
@@ -662,7 +662,7 @@ class WelcomeDialog:
 
     def _on_install_portaudio_clicked(self, button):
         """Install PortAudio in the background; the button waits meanwhile."""
-        from tuxtalk.portaudio_setup import install_portaudio_with_pkexec
+        from tuxtalk.sound.portaudio_setup import install_portaudio_with_pkexec
 
         button.set_sensitive(False)
         button.set_label(tr("Installing..."))

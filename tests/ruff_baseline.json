@@ -2,7 +2,7 @@
  "src/tuxtalk/ai_cleanup.py": {
   "B905": 2
  },
- "src/tuxtalk/audio_duck.py": {
+ "src/tuxtalk/sound/audio_duck.py": {
   "SIM114": 1
  },
  "src/tuxtalk/file_transcribe.py": {

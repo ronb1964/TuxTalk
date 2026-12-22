@@ -11,7 +11,7 @@ import shutil
 from . import command_notices, keyboard_output
 from .command_phrases import SoundRequest
 from .logger import setup_logger
-from .sound_tools import read_percent, run_sound_tool, volume_value
+from tuxtalk.sound.tools import read_percent, run_sound_tool, volume_value
 
 logger = setup_logger(__name__)
 

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import cairo
 
-from tuxtalk.mic_test import SegmentedVUMeter
+from tuxtalk.sound.mic_test import SegmentedVUMeter
 from tuxtalk.prefs_type_at_pause import PauseMeter
 
 

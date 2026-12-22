@@ -4,7 +4,7 @@ sources microphones and mic_volume list."""
 import re
 import subprocess
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

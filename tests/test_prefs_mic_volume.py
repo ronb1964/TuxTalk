@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import mic_volume as V
+from tuxtalk.sound import mic_volume as V
 from tuxtalk.prefs_audio import AudioTab
 
 SOURCES = [

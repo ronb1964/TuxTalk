@@ -31,7 +31,7 @@ from tuxtalk import engine
 from tuxtalk import last_dictation
 from tuxtalk import notices as service_notices
 from tuxtalk import recording
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 from tuxtalk import delivery
 from tuxtalk import type_at_pause
 from tuxtalk import dictation_worker

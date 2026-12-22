@@ -8,7 +8,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from gtk_text import beside, find  # noqa: E402
-from tuxtalk import mic_volume  # noqa: E402
+from tuxtalk.sound import mic_volume  # noqa: E402
 
 AUDIO_TAB = 1
 MICS = [{"name": "Sennheiser Profile", "max_input_channels": 1},

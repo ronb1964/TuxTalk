@@ -15,13 +15,13 @@ from . import (
     keyboard_grab,
     keyboard_output,
     live_text,
-    microphones,
     pipeline,
     recording,
     service_signals,
     settings_schema,
     x11_clipboard,
 )
+from tuxtalk.sound import microphones
 from tuxtalk.pointer import (
     mouse_grid,
     virtual_pointer,

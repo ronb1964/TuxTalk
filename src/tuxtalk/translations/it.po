@@ -2247,7 +2247,7 @@ msgstr "Installazione e attivazione dell'estensione..."
 msgid "The extension couldn't be installed or turned on"
 msgstr "L'estensione non ha potuto essere installata o attivata"
 
-#: extension_helper.py portaudio_setup.py
+#: extension_helper.py sound/portaudio_setup.py
 msgid "Installation failed:"
 msgstr "Installazione non riuscita:"
 
@@ -2369,7 +2369,7 @@ msgstr "Il risultato appare tra un momento."
 msgid "TuxTalk update check failed"
 msgstr "La ricerca di aggiornamenti di TuxTalk non è riuscita"
 
-#: extension_words.py portaudio_setup.py prefs_system.py uinput_helper.py
+#: extension_words.py sound/portaudio_setup.py prefs_system.py uinput_helper.py
 #: update_ui.py
 msgid "Unknown error"
 msgstr "Errore sconosciuto"
@@ -3540,35 +3540,35 @@ msgstr "La dettatura è spenta"
 msgid "Dictation is on"
 msgstr "La dettatura è attiva"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "⚠️ Your room is noisy: a headset, or the mic closer to your mouth, will help"
 msgstr "⚠️ La stanza è rumorosa: una cuffia con microfono, o il microfono più vicino alla bocca, aiuterà"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Click 'Start Recording' and speak to test your mic levels"
 msgstr "Fai clic su «Avvia registrazione» e parla per provare i livelli del microfono"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Start Recording"
 msgstr "Avvia registrazione"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Stop Recording"
 msgstr "Ferma registrazione"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Replay"
 msgstr "Riascolta"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Replay the test recording"
 msgstr "Riascolta la registrazione di prova"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Input Level:"
 msgstr "Livello di ingresso:"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid ""
 "Green = safe levels, Yellow = getting loud, Red = too loud!\n"
 "Aim to stay mostly in the green with occasional yellow peaks."
@@ -3576,43 +3576,43 @@ msgstr ""
 "Verde = livello sicuro, giallo = sta diventando forte, rosso = troppo forte!\n"
 "Cerca di restare quasi sempre nel verde con qualche picco giallo."
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Recording failed!"
 msgstr "Registrazione non riuscita!"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "🎤 Recording... speak normally"
 msgstr "🎤 Registrazione... parla normalmente"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "No audio detected"
 msgstr "Nessun audio rilevato"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "⚠️ Too quiet - speak louder or move closer to the mic"
 msgstr "⚠️ Troppo basso: parla più forte o avvicinati al microfono"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "⚠️ Too loud - reduce volume to avoid distortion"
 msgstr "⚠️ Troppo forte: abbassa il volume per evitare distorsioni"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "⚠️ A bit quiet - try speaking louder for best results"
 msgstr "⚠️ Un po' basso: prova a parlare più forte per risultati migliori"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "✓ Good levels - should transcribe well!"
 msgstr "✓ Livelli buoni: dovrebbe trascrivere bene!"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "✓ Good levels"
 msgstr "✓ Livelli buoni"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "the sound output isn't answering"
 msgstr "l'uscita audio non risponde"
 
-#: mic_test.py
+#: sound/mic_test.py
 msgid "Playback failed!"
 msgstr "Riproduzione non riuscita!"
 
@@ -4017,11 +4017,11 @@ msgstr "novembre"
 msgid "{month} {day}, {year}"
 msgstr "{day} {month} {year}"
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid "PortAudio is already installed!"
 msgstr "PortAudio è già installato!"
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid ""
 "Could not detect your package manager.\n"
 "Please install PortAudio manually:"
@@ -4029,28 +4029,28 @@ msgstr ""
 "Impossibile rilevare il gestore dei pacchetti.\n"
 "Installa PortAudio a mano:"
 
-#: portaudio_setup.py welcome_dialog.py
+#: sound/portaudio_setup.py welcome_dialog.py
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "Errore: {error}"
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid "PortAudio installed successfully!"
 msgstr "PortAudio installato!"
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid "Installation appeared to succeed but PortAudio was not found. You may need to restart TuxTalk."
 msgstr "L'installazione sembra riuscita, ma PortAudio non si trova. Potrebbe servire riavviare TuxTalk."
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid "Installation was cancelled."
 msgstr "L'installazione è stata annullata."
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid "Installation timed out. Please try again or install manually."
 msgstr "L'installazione ha impiegato troppo tempo. Riprova o installa a mano."
 
-#: portaudio_setup.py
+#: sound/portaudio_setup.py
 msgid "pkexec not found. Please install polkit or install PortAudio manually."
 msgstr "pkexec non trovato. Installa polkit, oppure installa PortAudio a mano."
 

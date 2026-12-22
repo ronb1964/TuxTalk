@@ -1,4 +1,4 @@
-"""Turn other sounds down while dictating (audio_duck.py), with a fake pactl.
+"""Turn other sounds down while dictating (sound/audio_duck.py), with a fake pactl.
 
 Asked for in Handy (#2008, "must have"); Superwhisper ("Muffle", Oct 2) and
 Vocalinux 0.18 (Oct 6) added it. It reaches what pausing can't: calls,
@@ -9,7 +9,7 @@ import subprocess
 import time
 
 from sound_fakes import FakePactl
-from tuxtalk import audio_duck
+from tuxtalk.sound import audio_duck
 from tuxtalk import live_settings as live
 from tuxtalk import recording
 

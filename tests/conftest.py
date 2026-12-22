@@ -126,7 +126,7 @@ from tuxtalk import i18n  # noqa: E402
 # language: set before the modules that build texts as they load.
 i18n.use("en")
 from tuxtalk import engine, hotkeys, keyboard_output, recording  # noqa: E402
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 from tuxtalk import service_signals
 from tuxtalk import live_settings as live  # noqa: E402
 # The guards every test runs with (desktop_guards: off the user's desktop,
@@ -888,7 +888,7 @@ def service_main(monkeypatch):
                          model_helper, ui_style, virtual_keyboard)
     from tuxtalk.pointer import desktop_zoom
     import tuxtalk.dbus_service
-    from tuxtalk import audio_duck
+    from tuxtalk.sound import audio_duck
     done = _Steps()
 
     def step(name, result=None):

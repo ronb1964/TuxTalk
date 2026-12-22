@@ -13,10 +13,10 @@ background."""
 from dataclasses import dataclass
 
 from . import beeps, command_notices, keyboard_output
-from .media_pause import MediaPauser
+from tuxtalk.sound.media_pause import MediaPauser
 from .command_phrases import MusicRequest
 from .logger import setup_logger
-from .media_pause import MPRIS_PREFIX, PROXIES, status_of
+from tuxtalk.sound.media_pause import MPRIS_PREFIX, PROXIES, status_of
 
 logger = setup_logger(__name__)
 

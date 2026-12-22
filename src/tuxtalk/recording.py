@@ -35,14 +35,14 @@ from . import (
 )
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
-from . import microphones
+from tuxtalk.sound import microphones
 from . import notify as notify_module
 from . import recording_state as rs
 from .beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
 from .config import load_config
 from .i18n import tr
 from .logger import error_without_words, setup_logger
-from .media_pause import MediaPauser
+from tuxtalk.sound.media_pause import MediaPauser
 from .voice_detector import Unavailable
 
 logger = setup_logger(__name__)
@@ -56,7 +56,7 @@ def pause_media_players():
     global _audio_ducker
     if live.duck_audio:
         if _audio_ducker is None:
-            from .audio_duck import AudioDucker
+            from tuxtalk.sound.audio_duck import AudioDucker
             _audio_ducker = AudioDucker()
             # Quitting mid-dictation would otherwise leave everything quiet.
             atexit.register(_audio_ducker.close)

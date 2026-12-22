@@ -11,7 +11,7 @@ import sounddevice as sd
 from . import mic_stream
 from .chunk_meter import PauseTest, level_to_fraction
 from .i18n import tr
-from .mic_test import MicReopen, SegmentedVUMeter
+from tuxtalk.sound.mic_test import MicReopen, SegmentedVUMeter
 from .logger import setup_logger
 from .prefs_tab import Tab, dropdown, fold, setting, show_all_of, tip_label
 from .voice_detector import Unavailable

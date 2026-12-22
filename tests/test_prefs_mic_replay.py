@@ -14,8 +14,9 @@ import time
 import numpy as np
 import pytest
 
-from tuxtalk import beeps, mic_test
-from tuxtalk.mic_test import MicTest
+from tuxtalk import beeps
+from tuxtalk.sound import mic_test
+from tuxtalk.sound.mic_test import MicTest
 
 
 def _window(monkeypatch, recording, timeouts=None):

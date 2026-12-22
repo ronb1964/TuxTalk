@@ -6,11 +6,11 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 import sounddevice as sd
 
-from . import mic_volume
+from tuxtalk.sound import mic_volume
 from .i18n import tr
 from .logger import setup_logger
 from .message_box import show_message
-from .mic_test import MicTest
+from tuxtalk.sound.mic_test import MicTest
 from .prefs_indicator import IndicatorSettings
 from .prefs_tab import Page, Tab, dropdown, setting, tip_label
 

@@ -1,6 +1,6 @@
 """Turn other sounds down while dictating (config duck_audio).
 
-Pausing (media_pause.py) only reaches players that answer media keys. A
+Pausing (sound/media_pause.py) only reaches players that answer media keys. A
 Discord call, a game or a video in an app without MPRIS keeps playing into
 the microphone. So while a recording runs, every other app's sound is turned
 down to half its volume setting, and put back when it ends. A stream whose volume the user
@@ -41,7 +41,7 @@ import queue
 import subprocess
 import threading
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -60,7 +60,7 @@ STATE_FILE = "tuxtalk-ducked-audio.json"
 def _state_path():
     """The record of what's turned down, in the user's private runtime
     folder; None when there's none to be had (then nothing is turned down)."""
-    from . import single_instance
+    from tuxtalk import single_instance
     try:
         return os.path.join(single_instance.runtime_dir(), STATE_FILE)
     except OSError as e:
@@ -434,7 +434,7 @@ class AudioDucker:
             return True
         if self._state_path is None:
             return False
-        from .config import write_text_atomic
+        from tuxtalk.config import write_text_atomic
         data = {str(i): {"original": o, "lowered": low, "app": app}
                 for i, (o, low, app) in self._ducked.items()}
         data["owed"] = self._owed

@@ -11,11 +11,12 @@ import pytest
 from conftest import esc
 from sound_fakes import FakeBus, run
 from type_at_pause_rig import service_tick_runs
-from tuxtalk import media_pause, music_control, recording
+from tuxtalk.sound import media_pause
+from tuxtalk import music_control, recording
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.command_phrases import MusicRequest
-from tuxtalk.media_pause import MediaPauser
+from tuxtalk.sound.media_pause import MediaPauser
 from tuxtalk.music_control import Choice
 
 

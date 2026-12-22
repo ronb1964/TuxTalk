@@ -17,7 +17,7 @@ from tuxtalk import recording_state as rs
 from tuxtalk import service_tick
 from tuxtalk import tray_link
 from tuxtalk import recording
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 from tuxtalk import pipeline
 
 

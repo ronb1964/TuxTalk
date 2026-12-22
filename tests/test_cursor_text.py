@@ -9,7 +9,7 @@ from conftest import FakeClock
 from gi.repository import Gio, GLib
 
 from tuxtalk import atspi_helper
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 
 ACTIVE, EDITABLE, FOCUSED, SHOWING = 1 << 1, 1 << 7, 1 << 12, 1 << 25
 # AT-SPI roles (atspi-constants.h)

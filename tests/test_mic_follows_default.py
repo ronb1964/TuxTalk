@@ -13,7 +13,7 @@ import types
 
 import pytest
 
-from tuxtalk import mic_volume, microphones
+from tuxtalk.sound import mic_volume, microphones
 from tuxtalk import recording_state as rs
 from tuxtalk import recording
 

@@ -19,7 +19,7 @@ import types
 from tuxtalk import service_tick
 from tuxtalk import live_settings as live
 from tuxtalk import recording
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 from tuxtalk import service_signals
 
 

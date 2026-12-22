@@ -22,7 +22,7 @@ from tuxtalk import keyboard_grab
 from tuxtalk import recording_state as rs
 from tuxtalk import keyboard_devices
 from tuxtalk import recording
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 from tuxtalk import mic_stream
 from tuxtalk import pipeline
 

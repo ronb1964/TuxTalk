@@ -14,7 +14,7 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 import gtk_text  # noqa: E402
 from tuxtalk import mic_stream, prefs_type_at_pause, voice_detector  # noqa: E402
-from tuxtalk.mic_test import MicTest  # noqa: E402
+from tuxtalk.sound.mic_test import MicTest  # noqa: E402
 from tuxtalk.prefs import PreferencesWindow  # noqa: E402
 from tuxtalk.prefs_audio import AudioTab  # noqa: E402
 from tuxtalk.prefs_labs import LabsTab  # noqa: E402

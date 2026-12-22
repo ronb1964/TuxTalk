@@ -229,9 +229,9 @@ class Settings:
     two_languages_asked: bool = False
     # the speed check found the processor faster than the graphics chip
     vulkan_slower: bool = False
-    # pause playing music/videos while dictating, resume after (media_pause.py)
+    # pause playing music/videos while dictating, resume after (sound/media_pause.py)
     pause_media: bool = True
-    # turn other apps' sound down while dictating, back after (audio_duck.py)
+    # turn other apps' sound down while dictating, back after (sound/audio_duck.py)
     duck_audio: bool = False
     # TuxTalk Labs: a spoken phrase starts a hands-free dictation (wake/listener.py)
     wake_words: bool = False

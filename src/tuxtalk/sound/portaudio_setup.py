@@ -5,9 +5,9 @@ import ctypes.util
 import os
 import shutil
 
-from . import pkexec_runner
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import pkexec_runner
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

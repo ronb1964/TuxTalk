@@ -33,12 +33,12 @@ restore_clipboard = False
 # every way in (dictation, web search, Fix a Word) keeps to it.
 no_clipboard = False
 
-# Pause music and videos while recording (config pause_media, media_pause.py).
+# Pause music and videos while recording (config pause_media, sound/media_pause.py).
 # Off until the service reads config at startup, so tests that call the real
 # start_recording never pause anyone's music; refreshed with the live settings.
 pause_media = False
 
-# Turn other apps' sound down while recording (config duck_audio, audio_duck.py).
+# Turn other apps' sound down while recording (config duck_audio, sound/audio_duck.py).
 # Off until the service reads config, for the same reason as pause_media.
 duck_audio = False
 

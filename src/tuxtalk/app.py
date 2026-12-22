@@ -15,8 +15,9 @@ import threading
 
 from tuxtalk.indicator import ai_working
 from tuxtalk.pointer import desktop_zoom
-from . import (engine, gtk_loop, keyboard_output, microphones, recording, service_signals,
-               single_instance, tray_link, virtual_keyboard, voice_detector)
+from . import (engine, gtk_loop, keyboard_output, recording, service_signals, single_instance,
+               tray_link, virtual_keyboard, voice_detector)
+from tuxtalk.sound import microphones
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import recording_state as rs
@@ -226,7 +227,7 @@ def _load_settings():
 
     # A service that stopped mid-dictation may have left other apps quiet.
     try:
-        from .audio_duck import restore_left_over
+        from tuxtalk.sound.audio_duck import restore_left_over
         restore_left_over()
     except Exception as e:
         logger.info(f"Could not check for sounds left turned down: {e}")

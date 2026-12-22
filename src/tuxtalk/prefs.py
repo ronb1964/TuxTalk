@@ -627,7 +627,7 @@ class PreferencesWindow:
         """The sound device of the microphone picked on the Sound tab
         (microphones.find_input_device: with none picked, the PipeWire default
         rather than ALSA's "default", which records noise)."""
-        from .microphones import find_input_device
+        from tuxtalk.sound.microphones import find_input_device
         return find_input_device(self.config.get("mic", ""))
 
     def _stop_tests(self, closing=False, shown=None):

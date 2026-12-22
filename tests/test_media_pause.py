@@ -13,11 +13,11 @@ from sound_fakes import FakeBus, run
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk import config as C
-from tuxtalk.media_pause import MediaPauser
+from tuxtalk.sound.media_pause import MediaPauser
 from tuxtalk import keyboard_grab
 from tuxtalk import tray_link
 from tuxtalk import recording
-from tuxtalk import microphones
+from tuxtalk.sound import microphones
 from tuxtalk import mic_stream
 
 
@@ -168,7 +168,7 @@ def test_the_service_never_pauses_real_players_until_config_says_so():
 
 
 def test_the_suite_cannot_reach_real_media_players():
-    from tuxtalk.media_pause import SessionBus
+    from tuxtalk.sound.media_pause import SessionBus
     with pytest.raises(RuntimeError):
         SessionBus().players()
 

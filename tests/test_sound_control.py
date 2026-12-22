@@ -7,7 +7,8 @@ import pytest
 
 from conftest import esc
 from sound_fakes import FakePactl
-from tuxtalk import audio_duck, sound_control
+from tuxtalk.sound import audio_duck
+from tuxtalk import sound_control
 from tuxtalk.command_phrases import SoundRequest
 
 SINK = "@DEFAULT_SINK@"

@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from tuxtalk import mic_volume, microphones
+from tuxtalk.sound import mic_volume, microphones
 
 DEVICES = [
     {"name": "HDA Intel PCH: ALC892 Analog (hw:0,0)", "max_input_channels": 2},
