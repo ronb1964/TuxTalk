@@ -165,7 +165,7 @@ just agree it's time to build when it's not." So "Ready to build?" is never
 asked, suggested or offered as a button until the gate says READY:
 ```bash
 cd /home/ron/Projects/TuxTalk
-./check-before-build.py X.Y        # e.g. 0.27; runs the full suite too (~10 min)
+./scripts/check-before-build.py X.Y    # e.g. 0.27; runs the full suite too (~10 min)
 ```
 It checks: everything committed; no CODE_HEALTH row still open for X.Y or
 a release already out; at least one task "done X.Y"; the monthly sweep not

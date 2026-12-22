@@ -1,4 +1,4 @@
-"""The pre-build gate's checks of the bookkeeping (check-before-build.py,
+"""The pre-build gate's checks of the bookkeeping (scripts/check-before-build.py,
 RELEASE.md Step 2): a release's entries are under [Unreleased] until the
 version bump names the section [X.Y.Z], and a rebuild after the bump must
 still pass; no CODE_HEALTH row is left open for a release already out; the
@@ -12,9 +12,9 @@ from places import ROOT
 
 @pytest.fixture
 def module(monkeypatch):
-    """check-before-build.py as a module, reading the files in its .files
+    """scripts/check-before-build.py as a module, reading the files in its .files
     ({name: text}) instead of the repository's."""
-    spec = importlib.util.spec_from_file_location("gate", ROOT / "check-before-build.py")
+    spec = importlib.util.spec_from_file_location("gate", ROOT / "scripts/check-before-build.py")
     loaded = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(loaded)
     loaded.files = {}

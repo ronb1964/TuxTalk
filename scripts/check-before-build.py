@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The gate before asking Ron to build a release (RELEASE.md, Step 2).
 
-    ./check-before-build.py 0.27            everything, the full test suite included
-    ./check-before-build.py 0.27 --quick    everything but the test run
+    ./scripts/check-before-build.py 0.27            everything, the full test suite included
+    ./scripts/check-before-build.py 0.27 --quick    everything but the test run
 
 Prints each check as PASS or FAIL and ends with READY or NOT READY (exit 1).
 "Ready to build?" is asked only after a READY from the full run, with the
@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The suite on every core, a test file to a worker (the X clipboard tests
 # share one screen). Without the warnings plugin: pytest-xdist can't send
 # PyGObject's deprecation warnings back from a worker, and the worker dies.
@@ -177,7 +177,7 @@ def tests_pass():
                 "timeout", "1800", "xvfb-run", "-a", "dbus-run-session",
                 "--config-file=tests/dbus-session.conf", "--", ".venv/bin/python", "-m",
                 "pytest", "tests", "-q", "-p", "no:cacheprovider", *PARALLEL, env=env)
-    run(".venv/bin/ruff", "check", "src/tuxtalk", "tests", os.path.basename(__file__))
+    run(".venv/bin/ruff", "check", "src/tuxtalk", "tests", "scripts")
     run("uvx", "--from", "shellcheck-py==0.11.0.1", "shellcheck", "-S", "warning",
         *run("git", "ls-files", "*.sh").split())
     last = (suite.strip().splitlines() or ["(no output)"])[-1]

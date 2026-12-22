@@ -59,8 +59,8 @@ the VM run, a fresh start, a tag or a release), read RELEASE.md in full too.
 - Raise a number in the code health gate's baseline, or loosen a limit or a
   check ("Exceptions" below).
 - Move a CODE_HEALTH row to a later release than it names.
-- Ask "Ready to build?" before `./check-before-build.py X.Y` says READY, or
-  run `./build-release.sh` without asking (RELEASE.md, Step 2).
+- Ask "Ready to build?" before `./scripts/check-before-build.py X.Y` says
+  READY, or run `./build-release.sh` without asking (RELEASE.md, Step 2).
 - Create a GitHub release before Ron has tested and approved, or without
   every file Step 11 lists.
 - Push to GitHub, or post or send anything public (PUBLISHING.md).

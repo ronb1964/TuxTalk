@@ -66,7 +66,7 @@ jobs:
       # runner's own packages, whose newer platformdirs announces a pytest
       # plugin that the locked one in front of it doesn't have, and pytest
       # stopped before the first test. The tests run a file to a worker
-      # without the warnings plugin, as check-before-build.py runs them.
+      # without the warnings plugin, as scripts/check-before-build.py runs them.
       - name: Run the tests
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
