@@ -3,7 +3,7 @@ The voice commands, in one table that Help's Commands tab and the Voice
 Commands window both show, as cards (commands_cards).
 
 Two hand-written lists had drifted apart: each knew phrases the other didn't.
-tests/test_commands_reference.py checks every phrase here against the code
+tests/commands/test_commands_reference.py checks every phrase here against the code
 that recognises it, and the other way round each fixed rule of that code (a
 spoken mark, a key or desktop action, a window verb, an exact edit, a
 top-level alternative of a fixed phrase) against the phrases here. Another
@@ -54,7 +54,7 @@ class Command(NamedTuple):
     language ("de", "es", "ru"), its Ways there. One with no English ways is only
     for the languages it has ways in. One with no German ways says why it's
     English only in what it does in German or its section's note
-    (tests/test_commands_reference.py checks). Each first try (Spanish,
+    (tests/commands/test_commands_reference.py checks). Each first try (Spanish,
     French, Italian, ...) has only some of the commands: the rest show in
     English."""
     said: tuple
