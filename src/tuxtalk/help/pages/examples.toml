@@ -1,6 +1,6 @@
 # Help's "you say → you get" examples. A page shows a group where it says
 # {examples_<group>}, one line an example (help_text.examples). Every one is
-# run through the real text path by tests/test_help_examples.py and has to
+# run through the real text path by tests/help/test_help_examples.py and has to
 # come out as written here, so Help can't promise what TuxTalk doesn't do.
 #
 #   say      what you say, as the speech model writes it (names capitalised)

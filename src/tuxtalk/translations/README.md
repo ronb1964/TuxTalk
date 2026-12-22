@@ -48,6 +48,6 @@ GNU gettext (`xgettext`, `msgmerge`, `msginit`).
   `1.` a list's item, a tour's `# name:` and `needs: setting |`. Lines can
   break anywhere else; a blank line starts a new paragraph.
 
-`tests/test_translations.py` and `tests/test_help_translations.py` check
+`tests/test_translations.py` and `tests/help/test_help_translations.py` check
 each file: every translation is of a text TuxTalk still shows, and keeps its
 braces, markup and marks.

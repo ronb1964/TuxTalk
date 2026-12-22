@@ -390,7 +390,7 @@ def filled_page(name: str) -> str:
 def examples() -> dict:
     """{"examples_<group>": its lines} from help/pages/examples.toml, for the pages:
     a line an example, what's said and what's typed, each of them checked by
-    tests/test_help_examples.py against what TuxTalk really types."""
+    tests/help/test_help_examples.py against what TuxTalk really types."""
     from tuxtalk.config import load_toml_file
     groups = {}
     for example in load_toml_file(os.path.join(_PAGES, "examples.toml"))["example"]:
