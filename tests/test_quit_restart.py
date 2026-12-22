@@ -815,6 +815,19 @@ def _stand_in_preferences(on_close):
     return window
 
 
+def _signal_state(window):
+    """The stand-in's state and signals, for a failure: one that ended on CLOSE
+    stayed twice in 60 runs on a copy of GitHub's 22.04 runner, and never in
+    160 runs after, so the next one should say why."""
+    try:
+        with open(f"/proc/{window.pid}/status") as f:
+            return " ".join(line for line in f.read().splitlines()
+                            if line.startswith(("State", "SigPnd", "ShdPnd", "SigBlk", "SigIgn",
+                                                "SigCgt", "Threads")))
+    except OSError as e:
+        return f"gone ({e}), exit {window.poll()}"
+
+
 @pytest.mark.parametrize("on_close,advertised,closed", [
     ("asks and closes", True, True), ("keep editing", True, False), ("older", False, False)])
 def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, closed,
@@ -830,7 +843,7 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
         monkeypatch.setattr(prefs_ipc, "is_prefs_pid", lambda pid: pid == window.pid)
         # One that closes is waited for only until it has: 1 s was too short
         # once in 20 runs on a copy of GitHub's 22.04 runner, all cores busy.
-        assert prefs_ipc.ask_to_close(wait_s=10 if closed else 1) is closed
+        assert prefs_ipc.ask_to_close(wait_s=10 if closed else 1) is closed, _signal_state(window)
         assert (window.poll() is not None) is closed        # an older one is left running
     finally:
         window.kill()
