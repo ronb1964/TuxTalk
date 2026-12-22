@@ -81,7 +81,8 @@ def test_recommended_runs_the_vulkan_setup_then_saves(env, monkeypatch):
 
 def test_recommended_falls_back_to_the_processor_when_it_is_faster(env, monkeypatch):
     cfg, saved = env
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files", lambda p, m, confirm: True)
+    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+                        lambda p, m, confirm: True)
     monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: False)
     FakeTray().set_performance_preset("recommended")
     assert saved == [("parakeet-v3", "cpu")]
@@ -93,7 +94,8 @@ def test_large_v3_becomes_small_when_the_processor_is_faster(env, monkeypatch):
     greys out ("Needs a graphics card")."""
     cfg, saved = env
     cfg.dictation_language = "ja"
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files", lambda p, m, confirm: True)
+    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+                        lambda p, m, confirm: True)
     monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: False)
     FakeTray().set_performance_preset("recommended")
     assert saved == [("small", "cpu")]
@@ -102,7 +104,8 @@ def test_large_v3_becomes_small_when_the_processor_is_faster(env, monkeypatch):
 def test_cancelling_the_download_changes_nothing(env, monkeypatch):
     """A cancelled download leaves the setup as it was."""
     cfg, saved = env
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files", lambda p, m, confirm: False)
+    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+                        lambda p, m, confirm: False)
     t = FakeTray()
     t.set_performance_preset("recommended")
     assert saved == [] and t.reverted == 1 and t.restarted == 0
@@ -121,7 +124,8 @@ def test_leaving_battery_saver_puts_the_timeout_back_to_5_minutes(env, monkeypat
     auto-stop: back to this computer's default (on only with a battery)."""
     monkeypatch.setattr("tuxtalk.config.has_battery", lambda: True)
     cfg, saved = env
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files", lambda p, m, confirm: True)
+    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+                        lambda p, m, confirm: True)
     monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: True)
     FakeTray().set_performance_preset("battery")
     FakeTray().set_performance_preset(preset_id)

@@ -144,8 +144,10 @@ def prefs_row(monkeypatch):
     w.parakeet_update_row = offers.Gtk.Box()
     w.parakeet_update_btn = offers.Gtk.Button()
     need = {"device": "vulkan"}
-    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_needed", lambda cfg: need["device"])
-    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_size", lambda device: "669 MB")
+    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_needed",
+                        lambda cfg: need["device"])
+    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_size",
+                        lambda device: "669 MB")
     w.restarts, w.messages = [], []
     monkeypatch.setattr("tuxtalk.prefs.speech.show_message",
                         lambda parent, kind, title, text: w.messages.append(title))

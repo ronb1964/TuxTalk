@@ -250,7 +250,7 @@ def test_the_language_heard_is_kept_with_the_windows_in_german():
     the language heard was lost, and numbers and capitals followed the
     usual one. In a process of its own: TuxTalk reads the desktop's
     language as it loads."""
-    code = ("from tuxtalk import languages, whisper_vulkan as wv; "
+    code = ("from tuxtalk import languages; import tuxtalk.whisper_vulkan as wv; "
             "print(languages.language_name('de'), wv.heard_language({'language': 'german'}), "
             "wv.heard_language({'language': 'english'}))")
     env = {**os.environ, "LANGUAGE": "de", "LC_ALL": "de_DE.UTF-8"}

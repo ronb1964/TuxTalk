@@ -18,7 +18,9 @@ from .config import Settings, load_config
 from .i18n import tr
 from .settings_schema import VALID_MODELS
 from .logger import is_quiet, setup_logger
+# Its is_parakeet asks of a model's name; this module's asks of the model loaded.
 from .parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
+from .parakeet_engine import is_parakeet as selects_parakeet
 from .parakeet_gpu import ParakeetGpuModel
 
 logger = setup_logger(__name__)
@@ -491,10 +493,9 @@ def build(settings: Settings):
     """Load the speech model on the configured device, falling back to the
     processor when the graphics card can't be used."""
     from .model_helper import BrokenModelFiles, download_model_with_progress, out_of_memory
-    from .parakeet_engine import is_parakeet
 
     if settings.device.lower() == "vulkan":
-        build_on_gpu = (_build_parakeet_gpu_model if is_parakeet(settings.model)
+        build_on_gpu = (_build_parakeet_gpu_model if selects_parakeet(settings.model)
                         else _build_vulkan_model)
         vulkan_model = build_on_gpu(settings)
         if vulkan_model is not None:
@@ -507,7 +508,7 @@ def build(settings: Settings):
 
     # Parakeet gets here only on the processor (the graphics route returned
     # above), whatever the saved device says.
-    on_cuda = settings.device.lower() == "cuda" and not is_parakeet(settings.model)
+    on_cuda = settings.device.lower() == "cuda" and not selects_parakeet(settings.model)
     where = "cuda" if on_cuda else "cpu"
     try:
         model = download_model_with_progress(
@@ -558,8 +559,7 @@ def _without_missing_cuda(settings):
     again in Preferences fixes it. A speech library built without CUDA (a
     distro's own) goes to the processor too, without a word: loading it on
     CUDA would fail and then send the user to a Preferences that lists none."""
-    from .parakeet_engine import is_parakeet    # this module's is_parakeet asks the loaded model
-    if settings.device.lower() != "cuda" or is_parakeet(settings.model):
+    if settings.device.lower() != "cuda" or selects_parakeet(settings.model):
         return settings
     if not cuda_helper.ctranslate2_has_cuda():
         logger.info("Device is CUDA but the speech library here has no CUDA; using the processor")
