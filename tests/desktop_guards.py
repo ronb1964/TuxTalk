@@ -19,12 +19,13 @@ def _no_real_send_countdown(monkeypatch, request):
     between tests. Sends happen at once, on the test's thread, unless a test
     sets a wait itself.
     test_window_messages tests the label itself, with its own fakes."""
+    from tuxtalk import live_settings as live
     from tuxtalk import screen_message, send_countdown
     if request.module.__name__.rpartition(".")[2] != "test_window_messages":
         monkeypatch.setattr(screen_message, "show_over_active_window", lambda *a, **k: None)
         monkeypatch.setattr(screen_message, "hide", lambda *a, **k: None)
         monkeypatch.setattr(screen_message, "relabel", lambda *a, **k: None)
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     # "Right away" on the test's own thread, so a test sees the Enter at once.
     monkeypatch.setattr(send_countdown, "_send_right_away", send_countdown._send)
     monkeypatch.setattr(send_countdown, "_pending", None)

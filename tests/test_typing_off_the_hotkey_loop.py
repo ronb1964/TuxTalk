@@ -13,6 +13,7 @@ from evdev import ecodes
 
 from tuxtalk import (delivery, dictation_worker, hotkeys, keyboard_output, pipeline, recording,
                      send_countdown)
+from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.dictation_worker import DictationWorker
 from tuxtalk.focused_window import Destination
@@ -114,7 +115,7 @@ def sent(monkeypatch):
     monkeypatch.setattr(delivery, "type_onto_dictation", lambda text, mode, into=None:
                         typed.append(text) or "ok")
     monkeypatch.setattr(send_countdown, "say_held", lambda: said.append("Not sent"))
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     monkeypatch.setattr(send_countdown, "_send_right_away", send_countdown._send)
     return keys, typed, said
 
@@ -274,7 +275,7 @@ def test_a_send_held_or_switched_away_from_while_its_enter_waits_its_turn(real_w
     monkeypatch.setattr(focused_window, "look", lambda: now["look"][:2])
     monkeypatch.setattr(focused_window, "destination", lambda: now["look"])
     monkeypatch.setattr(send_countdown, "_say_not_sent", lambda *a, **k: None)
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     queued = []
     monkeypatch.setattr(send_countdown, "_send_right_away", queued.append)
     keys = []

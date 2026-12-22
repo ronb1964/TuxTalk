@@ -14,6 +14,7 @@ from conftest import CHAT_WINDOW as FIRST, HELD_TITLE
 from stand_ins import held_timers
 from tuxtalk import (delivery, dictation_worker, focused_window, hotkeys, keyboard_grab,
                      mic_stream, modifier_hotkeys, recording, send_countdown, tray_link)
+from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 
 F8, F9, ESC = ecodes.KEY_F8, ecodes.KEY_F9, ecodes.KEY_ESC
@@ -121,7 +122,7 @@ def words_done(space=" "):
 
 def counting_down(monkeypatch):
     """The last dictation's send counts down (2 s), owing its space if held."""
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     held_timers(monkeypatch)
     words_done()
 

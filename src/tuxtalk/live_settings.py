@@ -6,8 +6,9 @@ import os
 import threading
 
 from . import config as config_module
-from . import desktop_detect, send_countdown
+from . import desktop_detect
 from .config import load_custom_commands
+from .i18n import tr
 from .logger import redact_text, setup_logger
 
 logger = setup_logger(__name__)
@@ -85,6 +86,10 @@ no_final_period = False
 # Press Enter after every dictation, as if each ended with "press enter"
 # (key_commands.py).
 press_enter_after = False      # after send_countdown's wait
+# That wait in seconds, and the dictation key a tap of which holds it, as
+# its "Sending in 2 s. Tap F8 to hold it." label names it.
+press_enter_delay = 2.0
+hotkey_name = "F8"
 
 # The languages auto-detect may pick from, () for any (language_limit.py).
 auto_languages = ()
@@ -127,7 +132,7 @@ def apply(cfg, start_ai=True):
     global swiss_spelling, numbers_mode, numbers_language, command_language
     global voice_navigation, adapt_to_app, no_final_period
     global open_apps, live_text
-    global auto_languages, press_enter_after
+    global auto_languages, press_enter_after, press_enter_delay, hotkey_name
     global chunk_pause_seconds, settings, chunk_context_marks
     global log_transcripts, usage_stats, restore_clipboard, pause_media, duck_audio
     global paste_last_hotkey, no_clipboard
@@ -158,7 +163,8 @@ def apply(cfg, start_ai=True):
     adapt_to_app = bool(cfg.adapt_to_app)
     no_final_period = bool(cfg.no_final_period)
     press_enter_after = bool(cfg.press_enter_after)
-    send_countdown.configure(cfg)
+    press_enter_delay = float(cfg.press_enter_delay)
+    hotkey_name = cfg.hotkey or tr("the hotkey")
     from . import language_limit
     auto_languages = language_limit.parse(cfg.auto_languages)
     if cfg.numbers_as_digits:

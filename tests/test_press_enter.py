@@ -397,7 +397,7 @@ def start_send(why="test", space="", mode="type"):
 def countdown(monkeypatch):
     global TIMERS
     TIMERS = held_timers(monkeypatch)
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     pressed, labels = [], []
     press_key = keyboard_output.press_key
 
@@ -422,7 +422,7 @@ def countdown(monkeypatch):
 
 def test_a_send_waits_and_says_how_to_hold_it(countdown, monkeypatch):
     pressed, labels = countdown
-    monkeypatch.setattr(send_countdown, "_hold_key_name", "F8")
+    monkeypatch.setattr(live, "hotkey_name", "F8")
     start_send("test")
     assert pressed == []
     assert labels == ["Sending in 2 s. Tap F8 to hold it."]
@@ -434,7 +434,7 @@ def test_a_send_waits_and_says_how_to_hold_it(countdown, monkeypatch):
 
 def test_right_away_sends_at_once(countdown, monkeypatch):
     pressed, labels = countdown
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     start_send("test")
     assert pressed == ["test"] and labels == [] and TIMERS == []
 
@@ -542,8 +542,8 @@ def test_the_label_counts_down_each_second(countdown, monkeypatch):
     from tuxtalk import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
-    monkeypatch.setattr(send_countdown, "_delay", 4.0)
-    monkeypatch.setattr(send_countdown, "_hold_key_name", "F8")
+    monkeypatch.setattr(live, "press_enter_delay", 4.0)
+    monkeypatch.setattr(live, "hotkey_name", "F8")
     start_send("test")
     ticks = [t for t in TIMERS if t.fn is send_countdown._count_down]
     assert [t.delay for t in ticks] == [1.0, 2.0, 3.0]
@@ -559,7 +559,7 @@ def test_a_held_send_stops_counting(countdown, monkeypatch):
     from tuxtalk import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     start_send("test")
     send_countdown.hold(announce=True)
     assert all(t.cancelled for t in TIMERS)
@@ -574,7 +574,7 @@ def test_a_tap_during_a_ticks_focus_check_leaves_no_countdown(countdown, monkeyp
     from tuxtalk import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     start_send("test")
     where = focused_window.destination()
 
@@ -589,26 +589,10 @@ def test_a_tap_during_a_ticks_focus_check_leaves_no_countdown(countdown, monkeyp
 
 def test_saying_press_enter_never_waits(monkeypatch):
     monkeypatch.setattr(live, "press_enter_after", True)
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     events = _dictate(monkeypatch, "See you at noon, press enter",
                       prepared=lambda r: r + ". ")
     assert events[-1] == ("enter", 'said "press enter"')
-
-
-def test_the_wait_is_a_setting_applied_live(monkeypatch):
-    """Changed in Preferences, the wait and the key that holds the send are in
-    force at the service's next settings reload, without a restart."""
-    from tuxtalk import service_tick
-    assert config.Settings().press_enter_delay == 2.0
-    cfg = config.Settings()
-    live.apply(cfg)
-    monkeypatch.setattr(service_tick, "load_config",
-                        lambda: config.Settings(press_enter_delay=3.0, hotkey="F7"))
-    try:
-        service_tick._reload_live_settings(cfg, None)
-        assert send_countdown._delay == 3.0 and send_countdown._hold_key_name == "F7"
-    finally:
-        live.apply(config.Settings())
 
 
 def test_a_held_send_types_its_space_once_the_key_is_up(countdown, monkeypatch):
@@ -836,7 +820,7 @@ def test_switching_windows_stops_the_countdown_at_once(countdown, monkeypatch):
     from tuxtalk import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
-    monkeypatch.setattr(send_countdown, "_delay", 4.0)
+    monkeypatch.setattr(live, "press_enter_delay", 4.0)
     start_send("test")
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: "konsole")
     monkeypatch.setattr(focused_window, "look", lambda: ("konsole", None))
@@ -941,7 +925,7 @@ def test_a_pause_at_the_end_after_switching_windows_sends_nothing(monkeypatch, k
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
-    monkeypatch.setattr(send_countdown, "_delay", wait)
+    monkeypatch.setattr(live, "press_enter_delay", wait)
     timers = held_timers(monkeypatch)
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False, smart_quotes=False,
@@ -983,7 +967,7 @@ def test_a_type_at_pause_recording_that_lost_audio_sends_nothing(monkeypatch, ke
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "usage_stats", False)
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     timers = held_timers(monkeypatch)
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     message = rs.state.current.message

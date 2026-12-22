@@ -40,6 +40,7 @@ onto the dictation.
 import threading
 
 from . import focused_window, sentence_fit, virtual_keyboard
+from . import live_settings as live
 from .i18n import tr
 from .logger import setup_logger
 from .recording_state import Message
@@ -79,8 +80,6 @@ _NOT_SENT = {
                     HELD_NOTICE),
 }
 
-_delay = 2.0                # seconds before the Enter (Preferences)
-_hold_key_name = "F8"       # named in the "Sending in 2 s" label
 
 # The send counting down to its Enter, until it presses it or a tap of a
 # hotkey holds it, else None: {"to", "message", "why", "press", "type", "space",
@@ -109,13 +108,6 @@ _keys_down = set()
 # can't go where the focus can't be told: on such a desktop it's every
 # dictation, so after once only the floating notice says so.
 _told_unknown_window = False
-
-
-def configure(cfg) -> None:
-    """Take the wait and the hold key's name from the settings *cfg*."""
-    global _delay, _hold_key_name
-    _delay = float(getattr(cfg, "press_enter_delay", 2.0))
-    _hold_key_name = getattr(cfg, "hotkey", "") or tr("the hotkey")
 
 
 # --- Where the Enter may go ---------------------------------------------------
@@ -306,7 +298,7 @@ def send_automatically(why: str, message: Message, press, type_more, space: str 
         else:
             _owe_space(pending)
         return False
-    delay = _delay
+    delay = live.press_enter_delay
     if delay > 0:
         pending["timer"] = threading.Timer(delay, _send, args=(pending,))
         # The label counts down once a second: "Sending in 4 s", 3, 2, 1.
@@ -366,7 +358,7 @@ def _send_right_away(pending: dict) -> None:
 
 def _label(seconds_left: float) -> str:
     return tr("Sending in {seconds} s. Tap {key} to hold it.").format(
-        seconds=f"{seconds_left:g}", key=_hold_key_name)
+        seconds=f"{seconds_left:g}", key=live.hotkey_name)
 
 
 def _count_down(pending: dict, seconds_left: int) -> None:

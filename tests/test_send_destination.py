@@ -90,7 +90,7 @@ def test_a_window_switch_while_the_words_go_in_sends_nothing(chat, keyboard, mon
 def test_no_countdown_after_a_switch_while_the_words_went_in(chat, keyboard, monkeypatch):
     focus, heard, typed, notices = chat
     started = []
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     monkeypatch.setattr(send_countdown.threading, "Timer",
                         lambda *a, **k: started.append(a) or pytest.fail("a countdown"))
     clicked_away_while_the_words_went_in(monkeypatch, focus)
@@ -426,7 +426,7 @@ def test_the_hold_key_holds_the_send_before_it_hides_itself(chat, keyboard, monk
 
 
 def counting_down(monkeypatch):
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     held_timers(monkeypatch)
     send_automatically(focused_window.destination())
 
@@ -778,7 +778,7 @@ def test_where_the_window_is_never_known_the_space_goes_after_the_words(chat, ke
 def test_where_the_window_is_never_known_no_countdown_runs(chat, keyboard, monkeypatch):
     focus, heard, typed, notices = chat
     focus[1] = None                                 # COSMIC: only the app
-    monkeypatch.setattr(send_countdown, "_delay", 2.0)
+    monkeypatch.setattr(live, "press_enter_delay", 2.0)
     monkeypatch.setattr(send_countdown.threading, "Timer",
                         lambda *a, **k: pytest.fail("counted down to a send that can't go"))
     heard.append("see you at noon")
@@ -998,7 +998,7 @@ def test_a_tray_too_busy_for_one_tick_doesnt_call_off_the_countdown(chat, keyboa
     """Preferences opening or a model loading kept the tray from answering
     for a second: the countdown gave up on a send that could still go."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_automatically(focused_window.destination())
     focus[:] = [None, None]                         # the tray doesn't answer
@@ -1013,7 +1013,7 @@ def test_a_countdown_says_nothing_aloud_until_it_ends(chat, keyboard, monkeypatc
     from tuxtalk import notify
     sent = []
     monkeypatch.setattr(notify, "_send", lambda title, body: sent.append(title))
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_automatically(focused_window.destination())
     for timer in timers[1:]:                    # "Sending in 2 s", then 1
@@ -1273,7 +1273,7 @@ def test_a_countdown_called_off_partway_still_gives_back_its_space(chat, keyboar
     off; the space left off for the Enter goes in front of the next
     dictation into the first window, not lost ("noon.How")."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 3.0)
+    monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_countdown.send_automatically("test", rs.Message(focused_window.destination()),
                                       keyboard_output.press_key, delivery.type_onto_dictation, " ")
@@ -1293,7 +1293,7 @@ def test_an_owed_space_never_goes_into_the_window_the_next_dictation_went_to(
     focus before the keys went out: the dictation goes where the focus is,
     as always, but no space goes in front of it there."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     monkeypatch.setattr(live, "press_enter_after", False)
     send_countdown._owe_space({"to": focused_window.destination(), "space": " ", "mode": "type",
                                "type": delivery.type_onto_dictation})
@@ -1308,7 +1308,7 @@ def test_no_owed_space_goes_in_front_of_a_mark_said_on_its_own(chat, keyboard, m
     """"Is it ready", held during the countdown, then "question mark": the
     mark goes on the end of the text, not after a space ("Is it ready ?")."""
     focus, heard, typed, notices = chat
-    monkeypatch.setattr(send_countdown, "_delay", 0.0)
+    monkeypatch.setattr(live, "press_enter_delay", 0.0)
     monkeypatch.setattr(live, "press_enter_after", False)
     send_countdown._owe_space({"to": focused_window.destination(), "space": " ", "mode": "type",
                                "type": delivery.type_onto_dictation})

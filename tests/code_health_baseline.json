@@ -1,7 +1,7 @@
 {
  "counts": {
   "broad_except": 346,
-  "global": 148,
+  "global": 147,
   "import_inside": 880,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
@@ -58,14 +58,12 @@
   "keyboard_output.py",
   "kwin_focus.py",
   "language_limit.py",
-  "live_settings.py",
   "message_box.py",
   "model_helper.py",
   "output_backends.py",
   "parakeet_alphabets.py",
   "parakeet_engine.py",
   "recommend.py",
-  "send_countdown.py",
   "update_checker.py",
   "web_links.py",
   "whisper_vulkan.py"

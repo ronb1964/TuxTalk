@@ -151,6 +151,8 @@ _MIRRORED = [
     ({"adapt_to_app": False}, "adapt_to_app", False),
     ({"no_final_period": True}, "no_final_period", True),
     ({"press_enter_after": True}, "press_enter_after", True),
+    ({"press_enter_delay": 3.0}, "press_enter_delay", 3.0),
+    ({"hotkey": "F7"}, "hotkey_name", "F7"),
     ({"auto_languages": "en,es"}, "auto_languages", ("en", "es")),
     ({"numbers_as_digits": True}, "numbers_mode", "all"),
     ({"numbers_as_digits": True, "numbers_small_as_words": True},
