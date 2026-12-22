@@ -3,7 +3,7 @@
 ## jfk-ask.wav and jfk-not.wav
 
 Two quick words, "ask" and "not", said by a person, used by
-`tests/test_silence.py` as the words hands-free hears over a dryer and a fan.
+`tests/audio/test_silence.py` as the words hands-free hears over a dryer and a fan.
 
 - Source: `samples/jfk.wav` from whisper.cpp
   (https://github.com/ggml-org/whisper.cpp), unchanged since the commit that
@@ -21,7 +21,7 @@ Two quick words, "ask" and "not", said by a person, used by
 ## librispeech-7902-96591-0018.wav
 
 A sentence read by a person, "Yes, if other ways failed he could escape up
-the chimney", 3.11 s, used by `tests/test_voice_detector.py` and as the
+the chimney", 3.11 s, used by `tests/audio/test_voice_detector.py` and as the
 speech of the Type at pause and hands-free tests (its first word, "Yes", is
 their quick word). The JFK words are an old broadcast with a crowd and
 reverberation in it, which the detector is unsure of even at full level and

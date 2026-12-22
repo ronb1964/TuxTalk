@@ -1,5 +1,5 @@
 """Audio and a fake engine and typing around the real recording and
-pipeline, for the Type at pause tests (test_chunking.py and the files split
+pipeline, for the Type at pause tests (audio/test_chunking.py and the files split
 from it). Each test file wraps these in its own fixtures.
 
 Audio is quiet room noise and a person reading (tests/data/README.md), fed in
