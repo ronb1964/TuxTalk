@@ -231,19 +231,19 @@ class CorrectionEngine:
         return self.server.ask(_correction_messages(sentence), 200, timeout,
                                what="AI cleanup")
 
-    def edit(self, text: str, instruction: str):
+    def edit(self, text: str, instruction: str, *, keep_lines: bool):
         """*text* rewritten as *instruction* says (voice editing), or None on
-        any problem or before the engine is ready."""
+        any problem or before the engine is ready. With *keep_lines*, for an
+        edit that shouldn't change the lines (voice_edit_rules.keeps_lines),
+        an answer that merged or dropped lines is redone one line at a time."""
         if not self.is_ready():
             return None
         result = self._edit_once(text, instruction)
-        if (result is not None and _line_count(result) and _line_count(text) > 1
-                and _line_count(result) != _line_count(text)):
-            from .voice_edit_rules import keeps_lines
-            if keeps_lines(instruction):
-                # The model merged or dropped lines; one line at a time it can't.
-                logger.info("Voice edit: the AI changed the lines; editing line by line")
-                return self._edit_by_line(text, instruction)
+        if (keep_lines and result is not None and _line_count(result)
+                and _line_count(text) > 1 and _line_count(result) != _line_count(text)):
+            # The model merged or dropped lines; one line at a time it can't.
+            logger.info("Voice edit: the AI changed the lines; editing line by line")
+            return self._edit_by_line(text, instruction)
         return result
 
     def _edit_by_line(self, text: str, instruction: str):

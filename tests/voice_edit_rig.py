@@ -20,8 +20,9 @@ def fake_edit_world(monkeypatch):
         def is_ready(self):
             return self.ready
 
-        def edit(self, text, instruction):
+        def edit(self, text, instruction, keep_lines):
             self.asked.append((text, instruction))
+            self.kept_lines = keep_lines
             return self.answer
 
     engine = Engine()

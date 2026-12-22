@@ -294,8 +294,9 @@ def test_a_voice_edit_never_writes_the_words(monkeypatch, caplog, capsys):
     import numpy as np
     from tuxtalk import clipboard as cb
     typed = []
-    engine = type("Engine", (), {"is_ready": lambda self: True,
-                                 "edit": lambda self, text, instruction: "Quokka hunter, formally."})()
+    engine = type("Engine", (), {
+        "is_ready": lambda self: True,
+        "edit": lambda self, text, instruction, keep_lines: "Quokka hunter, formally."})()
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "make the zanzibar formal")
@@ -409,8 +410,9 @@ def test_a_voice_edit_typing_error_never_writes_the_words(monkeypatch, caplog, c
     """The rewrite typed over the selection is the user's own text, reworded."""
     import numpy as np
     from tuxtalk import clipboard as cb
-    engine = type("Engine", (), {"is_ready": lambda self: True,
-                                 "edit": lambda self, text, instruction: "Quokka, formally."})()
+    engine = type("Engine", (), {
+        "is_ready": lambda self: True,
+        "edit": lambda self, text, instruction, keep_lines: "Quokka, formally."})()
     monkeypatch.setattr(live, "log_transcripts", False)
     monkeypatch.setattr(live, "ai_engine", engine)
     monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: "make this formal")

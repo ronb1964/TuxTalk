@@ -53,7 +53,8 @@ def engine(monkeypatch):
 
 
 def test_edit_sends_the_text_and_instruction_with_examples(engine):
-    out = engine.edit("We finished the electrical today.", "make it sound more professional")
+    out = engine.edit("We finished the electrical today.", "make it sound more professional",
+                      keep_lines=True)
     assert out == "We completed the electrical work today."
     body, _ = engine.sent[0]
     msgs = body["messages"]
@@ -65,14 +66,14 @@ def test_edit_sends_the_text_and_instruction_with_examples(engine):
 
 
 def test_edit_allows_room_for_a_longer_answer(engine):
-    engine.edit("x" * 2000, "turn this into a bullet list")
+    engine.edit("x" * 2000, "turn this into a bullet list", keep_lines=False)
     body, timeout = engine.sent[0]
     assert body["max_tokens"] >= 1000 and timeout >= 20
 
 
 def test_edit_waits_for_the_engine_to_be_ready(engine):
     engine.server._ready.clear()
-    assert engine.edit("text", "shorten this") is None
+    assert engine.edit("text", "shorten this", keep_lines=False) is None
     assert engine.sent == []
 
 
@@ -284,9 +285,9 @@ def test_esc_while_the_ai_rewrites_leaves_the_selection_alone(edit_env, monkeypa
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_meanwhile(text, instruction):
+    def esc_meanwhile(text, instruction, keep_lines):
         message.cancelled = True
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_meanwhile)
     run_edit()
     assert edit_env["typed"] == [] and edit_env["history"] == []
@@ -434,9 +435,9 @@ def test_a_selection_changed_while_the_ai_worked_is_left_alone(edit_env, monkeyp
     the AI works: A's rewrite replaced B."""
     answer = edit_env["engine"].edit
 
-    def select_other_text_meanwhile(text, instruction):
+    def select_other_text_meanwhile(text, instruction, keep_lines):
         edit_env["selection"]["text"] = "Paragraph B, which the user selected next."
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", select_other_text_meanwhile)
     run_edit()
     from tuxtalk import edit_notices
@@ -472,9 +473,9 @@ def test_a_selection_clicked_away_while_the_ai_worked_says_it_changed(edit_env, 
     Recent Dictations."""
     answer = edit_env["engine"].edit
 
-    def click_away_meanwhile(text, instruction):
+    def click_away_meanwhile(text, instruction, keep_lines):
         edit_env["selection"]["text"] = ""
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", click_away_meanwhile)
     run_edit()
     from tuxtalk import edit_notices
@@ -490,9 +491,9 @@ def test_a_case_or_indent_changed_meanwhile_is_left_alone(edit_env, monkeypatch,
     selection still matched, and the rewrite undid the change."""
     answer = edit_env["engine"].edit
 
-    def change_meanwhile(text, instruction):
+    def change_meanwhile(text, instruction, keep_lines):
         edit_env["selection"]["text"] = meanwhile
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", change_meanwhile)
     run_edit()
     assert edit_env["typed"] == []
@@ -503,11 +504,11 @@ def test_a_selection_that_cant_be_read_again_says_so(edit_env, monkeypatch):
     from tuxtalk import edit_notices
     answer = edit_env["engine"].edit
 
-    def clipboard_gone(text, instruction):
+    def clipboard_gone(text, instruction, keep_lines):
         def unavailable(send_copy, **_):
             raise cb.ClipboardUnavailable("gone")
         monkeypatch.setattr(cb, "copy_selection", unavailable)
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", clipboard_gone)
     run_edit()
     assert edit_env["typed"] == []
@@ -697,7 +698,7 @@ def test_each_ai_request_logs_how_long_it_took(engine, monkeypatch, caplog):
     words are typed as said: the log shows how close each one came."""
     import logging
     caplog.set_level(logging.INFO)
-    engine.edit("some text", "make this more formal")
+    engine.edit("some text", "make this more formal", keep_lines=True)
 
     def too_slow(request, timeout):
         raise TimeoutError("timed out")
@@ -713,7 +714,7 @@ def test_a_cut_off_answer_is_not_used(engine, monkeypatch):
                                         "finish_reason": "length"}]}).encode()
         return type("R", (), {"__enter__": lambda s: io.BytesIO(body), "__exit__": lambda s, *a: False})()
     monkeypatch.setattr(engine_process, "open_local", urlopen)
-    assert engine.edit("some long text", "translate this to Japanese") is None
+    assert engine.edit("some long text", "translate this to Japanese", keep_lines=True) is None
 
 
 def test_no_edit_in_a_terminal(edit_env, monkeypatch):
@@ -840,7 +841,8 @@ def test_merged_lines_are_edited_again_line_by_line(engine, monkeypatch):
     lost."""
     scripted_engine(engine, monkeypatch, ["Testing one, two, three, four!",
                                           "Testing one, two, three, four!", "Testing one, two, three!"])
-    out = engine.edit("Testing one, two, three, four.\n\n  Testing one, two, three.", "add an exclamation point")
+    out = engine.edit("Testing one, two, three, four.\n\n  Testing one, two, three.",
+                      "add an exclamation point", keep_lines=True)
     assert out == "Testing one, two, three, four!\n\n  Testing one, two, three!"
     asked = [body["messages"][-1]["content"].split("\n")[1] for body, _ in engine.sent]
     assert asked == ["Testing one, two, three, four.", "Testing one, two, three, four.",
@@ -849,8 +851,19 @@ def test_merged_lines_are_edited_again_line_by_line(engine, monkeypatch):
 
 def test_a_list_or_a_shorter_text_may_change_the_lines(engine, monkeypatch):
     scripted_engine(engine, monkeypatch, ["Buy plywood and call George."])
-    assert engine.edit("Buy plywood.\nCall George.", "join these into one sentence") == "Buy plywood and call George."
+    assert engine.edit("Buy plywood.\nCall George.", "join these into one sentence",
+                       keep_lines=False) == "Buy plywood and call George."
     assert len(engine.sent) == 1
+
+
+@pytest.mark.parametrize("said, kept", [("Add an exclamation point.", True),
+                                        ("Shorten this.", False)])
+def test_only_an_edit_that_lays_the_text_out_anew_may_change_its_lines(edit_env, monkeypatch,
+                                                                         said, kept):
+    monkeypatch.setattr(speech_engine, "transcribe", lambda audio, lang: said)
+    edit_env["selection"]["text"] = "Buy plywood.\nCall George."
+    run_edit()
+    assert edit_env["engine"].kept_lines is kept
 
 
 def test_a_failed_line_fails_the_whole_edit(engine, monkeypatch):
@@ -862,7 +875,7 @@ def test_a_failed_line_fails_the_whole_edit(engine, monkeypatch):
         except StopIteration:
             raise OSError("server gone") from None
     monkeypatch.setattr(engine_process, "open_local", urlopen)
-    assert engine.edit("first\nsecond", "add an exclamation point") is None
+    assert engine.edit("first\nsecond", "add an exclamation point", keep_lines=True) is None
 
 
 # --- done without the AI, and formatting --------------------------------------------------
@@ -914,7 +927,7 @@ def test_font_size_says_it_cant(edit_env, keys_sent, monkeypatch):
 def test_a_none_answer_is_no_answer(engine, monkeypatch, answer):
     """"Delete this" can get "None." from the AI, once per line."""
     scripted_engine(engine, monkeypatch, [answer, "x", "x"])
-    assert engine.edit("Testing one.\nTesting two.", "make it nicer") is None
+    assert engine.edit("Testing one.\nTesting two.", "make it nicer", keep_lines=True) is None
     assert len(engine.sent) == 1
 
 

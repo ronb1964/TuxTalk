@@ -1125,7 +1125,7 @@ def edit_that(chat, monkeypatch):
         def is_ready(self):
             return True
 
-        def edit(self, text, instruction):
+        def edit(self, text, instruction, keep_lines):
             return "Hope to see you at noon!"
     monkeypatch.setattr(live, "voice_editing", True)
     monkeypatch.setattr(live, "ai_engine", Engine())

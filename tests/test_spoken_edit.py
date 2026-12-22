@@ -434,9 +434,9 @@ def test_esc_while_edit_that_is_rewritten_undoes_its_selection(edit_env, edit_th
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_meanwhile(text, instruction):
+    def esc_meanwhile(text, instruction, keep_lines):
         monkeypatch.setattr(message, "cancelled", True)
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_meanwhile)
     assert edit_that() == [SELECT_DICTATED, LET_GO_OF_IT]
     assert edit_env["typed"] == [] and edit_env["engine"].asked
@@ -474,10 +474,10 @@ def test_edit_that_typed_over_after_esc_moves_nothing_of_the_users(edit_env, edi
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_then_typed_over(text, instruction):
+    def esc_then_typed_over(text, instruction, keep_lines):
         monkeypatch.setattr(message, "cancelled", True)
         edit_env["selection"]["text"] = None            # nothing selected any more
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_then_typed_over)
     assert edit_that() == [SELECT_DICTATED]
 
@@ -533,11 +533,11 @@ def test_after_esc_on_edit_that_the_users_clipboard_comes_back(edit_env, edit_th
     message = rs.state.current.message
     answer = edit_env["engine"].edit
 
-    def esc_meanwhile(text, instruction):
+    def esc_meanwhile(text, instruction, keep_lines):
         monkeypatch.setattr(message, "cancelled", True)
         if typed_over:
             board.selected = None
-        return answer(text, instruction)
+        return answer(text, instruction, keep_lines=keep_lines)
     monkeypatch.setattr(edit_env["engine"], "edit", esc_meanwhile)
     pressed = edit_that()
     _time_passes()

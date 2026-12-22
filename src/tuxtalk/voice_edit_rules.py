@@ -20,6 +20,7 @@ import collections
 import re
 
 from . import german_edits
+from .ai_cleanup import ends_with_correction
 
 # --- "edit that, ..." said in a dictation ------------------------------------------------
 
@@ -112,7 +113,6 @@ def tone_at_end(raw: str):
     opposite. The pause goes with the message for that check ("casual.
     Actually, make that formal"), and a bare "No," or "wait," before the
     phrase counts too; one earlier ("no wait times this week") doesn't."""
-    from .ai_cleanup import ends_with_correction
     m = _TONE_AT_END.match(raw or "")
     if (m is None or ends_with_correction(m.group("message") + m.group("pause"))
             or _BARE_CUE.search(m.group("message"))):
