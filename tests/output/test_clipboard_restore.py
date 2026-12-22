@@ -14,7 +14,7 @@ import types
 import pytest
 
 from tuxtalk.output import clipboard as cb
-from tuxtalk import clipboard_common
+from tuxtalk.output import clipboard_common
 from tuxtalk import config as C
 from tuxtalk.service import live_settings as live
 from tuxtalk.output import keyboard_output

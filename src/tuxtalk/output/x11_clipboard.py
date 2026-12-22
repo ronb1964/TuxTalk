@@ -16,7 +16,7 @@ import collections
 import threading
 import time
 
-from tuxtalk.clipboard_common import (EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
+from tuxtalk.output.clipboard_common import (EMPTY, FILE_MANAGER_TYPES, MAX_SAVED_BYTES, NOTHING,
                                       RESTORE_DELAY_S, TEXT_TYPES, UNREADABLE, best_type,
                                       time_left)
 from tuxtalk.logger import setup_logger
