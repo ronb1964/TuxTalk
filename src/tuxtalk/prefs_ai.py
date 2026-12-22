@@ -6,7 +6,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from . import ai_download
+from tuxtalk.ai import download as ai_download
 from .download_progress_dialog import DownloadTask, run_downloads
 from .i18n import tr
 from .message_box import show_message

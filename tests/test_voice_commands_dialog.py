@@ -9,7 +9,8 @@ import re
 
 import pytest
 
-from tuxtalk import ai_cleanup, normalize, undo, voice_commands_dialog
+from tuxtalk.ai import cleanup as ai_cleanup
+from tuxtalk import normalize, undo, voice_commands_dialog
 
 
 @pytest.fixture
@@ -271,7 +272,7 @@ def test_an_open_window_shows_the_ai_model_picked_since(monkeypatch):
     window open, picking the other model left the old size in it."""
     from gi.repository import Gtk
     from gtk_text import widgets
-    from tuxtalk import ai_download
+    from tuxtalk.ai import download as ai_download
     from tuxtalk import voice_commands_dialog as vcd
     monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
     monkeypatch.setattr(ai_download, "chosen", lambda setting=None: "large")

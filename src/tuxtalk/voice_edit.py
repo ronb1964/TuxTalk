@@ -359,7 +359,7 @@ def _edit_with_keys(instruction, selected, focused_class, window, beeps_on, mess
 def _rewritten(selected, instruction, beeps_on):
     """*selected* changed as *instruction* says, in code or by the AI, ready
     to type; None when there's nothing to type (and the user has been told)."""
-    from . import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     # Deleting and formatting press keys only, so any length will do; a
     # rewrite is typed back, and the AI's context holds only so much.
     if len(selected) > ai_cleanup.MAX_EDIT_CHARS:
@@ -417,7 +417,7 @@ def restyle(text: str, instruction: str, beeps_on: bool):
     spoken, after telling the user. The AI's answer is used only when it
     keeps every number and isn't padded out with made-up details
     (voice_edit_rules.restyle_keeps_facts)."""
-    from . import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     ai = live.ai_engine
     result, why = None, ""
     # The AI sees real line breaks, never the marker that stands for them.

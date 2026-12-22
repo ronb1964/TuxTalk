@@ -24,7 +24,8 @@ from tuxtalk import pipeline
 import io
 import json
 
-from tuxtalk import ai_cleanup, ai_download, ai_server, engine_process
+from tuxtalk.ai import cleanup as ai_cleanup, download as ai_download, server as ai_server
+from tuxtalk import engine_process
 
 
 class Reply:

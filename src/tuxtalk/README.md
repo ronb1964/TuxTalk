@@ -84,10 +84,10 @@ is for.
   `word_cases.py` for common English words that are never a name and German
   ones seldom a noun,
   `custom_commands.py` for snippets), the AI correction check
-  (`correction_safety.py`), voice editing's exact rules (`voice_edit_rules.py`),
+  (`ai/correction_safety.py`), voice editing's exact rules (`voice_edit_rules.py`),
   Parakeet's lean toward Your Words (`parakeet_bias.py`) and its hold to your
   languages' alphabets (`parakeet_alphabets.py`), the AI's requests
-  (`ai_cleanup.py`, handed the server that runs it), the spoken commands
+  (`ai/cleanup.py`, handed the server that runs it), the spoken commands
   (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `app_commands.py`,
   `pointer/mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
   detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's

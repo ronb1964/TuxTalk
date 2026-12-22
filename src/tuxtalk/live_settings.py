@@ -94,7 +94,7 @@ hotkey_name = "F8"
 # The languages auto-detect may pick from, () for any (language_limit.py).
 auto_languages = ()
 
-# The local AI engine (ai_cleanup.py), and which of the two features using it
+# The local AI engine (ai/cleanup.py), and which of the two features using it
 # are on. The engine runs while either is; each checks its own flag first.
 ai_engine = None
 ai_corrections = False
@@ -198,7 +198,7 @@ def _apply_ai(model_setting, want_ai):
     *model_setting* picks (ai_download.chosen), started again when that is
     another file than the one it runs."""
     global ai_engine, _ai_model_file
-    from . import ai_download
+    from tuxtalk.ai import download as ai_download
     model_file = ai_download.model_path(model_setting)
     if ai_engine is not None and (not want_ai or model_file != _ai_model_file):
         stopping, ai_engine = ai_engine, None
@@ -211,8 +211,8 @@ def _apply_ai(model_setting, want_ai):
         logger.warning("The AI is on but not downloaded; turn the option off and on in "
                        "Preferences")
         return
-    from . import ai_cleanup
-    from .ai_server import AIServer
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.ai.server import AIServer
     ai_engine = ai_cleanup.CorrectionEngine(
         AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting,
                  on_busy=on_ai_busy))

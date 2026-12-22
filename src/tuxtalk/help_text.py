@@ -24,7 +24,8 @@ import os
 
 from gi.repository import GLib
 
-from . import ai_download, config, help_outline
+from tuxtalk.ai import download as ai_download
+from . import config, help_outline
 from .dictation_keys import CTRL_SPACE, shown_name
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import help_tr, tr

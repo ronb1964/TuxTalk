@@ -75,27 +75,27 @@ msgstr "Репозиторий на GitHub"
 msgid "View Full Changelog"
 msgstr "Полный список изменений"
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Already downloaded"
 msgstr "Уже загружено"
 
-#: ai_download.py
+#: ai/download.py
 msgid "the AI engine"
 msgstr "движок ИИ"
 
-#: ai_download.py
+#: ai/download.py
 msgid "Downloading AI engine..."
 msgstr "Загрузка движка ИИ..."
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Unpacking..."
 msgstr "Распаковка..."
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Could not unpack the download"
 msgstr "Не удалось распаковать загрузку"
 
-#: ai_download.py download_progress_dialog.py parakeet_ultra.py
+#: ai/download.py download_progress_dialog.py parakeet_ultra.py
 #: prefs_indicator.py tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Готово"

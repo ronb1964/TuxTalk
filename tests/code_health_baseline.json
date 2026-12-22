@@ -13,10 +13,10 @@
   "welcome_dialog.py::WelcomeDialog._run_in_background.runner::swallowed_error": 1
  },
  "functions": {
-  "ai_cleanup.py::fix_self_corrections": {
+  "ai/cleanup.py::fix_self_corrections": {
    "decisions": 24
   },
-  "correction_safety.py::_deletion_allowed": {
+  "ai/correction_safety.py::_deletion_allowed": {
    "decisions": 16
   },
   "kwin_hotkeys.py::_app_shortcut_clashes": {

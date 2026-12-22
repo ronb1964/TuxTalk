@@ -1,7 +1,7 @@
 """Voice editing in Preferences and Help: the switch on the Labs tab, and
 what Help says about it."""
 
-from tuxtalk import ai_download
+from tuxtalk.ai import download as ai_download
 
 # --- the Preferences switch ----------------------------------------------------------------
 

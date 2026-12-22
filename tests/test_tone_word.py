@@ -170,7 +170,7 @@ def test_line_breaks_dont_count_toward_the_length_limit(dictate, monkeypatch):
     """Each line break counted as its marker's length, so a tone after a
     dictation of short lines was refused as too long sooner than the same
     text selected."""
-    from tuxtalk import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     from tuxtalk.normalize import LINE_BREAK
     monkeypatch.setattr(ai_cleanup, "MAX_EDIT_CHARS", 60)
     lines = LINE_BREAK.join(["see you soon"] * 4)       # 51 characters with real breaks

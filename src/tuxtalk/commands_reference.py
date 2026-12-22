@@ -569,5 +569,5 @@ SECTIONS = (
 
 def section_note(section):
     """*section*'s note, with the size of this computer's AI download filled in."""
-    from . import ai_download
+    from tuxtalk.ai import download as ai_download
     return section.note.format(ai_size=ai_download.chosen_model().download_size_text)

@@ -11,9 +11,9 @@ import math
 import os
 from dataclasses import dataclass
 
-from . import engine_process
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import engine_process
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -84,7 +84,7 @@ def chosen(setting=None) -> str:
     """The model to run, LARGE or SMALL, for the ai_model setting *setting*
     (None: the saved one). "auto" picks by this computer's memory."""
     if setting is None:
-        from .config import load_config
+        from tuxtalk.config import load_config
         setting = load_config().ai_model
     if setting in MODELS:
         return setting
@@ -102,7 +102,7 @@ def other(choice):
 
 
 def _cached(choice):
-    from .download_utils import cached_hub_file
+    from tuxtalk.download_utils import cached_hub_file
     model = MODELS[choice]
     return cached_hub_file(model.repo, model.file)
 
@@ -112,7 +112,7 @@ _SERVER_FOLDER = f"llama-{LLAMA_TAG}"
 
 
 def _engine_dir():
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), "ai-engine", LLAMA_TAG)
 
 
@@ -141,7 +141,7 @@ def remove_unchosen_model(setting=None) -> None:
     1.1 or 2.7 GB doesn't stay on the disk. The download cache is shared:
     when its folder holds anything else (another app's file of the same
     repository, or another revision of TuxTalk's), it's all left alone."""
-    from .download_utils import cached_repo_files, remove_cached_repo
+    from tuxtalk.download_utils import cached_repo_files, remove_cached_repo
     choice = chosen(setting)
     if _cached(choice) is None or _cached(other(choice)) is None:
         return
@@ -169,9 +169,9 @@ def make_engine_download_func():
         """Fetch, check and unpack llama.cpp's server into the engine folder,
         reporting progress; True once it's there. Another download finishing
         first is fine."""
-        from .download_utils import (download_area, download_file, install_turn,
-                                     recover_cut_off_swaps, replace_folder,
-                                     restore_cut_off_swap, space_problem, unpack_tar)
+        from tuxtalk.download_utils import (download_area, download_file, install_turn,
+                                            recover_cut_off_swaps, replace_folder,
+                                            restore_cut_off_swap, space_problem, unpack_tar)
         engine_dir = _engine_dir()
         recover_cut_off_swaps(engine_dir, (_SERVER_FOLDER,), "ai-engine", "the AI engine")
         if os.access(server_binary(), os.X_OK):
@@ -223,7 +223,7 @@ def make_engine_download_func():
 def make_model_download_func(setting=None):
     """DownloadTask function: fetch the chosen AI model (*setting*, see
     chosen()) into the Hugging Face cache, then delete the other one."""
-    from . import model_download    # the speech engines' modules, only for this download
+    from tuxtalk import model_download    # the speech engines' modules, only for this download
     model = chosen_model(setting)
     fetch = model_download.make_model_download_func("ai-cleanup", repo_id=model.repo,
                                                     only_files=(model.file,))

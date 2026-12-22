@@ -20,7 +20,7 @@ import collections
 import re
 
 from . import german_edits
-from .ai_cleanup import ends_with_correction
+from tuxtalk.ai.cleanup import ends_with_correction
 
 # --- "edit that, ..." said in a dictation ------------------------------------------------
 

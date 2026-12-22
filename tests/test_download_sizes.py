@@ -2,7 +2,8 @@
 and the engine that runs it: "1.1 GB" alone left the 30 MB engine out), and
 CUDA's from cuda_download (typed out by hand in Preferences, Help and System
 check, so one change of size meant finding them all)."""
-from tuxtalk import ai_download, cuda_download, help_text, prefs_speech
+from tuxtalk.ai import download as ai_download
+from tuxtalk import cuda_download, help_text, prefs_speech
 from places import ROOT
 
 

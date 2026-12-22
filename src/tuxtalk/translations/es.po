@@ -75,27 +75,27 @@ msgstr "Repositorio de GitHub"
 msgid "View Full Changelog"
 msgstr "Ver el historial completo"
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Already downloaded"
 msgstr "Ya descargado"
 
-#: ai_download.py
+#: ai/download.py
 msgid "the AI engine"
 msgstr "el motor de IA"
 
-#: ai_download.py
+#: ai/download.py
 msgid "Downloading AI engine..."
 msgstr "Descargando el motor de IA..."
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Unpacking..."
 msgstr "Descomprimiendo..."
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Could not unpack the download"
 msgstr "No se pudo descomprimir la descarga"
 
-#: ai_download.py download_progress_dialog.py parakeet_ultra.py
+#: ai/download.py download_progress_dialog.py parakeet_ultra.py
 #: prefs_indicator.py tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Hecho"

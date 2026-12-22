@@ -94,7 +94,8 @@ def test_a_type_at_pause_phrase_after_one_it_typed_isnt_read_again(desktop, monk
 def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypatch):
     """" meet at three" was fitted into "the big|"; "no wait, four" erases
     it, space and all, so the fixed phrase starts the way it did."""
-    from tuxtalk import ai_cleanup, type_at_pause
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " meet at three. ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Meet at four.")
     monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
@@ -105,7 +106,8 @@ def test_a_correction_takes_the_fitted_start_of_the_phrase_it_replaces(monkeypat
 
 
 def test_a_corrected_german_noun_keeps_its_capital(monkeypatch):
-    from tuxtalk import ai_cleanup, type_at_pause
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: "Hunde")
     monkeypatch.setattr(delivery, "erase_typed", lambda text, what="": True)
@@ -124,7 +126,8 @@ def test_german_by_the_usual_language_keeps_its_capital(desktop, monkeypatch):
 def test_a_held_german_cue_doesnt_make_the_noun_after_it_small(monkeypatch):
     """"nein," held from the phrase before, then "Hunde": with the AI
     changing nothing, the noun keeps its capital."""
-    from tuxtalk import ai_cleanup, type_at_pause
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk import type_at_pause
     monkeypatch.setattr(rs.state, "last_inserted_text", " drei Katzen ")
     monkeypatch.setattr(ai_cleanup, "fix_self_corrections", lambda text, engine, keep_um: text)
     message = types.SimpleNamespace(held_cue="nein", cancelled=False)

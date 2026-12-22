@@ -134,7 +134,7 @@ def _show_body(dialog):
     already shows them so; a body built again stays on the tab shown.
     Returns the tabs."""
     global _active_tabs, _active_shows
-    from . import ai_download
+    from tuxtalk.ai import download as ai_download
     lang = commands_cards.command_language()
     hint_markup = _hint_markup()
     shows = (lang, ai_download.chosen(), hint_markup)

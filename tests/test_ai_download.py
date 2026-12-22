@@ -4,7 +4,7 @@ import io
 import os
 import types
 
-from tuxtalk import ai_download as ai
+from tuxtalk.ai import download as ai
 
 
 def test_the_engine_download_is_checked_against_its_pinned_sha256(tmp_path, monkeypatch):

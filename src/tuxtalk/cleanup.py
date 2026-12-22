@@ -5,7 +5,7 @@ Deterministic rules, no AI and no download: instant, and it only ever
 deletes hesitation sounds and exact repeats. Repeats that are usually meant
 (numbers, names like "Walla Walla", "had had") are left alone.
 Self-corrections ("3, no wait, 4") need to understand the sentence, so those
-are handled separately by the optional AI step (ai_cleanup.py).
+are handled separately by the optional AI step (ai/cleanup.py).
 
 Runs on the normalized text, after spoken commands have been turned into
 punctuation, so an intentional "new line new line" (two line breaks) has

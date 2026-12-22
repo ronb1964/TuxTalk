@@ -6,8 +6,8 @@ returns chosen answers, good and bad, and check that only safe edits land
 """
 import pytest
 
-from tuxtalk import ai_cleanup as ai
-from tuxtalk import ai_download
+from tuxtalk.ai import cleanup as ai
+from tuxtalk.ai import download as ai_download
 from tuxtalk import live_settings as live
 
 
@@ -110,7 +110,7 @@ def test_text_without_corrections_never_touches_the_engine():
 def test_settings_start_and_stop_the_engine(monkeypatch):
     import threading
 
-    from tuxtalk import ai_server
+    from tuxtalk.ai import server as ai_server
     from tuxtalk.config import Settings
     events, stopped = [], threading.Event()
 

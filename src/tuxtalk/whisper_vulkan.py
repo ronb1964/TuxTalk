@@ -20,7 +20,7 @@ an RTX 4070 Super. That runs as its own helper process,
 parakeet_gpu.py, because whisper-server only serves Whisper models.
 
 At run time it is a whisper-server process, started and watched the same way
-as the AI engine (ai_server.py, engine_process.py): it dies with the dictation
+as the AI engine (ai/server.py, engine_process.py): it dies with the dictation
 service and leftovers from a crash are cleaned up. Each dictation is sent to
 it over 127.0.0.1 as a WAV, with a key only this user can read.
 
@@ -652,7 +652,7 @@ class VulkanWhisperModel:
         # A random key, so other users' programs, which can read the port and
         # path on the command line, and web pages can't send it audio
         # (vulkan-engine-patches/server-api-key.patch). Like the AI engine's
-        # (ai_server.py) it goes in the environment, which only this user
+        # (ai/server.py) it goes in the environment, which only this user
         # can read. Programs running as this user could read it, as they
         # could read anything else of TuxTalk's. The random path before every
         # route is for an earlier build still running until this one has

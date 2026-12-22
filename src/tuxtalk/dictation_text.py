@@ -167,7 +167,7 @@ def clean_up(text, ai, settings, languages=frozenset()):
     if settings.remove_fillers:
         text = clean_fillers_and_repeats(text, languages)
     if ai and settings.ai_corrections and settings.ai_engine is not None:
-        from . import ai_cleanup
+        from tuxtalk.ai import cleanup as ai_cleanup
         text = ai_cleanup.fix_self_corrections(text, settings.ai_engine,
                                                um_is_a_word(languages))
     return text

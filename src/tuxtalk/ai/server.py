@@ -11,8 +11,9 @@ import threading
 import time
 import urllib.request
 
-from . import ai_download, engine_process
-from .logger import setup_logger
+from . import download as ai_download
+from tuxtalk import engine_process
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -38,7 +39,7 @@ def _engine_libraries(binary):
     """The library path for the AI engine: its own folder, and TuxTalk's
     OpenSSL 3 when the system has none, since llama.cpp's build links
     libssl.so.3 (Fedora 45 has only OpenSSL 4)."""
-    from . import BUNDLED_OPENSSL_DIR, USING_BUNDLED_OPENSSL
+    from tuxtalk import BUNDLED_OPENSSL_DIR, USING_BUNDLED_OPENSSL
     folders = [os.path.dirname(binary)]
     if USING_BUNDLED_OPENSSL:
         folders.append(os.path.normpath(BUNDLED_OPENSSL_DIR))

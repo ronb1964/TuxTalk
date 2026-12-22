@@ -75,27 +75,27 @@ msgstr "GitHub-Repository"
 msgid "View Full Changelog"
 msgstr "Vollständige Änderungsliste"
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Already downloaded"
 msgstr "Bereits heruntergeladen"
 
-#: ai_download.py
+#: ai/download.py
 msgid "the AI engine"
 msgstr "die KI-Engine"
 
-#: ai_download.py
+#: ai/download.py
 msgid "Downloading AI engine..."
 msgstr "KI-Engine wird heruntergeladen..."
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Unpacking..."
 msgstr "Wird entpackt..."
 
-#: ai_download.py whisper_vulkan.py
+#: ai/download.py whisper_vulkan.py
 msgid "Could not unpack the download"
 msgstr "Der Download ließ sich nicht entpacken"
 
-#: ai_download.py download_progress_dialog.py parakeet_ultra.py
+#: ai/download.py download_progress_dialog.py parakeet_ultra.py
 #: prefs_indicator.py tours.py wake/models.py whisper_vulkan.py
 msgid "Done"
 msgstr "Fertig"

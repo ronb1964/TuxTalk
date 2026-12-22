@@ -23,11 +23,11 @@ from tuxtalk import package_files
 SRC = pathlib.Path(package_files.PACKAGE)
 
 BRAIN = frozenset({
-    "tuxtalk.ai_cleanup", "tuxtalk.app_commands", "tuxtalk.audio_pieces", "tuxtalk.audio_windows",
+    "tuxtalk.ai.cleanup", "tuxtalk.app_commands", "tuxtalk.audio_pieces", "tuxtalk.audio_windows",
     "tuxtalk.beeps", "tuxtalk.bulgarian_marks", "tuxtalk.chunk_meter", "tuxtalk.chunk_text",
     "tuxtalk.chunking", "tuxtalk.cleanup", "tuxtalk.pointer.click_match",
     "tuxtalk.pointer.click_phrases",
-    "tuxtalk.command_phrases", "tuxtalk.config_folders", "tuxtalk.correction_safety",
+    "tuxtalk.command_phrases", "tuxtalk.config_folders", "tuxtalk.ai.correction_safety",
     "tuxtalk.custom_commands",
     "tuxtalk.dictation_keys", "tuxtalk.dictation_text", "tuxtalk.dictation_worker",
     "tuxtalk.french_marks", "tuxtalk.german_commands", "tuxtalk.german_edits",

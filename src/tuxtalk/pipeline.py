@@ -786,7 +786,7 @@ def _correction_or_held_cue(text: str, job: Job):
     """(text, the phrase taken back) for a phrase that corrects the one
     before the pause; None when it's only the cue ("No wait."), held for
     the next phrase, which has the corrected value."""
-    from . import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     if job.chunk_role == "middle" and ai_cleanup.is_bare_cue(text):
         job.message.held_cue = text.strip()
         logger.info("Chunk is only a correction cue; waiting for the next phrase")

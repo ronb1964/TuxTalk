@@ -61,7 +61,7 @@ def test_an_ai_example_is_recognised_as_its_feature(example):
         from tuxtalk.voice_edit_rules import tone_at_end
         assert tone_at_end(example["say"]) is not None
     else:
-        from tuxtalk.ai_cleanup import has_correction
+        from tuxtalk.ai.cleanup import has_correction
         assert has_correction(example["say"])
 
 

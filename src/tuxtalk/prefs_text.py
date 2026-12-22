@@ -123,7 +123,7 @@ class TextTab(Tab):
             "nothing is sent online. One-time download of about {size}.").format(
                 size=model.download_size_text))
         # Only for someone using the AI: turned off, it'd be a download for nothing.
-        from . import ai_download
+        from tuxtalk.ai import download as ai_download
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
         if ai_on and ai_download.chosen_model_waiting(self.config.get("ai_model", "auto")):
             self._build_chosen_model_offer(grid, row)
@@ -131,7 +131,7 @@ class TextTab(Tab):
     def _build_chosen_model_offer(self, grid, row):
         """The line offering the chosen AI model to someone running on the
         other one, shown only then."""
-        from . import ai_download
+        from tuxtalk.ai import download as ai_download
         model = ai_model(self.config)
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         label = Gtk.Label(xalign=0, wrap=True)
@@ -347,7 +347,7 @@ class TextTab(Tab):
 
     def _fine_ai_model(self, fine, frow):
         """The AI's model: Automatic, or one of the two by hand."""
-        from . import ai_download
+        from tuxtalk.ai import download as ai_download
         fine.attach(subheading(tr("AI")), 0, frow, 2, 1)
         frow += 1
         large, small = ai_download.MODELS[ai_download.LARGE], ai_download.MODELS[ai_download.SMALL]
@@ -384,7 +384,7 @@ class TextTab(Tab):
         choice is saved at once: the download deleted the other model, which
         Cancel would have left the setting pointing at. Saving it starts the
         AI again on it (live_settings._apply_ai)."""
-        from . import ai_download
+        from tuxtalk.ai import download as ai_download
         self.update_config("ai_model", combo.get_active_id())
         ai_on = self.config.get("ai_corrections") or self.config.get("voice_editing")
         if not ai_on or not ai_download.chosen_model_waiting(self.config["ai_model"]):

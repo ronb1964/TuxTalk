@@ -435,7 +435,7 @@ def download_chosen_ai_model(parent=None, setting=None) -> bool:
     the download window over *parent*; the other one is deleted once it's
     here. True when it arrived. The AI keeps the other model until it's
     started again."""
-    from . import ai_download
+    from tuxtalk.ai import download as ai_download
     model = ai_download.chosen_model(setting)
     return run_downloads(
         parent, tr("Downloading {model}").format(model=model.name),

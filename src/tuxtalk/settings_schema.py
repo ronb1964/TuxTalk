@@ -191,11 +191,11 @@ class Settings:
     log_transcripts: bool = False
     # drop "um"/"uh" and accidental repeated words (cleanup.py; rules, no download)
     remove_fillers: bool = False
-    # fix "3, no wait, 4" with a local AI model (ai_download.py downloads it)
+    # fix "3, no wait, 4" with a local AI model (ai/download.py downloads it)
     ai_corrections: bool = False
     # Shift + dictation key rewrites the selected text with the same AI model
     voice_editing: bool = False
-    # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai_download.py)
+    # the AI's model: "auto" (by this computer's memory), "large" or "small" (ai/download.py)
     ai_model: str = "auto"
     # offer to remember a word corrected by hand in the last dictation (correction_watch.py)
     offer_to_remember: bool = True

@@ -14,7 +14,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import ai_download, config, whats_new  # noqa: E402
+from tuxtalk.ai import download as ai_download  # noqa: E402
+from . import config, whats_new  # noqa: E402
 from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .message_box import show_message  # noqa: E402

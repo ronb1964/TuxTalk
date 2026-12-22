@@ -150,7 +150,7 @@ def corrects_across_pause(raw: str, chunk_role, message) -> bool:
         return False
     if message.held_cue:
         return True
-    from . import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     return ai_cleanup.opens_with_correction(rs.state.last_inserted_text, raw)
 
 
@@ -166,7 +166,7 @@ def correct_across_pause(text: str, message, uncapitalise=None, keep_um=False):
     may go (word_cases.lowercased; where nouns have capitals, only the capital of a word
     that is seldom or never a noun; None keeps every capital).
     *keep_um*: a plain "um" is a word (cleanup.um_is_a_word)."""
-    from . import ai_cleanup
+    from tuxtalk.ai import cleanup as ai_cleanup
     prev = rs.state.last_inserted_text
     cue, message.held_cue = message.held_cue, ""
     if cue and cue[-1] not in ".?!,;:":

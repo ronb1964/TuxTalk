@@ -1,5 +1,5 @@
 {
- "src/tuxtalk/ai_cleanup.py": {
+ "src/tuxtalk/ai/cleanup.py": {
   "B905": 2
  },
  "src/tuxtalk/sound/audio_duck.py": {

@@ -2,7 +2,7 @@
 allowed shape, with every word one that was spoken, may replace what was said."""
 import pytest
 
-from tuxtalk.correction_safety import edit_is_safe
+from tuxtalk.ai.correction_safety import edit_is_safe
 
 
 SAFE = [

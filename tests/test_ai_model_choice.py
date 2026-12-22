@@ -7,7 +7,8 @@ fetch the chosen one, is asked once at start-up, and loses the other's
 download once the chosen one is here."""
 import pytest
 
-from tuxtalk import ai_download, download_utils, model_download
+from tuxtalk.ai import download as ai_download
+from tuxtalk import download_utils, model_download
 
 LARGE = (ai_download.MODELS["large"].repo, ai_download.MODELS["large"].file)
 SMALL = (ai_download.MODELS["small"].repo, ai_download.MODELS["small"].file)
@@ -333,7 +334,7 @@ def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
     import threading
     from types import SimpleNamespace
 
-    from tuxtalk import ai_cleanup, ai_server
+    from tuxtalk.ai import cleanup as ai_cleanup, server as ai_server
     from tuxtalk import live_settings as live
     events = []
 

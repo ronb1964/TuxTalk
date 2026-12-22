@@ -18,7 +18,8 @@ import dis
 
 import pytest
 
-from tuxtalk import ai_download, config, hotkey_keys, languages, service_tick
+from tuxtalk.ai import download as ai_download
+from tuxtalk import config, hotkey_keys, languages, service_tick
 from tuxtalk import live_settings as live
 
 
