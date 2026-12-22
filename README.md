@@ -161,6 +161,8 @@ I know what a lot of people think of AI-written apps, and plenty of the time the
 
 And it's not only my word. Over 10,000 automated tests run on every change. Before a release it gets tested in virtual machines on Ubuntu, Linux Mint, Fedora Silverblue, Fedora KDE, Zorin, Pop!_OS, openSUSE Tumbleweed, Debian, Kubuntu, Ubuntu MATE and CachyOS (on Hyprland and on Sway), plus Nobara, which I use it on every day. The hotkey helper had a security review from another developer, guelz, who went on to contribute a feature too. If you read the code and something looks off, open an issue. I'd rather hear it.
 
+Want to work on it? [DEV_SETUP.md](DEV_SETUP.md) gets it running from source with its tests, and [src/tuxtalk/README.md](src/tuxtalk/README.md) maps where everything is.
+
 There's more about who's behind TuxTalk on the [About page](https://tuxtalk.app/about.html).
 
 ---

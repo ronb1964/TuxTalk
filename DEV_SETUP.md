@@ -4,6 +4,8 @@ To use TuxTalk from source rather than work on it, see [From source](README.md#f
 
 This is how to run TuxTalk from the source code and run its tests.
 
+To find your way around the code, [src/tuxtalk/README.md](src/tuxtalk/README.md) maps it by job, one line per group of modules.
+
 ## What you need
 
 TuxTalk is Python with GTK 3. GTK's Python bindings (PyGObject) can't be pip installed into a venv without a pile of build headers, so they come from your system and everything else goes in a venv in the project folder.
