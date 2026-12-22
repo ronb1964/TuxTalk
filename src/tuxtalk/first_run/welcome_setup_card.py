@@ -14,7 +14,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from tuxtalk.engines import language_limit
-from tuxtalk import ui_style
+from tuxtalk.ui import style as ui_style
 from tuxtalk.engines import recommend as rec
 from tuxtalk.i18n import tr
 from tuxtalk.languages import LANGUAGES, language_label, language_name

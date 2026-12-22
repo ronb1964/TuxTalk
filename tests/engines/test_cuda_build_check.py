@@ -396,7 +396,7 @@ def test_a_saved_cuda_there_loads_on_the_processor_without_a_cuda_notice(
     loaded, notes = [], []
     monkeypatch.setattr(model_helper, "download_model_with_progress",
                         lambda *a, **k: loaded.append(k.get("device")) or object())
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notes.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notes.append(a))
     engine.build(SimpleNamespace(model="small", device="cuda"))
     assert loaded == ["cpu"] and notes == []
 
@@ -405,7 +405,7 @@ def test_large_v3_there_runs_as_medium_rather_than_on_the_processor(
         monkeypatch, without_cuda_build):
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     notes = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(body))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(body))
     cfg = SimpleNamespace(model="large-v3", device="cuda")
     engine.guard_large_v3_without_cuda(cfg)
     assert cfg.model == "medium"

@@ -38,7 +38,7 @@ from tuxtalk.hotkeys import keyboard_grab
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from tuxtalk.sound import microphones
-from tuxtalk import notify as notify_module
+from tuxtalk.ui import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, HANDS_FREE_BEEP, START_BEEP
 from tuxtalk.config import load_config

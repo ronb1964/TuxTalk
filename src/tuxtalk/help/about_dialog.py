@@ -8,11 +8,12 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from tuxtalk import __version__, app_icon  # noqa: E402
+from tuxtalk import __version__  # noqa: E402
+from tuxtalk.ui import app_icon  # noqa: E402
 from tuxtalk.install import update_checker  # noqa: E402
 from . import notes_text  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
-from tuxtalk.web_links import follow_links  # noqa: E402
+from tuxtalk.ui.web_links import follow_links  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -59,7 +60,7 @@ def show_about_dialog():
     An open About is brought forward instead, without asking GitHub again."""
     global _open_dialog
     if _open_dialog is not None:
-        from tuxtalk.raise_window import raise_window
+        from tuxtalk.ui.raise_window import raise_window
         raise_window(_open_dialog)
         return
     dialog = Gtk.Dialog(title=tr("About TuxTalk"), flags=Gtk.DialogFlags.MODAL)

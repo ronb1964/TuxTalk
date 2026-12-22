@@ -11,7 +11,7 @@ import threading
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 
 from . import whisper_vulkan as wv
 from tuxtalk.download_utils import failure_reason
@@ -52,7 +52,7 @@ def choose_light_or_full(parent, model):
 def _missing_files(model):
     """[(DownloadTask, what it is, for the question)] for the engine and
     *model*'s whisper.cpp file, those not downloaded yet."""
-    from tuxtalk.download_progress_dialog import DownloadTask
+    from tuxtalk.ui.download_progress_dialog import DownloadTask
     missing = []
     # Engine build 1 (0.12.0 to 0.13.1) can't run Parakeet, so it's fetched
     # again, as a superset, the first time someone sets Parakeet up.
@@ -70,7 +70,7 @@ def _missing_files(model):
 
 def _download(parent, tasks, model):
     """Run *tasks* in one download window: (engine and model here now, cancelled)."""
-    from tuxtalk.download_progress_dialog import run_downloads
+    from tuxtalk.ui.download_progress_dialog import run_downloads
     result = run_downloads(parent, tr("Setting Up Vulkan"),
                            tr("One-time download. Everything runs on this computer."), tasks,
                            arrived=lambda: wv.is_installed(model))

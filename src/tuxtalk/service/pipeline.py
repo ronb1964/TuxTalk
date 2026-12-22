@@ -46,7 +46,7 @@ from tuxtalk.text import (
 )
 from tuxtalk.pointer import mouse_grid
 from . import live_settings as live
-from tuxtalk import notify as notify_module
+from tuxtalk.ui import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP, READY_BEEP
 from tuxtalk.text.chunk_text import carry_question, hold_back_boundary

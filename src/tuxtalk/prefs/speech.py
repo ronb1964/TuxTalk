@@ -14,18 +14,19 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
 from tuxtalk.engines import cuda_helper, recommend
-from tuxtalk import download_progress_dialog, languages
+from tuxtalk.ui import download_progress_dialog
+from tuxtalk import languages
 from tuxtalk.config import Settings
 from tuxtalk.i18n import tr
 from tuxtalk.settings_schema import VALID_MODELS
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import message_dialog, show_message
+from tuxtalk.ui.message_box import message_dialog, show_message
 from tuxtalk.engines.parakeet_alphabets import PARAKEET_LANGUAGES
 from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL, is_parakeet
 from .graphics_card import GraphicsCardRow
 from .language import CommandLanguageRow, LanguageRow, language_summary
 from .tab import Tab, dropdown, fold, tip_label
-from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
@@ -653,7 +654,7 @@ class SpeechSection(Tab):
     def _download_cuda_and_large_v3(self):
         """CUDA's files and large-v3 in one window. With both there, TuxTalk
         switches to them; with only CUDA's, nothing switches."""
-        from tuxtalk.download_progress_dialog import (CUDA_TASK, model_task,
+        from tuxtalk.ui.download_progress_dialog import (CUDA_TASK, model_task,
                                                       show_unified_download_dialog, succeeded)
         # Busy, so an uninstall's close can't close the window under the
         # download, and its end doesn't save and restart after that.

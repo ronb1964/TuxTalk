@@ -93,7 +93,7 @@ def clean_grab_registry():
 def quiet_recording(monkeypatch):
     """Silence the parts of start_recording that touch real hardware."""
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(mic_stream, "input_samplerate", lambda idx, rate: 16000)
     monkeypatch.setattr(recording, "indicator", None)
@@ -206,7 +206,7 @@ def test_a_microphone_stuck_in_the_audio_system_restarts_the_service_instead_of_
     monkeypatch.setattr(microphones, "follow_system_default",
                         lambda idx: meanwhile.append("default") or idx)
     monkeypatch.setattr(tray_link, "restart_service", lambda: asked.append("restart") or False)
-    monkeypatch.setattr("tuxtalk.notify.notify",
+    monkeypatch.setattr("tuxtalk.ui.notify.notify",
                         lambda title, body: notices.append((title, body)))
     devices = [keyboard()]
     keyboard_grab.grab_all_devices(devices)
@@ -241,7 +241,7 @@ def test_a_microphone_sending_no_sound_says_so_instead_of_freezing(monkeypatch,
     monkeypatch.setattr(recording.sd, "InputStream", SilentStream)
     monkeypatch.setattr(mic_stream, "start", never_answers)
     monkeypatch.setattr(mic_stream, "close", lambda stream: closed.append(stream) or True)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen.append(title))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: seen.append(title))
     devices = [keyboard()]
     keyboard_grab.grab_all_devices(devices)
 
@@ -267,7 +267,7 @@ def test_a_silent_microphone_on_retry_reports_the_timeout(monkeypatch, quiet_rec
     monkeypatch.setattr(mic_stream, "start", start)
     monkeypatch.setattr(mic_stream, "close", lambda _stream: True)
     monkeypatch.setattr(microphones, "pick_input_device", lambda _mic: 0)
-    monkeypatch.setattr("tuxtalk.notify.notify",
+    monkeypatch.setattr("tuxtalk.ui.notify.notify",
                         lambda title, body: notices.append((title, body)))
 
     assert recording.start_recording(False, True, 0) is None
@@ -298,7 +298,7 @@ def test_a_failed_start_does_not_retry_while_its_close_is_stuck(monkeypatch, qui
     monkeypatch.setattr(mic_stream, "stuck", lambda: stuck[0])
     monkeypatch.setattr(microphones, "pick_input_device", lambda _mic: 0)
     monkeypatch.setattr(tray_link, "restart_service", lambda: asked.append("restart") or True)
-    monkeypatch.setattr("tuxtalk.notify.notify",
+    monkeypatch.setattr("tuxtalk.ui.notify.notify",
                         lambda title, body: notices.append((title, body)))
 
     assert recording.start_recording(False, False, 0) is None
@@ -319,7 +319,7 @@ def test_a_microphone_stuck_again_after_it_cleared_asks_for_a_restart_again(
                         lambda *a, **k: (_ for _ in ()).throw(OSError("busy")))
     monkeypatch.setattr(microphones, "pick_input_device", lambda _mic: 0)
     monkeypatch.setattr(tray_link, "restart_service", lambda: asked.append("restart") or False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
 
     recording.start_recording(False, False, 0)
     stuck[0] = False
@@ -343,7 +343,7 @@ def test_failed_recording_start_tells_the_user(monkeypatch, quiet_recording):
     """A silent failure leaves the user no way to recover, so they must be told."""
     monkeypatch.setattr(recording.sd, "InputStream", lambda *a, **k: (_ for _ in ()).throw(Exception("no mic")))
     seen = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen.append((title, msg)))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: seen.append((title, msg)))
 
     recording.start_recording(beeps_on=False, notify_on=True, input_device_idx=0)
 
@@ -1183,7 +1183,7 @@ def test_falling_back_to_another_mic_says_so(monkeypatch, quiet_recording):
     monkeypatch.setattr(recording.sd, "query_devices", lambda idx: {"name": names[idx]})
     monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 8)
     monkeypatch.setattr(recording, "load_config", lambda: FakeConfig())
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, text: notices.append(text))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, text: notices.append(text))
 
     assert recording.start_recording(beeps_on=False, notify_on=False,
                                      input_device_idx=14) is not None
@@ -1210,7 +1210,7 @@ def test_reopening_the_same_mic_says_nothing(monkeypatch, quiet_recording):
     monkeypatch.setattr(recording.sd, "InputStream", fake_input_stream)
     monkeypatch.setattr(microphones, "pick_input_device", lambda mic: 14)
     monkeypatch.setattr(recording, "load_config", lambda: FakeConfig())
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, text: notices.append(text))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, text: notices.append(text))
 
     assert recording.start_recording(beeps_on=False, notify_on=False,
                                      input_device_idx=14) is not None

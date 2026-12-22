@@ -719,7 +719,7 @@ def test_a_dictation_stopped_by_a_stuck_key_stays_in_recent_dictations(
     monkeypatch.setattr(focused_window, "look", lambda: (None, None))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(body))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(body))
     monkeypatch.setattr(live, "press_enter_after", False)
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: kept.append(text))
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
@@ -761,7 +761,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
     monkeypatch.setattr(focused_window, "destination",
                         lambda: focused_window.Destination(*KWRITE, False))
     notes, notices = [], []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append((title, body)))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append((title, body)))
     monkeypatch.setattr(send_countdown, "show_notice", notices.append)
     if enter == "said":
         after_words.press_said("ENTER", None)

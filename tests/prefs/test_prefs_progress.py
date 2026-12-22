@@ -6,7 +6,7 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import progress_window
+from tuxtalk.ui import progress_window
 
 
 class SameThread:

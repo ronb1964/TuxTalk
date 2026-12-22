@@ -14,7 +14,7 @@ from . import (
 from tuxtalk.desktop import focused_window
 from tuxtalk.output import keyboard_output
 from . import live_settings as live
-from tuxtalk import notify as notify_module
+from tuxtalk.ui import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.text.chunk_text import engine_period

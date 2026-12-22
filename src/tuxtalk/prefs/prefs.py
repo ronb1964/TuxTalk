@@ -20,13 +20,14 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Atk, Gtk, Gdk, GLib
 
-from tuxtalk import config, single_instance, ui_style
+from tuxtalk import config, single_instance
+from tuxtalk.ui import style as ui_style
 from tuxtalk.install import update_ui
 from . import ipc as prefs_ipc
 from tuxtalk.config import ConfigNotLoadedError, rewrite_config
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 from .ai import AiSwitch
 from .audio import AudioTab
 from .dictation import DictationTab
@@ -211,7 +212,7 @@ class PreferencesWindow:
         """TuxTalk's own look (ui_style.use_tuxtalk_style), and dropdowns that
         open below their button. List mode must be installed screen-wide: a
         provider on this window's context does not reach its child combos."""
-        from tuxtalk.ui_style import apply_dropdown_list_style, use_tuxtalk_style
+        from tuxtalk.ui.style import apply_dropdown_list_style, use_tuxtalk_style
         apply_dropdown_list_style()
         use_tuxtalk_style(self.window)
 
@@ -449,7 +450,7 @@ class PreferencesWindow:
         is the content's natural height: the whole Words tab, the tallest
         page that is not expected to scroll.
         """
-        from tuxtalk.window_fit import fit_dialog_to_screen
+        from tuxtalk.ui.window_fit import fit_dialog_to_screen
         # Hidden widgets measure as zero; window.show_all() follows anyway.
         content.show_all()
         desired = content.get_preferred_height()[1]
@@ -519,7 +520,7 @@ class PreferencesWindow:
         if tab:
             self.search.clear()
             self.select_tab(tab)
-        from tuxtalk.raise_window import raise_window
+        from tuxtalk.ui.raise_window import raise_window
         raise_window(self.window)
         self.search.box.grab_focus()
 

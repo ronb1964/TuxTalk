@@ -14,7 +14,7 @@ from . import gtk_loop, tray_link
 from tuxtalk.audio import silence
 from tuxtalk.text import hallucinations, word_spelling
 from . import live_settings as live
-from tuxtalk import notify as notify_module
+from tuxtalk.ui import notify as notify_module
 from tuxtalk.config import Settings, load_config
 from tuxtalk.i18n import tr
 from tuxtalk.settings_schema import VALID_MODELS

@@ -23,7 +23,7 @@ from tuxtalk.help import whats_new
 from tuxtalk.first_run import marker as first_run_marker
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
-from tuxtalk.message_box import show_message  # noqa: E402
+from tuxtalk.ui.message_box import show_message  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -109,7 +109,7 @@ def handle_old_talktype_flatpak(stop=None, notify=None):
     if stop is None:
         from tuxtalk.service_launcher import stop_old_talktype_flatpak as stop
     if notify is None:
-        from tuxtalk.notify import notify as _notify
+        from tuxtalk.ui.notify import notify as _notify
 
         def notify(title, body):
             def show():
@@ -397,7 +397,7 @@ def _offer_chosen_ai_model_once(restart_service):
                           keep_above=True, default=Gtk.ResponseType.CANCEL, take_focus=False)
     with open(marker, "w"):
         pass
-    from tuxtalk.download_progress_dialog import download_chosen_ai_model
+    from tuxtalk.ui.download_progress_dialog import download_chosen_ai_model
     if answer == Gtk.ResponseType.OK and download_chosen_ai_model():
         logger.info(f"Downloaded {model.name}; restarting the service onto it")
         restart_service()

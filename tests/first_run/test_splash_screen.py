@@ -6,7 +6,7 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import app_icon
+from tuxtalk.ui import app_icon
 from tuxtalk.first_run import splash_screen as ss
 
 

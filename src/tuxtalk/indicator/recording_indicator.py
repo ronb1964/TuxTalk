@@ -25,7 +25,7 @@ from tuxtalk.desktop import (
     gnome_extensions,
     x11_desktop,
 )
-from tuxtalk import ui_style
+from tuxtalk.ui import style as ui_style
 from . import styles as indicator_styles
 from tuxtalk.desktop.window_geometry import main_monitor_rect, monitor_rect_at
 from .styles import LevelGain

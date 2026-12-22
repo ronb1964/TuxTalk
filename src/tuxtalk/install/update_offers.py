@@ -115,7 +115,7 @@ def helper_update_text(running, reason) -> str:
 
 def _ask_helper_update(running, reason) -> bool:
     """The question; True for Update Helper."""
-    from tuxtalk.message_box import show_message
+    from tuxtalk.ui.message_box import show_message
     answer = show_message(
         None, Gtk.MessageType.QUESTION, tr("TuxTalk's hotkey helper needs an update"),
         helper_update_text(running, reason),
@@ -151,7 +151,7 @@ def say_helper_updated(ok, message, source="from the offer at start") -> None:
     outlasted Preferences' wait): say so, or that it wasn't updated (a
     cancelled password prompt says nothing more: the offer comes back next
     start). *source* says in the log where it was asked for."""
-    from tuxtalk.notify import notify
+    from tuxtalk.ui.notify import notify
     if ok:
         logger.info(f"Updated the hotkey helper {source}")
         notify(tr("Hotkey helper updated"), tr("Your dictation keys use it straight away."))
@@ -169,7 +169,7 @@ def _offer_parakeet_update(device):
     """Ask, then download. True when Parakeet Ultra arrived, False when the
     user said no or cancelled, None when the download failed (ask again on
     the next start)."""
-    from tuxtalk.message_box import show_message
+    from tuxtalk.ui.message_box import show_message
     from tuxtalk.engines.model_helper import download_parakeet_update, parakeet_update_size
     size_text = parakeet_update_size(device)
     answer = show_message(
@@ -185,7 +185,7 @@ def _offer_parakeet_update(device):
         return False
     updated = download_parakeet_update(device)
     if updated is None:
-        from tuxtalk.notify import notify
+        from tuxtalk.ui.notify import notify
         notify(tr("The Parakeet update didn't finish"),
                tr("TuxTalk will offer it again the next time it starts."))
     return updated
@@ -269,7 +269,7 @@ def _tell_about_recommendation(better):
     from tuxtalk.config import save_changes
     try:
         if better is not None:
-            from tuxtalk.notify import notify as _notify
+            from tuxtalk.ui.notify import notify as _notify
             _notify(tr("A better setup for this computer"), recommend_notice_text(better))
             logger.info(f"Told the user about the recommended setup: {better.title}")
         save_changes(recommend_notice_shown=True)

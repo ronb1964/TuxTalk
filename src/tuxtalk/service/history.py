@@ -310,7 +310,7 @@ def clear_in_background(then=None):
     asked to go."""
     def run():
         if not clear():
-            from tuxtalk.notify import notify
+            from tuxtalk.ui.notify import notify
             notify(tr("Recent Dictations not cleared"),
                    tr("TuxTalk couldn't delete the list. Try Clear History again."))
         if then is not None:

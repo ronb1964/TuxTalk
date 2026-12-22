@@ -20,7 +20,7 @@ from tuxtalk.desktop import focused_window
 from tuxtalk.hotkeys import uinput_helper
 from tuxtalk.commands import edit_notices
 from . import live_settings as live
-from tuxtalk import notify as notify_module
+from tuxtalk.ui import notify as notify_module
 from tuxtalk.audio.beeps import CANCEL_BEEP
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger
@@ -166,7 +166,7 @@ def password_field_refused(beeps_on: bool) -> None:
     otherwise it's a rule, not an error (like edit_problem's)."""
     logger.info("Not typed: the cursor is in a password field")
     beeps.beep(beeps_on, *CANCEL_BEEP)
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     screen_message.show_over_active_window(delivery_notices.PASSWORD_FIELD_LABEL)
     if not (beeps_on and gtk_loop.running() and os.environ.get("DISPLAY")):
         notify_module.notify(delivery_notices.PASSWORD_FIELD_TITLE,
@@ -195,10 +195,10 @@ def edit_problem(kind: str, beeps_on: bool) -> None:
             return
     else:
         explained = kind in explain.EXPLANATIONS
-    # Where the user is looking: over the active window (screen_message.py).
+    # Where the user is looking: over the active window (ui/screen_message.py).
     # The notification stays as a backup, in the notification history.
     try:
-        from tuxtalk import screen_message
+        from tuxtalk.ui import screen_message
         screen_message.show_over_active_window(edit_notices.LABELS[kind])
     except Exception as e:
         logger.info(f"Could not float the message over the window: {e}")
@@ -213,7 +213,7 @@ def command_refused(label: str, sentence: str, beeps_on: bool, notify: bool = Tr
     history as a backup. Always said: otherwise nothing at all would seem
     to happen."""
     beeps.beep(beeps_on, *CANCEL_BEEP)
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     screen_message.show_over_active_window(label)
     if notify:
         notify_module.notify(label, sentence)

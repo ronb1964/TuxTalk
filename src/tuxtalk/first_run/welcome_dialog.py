@@ -19,8 +19,8 @@ from gi.repository import Gtk, GLib
 from tuxtalk import config, languages
 from tuxtalk.desktop import extension_helper
 from tuxtalk.hotkeys import secure_input
-from tuxtalk.message_box import show_message
-from tuxtalk.ui_style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
+from tuxtalk.ui.message_box import show_message
+from tuxtalk.ui.style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
 
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from .flatpak_welcome import (build_shortcut_setup_section, build_unsupported_desktop_section,
@@ -425,7 +425,7 @@ class WelcomeDialog:
         # hook's window_fit.fit_window_to_screen), so the footer (Set it up
         # button) is always reachable. The content below is in a
         # ScrolledWindow, so overflow scrolls instead of being cut off.
-        from tuxtalk.window_fit import fit_dialog_to_screen
+        from tuxtalk.ui.window_fit import fit_dialog_to_screen
         fit_dialog_to_screen(self.dialog, 580, self.height)
         self.dialog.set_modal(True)
         self.dialog.set_position(Gtk.WindowPosition.CENTER)

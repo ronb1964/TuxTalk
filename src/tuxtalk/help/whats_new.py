@@ -14,12 +14,13 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
-from tuxtalk import __version__, config, ui_style  # noqa: E402
+from tuxtalk import __version__, config  # noqa: E402
+from tuxtalk.ui import style as ui_style  # noqa: E402
 from . import tours  # noqa: E402
 from tuxtalk.first_run import marker as first_run_marker  # noqa: E402
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger  # noqa: E402
-from tuxtalk.message_box import close_on_escape  # noqa: E402
+from tuxtalk.ui.message_box import close_on_escape  # noqa: E402
 from tuxtalk.service_launcher import launch_preferences  # noqa: E402
 
 logger = setup_logger(__name__)

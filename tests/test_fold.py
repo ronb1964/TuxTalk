@@ -13,7 +13,7 @@ from gi.repository import Gtk  # noqa: E402
 from tuxtalk.wake import words as wake_words  # noqa: E402
 from tuxtalk.prefs.dictation import DictationTab  # noqa: E402
 from tuxtalk.prefs.indicator import IndicatorSettings  # noqa: E402
-from tuxtalk.ui_style import Fold  # noqa: E402
+from tuxtalk.ui.style import Fold  # noqa: E402
 
 
 

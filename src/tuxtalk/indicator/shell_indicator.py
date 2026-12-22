@@ -31,7 +31,7 @@ from .recording_indicator import (
     fixed_position,
     follow_position,
 )
-from tuxtalk.ui_style import desktop_accent_rgb
+from tuxtalk.ui.style import desktop_accent_rgb
 from tuxtalk.desktop.window_geometry import (
     Rect,
     active_window_rect,

@@ -57,7 +57,7 @@ def env(monkeypatch):
         (cfg.model, cfg.device)) or cfg)
     monkeypatch.setattr(r, "detect_hardware", lambda cfg=None: NVIDIA)
     monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: True)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda t, b: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda t, b: None)
     monkeypatch.setattr("tuxtalk.engines.whisper_vulkan.is_offered", lambda: True)
     return cfg, saved
 
@@ -322,7 +322,7 @@ def test_a_processor_preset_downloads_without_loading_the_model(env, monkeypatch
 
 def test_a_declined_preset_download_opens_no_window(monkeypatch, message_boxes):
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.engines import model_helper
     message_boxes.answer = Gtk.ResponseType.CANCEL
     monkeypatch.setattr(download_progress_dialog, "UnifiedDownloadDialog",

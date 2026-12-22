@@ -11,7 +11,7 @@ import pytest
 
 from gi.repository import GObject, Gtk
 
-from tuxtalk import message_box, ui_style, window_fit
+from tuxtalk.ui import message_box, style as ui_style, window_fit
 
 USABLE = 600                   # three quarters of an 800 px screen
 CAP = USABLE - window_fit._TITLE_BAR

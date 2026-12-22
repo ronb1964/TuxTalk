@@ -48,8 +48,8 @@ from . import dictation_text, dictation_worker, engine
 from tuxtalk.audio import resampling
 from . import live_settings as live
 from . import recording_state as rs
-from tuxtalk import notify as notify_module
-from tuxtalk import screen_message
+from tuxtalk.ui import notify as notify_module
+from tuxtalk.ui import screen_message
 from tuxtalk.desktop import x11_desktop
 from tuxtalk.i18n import tr
 from tuxtalk.logger import quietly, setup_logger

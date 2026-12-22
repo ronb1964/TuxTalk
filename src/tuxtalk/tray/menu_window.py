@@ -18,7 +18,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-from tuxtalk import message_box  # noqa: E402
+from tuxtalk.ui import message_box  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.logger import FailureNotes, setup_logger  # noqa: E402
 from tuxtalk.service_launcher import KILL_WAIT_S, QUIT_WAIT_S  # noqa: E402

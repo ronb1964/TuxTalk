@@ -9,7 +9,8 @@ import pytest
 from conftest import QueuedWorker, esc, next_recording
 from type_at_pause_rig import frames_of, service_tick_runs, speech, type_chunk
 from tuxtalk.apps import app_finder, app_focus, app_launcher
-from tuxtalk import config, screen_message, settings_schema
+from tuxtalk import config, settings_schema
+from tuxtalk.ui import screen_message
 from tuxtalk.service import dictation_worker, pipeline, recording
 from tuxtalk.commands import voice_actions
 from tuxtalk.service import signals as service_signals
@@ -65,7 +66,7 @@ def desktop(chat, monkeypatch):
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone: on and d.beeps.append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, *a, **k: d.floated.append(text))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body="", **k:
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body="", **k:
                         d.notified.append((title, body)))
     return d
 

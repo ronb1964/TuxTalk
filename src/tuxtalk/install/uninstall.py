@@ -62,7 +62,7 @@ from tuxtalk import dbus_calls  # noqa: E402, F401
 from tuxtalk.home_paths import shell_path, tilde  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.logger import LOG_NAMES, setup_logger, stop_file_logging  # noqa: E402
-from tuxtalk.message_box import message_dialog, show_message  # noqa: E402
+from tuxtalk.ui.message_box import message_dialog, show_message  # noqa: E402
 from tuxtalk.plain_words import listed  # noqa: E402
 
 logger = setup_logger(__name__)

@@ -109,7 +109,7 @@ def _service_start(monkeypatch, devices, hold_key="F8", plugged_in=True, away=Fa
     another user's session is in front."""
     from tuxtalk.first_run import marker as first_run_marker
     from tuxtalk.hotkeys import helper_keyboard_access, hotkeys
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     from tuxtalk.config import Settings
 
     sent = []

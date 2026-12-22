@@ -287,7 +287,7 @@ def _quit(cfg, svc: ServiceState) -> None:
         # stays kept for the next start. Counted first, so one ending in
         # between can add a notice, never take a dictation's away.
         if dictation_worker.unfinished() > 1 or not failed_dictations.hearing.is_set():
-            from tuxtalk.notify import notify
+            from tuxtalk.ui.notify import notify
             notify(tr("A dictation wasn't typed"),
                    tr("TuxTalk was quitting and couldn't finish it in time. Say it again once "
                       "TuxTalk is back."))

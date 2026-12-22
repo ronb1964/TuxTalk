@@ -138,22 +138,22 @@ def test_the_kwin_script_reports_geometry_and_follows_moves():
 # --- the floating label -------------------------------------------------------------------------
 
 def test_the_label_is_centred_on_the_point():
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     assert screen_message.place(200, 40, (500, 500), Rect(0, 0, 3440, 1440)) == (400, 480)
 
 
 def test_the_label_stays_on_the_monitor():
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     assert screen_message.place(200, 40, (10, 1435), Rect(0, 0, 3440, 1440)) == (0, 1400)
 
 
 # --- voice edit problems show there -----------------------------------------------------------------
 
 def test_a_voice_edit_problem_floats_over_the_active_window(monkeypatch):
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     shown = []
     monkeypatch.setattr(screen_message, "show_over_active_window", shown.append)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     notices.edit_problem("no_selection", False)
     assert shown == ["Select some text first"]
@@ -164,7 +164,7 @@ def test_gdk_is_only_used_on_the_gtk_thread(sources, monkeypatch):
     where the window is from there would race the GTK thread drawing the
     indicator."""
     from gi.repository import GLib
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     queued, gdk_calls, shown = [], [], []
     monkeypatch.setattr(wg, "_reported", lambda: ("100,200,800,600|DP-6|0,0,3440,1440", None))
     monkeypatch.setattr(wg, "screen_monitors",
@@ -181,7 +181,7 @@ def test_gdk_is_only_used_on_the_gtk_thread(sources, monkeypatch):
 
 def test_on_x11_the_window_manager_is_asked_on_the_gtk_thread(sources, monkeypatch):
     from gi.repository import GLib
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     queued, shown = [], []
     monkeypatch.setattr(wg, "_x11_active_frame", lambda: (Rect(10, 10, 100, 100), 1))
     monkeypatch.setattr(GLib, "idle_add", lambda fn, *args: queued.append((fn, args)))
@@ -195,7 +195,7 @@ def test_on_x11_the_window_manager_is_asked_on_the_gtk_thread(sources, monkeypat
 # --- on screen long enough to read, and short ------------------------------------------------
 
 def test_long_enough_to_read():
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     assert screen_message.reading_seconds("Select some text first") == 4.0
     assert 4.0 < screen_message.reading_seconds("Window changed, so the rewrite is in Recent Dictations") <= 8.0
     assert screen_message.reading_seconds(" ".join(["word"] * 60)) == 8.0
@@ -203,10 +203,10 @@ def test_long_enough_to_read():
 
 def test_the_label_says_it_short_and_the_notification_in_full(monkeypatch):
     from tuxtalk.commands import edit_notices
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     shown, notified = [], []
     monkeypatch.setattr(screen_message, "show_over_active_window", shown.append)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: notified.append(msg))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: notified.append(msg))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     for kind in edit_notices.NOTICES:
         shown.clear(); notified.clear()
@@ -253,7 +253,7 @@ def test_the_tray_is_asked_when_it_holds_the_name(monkeypatch):
 def test_a_low_label_sits_above_a_chat_windows_message_box():
     """The send countdown goes over the lower part of the window, near where a
     chat app's message box is, not in the middle (Ron, 2026-10-18)."""
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     from tuxtalk.desktop.window_geometry import Rect
     assert screen_message.low_center(Rect(100, 50, 1000, 1200)) == (600, 1050)
     # A short window: a quarter of its height above the bottom.
@@ -265,7 +265,7 @@ def test_without_an_x_display_the_label_opens_no_window_that_takes_the_keyboard(
     the focus: everything typed while "Press Enter when you're ready" showed
     was lost (VM test, 2026-10-20). There it isn't shown at all."""
     from gi.repository import Gdk, Gtk
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
 
     class Monitor:
         def get_geometry(self):
@@ -293,7 +293,7 @@ def test_on_cinnamon_no_label_floats_while_the_desktop_is_shown(
     "show desktop": "volume up" said then brought the windows back, and the
     next "show desktop" hid them again."""
     from gi.repository import Gtk
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", desktop)
     window_manager.set_cardinals(window_manager.root, b"_NET_SHOWING_DESKTOP", (shown,))
     shown_now = []

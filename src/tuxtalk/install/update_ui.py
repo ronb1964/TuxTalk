@@ -15,12 +15,12 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib  # noqa: E402
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
-from tuxtalk.message_box import message_dialog, show_message  # noqa: E402
+from tuxtalk.ui.message_box import message_dialog, show_message  # noqa: E402
 
 from . import appimg, installation, source_install, update_checker, update_install  # noqa: E402
 from tuxtalk.help import notes_text
 from tuxtalk.logger import setup_logger  # noqa: E402
-from tuxtalk.progress_window import run_with_progress  # noqa: E402
+from tuxtalk.ui.progress_window import run_with_progress  # noqa: E402
 
 logger = setup_logger(__name__)
 
@@ -214,7 +214,7 @@ def auto_check_for_updates(show_result, quitting=lambda: False, retries=RETRIES)
 def extension_update_notice():
     """Tell the user a GNOME extension update is out. Check for Updates
     covers only the app, so point to the tab that installs it."""
-    from tuxtalk.notify import notify
+    from tuxtalk.ui.notify import notify
     notify(tr("GNOME extension update available"),
            tr("Open Preferences → System and click Check for Updates, then Update "
               "Extension."))

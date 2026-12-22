@@ -11,7 +11,7 @@ from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.ui_style import add_screen_css
+from tuxtalk.ui.style import add_screen_css
 
 logger = setup_logger(__name__)
 
@@ -477,7 +477,7 @@ def _say_how_the_cuda_download_went(parent, success, on_success_callback):
     is the caller's job (Preferences applies it, so the service restarts
     onto it), after the message so its question doesn't come before
     "Downloaded!"."""
-    from tuxtalk.message_box import show_message
+    from tuxtalk.ui.message_box import show_message
     if not success:
         show_message(parent, Gtk.MessageType.ERROR, tr("Download Failed"),
                      tr("Could not download CUDA libraries.\n\nYou can try again later: choose "

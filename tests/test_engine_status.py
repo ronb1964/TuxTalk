@@ -77,7 +77,7 @@ def loads(monkeypatch):
     from tuxtalk import config
     from tuxtalk.engines import cuda_helper, model_helper, parakeet_gpu, whisper_vulkan
     monkeypatch.setattr(engine, "_running_engine", None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda m: True)
     monkeypatch.setattr(whisper_vulkan, "find_device", lambda wanted: 0)
     monkeypatch.setattr(whisper_vulkan, "VulkanWhisperModel", lambda m, d: "whisper on vulkan")
@@ -163,7 +163,7 @@ def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, 
     monkeypatch.setattr(cuda_preload, "cuda_index", lambda key: 1 if key else 0)
     monkeypatch.setattr(config, "load_config", config.Settings)
     notices = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
 
     def download(name, device, **k):
         if device == "cuda":
@@ -187,7 +187,7 @@ def cuda_fails_with(monkeypatch):
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
     notices = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
     config.save_changes(model="large-v3", device="cuda")
 
     def load(error):
@@ -220,7 +220,7 @@ def test_a_card_still_full_after_power_saving_rests_isnt_said_again(cuda_fails_w
     from tuxtalk import config
     cuda_fails_with(RuntimeError("CUDA failed with error out of memory"))
     again = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: again.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: again.append(a))
     engine.build(config.load_config())
     assert engine._running_engine == ("large-v3", "cpu") and again == []
 
@@ -259,7 +259,7 @@ def test_out_of_memory_on_the_processor_too_tries_a_smaller_model(monkeypatch):
     monkeypatch.setattr(model_helper, "is_model_cached_fast",
                         lambda m: m in ("large-v3", "medium", "tiny"))
     notices = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notices.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notices.append(a))
 
     def download(name, device, **k):
         if name == "medium":

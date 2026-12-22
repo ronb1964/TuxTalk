@@ -264,7 +264,7 @@ def test_backspacing_over_a_phrase_forgets_where_a_voice_move_left_the_cursor(
     monkeypatch.setattr(focused_window, "look", lambda: ("kwrite", None))
     monkeypatch.setattr(keyboard_output, "not_where_typed", lambda *a: False)
     monkeypatch.setattr(focused_window, "is_password", lambda: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
 
     def backspaces(count):
         if stopped:

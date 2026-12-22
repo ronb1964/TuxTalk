@@ -55,14 +55,14 @@ def test_list_mode_only_on_x11():
     import gi
     gi.require_version("GdkX11", "3.0")
     from gi.repository import Gdk, GdkX11
-    from tuxtalk.ui_style import is_x11
+    from tuxtalk.ui.style import is_x11
 
     assert is_x11(_display_of(GdkX11.X11Display.__gtype__)) is True
     assert is_x11(_display_of(Gdk.Display.__gtype__)) is False
 
 
 def test_list_mode_never_raises_on_odd_input():
-    from tuxtalk.ui_style import is_x11
+    from tuxtalk.ui.style import is_x11
 
     assert is_x11(None) is False
 
@@ -72,7 +72,7 @@ import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk
-from tuxtalk.ui_style import apply_dropdown_list_style, is_x11
+from tuxtalk.ui.style import apply_dropdown_list_style, is_x11
 
 def pump():
     while Gtk.events_pending():
@@ -121,7 +121,7 @@ def _pump(gtk):
 
 def test_drop_down_below_uses_the_wrap_path_and_full_width(gtk):
     """The Wayland treatment for one combo: wrap path, menu as wide as it."""
-    from tuxtalk.ui_style import _drop_down_below
+    from tuxtalk.ui.style import _drop_down_below
 
     combo = gtk.ComboBoxText()
     for t in ("CPU", "CUDA (GPU)", "Vulkan (any GPU)"):
@@ -147,7 +147,7 @@ def test_drop_down_below_uses_the_wrap_path_and_full_width(gtk):
 
 
 def test_drop_down_below_leaves_an_explicit_wrap_width_alone(gtk):
-    from tuxtalk.ui_style import _drop_down_below
+    from tuxtalk.ui.style import _drop_down_below
 
     combo = gtk.ComboBoxText()
     combo.set_wrap_width(3)
@@ -161,7 +161,7 @@ def test_long_lists_open_as_a_grid(gtk, items, columns):
     in one column the 33 languages run off the screen with the current one
     out of sight. In three columns they fit, all visible, the current one
     highlighted."""
-    from tuxtalk.ui_style import _drop_down_below
+    from tuxtalk.ui.style import _drop_down_below
 
     combo = gtk.ComboBoxText()
     for i in range(items):
@@ -173,7 +173,7 @@ def test_long_lists_open_as_a_grid(gtk, items, columns):
 def test_helper_gives_combos_the_right_popup_for_this_display(gtk):
     """Combos realised after the helper runs: wrap path on Wayland only."""
     from gi.repository import Gdk
-    from tuxtalk.ui_style import apply_dropdown_list_style, is_x11
+    from tuxtalk.ui.style import apply_dropdown_list_style, is_x11
 
     apply_dropdown_list_style()
     combo = gtk.ComboBoxText()
@@ -190,7 +190,7 @@ def test_helper_gives_combos_the_right_popup_for_this_display(gtk):
 
 def test_helper_is_idempotent(gtk):
     """The tray calls it once and Preferences calls it again in-process."""
-    from tuxtalk.ui_style import apply_dropdown_list_style
+    from tuxtalk.ui.style import apply_dropdown_list_style
 
     apply_dropdown_list_style()
     apply_dropdown_list_style()  # must not raise or stack providers unboundedly
@@ -210,7 +210,7 @@ def _fix_word_window(request):
 def test_every_window_with_dropdowns_applies_the_style(gtk, monkeypatch, request, build):
     """Each window installs the style itself: none may rely on another
     window having installed it earlier in the same process."""
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     applied = []
     monkeypatch.setattr(ui_style, "apply_dropdown_list_style", lambda: applied.append(True))
     build(request)
@@ -230,7 +230,7 @@ def test_a_stylesheet_goes_on_the_screen_once_however_many_windows_open(monkeypa
     """Every window of a kind asks for its sheet; a provider stacked each
     time would pile up for as long as the process runs."""
     from gi.repository import Gtk
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     added = []
     monkeypatch.setattr(ui_style, "_sheets_on_screen", set())
     monkeypatch.setattr(Gtk.StyleContext, "add_provider_for_screen",
@@ -242,7 +242,7 @@ def test_a_stylesheet_goes_on_the_screen_once_however_many_windows_open(monkeypa
 
 def test_a_sheet_that_doesnt_load_leaves_the_window_in_the_themes_look(monkeypatch, caplog):
     from gi.repository import Gtk
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     added = []
     monkeypatch.setattr(ui_style, "_sheets_on_screen", set())
     monkeypatch.setattr(Gtk.StyleContext, "add_provider_for_screen",

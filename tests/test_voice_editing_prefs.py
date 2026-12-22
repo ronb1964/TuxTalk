@@ -65,7 +65,7 @@ def test_downloading_the_ai_for_voice_editing_leaves_self_corrections_off(prefs_
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     installed = []
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: bool(installed))
     monkeypatch.setattr(Gtk.Dialog, "run", lambda self: Gtk.ResponseType.OK)
@@ -110,7 +110,7 @@ def test_the_ai_downloads_in_the_flatpak_without_voice_editing(prefs_window, mon
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
     installed = []
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: bool(installed))

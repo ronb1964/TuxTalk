@@ -98,7 +98,7 @@ def _start_recording(monkeypatch, idx):
     monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     try:
         assert recording.start_recording(False, False, idx) is not None

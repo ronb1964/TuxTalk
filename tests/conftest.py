@@ -215,9 +215,9 @@ def _hold_back_notifications():
     """Desktop notifications from tests must never reach the user's desktop.
 
     Patched here, at conftest import, so it covers module-level code too;
-    tests that check a message stub tuxtalk.notify.notify themselves.
+    tests that check a message stub tuxtalk.ui.notify.notify themselves.
     """
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
 
     def _held_back(title, body):
         return None
@@ -764,7 +764,7 @@ def prefs_main(monkeypatch):
     import sys
     import dbus.mainloop.glib
     from tuxtalk.desktop import identity as desktop_identity
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     from tuxtalk.prefs import prefs
     done = []
 
@@ -816,7 +816,8 @@ def tray_main(monkeypatch):
     from tuxtalk.install import autostart, desktop_launcher, rename_migration, update_install
     from tuxtalk.engines import cuda_download, cuda_helper
     from tuxtalk.desktop import identity as desktop_identity, extension_helper
-    from tuxtalk import service_launcher, settings_backup, ui_style
+    from tuxtalk import service_launcher, settings_backup
+    from tuxtalk.ui import style as ui_style
     from tuxtalk.hotkeys import ydotoold_leftovers
     from tuxtalk.tray import control, tray
     from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
@@ -896,7 +897,8 @@ def service_main(monkeypatch):
     """The dictation service's main(): *cached* says whether the speech model
     is already downloaded. The service's own globals are put back afterwards."""
     import types
-    from tuxtalk import app, config, custom_words, ui_style
+    from tuxtalk import app, config, custom_words
+    from tuxtalk.ui import style as ui_style
     from tuxtalk.desktop import identity as desktop_identity
     from tuxtalk.service import gtk_loop
     from tuxtalk.hotkeys import input_backends
@@ -1218,7 +1220,7 @@ from type_at_pause_rig import recording_on  # noqa: E402,F401
 @pytest.fixture
 def notifications(monkeypatch):
     """Desktop notifications' titles, once the threads sending them are done."""
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     sent = []
     monkeypatch.setattr(notify, "_send", lambda title, body: sent.append(title))
 
@@ -1282,7 +1284,7 @@ def message_boxes(monkeypatch):
     """message_box.show_message's boxes without a window. Each answers
     .answer (a Gtk.ResponseType, or a function of the box), and .shown keeps
     every box in order: its title, text, buttons, default and so on."""
-    from tuxtalk import message_box
+    from tuxtalk.ui import message_box
     boxes = types.SimpleNamespace(shown=[], answer=None)
     monkeypatch.setattr(message_box, "message_dialog", lambda **k: _MessageBox(boxes, **k))
     return boxes

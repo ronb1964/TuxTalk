@@ -28,7 +28,7 @@ def desk(monkeypatch):
     seen = fake_desktop(monkeypatch)
     seen["notices"] = []
     monkeypatch.setattr(history, "add_entry", _real_add_entry)
-    monkeypatch.setattr("tuxtalk.notify.notify",
+    monkeypatch.setattr("tuxtalk.ui.notify.notify",
                         lambda title, body: seen["notices"].append((title, body)))
     monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda budget=None: False)
     monkeypatch.setattr(engine, "model", "a model")

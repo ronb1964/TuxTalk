@@ -40,7 +40,7 @@ def helper(monkeypatch):
             self.target()
     monkeypatch.setattr(offers, "threading", types.SimpleNamespace(Thread=Thread))
     monkeypatch.setattr(offers, "GLib", types.SimpleNamespace(idle_add=lambda fn, *args: fn(*args)))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     parakeet = []
     monkeypatch.setattr(offers, "maybe_offer_parakeet_update", parakeet.append)
     return asked, updates, restarts, answer, parakeet
@@ -127,7 +127,7 @@ def test_not_now_is_the_default_button(monkeypatch):
 
         def run(self):
             return update_offers.Gtk.ResponseType.CANCEL
-    monkeypatch.setattr("tuxtalk.message_box.message_dialog", lambda **k: Dialog())
+    monkeypatch.setattr("tuxtalk.ui.message_box.message_dialog", lambda **k: Dialog())
     assert update_offers._ask_helper_update("1.4", "keys") is False
     assert ("set_default_response", (update_offers.Gtk.ResponseType.CANCEL,)) in calls
     assert ("add_button", ("Update Helper", update_offers.Gtk.ResponseType.OK)) in calls

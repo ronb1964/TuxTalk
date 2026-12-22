@@ -25,7 +25,7 @@ from tuxtalk.output import (
     virtual_keyboard,
 )
 from . import live_settings as live
-from tuxtalk import notify as notify_module
+from tuxtalk.ui import notify as notify_module
 from . import recording_state as rs
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger

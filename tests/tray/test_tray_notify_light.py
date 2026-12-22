@@ -17,7 +17,7 @@ SCRIPT = textwrap.dedent("""
     import sys, types
     import tuxtalk.config as config
     import tuxtalk.engines.model_helper as model_helper
-    import tuxtalk.notify as notify
+    import tuxtalk.ui.notify as notify
     import tuxtalk.tray.tray   # its imports count in the weight
     import tuxtalk.tray.presets as tray_presets
     from tuxtalk.engines.recommend import Preset

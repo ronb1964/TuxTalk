@@ -18,7 +18,7 @@ from gi.repository import GLib
 from tuxtalk.service import recording_state as rs
 from . import screen_message
 from tuxtalk.desktop import window_geometry
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -46,7 +46,7 @@ class FloatingNote:
         down, whichever of its buttons, the timeout or a newer note (None, no
         answer) calls it first: what on_answer(value) returns, or None when
         it was answered already."""
-        from .ui_style import LABEL_TEXT_HEX, boxed_popup     # GTK: see the module's docstring
+        from .style import LABEL_TEXT_HEX, boxed_popup     # GTK: see the module's docstring
         win = boxed_popup(12, takes_clicks=True)
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         for side in ("start", "end", "top", "bottom"):
@@ -113,7 +113,7 @@ def gtk_if_it_floats():
     import gi                                       # GTK: see the module's docstring
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gdk, Gtk              # GTK: see the module's docstring
-    from .ui_style import is_x11                    # GTK: see the module's docstring
+    from .style import is_x11                    # GTK: see the module's docstring
     return Gtk if is_x11(Gdk.Display.get_default()) else None
 
 

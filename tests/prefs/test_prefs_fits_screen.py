@@ -13,7 +13,7 @@ import pytest
 from gi.repository import Gtk
 
 from tuxtalk.prefs import prefs, words as prefs_words
-from tuxtalk import window_fit
+from tuxtalk.ui import window_fit
 from tuxtalk.config import Settings
 from dataclasses import asdict
 

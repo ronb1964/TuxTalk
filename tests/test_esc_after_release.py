@@ -199,7 +199,7 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
     all that's said, even with a key down that a refused key would blame."""
     focus, heard, typed, notices = chat
     told = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: told.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: told.append(a))
     monkeypatch.setattr("tuxtalk.hotkeys.modifier_hotkeys.stuck", lambda: True)
     press = delivery.press_key_now
 
@@ -281,7 +281,7 @@ def test_esc_before_clear_everything_clears_nothing(chat, keyboard, let_go, monk
     was deleted all the same, and only Esc's own beep says anything."""
     focus, heard, typed, notices = chat
     told = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: told.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: told.append(a))
     _esc_before_send(monkeypatch, 1)
     heard.append("clear everything")
     let_go()

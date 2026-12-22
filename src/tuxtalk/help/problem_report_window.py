@@ -10,11 +10,12 @@ import urllib.parse
 
 from gi.repository import GLib, Gtk
 
-from tuxtalk import __version__, web_links
+from tuxtalk import __version__
+from tuxtalk.ui import web_links
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.ui.style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 
@@ -54,7 +55,7 @@ class ReportWindow:
         """Open the window and gather the report on a thread of its own:
         asking the graphics card and the hotkey helper takes a moment, and
         the window shows meanwhile."""
-        from tuxtalk.message_box import close_on_escape
+        from tuxtalk.ui.message_box import close_on_escape
         from .problem_report import fact, layout_text
         self.window = Gtk.Window(title=tr("Report a Problem"))
         close_on_escape(self.window)

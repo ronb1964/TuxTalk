@@ -28,7 +28,7 @@ from .hotkey_test_keys import (captured_key_problem, evdev_key_action, evdev_key
                                gtk_key_name, hotkeys_to_save, loggable_key, service_hears)
 from .keyboard_devices import RESCAN_SECONDS, close_devices, devices_with_events, open_new_keyboards
 from tuxtalk.logger import setup_logger
-from tuxtalk.ui_style import framed_dialog
+from tuxtalk.ui.style import framed_dialog
 
 logger = setup_logger(__name__)
 

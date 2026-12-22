@@ -31,7 +31,7 @@ msgstr ""
 msgid "About TuxTalk"
 msgstr "О TuxTalk"
 
-#: help/about_dialog.py download_progress_dialog.py help/dialog.py
+#: help/about_dialog.py ui/download_progress_dialog.py help/dialog.py
 #: first_run/notification_help.py prefs/hotkey_test.py prefs/speech.py
 #: help/problem_report_window.py help/tours.py install/update_ui.py help/voice_commands_dialog.py
 #: help/whats_new.py
@@ -95,7 +95,7 @@ msgstr "Распаковка..."
 msgid "Could not unpack the download"
 msgstr "Не удалось распаковать загрузку"
 
-#: ai/download.py download_progress_dialog.py engines/parakeet_ultra.py
+#: ai/download.py ui/download_progress_dialog.py engines/parakeet_ultra.py
 #: prefs/indicator.py help/tours.py wake/models.py engines/whisper_vulkan.py
 msgid "Done"
 msgstr "Готово"
@@ -1636,109 +1636,109 @@ msgstr "Многие приложения открывают меню через
 msgid "Apps may use this shortcut for something of their own. TuxTalk takes it over, and can't check which apps use it."
 msgstr "Приложения могут использовать это сочетание для чего-то своего. TuxTalk забирает его себе и не может проверить, какие приложения его используют."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "CUDA Libraries"
 msgstr "Библиотеки CUDA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "GNOME Extension"
 msgstr "Расширение GNOME"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{model} AI Model"
 msgstr "Модель ИИ {model}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Setting up TuxTalk"
 msgstr "Настройка TuxTalk"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Downloading optional components..."
 msgstr "Загрузка дополнительных компонентов..."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Can't stop"
 msgstr "Нельзя остановить"
 
-#: download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
+#: ui/download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
 #: prefs/key_capture.py prefs/language.py prefs/stats.py prefs/text.py
 #: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py install/uninstall.py
 #: engines/vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Отмена"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "This takes a moment and can't be stopped partway"
 msgstr "Это займёт немного времени, и прервать на полпути нельзя"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "Cancel {name}"
 msgstr "Отменить {name}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} can't be stopped"
 msgstr "{name}: нельзя остановить"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Waiting to start..."
 msgstr "Ожидание начала..."
 
-#: download_progress_dialog.py service/recording.py
+#: ui/download_progress_dialog.py service/recording.py
 msgid "Cancelled"
 msgstr "Отменено"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} cancelled"
 msgstr "{name}: отменено"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Complete!"
 msgstr "Готово!"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} done"
 msgstr "{name}: готово"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Failed"
 msgstr "Ошибка"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} failed"
 msgstr "{name}: ошибка"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "Downloading {model}"
 msgstr "Загрузка {model}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "One-time download. Everything runs on this computer, and the other model is deleted afterwards."
 msgstr "Разовая загрузка. Всё работает на этом компьютере, а другая модель потом удаляется."
 
-#: download_progress_dialog.py prefs/ai.py prefs/text.py
+#: ui/download_progress_dialog.py prefs/ai.py prefs/text.py
 msgid "AI model"
 msgstr "Модель ИИ"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Downloading CUDA Libraries"
 msgstr "Загрузка библиотек CUDA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "This may take several minutes depending on your connection."
 msgstr "Это может занять несколько минут в зависимости от вашего подключения."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Download Failed"
 msgstr "Загрузка не удалась"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid ""
 "Could not download CUDA libraries.\n"
 "\n"
@@ -1748,20 +1748,20 @@ msgstr ""
 "\n"
 "Можно попробовать позже: выберите CUDA в Параметры → Диктовка → Сменить модель или устройство → Устройство."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "CUDA Libraries Downloaded!"
 msgstr "Библиотеки CUDA загружены!"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Your NVIDIA graphics card can now run the Whisper models with CUDA."
 msgstr "Ваша видеокарта NVIDIA теперь может запускать модели Whisper через CUDA."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "Downloading {model} and CUDA"
 msgstr "Загрузка {model} и CUDA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid ""
 "To run {model} on your NVIDIA graphics card with CUDA, TuxTalk needs two things:\n"
@@ -1778,7 +1778,7 @@ msgstr ""
 "\n"
 "Обе загружаются один раз. Это может занять несколько минут в зависимости от вашего подключения."
 
-#: download_progress_dialog.py engines/model_helper.py
+#: ui/download_progress_dialog.py engines/model_helper.py
 msgid "unknown size"
 msgstr "размер неизвестен"
 
@@ -9340,11 +9340,11 @@ msgstr "Перезапуск службы..."
 msgid "Performance: {preset}"
 msgstr "Производительность: {preset}"
 
-#: ui_style.py
+#: ui/style.py
 msgid "More below: scroll down to see everything"
 msgstr "Ниже есть ещё: прокрутите, чтобы увидеть всё"
 
-#: ui_style.py
+#: ui/style.py
 msgid "There's more on this page"
 msgstr "На этой странице есть ещё"
 

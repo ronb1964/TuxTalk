@@ -34,7 +34,7 @@ from tuxtalk.engines import file_transcribe as ft  # noqa: E402
 from tuxtalk.service import transcript_history as history  # noqa: E402
 from tuxtalk.engines.language_limit import possible_languages  # noqa: E402
 from tuxtalk.desktop import identity as desktop_identity  # noqa: E402
-from . import ui_style  # noqa: E402
+from tuxtalk.ui import style as ui_style  # noqa: E402
 from .i18n import ntr, tr  # noqa: E402
 from .logger import error_without_words, setup_logger  # noqa: E402
 from .plain_words import clock_said, date_said  # noqa: E402
@@ -610,7 +610,7 @@ class TranscribeWindow:
     def _ask(self, title, text, buttons):
         """A question over the window; the response of the button clicked.
         *buttons*: (label, response) pairs, the last one the default."""
-        from .message_box import show_message
+        from tuxtalk.ui.message_box import show_message
         return show_message(self.window, Gtk.MessageType.QUESTION, title, text, buttons,
                             default=buttons[-1][1])
 

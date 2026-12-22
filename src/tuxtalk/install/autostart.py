@@ -125,7 +125,7 @@ def get_icon_path() -> str:
     """The entry's icon: the first of app_icon's files that is still there at
     login, else a system microphone. Not one of a running AppImage's own
     files, nor one inside the Flatpak (/app), which the desktop can't see."""
-    from tuxtalk import app_icon
+    from tuxtalk.ui import app_icon
     for path in app_icon.icon_files():
         if (os.path.isfile(path) and not _in_running_appimage(path)
                 and not path.startswith("/app/")):

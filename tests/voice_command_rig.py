@@ -4,7 +4,7 @@ commands, the mouse grid): the setting on, and a whole dictation said.
 Registered as a plugin in conftest.py."""
 import pytest
 
-from tuxtalk import notify, screen_message
+from tuxtalk.ui import notify, screen_message
 from tuxtalk.service import live_settings as live
 
 

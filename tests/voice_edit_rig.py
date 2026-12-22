@@ -40,7 +40,7 @@ def fake_edit_world(monkeypatch):
     monkeypatch.setattr(cb, "copy_selection", copy_selection)
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, one_block=False, **kw: seen["typed"].append(text) or "ok")
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: seen["notices"].append(msg))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: seen["notices"].append(msg))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *a: seen["beeps"].append(a))
     monkeypatch.setattr(history, "add_entry", lambda text: seen["history"].append(text))
     monkeypatch.setattr(cb, "put_back_later", put_back_at_once)

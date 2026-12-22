@@ -667,7 +667,7 @@ def test_service_runs_whisper_on_the_amd_or_intel_chip(monkeypatch):
 def test_service_falls_back_to_the_processor_when_the_engine_is_missing(monkeypatch):
     loaded, told = [], []
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: told.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: told.append(a))
     monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: loaded.append(device) or "cpu-model")
     settings = _settings()
@@ -719,7 +719,7 @@ def test_parakeet_on_vulkan_without_its_files_quietly_uses_the_processor(monkeyp
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
     monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel",
                         lambda *a, **k: pytest.fail("started the helper"))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: told.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: told.append(a))
     monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: f"parakeet-on-{device}")
     assert engine.build(_settings(model=PARAKEET_MODEL)) == "parakeet-on-cpu"
@@ -737,7 +737,7 @@ def test_parakeet_falls_back_to_the_processor_when_the_helper_fails(monkeypatch)
     monkeypatch.setattr(wv, "is_installed", lambda m: True)
     monkeypatch.setattr(wv, "find_device", lambda wanted: 0)
     monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel", broken)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: told.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: told.append(a))
     monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: f"parakeet-on-{device}")
     settings = _settings(model=PARAKEET_MODEL)
@@ -774,7 +774,7 @@ def test_first_run_parakeet_on_vulkan_fetches_an_engine_that_can_run_it(monkeypa
     """An engine without Parakeet (whisper.cpp 1.9.4's build 1) is fetched
     again with the model."""
     from tuxtalk.first_run import setup as fr
-    import tuxtalk.download_progress_dialog as dpd
+    import tuxtalk.ui.download_progress_dialog as dpd
     added = []
 
     class Dialog:
@@ -791,7 +791,7 @@ def test_first_run_parakeet_on_vulkan_fetches_an_engine_that_can_run_it(monkeypa
 
 def test_first_run_vulkan_download_reports_a_cancel(monkeypatch):
     from tuxtalk.first_run import setup as fr
-    import tuxtalk.download_progress_dialog as dpd
+    import tuxtalk.ui.download_progress_dialog as dpd
 
     class Dialog:
         def __init__(self, **kw): pass

@@ -18,7 +18,7 @@ def env(monkeypatch):
     monkeypatch.setattr("tuxtalk.config.load_config", lambda: cfg)
     monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: vars(cfg).update(c) or saved.append(
         cfg.recommend_notice_shown) or cfg)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda t, b: notes.append(b))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda t, b: notes.append(b))
     monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: False)
     monkeypatch.setattr("tuxtalk.service_launcher.find_service_pids", lambda: [4242])
     monkeypatch.setattr(r, "detect_hardware", lambda cfg=None: NVIDIA)

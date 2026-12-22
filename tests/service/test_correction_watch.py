@@ -369,7 +369,8 @@ def note(monkeypatch, tmp_path):
     """remember_note with saving and the floating label recorded."""
     from types import SimpleNamespace
 
-    from tuxtalk import config, screen_message, vocabulary
+    from tuxtalk import config, vocabulary
+    from tuxtalk.ui import screen_message
     from tuxtalk.service import remember_note
     saved, said = [], []
     monkeypatch.setattr(config, "CONFIG_PATH", str(tmp_path / "config.toml"))

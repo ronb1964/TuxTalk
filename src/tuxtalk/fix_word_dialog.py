@@ -17,13 +17,14 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib
 
 from tuxtalk.desktop import identity as desktop_identity
-from . import ui_style, vocabulary
+from tuxtalk.ui import style as ui_style
+from . import vocabulary
 from .config import ConfigNotLoadedError
 from tuxtalk.service.history import get_entries, preview
 from .i18n import tr
 from .logger import setup_logger
-from .message_box import close_on_escape, show_message
-from .ui_style import WARNING_AMBER
+from tuxtalk.ui.message_box import close_on_escape, show_message
+from tuxtalk.ui.style import WARNING_AMBER
 
 logger = setup_logger(__name__)
 
@@ -48,7 +49,7 @@ def show_fix_word_dialog(index=0, copy_text=None):
         if entries:
             _active_dialog.set_entries(entries)
         _active_dialog.select_entry(index)
-        from .raise_window import raise_window
+        from tuxtalk.ui.raise_window import raise_window
         raise_window(_active_dialog.window)
         return
     if not entries:
@@ -101,7 +102,7 @@ class _FixWordDialog:
         win.add(box)
 
         # Which dictation. Hidden when there is only one to choose from.
-        from .ui_style import apply_dropdown_list_style
+        from tuxtalk.ui.style import apply_dropdown_list_style
         apply_dropdown_list_style()
         self.combo = Gtk.ComboBoxText()
         for text in entries:
@@ -466,7 +467,7 @@ def _not_here(window, where):
 
 def _left_alone(why) -> bool:
     """Say why the text wasn't changed (the fix itself is saved); False."""
-    from . import notify
+    from tuxtalk.ui import notify
     logger.info(f"Fix a Word: text left as it was ({why})")
     notify.notify(tr("Your text wasn't changed"), _LEFT_ALONE[why])
     return False

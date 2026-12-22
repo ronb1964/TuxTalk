@@ -36,7 +36,7 @@ def test_missing_cuda_files_use_the_processor_instead_of_crashing(monkeypatch):
     loaded, notes = [], []
     monkeypatch.setattr(model_helper, "download_model_with_progress",
                         lambda *a, **k: loaded.append(k.get("device")) or object())
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: notes.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: notes.append(a))
     settings = _settings(device="cuda")
     engine.build(settings)
     assert loaded == ["cpu"]
@@ -149,7 +149,7 @@ def test_cuda_files_alone_never_make_large_v3_the_fallback(monkeypatch):
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: False)
     monkeypatch.setattr("tuxtalk.config.load_config", lambda: SimpleNamespace(model="parakeet-v3"))
     monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     assert engine.build_or_exit(_settings(model="parakeet-v3", device="cpu")) == "model:small"
 
 
@@ -164,7 +164,7 @@ def test_large_v3_is_never_the_fallback_on_the_processor(monkeypatch):
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
     monkeypatch.setattr("tuxtalk.config.load_config", lambda: SimpleNamespace(model="parakeet-v3"))
     monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     assert engine.build_or_exit(_settings(model="parakeet-v3", device="cpu")) == "model:small"
 
 
@@ -179,7 +179,7 @@ def test_on_vulkan_large_v3_with_its_vulkan_download_is_the_fallback(monkeypatch
     monkeypatch.setattr(engine, "_build_parakeet_gpu_model", lambda s: None)
     monkeypatch.setattr(engine, "_build_vulkan_model", lambda s: f"vulkan:{s.model}")
     monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     assert (engine.build_or_exit(_settings(model="parakeet-v3", device="vulkan"))
             == "vulkan:large-v3")
 
@@ -199,7 +199,7 @@ def test_a_model_too_big_for_memory_falls_back_to_a_smaller_one(monkeypatch):
     monkeypatch.setattr(model_helper, "load_model", load)
     monkeypatch.setattr(model_helper, "whisper_model", load)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     assert engine.build_or_exit(_settings(model="medium", device="cpu")) == "model:small"
     assert tried[0] == "medium" and tried[-1] == "small"
 
@@ -217,7 +217,7 @@ def test_cancel_falls_back_to_a_downloaded_model_and_saves_it(monkeypatch):
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: False)
     monkeypatch.setattr(config, "load_config", lambda: SimpleNamespace(model="parakeet-v3"))
     monkeypatch.setattr(config, "save_changes", lambda **c: saved.append(c["model"]))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
 
     settings = _settings(model="parakeet-v3", device="cpu")
     assert engine.build_or_exit(settings) == "model:small"
@@ -298,7 +298,7 @@ def test_a_broken_parakeet_falls_back_to_another_downloaded_model(monkeypatch):
     monkeypatch.setattr(model_helper, "is_model_cached_fast",
                         lambda m: m in ("parakeet-v3", "small"))
     monkeypatch.setattr(model_helper, "load_model", load)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
     settings = _settings(model="parakeet-v3", device="cpu")
     assert engine.build_or_exit(settings) == "model:small"
 
@@ -319,7 +319,7 @@ def test_power_saving_never_opens_a_download_off_the_gtk_thread(monkeypatch):
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: checked.append(m) or False)
     monkeypatch.setattr(model_helper, "show_message", no_dialogs)
     monkeypatch.setattr(model_helper.Gtk, "Dialog", no_dialogs)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(body))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append(body))
     assert engine.wake() is None
     assert "small" in checked          # the settings above, not the user's own
     assert shown and "Restart Service" in shown[0]
@@ -357,7 +357,7 @@ def test_a_model_that_wont_load_falls_back_without_replacing_the_choice(monkeypa
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: m in ("small", "medium"))
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: False)
     monkeypatch.setattr(config, "save_changes", lambda **c: saved.append(c["model"]))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
 
     settings = _settings(model="medium", device="cpu")
     assert engine.build_or_exit(settings) == "model:small"

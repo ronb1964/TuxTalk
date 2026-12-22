@@ -162,7 +162,7 @@ def build_dialog(kind):
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gtk
-    from .message_box import message_dialog
+    from tuxtalk.ui.message_box import message_dialog
 
     title, text = EXPLANATIONS[kind]
     dialog = message_dialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
@@ -181,7 +181,7 @@ def build_dialog(kind):
 def position_over(size, center, monitor):
     """Top-left corner that centres a window of *size* (w, h) on *center*,
     kept on *monitor* (a window_geometry.Rect)."""
-    from .screen_message import place
+    from tuxtalk.ui.screen_message import place
     return place(size[0], size[1], center, monitor)
 
 
@@ -214,7 +214,7 @@ def main(argv=None):
     if kind not in EXPLANATIONS:
         return 1
     try:
-        from . import ui_style
+        from tuxtalk.ui import style as ui_style
         desktop_identity.apply()        # TuxTalk's icon on the window, not a generic one
         ui_style.prepare_windows()   # emoji that show, buttons clear of panels and docks
     except Exception as e:

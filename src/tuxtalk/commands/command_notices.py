@@ -7,7 +7,7 @@ isn't seen on the screen."""
 from tuxtalk.apps import app_focus
 from tuxtalk.audio import beeps
 from tuxtalk.desktop import detect as desktop_detect
-from tuxtalk import screen_message
+from tuxtalk.ui import screen_message
 from tuxtalk.service import notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.logger import setup_logger

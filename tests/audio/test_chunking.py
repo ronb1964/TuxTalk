@@ -867,7 +867,7 @@ def test_a_password_field_after_a_correction_backspaced_says_to_check_the_text(a
     password = []
     monkeypatch.setattr("tuxtalk.desktop.focused_window.is_password", lambda **k: bool(password))
     said = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body="": said.append(title))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body="": said.append(title))
     erased = _erase_then(monkeypatch, lambda: password.append(True))
     type_chunk(frames_of(speech(1.0)), "middle")
     assert erased == [len("Meet at three. ")] and typed[0] == "Meet at three"

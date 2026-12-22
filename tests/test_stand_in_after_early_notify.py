@@ -25,7 +25,7 @@ DRIVER = textwrap.dedent("""
     import subprocess, sys, threading
     from gi.repository import GLib
     from tuxtalk import app
-    import tuxtalk.notify as notify
+    import tuxtalk.ui.notify as notify
     from tuxtalk.config import load_config
     from tuxtalk.dbus_names import DBUS_NAME, DBUS_PATH
 

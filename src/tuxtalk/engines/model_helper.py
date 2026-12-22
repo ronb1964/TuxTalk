@@ -6,8 +6,8 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from tuxtalk import download_utils
-from tuxtalk.download_progress_dialog import DownloadTask, run_downloads
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
+from tuxtalk.ui.message_box import show_message
 from .hub_pins import revision as _revision
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
@@ -215,7 +215,7 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
         return None
 
     logger.info(f"Model {model_name} NOT cached - showing download progress dialog")
-    from tuxtalk.ui_style import prefer_dark_theme
+    from tuxtalk.ui.style import prefer_dark_theme
     prefer_dark_theme()     # for this window and the ones after it
     if show_confirmation and not _confirm_download(parent, model_name):
         return None

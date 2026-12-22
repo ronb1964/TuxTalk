@@ -10,7 +10,7 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import ui_style, window_fit
+from tuxtalk.ui import style as ui_style, window_fit
 
 
 def _scrolled(value, upper, page):

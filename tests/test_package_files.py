@@ -4,7 +4,8 @@ import ast
 import os
 import pathlib
 
-from tuxtalk import i18n, package_files, ui_style
+from tuxtalk import i18n, package_files
+from tuxtalk.ui import style as ui_style
 from tuxtalk.install import update_install
 from tuxtalk.audio import voice_detector
 from tuxtalk.text import word_cases

@@ -929,7 +929,7 @@ def test_preferences_closes_on_the_uninstalls_request_as_its_own_close_does(monk
     send it."""
     import dbus.mainloop.glib
     from tuxtalk.desktop import identity as desktop_identity
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     from tuxtalk.prefs import prefs, ipc as prefs_ipc
     handlers, steps = {}, []
 

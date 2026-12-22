@@ -126,7 +126,7 @@ def test_work_still_unfinished_at_the_end_is_said(quitting, monkeypatch):
     cfg, svc = quitting
     told = []
     monkeypatch.setattr(dictation_worker, "drain", lambda timeout: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: told.append(title))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: told.append(title))
     with pytest.raises(SystemExit):
         service_tick.tick(cfg, svc)
     assert told == ["A dictation wasn't typed"]
@@ -145,7 +145,7 @@ def test_a_kept_dictation_still_being_heard_isnt_called_untyped(quitting, monkey
     monkeypatch.setattr(failed_dictations, "hearing", hearing)
     monkeypatch.setattr(dictation_worker, "drain", lambda timeout: False)
     monkeypatch.setattr(dictation_worker, "unfinished", lambda: jobs_left)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: said.append(title))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: said.append(title))
     with pytest.raises(SystemExit):
         service_tick.tick(cfg, svc)
     assert said == told
@@ -159,7 +159,7 @@ def test_the_signals_are_handled_before_the_lock_is_waited_for(monkeypatch):
     monkeypatch.setattr(app, "_acquire_single_instance", lambda: order.append("lock"))
     monkeypatch.setattr(app, "load_config", lambda: (_ for _ in ()).throw(SystemExit))
     monkeypatch.setattr("tuxtalk.desktop.identity.apply", lambda: None)
-    monkeypatch.setattr("tuxtalk.ui_style.prepare_windows", lambda: None)
+    monkeypatch.setattr("tuxtalk.ui.style.prepare_windows", lambda: None)
     with pytest.raises(SystemExit):
         app._load_settings()
     assert order == ["signals", "lock"]

@@ -19,7 +19,7 @@ def test_the_light_or_full_question_names_large_v3_as_the_menus_do(message_boxes
 def test_a_failed_download_is_explained_once(monkeypatch, last_report, boxes):
     """The window showed the reason and waited for Close, then a second box
     said "The download did not finish"."""
-    from tuxtalk.download_progress_dialog import DownloadTask
+    from tuxtalk.ui.download_progress_dialog import DownloadTask
     task = DownloadTask("Vulkan engine", "~40 MB", lambda progress, cancel: None)
     monkeypatch.setattr(vsd, "_missing_files", lambda model: [(task, "the engine")])
 

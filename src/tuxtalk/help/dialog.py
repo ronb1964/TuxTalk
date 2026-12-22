@@ -17,7 +17,7 @@ from gi.repository import Gtk, Pango
 from . import (cards, commands_cards, outline as help_outline, help_pages, results as help_results,
                search as help_search)
 from . import text as help_text, tours
-from tuxtalk import ui_style, web_links, window_fit
+from tuxtalk.ui import style as ui_style, web_links, window_fit
 from tuxtalk.i18n import tr
 from .search_pane import SearchPane, keep_lit
 from .text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
@@ -200,7 +200,7 @@ def _bring_forward(tab, query):
     (_open_help.notebook if showing_tabs else search.box).grab_focus()
     if query:
         _search_for(_open_help, query)
-    from tuxtalk.raise_window import raise_window
+    from tuxtalk.ui.raise_window import raise_window
     raise_window(_open_help.window)
     return _open_help.window
 

@@ -31,7 +31,7 @@ msgstr ""
 msgid "About TuxTalk"
 msgstr "À propos de TuxTalk"
 
-#: help/about_dialog.py download_progress_dialog.py help/dialog.py
+#: help/about_dialog.py ui/download_progress_dialog.py help/dialog.py
 #: first_run/notification_help.py prefs/hotkey_test.py prefs/speech.py
 #: help/problem_report_window.py help/tours.py install/update_ui.py help/voice_commands_dialog.py
 #: help/whats_new.py
@@ -95,7 +95,7 @@ msgstr "Décompression..."
 msgid "Could not unpack the download"
 msgstr "Impossible de décompresser le téléchargement"
 
-#: ai/download.py download_progress_dialog.py engines/parakeet_ultra.py
+#: ai/download.py ui/download_progress_dialog.py engines/parakeet_ultra.py
 #: prefs/indicator.py help/tours.py wake/models.py engines/whisper_vulkan.py
 msgid "Done"
 msgstr "Terminé"
@@ -1630,109 +1630,109 @@ msgstr "Beaucoup d'applications ouvrent un menu avec Alt et une lettre (Alt+F es
 msgid "Apps may use this shortcut for something of their own. TuxTalk takes it over, and can't check which apps use it."
 msgstr "Des applications peuvent utiliser ce raccourci pour autre chose. TuxTalk le prend, et ne peut pas vérifier quelles applications l'utilisent."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "CUDA Libraries"
 msgstr "Bibliothèques CUDA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "GNOME Extension"
 msgstr "Extension GNOME"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{model} AI Model"
 msgstr "Modèle d'IA {model}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Setting up TuxTalk"
 msgstr "Configuration de TuxTalk"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Downloading optional components..."
 msgstr "Téléchargement des composants facultatifs..."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Can't stop"
 msgstr "Impossible d'arrêter"
 
-#: download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
+#: ui/download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
 #: prefs/key_capture.py prefs/language.py prefs/stats.py prefs/text.py
 #: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py install/uninstall.py
 #: engines/vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Annuler"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "This takes a moment and can't be stopped partway"
 msgstr "Cela prend un instant et ne peut pas être interrompu en cours de route"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "Cancel {name}"
 msgstr "Annuler {name}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} can't be stopped"
 msgstr "{name} ne peut pas être arrêté"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Waiting to start..."
 msgstr "En attente de démarrage..."
 
-#: download_progress_dialog.py service/recording.py
+#: ui/download_progress_dialog.py service/recording.py
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} cancelled"
 msgstr "{name} annulé"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Complete!"
 msgstr "Terminé !"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} done"
 msgstr "{name} terminé"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Failed"
 msgstr "Échec"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "{name} failed"
 msgstr "Échec de {name}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "Downloading {model}"
 msgstr "Téléchargement de {model}"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "One-time download. Everything runs on this computer, and the other model is deleted afterwards."
 msgstr "Téléchargement unique. Tout fonctionne sur cet ordinateur, et l'autre modèle est supprimé ensuite."
 
-#: download_progress_dialog.py prefs/ai.py prefs/text.py
+#: ui/download_progress_dialog.py prefs/ai.py prefs/text.py
 msgid "AI model"
 msgstr "Modèle d'IA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Downloading CUDA Libraries"
 msgstr "Téléchargement des bibliothèques CUDA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "This may take several minutes depending on your connection."
 msgstr "Cela peut prendre plusieurs minutes selon votre connexion."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Download Failed"
 msgstr "Échec du téléchargement"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid ""
 "Could not download CUDA libraries.\n"
 "\n"
@@ -1742,20 +1742,20 @@ msgstr ""
 "\n"
 "Vous pouvez réessayer plus tard : choisissez CUDA dans Préférences → Dictée → Changer de modèle ou d'appareil → Appareil."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "CUDA Libraries Downloaded!"
 msgstr "Bibliothèques CUDA téléchargées !"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 msgid "Your NVIDIA graphics card can now run the Whisper models with CUDA."
 msgstr "Votre carte graphique NVIDIA peut maintenant faire tourner les modèles Whisper avec CUDA."
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid "Downloading {model} and CUDA"
 msgstr "Téléchargement de {model} et de CUDA"
 
-#: download_progress_dialog.py
+#: ui/download_progress_dialog.py
 #, python-brace-format
 msgid ""
 "To run {model} on your NVIDIA graphics card with CUDA, TuxTalk needs two things:\n"
@@ -1772,7 +1772,7 @@ msgstr ""
 "\n"
 "Les deux sont des téléchargements uniques. Cela peut prendre plusieurs minutes selon votre connexion."
 
-#: download_progress_dialog.py engines/model_helper.py
+#: ui/download_progress_dialog.py engines/model_helper.py
 msgid "unknown size"
 msgstr "taille inconnue"
 
@@ -9325,11 +9325,11 @@ msgstr "Redémarrage du service..."
 msgid "Performance: {preset}"
 msgstr "Performances : {preset}"
 
-#: ui_style.py
+#: ui/style.py
 msgid "More below: scroll down to see everything"
 msgstr "Suite plus bas : faites défiler pour tout voir"
 
-#: ui_style.py
+#: ui/style.py
 msgid "There's more on this page"
 msgstr "Cette page contient d'autres éléments"
 

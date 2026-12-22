@@ -99,7 +99,7 @@ def dictation(monkeypatch):
     notes, beeps = [], []
     monkeypatch.setattr(engine, "transcribe", lambda audio, language: "hello there")
     monkeypatch.setattr(dictation_text, "prepare_text", lambda raw, *a, **k: "Hello there. ")
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda enabled, *tone, **k: enabled and beeps.append(tone))
     monkeypatch.setattr("tuxtalk.service.history.add_entry", lambda text: None)
     monkeypatch.setattr(live, "usage_stats", False, raising=False)

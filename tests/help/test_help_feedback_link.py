@@ -97,7 +97,7 @@ def test_every_section_is_a_tab_in_order_and_opens(dialog):
 def test_help_has_the_look_of_preferences(dialog):
     """The two windows match: Help carries the class Preferences' stylesheet
     is scoped to, and has its title above the tabs."""
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     assert dialog.get_style_context().has_class(ui_style.STYLE_CLASS)
     assert any(isinstance(w, Gtk.Label) and w.get_text() == "TuxTalk Help"
                for w in widgets(dialog))
@@ -232,7 +232,7 @@ def test_a_screen_reader_hears_the_tabs_named(dialog):
 
 def test_every_tab_shows_on_a_normal_screen(monkeypatch, shown_help):
     """On a screen with room, all the tabs are in view at once: no arrows."""
-    from tuxtalk import window_fit
+    from tuxtalk.ui import window_fit
     monkeypatch.setattr(window_fit, "workarea_width", lambda: 1920)
     dialog = shown_help()
     notebook = _notebook(dialog)
@@ -244,7 +244,7 @@ def test_help_fits_a_narrow_screen(monkeypatch, shown_help):
     """With large text or a small screen, Help opens no wider than the
     screen, its lines wrapping and its tabs scrolling, instead of running
     off its edge: the window as shown, not only the size it asked for."""
-    from tuxtalk import window_fit
+    from tuxtalk.ui import window_fit
     monkeypatch.setattr(window_fit, "workarea_width", lambda: 640)
     dialog = shown_help()
     assert dialog.get_allocated_width() <= 640 - 40
@@ -256,7 +256,7 @@ def test_the_screen_width_is_the_narrowest_monitors(monkeypatch):
     width came from the shortest monitor, the landscape one, and Help could
     open 800 px wide on the 600 px screen."""
     from types import SimpleNamespace as Fake
-    from tuxtalk import window_fit
+    from tuxtalk.ui import window_fit
 
     def monitor(width, height):
         area = Fake(width=width, height=height)
@@ -270,7 +270,7 @@ def test_the_screen_width_is_the_narrowest_monitors(monkeypatch):
 def test_opening_help_again_brings_the_open_one_forward(dialog, monkeypatch):
     """Each click on Help opened one more Help window. Asked for a section,
     the open one turns to it."""
-    from tuxtalk import raise_window
+    from tuxtalk.ui import raise_window
     raised = []
     monkeypatch.setattr(raise_window, "raise_window", raised.append)
     assert help_dialog.show_help_dialog(tab="writing") is dialog
@@ -298,7 +298,8 @@ def _start_here(dialog):
 def test_help_left_open_names_a_hold_key_changed_meanwhile(dialog, monkeypatch):
     """Help left open, the hold key changed to F6, Help clicked again: the
     window brought forward says F6, on the section it was showing."""
-    from tuxtalk import config, raise_window
+    from tuxtalk import config
+    from tuxtalk.ui import raise_window
     monkeypatch.setattr(raise_window, "raise_window", lambda window: None)
     help_dialog.open_section(next(w for w in widgets(dialog) if isinstance(w, Gtk.Notebook)),
                              "writing")

@@ -5,7 +5,7 @@ Preferences, the dictation service's floating labels):
   own look, the desktop's accent colour;
 - the floating labels' painting and click-through windows;
 - the emoji font, and prepare_windows() that loads it and turns on the
-  window fitting (window_fit.py);
+  window fitting (ui/window_fit.py);
 - the Fold button.
 
 One place, because no process inherits another's CSS or hooks, and a rule
@@ -23,9 +23,9 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import GLib, Gtk, Gdk, GObject, PangoCairo
 
 from . import window_fit
-from .i18n import tr
-from .logger import setup_logger
-from .package_files import package_file
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.package_files import package_file
 
 logger = setup_logger(__name__)
 

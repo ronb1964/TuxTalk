@@ -162,7 +162,7 @@ def test_power_saving_rests_the_model_and_keeps_the_service(monkeypatch, idle_se
     turned back on from the menu. Now it lets go of the model and stays."""
     monkeypatch.setattr(live, "config_file_changed", lambda: False)
     shown = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append((title, body)))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append((title, body)))
     loaded = _Engine()
     monkeypatch.setattr(engine, "model", loaded)
     cfg = _cfg(auto_timeout_enabled=True, auto_timeout_minutes=5)
@@ -214,7 +214,7 @@ def test_a_model_that_wont_load_again_is_said_not_raised(monkeypatch):
     monkeypatch.setattr(engine, "build",
                         lambda s: (_ for _ in ()).throw(engine.ModelUnavailable("not downloaded")))
     monkeypatch.setattr(engine, "build_or_exit", lambda s: pytest.fail("fell back"))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(body))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append(body))
     assert engine.wake() is None
     assert shown and "Restart Service" in shown[0]
 
@@ -246,7 +246,7 @@ def test_a_failed_wake_is_tried_once_per_dictation(monkeypatch, caplog):
         tries.append(settings)
         raise RuntimeError("CUDA driver version is insufficient")
     monkeypatch.setattr(engine, "build", broken)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append(title))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append(title))
     with caplog.at_level("ERROR", logger="tuxtalk.service.engine"):
         assert engine.wake(fresh=True) is None          # the recording starts
         assert engine.wake() is None                    # its transcription

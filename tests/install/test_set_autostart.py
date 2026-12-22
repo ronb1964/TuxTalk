@@ -57,7 +57,7 @@ def _icons(monkeypatch, tmp_path, appimage_files):
     """app_icon's list on a computer where the running AppImage's files come
     first, then a system-wide place without the icon, then the one first run
     put in the user's icon folder. Returns that last one."""
-    from tuxtalk import app_icon
+    from tuxtalk.ui import app_icon
     user_icon = tmp_path / "home/.local/share/icons/hicolor/256x256/apps/tuxtalk.png"
     user_icon.parent.mkdir(parents=True)
     user_icon.write_bytes(b"png")
@@ -92,7 +92,7 @@ def test_an_extracted_appimage_s_own_icon_isnt_named_either(tmp_path, monkeypatc
 
 def test_the_flatpaks_own_icon_isnt_named(tmp_path, monkeypatch):
     """/app is inside the Flatpak: the desktop reading the entry can't see it."""
-    from tuxtalk import app_icon
+    from tuxtalk.ui import app_icon
     monkeypatch.setattr(app_icon, "icon_files", lambda: ["/app/share/icons/tuxtalk.svg"])
     monkeypatch.setattr(autostart.os.path, "isfile", lambda p: True)
     assert autostart.get_icon_path() == "audio-input-microphone"

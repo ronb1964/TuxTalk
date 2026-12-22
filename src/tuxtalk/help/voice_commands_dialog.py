@@ -14,10 +14,11 @@ from gi.repository import Gtk, GLib
 
 from . import cards, commands_cards
 from tuxtalk.commands import reference as commands_reference
-from tuxtalk import languages, ui_style, window_fit
+from tuxtalk import languages
+from tuxtalk.ui import style as ui_style, window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import close_on_escape
+from tuxtalk.ui.message_box import close_on_escape
 
 logger = setup_logger(__name__)
 
@@ -77,7 +78,7 @@ def show_voice_commands_dialog():
     if _active_dialog is not None:
         # A body built again took the focus with it: on the tabs again.
         _show_body(_active_dialog).grab_focus()
-        from tuxtalk.raise_window import raise_window
+        from tuxtalk.ui.raise_window import raise_window
         raise_window(_active_dialog)
         return None
 

@@ -17,14 +17,14 @@ from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES, shown_name
 from tuxtalk.hotkeys.hotkey_labels import dropdown_entries, hands_free_label
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import message_dialog, show_message
+from tuxtalk.ui.message_box import message_dialog, show_message
 from tuxtalk.plain_words import listed
 from .hotkey_test import run_hotkey_test
 from .key_capture import refusal_for
 from .speech import SpeechSection
 from .system_check import UPDATE_HELPER_LABEL
 from .tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
-from tuxtalk.ui_style import WARNING_AMBER, one_column
+from tuxtalk.ui.style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
 

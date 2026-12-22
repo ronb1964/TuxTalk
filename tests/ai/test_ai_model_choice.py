@@ -155,7 +155,8 @@ def offer(cache, memory, monkeypatch, tmp_path):
     restarts, the setting)."""
     from types import SimpleNamespace
 
-    from tuxtalk import config, download_progress_dialog
+    from tuxtalk import config
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.tray import startup_notices
     from tuxtalk.tray.startup_notices import Gtk
     cache.add(SMALL)
@@ -260,7 +261,7 @@ def test_picking_a_model_with_the_ai_off_just_saves_it(prefs_window, monkeypatch
 
 def test_picking_a_model_with_the_ai_on_offers_its_download(prefs_window, monkeypatch, cache):
     """With only the large model here, picking the small one asks to fetch it."""
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.prefs.text import Gtk
     cache.add(LARGE)
     asked, fetched = [], []
@@ -276,7 +277,7 @@ def test_picking_a_model_with_the_ai_on_offers_its_download(prefs_window, monkey
 def test_the_ai_download_keeps_the_window_busy(prefs_window, monkeypatch, cache):
     """As the speech models' downloads do: an uninstall's close, or Apply,
     can't act on the window while the download window runs."""
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.prefs.text import Gtk
     cache.add(LARGE)
     monkeypatch.setattr("tuxtalk.prefs.text.show_message",
@@ -294,7 +295,7 @@ def test_a_model_downloaded_from_the_dropdown_is_saved_at_once(prefs_window, mon
                                                                cache, arrived):
     """The download deletes the other model: Cancel then left the saved
     setting on a model no longer there, a 2.7 GB download again."""
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.prefs.text import Gtk
     cache.add(LARGE)
     monkeypatch.setattr("tuxtalk.prefs.text.show_message",
@@ -311,7 +312,7 @@ def test_a_model_downloaded_from_the_dropdown_is_saved_at_once(prefs_window, mon
 def test_the_download_fetches_the_model_picked_not_the_one_saved(monkeypatch, cache, memory):
     """Picked in Preferences but not saved yet, the small model was offered,
     and the download window then fetched the saved large one instead."""
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.config import Settings
     cache.add(LARGE)
     monkeypatch.setattr("tuxtalk.config.load_config", lambda: Settings(ai_model="auto"))

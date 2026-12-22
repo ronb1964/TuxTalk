@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from desktop_fakes import set_desktop
-from tuxtalk import screen_message, ui_style
+from tuxtalk.ui import screen_message, style as ui_style
 from tuxtalk.commands import screenshot
 
 

@@ -20,13 +20,14 @@ from collections import Counter
 
 from gi.repository import GLib
 
-from tuxtalk import config, screen_message
+from tuxtalk import config
+from tuxtalk.ui import screen_message
 from tuxtalk.desktop import window_geometry
 from tuxtalk.engines import language_limit
 from tuxtalk.text import language as text_language
 from . import live_settings as live
-from tuxtalk import notify as notify_module
-from tuxtalk.floating_note import FloatingNote, gtk_if_it_floats
+from tuxtalk.ui import notify as notify_module
+from tuxtalk.ui.floating_note import FloatingNote, gtk_if_it_floats
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.engines.parakeet_alphabets import ALPHABETS, alphabet_of

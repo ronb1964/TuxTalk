@@ -60,12 +60,12 @@ is for.
   `ntr()`: the form of a text with a count in it that the count takes), with
   `language_codes.py` (which language the desktop is in) and `languages.py`
   (the languages the pickers offer, and the one the user usually dictates in).
-- **What every window shares:** `ui_style.py` (stylesheets, the dropdowns'
+- **What every window shares:** `ui/style.py` (stylesheets, the dropdowns'
   look, the floating labels' painting, the emoji font and the Fold button),
-  with `window_fit.py` (each window fitted to the screen, its content
-  scrolled when it's taller), `web_links.py` (web pages opened in the
-  browser), `message_box.py` (message boxes, and Escape closing a
-  window), `floating_note.py` (a question floating over the window you
+  with `ui/window_fit.py` (each window fitted to the screen, its content
+  scrolled when it's taller), `ui/web_links.py` (web pages opened in the
+  browser), `ui/message_box.py` (message boxes, and Escape closing a
+  window), `ui/floating_note.py` (a question floating over the window you
   type in: the Remember note and the second-language one,
   `service/language_offer.py`), `plain_words.py` (a list put as a sentence says it)
   and `home_paths.py` (a path with the home folder as ~, in a message or a

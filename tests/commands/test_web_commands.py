@@ -12,7 +12,7 @@ from conftest import FakeClock
 from desktop_fakes import set_desktop
 from tuxtalk.apps import app_finder, app_focus, app_launcher
 from tuxtalk.desktop import focused_window, window_classes
-from tuxtalk import screen_message
+from tuxtalk.ui import screen_message
 from tuxtalk.output import keyboard_layout, keyboard_output
 from tuxtalk.commands import voice_actions, web_commands
 from tuxtalk.apps.app_finder import AppEntry
@@ -106,7 +106,7 @@ def floated(monkeypatch):
     labels = []
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, *a, **k: labels.append(text))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     return labels
 

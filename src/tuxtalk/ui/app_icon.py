@@ -4,8 +4,8 @@ AppImage, beside the source, where a .deb or .rpm put it, or where first run
 installed it for the user."""
 import os
 
-from .config import APP_ID
-from .package_files import checkout_root, package_file
+from tuxtalk.config import APP_ID
+from tuxtalk.package_files import checkout_root, package_file
 
 _SCALABLE = f"share/icons/hicolor/scalable/apps/{APP_ID}.svg"
 

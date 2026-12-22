@@ -250,7 +250,7 @@ def test_it_is_never_typed_as_text(editing, monkeypatch):
     monkeypatch.setattr(engine, "transcribe", lambda audio, lang: "Edit that, make it shorter.")
     monkeypatch.setattr(delivery, "inject_text", lambda text, *a, **k: typed.append(text) or "ok")
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(live, "voice_navigation", False)
     monkeypatch.setattr(live, "usage_stats", False)
     speech = (np.sin(np.linspace(0, 2000, 16000)) * 8000).astype(np.int16)

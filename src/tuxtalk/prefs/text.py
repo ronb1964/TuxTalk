@@ -12,7 +12,7 @@ from tuxtalk.desktop import a11y_switch
 from tuxtalk import languages
 from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 from .ai import ai_model
 from .tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
 
@@ -154,7 +154,7 @@ class TextTab(Tab):
 
     def _on_chosen_model_clicked(self, _button, box):
         """Download the chosen model, then restart the service onto it."""
-        from tuxtalk.download_progress_dialog import download_chosen_ai_model
+        from tuxtalk.ui.download_progress_dialog import download_chosen_ai_model
         with self.win.busy():           # as the speech models' downloads
             done = download_chosen_ai_model(self.win.window, self.config["ai_model"])
         if done:
@@ -400,7 +400,7 @@ class TextTab(Tab):
                    size=model.size_text),
             [(tr("Not Now"), Gtk.ResponseType.CANCEL), (tr("Download"), Gtk.ResponseType.OK)],
             default=Gtk.ResponseType.OK)
-        from tuxtalk.download_progress_dialog import download_chosen_ai_model
+        from tuxtalk.ui.download_progress_dialog import download_chosen_ai_model
         if answer != Gtk.ResponseType.OK:
             return
         with self.win.busy():           # as the speech models' downloads

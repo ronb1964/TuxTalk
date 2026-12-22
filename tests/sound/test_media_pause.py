@@ -143,7 +143,7 @@ class FakeStream:
 def service(monkeypatch):
     """start/stop/cancel with the hardware faked out and a spy pauser."""
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(tray_link, "notify_recording_state", lambda *a, **k: None)
     monkeypatch.setattr(mic_stream, "input_samplerate", lambda idx, rate: 16000)
     monkeypatch.setattr(recording, "indicator", None)

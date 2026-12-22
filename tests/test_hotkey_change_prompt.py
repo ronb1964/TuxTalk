@@ -217,7 +217,7 @@ def test_an_update_that_outlasts_the_wait_says_how_it_ended(right_ctrl_question,
 def test_the_log_says_where_a_helper_update_was_asked_for(monkeypatch, caplog):
     """An update from the hotkey question was logged as the offer at start's."""
     import logging
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     from tuxtalk.install import update_offers
     monkeypatch.setattr(notify, "notify", lambda *a, **k: None)
     with caplog.at_level(logging.INFO):

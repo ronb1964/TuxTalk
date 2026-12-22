@@ -12,7 +12,7 @@ from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.desktop.detect import more_shortcut  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
 from .items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
-from tuxtalk.ui_style import add_screen_css  # noqa: E402
+from tuxtalk.ui.style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
 

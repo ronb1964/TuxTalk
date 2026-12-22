@@ -13,8 +13,8 @@ from gi.repository import Gtk
 
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import close_on_escape
-from tuxtalk.ui_style import add_screen_css
+from tuxtalk.ui.message_box import close_on_escape
+from tuxtalk.ui.style import add_screen_css
 
 logger = setup_logger(__name__)
 

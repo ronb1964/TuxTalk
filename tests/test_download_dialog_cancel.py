@@ -7,7 +7,7 @@ disk, invisible, uncancellable, and reported to the caller as failures.
 """
 import pytest
 
-from tuxtalk.download_progress_dialog import DownloadTask, UnifiedDownloadDialog
+from tuxtalk.ui.download_progress_dialog import DownloadTask, UnifiedDownloadDialog
 
 
 def _task(name="CUDA Libraries"):
@@ -79,7 +79,7 @@ class _Widget:
 
 
 def _dialog_with_widgets(monkeypatch, task):
-    import tuxtalk.download_progress_dialog as dpd
+    import tuxtalk.ui.download_progress_dialog as dpd
     monkeypatch.setattr(dpd.GLib, "idle_add", lambda fn, *a: fn(*a))
     monkeypatch.setattr(dpd.GLib, "timeout_add", lambda ms, fn, *a: None)
     dlg = UnifiedDownloadDialog.__new__(UnifiedDownloadDialog)
@@ -170,7 +170,7 @@ def test_closing_the_window_drops_its_widgets(monkeypatch):
 
 def test_the_stylesheet_only_reaches_the_download_dialog():
     import re
-    import tuxtalk.download_progress_dialog as dpd
+    import tuxtalk.ui.download_progress_dialog as dpd
     selectors = re.findall(rb"^\s*([^{}\n]+?)\s*\{", dpd._CSS, re.MULTILINE)
     assert selectors
     for selector in selectors:
@@ -247,7 +247,7 @@ def window(monkeypatch):
     timers = []
     task = _task()
     dlg = _dialog_with_widgets(monkeypatch, task)
-    monkeypatch.setattr("tuxtalk.download_progress_dialog.GLib.timeout_add",
+    monkeypatch.setattr("tuxtalk.ui.download_progress_dialog.GLib.timeout_add",
                         lambda ms, fn, *a: timers.append(ms))
     dlg.dialog = _Window()
     return dlg, task, timers
@@ -290,7 +290,7 @@ def test_run_downloads_tells_done_cancelled_and_failed_apart(monkeypatch, outcom
                                                              answer):
     """True only when the files are really there; a cancel is never told as
     a failure (no error box after the user's own Cancel)."""
-    from tuxtalk import download_progress_dialog as dpd
+    from tuxtalk.ui import download_progress_dialog as dpd
 
     class Window:
         def __init__(self, parent=None, title=None, description=None):
@@ -311,7 +311,7 @@ def test_the_cuda_download_says_why_it_failed_once(monkeypatch):
     """The shared window shows a failure's reason and waits for Close; the
     same reason in a box after it was said twice. A Cancel shows nothing
     more; a failure with no reason in the window gets the box."""
-    from tuxtalk import download_progress_dialog as dpd
+    from tuxtalk.ui import download_progress_dialog as dpd
     said = []
     monkeypatch.setattr(dpd, "_say_how_the_cuda_download_went",
                         lambda parent, ok, then: said.append(ok))
@@ -330,7 +330,7 @@ def test_the_cuda_download_says_why_it_failed_once(monkeypatch):
 
 
 def test_a_cuda_failure_the_window_couldnt_explain_says_where_to_try_again(monkeypatch):
-    from tuxtalk import download_progress_dialog as dpd, message_box
+    from tuxtalk.ui import download_progress_dialog as dpd, message_box
     said = []
     monkeypatch.setattr(message_box, "show_message",
                         lambda parent, kind, title, text, **k: said.append((title, text)))
@@ -364,7 +364,7 @@ def test_a_finished_download_no_longer_reads_as_its_cancel(monkeypatch):
     for task in (done, failed):
         dlg._create_task_widget(task)
     monkeypatch.setattr(dlg, "_check_all_complete", lambda: None)
-    monkeypatch.setattr("tuxtalk.download_progress_dialog.GLib.idle_add", lambda fn: fn())
+    monkeypatch.setattr("tuxtalk.ui.download_progress_dialog.GLib.idle_add", lambda fn: fn())
     dlg._mark_task_complete(done, True)
     dlg._mark_task_complete(failed, False)
     assert [dlg.task_widgets[t]["cancel_btn"].get_accessible().get_name()
@@ -373,7 +373,7 @@ def test_a_finished_download_no_longer_reads_as_its_cancel(monkeypatch):
 
 def test_the_extension_task_shows_why_its_install_failed(monkeypatch):
     """A checksum or turn-on failure read only "Installation failed"."""
-    from tuxtalk import download_progress_dialog
+    from tuxtalk.ui import download_progress_dialog
     from tuxtalk.desktop import extension_helper
     tasks, said = [], []
     monkeypatch.setattr(UnifiedDownloadDialog, "run", lambda self: tasks.extend(self.tasks))

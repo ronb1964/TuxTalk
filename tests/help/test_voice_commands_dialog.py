@@ -189,7 +189,7 @@ def test_opened_again_it_shows_the_commands_in_the_language_set_now(monkeypatch)
         assert "Beistrich" not in " ".join(tree_text(dialog))
         monkeypatch.setattr(config, "load_config",
                             lambda: config.Settings(command_language="de"))
-        monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
+        monkeypatch.setattr("tuxtalk.ui.raise_window.raise_window", lambda window: None)
         assert voice_commands_dialog.show_voice_commands_dialog() is None
         assert "Beistrich" in " ".join(tree_text(dialog))
         assert voice_commands_dialog.INTRO_GERMAN in " ".join(tree_text(dialog))
@@ -275,7 +275,7 @@ def test_an_open_window_shows_the_ai_model_picked_since(monkeypatch):
     from gtk_text import widgets
     from tuxtalk.ai import download as ai_download
     from tuxtalk.help import voice_commands_dialog as vcd
-    monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
+    monkeypatch.setattr("tuxtalk.ui.raise_window.raise_window", lambda window: None)
     monkeypatch.setattr(ai_download, "chosen", lambda setting=None: "large")
     dialog = _open_window(monkeypatch)
     try:

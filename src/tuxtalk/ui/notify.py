@@ -14,7 +14,7 @@ importing app.py for them would load the whole dictation engine (numpy,
 faster_whisper, torch) into the tray for the rest of the session.
 """
 
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

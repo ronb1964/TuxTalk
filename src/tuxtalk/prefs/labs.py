@@ -17,7 +17,7 @@ from .ai import ai_model
 from .tab import Page, Tab, setting
 from .type_at_pause import TypeAtPause
 from .wake_words import WakeWords
-from tuxtalk.web_links import follow_links
+from tuxtalk.ui.web_links import follow_links
 
 
 class LabsTab(Tab):

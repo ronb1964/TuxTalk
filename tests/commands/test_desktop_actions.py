@@ -18,7 +18,7 @@ from type_at_pause_rig import service_tick_runs
 from tuxtalk.apps import app_focus
 from tuxtalk.commands import command_notices, command_phrases, desktop_actions, voice_actions
 from tuxtalk.desktop import kwin_desktop
-from tuxtalk import notify
+from tuxtalk.ui import notify
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
 from tuxtalk.commands.command_phrases import DesktopRequest
@@ -293,7 +293,7 @@ def test_voice_actions_hands_a_desktop_request_over(kde, fake_kde, actions_on):
 def test_a_done_note_floats_its_label_and_sends_no_notification(actions_on, monkeypatch,
                                                                 caplog):
     floated, sent, played = [], [], []
-    monkeypatch.setattr("tuxtalk.screen_message.show_over_active_window",
+    monkeypatch.setattr("tuxtalk.ui.screen_message.show_over_active_window",
                         lambda text, *a, **k: floated.append((text, k.get("warning"))))
     monkeypatch.setattr(notify, "notify", lambda *a, **k: sent.append(a))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep",

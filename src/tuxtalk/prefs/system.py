@@ -15,12 +15,12 @@ from tuxtalk.desktop.detect import is_gnome
 from tuxtalk.home_paths import tilde
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 from .system_check import SystemCheck
 from .tab import Page, Tab, dropdown, subheading
-from tuxtalk.progress_window import run_with_progress
-from tuxtalk.ui_style import WARNING_AMBER
-from tuxtalk.web_links import follow_links
+from tuxtalk.ui.progress_window import run_with_progress
+from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.web_links import follow_links
 
 logger = setup_logger(__name__)
 

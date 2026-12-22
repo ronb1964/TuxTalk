@@ -5,7 +5,7 @@ A test module makes its fixture of fake_desktop."""
 import numpy as np
 
 from tuxtalk.desktop import atspi_helper, focused_window
-from tuxtalk import screen_message
+from tuxtalk.ui import screen_message
 from tuxtalk.service import delivery, engine, history, pipeline
 from tuxtalk.output import keyboard_output
 from tuxtalk.text import sentence_fit, language as text_language
@@ -47,7 +47,7 @@ def fake_desktop(monkeypatch):
     monkeypatch.setattr(output_backends, "output_backend", lambda: Keyboard())
     monkeypatch.setattr(delivery, "determine_injection_method", lambda mode: ("type", "test"))
     monkeypatch.setattr(history, "add_entry", lambda text, replaces=None: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: None)
     monkeypatch.setattr(screen_message, "show_over_active_window", lambda text, **k: None)
     monkeypatch.setattr(focused_window, "window_class", lambda: seen["class"])

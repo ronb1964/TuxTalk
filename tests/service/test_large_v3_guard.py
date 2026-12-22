@@ -24,7 +24,7 @@ def speech_library_with_cuda(monkeypatch):
 @pytest.fixture
 def no_cuda(monkeypatch):
     monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_cuda_libraries", lambda: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
 
 
 def test_vulkan_keeps_large_v3(no_cuda):
@@ -69,7 +69,7 @@ def test_a_system_wide_cuda_install_keeps_large_v3(monkeypatch):
 def test_the_swap_is_told_to_the_user(monkeypatch):
     monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_cuda_libraries", lambda: False)
     notes = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
     engine.guard_large_v3_without_cuda(_cfg("cuda"))
     assert notes and "Medium" in notes[0]
     # The CUDA download is offered under Device; Text only shows status.

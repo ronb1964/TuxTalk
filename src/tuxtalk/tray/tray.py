@@ -20,7 +20,8 @@ import time
 import warnings
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk import MIGRATION_LOG, config, ui_style
+from tuxtalk import MIGRATION_LOG, config
+from tuxtalk.ui import style as ui_style
 from tuxtalk.install import menu_cache, rename_migration, update_offers, update_ui
 from . import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
@@ -791,7 +792,7 @@ def _finish_first_run(tray, result):
     # and opening it again would show its menu, not the welcome.
     if result is not None and not result.get('continue'):
         logger.info("Welcome closed before setup - quitting; it shows again next launch")
-        from tuxtalk.notify import notify
+        from tuxtalk.ui.notify import notify
         notify(tr("TuxTalk setup isn't finished"),
                tr("Open TuxTalk again to finish setting it up."))
         tray.quit_app(None)

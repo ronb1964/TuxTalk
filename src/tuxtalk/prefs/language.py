@@ -17,7 +17,7 @@ from tuxtalk.i18n import tr
 from tuxtalk.engines.parakeet_engine import is_parakeet
 from .tab import Tab, dropdown, setting, tip_label
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
-from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.ui.style import WARNING_AMBER
 
 # The Language dropdown's entry for auto-detect held to a list of languages.
 SEVERAL_LANGUAGES = "several"

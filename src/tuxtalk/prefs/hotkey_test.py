@@ -20,8 +20,8 @@ from gi.repository import GLib, Gtk
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import show_message
-from tuxtalk.ui_style import framed_dialog
+from tuxtalk.ui.message_box import show_message
+from tuxtalk.ui.style import framed_dialog
 
 logger = setup_logger(__name__)
 

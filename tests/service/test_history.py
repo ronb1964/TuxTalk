@@ -395,7 +395,7 @@ def test_clear_history_clears_though_the_list_stays_held(monkeypatch):
 def test_a_clear_from_the_menu_that_fails_says_so(monkeypatch):
     said, done = [], threading.Event()
     monkeypatch.setattr(history, "clear", lambda: False)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: said.append(title))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: said.append(title))
     history.clear_in_background(then=done.set)
     assert done.wait(5)
     assert said == ["Recent Dictations not cleared"]

@@ -12,7 +12,7 @@ The distinction that matters is guarded vs unguarded:
     from gi.repository import GdkPixbuf      # first_run/splash_screen.py, first run
 
     try:                                      # optional → must NOT be required
-        gi.require_version('Notify', '0.7')   # notify.py, sets _ready
+        gi.require_version('Notify', '0.7')   # ui/notify.py, sets _ready
         from gi.repository import Notify
     except Exception:
         ...

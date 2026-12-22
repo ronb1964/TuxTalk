@@ -46,7 +46,7 @@ def test_closing_the_welcome_quits_and_says_how_to_finish(tray_main, monkeypatch
     """No hotkey is listened for before setup is done: closed with the X or
     Escape, TuxTalk used to keep running with dead hotkeys and no word why,
     and opening it again showed its menu, not the welcome."""
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     told = []
     monkeypatch.setattr(notify, "notify", lambda title, body: told.append((title, body)))
     started = tray_main(first_run=True, welcome=lambda: {"continue": False, "quit": False})

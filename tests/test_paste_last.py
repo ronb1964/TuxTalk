@@ -172,7 +172,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
 @pytest.mark.parametrize("outcome", ["failed", "partial"])
 def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
     told = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: told.append(msg))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: told.append(msg))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "Ctrl+Alt+P")
     import tuxtalk.hotkeys.uinput_helper as uh
@@ -183,7 +183,7 @@ def test_the_undelivered_notice_offers_the_hotkey(outcome, monkeypatch):
 
 def test_no_hint_when_the_hotkey_is_off(monkeypatch):
     told = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: told.append(msg))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: told.append(msg))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
     monkeypatch.setattr(live, "paste_last_hotkey", "")
     import tuxtalk.hotkeys.uinput_helper as uh

@@ -10,8 +10,9 @@ someone who can't reach the buttons declines nothing. It floats low over
 the active window without taking the keyboard (floating_note).
 """
 from . import correction_watch
-from tuxtalk import screen_message, vocabulary
-from tuxtalk.floating_note import FloatingNote, gtk_if_it_floats
+from tuxtalk.ui import screen_message
+from tuxtalk import vocabulary
+from tuxtalk.ui.floating_note import FloatingNote, gtk_if_it_floats
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.plain_words import listed

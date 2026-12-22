@@ -290,7 +290,7 @@ def check_for_updates() -> dict:
 def open_release_page(url: str):
     """Open the release page in the browser (web_links.show_web_page)."""
     from gi.repository import GLib
-    from tuxtalk.web_links import show_web_page
+    from tuxtalk.ui.web_links import show_web_page
     try:
         show_web_page(url)
     except GLib.Error as e:

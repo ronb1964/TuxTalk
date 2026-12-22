@@ -73,7 +73,7 @@ def test_the_font_ships_with_its_license():
 
 def test_a_process_without_fontconfig_still_opens_its_windows(monkeypatch, caplog):
     """The font is a nicety: no libfontconfig means boxes, not a crash."""
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
 
     def no_library(name):
         raise OSError(f"{name}: cannot open shared object file")

@@ -20,7 +20,7 @@ from gi.repository import Gtk
 
 from tuxtalk.help import word_search
 from .tab import description
-from tuxtalk.ui_style import Fold
+from tuxtalk.ui.style import Fold
 
 # What a person changes or presses. Their insides (a dropdown's button, a
 # tickbox's label) aren't settings of their own.

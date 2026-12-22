@@ -99,7 +99,7 @@ class Presets:
                 self.menu.put_dot_back()
                 return
             cfg = self._save_preset(preset, *setup)
-            from tuxtalk.notify import notify
+            from tuxtalk.ui.notify import notify
             logger.info(f"Applied performance preset: {preset.label} "
                         f"({cfg.model} on {cfg.device})")
             notify(tr("Performance: {preset}").format(preset=preset.label),

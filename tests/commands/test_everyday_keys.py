@@ -6,7 +6,7 @@ import pytest
 
 from desktop_fakes import FakeShell
 from tuxtalk.desktop import atspi_helper, focused_window
-from tuxtalk import screen_message
+from tuxtalk.ui import screen_message
 from tuxtalk.output import keyboard_output
 from tuxtalk.commands import everyday_keys
 from tuxtalk.commands.command_phrases import KEY_PHRASES, KeyRequest
@@ -31,7 +31,7 @@ def floated(monkeypatch):
     labels = []
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, *a, **k: labels.append(text))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     return labels
 
@@ -121,7 +121,7 @@ def test_the_note_says_what_would_tell_the_window(desktop, advice, keyboard, at_
     extension: there, clicking the window wouldn't help."""
     sentences = []
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", desktop)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, text, *a, **k:
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, text, *a, **k:
                         sentences.append(text))
     everyday_keys.press(KeyRequest("copy"), UNKNOWN, False)
     assert len(sentences) == 1 and advice in sentences[0]
@@ -132,7 +132,7 @@ def test_on_gnome_with_the_extension_on_the_note_doesnt_ask_for_it(keyboard, at_
     """The extension is running, so turning it on wouldn't help."""
     sentences = []
     monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, text, *a, **k:
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, text, *a, **k:
                         sentences.append(text))
     shell = FakeShell()
     try:

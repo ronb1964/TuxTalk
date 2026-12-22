@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from tuxtalk.prefs.system_check import SystemCheck
-from tuxtalk.ui_style import Fold
+from tuxtalk.ui.style import Fold
 
 
 def _window():

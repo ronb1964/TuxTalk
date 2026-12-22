@@ -417,7 +417,7 @@ def test_the_hold_key_holds_the_send_before_it_hides_itself(chat, keyboard, monk
     monkeypatch.setattr("tuxtalk.service.type_at_pause.arm_chunker", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(keyboard_grab, "release_all", lambda: None)
     monkeypatch.setattr(recording, "indicator", None)
     cfg = types.SimpleNamespace(beeps=False, notify=False)
@@ -1015,7 +1015,7 @@ def test_a_tray_too_busy_for_one_tick_doesnt_call_off_the_countdown(chat, keyboa
 
 
 def test_a_countdown_says_nothing_aloud_until_it_ends(chat, keyboard, monkeypatch):
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     sent = []
     monkeypatch.setattr(notify, "_send", lambda title, body: sent.append(title))
     monkeypatch.setattr(live, "press_enter_delay", 3.0)
@@ -1259,7 +1259,7 @@ def test_a_rewrite_that_didnt_all_go_in_leaves_the_message_unsent(edit_that, key
 def test_a_send_that_doesnt_go_notifies_from_a_thread_of_its_own(chat, keyboard, monkeypatch):
     """A slow notification service held up the thread that typed, then the
     hotkey loop: a press and its release read together counted as a tap."""
-    from tuxtalk import notify
+    from tuxtalk.ui import notify
     threads = []
     monkeypatch.setattr(notify, "_send", lambda title, body: threads.append(
         threading.current_thread().name))

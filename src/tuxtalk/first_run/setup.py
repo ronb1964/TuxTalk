@@ -13,7 +13,7 @@ from gi.repository import GLib, Gtk
 from tuxtalk.hotkeys.hotkey_test_dialog import show_hotkey_test_dialog
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 from .setup_complete_dialog import show_setup_complete_dialog
 from .welcome_dialog import show_welcome_dialog
 
@@ -275,7 +275,7 @@ def _install_extension(result):
     if not result.get('install_extension', False):
         return False
     try:
-        from tuxtalk.download_progress_dialog import (EXTENSION_TASK,
+        from tuxtalk.ui.download_progress_dialog import (EXTENSION_TASK,
                                                       show_unified_download_dialog,
                                                       succeeded)
         download_results = show_unified_download_dialog(cuda=False, extension=True,

@@ -11,7 +11,7 @@ import threading
 from typing import Optional, Tuple
 
 from . import appimg, installation, menu_cache, source_install
-from tuxtalk.app_icon import user_icon_file
+from tuxtalk.ui.app_icon import user_icon_file
 from tuxtalk.exec_line import desktop_exec_program
 from tuxtalk.logger import setup_logger
 from tuxtalk.package_files import package_file

@@ -227,7 +227,7 @@ def test_a_hand_edited_key_shows_and_none_turns_it_off(prefs_window):
 def test_brought_to_the_front_the_keyboard_is_in_the_search_box(prefs_window, monkeypatch):
     """Pressed while Preferences is open behind other windows (or after
     tabbing away from the box): it's there to find a setting."""
-    from tuxtalk import raise_window
+    from tuxtalk.ui import raise_window
     raised = []
     monkeypatch.setattr(raise_window, "raise_window", raised.append)
     window = prefs_window()

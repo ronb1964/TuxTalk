@@ -11,11 +11,11 @@ from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.desktop.detect import is_gnome, is_x11_session
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 from .tab import Tab, fold, subheading
-from tuxtalk.progress_window import run_with_progress
+from tuxtalk.ui.progress_window import run_with_progress
 from tuxtalk.hotkeys.uinput_helper import FIX_TYPING_LABEL
-from tuxtalk.ui_style import WARNING_AMBER
+from tuxtalk.ui.style import WARNING_AMBER
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)

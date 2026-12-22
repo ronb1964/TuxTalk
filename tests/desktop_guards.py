@@ -20,7 +20,7 @@ def _no_real_send_countdown(monkeypatch, request):
     sets a wait itself.
     test_window_messages tests the label itself, with its own fakes."""
     from tuxtalk.service import live_settings as live
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     from tuxtalk.service import send_countdown
     if request.module.__name__.rpartition(".")[2] != "test_window_messages":
         monkeypatch.setattr(screen_message, "show_over_active_window", lambda *a, **k: None)

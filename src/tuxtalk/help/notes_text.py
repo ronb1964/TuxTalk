@@ -8,7 +8,7 @@ import re
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from tuxtalk.logger import setup_logger
-from tuxtalk.web_links import show_web_page
+from tuxtalk.ui.web_links import show_web_page
 
 logger = setup_logger(__name__)
 

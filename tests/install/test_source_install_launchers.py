@@ -160,7 +160,7 @@ def test_without_its_tuxtalk_script_help_suggests_the_plain_command(no_tuxtalk_s
 
 
 def test_the_icon_list_ends_with_the_packages_own_png_then_the_users_copy():
-    from tuxtalk import app_icon
+    from tuxtalk.ui import app_icon
     files = app_icon.icon_files()
     assert files[-2:] == [str(SRC / "icons/io.github.ronb1964.TuxTalk.png"),
                           app_icon.user_icon_file()]

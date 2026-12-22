@@ -414,7 +414,7 @@ def countdown(monkeypatch):
         return False
     monkeypatch.setattr(delivery, "press_key_now", press)
     monkeypatch.setattr("time.sleep", lambda s: None)
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, **kw: labels.append(text))
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "brave-browser")
@@ -497,7 +497,7 @@ def test_pressing_the_hold_key_holds_the_send_and_records(countdown, monkeypatch
     monkeypatch.setattr("tuxtalk.service.recording.pause_media_players", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     try:
         assert recording.start_recording(False, False, 0) is not None
@@ -544,7 +544,7 @@ def test_a_new_send_replaces_one_still_counting(countdown):
 def test_the_label_counts_down_each_second(countdown, monkeypatch):
     """'Sending in 4 s', then 3, 2, 1."""
     _, labels = countdown
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
     monkeypatch.setattr(live, "press_enter_delay", 4.0)
@@ -561,7 +561,7 @@ def test_the_label_counts_down_each_second(countdown, monkeypatch):
 
 
 def test_a_held_send_stops_counting(countdown, monkeypatch):
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
     monkeypatch.setattr(live, "press_enter_delay", 3.0)
@@ -576,7 +576,7 @@ def test_a_held_send_stops_counting(countdown, monkeypatch):
 def test_a_tap_during_a_ticks_focus_check_leaves_no_countdown(countdown, monkeypatch):
     """The tap holds the send while a tick is checking the focus: the label
     says it's held, never "Sending in 1 s" again."""
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
     monkeypatch.setattr(live, "press_enter_delay", 2.0)
@@ -740,7 +740,7 @@ def test_a_quick_tap_holds_the_send_even_when_recording_starts_slowly(
     monkeypatch.setattr("tuxtalk.service.recording.stop_stream_safely", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
     monkeypatch.setattr("tuxtalk.service.tray_link.notify_recording_state", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
     monkeypatch.setattr(recording, "indicator", None)
     monkeypatch.setattr(send_countdown, "_owed", None)
     monkeypatch.setattr(rs.state.current, "silence", None)
@@ -822,7 +822,7 @@ def test_switching_windows_stops_the_countdown_at_once(countdown, monkeypatch):
     """After a click into another window nothing was sent, but the
     label kept counting down to a send that wasn't going to happen."""
     pressed, _ = countdown
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     relabels = []
     monkeypatch.setattr(screen_message, "relabel", lambda tag, text: relabels.append(text))
     monkeypatch.setattr(live, "press_enter_delay", 4.0)
@@ -1003,7 +1003,7 @@ def _send_caught_mid_press(monkeypatch, meanwhile):
     monkeypatch.setattr(send_countdown, "_begun", send_countdown._begun)
     monkeypatch.setattr(send_countdown, "_say_not_sent",
                         lambda why, relabel=False, key="ENTER": said.append((why, relabel)))
-    monkeypatch.setattr("tuxtalk.screen_message.hide", lambda tag: None)
+    monkeypatch.setattr("tuxtalk.ui.screen_message.hide", lambda tag: None)
     send_countdown._send(pending)
     return said
 

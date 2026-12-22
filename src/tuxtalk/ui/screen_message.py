@@ -11,7 +11,7 @@ Drawn in the dictation service, which runs GTK on X11 / XWayland (for the
 recording indicator), as an override-redirect popup, so it goes exactly
 where it is put on every desktop.
 """
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -133,7 +133,7 @@ def _show_now(text, center, seconds=None, warning=True, tag=None):
         import gi
         gi.require_version("Gtk", "3.0")
         from gi.repository import Gdk, GLib, Gtk
-        from .ui_style import NEWS_EDGE, click_through, is_x11, paint_label
+        from .style import NEWS_EDGE, click_through, is_x11, paint_label
         from tuxtalk.desktop.window_geometry import main_monitor_rect, monitor_rect_at
 
         display = Gdk.Display.get_default()

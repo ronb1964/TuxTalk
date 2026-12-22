@@ -66,7 +66,7 @@ def test_a_window_that_cannot_start_says_so(monkeypatch):
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda *a: (_ for _ in ()).throw(OSError("no python")))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: notices.append(msg))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: notices.append(msg))
     assert voice_commands.handle_fix_word("fix that word", False) is True
     assert notices and "TuxTalk menu" in notices[0]
 
@@ -134,7 +134,7 @@ def test_a_window_that_cannot_start_leaves_no_copy_of_the_dictation(typed, monke
     monkeypatch.setattr(explain, "start_helper_window",
                         lambda *a: (_ for _ in ()).throw(OSError("no python")))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, msg: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, msg: None)
     monkeypatch.setattr("tuxtalk.desktop.focused_window.window_class", lambda: "org.kde.kwrite")
     assert voice_commands.handle_fix_word("fix that word", False) is True
     assert list(typed.glob("tuxtalk-fix-word*")) == []
@@ -238,7 +238,7 @@ def selection(monkeypatch):
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", None))
     monkeypatch.setattr(focused_window, "is_password", lambda **k: False)
     monkeypatch.setattr(fw, "_read_primary_selection", lambda: reads["text"])
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda t, m: reads.setdefault("notice", m))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda t, m: reads.setdefault("notice", m))
     return pressed, typed_text, reads
 
 
@@ -326,7 +326,7 @@ def test_fix_in_text_leaves_another_window_alone(monkeypatch):
     notices = []
     monkeypatch.setattr(fw, "_REFOCUS_S", 0)
     monkeypatch.setattr(focused_window, "look", lambda: ("firefox", None))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda t, m: notices.append(f"{t}\n{m}"))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda t, m: notices.append(f"{t}\n{m}"))
     monkeypatch.setattr(output_backends, "output_backend",
                         lambda: pytest.fail("typed into the wrong window"))
     assert fw.fix_in_text(" Hello. ", (0, 5, "Hi"), "org.kde.kwrite") is False
@@ -340,7 +340,7 @@ def test_fix_in_text_leaves_another_window_of_the_same_app_alone(monkeypatch):
     monkeypatch.setattr(fw, "_REFOCUS_S", 0)
     monkeypatch.setattr(focused_window, "window_class", lambda: "org.kde.kwrite")
     monkeypatch.setattr(focused_window, "look", lambda: ("org.kde.kwrite", ("tray", "{second}")))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda t, m: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda t, m: None)
     monkeypatch.setattr(output_backends, "output_backend",
                         lambda: pytest.fail("typed into the other document"))
     assert fw.fix_in_text(" Hello. ", (0, 5, "Hi"), "org.kde.kwrite", ("tray", "{first}")) is False

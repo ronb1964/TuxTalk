@@ -346,7 +346,7 @@ def toggle_mute(say: bool = True) -> None:
     listener.muted = muted = not listener.muted
     logger.info("Wake words: muted" if muted else "Wake words: unmuted")
     if say:
-        from tuxtalk.notify import notify
+        from tuxtalk.ui.notify import notify
         name = wake_words.PHRASES[listener.settings.phrase].name
         if muted:
             title, body = tr("Wake word paused"), tr("Press the key again to listen again.")

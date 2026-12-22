@@ -105,7 +105,7 @@ def test_preview_and_indicator_agree_when_the_theme_names_no_accent(window, monk
     """Preferences promised to show what the indicator paints, but each had
     its own fallback green (#4caf50 and 0.30, 0.72, 0.42)."""
     from tuxtalk.indicator import recording_indicator
-    from tuxtalk import ui_style
+    from tuxtalk.ui import style as ui_style
     monkeypatch.setattr(Gtk.StyleContext, "lookup_color", lambda self, name: (False, Gdk.RGBA()))
     _combo(window, "system").set_active_id("system")
     swatch = find(window.audio_tab.indicator.grid, Gtk.ColorButton).get_rgba()

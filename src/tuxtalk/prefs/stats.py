@@ -6,7 +6,7 @@ from gi.repository import Gtk
 
 from tuxtalk.service import stats as stats_module
 from tuxtalk.i18n import ntr, number, tr
-from tuxtalk.message_box import show_message
+from tuxtalk.ui.message_box import show_message
 from tuxtalk.plain_words import date_said
 from .tab import Page, Tab, subheading
 

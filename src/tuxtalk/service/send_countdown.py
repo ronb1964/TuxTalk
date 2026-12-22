@@ -233,7 +233,7 @@ def _say_not_sent(why: str, relabel: bool = False, key: str = "ENTER") -> None:
         _told_unknown_window = _told_unknown_window or once
         _notify_in_background(f"{what}: {text}", body)
     if relabel:
-        from tuxtalk import screen_message
+        from tuxtalk.ui import screen_message
         screen_message.relabel(LABEL_TAG, notice)
     else:
         show_notice(notice)
@@ -328,7 +328,7 @@ def send_automatically(why: str, message: Message, press, type_more, space: str 
         timer.daemon = True
         timer.start()
     logger.info(f"Sending in {delay:g}s ({why})")
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     screen_message.show_over_active_window(
         _label(delay), seconds=delay, warning=False, tag=LABEL_TAG, low=True)
     return False
@@ -369,7 +369,7 @@ def _count_down(pending: dict, seconds_left: int) -> None:
     A send that couldn't go any more (another window, a password field) ends
     here, so the label doesn't count down to a send that won't happen."""
     global _pending
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     with _send_lock:
         if _pending is not pending:
             return
@@ -498,14 +498,14 @@ def _notify_in_background(title: str, body: str) -> None:
     hotkey loop). A
     screen reader reads it, not the label over the window, and without
     XWayland the label can't be shown at all."""
-    from tuxtalk.notify import notify
+    from tuxtalk.ui.notify import notify
     threading.Thread(target=notify, name="send-not-sent-notice", daemon=True,
                      args=(title, body)).start()
 
 
 def show_notice(text: str) -> None:
     """Say over the window, where the countdown was, what became of the send."""
-    from tuxtalk import screen_message
+    from tuxtalk.ui import screen_message
     screen_message.show_over_active_window(text, warning=False, tag=LABEL_TAG, low=True)
 
 
@@ -542,7 +542,7 @@ def _stop_held(pending, announce: bool) -> bool:
     if announce:
         say_held()
     else:
-        from tuxtalk import screen_message
+        from tuxtalk.ui import screen_message
         screen_message.hide(LABEL_TAG)
     return True
 

@@ -10,7 +10,7 @@ from tuxtalk.install import update_ui
 
 def test_the_notice_points_to_the_system_tab(monkeypatch):
     shown = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: shown.append((title, body)))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: shown.append((title, body)))
     assert update_ui.extension_update_notice() is False
     (title, body), = shown
     assert "Preferences → System" in body and "Update Extension" in body

@@ -369,7 +369,7 @@ def test_the_trays_pause_item_toggles_mute_without_a_notice(monkeypatch):
     from tuxtalk.settings_schema import Settings
     _told(monkeypatch)
     said = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: said.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: said.append(a))
     monkeypatch.setattr(wake_listener.listener, "muted", False)
     monkeypatch.setattr(wake_listener.listener, "_mutes_seen", 0)
     monkeypatch.setattr(wake_listener.listener, "mutes_asked", 1)
@@ -384,7 +384,7 @@ def test_the_trays_pause_item_toggles_mute_without_a_notice(monkeypatch):
 
 def test_the_pause_key_says_what_it_did(monkeypatch):
     said = []
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: said.append(a))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: said.append(a))
     monkeypatch.setattr(wake_listener.listener, "muted", False)
     wake_listener.toggle_mute()
     wake_listener.toggle_mute()

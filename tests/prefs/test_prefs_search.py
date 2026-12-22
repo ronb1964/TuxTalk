@@ -14,7 +14,7 @@ from gtk_keys import search_for  # noqa: E402
 from gtk_text import is_shown, widgets  # noqa: E402
 from tuxtalk.prefs import search as prefs_search  # noqa: E402
 from tuxtalk.prefs.search_box import count_line  # noqa: E402
-from tuxtalk.ui_style import Fold  # noqa: E402
+from tuxtalk.ui.style import Fold  # noqa: E402
 
 # What a person changes or presses in Preferences.
 _CONTROLS = (Gtk.Button, Gtk.ComboBox, Gtk.SpinButton, Gtk.Scale, Gtk.Switch, Gtk.Entry,
@@ -248,7 +248,7 @@ def test_a_row_hidden_until_it_applies_isnt_offered(prefs_window):
 def test_a_tab_asked_for_from_the_tray_replaces_the_results_on_show(prefs_window, monkeypatch):
     """Check for Updates with results showing switched the hidden tabs and
     left the old results in front."""
-    monkeypatch.setattr("tuxtalk.raise_window.raise_window", lambda window: None)
+    monkeypatch.setattr("tuxtalk.ui.raise_window.raise_window", lambda window: None)
     window = prefs_window()
     _search(window, "beeps")
     window.bring_to_front("system")

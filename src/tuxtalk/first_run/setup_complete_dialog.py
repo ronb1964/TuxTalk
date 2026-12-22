@@ -14,9 +14,9 @@ from tuxtalk.config import saved_hold_key
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.message_box import show_message
-from tuxtalk.ui_style import more_below_bar
-from tuxtalk.web_links import follow_links
+from tuxtalk.ui.message_box import show_message
+from tuxtalk.ui.style import more_below_bar
+from tuxtalk.ui.web_links import follow_links
 
 logger = setup_logger(__name__)
 
@@ -278,7 +278,7 @@ def _buttons(dialog, needs_restart, model_ready=True):
 def _text_area(content):
     """(scrolled window, box inside it, height cap or None): the text
     scrolls only on a screen too short for it; the buttons stay below."""
-    from tuxtalk.window_fit import workarea_height
+    from tuxtalk.ui.window_fit import workarea_height
     scrolled = Gtk.ScrolledWindow()
     scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scrolled.set_propagate_natural_height(True)
@@ -309,7 +309,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     (no speech model downloaded) it says so instead of "ready to use".
     Returns whether to open Your first dictation (help/tours.py) once dictation
     is on: a tickbox, ticked, when dictating can work straight away."""
-    from tuxtalk.window_fit import fit_dialog_to_screen
+    from tuxtalk.ui.window_fit import fit_dialog_to_screen
     ready_now = model_ready and not needs_restart
     dialog = Gtk.Dialog(title=tr("TuxTalk - Ready!") if ready_now
                         else tr("TuxTalk - Setup Complete"))

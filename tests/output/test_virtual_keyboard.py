@@ -116,7 +116,7 @@ def test_an_undo_stopped_partway_forgets_the_buffer(monkeypatch):
     the next undo backspace that many characters again, into the user's own
     writing."""
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda *a, **k: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a, **k: None)
 
     def partway(count):
         raise virtual_keyboard.StoppedPartway("backspaces")
@@ -233,7 +233,7 @@ def breaks_once(keyboard, monkeypatch):
         write(*a)
     monkeypatch.setattr(keyboard, "write", write_then_fail)
     monkeypatch.setattr("time.sleep", lambda s: None)
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda *a: None)
     return keyboard
 
 

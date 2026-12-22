@@ -17,7 +17,7 @@ from conftest import FakeClock
 from gi.repository import Gio, GLib
 
 from tuxtalk.desktop import atspi_helper, focused_window
-from tuxtalk import screen_message
+from tuxtalk.ui import screen_message
 from tuxtalk.service import delivery_notices, history, send_countdown
 from tuxtalk.service import recording_state as rs
 from tuxtalk.service import live_settings as live
@@ -68,7 +68,7 @@ def desktop(monkeypatch):
                         lambda text, *a, **k: seen["pasted"].append(text) or True)
     monkeypatch.setattr(history, "add_entry",
                         lambda text, replaces=None: seen["history"].append(text))
-    monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: seen["notes"].append(body))
+    monkeypatch.setattr("tuxtalk.ui.notify.notify", lambda title, body: seen["notes"].append(body))
     monkeypatch.setattr("tuxtalk.audio.beeps.beep", lambda on, *tone, **k: on and seen["beeps"].append(tone))
     monkeypatch.setattr(screen_message, "show_over_active_window",
                         lambda text, **k: seen["labels"].append(text))

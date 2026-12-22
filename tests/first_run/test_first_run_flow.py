@@ -224,7 +224,8 @@ def hugging_face(monkeypatch):
     """Whisper Small's files on a fake Hugging Face, through the real
     download code: the files fetched, by name. Nothing may load the model."""
     import huggingface_hub
-    from tuxtalk import download_progress_dialog, download_utils
+    from tuxtalk.ui import download_progress_dialog
+    from tuxtalk import download_utils
     from tuxtalk.engines import model_helper
     fetched = []
 
