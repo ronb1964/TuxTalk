@@ -815,6 +815,19 @@ def _stand_in_preferences(on_close):
     return window
 
 
+def _signal_state(window):
+    """The stand-in's state and signals, for a failure: one that ended on CLOSE
+    stayed twice in 60 runs on a copy of GitHub's 22.04 runner, and never in
+    160 runs after, so the next one should say why."""
+    try:
+        with open(f"/proc/{window.pid}/status") as f:
+            return " ".join(line for line in f.read().splitlines()
+                            if line.startswith(("State", "SigPnd", "ShdPnd", "SigBlk", "SigIgn",
+                                                "SigCgt", "Threads")))
+    except OSError as e:
+        return f"gone ({e}), exit {window.poll()}"
+
+
 @pytest.mark.parametrize("on_close,advertised,closed", [
     ("asks and closes", True, True), ("keep editing", True, False), ("older", False, False)])
 def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, closed,
@@ -828,7 +841,9 @@ def test_preferences_is_asked_to_close_and_waited_for(on_close, advertised, clos
         (tmp_path / "talktype-prefs.pid").write_text(
             f"{window.pid} close" if advertised else str(window.pid))
         monkeypatch.setattr(prefs_ipc, "is_prefs_pid", lambda pid: pid == window.pid)
-        assert prefs_ipc.ask_to_close(wait_s=1) is closed
+        # One that closes is waited for only until it has: 1 s was too short
+        # once in 20 runs on a copy of GitHub's 22.04 runner, all cores busy.
+        assert prefs_ipc.ask_to_close(wait_s=10 if closed else 1) is closed, _signal_state(window)
         assert (window.poll() is not None) is closed        # an older one is left running
     finally:
         window.kill()
@@ -939,12 +954,14 @@ def test_every_preferences_window_of_the_users_is_found_whatever_the_pidfile(mon
     pidfile, is never ended by an uninstall without its changes asked about."""
     from tuxtalk import prefs_ipc
     me = os.getuid()
+    # Made-up PIDs above the kernel's highest (2**22): 42 to 45 were the
+    # tests' own PID now and then in a container, which numbers from 1.
     procs = {
         str(os.getpid()): (me, ["python3", "-m", "tuxtalk.prefs"]),     # this process
-        "42": (me, ["/usr/bin/python3", "-m", "talktype.prefs"]),       # an older window
-        "43": (me + 1, ["python3", "-m", "tuxtalk.prefs"]),             # another user's
-        "44": (me, ["python3", "-c", "job()", "-m", "tuxtalk.prefs"]),
-        "45": (me, ["bash", "-c", "pgrep -f tuxtalk.prefs"]),           # only mentions it
+        "5000042": (me, ["/usr/bin/python3", "-m", "talktype.prefs"]),  # an older window
+        "5000043": (me + 1, ["python3", "-m", "tuxtalk.prefs"]),        # another user's
+        "5000044": (me, ["python3", "-c", "job()", "-m", "tuxtalk.prefs"]),
+        "5000045": (me, ["bash", "-c", "pgrep -f tuxtalk.prefs"]),      # only mentions it
     }
     listdir, stat = os.listdir, os.stat
 
@@ -960,7 +977,7 @@ def test_every_preferences_window_of_the_users_is_found_whatever_the_pidfile(mon
     monkeypatch.setattr(prefs_ipc.os, "listdir", proc_listdir)
     monkeypatch.setattr(prefs_ipc.os, "stat", proc_stat)
     monkeypatch.setattr("tuxtalk.service_launcher.read_argv", lambda pid: procs[str(pid)][1])
-    assert sorted(prefs_ipc.open_windows()) == [42]
+    assert sorted(prefs_ipc.open_windows()) == [5000042]
 
 
 def test_quit_waits_for_an_update_going_in_but_not_for_its_download():
