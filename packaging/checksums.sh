@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared by build-deb.sh, build-rpm.sh and package-extension.sh, which each add
+# Shared by build-deb.sh, build-rpm.sh and scripts/package-extension.sh, which each add
 # their own files to the release's SHA256SUMS.txt after build-release.sh wrote
 # it. The in-app updater verifies the AppImage and the packages against it.
 

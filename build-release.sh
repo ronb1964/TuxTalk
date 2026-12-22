@@ -1,7 +1,7 @@
 #!/bin/bash
 # TuxTalk Release Build Script
 # Builds AppImage in Ubuntu 22.04 container for maximum compatibility
-# build-deb.sh, build-rpm.sh and package-extension.sh repackage its output
+# build-deb.sh, build-rpm.sh and scripts/package-extension.sh repackage its output
 
 set -e
 
@@ -121,7 +121,7 @@ rm -f SHA256SUMS.txt
 if [ -f "$PROJECT_DIR/$APPIMAGE_FILE" ]; then
     sha256sum "$APPIMAGE_FILE" > SHA256SUMS.txt
     # Include the extension zips when they have been packaged already
-    # (package-extension.sh also refreshes these entries when run afterwards).
+    # (scripts/package-extension.sh also refreshes these entries when run afterwards).
     # talktype-gnome-extension.zip is the same zip under its pre-0.15.0 name,
     # which older installs download by exact name.
     for zip in tuxtalk-gnome-extension.zip talktype-gnome-extension.zip; do

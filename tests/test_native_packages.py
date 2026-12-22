@@ -1,6 +1,6 @@
 """The .deb and the .rpm install the same tree, staged by one shared script
 (packaging/stage-from-appimage.sh) from the release AppImage; the .rpm is
-signed, and publish-dnf-repo.sh writes the dnf repository's signed index.
+signed, and scripts/publish-dnf-repo.sh writes the dnf repository's signed index.
 
 These run the real build scripts on a stand-in AppImage in a copy of the
 project, with stand-ins for fpm and rpmbuild that record the tree they were
@@ -115,8 +115,9 @@ def project(tmp_path):
     rpmbuild and signing tools: (the project folder, its environment, the record)."""
     copy = tmp_path / "project"
     copy.mkdir()
-    for name in ("build-deb.sh", "build-rpm.sh", "publish-dnf-repo.sh", "pyproject.toml",
+    for name in ("build-deb.sh", "build-rpm.sh", "scripts/publish-dnf-repo.sh", "pyproject.toml",
                  "io.github.ronb1964.TuxTalk.desktop", "io.github.ronb1964.TuxTalk.png"):
+        (copy / name).parent.mkdir(exist_ok=True)
         shutil.copy2(ROOT / name, copy / name)
     shutil.copytree(ROOT / "packaging", copy / "packaging")
     (copy / "docs/rpm").mkdir(parents=True)
@@ -323,7 +324,7 @@ def test_an_rpm_that_isnt_signed_right_is_removed_not_left_unsigned(project, fai
     assert not (project[0] / "SHA256SUMS.txt").exists()
 
 
-# --- publish-dnf-repo.sh: the dnf repository's index ----------------------------
+# --- scripts/publish-dnf-repo.sh: the dnf repository's index ----------------------------
 
 RELEASE = f"https://github.com/ronb1964/TuxTalk/releases/download/v{VERSION}/"
 
@@ -344,7 +345,7 @@ def _index(project):
 
 
 def test_the_index_points_at_the_release_and_is_signed(built_rpm):
-    published = _build(built_rpm, "publish-dnf-repo.sh")
+    published = _build(built_rpm, "scripts/publish-dnf-repo.sh")
     assert published.returncode == 0, published.stderr
     args = (built_rpm[2] / "createrepo-args").read_text().split("\0")
     assert args[args.index("--baseurl") + 1] == RELEASE
@@ -361,7 +362,7 @@ def test_the_index_points_at_the_release_and_is_signed(built_rpm):
 ])
 def test_a_bad_signature_leaves_the_published_index_alone(built_rpm, why, how, said):
     """And says why: for the index, what gpgv found."""
-    published = _build(built_rpm, "publish-dnf-repo.sh", **how)
+    published = _build(built_rpm, "scripts/publish-dnf-repo.sh", **how)
     assert published.returncode != 0, why
     assert said in published.stderr
     assert _index(built_rpm) == "the earlier version's index"
@@ -372,6 +373,6 @@ def test_an_rpm_built_again_since_its_checksum_isnt_indexed(built_rpm):
     another build names a checksum dnf would refuse."""
     rpm = built_rpm[0] / f"tuxtalk-{VERSION}-1.x86_64.rpm"
     rpm.write_text("rebuilt\n" + rpm.read_text())
-    published = _build(built_rpm, "publish-dnf-repo.sh")
+    published = _build(built_rpm, "scripts/publish-dnf-repo.sh")
     assert published.returncode != 0 and "SHA256SUMS.txt" in published.stderr
     assert _index(built_rpm) == "the earlier version's index"

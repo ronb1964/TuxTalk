@@ -26,10 +26,11 @@ def test_pre_rename_appimages_get_a_talktype_named_zsync():
 
 
 def test_the_extension_zip_ships_under_both_names_with_both_checksums():
-    s = _read("package-extension.sh")
-    assert 'OUTPUT_ZIP="$SCRIPT_DIR/tuxtalk-gnome-extension.zip"' in s
+    s = _read("scripts/package-extension.sh")
+    assert 'OUTPUT_ZIP="$PROJECT_DIR/tuxtalk-gnome-extension.zip"' in s
     assert 'cp "$OUTPUT_ZIP" "$COMPAT_ZIP"' in s
-    assert 'replace_checksums "$SCRIPT_DIR" "tuxtalk-gnome-extension.zip" "talktype-gnome-extension.zip"' in s
+    assert ('replace_checksums "$PROJECT_DIR" "tuxtalk-gnome-extension.zip" '
+            '"talktype-gnome-extension.zip"') in s
     # The folder inside keeps the UUID: a new one is a new extension.
     assert 'zip -r tuxtalk-gnome-extension.zip talktype@ronb1964.github.io' in s
 

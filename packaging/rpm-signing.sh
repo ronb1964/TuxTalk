@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared by build-rpm.sh and publish-dnf-repo.sh: the key the .rpm and the dnf
+# Shared by build-rpm.sh and scripts/publish-dnf-repo.sh: the key the .rpm and the dnf
 # repository's index are signed with, and the checks both make before using it.
 # The key is used for nothing else. Its public half is docs/rpm/RPM-GPG-KEY-tuxtalk,
 # served at https://tuxtalk.app/rpm/, with its fingerprint in the README.

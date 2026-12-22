@@ -332,7 +332,7 @@ If ANY test fails: fix the issue, go back to Step 2, and repeat.
 
 ## Step 10: Package the GNOME Extension and the distro packages
 ```bash
-./package-extension.sh
+./scripts/package-extension.sh
 ./build-deb.sh
 ./build-rpm.sh
 ```
@@ -344,7 +344,7 @@ They need `fpm` installed (`gem install --user-install fpm`); the .rpm also
 needs `rpmbuild` and `rpmsign` (`sudo dnf install rpm-build rpm-sign createrepo_c`).
 `build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
 keyring, used for nothing else; `packaging/rpm-signing.sh` names it) and stops
-if the key or the signature is missing. Then `./publish-dnf-repo.sh` writes the
+if the key or the signature is missing. Then `./scripts/publish-dnf-repo.sh` writes the
 dnf repository's index for this version into `docs/rpm/repodata` (signed too);
 it's committed and pushed in Step 11 only AFTER `gh release create`, since the
 index points at the release's .rpm.
@@ -411,7 +411,7 @@ release without it breaks AppImageUpdate and similar tools for everyone.
 The extension is downloaded from GitHub by users — if you forget it, users get a 404 error on first run.
 
 **ALWAYS include SHA256SUMS.txt in the release** (generated automatically by
-`./build-release.sh` and updated by `./package-extension.sh`). The in-app
+`./build-release.sh` and updated by `./scripts/package-extension.sh`). The in-app
 updater checks the AppImage, .deb or .rpm against it before installing, and
 refuses an update whose release has no SHA256SUMS.txt or doesn't list the file:
 a release without it can't be installed from inside TuxTalk at all.

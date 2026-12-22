@@ -10,10 +10,10 @@
 
 set -e  # Exit on error
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EXTENSION_DIR="$SCRIPT_DIR/gnome-extension/talktype@ronb1964.github.io"
-OUTPUT_ZIP="$SCRIPT_DIR/tuxtalk-gnome-extension.zip"
-COMPAT_ZIP="$SCRIPT_DIR/talktype-gnome-extension.zip"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EXTENSION_DIR="$PROJECT_DIR/gnome-extension/talktype@ronb1964.github.io"
+OUTPUT_ZIP="$PROJECT_DIR/tuxtalk-gnome-extension.zip"
+COMPAT_ZIP="$PROJECT_DIR/talktype-gnome-extension.zip"
 
 echo "📦 Packaging GNOME Extension..."
 echo "================================"
@@ -48,7 +48,7 @@ fi
 # Create the zip file
 # The zip must contain the UUID directory as the root
 echo "📦 Creating zip file..."
-cd "$SCRIPT_DIR/gnome-extension"
+cd "$PROJECT_DIR/gnome-extension"
 
 # Remove any existing zip in this directory
 rm -f tuxtalk-gnome-extension.zip talktype@ronb1964.github.io.zip
@@ -85,10 +85,10 @@ fi
 
 # Refresh the extension's entry in SHA256SUMS.txt so the checksums file
 # published with the release always matches the freshly-packaged zip.
-cd "$SCRIPT_DIR"
+cd "$PROJECT_DIR"
 # shellcheck source=packaging/checksums.sh
-source "$SCRIPT_DIR/packaging/checksums.sh"
-replace_checksums "$SCRIPT_DIR" "tuxtalk-gnome-extension.zip" "talktype-gnome-extension.zip"
+source "$PROJECT_DIR/packaging/checksums.sh"
+replace_checksums "$PROJECT_DIR" "tuxtalk-gnome-extension.zip" "talktype-gnome-extension.zip"
 echo "🔐 Updated SHA256SUMS.txt entries for the extension zips"
 
 # Show zip contents
