@@ -5,11 +5,11 @@ what gets typed: the text rules, the spoken commands, the AI's requests,
 the correction check, the microphone, silence and voice detection, the
 sounds TuxTalk plays and the thread that transcribes and types in turn. A
 Windows or Mac TuxTalk would run it under screens of its own, so it stays
-free of GTK, D-Bus, the Linux keyboard and the other modules
-that exist only on Linux. A module joins BRAIN once everything it imports,
-lazily too, is another brain module, Python's portable library or a
-package that runs everywhere; what it needs from the desktop it gets from
-its caller.
+free of GTK, D-Bus, the Linux keyboard and the other modules that exist
+only on Linux. A module in text/ or audio/ is brain by where it is; one
+elsewhere joins NAMED once everything it imports, lazily too, is another
+brain module, Python's portable library or a package that runs everywhere;
+what it needs from the desktop it gets from its caller.
 """
 import ast
 import pathlib
@@ -22,65 +22,38 @@ from tuxtalk import package_files
 
 SRC = pathlib.Path(package_files.PACKAGE)
 
-BRAIN = frozenset({
+# Every module in text/ and audio/ is brain, so one added there is checked
+# without being listed; the brain's modules in other folders are named.
+BRAIN_FOLDERS = ("text", "audio")
+NAMED = frozenset({
     "tuxtalk.ai.cleanup",
     "tuxtalk.ai.correction_safety",
     "tuxtalk.apps.app_commands",
-    "tuxtalk.audio.pieces",
-    "tuxtalk.audio.windows",
-    "tuxtalk.audio.beeps",
-    "tuxtalk.text.bulgarian_marks",
-    "tuxtalk.audio.chunk_meter",
-    "tuxtalk.text.chunk_text",
-    "tuxtalk.audio.chunking",
-    "tuxtalk.text.cleanup",
     "tuxtalk.command_phrases",
     "tuxtalk.config_folders",
-    "tuxtalk.text.custom_commands",
     "tuxtalk.dictation_keys",
     "tuxtalk.dictation_text",
     "tuxtalk.dictation_worker",
-    "tuxtalk.text.french_marks",
     "tuxtalk.german_commands",
     "tuxtalk.german_edits",
-    "tuxtalk.text.german_marks",
-    "tuxtalk.text.hallucinations",
     "tuxtalk.i18n",
-    "tuxtalk.audio.indicator_dsp",
-    "tuxtalk.text.italian_marks",
     "tuxtalk.key_commands",
     "tuxtalk.language_codes",
     "tuxtalk.logger",
-    "tuxtalk.text.marks_heard_as_names",
-    "tuxtalk.audio.mic_stream",
-    "tuxtalk.text.normalize",
     "tuxtalk.package_files",
     "tuxtalk.parakeet_bias",
     "tuxtalk.pointer.click_match",
     "tuxtalk.pointer.click_phrases",
     "tuxtalk.pointer.mouse_grid_model",
     "tuxtalk.pointer.mouse_phrases",
-    "tuxtalk.text.portuguese_marks",
-    "tuxtalk.audio.resampling",
-    "tuxtalk.text.russian_marks",
-    "tuxtalk.text.said_marks",
-    "tuxtalk.text.sentence_fit",
     "tuxtalk.settings_schema",
-    "tuxtalk.audio.silence",
-    "tuxtalk.text.spanish_marks",
-    "tuxtalk.text.spoken_numbers",
-    "tuxtalk.text.spoken_quotes",
-    "tuxtalk.text.language",
-    "tuxtalk.text.undo",
-    "tuxtalk.audio.voice_detector",
     "tuxtalk.voice_edit_rules",
     "tuxtalk.voice_navigation",
     "tuxtalk.wake.spotter",
     "tuxtalk.wake.words",
-    "tuxtalk.text.word_cases",
-    "tuxtalk.text.word_spelling",
-    "tuxtalk.text.written_numbers",
 })
+BRAIN = NAMED | {f"tuxtalk.{folder}.{path.stem}" for folder in BRAIN_FOLDERS
+                 for path in (SRC / folder).glob("*.py") if path.stem != "__init__"}
 
 # What only Linux (or Unix) has, or its desktop: GTK and GLib, D-Bus, the
 # kernel's input devices, X11, and the Unix-only parts of Python's library.
@@ -112,6 +85,12 @@ def _imports(module: str) -> set:
                       and _file(f"{base}.{alias.name}").exists() else base
                       for alias in node.names}
     return found
+
+
+def test_each_brain_folder_is_there_and_holds_modules():
+    """A folder renamed or emptied would otherwise drop out of every check."""
+    for folder in BRAIN_FOLDERS:
+        assert any(name.startswith(f"tuxtalk.{folder}.") for name in BRAIN), folder
 
 
 @pytest.mark.parametrize("module", sorted(BRAIN))
