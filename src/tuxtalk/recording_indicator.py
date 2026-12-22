@@ -259,6 +259,10 @@ class RecordingIndicator(Gtk.Window):
                 # the screen's top-left corner and jumped a frame later.
                 self.move(window_x, window_y)
                 self.show_all()
+                # Again once shown, which costs nothing when it's already
+                # there: with the computer busy, a popup made again for a new
+                # size (_apply_settings) was mapped at 0,0 and never moved.
+                self.move(window_x, window_y)
 
                 self._color_cache = None
                 self.start_time = time.monotonic()
