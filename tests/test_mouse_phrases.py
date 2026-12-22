@@ -2,8 +2,8 @@
 import pytest
 
 from tuxtalk import command_phrases
-from tuxtalk.click_phrases import ClickRequest
-from tuxtalk.mouse_phrases import MouseRequest
+from tuxtalk.pointer.click_phrases import ClickRequest
+from tuxtalk.pointer.mouse_phrases import MouseRequest
 
 
 def parse(text, grid):

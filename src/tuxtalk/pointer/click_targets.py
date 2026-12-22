@@ -22,9 +22,9 @@ from typing import NamedTuple
 
 from gi.repository import Gio, GLib
 
-from . import atspi_helper
-from .window_geometry import overlap
-from .logger import setup_logger
+from tuxtalk import atspi_helper
+from tuxtalk.window_geometry import overlap
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 

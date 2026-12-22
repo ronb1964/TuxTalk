@@ -29,7 +29,6 @@ from . import (
     keyboard_devices,
     keyboard_grab,
     modifier_hotkeys,
-    mouse_grid,
     noted_keys,
     notices,
     pipeline,
@@ -39,6 +38,7 @@ from . import (
     tray_link,
     uinput_helper,
 )
+from tuxtalk.pointer import mouse_grid
 from tuxtalk.wake import listener as wake_listener
 from . import live_settings as live
 from . import recording_state as rs
@@ -402,7 +402,7 @@ def _on_esc(cfg) -> None:
         recording.cancel_finishing(rec, cfg.beeps, cfg.notify)
     else:
         mouse_grid.close("Esc")
-        from . import click_by_name
+        from tuxtalk.pointer import click_by_name
         click_by_name.hide("Esc", wait=False)
 
 

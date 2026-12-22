@@ -14,9 +14,9 @@ device, and it needs only /dev/uinput access.
 import threading
 import time
 
-from . import modifier_hotkeys
-from .logger import setup_logger
-from .virtual_keyboard import GaveUp, write_only_device
+from tuxtalk import modifier_hotkeys
+from tuxtalk.logger import setup_logger
+from tuxtalk.virtual_keyboard import GaveUp, write_only_device
 
 logger = setup_logger(__name__)
 

@@ -9,8 +9,8 @@ is ("left click", "right click", ...) work at any time.
 import re
 from dataclasses import dataclass
 
-from . import spoken_numbers
-from .undo import NUMBER_WORDS
+from tuxtalk import spoken_numbers
+from tuxtalk.undo import NUMBER_WORDS
 
 MAX_NUMBER = 99
 

@@ -21,11 +21,11 @@ from typing import NamedTuple
 
 from gi.repository import GLib
 
-from . import (beeps, command_notices, delivery, desktop_zoom, gtk_loop, keyboard_output,
-               virtual_pointer)
-from .logger import setup_logger
+from tuxtalk import beeps, command_notices, delivery, gtk_loop, keyboard_output
+from . import desktop_zoom, virtual_pointer
+from tuxtalk.logger import setup_logger
 from .mouse_grid_model import Fit, Grid, close_enough
-from .virtual_keyboard import GaveUp
+from tuxtalk.virtual_keyboard import GaveUp
 
 logger = setup_logger(__name__)
 

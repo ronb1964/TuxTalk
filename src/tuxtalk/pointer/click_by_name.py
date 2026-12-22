@@ -14,12 +14,12 @@ import time
 
 from gi.repository import GLib
 
-from . import (atspi_helper, beeps, click_match, click_numbers, click_targets, delivery,
-               focused_window, gtk_loop, keyboard_output, mouse_grid, notices,
-               output_backends, window_actions)
+from tuxtalk import (atspi_helper, beeps, delivery, focused_window, gtk_loop, keyboard_output,
+                     notices, output_backends, window_actions)
+from . import click_match, click_numbers, click_targets, mouse_grid
 from .click_phrases import NumbersRequest
-from .command_notices import say, say_focus_unknown
-from .logger import setup_logger
+from tuxtalk.command_notices import say, say_focus_unknown
+from tuxtalk.logger import setup_logger
 from .mouse_phrases import MAX_NUMBER
 
 logger = setup_logger(__name__)

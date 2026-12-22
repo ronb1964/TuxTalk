@@ -16,13 +16,15 @@ from . import (
     keyboard_output,
     live_text,
     microphones,
-    mouse_grid,
     pipeline,
     recording,
     service_signals,
     settings_schema,
-    virtual_pointer,
     x11_clipboard,
+)
+from tuxtalk.pointer import (
+    mouse_grid,
+    virtual_pointer,
 )
 from tuxtalk.wake import (
     listener as wake_listener,

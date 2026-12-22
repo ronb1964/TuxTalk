@@ -12,9 +12,10 @@ import pytest
 
 from tuxtalk import (ai_cleanup, app_commands, app_finder, command_phrases, commands_cards,
                      commands_reference, explain, german_edits, help_outline, help_text,
-                     key_commands, mouse_phrases, normalize, spoken_quotes, undo,
-                     voice_commands, voice_edit_rules, voice_navigation)
-from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+                     key_commands, normalize, spoken_quotes, undo, voice_commands,
+                     voice_edit_rules, voice_navigation)
+from tuxtalk.pointer import mouse_phrases
+from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 
 PHRASES = [(c.kind, phrase) for s in commands_reference.SECTIONS for c in s.commands
            for phrase in c.said]

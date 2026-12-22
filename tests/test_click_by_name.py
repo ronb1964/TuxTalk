@@ -10,12 +10,12 @@ from types import SimpleNamespace
 import pytest
 from gi.repository import Gio, GLib
 
-from tuxtalk import (atspi_helper, click_by_name, click_match, click_numbers, click_targets,
-                     command_phrases, focused_window, gtk_loop, keyboard_output, notices,
-                     voice_actions)
+from tuxtalk import (atspi_helper, command_phrases, focused_window, gtk_loop, keyboard_output,
+                     notices, voice_actions)
+from tuxtalk.pointer import click_by_name, click_match, click_numbers, click_targets
 from tuxtalk import output_backends
 from tuxtalk import recording_state as rs
-from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 
 # Where the focus is, as focused_window.look() says it.
 KATE = ("kate", ("compositor", 7))
@@ -617,7 +617,7 @@ def _answer_or_none(work, fake):
 def test_a_folder_is_clicked_on_its_middle_with_the_grids_checked_pointer(window, monkeypatch):
     """Neither Dolphin's nor GNOME Files' entries have an action that opens
     them, nor take the focus themselves."""
-    from tuxtalk import mouse_grid
+    from tuxtalk.pointer import mouse_grid
     clicked = []
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: (300, 200))
@@ -631,7 +631,7 @@ def test_where_the_pointer_cant_be_checked_a_folder_is_selected_and_enter_presse
         window, monkeypatch):
     """X without compositing: the grid's windows can't be put up to see
     where the pointer lands."""
-    from tuxtalk import mouse_grid
+    from tuxtalk.pointer import mouse_grid
     monkeypatch.setattr(click_numbers, "middle", lambda target, size, where: (300, 200))
     monkeypatch.setattr(mouse_grid, "click_at", lambda spot, beeps_on, wanted: None)
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
@@ -748,7 +748,7 @@ def _entry_clicked_with_the_pointer(window, monkeypatch, while_placing):
     """A folder clicked on its middle, *while_placing*() run as the spot is
     worked out; what the pointer clicked, as mouse_grid.click_at does: only
     where *wanted*() still says so right before the press."""
-    from tuxtalk import mouse_grid
+    from tuxtalk.pointer import mouse_grid
     clicked = []
 
     def middle(target, size, where):
@@ -780,7 +780,8 @@ def test_a_folder_isnt_clicked_when_the_focus_moves_while_its_spot_is_worked_out
 def _numbered_folder_moved(window, monkeypatch, box):
     """A folder numbered, then scrolled to *box* and its window resized
     (the app counting half the screen's pixels); what the pointer clicked."""
-    from tuxtalk import mouse_grid, window_geometry
+    from tuxtalk.pointer import mouse_grid
+    from tuxtalk import window_geometry
     clicked = []
     folder = window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(mouse_grid, "click_at",
@@ -830,7 +831,7 @@ def test_a_folder_isnt_clicked_when_another_window_had_the_focus_as_its_frame_wa
         window, monkeypatch):
     """An Alt+Tab and back while the spot was worked out: the frame read was
     the other window's, and the focus back by the check before the click."""
-    from tuxtalk import mouse_grid
+    from tuxtalk.pointer import mouse_grid
     focus = [KATE]
     monkeypatch.setattr(focused_window, "look", lambda *a: focus[0])
     _entry_clicked_with_the_pointer(window, monkeypatch, lambda: focus.__setitem__(0, DOLPHIN))
@@ -1015,7 +1016,7 @@ def test_a_number_not_on_screen_says_so(window, monkeypatch):
 
 def test_another_dictation_takes_the_numbers_down(monkeypatch):
     from tuxtalk import live_settings as live
-    from tuxtalk import mouse_grid
+    from tuxtalk.pointer import mouse_grid
     monkeypatch.setattr(live, "open_apps", True)
     monkeypatch.setattr(live, "voice_navigation", False)
     monkeypatch.setattr(mouse_grid, "showing", lambda: False)
@@ -1033,7 +1034,7 @@ def test_literal_and_a_number_types_the_number_while_numbers_show(monkeypatch):
     """As "literal five" does with the mouse grid up: "literal seven" was
     typed as "literal seven"."""
     from tuxtalk import live_settings as live
-    from tuxtalk import mouse_grid
+    from tuxtalk.pointer import mouse_grid
     monkeypatch.setattr(live, "open_apps", True)
     monkeypatch.setattr(live, "voice_navigation", False)
     monkeypatch.setattr(mouse_grid, "showing", lambda: False)
@@ -1095,7 +1096,8 @@ def test_a_folder_isnt_clicked_by_another_windows_frame_with_the_focus_back(
         window, monkeypatch, frame_told):
     """Every look says Kate; the one frame told while the spot was worked
     out was Dolphin's: the folder is selected and opened with Enter instead."""
-    from tuxtalk import mouse_grid, window_geometry
+    from tuxtalk.pointer import mouse_grid
+    from tuxtalk import window_geometry
     clicked = []
     window.add(TABLE_CELL, "Documents. Folder", ["listitem.scroll-to"])
     monkeypatch.setattr(focused_window, "look", lambda *a: KATE)
@@ -1186,7 +1188,8 @@ def test_a_click_by_name_takes_the_numbers_down(window, monkeypatch):
 
 
 def test_esc_takes_the_numbers_down_when_nothing_is_recording(monkeypatch):
-    from tuxtalk import hotkeys, mouse_grid
+    from tuxtalk import hotkeys
+    from tuxtalk.pointer import mouse_grid
     from tuxtalk import recording_state as rs
     hidden = []
     monkeypatch.setattr(rs.state, "is_recording", False, raising=False)

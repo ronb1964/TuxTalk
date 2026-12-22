@@ -1,4 +1,4 @@
-"""The desktop's own zoom for the mouse grid (desktop_zoom.py), against
+"""The desktop's own zoom for the mouse grid (pointer/desktop_zoom.py), against
 stand-ins for KWin's D-Bus calls and for GSettings: nothing here zooms the
 real desktop or writes the real dconf."""
 import json
@@ -10,8 +10,9 @@ from types import SimpleNamespace
 import dbus
 import pytest
 
-from tuxtalk import config, dbus_calls, desktop_detect, desktop_zoom, kwin_desktop
-from tuxtalk.mouse_grid_model import Rect
+from tuxtalk import config, dbus_calls, desktop_detect, kwin_desktop
+from tuxtalk.pointer import desktop_zoom
+from tuxtalk.pointer.mouse_grid_model import Rect
 
 KDE_STEPS_TO_3X = 1.2 ** 6
 FULL_HD = Rect(0, 0, 1920, 1080)

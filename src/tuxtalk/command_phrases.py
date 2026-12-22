@@ -22,10 +22,11 @@ The order matters, first match wins:
 import re
 from dataclasses import dataclass
 
-from . import click_phrases, german_commands, mouse_phrases, voice_navigation
+from tuxtalk.pointer import click_phrases, mouse_phrases
+from . import german_commands, voice_navigation
 from .app_commands import OpenRequest, app_name, parse as parse_open
-from .click_phrases import ClickRequest, NumbersRequest
-from .mouse_phrases import MouseRequest
+from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
+from tuxtalk.pointer.mouse_phrases import MouseRequest
 from .normalize import ADDRESS_ENDINGS
 from .undo import NUMBER_WORDS
 from .voice_navigation import MAX_COUNT, normalize

@@ -23,7 +23,6 @@ from . import (
     keyboard_output,
     language_offer,
     last_dictation,
-    mouse_grid,
     notices,
     recording,
     resampling,
@@ -39,6 +38,7 @@ from . import (
     voice_edit_rules,
     word_cases,
 )
+from tuxtalk.pointer import mouse_grid
 from . import live_settings as live
 from . import notify as notify_module
 from . import recording_state as rs

@@ -16,8 +16,8 @@ imports this, and parts of TuxTalk that never draw a window import that.
 """
 from gi.repository import GLib
 
-from . import window_geometry
-from .logger import setup_logger
+from tuxtalk import window_geometry
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -63,7 +63,7 @@ def show(targets, window_box, where, window) -> bool:
     found in. False when there's no X display to draw them on."""
     global _up, _timer, _shown
     from gi.repository import Gdk
-    from .ui_style import is_x11
+    from tuxtalk.ui_style import is_x11
     hide()
     if not is_x11(Gdk.Display.get_default()):
         logger.info("Click numbers not shown: no X display, so the labels would take "
@@ -159,7 +159,7 @@ def _label(text):
     """A small floating label showing *text*, not yet placed. Clicks go
     through it: it sits on its target's corner, which a real click may aim at."""
     from gi.repository import Gtk
-    from .ui_style import LABEL_TEXT_HEX, boxed_popup
+    from tuxtalk.ui_style import LABEL_TEXT_HEX, boxed_popup
     win = boxed_popup(5, takes_clicks=False)
     label = Gtk.Label()
     label.set_markup(f'<span foreground="{LABEL_TEXT_HEX}" weight="bold">'

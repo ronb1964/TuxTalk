@@ -43,7 +43,7 @@ is for.
   parser), `voice_commands.py` (undo, "fix that word", select and move),
   `commands_reference.py` (the table Help shows), and one file per kind of
   command (`open_app.py`, `window_actions.py`, `desktop_actions.py`,
-  `web_commands.py`, `mouse_grid.py`, `voice_edit.py` and others).
+  `web_commands.py`, `pointer/mouse_grid.py`, `voice_edit.py` and others).
 - **Help:** `help_dialog.py`, with `help/*.txt` (what it says, a file a
   page, in other languages from `translations/help/`, a paragraph at a time,
   `help_outline.translated`), `help_text.py` (fills them in for this
@@ -89,7 +89,7 @@ is for.
   languages' alphabets (`parakeet_alphabets.py`), the AI's requests
   (`ai_cleanup.py`, handed the server that runs it), the spoken commands
   (`undo.py`, `voice_navigation.py`, `command_phrases.py`, `app_commands.py`,
-  `mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
+  `pointer/mouse_phrases.py`), the microphone (`mic_stream.py`), silence and voice
   detection (`silence.py`, `chunking.py`, `voice_detector.py`), the wake word's
   phrases and judge (`wake/words.py`; `wake/spotter.py` runs its two listeners,
   `wake/pauses.py` says when it waits, `wake/listener.py` ties them to the

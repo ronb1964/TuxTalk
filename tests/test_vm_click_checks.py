@@ -11,8 +11,9 @@ import types
 import pytest
 from conftest import import_vm_tool
 
-from tuxtalk import click_match, command_phrases
-from tuxtalk.click_phrases import ClickRequest, NumbersRequest
+from tuxtalk.pointer import click_match
+from tuxtalk import command_phrases
+from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 clicks = import_vm_tool("checks_click_by_name")

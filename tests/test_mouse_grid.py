@@ -1,4 +1,4 @@
-"""Mouse by voice, step by step (mouse_grid.py): "mouse grid", a number and
+"""Mouse by voice, step by step (pointer/mouse_grid.py): "mouse grid", a number and
 "click" put the pointer on the spot, see it land there, and only then click.
 
 The grid's windows are a stand-in that reads where conftest.py's recording
@@ -11,13 +11,13 @@ import pytest
 from evdev import ecodes as e
 
 from conftest import FakeClock, esc
-from tuxtalk import (beeps, command_notices, config, desktop_detect, desktop_zoom,
-                     dictation_worker, focused_window, keyboard_output, modifier_hotkeys,
-                     mouse_grid, mouse_grid_window, notices, service_tick, voice_actions,
-                     virtual_pointer)
+from tuxtalk import (beeps, command_notices, config, desktop_detect, dictation_worker,
+                     focused_window, keyboard_output, modifier_hotkeys, notices, service_tick,
+                     voice_actions)
+from tuxtalk.pointer import desktop_zoom, mouse_grid, mouse_grid_window, virtual_pointer
 from tuxtalk import live_settings as live
-from tuxtalk.mouse_grid_model import Rect, close_enough
-from tuxtalk.mouse_phrases import MouseRequest
+from tuxtalk.pointer.mouse_grid_model import Rect, close_enough
+from tuxtalk.pointer.mouse_phrases import MouseRequest
 from tuxtalk.virtual_keyboard import GaveUp
 
 SCREEN = Rect(0, 0, 1920, 1080)

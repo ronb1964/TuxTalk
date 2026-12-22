@@ -635,7 +635,7 @@ def test_a_stuck_right_ctrl_stops_typing_after_a_while(keyboard, stuck_right_ctr
 def test_a_stuck_right_ctrl_logs_a_click_as_a_click(pointer, stuck_right_ctrl, caplog):
     """A click has no dictation to find in Recent Dictations: the log says
     the click wasn't made."""
-    from tuxtalk import virtual_pointer
+    from tuxtalk.pointer import virtual_pointer
     from tuxtalk.virtual_keyboard import GaveUp
     stuck_right_ctrl()
     with caplog.at_level("WARNING", logger="tuxtalk.modifier_hotkeys"), pytest.raises(GaveUp):

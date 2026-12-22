@@ -700,7 +700,7 @@ def test_a_zoom_left_on_is_put_back_or_named_and_its_note_kept(home, monkeypatch
     """A service stopped while the mouse grid had GNOME's magnifier on: the
     note of how to put it back was deleted unused, and the zoom stayed at
     3x with nothing said."""
-    from tuxtalk import desktop_zoom
+    from tuxtalk.pointer import desktop_zoom
     data = home / ".local/share/TuxTalk"
     note = data / "zoom-to-restore-gnome.json"
     note.write_text('{"desktop": "gnome", "enabled": false, "mag_factor": 2.0}')

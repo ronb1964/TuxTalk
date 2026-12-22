@@ -28,7 +28,7 @@ from vmlib import REMOTE
 # The model's file alone, by path: importing the tuxtalk package would run
 # its start-up (moving a TalkType install's folders) on this computer.
 NUDGE_PX = runpy.run_path(str(Path(__file__).resolve().parents[2]
-                              / "src/tuxtalk/mouse_grid_model.py"))["NUDGE_PX"]
+                              / "src/tuxtalk/pointer/mouse_grid_model.py"))["NUDGE_PX"]
 
 SECTION = "Mouse by voice"
 BUTTONS = "TT Buttons"

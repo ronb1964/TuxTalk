@@ -14,7 +14,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from tuxtalk import click_numbers, language_offer, remember_note, screen_message  # noqa: E402
+from tuxtalk.pointer import click_numbers  # noqa: E402
+from tuxtalk import language_offer, remember_note, screen_message  # noqa: E402
 from tuxtalk import send_countdown  # noqa: E402
 from tuxtalk.indicator import recording_indicator  # noqa: E402
 from tuxtalk.correction_watch import Correction  # noqa: E402

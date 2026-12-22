@@ -1,7 +1,7 @@
 """The mouse-by-voice grid: cells, numbers, zoom levels and the tablet fit."""
 import pytest
 
-from tuxtalk.mouse_grid_model import Fit, Grid, Rect, close_enough
+from tuxtalk.pointer.mouse_grid_model import Fit, Grid, Rect, close_enough
 
 SCREEN = Rect(0, 0, 1920, 1080)
 

@@ -41,14 +41,13 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys,  # noqa: E402
-               custom_words, desktop_detect, desktop_zoom, extension_helper, failed_dictations,
-               gnome_extensions, gnome_keybindings, installation, kept_answers, kwin_hotkeys,
-               menu_cache, model_download, parakeet_engine,
-               rename_migration, secure_input, service_launcher, settings_backup, settings_schema,
-               single_instance, source_install, startup_notices, transcript_history,
-               update_install, whats_new, whisper_vulkan,
-               ydotoold_leftovers)
+from . import (a11y_switch, ai_download, config, correction_watch, cosmic_hotkeys, custom_words,
+               desktop_detect, extension_helper, failed_dictations, gnome_extensions,
+               gnome_keybindings, installation, kept_answers, kwin_hotkeys, menu_cache,
+               model_download, parakeet_engine, rename_migration, secure_input, service_launcher,
+               settings_backup, settings_schema, single_instance, source_install, startup_notices,
+               transcript_history, update_install, whats_new, whisper_vulkan, ydotoold_leftovers)
+from tuxtalk.pointer import desktop_zoom
 # kwin_hotkeys imports it only when it forgets KDE's shortcuts, and the
 # closing message's links (web_links.open_web_page) app_launcher, both after
 # the package is gone.

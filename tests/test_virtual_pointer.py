@@ -1,10 +1,11 @@
-"""TuxTalk's own virtual pointer (virtual_pointer.py), on the recording
+"""TuxTalk's own virtual pointer (pointer/virtual_pointer.py), on the recording
 pointer from conftest.py; a real one would click on the computer running
 the tests."""
 import pytest
 from evdev import ecodes as e
 
-from tuxtalk import hotkey_helper, keyboard_devices, modifier_hotkeys, virtual_pointer
+from tuxtalk import hotkey_helper, keyboard_devices, modifier_hotkeys
+from tuxtalk.pointer import virtual_pointer
 from tuxtalk.virtual_keyboard import GaveUp
 
 

@@ -624,7 +624,7 @@ def keyboard(monkeypatch):
 def pointer(monkeypatch):
     """A recording pointer for every test: a real one would move and click
     on the computer running the tests."""
-    from tuxtalk import virtual_pointer
+    from tuxtalk.pointer import virtual_pointer
     fake = FakePointer()
     fake.clock = FakeClock()
     monkeypatch.setattr(virtual_pointer, "time", fake.clock)
@@ -884,8 +884,9 @@ def service_main(monkeypatch):
     """The dictation service's main(): *cached* says whether the speech model
     is already downloaded. The service's own globals are put back afterwards."""
     import types
-    from tuxtalk import (app, config, custom_words, desktop_identity, desktop_zoom, gtk_loop,
-                         input_backends, model_helper, ui_style, virtual_keyboard)
+    from tuxtalk import (app, config, custom_words, desktop_identity, gtk_loop, input_backends,
+                         model_helper, ui_style, virtual_keyboard)
+    from tuxtalk.pointer import desktop_zoom
     import tuxtalk.dbus_service
     from tuxtalk import audio_duck
     done = _Steps()

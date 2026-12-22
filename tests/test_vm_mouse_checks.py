@@ -6,8 +6,9 @@ and so is each played phrase being the command the check expects.
 import pytest
 from conftest import import_vm_tool
 
-from tuxtalk import command_phrases, desktop_zoom, mouse_grid_model
-from tuxtalk.mouse_phrases import MouseRequest
+from tuxtalk import command_phrases
+from tuxtalk.pointer import desktop_zoom, mouse_grid_model
+from tuxtalk.pointer.mouse_phrases import MouseRequest
 
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
 mouse = import_vm_tool("checks_mouse")

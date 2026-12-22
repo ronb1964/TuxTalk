@@ -6,15 +6,16 @@ acts on it. Run on the dictation worker, after select and move has declined
 the dictation (voice_commands.handle_navigation)."""
 from collections.abc import Callable
 
-from . import (click_by_name, command_phrases, delivery, desktop_actions, everyday_keys,
-               focused_window, keyboard_output, mouse_grid, music_control, open_app,
-               sound_control, system_actions, web_commands, window_actions)
+from tuxtalk.pointer import click_by_name, mouse_grid
+from . import (command_phrases, delivery, desktop_actions, everyday_keys, focused_window,
+               keyboard_output, music_control, open_app, sound_control, system_actions,
+               web_commands, window_actions)
 from . import live_settings as live
 from .app_commands import OpenRequest
-from .click_phrases import ClickRequest, NumbersRequest
+from tuxtalk.pointer.click_phrases import ClickRequest, NumbersRequest
 from .command_phrases import (AddressRequest, DesktopRequest, KeyRequest, MusicRequest,
                               SearchRequest, SoundRequest, SystemRequest, WindowRequest)
-from .mouse_phrases import MouseRequest
+from tuxtalk.pointer.mouse_phrases import MouseRequest
 
 
 def run(raw: str, beeps_on: bool, ongoing=None) -> bool | None:

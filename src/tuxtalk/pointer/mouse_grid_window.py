@@ -26,8 +26,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk, Pango  # noqa: E402
 
-from . import ui_style  # noqa: E402
-from .logger import setup_logger  # noqa: E402
+from tuxtalk import ui_style  # noqa: E402
+from tuxtalk.logger import setup_logger  # noqa: E402
 from .mouse_grid_model import Cell, Grid, Rect  # noqa: E402
 
 logger = setup_logger(__name__)

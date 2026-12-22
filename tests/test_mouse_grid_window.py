@@ -13,8 +13,8 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 import pytest  # noqa: E402
 
-from tuxtalk import mouse_grid_window as mgw  # noqa: E402
-from tuxtalk.mouse_grid_model import Grid  # noqa: E402
+from tuxtalk.pointer import mouse_grid_window as mgw  # noqa: E402
+from tuxtalk.pointer.mouse_grid_model import Grid  # noqa: E402
 
 
 @pytest.fixture
