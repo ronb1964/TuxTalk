@@ -13,9 +13,11 @@ file can be split by moving code.
 
 Some patterns are counted across all of src/tuxtalk instead, as totals that
 may only go down: catch-all excepts, global statements, imports inside
-functions that don't say why on their line, long docstrings, functions in
-different files that are near copies, and modules caught in import cycles.
-A total doesn't care which file the code is in, so moving code never trips it.
+functions that don't say why on their line, long docstrings, and functions in
+different files that are near copies. A total doesn't care which file the
+code is in, so moving code never trips it. The modules caught in import
+cycles are listed by file instead, so a module new to one fails even while
+others leave theirs.
 
 After an improvement, lower the baseline:
 
@@ -207,7 +209,6 @@ COUNTED = {
                              "job; the design essay goes in docs/design/",
     "near_duplicate": "pairs of functions in different files that are near copies: share "
                       "the common part",
-    "import_cycle": "modules whose imports lead back to themselves: untangle the layers",
 }
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -338,7 +339,8 @@ def near_duplicates(bodies):
 
 def count(src=SRC):
     """({pattern: total} over every file under *src*, {"near_duplicate":
-    pairs, "import_cycle": modules}) for the failure message."""
+    pairs for the failure message, "import_cycle": the files of the modules
+    caught in import cycles})."""
     totals = collections.Counter({pattern: 0 for pattern in COUNTED})
     trees = {}
     for path in sorted(src.rglob("*.py")):
@@ -355,10 +357,12 @@ def count(src=SRC):
         for node in ast.walk(tree):
             if isinstance(node, _FUNCTIONS) and (body := _body_text(node)) is not None:
                 bodies[f"{rel}::{node.name}#{node.lineno}"] = body
-    detail = {"near_duplicate": near_duplicates(bodies),
-              "import_cycle": sorted(_in_cycles(graph))}
-    totals.update({pattern: len(found) for pattern, found in detail.items()})
-    return dict(totals), detail
+    pairs = near_duplicates(bodies)
+    totals["near_duplicate"] = len(pairs)
+    in_cycles = _in_cycles(graph)
+    return dict(totals), {"near_duplicate": pairs,
+                          "import_cycle": sorted(rel for rel, (name, _) in names.items()
+                                                 if name in in_cycles)}
 
 
 @functools.cache
@@ -377,6 +381,14 @@ def count_problems(now, allowed, detail):
             found.append(f"{n} {COUNTED[pattern]} (at most {limit} allowed)"
                          + (f": {shown}" if shown else ""))
     return found
+
+
+def cycle_problems(now, listed):
+    """The files of *now*, modules caught in import cycles, that *listed*
+    (the baseline's list) doesn't name, worded for the person who has to
+    fix them."""
+    return [f"{path} is caught in an import cycle: its imports lead back to it; "
+            "untangle the layers" for path in sorted(set(now) - set(listed))]
 
 
 FUNCTION_LIMITS = {"lines": FUNCTION_LINES, "decisions": FUNCTION_DECISIONS}
@@ -481,10 +493,12 @@ def lowered_test_files(allowed, now):
 
 def lowered_all(baseline):
     """The whole baseline lowered to what is measured now: lowered() for
-    files, functions and findings, then the counts and the test files."""
-    counts, _ = _counted_now()
+    files, functions and findings, then the counts, the modules in import
+    cycles and the test files."""
+    counts, detail = _counted_now()
     return {**lowered(baseline, measure()),
             "counts": {k: min(n, counts.get(k, 0)) for k, n in baseline["counts"].items()},
+            "import_cycles": sorted(set(baseline["import_cycles"]) & set(detail["import_cycle"])),
             "test_files": lowered_test_files(baseline["test_files"], _test_files())}
 
 
@@ -503,6 +517,14 @@ def test_the_counted_patterns_only_go_down():
     (CLAUDE.md, "CODE A HUMAN REVIEWER WOULD RESPECT")."""
     now, detail = _counted_now()
     found = count_problems(now, _baseline()["counts"], detail)
+    assert not found, "\n".join(found)
+
+
+def test_no_module_joins_an_import_cycle():
+    """A module new to an import cycle fails even when others have left
+    theirs, so a new cycle can't hide behind a total that held."""
+    _, detail = _counted_now()
+    found = cycle_problems(detail["import_cycle"], _baseline()["import_cycles"])
     assert not found, "\n".join(found)
 
 
@@ -679,9 +701,13 @@ def test_modules_whose_imports_lead_back_to_them_are_found(tmp_path):
     (tmp_path / "ui" / "panel.py").write_text('"""Panel."""\ndef f():\n    from .. import b\n')
     (tmp_path / "b.py").write_text('"""B."""\nimport tuxtalk.a\n')
     (tmp_path / "c.py").write_text('"""C."""\nfrom tuxtalk import a\n')
-    totals, detail = count(tmp_path)
-    assert detail["import_cycle"] == ["a", "b", "ui.panel"]
-    assert totals["import_cycle"] == 3
+    assert count(tmp_path)[1]["import_cycle"] == ["a.py", "b.py", "ui/panel.py"]
+
+
+def test_a_module_new_to_an_import_cycle_fails_while_the_cycles_shrink():
+    assert cycle_problems(["a.py"], ["a.py", "b.py"]) == []
+    assert cycle_problems(["a.py", "c.py"], ["a.py", "b.py", "d.py"]) == [
+        "c.py is caught in an import cycle: its imports lead back to it; untangle the layers"]
 
 
 def test_a_count_over_its_allowance_says_what_to_do():
