@@ -59,6 +59,10 @@ before 0.15.0, so older entries use that name.
   dropped connection, instead of blaming a file that model doesn't have,
   and its bar no longer runs ahead after a file that failed partway.
 
+- Transcribe a File, left open while you change your usual language,
+  now follows the new one with the next file instead of the old one's
+  alphabet.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the

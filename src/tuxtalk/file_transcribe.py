@@ -30,6 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import language_limit
 from .audio_pieces import cut_points
 from .i18n import tr
 from .logger import setup_logger
@@ -213,16 +214,19 @@ class FileEngine:
 
 def engine_settings(cfg):
     """The settings load_engine depends on; when any of them changes, the
-    engine has to be loaded again."""
+    engine has to be loaded again. The languages a file may be in follow
+    the usual language too (language_limit.possible_languages), which
+    first run and Preferences set: Parakeet holds back other alphabets."""
     return (cfg.model, (cfg.device or "cpu").lower(), cfg.graphics_card, cfg.language or "",
-            getattr(cfg, "auto_languages", ""))
+            getattr(cfg, "auto_languages", ""),
+            language_limit.possible_languages(cfg, cfg.language))
 
 
 def load_engine(cfg):
     """The model *cfg* dictates with, loaded for files. Graphics first when
     that's the device, the processor when the graphics chip can't be used.
     Raises NotDownloaded when the model isn't on this computer."""
-    from . import custom_words, language_limit, whisper_vulkan
+    from . import custom_words, whisper_vulkan
     from .model_helper import is_model_cached_fast, whisper_model
     from .parakeet_engine import is_parakeet, load_parakeet_model
     from .recommend import model_title

@@ -468,10 +468,17 @@ def test_a_quiet_talk_over_room_hum_is_not_skipped():
 
 
 def test_changing_the_model_or_languages_reloads_the_engine():
-    base = ft.engine_settings(config.Settings(model="small", device="cpu"))
-    assert ft.engine_settings(config.Settings(model="small", device="cpu")) == base
-    assert ft.engine_settings(config.Settings(model="base", device="cpu")) != base
-    assert ft.engine_settings(config.Settings(model="small", device="cpu", auto_languages="en,es")) != base
+    """The usual language too: with Transcribe a File left open, Parakeet
+    kept holding back the alphabets of the language before."""
+    base = ft.engine_settings(config.Settings(model="small", device="cpu", dictation_language="en"))
+    assert ft.engine_settings(config.Settings(model="small", device="cpu",
+                                              dictation_language="en")) == base
+    assert ft.engine_settings(config.Settings(model="base", device="cpu",
+                                              dictation_language="en")) != base
+    assert ft.engine_settings(config.Settings(model="small", device="cpu", dictation_language="en",
+                                              auto_languages="en,es")) != base
+    assert ft.engine_settings(config.Settings(model="small", device="cpu",
+                                              dictation_language="ru")) != base
 
 
 # --- Remove ums and repeats ------------------------------------------------------
