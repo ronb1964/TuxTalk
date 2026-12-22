@@ -72,7 +72,8 @@ is for.
 - **Files beside the code:** `package_files.py` (Help's pages, the translations,
   fonts, icons, the voice detector's model and the word lists, found from the
   package wherever the module asking sits, and the dev version's source
-  checkout around it).
+  checkout around it), and `config_folders.py` (where the settings, the log
+  and the data go, the dev version's apart).
 - **The portable brain:** the text rules (`normalize.py`, with German's mark
   words in `german_marks.py`, and Spanish's, French's and the other first
   tries' in `spanish_marks.py`, `french_marks.py` and so on, read as English

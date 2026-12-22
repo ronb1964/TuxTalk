@@ -7,6 +7,8 @@ import threading
 import traceback
 from pathlib import Path
 
+from .config_folders import settings_folder
+
 # The log file in the config folder.
 LOG_FILE_NAME = "tuxtalk.log"
 
@@ -27,27 +29,12 @@ _PACKAGE = "tuxtalk"
 _handler = None
 
 
-def _log_dir() -> Path:
-    """The dev or production config directory that holds the log.
-
-    DEV_MODE=1 (the dev build) logs to ~/.config/tuxtalk-dev/, the
-    AppImage to ~/.config/tuxtalk/ — matching config.py's split so the two
-    never interleave.
-    """
-    # TUXTALK_LOG_DIR overrides everything. The test suite sets it (see
-    # tests/conftest.py) so its fake entries never reach the user's real log.
-    override = os.environ.get("TUXTALK_LOG_DIR")
-    if override:
-        return Path(override)
-    config_dir = "tuxtalk-dev" if os.environ.get("DEV_MODE") == "1" else "tuxtalk"
-    # Inside a Flatpak use the private per-app XDG_CONFIG_HOME so logs don't land
-    # in (or read from) a HOST install when --filesystem=home is granted.
-    # Mirrors config._config_home().
-    if os.environ.get("FLATPAK_ID"):
-        base = Path(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"))
-    else:
-        base = Path.home() / ".config"
-    return base / config_dir
+def log_folder() -> Path:
+    """The folder that holds the log: the settings folder, the dev version's
+    for the dev version (config_folders), or TUXTALK_LOG_DIR, which the test
+    suite sets (tests/conftest.py) so its fake entries never reach the
+    user's real log."""
+    return Path(os.environ.get("TUXTALK_LOG_DIR") or settings_folder())
 
 
 def clear_log(log_dir: Path = None) -> bool:
@@ -59,7 +46,7 @@ def clear_log(log_dir: Path = None) -> bool:
     real end of file, so after a truncate-to-zero the service simply continues
     at offset 0 instead of leaving a sparse, null-padded file behind.
     """
-    d = log_dir or _log_dir()
+    d = log_dir or log_folder()
     cleared = True
     try:
         main = d / LOG_FILE_NAME
@@ -203,8 +190,7 @@ def _shared_handler() -> logging.Handler:
     if _handler is not None:
         return _handler
 
-    # Match config.py's dev/prod directory split
-    log_dir = _log_dir()
+    log_dir = log_folder()
     log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     log_file = log_dir / LOG_FILE_NAME
     _make_private(log_dir)

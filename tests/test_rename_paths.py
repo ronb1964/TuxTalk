@@ -1,5 +1,5 @@
 """Folder names, log name and app ID after the rename (TuxTalk, 0.15.0)."""
-from tuxtalk import config, desktop_identity, logger
+from tuxtalk import config, config_folders, desktop_identity, logger
 
 
 def test_new_folder_names():
@@ -12,12 +12,11 @@ def test_one_app_id_everywhere():
     assert desktop_identity.APP_ID == config.APP_ID
 
 
-def test_log_lives_in_the_new_folder(monkeypatch):
+def test_log_lives_in_the_new_settings_folder_the_dev_versions_its_own(monkeypatch):
     monkeypatch.delenv("TUXTALK_LOG_DIR", raising=False)
-    monkeypatch.delenv("DEV_MODE", raising=False)
-    assert str(logger._log_dir()).endswith("/.config/tuxtalk")
-    monkeypatch.setenv("DEV_MODE", "1")
-    assert str(logger._log_dir()).endswith("/.config/tuxtalk-dev")
+    for folder in ("tuxtalk", "tuxtalk-dev"):
+        monkeypatch.setattr(config_folders, "CONFIG_DIR", folder)
+        assert str(logger.log_folder()).endswith("/.config/" + folder)
     assert logger.LOG_FILE_NAME == "tuxtalk.log"
 
 

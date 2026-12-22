@@ -8,43 +8,35 @@ config (wrong model, `.first_run_done` already set so onboarding is skipped).
 Gating on FLATPAK_ID keeps host/dev behavior byte-for-byte unchanged.
 """
 
-import importlib
-
-
-def _config():
-    return importlib.import_module("tuxtalk.config")
+from tuxtalk import config, config_folders
 
 
 def test_data_home_is_xdg_inside_flatpak(monkeypatch, tmp_path):
-    cfg = _config()
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
-    assert cfg._data_home() == str(tmp_path / "data")
+    assert config_folders.data_home() == str(tmp_path / "data")
 
 
 def test_config_home_is_xdg_inside_flatpak(monkeypatch, tmp_path):
-    cfg = _config()
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    assert cfg._config_home() == str(tmp_path / "config")
+    assert config_folders.config_home() == str(tmp_path / "config")
 
 
 def test_get_data_dir_is_private_inside_flatpak(monkeypatch, tmp_path):
-    cfg = _config()
     monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TalkType")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     # DATA_DIR is "TuxTalk" outside DEV_MODE.
-    assert cfg.get_data_dir() == str(tmp_path / "data" / cfg.DATA_DIR)
+    assert config.get_data_dir() == str(tmp_path / "data" / config.DATA_DIR)
 
 
 def test_host_paths_ignore_xdg_and_stay_historical(monkeypatch, tmp_path):
     """On host (no FLATPAK_ID) the paths must remain ~/.config and ~/.local/share
     verbatim — even if XDG_*_HOME is set — so existing installs never move."""
-    cfg = _config()
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdgcfg"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdgdata"))
     import os
-    assert cfg._config_home() == os.path.expanduser("~/.config")
-    assert cfg._data_home() == os.path.expanduser("~/.local/share")
-    assert cfg.get_data_dir() == os.path.expanduser(f"~/.local/share/{cfg.DATA_DIR}")
+    assert config_folders.config_home() == os.path.expanduser("~/.config")
+    assert config_folders.data_home() == os.path.expanduser("~/.local/share")
+    assert config.get_data_dir() == os.path.expanduser(f"~/.local/share/{config.DATA_DIR}")

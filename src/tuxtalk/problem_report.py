@@ -257,8 +257,8 @@ def _settings(cfg):
 
 
 def _log_tail():
-    from .logger import LOG_FILE_NAME, _log_dir
-    path = _log_dir() / LOG_FILE_NAME
+    from .logger import LOG_FILE_NAME, log_folder
+    path = log_folder() / LOG_FILE_NAME
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             lines = f.readlines()[-LOG_LINES:]
