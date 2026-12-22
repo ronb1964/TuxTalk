@@ -904,7 +904,7 @@ def test_the_package_scripts_name_the_same_files_as_the_app(script):
 
 
 def test_both_packages_run_the_removal_script():
-    for name in ("build-deb.sh", "build-rpm.sh"):
+    for name in ("scripts/build-deb.sh", "scripts/build-rpm.sh"):
         assert '--before-remove "$PROJECT_DIR/packaging/before-remove.sh"' in (ROOT / name).read_text()
 
 

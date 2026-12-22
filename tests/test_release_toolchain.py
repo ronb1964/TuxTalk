@@ -18,16 +18,16 @@ REQUIRED_IN_GIT = [
     "build-release.sh",        # step 3
     "container-build.sh",      # called by build-release.sh
     "scripts/package-extension.sh",    # step 10
-    "build-deb.sh",            # step 10
-    "build-rpm.sh",            # step 10
+    "scripts/build-deb.sh",            # step 10
+    "scripts/build-rpm.sh",            # step 10
     "scripts/publish-dnf-repo.sh",     # step 10, pushed in step 11
-    "packaging/rpm-signing.sh",  # sourced by build-rpm.sh and scripts/publish-dnf-repo.sh
+    "packaging/rpm-signing.sh",  # sourced by scripts/build-rpm.sh and scripts/publish-dnf-repo.sh
     "packaging/checksums.sh",  # sourced by the three step 10 scripts
     "packaging/pinned-download.sh",  # sourced by container-build.sh
     "packaging/collect-licenses.sh",  # run by container-build.sh
-    "packaging/stage-from-appimage.sh",  # sourced by build-deb.sh, build-rpm.sh and
+    "packaging/stage-from-appimage.sh",  # sourced by scripts/build-deb.sh, scripts/build-rpm.sh and
                                          # scripts/publish-dnf-repo.sh
-    "packaging/before-remove.sh",  # handed to fpm by build-deb.sh and build-rpm.sh
+    "packaging/before-remove.sh",  # handed to fpm by scripts/build-deb.sh and scripts/build-rpm.sh
     "scripts/vulkan-engine-container.sh",  # run by scripts/build-vulkan-engine.sh
     "scripts/fresh-start-for-testing.sh",  # step 6
 ]
@@ -53,8 +53,9 @@ def test_release_toolchain_is_tracked(path):
 _RUNS = re.compile(r'(?:\bbash|\bsource|^\s*\.)\s+"?(?:\$\{?\w+\}?/|/build/|\./)?'
                    r'([\w./-]+\.(?:sh|py))|(?<![\w/.])\./([\w/-]+\.(?:sh|py))', re.M)
 
-BUILD_SCRIPTS = ["build-release.sh", "container-build.sh", "build-deb.sh", "build-rpm.sh",
-                 "scripts/publish-dnf-repo.sh", "scripts/package-extension.sh"]
+BUILD_SCRIPTS = ["build-release.sh", "container-build.sh", "scripts/build-deb.sh",
+                 "scripts/build-rpm.sh", "scripts/publish-dnf-repo.sh",
+                 "scripts/package-extension.sh"]
 
 
 @pytest.mark.parametrize("script", BUILD_SCRIPTS)

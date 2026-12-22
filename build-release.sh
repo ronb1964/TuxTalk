@@ -1,7 +1,7 @@
 #!/bin/bash
 # TuxTalk Release Build Script
 # Builds AppImage in Ubuntu 22.04 container for maximum compatibility
-# build-deb.sh, build-rpm.sh and scripts/package-extension.sh repackage its output
+# scripts/build-deb.sh, scripts/build-rpm.sh and scripts/package-extension.sh repackage its output
 
 set -e
 

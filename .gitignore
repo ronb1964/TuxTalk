@@ -62,7 +62,7 @@ coverage.xml
 *.AppImage
 *.AppImage.zsync
 SHA256SUMS.txt
-# .deb / .rpm packages built by build-deb.sh / build-rpm.sh
+# .deb / .rpm packages built by scripts/build-deb.sh / scripts/build-rpm.sh
 # (attached to GitHub releases, not tracked)
 *.deb
 *.rpm

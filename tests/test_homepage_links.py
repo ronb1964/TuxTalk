@@ -13,7 +13,7 @@ def test_software_centers_show_the_website_and_the_code():
 
 
 def test_deb_and_rpm_name_the_website():
-    for script in ("build-deb.sh", "build-rpm.sh"):
+    for script in ("scripts/build-deb.sh", "scripts/build-rpm.sh"):
         assert re.search(r'--url "https://tuxtalk\.app/"', (ROOT / script).read_text()), script
 
 

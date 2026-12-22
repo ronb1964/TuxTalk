@@ -3,7 +3,7 @@
 # ==========================
 # Repackages the release AppImage into a Fedora/RHEL/openSUSE .rpm.
 #
-# It reuses the finished AppImage, as build-deb.sh does
+# It reuses the finished AppImage, as scripts/build-deb.sh does
 # (packaging/stage-from-appimage.sh says why and what it installs, the same
 # tree as the .deb's), so run ./build-release.sh FIRST.
 #
@@ -22,7 +22,7 @@
 
 set -e
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_DIR"
 
 # shellcheck source=packaging/stage-from-appimage.sh

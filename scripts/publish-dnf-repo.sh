@@ -9,7 +9,7 @@
 # one that was changed on the way. zypper can't use it: it ignores the index's
 # xml:base and asks the website for the package itself.
 #
-# Run it after ./build-rpm.sh, and commit and push docs/rpm only once the
+# Run it after ./scripts/build-rpm.sh, and commit and push docs/rpm only once the
 # GitHub release is up: until then the index would point at a missing file.
 #
 # Requires: createrepo_c, gpgv, and the signing key (packaging/rpm-signing.sh).
@@ -32,17 +32,17 @@ PUBLIC_KEY="$REPO/RPM-GPG-KEY-tuxtalk"
 RELEASE_URL="https://github.com/ronb1964/TuxTalk/releases/download/v${VERSION}/"
 
 if [ ! -f "$RPM_BASENAME" ]; then
-    echo "❌ $RPM_BASENAME not found. Run ./build-rpm.sh first." >&2
+    echo "❌ $RPM_BASENAME not found. Run ./scripts/build-rpm.sh first." >&2
     exit 1
 fi
 if ! check_rpm_signed "$RPM_BASENAME" "$PUBLIC_KEY"; then
-    echo "❌ $RPM_BASENAME isn't signed with the TuxTalk key. Run ./build-rpm.sh again." >&2
+    echo "❌ $RPM_BASENAME isn't signed with the TuxTalk key. Run ./scripts/build-rpm.sh again." >&2
     exit 1
 fi
 # The index records the package's checksum, so it must be the very file the
 # release uploads with SHA256SUMS.txt: an .rpm built again since differs.
 if ! grep -qxF "$(sha256sum "$RPM_BASENAME")" SHA256SUMS.txt 2>/dev/null; then
-    echo "❌ $RPM_BASENAME isn't the one SHA256SUMS.txt lists. Run ./build-rpm.sh again." >&2
+    echo "❌ $RPM_BASENAME isn't the one SHA256SUMS.txt lists. Run ./scripts/build-rpm.sh again." >&2
     exit 1
 fi
 

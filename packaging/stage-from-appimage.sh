@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared by build-deb.sh and build-rpm.sh, which repackage the release
+# Shared by scripts/build-deb.sh and scripts/build-rpm.sh, which repackage the release
 # AppImage instead of building TuxTalk a second way: ./build-release.sh
 # already assembles a self-contained runtime (its own Python, GTK bindings,
 # faster-whisper/CTranslate2, wl-clipboard) on Ubuntu 22.04 for wide glibc

@@ -203,7 +203,7 @@ chmod +x ~/AppImages/TuxTalk-v*.AppImage
 ## Step 4b: The VM Run, BEFORE Ron Is Asked for Anything
 Ron, 2026-10-31: the fresh start with him must not begin until everything
 Claude can test alone is done. First build the .deb and .rpm from the new
-AppImage (`./build-deb.sh; ./build-rpm.sh`): the last check of a run
+AppImage (`./scripts/build-deb.sh; ./scripts/build-rpm.sh`): the last check of a run
 (`package_update`) installs them through Download & Install's root script
 with apt, dnf and zypper, and skips without them. Then run the harness on
 all twelve VMs, four runs side by side (Ron, 2026-12-13 and 2026-12-16).
@@ -333,16 +333,16 @@ If ANY test fails: fix the issue, go back to Step 2, and repeat.
 ## Step 10: Package the GNOME Extension and the distro packages
 ```bash
 ./scripts/package-extension.sh
-./build-deb.sh
-./build-rpm.sh
+./scripts/build-deb.sh
+./scripts/build-rpm.sh
 ```
 
-Both `build-deb.sh` and `build-rpm.sh` take no arguments — they read the
+Both `scripts/build-deb.sh` and `scripts/build-rpm.sh` take no arguments — they read the
 version from `pyproject.toml` and repackage the **already-built, already-tested**
 AppImage, so they must run AFTER Step 3 and after Ron approves in Step 8.
 They need `fpm` installed (`gem install --user-install fpm`); the .rpm also
 needs `rpmbuild` and `rpmsign` (`sudo dnf install rpm-build rpm-sign createrepo_c`).
-`build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
+`scripts/build-rpm.sh` signs the .rpm with the package-signing key (GPG, in Ron's
 keyring, used for nothing else; `packaging/rpm-signing.sh` names it) and stops
 if the key or the signature is missing. Then `./scripts/publish-dnf-repo.sh` writes the
 dnf repository's index for this version into `docs/rpm/repodata` (signed too);
