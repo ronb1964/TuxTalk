@@ -29,7 +29,7 @@ REQUIRED_IN_GIT = [
                                          # publish-dnf-repo.sh
     "packaging/before-remove.sh",  # handed to fpm by build-deb.sh and build-rpm.sh
     "vulkan-engine-container.sh",  # run by build-vulkan-engine.sh (the Vulkan engine)
-    "fresh-start-for-testing.sh",  # step 6
+    "scripts/fresh-start-for-testing.sh",  # step 6
 ]
 
 

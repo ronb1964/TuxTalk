@@ -94,7 +94,7 @@ docs/superpowers/
 # (proper unit tests in tests/ are tracked)
 #
 # NOTE: the build and release toolchain does NOT belong in this section.
-# container-build.sh, package-extension.sh and fresh-start-for-testing.sh
+# container-build.sh, package-extension.sh and scripts/fresh-start-for-testing.sh
 # were once filed here by mistake, which left a
 # clone of this repository unable to build or release itself — build-release.sh
 # is tracked but calls container-build.sh, which was not. Keep anything the
@@ -112,7 +112,7 @@ regenerate-autostart*.py
 cleanup-docker-artifacts.sh
 build-with-appimage-builder.sh
 fresh-start*.sh
-!fresh-start-for-testing.sh
+!scripts/fresh-start-for-testing.sh
 fresh-test-env.sh
 
 # ============================================

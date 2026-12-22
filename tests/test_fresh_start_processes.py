@@ -1,4 +1,4 @@
-"""fresh-start-for-testing.sh stops TuxTalk's own programs and nothing else.
+"""scripts/fresh-start-for-testing.sh stops TuxTalk's own programs and nothing else.
 
 It force-kills whatever survives its first stop, so a loose pattern would also
 kill an editor with a TuxTalk file open or a `tail -f` on the log.
@@ -8,7 +8,7 @@ import re
 import pytest
 from places import ROOT
 
-SCRIPT = ROOT / "fresh-start-for-testing.sh"
+SCRIPT = ROOT / "scripts/fresh-start-for-testing.sh"
 APP_PAT = re.search(r"^APP_PAT='(.*)'$", SCRIPT.read_text(), re.M).group(1)
 
 
@@ -31,7 +31,7 @@ def test_app_programs_are_stopped(cmdline):
     "kate /home/u/Projects/TalkType/src/tuxtalk/app.py",
     "tail -f /tmp/tuxtalk-output.log",
     "less /home/u/.config/tuxtalk/tuxtalk.log",
-    "bash -c ./fresh-start-for-testing.sh | tee /tmp/tuxtalk-fresh.log",
+    "bash -c ./scripts/fresh-start-for-testing.sh | tee /tmp/tuxtalk-fresh.log",
     "/usr/bin/python3 -m pytest tests",
 ])
 def test_other_programs_are_left_alone(cmdline):

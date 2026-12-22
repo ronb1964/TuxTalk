@@ -256,13 +256,13 @@ It counts as a flake only if it passes three times alone; say so in the report.
   file dialogs, and how it feels), as a short list.
 
 ## Step 5: Ask Permission for Fresh Start
-- Say: "I need to run `./fresh-start-for-testing.sh` which will kill all TuxTalk processes, remove AppImage config/data, CUDA libs, cached models, and the GNOME extension. Your dev settings and data stay, but the speech and AI models are shared with dev, so dev downloads them again afterwards. Is that okay?"
+- Say: "I need to run `./scripts/fresh-start-for-testing.sh` which will kill all TuxTalk processes, remove AppImage config/data, CUDA libs, cached models, and the GNOME extension. Your dev settings and data stay, but the speech and AI models are shared with dev, so dev downloads them again afterwards. Is that okay?"
 - WAIT for explicit "yes" or "go ahead"
 
 ## Step 6: Run Fresh Start and Verify
 ```bash
 cd /home/ron/Projects/TuxTalk
-./fresh-start-for-testing.sh
+./scripts/fresh-start-for-testing.sh
 ```
 - Check that ALL items show "✓ Removed" in the output, including
   "✓ TuxTalk models removed". Since 0.14.2 the script clears Parakeet, the
@@ -322,7 +322,7 @@ AppImage he is running):
 2. Remove `~/.config/autostart/tuxtalk.desktop`, the start-at-login the
    AppImage's first run makes: with dev's own entry, both start at login and
    Ron gets "TuxTalk is already running".
-3. `./fresh-start-for-testing.sh --restore-dev`, then start dev as in
+3. `./scripts/fresh-start-for-testing.sh --restore-dev`, then start dev as in
    "RON'S DAILY SETUP" (`env -u GDK_BACKEND setsid -f ./run-dev.sh`), and check
    its log says the model loaded (the fresh start took the shared models, so
    dev may download them first).

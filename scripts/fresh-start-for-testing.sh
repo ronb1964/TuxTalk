@@ -6,8 +6,8 @@
 # dev downloads them again.
 # Since the 0.15.0 rename it clears both names: TuxTalk and the old TalkType.
 #
-#   ./fresh-start-for-testing.sh                # clean up before a release test
-#   ./fresh-start-for-testing.sh --restore-dev  # after testing: dev starts at login again
+#   ./scripts/fresh-start-for-testing.sh                # clean up before a release test
+#   ./scripts/fresh-start-for-testing.sh --restore-dev  # after testing: dev starts at login again
 
 set -e
 
@@ -158,5 +158,5 @@ echo ""
 echo "To test: run the latest ./TuxTalk-v*-x86_64.AppImage build"
 echo "Left in place on purpose: ~/AppImages/TuxTalk.AppImage and ~/AppImages/TalkType.AppImage, if present."
 if [ "$dev_found" = yes ]; then
-    echo "After testing, turn dev autostart back on: ./fresh-start-for-testing.sh --restore-dev"
+    echo "After testing, turn dev autostart back on: ./scripts/fresh-start-for-testing.sh --restore-dev"
 fi

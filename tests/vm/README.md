@@ -12,7 +12,7 @@ either (none are named `test_*.py`), because they need the VMs.
    `tuxtalk-clean` (Hyprland and Sway have their own, below). A run reverts
    to it, boots, checks the desktop that started is that VM's (its `shell`
    in `vmlib.VMS`), and copies the AppImage in over ssh. This takes the
-   place of `fresh-start-for-testing.sh`.
+   place of `scripts/fresh-start-for-testing.sh`.
 2. **First run without a person.** `guest/ui.py` reads and presses TuxTalk's
    buttons through AT-SPI, the accessibility interface screen readers use,
    by their labels. F8 and F9 are pressed on the VM's own virtual keyboard

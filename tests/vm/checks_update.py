@@ -13,7 +13,7 @@ from harness import CONFIG, Abort, Outcome, check
 from vmlib import TOOLS
 
 V3_REPO = "models--istupakov--parakeet-tdt-0.6b-v3-onnx"
-# The harness's own copy: fresh-start-for-testing.sh empties this computer's
+# The harness's own copy: scripts/fresh-start-for-testing.sh empties this computer's
 # Hugging Face cache, and these checks ran without v3 after it (2026-10-20).
 V3_CACHE = TOOLS / "hf-cache"
 V3_FILES = ("config.json", "vocab.txt", "nemo128.onnx", "decoder_joint-model.int8.onnx",

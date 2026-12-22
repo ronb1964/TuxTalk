@@ -74,7 +74,7 @@ the VM run, a fresh start, a tag or a release), read RELEASE.md in full too.
 
 **BEFORE running ANY of these, ASK and WAIT for permission:**
 - `./fresh-start-dev.sh` — Deletes all dev config, data, models
-- `./fresh-start-for-testing.sh` — Deletes AppImage config/data
+- `./scripts/fresh-start-for-testing.sh` — Deletes AppImage config/data
 - Any `rm -rf` commands
 - `gsettings set` — Modifying GNOME settings
 - Any script that deletes user files, configs, or data
