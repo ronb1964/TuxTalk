@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 824,
+  "import_inside": 815,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -19,6 +19,12 @@
   "ai/correction_safety.py::_deletion_allowed": {
    "decisions": 16
   },
+  "commands/voice_edit_rules.py::formatting": {
+   "decisions": 21
+  },
+  "commands/voice_edit_rules.py::mechanical_edit": {
+   "decisions": 18
+  },
   "output_backends.py::LibeiOutputBackend._run_handshake": {
    "lines": 104
   },
@@ -34,17 +40,11 @@
   "shortcuts/kwin_hotkeys.py::_app_shortcut_clashes": {
    "decisions": 19
   },
-  "vocabulary.py::save_word": {
-   "decisions": 16
-  },
-  "commands/voice_edit_rules.py::formatting": {
-   "decisions": 21
-  },
-  "commands/voice_edit_rules.py::mechanical_edit": {
-   "decisions": 18
-  },
   "text/word_spelling.py::fix_spelling": {
    "decisions": 28
+  },
+  "vocabulary.py::save_word": {
+   "decisions": 16
   }
  },
  "import_cycles": [],

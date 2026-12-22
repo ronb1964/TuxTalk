@@ -40,10 +40,9 @@ def test_tray_logs_what_the_migration_did(tray_main, monkeypatch):
     # The migration runs at package import, before any logger exists; the
     # tray writes its lines once its logger is up, so a support log shows it.
     import types
-    import tuxtalk
     from tuxtalk.tray import tray
     logged = []
-    monkeypatch.setattr(tuxtalk, "MIGRATION_LOG", [".config/talktype -> .config/tuxtalk"])
+    monkeypatch.setattr(tray, "MIGRATION_LOG", [".config/talktype -> .config/tuxtalk"])
     monkeypatch.setattr(tray, "logger", types.SimpleNamespace(
         info=logged.append, warning=logged.append, debug=logged.append, error=logged.append))
     tray_main()
@@ -52,10 +51,9 @@ def test_tray_logs_what_the_migration_did(tray_main, monkeypatch):
 
 def test_tray_logs_a_failed_migration_as_a_warning(tray_main, monkeypatch):
     import types
-    import tuxtalk
     from tuxtalk.tray import tray
     warned = []
-    monkeypatch.setattr(tuxtalk, "MIGRATION_LOG", ["could not move .config/talktype: [Errno 13] no"])
+    monkeypatch.setattr(tray, "MIGRATION_LOG", ["could not move .config/talktype: [Errno 13] no"])
     monkeypatch.setattr(tray, "logger", types.SimpleNamespace(
         info=lambda m: None, warning=warned.append, debug=lambda m: None, error=lambda m: None))
     tray_main()

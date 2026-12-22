@@ -541,7 +541,7 @@ def test_every_module_sets_up_its_logger_one_way():
     own_way = re.compile(r"^\s*(\w+) = (logging\.getLogger|setup_logger)\((.*)\)$", re.M)
     found = [f"{path.relative_to(SRC)}: {m.group(0).strip()}"
              for path in sorted(SRC.rglob("*.py"))
-             if path.name not in ("logger.py", "rename_migration.py")
+             if path.relative_to(SRC).as_posix() not in ("logger.py", "rename_migration.py")
              for m in own_way.finditer(path.read_text())
              if m.group(1, 2, 3) != ("logger", "setup_logger", "__name__")]
     assert not found, "\n".join(found)

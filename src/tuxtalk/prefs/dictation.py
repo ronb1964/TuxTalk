@@ -9,6 +9,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
+from tuxtalk import pkexec_runner, update_offers
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
 from tuxtalk.dictation_keys import HOTKEY_CHOICES, shown_name
@@ -640,7 +641,6 @@ class DictationTab(Tab):
         waiting for it with the window drawn: pkexec waits for the password,
         and after OK the window closes as soon as this returns. True when it
         was updated; otherwise it's said why, and where to update it later."""
-        from tuxtalk import pkexec_runner, update_offers
         answer, gave_up = {}, []
 
         def done(ok, message):

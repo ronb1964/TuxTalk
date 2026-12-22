@@ -20,7 +20,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Atk, Gtk, Gdk, GLib
 
-from tuxtalk import config, ui_style
+from tuxtalk import config, single_instance, ui_style, update_ui
 from . import ipc as prefs_ipc
 from tuxtalk.config import ConfigNotLoadedError, rewrite_config
 from tuxtalk.i18n import tr
@@ -49,7 +49,6 @@ def _acquire_prefs_singleton(tab=None):
     """Give way to a Preferences window already open, bringing it to the
     front (on *tab*) and exiting, or claim the window for this one."""
     global _window_lock
-    from tuxtalk import single_instance
     go_on, lock = single_instance.claim_window(
         WINDOW_LOCK, lambda wait_s: _brought_open_window_forward(tab, wait_s), "Preferences")
     if not go_on:
@@ -80,8 +79,7 @@ def _other_window_pid():
 def _brought_open_window_forward(tab, wait_s):
     """Whether an open Preferences window (from its pidfile, waited for up
     to *wait_s* while one starts) took the request to come to the front."""
-    from tuxtalk.single_instance import wait_for_pid
-    pid = wait_for_pid(_other_window_pid, wait_s)
+    pid = single_instance.wait_for_pid(_other_window_pid, wait_s)
     return pid is not None and prefs_ipc.bring_to_front(pid, tab)
 
 
@@ -107,7 +105,6 @@ def _restart_without_tray():
     recording indicator always centred. Whether the new service got ready:
     True, False, or None when it was still loading at the wait's end
     (_came_up)."""
-    from tuxtalk import single_instance
     from tuxtalk.service_launcher import (QUIT_WAIT_S, end_dictation_service,
                                           launch_dictation_service)
     try:
@@ -794,7 +791,6 @@ class PreferencesWindow:
         "off" can only mean no service runs, so one turned off from the
         GNOME extension and still typing what it held is restarted
         (CODE_HEALTH row 70(d))."""
-        from tuxtalk import single_instance, update_ui
         from tuxtalk.service_launcher import find_service_pids
         if not find_service_pids():
             logger.info("Dictation is off; the new settings apply when it's turned on")

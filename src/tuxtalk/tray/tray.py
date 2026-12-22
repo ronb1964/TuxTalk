@@ -20,7 +20,8 @@ import time
 import warnings
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk import menu_cache, ui_style, update_offers, update_ui
+from tuxtalk import (MIGRATION_LOG, config, menu_cache, rename_migration, ui_style,
+                     update_offers, update_ui)
 from . import startup_notices, instance as tray_instance
 from tuxtalk.help import tours
 from tuxtalk.help import whats_new
@@ -725,8 +726,6 @@ def _adopt_old_install():
     version needs. Outside a Flatpak, whose launchers its package owns."""
     # The folder move ran at package import, before any logger existed;
     # record what it did now (see rename_migration.py).
-    from tuxtalk import MIGRATION_LOG, config, rename_migration
-
     def log(lines):
         for line in lines:
             failed = rename_migration.FAILED in line

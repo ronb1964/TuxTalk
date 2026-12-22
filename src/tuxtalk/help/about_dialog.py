@@ -8,7 +8,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-from tuxtalk import app_icon  # noqa: E402
+from tuxtalk import __version__, app_icon, update_checker  # noqa: E402
 from . import notes_text  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.web_links import follow_links  # noqa: E402
@@ -97,7 +97,6 @@ def _forget_dialog(_dialog):
 
 def _header(content):
     """The icon, name, version, former name and what TuxTalk does."""
-    from tuxtalk import __version__
     try:
         icon = _about_icon()
         if icon:
@@ -160,7 +159,6 @@ def _notes_view(content):
 
 def _links(content):
     """The website, then the code on GitHub, then the full changelog."""
-    from tuxtalk import update_checker
     links_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
     links_box.set_halign(Gtk.Align.CENTER)
     links_box.set_margin_top(10)
@@ -177,7 +175,6 @@ def _fetch_notes(dialog, notes):
     """Fetch this version's release notes on a thread and show them in
     *notes*, this window's own box: not if the window was closed meanwhile,
     when the box is gone."""
-    from tuxtalk import __version__, update_checker
     closed = []
     dialog.connect("destroy", lambda _d: closed.append(True))
 
