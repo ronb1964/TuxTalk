@@ -2,7 +2,7 @@
 usually dictates in.
 
 The welcome screen's and Preferences' pickers list LANGUAGES. The model
-choice (recommend.py), the language limit (language_limit.py) and the text
+choice (engines/recommend.py), the language limit (engines/language_limit.py) and the text
 rules ask effective_language which language a dictation is usually in.
 """
 from .i18n import N_, tr

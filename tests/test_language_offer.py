@@ -9,11 +9,12 @@ import pytest
 from gi.repository import Gtk
 
 from gtk_text import widgets
-from tuxtalk import config, language_limit, language_offer, remember_note
+from tuxtalk import config, language_offer, remember_note
+from tuxtalk.engines import language_limit
 from tuxtalk.correction_watch import Correction
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
-from tuxtalk.language_limit import Heard
+from tuxtalk.engines.language_limit import Heard
 
 GERMAN = "Ich habe das heute nicht gewusst und bin zu Hause geblieben."
 ENGLISH = "I did not know that today and I stayed at home."

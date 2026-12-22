@@ -26,7 +26,7 @@
 # The build number tells apart builds of the SAME whisper.cpp version with
 # different contents. A published build must never be replaced: released
 # TuxTalk versions check its SHA256 and would refuse a changed file. So the
-# script refuses a build earlier than the one src/tuxtalk/whisper_vulkan.py
+# script refuses a build earlier than the one src/tuxtalk/engines/whisper_vulkan.py
 # downloads, any build whose release asset GitHub has (or can't say it
 # hasn't), and a tarball that already exists here. The build the app names
 # may be rebuilt only while it is unpublished.
@@ -36,7 +36,7 @@
 # TuxTalk unpacks each build into a folder of its own (whisper-vulkan/
 # <version>-b<build>), keeps the build it used before, and removes older
 # ones. Afterwards put the version, build and SHA256 into
-# src/tuxtalk/whisper_vulkan.py.
+# src/tuxtalk/engines/whisper_vulkan.py.
 set -e
 if [ $# -ne 2 ]; then
     echo "Usage: $0 <whisper.cpp version> <build number>" >&2
@@ -49,7 +49,7 @@ TAG="whisper-vulkan-${WHISPER_CPP_VERSION}-b${ENGINE_BUILD}"
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # What the app downloads today; that build and earlier ones are published.
-APP_PY="$PROJECT_DIR/src/tuxtalk/whisper_vulkan.py"
+APP_PY="$PROJECT_DIR/src/tuxtalk/engines/whisper_vulkan.py"
 APP_VERSION=$(sed -n 's/^ENGINE_VERSION = "\([^"]*\)".*/\1/p' "$APP_PY")
 APP_BUILD=$(sed -n 's/^ENGINE_BUILD = \([0-9]*\).*/\1/p' "$APP_PY")
 if [ -z "$APP_VERSION" ] || [ -z "$APP_BUILD" ]; then
@@ -105,4 +105,4 @@ cat "$PROJECT_DIR/$ASSET.sha256"
 echo ""
 echo "Next: upload both files to a GitHub pre-release tagged $TAG"
 echo "(gh release create $TAG ... --prerelease), then set ENGINE_VERSION,"
-echo "ENGINE_BUILD and ENGINE_SHA256 in src/tuxtalk/whisper_vulkan.py."
+echo "ENGINE_BUILD and ENGINE_SHA256 in src/tuxtalk/engines/whisper_vulkan.py."

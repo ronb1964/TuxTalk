@@ -24,8 +24,8 @@ until they take the one-time offer to update (update_offers.maybe_offer_parakeet
 import functools
 import os
 
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -50,7 +50,7 @@ FILES = {**CPU_FILES,
 
 
 def folder():
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), "parakeet-ultra")
 
 
@@ -82,7 +82,7 @@ def make_download_func(device):
     def download(progress_callback, cancel_event):
         """Fetch each missing file, retrying a dropped connection, after
         checking there's room for them all; True once every one is in."""
-        from .download_utils import DownloadError, fetch_file, space_problem, with_retries
+        from tuxtalk.download_utils import DownloadError, fetch_file, space_problem, with_retries
         todo = missing(device)
         total = sum(FILES[name][0] for name in todo)
         problem = space_problem(folder(), -(-total // 1024 ** 2), "Parakeet")

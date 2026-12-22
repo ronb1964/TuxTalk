@@ -11,7 +11,7 @@ again.
 import pytest
 
 from tuxtalk import model_download
-from tuxtalk import model_helper as M
+from tuxtalk.engines import model_helper as M
 
 
 @pytest.fixture
@@ -113,7 +113,7 @@ def test_models_never_downloaded_are_reported_missing_not_raised():
     """The test home's Hugging Face cache is empty: every lookup that asks
     it only for local files says "not downloaded" instead of failing."""
     from tuxtalk.ai import download as ai_download
-    from tuxtalk import parakeet_engine, parakeet_ultra, whisper_vulkan
+    from tuxtalk.engines import parakeet_engine, parakeet_ultra, whisper_vulkan
     assert M.is_model_cached_fast("small") is False
     assert ai_download.model_path() is None
     assert whisper_vulkan.model_path("small") is None
@@ -130,7 +130,7 @@ def test_a_damaged_download_record_counts_as_not_downloaded_and_is_logged(
 
     import huggingface_hub.constants
     from tuxtalk.ai import download as ai_download
-    from tuxtalk import parakeet_engine, parakeet_ultra, whisper_vulkan
+    from tuxtalk.engines import parakeet_engine, parakeet_ultra, whisper_vulkan
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path))
     repos = {ai_download.MODELS["large"].repo, whisper_vulkan.model_repo("small"),
              parakeet_engine.V3_REPO, model_download.MODEL_REPOS["small"]}

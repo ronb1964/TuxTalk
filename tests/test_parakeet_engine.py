@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 from tuxtalk import engine
 from tuxtalk import model_download
-from tuxtalk import parakeet_engine
+from tuxtalk.engines import parakeet_engine
 from tuxtalk import pipeline
 from tuxtalk import recording_state as rs
 from tuxtalk.audio.beeps import CANCEL_BEEP
@@ -21,7 +21,7 @@ from tuxtalk.audio.beeps import CANCEL_BEEP
 def test_parakeet_is_offered_valid_and_downloadable():
     from tuxtalk.settings_schema import VALID_MODELS
     from tuxtalk.model_download import MODEL_DISPLAY_SIZES
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
 
     assert PARAKEET_MODEL in VALID_MODELS
     assert PARAKEET_MODEL in MODEL_DISPLAY_SIZES
@@ -49,7 +49,7 @@ def test_whisper_downloads_are_not_filtered(monkeypatch):
 
 
 def test_cache_checks_use_parakeet_files(monkeypatch):
-    from tuxtalk import model_helper
+    from tuxtalk.engines import model_helper
 
     monkeypatch.setattr(model_helper, "_parakeet_cached_dir", lambda: None)
     assert model_helper.is_model_cached_fast("parakeet-v3") is False
@@ -59,7 +59,7 @@ def test_cache_checks_use_parakeet_files(monkeypatch):
 
 
 def test_dictation_audio_goes_to_parakeet(monkeypatch):
-    from tuxtalk.parakeet_engine import ParakeetModel
+    from tuxtalk.engines.parakeet_engine import ParakeetModel
 
     received = []
     fake = ParakeetModel.__new__(ParakeetModel)  # skip loading the real model
@@ -72,7 +72,7 @@ def test_dictation_audio_goes_to_parakeet(monkeypatch):
 
 
 def test_parakeet_silence_returns_none(monkeypatch):
-    from tuxtalk.parakeet_engine import ParakeetModel
+    from tuxtalk.engines.parakeet_engine import ParakeetModel
 
     fake = ParakeetModel.__new__(ParakeetModel)
     fake.recognize = lambda audio: ""
@@ -84,7 +84,7 @@ def test_parakeet_silence_returns_none(monkeypatch):
 def test_the_download_question_names_the_model_as_the_menus_do(monkeypatch, message_boxes):
     """It said "Download Small Model?" where the menus said "Whisper Small"
     (review of 0.17)."""
-    from tuxtalk import model_helper
+    from tuxtalk.engines import model_helper
     message_boxes.answer = model_helper.Gtk.ResponseType.CANCEL
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: False)
     assert model_helper.download_model_with_progress("small") is None
@@ -94,15 +94,15 @@ def test_the_download_question_names_the_model_as_the_menus_do(monkeypatch, mess
 def test_menus_show_the_device_parakeet_really_uses():
     """Picking Parakeet in Preferences can leave device = "cuda" in the config;
     both the tray and the GNOME extension (via GetStatus) must say CPU."""
-    from tuxtalk.recommend import effective_device
+    from tuxtalk.engines.recommend import effective_device
     assert effective_device("parakeet-v3", "cuda") == "cpu"
     assert effective_device("large-v3", "cuda") == "cuda"
     assert effective_device("small", "cpu") == "cpu"
 
 
 def test_parakeet_is_on_the_graphics_chip_only_once_its_vulkan_files_are_there(monkeypatch):
-    from tuxtalk import whisper_vulkan as wv
-    from tuxtalk.recommend import effective_device
+    from tuxtalk.engines import whisper_vulkan as wv
+    from tuxtalk.engines.recommend import effective_device
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
     assert effective_device("parakeet-v3", "vulkan") == "cpu"
     monkeypatch.setattr(wv, "is_installed", lambda m: True)
@@ -118,7 +118,7 @@ def test_parakeet_is_on_the_graphics_chip_only_once_its_vulkan_files_are_there(m
 
 def _parakeet_saying(monkeypatch, text, nobody_talked):
     from tuxtalk.audio import silence
-    from tuxtalk.parakeet_engine import ParakeetModel
+    from tuxtalk.engines.parakeet_engine import ParakeetModel
     fake = ParakeetModel.__new__(ParakeetModel)
     fake.recognize = lambda audio: text
     monkeypatch.setattr(engine, "model", fake, raising=False)
@@ -156,7 +156,7 @@ def test_the_log_says_your_words_steered_parakeet_but_not_which_word(caplog):
     """Which word Parakeet wrote is something the user said: the log keeps
     none of that unless log_transcripts is on."""
     import logging
-    from tuxtalk import parakeet_engine
+    from tuxtalk.engines import parakeet_engine
     caplog.set_level(logging.INFO, logger=parakeet_engine.logger.name)
     parakeet_engine._log_word("ClaudeClaw", 2.5, kept=True)
     logged = " ".join(r.message for r in caplog.records)

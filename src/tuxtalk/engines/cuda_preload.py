@@ -17,10 +17,10 @@ import warnings
 from pathlib import Path
 
 from . import graphics_cards
-from .config import get_data_dir
+from tuxtalk.config import get_data_dir
 from tuxtalk.apps.launch_env import (CUDA_HIDDEN_BY_TUXTALK, CUDA_ORDER_SET_BY_TUXTALK,
                                      USERS_CUDA_DEVICES)
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -54,7 +54,7 @@ def _forget_what_tuxtalk_set():
 
 
 def _order_cards_by_pci_bus():
-    """With a card picked in Preferences (graphics_cards.py) and in the
+    """With a card picked in Preferences (engines/graphics_cards.py) and in the
     computer, have CUDA number the cards by PCI bus, the order graphics_cards
     lists them in, so the pick means the same card to both. Otherwise CUDA
     keeps its own order, fastest first, the card Automatic has always used.
@@ -65,7 +65,7 @@ def _order_cards_by_pci_bus():
     if "CUDA_DEVICE_ORDER" in os.environ:
         return
     try:
-        from .config import load_config
+        from tuxtalk.config import load_config
         settings = load_config()
     except Exception as e:      # a settings file that won't load: CUDA's own order
         logger.info(f"Couldn't read the graphics card setting: {e}")

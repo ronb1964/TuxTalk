@@ -14,7 +14,7 @@ likely language that is on it.
 
 Parakeet has no language setting at all (it decides internally, among its 25
 languages), so for it the list only holds it to their alphabets
-(parakeet_alphabets.py). Preferences says so next to the list.
+(engines/parakeet_alphabets.py). Preferences says so next to the list.
 
 The setting is stored as text, "en,es", like every other setting in
 config.toml; "" means any language.
@@ -24,12 +24,12 @@ same settings, for the text rules that depend on it (capitals, "um") and
 Parakeet's alphabets. Whisper says which one it heard (Heard), and that
 is used instead where it does.
 """
-from . import languages
-from .i18n import tr
-from .language_codes import locale_language
-from .languages import LANGUAGES
-from .logger import setup_logger
-from .plain_words import listed
+from tuxtalk import languages
+from tuxtalk.i18n import tr
+from tuxtalk.language_codes import locale_language
+from tuxtalk.languages import LANGUAGES
+from tuxtalk.logger import setup_logger
+from tuxtalk.plain_words import listed
 
 logger = setup_logger(__name__)
 

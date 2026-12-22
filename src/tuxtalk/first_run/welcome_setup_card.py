@@ -1,7 +1,7 @@
 """The first-run welcome screen's "Recommended for your computer" card.
 
 The card shows exactly what will be set up: the model and where it runs,
-picked by recommend.py for this computer and every language the user
+picked by engines/recommend.py for this computer and every language the user
 dictates in. Under it, "Speak another language too?" adds more languages
 right on the card, and "Change language, model or graphics card" opens the
 rest; a choice that can't work is greyed out with the reason
@@ -13,8 +13,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from tuxtalk import language_limit, ui_style
-from tuxtalk import recommend as rec
+from tuxtalk.engines import language_limit
+from tuxtalk import ui_style
+from tuxtalk.engines import recommend as rec
 from tuxtalk.i18n import tr
 from tuxtalk.languages import LANGUAGES, language_label, language_name
 from tuxtalk.plain_words import listed
@@ -243,7 +244,7 @@ class SetupCard(Gtk.Box):
         GLib.timeout_add(fold.revealer.get_transition_duration() + 60, scroll)
 
     def refresh(self):
-        """Update the card and the greyed choices from recommend.py."""
+        """Update the card and the greyed choices from engines/recommend.py."""
         setup, languages = self.setup(), self.languages()
         self.title.set_markup(f"<b>{GLib.markup_escape_text(setup.title)}</b>")
         self.explanation.set_text(setup.explanation)

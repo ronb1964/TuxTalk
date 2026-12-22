@@ -8,7 +8,7 @@ import threading
 import types
 
 from conftest import AnyWidget
-from tuxtalk import vulkan_setup_dialogs as vsd
+from tuxtalk.engines import vulkan_setup_dialogs as vsd
 
 
 def test_escape_is_refused_while_the_check_runs(monkeypatch):

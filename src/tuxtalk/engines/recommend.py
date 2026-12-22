@@ -15,8 +15,8 @@ from dataclasses import dataclass
 
 from . import whisper_vulkan
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
-from .i18n import tr
-from .languages import language_name
+from tuxtalk.i18n import tr
+from tuxtalk.languages import language_name
 from .parakeet_alphabets import PARAKEET_LANGUAGES
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 from .whisper_vulkan import ENGINE_SIZE_TEXT
@@ -150,7 +150,7 @@ def model_title(model):
 def effective_device(model_name, device) -> str:
     """The device a model really runs on, for the menus. Parakeet runs on the
     graphics chip only through Vulkan, and only once its files for that are
-    downloaded (parakeet_gpu.py); otherwise it's on the processor, so a
+    downloaded (engines/parakeet_gpu.py); otherwise it's on the processor, so a
     leftover "cuda" setting must not make the menus claim it's on the GPU."""
     if not is_parakeet(model_name):
         return device or "cpu"

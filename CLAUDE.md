@@ -272,7 +272,7 @@ slip: a missing emoji is a box on someone's screen.
 ## VULKAN GRAPHICS ENGINE
 
 Built and hosted separately, not part of the AppImage. How to update and
-upload it (and the `ENGINE_*` values in `whisper_vulkan.py`) is in PUBLISHING.md.
+upload it (and the `ENGINE_*` values in `engines/whisper_vulkan.py`) is in PUBLISHING.md.
 
 ---
 

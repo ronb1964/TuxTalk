@@ -665,11 +665,11 @@ def main():
 
     from tuxtalk.ydotoold_leftovers import retire_ydotoold
     retire_ydotoold()       # what TuxTalk typed through until 0.18
-    from tuxtalk.cuda_download import recover_cut_off_install
+    from tuxtalk.engines.cuda_download import recover_cut_off_install
     recover_cut_off_install()   # before the service loads CUDA
     from tuxtalk import extension_helper
     extension_helper.recover_cut_off_install()     # GNOME's menu, cut off mid-update
-    from tuxtalk.cuda_helper import remove_pytorch_link, remove_unused_cudnn
+    from tuxtalk.engines.cuda_helper import remove_pytorch_link, remove_unused_cudnn
     remove_unused_cudnn()   # downloaded with CUDA until 0.19
     remove_pytorch_link()   # made with the CUDA preload until 0.19
 

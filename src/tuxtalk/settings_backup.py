@@ -349,14 +349,14 @@ def _lacks(device):
     no_card = tr("The backup uses {device}, which this computer doesn't have, so the Device "
                  "stays on {kept}.")
     if device == "cuda":
-        from .cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
+        from tuxtalk.engines.cuda_helper import ctranslate2_has_cuda, detect_nvidia_gpu
         if not detect_nvidia_gpu():
             return no_card
         return None if ctranslate2_has_cuda() else tr(
             "The backup uses {device}, which the speech library installed here can't use, so "
             "the Device stays on {kept}.")
     if device == "vulkan":
-        from . import whisper_vulkan
+        from tuxtalk.engines import whisper_vulkan
         return None if whisper_vulkan.is_offered() else no_card
     return None
 

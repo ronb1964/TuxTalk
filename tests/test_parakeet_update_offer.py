@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from tuxtalk import parakeet_ultra as pu
+from tuxtalk.engines import parakeet_ultra as pu
 from tuxtalk.install import update_offers as offers
 
 
@@ -19,7 +19,7 @@ def env(monkeypatch):
         cfg.parakeet_update_offered) or cfg)
     monkeypatch.setattr("tuxtalk.first_run.marker.is_first_run", lambda: False)
     monkeypatch.setattr("tuxtalk.service_launcher.find_service_pids", lambda: [4242])
-    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_needed", lambda c: "vulkan")
+    monkeypatch.setattr("tuxtalk.engines.model_helper.parakeet_update_needed", lambda c: "vulkan")
     answer = {"value": True}
     monkeypatch.setattr(offers, "_offer_parakeet_update",
                         lambda device: asked.append(device) or answer["value"])
@@ -66,7 +66,7 @@ def test_it_waits_for_dictation_and_never_shows_on_first_run(env, monkeypatch):
 
 def test_nothing_to_offer_asks_nothing(env, monkeypatch):
     cfg, asked, saved, restarts, _ = env
-    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_needed", lambda c: None)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.parakeet_update_needed", lambda c: None)
     _run(restarts)
     assert asked == [] and saved == []
 
@@ -79,7 +79,7 @@ def disk(tmp_path, monkeypatch):
     old.mkdir()
     monkeypatch.setattr("huggingface_hub.hf_hub_download",
                         lambda repo, name, local_files_only, **k: str(old / name))
-    monkeypatch.setattr("tuxtalk.whisper_vulkan.is_engine_installed", lambda m=None: True)
+    monkeypatch.setattr("tuxtalk.engines.whisper_vulkan.is_engine_installed", lambda m=None: True)
 
     def give_ultra(device):
         os.makedirs(pu.folder(), exist_ok=True)
@@ -89,7 +89,7 @@ def disk(tmp_path, monkeypatch):
 
 
 def test_offered_only_to_parakeet_users_on_the_original(disk):
-    from tuxtalk.model_helper import parakeet_update_needed
+    from tuxtalk.engines.model_helper import parakeet_update_needed
     cfg = types.SimpleNamespace(model="parakeet-v3", device="vulkan")
     assert parakeet_update_needed(cfg) == "vulkan"
     cfg.device = "cpu"
@@ -112,7 +112,7 @@ def test_enter_on_the_offer_means_not_now(disk, monkeypatch, message_boxes):
     """The offer opens by itself about 20 s after start; someone typing
     elsewhere who presses Enter as it comes up must not start a download."""
     message_boxes.answer = lambda box: box.default         # what Enter picks
-    monkeypatch.setattr("tuxtalk.model_helper.download_parakeet_update",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_parakeet_update",
                         lambda device: pytest.fail("Enter started the download"))
     assert offers._offer_parakeet_update("vulkan") is False
 
@@ -144,9 +144,9 @@ def prefs_row(monkeypatch):
     w.parakeet_update_row = offers.Gtk.Box()
     w.parakeet_update_btn = offers.Gtk.Button()
     need = {"device": "vulkan"}
-    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_needed",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.parakeet_update_needed",
                         lambda cfg: need["device"])
-    monkeypatch.setattr("tuxtalk.model_helper.parakeet_update_size",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.parakeet_update_size",
                         lambda device: "669 MB")
     w.restarts, w.messages = [], []
     monkeypatch.setattr("tuxtalk.prefs.speech.show_message",
@@ -169,14 +169,14 @@ def test_update_parakeet_downloads_then_restarts_dictation(prefs_row, monkeypatc
     def download(device, parent):
         need["device"] = None           # Ultra is there now
         return True
-    monkeypatch.setattr("tuxtalk.model_helper.download_parakeet_update", download)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_parakeet_update", download)
     w._on_update_parakeet_clicked(None)
     assert w.restarts == [True] and not w.parakeet_update_row.get_visible()
 
 
 def test_a_failed_update_says_so_and_changes_nothing(prefs_row, monkeypatch):
     w, need = prefs_row
-    monkeypatch.setattr("tuxtalk.model_helper.download_parakeet_update", lambda d, p: None)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_parakeet_update", lambda d, p: None)
     w._update_parakeet_row("parakeet-v3")
     w._on_update_parakeet_clicked(None)
     assert w.messages == ["The download did not finish"] and w.restarts == []

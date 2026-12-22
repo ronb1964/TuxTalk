@@ -133,7 +133,7 @@ def _credits(content):
     # CC-BY-4.0 requires crediting NVIDIA for the Parakeet model. The AI
     # cleanup engine and model are downloaded from their own projects, not
     # shipped, but credit them here too.
-    from tuxtalk.parakeet_engine import PARAKEET_ATTRIBUTION
+    from tuxtalk.engines.parakeet_engine import PARAKEET_ATTRIBUTION
     credit_label = Gtk.Label()
     credit_label.set_markup(
         f'<span size="small">{PARAKEET_ATTRIBUTION}\n'

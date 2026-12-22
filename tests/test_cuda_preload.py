@@ -5,7 +5,7 @@ import ctypes
 
 import pytest
 
-from tuxtalk import cuda_preload
+from tuxtalk.engines import cuda_preload
 
 
 @pytest.fixture

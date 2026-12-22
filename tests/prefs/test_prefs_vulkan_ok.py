@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 
 def test_a_vulkan_model_download_reports_success(monkeypatch):
-    from tuxtalk import vulkan_setup_dialogs
+    from tuxtalk.engines import vulkan_setup_dialogs
     from tuxtalk.prefs.speech import SpeechSection
     downloads = []
     monkeypatch.setattr(vulkan_setup_dialogs, "ensure_files",

@@ -51,7 +51,7 @@ def engine_check(monkeypatch):
     """System check's graphics engine row, on a computer where build 1 is
     what's installed; returns the window, whose config the test sets."""
     from gi.repository import Gtk
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     w = _window()
     w.engine_update_label, w.engine_update_button = Gtk.Label(), Gtk.Button()
     w.win = SimpleNamespace(vulkan_offered=lambda: True)
@@ -65,7 +65,7 @@ def test_an_older_graphics_engine_is_offered_with_its_security_fix(engine_check,
     other accounts on the computer, still runs: with update checks on, the
     service's download failed (offline), and System check said all was set
     up."""
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     w = engine_check
     SystemCheck._check_engine_update(w)
     assert w.engine_update_button.get_visible() and "security" in w.engine_update_label.get_text()
@@ -88,7 +88,7 @@ def test_the_engine_update_isnt_offered_where_the_old_server_never_runs(engine_c
 
 
 def test_the_engine_waits_for_this_build_only_while_an_earlier_one_runs(tmp_path, monkeypatch):
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "_engines_root", lambda: str(tmp_path))
     monkeypatch.setattr(whisper_vulkan, "_can_run",
                         lambda folder, model=None: whisper_vulkan.ENGINE_VERSION + "/" in folder)
@@ -99,7 +99,7 @@ def test_the_engine_waits_for_this_build_only_while_an_earlier_one_runs(tmp_path
 def test_a_new_engine_versions_first_build_isnt_offered_as_an_update(tmp_path, monkeypatch):
     """A new whisper.cpp version starts again at build 1, whose folder is
     then this build's own: System check offered its update forever."""
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "ENGINE_BUILD", 1)
     monkeypatch.setattr(whisper_vulkan, "_engines_root", lambda: str(tmp_path))
     monkeypatch.setattr(whisper_vulkan, "_can_run", lambda folder, model=None: True)
@@ -107,7 +107,7 @@ def test_a_new_engine_versions_first_build_isnt_offered_as_an_update(tmp_path, m
 
 
 def test_a_build_after_the_security_fix_isnt_called_a_security_update(tmp_path, monkeypatch):
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "_engines_root", lambda: str(tmp_path))
     monkeypatch.setattr(whisper_vulkan, "_can_run",
                         lambda folder, model=None: "-b2/" in folder)
@@ -120,7 +120,8 @@ def test_a_download_that_lost_the_race_leaves_the_earlier_build(tmp_path, monkey
     that finished second took the new build for the earlier one and deleted
     build 1, which the service had chosen and was about to start."""
     import contextlib
-    from tuxtalk import download_utils, engine_process, whisper_vulkan
+    from tuxtalk import download_utils, engine_process
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "_engines_root", lambda: str(tmp_path))
     asked = []          # not there when the download starts; there by its install
     monkeypatch.setattr(whisper_vulkan, "_can_run",

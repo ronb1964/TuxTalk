@@ -32,7 +32,7 @@ def _vulkan_speed_check_first_run(model):
     Preferences does.
     """
     try:
-        from tuxtalk import vulkan_setup_dialogs
+        from tuxtalk.engines import vulkan_setup_dialogs
         return vulkan_setup_dialogs.run_speed_check(None, model)
     except Exception as e:
         logger.warning(f"First-run speed check failed, using the processor: {e}")
@@ -44,7 +44,7 @@ def _download_vulkan_model_first_run(model):
     Preferences does: (both here now, cancelled). An error counts as a
     failed download, so setup goes on on the processor."""
     try:
-        from tuxtalk import vulkan_setup_dialogs
+        from tuxtalk.engines import vulkan_setup_dialogs
         return vulkan_setup_dialogs.fetch_files(None, model)
     except Exception as e:
         logger.warning(f"Vulkan model download failed: {e}")
@@ -55,7 +55,7 @@ def _download_processor_model(model):
     """Download *model* for the processor, as Preferences does, without
     loading it: the dictation service loads it when it starts. (Here now,
     cancelled.)"""
-    from tuxtalk.model_helper import download_model_files
+    from tuxtalk.engines.model_helper import download_model_files
     return download_model_files(None, model)
 
 
@@ -64,7 +64,7 @@ def _processor_model(model, cfg):
     needs a graphics card (the card greys it out without one), so it becomes
     what the card recommends there for the languages *cfg*, the settings
     _save_choice saved, dictates in: Whisper Small."""
-    from tuxtalk import language_limit, recommend
+    from tuxtalk.engines import language_limit, recommend
     return recommend.recommend(language_limit.dictated(cfg), recommend.Hardware(None),
                                model=model).model
 
@@ -72,7 +72,7 @@ def _processor_model(model, cfg):
 def _ask_retry_download(model):
     """After a failed first-run download: True to try *model* again, False
     to use a smaller model."""
-    from tuxtalk.recommend import model_title
+    from tuxtalk.engines.recommend import model_title
     answer = show_message(
         None, Gtk.MessageType.QUESTION,
         tr("Try downloading {model} again?").format(model=model_title(model)),
@@ -86,7 +86,7 @@ def _ask_retry_download(model):
 
 def _tell_using_smaller_model(chosen, used):
     """Say that setup fell back from *chosen* to *used*, and how to go back."""
-    from tuxtalk.recommend import model_title
+    from tuxtalk.engines.recommend import model_title
     show_message(None,
                  Gtk.MessageType.INFO,
                  tr("Using {model} for now").format(model=model_title(used)),
@@ -134,7 +134,7 @@ def _set_up_graphics(model):
     ready when *model* runs on the graphics card; otherwise setup goes on on
     the processor, with the model for it (_processor_model) saved, and
     cancelled says the user cancelled the graphics download."""
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     from tuxtalk.config import load_config
     cfg = load_config()
     if cfg.device.lower() != "vulkan":
@@ -179,7 +179,7 @@ def _after_failed_download(model):
     """The download failed, and its window said why. The user may try it
     again; otherwise use a smaller model that is already downloaded, or try
     ONE smaller download, and say so. True when a model is ready."""
-    from tuxtalk.model_helper import is_model_cached_fast
+    from tuxtalk.engines.model_helper import is_model_cached_fast
     logger.warning(f"Model download failed for {model}")
     downloaded, cancelled = _retry(model)
     if downloaded or cancelled:
@@ -209,7 +209,7 @@ def _emergency_tiny():
     """After an unexpected error, make sure SOME model works: Tiny on the
     processor, the device with it: the processor copy is the one fetched
     and loaded here, the least that can go wrong. True when it is there."""
-    from tuxtalk.model_helper import is_model_cached_fast
+    from tuxtalk.engines.model_helper import is_model_cached_fast
     try:
         if not is_model_cached_fast("tiny"):
             logger.info("Downloading tiny model as emergency fallback...")
@@ -234,7 +234,7 @@ def _apply_first_run_setup(result):
     doesn't work out it falls back to the processor. CUDA is never fetched
     here (it lives in Preferences).
     """
-    from tuxtalk.model_helper import is_model_cached_fast
+    from tuxtalk.engines.model_helper import is_model_cached_fast
     _save_choice(result)
     model = result["model"]
     logger.info(f"Setting up {model} on {result['device']}")

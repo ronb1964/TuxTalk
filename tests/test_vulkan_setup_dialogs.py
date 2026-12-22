@@ -1,7 +1,7 @@
 """The Vulkan setup questions name the model the way the menus do."""
 import pytest
 
-from tuxtalk import vulkan_setup_dialogs as vsd
+from tuxtalk.engines import vulkan_setup_dialogs as vsd
 
 
 def test_the_light_or_full_question_names_large_v3_as_the_menus_do(message_boxes):

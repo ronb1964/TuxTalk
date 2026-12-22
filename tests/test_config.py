@@ -166,7 +166,7 @@ def test_merge_changed_keys_adds_new_keys():
 def test_model_cache_check_fast_unknown_model():
     """Lightweight cache check must not load model weights and must return
     False for unknown models (used on every Apply/OK click in prefs)."""
-    from tuxtalk.model_helper import is_model_cached_fast
+    from tuxtalk.engines.model_helper import is_model_cached_fast
     assert is_model_cached_fast("no-such-model") is False
 
 
@@ -181,8 +181,8 @@ def test_parakeet_is_the_default_model():
 
 def test_first_run_and_preferences_recommend_parakeet(prefs_window):
     """Parakeet, not Small, is the recommended model in Preferences; first
-    run recommends through recommend.py (the welcome card)."""
-    from tuxtalk import recommend
+    run recommends through engines/recommend.py (the welcome card)."""
+    from tuxtalk.engines import recommend
     assert recommend.recommend(["en"], recommend.Hardware(None)).model == "parakeet-v3"
     labels = {row[0]: row[1] for row in prefs_window().dictation_tab.speech.model_combo.get_model()}
     assert "recommended" in labels["parakeet-v3"]
@@ -257,7 +257,7 @@ def test_a_model_name_written_in_capitals_is_read_as_meant(written, read):
 def test_every_model_a_config_may_hold_can_be_found_and_downloaded():
     from tuxtalk.settings_schema import VALID_MODELS
     from tuxtalk.model_download import MODEL_REPOS
-    from tuxtalk.parakeet_engine import is_parakeet
+    from tuxtalk.engines.parakeet_engine import is_parakeet
     assert {m for m in VALID_MODELS if not is_parakeet(m)} == set(MODEL_REPOS)
 
 

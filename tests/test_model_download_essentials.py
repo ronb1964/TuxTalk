@@ -77,7 +77,8 @@ def test_an_essential_file_in_a_subdirectory_still_counts():
 def test_a_cached_model_without_an_essential_file_isnt_taken_as_downloaded(
         tmp_path, monkeypatch, missing):
     """Preferences would offer the model as ready, and loading it would fail."""
-    from tuxtalk import download_utils, model_helper
+    from tuxtalk import download_utils
+    from tuxtalk.engines import model_helper
     for name in ("model.bin", "config.json", "tokenizer.json", "vocabulary.txt"):
         (tmp_path / name).write_text("x")
     monkeypatch.setattr(download_utils, "cached_hub_snapshot", lambda repo: str(tmp_path))
@@ -187,7 +188,7 @@ def test_a_model_that_looked_downloaded_but_wont_load_is_fetched_afresh(monkeypa
     """Damaged files in the cache: the download "again" found them cached,
     fetched nothing, and the model failed to load again."""
     import huggingface_hub
-    from tuxtalk import model_helper as M
+    from tuxtalk.engines import model_helper as M
     fetched, loads = [], []
 
     def load(name, device="cpu", compute_type="int8", device_index=0):

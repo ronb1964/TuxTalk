@@ -6,7 +6,7 @@ backends run each pass is service_tick.py's."""
 import os
 
 # Before any engine loads: makes TuxTalk's CUDA download findable.
-from .cuda_preload import preload_cuda_libraries
+from tuxtalk.engines.cuda_preload import preload_cuda_libraries
 preload_cuda_libraries()
 
 import signal
@@ -338,7 +338,7 @@ def _load_model(cfg, gtk_ok: bool) -> None:
     """Load the speech model. One still to be downloaded is downloaded on
     GTK's thread, which its windows need; one already downloaded (the
     normal case) loads here, while GTK's loop answers D-Bus meanwhile."""
-    from .model_helper import is_model_cached_fast
+    from tuxtalk.engines.model_helper import is_model_cached_fast
     if gtk_ok and not is_model_cached_fast(cfg.model):
         engine.model = gtk_loop.call(engine.build_or_exit, cfg)
     else:

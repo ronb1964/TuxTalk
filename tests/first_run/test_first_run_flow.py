@@ -19,7 +19,7 @@ def env(monkeypatch):
     monkeypatch.setattr(fr, "_download_vulkan_model_first_run",
                         lambda m: calls.append(("vk", m)) or (True, False))
     monkeypatch.setattr(fr, "_vulkan_speed_check_first_run", lambda m: calls.append(("speed", m)) or True)
-    monkeypatch.setattr("tuxtalk.model_helper.is_model_cached_fast", lambda m: False)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: False)
     monkeypatch.setattr(fr, "_download_processor_model",
                         lambda m: calls.append(("cpu", m)) or (True, False))
     monkeypatch.setattr(fr, "_ask_retry_download", lambda m: False)
@@ -77,7 +77,7 @@ def store(settings, monkeypatch):
     download and question faked."""
     saved, calls = settings, []
     monkeypatch.setattr(fr, "_download_vulkan_model_first_run", lambda m: (True, False))
-    monkeypatch.setattr("tuxtalk.model_helper.is_model_cached_fast", lambda m: False)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: False)
     monkeypatch.setattr(fr, "_download_processor_model",
                         lambda m: calls.append(m) or (True, False))
     monkeypatch.setattr(fr, "_ask_retry_download", lambda m: False)
@@ -175,7 +175,7 @@ def test_a_failed_first_run_download_tries_one_smaller_model(store, monkeypatch)
 
 def test_a_failed_download_uses_an_already_downloaded_smaller_model(store, monkeypatch):
     saved, calls = store
-    monkeypatch.setattr("tuxtalk.model_helper.is_model_cached_fast", lambda m: m == "tiny")
+    monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: m == "tiny")
     monkeypatch.setattr(fr, "_download_processor_model",
                         lambda m: calls.append(m) or (False, False))
     fr._apply_first_run_setup({"model": "parakeet-v3", "device": "cpu", "dictation_language": "en"})
@@ -190,7 +190,7 @@ def test_the_emergency_fallback_also_moves_to_the_processor(store, monkeypatch):
         raise RuntimeError("engine check failed")
 
     monkeypatch.setattr(fr, "_download_vulkan_model_first_run", broken)
-    monkeypatch.setattr("tuxtalk.model_helper.is_model_cached_fast", lambda m: m == "tiny")
+    monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: m == "tiny")
     fr._apply_first_run_setup({"model": "parakeet-v3", "device": "vulkan", "dictation_language": "en"})
     assert (saved["model"], saved["device"]) == ("tiny", "cpu")
 
@@ -224,7 +224,8 @@ def hugging_face(monkeypatch):
     """Whisper Small's files on a fake Hugging Face, through the real
     download code: the files fetched, by name. Nothing may load the model."""
     import huggingface_hub
-    from tuxtalk import download_progress_dialog, download_utils, model_helper
+    from tuxtalk import download_progress_dialog, download_utils
+    from tuxtalk.engines import model_helper
     fetched = []
 
     def loaded(*args, **kwargs):

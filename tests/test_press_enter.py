@@ -166,7 +166,7 @@ def test_english_heard_with_german_or_french_commands_holds_a_cut_off_send(monke
                                                                            commands):
     """German's and French's lists leave out "an" for their own sentences
     ("Ich rufe dich an."), and an English message cut off on it was sent."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(live, "press_enter_after", True)
     monkeypatch.setattr(live, "command_language", commands)
     events = _dictate(monkeypatch, Heard("Please send me an", "en"),

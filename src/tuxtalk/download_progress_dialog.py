@@ -453,7 +453,7 @@ def show_cuda_download_dialog(parent=None, on_success_callback=None):
     refresh Preferences. Returns True on success, False on failure and None
     if the user cancelled.
     """
-    from tuxtalk import cuda_download
+    from tuxtalk.engines import cuda_download
     task = DownloadTask(CUDA_TASK, f"~{cuda_download.DOWNLOAD_SIZE_TEXT}",
                         cuda_download.download_cuda_libraries)
     result = run_downloads(parent, tr("Downloading CUDA Libraries"),
@@ -506,7 +506,7 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
     if title is None and cuda and model:
         title = tr("Downloading {model} and CUDA").format(model=model)
     if description is None and cuda and model:
-        from tuxtalk.cuda_download import DOWNLOAD_SIZE_TEXT as cuda_size
+        from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as cuda_size
         from tuxtalk.model_download import MODEL_DISPLAY_SIZES
         model_size = MODEL_DISPLAY_SIZES.get(model, "~3 GB")
         description = tr(
@@ -521,7 +521,7 @@ def show_unified_download_dialog(cuda=False, extension=False, model=None, parent
     dialog = UnifiedDownloadDialog(parent=parent, title=title, description=description)
 
     if cuda:
-        from tuxtalk import cuda_download
+        from tuxtalk.engines import cuda_download
         task = DownloadTask(
             name=CUDA_TASK,
             size_text=f"~{cuda_download.DOWNLOAD_SIZE_TEXT}",

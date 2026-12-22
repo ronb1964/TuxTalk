@@ -9,7 +9,7 @@ import types
 import pytest
 
 from tuxtalk.tray.dbus_service import TuxTalkDBusService
-from tuxtalk.recommend import engine_status
+from tuxtalk.engines.recommend import engine_status
 from tuxtalk.tray.presets import preset_notice
 from tuxtalk import engine
 
@@ -44,7 +44,7 @@ def test_gpu_preset_says_which_engine():
 @pytest.fixture
 def svc(monkeypatch):
     # Parakeet's Vulkan files "downloaded", so the setting alone says vulkan.
-    monkeypatch.setattr("tuxtalk.whisper_vulkan.is_installed", lambda m: True)
+    monkeypatch.setattr("tuxtalk.engines.whisper_vulkan.is_installed", lambda m: True)
     s = TuxTalkDBusService.__new__(TuxTalkDBusService)    # no real bus
     s.app = types.SimpleNamespace(config=types.SimpleNamespace(model="parakeet-v3", device="vulkan"))
     s.running_engine = None
@@ -74,7 +74,8 @@ def test_a_stopped_service_falls_back_to_the_settings(svc):
 def loads(monkeypatch):
     """The service's model loading with every engine faked; returns the
     engine the service then says is running."""
-    from tuxtalk import config, cuda_helper, model_helper, parakeet_gpu, whisper_vulkan
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, model_helper, parakeet_gpu, whisper_vulkan
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: None)
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda m: True)
@@ -113,7 +114,8 @@ def test_parakeet_with_cuda_saved_is_loaded_as_on_the_processor(monkeypatch):
     """Parakeet runs on the processor whatever the saved device: a load that
     fails after its download is the model fallback's to answer. Asked for
     "cuda", the loader raised it as CUDA's, which stopped the service."""
-    from tuxtalk import config, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import model_helper
     asked = []
     monkeypatch.setattr(model_helper, "download_model_with_progress",
                         lambda name, device, **k: asked.append(device) or "model")
@@ -122,7 +124,8 @@ def test_parakeet_with_cuda_saved_is_loaded_as_on_the_processor(monkeypatch):
 
 
 def test_whisper_on_cuda_loads_on_the_card_picked_in_preferences(monkeypatch):
-    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
@@ -151,7 +154,8 @@ def test_a_cuda_load_that_fails_says_which_card_was_picked(monkeypatch, picked, 
     """A picked card that fails to load is named, with the advice that
     another card or Automatic can be chosen. A saved card CUDA wasn't
     pointed at isn't the one that failed."""
-    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", (picked, 1) if found_at_start else None)
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
@@ -176,7 +180,8 @@ def cuda_fails_with(monkeypatch):
     """Loads large-v3 on CUDA from a saved config that asks for CUDA, the
     load failing with the error given; returns the notice shown and the
     device saved afterwards."""
-    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", None)
     monkeypatch.setattr(engine, "_running_engine", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
@@ -246,7 +251,8 @@ def test_out_of_memory_on_the_processor_too_tries_a_smaller_model(monkeypatch):
     """The card full, and the processor fallback out of memory as well:
     build_or_exit's fallback to a smaller downloaded model, not a stopped
     service, and never to Large-v3, nearer in quality but bigger still."""
-    from tuxtalk import config, cuda_helper, cuda_preload, model_helper
+    from tuxtalk import config
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper
     monkeypatch.setattr(cuda_preload, "picked_card", None)
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
@@ -306,7 +312,7 @@ def test_the_tray_is_told_what_was_loaded(monkeypatch):
 ])
 def test_the_menus_say_what_runs_in_one_line(cfg_model, cfg_device, running, expected):
     """"Active Model" and "Device" were two lines; one sentence says both."""
-    from tuxtalk.recommend import engine_line
+    from tuxtalk.engines.recommend import engine_line
     assert engine_line(cfg_model, cfg_device, running) == expected
 
 

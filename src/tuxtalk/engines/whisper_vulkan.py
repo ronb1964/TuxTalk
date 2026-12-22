@@ -17,7 +17,7 @@ is a separate file from the faster-whisper one.
 whisper.cpp 1.9.4 also runs Parakeet (libparakeet), so the same engine runs
 Parakeet on the graphics chip: 0.17 s instead of 2.15 s for 66 s of speech on
 an RTX 4070 Super. That runs as its own helper process,
-parakeet_gpu.py, because whisper-server only serves Whisper models.
+engines/parakeet_gpu.py, because whisper-server only serves Whisper models.
 
 At run time it is a whisper-server process, started and watched the same way
 as the AI engine (ai/server.py, engine_process.py): it dies with the dictation
@@ -43,9 +43,10 @@ import wave
 
 import numpy as np
 
-from . import engine_process, graphics_cards, model_download, parakeet_ultra
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk import engine_process, model_download
+from . import graphics_cards, parakeet_ultra
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, is_parakeet
 from .processor_cores import physical_cores
 
@@ -89,7 +90,7 @@ MODEL_FILES = {
     "medium": ("ggml-medium-q5_0.bin", "539 MB"),
     "large-v3": ("ggml-large-v3-q5_0.bin", "1.1 GB"),
     # The original v3, which earlier TuxTalks downloaded: still used where
-    # it's on disk and Parakeet Ultra isn't (parakeet_ultra.py, same size).
+    # it's on disk and Parakeet Ultra isn't (engines/parakeet_ultra.py, same size).
     PARAKEET_MODEL: ("ggml-parakeet-tdt-0.6b-v3-q8_0.bin", "669 MB"),
 }
 # Models not hosted in whisper.cpp's own repo.
@@ -154,7 +155,7 @@ def _build_folder(build=None):
 
 
 def _engines_root():
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), "whisper-vulkan")
 
 
@@ -226,7 +227,7 @@ def model_path(model_name):
         ultra = parakeet_ultra.gpu_file()
         if ultra is not None:
             return ultra
-    from .download_utils import cached_hub_file
+    from tuxtalk.download_utils import cached_hub_file
     return cached_hub_file(model_repo(model_name), MODEL_FILES[model_name][0])
 
 
@@ -242,9 +243,9 @@ def make_engine_download_func(model_name=None):
         """Fetch, check and unpack the Vulkan engine into its folder, reporting
         progress; True once it's there. Another download finishing first is
         fine."""
-        from .download_utils import (download_area, download_file, install_turn,
-                                     recover_cut_off_swaps, replace_folder,
-                                     restore_cut_off_swap, space_problem, unpack_tar)
+        from tuxtalk.download_utils import (download_area, download_file, install_turn,
+                                            recover_cut_off_swaps, replace_folder,
+                                            restore_cut_off_swap, space_problem, unpack_tar)
         parent = os.path.dirname(_engine_dir())
         recover_cut_off_swaps(parent, (ENGINE_NAME,), "vulkan-engine",
                               tr("the graphics engine"))
@@ -324,7 +325,7 @@ def update_in_background():
                    and time.monotonic() - _update_failed_at < UPDATE_RETRY_S)
         if _update_running or waiting or engine_dir() == _engine_dir():
             return None
-        from .config import load_config
+        from tuxtalk.config import load_config
         if not load_config().auto_check_updates:
             _update_failed_at = time.monotonic()
             logger.info(f"Graphics engine build {ENGINE_BUILD} not downloaded: checking for "
@@ -351,7 +352,7 @@ def _update():
 def _download_update() -> bool:
     """Download this build; True once it's in place. Whatever went wrong is
     logged."""
-    from .download_utils import failure_reason
+    from tuxtalk.download_utils import failure_reason
     reports = []
     logger.info(f"Updating the graphics engine to build {ENGINE_BUILD}")
     try:
@@ -700,7 +701,7 @@ class VulkanWhisperModel:
         Whisper heard it in). *prompt*
         is Your Words (word_spelling.prompt), to steer Whisper's spelling.
 
-        *limit_to* holds auto-detect to those languages (language_limit.py):
+        *limit_to* holds auto-detect to those languages (engines/language_limit.py):
         a dictation Whisper hears in another language is run again in the
         likeliest one on the list."""
         wav = wav_bytes(audio_f32)

@@ -1,7 +1,8 @@
 """Performance presets: Recommended, Lightest and Battery saver for this
 computer, and applying one (with the Vulkan setup and downloads it needs), a
 mixin of tray.DictationTray. The menu's radio items are tray/menu.py's."""
-from tuxtalk import config, language_limit, recommend
+from tuxtalk import config
+from tuxtalk.engines import language_limit, recommend
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 
@@ -14,7 +15,7 @@ def preset_notice(model, device, gpu_offered):
     It says where the model really runs and, if that's the processor on a
     computer with a usable graphics chip, how to move it there.
     """
-    from tuxtalk.recommend import engine_line, engine_status
+    from tuxtalk.engines.recommend import engine_line, engine_status
     text = f"{engine_line(model, device)}."
     if engine_status(model, device)[1].startswith("CPU") and gpu_offered:
         text += " " + tr("To use your graphics card, set the Device to Vulkan in Preferences.")
@@ -25,7 +26,7 @@ def _gpu_offered():
     """Whether this computer is offered the graphics chip (Vulkan), for the
     preset's notice; False when that can't be told."""
     try:
-        from tuxtalk import whisper_vulkan
+        from tuxtalk.engines import whisper_vulkan
         return whisper_vulkan.is_offered()
     except Exception as e:
         logger.info(f"Couldn't tell whether the graphics chip is offered: {e}")
@@ -34,7 +35,7 @@ def _gpu_offered():
 
 def current_presets():
     """The Performance presets for this computer and the languages dictated
-    in (recommend.py)."""
+    in (engines/recommend.py)."""
     from tuxtalk.config import load_config
     cfg = load_config()
     return recommend.presets(language_limit.dictated(cfg), recommend.detect_hardware(cfg))
@@ -115,10 +116,10 @@ class Presets:
         processor's when the graphics chip lost the speed check. None when the
         Vulkan setup or a download was cancelled or failed."""
         from tuxtalk.config import load_config
-        from tuxtalk.model_helper import download_model_files, is_model_cached_fast
+        from tuxtalk.engines.model_helper import download_model_files, is_model_cached_fast
         model, device = preset.model, preset.device
         if device == "vulkan":
-            from tuxtalk.vulkan_setup_dialogs import ensure_files, run_speed_check
+            from tuxtalk.engines.vulkan_setup_dialogs import ensure_files, run_speed_check
             if not ensure_files(None, model, confirm=True):
                 return None
             if not run_speed_check(None, model):

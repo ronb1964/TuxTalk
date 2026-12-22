@@ -1,13 +1,13 @@
-"""Preferences' "What works with what?" window tells the truth (recommend.py).
+"""Preferences' "What works with what?" window tells the truth (engines/recommend.py).
 
 With Parakeet, Whisper, CPU, Vulkan and CUDA there are too many choices to know
 which work together without it.
 """
 import pytest
 
-from tuxtalk import recommend as r
-from tuxtalk import whisper_vulkan as wv
-from tuxtalk.parakeet_engine import PARAKEET_MODEL
+from tuxtalk.engines import recommend as r
+from tuxtalk.engines import whisper_vulkan as wv
+from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
 from tuxtalk.settings_schema import VALID_MODELS
 
 

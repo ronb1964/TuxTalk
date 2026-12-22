@@ -19,7 +19,7 @@ _TUXTALK_VARIABLES = (
     "HF_HUB_DISABLE_XET", "DEV_MODE",
     "VIRTUAL_ENV", "VIRTUAL_ENV_PROMPT",
 )
-# cuda_preload.py sets CUDA_VISIBLE_DEVICES='' and this beside it, so that a
+# engines/cuda_preload.py sets CUDA_VISIBLE_DEVICES='' and this beside it, so that a
 # value the user set themselves is told apart from TuxTalk's.
 CUDA_HIDDEN_BY_TUXTALK = "TUXTALK_SET_CUDA_VISIBLE_DEVICES"
 # The CUDA_VISIBLE_DEVICES the user had set when TuxTalk hid the cards, put

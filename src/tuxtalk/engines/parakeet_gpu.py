@@ -3,7 +3,7 @@ Parakeet on the graphics chip, through the Vulkan engine.
 
 Used when the device is "Vulkan (any GPU)" and the model is Parakeet. On an
 RTX 4070 Super it transcribed 66 s of speech in 0.17 s, against 2.15 s for the
-processor engine (parakeet_engine.py), with no loss of accuracy.
+processor engine (engines/parakeet_engine.py), with no loss of accuracy.
 
 whisper.cpp has no Parakeet server, so the model runs in a helper process of
 TuxTalk's own (parakeet_gpu_worker.py) that the dictation service starts and
@@ -27,12 +27,12 @@ import time
 
 import numpy as np
 
-from . import engine_process
+from tuxtalk import engine_process
 from tuxtalk.audio.pieces import cut_points
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 from .parakeet_engine import PARAKEET_MODEL, keep_to, load_parakeet_model, steer
-from .parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
+from tuxtalk.parakeet_gpu_worker import WARM_UP_SECONDS, encode_hold, encode_request, encode_words
 from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)

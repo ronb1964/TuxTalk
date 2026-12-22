@@ -1,4 +1,4 @@
-"""Your Words for Parakeet (parakeet_bias.py): a word is written whole where
+"""Your Words for Parakeet (engines/parakeet_bias.py): a word is written whole where
 the audio fits it, and ordinary speech is left alone.
 
 Measured on Parakeet v3 (int8, processor) with synthetic speech, Oct 17 2026:
@@ -10,7 +10,7 @@ as without it. These tests pin the rules with a scripted decoder.
 import numpy as np
 import pytest
 
-from tuxtalk import parakeet_bias as pb
+from tuxtalk.engines import parakeet_bias as pb
 from tuxtalk import live_settings as live
 from tuxtalk import engine
 
@@ -122,7 +122,7 @@ def test_word_variants_and_spelling():
 
 
 def test_parakeet_model_switches_the_decoder_with_the_word_list():
-    from tuxtalk import parakeet_engine
+    from tuxtalk.engines import parakeet_engine
 
     asr = FakeAsr(tuck_talk(2, 3))
     plain = object()
@@ -141,7 +141,7 @@ def test_parakeet_model_switches_the_decoder_with_the_word_list():
 
 def test_a_broken_onnx_asr_keeps_the_plain_decoder():
     """A future onnx-asr without these internals must not break dictation."""
-    from tuxtalk import parakeet_engine
+    from tuxtalk.engines import parakeet_engine
 
     class Odd:
         """An onnx-asr recognizer with no vocabulary to steer by."""
@@ -154,7 +154,7 @@ def test_a_broken_onnx_asr_keeps_the_plain_decoder():
 
 
 def test_gpu_model_passes_words_to_its_processor_fallback():
-    from tuxtalk import parakeet_gpu
+    from tuxtalk.engines import parakeet_gpu
 
     got = []
     gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
@@ -168,7 +168,7 @@ def test_gpu_model_passes_words_to_its_processor_fallback():
 
 @pytest.mark.parametrize("raw", ["git status", "Hello there."])
 def test_dictation_hands_parakeet_the_word_list(monkeypatch, raw):
-    from tuxtalk import parakeet_engine
+    from tuxtalk.engines import parakeet_engine
 
     seen = []
 

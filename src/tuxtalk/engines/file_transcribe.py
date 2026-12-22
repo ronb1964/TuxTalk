@@ -30,11 +30,12 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import custom_words, language_limit, whisper_vulkan
+from tuxtalk import custom_words
+from . import language_limit, whisper_vulkan
 from tuxtalk.text import word_spelling
 from tuxtalk.audio.pieces import cut_points
-from .i18n import tr
-from .logger import setup_logger
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -187,7 +188,7 @@ class FileEngine:
                                          limit_to=self.limit_to)
             heard = text.language
         else:
-            from .engine import REPETITION_GUARD
+            from tuxtalk.engine import REPETITION_GUARD
             options = dict(beam_size=5, vad_filter=False, **REPETITION_GUARD,
                            hotwords=word_spelling.prompt(self.words))
             segments, info = language_limit.whisper_held_to(

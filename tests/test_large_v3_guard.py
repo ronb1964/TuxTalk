@@ -18,12 +18,12 @@ def _cfg(device):
 @pytest.fixture(autouse=True)
 def speech_library_with_cuda(monkeypatch):
     """The speech library is built with CUDA, whatever this computer's is."""
-    monkeypatch.setattr("tuxtalk.cuda_helper.ctranslate2_has_cuda", lambda: True)
+    monkeypatch.setattr("tuxtalk.engines.cuda_helper.ctranslate2_has_cuda", lambda: True)
 
 
 @pytest.fixture
 def no_cuda(monkeypatch):
-    monkeypatch.setattr("tuxtalk.cuda_helper.has_cuda_libraries", lambda: False)
+    monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_cuda_libraries", lambda: False)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: None)
 
 
@@ -41,7 +41,7 @@ def test_without_cuda_libraries_it_still_falls_back(no_cuda, device):
 
 
 def test_with_cuda_libraries_nothing_changes(monkeypatch):
-    monkeypatch.setattr("tuxtalk.cuda_helper.has_cuda_libraries", lambda: True)
+    monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_cuda_libraries", lambda: True)
     cfg = _cfg("cuda")
     engine.guard_large_v3_without_cuda(cfg)
     assert cfg.model == "large-v3"
@@ -58,16 +58,16 @@ def test_a_system_wide_cuda_install_keeps_large_v3(monkeypatch):
     on Arch). Checking only TuxTalk's own download would silently give those
     users medium, and could ask them to download it."""
     asked = []      # noted, not raised: the guard catches every error
-    monkeypatch.setattr("tuxtalk.cuda_helper.has_own_cuda_download",
+    monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_own_cuda_download",
                         lambda: asked.append(True) or False)
-    monkeypatch.setattr("tuxtalk.cuda_helper.has_cuda_libraries", lambda: True)
+    monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_cuda_libraries", lambda: True)
     cfg = _cfg("cuda")
     engine.guard_large_v3_without_cuda(cfg)
     assert cfg.model == "large-v3" and asked == [], "asked only about TuxTalk's own download"
 
 
 def test_the_swap_is_told_to_the_user(monkeypatch):
-    monkeypatch.setattr("tuxtalk.cuda_helper.has_cuda_libraries", lambda: False)
+    monkeypatch.setattr("tuxtalk.engines.cuda_helper.has_cuda_libraries", lambda: False)
     notes = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda title, body: notes.append(f"{title}\n{body}"))
     engine.guard_large_v3_without_cuda(_cfg("cuda"))

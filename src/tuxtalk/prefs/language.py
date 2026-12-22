@@ -14,7 +14,7 @@ from gi.repository import Gtk
 
 from tuxtalk import languages
 from tuxtalk.i18n import tr
-from tuxtalk.parakeet_engine import is_parakeet
+from tuxtalk.engines.parakeet_engine import is_parakeet
 from .tab import Tab, dropdown, setting, tip_label
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
 from tuxtalk.ui_style import WARNING_AMBER
@@ -55,7 +55,7 @@ def several_languages_label(setting):
     picked (one is kept after picking it alone, for the window to tick next
     time: named, it would read as a second entry for that language). Once
     picked, the Change… button beside it opens the list."""
-    from tuxtalk import language_limit
+    from tuxtalk.engines import language_limit
     codes = language_limit.parse(setting)
     if len(codes) < 2:
         return tr("Two or more languages…")
@@ -65,7 +65,7 @@ def several_languages_label(setting):
 def language_summary(config):
     """The language part of the setup line: "English", "English and
     Spanish", or "detects the language"."""
-    from tuxtalk import language_limit
+    from tuxtalk.engines import language_limit
     choice = language_choice(config)
     if choice == "auto":
         return tr("detects the language")
@@ -181,7 +181,7 @@ class LanguageRow(Tab):
         choice is made (OK), False when cancelled. One language ticked is the
         same as choosing it, and none is Detect automatically, so the dropdown
         then shows that instead."""
-        from tuxtalk import language_limit
+        from tuxtalk.engines import language_limit
         codes = self._ask_languages(
             set(language_limit.parse(self.config.get("auto_languages", ""))))
         if codes is None:
@@ -217,7 +217,7 @@ class LanguageRow(Tab):
     def _ask_languages(self, chosen):
         """The Two or More Languages window, with *chosen* ticked: the codes
         ticked at OK, or None when cancelled."""
-        from tuxtalk import language_limit
+        from tuxtalk.engines import language_limit
         dialog = Gtk.Dialog(title=tr("Two or More Languages"), transient_for=self.window,
                             modal=True)
         dialog.add_button(tr("Cancel"), Gtk.ResponseType.CANCEL)

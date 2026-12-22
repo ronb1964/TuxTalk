@@ -14,8 +14,8 @@ import os
 import re
 import time
 
-from .file_transcribe import Piece
-from .language_limit import Heard, offered_code
+from tuxtalk.engines.file_transcribe import Piece
+from tuxtalk.engines.language_limit import Heard, offered_code
 from .logger import setup_logger
 
 logger = setup_logger(__name__)

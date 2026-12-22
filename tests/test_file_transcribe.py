@@ -1,4 +1,4 @@
-"""Transcribe a File (file_transcribe.py; the window is transcribe_window.py).
+"""Transcribe a File (engines/file_transcribe.py; the window is transcribe_window.py).
 
 The file is cut into pieces at quiet moments, pieces nobody talks in are
 skipped, and the rest come out as paragraphs or as SRT subtitles.
@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from tuxtalk import config
-from tuxtalk import file_transcribe as ft
+from tuxtalk.engines import file_transcribe as ft
 
 SR = ft.SAMPLE_RATE
 
@@ -321,7 +321,7 @@ def test_whisper_on_a_file_has_dictations_guard_against_repeating_itself():
 
 
 def test_a_model_that_is_not_downloaded_says_so(monkeypatch):
-    from tuxtalk import model_helper, whisper_vulkan
+    from tuxtalk.engines import model_helper, whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda name: False)
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda name: False)
     with pytest.raises(ft.NotDownloaded, match="Whisper Small"):
@@ -329,7 +329,7 @@ def test_a_model_that_is_not_downloaded_says_so(monkeypatch):
 
 
 def test_files_are_transcribed_on_the_card_picked_in_preferences(monkeypatch):
-    from tuxtalk import cuda_helper, cuda_preload, model_helper, whisper_vulkan
+    from tuxtalk.engines import cuda_helper, cuda_preload, model_helper, whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "is_installed", lambda name: True)
     monkeypatch.setattr(whisper_vulkan, "find_device",
                         lambda wanted="": {"AMD Radeon RX 7900 XTX": 1}.get(wanted, 0))
@@ -484,7 +484,7 @@ def test_changing_the_model_or_languages_reloads_the_engine():
 # --- Remove ums and repeats ------------------------------------------------------
 
 def test_cleaned_takes_out_ums_and_repeats_and_keeps_the_rest():
-    from tuxtalk.file_transcribe import Piece, cleaned
+    from tuxtalk.engines.file_transcribe import Piece, cleaned
     pieces = [Piece(0, 18, "Okay, this is the cleaver which needs its own maintenance a lot "
                            "more often than your uh single fiber cleaver."),
               Piece(18, 40, "12 times faster than uh than a single. This is this is a blade.")]
@@ -497,26 +497,26 @@ def test_cleaned_takes_out_ums_and_repeats_and_keeps_the_rest():
 
 
 def test_a_german_file_keeps_its_um():
-    from tuxtalk.file_transcribe import Piece, cleaned
+    from tuxtalk.engines.file_transcribe import Piece, cleaned
     pieces = [Piece(0, 5, "Wir treffen uns, äh, um 14 Uhr.")]
     assert cleaned(pieces, frozenset({"de"}))[0].text == "Wir treffen uns um 14 Uhr."
     assert cleaned(pieces)[0].text == "Wir treffen uns 14 Uhr."
 
 
 def test_a_piece_that_was_only_an_um_is_dropped():
-    from tuxtalk.file_transcribe import Piece, cleaned
+    from tuxtalk.engines.file_transcribe import Piece, cleaned
     assert [p.text for p in cleaned([Piece(0, 2, "Um."), Piece(2, 9, "The blade.")])] == ["The blade."]
 
 
 def test_a_piece_carrying_on_a_sentence_keeps_its_lowercase():
     """Cut mid-sentence: "uh, the blade" carries on, so no capital T."""
-    from tuxtalk.file_transcribe import Piece, cleaned
+    from tuxtalk.engines.file_transcribe import Piece, cleaned
     out = cleaned([Piece(0, 30, "So when you rotate"), Piece(30, 50, "uh, the blade it moves.")])
     assert out[1].text.startswith("the blade")
 
 
 def test_a_piece_starting_a_sentence_keeps_its_capital():
-    from tuxtalk.file_transcribe import Piece, cleaned
+    from tuxtalk.engines.file_transcribe import Piece, cleaned
     out = cleaned([Piece(0, 30, "That's the pin."), Piece(30, 50, "Uh, the blade moves.")])
     assert out[1].text.startswith("The blade")
 

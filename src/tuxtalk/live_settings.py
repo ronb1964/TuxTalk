@@ -91,7 +91,7 @@ press_enter_after = False      # after send_countdown's wait
 press_enter_delay = 2.0
 hotkey_name = "F8"
 
-# The languages auto-detect may pick from, () for any (language_limit.py).
+# The languages auto-detect may pick from, () for any (engines/language_limit.py).
 auto_languages = ()
 
 # The local AI engine (ai/cleanup.py), and which of the two features using it
@@ -165,7 +165,7 @@ def apply(cfg, start_ai=True):
     press_enter_after = bool(cfg.press_enter_after)
     press_enter_delay = float(cfg.press_enter_delay)
     hotkey_name = cfg.hotkey or tr("the hotkey")
-    from . import language_limit
+    from tuxtalk.engines import language_limit
     auto_languages = language_limit.parse(cfg.auto_languages)
     if cfg.numbers_as_digits:
         numbers_mode = "small_as_words" if cfg.numbers_small_as_words else "all"

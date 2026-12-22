@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tuxtalk import model_helper
+from tuxtalk.engines import model_helper
 from tuxtalk import engine
 from tuxtalk import gtk_loop
 
@@ -22,7 +22,7 @@ def _settings(model="small", device="cuda"):
 @pytest.fixture(autouse=True)
 def cuda_installed(monkeypatch):
     """These tests are about downloads and load failures with CUDA present."""
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
 
 
@@ -31,7 +31,7 @@ def test_missing_cuda_files_use_the_processor_instead_of_crashing(monkeypatch):
     then every dictation fails inside the speech library (libcublas.so.12 not
     found), after the load-time fallback. So use the
     processor for this run and say why; keep the setting."""
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: False)
     loaded, notes = [], []
     monkeypatch.setattr(model_helper, "download_model_with_progress",
@@ -141,7 +141,7 @@ def test_cuda_files_alone_never_make_large_v3_the_fallback(monkeypatch):
     """CUDA's files are on disk (an earlier download, or the system's), but
     the speech library was built without CUDA: large-v3 would run on the
     processor, far too slowly to use."""
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     monkeypatch.setattr(model_helper, "download_model_with_progress",
                         lambda name, **k: None if name == "parakeet-v3" else f"model:{name}")
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: m in ("small", "large-v3"))
@@ -156,7 +156,7 @@ def test_cuda_files_alone_never_make_large_v3_the_fallback(monkeypatch):
 def test_large_v3_is_never_the_fallback_on_the_processor(monkeypatch):
     """CUDA works on this computer, but the device is the processor, and the
     fallback keeps the device: Large-v3 ran there, far too slowly."""
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     monkeypatch.setattr(model_helper, "download_model_with_progress",
                         lambda name, **k: None if name == "parakeet-v3" else f"model:{name}")
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: m in ("small", "large-v3"))
@@ -171,7 +171,7 @@ def test_large_v3_is_never_the_fallback_on_the_processor(monkeypatch):
 def test_on_vulkan_large_v3_with_its_vulkan_download_is_the_fallback(monkeypatch):
     """Large-v3 runs on the graphics card through Vulkan without any CUDA
     file: a Vulkan user whose Parakeet download is gone got Small instead."""
-    from tuxtalk import cuda_helper, whisper_vulkan
+    from tuxtalk.engines import cuda_helper, whisper_vulkan
     monkeypatch.setattr(model_helper, "download_model_with_progress", lambda name, **k: None)
     monkeypatch.setattr(model_helper, "is_model_cached_fast", lambda m: m in ("small", "large-v3"))
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: False)
@@ -187,7 +187,7 @@ def test_on_vulkan_large_v3_with_its_vulkan_download_is_the_fallback(monkeypatch
 def test_a_model_too_big_for_memory_falls_back_to_a_smaller_one(monkeypatch):
     """Medium ran out of memory loading on the processor: the error stopped
     dictation, though Small was downloaded and would have fit."""
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     tried = []
 
     def load(name, *a, **k):
@@ -206,7 +206,7 @@ def test_a_model_too_big_for_memory_falls_back_to_a_smaller_one(monkeypatch):
 
 def test_cancel_falls_back_to_a_downloaded_model_and_saves_it(monkeypatch):
     import tuxtalk.config as config
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
 
     def download(name, **k):
         return None if name == "parakeet-v3" else f"model:{name}"
@@ -345,7 +345,7 @@ def test_a_model_that_wont_load_falls_back_without_replacing_the_choice(monkeypa
     could not be fixed by choosing it again in Preferences, which downloads
     nothing."""
     import tuxtalk.config as config
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
 
     def load(name, **k):
         if name == "medium":

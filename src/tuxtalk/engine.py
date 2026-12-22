@@ -9,7 +9,8 @@ import sys
 import threading
 import time
 
-from . import cuda_helper, gtk_loop, language_limit, tray_link, whisper_vulkan
+from tuxtalk.engines import cuda_helper, language_limit, whisper_vulkan
+from . import gtk_loop, tray_link
 from tuxtalk.audio import silence
 from tuxtalk.text import hallucinations, word_spelling
 from . import live_settings as live
@@ -19,9 +20,9 @@ from .i18n import tr
 from .settings_schema import VALID_MODELS
 from .logger import is_quiet, setup_logger
 # Its is_parakeet asks of a model's name; this module's asks of the model loaded.
-from .parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
-from .parakeet_engine import is_parakeet as selects_parakeet
-from .parakeet_gpu import ParakeetGpuModel
+from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL, ParakeetModel, keep_to, steer
+from tuxtalk.engines.parakeet_engine import is_parakeet as selects_parakeet
+from tuxtalk.engines.parakeet_gpu import ParakeetGpuModel
 
 logger = setup_logger(__name__)
 
@@ -99,7 +100,7 @@ def letters_held_back() -> str:
 def _heard(raw, language):
     """*raw* as the Heard text of a Whisper dictation in *language*; None for
     nothing heard."""
-    from .language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     return Heard(raw, language) if raw else None
 
 
@@ -110,9 +111,9 @@ def _transcribe_parakeet(engine, audio_f32, started, languages):
     options. It has no no-speech score either, yet it does invent a word in
     silence: an F9 tap with nothing said typed "Mm-hmm." So, as for the
     Vulkan engine, a recording with nobody talking counts as no speech, and
-    a filler alone is dropped. Your Words steer its decoder (parakeet_bias.py),
+    a filler alone is dropped. Your Words steer its decoder (engines/parakeet_bias.py),
     and *languages*, those the dictation may be in, hold it to their
-    alphabets (parakeet_alphabets.py).
+    alphabets (engines/parakeet_alphabets.py).
     """
     steer(engine, live.words)
     keep_to(engine, languages)
@@ -346,8 +347,8 @@ def build_or_exit(settings: Settings):
     try:
         return build(settings)
     except ModelUnavailable as e:
-        from .model_helper import is_model_cached_fast
-        from .recommend import model_title
+        from tuxtalk.engines.model_helper import is_model_cached_fast
+        from tuxtalk.engines.recommend import model_title
         wanted = settings.model
         downloaded = [m for m in VALID_MODELS if is_model_cached_fast(m)]
         fallback = _pick_fallback_model(wanted, downloaded, _large_v3_runs_fast(settings),
@@ -412,14 +413,14 @@ def _build_vulkan_model(settings: Settings):
 
 
 def _build_parakeet_gpu_model(settings: Settings):
-    """Parakeet on the graphics chip through Vulkan (parakeet_gpu.py), or None
+    """Parakeet on the graphics chip through Vulkan (engines/parakeet_gpu.py), or None
     to use the processor.
 
     Without its graphics files that's quiet: a setup with Vulkan as the device
     and Parakeet as the model can predate those files, and shouldn't get a
     warning at every start. Choosing Vulkan again in Preferences sets it up.
     A real failure is reported."""
-    from . import parakeet_gpu
+    from tuxtalk.engines import parakeet_gpu
     if not whisper_vulkan.is_installed(PARAKEET_MODEL):
         logger.info("Parakeet's graphics files aren't downloaded; Parakeet runs on the processor")
         return None
@@ -492,7 +493,8 @@ def notify_tray():
 def build(settings: Settings):
     """Load the speech model on the configured device, falling back to the
     processor when the graphics card can't be used."""
-    from .model_helper import BrokenModelFiles, download_model_with_progress, out_of_memory
+    from tuxtalk.engines.model_helper import (BrokenModelFiles, download_model_with_progress,
+                                              out_of_memory)
 
     if settings.device.lower() == "vulkan":
         build_on_gpu = (_build_parakeet_gpu_model if selects_parakeet(settings.model)
@@ -544,7 +546,7 @@ def build(settings: Settings):
 
 def _cuda_card(settings):
     """CUDA's number for the card picked in Preferences (graphics_cards)."""
-    from . import cuda_preload
+    from tuxtalk.engines import cuda_preload
     index = cuda_preload.cuda_index(settings.graphics_card)
     if settings.graphics_card:
         logger.info(f"Graphics card picked: {settings.graphics_card}, CUDA card {index}")
@@ -578,7 +580,7 @@ def _card_tried(settings):
     """The picked card's name when CUDA was really pointed at it at start
     (cuda_preload.picked_card), else "": a saved card that wasn't there, or
     that CUDA can't use, mustn't be named as the one that failed."""
-    from . import cuda_preload
+    from tuxtalk.engines import cuda_preload
     tried = cuda_preload.picked_card
     if settings.graphics_card and tried and tried[0] == settings.graphics_card:
         return settings.graphics_card
@@ -629,7 +631,8 @@ def _cpu_fallback_after_cuda(settings, error):
     start, so the processor is saved. Out of memory on the processor too,
     the model won't load at all (ModelTooBig): build_or_exit tries a
     smaller one."""
-    from .model_helper import BrokenModelFiles, download_model_with_progress, out_of_memory
+    from tuxtalk.engines.model_helper import (BrokenModelFiles, download_model_with_progress,
+                                              out_of_memory)
     was_running = _running_engine
     logger.error(f"CUDA error: {type(error).__name__}: {error}; falling back to the processor")
     logger.debug("CUDA traceback:", exc_info=error)

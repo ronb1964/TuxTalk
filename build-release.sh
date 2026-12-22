@@ -34,9 +34,9 @@ echo ""
 # first. Otherwise every new Vulkan setup fails its download, and first run
 # then saves the processor as the device, which stays after the engine is
 # published.
-# ENGINE_URL and ENGINE_SHA256 as whisper_vulkan.py works them out, its
+# ENGINE_URL and ENGINE_SHA256 as engines/whisper_vulkan.py works them out, its
 # ENGINE_ lines run alone (importing the module needs numpy and the rest).
-read -r ENGINE_URL ENGINE_SHA256 < <(python3 - "$PROJECT_DIR/src/tuxtalk/whisper_vulkan.py" <<'PY'
+read -r ENGINE_URL ENGINE_SHA256 < <(python3 - "$PROJECT_DIR/src/tuxtalk/engines/whisper_vulkan.py" <<'PY'
 import ast, sys
 tree = ast.parse(open(sys.argv[1]).read())
 names = {}
@@ -48,7 +48,7 @@ print(names["ENGINE_URL"], names["ENGINE_SHA256"])
 PY
 )
 if [ -z "$ENGINE_URL" ] || [ -z "$ENGINE_SHA256" ]; then
-    echo "❌ Could not read ENGINE_URL and ENGINE_SHA256 from src/tuxtalk/whisper_vulkan.py"
+    echo "❌ Could not read ENGINE_URL and ENGINE_SHA256 from src/tuxtalk/engines/whisper_vulkan.py"
     exit 1
 fi
 # Each answer is the body (or nothing) and the HTTP status; 000 is no answer.
@@ -69,7 +69,7 @@ if [ "$SHA256_STATUS" != 200 ] || [ "$ASSET_STATUS" != 200 ] ||
         [ "$PUBLISHED_SHA256" != "$ENGINE_SHA256" ]; then
     echo "❌ The Vulkan engine this version downloads isn't published as it expects:"
     echo "   $ENGINE_URL (HTTP $ASSET_STATUS, its .sha256 HTTP $SHA256_STATUS)"
-    echo "   SHA256 in whisper_vulkan.py: $ENGINE_SHA256, published: ${PUBLISHED_SHA256:-none}"
+    echo "   SHA256 in engines/whisper_vulkan.py: $ENGINE_SHA256, published: ${PUBLISHED_SHA256:-none}"
     echo "   Publish its pre-release (build-vulkan-engine.sh says how) before building."
     exit 1
 fi

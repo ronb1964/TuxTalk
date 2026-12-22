@@ -41,7 +41,7 @@ def test_handlers_created_on_import_point_at_the_test_log_dir():
 
 def test_folders_found_on_import_are_not_the_users():
     # Found once, when tuxtalk is imported: before any fixture could move them.
-    from tuxtalk import cuda_preload
+    from tuxtalk.engines import cuda_preload
     for folder in (config_folders.config_home(), config_folders.data_home(),
                    cuda_preload._cuda_lib_dir()):
         assert REAL_HOME not in Path(folder).parents, folder

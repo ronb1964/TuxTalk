@@ -28,7 +28,7 @@ def test_cuda_with_parakeet_still_names_the_download():
 
 
 def test_other_devices_keep_their_names():
-    from tuxtalk.whisper_vulkan import DEVICE_LABEL
+    from tuxtalk.engines.whisper_vulkan import DEVICE_LABEL
     assert device_label("cpu", "parakeet-v3", True) == "CPU"
     assert device_label("vulkan", "parakeet-v3", True) == DEVICE_LABEL
 

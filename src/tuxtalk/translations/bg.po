@@ -75,7 +75,7 @@ msgstr "Хранилище в GitHub"
 msgid "View Full Changelog"
 msgstr "Пълен списък с промени"
 
-#: ai/download.py whisper_vulkan.py
+#: ai/download.py engines/whisper_vulkan.py
 msgid "Already downloaded"
 msgstr "Вече е изтеглено"
 
@@ -87,16 +87,16 @@ msgstr "двигателя на ИИ"
 msgid "Downloading AI engine..."
 msgstr "Изтегляне на двигателя на ИИ..."
 
-#: ai/download.py whisper_vulkan.py
+#: ai/download.py engines/whisper_vulkan.py
 msgid "Unpacking..."
 msgstr "Разархивиране..."
 
-#: ai/download.py whisper_vulkan.py
+#: ai/download.py engines/whisper_vulkan.py
 msgid "Could not unpack the download"
 msgstr "Изтеглянето не може да се разархивира"
 
-#: ai/download.py download_progress_dialog.py parakeet_ultra.py
-#: prefs/indicator.py help/tours.py wake/models.py whisper_vulkan.py
+#: ai/download.py download_progress_dialog.py engines/parakeet_ultra.py
+#: prefs/indicator.py help/tours.py wake/models.py engines/whisper_vulkan.py
 msgid "Done"
 msgstr "Готово"
 
@@ -1369,65 +1369,65 @@ msgstr "Настройките на клавиатурата ви карат Lef
 msgid "Your keyboard options make Left Ctrl act as Hyper"
 msgstr "Настройките на клавиатурата ви карат Left Ctrl да действа като Hyper"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 msgid "the download"
 msgstr "изтеглянето"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 msgid "the install"
 msgstr "инсталирането"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Not enough disk space for {what}: need ~{needed} GB free, only {free} GB available"
 msgstr "Няма достатъчно място на диска за {what}: нужни са ~{needed} GB свободни, налични са само {free} GB"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Downloading {package}..."
 msgstr "Изтегляне на {package}..."
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Downloading {package}... {percent}%"
 msgstr "Изтегляне на {package}... {percent}%"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Download of {package} failed or was corrupted"
 msgstr "Изтеглянето на {package} не успя или е повредено"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Extracting {file}... ({done}/{count} file)"
 msgid_plural "Extracting {file}... ({done}/{count} files)"
 msgstr[0] "Разархивиране на {file}... ({done}/{count} файл)"
 msgstr[1] "Разархивиране на {file}... ({done}/{count} файла)"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Extracted {file} ({done}/{count})"
 msgstr "{file} е разархивиран ({done}/{count})"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Not enough disk space to install: need ~{needed} GB free, only {free} GB available"
 msgstr "Няма достатъчно място на диска за инсталиране: нужни са ~{needed} GB свободни, налични са само {free} GB"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 msgid "Extracting CUDA libraries..."
 msgstr "Разархивиране на библиотеките на CUDA..."
 
-#: cuda_download.py
+#: engines/cuda_download.py
 msgid "The CUDA download didn't hold every library it needs"
 msgstr "Изтеглянето на CUDA не съдържаше всички нужни библиотеки"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 #, python-brace-format
 msgid "Couldn't install CUDA's libraries: {error}"
 msgstr "Библиотеките на CUDA не могат да се инсталират: {error}"
 
-#: cuda_download.py
+#: engines/cuda_download.py
 msgid "CUDA libraries installed successfully!"
 msgstr "Библиотеките на CUDA са инсталирани!"
 
@@ -1658,7 +1658,7 @@ msgstr "Не може да се спре"
 #: download_progress_dialog.py fix_word_dialog.py prefs/prefs.py prefs/ai.py
 #: prefs/key_capture.py prefs/language.py prefs/stats.py prefs/text.py
 #: prefs/words.py first_run/setup_complete_dialog.py transcribe_window.py install/uninstall.py
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Cancel"
 msgstr "Отказ"
 
@@ -1772,11 +1772,11 @@ msgstr ""
 "\n"
 "И двете са еднократни изтегляния. Може да отнеме няколко минути в зависимост от връзката ви."
 
-#: download_progress_dialog.py model_helper.py
+#: download_progress_dialog.py engines/model_helper.py
 msgid "unknown size"
 msgstr "неизвестен размер"
 
-#: download_utils.py model_download.py parakeet_ultra.py install/update_install.py
+#: download_utils.py model_download.py engines/parakeet_ultra.py install/update_install.py
 #: wake/models.py
 #, python-brace-format
 msgid "Download failed: {error}"
@@ -2406,31 +2406,31 @@ msgstr "TuxTalk, диктовката е включена"
 msgid "What you said is kept: TuxTalk tries it again when it can, and its words go into Recent Dictations, in the TuxTalk menu."
 msgstr "Казаното се пази: TuxTalk опитва отново, когато може, а думите отиват в Скорошни диктовки, в менюто на TuxTalk."
 
-#: file_transcribe.py
+#: engines/file_transcribe.py
 #, python-brace-format
 msgid "TuxTalk couldn't read the sound in this file ({error})"
 msgstr "TuxTalk не можа да прочете звука в този файл ({error})"
 
-#: file_transcribe.py
+#: engines/file_transcribe.py
 msgid "This file has no sound in it."
 msgstr "Този файл няма звук."
 
-#: file_transcribe.py
+#: engines/file_transcribe.py
 #, python-brace-format
 msgid "{model} on the graphics card"
 msgstr "{model} на видеокартата"
 
-#: file_transcribe.py
+#: engines/file_transcribe.py
 #, python-brace-format
 msgid "{model} on the processor"
 msgstr "{model} на процесора"
 
-#: file_transcribe.py
+#: engines/file_transcribe.py
 #, python-brace-format
 msgid "{model} couldn't start on the graphics card, and its processor copy isn't downloaded."
 msgstr "{model} не можа да стартира на видеокартата, а копието му за процесора не е изтеглено."
 
-#: file_transcribe.py
+#: engines/file_transcribe.py
 #, python-brace-format
 msgid "{model} isn't downloaded yet."
 msgstr "{model} още не е изтеглен."
@@ -3300,11 +3300,11 @@ msgstr "{key} още не стартира диктовка."
 msgid "{state}. Open {where}."
 msgstr "{state}. Отворете {where}."
 
-#: language_limit.py
+#: engines/language_limit.py
 msgid "Any language"
 msgstr "Всеки език"
 
-#: language_limit.py
+#: engines/language_limit.py
 #, python-brace-format
 msgid "{languages} and {count} more"
 msgstr "{languages} и още {count}"
@@ -3666,12 +3666,12 @@ msgstr "Неизвестен модел: {model}"
 msgid "Getting file list..."
 msgstr "Получаване на списъка с файлове..."
 
-#: model_helper.py
+#: engines/model_helper.py
 #, python-brace-format
 msgid "Download {model} Model?"
 msgstr "Изтегляне на модела {model}?"
 
-#: model_helper.py
+#: engines/model_helper.py
 #, python-brace-format
 msgid ""
 "TuxTalk needs to download the {model} AI model ({size}) for speech recognition.\n"
@@ -3686,50 +3686,50 @@ msgstr ""
 "\n"
 "Да продължи ли изтеглянето?"
 
-#: model_helper.py
+#: engines/model_helper.py
 msgid "Downloading the speech model"
 msgstr "Изтегляне на модела за реч"
 
-#: model_helper.py
+#: engines/model_helper.py
 msgid "This may take a few minutes depending on your connection."
 msgstr "Може да отнеме няколко минути в зависимост от връзката ви."
 
-#: model_helper.py
+#: engines/model_helper.py
 msgid "Updating Parakeet"
 msgstr "Обновяване на Parakeet"
 
-#: model_helper.py prefs/ai.py vulkan_setup_dialogs.py
+#: engines/model_helper.py prefs/ai.py engines/vulkan_setup_dialogs.py
 msgid "One-time download. Everything runs on this computer."
 msgstr "Еднократно изтегляне. Всичко работи на този компютър."
 
-#: model_helper.py
+#: engines/model_helper.py
 #, python-brace-format
 msgid "{model} looked downloaded but won't load: {error}"
 msgstr "{model} изглеждаше изтеглен, но не се зарежда: {error}"
 
-#: model_helper.py
+#: engines/model_helper.py
 msgid "Loading model..."
 msgstr "Зареждане на модела..."
 
-#: model_helper.py
+#: engines/model_helper.py
 #, python-brace-format
 msgid "Couldn't load the model: {error}"
 msgstr "Моделът не можа да се зареди: {error}"
 
-#: model_helper.py
+#: engines/model_helper.py
 #, python-brace-format
 msgid "Downloading Model: {model}"
 msgstr "Изтегляне на модела: {model}"
 
-#: model_helper.py
+#: engines/model_helper.py
 msgid "This may take several minutes on first download..."
 msgstr "Първото изтегляне може да отнеме няколко минути..."
 
-#: model_helper.py
+#: engines/model_helper.py
 msgid "Model Download Failed"
 msgstr "Изтеглянето на модела не успя"
 
-#: model_helper.py
+#: engines/model_helper.py
 #, python-brace-format
 msgid ""
 "Could not download the {model} model.\n"
@@ -3868,11 +3868,11 @@ msgstr "Записът приключи с командата."
 msgid "Couldn't open {name}"
 msgstr "{name} не може да се отвори"
 
-#: parakeet_gpu.py
+#: engines/parakeet_gpu.py
 msgid "Parakeet stopped working on the graphics card. Choose Restart Service in the TuxTalk menu."
 msgstr "Parakeet спря да работи на видеокартата. Изберете Рестартиране на услугата в менюто на TuxTalk."
 
-#: parakeet_ultra.py
+#: engines/parakeet_ultra.py
 msgid "Downloading Parakeet..."
 msgstr "Изтегляне на Parakeet..."
 
@@ -4442,7 +4442,7 @@ msgstr "Клавиши за диктовка"
 msgid "Language"
 msgstr "Език"
 
-#: prefs/dictation.py vulkan_setup_dialogs.py first_run/welcome_setup_card.py
+#: prefs/dictation.py engines/vulkan_setup_dialogs.py first_run/welcome_setup_card.py
 msgid "Speech model"
 msgstr "Модел за реч"
 
@@ -5475,7 +5475,7 @@ msgstr "Моделът за реч не можа да се изтегли. Пр�
 msgid "fastest, least accurate"
 msgstr "най-бърз, най-неточен"
 
-#: prefs/speech.py recommend.py
+#: prefs/speech.py engines/recommend.py
 msgid "fast"
 msgstr "бърз"
 
@@ -5625,11 +5625,11 @@ msgstr "Препоръчано за този компютър:"
 msgid "Update Parakeet ({size})"
 msgstr "Обновяване на Parakeet ({size})"
 
-#: prefs/speech.py vulkan_setup_dialogs.py
+#: prefs/speech.py engines/vulkan_setup_dialogs.py
 msgid "The download did not finish"
 msgstr "Изтеглянето не завърши"
 
-#: prefs/speech.py vulkan_setup_dialogs.py
+#: prefs/speech.py engines/vulkan_setup_dialogs.py
 msgid "Check your internet connection and try again."
 msgstr "Проверете интернет връзката си и опитайте отново."
 
@@ -5641,7 +5641,7 @@ msgstr "Кое с кое работи"
 msgid "Processor (CPU)"
 msgstr "Процесор (CPU)"
 
-#: prefs/speech.py whisper_vulkan.py
+#: prefs/speech.py engines/whisper_vulkan.py
 msgid "Vulkan (any GPU)"
 msgstr "Vulkan (всяка GPU)"
 
@@ -7592,7 +7592,7 @@ msgstr "пунктуацията от контекста е изключена"
 msgid "Couldn't open the microphone:"
 msgstr "Микрофонът не можа да се отвори:"
 
-#: prefs/type_at_pause.py transcribe_window.py vulkan_setup_dialogs.py
+#: prefs/type_at_pause.py transcribe_window.py engines/vulkan_setup_dialogs.py
 msgid "Stop"
 msgstr "Спиране"
 
@@ -8034,199 +8034,199 @@ msgstr "Не можа да се запази: {error}"
 msgid "Saved {file}."
 msgstr "Запазено: {file}."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Very accurate and nearly instant."
 msgstr "Много точен и почти мигновен."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Very accurate, and fast even without a graphics card."
 msgstr "Много точен и бърз дори без видеокарта."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Knows 99 languages. Quick on most computers."
 msgstr "Знае 99 езика. Бърз на повечето компютри."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Whisper's most accurate, and it knows 99 languages."
 msgstr "Най-точният на Whisper и знае 99 езика."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "NVIDIA graphics card"
 msgstr "видеокарта NVIDIA"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "AMD graphics"
 msgstr "графика AMD"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Intel graphics"
 msgstr "графика Intel"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "graphics card"
 msgstr "видеокарта"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "Parakeet doesn't understand {language}, so this uses Whisper."
 msgstr "Parakeet не разбира този език: {language}, затова се използва Whisper."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Large-v3 needs a graphics card, so this uses Whisper Small on the processor."
 msgstr "Large-v3 се нуждае от видеокарта, затова се използва Whisper Small на процесора."
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "About {size}, downloaded once."
 msgstr "Около {size}, изтеглени веднъж."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Parakeet can't use CUDA"
 msgstr "Parakeet не може да използва CUDA"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "{engine} didn't start"
 msgstr "{engine} не стартира"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "the processor"
 msgstr "процесора"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "the graphics card"
 msgstr "видеокартата"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "{model} on {where}"
 msgstr "{model} на {where}"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "{model} on this computer's processor"
 msgstr "{model} на процесора на този компютър"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "{model} on your {card} (CUDA)"
 msgstr "{model} на вашата {card} (CUDA)"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "{model} on your {card}"
 msgstr "{model} на вашата {card}"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "about {size}"
 msgstr "около {size}"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "The most accurate for English and 24 European languages. Fast even without a graphics card."
 msgstr "Най-точният за английски и 24 европейски езика. Бърз дори без видеокарта."
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "Doesn't understand {language}."
 msgstr "Не разбира този език: {language}."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Knows 99 languages. A good choice on an older or slower computer."
 msgstr "Знае 99 езика. Добър избор за по-стар или по-бавен компютър."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Whisper's most accurate, for languages Parakeet doesn't know. Needs a graphics card."
 msgstr "Най-точният на Whisper, за езиците, които Parakeet не знае. Изисква видеокарта."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Needs the graphics card ticked."
 msgstr "Нужна е отметната видеокарта."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Needs a graphics card."
 msgstr "Нужна е видеокарта."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Recommended for this computer"
 msgstr "Препоръчано за този компютър"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Lightest"
 msgstr "Най-лекото"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Whisper Base on the processor: a small download and little work"
 msgstr "Whisper Base на процесора: малко изтегляне и малко работа"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Battery saver"
 msgstr "Пестене на батерия"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Whisper Tiny on the processor, rests after 2 idle minutes"
 msgstr "Whisper Tiny на процесора, почива след 2 минути бездействие"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "fastest"
 msgstr "най-бързо"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "runs on the processor"
 msgstr "работи на процесора"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "slower"
 msgstr "по-бавно"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "too slow"
 msgstr "твърде бавно"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Languages: Parakeet knows English and 24 European languages. Whisper models know about 99."
 msgstr "Езици: Parakeet знае английски и 24 европейски езика. Моделите Whisper знаят около 99."
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "Vulkan is a {engine} engine, and each model needs its own copy for it the first time. CUDA is a one-time {cuda} download."
 msgstr "Vulkan е двигател от {engine} и първия път всеки модел се нуждае от свое копие за него. CUDA е еднократно изтегляне от {cuda}."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "a graphics card"
 msgstr "видеокарта"
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "Your computer: {name}, so all three columns work here."
 msgstr "Вашият компютър: {name}, така че тук работят и трите колони."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "The speech library installed here can't use CUDA."
 msgstr "Инсталираната тук библиотека за реч не може да използва CUDA."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "CUDA needs an NVIDIA card."
 msgstr "CUDA изисква карта NVIDIA."
 
-#: recommend.py
+#: engines/recommend.py
 #, python-brace-format
 msgid "Your computer: {name}, so the processor and Vulkan columns work here. {why}"
 msgstr "Вашият компютър: {name}, така че тук работят колоните за процесора и Vulkan. {why}"
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Your computer: an NVIDIA card, but your processor was faster through Vulkan in TuxTalk's speed check, so the processor and CUDA columns apply here."
 msgstr "Вашият компютър: карта NVIDIA, но в проверката на скоростта на TuxTalk процесорът беше по-бърз от Vulkan, така че тук важат колоните за процесора и CUDA."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Your computer: its graphics chip was slower than the processor in TuxTalk's speed check, so the processor column applies here."
 msgstr "Вашият компютър: графичният му чип беше по-бавен от процесора в проверката на скоростта на TuxTalk, така че тук важи колоната за процесора."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Your computer: an NVIDIA card, but Vulkan isn't working on it, so the processor and CUDA columns apply here."
 msgstr "Вашият компютър: карта NVIDIA, но Vulkan не работи на нея, така че тук важат колоните за процесора и CUDA."
 
-#: recommend.py
+#: engines/recommend.py
 msgid "Your computer: no graphics chip TuxTalk can use, so the processor column applies here."
 msgstr "Вашият компютър: няма графичен чип, който TuxTalk да може да използва, така че тук важи колоната за процесора."
 
@@ -10254,12 +10254,12 @@ msgstr "Съвет: задайте клавиш за него в Настрой�
 msgid "Voice command groups"
 msgstr "Групи гласови команди"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid "{model} needs your graphics card"
 msgstr "{model} се нуждае от видеокартата ви"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid ""
 "There are two ways to set it up:\n"
@@ -10284,37 +10284,37 @@ msgstr ""
 "\n"
 "И двата са еднократно изтегляне."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Light (Vulkan)"
 msgstr "Лек (Vulkan)"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Full (CUDA)"
 msgstr "Пълен (CUDA)"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Graphics engine"
 msgstr "Графичен двигател"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid "the graphics engine ({size})"
 msgstr "графичния двигател ({size})"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid "the {model} model in the format it uses ({size})"
 msgstr "модела {model} във формата, който използва ({size})"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Setting Up Vulkan"
 msgstr "Настройване на Vulkan"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Set up your graphics card with Vulkan?"
 msgstr "Да се настрои ли видеокартата ви с Vulkan?"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid ""
 "TuxTalk needs a one-time download: {files}.\n"
@@ -10325,11 +10325,11 @@ msgstr ""
 "\n"
 "След това TuxTalk проверява дали графичният ви чип наистина е по-бърз от процесора и го използва само ако е. Всичко работи на този компютър."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Checking Speed"
 msgstr "Проверка на скоростта"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid ""
 "Checking how fast your graphics chip is compared to your\n"
 "processor. This can take up to a minute."
@@ -10337,7 +10337,7 @@ msgstr ""
 "Проверява се колко бърз е графичният ви чип в сравнение с\n"
 "процесора. Това може да отнеме до минута."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid ""
 "This is taking longer than it should. You can stop it\n"
 "and keep using the processor."
@@ -10345,46 +10345,46 @@ msgstr ""
 "Отнема повече, отколкото трябва. Можете да го спрете\n"
 "и да продължите с процесора."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "TuxTalk couldn't find a graphics chip it can use."
 msgstr "TuxTalk не намери графичен чип, който може да използва."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid "The speed check didn't work: {error}"
 msgstr "Проверката на скоростта не проработи: {error}"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Keeping the processor"
 msgstr "Остава процесорът"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "The speed check was interrupted."
 msgstr "Проверката на скоростта беше прекъсната."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Your graphics chip is faster"
 msgstr "Графичният ви чип е по-бърз"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid "It transcribed the test in {gpu} seconds, your processor in {cpu}, about {times} times faster. TuxTalk will use your graphics chip."
 msgstr "Той транскрибира теста за {gpu} секунди, процесорът ви за {cpu}, около {times} пъти по-бързо. TuxTalk ще използва графичния ви чип."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Your processor is faster here"
 msgstr "Тук процесорът ви е по-бърз"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid "Your processor transcribed the test in {cpu} seconds and your graphics chip in {gpu}. The graphics built into some processors is too small to help, so TuxTalk will keep using the processor."
 msgstr "Процесорът ви транскрибира теста за {cpu} секунди, а графичният чип за {gpu}. Графиката, вградена в някои процесори, е твърде малка, за да помогне, затова TuxTalk ще продължи да използва процесора."
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 msgid "Pick another model first"
 msgstr "Първо изберете друг модел"
 
-#: vulkan_setup_dialogs.py
+#: engines/vulkan_setup_dialogs.py
 #, python-brace-format
 msgid ""
 "{model} can't run on your graphics chip through Vulkan.\n"
@@ -11057,28 +11057,28 @@ msgstr "Новото в TuxTalk"
 msgid "New in TuxTalk {version}"
 msgstr "Новото в TuxTalk {version}"
 
-#: whisper_vulkan.py
+#: engines/whisper_vulkan.py
 msgid "the graphics engine"
 msgstr "графичния двигател"
 
-#: whisper_vulkan.py
+#: engines/whisper_vulkan.py
 msgid "Downloading graphics engine..."
 msgstr "Изтегляне на графичния двигател..."
 
-#: whisper_vulkan.py
+#: engines/whisper_vulkan.py
 #, python-brace-format
 msgid "Could not put it in place: {error}"
 msgstr "Не можа да се постави на мястото си: {error}"
 
-#: whisper_vulkan.py
+#: engines/whisper_vulkan.py
 msgid "speed check stopped"
 msgstr "проверката на скоростта е спряна"
 
-#: whisper_vulkan.py
+#: engines/whisper_vulkan.py
 msgid "speed check run took too long"
 msgstr "проверката на скоростта отне твърде дълго"
 
-#: whisper_vulkan.py
+#: engines/whisper_vulkan.py
 #, python-brace-format
 msgid "speed check run failed (exit {code})"
 msgstr "проверката на скоростта не успя (изход {code})"

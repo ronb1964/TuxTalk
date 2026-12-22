@@ -6,7 +6,7 @@ import os
 import pytest
 from gi.repository import Gdk, Gtk
 
-from tuxtalk import file_transcribe as ft
+from tuxtalk.engines import file_transcribe as ft
 from tuxtalk import transcript_history as history
 
 
@@ -733,7 +733,7 @@ def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, trans
     can't tell which a file is in: Whisper says which language it heard."""
     from tuxtalk import config
     from tuxtalk import transcribe_window as tw
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(tw, "_languages_now", lambda: frozenset({"de"}))
     transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
                [ft.Piece(0.0, 5.0, Heard("Wir treffen uns, äh, um 14 Uhr.", heard))])
@@ -744,7 +744,7 @@ def test_a_file_is_cleaned_in_the_language_whisper_heard(win, monkeypatch, trans
 def test_each_piece_of_a_file_is_cleaned_in_its_own_language(win, transcribe):
     """One German piece in an English file kept every English "um"."""
     from tuxtalk import config
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
                [ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
                 ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))])
@@ -759,7 +759,7 @@ def test_a_piece_in_a_language_the_pickers_dont_offer_is_cleaned_by_the_settings
     English, also when reopened, and "um 14 Uhr" lost its "um"."""
     from tuxtalk import config
     from tuxtalk import transcribe_window as tw
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     transcribe(config.Settings(model="small", device="cpu", auto_languages="en,de"),
                [ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
                 ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "cy"))])
@@ -802,7 +802,7 @@ def test_a_kept_transcript_reopened_cleans_each_piece_in_its_own_language(win, m
     English and German transcript was cleaned as both, so the English "um"
     stayed."""
     from tuxtalk import transcribe_window as tw
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     win._on_done([ft.Piece(0.0, 5.0, Heard("So, um, we meet on Monday.", "en")),
                   ft.Piece(5.0, 9.0, Heard("Wir treffen uns um 14 Uhr.", "de"))],
                  9.0, 1.0, False, frozenset({"en", "de"}))
@@ -829,7 +829,7 @@ def test_a_kept_transcript_keeps_each_language_heard_that_it_can_read(win, tmp_p
 
 
 def test_a_language_the_pickers_dont_offer_isnt_kept_with_a_transcript(win):
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     history.remember("/a.mp3", [ft.Piece(0.0, 3.0, Heard("One.", "en")),
                                 ft.Piece(3.0, 6.0, Heard("Zwei.", "de")),
                                 ft.Piece(6.0, 9.0, Heard("Tri.", "cy"))], 9.0)

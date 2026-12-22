@@ -221,7 +221,7 @@ class TuxTalkDBusService(dbus.service.Object):
         if running:
             return running[1]
         if hasattr(self.app, 'config'):
-            from tuxtalk.recommend import effective_device
+            from tuxtalk.engines.recommend import effective_device
             cfg = self.app.config
             return str(effective_device(getattr(cfg, 'model', ''), getattr(cfg, 'device', 'cpu')))
         return 'cpu'
@@ -242,7 +242,7 @@ class TuxTalkDBusService(dbus.service.Object):
         # dict is backward-compatible: extensions ignore what they do not read.
         if hasattr(self.app, 'config'):
             # The GNOME menu's line about what runs, word for word the tray's.
-            from tuxtalk.recommend import engine_line
+            from tuxtalk.engines.recommend import engine_line
             status['engine'] = engine_line(getattr(self.app.config, 'model', ''),
                                            getattr(self.app.config, 'device', 'cpu'),
                                            self.running_engine)

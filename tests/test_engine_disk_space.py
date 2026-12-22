@@ -4,7 +4,8 @@ download that fails partway, as the models, CUDA and updates already do."""
 import pytest
 
 from tuxtalk.ai import download as ai_download
-from tuxtalk import download_utils, whisper_vulkan
+from tuxtalk import download_utils
+from tuxtalk.engines import whisper_vulkan
 
 
 @pytest.mark.parametrize("make, what", [

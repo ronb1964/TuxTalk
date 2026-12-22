@@ -53,7 +53,7 @@ from tuxtalk.text.chunk_text import carry_question, hold_back_boundary
 from .dictation_job import Capitals, Job, Words
 from .i18n import tr
 from tuxtalk.commands.key_commands import ends_unfinished, split_key_command
-from .language_limit import chosen_languages, heard_in, possible_languages
+from tuxtalk.engines.language_limit import chosen_languages, heard_in, possible_languages
 from .logger import error_without_words, setup_logger
 from tuxtalk.text.normalize import LINE_BREAK, plain_for_app, without_french_spaces
 from .window_classes import app_kind

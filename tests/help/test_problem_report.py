@@ -26,7 +26,8 @@ HOME = "/home/archer"
 def report(monkeypatch, tmp_path):
     """build() on a made-up computer: settings, a log, and facts that answer
     without asking the real system."""
-    from tuxtalk import config, desktop_detect, recommend, secure_input
+    from tuxtalk import config, desktop_detect, secure_input
+    from tuxtalk.engines import recommend
     from tuxtalk.output import keyboard_layout
     from tuxtalk.install import installation
     from tuxtalk import uinput_helper

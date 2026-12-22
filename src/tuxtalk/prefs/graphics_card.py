@@ -1,13 +1,13 @@
 """The Graphics card row of the speech settings: which card the speech model
 runs on, shown only when the chosen Device sees more than one card
-(graphics_cards.py). Everyone else never sees it."""
+(engines/graphics_cards.py). Everyone else never sees it."""
 import threading
 
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from tuxtalk import graphics_cards, whisper_vulkan
+from tuxtalk.engines import graphics_cards, whisper_vulkan
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from .tab import Tab, dropdown, tip_label

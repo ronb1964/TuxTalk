@@ -450,7 +450,7 @@ def cached_hub_file(repo: str, filename: str):
     the cache, never the network, for the commit TuxTalk takes *repo* at
     (hub_pins)."""
     from huggingface_hub import hf_hub_download
-    from .hub_pins import revision
+    from tuxtalk.engines.hub_pins import revision
     found = _cached(lambda: hf_hub_download(repo, filename, revision=revision(repo),
                                             local_files_only=True),
                     f"{repo}/{filename}")
@@ -462,7 +462,7 @@ def cached_hub_snapshot(repo: str):
     none. It may hold only some of the files (see is_model_cached_fast).
     The snapshot of the commit TuxTalk takes *repo* at (hub_pins)."""
     from huggingface_hub import snapshot_download
-    from .hub_pins import revision
+    from tuxtalk.engines.hub_pins import revision
     return _cached(lambda: snapshot_download(repo, revision=revision(repo),
                                              local_files_only=True), repo)
 

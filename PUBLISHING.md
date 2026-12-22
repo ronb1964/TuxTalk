@@ -69,12 +69,12 @@ poll runs, and answers to new issues, discussions and forum replies.
 
 ## PARAKEET ULTRA — HOSTED AS ITS OWN PRE-RELEASE
 
-Parakeet's files (`src/tuxtalk/parakeet_ultra.py`) come from the GitHub
+Parakeet's files (`src/tuxtalk/engines/parakeet_ultra.py`) come from the GitHub
 pre-release `parakeet-ultra-1`: the processor's int8 ONNX files (Olicorne's
 export, unchanged) and the graphics card's q8_0 file (converted with
 whisper.cpp's own script). Released versions check every file's SHA256, so a
 published file is never replaced: a new conversion gets a new tag and new
-hashes in `parakeet_ultra.py`. Upload with `gh release create ... --prerelease`
+hashes in `engines/parakeet_ultra.py`. Upload with `gh release create ... --prerelease`
 (a normal release would become "latest" for the updater), and only with Ron's OK:
 it is public. How the files were made and checked: the release's README and
 Obsidian "TalkType/2026-10-19 - Parakeet-ultra bake-off".
@@ -84,7 +84,7 @@ Obsidian "TalkType/2026-10-19 - Parakeet-ultra bake-off".
 ## VULKAN GRAPHICS ENGINE — BUILT AND HOSTED SEPARATELY
 
 The "Vulkan (any GPU)" device (config value `vulkan`; AMD, Intel and NVIDIA)
-runs whisper.cpp's whisper-server with its Vulkan backend (`src/tuxtalk/whisper_vulkan.py`). whisper.cpp publishes no
+runs whisper.cpp's whisper-server with its Vulkan backend (`src/tuxtalk/engines/whisper_vulkan.py`). whisper.cpp publishes no
 Linux Vulkan build, so TuxTalk builds one. It is NOT part of the AppImage
 and is NOT rebuilt for each release. It only changes when whisper.cpp does,
 or when its contents change (a new build number for the same version).
@@ -101,12 +101,12 @@ To update it:
    would become "latest", and the in-app updater and the AppImage's update
    information would treat it as a TuxTalk version.
 3. Put the version, build number and SHA256 into `ENGINE_VERSION`,
-   `ENGINE_BUILD` and `ENGINE_SHA256` in `whisper_vulkan.py` (and
+   `ENGINE_BUILD` and `ENGINE_SHA256` in `engines/whisper_vulkan.py` (and
    `ENGINE_SIZE_TEXT` if the download size changed).
 4. Ask Ron before uploading. It is public.
 
 The setup dialogs (download, speed check, Light/Full choice) live in
-`vulkan_setup_dialogs.py`, shared by Preferences and the tray's presets.
+`engines/vulkan_setup_dialogs.py`, shared by Preferences and the tray's presets.
 
 ---
 

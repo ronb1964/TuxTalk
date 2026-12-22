@@ -5,7 +5,7 @@
  "src/tuxtalk/sound/audio_duck.py": {
   "SIM114": 1
  },
- "src/tuxtalk/file_transcribe.py": {
+ "src/tuxtalk/engines/file_transcribe.py": {
   "B905": 1
  },
  "src/tuxtalk/text/normalize.py": {

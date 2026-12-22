@@ -1,7 +1,7 @@
 """Speech on the processor runs one thread per physical core
-(processor_cores.py): with every logical processor, the two threads of a
+(engines/processor_cores.py): with every logical processor, the two threads of a
 core fight over it and dictation is slower."""
-from tuxtalk import model_helper, processor_cores
+from tuxtalk.engines import model_helper, processor_cores
 
 
 def _topology(tmp_path, siblings, file="core_cpus_list"):

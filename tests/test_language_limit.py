@@ -1,4 +1,4 @@
-"""Auto-detect held to the languages the user ticks (language_limit.py).
+"""Auto-detect held to the languages the user ticks (engines/language_limit.py).
 
 Whisper scores every language before it writes a word. While its pick is on
 the user's list nothing changes; when it isn't, the dictation is run again in
@@ -11,10 +11,11 @@ import sys
 import numpy as np
 import pytest
 
-from tuxtalk import config, language_limit
+from tuxtalk import config
+from tuxtalk.engines import language_limit
 from tuxtalk import engine
 from tuxtalk import live_settings as live
-from tuxtalk import whisper_vulkan as wv
+from tuxtalk.engines import whisper_vulkan as wv
 
 
 # --- the setting -------------------------------------------------------------------
@@ -250,7 +251,7 @@ def test_the_language_heard_is_kept_with_the_windows_in_german():
     the language heard was lost, and numbers and capitals followed the
     usual one. In a process of its own: TuxTalk reads the desktop's
     language as it loads."""
-    code = ("from tuxtalk import languages; import tuxtalk.whisper_vulkan as wv; "
+    code = ("from tuxtalk import languages; import tuxtalk.engines.whisper_vulkan as wv; "
             "print(languages.language_name('de'), wv.heard_language({'language': 'german'}), "
             "wv.heard_language({'language': 'english'}))")
     env = {**os.environ, "LANGUAGE": "de", "LC_ALL": "de_DE.UTF-8"}

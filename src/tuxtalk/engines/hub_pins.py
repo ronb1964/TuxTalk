@@ -3,7 +3,7 @@ one commit, and the SHA256 of the model files in them.
 
 Without a commit, a download takes whatever the repository holds that day:
 it would depend on someone else's repository staying as it is, the reason
-Parakeet moved to TuxTalk's own release (parakeet_ultra.py). huggingface_hub
+Parakeet moved to TuxTalk's own release (engines/parakeet_ultra.py). huggingface_hub
 checks only a file's size, so the weights the engines parse are checked
 against their SHA256 here as they arrive; the small text files beside them
 are held by the commit alone.

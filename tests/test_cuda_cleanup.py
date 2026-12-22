@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from tuxtalk import cuda_download, cuda_helper
+from tuxtalk.engines import cuda_download, cuda_helper
 
 
 @pytest.fixture

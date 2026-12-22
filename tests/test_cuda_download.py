@@ -8,7 +8,8 @@ import zipfile
 
 import pytest
 
-from tuxtalk import cuda_download, cuda_helper, download_utils
+from tuxtalk.engines import cuda_download, cuda_helper
+from tuxtalk import download_utils
 
 LIBRARIES = ("cuda_runtime/lib/libcudart.so.12", "cublas/lib/libcublas.so.12",
              "cublas/lib/libcublasLt.so.12")

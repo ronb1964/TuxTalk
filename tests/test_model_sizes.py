@@ -13,9 +13,9 @@ the processor models, since TuxTalk downloads all of it):
 """
 import re
 
-from tuxtalk import recommend as r
+from tuxtalk.engines import recommend as r
 from tuxtalk.model_download import MODEL_DISPLAY_SIZES
-from tuxtalk.whisper_vulkan import MODEL_FILES
+from tuxtalk.engines.whisper_vulkan import MODEL_FILES
 from places import ROOT
 
 

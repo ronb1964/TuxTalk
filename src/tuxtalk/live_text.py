@@ -410,7 +410,7 @@ def _show(rec, words):
     typed text; nothing heard closes the window, so no old words stay."""
     # The cleanup rules, as the typed text gets them; the AI only runs then.
     if words:
-        from .language_limit import possible_languages
+        from tuxtalk.engines.language_limit import possible_languages
         languages = possible_languages(live.settings, getattr(live.settings, "language", None))
         words = dictation_text.clean_up(words, ai=False, settings=live, languages=languages)
     if not words:

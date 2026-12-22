@@ -6,7 +6,7 @@ import pytest
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
-from tuxtalk.graphics_cards import parse_nvidia_smi
+from tuxtalk.engines.graphics_cards import parse_nvidia_smi
 from tuxtalk.prefs.graphics_card import GraphicsCardRow
 
 TWO_CARDS = parse_nvidia_smi("00000000:01:00.0, NVIDIA GeForce RTX 5090, 31641, 32607\n"

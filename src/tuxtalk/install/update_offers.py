@@ -170,7 +170,7 @@ def _offer_parakeet_update(device):
     user said no or cancelled, None when the download failed (ask again on
     the next start)."""
     from tuxtalk.message_box import show_message
-    from tuxtalk.model_helper import download_parakeet_update, parakeet_update_size
+    from tuxtalk.engines.model_helper import download_parakeet_update, parakeet_update_size
     size_text = parakeet_update_size(device)
     answer = show_message(
         None, Gtk.MessageType.QUESTION, tr("Parakeet got more accurate"),
@@ -193,14 +193,14 @@ def _offer_parakeet_update(device):
 
 def maybe_offer_parakeet_update(restart) -> None:
     """Once, on the first start after updating: offer someone still on the
-    original Parakeet v3 the download of Parakeet Ultra (parakeet_ultra.py),
+    original Parakeet v3 the download of Parakeet Ultra (engines/parakeet_ultra.py),
     then *restart* dictation onto it. Their Parakeet works either way."""
     try:
         from tuxtalk.config import load_config, save_changes
         cfg = load_config()
         if cfg.parakeet_update_offered:
             return
-        from tuxtalk.model_helper import parakeet_update_needed
+        from tuxtalk.engines.model_helper import parakeet_update_needed
         device = parakeet_update_needed(cfg)
         if device is None:
             return
@@ -251,7 +251,7 @@ def maybe_show_recommend_notice():
 def _compare_with_recommendation():
     """On its own thread: the recommended setup, when it differs from the
     one in use, handed to GTK's thread to tell."""
-    from tuxtalk import language_limit, recommend
+    from tuxtalk.engines import language_limit, recommend
     from tuxtalk.config import load_config
     try:
         cfg = load_config()

@@ -812,8 +812,9 @@ def tray_main(monkeypatch):
     import sys
     import dbus.mainloop.glib
     from tuxtalk.install import autostart, desktop_launcher, rename_migration, update_install
-    from tuxtalk import (cuda_download, cuda_helper, desktop_identity, extension_helper,
-                         service_launcher, settings_backup, ui_style, ydotoold_leftovers)
+    from tuxtalk.engines import cuda_download, cuda_helper
+    from tuxtalk import (desktop_identity, extension_helper, service_launcher, settings_backup,
+                         ui_style, ydotoold_leftovers)
     from tuxtalk.tray import control, tray
     from tuxtalk.first_run import marker as first_run_marker, setup as first_run_setup
     from tuxtalk.shortcuts import gnome_keybindings
@@ -893,7 +894,8 @@ def service_main(monkeypatch):
     is already downloaded. The service's own globals are put back afterwards."""
     import types
     from tuxtalk import (app, config, custom_words, desktop_identity, gtk_loop, input_backends,
-                         model_helper, ui_style)
+                         ui_style)
+    from tuxtalk.engines import model_helper
     from tuxtalk.output import virtual_keyboard
     from tuxtalk.pointer import desktop_zoom
     import tuxtalk.tray.dbus_service
@@ -993,7 +995,8 @@ def welcome_screen(monkeypatch):
     work, outside GNOME. *card* (a recommend.Hardware), *language*,
     *typing_ok*, *portaudio* and *gnome* change that. Each screen built is
     closed after the test."""
-    from tuxtalk import languages, recommend
+    from tuxtalk import languages
+    from tuxtalk.engines import recommend
     from tuxtalk.first_run import welcome_dialog
     built = []
 

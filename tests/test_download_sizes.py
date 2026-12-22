@@ -3,7 +3,7 @@ and the engine that runs it: "1.1 GB" alone left the 30 MB engine out), and
 CUDA's from cuda_download (typed out by hand in Preferences, Help and System
 check, so one change of size meant finding them all)."""
 from tuxtalk.ai import download as ai_download
-from tuxtalk import cuda_download
+from tuxtalk.engines import cuda_download
 from tuxtalk.prefs import speech as prefs_speech
 from tuxtalk.help import text as help_text
 from places import ROOT
@@ -63,11 +63,11 @@ def test_the_large_v3_question_gives_cudas_size(monkeypatch):
 
 
 def test_reading_a_size_doesnt_load_gtk():
-    """recommend.py reads CUDA's size, and the dictation service loads
+    """engines/recommend.py reads CUDA's size, and the dictation service loads
     recommend: GTK came along with cuda_helper for one string."""
     import subprocess
     import sys
-    code = ("import sys, tuxtalk.recommend, tuxtalk.cuda_helper; "
+    code = ("import sys, tuxtalk.engines.recommend, tuxtalk.engines.cuda_helper; "
             "sys.exit('gi.repository.Gtk' in sys.modules)")
     assert subprocess.run([sys.executable, "-c", code], timeout=60).returncode == 0
 

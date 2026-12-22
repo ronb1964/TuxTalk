@@ -20,14 +20,15 @@ from collections import Counter
 
 from gi.repository import GLib
 
-from . import config, language_limit, screen_message, window_geometry
+from . import config, screen_message, window_geometry
+from tuxtalk.engines import language_limit
 from tuxtalk.text import language as text_language
 from . import live_settings as live
 from . import notify as notify_module
 from .floating_note import FloatingNote, gtk_if_it_floats
 from .i18n import tr
 from .logger import setup_logger
-from .parakeet_alphabets import ALPHABETS, alphabet_of
+from tuxtalk.engines.parakeet_alphabets import ALPHABETS, alphabet_of
 from .languages import language_name
 
 logger = setup_logger(__name__)

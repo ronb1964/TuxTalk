@@ -718,7 +718,7 @@ def test_live_reads_leave_the_log_alone_but_not_its_warnings():
 
     def kept(level):
         return bool(handler.filter(logging.LogRecord(
-            "tuxtalk.parakeet_engine", level, "parakeet_engine.py", 1, "Raw transcription", None, None)))
+            "tuxtalk.engines.parakeet_engine", level, "engines/parakeet_engine.py", 1, "Raw transcription", None, None)))
     with tt_logger.quietly():
         with tt_logger.quietly():
             pass

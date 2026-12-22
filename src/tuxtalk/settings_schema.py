@@ -49,7 +49,7 @@ class ConfigError(Exception):
 
 # The models TuxTalk downloads and offers, smallest first: every screen with a
 # model picker builds from this, so their lists can't drift apart. Parakeet
-# comes last: it is a different engine (parakeet_engine.py), not part of
+# comes last: it is a different engine (engines/parakeet_engine.py), not part of
 # Whisper's size ladder.
 VALID_MODELS = ("tiny", "base", "small", "medium", "large-v3", "parakeet-v3")
 # Whisper names TuxTalk neither offers nor downloads, which an older config
@@ -59,7 +59,7 @@ OLD_MODEL_NAMES = {"tiny.en": "tiny", "base.en": "base", "small.en": "small",
                    "medium.en": "medium", "large": "large-v3", "large-v1": "large-v3",
                    "large-v2": "large-v3"}
 
-# vulkan: any GPU through whisper.cpp (whisper_vulkan.py)
+# vulkan: any GPU through whisper.cpp (engines/whisper_vulkan.py)
 VALID_DEVICES = {"cpu", "cuda", "vulkan"}
 VALID_MODES = {"hold", "toggle"}
 
@@ -110,7 +110,7 @@ class Settings:
     # "cpu", "cuda" (NVIDIA via CUDA) or "vulkan" (any GPU via whisper.cpp)
     device: str = "cpu"
     # On a computer with more than one card, the one to use, by name
-    # (graphics_cards.py); empty lets each engine choose
+    # (engines/graphics_cards.py); empty lets each engine choose
     graphics_card: str = ""
     hotkey: str = ""            # hold-to-talk hotkey (empty until user picks during onboarding)
     beeps: bool = True          # beeps on/off
@@ -183,7 +183,7 @@ class Settings:
     last_update_check: str = ""          # ISO timestamp of last update check
     # "auto" (detect language) or "manual" (use `language`); UI state for prefs
     language_mode: str = "auto"
-    # auto-detect only picks from these, "en,es" (language_limit.py); "" = any
+    # auto-detect only picks from these, "en,es" (engines/language_limit.py); "" = any
     auto_languages: str = ""
     # start TuxTalk automatically at login (prefs manages the autostart file)
     launch_at_login: bool = False
@@ -216,7 +216,7 @@ class Settings:
     restore_clipboard: bool = False
     # the user's typing speed, for "time saved" on the Stats tab (10-200)
     typing_wpm: int = 40
-    # language picked at first run (recommend.py); "" = system locale
+    # language picked at first run (engines/recommend.py); "" = system locale
     dictation_language: str = ""
     # the language voice commands are said in (COMMAND_LANGUAGES), apart from
     # the dictation language: some give commands in their own language while
@@ -645,7 +645,7 @@ LIVE_APPLIED_KEYS = {
     "wake_mute_hotkey",
     # Read into a module global on each reload, used by each command's words.
     "command_language",
-    # Read by the tray and first run (recommend.py), never by the service.
+    # Read by the tray and first run (engines/recommend.py), never by the service.
     "recommend_notice_shown",
     "parakeet_update_offered",
     "vulkan_slower",

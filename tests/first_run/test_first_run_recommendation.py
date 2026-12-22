@@ -9,7 +9,7 @@ import gi
 from gi.repository import Gtk
 
 from gtk_text import find, widgets
-from tuxtalk import recommend as r
+from tuxtalk.engines import recommend as r
 from tuxtalk.first_run import welcome_dialog as wd
 
 

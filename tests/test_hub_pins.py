@@ -10,7 +10,8 @@ import huggingface_hub.constants
 import pytest
 
 from tuxtalk.ai import download as ai_download
-from tuxtalk import hub_pins, model_download, model_helper as M, whisper_vulkan
+from tuxtalk.engines import hub_pins, model_helper as M, whisper_vulkan
+from tuxtalk import model_download
 
 _COMMIT = "f" * 40
 _REPO = "org/model"

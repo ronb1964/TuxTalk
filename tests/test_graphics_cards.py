@@ -1,11 +1,11 @@
-"""Choosing the graphics card on a computer with more than one (graphics_cards.py)."""
+"""Choosing the graphics card on a computer with more than one (engines/graphics_cards.py)."""
 import os
 import subprocess
 
 import pytest
 
-from tuxtalk import cuda_preload
-from tuxtalk import graphics_cards as gc
+from tuxtalk.engines import cuda_preload
+from tuxtalk.engines import graphics_cards as gc
 
 # nvidia-smi --query-gpu=pci.bus_id,name,memory.free,memory.total
 #   --format=csv,noheader,nounits, on a workstation like the one in Discussion
@@ -82,7 +82,7 @@ def test_vulkan_lists_only_cards_not_the_chip_built_into_the_processor():
 def test_vulkan_lists_no_cards_before_its_engine_is_downloaded(monkeypatch):
     """The engine is what lists them: starting one that isn't there only
     logged a warning each time Preferences showed Vulkan."""
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "is_engine_installed", lambda model_name=None: False)
     monkeypatch.setattr(whisper_vulkan, "list_devices",
                         lambda: pytest.fail("started an engine that isn't there"))

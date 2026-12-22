@@ -436,7 +436,7 @@ def _check_last_dictation(offer):
 def dictating_in_english() -> bool:
     """Whether English is among the languages dictated in: the list that
     tells a name from an everyday word is English."""
-    from . import language_limit
+    from tuxtalk.engines import language_limit
     from . import live_settings as live
     return "en" in language_limit.possible_languages(live.settings, live.settings.language)
 

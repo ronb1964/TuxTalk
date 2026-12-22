@@ -21,7 +21,8 @@ except ImportError:
 import pytest
 
 from conftest import FakeCombo
-from tuxtalk import config, cuda_helper, engine, kept_answers, settings_backup
+from tuxtalk import config, engine, kept_answers, settings_backup
+from tuxtalk.engines import cuda_helper
 from tuxtalk.install import installation
 from tuxtalk.prefs import speech as prefs_speech
 from tuxtalk.prefs.prefs import PreferencesWindow
@@ -303,7 +304,7 @@ def test_large_v3_there_is_offered_through_vulkan(prefs_on_nvidia_without_cuda_b
     monkeypatch.setattr(prefs_speech, "show_message",
                         lambda parent, kind, title, text="", buttons=None, keep_above=False:
                         asked.append(text) or prefs_speech.Gtk.ResponseType.OK)
-    from tuxtalk import vulkan_setup_dialogs
+    from tuxtalk.engines import vulkan_setup_dialogs
     monkeypatch.setattr(vulkan_setup_dialogs, "choose_light_or_full",
                         lambda parent, model: pytest.fail("CUDA offered as Full"))
     section._switch_to_vulkan_for_model = (
@@ -389,7 +390,7 @@ def test_a_saved_cuda_there_loads_on_the_processor_without_a_cuda_notice(
         monkeypatch, without_cuda_build):
     """Not loaded on CUDA first: that fails, then says "choose the device
     again to try the graphics card", where Preferences lists no CUDA."""
-    from tuxtalk import model_helper
+    from tuxtalk.engines import model_helper
     monkeypatch.setattr(cuda_helper, "has_cuda_libraries", lambda: True)
     loaded, notes = [], []
     monkeypatch.setattr(model_helper, "download_model_with_progress",
@@ -461,7 +462,7 @@ def test_system_check_there_promises_no_vulkan_where_it_isnt_offered(
 # --- "What works with what?" ----------------------------------------------------
 
 def test_what_works_with_what_doesnt_say_cuda_works_there(without_cuda_build):
-    from tuxtalk import recommend
+    from tuxtalk.engines import recommend
     line = recommend.this_computer(recommend.Hardware("NVIDIA GeForce RTX 4070", True))
     assert line == ("Your computer: NVIDIA GeForce RTX 4070, so the processor and Vulkan "
                     "columns work here. The speech library installed here can't use CUDA.")

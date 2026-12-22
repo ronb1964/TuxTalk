@@ -345,8 +345,8 @@ class WelcomeDialog:
         # The extension is offered only when it isn't already running;
         # updating an installed one is Preferences' job.
         self.offer_extension = self.has_gnome and not extension_helper.is_extension_enabled()
-        # What to recommend (recommend.py): the graphics chip and the language.
-        from tuxtalk import recommend
+        # What to recommend (engines/recommend.py): the graphics chip and the language.
+        from tuxtalk.engines import recommend
         try:
             from tuxtalk.config import load_config
             cfg = load_config()
@@ -590,7 +590,7 @@ class WelcomeDialog:
         sep3.set_margin_bottom(10)
         vbox.pack_start(sep3, False, False, 0)
 
-        # The setup this computer should get (recommend.py), with Other options.
+        # The setup this computer should get (engines/recommend.py), with Other options.
         self.setup_card = SetupCard(self.hardware, self.initial_language)
         vbox.pack_start(self.setup_card, False, False, 0)
 

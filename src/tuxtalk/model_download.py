@@ -9,11 +9,12 @@ the windows that download one, are model_helper's.
 import os
 import re
 
-from . import download_utils, parakeet_ultra
-from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
+from . import download_utils
+from tuxtalk.engines import parakeet_ultra
+from tuxtalk.engines.hub_pins import SHA256 as _HUB_SHA256, revision as _revision
 from .i18n import ntr, tr
 from .logger import setup_logger
-from .parakeet_engine import PARAKEET_MODEL, is_parakeet
+from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL, is_parakeet
 
 logger = setup_logger(__name__)
 
@@ -60,7 +61,7 @@ def _files_to_download(repo_id):
 
 
 # Hugging Face repository for each Whisper model. Parakeet comes from
-# TuxTalk's own release instead (parakeet_ultra.py).
+# TuxTalk's own release instead (engines/parakeet_ultra.py).
 MODEL_REPOS = {
     "tiny": "Systran/faster-whisper-tiny",
     "base": "Systran/faster-whisper-base",

@@ -14,7 +14,7 @@ import wave
 import numpy as np
 import pytest
 
-from tuxtalk import whisper_vulkan as wv
+from tuxtalk.engines import whisper_vulkan as wv
 from tuxtalk import engine
 from places import DATA
 
@@ -109,7 +109,7 @@ def test_every_offered_model_has_a_file_in_whisper_cpp_format():
 
 
 def test_parakeet_comes_from_its_own_repo_and_whisper_from_whisper_cpps():
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     assert wv.model_repo(PARAKEET_MODEL) == "ggml-org/parakeet-GGUF"
     assert wv.MODEL_FILES[PARAKEET_MODEL][0] == "ggml-parakeet-tdt-0.6b-v3-q8_0.bin"
     assert wv.model_repo("small") == "ggerganov/whisper.cpp"
@@ -128,7 +128,7 @@ def test_parakeet_needs_an_engine_built_with_parakeet(tmp_path, monkeypatch):
     """whisper.cpp 1.9.4's engine build 1 (TalkType 0.12.0 to 0.13.1) has no
     Parakeet in it. It still counts as installed for Whisper, so nobody
     re-downloads it."""
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     _engine(tmp_path, monkeypatch, "whisper-server")
     assert wv.is_engine_installed() and wv.is_engine_installed("small")
     assert not wv.is_engine_installed(PARAKEET_MODEL)
@@ -137,7 +137,7 @@ def test_parakeet_needs_an_engine_built_with_parakeet(tmp_path, monkeypatch):
 
 
 def test_engine_download_fetches_again_when_parakeet_is_missing(tmp_path, monkeypatch):
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     _engine(tmp_path, monkeypatch, "whisper-server")
     fetched = []
     monkeypatch.setattr("tuxtalk.download_utils.download_file",
@@ -392,7 +392,7 @@ def test_an_engine_update_that_cant_move_in_keeps_the_old_engine(tmp_path, monke
     failed (or a kill between the two) left no engine at all."""
     import io
     import tarfile
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     engine = tmp_path / wv._build_folder() / wv.ENGINE_NAME
     engine.mkdir(parents=True)
     (engine / "whisper-server").write_text("old")
@@ -426,7 +426,7 @@ def test_an_engine_update_cut_off_part_way_is_put_back_though_the_download_fails
     .<name>.old; the next download swept it away before failing offline,
     and there was no engine left at all."""
     from tuxtalk.download_utils import STALE_PARTIAL_S
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     engine = tmp_path / wv._build_folder() / wv.ENGINE_NAME
     kept = tmp_path / wv._build_folder() / f".{wv.ENGINE_NAME}.old"
     kept.mkdir(parents=True)
@@ -532,7 +532,7 @@ def test_parakeet_speed_check_uses_parakeet_cli_without_its_load_time(monkeypatc
     """Loading onto a graphics card takes longer than onto the processor, and
     Parakeet transcribes the sample so fast that counting the load would hide
     most of the difference."""
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     runs = []
 
     def timings(load, total):
@@ -668,7 +668,7 @@ def test_service_falls_back_to_the_processor_when_the_engine_is_missing(monkeypa
     loaded, told = [], []
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: told.append(a))
-    monkeypatch.setattr("tuxtalk.model_helper.download_model_with_progress",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: loaded.append(device) or "cpu-model")
     settings = _settings()
     assert engine.build(settings) == "cpu-model"
@@ -677,10 +677,10 @@ def test_service_falls_back_to_the_processor_when_the_engine_is_missing(monkeypa
 
 
 def test_parakeet_never_uses_the_whisper_engine(monkeypatch):
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     monkeypatch.setattr(wv, "VulkanWhisperModel", lambda *a: pytest.fail("used the Whisper engine"))
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
-    monkeypatch.setattr("tuxtalk.model_helper.download_model_with_progress",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: "parakeet-model")
     assert engine.build(_settings(model=PARAKEET_MODEL)) == "parakeet-model"
 
@@ -696,8 +696,8 @@ class FakeParakeetGpu:
 
 def test_service_runs_parakeet_on_the_graphics_chip(monkeypatch):
     """And brings an earlier engine build up to date once it runs."""
-    from tuxtalk import parakeet_gpu
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines import parakeet_gpu
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     updates = []
     monkeypatch.setattr(wv, "is_installed", lambda m: True)
     monkeypatch.setattr(wv, "find_device", lambda wanted: 0)
@@ -713,22 +713,22 @@ def test_parakeet_on_vulkan_without_its_files_quietly_uses_the_processor(monkeyp
     """Someone on 0.13.1 with Vulkan as the device and Parakeet as the model
     has never downloaded Parakeet's graphics files. They keep the processor,
     as before, without a warning at every start."""
-    from tuxtalk import parakeet_gpu
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines import parakeet_gpu
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     told = []
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
     monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel",
                         lambda *a, **k: pytest.fail("started the helper"))
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: told.append(a))
-    monkeypatch.setattr("tuxtalk.model_helper.download_model_with_progress",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: f"parakeet-on-{device}")
     assert engine.build(_settings(model=PARAKEET_MODEL)) == "parakeet-on-cpu"
     assert told == []
 
 
 def test_parakeet_falls_back_to_the_processor_when_the_helper_fails(monkeypatch):
-    from tuxtalk import parakeet_gpu
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines import parakeet_gpu
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     told = []
 
     def broken(device_index, on_fallback=None):
@@ -738,7 +738,7 @@ def test_parakeet_falls_back_to_the_processor_when_the_helper_fails(monkeypatch)
     monkeypatch.setattr(wv, "find_device", lambda wanted: 0)
     monkeypatch.setattr(parakeet_gpu, "ParakeetGpuModel", broken)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a: told.append(a))
-    monkeypatch.setattr("tuxtalk.model_helper.download_model_with_progress",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda model, device, compute_type, **k: f"parakeet-on-{device}")
     settings = _settings(model=PARAKEET_MODEL)
     assert engine.build(settings) == "parakeet-on-cpu"
@@ -746,7 +746,7 @@ def test_parakeet_falls_back_to_the_processor_when_the_helper_fails(monkeypatch)
 
 
 def test_parakeet_on_the_graphics_chip_transcribes(monkeypatch):
-    from tuxtalk import parakeet_gpu
+    from tuxtalk.engines import parakeet_gpu
     gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
     monkeypatch.setattr(parakeet_gpu.ParakeetGpuModel, "recognize", lambda self, a: "Hello there.")
     monkeypatch.setattr(engine, "model", gpu, raising=False)
@@ -810,7 +810,7 @@ def test_first_run_vulkan_uses_the_preferences_speed_check(monkeypatch):
     graphics can't end up slower than the processor."""
     from tuxtalk.first_run import setup as fr
     seen = []
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check",
                         lambda parent, model: seen.append(model) or False)
     assert fr._vulkan_speed_check_first_run("parakeet-v3") is False
     assert seen == ["parakeet-v3"]
@@ -822,14 +822,14 @@ def test_first_run_speed_check_error_keeps_the_processor(monkeypatch):
     def boom(parent, model):
         raise RuntimeError("no Vulkan device")
 
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", boom)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check", boom)
     assert fr._vulkan_speed_check_first_run("small") is False
 
 
 @pytest.mark.parametrize("times,slower", [((1.0, 5.0), False), ((5.0, 1.0), True)])
 def test_speed_check_remembers_which_won(monkeypatch, times, slower):
-    """recommend.py must not keep proposing a slower chip."""
-    from tuxtalk import vulkan_setup_dialogs as vsd
+    """engines/recommend.py must not keep proposing a slower chip."""
+    from tuxtalk.engines import vulkan_setup_dialogs as vsd
     saved = {}
     cfg = types.SimpleNamespace(vulkan_slower=not slower, graphics_card="")
     monkeypatch.setattr(vsd.wv, "find_device", lambda wanted: 0)
@@ -849,7 +849,7 @@ def test_speed_check_remembers_which_won(monkeypatch, times, slower):
 ])
 def test_the_speed_check_times_the_picked_card(monkeypatch, card, saved, timed):
     """Preferences passes the card it shows; first run and the tray, the saved one."""
-    from tuxtalk import vulkan_setup_dialogs as vsd
+    from tuxtalk.engines import vulkan_setup_dialogs as vsd
     asked = []
     cfg = types.SimpleNamespace(vulkan_slower=False, graphics_card=saved)
     monkeypatch.setattr(vsd.wv, "find_device", lambda wanted: asked.append(wanted) or 0)

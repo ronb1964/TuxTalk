@@ -1,5 +1,5 @@
 """
-The dialogs for setting up the Vulkan graphics engine (whisper_vulkan.py).
+The dialogs for setting up the Vulkan graphics engine (engines/whisper_vulkan.py).
 
 Shared by Preferences (the Device dropdown, the Large-v3 prompt) and the tray
 (the Recommended preset on a graphics card), so every route to Vulkan asks the
@@ -11,14 +11,14 @@ import threading
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
-from .message_box import show_message
+from tuxtalk.message_box import show_message
 
 from . import whisper_vulkan as wv
-from .download_utils import failure_reason
-from .i18n import number, tr
+from tuxtalk.download_utils import failure_reason
+from tuxtalk.i18n import number, tr
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
-from .logger import setup_logger
-from .plain_words import listed
+from tuxtalk.logger import setup_logger
+from tuxtalk.plain_words import listed
 from .recommend import model_title
 
 logger = setup_logger(__name__)
@@ -52,7 +52,7 @@ def choose_light_or_full(parent, model):
 def _missing_files(model):
     """[(DownloadTask, what it is, for the question)] for the engine and
     *model*'s whisper.cpp file, those not downloaded yet."""
-    from .download_progress_dialog import DownloadTask
+    from tuxtalk.download_progress_dialog import DownloadTask
     missing = []
     # Engine build 1 (0.12.0 to 0.13.1) can't run Parakeet, so it's fetched
     # again, as a superset, the first time someone sets Parakeet up.
@@ -70,7 +70,7 @@ def _missing_files(model):
 
 def _download(parent, tasks, model):
     """Run *tasks* in one download window: (engine and model here now, cancelled)."""
-    from .download_progress_dialog import run_downloads
+    from tuxtalk.download_progress_dialog import run_downloads
     result = run_downloads(parent, tr("Setting Up Vulkan"),
                            tr("One-time download. Everything runs on this computer."), tasks,
                            arrived=lambda: wv.is_installed(model))
@@ -170,10 +170,10 @@ def _wait_dialog(parent, work):
 
 
 def _remember_speed_result(processor_won):
-    """Save whether the processor won (vulkan_slower), so recommend.py stops
+    """Save whether the processor won (vulkan_slower), so engines/recommend.py stops
     proposing a graphics chip that lost."""
     try:
-        from .config import load_config, save_changes
+        from tuxtalk.config import load_config, save_changes
         if load_config().vulkan_slower != processor_won:
             save_changes(vulkan_slower=processor_won)
     except Exception as e:
@@ -188,7 +188,7 @@ def run_speed_check(parent, model, card=None):
     error, no graphics chip): the processor is kept then too. *card* is the
     graphics card to time (graphics_cards), the saved one when None."""
     if card is None:
-        from .config import load_config
+        from tuxtalk.config import load_config
         card = load_config().graphics_card
     result = {}
     cancel = threading.Event()

@@ -10,7 +10,7 @@ build from, so a separate hardcoded list can't drift and hide a model.
 def test_offered_models_matches_what_can_actually_be_downloaded():
     from tuxtalk.settings_schema import VALID_MODELS
     from tuxtalk.model_download import MODEL_REPOS
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
 
     downloadable = set(MODEL_REPOS) | {PARAKEET_MODEL}
     assert set(VALID_MODELS) == downloadable, (
@@ -32,14 +32,14 @@ def test_offered_models_has_no_duplicates():
 def test_every_model_picker_builds_from_the_shared_list(prefs_window):
     """No picker may keep its own hardcoded list, or the lists drift apart:
     that is how 'base' went missing from the first-run setup screen. (First
-    run has no full picker: its card offers the models recommend.py picks.)"""
+    run has no full picker: its card offers the models engines/recommend.py picks.)"""
     from tuxtalk.settings_schema import VALID_MODELS
     offered = [row[0] for row in prefs_window().dictation_tab.speech.model_combo.get_model()]
     assert offered == list(VALID_MODELS)
 
 
 def test_the_setup_line_names_the_model_and_where_it_runs():
-    from tuxtalk.recommend import Hardware, setup_title
+    from tuxtalk.engines.recommend import Hardware, setup_title
     card = Hardware("NVIDIA GeForce RTX 4070", True)
     assert setup_title("parakeet-v3", "vulkan", card) == "Parakeet on your NVIDIA GeForce RTX 4070"
     assert setup_title("small", "cpu", card) == "Whisper Small on this computer's processor"

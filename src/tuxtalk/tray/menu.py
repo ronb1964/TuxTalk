@@ -150,7 +150,7 @@ class TrayMenu:
             self.wake_item.set_visible(bool(wake_label))
         try:
             from tuxtalk.config import load_config
-            from tuxtalk.recommend import engine_line
+            from tuxtalk.engines.recommend import engine_line
             cfg = load_config()
             relabel(self.engine_item, engine_line(cfg.model, cfg.device, running_engine))
             if (cfg, self._dotted_preset()) != self._presets_shown:

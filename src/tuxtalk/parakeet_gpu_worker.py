@@ -1,7 +1,7 @@
 """
 The helper process that runs Parakeet on the graphics chip.
 
-Started by parakeet_gpu.py as
+Started by engines/parakeet_gpu.py as
 
     python -m tuxtalk.parakeet_gpu_worker <engine dir> <model> <device> <threads>
 
@@ -17,11 +17,11 @@ Protocol, over stdin and stdout:
                      float32 samples (16 kHz mono)
   helper -> service: one line of JSON, {"text": ...} or {"error": ...}
   service -> helper: WORDS_REQUEST as the count, a 4-byte length and a JSON
-                     list of Your Words (parakeet_bias.py)
+                     list of Your Words (engines/parakeet_bias.py)
   helper -> service: {"words": number of spellings}, or {"words": null} when
                      the engine predates TuxTalk's word-boost patch
   service -> helper: HOLD_REQUEST as the count, a 4-byte length and a JSON
-                     list of alphabets to hold back (parakeet_alphabets.py)
+                     list of alphabets to hold back (engines/parakeet_alphabets.py)
   helper -> service: {"held": number of pieces held}, or {"held": null} when
                      the engine predates parakeet_set_held_pieces
 Once the model is loaded and warmed up the helper sends {"ready": true}, or
@@ -169,7 +169,7 @@ def _vocabulary(lib, ctx):
 
 def _word_booster(lib, ctx, words):
     """parakeet_bias's spellings of *words* in this engine's vocabulary."""
-    from .parakeet_bias import WordBooster
+    from tuxtalk.engines.parakeet_bias import WordBooster
     vocab = _vocabulary(lib, ctx)
     return WordBooster(vocab, words, len(vocab))
 
@@ -233,7 +233,7 @@ def load_engine(engine_dir, model, device, threads):
     def set_hold(alphabets):
         """Hold back the pieces of *alphabets*; how many, or None for an
         engine built without parakeet_set_held_pieces."""
-        from .parakeet_alphabets import blocked_pieces
+        from tuxtalk.engines.parakeet_alphabets import blocked_pieces
         pieces = [int(p) for p in blocked_pieces(_vocabulary(lib, ctx), set(alphabets))]
         if not hold(pieces):
             return None
@@ -248,7 +248,7 @@ def load_engine(engine_dir, model, device, threads):
             setter = lib.parakeet_set_word_boost
         except AttributeError:
             return None             # an engine without TuxTalk's patch
-        from .parakeet_bias import engine_settings, engine_tables
+        from tuxtalk.engines.parakeet_bias import engine_settings, engine_tables
         booster = _word_booster(lib, ctx, words)
         targets, positions, pids, nexts = engine_tables(booster)
         settings = engine_settings(booster)

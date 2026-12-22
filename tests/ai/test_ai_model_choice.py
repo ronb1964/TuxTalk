@@ -133,7 +133,7 @@ def test_the_chosen_models_download_deletes_the_other(cache, monkeypatch, settin
 
 @pytest.mark.parametrize("model", [LARGE, SMALL])
 def test_both_models_are_pinned_and_checked_like_every_other(model):
-    from tuxtalk import hub_pins
+    from tuxtalk.engines import hub_pins
     assert len(hub_pins.REVISIONS[model[0]]) == 40
     assert len(hub_pins.SHA256[model]) == 64
 

@@ -46,7 +46,7 @@ def number_choice(config):
 def swiss_spelling_offered(config, env=None):
     """Whether Swiss German spelling belongs in Preferences: German is the
     computer's language or one the user dictates in, or it's already on."""
-    from tuxtalk import language_limit
+    from tuxtalk.engines import language_limit
     if config.get("swiss_spelling", False):
         return True
     spoken = {languages.system_language(env), config.get("dictation_language", "")}

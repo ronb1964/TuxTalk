@@ -153,7 +153,7 @@ class TypeAtPause(Tab):
         """Whether the speech model runs on the processor with the settings
         in this window: Device set to it, or Parakeet with Device on CUDA
         (recommend.effective_device)."""
-        from tuxtalk.recommend import effective_device
+        from tuxtalk.engines.recommend import effective_device
         return effective_device(self.config.get("model", ""),
                                 self.config.get("device", "cpu")) == "cpu"
 

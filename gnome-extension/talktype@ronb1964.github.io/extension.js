@@ -1073,7 +1073,7 @@ class TuxTalkIndicator extends PanelMenu.Button {
     }
 
     _refreshPresets() {
-        // The tray owns the presets (recommend.py): build the submenu from them
+        // The tray owns the presets (engines/recommend.py): build the submenu from them
         // each time the menu opens, so the two menus can't drift. Don't mark a
         // choice on click: the tray can refuse it (a cancelled download), and
         // the dot follows what actually took effect (status.preset).

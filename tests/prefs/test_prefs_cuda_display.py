@@ -20,7 +20,7 @@ def test_an_unrelated_ok_keeps_the_saved_cuda_choice(tmp_path, monkeypatch):
     cfg = tmp_path / "config.toml"
     cfg.write_text('device = "cuda"\nbeeps = true\n')
     monkeypatch.setattr("tuxtalk.config.CONFIG_PATH", str(cfg))
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "is_offered", lambda: False)
 
     opened = {"device": "cuda", "beeps": True, "model": "small", "language_mode": "auto"}

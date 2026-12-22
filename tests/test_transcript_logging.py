@@ -314,9 +314,9 @@ def _engine(kind, monkeypatch):
     import json
     import threading
     import types
-    from tuxtalk import whisper_vulkan
-    from tuxtalk.parakeet_engine import ParakeetModel
-    from tuxtalk.parakeet_gpu import ParakeetGpuModel
+    from tuxtalk.engines import whisper_vulkan
+    from tuxtalk.engines.parakeet_engine import ParakeetModel
+    from tuxtalk.engines.parakeet_gpu import ParakeetGpuModel
     heard = "zanzibar quokka password hunter two"
     running = types.SimpleNamespace(poll=lambda: None, stdin=io.BytesIO())
     if kind == "parakeet":

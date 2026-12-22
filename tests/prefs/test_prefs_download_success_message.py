@@ -6,7 +6,8 @@ and then "Model download failed!".
 """
 import pytest
 
-from tuxtalk import download_progress_dialog, model_helper
+from tuxtalk import download_progress_dialog
+from tuxtalk.engines import model_helper
 from tuxtalk.prefs import speech as prefs_speech
 
 

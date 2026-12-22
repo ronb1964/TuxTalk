@@ -9,7 +9,8 @@ are the download window's own, in test_download_dialog_cancel.)
 """
 import pytest
 
-from tuxtalk import download_progress_dialog, model_download, model_helper as mh
+from tuxtalk import download_progress_dialog, model_download
+from tuxtalk.engines import model_helper as mh
 
 
 class _Window:
@@ -181,8 +182,8 @@ def test_a_failure_the_window_couldnt_explain_gets_a_box(monkeypatch, window, pe
 def test_parakeet_not_yet_downloaded_is_fetched_then_loaded(monkeypatch, window):
     """The start-up download of Parakeet goes through Parakeet Ultra's
     download, then loads the model as for Whisper."""
-    from tuxtalk import parakeet_ultra
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines import parakeet_ultra
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     asked = []
     monkeypatch.setattr(parakeet_ultra, "make_download_func", lambda device: asked.append(
         device) or (lambda report, cancel: report("Done", 100) or True))

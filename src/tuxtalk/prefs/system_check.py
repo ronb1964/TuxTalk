@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
 
-from tuxtalk.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
+from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.desktop_detect import is_gnome, is_x11_session
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
@@ -16,7 +16,7 @@ from .tab import Tab, fold, subheading
 from tuxtalk.progress_window import run_with_progress
 from tuxtalk.uinput_helper import FIX_TYPING_LABEL
 from tuxtalk.ui_style import WARNING_AMBER
-from tuxtalk.whisper_vulkan import ENGINE_SIZE_TEXT
+from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)
 
@@ -423,7 +423,7 @@ class SystemCheck(Tab):
         Whisper model (Parakeet talks to its engine over pipes). With
         update checks on the service downloads it too; the two downloads
         don't get in each other's way."""
-        from tuxtalk import whisper_vulkan
+        from tuxtalk.engines import whisper_vulkan
         model = self.config.get("model", "")
         waiting = (self.config.get("device") == "vulkan" and model != whisper_vulkan.PARAKEET_MODEL
                    and whisper_vulkan.supports_model(model)
@@ -442,7 +442,7 @@ class SystemCheck(Tab):
 
     def _on_update_engine_clicked(self, button):
         """Download the graphics engine's newer build, with a progress window."""
-        from tuxtalk import whisper_vulkan
+        from tuxtalk.engines import whisper_vulkan
         button.set_sensitive(False)
 
         reports = []
@@ -478,7 +478,7 @@ class SystemCheck(Tab):
         if self.vulkan_hint is not None:
             self.vulkan_hint.set_visible(not on_vulkan)
         try:
-            from tuxtalk import cuda_helper
+            from tuxtalk.engines import cuda_helper
             gpu_name = self.win.nvidia_gpu()
             # TuxTalk's own download only, not a system-wide CUDA install
             has_cuda = cuda_helper.has_own_cuda_download()

@@ -4,7 +4,7 @@ import os
 import pytest
 
 from unittest.mock import patch, Mock
-from tuxtalk.cuda_helper import (
+from tuxtalk.engines.cuda_helper import (
     detect_nvidia_gpu,
     has_cuda_libraries,
     get_appdir_cuda_path,
@@ -57,7 +57,7 @@ def test_detect_nvidia_gpu_timeout(mock_run):
     assert result is False
 
 
-@patch('tuxtalk.cuda_helper.get_appdir_cuda_path', return_value='/nonexistent/cuda')
+@patch('tuxtalk.engines.cuda_helper.get_appdir_cuda_path', return_value='/nonexistent/cuda')
 @patch('subprocess.run')
 @patch('os.path.exists')
 @patch('os.listdir')
@@ -76,7 +76,7 @@ def test_has_cuda_libraries_permission_error(mock_listdir, mock_exists, mock_run
     assert result is False
 
 
-@patch('tuxtalk.cuda_helper.get_appdir_cuda_path', return_value='/nonexistent/cuda')
+@patch('tuxtalk.engines.cuda_helper.get_appdir_cuda_path', return_value='/nonexistent/cuda')
 @patch('subprocess.run')
 @patch('os.path.exists')
 @patch('os.listdir')
@@ -106,7 +106,7 @@ def _ldconfig(*names):
 
 
 def _no_other_cuda(monkeypatch):
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     monkeypatch.setattr(cuda_helper, "get_appdir_cuda_path", lambda: "/nonexistent/cuda")
     monkeypatch.setattr(cuda_helper.os.path, "exists", lambda p: False)
 
@@ -143,7 +143,7 @@ def test_system_cuda_runtime_and_cublas_are_enough_without_cudnn(monkeypatch):
 
 
 def test_a_runtime_alone_in_a_system_folder_is_not_enough(monkeypatch, tmp_path):
-    from tuxtalk import cuda_helper
+    from tuxtalk.engines import cuda_helper
     monkeypatch.setattr(cuda_helper, "get_appdir_cuda_path", lambda: "/nonexistent/cuda")
     monkeypatch.setattr("subprocess.run", lambda *a, **k: _ldconfig())
     monkeypatch.setattr(cuda_helper.os.path, "exists", lambda p: p == "/usr/lib64")

@@ -5,8 +5,8 @@ import os
 
 import pytest
 
-from tuxtalk import parakeet_ultra as pu
-from tuxtalk.parakeet_engine import PARAKEET_MODEL
+from tuxtalk.engines import parakeet_ultra as pu
+from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
 
 
 @pytest.fixture
@@ -61,7 +61,8 @@ def test_a_second_download_fetches_only_what_is_missing(fetched, data_dir):
 def test_every_parakeet_download_route_fetches_ultra(fetched):
     """First run, Preferences and the startup check download the processor
     copy through model_download; the graphics setup through whisper_vulkan."""
-    from tuxtalk import model_download, whisper_vulkan
+    from tuxtalk import model_download
+    from tuxtalk.engines import whisper_vulkan
     model_download.make_model_download_func(PARAKEET_MODEL)(lambda *a: None, None)
     whisper_vulkan.make_model_download_func(PARAKEET_MODEL)(lambda *a: None, None)
     assert {name for _url, name, _sha in fetched} == set(pu.FILES)
@@ -107,7 +108,7 @@ def test_a_full_disk_downloads_nothing(data_dir, fetched, monkeypatch):
 
 
 def test_dictation_uses_ultra_once_downloaded(fetched, monkeypatch):
-    from tuxtalk import parakeet_engine, whisper_vulkan
+    from tuxtalk.engines import parakeet_engine, whisper_vulkan
     _no_original_v3(monkeypatch)
     assert parakeet_engine.cached_model_dir() is None
     assert whisper_vulkan.model_path(PARAKEET_MODEL) is None
@@ -118,7 +119,7 @@ def test_dictation_uses_ultra_once_downloaded(fetched, monkeypatch):
 
 
 def test_the_original_v3_keeps_working_until_the_update(data_dir, tmp_path, monkeypatch):
-    from tuxtalk import parakeet_engine, whisper_vulkan
+    from tuxtalk.engines import parakeet_engine, whisper_vulkan
     old = tmp_path / "hf"
     old.mkdir()
     monkeypatch.setattr("huggingface_hub.hf_hub_download",

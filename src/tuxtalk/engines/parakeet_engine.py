@@ -10,7 +10,7 @@ language by itself.
 It runs on onnxruntime, which the AppImage already ships because faster-whisper
 depends on it, so supporting it costs only the small `onnx-asr` package. The
 model itself (~670 MB) is downloaded at runtime: Parakeet Ultra, a more
-accurate post-training of the same model (parakeet_ultra.py).
+accurate post-training of the same model (engines/parakeet_ultra.py).
 
 The models are published under CC-BY-4.0, which requires attribution; see
 PARAKEET_ATTRIBUTION, shown in the About dialog.
@@ -19,13 +19,13 @@ The rest of TuxTalk treats "parakeet-v3" as just another model name, so the
 model pickers, config validation and download dialogs all work unchanged.
 
 With the device set to "Vulkan (any GPU)", Parakeet runs on the graphics chip
-instead, through whisper.cpp (parakeet_gpu.py), and this processor version
+instead, through whisper.cpp (engines/parakeet_gpu.py), and this processor version
 is its fallback when it is downloaded too.
 """
 import os
 
 from . import parakeet_alphabets
-from .logger import setup_logger
+from tuxtalk.logger import setup_logger
 from .processor_cores import physical_cores
 
 logger = setup_logger(__name__)
@@ -62,7 +62,7 @@ def steer(model, words):
 
 def keep_to(model, languages):
     """Hold *model* (Parakeet on the processor or the graphics chip) to the
-    alphabets of *languages* if it takes them (parakeet_alphabets.py)."""
+    alphabets of *languages* if it takes them (engines/parakeet_alphabets.py)."""
     _hand(model, "set_languages", languages, "hold Parakeet to your languages' alphabets")
 
 
@@ -94,7 +94,7 @@ def cached_model_dir():
     ultra = parakeet_ultra.cpu_dir()
     if ultra is not None:
         return ultra
-    from .download_utils import cached_hub_file
+    from tuxtalk.download_utils import cached_hub_file
     first = cached_hub_file(V3_REPO, V3_FILES[0])
     if first is None or any(cached_hub_file(V3_REPO, name) is None for name in V3_FILES[1:]):
         return None
@@ -166,7 +166,7 @@ class ParakeetModel:
         return (self._model.recognize(audio_f32, sample_rate=16000) or "").strip()
 
     def set_languages(self, languages) -> None:
-        """Hold Parakeet to the alphabets of *languages* (parakeet_alphabets.py).
+        """Hold Parakeet to the alphabets of *languages* (engines/parakeet_alphabets.py).
         Cheap to call before every dictation: nothing happens unless the
         alphabets held back changed. Anything unexpected inside onnx-asr
         leaves the plain decoder in place. The word steering (set_words)
@@ -195,7 +195,7 @@ class ParakeetModel:
             logger.warning(f"Parakeet can't be held to your languages' alphabets: {e}")
 
     def set_words(self, words) -> None:
-        """Lean toward Your Words (parakeet_bias.py). Cheap to call before
+        """Lean toward Your Words (engines/parakeet_bias.py). Cheap to call before
         every dictation: nothing happens unless the list changed. Anything
         unexpected inside onnx-asr leaves the plain decoder in place."""
         words = tuple(words or ())

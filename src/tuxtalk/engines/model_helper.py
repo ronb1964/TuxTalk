@@ -5,14 +5,18 @@ import os
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
-from . import download_utils
-from .download_progress_dialog import DownloadTask, run_downloads
-from .message_box import show_message
+from tuxtalk import download_utils
+from tuxtalk.download_progress_dialog import DownloadTask, run_downloads
+from tuxtalk.message_box import show_message
 from .hub_pins import revision as _revision
-from .i18n import tr
-from .logger import setup_logger
-from .model_download import (
-    ESSENTIAL_MODEL_FILES, MODEL_DISPLAY_SIZES, MODEL_REPOS, PREPROCESSOR_FILE, VOCABULARY_FILES,
+from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
+from tuxtalk.model_download import (
+    ESSENTIAL_MODEL_FILES,
+    MODEL_DISPLAY_SIZES,
+    MODEL_REPOS,
+    PREPROCESSOR_FILE,
+    VOCABULARY_FILES,
     make_model_download_func,
 )
 from . import recommend
@@ -20,7 +24,8 @@ from .recommend import model_title
 from .processor_cores import physical_cores
 from .parakeet_engine import (
     cached_model_dir as _parakeet_cached_dir,
-    is_parakeet, load_parakeet_model,
+    is_parakeet,
+    load_parakeet_model,
 )
 
 logger = setup_logger(__name__)
@@ -210,7 +215,7 @@ def download_model_with_progress(model_name, device="cpu", compute_type="int8", 
         return None
 
     logger.info(f"Model {model_name} NOT cached - showing download progress dialog")
-    from .ui_style import prefer_dark_theme
+    from tuxtalk.ui_style import prefer_dark_theme
     prefer_dark_theme()     # for this window and the ones after it
     if show_confirmation and not _confirm_download(parent, model_name):
         return None

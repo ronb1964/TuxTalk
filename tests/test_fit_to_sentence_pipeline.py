@@ -288,13 +288,13 @@ def english_or_german(desktop, monkeypatch):
 
 def test_english_whisper_heard_loses_its_um_with_german_on_the_list(english_or_german,
                                                                     monkeypatch):
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     dictate(monkeypatch, Heard("So, um, we should go.", "en"))
     assert english_or_german["typed"] == ["So, we should go. "]
 
 
 def test_german_whisper_heard_keeps_its_um(english_or_german, monkeypatch):
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     dictate(monkeypatch, Heard("Wir treffen uns um 14 Uhr.", "de"))
     assert english_or_german["typed"] == ["Wir treffen uns um 14 Uhr. "]
 
@@ -302,7 +302,7 @@ def test_german_whisper_heard_keeps_its_um(english_or_german, monkeypatch):
 def test_numbers_follow_the_language_whisper_heard(english_or_german, monkeypatch):
     """English is usual, so numbers were read as English: "um 14 30" became
     "um 1430"."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(live, "numbers_mode", "all")
     monkeypatch.setattr(live, "numbers_language", "en")
     dictate(monkeypatch, Heard("Wir treffen uns um vierzehn Uhr dreißig mit drei Leuten.", "de"))
@@ -315,7 +315,7 @@ def test_numbers_follow_the_language_whisper_heard(english_or_german, monkeypatc
 def test_a_language_off_the_pickers_heard_keeps_the_settings_rules(desktop, monkeypatch):
     """Whisper hears a short English word as Welsh now and then; Welsh's
     rules took a name's capital in the middle of a sentence."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(pipeline, "_languages", lambda language: frozenset({"en"}))
     desktop["around"] = ("I met ", " today")
     dictate(monkeypatch, Heard("Sarah.", "cy"))
@@ -331,7 +331,7 @@ def test_an_engine_that_doesnt_say_keeps_the_settings_guess(english_or_german, m
 def test_english_whisper_heard_takes_englishs_capitals(english_or_german, monkeypatch):
     """With German possible a capital is left alone (it may be a noun's);
     heard as English, "Hand" in the middle of a sentence goes small."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     english_or_german["around"] = ("give me a ", " now")
     dictate(monkeypatch, "Hand.")
     assert english_or_german["typed"] == ["Hand"]
@@ -361,7 +361,7 @@ def test_an_english_word_put_into_english_text_goes_small_set_up_in_german(deskt
 def test_one_word_whisper_heard_wrong_follows_the_text_it_goes_into(desktop, monkeypatch):
     """With English and German ticked, a lone "ganz" heard as English took
     English's rules and kept its capital."""
-    from tuxtalk.language_limit import Heard
+    from tuxtalk.engines.language_limit import Heard
     monkeypatch.setattr(live, "settings", types.SimpleNamespace(auto_languages="en,de"))
     desktop["around"] = ("Okay, das hat ja schon ", " gut funktioniert.")
     dictate(monkeypatch, Heard("Ganz.", "en"))

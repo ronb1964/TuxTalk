@@ -44,7 +44,8 @@ def nvidia(prefs_window, monkeypatch):
     Whisper-model question answers, and build.download_both() fakes
     large-v3's window of two downloads."""
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog, model_helper, recommend
+    from tuxtalk import download_progress_dialog
+    from tuxtalk.engines import model_helper, recommend
     from tuxtalk.prefs import prefs, speech as prefs_speech
     from tuxtalk.download_progress_dialog import CUDA_TASK, model_task
     happened, installed, missing = [], [], set()
@@ -163,7 +164,7 @@ def test_a_whisper_model_picked_after_the_download_is_downloaded_first(nvidia, m
 
 
 def test_a_failed_model_download_after_cuda_switches_nothing(nvidia, monkeypatch):
-    from tuxtalk import model_helper
+    from tuxtalk.engines import model_helper
     section = nvidia("parakeet-v3")
     nvidia.missing.add("medium")
     nvidia.answer("medium")
@@ -280,7 +281,8 @@ def test_the_download_no_longer_writes_the_config_itself(prefs, monkeypatch):
     it: a download that saved device = "cuda" itself moved the baseline
     Apply compares against, and nothing restarted."""
     import threading
-    from tuxtalk import config, cuda_download, download_progress_dialog
+    from tuxtalk import config, download_progress_dialog
+    from tuxtalk.engines import cuda_download
     switched = []
     monkeypatch.setattr(cuda_download, "download_cuda_libraries", lambda progress, cancel: True)
     monkeypatch.setattr(config, "rewrite_config",

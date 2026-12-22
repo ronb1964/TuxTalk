@@ -35,9 +35,9 @@ is for.
   `output/keyboard_layout.py` (which keys to press for the layout), `output/keyboard_output.py`
   (typing and pasting), `delivery.py` (a finished dictation into the window) and
   `output/clipboard.py`.
-- **Speech engines:** `engine.py`, with `parakeet_engine.py`, `parakeet_gpu.py`,
-  `parakeet_ultra.py` (the Parakeet download), `whisper_vulkan.py` (the Vulkan
-  engine), `model_helper.py` (loading the models, and the windows that download
+- **Speech engines:** `engine.py`, with `engines/parakeet_engine.py`, `engines/parakeet_gpu.py`,
+  `engines/parakeet_ultra.py` (the Parakeet download), `engines/whisper_vulkan.py` (the Vulkan
+  engine), `engines/model_helper.py` (loading the models, and the windows that download
   them) and `model_download.py` (fetching a model's files).
 - **Voice commands:** `commands/voice_actions.py`, with `commands/command_phrases.py` (the one
   parser), `commands/voice_commands.py` (undo, "fix that word", select and move),
@@ -85,8 +85,8 @@ is for.
   ones seldom a noun,
   `text/custom_commands.py` for snippets), the AI correction check
   (`ai/correction_safety.py`), voice editing's exact rules (`commands/voice_edit_rules.py`),
-  Parakeet's lean toward Your Words (`parakeet_bias.py`) and its hold to your
-  languages' alphabets (`parakeet_alphabets.py`), the AI's requests
+  Parakeet's lean toward Your Words (`engines/parakeet_bias.py`) and its hold to your
+  languages' alphabets (`engines/parakeet_alphabets.py`), the AI's requests
   (`ai/cleanup.py`, handed the server that runs it), the spoken commands
   (`text/undo.py`, `commands/voice_navigation.py`, `commands/command_phrases.py`, `apps/app_commands.py`,
   `pointer/mouse_phrases.py`), the microphone (`audio/mic_stream.py`), silence and voice

@@ -6,7 +6,7 @@ window on a card in a low-power state.
 """
 from types import SimpleNamespace
 
-from tuxtalk import cuda_helper
+from tuxtalk.engines import cuda_helper
 from tuxtalk.prefs.prefs import PreferencesWindow
 
 

@@ -10,8 +10,8 @@ import sys
 from importlib import metadata
 from typing import Optional
 from tuxtalk.install import installation
-from . import kept_answers
-from .logger import setup_logger
+from tuxtalk import kept_answers
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -248,7 +248,7 @@ def has_cuda_libraries():
 
 def get_appdir_cuda_path():
     """Get the path where CUDA libraries should be stored."""
-    from .config import get_data_dir
+    from tuxtalk.config import get_data_dir
     return os.path.join(get_data_dir(), "cuda")
 
 def has_own_cuda_download():

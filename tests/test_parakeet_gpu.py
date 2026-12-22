@@ -14,7 +14,7 @@ import threading
 import numpy as np
 import pytest
 
-from tuxtalk import parakeet_gpu
+from tuxtalk.engines import parakeet_gpu
 from tuxtalk import parakeet_gpu_worker as worker
 
 # A stand-in helper. Behaviour is picked by its first argument:
@@ -184,7 +184,7 @@ def test_a_helper_started_again_runs_the_engine_on_disk_now(fake, monkeypatch):
     """An engine update during the session (whisper_vulkan.update_in_background)
     removes the folder of the build the helper started from: a crashed
     helper must start from the new one, or it fails at every dictation."""
-    from tuxtalk import whisper_vulkan as wv
+    from tuxtalk.engines import whisper_vulkan as wv
     started = []
 
     def launch(argv, env=None):
@@ -266,7 +266,7 @@ def test_the_menus_and_live_text_follow_parakeet_to_the_processor(monkeypatch):
     """What runs changes at once; the tray is told without the dictation
     waiting for it."""
     from tuxtalk import engine
-    from tuxtalk.parakeet_engine import PARAKEET_MODEL
+    from tuxtalk.engines.parakeet_engine import PARAKEET_MODEL
     monkeypatch.setattr(engine, "_running_engine", (PARAKEET_MODEL, "vulkan"))
     monkeypatch.setattr(engine, "model", object())
     tray_answers, told = threading.Event(), []
@@ -381,7 +381,7 @@ def test_a_helper_frozen_mid_request_gives_way_to_the_processor(fake, monkeypatc
 
 def test_your_words_reach_the_helper_once_per_change(fake, caplog):
     import logging
-    caplog.set_level(logging.INFO, logger="tuxtalk.parakeet_gpu")
+    caplog.set_level(logging.INFO, logger="tuxtalk.engines.parakeet_gpu")
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("ok"))
     try:
         assert model.recognize(_audio()) == "16000 samples"      # no words: nothing sent
@@ -397,7 +397,7 @@ def test_your_words_reach_the_helper_once_per_change(fake, caplog):
 
 def test_an_engine_without_the_patch_still_transcribes(fake, caplog):
     import logging
-    caplog.set_level(logging.INFO, logger="tuxtalk.parakeet_gpu")
+    caplog.set_level(logging.INFO, logger="tuxtalk.engines.parakeet_gpu")
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("old"))
     try:
         model.set_words(["TuxTalk"])
@@ -424,7 +424,7 @@ def test_the_helper_is_told_the_alphabets_once_per_change(fake, caplog):
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("ok"))
     try:
         model.set_languages({"en"})
-        with caplog.at_level("INFO", logger="tuxtalk.parakeet_gpu"):
+        with caplog.at_level("INFO", logger="tuxtalk.engines.parakeet_gpu"):
             model.recognize(_audio())
             model.recognize(_audio())
             model.set_languages({"en", "ru"})
@@ -441,7 +441,7 @@ def test_an_engine_before_build_3_still_transcribes_without_the_hold(fake, caplo
     model = parakeet_gpu.ParakeetGpuModel(0, command=fake("old"))
     try:
         model.set_languages({"en"})
-        with caplog.at_level("INFO", logger="tuxtalk.parakeet_gpu"):
+        with caplog.at_level("INFO", logger="tuxtalk.engines.parakeet_gpu"):
             assert model.recognize(_audio()) == "16000 samples"
         assert any("can't hold Parakeet" in r.getMessage() for r in caplog.records)
     finally:
@@ -478,7 +478,7 @@ def test_the_real_helper_starts_through_the_engine_launcher(monkeypatch):
     def popen(command, **kwargs):
         started.append((command, kwargs))
         raise OSError("not starting anything in a test")
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     monkeypatch.setattr(whisper_vulkan, "model_path", lambda name: "/x/parakeet.bin")
     monkeypatch.setattr(whisper_vulkan, "_engine_dir", lambda: "/x")
     monkeypatch.setattr(parakeet_gpu.subprocess, "Popen", popen)

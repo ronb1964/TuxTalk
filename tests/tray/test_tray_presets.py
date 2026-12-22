@@ -1,4 +1,4 @@
-"""The tray's Performance menu: three outcome presets from recommend.py.
+"""The tray's Performance menu: three outcome presets from engines/recommend.py.
 
 Recommended for this computer / Lightest / Battery saver come from
 recommend.presets(), so the menu, first run and the GNOME menu agree, and no
@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from tuxtalk import recommend as r
+from tuxtalk.engines import recommend as r
 from tuxtalk.tray import tray as tray_mod
 from tuxtalk.tray import menu as tray_menu, presets as tray_presets
 
@@ -56,9 +56,9 @@ def env(monkeypatch):
     monkeypatch.setattr("tuxtalk.config.save_changes", lambda **c: vars(cfg).update(c) or saved.append(
         (cfg.model, cfg.device)) or cfg)
     monkeypatch.setattr(r, "detect_hardware", lambda cfg=None: NVIDIA)
-    monkeypatch.setattr("tuxtalk.model_helper.is_model_cached_fast", lambda m: True)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: True)
     monkeypatch.setattr("tuxtalk.notify.notify", lambda t, b: None)
-    monkeypatch.setattr("tuxtalk.whisper_vulkan.is_offered", lambda: True)
+    monkeypatch.setattr("tuxtalk.engines.whisper_vulkan.is_offered", lambda: True)
     return cfg, saved
 
 
@@ -69,9 +69,9 @@ def test_three_presets_in_order(env):
 def test_recommended_runs_the_vulkan_setup_then_saves(env, monkeypatch):
     cfg, saved = env
     calls = []
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files",
                         lambda p, m, confirm: calls.append(("files", m)) or True)
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check",
                         lambda p, m: calls.append(("speed", m)) or True)
     t = FakeTray()
     t.set_performance_preset("recommended")
@@ -81,9 +81,9 @@ def test_recommended_runs_the_vulkan_setup_then_saves(env, monkeypatch):
 
 def test_recommended_falls_back_to_the_processor_when_it_is_faster(env, monkeypatch):
     cfg, saved = env
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files",
                         lambda p, m, confirm: True)
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: False)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check", lambda p, m: False)
     FakeTray().set_performance_preset("recommended")
     assert saved == [("parakeet-v3", "cpu")]
 
@@ -94,9 +94,9 @@ def test_large_v3_becomes_small_when_the_processor_is_faster(env, monkeypatch):
     greys out ("Needs a graphics card")."""
     cfg, saved = env
     cfg.dictation_language = "ja"
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files",
                         lambda p, m, confirm: True)
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: False)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check", lambda p, m: False)
     FakeTray().set_performance_preset("recommended")
     assert saved == [("small", "cpu")]
 
@@ -104,7 +104,7 @@ def test_large_v3_becomes_small_when_the_processor_is_faster(env, monkeypatch):
 def test_cancelling_the_download_changes_nothing(env, monkeypatch):
     """A cancelled download leaves the setup as it was."""
     cfg, saved = env
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files",
                         lambda p, m, confirm: False)
     t = FakeTray()
     t.set_performance_preset("recommended")
@@ -124,9 +124,9 @@ def test_leaving_battery_saver_puts_the_timeout_back_to_5_minutes(env, monkeypat
     auto-stop: back to this computer's default (on only with a battery)."""
     monkeypatch.setattr("tuxtalk.config.has_battery", lambda: True)
     cfg, saved = env
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files",
                         lambda p, m, confirm: True)
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: True)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check", lambda p, m: True)
     FakeTray().set_performance_preset("battery")
     FakeTray().set_performance_preset(preset_id)
     assert (cfg.auto_timeout_enabled, cfg.auto_timeout_minutes) == (True, 5)
@@ -154,7 +154,7 @@ def test_the_tray_never_loads_a_model_on_its_main_loop(env, monkeypatch):
     the tray's main loop (seconds and gigabytes for large-v3, just to ask
     "is it downloaded?") would freeze the user's keyboard system-wide. A
     downloaded model is recognised by its files."""
-    from tuxtalk import model_helper
+    from tuxtalk.engines import model_helper
 
     def loads(*a, **k):
         pytest.fail("loaded a speech model on the main loop")
@@ -242,9 +242,9 @@ def test_choosing_the_active_preset_again_changes_nothing(env, monkeypatch):
     cfg, saved = env
     cfg.model, cfg.device = "parakeet-v3", "vulkan"     # Recommended on NVIDIA
     checks = []
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files",
                         lambda p, m, confirm: checks.append(m) or True)
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check",
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check",
                         lambda p, m: checks.append(("speed", m)) or True)
     t = FakeTray()
     t.set_performance_preset("recommended")
@@ -280,8 +280,8 @@ def test_a_second_preset_clicked_during_the_first_ones_download_is_turned_away(e
         windows.append(model)
         t.set_performance_preset("lightest")   # clicked while this one downloads
         return True
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files", ensure_files)
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.run_speed_check", lambda p, m: True)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files", ensure_files)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.run_speed_check", lambda p, m: True)
     deferred = []                             # the dot goes back on a short timer
     monkeypatch.setattr(tray_mod.GLib, "timeout_add",
                         lambda ms, fn: deferred.append(ms) or fn())
@@ -299,7 +299,7 @@ def test_a_preset_that_fails_puts_the_dot_back(env, monkeypatch):
 
     def broken(*args, **kwargs):
         raise OSError("disk full")
-    monkeypatch.setattr("tuxtalk.vulkan_setup_dialogs.ensure_files", broken)
+    monkeypatch.setattr("tuxtalk.engines.vulkan_setup_dialogs.ensure_files", broken)
     t.set_performance_preset("recommended")
     assert t.reverted == 1 and t.restarted == 0
 
@@ -309,10 +309,10 @@ def test_a_processor_preset_downloads_without_loading_the_model(env, monkeypatch
     load in the tray as well held 0.7 to 3 GB there for nothing."""
     cfg, saved = env
     asked = []
-    monkeypatch.setattr("tuxtalk.model_helper.is_model_cached_fast", lambda m: False)
-    monkeypatch.setattr("tuxtalk.model_helper.download_model_files",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.is_model_cached_fast", lambda m: False)
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_files",
                         lambda parent, m, confirm=False: asked.append((m, confirm)) or (True, False))
-    monkeypatch.setattr("tuxtalk.model_helper.download_model_with_progress",
+    monkeypatch.setattr("tuxtalk.engines.model_helper.download_model_with_progress",
                         lambda *a, **k: pytest.fail("loaded the model in the tray"))
     t = FakeTray()
     t.set_performance_preset("battery")
@@ -322,7 +322,8 @@ def test_a_processor_preset_downloads_without_loading_the_model(env, monkeypatch
 
 def test_a_declined_preset_download_opens_no_window(monkeypatch, message_boxes):
     from gi.repository import Gtk
-    from tuxtalk import download_progress_dialog, model_helper
+    from tuxtalk import download_progress_dialog
+    from tuxtalk.engines import model_helper
     message_boxes.answer = Gtk.ResponseType.CANCEL
     monkeypatch.setattr(download_progress_dialog, "UnifiedDownloadDialog",
                         lambda **k: pytest.fail("opened the download window"))

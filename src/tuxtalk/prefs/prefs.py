@@ -226,7 +226,7 @@ class PreferencesWindow:
     def cuda_files_present(self):
         """Whether CUDA libraries (downloaded or system-wide) are present."""
         try:
-            from tuxtalk import cuda_helper
+            from tuxtalk.engines import cuda_helper
             return cuda_helper.has_cuda_libraries()
         except Exception as e:
             logger.warning(f"Could not check for CUDA's files: {e}")
@@ -235,14 +235,14 @@ class PreferencesWindow:
     def cuda_ready(self):
         """Whether dictation can run on CUDA now: the speech library was built
         with it and CUDA's files are here."""
-        from tuxtalk.cuda_helper import ctranslate2_has_cuda
+        from tuxtalk.engines.cuda_helper import ctranslate2_has_cuda
         return self.cuda_files_present() and ctranslate2_has_cuda()
 
     def cuda_offered(self):
         """Whether the Device dropdown lists CUDA: its files are here, or an
         NVIDIA card could use the download, and the speech library was built
         with CUDA. The cheap checks come first: the library's is a program."""
-        from tuxtalk.cuda_helper import ctranslate2_has_cuda
+        from tuxtalk.engines.cuda_helper import ctranslate2_has_cuda
         return (self.cuda_files_present() or self.has_nvidia()) and ctranslate2_has_cuda()
 
     def nvidia_gpu(self):
@@ -252,7 +252,7 @@ class PreferencesWindow:
         hundreds of milliseconds while the card wakes up.
         """
         if not hasattr(self, "_nvidia_found"):
-            from tuxtalk.cuda_helper import detect_nvidia_gpu
+            from tuxtalk.engines.cuda_helper import detect_nvidia_gpu
             self._nvidia_found = detect_nvidia_gpu() or False
         return self._nvidia_found
 
@@ -263,7 +263,7 @@ class PreferencesWindow:
     def vulkan_offered(self):
         """Whether Vulkan is offered on this computer (whisper_vulkan.is_offered)."""
         try:
-            from tuxtalk import whisper_vulkan
+            from tuxtalk.engines import whisper_vulkan
             return whisper_vulkan.is_offered()
         except Exception as e:
             logger.warning(f"Could not check for Vulkan graphics: {e}")

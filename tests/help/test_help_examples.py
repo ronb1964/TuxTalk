@@ -14,7 +14,7 @@ from tuxtalk import live_settings as live
 from tuxtalk.config import Settings, load_toml_file
 from tuxtalk.dictation_text import prepare_text
 from tuxtalk.commands.key_commands import split_key_command
-from tuxtalk.language_limit import possible_languages
+from tuxtalk.engines.language_limit import possible_languages
 from tuxtalk.text.normalize import LINE_BREAK
 
 EXAMPLES = load_toml_file(os.path.join(help_text._PAGES, "examples.toml"))["example"]

@@ -1,4 +1,4 @@
-"""Parakeet held to the alphabets of the user's languages (parakeet_alphabets.py).
+"""Parakeet held to the alphabets of the user's languages (engines/parakeet_alphabets.py).
 
 Issue #61: "www.youtube.com" said alone came out as "Дабдаблюдаблюдот ютюб
 дотком.", English sounded out in Cyrillic, for someone who dictates in
@@ -12,7 +12,8 @@ import types
 import numpy as np
 import pytest
 
-from tuxtalk import engine, parakeet_alphabets as pa, parakeet_engine
+from tuxtalk import engine
+from tuxtalk.engines import parakeet_alphabets as pa, parakeet_engine
 from tuxtalk import live_settings as live
 
 # onnx-asr's form: a word start is a plain space.
@@ -116,7 +117,7 @@ def test_a_failed_dictation_leaves_nothing_held_for_the_next():
 
 
 def test_after_falling_back_to_the_processor_what_it_held_back_still_counts(monkeypatch):
-    from tuxtalk import parakeet_gpu
+    from tuxtalk.engines import parakeet_gpu
     gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
     monkeypatch.setattr(engine, "model", gpu)
     gpu._cpu = None
@@ -152,7 +153,7 @@ def test_speech_with_nothing_in_the_users_alphabets_keeps_its_own_letters():
 def test_the_log_says_when_an_alphabet_was_held_back_without_the_words(caplog):
     model = _model()
     model.set_languages({"en"})
-    with caplog.at_level("INFO", logger="tuxtalk.parakeet_engine"):
+    with caplog.at_level("INFO", logger="tuxtalk.engines.parakeet_engine"):
         model.recognize(None)
         model.recognize(None)
     said = [r.getMessage() for r in caplog.records if "alphabet your languages" in r.getMessage()]
@@ -163,7 +164,7 @@ def test_the_log_says_when_an_alphabet_was_held_back_without_the_words(caplog):
 def test_your_words_are_steered_inside_the_held_alphabets():
     """Both work on the one-step decoder: a word tried on a branch can't
     bring a held-back piece back in."""
-    from tuxtalk import parakeet_bias as pb
+    from tuxtalk.engines import parakeet_bias as pb
     asr = FakeAsr(HEARD_AS_RUSSIAN)
     asr.use_low_precision = False
     asr._max_tokens_per_step = 10
@@ -217,7 +218,7 @@ def test_dictation_hands_parakeet_its_languages(monkeypatch):
 
 
 def test_the_graphics_cards_fallback_is_held_to_the_languages_too():
-    from tuxtalk import parakeet_gpu
+    from tuxtalk.engines import parakeet_gpu
     got = []
     gpu = parakeet_gpu.ParakeetGpuModel.__new__(parakeet_gpu.ParakeetGpuModel)
     gpu._cpu = None
@@ -228,7 +229,7 @@ def test_the_graphics_cards_fallback_is_held_to_the_languages_too():
 
 
 def test_a_file_is_held_to_the_languages_as_dictation_is():
-    from tuxtalk.file_transcribe import FileEngine
+    from tuxtalk.engines.file_transcribe import FileEngine
     model = _model()
     model.set_words = lambda words: None
     assert FileEngine(model, "parakeet", "Parakeet", languages=("en",)).text(None) == "www"

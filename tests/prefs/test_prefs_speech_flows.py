@@ -8,7 +8,8 @@ import pytest
 
 from gi.repository import Gtk
 
-from tuxtalk import config, model_helper, recommend, vulkan_setup_dialogs
+from tuxtalk import config
+from tuxtalk.engines import model_helper, recommend, vulkan_setup_dialogs
 from tuxtalk.prefs import prefs, speech as prefs_speech
 
 
@@ -269,7 +270,7 @@ def test_the_graphics_card_row_asks_again_once_vulkans_engine_is_set_up(speech, 
                                                                        way):
     """The engine lists Vulkan's cards: before its download it lists none,
     and the row stayed hidden until Preferences was reopened."""
-    from tuxtalk.graphics_cards import from_vulkan
+    from tuxtalk.engines.graphics_cards import from_vulkan
     two = from_vulkan([(0, "NVIDIA GeForce RTX 4070 SUPER (NVIDIA)", True, False),
                        (1, "AMD Radeon RX 7900 XTX (RADV NAVI31) (radv)", False, False)])
     engine = []                 # the Vulkan engine, once "downloaded"
@@ -296,7 +297,7 @@ def test_the_graphics_card_row_asks_again_once_vulkans_engine_is_set_up(speech, 
 def test_apply_with_vulkans_files_here_doesnt_list_the_cards_again(speech, monkeypatch):
     """Listing Vulkan's cards starts the graphics engine, which wakes every
     card: each Apply and OK on Vulkan did it, with nothing downloaded."""
-    from tuxtalk import whisper_vulkan
+    from tuxtalk.engines import whisper_vulkan
     section = speech("amd")
     row = section.graphics_card
     listed = []

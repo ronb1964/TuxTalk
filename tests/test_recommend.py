@@ -1,4 +1,4 @@
-"""recommend.py: the best setup for this computer, in one place.
+"""engines/recommend.py: the best setup for this computer, in one place.
 
 First run, the tray presets, the GNOME menu and the update notice all ask
 recommend(), so they can't disagree. Pure logic: hardware and language in,
@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from tuxtalk import recommend as r
+from tuxtalk.engines import recommend as r
 
 NVIDIA = r.Hardware("NVIDIA GeForce RTX 4070 SUPER", has_nvidia=True)
 AMD = r.Hardware("AMD graphics")
@@ -134,8 +134,8 @@ def test_flatpak_has_no_usable_graphics(monkeypatch):
 
 def test_hardware_facts_are_cached(monkeypatch):
     """The tray asks every second; nvidia-smi and the Vulkan probe must run once."""
-    from tuxtalk import cuda_helper
-    from tuxtalk import whisper_vulkan as wv
+    from tuxtalk.engines import cuda_helper
+    from tuxtalk.engines import whisper_vulkan as wv
     asked = []
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(cuda_helper, "detect_nvidia_gpu", lambda: asked.append("nvidia-smi"))
@@ -169,7 +169,7 @@ def test_explanation_never_repeats_itself(hw):
 
 def test_the_help_notes_give_the_real_graphics_engine_size():
     """Help, Preferences and these notes said 24 MB for a 22 MB engine."""
-    from tuxtalk import recommend, whisper_vulkan
+    from tuxtalk.engines import recommend, whisper_vulkan
     assert any(whisper_vulkan.ENGINE_SIZE_TEXT in n for n in recommend.COMPATIBILITY_NOTES)
 
 
@@ -179,7 +179,7 @@ def test_detect_hardware_answers_with_an_unreadable_card_and_no_runnable_nvidia_
     an nvidia-smi without its execute bit still give an answer."""
     import functools
     import subprocess
-    from tuxtalk import whisper_vulkan as wv
+    from tuxtalk.engines import whisper_vulkan as wv
     card = tmp_path / "card0" / "device"
     card.mkdir(parents=True)
     (card / "vendor").write_text("0x10de\n")

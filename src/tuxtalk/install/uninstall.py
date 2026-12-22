@@ -43,9 +43,9 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from tuxtalk import (a11y_switch, config, correction_watch, custom_words,  # noqa: E402
                      desktop_detect, extension_helper, failed_dictations, gnome_extensions,
-                     kept_answers, model_download, parakeet_engine, secure_input, service_launcher,
-                     settings_backup, settings_schema, single_instance, transcript_history,
-                     whisper_vulkan, ydotoold_leftovers)
+                     kept_answers, model_download, secure_input, service_launcher, settings_backup,
+                     settings_schema, single_instance, transcript_history, ydotoold_leftovers)
+from tuxtalk.engines import parakeet_engine, whisper_vulkan
 from . import installation, menu_cache, rename_migration, source_install, update_install
 from tuxtalk.tray import startup_notices
 from tuxtalk.help import whats_new

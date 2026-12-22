@@ -13,9 +13,10 @@ import shutil
 import tempfile
 from typing import NamedTuple
 
-from . import cuda_helper, download_utils
-from .i18n import ntr, tr
-from .logger import setup_logger
+from . import cuda_helper
+from tuxtalk import download_utils
+from tuxtalk.i18n import ntr, tr
+from tuxtalk.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -80,7 +81,7 @@ def _check_space(wheels, temp_dir, cuda_path):
     *cuda_path*: often two filesystems, so both are checked, the second for
     at least the wheels' size (the unpacked size is checked once they're
     here, in _extract_wheels)."""
-    from .download_utils import free_space_bytes
+    from tuxtalk.download_utils import free_space_bytes
     total = sum(wheel.size for wheel in wheels)
     need = total + _SPARE_BYTES
     for path, label in ((temp_dir, tr("the download")), (cuda_path, tr("the install"))):
@@ -95,7 +96,7 @@ def _check_space(wheels, temp_dir, cuda_path):
 
 def _download_wheels(wheels, temp_dir, report, cancel_event):
     """The wheels' paths in *temp_dir*, each checked against its SHA256."""
-    from .download_utils import download_file
+    from tuxtalk.download_utils import download_file
     paths = []
     for index, wheel in enumerate(wheels):
         pkg_name, filename = wheel.name, wheel.filename
@@ -174,7 +175,7 @@ def _extract_wheels(wheel_paths, lib_path, report, cancel_event):
     error) or the user cancelled."""
     import contextlib
     import zipfile
-    from .download_utils import free_space_bytes
+    from tuxtalk.download_utils import free_space_bytes
     with contextlib.ExitStack() as stack:
         archives = []
         for path in wheel_paths:
