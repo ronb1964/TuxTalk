@@ -10,6 +10,7 @@ from .message_box import show_message
 from .hub_pins import SHA256 as _HUB_SHA256, revision as _revision
 from .i18n import tr
 from .logger import setup_logger
+from . import recommend
 from .recommend import model_title
 from .processor_cores import physical_cores
 from .parakeet_engine import (
@@ -538,10 +539,9 @@ def parakeet_update_needed(cfg):
     an earlier TuxTalk downloaded, now that Parakeet Ultra is out; None when
     it doesn't use Parakeet or already has Ultra there."""
     from . import parakeet_ultra, whisper_vulkan
-    from .parakeet_engine import effective_device
     if not is_parakeet(cfg.model):
         return None
-    device = effective_device(cfg.model, cfg.device)
+    device = recommend.effective_device(cfg.model, cfg.device)
     if not parakeet_ultra.missing(device):
         return None
     on_disk = whisper_vulkan.model_path(cfg.model) if device == "vulkan" else _parakeet_cached_dir()

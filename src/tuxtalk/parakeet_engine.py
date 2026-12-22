@@ -89,20 +89,6 @@ def is_parakeet(model_name) -> bool:
     return model_name == PARAKEET_MODEL
 
 
-def effective_device(model_name, device) -> str:
-    """The device a model really runs on, for the menus. Parakeet runs on the
-    graphics chip only through Vulkan, and only once its files for that are
-    downloaded (parakeet_gpu.py); otherwise it's on the processor, so a
-    leftover "cuda" setting must not make the menus claim it's on the GPU."""
-    if not is_parakeet(model_name):
-        return device or "cpu"
-    if (device or "").lower() == "vulkan":
-        from . import whisper_vulkan
-        if whisper_vulkan.is_installed(model_name):
-            return "vulkan"
-    return "cpu"
-
-
 def cached_model_dir():
     """Folder holding a complete Parakeet for the processor, or None: Parakeet
     Ultra once it's downloaded, else the original v3 an earlier TuxTalk did.

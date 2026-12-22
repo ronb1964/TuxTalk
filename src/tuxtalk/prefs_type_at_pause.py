@@ -152,8 +152,8 @@ class TypeAtPause(Tab):
     def _model_on_processor(self):
         """Whether the speech model runs on the processor with the settings
         in this window: Device set to it, or Parakeet with Device on CUDA
-        (parakeet_engine.effective_device)."""
-        from .parakeet_engine import effective_device
+        (recommend.effective_device)."""
+        from .recommend import effective_device
         return effective_device(self.config.get("model", ""),
                                 self.config.get("device", "cpu")) == "cpu"
 

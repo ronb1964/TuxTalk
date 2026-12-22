@@ -220,7 +220,7 @@ class TuxTalkDBusService(dbus.service.Object):
         if running:
             return running[1]
         if hasattr(self.app, 'config'):
-            from .parakeet_engine import effective_device
+            from .recommend import effective_device
             cfg = self.app.config
             return str(effective_device(getattr(cfg, 'model', ''), getattr(cfg, 'device', 'cpu')))
         return 'cpu'

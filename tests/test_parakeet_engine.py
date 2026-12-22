@@ -94,7 +94,7 @@ def test_the_download_question_names_the_model_as_the_menus_do(monkeypatch, mess
 def test_menus_show_the_device_parakeet_really_uses():
     """Picking Parakeet in Preferences can leave device = "cuda" in the config;
     both the tray and the GNOME extension (via GetStatus) must say CPU."""
-    from tuxtalk.parakeet_engine import effective_device
+    from tuxtalk.recommend import effective_device
     assert effective_device("parakeet-v3", "cuda") == "cpu"
     assert effective_device("large-v3", "cuda") == "cuda"
     assert effective_device("small", "cpu") == "cpu"
@@ -102,7 +102,7 @@ def test_menus_show_the_device_parakeet_really_uses():
 
 def test_parakeet_is_on_the_graphics_chip_only_once_its_vulkan_files_are_there(monkeypatch):
     from tuxtalk import whisper_vulkan as wv
-    from tuxtalk.parakeet_engine import effective_device
+    from tuxtalk.recommend import effective_device
     monkeypatch.setattr(wv, "is_installed", lambda m: False)
     assert effective_device("parakeet-v3", "vulkan") == "cpu"
     monkeypatch.setattr(wv, "is_installed", lambda m: True)

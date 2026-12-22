@@ -13,7 +13,8 @@ import os
 from dataclasses import dataclass
 
 from .language_codes import display_locale, locale_language
-from .parakeet_engine import PARAKEET_LANGUAGES, effective_device, is_parakeet
+from . import whisper_vulkan
+from .parakeet_engine import PARAKEET_LANGUAGES, is_parakeet
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import tr
 from .whisper_vulkan import ENGINE_SIZE_TEXT
@@ -129,8 +130,7 @@ def _nvidia_name():
 @functools.lru_cache(maxsize=1)
 def _vulkan_facts():
     """(Vulkan usable, graphics vendor ids), once per process."""
-    from . import whisper_vulkan as wv
-    return wv.is_offered(), frozenset(wv.graphics_vendors())
+    return whisper_vulkan.is_offered(), frozenset(whisper_vulkan.graphics_vendors())
 
 
 def detect_hardware(cfg=None):
@@ -142,16 +142,15 @@ def detect_hardware(cfg=None):
     if os.environ.get("FLATPAK_ID"):
         return Hardware(None, False)
     usable, vendors = _vulkan_facts()
-    from . import whisper_vulkan as wv
     nvidia = _nvidia_name()
-    has_nvidia = bool(nvidia) or wv.NVIDIA_VENDOR in vendors
+    has_nvidia = bool(nvidia) or whisper_vulkan.NVIDIA_VENDOR in vendors
     if not usable or (cfg is not None and getattr(cfg, "vulkan_slower", False)):
         return Hardware(None, has_nvidia)
     if has_nvidia:
         name = nvidia or tr("NVIDIA graphics card")
-    elif wv.AMD_VENDOR in vendors:
+    elif whisper_vulkan.AMD_VENDOR in vendors:
         name = tr("AMD graphics")
-    elif wv.INTEL_VENDOR in vendors:
+    elif whisper_vulkan.INTEL_VENDOR in vendors:
         name = tr("Intel graphics")
     else:
         name = tr("graphics card")
@@ -210,6 +209,18 @@ def recommend(languages, hw, model=None, use_gpu=None):
 def model_title(model):
     """"Parakeet", "Whisper Small": a model's name as the menus show it."""
     return _TITLES.get(model, f"Whisper {model.capitalize()}")
+
+
+def effective_device(model_name, device) -> str:
+    """The device a model really runs on, for the menus. Parakeet runs on the
+    graphics chip only through Vulkan, and only once its files for that are
+    downloaded (parakeet_gpu.py); otherwise it's on the processor, so a
+    leftover "cuda" setting must not make the menus claim it's on the GPU."""
+    if not is_parakeet(model_name):
+        return device or "cpu"
+    if (device or "").lower() == "vulkan" and whisper_vulkan.is_installed(model_name):
+        return "vulkan"
+    return "cpu"
 
 
 def engine_status(cfg_model, cfg_device, running=None):
