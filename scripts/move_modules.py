@@ -71,8 +71,9 @@ def plan(folder: str, names: list, tests: bool) -> list:
             old, new = f"{SRC}/{name}.py", f"{SRC}/{folder}/{new_name(folder, name)}.py"
         if old not in tracked:
             raise SystemExit(f"{old} isn't a file git keeps")
-        if tests and "__file__" in Path(old).read_text(encoding="utf-8"):
-            raise SystemExit(f"{old} finds files from its own place, which moves with it")
+        if tests and finds_files_from_its_place(Path(old).read_text(encoding="utf-8")):
+            raise SystemExit(f"{old} finds files from its own place, which moves with it: "
+                             "use tests/places.py")
         if os.path.exists(new) or new in (n for _, n in moves):
             raise SystemExit(f"{new} is taken")
         if name == folder and not tests and _main_block(old) not in (None, MAIN):
@@ -80,6 +81,13 @@ def plan(folder: str, names: list, tests: bool) -> list:
                              "__main__.py by hand")
         moves.append((old, new))
     return moves
+
+
+def finds_files_from_its_place(text: str) -> bool:
+    """Whether code names its own __file__; another module's (x.__file__) is
+    where that module is, wherever the code moves."""
+    return any(isinstance(node, ast.Name) and node.id == "__file__"
+               for node in ast.walk(ast.parse(text)))
 
 
 def _main_block(path: str):

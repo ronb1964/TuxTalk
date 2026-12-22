@@ -11,6 +11,7 @@ import types
 
 import pytest
 from conftest import import_vm_tool
+from places import TESTS
 
 # The harness reads its settings with tomllib, new in Python 3.11.
 pytest.importorskip("tomllib", reason="the VM harness needs Python 3.11 or newer")
@@ -228,9 +229,8 @@ def test_no_change_in_the_editor_is_said_before_any_close(monkeypatch):
 def _guest_ui():
     """guest/ui.py, which runs inside the VMs, loaded under a name of its own."""
     import importlib.util
-    import pathlib
     pytest.importorskip("gi")
-    path = pathlib.Path(__file__).parent / "vm" / "guest" / "ui.py"
+    path = TESTS / "vm" / "guest" / "ui.py"
     spec = importlib.util.spec_from_file_location("tt_guest_ui", path)
     module = importlib.util.module_from_spec(spec)
     try:

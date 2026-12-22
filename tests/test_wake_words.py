@@ -8,6 +8,7 @@ from tuxtalk import audio_duck
 from tuxtalk.wake import listener as wake_listener, pauses as wake_pauses, words as wake_words
 from tuxtalk import microphones
 from tuxtalk.wake.words import Judge
+from places import ROOT
 
 
 @pytest.fixture(autouse=True)
@@ -406,8 +407,7 @@ def test_the_tray_item_says_what_a_click_does_and_what_it_does_now(state, label)
 
 
 def test_the_extension_words_the_wake_item_as_the_tray_does():
-    import pathlib
-    js = (pathlib.Path(__file__).parent.parent / "gnome-extension"
+    js = (ROOT / "gnome-extension"
           / "talktype@ronb1964.github.io" / "extension.js").read_text()
     for words in ("Resume Wake Word (paused)", "Pause Wake Word (listening)",
                   "Pause Wake Word (waiting: {state})"):

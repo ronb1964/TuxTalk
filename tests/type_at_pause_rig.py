@@ -7,7 +7,6 @@ Audio is quiet room noise and a person reading (tests/data/README.md), fed in
 voice.
 """
 import wave
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -19,6 +18,7 @@ from tuxtalk import live_settings as live
 from tuxtalk import pipeline as dictation_pipeline
 from tuxtalk import recording as capture
 from tuxtalk import recording_state as rs
+from places import DATA
 
 SR = 16000
 BLOCK = 320   # 20 ms at 16 kHz
@@ -33,7 +33,7 @@ def _reading():
     """The test sentence without the quiet before and after it, as floats
     at its own loudness 1: from its first to its last 32 ms that is within
     26 dB of its loud part."""
-    with wave.open(str(Path(__file__).with_name("data") / "librispeech-7902-96591-0018.wav")) as w:
+    with wave.open(str(DATA / "librispeech-7902-96591-0018.wav")) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64)
     n = len(x) // 512
     r = np.sqrt(np.mean(x[:n * 512].reshape(n, 512) ** 2, axis=1))

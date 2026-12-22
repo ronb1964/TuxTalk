@@ -21,8 +21,8 @@ from tuxtalk import (live_settings, recording, resampling, silence, type_at_paus
 from tuxtalk import recording_state as rs
 from tuxtalk.chunk_meter import PauseTest
 from tuxtalk.voice_detector import FRAME_S, VoiceDetector, speech_seconds
+from places import DATA
 
-DATA = Path(__file__).with_name("data")
 SR = 16000
 MODEL_SHA256 = "7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49"
 

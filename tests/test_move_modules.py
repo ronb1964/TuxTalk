@@ -6,12 +6,11 @@ names are made up, so a real move never rewrites these tests."""
 import importlib.util
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 from git_repo import ENV, edit, git, make_repo
+from places import ROOT, TESTS
 
-ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "move_modules.py"
 _spec = importlib.util.spec_from_file_location("move_modules", SCRIPT)
 move_modules = importlib.util.module_from_spec(_spec)
@@ -216,3 +215,20 @@ def test_a_move_it_cant_do_safely_is_refused_before_anything_moves(repo, change,
 ])
 def test_a_module_loses_its_folder_s_prefix_unless_python_has_that_name(folder, name, becomes):
     assert move_modules.new_name(folder, name) == becomes
+
+
+def test_a_test_that_names_another_module_s_file_can_still_move():
+    """garden_beds.__file__ is where that module is, from any folder."""
+    assert move_modules.finds_files_from_its_place("HERE = __file__\n")
+    assert not move_modules.finds_files_from_its_place(
+        "from tuxtalk import garden_beds\nHERE = garden_beds.__file__\n")
+
+
+def test_no_test_finds_files_from_its_own_place():
+    """A test that did would lose them on moving into a folder of tests/,
+    which the move script refuses to do; tests/places.py says where they
+    are. The VM harness's tools are copied into the VMs, so they stay."""
+    found = sorted(str(path.relative_to(TESTS)) for path in TESTS.rglob("*.py")
+                   if path.name != "places.py" and path.relative_to(TESTS).parts[0] != "vm"
+                   and move_modules.finds_files_from_its_place(path.read_text(encoding="utf-8")))
+    assert found == [], f"Find these tests' files through tests/places.py: {found}"

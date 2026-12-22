@@ -16,6 +16,7 @@ import pytest
 
 from tuxtalk import whisper_vulkan as wv
 from tuxtalk import engine
+from places import DATA
 
 # Exactly what the engine printed on the development machine (NVIDIA card plus
 # the Ryzen's built-in AMD graphics).
@@ -627,7 +628,7 @@ def _audio(voiced):
     rng = np.random.default_rng(1)
     audio = rng.normal(0, 60, 3 * 16000)
     if voiced:
-        with wave.open(str(pathlib.Path(__file__).with_name("data")
+        with wave.open(str(DATA
                            / "librispeech-7902-96591-0018.wav")) as w:
             reading = np.frombuffer(w.readframes(w.getnframes()), np.int16)
         audio[16000:32000] += reading[8000:24000]
