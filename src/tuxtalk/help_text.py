@@ -28,6 +28,7 @@ from . import ai_download, config, help_outline
 from .dictation_keys import CTRL_SPACE, shown_name
 from .cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from .i18n import help_tr, tr
+from .package_files import package_file
 from .whisper_vulkan import ENGINE_SIZE_TEXT
 
 # Where the Help window's feedback link goes; the Setup Complete screen
@@ -363,7 +364,7 @@ def _ai_values():
 
 
 # The pages (see the module's docstring); a brace meant as one is doubled.
-_PAGES = os.path.join(os.path.dirname(__file__), "help")
+_PAGES = package_file("help")
 
 
 def page(name: str) -> str:
