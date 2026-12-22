@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://tuxtalk.app/"><b>Website</b></a> &nbsp;&bull;&nbsp;
   <a href="#installation">Install</a> &nbsp;&bull;&nbsp;
-  <a href="#new-in-028">New in 0.28</a> &nbsp;&bull;&nbsp;
+  <a href="#new-in-029">New in 0.29</a> &nbsp;&bull;&nbsp;
   <a href="#what-it-does">What it does</a> &nbsp;&bull;&nbsp;
   <a href="#all-the-features">All the features</a> &nbsp;&bull;&nbsp;
   <a href="#how-its-made">How it's made</a> &nbsp;&bull;&nbsp;
@@ -46,21 +46,17 @@ Claude, Anthropic's AI, writes the code. I test it and use it every day, and I h
 
 ---
 
-## New in 0.28
+## New in 0.29
 
-**Find any setting by typing.** Preferences has a search box above the tabs now. Type a setting's name or any word about it ("quotes", "clipboard", "login") and it shows where that setting lives. Pick one and Preferences opens the right tab and fold and lights it up for a moment. Ctrl+Alt+O opens Preferences from anywhere with the keyboard already in the box.
+**In French, German and Spanish.** TuxTalk follows your desktop's language now. Every window and message, the Voice Commands list and all of Help come in French, German and Spanish, with English where something isn't translated yet. French voice commands are a first try: set Voice commands in to Français and say "virgule", "point d'interrogation" or "à la ligne" (Joffrey, [#75](https://github.com/ronb1964/TuxTalk/discussions/75); German read by hmsgde, [#68](https://github.com/ronb1964/TuxTalk/discussions/68)).
 
-**Click what you see.** With the apps, windows, keys and mouse commands on in TuxTalk Labs, say "click Save" and TuxTalk presses the button, link, tab or menu item with that name in the window you're in. It works in KDE and GNOME apps, Firefox, Chrome and web pages. Two things with the same name get a number each, and "show numbers" numbers everything you can click, so you just say the number.
+**Show me.** The end of setup offers a short practice run with a box TuxTalk types into, and Help and Preferences have the same for hands-free and editing by voice. After an update, a What's new window shows once, with a button to try each new thing.
 
-**"Remember that".** Retype a name TuxTalk got wrong, then hold the key and say "remember that", and it's saved the way Fix a Word saves it. No mouse, and no waiting for the next dictation. Up to three names fixed in one dictation are offered together now too.
+**A clearer Preferences.** The tabs are named for what you're doing (Dictation, Sound, Text, Words, Labs, Stats, System), every setting has a short line saying what it does, and the search understands everyday words like "filler" or "music".
 
-**Hyprland and Sway get the window commands.** "Close Firefox", "switch to Firefox", "next desktop", "move window to desktop two" and the rest work there now, F8 no longer leaks into a terminal as "^[[19~", and sending each dictation automatically works again on Hyprland (Phanlock, [#60](https://github.com/ronb1964/TuxTalk/discussions/60)).
+**Two or more languages, easy to find.** First run asks if you speak another language too, and the setting sits right under Detect automatically (Rumen Petrov, [#77](https://github.com/ronb1964/TuxTalk/discussions/77); sxe, [#71](https://github.com/ronb1964/TuxTalk/issues/71)).
 
-**A dnf repository for Fedora.** The .rpm is signed now. Add https://tuxtalk.app/rpm/tuxtalk.repo once, and TuxTalk updates along with the rest of your system (Sean, [#65](https://github.com/ronb1964/TuxTalk/discussions/65)).
-
-**Easier on a small graphics card.** With the AI on, the speech model loads first so it doesn't get squeezed out, and a long dictation goes to the card in pieces, so a 5 minute one no longer runs a 4 GB card out of memory (sxe, [#62](https://github.com/ronb1964/TuxTalk/issues/62)).
-
-Plus German capitals in the middle of a sentence are a lot smarter ("und dann" stays small, "das Haus" keeps its capital), thanks to Thomas and sxe ([#66](https://github.com/ronb1964/TuxTalk/issues/66), [#71](https://github.com/ronb1964/TuxTalk/issues/71)). Shift pressed a moment late no longer stays stuck down, and brackets and Tab come out right after a pause (sxe and hmsgde, [#68](https://github.com/ronb1964/TuxTalk/discussions/68)). Clear History works on KDE (Raffinade, [#72](https://github.com/ronb1964/TuxTalk/issues/72)), and GNOME shows just one TuxTalk menu. The [changelog](CHANGELOG.md) has the rest.
+Plus speech on the processor is faster (Parakeet takes about half as long on 8 cores), Whisper cuts off the end of a sentence far less often, a word put into a sentence gets its capital from the text around it (sxe and Thomas, [#71](https://github.com/ronb1964/TuxTalk/issues/71)), and an AppImage installed with appimg stays appimg's (ackalker, [#76](https://github.com/ronb1964/TuxTalk/issues/76)). The [changelog](CHANGELOG.md) has the rest.
 
 ---
 
