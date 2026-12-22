@@ -4,8 +4,8 @@ Typing in it shows the settings its words match (prefs_search) in place of
 the tabs, as Help's search does, each named as the window names it with
 where it is ("Text → Fine-tuning → Formatting") and what it does. Picking one (a click,
 Enter, or the arrow keys then Enter) goes to it: its tab, every fold it's
-in opened, scrolled into view, the keyboard on it, and lit a moment so
-it's plain what was found. Esc empties the box; Ctrl+F comes back to it.
+in opened, scrolled into view, the keyboard on it, and lit until the next
+click, key or scroll, so it's plain what was found. Esc empties the box; Ctrl+F comes back to it.
 """
 import gi
 gi.require_version("Gtk", "3.0")
@@ -62,19 +62,6 @@ def _result(setting, query, on_pick):
     button.get_accessible().set_name(f"{setting.name}, {', '.join(setting.where)}")
     button.connect("clicked", lambda _b: on_pick(setting))
     return button
-
-
-def _light(widgets):
-    """Light *widgets* a moment."""
-    for widget in widgets:
-        widget.get_style_context().add_class(_FOUND_CLASS)
-
-    def unlight():
-        """Stop lighting them (a GLib timeout that doesn't repeat)."""
-        for widget in widgets:
-            widget.get_style_context().remove_class(_FOUND_CLASS)
-        return False
-    GLib.timeout_add(search_pane.FOUND_MS, unlight)
 
 
 def _before(child, parent):
@@ -148,7 +135,7 @@ def _go_to(notebook, setting, box):
     for fold in opening:
         fold.set_open(True)
     (_keyboard_target(setting.control) or box).grab_focus()
-    _light(setting.lit)
+    search_pane.keep_lit(setting.lit, _FOUND_CLASS)
     page = notebook.get_nth_page(setting.page)
 
     def scroll():

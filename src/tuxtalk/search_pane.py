@@ -11,18 +11,39 @@ import gi
 
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from .i18n import tr  # noqa: E402
 
-# How long what a search went to stays lit (Help's card, Preferences' setting):
-# long enough for the eye to find it once the page has scrolled.
-FOUND_MS = 4500
 # Under the count when a search found nothing.
 NOTHING_FOUND_TIP = tr("Try a shorter word, or another name for it.")
 # Where a typed letter is the widget's own: text boxes (the search box
 # among them), and lists, which search themselves as you type.
 _TAKES_TYPING = (Gtk.Editable, Gtk.TextView, Gtk.TreeView)
+
+
+def keep_lit(widgets, css_class):
+    """Light *widgets* with *css_class* until the person next clicks, presses
+    a key or scrolls in their window, so a glance back after looking away
+    still finds what a search went to. Watching starts once the click or
+    Enter that went there is over."""
+    for widget in widgets:
+        widget.get_style_context().add_class(css_class)
+    window = widgets[0].get_toplevel()
+    handlers = []
+
+    def unlight(*_args):
+        for widget in widgets:
+            widget.get_style_context().remove_class(css_class)
+        for handler in handlers:
+            window.disconnect(handler)
+        return False    # the event goes on to where it was going
+
+    def watch():
+        handlers.extend(window.connect(signal, unlight) for signal in
+                        ("button-press-event", "key-press-event", "scroll-event"))
+        return False
+    GLib.idle_add(watch)
 
 
 def count_line(found, query, words):

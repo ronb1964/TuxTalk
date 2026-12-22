@@ -444,7 +444,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Help's search results are buttons holding a card: the card is all there
    is to see, outlined (above) under the pointer and the keyboard. The card
-   a result goes to is outlined a moment too (tt-found). */
+   a result goes to stays outlined too (tt-found, search_pane.keep_lit). */
 .talktype-prefs button.tt-result {
     padding: 0;
     border: none;

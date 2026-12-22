@@ -12,12 +12,12 @@ row wider; on a screen too narrow for it the row scrolls with arrows.
 """
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import GLib, Gtk, Pango
+from gi.repository import Gtk, Pango
 
 from . import cards, commands_cards, help_outline, help_pages, help_results, help_search
 from . import help_text, tours, ui_style, web_links, window_fit
 from .i18n import tr
-from .search_pane import FOUND_MS, SearchPane
+from .search_pane import SearchPane, keep_lit
 from .help_text import (COMMANDS_TITLE, FEEDBACK_URL, PROBLEMS_TITLE, REPORT_BUTTON, REPORT_LINK,
                         REPORT_NOTE)
 
@@ -33,7 +33,7 @@ HEIGHT = 600
 # for the feature's title over it).
 _ABOVE_FOUND_PX = 40
 # How long the page keeps the found card in place while its cards wrap and
-# settle: as long as the card stayed lit before that was made longer.
+# settle.
 _SETTLE_MS = 2500
 
 
@@ -155,14 +155,12 @@ class _Help:
         self.search.show_matches()
 
     def jump(self, entry):
-        """Open *entry*'s tab at its card, outlined for a moment, with the
-        keyboard (and a screen reader) on it near the top."""
+        """Open *entry*'s tab at its card, outlined until the next click, key
+        or scroll, with the keyboard (and a screen reader) on it near the top."""
         focus, card = self.found[(entry.tab, entry.part, entry.title)]
         number = _page_of(self.notebook, entry.tab)
         self.notebook.set_current_page(number)
-        style = card.get_style_context()
-        style.add_class("tt-found")
-        GLib.timeout_add(FOUND_MS, lambda: style.remove_class("tt-found"))
+        keep_lit([card], "tt-found")
         focus.grab_focus()
         # Focusing alone scrolls only as far as it must, the card at the bottom.
         cards.scroll_to(self.notebook.get_nth_page(number), card, _ABOVE_FOUND_PX, _SETTLE_MS)
