@@ -45,7 +45,7 @@ SECOND = ("brave-browser", ("tray", "{9f04b7c3}"))      # another window, same a
 
 def send_automatically(sent_to):
     """An automatic send of words delivered to *sent_to* (a destination)."""
-    send_countdown.send_automatically("test", rs.Message(sent_to), keyboard_output.press_key,
+    send_countdown.send_automatically("test", rs.Message(sent_to), delivery.press_key_now,
                                       delivery.type_onto_dictation)
 
 
@@ -635,9 +635,9 @@ def test_a_tuxtalk_window_however_the_desktop_names_it_gets_no_key(
     if told == "tray":                    # 0.18's extension: the class alone
         dbus_service.TuxTalkDBusService.SetFocusedWindowClass(service, "tuxtalk")
     if key == "auto":
-        send_countdown.send_automatically("test", message, keyboard_output.press_key, None)
+        send_countdown.send_automatically("test", message, delivery.press_key_now, None)
     else:
-        send_countdown.press_where_sent(key.upper(), "test", message, keyboard_output.press_key)
+        send_countdown.press_where_sent(key.upper(), "test", message, delivery.press_key_now)
     assert keyboard.events == []
     if key == "auto" and before[1] is None:     # COSMIC: no automatic Enter at all
         assert notices == [send_countdown.UNKNOWN_WINDOW_NOTICE]
@@ -666,10 +666,10 @@ def test_words_dictated_into_a_tuxtalk_box_get_only_the_key_said_after_them(
         monkeypatch.setattr(compositor_focus, "focused_window", lambda: window)
     message = rs.Message(focused_window.destination(), has_words=True)
     if key == "auto":
-        send_countdown.send_automatically("test", message, keyboard_output.press_key, None)
+        send_countdown.send_automatically("test", message, delivery.press_key_now, None)
         assert keyboard.events == [] and notices == [send_countdown.OWN_WINDOW_NOTICE]
     else:
-        send_countdown.press_where_sent(key.upper(), "test", message, keyboard_output.press_key)
+        send_countdown.press_where_sent(key.upper(), "test", message, delivery.press_key_now)
         assert keyboard.typed_keys() == [getattr(ecodes, f"KEY_{key.upper()}")]
 
 
@@ -684,7 +684,7 @@ def test_a_key_said_after_a_phrase_refused_for_a_password_field_isnt_pressed(
     message = rs.Message(focused_window.destination(), has_words=True)
     message.password_seen = True
     assert not send_countdown.press_where_sent(key.upper(), "test", message,
-                                               keyboard_output.press_key)
+                                               delivery.press_key_now)
     assert keyboard.events == []
 
 
@@ -1276,7 +1276,7 @@ def test_a_countdown_called_off_partway_still_gives_back_its_space(chat, keyboar
     monkeypatch.setattr(live, "press_enter_delay", 3.0)
     timers = held_timers(monkeypatch)
     send_countdown.send_automatically("test", rs.Message(focused_window.destination()),
-                                      keyboard_output.press_key, delivery.type_onto_dictation, " ")
+                                      delivery.press_key_now, delivery.type_onto_dictation, " ")
     focus[:] = SECOND
     timers[1].fire()                                # "Sending in 2 s": another window
     focus[:] = FIRST

@@ -5,7 +5,7 @@ through the real pipeline with a fake engine and fake typing
 
 import pytest
 
-from tuxtalk import keyboard_output
+from tuxtalk import delivery
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
 from tuxtalk.beeps import READY_BEEP
@@ -28,7 +28,7 @@ def enter(pipeline, monkeypatch):
         typed.append(f"<{key}>")
         rs.state.last_inserted_text = ""
         return True
-    monkeypatch.setattr(keyboard_output, "press_key", fake_enter)
+    monkeypatch.setattr(delivery, "press_key_now", fake_enter)
     monkeypatch.setattr(live, "press_enter_after", False)
     monkeypatch.setattr(rs.state.current.message, "held_cue", "")
     return texts, typed, beeps
@@ -51,7 +51,7 @@ def test_an_enter_that_couldnt_be_pressed_leaves_the_message_open(enter, monkeyp
     """A Right Ctrl stuck down stopped the Enter: the phrase is still in the
     box, so "edit that" must still reach all of it, not start afresh."""
     texts, typed, _ = enter
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: False)
+    monkeypatch.setattr(delivery, "press_key_now", lambda key, why, claim=None: False)
     texts.extend(["see you at noon, press enter", "press enter"])
     type_chunk(frames_of(speech(1.0)), "middle", auto_period=True)
     assert typed == ["See you at noon."]

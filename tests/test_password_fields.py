@@ -140,7 +140,8 @@ def test_type_at_pause_types_nothing_of_its_own_into_a_password_field(desktop, m
 def test_saying_only_press_enter_still_presses_enter_there(desktop, monkeypatch):
     """Type the password by hand, then say "press enter" to log in."""
     pressed = []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: pressed.append(why) or True)
+    monkeypatch.setattr(delivery, "press_key_now",
+                        lambda key, why, claim=None: pressed.append(why) or True)
     desktop["password"] = True
     dictate(monkeypatch, said="press enter")
     assert pressed and desktop["typed"] == [] and desktop["labels"] == []
@@ -149,7 +150,8 @@ def test_saying_only_press_enter_still_presses_enter_there(desktop, monkeypatch)
 def test_saying_only_press_tab_still_presses_tab_there(desktop, monkeypatch):
     """Move from the password box to the next one by voice."""
     pressed = []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: pressed.append(key) or True)
+    monkeypatch.setattr(delivery, "press_key_now",
+                        lambda key, why, claim=None: pressed.append(key) or True)
     desktop["password"] = True
     dictate(monkeypatch, said="Press tab.")
     assert pressed == ["TAB"] and desktop["typed"] == [] and desktop["labels"] == []
@@ -157,7 +159,8 @@ def test_saying_only_press_tab_still_presses_tab_there(desktop, monkeypatch):
 
 def test_words_before_press_tab_are_not_typed_there(desktop, monkeypatch):
     pressed = []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: pressed.append(key) or True)
+    monkeypatch.setattr(delivery, "press_key_now",
+                        lambda key, why, claim=None: pressed.append(key) or True)
     desktop["password"] = True
     dictate(monkeypatch, said="swordfish press tab")
     assert pressed == [] and desktop["typed"] == [] and desktop["history"] == []
@@ -409,7 +412,7 @@ def test_sending_automatically_doesnt_press_enter_in_a_password_field(desktop, m
     monkeypatch.setattr(focused_window, "look", lambda: ("firefox", ("tray", "{f1}")))
     pending = {"to": focused_window.look(), "message": rs.Message(),
                "why": "sending automatically", "timer": None, "ticks": [],
-               "press": keyboard_output.press_key}
+               "press": delivery.press_key_now}
     monkeypatch.setattr(send_countdown, "_pending", pending)
     desktop["password"] = True
     send_countdown._send(pending)

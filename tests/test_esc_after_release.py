@@ -71,12 +71,12 @@ def test_esc_while_a_spoken_enter_waits_its_turn_sends_nothing(chat, keyboard, l
     """"see you at noon, press enter", then Esc while the Enter waits for
     the app to take in the words: the message stays unsent."""
     focus, heard, typed, notices = chat
-    press = keyboard_output.press_key
+    press = delivery.press_key_now
 
     def esc_then_press(*a, **k):
         esc()
         return press(*a, **k)
-    monkeypatch.setattr(keyboard_output, "press_key", esc_then_press)
+    monkeypatch.setattr(delivery, "press_key_now", esc_then_press)
     heard.append("see you at noon, press enter")
     let_go()
     assert typed == [("See you at noon.", CHAT_WINDOW[1])]
@@ -199,12 +199,12 @@ def test_esc_before_a_press_enter_said_alone_presses_nothing(chat, keyboard, let
     told = []
     monkeypatch.setattr("tuxtalk.notify.notify", lambda *a, **k: told.append(a))
     monkeypatch.setattr("tuxtalk.modifier_hotkeys.stuck", lambda: True)
-    press = keyboard_output.press_key
+    press = delivery.press_key_now
 
     def esc_then_press(*a, **k):
         esc()
         return press(*a, **k)
-    monkeypatch.setattr(keyboard_output, "press_key", esc_then_press)
+    monkeypatch.setattr(delivery, "press_key_now", esc_then_press)
     heard.append("press enter")
     let_go()
     assert keyboard.events == [] and notices == [] and told == []

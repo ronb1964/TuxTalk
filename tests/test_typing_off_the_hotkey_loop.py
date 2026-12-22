@@ -11,7 +11,7 @@ import types
 import pytest
 from evdev import ecodes
 
-from tuxtalk import (delivery, dictation_worker, hotkeys, keyboard_output, pipeline, recording,
+from tuxtalk import (delivery, dictation_worker, hotkeys, pipeline, recording,
                      send_countdown)
 from tuxtalk import live_settings as live
 from tuxtalk import recording_state as rs
@@ -110,7 +110,7 @@ def sent(monkeypatch):
     """Enters pressed, spaces typed and "Not sent" notices said, for a
     dictation whose words went into a chat box."""
     keys, typed, said = [], [], []
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None:
+    monkeypatch.setattr(delivery, "press_key_now", lambda key, why, claim=None:
                         keys.append(key) or True)
     monkeypatch.setattr(delivery, "type_onto_dictation", lambda text, mode, into=None:
                         typed.append(text) or "ok")
@@ -230,7 +230,7 @@ def test_the_send_s_enter_waits_for_the_typing_under_way(real_worker, monkeypatc
         under_way.set()
         assert may_finish.wait(5)
         order.append("typed")
-    monkeypatch.setattr(keyboard_output, "press_key",
+    monkeypatch.setattr(delivery, "press_key_now",
                         lambda key, why, claim=None: order.append(key) or True)
     real_worker.submit(paste)
     assert under_way.wait(5)
@@ -245,7 +245,7 @@ def test_an_enter_forgets_what_it_sent_and_not_what_comes_after(real_worker, mon
     """The Enter and its forgetting are one step on the worker: the dictation
     typed before it is forgotten ("edit that" says it was sent), and one
     typed after it keeps its undo, "edit that" and voice moves."""
-    monkeypatch.setattr(keyboard_output, "press_key", lambda key, why, claim=None: True)
+    monkeypatch.setattr(delivery, "press_key_now", lambda key, why, claim=None: True)
     monkeypatch.setattr(rs.state, "sent", None)
     typing, may_finish = threading.Event(), threading.Event()
 
@@ -287,7 +287,7 @@ def test_a_send_held_or_switched_away_from_while_its_enter_waits_its_turn(real_w
             return False
         keys.append(key)
         return True
-    monkeypatch.setattr(keyboard_output, "press_key", press_key)
+    monkeypatch.setattr(delivery, "press_key_now", press_key)
     monkeypatch.setattr(rs.state, "last_inserted_text", "See you at noon.")
     delivery.send_automatically(" ", "type", rs.Message(CHAT, has_words=True))
     busy, may_finish = threading.Event(), threading.Event()

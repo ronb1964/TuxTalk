@@ -12,10 +12,12 @@ import re
 import time
 
 from . import (
+    delivery_notices,
     dictation_worker,
     focused_window,
     keyboard_output,
     last_dictation,
+    modifier_hotkeys,
     send_countdown,
     virtual_keyboard,
 )
@@ -279,15 +281,35 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
     return bool(deleted)
 
 
+def press_key_now(key: str, why: str, claim=None) -> bool:
+    """A real "ENTER" or "TAB" after a dictation (key_commands.py): Enter
+    sends a chat message, runs a command or submits a form; Tab moves on to
+    a form's next box. Undo can't reach what's behind either; the caller
+    forgets the dictation once it's pressed (press_key). Not pressed, a key
+    stuck down says so (an automatic send says it its own way), and Esc
+    said so itself (keyboard_output.until_cancelled). *claim* can still
+    stop it right before it goes down (send_countdown)."""
+    time.sleep(0.05)   # let the app take in the typed text first
+    if not keyboard_output.output_backend().press_keys([((), key)], claim=claim):
+        if keyboard_output.esc_cancelled():
+            return False
+        logger.warning(f"{key.title()} not pressed ({why})")
+        if claim is None and modifier_hotkeys.stuck():
+            notify_module.notify(*delivery_notices.key_not_pressed(key))
+        return False
+    logger.info(f"Pressed {key.title()} ({why})")
+    return True
+
+
 def press_key(key: str, why: str, claim=None) -> bool:
-    """keyboard_output.press_key, and the dictation behind the key forgotten
+    """press_key_now, and the dictation behind the key forgotten
     with it, in one step on the dictation worker. An automatic send's Enter
     comes from a timer thread: pressed there, it could go down between a
     delivery's checks and its keys, and the forgetting take a dictation
     typed after it. From another thread it waits its turn, after what the
     worker is typing; a tap meanwhile still holds the send (*claim*)."""
     def press_and_forget():
-        pressed = keyboard_output.press_key(key, why, claim=claim)
+        pressed = press_key_now(key, why, claim=claim)
         if pressed:
             last_dictation.forget_after_key(key, why)
         return pressed

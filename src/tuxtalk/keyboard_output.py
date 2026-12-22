@@ -17,10 +17,9 @@ from typing import NamedTuple
 
 from evdev import ecodes
 
-from . import (atspi_helper, delivery_notices, desktop_detect, focused_window, modifier_hotkeys,
+from . import (atspi_helper, desktop_detect, focused_window, modifier_hotkeys,
                sentence_fit, text_language, virtual_keyboard)
 from . import live_settings as live
-from . import notify as notify_module
 from . import recording_state as rs
 from .key_commands import KEY_CODES
 from .logger import error_without_words, setup_logger
@@ -362,26 +361,6 @@ def text_around_cursor(cancelled=lambda: False, for_dictation: bool = False) \
         return atspi_helper.text_around_cursor(text_language.CHARS, atspi_helper.FIT_BUDGET_S,
                                                focused_app=focused_app)
     return atspi_helper.text_around_cursor(sentence_fit.WINDOW, focused_app=focused_app)
-
-
-def press_key(key: str, why: str, claim=None) -> bool:
-    """A real "ENTER" or "TAB" after a dictation (key_commands.py): Enter
-    sends a chat message, runs a command or submits a form; Tab moves on to
-    a form's next box. Undo can't reach what's behind either; the caller
-    forgets the dictation once it's pressed (delivery.press_key). Not
-    pressed, a key stuck down says so (an automatic send says it its own way),
-    and Esc said so itself (until_cancelled). *claim* can still stop it
-    right before it goes down (send_countdown)."""
-    time.sleep(0.05)   # let the app take in the typed text first
-    if not output_backend().press_keys([((), key)], claim=claim):
-        if esc_cancelled():
-            return False
-        logger.warning(f"{key.title()} not pressed ({why})")
-        if claim is None and modifier_hotkeys.stuck():
-            notify_module.notify(*delivery_notices.key_not_pressed(key))
-        return False
-    logger.info(f"Pressed {key.title()} ({why})")
-    return True
 
 
 def send_shift_enter():

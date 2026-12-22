@@ -123,7 +123,7 @@ def _dictate(monkeypatch, raw, prepared=None, outcome="ok", window="brave-browse
         events.append(("typed", text))
         return outcome
     monkeypatch.setattr(delivery, "inject_text", inject)
-    monkeypatch.setattr(keyboard_output, "press_key",
+    monkeypatch.setattr(delivery, "press_key_now",
                         lambda key, why, claim=None: events.append((key.lower(), why)))
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,
@@ -390,7 +390,8 @@ BRAVE = ("brave-browser", ("tray", "{b4a7}"))   # the countdown fixture's window
 def start_send(why="test", space="", mode="type"):
     """An automatic send for a dictation typed into the window focused now."""
     send_countdown.send_automatically(why, rs.Message(focused_window.destination()),
-                                      keyboard_output.press_key, delivery.type_onto_dictation, space, mode)
+                                      delivery.press_key_now, delivery.type_onto_dictation,
+                                      space, mode)
 
 
 @pytest.fixture
@@ -399,7 +400,7 @@ def countdown(monkeypatch):
     TIMERS = held_timers(monkeypatch)
     monkeypatch.setattr(live, "press_enter_delay", 2.0)
     pressed, labels = [], []
-    press_key = keyboard_output.press_key
+    press_key = delivery.press_key_now
 
     def press(key, why, **claim):
         """Pressed on the test keyboard, and noted by why."""
@@ -407,7 +408,7 @@ def countdown(monkeypatch):
             pressed.append(why)
             return True
         return False
-    monkeypatch.setattr(keyboard_output, "press_key", press)
+    monkeypatch.setattr(delivery, "press_key_now", press)
     monkeypatch.setattr("time.sleep", lambda s: None)
     from tuxtalk import screen_message
     monkeypatch.setattr(screen_message, "show_over_active_window",

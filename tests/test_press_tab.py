@@ -71,7 +71,7 @@ def _dictate(monkeypatch, raw, window="brave-browser"):
     monkeypatch.setattr("tuxtalk.focused_window.window_class", lambda: window)
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, **kw: events.append(("typed", text)) or "ok")
-    monkeypatch.setattr(keyboard_output, "press_key",
+    monkeypatch.setattr(delivery, "press_key_now",
                         lambda key, why, claim=None: events.append((key, why)) or True)
     frames = [(np.ones(engine.SAMPLE_RATE, dtype=np.int16) * 1000).tobytes()]
     pipeline.transcribe_and_inject(frames, engine.SAMPLE_RATE, beeps_on=False,

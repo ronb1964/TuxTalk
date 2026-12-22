@@ -763,7 +763,7 @@ def test_a_stuck_key_that_keeps_back_the_enter_says_so(keyboard, stuck_right_ctr
     else:
         monkeypatch.setattr(live, "press_enter_delay", 0.0)
         message = rs.Message(focused_window.Destination(*KWRITE))
-        send_countdown.send_automatically("test", message, keyboard_output.press_key, None)
+        send_countdown.send_automatically("test", message, delivery.press_key_now, None)
         assert notices == [send_countdown.HELD_NOTICE]
     assert keyboard.events == []
 
@@ -871,7 +871,7 @@ def test_typing_that_waited_goes_on_where_it_was_going(keyboard, no_hotkeys_note
 def _send_to_kwrite():
     """A send counting down to Enter in KWrite, as send_countdown keeps it."""
     return {"to": focused_window.Destination(*KWRITE), "message": rs.Message(), "why": "test",
-            "press": keyboard_output.press_key, "space": "", "mode": "type",
+            "press": delivery.press_key_now, "space": "", "mode": "type",
             "timer": None, "ticks": []}
 
 

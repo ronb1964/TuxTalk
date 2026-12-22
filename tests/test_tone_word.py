@@ -115,8 +115,8 @@ def dictate(monkeypatch):
     returns what was typed, pressed and shown, in order."""
     import numpy as np
 
-    from tuxtalk import (delivery, dictation_text, engine, focused_window, keyboard_output,
-                         notices, pipeline, voice_commands, voice_edit)
+    from tuxtalk import (delivery, dictation_text, engine, focused_window, notices, pipeline,
+                         voice_commands, voice_edit)
     from tuxtalk import live_settings as live
     from tuxtalk import recording_state as rs
 
@@ -133,7 +133,7 @@ def dictate(monkeypatch):
     monkeypatch.setattr(notices, "edit_problem", lambda kind, beeps: events.append(kind))
     monkeypatch.setattr(delivery, "inject_text",
                         lambda text, mode, message=None: events.append(("typed", text)) or "ok")
-    monkeypatch.setattr(keyboard_output, "press_key",
+    monkeypatch.setattr(delivery, "press_key_now",
                         lambda key, why, claim=None: events.append(("pressed", key)))
     monkeypatch.setattr(voice_edit, "edit_last_dictation",
                         lambda instruction, *a: events.append(("edit on screen", instruction)))
