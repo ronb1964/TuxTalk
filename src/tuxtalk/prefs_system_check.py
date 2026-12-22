@@ -123,7 +123,7 @@ def _typing_state(refused_shortcuts, keys=()):
                     UPDATE_HELPER_LABEL, True, True)
         return state
     if has_access:
-        return _input_group_state()
+        return _reading_keyboards_state()
     if installed and answered is None:
         # The service keeps trying an installed helper (connect_helper), so
         # a silent one means no hotkeys; installing it again starts it, and
@@ -156,12 +156,34 @@ def _helper_state(refused_shortcuts):
                'option puts AltGr on Left Alt, Super or Right Ctrl)</span>'), _READY, False, True)
 
 
-def _input_group_state():
-    """_typing_state working through the 'input' group, which lets every
-    program read the keyboard: the helper is offered where it can go, but
-    nothing changes until asked."""
-    from . import secure_input
-    if secure_input.can_install()[0]:
+def _reading_keyboards_state():
+    """_typing_state with the service reading the keyboards itself. A
+    keyboard it can't open is named (evdev skips it without a word), with
+    the helper where it can go, since it reads every keyboard. Else it says
+    what lets it read them: the 'input' group, which lets every program read
+    the keyboard, so the helper is offered where it can go; or permissions
+    given for each device, which the helper wouldn't take from anyone."""
+    from . import helper_keyboard_access, secure_input, uinput_helper
+    helper_fits = secure_input.can_install()[0]
+    out_of_reach = [f"“{name or node}”" for node, name, _st
+                    in helper_keyboard_access.keyboards_out_of_reach()]
+    if out_of_reach:
+        names = GLib.markup_escape_text(", ".join(out_of_reach))
+        state = (tr("TuxTalk isn't allowed to open the keyboard {keyboard}, so its keys never "
+                    "reach TuxTalk").format(keyboard=names) if len(out_of_reach) == 1 else
+                 tr("TuxTalk isn't allowed to open the keyboards {keyboards}, so their keys "
+                    "never reach TuxTalk").format(keyboards=names))
+        if helper_fits:
+            return (f'<span color="{WARNING_AMBER}">⚠ {state}. '
+                    + tr("The hotkey helper reads every keyboard") + '</span>',
+                    SWITCH_TO_HELPER_LABEL, True, False)
+        why = tr("{where} has what's needed to find out why").format(
+            where=uinput_helper.REPORT_A_PROBLEM_PATH)
+        return f'<span color="{WARNING_AMBER}">⚠ {state}. {why}</span>', None, False, False
+    if not uinput_helper.session_in_input_group():
+        return (tr('<span color="#4CAF50">✓ Working</span>, through permissions your system '
+                   'gives you for each keyboard'), _READY, False, True)
+    if helper_fits:
         return (tr('<span color="#4CAF50">✓ Working</span>, through the \'input\' group. '
                    'TuxTalk\'s hotkey helper is safer: with it, other programs '
                    'can\'t read what you type'), SWITCH_TO_HELPER_LABEL, True, True)
@@ -534,11 +556,13 @@ class SystemCheck(Tab):
             self._leave_input_group(button)
             return
         try:
-            from . import secure_input
+            from . import secure_input, uinput_helper
 
             lines, restarts = secure_input.fix_description()
             note = secure_input.fallback_note()     # on the "input" group path
             switching = button.get_label() == SWITCH_TO_HELPER_LABEL
+            # Access given for each device names no group to leave.
+            leaving = switching and uinput_helper.check_user_in_input_group()
             updating = button.get_label() == UPDATE_HELPER_LABEL
             response = show_message(
                 self.window, Gtk.MessageType.QUESTION,
@@ -548,7 +572,9 @@ class SystemCheck(Tab):
                     "'input' group, and takes you out of that group, so other programs "
                     "can't read your keyboard. (If another program you use needs the "
                     "group, a key remapper for instance, add yourself back.)\n\n")
-                 if switching else
+                 if leaving else
+                 tr("This sets TuxTalk up so its hotkey helper reads the keyboards for it, "
+                    "the ones you can't open yourself included.\n\n") if switching else
                  tr("This updates TuxTalk's hotkey helper.\n\n") if updating else
                  tr("This will configure system permissions to allow TuxTalk to type "
                     "directly into applications.\n\n"))
@@ -583,7 +609,7 @@ class SystemCheck(Tab):
             needs_restart = True
             try:
                 if switching:
-                    success, message = secure_input.install_with_pkexec(leave_group=True)
+                    success, message = secure_input.install_with_pkexec(leave_group=leaving)
                     needs_restart = False
                 else:
                     success, message, needs_restart = secure_input.fix_permissions()
@@ -591,7 +617,7 @@ class SystemCheck(Tab):
                 logger.warning(f"Fix Typing failed: {e}")
                 success, message = False, str(e)
             GLib.idle_add(self._finish_fix_typing, button, success, message, needs_restart,
-                          switching)
+                          leaving)
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -661,7 +687,7 @@ class SystemCheck(Tab):
                      tr("Your dictation keys use it straight away. No restart is needed."))
         self._check_typing_status()
 
-    def _finish_fix_typing(self, button, success, message, needs_restart=True, switching=False):
+    def _finish_fix_typing(self, button, success, message, needs_restart=True, left_group=False):
         """Back on the GTK thread: report how Fix Typing Permissions went."""
         from .secure_input import STILL_IN_GROUP
         still_in_group = success and message == STILL_IN_GROUP
@@ -678,7 +704,7 @@ class SystemCheck(Tab):
                          + (still_in_group_text if still_in_group else
                             tr("You've also left the 'input' group. Restart your computer when "
                                "it suits you: until then, programs that were already running "
-                               "keep the old access.") if switching else
+                               "keep the old access.") if left_group else
                             tr("Dictation restarts now to use it.")))
             # The service picks its hotkey source when it starts.
             self.win.restart_service()

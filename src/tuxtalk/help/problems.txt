@@ -3,6 +3,12 @@
 ### No key works (dictation never starts)
 {no_hotkey_block}
 
+### A key from a Steam Deck button or a key remapper does nothing
+A Steam Deck's back buttons set to a key in Steam, and key remappers, press it
+through a keyboard of their own. If TuxTalk isn't allowed to open that keyboard,
+<b>Preferences → System → System check</b> names it, and <b>Switch to Hotkey
+Helper</b> there lets TuxTalk's hotkey helper read it for TuxTalk.
+
 ### "No sound from the microphone"
 The microphone sent nothing but silence: it's muted, turned all the way down, or
 it's the wrong one. Check its mute switch, then <b>Preferences → Sound →

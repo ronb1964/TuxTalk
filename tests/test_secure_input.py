@@ -187,6 +187,7 @@ def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
     monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
     monkeypatch.setattr(uinput_helper, "check_user_in_input_group", lambda: False)
+    monkeypatch.setattr(uinput_helper, "session_in_input_group", lambda: True)
     monkeypatch.setattr(si, "can_install", lambda: (True, ""))
     prefs = P.SystemCheck(SimpleNamespace(config={}))
     prefs.typing_status_label, prefs.fix_typing_button = ShownWidget(), ShownWidget()
@@ -198,6 +199,64 @@ def test_preferences_offers_the_helper_to_input_group_users(monkeypatch):
     monkeypatch.setattr(si, "helper_hello", lambda: (hotkey_helper.VERSION, None))
     prefs._show_typing_status()
     assert prefs.fix_typing_button.label == "✓ Ready" and not prefs.fix_typing_button.sensitive
+
+
+def _reading_keyboards(monkeypatch, *, in_group, out_of_reach=(), helper_fits=True):
+    """System check while the service reads the keyboards itself, the session
+    *in_group* or not, the keyboards named in *out_of_reach* closed to it:
+    (prefs_system_check, the check, whether all is well)."""
+    from tuxtalk import prefs_system_check as P, uinput_helper
+
+    monkeypatch.setattr(uinput_helper, "check_input_read_permission", lambda hello: (True, ""))
+    monkeypatch.setattr(uinput_helper, "check_uinput_permission", lambda: (True, ""))
+    monkeypatch.setattr(uinput_helper, "session_in_input_group", lambda: in_group)
+    monkeypatch.setattr("tuxtalk.helper_keyboard_access.keyboards_out_of_reach",
+                        lambda: [(f"/dev/input/event{n}", name, None)
+                                 for n, name in enumerate(out_of_reach)])
+    monkeypatch.setattr(si, "can_install", lambda: (helper_fits, ""))
+    prefs = P.SystemCheck(SimpleNamespace(config={}))
+    prefs.typing_status_label, prefs.fix_typing_button = ShownWidget(), ShownWidget()
+    return P, prefs, prefs._show_typing_status()
+
+
+def test_keyboards_reached_one_by_one_arent_called_the_input_group(monkeypatch):
+    """On a Steam Deck the user reads the keyboards through permissions given
+    for each device, in no input group, and System check said they were in
+    it (Discussion #80). The helper would take that access from no other
+    program, so it isn't offered as safer."""
+    _P, prefs, ok = _reading_keyboards(monkeypatch, in_group=False)
+    markup = prefs.typing_status_label.markup
+    assert ok and "for each keyboard" in markup and "'input' group" not in markup
+    assert not prefs.fix_typing_button.sensitive
+
+
+@pytest.mark.parametrize("in_group", [True, False])
+def test_a_keyboard_tuxtalk_cant_open_is_named_and_the_helper_offered(monkeypatch, in_group):
+    """Steam's extest keyboard on a Steam Deck was skipped without a word, so
+    a back button set to F9 did nothing until the hotkey helper read it
+    (Discussion #80). System check names it and opens itself."""
+    P, prefs, ok = _reading_keyboards(monkeypatch, in_group=in_group,
+                                      out_of_reach=["extest fake device"])
+    markup = prefs.typing_status_label.markup
+    assert not ok and "“extest fake device”, so its keys never reach TuxTalk" in markup
+    assert prefs.fix_typing_button.label == P.SWITCH_TO_HELPER_LABEL
+    assert prefs.fix_typing_button.sensitive
+
+
+def test_every_keyboard_out_of_reach_is_named_whatever_its_name_holds(monkeypatch):
+    _P, prefs, ok = _reading_keyboards(monkeypatch, in_group=False,
+                                       out_of_reach=["extest fake device", "Pad <2> & co"])
+    assert not ok and ("“extest fake device”, “Pad &lt;2&gt; &amp; co”, so their keys"
+                       in prefs.typing_status_label.markup)
+
+
+def test_where_the_helper_cant_go_a_keyboard_out_of_reach_points_to_report_a_problem(
+        monkeypatch):
+    from tuxtalk.uinput_helper import REPORT_A_PROBLEM_PATH
+    _P, prefs, ok = _reading_keyboards(monkeypatch, in_group=True, helper_fits=False,
+                                       out_of_reach=["extest fake device"])
+    assert not ok and REPORT_A_PROBLEM_PATH in prefs.typing_status_label.markup
+    assert prefs.fix_typing_button.visible is False
 
 
 def _typing_prefs(monkeypatch, *, running, installed=True, in_group=False, read_only=(),

@@ -244,6 +244,18 @@ def check_user_in_input_group():
     return in_group
 
 
+def session_in_input_group():
+    """Whether this login session has the 'input' group, which lets it read
+    every keyboard. The other way in, permissions the system gives the user
+    for each device (an ACL, as on a Steam Deck), names no group and can
+    leave a keyboard out."""
+    try:
+        gid = grp.getgrnam("input").gr_gid
+    except KeyError:
+        return False
+    return gid in os.getgroups() or gid == os.getegid()
+
+
 def check_udev_rule_exists():
     """Whether the input group's udev rule for /dev/uinput is installed."""
     exists = os.path.exists(UDEV_RULE_PATH)

@@ -72,6 +72,7 @@ def test_a_cancelled_switch_to_the_helper_offers_the_switch_again():
     the input group."""
     from tuxtalk import prefs_system_check as P
     d, button = _system_check_offering(P.SWITCH_TO_HELPER_LABEL)
-    P.SystemCheck._finish_fix_typing(d, button, False, "Authentication cancelled", switching=True)
+    P.SystemCheck._finish_fix_typing(d, button, False, "Authentication cancelled",
+                                    left_group=True)
     assert button.label == P.SWITCH_TO_HELPER_LABEL and button.sensitive
     assert P.SWITCH_TO_HELPER_LABEL in d.typing_status_label.markup

@@ -19,8 +19,8 @@ no other seat's.
 
 The same sysfs reading tells the service at start whether a keyboard is
 plugged in at all (keyboard_plugged_in), so it says it can't read one only
-when there is one to read, and its log which keyboard it can't open when it
-reads them itself (log_keyboards_out_of_reach).
+when there is one to read, and which keyboards it can't open when it reads
+them itself (keyboards_out_of_reach): its log and System check name them.
 """
 import errno
 import grp
@@ -214,26 +214,33 @@ def keyboard_plugged_in(input_dir="/dev/input", sys_dir="/sys/class/input",
 _out_of_reach = set()
 
 
-def log_keyboards_out_of_reach(input_dir="/dev/input", sys_dir="/sys/class/input"):
-    """Say in the log, once each, the keyboards this user may not open for
-    reading and writing. evdev's list_devices leaves those out without a
-    word, so their keys never reach a service that reads the keyboards
-    itself: Steam's extest keyboard was one (Discussion #80). A keyboard a
-    program made counts, TuxTalk's own aside. The paths can be moved for tests."""
-    found = set()
+def keyboards_out_of_reach(input_dir="/dev/input", sys_dir="/sys/class/input"):
+    """(node, name, stat) of each keyboard this user may not open for reading
+    and writing. evdev's list_devices leaves those out without a word, so
+    their keys never reach a service that reads the keyboards itself:
+    Steam's extest keyboard was one (Discussion #80). A keyboard a program
+    made counts, TuxTalk's own aside. The paths can be moved for tests."""
+    found = []
     for node, st in _event_nodes(input_dir):
         name = os.path.basename(node)
         if os.access(node, os.R_OK | os.W_OK) or not _is_keyboard(sys_dir, name):
             continue
         shown = _device_name(sys_dir, name)
-        if shown == VIRTUAL_KEYBOARD_NAME:
-            continue
-        found.add(node)
+        if shown != VIRTUAL_KEYBOARD_NAME:
+            found.append((node, shown, st))
+    return found
+
+
+def log_keyboards_out_of_reach(input_dir="/dev/input", sys_dir="/sys/class/input"):
+    """Say in the log, once each while it stays so, keyboards_out_of_reach's
+    keyboards, with who may open them."""
+    found = keyboards_out_of_reach(input_dir, sys_dir)
+    for node, shown, st in found:
         if node not in _out_of_reach:
             logger.info(f"Can't open the keyboard {shown!r} ({node}, {_owner(st)} "
                         f"{stat.filemode(st.st_mode)}), so its keys don't reach TuxTalk")
-    _out_of_reach.intersection_update(found)
-    _out_of_reach.update(found)
+    _out_of_reach.clear()
+    _out_of_reach.update(node for node, _shown, _st in found)
 
 
 def _device_name(sys_dir, name):

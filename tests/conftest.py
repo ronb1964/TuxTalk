@@ -363,14 +363,17 @@ def _no_followed_default_mic(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_keyboards_an_old_helper_misses(monkeypatch, request):
-    """No keyboard here that an older hotkey helper leaves out, unless a
-    test says so: the scans read this computer's /dev/input, where a
-    Logitech mouse would have every older helper asked to be updated.
+    """No keyboard here that an older hotkey helper leaves out, or that the
+    user can't open, unless a test says so: the scans read this computer's
+    /dev/input, where a Logitech mouse would have every older helper asked
+    to be updated, and a CI runner opens no keyboard.
     test_helper_keyboard_access tests the scans themselves."""
     if request.module.__name__.rpartition(".")[2] != "test_helper_keyboard_access":
         from tuxtalk import helper_keyboard_access
         monkeypatch.setattr(helper_keyboard_access, "read_only_keyboards", lambda: [])
         monkeypatch.setattr(helper_keyboard_access, "keyboards_also_mice", lambda: [])
+        monkeypatch.setattr(helper_keyboard_access, "keyboards_out_of_reach",
+                            lambda *_paths: [])
 
 
 _HOTKEY_TEST_FLAG = os.path.join(_LOG_DIR, ".hotkey_test_mode")
