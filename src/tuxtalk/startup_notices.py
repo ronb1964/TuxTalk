@@ -15,7 +15,9 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 from tuxtalk.ai import download as ai_download  # noqa: E402
-from . import config, whats_new  # noqa: E402
+from . import (__version__, a11y_switch, config, desktop_detect, extension_helper,  # noqa: E402
+               first_run_marker, gnome_extensions, rename_migration, update_install,
+               whats_new)
 from .i18n import tr  # noqa: E402
 from .logger import setup_logger  # noqa: E402
 from .message_box import show_message  # noqa: E402
@@ -155,7 +157,6 @@ def offer_a11y_switch_at_start():
     or the question, unless first-run setup is still to come, which has it
     asked once the dictation service runs (offer_a11y_switch_after_setup).
     True when the question was asked and it was turned on."""
-    from . import a11y_switch, first_run_marker
     a11y_switch.keep_on()
     return not first_run_marker.is_first_run() and offer_a11y_switch()
 
@@ -180,7 +181,6 @@ def offer_a11y_switch(parent=None) -> bool:
     Enter alone says Not Now: TuxTalk's own auto-send presses Enter, and the
     question can come up while the user dictates, and it doesn't take the
     keyboard for the same reason."""
-    from . import a11y_switch
     if a11y_switch.answer() or a11y_switch.is_on() is not False:
         return False
     answer = show_message(parent, Gtk.MessageType.QUESTION, A11Y_QUESTION_TITLE,
@@ -243,7 +243,6 @@ def _look_at_extension(deliver):
 
 def _on_gnome_wayland() -> bool:
     """Where TuxTalk needs its GNOME extension to know the app with the focus."""
-    from . import desktop_detect
     return desktop_detect.is_gnome() and not desktop_detect.is_x11_session(os.environ)
 
 
@@ -254,7 +253,6 @@ def _gnome_extension_missing():
     after installing it), or when that can't be told. GNOME Shell's own
     info says first; the user's settings when Shell doesn't know it, since
     Shell loads extensions alongside the apps that start at login."""
-    from . import extension_helper, gnome_extensions
     uuid = extension_helper.EXTENSION_UUID
     info = gnome_extensions.extension_info(uuid)
     if info:
@@ -276,7 +274,6 @@ def _what_shell_says(info, uuid):
     older don't send it; there INACTIVE (DISABLED) says the same, and a
     state on the way to running (loading, enabling) leaves it to the
     settings."""
-    from . import gnome_extensions
     if gnome_extensions.is_running(info):
         return None
     state = info.get("state")
@@ -294,7 +291,6 @@ def _what_shell_says(info, uuid):
 
 def _what_settings_say(uuid):
     """_gnome_extension_missing from GNOME's settings alone."""
-    from . import gnome_extensions
     enabled = gnome_extensions.read_enabled_extensions(timeout=2)
     if enabled is None:
         return None         # unreadable: better nothing said than something wrong
@@ -324,7 +320,6 @@ def _say_extension_needed_once():
     so and why. Those who turned the switch on before the "Turned on"
     message said it saw every dictation start with a capital and no reason
     why (issue #66)."""
-    from . import a11y_switch
     if os.path.exists(_extension_told_marker()) or not a11y_switch.is_on():
         return
 
@@ -345,7 +340,6 @@ def _show_update_complete_once():
     was installed (whats_new); else "Update Complete!", once, when the
     updater's marker says this start is the first of a new version
     (update_install.check_just_updated)."""
-    from . import __version__, update_install
     just_updated = update_install.check_just_updated()     # read once: it's deleted
     if whats_new.show_once() or not just_updated:
         return
@@ -411,7 +405,6 @@ def _show_rename_notice_once():
     TalkType install (rename_migration leaves a marker for it). It is cleared
     only once the message has been seen, so quitting first just shows it on
     the next start."""
-    from . import rename_migration
     folder = os.path.dirname(config.CONFIG_PATH)
     if not rename_migration.notice_pending(folder):
         return

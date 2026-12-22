@@ -2,7 +2,7 @@
  "counts": {
   "broad_except": 346,
   "global": 146,
-  "import_inside": 836,
+  "import_inside": 827,
   "long_function_docstring": 46,
   "long_module_docstring": 11,
   "near_duplicate": 0
@@ -19,9 +19,6 @@
   "ai/correction_safety.py::_deletion_allowed": {
    "decisions": 16
   },
-  "shortcuts/kwin_hotkeys.py::_app_shortcut_clashes": {
-   "decisions": 19
-  },
   "output_backends.py::LibeiOutputBackend._run_handshake": {
    "lines": 104
   },
@@ -32,6 +29,9 @@
    "decisions": 20
   },
   "rename_migration.py::repin_launchers": {
+   "decisions": 19
+  },
+  "shortcuts/kwin_hotkeys.py::_app_shortcut_clashes": {
    "decisions": 19
   },
   "vocabulary.py::save_word": {
