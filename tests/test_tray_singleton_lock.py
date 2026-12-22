@@ -88,9 +88,12 @@ def old_tray(lock_dir, tmp_path_factory):
     if service_launcher.pre_rename_tray_pids():
         pytest.skip("a real pre-rename TalkType tray is running; never signal it")
     pkg = tmp_path_factory.mktemp("oldpkg")
-    (pkg / "talktype").mkdir()
+    # A folder with a __main__ runs by 0.7.0's command too, and no file in it is
+    # named like TuxTalk's tray module, which the move script renames in text.
+    (pkg / "talktype" / "tray").mkdir(parents=True)
     (pkg / "talktype" / "__init__.py").write_text("")
-    (pkg / "talktype" / "tray.py").write_text(_FAKE_OLD_TRAY)
+    (pkg / "talktype" / "tray" / "__init__.py").write_text("")
+    (pkg / "talktype" / "tray" / "__main__.py").write_text(_FAKE_OLD_TRAY)
     procs = []
 
     def start(mode="normal"):
